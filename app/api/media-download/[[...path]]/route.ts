@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
-import { callWorker, isEnabled, planRequest, QUALITIES } from '../../../../lib/mediaDownload/adapter.mjs'
+import { callWorker, isEnabled, planRequest, QUALITIES, workerResolver } from '../../../../lib/mediaDownload/adapter.mjs'
 import { rateLimit, rateLimit429 } from '../../../../lib/rateLimit'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
+
+/** One resolver per process, so the worker's registered address is cached between requests. */
+const resolver = workerResolver()
 
 /** Per-user limits on the two expensive calls (analyzing a link, starting a download). */
 const LIMITS = { analyze: { windowMs: 60_000, max: 20 }, create: { windowMs: 60_000, max: 10 } } as const
@@ -37,7 +40,7 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path?: string[]
     const rl = rateLimit(`media-download:${plan.limit}:${userId}`, l)
     if (!rl.allowed) return rateLimit429(rl.retryAfterMs)
   }
-  const { status, json } = await callWorker({ userId, method: plan.method, path: plan.path, body: plan.body, timeoutMs: plan.timeoutMs })
+  const { status, json } = await callWorker({ userId, method: plan.method, path: plan.path, body: plan.body, timeoutMs: plan.timeoutMs, resolver })
   return status === 204 ? new NextResponse(null, { status: 204 }) : NextResponse.json(json, { status })
 }
 

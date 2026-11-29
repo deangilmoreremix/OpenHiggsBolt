@@ -70,6 +70,6 @@ Screenshots: `docs/media-hub-screenshots/theme-{dark,light}-{home,transcript,set
 
 
 ## OpenGrab downloader (optional, replaces the iframe when enabled)
-Set `MEDIA_DOWNLOADER=opengrab` (with `MEDIA_WORKER_URL` and `MEDIA_WORKER_SECRET`) and the tab shows a native downloader (Quick Download, Clip, History) backed by the shared
+Set `MEDIA_DOWNLOADER=opengrab` (with `MEDIA_WORKER_SECRET`; the worker's address comes from the Supabase `service_endpoints` registry, not an env var) and the tab shows a native downloader (Quick Download, Clip, History) backed by the shared
 `opengrab-worker` instead of the vendored iframe above. The routes are `app/api/media-download/*` (Clerk session, per-user rate limits, a fixed allow-list of calls); the worker is only ever
 called server to server. With the variable unset nothing changes. See `docs/features/studio/media-downloader-opengrab.md`.

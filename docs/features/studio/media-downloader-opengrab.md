@@ -8,6 +8,7 @@ route: Studio > Smartvid Downloader (Media Hub tab), when MEDIA_DOWNLOADER=openg
 code:
   - app/api/media-download/[[...path]]/route.ts
   - lib/mediaDownload/adapter.mjs
+  - lib/mediaDownload/endpoint.mjs
   - src/apps/media-hub/MediaHub.jsx
   - src/apps/media-hub/MediaDownloader.jsx
   - src/apps/media-hub/mediaDownloadClient.js
@@ -24,7 +25,7 @@ The Smartvid Downloader tab (Media Hub). It replaces the embedded downloader onl
 
 ## Depends on
 - The shared worker `services/opengrab-worker` in remix-new-editor (OpenGrab behind a gateway, on Beam), called server to server only.
-- Env on the Next.js server: `MEDIA_DOWNLOADER=opengrab`, `MEDIA_WORKER_URL`, `MEDIA_WORKER_SECRET` (this app's secret, the worker's `WORKER_APP_SECRETS` entry for `ohb`), optional `MEDIA_APP_ID` (default `ohb`).
+- Env on the Next.js server: `MEDIA_DOWNLOADER=opengrab`, `MEDIA_WORKER_SECRET` (this app's secret, the worker's `WORKER_APP_SECRETS` entry for `ohb`), optional `MEDIA_APP_ID` (default `ohb`). The worker's address is not an env var: Beam changes it on every deploy, so the deploy script registers it in `public.service_endpoints` and the route looks it up (cached, re-looked-up after a connection failure). `MEDIA_WORKER_URL` only pins an address, for example a local worker.
 - Clerk for the signed-in user (the user id is what keeps downloads private); `studio/src/lib/assetStore.js` for "Add to Library".
 - The worker stores finished files in a private Supabase bucket and hands out short-lived signed links.
 

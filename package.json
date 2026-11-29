@@ -19,7 +19,7 @@
     "build:help-index": "tsx scripts/build-help-index.ts",
     "generate:niche-demos": "tsx scripts/generate-niche-demos.ts",
     "test:vfx": "vitest run tests/vfx-service.vitest.test.js tests/vfx-validation.vitest.test.js",
-    "test:media-download": "node --test lib/mediaDownload/adapter.nodetest.mjs && vitest run tests/media-download-route.vitest.test.ts tests/media-download-ui.vitest.test.tsx",
+    "test:media-download": "node --test lib/mediaDownload/adapter.nodetest.mjs lib/mediaDownload/endpoint.nodetest.mjs && vitest run tests/media-download-route.vitest.test.ts tests/media-download-ui.vitest.test.tsx",
     "test:smartvid-gate": "node --test lib/smartvid/gate.nodetest.mjs apps/smartvid/apps/desktop/host/access-token.nodetest.mjs apps/smartvid/apps/desktop/host/media-access.nodetest.mjs apps/smartvid/apps/desktop/host/net-fetch.nodetest.mjs apps/smartvid/apps/desktop/host/export-path.nodetest.mjs apps/smartvid/apps/desktop/host/ipc-binary.nodetest.mjs apps/smartvid/apps/desktop/host/pdf-export.nodetest.mjs apps/smartvid/apps/desktop/host/hub-routing.nodetest.mjs lib/smartvid/middleware-matcher.nodetest.mjs",
     "smartvid:install": "cd apps/smartvid && npm run install:smartvid",
     "smartvid:setup": "cd apps/smartvid && npm run setup",

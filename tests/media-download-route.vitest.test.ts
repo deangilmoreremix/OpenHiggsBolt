@@ -104,6 +104,23 @@ describe('requests', () => {
   })
 })
 
+describe('worker address from the registry', () => {
+  const REGISTERED = 'https://bbbb1111-2222-3333-4444-555566667777-8000.app.beam.cloud'
+  it('uses the registered address when none is pinned', async () => {
+    vi.stubEnv('MEDIA_WORKER_URL', '')
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://x.supabase.co')
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'anon')
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: any) => {
+      if (String(url).includes('/rest/v1/service_endpoints')) return new Response(JSON.stringify([{ url: REGISTERED }]), { status: 200 })
+      workerCalls.push({ url, init })
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    }))
+    const { GET } = await load()
+    expect((await GET(req('/jobs'), ctx(['jobs']))).status).toBe(200)
+    expect(workerCalls[0].url).toBe(`${REGISTERED}/v1/jobs?limit=50`)
+  })
+})
+
 describe('worker responses and limits', () => {
   it('passes worker status and stable codes through, and hides crashes', async () => {
     const { POST, GET } = await load()
