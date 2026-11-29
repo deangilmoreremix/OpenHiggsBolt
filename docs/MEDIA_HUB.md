@@ -67,3 +67,9 @@ real video sites, Docker.
 Upstream's layout and components are unchanged; only its design tokens are re-coloured with this app's palette (cyan #22d3ee on dark, #0e7490 on light), in **both** a light and a dark mode, and its buttons are outlined like the rest of this app's studios
 (`host-theme.css`, the button patches and the title-bar toggle `host-theme-toggle.tsx`, all listed in `apps/smartvid/UPSTREAM.md`). Modes follow upstream's own *Settings → Theme* (Light / Dark / System), and Smartvid Downloader's own title bar has a button that cycles Light → Dark → System (top right, next to the page's actions; it saves the same `theme` setting, which is shared by everyone using the same library). Default: dark. The host pages (Smartvid Downloader tab) carry no theme controls of their own.
 Screenshots: `docs/media-hub-screenshots/theme-{dark,light}-{home,transcript,settings}.png`. Regenerate the vendored copy with: `HOST_THEME=1 PRIMARY='#22d3ee' PRIMARY_SOFT='rgb(34 211 238 / 0.12)' PRIMARY_LIGHT='#0e7490' PRIMARY_SOFT_LIGHT='rgb(14 116 144 / 0.10)' python3 vendor.py apps/smartvid`
+
+
+## OpenGrab downloader (optional, replaces the iframe when enabled)
+Set `MEDIA_DOWNLOADER=opengrab` (with `MEDIA_WORKER_URL` and `MEDIA_WORKER_SECRET`) and the tab shows a native downloader (Quick Download, Clip, History) backed by the shared
+`opengrab-worker` instead of the vendored iframe above. The routes are `app/api/media-download/*` (Clerk session, per-user rate limits, a fixed allow-list of calls); the worker is only ever
+called server to server. With the variable unset nothing changes. See `docs/features/studio/media-downloader-opengrab.md`.
