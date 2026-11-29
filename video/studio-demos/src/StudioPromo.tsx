@@ -41,7 +41,7 @@ type Seg = { start: number; end: number; rate: number; f0: number; f1: number };
 const LEAD = 0.7; // seconds shown before an action
 const TAIL = 1.0; // seconds shown after it
 
-export function buildSegments(meta: StudioMeta, fps: number): { segs: Seg[]; total: number } {
+export function buildSegments(meta: StudioMeta, fps: number, liveRate = 1): { segs: Seg[]; total: number } {
   const end = (meta.resultAt ?? meta.videoSec) + 2.2;
   const t0 = meta.startAt ?? 0;
   const wins: [number, number][] = [[t0, t0 + 1.4]];
@@ -61,7 +61,7 @@ export function buildSegments(meta: StudioMeta, fps: number): { segs: Seg[]; tot
       const gap = w[0] - gapStart;
       if (gap > 0.05) raw.push({ start: gapStart, end: w[0], rate: gap <= 1.2 ? 1 : clamp(gap / 0.9, 1, 12) });
     }
-    raw.push({ start: w[0], end: w[1], rate: 1 });
+    raw.push({ start: w[0], end: w[1], rate: w[1] - w[0] > 2.5 ? liveRate : 1 });
   });
   const segs: Seg[] = [];
   let f = 0;
@@ -81,8 +81,18 @@ export const mapT = (segs: Seg[], t: number): number => {
   return segs[segs.length - 1].f1;
 };
 
+// Keep the action shot to ~40s: if the real flow is longer, play the live stretches a bit faster.
+const MAX_ACTION = 40 * 30;
+export function plan(meta: StudioMeta, fps: number) {
+  for (const r of [1, 1.35, 1.7, 2.1]) {
+    const p = buildSegments(meta, fps, r);
+    if (p.total <= MAX_ACTION) return p;
+  }
+  return buildSegments(meta, fps, 2.6);
+}
+
 export const promoDuration = (meta: StudioMeta, fps: number) =>
-  OPEN_D + buildSegments(meta, fps).total + RESULT_D + OUTRO_D;
+  OPEN_D + plan(meta, fps).total + RESULT_D + OUTRO_D;
 
 // ─────────────────────────────── 1. OPEN ───────────────────────────────
 const CARD_W = 1920;
@@ -424,7 +434,7 @@ const sfx = (file: string, from: number, volume = 0.6) => (
 
 export const StudioPromo: React.FC<PromoProps> = ({ meta, bgm }) => {
   const fps = T.fps;
-  const { segs, total } = React.useMemo(() => buildSegments(meta, fps), [meta, fps]);
+  const { segs, total } = React.useMemo(() => plan(meta, fps), [meta, fps]);
   const a0 = OPEN_D;
   const r0 = a0 + total;
   const o0 = r0 + RESULT_D;
