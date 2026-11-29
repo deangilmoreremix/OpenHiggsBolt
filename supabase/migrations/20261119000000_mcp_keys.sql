@@ -10,7 +10,7 @@
 -- service role (Next route handlers) can read or write this table.
 -- ===========================================================================
 
-create table if not exists public.mcp_keys (
+create table if not exists public.ohb_mcp_keys (
   id uuid primary key default gen_random_uuid(),
   clerk_user_id text not null,
   label text not null default 'MCP key',
@@ -21,7 +21,7 @@ create table if not exists public.mcp_keys (
   revoked_at timestamptz
 );
 
-create index if not exists mcp_keys_user_idx on public.mcp_keys (clerk_user_id) where revoked_at is null;
+create index if not exists ohb_mcp_keys_user_idx on public.ohb_mcp_keys (clerk_user_id) where revoked_at is null;
 
-alter table public.mcp_keys enable row level security;
-revoke all on table public.mcp_keys from anon, authenticated;
+alter table public.ohb_mcp_keys enable row level security;
+revoke all on table public.ohb_mcp_keys from anon, authenticated;

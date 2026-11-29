@@ -4,7 +4,7 @@
 -- Service role only: RLS on, no client grants.
 -- ===========================================================================
 
-alter table public.mcp_keys add column if not exists expires_at timestamptz;
+alter table public.ohb_mcp_keys add column if not exists expires_at timestamptz;
 
 create table if not exists public.mcp_rate_window (
   key_id uuid not null,

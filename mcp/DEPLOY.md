@@ -3,18 +3,18 @@
 Nothing here has been run against a real deployment yet. This is the checklist for doing that once, and for reading the result.
 
 ## 1. Database
-Apply `supabase/migrations/20261119000000_mcp_keys.sql` to the Supabase project the app uses. It creates `public.mcp_keys` (hash only, no secrets) with row-level security on and no client grants. MCP keys use the generation key each user already saved in Settings (`app_users.muapi_key`, encrypted by `src/lib/muapiKeyCrypto.ts`), so there is no new secret to set.
+Apply `supabase/migrations/20261119000000_mcp_keys.sql` to the Supabase project the app uses. It creates `public.ohb_mcp_keys` (hash only, no secrets) with row-level security on and no client grants. MCP keys use the generation key each user already saved in Settings (`app_users.muapi_key`, encrypted by `src/lib/muapiKeyCrypto.ts`), so there is no new secret to set.
 
 Also apply, in this order:
 - `supabase/migrations/20261123000000_mcp_governor.sql`: per-key daily counters and the audit log (`mcp_usage_daily`, `mcp_audit`).
 - `supabase/migrations/20261123010000_mcp_bridge.sql`: the live-tab bridge (`mcp_bridge_sessions`, `mcp_bridge_commands`). Commands expire after 60 seconds and hold no secrets.
 
-- `supabase/migrations/20261124000000_mcp_rate_expiry.sql`: `mcp_keys.expires_at` (optional key expiry) and `public.mcp_rate_window` with the `mcp_rate_hit` function (the per-key request limit). **Apply this before deploying this version**: the key list now reads `expires_at`, so it fails on a database without the column. Without the rate function the limiter quietly falls back to a per-instance counter.
+- `supabase/migrations/20261124000000_mcp_rate_expiry.sql`: `ohb_mcp_keys.expires_at` (optional key expiry) and `public.mcp_rate_window` with the `mcp_rate_hit` function (the per-key request limit). **Apply this before deploying this version**: the key list now reads `expires_at`, so it fails on a database without the column. Without the rate function the limiter quietly falls back to a per-instance counter.
 - `supabase/migrations/20261124010000_brand_studio_brands.sql`: `public.brand_studio_brands`, the durable owner-scoped home for Brand Studio brands (`/api/brands`, `/api/brand`). **Apply this before deploying this version**: without the table those routes fail when Supabase is configured. Nothing is migrated: brands that only existed in the old in-memory store are gone.
 
 All of these have row-level security on and no client grants (service role only).
 
-Check: `select count(*) from public.mcp_keys;` works with the service role and fails for the `anon` role. Do the same for the other tables.
+Check: `select count(*) from public.ohb_mcp_keys;` works with the service role and fails for the `anon` role. Do the same for the other tables.
 
 ## 2. Environment
 Nothing new is required. These must already be set for the app (they are read by the new routes):
@@ -82,9 +82,9 @@ Tab tools work only while the tab is open, signed in and switched on, and reset 
 The smoke run covers read-only tools and the confirm checks. Tools that create, publish or delete (`video_pages_*`, `social_publish`, `assets_library_delete`, `history_delete_media`, `workflow_*`) change or send real data: run them once by hand with `confirm: true` against a throwaway page or workflow.
 
 ## Rollback
-1. Revoke keys: `update public.mcp_keys set revoked_at = now() where revoked_at is null;` (the gateway then answers 401 to everything).
+1. Revoke keys: `update public.ohb_mcp_keys set revoked_at = now() where revoked_at is null;` (the gateway then answers 401 to everything).
 2. Switch tab control off: `update public.mcp_bridge_sessions set closed_at = now() where closed_at is null;`.
-3. Remove completely: `drop table public.mcp_keys, public.mcp_usage_daily, public.mcp_audit, public.mcp_bridge_commands, public.mcp_bridge_sessions, public.mcp_rate_window;` (and `drop function public.mcp_rate_hit(uuid, timestamptz);`; `public.brand_studio_brands` holds app data and is not part of the MCP, so keep it), and delete `app/api/mcp`, `app/api/mcp-keys`, `app/api/mcp-gateway`, `app/api/mcp-bridge`, `lib/mcpKeys.js`, `lib/mcpGateway.js`, `lib/mcpHttp.js`.
+3. Remove completely: `drop table public.ohb_mcp_keys, public.mcp_usage_daily, public.mcp_audit, public.mcp_bridge_commands, public.mcp_bridge_sessions, public.mcp_rate_window;` (and `drop function public.mcp_rate_hit(uuid, timestamptz);`; `public.brand_studio_brands` holds app data and is not part of the MCP, so keep it), and delete `app/api/mcp`, `app/api/mcp-keys`, `app/api/mcp-gateway`, `app/api/mcp-bridge`, `lib/mcpKeys.js`, `lib/mcpGateway.js`, `lib/mcpHttp.js`.
 
 ## What a pass does and does not show
 A ✔ means the tool returned a finished result for one cheap input through the real gateway. It does not mean every model of that kind works, that a recipe's output is good, or that the 9 recipes listed in `tests/mcp/skills-parity.test.js` (registry data problems) run.
