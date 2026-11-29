@@ -192,6 +192,32 @@ export default function HeroSection() {
           <p className="mt-2 text-white/60">
             Turn what&apos;s already getting attention into branded campaigns built around the actual business you&apos;re promoting.
           </p>
+          <figure className="mt-5">
+            <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+              <video
+                className="block aspect-video w-full motion-reduce:hidden"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                poster="/landing/before-after-personalize-poster.jpg"
+                aria-label="A slider compares a generic viral coffee ad with the same ad personalized with a coffee shop's logo, colours, offer and location"
+              >
+                <source src="/landing/before-after-personalize.mp4" type="video/mp4" />
+              </video>
+              <Image
+                className="hidden aspect-video w-full motion-reduce:block"
+                src="/landing/before-after-personalize-poster.jpg"
+                width={1280}
+                height={720}
+                alt="A generic viral coffee ad beside the same ad personalized with a coffee shop's logo, colours, offer and location"
+              />
+            </div>
+            <figcaption className="mt-2 text-xs text-white/40">
+              Example: a viral ad template personalized for a sample coffee shop.
+            </figcaption>
+          </figure>
           <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Magnetic className="w-full sm:w-auto">
               <Link
