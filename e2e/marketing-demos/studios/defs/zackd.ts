@@ -11,10 +11,19 @@ const def: DemoStudio = {
     { do: 'dialogs' },
     { do: 'click', target: { role: 'button', name: /try the demo project/i }, pause: 1800 },
     { do: 'click', target: { role: 'button', name: /render final cut/i }, pause: 1500 },
-    { do: 'wait', ms: 15000 },
+    { do: 'wait', ms: 75000 },
   ],
   done: null,
   expectVisible: [/download video/i],
   holdMs: 5000,
+  setup: async (page) => {
+    // Bring the finished cut into view as soon as the in-browser render completes.
+    await page.addInitScript(() => {
+      const t = setInterval(() => {
+        const el = document.getElementById('z-final');
+        if (el) { clearInterval(t); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 800); }
+      }, 500);
+    });
+  },
 };
 export default def;

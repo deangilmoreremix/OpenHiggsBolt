@@ -47,10 +47,11 @@ const study: DemoStudio = {
   },
   steps: [
     { do: 'wait', ms: 1800 },
-    { do: 'click', target: { role: 'button', name: /^my agents$/i }, pause: 1800 },
-    { do: 'click', target: { role: 'button', name: /^my chats$/i }, pause: 1200 },
+    { do: 'click', target: { role: 'button', name: /^my chats$/i }, pause: 2200 },
+    { do: 'click', target: { role: 'button', name: /^my agents$/i }, pause: 2200 },
+    { do: 'click', target: { role: 'button', name: /^templates$/i }, pause: 1500 },
   ],
   done: null,
-  expectVisible: [/15s script for a diamond ring ad/i],
+  expectVisible: [/ad script writer/i, /brand voice coach/i],
 };
 export default study;

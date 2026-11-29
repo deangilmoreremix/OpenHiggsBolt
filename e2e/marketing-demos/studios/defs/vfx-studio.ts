@@ -18,7 +18,9 @@ const studio: DemoStudio = {
     { do: 'click', target: { selector: '[data-vfx-generate]' }, pause: 1500 },
     { do: 'wait', ms: 7500 },
   ],
-  done: /your video is ready/i,
+  // VFX uses /api/vfx/*, not the MuAPI proxy, so the generic done/muapi check does not apply.
+  done: null,
+  expectVisible: [/your video is ready/i],
   holdMs: 5000,
   setup: async (page) => {
     let polls = 0;
