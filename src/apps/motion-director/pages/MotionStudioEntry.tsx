@@ -6,13 +6,14 @@ import { motionTemplateVariants, resolveMotionTemplate } from '@/data/motionReci
 import { ArrowRightLeft, BarChart3, Camera, Check, Hand, Layers, LogIn, Music, Palette, Sparkle, Sparkles, Type as TypeIcon } from 'lucide-react';
 import { semantic, appWrapper } from '@/shared/styles/designTokens';
 import { useT } from '../i18n';
+import { confirmLeaveWhileRendering } from '../webRenderer';
 import { useStore } from '../store';
 import { projectToSession } from '../lib/sessionAdapter';
 import { useDemoPersonalize } from '@/shared/personalization/DemoPersonalizeProvider';
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider';
 import type { AspectRatio } from '../projectContract';
 import { usePersonalizationPerson } from '../personalizationAdapter';
-import { prepareMedia, type MediaAttachment } from '../lib/mediaUpload';
+import { applyLastingUrls, prepareMedia, type MediaAttachment } from '../lib/mediaUpload';
 import {
   AttachButton,
   HomeHero,
@@ -30,6 +31,7 @@ import {
 } from '@/apps/design-agent/ui';
 import { RecipePreview } from '../components/RecipePreview';
 import { drawsSampleScreen, isProductTextureShot } from '../lib/productShots';
+import { personalizableLabel } from '../lib/recipeContract';
 import { isSlowToExport } from '../lib/exportCost';
 import { FilmDirectorChat } from '../components/FilmDirectorChat';
 import { useFilmDirector } from '../components/useFilmDirector';
@@ -174,7 +176,7 @@ export default function MotionStudioEntry() {
   const t = useT();
   const navigate = useNavigate();
   const location = useLocation();
-  const { requireEntitlement } = useSmartVideoAccess();
+  const { requireEntitlement, accessState } = useSmartVideoAccess();
   // The Personalization context exposes clients + an asset library (not a singular "person").
   // We use the dedicated adapter to derive a typed PersonalizationPerson payload
   // for the entry — this keeps the mapping logic in one place and keeps this
@@ -201,7 +203,9 @@ export default function MotionStudioEntry() {
   const fileRef = useRef<HTMLInputElement>(null);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const placeholder = useTypingPlaceholder(PLACEHOLDERS, Boolean(description));
-  const hasSeenEntry = typeof window !== 'undefined' && !!window.localStorage.getItem('motion-director:entry-seen-v1');
+  // The removed Motion Studio's flag counts too: its saved project opens here (see store.ts).
+  const hasSeenEntry = typeof window !== 'undefined' &&
+    !!(window.localStorage.getItem('motion-director:entry-seen-v1') || window.localStorage.getItem('motion-studio:entry-seen-v1'));
   const hasCurrentProject = hasSeenEntry && project.tracks.some((track) => track.clips.length > 0);
 
   const searchResults = useMemo(() => {
@@ -231,6 +235,8 @@ export default function MotionStudioEntry() {
   }, [activeClient]);
 
   const director = useFilmDirector({
+    // A stored run is offered only to the account that made it (once the account is known).
+    ownerId: accessState?.clerkUserId || undefined,
     settings: () => ({
       aspectRatio,
       durationSec: DEFAULT_DURATION_SEC,
@@ -241,7 +247,7 @@ export default function MotionStudioEntry() {
       pickedRecipes: selectedRecipes.map((id) => TEMPLATE_BY_ID[id]).filter(Boolean),
     }),
   });
-  const conversing = director.messages.length > 0;
+  const conversing = director.messages.length > 0 || Boolean(director.resumeOffer);
   /** Keep the newest message / storyboard / film in view. */
   const chatRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -300,8 +306,10 @@ export default function MotionStudioEntry() {
 
   /** Hand the finished film to the Motion Workbench (tracks, inspector, library, export). */
   const editInWorkbench = () => {
-    if (!director.film) return;
+    if (!director.film || !confirmLeaveWhileRendering(t('export.leaveConfirm'))) return;
     setProject(director.film.project);
+    // Files that finished storing after the film was built: the workbench copy gets their lasting addresses.
+    applyLastingUrls();
     // One session per film, carrying this chat, so the workbench agent continues the same conversation and the film is listed under Recent.
     const session = projectToSession(director.film.project, director.film.project.name || 'Untitled film', description.trim() || undefined);
     session.messages = director.messages.map((m) => ({ role: m.role, content: m.content, ts: m.ts }));
@@ -320,6 +328,7 @@ export default function MotionStudioEntry() {
   };
 
   const openSession = (id: string) => {
+    if (!confirmLeaveWhileRendering(t('export.leaveConfirm'))) return;
     applySession(id);
     try {
       window.localStorage.setItem('motion-director:entry-seen-v1', '1');
@@ -343,7 +352,7 @@ export default function MotionStudioEntry() {
       key={tpl.id}
       label={motionTemplateTitle(tpl)}
       meta={tpl.nameEn}
-      description={[description, isProductTextureShot(tpl.componentName) ? 'Shows your site\'s pages' : drawsSampleScreen(tpl) ? 'Draws a sample screen; your site appears beside it' : '', isSlowToExport(tpl.componentName) ? 'Slow to export' : ''].filter(Boolean).join(' · ')}
+      description={[description, personalizableLabel(tpl.componentName), isProductTextureShot(tpl.componentName) ? 'Shows your site\'s pages' : drawsSampleScreen(tpl) ? 'Draws a sample screen; your site appears beside it' : '', isSlowToExport(tpl.componentName) ? 'Slow to export' : ''].filter(Boolean).join(' · ')}
       selected={selectedRecipes.includes(tpl.id)}
       onSelect={() => pickRecipe(tpl.id)}
       media={<RecipePreview recipe={tpl} playing={playingRecipe === tpl.id} />}

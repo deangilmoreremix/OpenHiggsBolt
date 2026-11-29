@@ -2,6 +2,8 @@ export const ENTITLEMENTS = {
   SMARTVIDEO_GO: 'smartvideo_go',
   SMARTVIDEO_AI: 'smartvideo_ai',
   SMARTVIDEO_VIRAL: 'smartvideo_viral',
+  /** Key the GO-Viral purchase is recorded under in user_entitlements. */
+  GO_VIRAL_AI: 'go_viral_ai',
   FOUNDERS: 'founders',
 } as const;
 
@@ -18,6 +20,7 @@ export interface UserEntitlements {
   smartvideo_go: boolean;
   smartvideo_ai?: boolean;
   smartvideo_viral?: boolean;
+  go_viral_ai?: boolean;
   founders?: boolean;
 }
 
@@ -62,42 +65,27 @@ export function isQualifyingStatus(status?: string | null): boolean {
 }
 
 /**
- * Statuses that take access away from a row. Only an explicit 'revoked'
- * does: production holds paying buyers whose rows read 'inactive', and
- * Stripe/refund paths write 'inactive'/'expired' without meaning removal.
+ * Base SmartVideo GO access: every app except the two paid ones (GO-Viral
+ * studio and the reseller apps). Every signed-in Clerk user has it — no
+ * purchase and no particular entitlement status is required, so there is no
+ * preview mode for these apps.
  */
-export const ACCESS_REMOVED_STATUSES: readonly string[] = ['revoked'];
-
-/**
- * Base SmartVideo GO access. Access is granted by the owner only: a user
- * needs a user_entitlements row holding smartvideo_go, smartvideo_ai or
- * founders. Signing in alone grants nothing — the sign-up page is public.
- * A row marked 'revoked' never qualifies.
- */
-export function hasSmartVideoGo(
-  entitlements: Partial<UserEntitlements> | null | undefined,
-  status?: string | null
-): boolean {
-  if (typeof status === 'string' && ACCESS_REMOVED_STATUSES.includes(status)) {
-    return false;
-  }
-  return (
-    entitlements?.smartvideo_go === true ||
-    entitlements?.smartvideo_ai === true ||
-    entitlements?.founders === true
-  );
+export function hasSmartVideoGo(_entitlements?: UserEntitlements, _status?: string): boolean {
+  return true;
 }
 
 /**
- * go-ai-viral requires a paid smartvideo_viral entitlement with a qualifying
- * status. Not granted by default.
+ * GO-Viral studio is one of the two gated apps. It needs a paid GO-Viral
+ * entitlement with a qualifying status. Purchases are recorded as
+ * `go_viral_ai`; `smartvideo_viral` and `founders` also grant it.
  */
 export function hasSmartVideoViral(entitlements: UserEntitlements, status?: string): boolean {
   if (!isQualifyingStatus(status)) return false;
-  // `go_viral_ai` is a legacy key set by hand on some rows; treat it as the
-  // same grant.
-  const legacy = (entitlements as unknown as Record<string, unknown>)?.go_viral_ai === true;
-  return entitlements.smartvideo_viral === true || entitlements.founders === true || legacy;
+  return (
+    entitlements.go_viral_ai === true ||
+    entitlements.smartvideo_viral === true ||
+    entitlements.founders === true
+  );
 }
 
 export interface AccessState {

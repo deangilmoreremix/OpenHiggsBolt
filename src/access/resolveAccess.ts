@@ -91,14 +91,6 @@ async function adoptEmailOnlyPlaceholder(userId: string): Promise<{ clerk_user_i
   return null;
 }
 
-/** The entitlement store could not be read, so access is unknown. */
-export class AccessLookupError extends Error {
-  constructor(message: string) {
-    super(`Entitlement lookup failed: ${message}`);
-    this.name = 'AccessLookupError';
-  }
-}
-
 export async function resolveSmartVideoAccess(): Promise<AccessResult> {
   const { userId } = await auth();
 
@@ -107,33 +99,21 @@ export async function resolveSmartVideoAccess(): Promise<AccessResult> {
   }
 
   const supabase = getSupabaseAdmin();
-  let { data, error: lookupError } = await supabase
+  let { data } = await supabase
     .from('user_entitlements')
     .select('*')
     .eq('clerk_user_id', userId)
     .maybeSingle();
-  if (lookupError) {
-    console.error('[resolveSmartVideoAccess] lookup failed:', lookupError.message);
-    data = null;
-  }
 
   // Super user bypass: deanvideoremix.io@gmail.com gets full access to
   // everything (SmartVideo GO + go-ai-viral + reseller).
   const verifiedEmails = await getVerifiedEmailsForUser(userId);
   const isSuperUser = verifiedEmails.some((email) => isSuperUserEmail(email));
 
-  // Database slow or down: we cannot tell whether this user was granted
-  // access. Fail the request (the browser keeps the user's last confirmed
-  // access) rather than guessing either way. The super user is known from
-  // Clerk alone and still resolves.
-  if (lookupError && !isSuperUser) {
-    throw new AccessLookupError(lookupError.message);
-  }
-
   // Auto-adopt an email-only placeholder row if one exists for this user's
   // verified email. Paid buyers who purchased before signing into Clerk are
   // otherwise misclassified as unpaid/demo users.
-  if (!data && !lookupError) {
+  if (!data) {
     const adopted = await adoptEmailOnlyPlaceholder(userId);
     if (adopted) {
       data = adopted as any;
@@ -141,18 +121,15 @@ export async function resolveSmartVideoAccess(): Promise<AccessResult> {
   }
 
   const entitlements = (data?.entitlements || {}) as UserEntitlements;
-  // The row's real status (undefined when there is no row), not the
-  // 'inactive' display placeholder.
-  const rowStatus: string | undefined = data?.status || undefined;
-  const status = rowStatus || 'inactive';
+  const status = data?.status || 'inactive';
   const email = data?.email || '';
 
-  // Base access needs an owner-granted row (see hasSmartVideoGo); signing in
-  // alone grants nothing because the sign-up page is public.
-  const baseAccess = isSuperUser || hasSmartVideoGo(entitlements, rowStatus);
+  // Every signed-in Clerk user gets base SmartVideo GO access by default.
+  // A purchased row only needs to confirm it; it is never required.
+  const baseAccess = isSuperUser || hasSmartVideoGo(entitlements, data?.status);
 
-  // go-ai-viral requires a paid smartvideo_viral entitlement (or super user).
-  const viralAccess = isSuperUser || hasSmartVideoViral(entitlements, rowStatus);
+  // GO-Viral requires a paid go_viral_ai / smartvideo_viral entitlement (or super user).
+  const viralAccess = isSuperUser || hasSmartVideoViral(entitlements, data?.status);
 
   const hasAccess = baseAccess;
 
@@ -173,15 +150,11 @@ export async function resolveSmartVideoAccess(): Promise<AccessResult> {
 
 export async function resolveSmartVideoAccessForUser(clerkUserId: string): Promise<AccessState | null> {
   const supabase = getSupabaseAdmin();
-  let { data, error: lookupError } = await supabase
+  let { data } = await supabase
     .from('user_entitlements')
     .select('*')
     .eq('clerk_user_id', clerkUserId)
     .maybeSingle();
-  if (lookupError) {
-    console.error('[resolveSmartVideoAccessForUser] lookup failed:', lookupError.message);
-    data = null;
-  }
 
   // Super user bypass via Clerk-verified email.
   const verifiedEmails = await getVerifiedEmailsForUser(clerkUserId);
@@ -189,7 +162,7 @@ export async function resolveSmartVideoAccessForUser(clerkUserId: string): Promi
 
   // Auto-adopt an email-only placeholder row if one exists for this user's
   // verified email.
-  if (!data && !lookupError) {
+  if (!data) {
     const adopted = await adoptEmailOnlyPlaceholder(clerkUserId);
     if (adopted) {
       data = adopted as any;
@@ -197,15 +170,12 @@ export async function resolveSmartVideoAccessForUser(clerkUserId: string): Promi
   }
 
   const entitlements = (data?.entitlements || {}) as UserEntitlements;
-  // The row's real status (undefined when there is no row), not the
-  // 'inactive' display placeholder.
-  const rowStatus: string | undefined = data?.status || undefined;
-  const status = rowStatus || 'inactive';
+  const status = data?.status || 'inactive';
   const email = data?.email || '';
 
-  // Base access needs an owner-granted row (see hasSmartVideoGo).
-  const baseAccess = isSuperUser || hasSmartVideoGo(entitlements, rowStatus);
-  const viralAccess = isSuperUser || hasSmartVideoViral(entitlements, rowStatus);
+  // Every signed-in Clerk user gets base SmartVideo GO access by default.
+  const baseAccess = isSuperUser || hasSmartVideoGo(entitlements, data?.status);
+  const viralAccess = isSuperUser || hasSmartVideoViral(entitlements, data?.status);
 
   return {
     clerkUserId,

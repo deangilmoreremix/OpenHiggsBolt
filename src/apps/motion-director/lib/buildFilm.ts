@@ -14,10 +14,13 @@ import { CARD_FPS, type CardDef } from '../cards/types';
 import type { AspectRatio } from '../projectContract';
 import { t } from '../i18n';
 import type { BrandInput } from '../demosrc/_fixtures/Brand';
-import { uid, type ClipData, type ProjectData } from '../types';
+import { uid, type ClipData, type ProjectData, type TrackData } from '../types';
 import { motionCardId, resolveMotionTemplate } from '@/data/motionRecipeCatalog';
 import { isProductTextureShot } from './productShots';
 import { BRAND_SCENES, isBrandScene, type DirectorPlan, type SceneTransition } from './directorPlan';
+import { seamFrames, type SeamKind } from './seams';
+import { SHOT_FACTS } from '../demosrc/_generated/shotFacts';
+import { luma } from './palette';
 
 export interface FilmCapture {
   /** Captured page URLs (1920 CSS px wide, 2x). */
@@ -31,6 +34,14 @@ export interface FilmCapture {
   /** Where the page's sections start (CSS px from the top of `screens[0]`) and its height; the insets show them one by one. */
   sections?: number[];
   pageH?: number;
+  /** The exact crop of each captured card (crop i is the picture of layout card i), kept apart from the film's mixed picture list. */
+  cardCrops?: string[];
+  /** The page with its cards hidden. */
+  emptyPlate?: string | null;
+  /** The customer's page geometry in the sample layout's shape (lib/customerLayout); only set when the page had enough real cards. */
+  liveLayout?: unknown;
+  /** The structured document DocumentTypewriterReveal types out (lib/documentContent), from the site's words or the person's text. */
+  document?: unknown;
   /** Section headings, best effort in page order, used as the inset labels. */
   sectionNames?: string[];
   /** The site's menu entries and calls to action: the nodes of the hub and the closing line. */
@@ -38,6 +49,8 @@ export interface FilmCapture {
   ctas?: string[];
   /** The site's address as typed (host and path). */
   address?: string;
+  /** The pictures chosen for each scene (lib/assignPictures), by scene index; when present they replace the rotation. */
+  scenes?: Array<{ screens: string[]; crops: string[] } | undefined>;
 }
 
 /** A video the user attached; it plays as its own scene before the closing card. */
@@ -59,13 +72,60 @@ export interface FilmMusic {
 }
 
 const FPS = 30;
-const FLASH_FRAMES = 10;
-/** Length of each seam card in frames; the cut sits in its middle. */
-const SEAM_FRAMES: Partial<Record<SceneTransition, number>> = { wipe: 16, barn: 16, dip: 14, whip: 12, ink: 18, leak: 20, portal: 20, iris: 18, line: 14, glitch: 10 };
-const WIPE_DIRS = ['right', 'left', 'up', 'down'] as const;
+/** Recipes that read the page's geometry (their layout comes from the capture, not the sample site). Grows as each is repaired and proven. */
+/** Recipes whose geometry was retargeted onto a customer's page, and the part of the layout each one reads. */
+export const LAYOUT_NEEDS: Readonly<Record<string, 'projects.cards' | 'detail.rows' | 'papers.cards5'>> = {
+  SpotlightHeroCard: 'projects.cards',
+  DeckDealFlyin: 'projects.cards',
+  RowEmbed: 'detail.rows',
+  CrashZoomReal: 'projects.cards',
+  CrashImpactReal: 'projects.cards',
+  MultiplaneReal: 'projects.cards',
+  TypeAndFilter: 'projects.cards',
+  FreezeAnnotateReal: 'projects.cards',
+  WhipBrakeReal: 'projects.cards',
+  OutroGroupPhotoLaunch: 'projects.cards',
+  ListStackPress: 'papers.cards5',
+  JumpCutPunchIn: 'projects.cards',
+};
+export const LAYOUT_RECIPES: ReadonlySet<string> = new Set(Object.keys(LAYOUT_NEEDS));
+/**
+ * Recipes that read the page's geometry but are NOT retargeted onto a customer's page, with why. They play as the sample demo
+ * (plus the framed inset of the site) instead of drawing the customer's pictures in the sample's boxes.
+ *  - DocumentTypewriterReveal: its technique is typing out a document's text blocks (headings, list items, two side rails and a list
+ *    of earlier issues). A capture has page rectangles, not that text structure, so the blocks cannot be mapped without inventing them.
+ */
+export const GEOMETRY_UNMAPPED: Readonly<Record<string, string>> = {
+  DocumentTypewriterReveal: 'its document layout (text blocks, side rails, issue list) is not part of a page capture: it is fed a structured document (lib/documentContent) made from the site\'s words or the person\'s text instead, and refused when there is too little text',
+};
+/** The layout is handed to a recipe only when the capture really contains what that recipe reads. */
+const layoutFits = (stem: string, layout: unknown) => {
+  const source = (layout as { source?: { mapped?: string[] } } | undefined)?.source;
+  return !source || Boolean(source.mapped?.includes(LAYOUT_NEEDS[stem])); // no `source` = the sample's own layout
+};
+const SEAM_LABEL: Record<SeamKind, string> = { flash: 'Push-in flash', whip: 'Whip-pan', window: 'Through the window', wipe: 'Wipe', barn: 'Barn door', push: 'Bottom push', iris: 'Iris', ink: 'Ink bleed', portal: 'Portal', line: 'Line carry', dip: 'Dip', leak: 'Light leak', glitch: 'Glitch' };
 /** Sound effects served from public/ (the ShotCraft SFX library: real-object and film-vocabulary sounds only, sound-design S1). */
-const SFX_CUT = 'transition/swoosh-quick';
-const SFX_FLASH = 'impact/impact-transition';
+/**
+ * The sound of a scene change, by the seam's style (sound-design 4.2, anti-machine-gun): each style has two
+ * similar but different samples that alternate, so the film never repeats one whoosh at every cut. None is
+ * one of the library's byte-identical pairs (sound-design 3: swoosh-quick = sweep-fast-small, …).
+ */
+const SEAM_SOUNDS: Record<string, readonly [string, string]> = {
+  cut: ['transition/swoosh-quick', 'transition/air-woosh-quick'],
+  whip: ['transition/whoosh-fast', 'transition/sweep-fast'],
+  window: ['camera/zoom-air-fast', 'transition/air-woosh-deep'],
+  portal: ['camera/zoom-air-fast', 'transition/air-woosh-deep'],
+  iris: ['camera/zoom-air-fast', 'transition/air-woosh-deep'],
+  wipe: ['transition/sweep-short', 'transition/wind-swoosh-short'],
+  barn: ['transition/sweep-short', 'transition/wind-swoosh-short'],
+  line: ['transition/sweep-short', 'transition/wind-swoosh-short'],
+  ink: ['transition/sweep-short', 'transition/wind-swoosh-short'],
+  push: ['transition/transition-tech-slide', 'transition/warp-slide'],
+  dip: ['transition/swoosh-slow', 'light/light-transition-magic'],
+  leak: ['light/light-transition-magic', 'transition/swoosh-slow'],
+  flash: ['impact/impact-transition', 'impact/impact-zoom-quick'],
+  glitch: ['impact/impact-zoom-quick', 'impact/impact-transition'],
+};
 const sfxFile = (name: string) => `motion-studio/sfxlib/${name}.mp3`;
 /**
  * The output's audio runs late by a fixed amount (the encoder's priming), so a sound pinned at its
@@ -92,14 +152,23 @@ export const sfxGain = (name: string): number => {
   return Math.min(5, Math.round(10 ** ((-8 - db) / 20) * 100) / 100);
 };
 
-const pinSfx = (name: string, peakFrame: number, o: { tailMs?: number; volume?: number; label?: string } = {}): ClipData => {
+/** Why a cue exists: the cinematic action it belongs to and the frame that action lands on (sound is tied to motion, never scattered). */
+export interface SoundIntent {
+  action: 'whoosh' | 'impact' | 'riser' | 'sparkle' | 'stamp' | 'type' | 'hit';
+  anchor: 'cut' | 'landing' | 'reveal' | 'finale' | 'title';
+  /** The frame the action lands on (the cue's peak is pinned to it). */
+  frame: number;
+  /** Required: a planned action that must have its sound. Optional: an accent that may be dropped without harm. */
+  need: 'required' | 'optional';
+}
+const pinSfx = (name: string, peakFrame: number, o: { tailMs?: number; volume?: number; label?: string; intent?: Omit<SoundIntent, 'frame'> } = {}): ClipData => {
   const lag = peakLagF(name);
   const raw = peakFrame - lag - OUTPUT_AUDIO_OFFSET_F;
   const start = Math.max(0, Math.round(raw));
   const trim = raw < 0 ? Math.round(-raw) : 0;
   const frames = Math.max(2, Math.ceil(((o.tailMs ?? 700) / 1000) * FPS + (lag - trim)));
   const whole = Math.ceil(((SFX_PEAKS[name]?.durationMs ?? 60_000) / 1000) * FPS) - trim;
-  return clip('audio-clip', start, Math.min(frames, whole), { file: sfxFile(name), volume: Math.round((o.volume ?? 0.6) * sfxGain(name) * 100) / 100 }, { label: o.label, inOffset: trim });
+  return clip('audio-clip', start, Math.min(frames, whole), { file: sfxFile(name), volume: Math.round((o.volume ?? 0.6) * sfxGain(name) * 100) / 100, ...(o.intent ? { intent: { ...o.intent, frame: peakFrame } } : {}) }, { label: o.label, inOffset: trim });
 };
 /** Frame of the closing scene where the impact lands (see BRAND_SOUNDS). */
 const LOGO_IMPACT_F = 12;
@@ -108,7 +177,7 @@ const LOGO_IMPACT_F = 12;
  * (scripts/gen-riser.py, public/motion-studio/sfxlib/riser), pinned by its peak, which is the last
  * moment of the file, to the frame just before the impact lands.
  */
-const riserBuild = (impactFrame: number): ClipData => pinSfx('riser/riser-rise-build', impactFrame - 1, { tailMs: 60, volume: 0.6, label: 'Build' });
+const riserBuild = (impactFrame: number): ClipData => pinSfx('riser/riser-rise-build', impactFrame - 1, { tailMs: 60, volume: 0.6, label: 'Build', intent: { action: 'riser', anchor: 'finale', need: 'required' } });
 /** Sound cues of each brand scene: [file, peak frame after the scene starts, tail after the peak (ms), volume, label]. Typing is a run of single key hits. */
 type Cue = readonly [string, number, number, number, string];
 const BRAND_SOUNDS: Record<string, ReadonlyArray<Cue>> = {
@@ -146,15 +215,13 @@ const clip = (cardId: string, start: number, duration: number, props: Record<str
 });
 
 /**
- * Play a recipe at its tuned speed (the cards: easing, hold budgets and sound pins are the
- * quality). A scene longer than the recipe lets it hold; a slightly shorter one plays it up to
- * 25 % faster; anything shorter is cut.
+ * A recipe plays at its own speed: its tuned timings are the quality (upstream SKILL / every card), so a
+ * scene shorter than the recipe cuts its tail rather than speeding it up. Only the card's own frame rate
+ * is converted.
  */
-const fitSpeed = (card: CardDef, durationFrames: number): number => {
+const fitSpeed = (card: CardDef, _durationFrames: number): number => {
   if (card.timing === 'realtime') return 1;
-  const scale = FPS / (card.sourceFps ?? CARD_FPS);
-  const need = card.durationInFrames / (durationFrames * scale);
-  return Math.round((clamp(need, 1, 1.25) / scale) * 100) / 100;
+  return Math.round(((card.sourceFps ?? CARD_FPS) / FPS) * 100) / 100;
 };
 
 /**
@@ -226,6 +293,20 @@ function withClosingScene(plan: DirectorPlan, opts: { brand?: BrandInput | null;
   return { scenes, seconds };
 }
 
+/**
+ * Scenes of a plan whose recipe cannot be drawn (not in the catalog, or its card is not registered). The build
+ * shows each as a title card instead of dropping it, and callers use this list to say so.
+ */
+export function unresolvedScenes(plan: DirectorPlan): Array<{ index: number; recipeId: string; headline: string }> {
+  const out: Array<{ index: number; recipeId: string; headline: string }> = [];
+  plan.scenes.forEach((scene, index) => {
+    if (scene.kind === 'title' || isBrandScene(scene.recipeId)) return;
+    const template = resolveMotionTemplate(scene.recipeId);
+    if (!template || !CARDS[motionCardId(template)]) out.push({ index, recipeId: scene.recipeId, headline: scene.headline });
+  });
+  return out;
+}
+
 const rotated = <T,>(list: T[], by: number): T[] => (list.length > 1 ? [...list.slice(by % list.length), ...list.slice(0, by % list.length)] : list);
 
 export function planToProject(
@@ -241,6 +322,8 @@ export function planToProject(
     brand?: BrandInput | null;
     /** Scene index -> (template words -> the words to draw), from the director or the site's own words. */
     texts?: Record<number, Record<string, string>>;
+    /** The film's theme (lib/palette): a preset, or the site's own colours ("Your site"). */
+    theme?: { id: string; colors?: Record<string, string> | null } | null;
   },
 ): ProjectData {
   const { width, height } = filmDimensions(opts.aspectRatio);
@@ -265,17 +348,19 @@ const INSET_PAGE_H = 1200;
   let featureZooms = 0;
   const videos = opts.videos ?? [];
   const lastIndex = scenes.length - 1;
-  /** A scene change: whoosh on every cut, impact + white flash on flash cuts, a panel on wipe / barn-door, a dip to the page colour. */
+  /**
+   * A scene change: whoosh on every cut, an impact on flash cuts. The seam itself is built after every shot
+   * is placed (`connectSeams`): both real shots play through it, so here only where and how is recorded.
+   */
+  const seams: Array<{ at: number; kind: SceneTransition; n: number }> = [];
+  const soundTurn: Record<string, number> = {};
   const cut = (kind: SceneTransition, wipeIndex: number) => {
-    const flash = kind === 'flash';
-    const seam = SEAM_FRAMES[kind];
-    if (flash) flashes.push(clip('inkpress-flash-cut', Math.max(0, at - FLASH_FRAMES / 2), FLASH_FRAMES, {}));
-    else if (seam) {
-      const color = kind === 'dip' ? palette.background : kind === 'wipe' || kind === 'ink' || kind === 'portal' || kind === 'line' ? palette.accent : kind === 'leak' ? '#ffb45a' : kind === 'iris' ? palette.background : palette.text;
-      const props = kind === 'wipe' ? { color, dir: WIPE_DIRS[wipeIndex % WIPE_DIRS.length] } : { color };
-      flashes.push(clip(`inkpress-seam-${kind}`, Math.max(0, at - Math.round(seam / 2)), seam, props));
-    }
-    sfx.push(pinSfx(flash ? SFX_FLASH : SFX_CUT, at, { tailMs: flash ? 900 : 500, volume: 0.6, label: flash ? 'Impact' : 'Whoosh' }));
+    const hit = kind === 'flash' || kind === 'glitch';
+    if (kind !== 'cut') seams.push({ at, kind, n: wipeIndex });
+    const pair = SEAM_SOUNDS[kind] ?? SEAM_SOUNDS.cut;
+    const turn = (soundTurn[kind] = (soundTurn[kind] ?? -1) + 1);
+    // A hit (flash/glitch) or a styled seam (whip, wipe, push...) is a planned action with a required sound; a plain cut's whoosh is an optional accent.
+    sfx.push(pinSfx(pair[turn % 2], at, { tailMs: hit ? 900 : 500, volume: 0.6, label: hit ? 'Impact' : 'Whoosh', intent: { action: hit ? 'impact' : 'whoosh', anchor: 'cut', need: kind === 'cut' ? 'optional' : 'required' } }));
   };
   let wipes = 0;
 
@@ -290,8 +375,13 @@ const INSET_PAGE_H = 1200;
       }
     }
     const frames = Math.max(2, Math.round(durations[i] * FPS));
-    if (scene.kind === 'title') {
-      sfx.push(pinSfx('text/typewriter-hit-soft', at + 8, { tailMs: 250, volume: 0.4, label: 'Stamp' }));
+    // A recipe that cannot be drawn is shown as a title card, never dropped: the film keeps its length, seams and sound.
+    const undrawable = scene.kind !== 'title' && !isBrandScene(scene.recipeId) && (() => {
+      const found = resolveMotionTemplate(scene.recipeId);
+      return !found || !CARDS[motionCardId(found)];
+    })();
+    if (scene.kind === 'title' || undrawable) {
+      sfx.push(pinSfx('text/typewriter-hit-soft', at + 8, { tailMs: 250, volume: 0.4, label: 'Stamp', intent: { action: 'stamp', anchor: 'title', need: 'optional' } }));
       shots.push(
         clip('inkpress-title-card', at, frames, {
           text: scene.headline,
@@ -300,13 +390,14 @@ const INSET_PAGE_H = 1200;
           ink: palette.text,
           accent: palette.accent,
           ...(opts.logo ? { logo: opts.logo } : {}),
-        }, { label: scene.headline.slice(0, 24) }),
+        }, { label: scene.headline.replace(/\*/g, '').slice(0, 24) }),
       );
     } else if (isBrandScene(scene.recipeId)) {
       const page = screens[0] ?? crops[0] ?? '';
       const look = { bg: palette.background, ink: palette.text, accent: palette.accent, ...(opts.brand?.font ? { font: opts.brand.font } : {}) };
       const title = scene.headline.replace(/\*/g, '');
-      const names = [...(opts.capture?.nav ?? []), ...(opts.capture?.sectionNames ?? [])].filter((v, n, all) => v && all.indexOf(v) === n);
+      // Accessibility links ("Skip to content") are not features of the product.
+      const names = [...(opts.capture?.nav ?? []), ...(opts.capture?.sectionNames ?? [])].filter((v, n, all) => v && all.indexOf(v) === n && !/^\s*skip (?:to|navigation)\b/i.test(v));
       let props: Record<string, unknown> = look;
       if (scene.recipeId === 'brand/url-scan') {
         props = { ...look, file: page, url: opts.capture?.address ?? opts.brand?.repo ?? '', labels: (opts.capture?.sectionNames ?? []).slice(0, 5).join('\n') || 'BRANDING\nPEOPLE\nPRODUCTS\nOFFERS\nSERVICES' };
@@ -318,21 +409,23 @@ const INSET_PAGE_H = 1200;
         const pageH = opts.capture?.pageH ?? 0;
         const bySection = Boolean(screens[0] && pageH > INSET_PAGE_H && ys.length >= 2);
         const focusY = bySection ? Math.round(Math.min(1, Math.max(0, (ys[k % ys.length] - 60) / (pageH - INSET_PAGE_H))) * 100) : 0;
-        props = { ...look, file: bySection ? screens[0] : (insetPool[k % Math.max(1, insetPool.length)] ?? page), focusY, label: (bySection ? opts.capture?.sectionNames?.[k % ys.length] : '') || '', text: title };
+        const own = opts.capture?.scenes?.[i];
+        // The page of this scene's feature when one was matched; else a section of the home page.
+        props = own?.screens[0] && own.screens[0] !== screens[0] ? { ...look, file: own.screens[0], focusY: 0, label: '', text: title } : { ...look, file: bySection ? screens[0] : (insetPool[k % Math.max(1, insetPool.length)] ?? page), focusY, label: (bySection ? opts.capture?.sectionNames?.[k % ys.length] : '') || '', text: title };
       } else if (scene.recipeId === 'brand/people-gallery') {
         const assets = opts.capture?.assets ?? [];
-        const pics = [...assets.map((a) => a.url), ...crops, ...screens.slice(1)].filter((v, n, all) => v && all.indexOf(v) === n).slice(0, 6); // the scene shows six; the rest feed the recipes' picture slots and insets
-        // Each picture the asset finder labelled keeps its own caption (what it shows); the rest take the site's section names in order.
-        const label = (a: { category: string; alt: string }) => (a.alt || a.category.replace(/_/g, ' ')).replace(/^\w/, (c) => c.toUpperCase());
-        const notes = [...assets.map(label), ...(opts.capture?.sectionNames ?? [])];
-        props = { ...look, images: (pics.length ? pics : [page]).join('\n'), captions: notes.slice(0, 6).join('\n'), text: title };
+        const chosen = opts.capture?.scenes?.[i]?.crops ?? [];
+        // The people and photos chosen for this scene; without a catalogue, the finder's pictures then the crops.
+        const pics = (chosen.length ? chosen : [...assets.map((a) => a.url), ...crops, ...screens.slice(1)]).filter((v, n, all) => v && all.indexOf(v) === n).slice(0, 6);
+        const shown = pics.length ? pics : [page];
+        props = { ...look, images: shown.join('\n'), captions: galleryCaptions(shown, assets, opts.capture?.sectionNames ?? []).join('\n'), text: title };
       } else {
         props = { ...look, logo: opts.brand?.logo ?? opts.logo ?? '', name: opts.brand?.name ?? opts.capture?.title ?? '', cta: title, url: opts.capture?.address ?? opts.brand?.repo ?? '' };
       }
       const url = String(props.url ?? '');
       const cues = [...(scene.recipeId === 'brand/url-scan' ? typingCues(url.length) : []), ...(BRAND_SOUNDS[scene.recipeId] ?? [])];
       for (const [file, peak, tail, volume, label] of cues) {
-        if (peak < frames) sfx.push(pinSfx(file, at + peak, { tailMs: Math.min(tail, ((frames - peak) / FPS) * 1000 + 200), volume, label }));
+        if (peak < frames) sfx.push(pinSfx(file, at + peak, { tailMs: Math.min(tail, ((frames - peak) / FPS) * 1000 + 200), volume, label, intent: { action: /impact|boom|hit/i.test(`${file}${label ?? ''}`) ? 'impact' : /sparkle|chime|shine/i.test(`${file}${label ?? ''}`) ? 'sparkle' : /type|key/i.test(`${file}${label ?? ''}`) ? 'type' : 'whoosh', anchor: 'reveal', need: 'optional' } }));
       }
       if (scene.recipeId === 'brand/logo-reveal') sfx.push(riserBuild(at + LOGO_IMPACT_F));
       shots.push(clip(BRAND_SCENES[scene.recipeId].cardId, at, frames, props, { label: BRAND_SCENES[scene.recipeId].title }));
@@ -340,15 +433,25 @@ const INSET_PAGE_H = 1200;
       const template = resolveMotionTemplate(scene.recipeId);
       const cardId = template ? motionCardId(template) : '';
       const card = CARDS[cardId];
-      if (!template || !card) return;
-      const usesCapture = isProductTextureShot(template.componentName) && (screens.length > 0 || crops.length > 0);
+      if (!template || !card) return; // unreachable: undrawable scenes took the title-card branch above
+      const usesCapture = isProductTextureShot(template.componentName) && !(template.componentName in GEOMETRY_UNMAPPED) && (screens.length > 0 || crops.length > 0 || Boolean(opts.capture?.liveLayout));
+      const documentProps = template.componentName === 'DocumentTypewriterReveal' && opts.capture?.document ? { documentContent: opts.capture.document } : {};
       shots.push(
         // Shots carry their own typography; the headline goes in the caption
         // strip rather than over the shot.
         clip(cardId, at, frames, {
           accent: palette.accent,
+          ...documentProps,
           // Each repeat of a recipe starts further along the site's pictures, so scenes do not show the same crops.
-          ...(usesCapture ? { screens: rotated(screens, i), crops: rotated(crops, i * 3) } : {}),
+          // Shots that draw their own sample UI carry the scene's pictures too, for the shot adapter (lib/adaptLoop).
+          // Shots that read the page's geometry get the customer's own (the sample's boxes would put the pictures in the wrong places).
+          ...(usesCapture && opts.capture?.liveLayout && LAYOUT_RECIPES.has(template.componentName) && layoutFits(template.componentName, opts.capture.liveLayout) ? { liveLayout: opts.capture.liveLayout, cardCrops: opts.capture.cardCrops ?? [], ...(opts.capture.emptyPlate ? { emptyPlate: opts.capture.emptyPlate } : {}) } : {}),
+          ...(!usesCapture && opts.capture?.scenes?.[i]?.crops.length ? { scenePictures: { screens: opts.capture.scenes[i]!.screens.slice(0, 3), crops: opts.capture.scenes[i]!.crops } } : {}),
+          ...(usesCapture
+            ? opts.capture?.scenes?.[i]?.crops.length
+              ? { screens: opts.capture.scenes[i]!.screens, crops: opts.capture.scenes[i]!.crops }
+              : { screens: rotated(screens, i), crops: rotated(crops, i * 3) }
+            : {}),
           ...(opts.texts?.[i] && Object.keys(opts.texts[i]).length ? { texts: opts.texts[i] } : {}),
         }, { speed: fitSpeed(card, frames) }),
       );
@@ -362,13 +465,18 @@ const INSET_PAGE_H = 1200;
         const focusY = bySection ? Math.round(Math.min(1, Math.max(0, (ys[k % ys.length] - 60) / (pageH - INSET_PAGE_H))) * 100) : 0;
         const label = (bySection ? opts.capture?.sectionNames?.[k % ys.length] : '') || opts.capture?.title || '';
         insets.push(
-          clip('site-inset', at, frames, { file: bySection ? screens[0] : insetPool[k % insetPool.length], side: k % 2 === 0 ? 'right' : 'left', accent: palette.accent, label: label.slice(0, 40), focusY }, { label: 'Site' }),
+          clip('site-inset', at, frames, { file: opts.capture?.scenes?.[i]?.crops[0] ?? (bySection ? screens[0] : insetPool[k % insetPool.length]), side: k % 2 === 0 ? 'right' : 'left', accent: palette.accent, label: label.slice(0, 40), focusY }, { label: 'Site' }),
         );
       }
       // `*word*` marks emphasis on the title card only; everywhere else the markers are dropped.
       const line = (scene.caption || scene.headline).replace(/\*/g, '');
       if (line) {
-        captions.push(clip('inkpress-caption', at, frames, { text: line, color: palette.text, accent: palette.accent, fontSize: captionPx, uppercase: line.length <= 40, bottom: Math.round(height * 0.07) }));
+        // The caption sits on the shot: a recipe drawn on a dark ground keeps it in a light film (it only takes
+        // the accent), so its caption is drawn light there, and dark on a light recipe in a dark film.
+        const ground = SHOT_FACTS[template.componentName]?.ground;
+        const filmDark = luma(palette.background) < 0.5;
+        const captionColor = ground === 'dark' && !filmDark ? '#f5f5f2' : ground === 'light' && filmDark ? '#16171c' : palette.text;
+        captions.push(clip('inkpress-caption', at, frames, { text: line, color: captionColor, backdrop: true, accent: palette.accent, fontSize: captionPx, uppercase: line.length <= 40, bottom: Math.round(height * 0.07) }));
       }
     }
     at += frames;
@@ -383,8 +491,23 @@ const INSET_PAGE_H = 1200;
     }
   }
 
+  // Every dressed seam is built from its two neighbours (upstream shot-transitions card): half of the seam's
+  // frames come from the end of the outgoing shot's hold, half from the start of the incoming shot, which
+  // therefore starts that far into its own motion on the timeline. The film keeps its length.
+  let side = 0;
+  for (const s of seams) {
+    const out = shots.find((c) => c.start + c.duration === s.at);
+    const inc = shots.find((c) => c.start === s.at);
+    if (!out || !inc || out.cardId === 'video-clip' || inc.cardId === 'video-clip') continue;
+    const kind = s.kind as SeamKind;
+    const half = seamFrames(kind, out.duration, inc.duration) / 2;
+    if (half < 2) continue;
+    inc.inOffset += half * inc.speed;
+    flashes.push(clip('connected-seam', s.at - half, half * 2, { kind, outId: out.id, inId: inc.id, half, dir: side++ % 2 === 0 ? 1 : -1, accent: palette.accent, page: palette.background }, { label: SEAM_LABEL[kind] }));
+  }
+
   const total = Math.max(at, FPS);
-  const tracks = [
+  const tracks: TrackData[] = [
     { id: uid('track'), name: t('track.transitions'), clips: flashes },
     { id: uid('track'), name: t('track.captions'), clips: captions },
     { id: uid('track'), name: 'Site', clips: insets },
@@ -396,6 +519,7 @@ const INSET_PAGE_H = 1200;
     tracks.push({
       id: uid('track'),
       name: t('track.music'),
+      role: 'music' as const,
       // Music sits under the SFX at about a third of full volume, with a 1 s fade in and a 1.7 s fade out (sound-design 3).
       clips: [clip('audio-clip', 0, total, { file: opts.music.url, volume: 0.34, fadeInFrames: 30, fadeOutFrames: 50, durationFrames: total }, { label: opts.music.name.slice(0, 32) })],
     });
@@ -406,8 +530,36 @@ const INSET_PAGE_H = 1200;
     fps: FPS,
     width,
     height,
-    background: palette.background,
+    background: opts.theme?.colors?.page ?? palette.background,
     ...(opts.brand ? { brand: opts.brand } : {}),
+    // Every recipe draws in the film's theme (re-skinned to the product, SKILL principle 2); the Themes tab changes it.
+    ...(opts.theme ? { themeId: opts.theme.id, ...(opts.theme.colors ? { sitePalette: { ...opts.theme.colors } } : {}) } : {}),
     tracks: tracks.filter((track) => track.clips.length > 0 || track.name === t('track.shots')),
   };
+}
+
+/**
+ * The caption under each picture of the people gallery: what the picture shows when the site's own alt text says
+ * it in words ("Help Desk Support"), else the site's section names in order. Never a person's name (D2: no named
+ * people unless the brief confirms it): pictures of people get no alt caption, and file-name alts ("david",
+ * "Ivan-headshot", "wwd-video-thumb") are not captions.
+ */
+export function galleryCaptions(pictures: readonly string[], assets: ReadonlyArray<{ url: string; category: string; alt: string }>, sections: readonly string[]): string[] {
+  const byUrl = new Map(assets.map((a) => [a.url, a]));
+  const readable = (a: { category: string; alt: string }) => {
+    const alt = a.alt.trim();
+    if (!alt || /person|team|people|staff|completed_work/i.test(a.category)) return '';
+    if (/[-_]|\d{3,}|\.(?:jpe?g|png|webp|gif)$/i.test(alt)) return '';
+    const words = alt.split(/\s+/);
+    if (words.length < 2 || words.length > 6) return '';
+    // "Jane Smith": a person's name, not what the picture shows.
+    if (words.length === 2 && words.every((w) => /^[A-Z][a-z'’]+$/.test(w))) return '';
+    return alt.replace(/^\w/, (c) => c.toUpperCase());
+  };
+  let next = 0;
+  return pictures.map((url) => {
+    const a = byUrl.get(url);
+    const own = a ? readable(a) : '';
+    return own || sections[next++ % Math.max(1, sections.length)] || '';
+  });
 }

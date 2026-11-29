@@ -1,9 +1,17 @@
 import React from "react";
-import { AbsoluteFill, cancelRender, continueRender, delayRender } from "remotion";
+import { AbsoluteFill, cancelRender, continueRender, delayRender, useCurrentFrame } from "remotion";
 import { applyTextOverrides, parseTextMap } from "../lib/textOverrides";
 import { LiveTextureContext, textureOverrides } from "../demosrc/_fixtures/liveTexture";
+import { LiveLayoutContext, type LiveLayout } from "../demosrc/_textures/LiveLayoutContext";
 import { adaptedNow, prepareAdapted } from "../lib/adaptedRuntime";
 import { AdaptedBoundary, type AdaptedComponent } from "../lib/shotAdapter";
+import { resolvePalette } from "../lib/palette";
+import { activePalette, setClipPalette } from "../demosrc/_fixtures/skin";
+import { applyPaint, makePainter } from "../lib/themePaint";
+import { SHOT_FACTS } from "../demosrc/_generated/shotFacts";
+import { TextMapContext } from "../demosrc/_fixtures/textMap";
+import { DocumentContentContext } from "../demosrc/_fixtures/documentContent";
+import type { DocumentContent } from "../lib/documentContent";
 
 /**
  * 动效库（demo 卡）的 props 包装层。
@@ -27,12 +35,24 @@ interface DemoOverlayProps {
   screens?: string[];
   /** Captured element crops (cards) for the same shots. */
   crops?: string[];
+  /** The exact crop of each card of `liveLayout`, in capture order (crop i is the picture of layout card i). */
+  cardCrops?: string[];
+  /** The page with its cards hidden (fly-in shots show it beneath the flying cards). */
+  emptyPlate?: string;
+  /** The customer's page geometry in the sample layout's shape (lib/customerLayout); absent = the sample's. */
+  liveLayout?: unknown;
   /** Words the recipe draws -> the words to draw instead (see lib/textOverrides). */
   texts?: unknown;
+  /** The structured document a DocumentTypewriterReveal clip types out (lib/documentContent). */
+  documentContent?: unknown;
   /** The recipe's source as the shot-adapter agent rewrote it for this site (see lib/adaptLoop). */
   adaptedCode?: string;
   /** Which recipe the adapted source replaces (its exported name). */
   adaptedStem?: string;
+  /** The film's theme and colours (injected by theme.ts themedProps) and this clip's own colours. */
+  __theme?: unknown;
+  __palette?: unknown;
+  palette?: unknown;
 }
 
 /** The adapted component of a clip, compiled on demand; frames wait for it (delayRender) so stills and exports never show the plain recipe by mistake. */
@@ -65,7 +85,11 @@ const num = (v: unknown, fallback: number) => {
 
 export const withDemoProps = (
   Inner: React.ComponentType<Record<string, unknown>>,
+  stem?: string,
 ): React.ComponentType<Record<string, unknown>> => {
+  // Recipes that draw in colours of their own (not the Look roles) are repainted by role (lib/themePaint).
+  const facts = stem ? SHOT_FACTS[stem] : undefined;
+  const ownColours = Boolean(facts && !facts.readsLook);
   const Wrapped: React.FC<Record<string, unknown>> = (props) => {
     const {
       title = "",
@@ -76,26 +100,46 @@ export const withDemoProps = (
       tintOpacity = 0,
       screens,
       crops,
+      cardCrops,
+      emptyPlate,
+      liveLayout,
       texts,
+      documentContent,
     } = props as DemoOverlayProps;
+    const { __theme, __palette, palette } = props as DemoOverlayProps;
+    // Re-render with the frame, so this always runs before the recipe re-renders (palette set first).
+    useCurrentFrame();
+    // The recipe below reads LOOKS / FONT while it renders: a clip with colours of its own draws in
+    // them (over the film's theme); every other clip draws in the film palette (preview/Composition).
+    setClipPalette(palette && typeof palette === "object" && Object.keys(palette).length ? resolvePalette(__theme, __palette, palette) : undefined);
     const Adapted = useAdapted((props as DemoOverlayProps).adaptedCode, (props as DemoOverlayProps).adaptedStem);
     const textMap = React.useMemo(() => parseTextMap(texts), [texts]);
-    const hasTexts = Object.keys(textMap).length > 0;
     const innerRef = React.useRef<HTMLDivElement>(null);
-    // After every commit (animated text changes per frame) swap the recipe's words for the clip's.
+    const live = activePalette();
+    const painter = React.useMemo(() => (ownColours && live && facts ? makePainter(live, facts.ground) : null), [live]);
+    const hasTexts = Object.keys(textMap).length > 0 || Boolean(painter);
+    // After every commit (animated text and colours change per frame) swap the recipe's words for the clip's,
+    // and repaint a recipe of its own colours in the film's.
     React.useLayoutEffect(() => {
-      if (hasTexts && innerRef.current) applyTextOverrides(innerRef.current, textMap);
+      if (!innerRef.current) return;
+      if (Object.keys(textMap).length) applyTextOverrides(innerRef.current, textMap);
+      if (painter) applyPaint(innerRef.current, painter);
     });
     const textures = React.useMemo(
-      () => textureOverrides(Array.isArray(screens) ? screens : [], Array.isArray(crops) ? crops : []),
-      [screens, crops],
+      () => textureOverrides(Array.isArray(screens) ? screens : [], Array.isArray(crops) ? crops : [], { emptyPlate, cardCrops: Array.isArray(cardCrops) ? cardCrops : [] }),
+      [screens, crops, emptyPlate, cardCrops],
     );
+    const layoutValue = liveLayout && typeof liveLayout === "object" ? (liveLayout as LiveLayout) : null;
+    const documentValue = documentContent && typeof documentContent === "object" ? (documentContent as DocumentContent) : null;
     const size = Math.max(8, num(titleSize, 64));
     const wash = Math.min(1, Math.max(0, num(tintOpacity, 0)));
     const label = String(title ?? "").trim();
 
     return (
       <AbsoluteFill>
+        <TextMapContext.Provider value={textMap}>
+        <LiveLayoutContext.Provider value={layoutValue}>
+        <DocumentContentContext.Provider value={documentValue}>
         <LiveTextureContext.Provider value={textures}>
           {hasTexts ? (
             <div ref={innerRef} style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column" }}>
@@ -107,6 +151,9 @@ export const withDemoProps = (
             <Inner />
           )}
         </LiveTextureContext.Provider>
+        </DocumentContentContext.Provider>
+        </LiveLayoutContext.Provider>
+        </TextMapContext.Provider>
         {wash > 0 ? (
           <AbsoluteFill style={{ background: tint, opacity: wash, mixBlendMode: "overlay" }} />
         ) : null}

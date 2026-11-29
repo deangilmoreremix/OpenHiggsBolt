@@ -5,9 +5,6 @@ import { X } from 'lucide-react';
 import { useSmartVideoAccess } from './SmartVideoAccessProvider';
 import { ENTITLEMENTS } from './entitlements';
 
-/** Live Stripe payment link for the GO-Viral lifetime upgrade. */
-const GO_VIRAL_CHECKOUT_FALLBACK = 'https://buy.stripe.com/00w3cu1KkfeEgSF3s45Rm09';
-
 const STUDIO_NAMES: Record<string, string> = {
   [ENTITLEMENTS.SMARTVIDEO_GO]: 'SmartVideo GO',
   [ENTITLEMENTS.SMARTVIDEO_AI]: 'SmartVideo AI',
@@ -22,11 +19,36 @@ const STUDIO_NAMES: Record<string, string> = {
   'storyboard': 'Storyboard',
   'go-ai-viral': 'GO-Viral',
   [ENTITLEMENTS.SMARTVIDEO_VIRAL]: 'GO-Viral',
+  [ENTITLEMENTS.GO_VIRAL_AI]: 'GO-Viral',
   'cinema-studio': 'Cinema Studio',
   'thumbnail-studio': 'Thumbnail Studio',
   'social-publishing': 'Social Publishing',
   'default': 'SmartVideo GO',
 };
+
+/** Sources that open the modal for GO-Viral, a separately sold studio. */
+const GO_VIRAL_SOURCES = new Set<string>([
+  'go-ai-viral',
+  ENTITLEMENTS.SMARTVIDEO_VIRAL,
+  ENTITLEMENTS.GO_VIRAL_AI,
+]);
+
+const SMARTVIDEO_GO_FEATURES = [
+  'AI Video Generation',
+  'AI Image Generation',
+  'Avatar Tools',
+  'Templates',
+  'Video Agents',
+  'Publishing',
+  'All SmartVideo GO Studios',
+];
+
+const GO_VIRAL_FEATURES = [
+  'The full viral prompt feed',
+  'Seedance video prompts',
+  'One-click send to your studios',
+  'Personalize any viral prompt',
+];
 
 export default function UpgradeModal() {
   const { upgradeModal, setUpgradeModal, isSignedIn } = useSmartVideoAccess();
@@ -38,23 +60,11 @@ export default function UpgradeModal() {
   if (!upgradeModal.isOpen) return null;
 
   const studioName = STUDIO_NAMES[upgradeModal.source] || STUDIO_NAMES[ENTITLEMENTS.SMARTVIDEO_GO];
-  // GO-Viral is a separate upgrade with its own checkout, not part of GO.
-  const isViral =
-    upgradeModal.source === 'go-ai-viral' || upgradeModal.source === ENTITLEMENTS.SMARTVIDEO_VIRAL;
-  const checkoutUrl = isViral
-    ? process.env.NEXT_PUBLIC_GO_VIRAL_CHECKOUT_URL || GO_VIRAL_CHECKOUT_FALLBACK
+  const isGoViral = GO_VIRAL_SOURCES.has(upgradeModal.source);
+  const features = isGoViral ? GO_VIRAL_FEATURES : SMARTVIDEO_GO_FEATURES;
+  const checkoutUrl = isGoViral
+    ? process.env.NEXT_PUBLIC_GO_VIRAL_CHECKOUT_URL || '/#pricing'
     : process.env.NEXT_PUBLIC_SMARTVIDEO_GO_CHECKOUT_URL || '/#pricing';
-  const features = isViral
-    ? ['Viral prompt feed', 'Seedance video prompts', 'Niche filters', 'Copy & remix prompts']
-    : [
-        'AI Video Generation',
-        'AI Image Generation',
-        'Avatar Tools',
-        'Templates',
-        'Video Agents',
-        'Publishing',
-        'All SmartVideo GO Studios',
-      ];
 
   const handleClose = () => {
     setUpgradeModal({ isOpen: false, source: upgradeModal.source });
@@ -122,8 +132,8 @@ export default function UpgradeModal() {
           <p className="text-sm text-white/60">
             You&apos;re exploring {studioName}.
             <br />
-            {isViral
-              ? 'GO-Viral is an upgrade. Purchase it to use this Studio.'
+            {isGoViral
+              ? 'GO-Viral is sold separately. Purchase it to use this Studio.'
               : 'Upgrade to create with this Studio and unlock SmartVideo GO creation tools.'}
           </p>
         </div>
@@ -143,7 +153,7 @@ export default function UpgradeModal() {
           href={checkoutUrl}
           className="block w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-purple-500 text-black font-bold text-center hover:opacity-90 transition-opacity mb-3"
         >
-          {isViral ? 'Unlock GO-Viral' : 'Unlock SmartVideo GO'}
+          {isGoViral ? 'Unlock GO-Viral' : 'Unlock SmartVideo GO'}
         </a>
 
         {isSignedIn && (

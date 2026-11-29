@@ -2,9 +2,18 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
-import { ENTITLEMENTS, isSuperUserEmail, type AccessState, type AccessResult } from '@/access/entitlements';
+import { ENTITLEMENTS, type AccessState, type AccessResult } from '@/access/entitlements';
 
 export { ENTITLEMENTS };
+
+/** GO-Viral is one of the two paid apps; everything else is base access. */
+export function isGoViralEntitlement(entitlement: string): boolean {
+  return (
+    entitlement === 'go-ai-viral' ||
+    entitlement === ENTITLEMENTS.SMARTVIDEO_VIRAL ||
+    entitlement === ENTITLEMENTS.GO_VIRAL_AI
+  );
+}
 
 interface SmartVideoAccessContextValue {
   accessResult: AccessResult;
@@ -16,12 +25,6 @@ interface SmartVideoAccessContextValue {
   isSignedIn: boolean | undefined;
   hasSmartVideoViral: boolean;
   isSuperUser: boolean;
-  /**
-   * True when the user may USE features behind this entitlement. Base
-   * SmartVideo GO studios follow isPaid; GO-Viral (smartvideo_viral) is a
-   * separate paid upgrade that must be bought on its own.
-   */
-  hasEntitlement: (entitlement: string) => boolean;
   requireEntitlement: <T>(
     entitlement: string,
     onAllowed: () => T | Promise<T>,
@@ -44,45 +47,6 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
   const [isLoading, setIsLoading] = useState(true);
   const [upgradeModal, setUpgradeModal] = useState({ isOpen: false, source: 'default' });
 
-  // Last access the server confirmed for this user, kept in this browser.
-  // When the check itself fails (e.g. the database times out) we reuse it,
-  // so a granted user is not dropped into Preview Mode and an ungranted one
-  // is never let in. Server routes still enforce access on their own.
-  const cacheKey = user?.id ? `smartvideo_access_v1:${user.id}` : '';
-  const readCachedAccess = useCallback((): AccessResult | null => {
-    if (!cacheKey) return null;
-    try {
-      const raw = window.localStorage.getItem(cacheKey);
-      const parsed = raw ? (JSON.parse(raw) as AccessResult) : null;
-      if (parsed && parsed.state !== 'signed_out' && parsed.access?.clerkUserId === user?.id) {
-        return parsed;
-      }
-    } catch {
-      // storage unavailable
-    }
-    return null;
-  }, [cacheKey, user?.id]);
-
-  const fallbackAccess = useCallback((): AccessResult => {
-    const cached = readCachedAccess();
-    if (cached) return cached;
-    const emails = (user?.emailAddresses || []).map((e) => e?.emailAddress || '');
-    const superUser = emails.some((e) => isSuperUserEmail(e));
-    return {
-      state: superUser ? 'paid' : 'authenticated_unpaid',
-      access: {
-        clerkUserId: user?.id || '',
-        email: emails[0] || '',
-        entitlements: { smartvideo_go: superUser },
-        status: superUser ? 'active' : 'inactive',
-        source: 'fallback',
-        hasSmartVideoGo: superUser,
-        hasSmartVideoViral: superUser,
-        isSuperUser: superUser,
-      },
-    };
-  }, [readCachedAccess, user?.id, user?.emailAddresses]);
-
   const refreshAccess = useCallback(async () => {
     if (!isSignedIn) {
       setAccessResult({ state: 'signed_out' });
@@ -90,32 +54,42 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
       return;
     }
 
-    try {
-      let res = await fetch('/api/access/resolve', { credentials: 'same-origin' });
-      if (!res.ok) {
-        // One retry: the database is sometimes briefly slow.
-        res = await fetch('/api/access/resolve', { credentials: 'same-origin' });
-      }
-      if (res.ok) {
-        const data = (await res.json()) as AccessResult;
-        setAccessResult(data);
-        if (cacheKey && data.state !== 'signed_out') {
-          try {
-            window.localStorage.setItem(cacheKey, JSON.stringify(data));
-          } catch {
-            // storage unavailable
-          }
+    // Every signed-in user has base access to all apps except the two paid
+    // ones, so a failed or slow check must never drop them into preview mode.
+    // Try twice, then fall back to base access with the paid apps locked; the
+    // API routes still check every request on the server.
+    const baseAccessFallback: AccessResult = {
+      state: 'paid',
+      access: {
+        clerkUserId: user?.id || '',
+        email: user?.emailAddresses?.[0]?.emailAddress || '',
+        entitlements: { smartvideo_go: true },
+        status: 'inactive',
+        source: 'fallback',
+        hasSmartVideoGo: true,
+        hasSmartVideoViral: false,
+        isSuperUser: false,
+      },
+    };
+
+    let resolved: AccessResult | null = null;
+    for (let attempt = 0; attempt < 2 && !resolved; attempt += 1) {
+      try {
+        const res = await fetch('/api/access/resolve', { credentials: 'same-origin' });
+        if (res.ok) {
+          resolved = (await res.json()) as AccessResult;
         }
-      } else {
-        setAccessResult(fallbackAccess());
+      } catch (err) {
+        console.error('[SmartVideoAccess] Failed to resolve access:', err);
       }
-    } catch (err) {
-      console.error('[SmartVideoAccess] Failed to resolve access:', err);
-      setAccessResult(fallbackAccess());
+    }
+
+    try {
+      setAccessResult(resolved ?? baseAccessFallback);
     } finally {
       setIsLoading(false);
     }
-  }, [isSignedIn, cacheKey, fallbackAccess]);
+  }, [isSignedIn, user?.id, user?.emailAddresses]);
 
   useEffect(() => {
     if (isLoaded) {
@@ -131,24 +105,16 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
   const hasSmartVideoViral = Boolean(accessState?.hasSmartVideoViral);
   const isSuperUser = Boolean(accessState?.isSuperUser);
 
-  const hasEntitlement = useCallback(
-    (entitlement: string) => {
-      if (isSuperUser) return true;
-      if (entitlement === ENTITLEMENTS.SMARTVIDEO_VIRAL || entitlement === 'go-ai-viral') {
-        return hasSmartVideoViral;
-      }
-      return isPaid;
-    },
-    [isPaid, isSuperUser, hasSmartVideoViral]
-  );
-
   const requireEntitlement = useCallback(
     async function requireEntitlement<T>(
       entitlement: string,
       onAllowed: () => T | Promise<T>,
       onDenied?: () => void
     ): Promise<T | undefined> {
-      if (hasEntitlement(entitlement)) {
+      const allowed = isGoViralEntitlement(entitlement)
+        ? hasSmartVideoViral || isSuperUser
+        : isPaid;
+      if (allowed) {
         return await onAllowed();
       } else {
         onDenied?.();
@@ -156,7 +122,7 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
         return undefined;
       }
     },
-    [hasEntitlement, setUpgradeModal]
+    [isPaid, hasSmartVideoViral, isSuperUser, setUpgradeModal]
   );
 
   const openUpgradeModal = useCallback((source?: string) => {
@@ -196,7 +162,6 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
         isSignedIn: isSignedInBoolean,
         hasSmartVideoViral,
         isSuperUser,
-        hasEntitlement,
         requireEntitlement,
         openUpgradeModal,
         restoreAccess,
@@ -220,7 +185,6 @@ export function NoClerkSmartVideoAccessProvider({ children }: { children: React.
     isSignedIn: false,
     hasSmartVideoViral: false,
     isSuperUser: false,
-    hasEntitlement: () => true,
     requireEntitlement: async (_entitlement, onAllowed) => {
       return await onAllowed();
     },
@@ -254,7 +218,6 @@ export function useSmartVideoAccess(): SmartVideoAccessContextValue {
     isSignedIn: false,
     hasSmartVideoViral: false,
     isSuperUser: false,
-    hasEntitlement: () => true,
     requireEntitlement: async (_entitlement, onAllowed) => onAllowed(),
     openUpgradeModal: () => {},
     restoreAccess: async () => ({ status: 'error', message: 'Access provider unavailable.' }),

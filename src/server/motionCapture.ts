@@ -11,7 +11,8 @@ export const CAPTURE_BUCKET = 'motion-capture'
 
 export const sanitizeName = (value: string) => value.replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 96) || 'x'
 
-export type StoredImage = { name: string; body: Buffer; contentType: string }
+/** `optional`: a picture the film can do without (the asset finder's finds, a crawled logo); a failed upload drops it instead of the capture. */
+export type StoredImage = { name: string; body: Buffer; contentType: string; optional?: boolean }
 
 /** The slice of Supabase Storage (`client.storage.from(bucket)`) used here. */
 export interface CaptureStorage {
@@ -43,14 +44,24 @@ export async function storeCaptureImages(storage: CaptureStorage, userId: string
   // Many pictures: upload eight at a time rather than all at once.
   const stored: Array<readonly [string, string]> = []
   let next = 0
-  const lanes = Array.from({ length: Math.min(8, images.length) }, async () => {
+  const lanes = Array.from({ length: Math.min(12, images.length) }, async () => {
     while (next < images.length) {
       const image = images[next++]
       const path = `${folder}/${image.name}`
       const { error } = await storage.upload(path, image.body, { contentType: image.contentType, upsert: false })
-      if (error) throw new Error(`storage upload failed: ${error.message}`)
+      if (error) {
+        // A site picture storage refuses (a type the bucket does not take, too large) is left out, not the whole capture.
+        if (image.optional) {
+          console.warn('[motion-studio/capture] left out', image.name, error.message)
+          continue
+        }
+        throw new Error(`storage upload failed: ${error.message}`)
+      }
       const { data } = storage.getPublicUrl(path)
-      if (!data?.publicUrl) throw new Error('storage returned no public URL')
+      if (!data?.publicUrl) {
+        if (image.optional) continue
+        throw new Error('storage returned no public URL')
+      }
       stored.push([image.name, data.publicUrl] as const)
     }
   })
@@ -94,6 +105,8 @@ export function buildCaptureResponse(capture: PageCapture, urls: Map<string, str
     partial: !capture.page,
     pages,
     crops: capture.crops.map((_, i) => at(`crop-${i + 1}.jpg`)!),
+    // What each crop shows (route, words, picture share, people, map), same order as `crops`.
+    cropInfo: capture.cropInfo?.length === capture.crops.length ? capture.cropInfo : undefined,
     images: (capture.images ?? []).map((_, i) => at(`image-${i + 1}.jpg`)!),
     // The asset finder's pictures of the site (people, team, products…), with what each one shows.
     assets: assets.map((a) => ({ url: at(a.name), category: a.category, alt: a.alt })).filter((a): a is { url: string; category: string; alt: string } => Boolean(a.url)),
@@ -102,6 +115,8 @@ export function buildCaptureResponse(capture: PageCapture, urls: Map<string, str
     emptyPlate: at('page-empty.jpg'),
     content: capture.content ?? null,
     brand: capture.brand,
+    // The site's pages from its links (captured or not), for a targeted capture after the storyboard.
+    links: (capture.links ?? []).slice(0, 80),
     transient,
   }
 }
@@ -113,8 +128,11 @@ export type CaptureJob =
   | { state: 'done'; finishedAt: string; capture: ReturnType<typeof buildCaptureResponse> }
   | { state: 'error'; finishedAt: string; code: string; error: string; timing?: Record<string, number> }
 
-/** The whole background job (capture + upload) gets this long, then the worker writes a `timed out` record. */
-export const WORKER_WATCHDOG_MS = 480_000
+/**
+ * The whole background job (quick capture + upload) gets this long, then the worker writes a `timed out`
+ * record — far inside the host's 15-minute limit for background functions (a run past it is killed and retried).
+ */
+export const WORKER_WATCHDOG_MS = 240_000
 /** A record still `running` this long after it started belongs to a worker that died (memory, host limit). */
 export const CAPTURE_JOB_STALE_MS = WORKER_WATCHDOG_MS + 15_000
 
@@ -127,10 +145,17 @@ export async function writeCaptureJob(storage: CaptureStorage, userId: string, j
   if (error) throw new Error(`could not save the capture job: ${error.message}`)
 }
 
-/** The job's record, or null when this user has no such job. */
+/** The storage itself failed (not a missing record): callers answer "try again", not "no such capture". */
+export class CaptureStorageError extends Error {}
+
+/** A download error that just means the record is not there. */
+const isMissing = (message: string) => /not.?found|does not exist|no such|404/i.test(message)
+
+/** The job's record, or null when this user has no such job. Throws CaptureStorageError when storage itself is down. */
 export async function readCaptureJob(storage: CaptureStorage, userId: string, jobId: string): Promise<CaptureJob | null> {
   if (!CAPTURE_JOB_ID.test(jobId)) return null
   const { data, error } = await storage.download(jobPath(userId, jobId))
+  if (error && !isMissing(error.message)) throw new CaptureStorageError(`could not read the capture job: ${error.message}`)
   if (error || !data) return null
   try {
     const job = JSON.parse(await data.text()) as CaptureJob
@@ -143,3 +168,55 @@ export async function readCaptureJob(storage: CaptureStorage, userId: string, jo
     return null
   }
 }
+
+// ── Local development capture jobs ─────────────────────────────────────────
+//
+// On the host the capture is a background function and the client polls a job record (above). In local development there
+// is no background function and no storage, and a capture that runs INSIDE the request is cut off at ~30 s by the dev server,
+// while a heavy real site needs longer. So development uses the same job protocol with the job held in this process.
+
+const LOCAL_JOB_TTL_MS = 15 * 60_000
+const LOCAL_JOB_MAX = 20
+const localCaptureJobs = new Map<string, { userId: string; at: number; job: CaptureJob }>()
+
+/** Development only: the job lives in this process, never in production. */
+export const localCaptureJobsEnabled = (): boolean => process.env.NODE_ENV === 'development'
+
+function pruneLocalJobs(now = Date.now()) {
+  for (const [id, entry] of localCaptureJobs) if (now - entry.at > LOCAL_JOB_TTL_MS) localCaptureJobs.delete(id)
+  while (localCaptureJobs.size > LOCAL_JOB_MAX) {
+    const oldest = localCaptureJobs.keys().next().value
+    if (oldest === undefined) break
+    localCaptureJobs.delete(oldest)
+  }
+}
+
+/**
+ * Start a capture without waiting for it: returns the job id at once. `run` produces the finished capture response, or
+ * throws an Error that may carry `code` (e.g. CAPTURE_FAILED). The whole job gets the same watchdog as the host's worker.
+ */
+export function startLocalCaptureJob(userId: string, run: () => Promise<ReturnType<typeof buildCaptureResponse>>, randomId: () => string): string | null {
+  if (!localCaptureJobsEnabled()) return null
+  pruneLocalJobs()
+  const jobId = randomId()
+  localCaptureJobs.set(jobId, { userId, at: Date.now(), job: { state: 'running', startedAt: new Date().toISOString() } })
+  const settle = (job: CaptureJob) => localCaptureJobs.set(jobId, { userId, at: Date.now(), job })
+  const watchdog = setTimeout(() => settle({ state: 'error', finishedAt: new Date().toISOString(), code: 'CAPTURE_TIMEOUT', error: 'The capture took too long' }), WORKER_WATCHDOG_MS)
+  void run()
+    .then((capture) => settle({ state: 'done', finishedAt: new Date().toISOString(), capture }))
+    .catch((err: unknown) => settle({ state: 'error', finishedAt: new Date().toISOString(), code: (err as { code?: string })?.code || 'CAPTURE_FAILED', error: err instanceof Error ? err.message : 'The page could not be captured' }))
+    .finally(() => clearTimeout(watchdog))
+  return jobId
+}
+
+/** The local job, or null when this user has no such job (another user's job is "no such capture"). */
+export function readLocalCaptureJob(userId: string, jobId: string): CaptureJob | null {
+  if (!localCaptureJobsEnabled() || !CAPTURE_JOB_ID.test(jobId)) return null
+  pruneLocalJobs()
+  const entry = localCaptureJobs.get(jobId)
+  return entry && entry.userId === userId ? entry.job : null
+}
+
+/** For tests. */
+export const clearLocalCaptureJobs = () => localCaptureJobs.clear()
+

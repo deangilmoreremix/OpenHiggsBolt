@@ -1,5 +1,6 @@
 'use client';
 
+import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { semantic } from "@/shared/styles/designTokens";
@@ -112,7 +113,10 @@ export const MotionAgentPanel: React.FC<MotionAgentPanelProps> = ({
     return created.id;
   }, [sessionId, recipeId, recipeName]);
 
+  const { accessState } = useSmartVideoAccess();
   const director = useFilmDirector({
+    // A stored run is offered only to the account that made it (once the account is known).
+    ownerId: accessState?.clerkUserId || undefined,
     settings: () => {
       const state = useStore.getState();
       const session = state.activeSessionId ? state.sessions.find((s) => s.id === state.activeSessionId) : null;
@@ -127,6 +131,8 @@ export const MotionAgentPanel: React.FC<MotionAgentPanelProps> = ({
       };
     },
     onMessage: (m) => useStore.getState().appendSessionMessage(ensureSession(), { role: m.role, content: m.content, ts: m.ts }),
+    // A late review fix applies only while the workbench still holds the film that was reviewed.
+    currentProject: () => useStore.getState().project,
     // Already in the workbench: the built film replaces the project (one undo step brings the old one back).
     onBuilt: (film) => {
       const sid = ensureSession();

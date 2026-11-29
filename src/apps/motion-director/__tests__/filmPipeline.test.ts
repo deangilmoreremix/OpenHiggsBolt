@@ -11,14 +11,21 @@ vi.mock('../lib/directorClient', () => {
   return {
     DirectorError,
     captureSite: vi.fn(),
+    requestMapping: vi.fn(async () => {
+      throw new DirectorError('No key.', 'OPENAI_KEY_REQUIRED', 401);
+    }),
+    fetchRecipeCard: vi.fn(async () => null),
+    requestDirections: vi.fn(async () => {
+      throw new DirectorError('No key.', 'OPENAI_KEY_REQUIRED', 401);
+    }),
     requestPlan: vi.fn(async () => {
       throw new DirectorError('No key.', 'OPENAI_KEY_REQUIRED', 401);
     }),
   };
 });
 
-import { buildFilmProject, storyboardFilm } from '../lib/filmPipeline';
-import { captureSite, type SiteCapture } from '../lib/directorClient';
+import { buildFilmProject, looksLikePersonLine, storyboardFilm, StoryboardError } from '../lib/filmPipeline';
+import { captureSite, requestPlan, DirectorError, type SiteCapture } from '../lib/directorClient';
 import { MOTION_TEMPLATES } from '@/data/motionRecipeCatalog';
 import { parseFilmRequest } from '../lib/filmChat';
 import { projectEndFrame } from '../types';
@@ -102,3 +109,64 @@ describe('storyboardFilm', () => {
     for (const t of titles) expect(t.props.logo).toBeUndefined();
   });
 });
+
+describe('music of a finished film', () => {
+  const musicClips = (p: { tracks: Array<{ name: string; clips: Array<{ props: Record<string, unknown> }> }> }) =>
+    p.tracks.filter((t) => /music/i.test(t.name)).flatMap((t) => t.clips);
+  const storyboard = async () => (await storyboardFilm(parseFilmRequest('a promo for Acme with the Ink Press template'), { template: 'inkpress', durationSec: 20, aspectRatio: '16:9' }, () => {})).plan;
+
+  it('puts a licensed library track under a film that has none attached, at the usual mix', async () => {
+    const project = await buildFilmProject(await storyboard(), { aspectRatio: '16:9', capture: null, media: [] }, () => {});
+    const clips = musicClips(project);
+    expect(clips).toHaveLength(1);
+    expect(String(clips[0].props.file)).toMatch(/^motion-studio\/bgmlib\/(cat-walk|house-vibez|tonight-hiphop)\.mp3$/);
+    expect(clips[0].props.volume).toBe(0.34);
+  });
+
+  it('keeps the person\'s own track, and adds none when they ask for no music', async () => {
+    const mine: MediaAttachment = { id: 'a', kind: 'audio', name: 'mine.mp3', url: 'blob:mine', size: 1, durationSec: 30 };
+    const own = musicClips(await buildFilmProject(await storyboard(), { aspectRatio: '16:9', capture: null, media: [mine] }, () => {}));
+    expect(own.map((c) => c.props.file)).toEqual(['blob:mine']);
+    const none = await buildFilmProject(await storyboard(), { aspectRatio: '16:9', capture: null, media: [], prompt: 'a promo for Acme, no music please' }, () => {});
+    expect(musicClips(none)).toHaveLength(0);
+  });
+});
+
+describe('captions never use a testimonial name line', () => {
+  it('spots name + job title lines and leaves real headings', () => {
+    for (const l of ['Andrew Garnett President & CEO Special Needs Group', 'Debi Davis Business Strategist The Case Team', 'Michael Vernoff Director Of Operations B’nai Torah Congregation']) expect(looksLikePersonLine(l), l).toBe(true);
+    for (const l of ['Finally, a Cure for Your IT Headaches', 'Identify & Secure', 'Managed IT Services', 'What Other Business Owners are Saying']) expect(looksLikePersonLine(l), l).toBe(false);
+  });
+});
+
+describe('a failed AI plan is reported, not replaced by an unrelated template', () => {
+  const failWith = (status: number, code: string, message: string) => vi.mocked(requestPlan).mockRejectedValue(new DirectorError(message, code, status));
+
+  it('an OpenAI outage stops with the real code and message', async () => {
+    failWith(502, 'OPENAI_UNAVAILABLE', 'OpenAI is unavailable (HTTP 503): overloaded');
+    const req = parseFilmRequest('a promo for Acme');
+    const logs: string[] = [];
+    await expect(storyboardFilm(req, { template: 'director', durationSec: 20, aspectRatio: '16:9' }, (l) => logs.push(l))).rejects.toThrow(StoryboardError);
+    await expect(storyboardFilm(req, { template: 'director', durationSec: 20, aspectRatio: '16:9' }, () => {})).rejects.toThrow(/OPENAI_UNAVAILABLE, HTTP 502/);
+    expect(logs.join('\n')).not.toMatch(/Storyboard ready from the Ink Press template/);
+  });
+
+  it('a rate limit is reported too', async () => {
+    failWith(429, 'OPENAI_RATE_LIMITED', 'quota reached');
+    await expect(storyboardFilm(parseFilmRequest('a promo for Acme'), { template: 'director', durationSec: 20, aspectRatio: '16:9' }, () => {})).rejects.toMatchObject({ code: 'OPENAI_RATE_LIMITED', status: 429 });
+  });
+
+  it('the Ink Press template stands in only when the person asked for it', async () => {
+    failWith(502, 'DIRECTOR_FAILED', 'boom');
+    const result = await storyboardFilm(parseFilmRequest('a promo for Acme with the Ink Press template'), { template: 'inkpress', durationSec: 20, aspectRatio: '16:9' }, () => {});
+    expect(result.source).toBe('inkpress');
+  });
+
+  it('no usable key is a setting: the template runs and the note says why', async () => {
+    failWith(401, 'OPENAI_KEY_REQUIRED', 'Add your OpenAI API key in Settings');
+    const result = await storyboardFilm(parseFilmRequest('a promo for Acme'), { template: 'director', durationSec: 20, aspectRatio: '16:9' }, () => {});
+    expect(result.source).toBe('inkpress');
+    expect(result.note).toMatch(/OpenAI API key/);
+  });
+});
+
