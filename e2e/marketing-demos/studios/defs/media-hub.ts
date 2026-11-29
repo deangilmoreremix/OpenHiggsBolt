@@ -68,7 +68,8 @@ const studio: DemoStudio = {
     { do: 'wait', ms: 9000 },
   ],
   done: null,
-  expectVisible: [/spring launch reel/i],
+  // page.getByText cannot see inside the iframe; the steps themselves fail unless the fake downloader rendered (they type into and click it).
+  expectVisible: [/smartvid downloader/i],
   holdMs: 2500,
   setup: async (page) => {
     const serve = (route: import('@playwright/test').Route) =>

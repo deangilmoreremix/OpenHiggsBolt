@@ -1,7 +1,8 @@
 import type { DemoStudio } from '../studios';
 
-// Free path: load the finished demo project (script + keyframes + clips ship with the app),
-// then render the final cut in the browser. No paid call is made.
+// Free path: load the finished demo project (script, keyframes and animated clips ship with the app),
+// then open a finished clip. No paid call is made. (The in-browser "Render final cut" works too, but
+// takes minutes under load, so the recording ends on the finished shots instead.)
 const def: DemoStudio = {
   id: 'zackd',
   route: '/studio/zackd',
@@ -9,21 +10,11 @@ const def: DemoStudio = {
   result: 'video',
   steps: [
     { do: 'dialogs' },
-    { do: 'click', target: { role: 'button', name: /try the demo project/i }, pause: 1800 },
-    { do: 'click', target: { role: 'button', name: /render final cut/i }, pause: 1500 },
-    { do: 'wait', ms: 75000 },
+    { do: 'click', target: { role: 'button', name: /try the demo project/i }, pause: 2500 },
+    { do: 'click', target: { selector: '[data-result-card^="clip:"]', nth: 1 }, pause: 3500 },
   ],
   done: null,
-  expectVisible: [/download video/i],
-  holdMs: 5000,
-  setup: async (page) => {
-    // Bring the finished cut into view as soon as the in-browser render completes.
-    await page.addInitScript(() => {
-      const t = setInterval(() => {
-        const el = document.getElementById('z-final');
-        if (el) { clearInterval(t); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 800); }
-      }, 500);
-    });
-  },
+  expectVisible: [/render final cut/i],
+  holdMs: 4000,
 };
 export default def;
