@@ -73,7 +73,7 @@ since `npm test` will not cover it.
 
 ## Documenting studios and features
 
-`README.md` lists every studio, every documented feature, every page route and every bundled app. Parts of it are generated, so after adding or changing one of those:
+`README.md` lists every studio in the menus, every live feature, every page route a menu leads to and every bundled app a menu loads. Parts of it are generated, so after adding or changing one of those:
 
 ```bash
 node scripts/build-feature-index.mjs   # refresh docs/features/README.md after adding a feature page
