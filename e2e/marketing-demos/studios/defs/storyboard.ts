@@ -25,7 +25,7 @@ const def: DemoStudio = {
   // Generate is behind the SMARTVIDEO_GO entitlement (client gate); needs the demo access flag.
   gated: true,
   setup: async (page) => {
-    const origin = new URL(page.url() === 'about:blank' ? 'http://localhost:3111' : page.url()).origin;
+    const origin = process.env.DEMO_BASE_URL || 'http://localhost:3111';
     await page.route('**/api/storyboard/generate', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ request_id: 'demo-storyboard-1', status: 'processing' }) }),
     );
