@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { ENTITLEMENTS, type AccessState, type AccessResult } from '@/access/entitlements';
+import { DEMO_ACCESS_RESULT, isDemoAccessInBrowser } from '@/access/demoAccess';
 
 export { ENTITLEMENTS };
 
@@ -46,8 +47,18 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
   const [accessResult, setAccessResult] = useState<AccessResult>({ state: 'signed_out' });
   const [isLoading, setIsLoading] = useState(true);
   const [upgradeModal, setUpgradeModal] = useState({ isOpen: false, source: 'default' });
+  // Dev-only demo-recording access (see src/access/demoAccess.ts). Always false in production.
+  const [demoAccess, setDemoAccess] = useState(false);
+  useEffect(() => {
+    if (isDemoAccessInBrowser()) {
+      setDemoAccess(true);
+      setAccessResult(DEMO_ACCESS_RESULT);
+      setIsLoading(false);
+    }
+  }, []);
 
   const refreshAccess = useCallback(async () => {
+    if (demoAccess) return;
     if (!isSignedIn) {
       setAccessResult({ state: 'signed_out' });
       setIsLoading(false);
@@ -89,7 +100,7 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
     } finally {
       setIsLoading(false);
     }
-  }, [isSignedIn, user?.id, user?.emailAddresses]);
+  }, [demoAccess, isSignedIn, user?.id, user?.emailAddresses]);
 
   useEffect(() => {
     if (isLoaded) {
@@ -101,7 +112,7 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
   const isPaid = accessResult.state === 'paid';
   const isAuthenticatedUnpaid = accessResult.state === 'authenticated_unpaid';
   const isSignedOut = accessResult.state === 'signed_out';
-  const isSignedInBoolean = Boolean(isSignedIn);
+  const isSignedInBoolean = Boolean(isSignedIn) || demoAccess;
   const hasSmartVideoViral = Boolean(accessState?.hasSmartVideoViral);
   const isSuperUser = Boolean(accessState?.isSuperUser);
 

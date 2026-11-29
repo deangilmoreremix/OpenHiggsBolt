@@ -17,6 +17,10 @@ It authenticates nobody and does not touch API routes, entitlements, or likeness
 
 Setting a second flag, `E2E_DEMO_STUDIO_BYPASS=true`, extends condition 6 to every studio **page** (`/studio` and `/studio/...`, never `/api/...`). All other conditions still apply. It exists for `playwright.studio-demos.config.ts`, which records per-studio demo videos against a local server with mocked MuAPI.
 
+### Paid/entitlement gates (demo recording only)
+
+Some studios (Thumbnail, Storyboard, Design Agent, Brand Studio, GO-Viral, Personalize) also gate on the client-side access state. `NEXT_PUBLIC_E2E_DEMO_ACCESS=true` makes `SmartVideoAccessProvider` report a signed-in, fully entitled demo user (`src/access/demoAccess.ts`). It is off unless `NODE_ENV=development`, the flag is `true`, the host is loopback and the `__e2e_auth_bypass=1` cookie is set. It changes client state only: API routes still authenticate with Clerk, so the demo recorder mocks them.
+
 ## Run
 
 ```bash
