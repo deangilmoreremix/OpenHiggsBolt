@@ -8,6 +8,8 @@ export type DemoStudio = {
   promptSelector?: string;
   /** Accessible name of the generate button. */
   generateName?: RegExp;
+  /** Files attached through hidden <input type=file>, in DOM order index. */
+  uploads?: { inputIndex: number; sample: 'image' | 'video' | 'audio' }[];
 };
 
 export const PILOT_STUDIOS: DemoStudio[] = [
@@ -25,6 +27,10 @@ export const PILOT_STUDIOS: DemoStudio[] = [
     label: 'Lip Sync',
     resultKind: 'video',
     prompt: 'Welcome to our spring collection. Every piece is made to be lived in.',
-    generateName: /generate|sync/i,
+    generateName: /sync lip/i,
+    uploads: [
+      { inputIndex: 0, sample: 'image' },
+      { inputIndex: 1, sample: 'audio' },
+    ],
   },
 ];

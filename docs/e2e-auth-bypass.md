@@ -13,6 +13,10 @@ Lets the browser test harness open `/personalization-demo` and the Motion Direct
 
 It authenticates nobody and does not touch API routes, entitlements, or likeness consent. Tests that need API data mock it inside Playwright; credit-free tests fail on any request to paid AI endpoints.
 
+## Demo recording: studio pages
+
+Setting a second flag, `E2E_DEMO_STUDIO_BYPASS=true`, extends condition 6 to every studio **page** (`/studio` and `/studio/...`, never `/api/...`). All other conditions still apply. It exists for `playwright.studio-demos.config.ts`, which records per-studio demo videos against a local server with mocked MuAPI.
+
 ## Run
 
 ```bash

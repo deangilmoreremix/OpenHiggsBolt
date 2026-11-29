@@ -2,6 +2,17 @@ import type { Locator, Page } from '@playwright/test';
 
 /** Injects a visible cursor + click ripple so recordings read like a real user. */
 export async function installCursor(page: Page): Promise<void> {
+  // Hide the Next.js dev overlay / "N Issues" badge so it never appears in a recording.
+  await page.addInitScript(() => {
+    const css = 'nextjs-portal,[data-nextjs-toast],[data-nextjs-dev-tools-button]{display:none!important}';
+    const add = () => {
+      const st = document.createElement('style');
+      st.textContent = css;
+      document.head.appendChild(st);
+    };
+    if (document.head) add();
+    else addEventListener('DOMContentLoaded', add);
+  });
   await page.addInitScript(() => {
     const boot = () => {
       if (document.getElementById('__demo_cursor')) return;

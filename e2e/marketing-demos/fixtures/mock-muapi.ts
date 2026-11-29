@@ -5,19 +5,17 @@ import path from 'path';
 export const DEMO_ORIGIN = process.env.DEMO_BASE_URL || 'http://localhost:3111';
 const FAKE_MUAPI_KEY = 'demo-fake-muapi-key';
 const FAKE_OPENAI_KEY = 'demo-fake-openai-key';
-const SAMPLE = {
-  image: 'public/media/promptfeed',
-  video: 'public/media/seedance-25',
+// Real sample media served as the "generated" result. Never calls a paid provider.
+export const SAMPLE_MEDIA = {
+  image: 'public/media/promptfeed/previews/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.jpg',
+  video: 'public/media/promptfeed/videos/1521_luxury-diamond-ring-commercial-storyboard.mp4',
+  audio: 'public/motion-studio/sfxlib/crowd/applause-rhythmic-loop.mp3',
+};
+const CONTENT_TYPES: Record<string, string> = {
+  '.jpg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg',
 };
 
-export type MockStats = { muapiRequests: number; unmockedExternal: string[] };
-
-function firstFile(dir: string, exts: string[]): string | undefined {
-  const abs = path.resolve(process.cwd(), dir);
-  if (!fs.existsSync(abs)) return undefined;
-  const hit = fs.readdirSync(abs).find((f) => exts.includes(path.extname(f).toLowerCase()));
-  return hit ? path.join(abs, hit) : undefined;
-}
+export type MockStats = { muapiRequests: number; unmockedExternal: string[]; apiErrors: string[] };
 
 /** Bypass cookie, fake keys, and MuAPI mocks that return real sample media. */
 export async function installDemoMocks(
@@ -25,7 +23,7 @@ export async function installDemoMocks(
   page: Page,
   opts: { resultKind?: 'image' | 'video' } = {},
 ): Promise<MockStats> {
-  const stats: MockStats = { muapiRequests: 0, unmockedExternal: [] };
+  const stats: MockStats = { muapiRequests: 0, unmockedExternal: [], apiErrors: [] };
   await context.addCookies([{ name: '__e2e_auth_bypass', value: '1', url: DEMO_ORIGIN }]);
   await page.addInitScript(
     ([m, o]) => {
@@ -40,29 +38,69 @@ export async function installDemoMocks(
   );
 
   const kind = opts.resultKind ?? 'image';
-  const sample =
-    kind === 'image'
-      ? firstFile(SAMPLE.image, ['.png', '.jpg', '.jpeg', '.webp'])
-      : firstFile(SAMPLE.video, ['.mp4', '.webm']);
-  const resultUrl = `${DEMO_ORIGIN}/__demo_result__/${kind}`;
+  const serve = (k: 'image' | 'video' | 'audio') => async (route: Route) => {
+    const file = path.resolve(process.cwd(), SAMPLE_MEDIA[k]);
+    await route.fulfill({
+      status: 200,
+      contentType: CONTENT_TYPES[path.extname(file)] ?? 'application/octet-stream',
+      body: fs.readFileSync(file),
+    });
+  };
+  for (const k of ['image', 'video', 'audio'] as const) {
+    await page.route(`${DEMO_ORIGIN}/__demo_media__/${k}`, serve(k));
+  }
+  const resultUrl = `${DEMO_ORIGIN}/__demo_media__/${kind}`;
 
-  await page.route(`${DEMO_ORIGIN}/__demo_result__/**`, async (route: Route) => {
-    if (!sample) return route.fulfill({ status: 404 });
-    await route.fulfill({ status: 200, body: fs.readFileSync(sample) });
-  });
-
-  await page.route('**/api.muapi.ai/**', async (route: Route) => {
+  // Studios call the same-origin proxy /api/api/v1/*, not api.muapi.ai directly.
+  // Mock both so nothing reaches the paid provider.
+  const handler = async (route: Route) => {
     stats.muapiRequests += 1;
     const req = route.request();
     const url = req.url();
     const json = (body: unknown) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
-    if (/predictions\/.+\/result|predictions\//.test(url) && req.method() === 'GET') {
-      // brief "processing" feel is handled by the studio's own poll interval
-      return json({ status: 'completed', url: resultUrl, outputs: [resultUrl] });
+    if (/\/upload_file/.test(url)) return json({ url: `${DEMO_ORIGIN}/__demo_media__/image` });
+    if (/predictions\/[^/]+\/result/.test(url)) {
+      return json({ status: 'completed', url: resultUrl, outputs: [resultUrl], images: [resultUrl] });
     }
+    if (/account\/balance/.test(url)) return json({ balance: 1000 });
     if (req.method() === 'POST') return json({ request_id: `demo-${Date.now()}`, status: 'processing' });
-    return json({ balance: 1000, ok: true });
+    return json({ ok: true });
+  };
+  await page.route('**/api/api/v1/**', handler);
+  await page.route('**/api.muapi.ai/**', handler);
+  // Upload helpers use /api/v1/upload_file (no double /api) plus binary-upload routes.
+  await page.route('**/api/v1/upload_file', handler);
+  await page.route('**/api/v1/get_upload_url', handler);
+  await page.route('**/api/upload-binary', handler);
+  await page.route('**/api/v1/upload-binary', handler);
+  // Saved-assets library: pretend the upload was stored (no Supabase needed).
+  await page.route(`${DEMO_ORIGIN}/__demo_media__/sink`, (route) => route.fulfill({ status: 200, body: '' }));
+  await page.route('**/api/assets/library/upload', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        uploadUrl: `${DEMO_ORIGIN}/__demo_media__/sink`,
+        url: `${DEMO_ORIGIN}/__demo_media__/image`,
+        storagePath: 'demo/sample',
+      }),
+    }),
+  );
+  await page.route('**/api/assets/library', (route) => {
+    const m = route.request().method();
+    const body = m === 'GET' ? { assets: [] } : { asset: { id: '00000000-0000-4000-8000-000000000000' } };
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  });
+  await page.route('**/api/help/chat', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
+  );
+  // Any same-origin /api call answering 4xx/5xx means the recording would show an error.
+  page.on('response', (r) => {
+    const u = r.url();
+    if (u.startsWith(DEMO_ORIGIN) && /\/api\//.test(u) && r.status() >= 400) {
+      stats.apiErrors.push(`${r.status()} ${new URL(u).pathname}`);
+    }
   });
 
   await page.route('**/api/auth/muapi-key', (route) =>
