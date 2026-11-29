@@ -22,7 +22,7 @@ const def: DemoStudio = {
     { do: 'wait', ms: 5000 },
   ],
   done: null,
-  expectVisible: [/Mine \(1\)/],
+  expectVisible: [/Epic gaming thumbnail/],
   holdMs: 4000,
   setup: async (page) => {
     // Supabase REST (thumbnails history/community gallery + insert): resolve with empty/ok.

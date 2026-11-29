@@ -94,7 +94,8 @@ export async function installDemoMocks(
       }),
     }),
   );
-  await page.route('**/api/assets/library', (route) => {
+  // Regex so a query string (?kind=video) also matches, without catching /library/upload.
+  await page.route(/\/api\/assets\/library(\?.*)?$/, (route) => {
     const m = route.request().method();
     const body = m === 'GET' ? { assets: [] } : { asset: { id: '00000000-0000-4000-8000-000000000000' } };
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });

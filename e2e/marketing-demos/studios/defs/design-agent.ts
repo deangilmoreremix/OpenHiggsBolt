@@ -24,7 +24,6 @@ const def: DemoStudio = {
   expectVisible: [/generation complete/i, /here is your hero ad concept/i],
   holdMs: 4000,
   setup: async (page) => {
-    page.on('request', (r) => { if (/\/api\//.test(r.url())) require('fs').appendFileSync('/tmp/da-req.log', r.method() + ' ' + r.url() + '\n'); });
     const json = (body: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     const img = (i: number) => `${origin}/__demo_media__/image/${i}`;
     await page.route('**/api/design-agent/sessions', (route) =>

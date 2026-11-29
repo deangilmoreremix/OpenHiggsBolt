@@ -7,8 +7,8 @@ const WORDS = 'Meet the one piece that turns every moment into a forever. Hand c
 
 const def: DemoStudio = {
   id: 'caption-studio',
-  route: '/studio/video',
-  label: 'Caption Studio (free on-device captions)',
+  route: '/studio/clipping',
+  label: 'Caption Studio (free on-device captions, from an AI Clipping result)',
   result: 'video',
   files: { video: [`${P}/videos/1521_luxury-diamond-ring-commercial-storyboard.mp4`] },
   gated: true,
@@ -45,19 +45,21 @@ const def: DemoStudio = {
     }, WORDS);
   },
   steps: [
-    { do: 'type', target: { selector: 'textarea' }, text: 'A slow cinematic push-in on a luxury diamond ring on velvet, soft bokeh' },
+    { do: 'upload', input: 0, file: `${P}/videos/2984_the-decadent-snap-artisanal-chocolate-bar-video-prompt.mp4` },
     { do: 'click', target: { role: 'button', name: /^generate$/i } },
-    { do: 'wait', ms: 3500 },
-    { do: 'click', target: { role: 'button', name: /free captions/i }, pause: 2200 },
+    { do: 'wait', ms: 4000 },
+    // Each generated clip has a captions icon next to Post to social.
+    { do: 'click', target: { selector: 'button[title^="Add captions on your device"]' }, pause: 2200 },
     // Language: type-ahead on the focused <select>.
     { do: 'type', target: { selector: 'select[data-set="language"]' }, text: 'English' },
     { do: 'click', target: { selector: '[data-act="generate"]' }, pause: 5000 },
     { do: 'click', target: { selector: '[data-act="tab"][data-tab="style"]' }, pause: 1500 },
     { do: 'click', target: { selector: '[data-act="preset"][data-preset="capite-luxury"]' }, pause: 1800 },
     { do: 'wait', ms: 1500 },
+    { do: 'click', target: { selector: '[data-act="tab"][data-tab="edit"]' }, pause: 2500 },
   ],
   done: null,
-  expectVisible: [/motion style presets/i],
+  expectVisible: [/find & replace/i],
   holdMs: 5000,
 };
 export default def;

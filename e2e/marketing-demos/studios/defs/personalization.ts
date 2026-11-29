@@ -1,6 +1,5 @@
-// UNVERIFIED DRAFT: written while the demo dev server was down (restarted without Clerk/demo env), so it
-// has not been run end to end. Selectors follow e2e/personalization-full-flow.spec.ts and
-// personalization-phase8-journey.spec.ts. Re-run and adjust before relying on it.
+// Personalization modal recorded from a generated video (Video Studio -> Personalize). Selectors verified
+// against the live UI; API shapes follow e2e/personalization-*.spec.ts.
 import type { Page, Route } from '@playwright/test';
 import type { DemoStudio } from '../studios';
 
@@ -15,6 +14,10 @@ const asset = (i: number, category: string, section: string | null) => ({
 });
 
 async function setup(page: Page) {
+  // The uploaded source is a video, so the Personalize preview must get a playable video URL.
+  await page.route('**/api/v1/upload_file', (r) =>
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ url: `${ORIGIN}/__demo_media__/video/0` }) }),
+  );
   const json = (route: Route, body: unknown, status = 200) =>
     route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
@@ -52,26 +55,29 @@ async function setup(page: Page) {
 
 const def: DemoStudio = {
   id: 'personalization',
-  route: '/studio/image',
+  route: '/studio/lipsync',
   label: 'Personalization',
-  result: 'image',
-  files: { image: [`${P}/1521_luxury-diamond-ring-commercial-storyboard.jpg`] },
+  result: 'video',
+  files: { video: ['public/media/promptfeed/videos/1521_luxury-diamond-ring-commercial-storyboard.mp4'] },
   gated: true,
   setup,
   steps: [
-    // The Personalize button shows under the uploaded source image.
-    { do: 'upload', input: 0, file: `${P}/1521_luxury-diamond-ring-commercial-storyboard.jpg` },
+    // Generate a video, then personalize it for a client business.
+    { do: 'click', target: { role: 'button', name: /^video$/i }, pause: 900 },
+    { do: 'upload', input: 0, file: 'public/media/promptfeed/videos/1521_luxury-diamond-ring-commercial-storyboard.mp4' },
     { do: 'click', target: { role: 'button', name: /^personalize$/i }, pause: 2500 },
-    { do: 'click', target: { role: 'button', name: /Advanced Editing/i }, pause: 1200 },
-    { do: 'type', target: { selector: 'input[placeholder="https://joesroofing.com"]' }, text: 'https://joesroofing.com' },
-    { do: 'type', target: { selector: 'input[placeholder="ABC Roofing"]' }, text: 'ABC Roofing' },
-    { do: 'type', target: { selector: 'input[placeholder="Roofing"]' }, text: 'Roofing' },
-    { do: 'type', target: { selector: 'input[placeholder="Tampa, Florida"]' }, text: 'Tampa, Florida' },
-    { do: 'click', target: { role: 'button', name: /^Find Business Assets$/ }, pause: 4000 },
-    { do: 'click', target: { role: 'button', name: /Personalize Prompt/ }, pause: 4000 },
+    { do: 'type', target: { selector: 'input[placeholder="Your business name"]' }, text: 'ABC Roofing' },
+    { do: 'type', target: { selector: 'input[placeholder="https://yourbusiness.com"]' }, text: 'https://joesroofing.com' },
+    { do: 'click', target: { role: 'button', name: /find business assets/i }, pause: 4500 },
+    { do: 'shot', name: '06-found' },
+    { do: 'click', target: { role: 'button', name: /^continue/i }, pause: 2500 },
+    { do: 'shot', name: '07-step2' },
+    { do: 'click', target: { role: 'button', name: /^continue/i }, pause: 2500 },
+    { do: 'shot', name: '08-step3' },
+    { do: 'click', target: { role: 'button', name: /^continue/i }, pause: 3500 },
   ],
   done: null,
-  expectVisible: [/ABC Roofing/, /Tampa, Florida/],
+  expectVisible: [/quick adjustments/i],
   holdMs: 3000,
 };
 export default def;

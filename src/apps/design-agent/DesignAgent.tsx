@@ -370,7 +370,8 @@ export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templ
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages, pendingPlan, activity])
   useEffect(() => { saveProjects(projects) }, [projects])
   useEffect(() => { localStorage.setItem(LOCAL_KEY + '_brand_kit', JSON.stringify(brandKit)) }, [brandKit])
-  useEffect(() => () => { aliveRef.current = false }, [])
+  // Re-arm on mount: React StrictMode (dev) mounts, unmounts and remounts, which would otherwise leave aliveRef false for good.
+  useEffect(() => { aliveRef.current = true; return () => { aliveRef.current = false } }, [])
 
   const createNewProject = useCallback(async (): Promise<Project | null> => {
     if (!apiKey) { onRequestApiKey?.(); return null }

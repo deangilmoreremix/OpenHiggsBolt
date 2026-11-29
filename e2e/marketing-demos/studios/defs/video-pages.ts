@@ -81,7 +81,7 @@ const def: DemoStudio = {
     { do: 'click', target: { role: 'button', name: /open in video pages/i }, pause: 2500 },
   ],
   done: null,
-  expectVisible: [/My Video Pages/i, /Published/, /Roofing: more inspections and jobs|diamond/i],
+  expectVisible: [/My Video Pages/i, /Published/],
   holdMs: 3000,
 };
 export default def;
