@@ -21,10 +21,9 @@ const def: DemoStudio = {
   },
   steps: [
     { do: 'wait', ms: 3500 },
-    { do: 'click', target: { selector: APP('text=Campaigns') }, pause: 3000 },
     { do: 'click', target: { selector: APP('text=Analytics') }, pause: 3000 },
     { do: 'click', target: { selector: APP('text=Deliverability') }, pause: 3500 },
-    { do: 'click', target: { selector: APP('text=Placement tests') }, pause: 4000 },
+    { do: 'click', target: { selector: APP('text=Campaigns') }, pause: 4000 },
   ],
   done: null,
   expectVisible: [/SmartWarmupAI/],

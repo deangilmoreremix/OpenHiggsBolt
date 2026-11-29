@@ -86,7 +86,7 @@ describe('E2E auth bypass', () => {
       expect(isE2eAuthBypassAllowed(demo({ cookieValue: '0' }))).toBe(false)
       expect(isE2eAuthBypassAllowed(demo({ hostname: 'go.smartvid.app', headers: headers({ host: 'go.smartvid.app' }) }))).toBe(false)
     })
-    it.each(['/brand-studio', '/brand/abc', '/campaign/abc', '/photo-studio', '/asset/abc/edit'])('allows Brand Studio page %s only with the flag', (pathname) => {
+    it.each(['/', '/brand-studio', '/brand/abc', '/campaign/abc', '/photo-studio', '/asset/abc/edit'])('allows Brand Studio page %s only with the flag', (pathname) => {
       expect(isE2eAuthBypassAllowed(demo({ pathname }))).toBe(true)
       expect(isE2eAuthBypassAllowed(demo({ pathname, demoStudioFlag: undefined }))).toBe(false)
     })

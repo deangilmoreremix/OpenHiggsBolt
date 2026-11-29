@@ -17,5 +17,6 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | First-login API key pop-up | studio | live | Any studio, on first visit after sign-up | 2026-11-28 | [page](studio/first-login-key-popup.md) |
 | Saved assets library | studio | live | Any image or video studio > Library / Saved button in the prompt bar | 2026-11-07 | [page](studio/saved-assets-library.md) |
 | Social Publishing | studio | live | Studio result > Publish | TBD | [page](studio/social-publishing.md) |
+| Studio demo videos | studio | beta | Internal tooling (no in-app route). Output lands in video/studio-demos/out/ | 2026-11-29 | [page](studio/studio-demo-videos.md) |
 | Video Outreach link | studio | live | Studio tab bar > Video Outreach | 2026-11-25 | [page](studio/video-outreach-link.md) |
 | Video Pages | studio | live | Top bar > Video Pages; any studio's result > Landing page; Video Pages window > My pages | 2026-11-25 | [page](studio/video-pages.md) |
