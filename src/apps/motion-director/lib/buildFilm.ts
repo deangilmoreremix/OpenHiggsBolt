@@ -417,10 +417,8 @@ const INSET_PAGE_H = 1200;
         const chosen = opts.capture?.scenes?.[i]?.crops ?? [];
         // The people and photos chosen for this scene; without a catalogue, the finder's pictures then the crops.
         const pics = (chosen.length ? chosen : [...assets.map((a) => a.url), ...crops, ...screens.slice(1)]).filter((v, n, all) => v && all.indexOf(v) === n).slice(0, 6);
-        // Each picture the asset finder labelled keeps its own caption (what it shows); the rest take the site's section names in order.
-        const label = (a: { category: string; alt: string }) => (a.alt || a.category.replace(/_/g, ' ')).replace(/^\w/, (c) => c.toUpperCase());
-        const notes = [...assets.map(label), ...(opts.capture?.sectionNames ?? [])];
-        props = { ...look, images: (pics.length ? pics : [page]).join('\n'), captions: notes.slice(0, 6).join('\n'), text: title };
+        const shown = pics.length ? pics : [page];
+        props = { ...look, images: shown.join('\n'), captions: galleryCaptions(shown, assets, opts.capture?.sectionNames ?? []).join('\n'), text: title };
       } else {
         props = { ...look, logo: opts.brand?.logo ?? opts.logo ?? '', name: opts.brand?.name ?? opts.capture?.title ?? '', cta: title, url: opts.capture?.address ?? opts.brand?.repo ?? '' };
       }
@@ -538,4 +536,30 @@ const INSET_PAGE_H = 1200;
     ...(opts.theme ? { themeId: opts.theme.id, ...(opts.theme.colors ? { sitePalette: { ...opts.theme.colors } } : {}) } : {}),
     tracks: tracks.filter((track) => track.clips.length > 0 || track.name === t('track.shots')),
   };
+}
+
+/**
+ * The caption under each picture of the people gallery: what the picture shows when the site's own alt text says
+ * it in words ("Help Desk Support"), else the site's section names in order. Never a person's name (D2: no named
+ * people unless the brief confirms it): pictures of people get no alt caption, and file-name alts ("david",
+ * "Ivan-headshot", "wwd-video-thumb") are not captions.
+ */
+export function galleryCaptions(pictures: readonly string[], assets: ReadonlyArray<{ url: string; category: string; alt: string }>, sections: readonly string[]): string[] {
+  const byUrl = new Map(assets.map((a) => [a.url, a]));
+  const readable = (a: { category: string; alt: string }) => {
+    const alt = a.alt.trim();
+    if (!alt || /person|team|people|staff|completed_work/i.test(a.category)) return '';
+    if (/[-_]|\d{3,}|\.(?:jpe?g|png|webp|gif)$/i.test(alt)) return '';
+    const words = alt.split(/\s+/);
+    if (words.length < 2 || words.length > 6) return '';
+    // "Jane Smith": a person's name, not what the picture shows.
+    if (words.length === 2 && words.every((w) => /^[A-Z][a-z'’]+$/.test(w))) return '';
+    return alt.replace(/^\w/, (c) => c.toUpperCase());
+  };
+  let next = 0;
+  return pictures.map((url) => {
+    const a = byUrl.get(url);
+    const own = a ? readable(a) : '';
+    return own || sections[next++ % Math.max(1, sections.length)] || '';
+  });
 }
