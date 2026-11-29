@@ -69,7 +69,10 @@ describe('static scrape', () => {
     expect(s.blocked).toBe(false)
   })
   it('flags block pages', () => expect(looksBlocked('Robot Check', '')).toBe(true))
-  it('orders the palette colourful-first', () => expect(pickPalette(['#ffffff', '#ff0000', '#000000']).primary[0]).toBe('#ff0000'))
+  it('builds the palette from rgb()/hex by frequency, skipping pure black and white', () => {
+    const p = pickPalette(['rgb(255, 255, 255)', 'rgb(255, 0, 0)', 'rgb(255, 0, 0)', '#00FF00', 'rgba(0, 0, 0, 1)', '#0f0'])
+    expect(p.primary).toEqual(['#ff0000', '#00ff00'])
+  })
 })
 
 describe('MuAPI client', () => {

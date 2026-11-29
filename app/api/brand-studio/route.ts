@@ -4,10 +4,17 @@ import { requireApiEntitlement, entitlementForbiddenResponse } from '@/access/ap
 import { ENTITLEMENTS } from '@/access/entitlements'
 import { createMuapi, MuapiError } from '@/src/lib/brandStudio/muapiServer'
 import { analyzeSite, generateConcepts, generateAsset, regenerateAssetImage, generateProductPhoto } from '@/src/lib/brandStudio/pipeline'
-import { scrapeBrandStatic, UnsafeUrlError } from '@/src/lib/brandStudio/staticScrape'
+import { UnsafeUrlError, scrapeBrandStatic, sanitizeSite, type SiteScrape } from '@/src/lib/brandStudio/staticScrape'
+import { scrapeSite } from '@/src/lib/brandStudio/siteScrape'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
+
+const normalizeUrl = (raw: unknown): string => {
+  const v = typeof raw === 'string' ? raw.trim() : ''
+  return !v ? '' : /^https?:\/\//i.test(v) ? v : `https://${v}`
+}
+const emptySite = (url: string): SiteScrape => ({ url, title: '', description: '', bodyText: '', ogImage: null, favicon: null, logoCandidates: [], fonts: [], rawColors: [], images: [], videos: [], screenshot: null, blocked: false })
 
 /**
  * Stateless Brand Studio generation endpoint (Open-Pomelli parity). BYOK: the caller's MuAPI key comes in the
@@ -28,16 +35,23 @@ export async function POST(req: NextRequest) {
 
   try {
     switch (body.action) {
+      // Two requests, not one: the scrape (headless browser, up to ~24 s) and the analysis (model calls) each get their own
+      // time budget, because the host ends a synchronous request at about 30 s.
+      case 'scrape': {
+        const url = normalizeUrl(body.url)
+        if (!url) return apiError('bad_request', 'url is required', 400)
+        const site = await scrapeSite(url).catch((e) => { if (e instanceof UnsafeUrlError) throw e; return null })
+        return ok(site ?? emptySite(url))
+      }
       case 'analyze': {
-        const raw = String(body.url || '').trim()
-        if (!raw) return apiError('bad_request', 'url is required', 400)
-        const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`
-        const site = await scrapeBrandStatic(url).catch((e) => {
-          if (e instanceof UnsafeUrlError) throw e
-          return null // unreachable site: the model infers from the domain, as upstream does
-        })
-        const empty = { url, title: '', description: '', bodyText: '', ogImage: null, favicon: null, logoCandidates: [], fonts: [], rawColors: [], images: [], videos: [], screenshot: null, blocked: false }
-        return ok(await analyzeSite(mu, site ?? empty, url))
+        const url = normalizeUrl(body.url)
+        if (!url) return apiError('bad_request', 'url is required', 400)
+        let site = sanitizeSite(body.site, url)
+        if (!site) {
+          // No scrape supplied: a quick plain read only (no browser), so this request stays short.
+          site = await scrapeBrandStatic(url).catch((e) => { if (e instanceof UnsafeUrlError) throw e; return null })
+        }
+        return ok(await analyzeSite(mu, site ?? emptySite(url), url))
       }
       case 'concepts':
         if (!body.brand || !body.goal) return apiError('bad_request', 'brand and goal are required', 400)

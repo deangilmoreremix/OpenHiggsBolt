@@ -7,14 +7,24 @@ import { findPlatform } from './platforms'
 import { findPhotoStyle, ALL_PHOTO_PRESETS } from './photoPresets'
 import type { SiteScrape } from './staticScrape'
 
-/** Picks primary/secondary hex colours out of raw CSS colours: frequency-ordered, near-greys last. */
+function toHex(c: string): string | null {
+  const v = c.trim().toLowerCase()
+  if (/^#[0-9a-f]{6}$/.test(v)) return v
+  if (/^#[0-9a-f]{3}$/.test(v)) return '#' + v.slice(1).split('').map((x) => x + x).join('')
+  const m = v.match(/rgba?\(\s*(\d+)\s*[, ]\s*(\d+)\s*[, ]\s*(\d+)/)
+  return m ? '#' + [m[1], m[2], m[3]].map((n) => Math.min(255, +n).toString(16).padStart(2, '0')).join('') : null
+}
+
+/** Primary/secondary colours from raw page colours (hex or rgb()): most frequent first, pure black/white skipped. */
 export function pickPalette(raw: string[]): { primary: string[]; secondary: string[] } {
-  const hex = dedupHex((raw || []).filter((c) => /^#[0-9a-f]{6}$/i.test(c)))
-  const sat = (c: string) => { const n = parseInt(c.slice(1), 16); const r = n >> 16, g = (n >> 8) & 255, b = n & 255; return Math.max(r, g, b) - Math.min(r, g, b) }
-  const colourful = hex.filter((c) => sat(c) > 30)
-  const neutral = hex.filter((c) => sat(c) <= 30)
-  const ordered = [...colourful, ...neutral]
-  return { primary: ordered.slice(0, 3), secondary: ordered.slice(3, 6) }
+  const counts = new Map<string, number>()
+  for (const c of raw || []) {
+    const hex = toHex(c)
+    if (!hex || hex === '#ffffff' || hex === '#000000') continue
+    counts.set(hex, (counts.get(hex) || 0) + 1)
+  }
+  const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([h]) => h)
+  return { primary: sorted.slice(0, 3), secondary: sorted.slice(3, 8) }
 }
 
 export async function analyzeSite(mu: Muapi, site: SiteScrape, pageUrl: string) {

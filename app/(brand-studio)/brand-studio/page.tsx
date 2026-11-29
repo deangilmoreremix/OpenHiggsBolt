@@ -36,8 +36,8 @@ export default function BrandStudioLanding() {
           // Open-Pomelli pipeline when the user has a MuAPI key; the original OpenAI analyzer otherwise.
           let data: any;
           if (getMuapiKey()) {
-            const dna = await studio('analyze', { url });
-            if (dna.blocked) setError('That site blocked our scraper, so the Brand DNA is inferred from the domain. Review it in the editor.');
+            const site = await studio('scrape', { url }).catch(() => null);
+            const dna = await studio('analyze', { url, site });
             data = await store.create('brand', dna);
           } else {
             const res = await fetch('/api/brands', {
