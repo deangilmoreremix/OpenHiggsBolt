@@ -227,6 +227,31 @@ describe('zz-stripe: checkout session creation', () => {
     expect(body).toEqual({ error: 'Failed to start checkout. Please try again.', code: 'StripeAuthenticationError' });
   });
 
+  it('logs a non-Stripe error with its message, and a Stripe error without it', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      mockStripe.createSession.mockRejectedValueOnce(new TypeError('Cannot read properties of undefined'));
+      let route = await loadRoute();
+      await route.POST(request() as any);
+      expect(log).toHaveBeenLastCalledWith(
+        '[stripe checkout] failed to create session:',
+        'Cannot read properties of undefined',
+      );
+
+      mockStripe.createSession.mockRejectedValueOnce(
+        Object.assign(new Error('Invalid API Key provided: sk_live_secret_value'), { type: 'StripeAuthenticationError' }),
+      );
+      route = await loadRoute();
+      await route.POST(request() as any);
+      expect(log).toHaveBeenLastCalledWith('[stripe checkout] failed to create session:', {
+        type: 'StripeAuthenticationError',
+      });
+      expect(JSON.stringify(log.mock.calls)).not.toContain('sk_live_');
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it('still starts checkout when the product map is not valid JSON', async () => {
     setEnv();
     process.env.STRIPE_PRODUCT_MAP = '{not json';

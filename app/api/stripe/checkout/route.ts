@@ -112,7 +112,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ url: session.url, sessionId: session.id });
   } catch (err: any) {
     const info = stripeErrorInfo(err);
-    console.error('[stripe checkout] failed to create session:', info ?? err?.name ?? 'unknown error');
+    // Stripe errors: type/code/param only (their message can quote the key).
+    // Anything else (a bug here, a non-Stripe failure) keeps its message.
+    console.error('[stripe checkout] failed to create session:', info ?? (err?.message || err?.name || 'unknown error'));
     return NextResponse.json(
       {
         error: 'Failed to start checkout. Please try again.',
