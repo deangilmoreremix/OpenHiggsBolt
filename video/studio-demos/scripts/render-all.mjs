@@ -11,9 +11,19 @@ const ids = args.filter((a) => !a.startsWith('--'));
 const all = JSON.parse(fs.readFileSync(path.join(root, 'src/studios.json'), 'utf8'));
 const bgm = fs.existsSync(path.join(root, 'public/bgm/bgm.mp3')) ? 'bgm/bgm.mp3' : null;
 fs.mkdirSync(path.join(root, 'out'), { recursive: true });
+const failed = [];
 for (const id of ids.length ? ids : all) {
-  const run = (suffix, props) =>
-    execFileSync('npx', ['remotion', 'render', 'src/index.ts', id, `out/${id}${suffix}.mp4`, `--props=${JSON.stringify(props)}`, '--codec=h264', '--crf=18'], { cwd: root, stdio: 'inherit' });
-  run('', { bgm: null });
-  if (bgm && !noBgmOnly) run('-bgm', { bgm });
+  if (fs.existsSync(path.join(root, `out/${id}.mp4`)) && !process.argv.includes('--force')) continue; // resume
+  const run = (suffix, props, conc) =>
+    execFileSync('npx', ['remotion', 'render', 'src/index.ts', id, `out/${id}${suffix}.mp4`, `--props=${JSON.stringify(props)}`, '--codec=h264', '--crf=18', `--concurrency=${conc}`], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
+  // A killed compositor (memory) is retried once with a single worker; one bad promo never stops the rest.
+  try {
+    try { run('', { bgm: null }, 2); } catch { run('', { bgm: null }, 1); }
+    if (bgm && !noBgmOnly) run('-bgm', { bgm }, 1);
+    console.log(`rendered ${id}`);
+  } catch (e) {
+    failed.push(id);
+    console.error(`FAILED ${id}`);
+  }
 }
+if (failed.length) { console.error(`failed: ${failed.join(', ')}`); process.exitCode = 1; }
