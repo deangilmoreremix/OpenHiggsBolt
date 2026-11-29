@@ -9,6 +9,9 @@ export default defineConfig({
   testMatch: /\.demo\.spec\.ts$/,
   timeout: 240_000,
   retries: 0,
+  // The demo server needs specific env flags (see docs/e2e-auth-bypass.md), so never auto-start a
+  // differently configured one: start it yourself and let a dead server fail fast.
+  webServer: undefined,
   projects: [
     {
       name: 'studio-demos',
