@@ -12,8 +12,11 @@ export const SAMPLE_MEDIA = {
   audio: 'public/motion-studio/sfxlib/crowd/applause-rhythmic-loop.mp3',
 };
 const CONTENT_TYPES: Record<string, string> = {
-  '.jpg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg',
+  '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg',
 };
+export type MediaKind = 'image' | 'video' | 'audio';
+/** Per-studio overrides so the "generated" result matches the prompt on screen. */
+export type MediaFiles = Partial<Record<MediaKind, string[]>>;
 
 export type MockStats = { muapiRequests: number; unmockedExternal: string[]; apiErrors: string[] };
 
@@ -21,7 +24,7 @@ export type MockStats = { muapiRequests: number; unmockedExternal: string[]; api
 export async function installDemoMocks(
   context: BrowserContext,
   page: Page,
-  opts: { resultKind?: 'image' | 'video' } = {},
+  opts: { resultKind?: MediaKind; files?: MediaFiles } = {},
 ): Promise<MockStats> {
   const stats: MockStats = { muapiRequests: 0, unmockedExternal: [], apiErrors: [] };
   await context.addCookies([{ name: '__e2e_auth_bypass', value: '1', url: DEMO_ORIGIN }]);
@@ -38,18 +41,23 @@ export async function installDemoMocks(
   );
 
   const kind = opts.resultKind ?? 'image';
-  const serve = (k: 'image' | 'video' | 'audio') => async (route: Route) => {
-    const file = path.resolve(process.cwd(), SAMPLE_MEDIA[k]);
+  const fileFor = (k: MediaKind, i: number): string => {
+    const list = opts.files?.[k];
+    return path.resolve(process.cwd(), list?.length ? list[i % list.length] : SAMPLE_MEDIA[k]);
+  };
+  await page.route(`${DEMO_ORIGIN}/__demo_media__/**`, async (route: Route) => {
+    const m = new URL(route.request().url()).pathname.match(/__demo_media__\/(image|video|audio|sink)(?:\/(\d+))?/);
+    if (!m || m[1] === 'sink') return route.fulfill({ status: 200, body: '' });
+    const file = fileFor(m[1] as MediaKind, Number(m[2] ?? 0));
     await route.fulfill({
       status: 200,
       contentType: CONTENT_TYPES[path.extname(file)] ?? 'application/octet-stream',
       body: fs.readFileSync(file),
     });
-  };
-  for (const k of ['image', 'video', 'audio'] as const) {
-    await page.route(`${DEMO_ORIGIN}/__demo_media__/${k}`, serve(k));
-  }
-  const resultUrl = `${DEMO_ORIGIN}/__demo_media__/${kind}`;
+  });
+  const mediaUrl = (k: MediaKind, i = 0) => `${DEMO_ORIGIN}/__demo_media__/${k}/${i}`;
+  const resultUrl = mediaUrl(kind);
+  const resultUrls = Array.from({ length: Math.max(1, opts.files?.[kind]?.length ?? 1) }, (_, i) => mediaUrl(kind, i));
 
   // Studios call the same-origin proxy /api/api/v1/*, not api.muapi.ai directly.
   // Mock both so nothing reaches the paid provider.
@@ -59,9 +67,9 @@ export async function installDemoMocks(
     const url = req.url();
     const json = (body: unknown) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
-    if (/\/upload_file/.test(url)) return json({ url: `${DEMO_ORIGIN}/__demo_media__/image` });
+    if (/\/upload_file/.test(url)) return json({ url: mediaUrl('image', 0) });
     if (/predictions\/[^/]+\/result/.test(url)) {
-      return json({ status: 'completed', url: resultUrl, outputs: [resultUrl], images: [resultUrl] });
+      return json({ status: 'completed', url: resultUrl, outputs: resultUrls, images: resultUrls });
     }
     if (/account\/balance/.test(url)) return json({ balance: 1000 });
     if (req.method() === 'POST') return json({ request_id: `demo-${Date.now()}`, status: 'processing' });
@@ -75,14 +83,13 @@ export async function installDemoMocks(
   await page.route('**/api/upload-binary', handler);
   await page.route('**/api/v1/upload-binary', handler);
   // Saved-assets library: pretend the upload was stored (no Supabase needed).
-  await page.route(`${DEMO_ORIGIN}/__demo_media__/sink`, (route) => route.fulfill({ status: 200, body: '' }));
   await page.route('**/api/assets/library/upload', (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
         uploadUrl: `${DEMO_ORIGIN}/__demo_media__/sink`,
-        url: `${DEMO_ORIGIN}/__demo_media__/image`,
+        url: mediaUrl('image', 0),
         storagePath: 'demo/sample',
       }),
     }),
