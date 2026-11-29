@@ -22,15 +22,19 @@ const isAuthRoute = createRouteMatcher([
 // defined via headers(), which stripped Clerk's cross-origin style/font/connect
 // origins and dropped frame-src — leaving /sign-in, /sign-up and the password-reset
 // pages blank. Middleware-set response headers are not rewritten by Next.
+// Dev-only allowance so the impeccable live-mode picker (localhost:8400) can load.
+// Never present in production builds.
+const IMPECCABLE_LIVE_DEV = process.env.NODE_ENV === 'development' ? ' http://localhost:8400' : '';
+
 const CSP = [
   "default-src 'self'",
   // cdn.jsdelivr.net: Transformers.js loads its ONNX Runtime WASM loader from there
   // (on-device background removal, @bg0/browser).
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://cdn.jsdelivr.net",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://cdn.jsdelivr.net" + IMPECCABLE_LIVE_DEV,
   "style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net",
+  "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net" + IMPECCABLE_LIVE_DEV,
   "font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com",
   "worker-src 'self' blob:",
   "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com",
