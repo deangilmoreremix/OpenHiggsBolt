@@ -20,6 +20,7 @@ function locate(page: Page, t: Target): Locator {
 export async function runStudio(page: Page, context: BrowserContext, info: TestInfo, studio: DemoStudio): Promise<void> {
   const stats = await installDemoMocks(context, page, { resultKind: studio.result, files: studio.files });
   await installCursor(page);
+  await studio.setup?.(page);
 
   await page.goto(`${DEMO_ORIGIN}${studio.route}`);
   await page.waitForLoadState('networkidle');
@@ -65,6 +66,7 @@ export async function runStudio(page: Page, context: BrowserContext, info: TestI
   if (studio.done !== null) {
     await expect(page.getByText(studio.done ?? /generation complete|your result is ready/i).first()).toBeVisible();
   }
+  for (const re of studio.expectVisible ?? []) await expect(page.getByText(re).first()).toBeVisible();
   await expect(page.getByText(/authentication failed|unauthenticated|payment_required|generation failed/i)).toHaveCount(0);
   expect(stats.apiErrors, 'no failing /api calls during the recording').toEqual([]);
   expect(stats.unmockedExternal, 'no unmocked paid-provider requests').toEqual([]);

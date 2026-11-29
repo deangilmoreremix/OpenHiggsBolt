@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import type { MediaFiles, MediaKind } from '../fixtures/mock-muapi';
 
 /** How to find an element. First match wins unless `nth` is given. */
@@ -31,13 +32,19 @@ export type DemoStudio = {
   done?: RegExp | null;
   /** Seconds to hold on the finished result before the recording ends. */
   holdMs?: number;
+  /** Extra per-studio route mocks (Supabase/Clerk-backed /api routes etc.), run before navigation. */
+  setup?: (page: Page) => Promise<void>;
+  /** Studio needs the paid/signed-in demo access flag. */
+  gated?: boolean;
+  /** Extra text that must be visible at the end (in addition to `done`). */
+  expectVisible?: RegExp[];
 };
 
 const P = 'public/media/promptfeed';
 const RECAST = 'public/media/recast-example';
 const GEN = /generate$/i;
 
-export const STUDIOS: DemoStudio[] = [
+const BASE_STUDIOS: DemoStudio[] = [
   {
     id: 'image', route: '/studio/image', label: 'Image Studio', result: 'image',
     files: { image: [`${P}/previews/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.jpg`] },
@@ -137,4 +144,25 @@ export const STUDIOS: DemoStudio[] = [
       { do: 'click', target: { role: 'button', name: /generate track/i } },
     ],
   },
+  {
+    id: 'edit', route: '/studio/edit/ai-image-editor', label: 'Edit Studio', result: 'image',
+    steps: [
+      { do: 'upload', input: 0, file: `${P}/previews/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.jpg` },
+      { do: 'type', target: { selector: 'textarea' }, text: 'Change the red dress to emerald green, keep everything else the same' },
+      { do: 'click', target: { role: 'button', name: /^generate$/i } },
+    ],
+    done: null,
+  },
+  {
+    id: 'apps', route: '/studio/apps', label: 'SmartVideo GO AI Apps', result: 'image',
+    steps: [
+      { do: 'type', target: { selector: 'input[type=text], input[type=search]' }, text: 'video' },
+      { do: 'wait', ms: 2500 },
+    ],
+    done: null,
+  },
 ];
+
+// One file per studio in ./defs, each default-exporting a DemoStudio (or array).
+import { DEFS } from './defs';
+export const STUDIOS: DemoStudio[] = [...BASE_STUDIOS, ...DEFS];
