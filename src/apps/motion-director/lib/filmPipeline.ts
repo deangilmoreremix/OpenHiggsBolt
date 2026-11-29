@@ -479,6 +479,26 @@ export const STAGE4_NEEDED = 3;
 export const STAGE4_EXTRA = 1;
 export const STAGE4_DEADLINE_MS = 240_000;
 
+/**
+ * A stage-4 capture, or null once it fails, the shared deadline passes or the build is stopped, whichever is first:
+ * a request that hangs can never hold the stage past its deadline.
+ */
+export function untilDeadline<T>(work: Promise<T>, deadline: number, stopped: () => boolean, checkMs = 500): Promise<T | null> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v: T | null) => {
+      if (done) return;
+      done = true;
+      clearInterval(tick);
+      resolve(v);
+    };
+    const tick = setInterval(() => {
+      if (stopped() || Date.now() > deadline) finish(null);
+    }, checkMs);
+    work.then(finish, () => finish(null));
+  });
+}
+
 export async function buildFilmProject(
   plan: DirectorPlan,
   opts: { aspectRatio: AspectRatio; capture: SiteCapture | null; media: MediaAttachment[]; logo?: string | null; prompt?: string; adaptShots?: boolean; /** Create without AI: no model call of any kind (no retext, no source adaptation). */ noAi?: boolean; music?: boolean; mapping?: MappingRow[]; release?: ReleaseItem[]; direction?: string; targetedCapture?: boolean; /** An edit: the film as it was, so shots the edit did not touch keep their adapted source. */ reuse?: { project: ProjectData; touchedStems: string[] }; /** Reviewer findings per recipe stem: the adaptation of those shots starts from them. */ hints?: Record<string, string[]>; signal?: AbortSignal; /** Stop waiting on stage-4 captures when the run is superseded. */ cancelled?: () => boolean; onAdaptation?: (outcome: AdaptationOutcome) => void; /** Each adapted shot, with the film so far (checkpointing). */ onShot?: (project: ProjectData) => void },
@@ -490,11 +510,18 @@ export async function buildFilmProject(
   if (opts.capture && needed.length) {
     log(`Capturing the pages the storyboard needs (pipeline stage 4): ${needed.map((n) => n.link.path).join(', ')}`, 'running');
     const deadline = Date.now() + STAGE4_DEADLINE_MS;
-    const stop = () => Boolean(opts.cancelled?.()) || Date.now() > deadline;
+    const stopped = () => Boolean(opts.cancelled?.()) || Boolean(opts.signal?.aborted);
+    const stop = () => stopped() || Date.now() > deadline;
     const got = await Promise.all(
-      needed.map((n) => captureSite(n.link.url, { targeted: true, maxWaitMs: STAGE4_DEADLINE_MS, cancelled: stop }).then((c) => ({ n, c })).catch(() => null)),
+      needed.map((n) =>
+        untilDeadline(
+          captureSite(n.link.url, { targeted: true, maxWaitMs: STAGE4_DEADLINE_MS, cancelled: stop, signal: opts.signal }).then((c) => ({ n, c })),
+          deadline,
+          stopped,
+        ),
+      ),
     );
-    if (opts.cancelled?.()) throw new DirectorError('Stopped', 'CANCELLED', 0);
+    if (stopped()) throw new DirectorError('Stopped', 'CANCELLED', 0);
     let merged = opts.capture;
     for (const g of got) if (g) merged = mergeCaptures(merged, g.c, { name: g.n.link.name, path: g.n.link.path });
     const ok = got.filter(Boolean).length;
