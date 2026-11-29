@@ -6,11 +6,40 @@ export const dynamic = "force-dynamic";
 
 export const runtime = 'nodejs';
 
-const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
-const STRIPE_PRICE_LIFETIME = process.env.STRIPE_PRICE_LIFETIME || '';
+// Trimmed: a key or price pasted into the host's settings with a stray space or
+// newline would otherwise make every checkout fail (the reseller routes trim too).
+const STRIPE_SECRET_KEY = (process.env.STRIPE_SECRET_KEY || '').trim();
+const STRIPE_PRICE_LIFETIME = (process.env.STRIPE_PRICE_LIFETIME || '').trim();
 const STRIPE_PRODUCT_MAP = (process.env.NEXT_PUBLIC_STRIPE_PRODUCT_MAP ||
   process.env.STRIPE_PRODUCT_MAP ||
   '{}').trim();
+
+/** The price -> entitlement map; a malformed map is logged and treated as empty, not a failed checkout. */
+function productMap(): Record<string, string> {
+  try {
+    const map = JSON.parse(STRIPE_PRODUCT_MAP || '{}');
+    return map && typeof map === 'object' ? (map as Record<string, string>) : {};
+  } catch {
+    console.error('[stripe checkout] STRIPE_PRODUCT_MAP is not valid JSON; using the default entitlement');
+    return {};
+  }
+}
+
+/**
+ * Stripe's machine-readable error fields (type, code, param), safe to log and
+ * return: they never contain the key or the request. The message is left out
+ * because it can quote the key ("Invalid API key provided: sk_...").
+ */
+function stripeErrorInfo(err: unknown): { type?: string; code?: string; param?: string } | null {
+  if (!err || typeof err !== 'object') return null;
+  const { type, code, param } = err as { type?: unknown; code?: unknown; param?: unknown };
+  if (typeof type !== 'string' || !type.startsWith('Stripe')) return null;
+  return {
+    type,
+    ...(typeof code === 'string' ? { code } : {}),
+    ...(typeof param === 'string' ? { param } : {}),
+  };
+}
 
 let stripe: Stripe | null = null;
 if (STRIPE_SECRET_KEY) {
@@ -57,8 +86,7 @@ export async function POST(req: NextRequest) {
   const cancelUrl = `${origin}/#pricing`;
 
   try {
-    const map = JSON.parse(STRIPE_PRODUCT_MAP) as Record<string, string>;
-    const entitlement = map[STRIPE_PRICE_LIFETIME] || 'smartvideo_go';
+    const entitlement = productMap()[STRIPE_PRICE_LIFETIME] || 'smartvideo_go';
 
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
@@ -83,9 +111,16 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ url: session.url, sessionId: session.id });
   } catch (err: any) {
-    console.error('[stripe checkout] failed to create session:', err?.message || err);
+    const info = stripeErrorInfo(err);
+    console.error('[stripe checkout] failed to create session:', info ?? err?.name ?? 'unknown error');
     return NextResponse.json(
-      { error: 'Failed to start checkout. Please try again.' },
+      {
+        error: 'Failed to start checkout. Please try again.',
+        // Stripe's error code (e.g. resource_missing, api_key_expired), so a
+        // misconfigured key or price can be diagnosed from the response.
+        ...(info?.code ? { code: info.code } : info ? { code: info.type } : {}),
+        ...(info?.param ? { param: info.param } : {}),
+      },
       { status: 500 }
     );
   }
