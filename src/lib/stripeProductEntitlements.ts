@@ -26,6 +26,7 @@ export const DEFAULT_PRODUCT_ENTITLEMENTS: Record<string, string[]> = {
   prod_VC5HS3BbW6s6yQ: GO_AI, // SmartVideo GO - AI Upgrade - Lifetime - Webinar Special
   prod_VC5foyfKXSKqAY: GO_AI, // Smart Video GO - 3 Pay Option
   prod_VCcTBZRAY1W9ri: GO_AI, // Smart Video GO-AI Monthly
+  prod_VdREeH4G5TVsjW: GO_AI, // Warmbly — SmartVideo GO + SmartVideo AI Lifetime Access
 
   // GO AI Viral Studio (paid upgrade)
   prod_VWjzo2czhu61x6: VIRAL, // SmartVideo GO AI Viral Studio — Lifetime Upgrade
