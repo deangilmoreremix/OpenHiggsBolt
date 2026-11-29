@@ -9,6 +9,9 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 
 | Feature | Area | Status | Where in app | Added | Details |
 |---|---|---|---|---|---|
+| Landing demo carousels (reel, libraries, industry rows) | landing | live | Landing page (go.smartvid.app) > Made with SmartVideo GO AI, demo libraries, industry rows | 2026-11-14 | [page](landing/landing-demo-carousels.md) |
+| Landing smooth scrolling, scroll effects and in-page jumps | landing | live | Landing page (go.smartvid.app) > nav links, IndustryNav, "Watch More", #section links | 2026-10-29 | [page](landing/landing-motion-and-jumps.md) |
+| Prompt model labels (View Prompt and demo pages) | landing | live | Landing page > any demo card > View Prompt > Model; /demo/[slug] > Model | 2026-11-17 | [page](landing/prompt-model-labels.md) |
 | Captions in the personalization editor (Caption Studio) | personalization | live | Personalize > Step 3 Personalize > Captions (optional); Personalize > Advanced Editing > Step 4 Preview and approve > Captions | 2026-11-23 | [page](personalization/captions-studio.md) |
 | Design fixes from the template sweep (KPI figures, light logos, sparse brands) | personalization | live | Personalize this demo > Step 4 > Designs | 2026-11-23 | [page](personalization/design-fixes-and-kpi-figures.md) |
 | Free branded render for visitors, and AI generation on your own keys | personalization | live | Personalize a video > Step 4 (Preview and approve) > Render branded video / Generate with AI | 2026-11-23 | [page](personalization/free-branded-render-and-ai-keys.md) |
