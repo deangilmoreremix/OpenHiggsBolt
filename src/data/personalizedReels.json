@@ -1,0 +1,642 @@
+[
+  {
+    "id": "morning-ritual-cafe",
+    "business": "Morning Ritual Café",
+    "headline": "Slow mornings, served",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/morning-ritual-cafe.mp4",
+    "poster": "/landing/personalized/morning-ritual-cafe.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Product showcase layout",
+      "Floating card photo",
+      "Notification Pop design",
+      "Opening scene: Typewriter",
+      "Branded end card",
+      "Warm look",
+      "Word highlight captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "dashside-delivery",
+    "business": "Dashside Delivery",
+    "headline": "Comfort food, door to door",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/dashside-delivery.mp4",
+    "poster": "/landing/personalized/dashside-delivery.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Product showcase layout",
+      "Product spotlight",
+      "Countdown to CTA design",
+      "Opening scene: Kinetic Words",
+      "Branded end card",
+      "Cinematic look",
+      "Boxed captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "han-river-kitchen",
+    "business": "Han River Kitchen",
+    "headline": "Seoul street food, made fresh",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/han-river-kitchen.mp4",
+    "poster": "/landing/personalized/han-river-kitchen.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Service promo layout",
+      "Cinematic photo reveal",
+      "Bokeh Particles design",
+      "Opening scene: Neon Sign",
+      "Branded end card",
+      "Vivid look",
+      "Brand bar captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "berry-bliss",
+    "business": "Berry Bliss Smoothies",
+    "headline": "Real fruit. Zero shortcuts.",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/berry-bliss.mp4",
+    "poster": "/landing/personalized/berry-bliss.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Special offer layout",
+      "Photo collage",
+      "Particle Burst design",
+      "Opening scene: Gradient Sweep",
+      "Closing scene: Fireworks Finale",
+      "Cool look",
+      "Clean captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "noir-atelier",
+    "business": "Noir Atelier Parfums",
+    "headline": "A scent that stays",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/noir-atelier.mp4",
+    "poster": "/landing/personalized/noir-atelier.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Product showcase layout",
+      "Polaroid photo",
+      "Spotlight Reveal design",
+      "Opening scene: Shatter Reveal",
+      "Branded end card",
+      "Vintage look",
+      "Crimson Pop captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "lumen-perfumery",
+    "business": "Lumen Perfumery",
+    "headline": "Find your signature",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/lumen-perfumery.mp4",
+    "poster": "/landing/personalized/lumen-perfumery.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Branded ending layout",
+      "Circular portrait",
+      "Corner Reminder design",
+      "Opening scene: Cinematic Title",
+      "Branded end card",
+      "Black & white look",
+      "Podcast Viral captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "clear-skin-clinic",
+    "business": "Clear Skin Clinic",
+    "headline": "Skin you can trust",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/clear-skin-clinic.mp4",
+    "poster": "/landing/personalized/clear-skin-clinic.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Service promo layout",
+      "Split-screen photo",
+      "Fireworks Burst design",
+      "Opening scene: Logo Burst",
+      "Branded end card",
+      "Warm look",
+      "Submagic Storyteller captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "gloss-and-glow",
+    "business": "Gloss & Glow Salon",
+    "headline": "Colour that turns heads",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/gloss-and-glow.mp4",
+    "poster": "/landing/personalized/gloss-and-glow.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Service promo layout",
+      "Soft-masked photo",
+      "Stat Counter design",
+      "Opening scene: Kinetic Story",
+      "Closing scene: Logo Burst",
+      "Cinematic look",
+      "Classic captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "maya-bridal-artistry",
+    "business": "Maya Bridal Artistry",
+    "headline": "Your wedding-day glow",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/maya-bridal-artistry.mp4",
+    "poster": "/landing/personalized/maya-bridal-artistry.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Business intro layout",
+      "Floating card photo",
+      "Falling Snow design",
+      "Opening scene: Logo Typewriter",
+      "Branded end card",
+      "Vivid look",
+      "Iman Luxury captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "rouge-boutique",
+    "business": "Rouge Boutique",
+    "headline": "Dressed for the moment",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/rouge-boutique.mp4",
+    "poster": "/landing/personalized/rouge-boutique.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Product showcase layout",
+      "Product spotlight",
+      "Brand Color Wash design",
+      "Opening scene: Highlight Words",
+      "Branded end card",
+      "Cool look",
+      "Cinema Gold captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "stillwater-yoga",
+    "business": "Stillwater Yoga",
+    "headline": "Breathe. Move. Reset.",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/stillwater-yoga.mp4",
+    "poster": "/landing/personalized/stillwater-yoga.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Service promo layout",
+      "Cinematic photo reveal",
+      "Vignette Pulse design",
+      "Opening scene: Quote Card",
+      "Branded end card",
+      "Vintage look",
+      "Creator Pop captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "early-bird-coffee",
+    "business": "Early Bird Coffee",
+    "headline": "Your 7am, sorted",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/early-bird-coffee.mp4",
+    "poster": "/landing/personalized/early-bird-coffee.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Special offer layout",
+      "Photo collage",
+      "Film Grain design",
+      "Opening scene: Fireworks Finale",
+      "Closing scene: Quote Card",
+      "Black & white look",
+      "Warm Pastel captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "apex-motors",
+    "business": "Apex Motors",
+    "headline": "Drive it home today",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/apex-motors.mp4",
+    "poster": "/landing/personalized/apex-motors.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Product showcase layout",
+      "Polaroid photo",
+      "Dot Grid Wave design",
+      "Opening scene: Typewriter",
+      "Branded end card",
+      "Warm look",
+      "Nordic Clean captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "ironside-moto",
+    "business": "Ironside Moto",
+    "headline": "Built to ride",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/ironside-moto.mp4",
+    "poster": "/landing/personalized/ironside-moto.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Service promo layout",
+      "Circular portrait",
+      "Liquid Wave design",
+      "Opening scene: Kinetic Words",
+      "Branded end card",
+      "Cinematic look",
+      "Neon Cyber captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "brightsmile-dental",
+    "business": "BrightSmile Dental",
+    "headline": "Gentle care for the whole family",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/brightsmile-dental.mp4",
+    "poster": "/landing/personalized/brightsmile-dental.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Service promo layout",
+      "Split-screen photo",
+      "Sound Wave design",
+      "Opening scene: Neon Sign",
+      "Branded end card",
+      "Vivid look",
+      "Retro Glitch captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "lash-loft",
+    "business": "The Lash Loft",
+    "headline": "Wake up ready",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/lash-loft.mp4",
+    "poster": "/landing/personalized/lash-loft.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Business intro layout",
+      "Soft-masked photo",
+      "Pulsing Dot Grid design",
+      "Opening scene: Gradient Sweep",
+      "Closing scene: Neon Sign",
+      "Cool look",
+      "Minimal captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "greenroot-garden",
+    "business": "Greenroot Garden Centre",
+    "headline": "Grow something good",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/greenroot-garden.mp4",
+    "poster": "/landing/personalized/greenroot-garden.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Product showcase layout",
+      "Floating card photo",
+      "Notification Pop design",
+      "Opening scene: Shatter Reveal",
+      "Branded end card",
+      "Vintage look",
+      "Bounce captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "wanderwell-travel",
+    "business": "Wanderwell Travel",
+    "headline": "Your next escape, planned",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/wanderwell-travel.mp4",
+    "poster": "/landing/personalized/wanderwell-travel.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Service promo layout",
+      "Product spotlight",
+      "Countdown to CTA design",
+      "Opening scene: Cinematic Title",
+      "Branded end card",
+      "Black & white look",
+      "Urban Rebel captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "deepblue-whale-tours",
+    "business": "Deep Blue Whale Tours",
+    "headline": "Meet the giants",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/deepblue-whale-tours.mp4",
+    "poster": "/landing/personalized/deepblue-whale-tours.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Business intro layout",
+      "Cinematic photo reveal",
+      "Bokeh Particles design",
+      "Opening scene: Logo Burst",
+      "Branded end card",
+      "Warm look",
+      "Word highlight captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "trailhead-outfitters",
+    "business": "Trailhead Outfitters",
+    "headline": "Gear up for the wild",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/trailhead-outfitters.mp4",
+    "poster": "/landing/personalized/trailhead-outfitters.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Product showcase layout",
+      "Photo collage",
+      "Particle Burst design",
+      "Opening scene: Kinetic Story",
+      "Closing scene: Shatter Reveal",
+      "Cinematic look",
+      "Boxed captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "baseline-tennis",
+    "business": "Baseline Tennis Club",
+    "headline": "Play your best set",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/baseline-tennis.mp4",
+    "poster": "/landing/personalized/baseline-tennis.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Special offer layout",
+      "Polaroid photo",
+      "Spotlight Reveal design",
+      "Opening scene: Logo Typewriter",
+      "Branded end card",
+      "Vivid look",
+      "Brand bar captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "southpaw-boxing",
+    "business": "Southpaw Boxing Gym",
+    "headline": "Train like a fighter",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/southpaw-boxing.mp4",
+    "poster": "/landing/personalized/southpaw-boxing.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Service promo layout",
+      "Circular portrait",
+      "Corner Reminder design",
+      "Opening scene: Highlight Words",
+      "Branded end card",
+      "Cool look",
+      "Clean captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "sharp-and-co-barbers",
+    "business": "Sharp & Co. Barbers",
+    "headline": "Fresh cuts, no wait",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/sharp-and-co-barbers.mp4",
+    "poster": "/landing/personalized/sharp-and-co-barbers.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Business intro layout",
+      "Split-screen photo",
+      "Fireworks Burst design",
+      "Opening scene: Quote Card",
+      "Branded end card",
+      "Vintage look",
+      "Crimson Pop captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "bloom-room-florist",
+    "business": "Bloom Room Florist",
+    "headline": "Flowers that say it best",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/bloom-room-florist.mp4",
+    "poster": "/landing/personalized/bloom-room-florist.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Product showcase layout",
+      "Soft-masked photo",
+      "Stat Counter design",
+      "Opening scene: Fireworks Finale",
+      "Closing scene: Cinematic Title",
+      "Black & white look",
+      "Podcast Viral captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "frame-forward-studio",
+    "business": "Frame Forward Studio",
+    "headline": "Videos that sell",
+    "sourceRepo": "remix-new-editor",
+    "video": "/landing/personalized/frame-forward-studio.mp4",
+    "poster": "/landing/personalized/frame-forward-studio.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Service promo layout",
+      "Floating card photo",
+      "Falling Snow design",
+      "Opening scene: Typewriter",
+      "Branded end card",
+      "Warm look",
+      "Submagic Storyteller captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "keystone-realty",
+    "business": "Keystone Realty",
+    "headline": "Find the one",
+    "sourceRepo": "remix-new-editor",
+    "video": "/landing/personalized/keystone-realty.mp4",
+    "poster": "/landing/personalized/keystone-realty.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Product showcase layout",
+      "Product spotlight",
+      "Brand Color Wash design",
+      "Opening scene: Kinetic Words",
+      "Branded end card",
+      "Cinematic look",
+      "Classic captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "retouch-lab",
+    "business": "Retouch Lab",
+    "headline": "Every photo, flawless",
+    "sourceRepo": "remix-new-editor",
+    "video": "/landing/personalized/retouch-lab.mp4",
+    "poster": "/landing/personalized/retouch-lab.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Product showcase layout",
+      "Cinematic photo reveal",
+      "Vignette Pulse design",
+      "Opening scene: Neon Sign",
+      "Branded end card",
+      "Vivid look",
+      "Iman Luxury captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "castline-talent",
+    "business": "Castline Talent",
+    "headline": "The right face for your brand",
+    "sourceRepo": "remix-new-editor",
+    "video": "/landing/personalized/castline-talent.mp4",
+    "poster": "/landing/personalized/castline-talent.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Business intro layout",
+      "Photo collage",
+      "Film Grain design",
+      "Opening scene: Gradient Sweep",
+      "Closing scene: Kinetic Story",
+      "Cool look",
+      "Cinema Gold captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "pitchperfect-video",
+    "business": "PitchPerfect Video",
+    "headline": "Your spokesperson, on demand",
+    "sourceRepo": "remix-new-editor",
+    "video": "/landing/personalized/pitchperfect-video.mp4",
+    "poster": "/landing/personalized/pitchperfect-video.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Service promo layout",
+      "Polaroid photo",
+      "Dot Grid Wave design",
+      "Opening scene: Shatter Reveal",
+      "Branded end card",
+      "Vintage look",
+      "Creator Pop captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "brightpost-social",
+    "business": "BrightPost Social",
+    "headline": "Posts that get noticed",
+    "sourceRepo": "remix-new-editor",
+    "video": "/landing/personalized/brightpost-social.mp4",
+    "poster": "/landing/personalized/brightpost-social.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Special offer layout",
+      "Circular portrait",
+      "Liquid Wave design",
+      "Opening scene: Cinematic Title",
+      "Branded end card",
+      "Black & white look",
+      "Warm Pastel captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "lagoon-kayak",
+    "business": "Lagoon Kayak Tours",
+    "headline": "Paddle the hidden coast",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/lagoon-kayak.mp4",
+    "poster": "/landing/personalized/lagoon-kayak.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Service promo layout",
+      "Split-screen photo",
+      "Sound Wave design",
+      "Opening scene: Logo Burst",
+      "Branded end card",
+      "Warm look",
+      "Nordic Clean captions",
+      "Offer, CTA, phone & website"
+    ]
+  },
+  {
+    "id": "easel-and-oak",
+    "business": "Easel & Oak Art Studio",
+    "headline": "Paint your first landscape",
+    "sourceRepo": "OpenHiggsBolt",
+    "video": "/landing/personalized/easel-and-oak.mp4",
+    "poster": "/landing/personalized/easel-and-oak.jpg",
+    "features": [
+      "Logo & brand colours",
+      "Business photos",
+      "Product showcase layout",
+      "Soft-masked photo",
+      "Pulsing Dot Grid design",
+      "Opening scene: Kinetic Story",
+      "Closing scene: Fireworks Finale",
+      "Cinematic look",
+      "Neon Cyber captions",
+      "Offer, CTA, phone & website"
+    ]
+  }
+]

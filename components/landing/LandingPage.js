@@ -8,6 +8,7 @@ import PersonalizedHeroHeading from './PersonalizedHeroHeading';
 import HeroSection from './HeroSection';
 import LandingNav from './LandingNav';
 import TrustStrip from './TrustStrip';
+import PersonalizedReelsGallery from './PersonalizedReelsGallery';
 import WorkflowStory from './WorkflowStory';
 import StudioFrame from './StudioFrame';
 import FaqAccordion from './FaqAccordion';
@@ -154,6 +155,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
 
       {/* ── Social proof strip ── */}
       <TrustStrip />
+
+      {/* ── Before/after: landing demos personalized for sample businesses ── */}
+      <PersonalizedReelsGallery />
 
       {/* ── SmartVideo GO AI video showcase ── */}
       <DemoPersonalizeProvider>
