@@ -32,7 +32,7 @@ export async function runStudio(page: Page, context: BrowserContext, info: TestI
       return undefined;
     }
   };
-  const stats = await installDemoMocks(context, page, { resultKind: studio.result, files: studio.files, mediaOrigin: studio.mediaOrigin });
+  const stats = await installDemoMocks(context, page, { resultKind: studio.result, files: studio.files, mediaOrigin: studio.mediaOrigin, mediaExtensions: studio.mediaExtensions, videoPoster: studio.videoPoster });
   await installCursor(page);
   await studio.setup?.(page);
 

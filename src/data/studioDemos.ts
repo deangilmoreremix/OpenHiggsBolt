@@ -153,7 +153,7 @@ const DRAFTS: readonly Draft[] = [
     id: 'agents', name: 'Agents', category: 'Automate', href: '/studio/agents',
     tagline: 'AI specialists for every task',
     summary: 'Browse ready-made agents for jobs like caption writing, ad scripts and brand voice, or create your own. Keep your agents and conversations in one place.',
-    steps: ['Browse the agent templates', 'Open My Agents and My Chats', 'Pick an agent to work with'],
+    steps: ['Browse the agent templates and your own agents', 'Open an agent and send it a message', 'Get its reply in the same conversation'],
   },
   {
     id: 'design-agent', name: 'Design Agent', category: 'Automate', href: '/studio/design-agent',

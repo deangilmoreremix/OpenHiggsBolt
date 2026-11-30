@@ -19,6 +19,8 @@ const def: DemoStudio = {
   gated: true,
   // The publish modal shows the media URL: make it look like a real CDN, not the dev server.
   mediaOrigin: 'https://cdn.smartvid.app',
+  mediaExtensions: true,
+  videoPoster: 'public/media/promptfeed/previews/1521_luxury-diamond-ring-commercial-storyboard.jpg',
   setup: async (page) => {
     // Nothing here ever reaches a real platform: every publish endpoint is answered locally.
     await page.route('**/api/v1/social/ext/accounts**', (route) => route.fulfill(json({ accounts: ACCOUNTS })));

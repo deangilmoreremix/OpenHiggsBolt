@@ -24,7 +24,7 @@ export type MockStats = { muapiRequests: number; unmockedExternal: string[]; api
 export async function installDemoMocks(
   context: BrowserContext,
   page: Page,
-  opts: { resultKind?: MediaKind; files?: MediaFiles; mediaOrigin?: string } = {},
+  opts: { resultKind?: MediaKind; files?: MediaFiles; mediaOrigin?: string; mediaExtensions?: boolean; videoPoster?: string } = {},
 ): Promise<MockStats> {
   const stats: MockStats = { muapiRequests: 0, unmockedExternal: [], apiErrors: [] };
   await context.addCookies([{ name: '__e2e_auth_bypass', value: '1', url: DEMO_ORIGIN }]);
@@ -48,8 +48,14 @@ export async function installDemoMocks(
     return path.resolve(process.cwd(), list?.length ? list[i % list.length] : SAMPLE_MEDIA[k]);
   };
   await page.route(`${MEDIA_ORIGIN}/__demo_media__/**`, async (route: Route) => {
-    const m = new URL(route.request().url()).pathname.match(/__demo_media__\/(image|video|audio|sink)(?:\/(\d+))?/);
+    const m = new URL(route.request().url()).pathname.match(/__demo_media__\/(image|video|audio|sink)(?:\/(\d+))?(?:\.\w+)?$/);
     if (!m || m[1] === 'sink') return route.fulfill({ status: 200, body: '' });
+    // Like a real CDN: a plain <img> request for a video URL gets its poster frame, video requests get the video.
+    const accept = route.request().headers()['accept'] ?? '';
+    if (m[1] === 'video' && opts.videoPoster && accept.includes('image/') && !accept.includes('video/')) {
+      const poster = path.resolve(process.cwd(), opts.videoPoster);
+      return route.fulfill({ status: 200, contentType: CONTENT_TYPES[path.extname(poster)] ?? 'image/jpeg', body: fs.readFileSync(poster) });
+    }
     const file = fileFor(m[1] as MediaKind, Number(m[2] ?? 0));
     await route.fulfill({
       status: 200,
@@ -57,7 +63,9 @@ export async function installDemoMocks(
       body: fs.readFileSync(file),
     });
   });
-  const mediaUrl = (k: MediaKind, i = 0) => `${MEDIA_ORIGIN}/__demo_media__/${k}/${i}`;
+  // Some studios decide image-vs-video from the URL extension, so a studio can ask for realistic file extensions.
+  const EXT: Record<MediaKind, string> = { image: '.jpg', video: '.mp4', audio: '.mp3' };
+  const mediaUrl = (k: MediaKind, i = 0) => `${MEDIA_ORIGIN}/__demo_media__/${k}/${i}${opts.mediaExtensions ? EXT[k] : ''}`;
   const resultUrl = mediaUrl(kind);
   const resultUrls = Array.from({ length: Math.max(1, opts.files?.[kind]?.length ?? 1) }, (_, i) => mediaUrl(kind, i));
 

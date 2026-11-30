@@ -37,6 +37,10 @@ export type DemoStudio = {
   setup?: (page: Page) => Promise<void>;
   /** Origin the mocked result media appears to be served from (default: the local dev server). */
   mediaOrigin?: string;
+  /** Serve result URLs with real file extensions (.mp4/.jpg/.mp3), for studios that sniff the URL. */
+  mediaExtensions?: boolean;
+  /** Poster frame served to plain <img> requests for the result video (the product has no thumbnail for it). */
+  videoPoster?: string;
   /** Studio needs the paid/signed-in demo access flag. */
   gated?: boolean;
   /** Extra text that must be visible at the end (in addition to `done`). */
