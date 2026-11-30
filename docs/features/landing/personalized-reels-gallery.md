@@ -14,10 +14,12 @@ code:
   - video/personalized-gallery/src/reels.ts
   - video/personalized-gallery/src/businesses.json
   - video/personalized-gallery/src/DesignSheet.tsx
+  - video/personalized-gallery/scripts/draw-logos.py
 ---
 
 ## What it does
-A gallery of 32 short videos. Each starts with a demo clip from the SmartVideo GO or SmartVideo landing page; a
+A gallery of 32 short videos. Each starts with a logo-free demo clip from the template video library (clips
+marked `branding: "none"` in `src/data/templateVideoLibrary.js`: no logo, watermark, credit or app screen); a
 slider reveals the same clip personalized for a sample business, then the full personalized video plays. Every
 video stacks the platform's personalization features on a timeline: an opening title scene or a photo scene built
 from the business's pictures, a brand transition, a logo animation, a lower third, an animated headline with
@@ -35,8 +37,8 @@ rest. Videos load only when scrolled near and LazyVideo caps how many play toget
 Static files only: `public/landing/personalized/<id>.mp4` and `.jpg`. They are rendered offline from
 `video/personalized-gallery`, which renders through the app's own `PersonalizationComposition` (layouts, design
 registry, image styles, looks, captions, end card) so the videos are real platform output. Sample businesses are
-fictional; their photos come from the repos' existing template and gallery thumbnails and logos are drawn by the
-build. To re-render: `cd video/personalized-gallery && npm ci && npm run render:all && npm run manifest`, then
+fictional and each records its library clip title (`clip`); their photos come from the repos' existing template and gallery thumbnails and logos are drawn by the
+build. To re-render: `cd video/personalized-gallery && npm ci && node scripts/fetch-sources.mjs && npm run render:all && npm run manifest`, then
 encode with `scripts/encode-web.sh`.
 
 ## How to test

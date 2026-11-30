@@ -3,7 +3,7 @@
     "id": "morning-ritual-cafe",
     "business": "Morning Ritual Café",
     "headline": "Slow mornings, served",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Mediterranean Coffee Run",
     "video": "/landing/personalized/morning-ritual-cafe.mp4",
     "poster": "/landing/personalized/morning-ritual-cafe.jpg",
     "features": [
@@ -25,7 +25,7 @@
     "id": "dashside-delivery",
     "business": "Dashside Delivery",
     "headline": "Comfort food, door to door",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Diner Breakfast Splash",
     "video": "/landing/personalized/dashside-delivery.mp4",
     "poster": "/landing/personalized/dashside-delivery.jpg",
     "features": [
@@ -47,7 +47,7 @@
     "id": "han-river-kitchen",
     "business": "Han River Kitchen",
     "headline": "Seoul street food, made fresh",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Wok Street Food Close-Up",
     "video": "/landing/personalized/han-river-kitchen.mp4",
     "poster": "/landing/personalized/han-river-kitchen.jpg",
     "features": [
@@ -69,7 +69,7 @@
     "id": "berry-bliss",
     "business": "Berry Bliss Smoothies",
     "headline": "Real fruit. Zero shortcuts.",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Strawberry Drink Transformation",
     "video": "/landing/personalized/berry-bliss.mp4",
     "poster": "/landing/personalized/berry-bliss.jpg",
     "features": [
@@ -91,7 +91,7 @@
     "id": "noir-atelier",
     "business": "Noir Atelier Parfums",
     "headline": "A scent that stays",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Golden Smoke Perfume Reveal",
     "video": "/landing/personalized/noir-atelier.mp4",
     "poster": "/landing/personalized/noir-atelier.jpg",
     "features": [
@@ -113,7 +113,7 @@
     "id": "lumen-perfumery",
     "business": "Lumen Perfumery",
     "headline": "Find your signature",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Cathedral Dome Fashion Spin",
     "video": "/landing/personalized/lumen-perfumery.mp4",
     "poster": "/landing/personalized/lumen-perfumery.jpg",
     "features": [
@@ -135,7 +135,7 @@
     "id": "clear-skin-clinic",
     "business": "Clear Skin Clinic",
     "headline": "Skin you can trust",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Bathroom Mirror Routine",
     "video": "/landing/personalized/clear-skin-clinic.mp4",
     "poster": "/landing/personalized/clear-skin-clinic.jpg",
     "features": [
@@ -157,7 +157,7 @@
     "id": "gloss-and-glow",
     "business": "Gloss & Glow Salon",
     "headline": "Colour that turns heads",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Window-Light Dressing Scene",
     "video": "/landing/personalized/gloss-and-glow.mp4",
     "poster": "/landing/personalized/gloss-and-glow.jpg",
     "features": [
@@ -177,9 +177,9 @@
   },
   {
     "id": "maya-bridal-artistry",
-    "business": "Maya Bridal Artistry",
-    "headline": "Your wedding-day glow",
-    "sourceRepo": "OpenHiggsBolt",
+    "business": "Maya Makeup Artistry",
+    "headline": "Your boldest evening look",
+    "demoClip": "Candlelit Gown Detail",
     "video": "/landing/personalized/maya-bridal-artistry.mp4",
     "poster": "/landing/personalized/maya-bridal-artistry.jpg",
     "features": [
@@ -201,7 +201,7 @@
     "id": "rouge-boutique",
     "business": "Rouge Boutique",
     "headline": "Dressed for the moment",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Boutique Try-On Haul",
     "video": "/landing/personalized/rouge-boutique.mp4",
     "poster": "/landing/personalized/rouge-boutique.jpg",
     "features": [
@@ -223,7 +223,7 @@
     "id": "stillwater-yoga",
     "business": "Stillwater Yoga",
     "headline": "Breathe. Move. Reset.",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Morning Yoga Stretch",
     "video": "/landing/personalized/stillwater-yoga.mp4",
     "poster": "/landing/personalized/stillwater-yoga.jpg",
     "features": [
@@ -245,7 +245,7 @@
     "id": "early-bird-coffee",
     "business": "Early Bird Coffee",
     "headline": "Your 7am, sorted",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Morning Rush Breakfast",
     "video": "/landing/personalized/early-bird-coffee.mp4",
     "poster": "/landing/personalized/early-bird-coffee.jpg",
     "features": [
@@ -267,7 +267,7 @@
     "id": "apex-motors",
     "business": "Apex Motors",
     "headline": "Drive it home today",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Classic Coupe Sunset Drive",
     "video": "/landing/personalized/apex-motors.mp4",
     "poster": "/landing/personalized/apex-motors.jpg",
     "features": [
@@ -289,7 +289,7 @@
     "id": "ironside-moto",
     "business": "Ironside Moto",
     "headline": "Built to ride",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Garage Race Car Reveal",
     "video": "/landing/personalized/ironside-moto.mp4",
     "poster": "/landing/personalized/ironside-moto.jpg",
     "features": [
@@ -311,7 +311,7 @@
     "id": "brightsmile-dental",
     "business": "BrightSmile Dental",
     "headline": "Gentle care for the whole family",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Parisian Rooftop Smile",
     "video": "/landing/personalized/brightsmile-dental.mp4",
     "poster": "/landing/personalized/brightsmile-dental.jpg",
     "features": [
@@ -333,7 +333,7 @@
     "id": "lash-loft",
     "business": "The Lash Loft",
     "headline": "Wake up ready",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Gallery Wine Glamour",
     "video": "/landing/personalized/lash-loft.mp4",
     "poster": "/landing/personalized/lash-loft.jpg",
     "features": [
@@ -355,7 +355,7 @@
     "id": "greenroot-garden",
     "business": "Greenroot Garden Centre",
     "headline": "Grow something good",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Misty Cabin Landscape",
     "video": "/landing/personalized/greenroot-garden.mp4",
     "poster": "/landing/personalized/greenroot-garden.jpg",
     "features": [
@@ -377,7 +377,7 @@
     "id": "wanderwell-travel",
     "business": "Wanderwell Travel",
     "headline": "Your next escape, planned",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Seaside Alley Travel Vlog",
     "video": "/landing/personalized/wanderwell-travel.mp4",
     "poster": "/landing/personalized/wanderwell-travel.jpg",
     "features": [
@@ -399,7 +399,7 @@
     "id": "deepblue-whale-tours",
     "business": "Deep Blue Whale Tours",
     "headline": "Meet the giants",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Underwater Kelp Descent",
     "video": "/landing/personalized/deepblue-whale-tours.mp4",
     "poster": "/landing/personalized/deepblue-whale-tours.jpg",
     "features": [
@@ -421,7 +421,7 @@
     "id": "trailhead-outfitters",
     "business": "Trailhead Outfitters",
     "headline": "Gear up for the wild",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Glacier Ice Cave Expedition",
     "video": "/landing/personalized/trailhead-outfitters.mp4",
     "poster": "/landing/personalized/trailhead-outfitters.jpg",
     "features": [
@@ -443,7 +443,7 @@
     "id": "baseline-tennis",
     "business": "Baseline Tennis Club",
     "headline": "Play your best set",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Table Tennis Rally",
     "video": "/landing/personalized/baseline-tennis.mp4",
     "poster": "/landing/personalized/baseline-tennis.jpg",
     "features": [
@@ -465,7 +465,7 @@
     "id": "southpaw-boxing",
     "business": "Southpaw Boxing Gym",
     "headline": "Train like a fighter",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Late-Night Gym Workout",
     "video": "/landing/personalized/southpaw-boxing.mp4",
     "poster": "/landing/personalized/southpaw-boxing.jpg",
     "features": [
@@ -487,7 +487,7 @@
     "id": "sharp-and-co-barbers",
     "business": "Sharp & Co. Barbers",
     "headline": "Fresh cuts, no wait",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Neon Garage Selfie",
     "video": "/landing/personalized/sharp-and-co-barbers.mp4",
     "poster": "/landing/personalized/sharp-and-co-barbers.jpg",
     "features": [
@@ -509,7 +509,7 @@
     "id": "bloom-room-florist",
     "business": "Bloom Room Florist",
     "headline": "Flowers that say it best",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Window Curtain Morning",
     "video": "/landing/personalized/bloom-room-florist.mp4",
     "poster": "/landing/personalized/bloom-room-florist.jpg",
     "features": [
@@ -531,7 +531,7 @@
     "id": "frame-forward-studio",
     "business": "Frame Forward Studio",
     "headline": "Videos that sell",
-    "sourceRepo": "remix-new-editor",
+    "demoClip": "Fisheye Street Fashion Sit",
     "video": "/landing/personalized/frame-forward-studio.mp4",
     "poster": "/landing/personalized/frame-forward-studio.jpg",
     "features": [
@@ -553,7 +553,7 @@
     "id": "keystone-realty",
     "business": "Keystone Realty",
     "headline": "Find the one",
-    "sourceRepo": "remix-new-editor",
+    "demoClip": "Minimal Oak Chair Film",
     "video": "/landing/personalized/keystone-realty.mp4",
     "poster": "/landing/personalized/keystone-realty.jpg",
     "features": [
@@ -575,7 +575,7 @@
     "id": "retouch-lab",
     "business": "Retouch Lab",
     "headline": "Every photo, flawless",
-    "sourceRepo": "remix-new-editor",
+    "demoClip": "Light Stripe Portrait",
     "video": "/landing/personalized/retouch-lab.mp4",
     "poster": "/landing/personalized/retouch-lab.jpg",
     "features": [
@@ -597,7 +597,7 @@
     "id": "castline-talent",
     "business": "Castline Talent",
     "headline": "Faces that fit your brand",
-    "sourceRepo": "remix-new-editor",
+    "demoClip": "Roadster Streetwear Lookbook",
     "video": "/landing/personalized/castline-talent.mp4",
     "poster": "/landing/personalized/castline-talent.jpg",
     "features": [
@@ -619,7 +619,7 @@
     "id": "pitchperfect-video",
     "business": "PitchPerfect Video",
     "headline": "Your spokesperson, on demand",
-    "sourceRepo": "remix-new-editor",
+    "demoClip": "News Desk Presenter",
     "video": "/landing/personalized/pitchperfect-video.mp4",
     "poster": "/landing/personalized/pitchperfect-video.jpg",
     "features": [
@@ -641,7 +641,7 @@
     "id": "brightpost-social",
     "business": "BrightPost Social",
     "headline": "Posts that get noticed",
-    "sourceRepo": "remix-new-editor",
+    "demoClip": "Bedroom Hat Dance Selfie",
     "video": "/landing/personalized/brightpost-social.mp4",
     "poster": "/landing/personalized/brightpost-social.jpg",
     "features": [
@@ -663,7 +663,7 @@
     "id": "lagoon-kayak",
     "business": "Lagoon Kayak Tours",
     "headline": "Paddle the hidden coast",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Beach Wakeboard Ride",
     "video": "/landing/personalized/lagoon-kayak.mp4",
     "poster": "/landing/personalized/lagoon-kayak.jpg",
     "features": [
@@ -685,7 +685,7 @@
     "id": "easel-and-oak",
     "business": "Easel & Oak Art Studio",
     "headline": "Paint your first landscape",
-    "sourceRepo": "OpenHiggsBolt",
+    "demoClip": "Miniature Build Time-Lapse",
     "video": "/landing/personalized/easel-and-oak.mp4",
     "poster": "/landing/personalized/easel-and-oak.jpg",
     "features": [

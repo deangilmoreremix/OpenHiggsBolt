@@ -1,4 +1,4 @@
-// The 32 reels: one landing-page demo clip each, personalized for a sample business. Each reel stacks a full set
+// The 32 reels: one logo-free demo clip each (branding "none" in src/data/templateVideoLibrary.js), personalized for a sample business. Each reel stacks a full set
 // of the platform's personalization features on a timeline (see buildInput.ts); every family below rotates so the
 // set covers each design in it. Footprints were checked with the DesignSheet composition: designs that draw an
 // opaque full-frame card (KPI cards, step timeline, donut chart, community chat) or no business content are left out.
@@ -89,10 +89,10 @@ export const LABELS: Record<string, string> = {
   warm: 'Warm look', cinematic: 'Cinematic look', vivid: 'Vivid look', cool: 'Cool look', vintage: 'Vintage look', bw: 'Black & white look',
 };
 
-export function reelSpecs(): (ReelSpec & { source: string })[] {
+export function reelSpecs(): (ReelSpec & { clip: string })[] {
   return businesses.map((b: Business, i: number) => ({
     id: b.id,
-    source: b.source,
+    clip: b.clip,
     video: b.video,
     imagePreset: IMAGE_PRESETS[i % IMAGE_PRESETS.length],
     intro: i % 2 === 0 ? pick(TITLE_SCENES, i / 2, b) : pick(PHOTO_SCENES, (i - 1) / 2, b),

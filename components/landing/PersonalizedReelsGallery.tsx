@@ -7,18 +7,13 @@ type Reel = (typeof reels)[number];
 
 const INITIAL = 9;
 
-const SOURCE_LABEL: Record<string, string> = {
-  OpenHiggsBolt: 'SmartVideo GO demo',
-  'remix-new-editor': 'SmartVideo demo',
-};
-
 function ReelCard({ reel }: { reel: Reel }) {
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
       <LazyVideo
         src={reel.video}
         poster={reel.poster}
-        label={`${SOURCE_LABEL[reel.sourceRepo] ?? 'Demo'} clip, then the same clip personalized for ${reel.business}`}
+        label={`Demo clip "${reel.demoClip}", then the same clip personalized for ${reel.business}`}
         className="aspect-video w-full"
         hoverPlay
         toggleOnClick
@@ -26,7 +21,7 @@ function ReelCard({ reel }: { reel: Reel }) {
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="text-base font-bold text-white">{reel.business}</h3>
-          <span className="shrink-0 text-xs text-white/40">{SOURCE_LABEL[reel.sourceRepo] ?? 'Demo'}</span>
+          <span className="shrink-0 text-xs text-white/40">AI demo</span>
         </div>
         <p className="mt-1 text-sm text-white/55">{reel.headline}</p>
         <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Personalization features in this video">

@@ -15,7 +15,7 @@ const reels = reelSpecs().map((s) => ({
   id: s.id,
   business: s.brand.businessName,
   headline: s.brand.headline,
-  sourceRepo: s.source,
+  demoClip: s.clip,
   video: `/landing/personalized/${s.id}.mp4`,
   poster: `/landing/personalized/${s.id}.jpg`,
   features: [

@@ -1,4 +1,4 @@
-// One gallery reel: the landing-page demo clip, then the same clip personalized by the app's own renderer.
+// One gallery reel: a logo-free demo clip from the template video library, then the same clip personalized by the app's own renderer.
 // Part A (before-after-slider-scrub card): the divider rests at 4%, winds up, flings to 76%, settles at 70%,
 // holds, sweeps slowly to 40% (card timing) — the personalized render underneath is offset past its opening
 // scene, so both sides show the same footage frame for frame. Then the divider glides fully across.
