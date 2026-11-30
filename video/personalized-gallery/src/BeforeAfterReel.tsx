@@ -35,7 +35,8 @@ const posAt = (f: number): number => {
   return mix(40, 101, ramp(f, SCRUB, FULL - SCRUB, EASE.smooth));
 };
 
-export const reelDuration = (p: PreviewInputProps) => SLIDER_FRAMES + Math.max(1, totalDurationInFrames(p.settings));
+// Part B starts XFADE frames before part A ends, so the reel ends exactly when the personalized video does.
+export const reelDuration = (p: PreviewInputProps) => SLIDER_FRAMES - XFADE + Math.max(1, totalDurationInFrames(p.settings));
 
 const Tag: React.FC<{ label: string; x: number; after?: boolean; align?: 'left' | 'right' }> = ({ label, x, after, align = 'left' }) => (
   <div
