@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { gsap, ScrollTrigger } from './fx/gsap';
 import { PRODUCT_NAME, NAV_ITEMS } from './landingData';
+import { useReducedMotion } from './useReducedMotion';
 
 /**
  * Landing header. Same links and auth controls as before, plus:
@@ -13,6 +14,7 @@ import { PRODUCT_NAME, NAV_ITEMS } from './landingData';
  * - A compact row of the same links on small screens (they were desktop-only).
  */
 export default function LandingNav({ AuthControls }: { AuthControls?: ComponentType | null }) {
+  const reducedMotion = useReducedMotion();
   const headerRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -74,15 +76,22 @@ export default function LandingNav({ AuthControls }: { AuthControls?: ComponentT
           scrolled ? 'py-2.5' : 'py-4'
         }`}
       >
-        <Link href="/" className="flex items-center gap-3">
-          <motion.span
-            className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-cyan-400 to-purple-500 text-sm font-black text-black"
-            whileHover={{ rotate: -8, scale: 1.06 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-          >
-            OG
-          </motion.span>
-          <span className="font-semibold tracking-tight">{PRODUCT_NAME}</span>
+        <Link href="/" className="flex items-center" aria-label={`${PRODUCT_NAME} home`}>
+          {reducedMotion ? (
+            <img src="/brand/logo-header.png" alt={PRODUCT_NAME} width={428} height={86} className="h-9 w-auto mix-blend-screen" />
+          ) : (
+            <video
+              src="/brand/logo-header.mp4"
+              poster="/brand/logo-header.png"
+              width={428}
+              height={86}
+              autoPlay
+              muted
+              playsInline
+              aria-hidden="true"
+              className="h-9 w-auto mix-blend-screen"
+            />
+          )}
         </Link>
         <nav className="hidden items-center gap-7 text-sm text-white/60 md:flex" aria-label="Primary navigation">
           {NAV_ITEMS.map((item) => (

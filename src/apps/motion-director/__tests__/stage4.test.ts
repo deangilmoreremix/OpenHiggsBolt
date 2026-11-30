@@ -24,7 +24,7 @@ vi.mock('../lib/directorClient', () => {
 });
 
 import { captureSite, type SiteCapture } from '../lib/directorClient';
-import { buildFilmProject, STAGE4_DEADLINE_MS, STAGE4_EXTRA, STAGE4_NEEDED } from '../lib/filmPipeline';
+import { buildFilmProject, STAGE4_DEADLINE_MS, STAGE4_EXTRA, STAGE4_NEEDED, untilDeadline } from '../lib/filmPipeline';
 import type { DirectorPlan } from '../lib/directorPlan';
 
 const links = ['pricing', 'services', 'team', 'clients', 'careers', 'blog', 'contact'].map((n) => ({ name: n, path: `/${n}`, url: `https://acme.test/${n}` }));
@@ -51,5 +51,31 @@ describe('stage 4 after approval (review on #143)', () => {
   it('a build stopped during stage 4 stops there', async () => {
     vi.mocked(captureSite).mockClear();
     await expect(buildFilmProject(plan, { aspectRatio: '16:9', capture, media: [], adaptShots: false, music: false, cancelled: () => true }, () => {})).rejects.toThrow('Stopped');
+  });
+
+  it('a capture that never settles cannot hold stage 4 past its deadline, and Stop ends the wait (review on #216)', async () => {
+    vi.useFakeTimers();
+    try {
+      const never = new Promise<string>(() => {});
+      const late = untilDeadline(never, Date.now() + 1_000, () => false);
+      await vi.advanceTimersByTimeAsync(1_600);
+      await expect(late).resolves.toBeNull();
+      let stopped = false;
+      const halted = untilDeadline(never, Date.now() + STAGE4_DEADLINE_MS, () => stopped);
+      stopped = true;
+      await vi.advanceTimersByTimeAsync(600);
+      await expect(halted).resolves.toBeNull();
+      await expect(untilDeadline(Promise.resolve('page'), Date.now() + 1_000, () => false)).resolves.toBe('page');
+      await expect(untilDeadline(Promise.reject(new Error('x')), Date.now() + 1_000, () => false)).resolves.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('every stage-4 capture is given the build\'s abort signal', async () => {
+    vi.mocked(captureSite).mockClear();
+    const signal = new AbortController().signal;
+    await buildFilmProject(plan, { aspectRatio: '16:9', capture, media: [], adaptShots: false, music: false, signal }, () => {});
+    for (const [, o] of vi.mocked(captureSite).mock.calls) expect(o?.signal).toBe(signal);
   });
 });
