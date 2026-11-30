@@ -7662,7 +7662,15 @@
         "'Refine last result' step for follow-up changes to the newest image",
         "Personal gallery (mine tab) kept in your browser and a community gallery (community tab)",
         "Hand-off from GO-Viral and Storyboard that pre-fills the description",
-        "'Personalize' button below Generate and 'Post to social' / 'Enhance' buttons in the refine panel"
+        "'Personalize' button below Generate and 'Post to social' / 'Enhance' buttons in the refine panel",
+        "Gallery cards show the prompt and model, quality and aspect-ratio tags; on hover they offer Download, Reuse settings, Make private / Make public (mine tab) and Delete",
+        "Click any gallery image to open a full-size viewer with the prompt, the enhanced prompt, the settings used, and Download, Reuse settings and close buttons",
+        "Reuse settings loads the image's prompt, style and canvas size into the generate tab (the model and quality are not changed)",
+        "Edit-image mask tools: 'Add mask' / 'Mask on' switch, Paint and Erase brushes, a reset button and a Brush size slider (5 to 80) for choosing the areas to change",
+        "Reference image box accepts a drop or click to upload; an x removes the picture and its mask",
+        "Generate button label follows the Variations choice (for example 'Generate 3 Thumbnails') and shows 'Generating...' while running",
+        "Header chip shows the currently selected model next to the Generate, mine and community tabs",
+        "Friendly empty states: 'No thumbnails yet' with 'Generate your first thumbnail', and 'No community thumbnails yet — be the first!' with 'Generate & share'"
       ],
       "howToUse": "Open /studio/thumbnail-studio, type a description (or click a template chip), pick a style, model, canvas size and quality, then click the Generate button at the bottom. Results appear in the mine tab.",
       "howToSteps": [
@@ -7921,6 +7929,20 @@
           "whyToUse": "Changing part of an existing picture.",
           "inputRequired": "A reference image",
           "restrictions": "The studio help text says edit mode sends your reference image to MuAPI for image-to-image generation."
+        },
+        {
+          "feature": "Gallery actions and viewer",
+          "explanation": "Hover a card for Download, Reuse settings, Make private / Make public (only in the mine tab) and Delete. Clicking the picture opens a full-size viewer with the prompt, the enhanced prompt (if any), the model, quality, style, aspect ratio and format tags, plus Download, Reuse settings and a close button.",
+          "whyToUse": "Review, save or repeat a thumbnail you liked.",
+          "inputRequired": "None",
+          "restrictions": "Delete removes the image from your browser list; community images cannot be deleted"
+        },
+        {
+          "feature": "Mask tools",
+          "explanation": "In Edit image mode, 'Add mask' shows a paint layer over the reference. Choose Paint or Erase, set the Brush size (5 to 80) and draw over the areas to change; the reset button clears the mask. The note says the AI edits only the painted regions.",
+          "whyToUse": "Change only part of a picture.",
+          "inputRequired": "A reference image",
+          "restrictions": "Mouse drawing only"
         }
       ],
       "outputs": [
@@ -8541,7 +8563,15 @@
         "Optional extra-details text line",
         "Selected-option pills with hover pictures and 'show more' / 'hide'",
         "'Generated' history column on the right",
-        "'Save', 'Post to social', star and 'Personalize' buttons on the result"
+        "'Save', 'Post to social', star and 'Personalize' buttons on the result",
+        "'Generate Character' button (shows 'Generating…' and a spinner in the preview while it runs)",
+        "Every prompt starts from a fixed ultra-realistic portrait base, then adds your selected tiles and your extra-details text",
+        "Preview frame follows the chosen aspect ratio; 'Save' downloads the image as a .webp file",
+        "Click a selected-option pill to jump the builder to the tab (Face, Body or Style) that owns that group",
+        "Hover a thumbnail in the 'Generated' column for copy prompt, copy image, download, Post to social and Enhance buttons; on small screens the same actions are in a compact menu",
+        "Each history thumbnail carries a #N number badge and can be chosen with a click or the Enter key",
+        "Failed generations show a message ('Generation failed. Please try again.' or the service's own message) and keep your selections",
+        "Star button on the preview (Enhance) opens the AI assistant with the character image"
       ],
       "howToUse": "Choose one tile in each Builder group (or click Shuffle), pick an aspect ratio, optionally type extra details, then click 'Generate Character'. Click 'Save' to download the result.",
       "howToSteps": [
@@ -8629,7 +8659,9 @@
         "Generated history column with copy prompt / copy image",
         "Hand-off from GO-Viral and Storyboard",
         "Template pre-fill with 'Template loaded' banner",
-        "Post to social and Personalize buttons"
+        "Post to social and Personalize buttons",
+        "Jump from a pill to its builder tab",
+        "Preview and history thumbnail actions"
       ],
       "advancedFeatureExplanations": [
         {
@@ -8679,6 +8711,27 @@
           "whyToUse": "Compare results.",
           "inputRequired": "None",
           "restrictions": "Kept in memory only; not saved after a reload."
+        },
+        {
+          "feature": "Generate Character",
+          "explanation": "Builds one prompt from a fixed photorealistic portrait base, the selected tile of every group and your extra-details text, then generates one image at the chosen aspect ratio. The preview shows 'Generating your AI influencer…' while it runs.",
+          "whyToUse": "Create the character you designed.",
+          "inputRequired": "None (every group already has a selection)",
+          "restrictions": "One image per click; disabled while a generation runs"
+        },
+        {
+          "feature": "Preview actions",
+          "explanation": "On the current image: Save (downloads a .webp), Post to social, the star Enhance button that opens the AI assistant, and Personalize when available. In the Generated column hover a thumbnail for copy prompt, copy image, download, Post to social and Enhance.",
+          "whyToUse": "Keep, publish or refine a character.",
+          "inputRequired": "A generated image",
+          "restrictions": "The history is kept in memory only"
+        },
+        {
+          "feature": "Jump from a pill to its tab",
+          "explanation": "The pills under the preview list your current choices. Clicking one switches the builder to the tab (Face, Body or Style) where that group lives; 'show more' / 'hide' expands the list beyond the first seven.",
+          "whyToUse": "Quickly change one trait.",
+          "inputRequired": "None",
+          "restrictions": "None"
         }
       ],
       "outputs": [
