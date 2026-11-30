@@ -6,6 +6,7 @@ import Link from 'next/link';
 import AnimatedHeadline from './AnimatedHeadline';
 import AnimatedLine from './AnimatedLine';
 import Magnetic from './fx/Magnetic';
+import LazyVideo from './LazyVideo';
 import DesktopOnly3D from './fx/DesktopOnly3D';
 import { gsap, SplitText, MOTION_OK, DESKTOP_MOTION } from './fx/gsap';
 import {
@@ -194,24 +195,12 @@ export default function HeroSection() {
           </p>
           <figure className="mt-5">
             <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
-              <video
-                className="block aspect-video w-full motion-reduce:hidden"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
+              {/* LazyVideo attaches the source only when in view, and never for reduced-motion visitors (poster only). */}
+              <LazyVideo
+                src="/landing/before-after-personalize.mp4"
                 poster="/landing/before-after-personalize-poster.jpg"
-                aria-label="A slider compares a generic viral coffee ad with the same ad personalized with a coffee shop's logo, colours, offer and location"
-              >
-                <source src="/landing/before-after-personalize.mp4" type="video/mp4" />
-              </video>
-              <Image
-                className="hidden aspect-video w-full motion-reduce:block"
-                src="/landing/before-after-personalize-poster.jpg"
-                width={1280}
-                height={720}
-                alt="A generic viral coffee ad beside the same ad personalized with a coffee shop's logo, colours, offer and location"
+                label="A slider compares a generic viral coffee ad with the same ad personalized with a coffee shop's logo, colours, offer and location"
+                className="aspect-video w-full"
               />
             </div>
             <figcaption className="mt-2 text-xs text-white/40">
