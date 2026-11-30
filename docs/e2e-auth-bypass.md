@@ -15,7 +15,7 @@ It authenticates nobody and does not touch API routes, entitlements, or likeness
 
 ## Demo recording: studio pages
 
-Setting a second flag, `E2E_DEMO_STUDIO_BYPASS=true`, extends condition 6 to every studio **page** (`/studio` and `/studio/...`, never `/api/...`). All other conditions still apply. It exists for `playwright.studio-demos.config.ts`, which records per-studio demo videos against a local server with mocked MuAPI.
+Setting a second flag, `E2E_DEMO_STUDIO_BYPASS=true`, extends condition 6 to every studio **page** (`/studio` and `/studio/...`) plus the landing page `/`, `/brand-studio` and `/brand-studio/*`, `/photo-studio`, `/brand/*`, `/campaign/*` and `/asset/*` (never `/api/...`). All other conditions still apply. It exists for `playwright.studio-demos.config.ts`, which records per-studio demo videos against a local server with mocked MuAPI.
 
 ### Paid/entitlement gates (demo recording only)
 

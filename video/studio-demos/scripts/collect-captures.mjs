@@ -98,6 +98,7 @@ for (const dir of dirs) {
   }
 }
 
+if (!found.size) { console.error(`no captures found in: ${dirs.join(', ')}; leaving src/studios.json untouched`); process.exit(1); }
 const ids = [];
 for (const [id, { sub, meta }] of [...found].sort()) {
   const out = path.join(root, 'public/studios', id);

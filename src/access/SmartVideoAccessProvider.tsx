@@ -58,7 +58,7 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
   }, []);
 
   const refreshAccess = useCallback(async () => {
-    if (demoAccess) return;
+    if (demoAccess || isDemoAccessInBrowser()) return;
     if (!isSignedIn) {
       setAccessResult({ state: 'signed_out' });
       setIsLoading(false);

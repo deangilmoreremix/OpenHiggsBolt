@@ -3,7 +3,7 @@ name: Studio demo videos
 area: studio
 status: beta
 added: 2026-11-29
-pr: deangilmoreremix/OpenHiggsBolt#0
+pr: deangilmoreremix/OpenHiggsBolt#268
 route: Internal tooling (no in-app route). Output lands in video/studio-demos/out/
 code:
   - playwright.studio-demos.config.ts
@@ -41,6 +41,6 @@ Not user-facing. Run it locally; the videos are marketing assets.
 ## How to test
 1. Start the dev server with the flags above on port 3111.
 2. `npx playwright test -c playwright.studio-demos.config.ts --workers=1 --output=/tmp/demos` (add `--grep "demo: image$"` for one studio). Use a single run per output folder: Playwright clears it at the start of each run.
-3. `cd video/studio-demos && node scripts/collect-captures.mjs /tmp/demos && node scripts/render-all.mjs`.
+3. `cd video/studio-demos && node scripts/collect-captures.mjs /tmp/demos && node scripts/render-all.mjs` (when re-collecting only some studios, add `--merge` so the others stay in `src/studios.json`).
 4. Check `video/studio-demos/out/<id>.mp4`.
 5. The combined tour: `node scripts/build-tour.mjs`, render the `tour` composition, `node scripts/publish-demos.mjs --tour`; web versions of the walkthroughs: `node scripts/publish-demos.mjs [id ...]`.

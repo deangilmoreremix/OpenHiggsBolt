@@ -14,7 +14,14 @@ const ff = (...args) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args], {
 const make = (name, fn) => {
   const dst = path.join(out, name);
   if (fs.existsSync(dst) && fs.statSync(dst).size > 0) return console.log(`have ${name}`);
-  fn(dst);
+  const tmp = path.join(out, `.tmp-${process.pid}${path.extname(name)}`);
+  try {
+    fn(tmp);
+    fs.renameSync(tmp, dst);
+  } catch (e) {
+    fs.rmSync(tmp, { force: true });
+    throw e;
+  }
   console.log(`made ${name} (${(fs.statSync(dst).size / 1e6).toFixed(2)} MB)`);
 };
 

@@ -188,7 +188,7 @@ const DRAFTS: readonly Draft[] = [
     steps: ['Upload your product image', 'Write the ad script', 'Launch and get the ad video'],
   },
   {
-    id: 'personalization', name: 'Personalization', category: 'Grow & publish', href: '/studio/image',
+    id: 'personalization', name: 'Personalization', category: 'Grow & publish', href: '/studio/lipsync',
     tagline: 'One video, personalized for every client',
     summary: 'Take any demo video and brand it for a specific business: find their logo and photos from their website, fill in their details, and preview the personalized version before you send it.',
     steps: ['Find the business from its website', 'Choose the video and review the details', 'Preview and approve the personalized video'],

@@ -296,7 +296,7 @@ export default function StudioDemosSection({
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={demo.posterSrc}
-                      alt=""
+                      alt={`${demo.name} walkthrough preview`}
                       loading="lazy"
                       decoding="async"
                       className="aspect-video w-full object-cover"

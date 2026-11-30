@@ -43,6 +43,7 @@ for (const id of ids) {
   const src = path.join(root, 'out', `${id}.mp4`);
   if (!fs.existsSync(src)) { console.error(`skip ${id}: no render`); continue; }
   const dst = path.join(outDir, `${id}.mp4`);
+  if (postersOnly && !fs.existsSync(dst)) { console.error(`skip ${id}: no published video for --posters-only`); continue; }
   if (!postersOnly) {
     sh('ffmpeg', ['-v', 'error', '-y', '-i', src, '-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '96k', dst]);
   }

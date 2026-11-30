@@ -3,7 +3,7 @@ name: Landing page studio demos
 area: landing
 status: beta
 added: 2026-11-30
-pr: deangilmoreremix/OpenHiggsBolt#0
+pr: deangilmoreremix/OpenHiggsBolt#268
 route: / (landing page, "Demos" in the top nav, section #studio-demos)
 code:
   - components/landing/StudioDemosSection.tsx
