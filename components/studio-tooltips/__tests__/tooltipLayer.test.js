@@ -267,3 +267,17 @@ describe('Layers and shared control labels', () => {
     expect(resolveStudioHelp('Shapes (R)')?.name).toBe('Shapes');
   });
 });
+
+describe('review fixes', () => {
+  it('Motion Director prompt fields do not show Design Agent copy', () => {
+    document.body.innerHTML = '<textarea aria-label="Describe your motion video"></textarea>';
+    expect(findHelp(document.querySelector('textarea'))?.entry.name).toBe('Prompt'); // not the Design Agent's "Message" copy
+  });
+  it('describes a wrapper through its single button when the card opens', () => {
+    document.body.innerHTML = '<div data-help="trait tag"><button type="button">Tall</button></div>';
+    const cleanup = mountStudioTooltips();
+    const btn = document.querySelector('button');
+    expect(findHelp(btn)?.el).toBe(document.querySelector('div'));
+    cleanup();
+  });
+});

@@ -493,7 +493,7 @@ function PremiumAudioPlayer({ url, title, copy = en }) {
             >
               {isMuted ? <VolumeMuteIcon /> : <VolumeIcon />}
             </button>
-            <input data-help-name={schema.title || key} data-help-text={schema.description || undefined}
+            <input data-help-name="Volume" data-help-text="Change how loud the preview plays."
               type="range"
               min="0"
               max="1"

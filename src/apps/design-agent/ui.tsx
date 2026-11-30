@@ -70,11 +70,13 @@ type PromptInputProps = {
   /** Native placeholder — kept for accessibility/tests, visually replaced by `typingText`. */
   placeholder?: string
   'aria-label'?: string
+  /** Tooltip copy key; callers with their own aria-label copy leave it unset. */
+  helpKey?: string
 }
 
 /** Textarea with the Design Agent typewriter overlay; Enter submits, Shift+Enter breaks. */
 export const PromptInput = forwardRef<HTMLTextAreaElement, PromptInputProps>(function PromptInput(
-  { value, onChange, onSubmit, typingText, rows = 3, disabled, placeholder = '', 'aria-label': ariaLabel },
+  { value, onChange, onSubmit, typingText, rows = 3, disabled, placeholder = '', 'aria-label': ariaLabel, helpKey },
   ref,
 ) {
   return (
@@ -87,7 +89,7 @@ export const PromptInput = forwardRef<HTMLTextAreaElement, PromptInputProps>(fun
         onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); onSubmit() } }}
         placeholder={placeholder}
         aria-label={ariaLabel ?? 'Message the design agent'}
-        data-help="design message"
+        data-help={helpKey}
         disabled={disabled}
         rows={rows}
         className="w-full bg-transparent resize-none outline-none text-sm relative placeholder:text-transparent"

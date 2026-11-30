@@ -765,7 +765,7 @@ export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templ
             <div className="w-full max-w-5xl space-y-2">
               <AttachmentStrip attachments={attachments} uploading={uploading} progress={uploadProgress} activity={activity} onRemove={removeAttachment} />
               <PromptCard>
-                <PromptInput value={input} onChange={setInput} onSubmit={() => void sendMessage()} typingText={placeholder} rows={3} />
+                <PromptInput value={input} onChange={setInput} onSubmit={() => void sendMessage()} typingText={placeholder} rows={3} helpKey="design message" />
                 <div className="flex flex-wrap items-center gap-2">
                   <AttachButton onClick={() => fileInputRef.current?.click()} disabled={uploading || attachments.length >= MAX_ATTACHMENTS} />
                   <TemplatesPill onClick={() => setShowTemplates(true)} />
@@ -833,7 +833,7 @@ export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templ
 
         <div className="flex-shrink-0 p-4 border-t" style={{ borderColor: 'var(--border-color)' }}>
           <PromptCard compact>
-            <PromptInput value={input} onChange={setInput} onSubmit={() => void sendMessage()} typingText={placeholder} rows={2} />
+            <PromptInput value={input} onChange={setInput} onSubmit={() => void sendMessage()} typingText={placeholder} rows={2} helpKey="design message" />
             <div className="flex flex-wrap items-center gap-2">
               <AttachButton onClick={() => fileInputRef.current?.click()} disabled={uploading || attachments.length >= MAX_ATTACHMENTS} />
               <TemplatesPill onClick={() => setShowTemplates(true)} />

@@ -286,6 +286,7 @@ export const STUDIO_HELP = {
   'set api key': h('Set API key', 'Add your API key.'),
   'add as image': h('Add as Image', 'Use this item as the character image.'),
   'use as video': h('Use as Video', 'Use this item as the motion video.'),
+  'tell the agent what to change': h('Change request', 'Tell the Motion Director agent what to change.'),
   'trait tag': h('Trait tag', 'A trait you picked.', 'Click it to jump to the tab that owns it.'),
   'batch count': h('Batch count', 'How many images to make at once.', 'From 1 to 4.'),
   'pointer tool': h('Pointer tool', 'Select and move things on the canvas.'),

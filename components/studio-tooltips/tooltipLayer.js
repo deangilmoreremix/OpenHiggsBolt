@@ -151,11 +151,19 @@ export function mountStudioTooltips() {
   const timers = {};
 
   const clearTimers = () => { clearTimeout(timers.show); clearTimeout(timers.expand); clearTimeout(timers.hide); };
+  // A copy-bearing wrapper (a tag with one button inside) is not focusable: point aria-describedby at its single focusable child.
+  const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+  const describedEl = (el) => {
+    if (el.matches(FOCUSABLE)) return el;
+    const inside = el.querySelectorAll(FOCUSABLE);
+    return inside.length === 1 ? inside[0] : el;
+  };
   const restore = () => {
     if (!target) return;
     const { el, title } = target;
     if (title != null && !el.getAttribute('title')) el.setAttribute('title', title);
     el.removeAttribute('aria-describedby');
+    describedEl(el).removeAttribute('aria-describedby');
     delete el.dataset.helpTitle;
     target = null;
   };
@@ -177,7 +185,7 @@ export function mountStudioTooltips() {
       const pos = place(el.getBoundingClientRect(), r.width, r.height);
       card.style.left = `${pos.left}px`;
       card.style.top = `${pos.top}px`;
-      el.setAttribute('aria-describedby', CARD_ID);
+      describedEl(el).setAttribute('aria-describedby', CARD_ID);
       if (entry.what) {
         timers.expand = setTimeout(() => {
           if (!card || target?.el !== el) return;
