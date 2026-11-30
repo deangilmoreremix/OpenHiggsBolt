@@ -21,7 +21,7 @@ export default function AnimatePage() {
   const [assets, setAssets] = useState<any[]>([]);
   const [shoots, setShoots] = useState<any[]>([]);
   const [animations, setAnimations] = useState<any[]>([]);
-  const [selected, setSelected] = useState<{ url: string; brandId?: string } | null>(null);
+  const [selected, setSelected] = useState<{ url: string; brandId?: string; id?: string } | null>(null);
   const [imageUrl, setImageUrl] = useState('');
   const [prompt, setPrompt] = useState<string>(SOURCE_PROMPTS.asset);
   const [duration, setDuration] = useState<number>(DURATION_RANGE.default);
@@ -42,8 +42,8 @@ export default function AnimatePage() {
       const assetId = q.get('asset_id'), shootId = q.get('photoshoot_id');
       const hitA = assetId && a.find((x: any) => x.id === assetId);
       const hitP = shootId && p.find((x: any) => x.id === shootId);
-      if (hitA) { setSource('asset'); setPrompt(SOURCE_PROMPTS.asset); setSelected({ url: hitA.image_url, brandId: hitA.brand_id }); }
-      else if (hitP) { setSource('photoshoot'); setPrompt(SOURCE_PROMPTS.photoshoot); setSelected({ url: hitP.image_url, brandId: hitP.brand_id }); }
+      if (hitA) { setSource('asset'); setPrompt(SOURCE_PROMPTS.asset); setSelected({ url: hitA.image_url, brandId: hitA.brand_id, id: hitA.id }); }
+      else if (hitP) { setSource('photoshoot'); setPrompt(SOURCE_PROMPTS.photoshoot); setSelected({ url: hitP.image_url, brandId: hitP.brand_id, id: hitP.id }); }
     })();
   }, []);
 
@@ -62,10 +62,14 @@ export default function AnimatePage() {
     setBusy(true); setError(null); setVideo(null);
     try {
       const { requestId } = await studio('animate', { sourceUrl, prompt, duration, resolution });
-      const row = await store.create('animation', { brand_id: selected?.brandId, source_url: sourceUrl, resolution, duration, request_id: requestId }).catch(() => null);
       const url = await waitForVideo(requestId);
       setVideo(url);
-      if (row) { await store.update('animation', row.id, { video_url: url }).catch(() => {}); setAnimations((l) => [{ ...row, video_url: url }, ...l]); }
+      // The table has no request_id column, so the row is written once the video exists.
+      const row = await store.create('animation', {
+        brand_id: selected?.brandId, source_image_url: sourceUrl, source_type: source === 'image' ? 'upload' : source,
+        source_id: selected?.id, prompt, resolution, duration, video_url: url,
+      }).catch(() => null);
+      if (row) setAnimations((l) => [row, ...l]);
     } catch (e: any) { setError(e.message); } finally { setBusy(false); }
   };
 
@@ -91,7 +95,7 @@ export default function AnimatePage() {
           <div className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3 mb-6">
             {list.length === 0 && <p className="col-span-full text-sm" style={{ color: semantic.textMuted }}>Nothing here yet — generate some in the {source === 'asset' ? 'campaign' : 'Photo Studio'} first.</p>}
             {list.map((x) => (
-              <button key={x.id} onClick={() => setSelected({ url: x.image_url, brandId: x.brand_id })} className="aspect-square overflow-hidden rounded-lg" style={selected?.url === x.image_url ? buttons.activePill : buttons.inactivePill}>
+              <button key={x.id} onClick={() => setSelected({ url: x.image_url, brandId: x.brand_id, id: x.id })} className="aspect-square overflow-hidden rounded-lg" style={selected?.url === x.image_url ? buttons.activePill : buttons.inactivePill}>
                 <img src={x.image_url} alt="" className="h-full w-full object-cover" />
               </button>
             ))}

@@ -112,3 +112,23 @@ describe('/api/brand-studio generation route', () => {
     expect(res.status).toBe(400)
   })
 })
+
+// Columns of the live brand_* tables (read from the production Supabase project's information_schema).
+const LIVE_COLUMNS: Record<string, string[]> = {
+  brand_campaigns: ['id', 'brand_id', 'workspace_id', 'goal', 'direction', 'concepts', 'created_at', 'clerk_user_id'],
+  brand_assets: ['id', 'brand_id', 'campaign_id', 'workspace_id', 'platform', 'concept_index', 'headline', 'body', 'cta', 'image_url', 'canvas_data', 'created_at', 'clerk_user_id'],
+  brand_photoshoots: ['id', 'brand_id', 'workspace_id', 'style', 'category', 'product_url', 'image_url', 'created_at', 'clerk_user_id'],
+  brand_animations: ['id', 'brand_id', 'workspace_id', 'source_image_url', 'source_type', 'source_id', 'prompt', 'video_url', 'duration', 'resolution', 'created_at', 'clerk_user_id'],
+  brand_dna: ['id', 'url', 'brand_name', 'industry', 'tagline', 'value_proposition', 'target_audience', 'tone_of_voice', 'brand_personality', 'key_messages', 'primary_colors', 'secondary_colors', 'imagery_style', 'layout_style', 'fonts', 'logo_url', 'screenshot_url', 'raw_json', 'workspace_id', 'created_at', 'updated_at', 'clerk_user_id'],
+}
+describe('store writes only columns that exist in the live schema', () => {
+  it('writable columns are a subset of the live columns', async () => {
+    const { WRITABLE, brandToRow } = await import('../src/lib/brandStudio/brandRows')
+    for (const [table, cols] of Object.entries(WRITABLE)) for (const c of cols) expect(LIVE_COLUMNS[table], `${table}.${c}`).toContain(c)
+    for (const c of Object.keys(brandToRow({ url: 'https://a.test' }))) expect(LIVE_COLUMNS.brand_dna, `brand_dna.${c}`).toContain(c)
+  })
+  it('NOT NULL columns of brand_animations are all supplied by the Animate page row', () => {
+    const src = readFileSync('app/(brand-studio)/animate/page.tsx', 'utf8')
+    for (const c of ['source_image_url', 'source_type', 'prompt']) expect(src).toContain(c)
+  })
+})

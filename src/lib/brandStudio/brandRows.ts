@@ -46,7 +46,7 @@ export const WRITABLE = {
   brand_campaigns: ['brand_id', 'goal', 'direction', 'concepts'],
   brand_assets: ['brand_id', 'campaign_id', 'platform', 'concept_index', 'headline', 'body', 'cta', 'image_url', 'canvas_data'],
   brand_photoshoots: ['brand_id', 'style', 'category', 'product_url', 'image_url'],
-  brand_animations: ['brand_id', 'source_url', 'video_url', 'resolution', 'duration', 'request_id'],
+  brand_animations: ['brand_id', 'source_image_url', 'source_type', 'source_id', 'prompt', 'video_url', 'resolution', 'duration'],
 } as const
 
 export function pick(table: keyof typeof WRITABLE, data: Record<string, unknown>) {
