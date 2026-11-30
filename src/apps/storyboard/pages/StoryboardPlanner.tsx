@@ -79,7 +79,9 @@ export default function StoryboardPlanner() {
   /**
    * Scale every scene's duration so they add up to the clip length. Works in
    * half-second units: each scene gets at least one, and the rest are shared
-   * by weight (largest remainder), so the total is exact whenever it can be.
+   * by weight (largest remainder), so the total is exact. With more than two
+   * scenes per second of clip the 0.5s floor makes the total run over, and the
+   * duration warning stays up: those scenes cannot fit.
    */
   const handleFitDurations = () => {
     if (shots.length === 0) return
@@ -95,7 +97,9 @@ export default function StoryboardPlanner() {
       .forEach(({ i }) => {
         if (left > 0) { units[i] += 1; left -= 1 }
       })
-    shots.forEach((s, i) => s.id && updateShot(s.id, { duration: units[i] / 2 }))
+    shots.forEach((s, i) => {
+      if (s.id) updateShot(s.id, { duration: units[i] / 2 })
+    })
   }
 
   const handleSplitBrief = () => {
