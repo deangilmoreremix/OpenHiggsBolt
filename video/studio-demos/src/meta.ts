@@ -25,6 +25,11 @@ export type StudioMeta = {
   result: string; // still: final result
   resultBox?: { x: number; y: number; w: number; h: number };
   steps: Step[];
+  /** 'steps' = a short caption per user action (generative studios); 'intro' = one caption up front. */
+  captionMode?: 'steps' | 'intro';
+  intro?: string;
+  /** Caption over the result shot. */
+  resultCaption?: string;
   /** Time on the video clock when the result became visible. */
   resultAt?: number;
 };

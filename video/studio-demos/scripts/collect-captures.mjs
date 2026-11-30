@@ -45,6 +45,44 @@ const TAGLINES = {
   smartwarmupai: 'Warm up inboxes on autopilot',
 };
 
+// Surfaces whose route opens another studio: use a frame from inside the surface as the open card.
+const OPEN_STILL = {
+  personalization: 'personalization-06-found.png',
+  'social-publishing': 'social-publishing-41-dest.png',
+  'video-pages': 'video-pages-05-editor.png',
+  'caption-studio': 'caption-studio-03-type.png',
+};
+// Studios whose flow is browsing/managing, not "describe → generate": one intro caption + a fitting result caption.
+const BROWSE = {
+  agents: ['Browse ready-made AI agents', 'Pick an agent and get to work'],
+  apps: ['Search ready-made AI apps', 'Find the right app in seconds'],
+  'go-ai-viral': ['Find a proven viral prompt', 'Copy it or open it in any studio'],
+  landing: ['A quick tour of the platform', 'Everything you need to create'],
+  smartwarmupai: ['Monitor every campaign', 'Your whole inbox warm-up at a glance'],
+  'media-hub': ['Paste a link, get the video', 'Saved straight to your library'],
+  'motion-director': ['Direct a film, shot by shot', 'Edit every shot in the workbench'],
+  'video-pages': ['Turn a video into a landing page', 'Published and ready to share'],
+  personalization: ['Personalize for any client', 'Branded to the business, in minutes'],
+  'social-publishing': ['Publish from one place', 'Posted to your channel'],
+  'caption-studio': ['Add captions on your device', 'Styled captions, ready to render'],
+  'brand-studio': ['Turn your brand into campaigns', 'On-brand assets, generated'],
+  skills: ['Run a ready-made recipe', 'Every step done for you'],
+  workflows: ['Chain models into one pipeline', 'The whole workflow, completed'],
+  storyboard: ['Plan your scenes first', 'Brief to storyboard'],
+  zackd: ['Explainer videos, end to end', 'Script, scenes and clips in one place'],
+};
+
+const lumaOf = async (file) => {
+  const { execFileSync } = await import('node:child_process');
+  // mean luma 0-255 of one frame via ffmpeg's signalstats-free path: scale to 1x1 and read the gray byte
+  const out = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-frames:v', '1', '-vf', 'scale=1:1,format=gray', '-f', 'rawvideo', '-'], { maxBuffer: 1 << 20 });
+  return out[0] ?? 0;
+};
+const frameAt = async (video, t, outPng) => {
+  const { execFileSync } = await import('node:child_process');
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(t), '-i', video, '-frames:v', '1', outPng]);
+};
+
 const found = new Map();
 for (const dir of dirs) {
   if (!fs.existsSync(dir)) continue;
@@ -62,19 +100,40 @@ for (const [id, { sub, meta }] of [...found].sort()) {
   const out = path.join(root, 'public/studios', id);
   fs.mkdirSync(out, { recursive: true });
   fs.copyFileSync(path.join(sub, 'video.webm'), path.join(out, 'rec.webm'));
-  fs.copyFileSync(path.join(sub, `${id}-01-open.png`), path.join(out, 'open.png'));
+  const openSrc = OPEN_STILL[id] && fs.existsSync(path.join(sub, OPEN_STILL[id])) ? OPEN_STILL[id] : `${id}-01-open.png`;
+  fs.copyFileSync(path.join(sub, openSrc), path.join(out, 'open.png'));
   fs.copyFileSync(path.join(sub, `${id}-99-result.png`), path.join(out, 'result.png'));
   const shift = (v) => Math.round((v + CLOCK_OFFSET) * 1000) / 1000;
   const steps = (meta.steps || [])
     .filter((s) => s.kind !== 'wait')
     .map((s) => ({ ...s, t: shift(s.t), tEnd: shift(s.tEnd) }));
+  // Start the action on the first frame with real content (some pages paint late and open on black),
+  // and never use a near-empty screenshot as the open card.
+  let startAt = shift(meta.startAt);
+  const tmp = path.join(out, '_probe.png');
+  for (let k = 0; k < 24; k++) {
+    const t = startAt + k * 0.25;
+    if (t > meta.videoSec) break;
+    await frameAt(path.join(out, 'rec.webm'), t, tmp);
+    if ((await lumaOf(tmp)) > 3) { startAt = Math.round((t + 0.15) * 1000) / 1000; break; }
+  }
+  // never trim past the first user action: keep >=1.2s of lead-in before it
+  const firstT = steps.length ? Math.min(...steps.map((x) => x.t)) : null;
+  if (firstT != null) startAt = Math.min(startAt, Math.max(shift(meta.startAt), firstT - 1.2));
+  if ((await lumaOf(path.join(out, 'open.png'))) < 12 && !OPEN_STILL[id]) {
+    await frameAt(path.join(out, 'rec.webm'), startAt + 0.5, path.join(out, 'open.png'));
+  }
+  fs.rmSync(tmp, { force: true });
   const out_meta = {
     id,
     name: meta.label,
     tagline: TAGLINES[id] || '',
     video: `studios/${id}/rec.webm`,
     videoSec: Math.round((meta.videoSec + CLOCK_OFFSET) * 1000) / 1000,
-    startAt: shift(meta.startAt),
+    startAt,
+    captionMode: BROWSE[id] ? 'intro' : 'steps',
+    intro: BROWSE[id]?.[0],
+    resultCaption: BROWSE[id]?.[1] ?? 'Your result, ready in seconds',
     open: `studios/${id}/open.png`,
     result: `studios/${id}/result.png`,
     resultBox: meta.resultBox || undefined,

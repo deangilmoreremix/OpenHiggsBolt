@@ -31,6 +31,34 @@ const bz = (p: readonly [number, number, number, number]) => Easing.bezier(p[0],
 const ramp = (f: number, a: number, b: number, easing?: (t: number) => number) =>
   interpolate(f, [a, b], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing });
 
+// Action/result shots sit in a framed card under a clear caption band, so captions never cover the UI.
+const BAND = 112; // px reserved at the top for captions
+const CARD_SCALE = (1080 - BAND - 16) / 1080; // card keeps 16:9
+const CARD_PX_W = 1920 * CARD_SCALE;
+const CARD_PX_H = 1080 * CARD_SCALE;
+const CARD_LEFT = (1920 - CARD_PX_W) / 2;
+const CARD_TOP = BAND;
+
+const FramedCard: React.FC<{ children: React.ReactNode; opacity?: number }> = ({ children, opacity = 1 }) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: CARD_LEFT,
+      top: CARD_TOP,
+      width: CARD_PX_W,
+      height: CARD_PX_H,
+      borderRadius: T.radius,
+      overflow: 'hidden',
+      border: '1px solid rgba(255,255,255,0.10)',
+      boxShadow: `0 30px 90px rgba(0,0,0,0.55), 0 0 60px ${T.accentSoft}`,
+      background: T.bgPanel,
+      opacity,
+    }}
+  >
+    {children}
+  </div>
+);
+
 export const OPEN_D = 162;
 export const RESULT_D = 120;
 export const OUTRO_D = 96;
@@ -221,7 +249,7 @@ const Open: React.FC<{ meta: StudioMeta }> = ({ meta }) => {
 type CamKey = { f: number; cx: number; cy: number; zoom: number };
 
 const ZOOM_MIN = 1.3;
-const ZOOM_MAX = 1.7; // source is 1080p, so cap zoom to keep UI text crisp
+const ZOOM_MAX = 1.8; // source is 1080p, so cap zoom to keep UI text crisp
 
 const keyFor = (s: Step): { cx: number; cy: number; zoom: number } | null => {
   if (!s.bbox) return null;
@@ -280,30 +308,20 @@ const Caption: React.FC<{ text: string; from: number; to: number }> = ({ text, f
     <div
       style={{
         position: 'absolute',
-        top: 88,
+        top: 0,
         left: 0,
         right: 0,
+        height: BAND,
         display: 'flex',
         justifyContent: 'center',
+        alignItems: 'center',
         opacity: a,
         transform: `translateY(${(1 - a) * -10}px)`,
         pointerEvents: 'none',
       }}
     >
-      <div
-        style={{
-          fontFamily: T.font,
-          fontSize: 58,
-          fontWeight: 680,
-          letterSpacing: '-0.01em',
-          color: T.ink,
-          padding: '14px 34px',
-          borderRadius: 999,
-          background: 'rgba(7,9,12,0.78)',
-          border: `1px solid ${T.accentSoft}`,
-          boxShadow: '0 10px 40px rgba(0,0,0,0.5)',
-        }}
-      >
+      <div style={{ fontFamily: T.font, fontSize: 58, fontWeight: 680, letterSpacing: '-0.01em', color: T.ink }}>
+        <span style={{ color: T.accent, marginRight: 18 }}>●</span>
         {text}
       </div>
     </div>
@@ -315,36 +333,43 @@ const Action: React.FC<{ meta: StudioMeta; segs: Seg[]; total: number; fps: numb
   const keys = React.useMemo(() => buildCamera(meta, segs, total), [meta, segs, total]);
   const c = camAt(keys, f);
   const ci = ramp(f, 0, 10);
+  const stepMode = meta.captionMode !== 'intro';
   return (
     <AbsoluteFill style={{ background: T.bg, opacity: ci }}>
-      <div
-        style={{
-          position: 'absolute',
-          width: 1920,
-          height: 1080,
-          transformOrigin: '0 0',
-          transform: `translate(${960 - c.cx * c.zoom}px, ${540 - c.cy * c.zoom}px) scale(${c.zoom})`,
-        }}
-      >
-        {segs.map((s, i) => (
-          <Sequence key={i} from={s.f0} durationInFrames={s.f1 - s.f0}>
-            <OffthreadVideo
-              src={staticFile(meta.video)}
-              muted
-              startFrom={Math.round(s.start * fps)}
-              playbackRate={s.rate}
-              style={{ position: 'absolute', width: 1920, height: 1080 }}
-            />
-          </Sequence>
-        ))}
-      </div>
-      {meta.steps.map((s, i) => {
-        const text = s.caption ?? DEFAULT_CAPTION[s.kind];
-        if (!text) return null;
-        const from = mapT(segs, s.t) - 8;
-        const to = Math.max(from + 40, mapT(segs, s.tEnd ?? s.t) + 28);
-        return <Caption key={i} text={text} from={from} to={to} />;
-      })}
+      <FramedCard>
+        <div
+          style={{
+            position: 'absolute',
+            width: 1920,
+            height: 1080,
+            transformOrigin: '0 0',
+            transform: `scale(${CARD_SCALE}) translate(${960 - c.cx * c.zoom}px, ${540 - c.cy * c.zoom}px) scale(${c.zoom})`,
+          }}
+        >
+          {segs.map((s, i) => (
+            <Sequence key={i} from={s.f0} durationInFrames={s.f1 - s.f0}>
+              <OffthreadVideo
+                src={staticFile(meta.video)}
+                muted
+                startFrom={Math.round(s.start * fps)}
+                playbackRate={s.rate}
+                style={{ position: 'absolute', width: 1920, height: 1080 }}
+              />
+            </Sequence>
+          ))}
+        </div>
+      </FramedCard>
+      {stepMode
+        ? meta.steps.map((s, i) => {
+            const text = s.caption ?? DEFAULT_CAPTION[s.kind];
+            if (!text) return null;
+            const from = mapT(segs, s.t) - 8;
+            const to = Math.max(from + 40, mapT(segs, s.tEnd ?? s.t) + 28);
+            return <Caption key={i} text={text} from={from} to={to} />;
+          })
+        : meta.intro
+          ? <Caption text={meta.intro} from={6} to={Math.min(total - 10, 150)} />
+          : null}
       {segs.some((s) => s.rate > 2) ? <SpeedChip segs={segs} /> : null}
     </AbsoluteFill>
   );
@@ -360,7 +385,7 @@ const SpeedChip: React.FC<{ segs: Seg[] }> = ({ segs }) => {
       style={{
         position: 'absolute',
         right: 56,
-        top: 84,
+        top: 34,
         fontFamily: T.font,
         fontSize: 34,
         fontWeight: 650,
@@ -380,27 +405,33 @@ const SpeedChip: React.FC<{ segs: Seg[] }> = ({ segs }) => {
 // ─────────────────────────────── 3. RESULT ───────────────────────────────
 const ResultScene: React.FC<{ meta: StudioMeta }> = ({ meta }) => {
   const f = useCurrentFrame();
-  const box = meta.resultBox ?? { x: 560, y: 160, w: 800, h: 600 };
-  const zt = clamp(1150 / Math.max(box.w, box.h * 1.7), 1.25, 2.1);
-  const tx = clamp(box.x + box.w / 2, 960 / zt, 1920 - 960 / zt);
-  const ty = clamp(box.y + box.h / 2, 540 / zt, 1080 - 540 / zt);
-  const zoom = interpolate(f, [36, 42, 48], [1, zt, zt * 0.94], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: bz(EASE.crash) });
-  const cx = interpolate(f, [36, 42], [960, tx], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.in(Easing.quad) });
-  const cy = interpolate(f, [36, 42], [540, ty], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.in(Easing.quad) });
+  const box = meta.resultBox;
+  // Crash-zoom onto the result only when we know where it is; otherwise a slow push so we never fly into empty space.
+  const zt = box ? clamp(1150 / Math.max(box.w, box.h * 1.7), 1.25, 2.1) : 1.05;
+  const tx = box ? clamp(box.x + box.w / 2, 960 / zt, 1920 - 960 / zt) : 960;
+  const ty = box ? clamp(box.y + box.h / 2, 540 / zt, 1080 - 540 / zt) : 540;
+  const zoom = box
+    ? interpolate(f, [36, 42, 48], [1, zt, zt * 0.94], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: bz(EASE.crash) })
+    : interpolate(f, [0, RESULT_D], [1, zt], { extrapolateRight: 'clamp', easing: Easing.out(Easing.quad) });
+  const cx = box ? interpolate(f, [36, 42], [960, tx], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.in(Easing.quad) }) : 960;
+  const cy = box ? interpolate(f, [36, 42], [540, ty], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.in(Easing.quad) }) : 540;
   const scene = (
     <AbsoluteFill style={{ background: T.bg, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', width: 1920, height: 1080, transformOrigin: '0 0', transform: `translate(${960 - cx * zoom}px, ${540 - cy * zoom}px) scale(${zoom})` }}>
-        <Img src={staticFile(meta.result)} style={{ width: 1920, height: 1080 }} />
-      </div>
+      <FramedCard>
+        <div style={{ position: 'absolute', width: 1920, height: 1080, transformOrigin: '0 0', transform: `scale(${CARD_SCALE}) translate(${960 - cx * zoom}px, ${540 - cy * zoom}px) scale(${zoom})` }}>
+          <Img src={staticFile(meta.result)} style={{ width: 1920, height: 1080 }} />
+        </div>
+      </FramedCard>
     </AbsoluteFill>
   );
-  const cap = ramp(f, 54, 66, bz(EASE.move)) ;
+  const cap = ramp(f, 40, 52, bz(EASE.move));
   return (
     <AbsoluteFill>
-      {f >= 34 && f <= 46 ? <CameraMotionBlur shutterAngle={200} samples={20}>{scene}</CameraMotionBlur> : scene}
-      <div style={{ position: 'absolute', top: 88, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: cap, transform: `translateY(${(1 - cap) * -10}px)` }}>
-        <div style={{ fontFamily: T.font, fontSize: 58, fontWeight: 680, color: T.ink, padding: '14px 34px', borderRadius: 999, background: 'rgba(7,9,12,0.78)', border: `1px solid ${T.accentSoft}` }}>
-          Your result, ready in seconds
+      {box && f >= 34 && f <= 46 ? <CameraMotionBlur shutterAngle={200} samples={20}>{scene}</CameraMotionBlur> : scene}
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: BAND, display: 'flex', justifyContent: 'center', alignItems: 'center', opacity: cap, transform: `translateY(${(1 - cap) * -10}px)` }}>
+        <div style={{ fontFamily: T.font, fontSize: 58, fontWeight: 680, color: T.ink }}>
+          <span style={{ color: T.accent, marginRight: 18 }}>●</span>
+          {meta.resultCaption ?? 'Your result, ready in seconds'}
         </div>
       </div>
     </AbsoluteFill>
