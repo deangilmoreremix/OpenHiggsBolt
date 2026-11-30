@@ -26,8 +26,8 @@ describe('studioKnowledgeBase source-of-truth', () => {
     expect(studios.length).toBeGreaterThan(0);
   });
 
-  it('has exactly 29 entries (every studio tab plus Photo Studio and Social Publishing)', () => {
-    expect(studios).toHaveLength(29);
+  it('has exactly 30 entries (every studio tab plus Photo Studio, Social Publishing and Smartvid Downloader)', () => {
+    expect(studios).toHaveLength(30);
   });
 
   it('every entry has required fields', () => {

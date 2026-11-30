@@ -36,8 +36,8 @@ describe('studioKnowledgeBase content completeness', () => {
     studios = arr;
   });
 
-  it('has 29 studios', () => {
-    expect(studios).toHaveLength(29);
+  it('has 30 studios', () => {
+    expect(studios).toHaveLength(30);
   });
 
   it('every studio has all required documentation fields', () => {

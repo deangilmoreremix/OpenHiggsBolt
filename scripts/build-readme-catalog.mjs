@@ -30,9 +30,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 // Studio tabs that have no studioKnowledgeBase.json entry yet. Add the knowledge-base entry
 // and delete the row here when you can; until then the row keeps the README honest.
-const TAB_ONLY = {
-  'media-hub': { name: 'Smartvid Downloader', route: '/studio/media-hub', summary: 'Download videos and audio from links, with transcripts, AI summaries and subscriptions. A vendored web edition of VidBee (see apps/smartvid/UPSTREAM.md).' },
-};
+const TAB_ONLY = {};
 
 // Menu entries that are not tabs: header buttons/links of the studio shell.
 const HEADER_ENTRIES = ['video-pages']; // the "Video Pages" button in the top bar

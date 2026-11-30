@@ -14492,6 +14492,537 @@
       "glossary": {
         "Warmup": "Gradually sending and receiving mail so a mailbox builds a good sending reputation."
       }
+    },
+    {
+      "id": "media-hub",
+      "name": "Smartvid Downloader",
+      "route": "/studio/media-hub",
+      "description": "Download videos and audio from links, turn them into searchable transcripts with speaker labels, run AI skills such as summaries and translations on them, and subscribe to feeds that download new videos automatically. It is a vendored web edition of the open-source VidBee app, embedded in the studio.",
+      "shortDescription": "Download videos and audio from links, with transcripts, AI summaries and subscriptions.",
+      "fullDescription": "Smartvid Downloader embeds a rebranded web edition of the open-source VidBee desktop app (see apps/smartvid/UPSTREAM.md) inside the studio. You paste links to download videos or audio (single videos, playlists or many links at once), watch a download queue with a history, create transcripts of downloads or of audio and video files you drop in, edit and search them, export them as text or subtitles, and run AI skills (overview, bullet points, mind map, FAQ, translate and more) or a chat agent with the AI provider you set up. Subscriptions watch feeds and queue new uploads. Everything runs on the Smartvid Downloader server, not in your browser, and access is limited to signed-in, allow-listed users who share one library.",
+      "keyFeatures": [
+        "Add URL: paste one or more video links (one per line) and click Fetch to choose the format, or use One-Click Download to start straight away with the default settings from Settings",
+        "Download dialog with Video or Audio type, format and quality choices, a custom or automatic download folder on the server, subtitles, and an optional time range with a start and an end",
+        "Download Playlist: preview a playlist or channel before downloading, tick the entries or give a start and end range, and set the filename and folder format for playlists",
+        "Download queue and history with progress, pause, resume, retry and cancel, filters (All, Completed, Errors, Cancelled), multi-select with bulk removal (optionally also deleting the files) and 'Clear Completed'",
+        "Save finished files to your computer with 'Save to this computer', or copy the file's path on the server with 'Copy server path'",
+        "Cookies setup for sites that need a signed-in session: the server cannot read your browser, so you upload an exported Netscape cookies.txt file",
+        "Drag and drop onto the home page: links start a download, audio and video files start a transcript; 'Add audio or video' also adds a local file",
+        "Transcripts of downloads and uploaded files, created automatically after a download (optional) or on demand, with speaker labels, an adjustable speaker count, a choice between the video's own captions and the AI transcript, and speech models that download to the server on first use",
+        "Transcript page: audio or video player, editable captions (add, edit, insert before or after, delete), a speakers pane with speaking share, an info pane, in-transcript search with next and previous, and secondary or translated subtitles",
+        "Transcript export with a preview: Transcript, Subtitles, Segments, Whisper or Video + Subs styles, .txt, .md or .srt formats, grouping by words or sentences, timestamps, and soft or hard subtitles when exporting the video",
+        "AI skills run on a transcript with your own provider: Overview (chapters and key quotes), Bullet Points, Mind Map, FAQ, Generate FAQ, Extract Statistics, Improve Grammar, Paraphrase Content, Article Rewrite and Translate, with a conversation history per video, copy, run again, and export as PDF or Markdown",
+        "Chat: an AI agent that can start downloads, extract audio, compress or convert files and check tasks, with suggestion chips, image attachments and a permission setting (Full access, Manual approval or Automatic review)",
+        "Subscriptions: follow a channel or RSS feed, with a keyword filter, auto tags, a custom folder and filename template, 'Download only the latest video', auto download, refresh, enable or disable, a list of latest uploads with a per-item queue button, and an RSSHub hint for sites without feeds",
+        "Settings: General (language, theme, notifications, maximum concurrent downloads, one-click defaults, proxy, download mirror), Metadata (embed chapters, metadata, subtitles and thumbnail, filename style), Cookies, Providers, Skills, Transcription (auto-transcribe, concurrent jobs, speech models) and Advanced (config file, MCP access for external agents, agent permissions)",
+        "Light, Dark or System theme from the button in the app's title bar, plus Supported Sites and Tools links and an About page",
+        "Server storage panel showing the download directory, data directory and SQLite database the server uses"
+      ],
+      "howToUse": "Open /studio/media-hub, click Add URL, paste a link and click Fetch (or use One-Click Download). Watch the queue, open a finished item for its transcript, and run an AI skill on it.",
+      "howToSteps": [
+        "Open the Smartvid Downloader tab (/studio/media-hub). You must be signed in and on the server's allow list.",
+        "Click Add URL, paste one or more links (one per line) and click Fetch, then choose Video or Audio, the format and the save location, and start the download. Or click One-Click Download to use your default settings.",
+        "To get a whole playlist, use Download Playlist: preview it, choose the entries or a range, and download.",
+        "Watch the queue on the home page. Pause, resume, retry or cancel an item, and use the filters to find completed or failed items.",
+        "When a download finishes, use 'Save to this computer' to get the file, or copy its server path.",
+        "To transcribe, open a finished item (or drop an audio or video file onto the page). The first transcript downloads the speech models to the server.",
+        "On the transcript page edit captions, search, adjust the speaker count, and click Export to preview and save a .txt, .md or .srt file.",
+        "Open the All skills menu on the transcript page and run Overview, Bullet Points, Translate or another skill (add an AI provider under Settings first).",
+        "Open Subscriptions to follow a channel or feed and let new uploads be queued automatically."
+      ],
+      "gettingStarted": [
+        "Open the tab and paste one link with Add URL.",
+        "Choose Settings > Providers and add an AI provider before running AI skills or Chat.",
+        "Upload a cookies.txt under Settings > Cookies only if a site needs you to be signed in."
+      ],
+      "tips": [
+        "Use One-Click Download after setting your default type, quality and container in Settings.",
+        "Set up cookies if a download says it needs a signed-in session.",
+        "Run a transcript after the download finishes, then use the Overview skill to find the part you want.",
+        "Files live on the server: use Save to this computer to get them."
+      ],
+      "bestPractices": [
+        "Only download content you have the right to download.",
+        "Keep the provider key and cookies file private: all allowed users share one library, queue and provider.",
+        "Preview playlists before downloading them."
+      ],
+      "inputs": [
+        "Video or audio links",
+        "Audio or video files to transcribe",
+        "Download choices (type, format, folder, subtitles, time range)",
+        "AI provider and key",
+        "Cookies file",
+        "Subscription feeds"
+      ],
+      "requiredInputs": [
+        "A link, or an audio or video file"
+      ],
+      "optionalInputs": [
+        "Format and quality",
+        "Time range",
+        "Cookies file",
+        "AI provider key",
+        "Feed filters"
+      ],
+      "inputDetails": [
+        {
+          "name": "Links",
+          "description": "One or more video, audio or playlist links pasted into Add URL, one per line.",
+          "required": true,
+          "whenToUse": "To download or to start a transcript from a link.",
+          "restrictions": "Batches of several links need One-Click Download; sites are those yt-dlp supports (see Supported Sites)."
+        },
+        {
+          "name": "Audio or video file",
+          "description": "A local file dropped onto the page or added with 'Add audio or video'.",
+          "required": false,
+          "whenToUse": "To transcribe a file you already have.",
+          "restrictions": "The file is uploaded to the server first."
+        },
+        {
+          "name": "Download choices",
+          "description": "Type (video or audio), format and quality, download folder, subtitles and an optional start and end time.",
+          "required": false,
+          "whenToUse": "When the default is not what you want.",
+          "restrictions": "The folder is on the server."
+        },
+        {
+          "name": "AI provider",
+          "description": "A provider, API key and model ID added in Settings > Providers.",
+          "required": false,
+          "whenToUse": "Before running AI skills, translation or Chat.",
+          "restrictions": "Skills cannot run without an enabled provider."
+        },
+        {
+          "name": "Cookies file",
+          "description": "An exported Netscape cookies.txt uploaded in Settings > Cookies.",
+          "required": false,
+          "whenToUse": "When a site needs a signed-in session.",
+          "restrictions": "Browser cookie reading is not available because the server cannot see your browser."
+        }
+      ],
+      "generationModes": [
+        "Download",
+        "Transcribe",
+        "AI skill",
+        "Chat agent",
+        "Subscription"
+      ],
+      "modeExplanations": [
+        {
+          "mode": "Download",
+          "description": "Fetches a video, audio track or playlist from a link into the server's download folder.",
+          "acronymExpanded": "N/A",
+          "useCase": "Saving media for later."
+        },
+        {
+          "mode": "Transcribe",
+          "description": "Turns a download or an uploaded file into a timed transcript with speaker labels, locally on the server.",
+          "acronymExpanded": "N/A",
+          "useCase": "Searching and quoting spoken content."
+        },
+        {
+          "mode": "AI skill",
+          "description": "Runs a saved prompt (skill) on a transcript with your AI provider.",
+          "acronymExpanded": "N/A",
+          "useCase": "Summaries, translations, FAQs."
+        },
+        {
+          "mode": "Chat agent",
+          "description": "An agent that can use download, subscription and transcript tools, asking for approval depending on your permission setting.",
+          "acronymExpanded": "N/A",
+          "useCase": "Doing a multi-step job in plain language."
+        },
+        {
+          "mode": "Subscription",
+          "description": "Checks a feed and queues new uploads automatically.",
+          "acronymExpanded": "N/A",
+          "useCase": "Keeping up with a channel."
+        }
+      ],
+      "modelCapabilities": "Speech-to-text models run on the server and are downloaded on first use; AI skills and Chat use the provider and model you configure.",
+      "modelExplanations": "Transcription uses speech models stored on the Smartvid Downloader server (you can pick and download models in Settings > Transcription). AI skills, translation and Chat use whichever AI provider and model ID you enter in Settings > Providers.",
+      "advancedFeatures": [
+        "Playlist range and entry selection",
+        "Time range download",
+        "Speaker count adjustment",
+        "Soft or hard subtitle export",
+        "Agent permissions",
+        "MCP access for external agents",
+        "Subscription filters"
+      ],
+      "advancedFeatureExplanations": [
+        {
+          "feature": "Playlist range and entry selection",
+          "explanation": "Preview a playlist, then download selected entries or a start to end range.",
+          "whyToUse": "Download only part of a playlist.",
+          "inputRequired": "A playlist link",
+          "restrictions": "Preview is required before downloading."
+        },
+        {
+          "feature": "Time range download",
+          "explanation": "Start and End fields in the advanced options cut the download to a section.",
+          "whyToUse": "Save only the part you need.",
+          "inputRequired": "Start and end times (empty = beginning or end)",
+          "restrictions": "None shown."
+        },
+        {
+          "feature": "Speaker count adjustment",
+          "explanation": "'Adjust speakers' re-labels speakers with a count you choose (Auto detects it).",
+          "whyToUse": "Fix a transcript where voices were merged or split.",
+          "inputRequired": "A speaker count",
+          "restrictions": "The words stay as they are."
+        },
+        {
+          "feature": "Soft or hard subtitle export",
+          "explanation": "Video + Subs export either adds a switchable subtitle track (Soft) or burns captions into the picture (Hard, re-encodes the video).",
+          "whyToUse": "Subtitled video files.",
+          "inputRequired": "A finished download with video",
+          "restrictions": "Audio-only files can only export text."
+        },
+        {
+          "feature": "Agent permissions",
+          "explanation": "Settings > Advanced > Agent permissions: Full access, Manual approval or Automatic review.",
+          "whyToUse": "Control what Chat may do without asking.",
+          "inputRequired": "None",
+          "restrictions": "Manual approval asks you whenever permission is needed."
+        },
+        {
+          "feature": "MCP access for external agents",
+          "explanation": "Lets external agents use downloads, subscriptions, transcripts and AI conversations.",
+          "whyToUse": "Automating from other tools.",
+          "inputRequired": "None",
+          "restrictions": "Set up under Settings > Advanced."
+        },
+        {
+          "feature": "Subscription filters",
+          "explanation": "Keyword filter, auto tags, custom folder, filename template and 'Download only the latest video' per feed.",
+          "whyToUse": "Keep subscription downloads tidy.",
+          "inputRequired": "A feed link",
+          "restrictions": "Items already in the backlog are skipped when only-latest is on."
+        }
+      ],
+      "featureExplanations": [
+        {
+          "feature": "Add URL and One-Click Download",
+          "explanation": "Paste links and fetch the format list, or download immediately with your default type, quality and container.",
+          "whyToUse": "Start a download in a few clicks.",
+          "inputRequired": "One or more links",
+          "restrictions": "Several links at once need One-Click Download."
+        },
+        {
+          "feature": "Download queue and history",
+          "explanation": "Shows active and finished downloads with progress, controls, filters, selection and bulk removal.",
+          "whyToUse": "Manage what is downloading and what failed.",
+          "inputRequired": "None",
+          "restrictions": "Removing items from the list keeps the files unless you tick 'Also delete files'."
+        },
+        {
+          "feature": "Transcripts",
+          "explanation": "Timed text with speaker labels, editable captions, search, speaker pane and info pane.",
+          "whyToUse": "Read, search and quote spoken content.",
+          "inputRequired": "A download or an audio or video file",
+          "restrictions": "The first transcript downloads speech models to the server."
+        },
+        {
+          "feature": "Transcript export",
+          "explanation": "Preview and save the transcript as .txt, .md or .srt, or export the video with subtitles.",
+          "whyToUse": "Get usable text, subtitles or a subtitled video.",
+          "inputRequired": "A finished transcript",
+          "restrictions": "Video export needs the source video."
+        },
+        {
+          "feature": "AI skills",
+          "explanation": "Saved prompts (Overview, Bullet Points, Mind Map, FAQ, Generate FAQ, Extract Statistics, Improve Grammar, Paraphrase Content, Article Rewrite, Translate) that run on a transcript.",
+          "whyToUse": "Summarize, translate or rewrite a recording.",
+          "inputRequired": "A finished transcript and an AI provider",
+          "restrictions": "Needs an enabled provider, API key and model ID."
+        },
+        {
+          "feature": "Chat",
+          "explanation": "A conversational agent with suggestions for downloading, extracting audio, compressing and converting.",
+          "whyToUse": "Do a multi-step media job by describing it.",
+          "inputRequired": "A message",
+          "restrictions": "Respects the agent permission setting."
+        },
+        {
+          "feature": "Subscriptions",
+          "explanation": "Follow a feed and queue new uploads automatically.",
+          "whyToUse": "Keep a channel archived.",
+          "inputRequired": "A channel or feed link",
+          "restrictions": "Feed detection depends on the site; RSSHub can generate feeds."
+        },
+        {
+          "feature": "Settings",
+          "explanation": "General, Metadata, Cookies, Providers, Skills, Transcription and Advanced sections.",
+          "whyToUse": "Set defaults, providers and permissions.",
+          "inputRequired": "None",
+          "restrictions": "The server's folders cannot be browsed from your computer."
+        }
+      ],
+      "outputs": [
+        "Downloaded video and audio files on the server",
+        "Transcripts and subtitles (.txt, .md, .srt)",
+        "Subtitled video exports",
+        "AI summaries, translations and other skill results (copy, PDF, Markdown)",
+        "Downloads queued by subscriptions"
+      ],
+      "outputDetails": [
+        {
+          "outputType": "Downloaded files",
+          "description": "Video or audio files saved in the server's download folder.",
+          "postGenerationActions": [
+            "Save to this computer",
+            "Copy server path",
+            "Open transcript"
+          ]
+        },
+        {
+          "outputType": "Transcript",
+          "description": "Timed text with speaker labels, saved on the server.",
+          "postGenerationActions": [
+            "Edit captions",
+            "Search",
+            "Export .txt, .md or .srt",
+            "Run an AI skill"
+          ]
+        },
+        {
+          "outputType": "AI skill result",
+          "description": "Text produced by a skill with your provider.",
+          "postGenerationActions": [
+            "Copy",
+            "Run again",
+            "Export as PDF or Markdown"
+          ]
+        }
+      ],
+      "limitations": [
+        "Runs on a server you or your host operates; it is not available on hosts that cannot run long-lived processes.",
+        "Access is limited to signed-in, allow-listed users who share one library.",
+        "Cookies can only be provided as an uploaded cookies.txt file.",
+        "AI skills and Chat need your own provider and key.",
+        "VidBee Cloud sign-in, auto-update, tray and OS integrations of the desktop app are not part of this web edition."
+      ],
+      "limitationDetails": [
+        {
+          "limitation": "Server-side storage",
+          "impact": "Downloads and transcripts live on the server, not your computer.",
+          "workaround": "Use Save to this computer."
+        },
+        {
+          "limitation": "Shared library",
+          "impact": "All allowed users see the same queue, history, AI provider and agent history.",
+          "workaround": "Limit the allow list."
+        },
+        {
+          "limitation": "Cookies from your browser",
+          "impact": "The server cannot read your browser's cookies.",
+          "workaround": "Upload an exported Netscape cookies.txt."
+        },
+        {
+          "limitation": "Own AI provider",
+          "impact": "Skills, translation and Chat do nothing without an enabled provider.",
+          "workaround": "Add one under Settings > Providers."
+        }
+      ],
+      "troubleshooting": [
+        "The tab shows an access or loading error",
+        "A download fails and asks for cookies",
+        "AI skill cannot run",
+        "Transcript does not start"
+      ],
+      "troubleshootingSteps": [
+        {
+          "issue": "The tab shows an access or loading error",
+          "steps": [
+            "Sign in with an account on the allow list.",
+            "Ask the administrator to check that the Smartvid Downloader server is running."
+          ]
+        },
+        {
+          "issue": "A download fails and asks for cookies",
+          "steps": [
+            "Open Settings > Cookies.",
+            "Upload an exported Netscape cookies.txt for the site.",
+            "Retry the download."
+          ]
+        },
+        {
+          "issue": "AI skill cannot run",
+          "steps": [
+            "Open Settings > Providers.",
+            "Add a service, API key and model ID and click Use.",
+            "Run the skill again."
+          ]
+        },
+        {
+          "issue": "Transcript does not start",
+          "steps": [
+            "Open Settings > Transcription and check that a speech model is downloaded.",
+            "Wait for the first-time model download to finish.",
+            "Retry from the transcript page."
+          ]
+        }
+      ],
+      "commonProblems": [
+        {
+          "problem": "The first transcript takes a long time",
+          "whyItHappens": "Speech models download to the server on first use.",
+          "howToFix": "Wait for the download to finish; later transcripts start faster."
+        },
+        {
+          "problem": "Skills show 'Set up an AI provider in Settings to run this skill.'",
+          "whyItHappens": "No provider is enabled.",
+          "howToFix": "Add and enable one under Settings > Providers."
+        },
+        {
+          "problem": "A file cannot be found on my computer",
+          "whyItHappens": "Downloads are saved on the server.",
+          "howToFix": "Use Save to this computer."
+        }
+      ],
+      "exampleWorkflows": [
+        {
+          "title": "Download and summarize a talk",
+          "steps": [
+            "Add URL and paste the link.",
+            "Fetch and download, or use One-Click Download.",
+            "Open the finished item and wait for the transcript.",
+            "Run the Overview skill."
+          ]
+        },
+        {
+          "title": "Subtitle a video",
+          "steps": [
+            "Download the video.",
+            "Open its transcript and fix captions.",
+            "Click Export, choose Video + Subs, and pick Soft or Hard."
+          ]
+        },
+        {
+          "title": "Archive a channel",
+          "steps": [
+            "Open Subscriptions.",
+            "Add the channel or feed link.",
+            "Turn on auto download and choose a folder."
+          ]
+        }
+      ],
+      "useCases": [
+        {
+          "title": "Research and quoting",
+          "description": "Transcribe interviews, talks and podcasts and search them.",
+          "steps": [
+            "Download or drop a file.",
+            "Open the transcript.",
+            "Search and export."
+          ],
+          "expectedOutput": "A searchable transcript.",
+          "businessImpact": "Faster review of long recordings."
+        },
+        {
+          "title": "Content repurposing",
+          "description": "Turn a recording into a summary, FAQ or translated subtitles.",
+          "steps": [
+            "Transcribe.",
+            "Run Bullet Points, FAQ or Translate.",
+            "Export."
+          ],
+          "expectedOutput": "Text and subtitle files.",
+          "businessImpact": "Reusable content from one recording."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Where are my downloads stored?",
+          "answer": "On the Smartvid Downloader server. Use 'Save to this computer' to get a file."
+        },
+        {
+          "question": "Do I need an AI key?",
+          "answer": "Only for AI skills, translation and Chat. Downloads and transcripts do not need one."
+        },
+        {
+          "question": "Who can use it?",
+          "answer": "Signed-in users on the server's allow list. They share one library."
+        },
+        {
+          "question": "Can it read my browser's cookies?",
+          "answer": "No. Upload an exported cookies.txt instead."
+        },
+        {
+          "question": "Which sites work?",
+          "answer": "Those supported by yt-dlp; see Supported Sites in the app."
+        }
+      ],
+      "whenToUse": [
+        "Downloading videos or audio from links",
+        "Creating searchable transcripts of recordings",
+        "Summarizing or translating a recording with your own AI provider",
+        "Keeping a channel archived automatically"
+      ],
+      "whenToUseAnother": [
+        "Use Clipping Studio to cut a long video into short clips",
+        "Use Audio Studio to generate voice, music or sound"
+      ],
+      "bestFor": "People who need to download media, transcribe it and work with the text, and who have a server that can run it.",
+      "targetCustomers": [
+        "Researchers",
+        "Content teams",
+        "Creators repurposing recordings"
+      ],
+      "contentTypes": [
+        "Video",
+        "Audio",
+        "Transcripts",
+        "Subtitles"
+      ],
+      "businessValue": "Turns recordings into searchable, reusable text.",
+      "competitivePositioning": "A self-hosted web edition of an open-source desktop downloader with transcripts and AI skills.",
+      "relatedStudios": [
+        "clipping",
+        "audio",
+        "edit"
+      ],
+      "relatedStudioGuidance": [
+        {
+          "studio": "Clipping Studio",
+          "relationship": "Next step",
+          "whenToMove": "When you want short clips from a long download",
+          "why": "Clipping Studio cuts and reframes clips."
+        },
+        {
+          "studio": "Audio Studio",
+          "relationship": "Sound",
+          "whenToMove": "When you need to generate or edit audio",
+          "why": "Smartvid Downloader only downloads and transcribes."
+        }
+      ],
+      "academyGuidance": [
+        {
+          "resource": "SmartVideo GO Academy (/academy)",
+          "whatYouLearn": "General lessons on video content workflows; this studio has no dedicated lesson."
+        }
+      ],
+      "glossary": {
+        "Transcript": "Timed text of what is said in a recording.",
+        "Skill": "A saved AI prompt that runs on a transcript.",
+        "yt-dlp": "The download engine that supports hundreds of sites.",
+        "Subscription": "A feed the app checks and downloads new uploads from."
+      },
+      "sourceFiles": [
+        "src/apps/media-hub/MediaHub.jsx",
+        "apps/smartvid/UPSTREAM.md",
+        "docs/MEDIA_HUB.md",
+        "app/vidbee/[[...path]]/route.ts",
+        "components/StandaloneShell.js"
+      ],
+      "verification": {
+        "status": "partly verified",
+        "evidence": "Read src/apps/media-hub/MediaHub.jsx, apps/smartvid/UPSTREAM.md, docs/MEDIA_HUB.md and the English strings and main page files of the vendored app (apps/smartvid). The vendored screens were not exercised in a browser.",
+        "verifiedAt": "2026-11-30",
+        "verifiedBy": "Code review 2026-11-30"
+      }
     }
   ],
   "meta": {

@@ -1256,14 +1256,11 @@
       ],
       "labels": [
         "Analytics",
-        "Choose a video file",
-        "Create page",
         "Delete this page",
         "Design",
         "New page",
         "Publish",
         "Save",
-        "Use link",
         "Video Pages"
       ]
     },
@@ -1618,10 +1615,8 @@
         "src/apps/zackd/templates.js"
       ],
       "labels": [
-        "Approve keyframes",
         "Approve script",
         "Back",
-        "Background music (optional)",
         "Bright toy studio",
         "Burn again",
         "Burn captions",
@@ -1630,10 +1625,6 @@
         "Caption language",
         "Captions (.srt)",
         "Character sheets",
-        "Characters & keyframes",
-        "Continue current project",
-        "Continue to audio",
-        "Continue to final cut",
         "Download video",
         "English",
         "Final cut",
@@ -1641,10 +1632,8 @@
         "Generate music",
         "Generate narration",
         "Hormozi 1",
-        "Keep the clips' own sound (Veo audio), quieter under narration",
         "Keyframes",
         "Mosquito bite: script only",
-        "Motion clips",
         "New project",
         "Open / download captioned video",
         "Plasticine clay",
@@ -1652,11 +1641,8 @@
         "Post to social",
         "Re-render",
         "Redo",
-        "Regenerate narration",
-        "Render video",
         "Rendering",
         "Replace the current project with this template?",
-        "Rewrite starter script",
         "Script",
         "Swallow gum: finished demo",
         "Swallow gum: script only",
@@ -1668,12 +1654,8 @@
         "Use as template",
         "Use script",
         "Voice",
-        "Voice & music",
-        "Write starter script",
-        "character sheet(s)",
         "clip(s)",
-        "e.g. What happens when you swallow gum?",
-        "keyframe(s)"
+        "e.g. What happens when you swallow gum?"
       ]
     },
     "muapi-studio": {
