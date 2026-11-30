@@ -13,7 +13,12 @@
         "Batch size stepper from 1 to 4 images per click (shown as n/4)",
         "Swap Face upload for face-swap models",
         "Draw to Edit modal (Draw button) for sketching on an image and generating from it",
-        "Gallery with Download, Delete, copy, publish and fullscreen preview"
+        "Gallery with Download, Delete, copy, publish and fullscreen preview",
+        "Per-image hover actions also include Copy prompt, Copy image, an AI Assistant button (sparkle icon), and Personalize (shown next to the reference thumbnails once a source image is uploaded)",
+        "Draw to Edit toolbar: Selection pointer, Draw pencil, Eraser, Rectangle, Arrow, Text and Insert overlay image tools with number/letter shortcuts (V/1, B/2, E/3, R/4, A/5, T/6, I/7), preset colors, a brush/font size control, Undo/Redo (Ctrl+Z, Ctrl+Y), Delete to remove the selected object and Clear drawings",
+        "Recipes button opens the Skills hub; applying a recipe prefills the prompt, model, aspect ratio, resolution and reference images, and some recipes switch on a Grok Edit mode with request_id and mask URL (optional) boxes",
+        "Library button in the prompt bar reuses images you uploaded or generated earlier in any studio, and the x on a reference thumbnail removes it",
+        "Your prompt, model, settings, references and gallery are remembered in this browser between visits, and prompts, first frames and reference images sent from Storyboard or GO-Viral are loaded when you arrive"
       ],
       "howToSteps": [
         "Open Image Studio from the studio tab bar (tab 'Image Studio') or go to /studio/image.",
@@ -176,6 +181,27 @@
           "whyToUse": "Review and save results",
           "inputRequired": "None",
           "restrictions": "Delete asks for confirmation"
+        },
+        {
+          "feature": "Draw to Edit tools and shortcuts",
+          "explanation": "Inside the Draw window pick a tool with the toolbar or keys: Selection pointer (V or 1), Draw pencil (B or 2), Eraser (E or 3), Rectangle (R or 4), Arrow (A or 5), Text (T or 6) and Insert overlay image (I or 7). Preset colors and a size control set the brush or font size; Undo and Redo work with Ctrl+Z and Ctrl+Y, Delete or Backspace removes the selected object, and Clear drawings resets the canvas after a confirmation.",
+          "whyToUse": "Mark exactly where and how the image should change",
+          "inputRequired": "An uploaded image or a blank canvas",
+          "restrictions": "Shortcuts are ignored while you type in a text box"
+        },
+        {
+          "feature": "Extra gallery buttons",
+          "explanation": "Hovering a tile also shows Copy prompt, Copy image, an AI Assistant button (sparkle icon) that opens the shared AI Assistant window for that image, and the publish button. When a source image is uploaded, a Personalize button appears next to the reference thumbnails.",
+          "whyToUse": "Reuse a prompt, copy the picture, post it or improve it without leaving the studio",
+          "inputRequired": "A generated image",
+          "restrictions": "Image copy needs HTTPS or localhost; hover buttons are in a menu on small screens"
+        },
+        {
+          "feature": "Remembered session",
+          "explanation": "Prompt, model, aspect ratio, resolution, PARAMS, effect, batch size, reference images and the gallery are saved in this browser automatically and restored on your next visit.",
+          "whyToUse": "Pick up where you stopped",
+          "inputRequired": "None",
+          "restrictions": "Stored only in this browser"
         }
       ],
       "outputs": [
@@ -474,7 +500,13 @@
         "Per-model Settings: Quality, Generation service (Standard, Pro, Fast and so on) and options such as Seed, Generate audio",
         "Seedance video tools (Continue a Seedance 2.0 result, Remove watermark) and Veo video tools (Continue Veo 3.1, Create a 4K copy) inside the Model picker",
         "Extend button on Seedance 2.0 results in the gallery",
-        "Gallery with hover actions (Download, Delete, copy, publish) and fullscreen preview"
+        "Gallery with hover actions (Download, Delete, copy, publish) and fullscreen preview",
+        "Gallery tiles play a muted preview while you hover, and also offer Copy prompt and an AI Assistant button (sparkle icon); Personalize appears next to the reference thumbnails once a source video is uploaded",
+        "Model-specific Settings fields where the model has them: Seed (-1 for random), Generate audio, Fixed camera, High bitrate, Extra speed, up to 3 LoRAs (MiniMax), Prompt reasoning, Avoid, Shots, Expand prompt and Character animation (Wan), Keep original audio and Character pose (Kling), Background music and Motion (Vidu), Style, Prompt enhancement and Multiple shots (PixVerse), Style (xAI) and Audio (Happy Horse)",
+        "Speed (Standard speed or Fast), Veo Generation (Standard, Fast, Lite) and MiniMax Customization (Standard, LoRA, Spicy) choices, plus Extension duration for Extend video; short notes under the controls explain when the model overrides a choice, for example when the resolution follows the source video",
+        "Library button in the prompt bar reuses saved images, videos and audio, and the x on a reference thumbnail removes it",
+        "Recipes from the Skills hub, Create This Style templates from the landing pages and Storyboard hand-offs open Video Studio with the prompt, aspect ratio, duration, resolution and first frame already filled in",
+        "Prompt, model and gallery are remembered in this browser between visits"
       ],
       "howToSteps": [
         "Open Video Studio from the studio tab bar (tab 'Video Studio') or go to /studio/video.",
@@ -640,6 +672,20 @@
           "whyToUse": "Work with existing video",
           "inputRequired": "Video",
           "restrictions": "50MB videos"
+        },
+        {
+          "feature": "Model-specific Settings",
+          "explanation": "The Settings button and the Speed, Generation and Customization menus show only the options the chosen model has, such as Seed, Generate audio, Fixed camera, High bitrate, LoRAs, Avoid, Style, Motion or Keep original audio.",
+          "whyToUse": "Fine-tune a clip without seeing options that do not apply",
+          "inputRequired": "None",
+          "restrictions": "Options and values differ by model; unavailable choices show 'Unavailable for this version'"
+        },
+        {
+          "feature": "Reference and result extras",
+          "explanation": "Library reuses saved files, the x on a thumbnail removes a reference, Personalize opens for an uploaded source video, and each result has Copy prompt and an AI Assistant button next to Download, Extend (Seedance 2.0), publish and Delete.",
+          "whyToUse": "Reuse files and post-process results quickly",
+          "inputRequired": "None",
+          "restrictions": "Extend appears only on Seedance 2.0 results"
         }
       ],
       "outputs": [
@@ -944,7 +990,10 @@
         "Audio upload boxes for models that take a source track or voice sample",
         "Estimated cost line that updates as you change settings",
         "Built-in player: Play/Pause, seek bar, Mute/Unmute and Save (download)",
-        "Generation History of recent results, kept in the browser"
+        "Generation History of recent results, kept in the browser",
+        "Clickable example chips under the Prompt box for models that provide sample prompts, and a New Generation button that returns to the form with your settings kept",
+        "Dragging an audio file onto the studio uploads it into the first audio box of the current model, and models that take several tracks (such as Generate Mashup) show numbered track upload boxes",
+        "Your model, settings, current result and Generation History are remembered in this browser between visits, and a landing-page Create This Style template can prefill the Prompt"
       ],
       "howToUse": "Open Audio Studio, choose a model under Audio Model, fill in the fields that appear for that model (for the default Suno Create Music model: Style is required), check Estimated cost, click Generate Track, then play the result and click Save to download it.",
       "howToSteps": [
@@ -2449,7 +2498,10 @@
         "Resolution dropdown that appears only when the selected model offers resolution choices (480p, 720p, 1080p depending on the model)",
         "Optional text box (\"Describe speech style...\") sent only to models that accept a prompt",
         "Upload from your computer, drag and drop, or pick from the shared \"Library\" of saved uploads and generations",
-        "Gallery of your recent results with hover preview, full-screen view, copy prompt, Download, Post to social and Delete"
+        "Gallery of your recent results with hover preview, full-screen view, copy prompt, Download, Post to social and Delete",
+        "AI Assistant button (sparkle icon) on each result card, which opens the shared AI Assistant window for that video",
+        "Personalize button that appears next to the uploads once a portrait image or source video is added, handing the subject to the shared Personalization window (the audio is not included)",
+        "Upload buttons for the image or video and the audio show progress, the file name and a preview; clicking an uploaded audio button plays or pauses it, and the small corner badge clears any uploaded file"
       ],
       "howToUse": "1. Open Lip Sync Studio at /studio/lipsync (the \"Lip Sync\" tab in the studio tab bar). The bar at the bottom of the page holds all the controls. 2. Choose the input mode with the two buttons at the top of the bottom bar: \"Portrait Image\" (a still face plus audio) or \"Video\" (an existing video plus audio). \"Portrait Image\" is selected when you first open the studio. 3. Add your picture or video: click the round upload button (it opens a file picker), or drag a file onto it, or click \"Library\" and pick a saved file. Images must be under 10MB and videos under 50MB. The upload accepts JPG, PNG and WEBP images and MP4, WEBM and MOV videos. 4. Add your audio: click the microphone button (or drag an audio file onto it, or choose one from \"Library\"). Audio must be under 10MB; the upload accepts MP3, WAV and WEBM audio. Once uploaded, click the audio button to play or pause it, and click the small x on its corner to remove it. 5. Click the model button (it shows the current model name, or \"Select model\") and choose a model from the \"Model\" list. Switching mode resets the model to the first model of that mode. 6. If a resolution button appears next to the model button, click it and choose a size from the \"Resolution\" list. Models without a resolution choice do not show this button. 7. Optionally type a note in the text box (placeholder \"Describe speech style...\"). It is only used by models that accept a prompt; other models ignore it. 8. Click \"Sync Lip\". The button changes to \"Generating...\" until the video is ready. 9. When it finishes, the new video appears at the top of the gallery above the bar. Hover over it to preview, click it to open it full screen, and use the icons that appear on hover to copy the prompt, download it (\"Download\"), post it to social or delete it (\"Delete\").",
       "inputs": [
@@ -5123,7 +5175,11 @@
         "Remove background (AI Background Remover) and Expand Image (AI Image Extension)",
         "Quick AI edits: Edit text, Enhancer, Relight, Angles",
         "Canvas tools: Lasso edit, Regional edit, Marker pen, Eraser, Shapes, Pan, zoom",
-        "Saved button to reuse images you uploaded or generated in any studio"
+        "Saved button to reuse images you uploaded or generated in any studio",
+        "Layer Carousel controls: Previous Layer and Next Layer, Toggle Visibility, Solo Active or Stack Mode, Save for one layer and Download All for every layer",
+        "A ready-made 5-layer sample (Click to load this layer decomposition example) that opens without spending credits",
+        "Image input: upload or change the image with the thumbnail on the left edge or the Add Image button in the prompt bar, or drop an image file (up to 20MB) onto the canvas",
+        "Canvas tools in detail: Select Pointer Tool, Pan Tool, Lasso Edit and Regional Edit (Run Selection Edit or Enter applies your prompt to the marked area, Clear Marked Regions removes the marks), Highlight Marker Pen, Eraser Tool, Shapes (Line, Arrow, Rectangle, Circle), preset or Custom Color, Undo Stroke, Redo Stroke, Clear Drawings, and zoom from 50% to 200% with Reset Zoom & Pan"
       ],
       "howToSteps": [
         "Open Layers Studio from the studio tab bar or go to /studio/layers. A sample image is already on the canvas.",
@@ -5637,7 +5693,21 @@
         "Playground tab: form generated from the workflow's inputs, Run Workflow button, results grid",
         "Full Workflow tab: node canvas with node menu, Run All, Publish / Unpublish, Save Workflow",
         "Zen mode that hides the top bar (Enter Zen Mode / Exit Zen)",
-        "Duplicate button when a workflow is not yours to edit"
+        "Duplicate button when a workflow is not yours to edit",
+        "All Workflows back button in the workflow top bar, plus Playground / Full Workflow switch (Play / Builder in Zen mode)",
+        "Playground form fields follow the workflow's input schema: a text box for text, a dropdown for fixed-choice inputs, and results shown as images, videos or text with an open-in-new-tab link on hover",
+        "Starter 'Select a Workflow' screen on an empty canvas with five presets (Empty Workflow, Image Generator & Editor, Video Generator, Audio Generator, LLM Image Captioning) and a 'Dismiss & Enter Empty Canvas' button",
+        "Node menu (plus button, right-click on the canvas, or dropping a connection on empty canvas) with a 'Search nodes or models' box and groups for Inputs, Text (LLMs), Utilities, Generate Image, Edit Image, Generate Video, Edit Video, Generate Audio and Api Node",
+        "Utility Node toolbox with Prompt Concatenator and Video Combiner nodes",
+        "Canvas controls: zoom in, zoom out, fit to view and a pointer / pan toggle; Shift for multi-select, Delete key removes selected nodes, clicking a connection removes it",
+        "Properties panel for the selected node: Model picker with 'Search models...', the model's settings, a 'Mark as Output' switch and a per-node Generate button that shows its cost ($ amount or Free)",
+        "Run All button in the top bar shows the total estimated workflow cost",
+        "Input nodes for text, image, video and audio, with upload validation (images: JPEG, PNG, WebP, GIF, AVIF; video: MP4, WebM; audio: MP3, WAV, WebM)",
+        "Node three-dot menu: Duplicate, Download, Set Thumbnail (image nodes, sets the workflow cover) and Delete Node",
+        "Per-node result history with Previous / Next arrows and Delete history",
+        "Api Node with a Fetch Model button that loads the model's settings once its required fields are filled",
+        "Save Workflow dialog opened from the workflow name in the top bar (rename and save)",
+        "AI Assistant chat that builds or edits the canvas from your request, with suggestion chips, Wide View / Narrow View, Copy Message and Clear Chat History"
       ],
       "howToUse": "Open Workflows, pick a tab, click a workflow card (or Create Workflow). In Playground fill the Configuration fields and click Run Workflow; in Full Workflow edit the canvas and click Run All.",
       "howToSteps": [
@@ -5728,7 +5798,12 @@
         "Make Template / Undo Template and Category (Settings menu, shown when template options are enabled)",
         "Duplicate a workflow you do not own",
         "Chat widget inside the canvas ('Type a message...')",
-        "Zen mode"
+        "Zen mode",
+        "Starter presets",
+        "Node menu with search and compatible-node filtering",
+        "Properties panel with per-node Generate and cost",
+        "Node history and node menu (Duplicate, Download, Set Thumbnail, Delete)",
+        "Save Workflow dialog (rename from the top bar)"
       ],
       "advancedFeatureExplanations": [
         {
@@ -5771,6 +5846,62 @@
           "whyToUse": "Build or edit pipelines.",
           "inputRequired": "A workflow you own",
           "restrictions": "Locked for workflows you do not own ('This workflow can't be edited.')"
+        },
+        {
+          "feature": "Starter presets",
+          "explanation": "An empty canvas opens a 'Select a Workflow' screen with five cards: Empty Workflow, Image Generator & Editor, Video Generator, Audio Generator and LLM Image Captioning. Click one to load its nodes, or use 'Dismiss & Enter Empty Canvas'.",
+          "whyToUse": "Start from a working pipeline instead of a blank canvas.",
+          "inputRequired": "None",
+          "restrictions": "Only shown while the canvas has no nodes"
+        },
+        {
+          "feature": "Node menu and search",
+          "explanation": "The plus button, a right-click on the canvas, or releasing a dragged connection on empty canvas opens the node menu. Type in 'Search nodes or models' or browse Inputs, Text (LLMs), Utilities, Generate Image, Edit Image, Generate Video, Edit Video, Generate Audio and Api Node. Dropping a connection shows only nodes that can connect to it.",
+          "whyToUse": "Add the exact model you need quickly.",
+          "inputRequired": "None",
+          "restrictions": "Model lists come from the service; only on workflows you own"
+        },
+        {
+          "feature": "Canvas navigation and editing",
+          "explanation": "Zoom in, zoom out, fit to view and a pointer / pan toggle sit in the left toolbar. Hold Shift to select several nodes, press Delete to remove the selected nodes with their connections, or click a connection to remove it.",
+          "whyToUse": "Move around and tidy large workflows.",
+          "inputRequired": "None",
+          "restrictions": "Locked on workflows you do not own"
+        },
+        {
+          "feature": "Properties panel",
+          "explanation": "Selecting one node opens a Properties panel with a Model picker (with 'Search models...'), the model's settings, a 'Mark as Output' switch and a Generate button that shows the cost ($ amount or Free). Run All in the top bar shows the total cost.",
+          "whyToUse": "Configure and test a single node before running everything.",
+          "inputRequired": "A model and the model's required settings",
+          "restrictions": "Generate is hidden for input nodes; running a node saves the workflow first"
+        },
+        {
+          "feature": "Input nodes and uploads",
+          "explanation": "Input Text, Input Image, Input Video and Input Audio nodes feed your own material into the flow. Uploads accept images (JPEG, PNG, WebP, GIF, AVIF), video (MP4, WebM) and audio (MP3, WAV, WebM); other files show 'Please upload a valid ... file'.",
+          "whyToUse": "Start a pipeline from your own media or text.",
+          "inputRequired": "A file or text",
+          "restrictions": "Only the listed file types"
+        },
+        {
+          "feature": "Node menu and history",
+          "explanation": "The three-dot menu on a node offers Duplicate, Download (when there is a result), Set Thumbnail (image nodes) and Delete Node. Result nodes keep a history you step through with Previous / Next and clear entries with Delete history.",
+          "whyToUse": "Reuse a node, keep an output or compare earlier results.",
+          "inputRequired": "None",
+          "restrictions": "Set Thumbnail only on image nodes"
+        },
+        {
+          "feature": "Utility and Api nodes",
+          "explanation": "The toolbox button adds a Prompt Concatenator (joins several text results into one prompt) or a Video Combiner. An Api Node needs its required fields filled, then Fetch Model loads the model's settings.",
+          "whyToUse": "Combine outputs or use models that are not in the standard lists.",
+          "inputRequired": "Connected inputs; required fields for Api Node",
+          "restrictions": "Fetch Model shows a message if required fields are empty"
+        },
+        {
+          "feature": "AI Assistant chat",
+          "explanation": "The chat widget (AI Assistant) takes a request, saves the workflow, then updates the nodes and connections on the canvas. It offers suggestion chips, Wide View / Narrow View, Copy Message and Clear Chat History.",
+          "whyToUse": "Build or change a pipeline by describing it.",
+          "inputRequired": "A message",
+          "restrictions": "Only on workflows you own; replies can take a few seconds"
         }
       ],
       "outputs": [
@@ -6065,7 +6196,13 @@
         "My Chats tab: past conversations with 'N msgs' counts and relative times like '5m ago'",
         "Create button that opens the create-agent page",
         "Retry button when a list fails to load; Browse Templates shortcut when you have no chats",
-        "Chat view with markdown-formatted agent replies (Send button, Enter to send)"
+        "Chat view with markdown-formatted agent replies (Send button, Enter to send)",
+        "Agent cards show an icon, a category label ('AI Assistant' when none is set), the agent name and 'By <owner>' for community agents",
+        "Create Agent form with Name and System Prompt (required), Description and Welcome Message (optional); the Create Agent button stays disabled until the required fields are filled and shows 'Creating...' while saving",
+        "Welcome message of the agent appears as the first reply bubble in a new chat",
+        "Conversations continue in the same thread: your message and the agent's reply are appended, and the page link updates to include the conversation so My Chats can reopen it",
+        "Agents back button (inline chat and create page) and 'Back to Studio' link on the full-screen agent pages",
+        "Shift+Enter adds a new line in the message box; Enter sends"
       ],
       "howToUse": "Open Agents, choose Templates, My Agents or My Chats, click a card to open the chat, type a message and send it. Use Create to build a new agent.",
       "howToSteps": [
@@ -6206,6 +6343,20 @@
           "whyToUse": "Return to a conversation.",
           "inputRequired": "None",
           "restrictions": "'No chats yet' shows when empty, with a Browse Templates button"
+        },
+        {
+          "feature": "Create Agent form",
+          "explanation": "Fields: Name, Description, System Prompt and 'Welcome Message (optional)'. Name and System Prompt must be filled before Create Agent is enabled; on success the new agent's chat opens.",
+          "whyToUse": "Make a personal assistant with your own rules and greeting.",
+          "inputRequired": "Name and System Prompt",
+          "restrictions": "No tool skills are attached; failures show 'Failed to create agent'"
+        },
+        {
+          "feature": "Welcome message and thread continuity",
+          "explanation": "If the agent has a welcome message it is shown as the first bubble of an empty chat. Each send appends your message and the reply to the same conversation, which then appears in My Chats.",
+          "whyToUse": "Greet users and keep one running thread per task.",
+          "inputRequired": "None",
+          "restrictions": "A failed send shows 'Failed to send message'"
         }
       ],
       "outputs": [
@@ -6464,7 +6615,17 @@
         "Upload reference media with '+' (up to 14 references per message, images, video or audio)",
         "Execution plan card with 'Approve & Generate' and 'Reject / Revise'",
         "Asset viewer with Download, Edit with Go-AI, Upscale, Remove BG, Vectorize, Enhance and a post-to-social button",
-        "Recent Projects with New Project tile and delete on hover"
+        "Recent Projects with New Project tile and delete on hover",
+        "Enter sends the message and Shift+Enter adds a new line; you can also send with only references or only a chosen template",
+        "Choosing a template shows a removable chip; the message is then run as that template's skill and shows as '[Template name] your text' in the chat",
+        "Brand Kit window with Logo (URL or asset label), Colors, Fonts, Tone and Style fields, a 'Use Brand Kit' checkbox and 'Save Brand Kit'; the Brand Kit pill turns green when it is on",
+        "Reference chips list each uploaded file with a remove (x) button and an 'Uploading reference…' percentage while files upload",
+        "Live activity lines under the chat (for example 'Go-AI is planning', 'Plan ready for approval', 'Generation complete') with running, done and error markers",
+        "Reject / Revise cancels the plan and fills the prompt box with 'Revise the plan: ' so you can describe the change",
+        "Image actions in the asset viewer (Edit with Go-AI, Upscale, Remove BG, Vectorize) switch to edit mode and attach that image as the only reference with a ready-made prompt",
+        "Result thumbnails in the chat open the asset viewer on click, with a download icon on hover; the viewer plays video and audio and shows text assets",
+        "Project chat top bar with a '← Back' button to the home screen, the project name, the mode pills and a key button for API key settings",
+        "Key button on the home screen to set the API key; sending or uploading without a key asks for it"
       ],
       "howToUse": "Open Design Agent AI, type what you want (or choose a template with Templates), optionally attach references and turn on Brand Kit, press Send, approve the plan if one appears, then click a result to download it or run an image action.",
       "howToSteps": [
@@ -6592,7 +6753,9 @@
         "Plan approval / rejection",
         "Image actions (Edit with Go-AI, Upscale, Remove BG, Vectorize, Enhance)",
         "Post to social from the asset viewer for images and videos",
-        "Recent Projects"
+        "Recent Projects",
+        "Template skill run (selected template chip)",
+        "Reference chips and live activity lines"
       ],
       "advancedFeatureExplanations": [
         {
@@ -6635,6 +6798,20 @@
           "whyToUse": "Shows how many references you can still add.",
           "inputRequired": "None",
           "restrictions": "The '+' button is disabled while uploading or at 14"
+        },
+        {
+          "feature": "Brand Kit window",
+          "explanation": "Opened from the Brand Kit pill. Fields: Logo (URL or asset label), Colors, Fonts, Tone and Style, plus a 'Use Brand Kit' checkbox. While it is ticked, the values are added to every message; empty fields are sent as 'not set'.",
+          "whyToUse": "Keep logo, colours and tone consistent across generations.",
+          "inputRequired": "Optional text for each field",
+          "restrictions": "Stored in this browser only"
+        },
+        {
+          "feature": "Reference chips and activity lines",
+          "explanation": "Each uploaded reference appears as a chip with an x to remove it; an 'Uploading reference…' percentage shows during upload. Below it, status lines show what Go-AI is doing (planning, tool steps, plan ready, complete or failed).",
+          "whyToUse": "See what is attached and follow progress without waiting blindly.",
+          "inputRequired": "None",
+          "restrictions": "The activity list keeps the most recent entries only"
         }
       ],
       "outputs": [
@@ -6936,7 +7113,14 @@
         "Progress bar with Cancel while a video is generating",
         "Result panel with Download, Copy URL, Post to social, Enhance, Regenerate and New Video",
         "Your settings and last effect are remembered in this browser",
-        "Prompt and aspect ratio can arrive from a Storyboard hand-off or from a landing-page template"
+        "Prompt and aspect ratio can arrive from a Storyboard hand-off or from a landing-page template",
+        "Personalize button next to the 'Effect:' line, shown once a source image is in place, which opens the shared Personalization window",
+        "Generating popup with a progress bar and Request ID that turns into 'Your video is ready!' with a video player, Download and Close; the x button closes it",
+        "Pasted image links are re-hosted automatically after you press Enter or leave the box, and must start with http:// or https://",
+        "Clear messages for missing steps: 'Select an effect first', 'Upload an image or paste an image URL first', 'Please upload an image file'",
+        "If no API key is set, Generate asks for it and starts the generation automatically once the key is saved",
+        "The chosen effect's own preset prompt is combined with whatever you type in the optional prompt box",
+        "Empty-search message ('No effects match ...') when Search effects finds nothing"
       ],
       "howToUse": "Open VFX Studio from the studio list (/studio/vfx-studio). Add an image with the Add image square (or paste an image URL), pick an effect card in one of the category tabs, optionally type a short description of the subject, choose the four settings, then click Generate ✨. When the video is ready use Download or the other buttons beside it.",
       "howToSteps": [
@@ -7105,6 +7289,20 @@
           "whyToUse": "Stop a generation you do not need.",
           "inputRequired": "none",
           "restrictions": "Only while running."
+        },
+        {
+          "feature": "Generating popup",
+          "explanation": "While a video is queued or processing, a window shows a progress bar and the Request ID. When finished it shows the video with Download and Close; a failure shows the error with Close. The x in the corner closes it and resets the status.",
+          "whyToUse": "Follow progress and grab the result immediately.",
+          "inputRequired": "None",
+          "restrictions": "Closing the popup does not remove the result panel under the input"
+        },
+        {
+          "feature": "Personalize",
+          "explanation": "Once a source image is present, a Personalize button appears beside the 'Effect:' line and opens the shared Personalization window, passing the image, effect, aspect ratio, duration and prompt.",
+          "whyToUse": "Personalize the source image with the shared Personalization tool before generating.",
+          "inputRequired": "A source image",
+          "restrictions": "Only available where the app provides the personalization action"
         }
       ],
       "outputs": [
@@ -9733,7 +9931,10 @@
         "'Result' panel with 'Download'",
         "'History' grid for the selected brand",
         "'Personalize' button when a photo exists",
-        "Shortcut from a brand's menu ('Photo Studio' link) with the brand pre-selected"
+        "Shortcut from a brand's menu ('Photo Studio' link) with the brand pre-selected",
+        "Choosing a brand loads that brand's saved photos into 'History' (newest first, each card shows style and category) and clears the current result",
+        "Errors (failed or timed-out generation) appear as an on-screen alert and the 'Generate' button stays off until a style is chosen",
+        "'Ask SmartVideo' help assistant launcher for Photo Studio questions"
       ],
       "howToUse": "Open /photo-studio, choose a category and a style, optionally paste a product image link, then click 'Generate'.",
       "howToSteps": [
@@ -9868,6 +10069,13 @@
           "whyToUse": "Save the photo.",
           "inputRequired": "A finished generation",
           "restrictions": "Save from the new tab with your browser."
+        },
+        {
+          "feature": "Brand drop-down",
+          "explanation": "Starts on 'No brand'; choosing a brand ties the new photo to it, loads that brand's history and clears the current result.",
+          "whyToUse": "Keep product photos grouped per brand.",
+          "inputRequired": "None",
+          "restrictions": "Brands come from Brand Studio."
         }
       ],
       "outputs": [
@@ -10151,7 +10359,13 @@
         "Eight platform buttons for assets with progress per platform",
         "'Generated Assets' cards with image, headline, body and call to action",
         "Left menu with your brands, 'New Campaign' and 'Photo Studio' shortcuts",
-        "'Personalize' button on the Brand DNA page when the brand has a screenshot"
+        "'Personalize' button on the Brand DNA page when the brand has a screenshot",
+        "Brand DNA editing controls: Tone of Voice, Personality, Key Messages and Fonts are tag lists (type and press Enter or the plus button, remove a tag with its x); Primary and Secondary colors each have a color picker and a hex box that only accepts six-digit hex values; Value Proposition, Target Audience, Industry and Imagery Style are plain text fields",
+        "Brand DNA page header and visuals: the brand's first primary color shows as a dot next to the name, the website screenshot is shown as a banner and the logo (when there is one) appears under Imagery Style; header shortcuts 'New Campaign' and 'Photo Studio' sit beside 'Save', which briefly changes to 'Saved'",
+        "Concept and platform picking on the campaign page: the first concept is preselected, you can click another concept card, platform buttons switch on and off, and the 'Generate Selected Assets' button shows how many platforms are chosen and stays off until a concept and a platform are selected",
+        "Campaign page header shows the campaign goal and the brand it is for; 'New Campaign' goals are shown as cards with a short description each",
+        "Compact top menu on phones and narrow windows (New Brand, each brand, Photo Studio) and a 'SmartVideo GO' button in the header that returns to the main studio",
+        "'Ask SmartVideo' help assistant launcher on every Brand Studio page, answering questions with your own OpenAI key"
       ],
       "howToUse": "Open /brand-studio, paste a website address and click 'Analyze', edit the Brand DNA and click 'Save', then click 'New Campaign', choose a goal, click 'Generate 4 Concepts', pick a concept and platforms and click 'Generate Selected Assets'.",
       "howToSteps": [
@@ -10268,7 +10482,9 @@
         "Per-platform progress",
         "Brand menu with shortcuts",
         "Personalize button on the Brand DNA page",
-        "Photo Studio shortcut with the brand pre-selected"
+        "Photo Studio shortcut with the brand pre-selected",
+        "Compact phone menu and back link to SmartVideo GO",
+        "Ask SmartVideo help assistant"
       ],
       "advancedFeatureExplanations": [
         {
@@ -10288,6 +10504,18 @@
           "explanation": "A 'Personalize' button on the Brand DNA page opens the shared personalization window using the brand's screenshot.",
           "useCase": "Personalizing from the brand image.",
           "restrictions": "Shown only when the brand has a screenshot."
+        },
+        {
+          "feature": "Compact phone menu and back link to SmartVideo GO",
+          "explanation": "On narrow screens the side menu becomes a scrolling row of buttons (New Brand, each brand, Photo Studio); the header 'SmartVideo GO' button returns to the main studio.",
+          "useCase": "Using Brand Studio on a phone.",
+          "restrictions": "None shown."
+        },
+        {
+          "feature": "Ask SmartVideo help assistant",
+          "explanation": "A launcher on every Brand Studio and Photo Studio page that opens a help chat for that studio.",
+          "useCase": "Quick answers without leaving the page.",
+          "restrictions": "Runs on your own OpenAI key; without a valid key it asks you to add one in the API keys settings."
         }
       ],
       "featureExplanations": [
@@ -10318,6 +10546,27 @@
           "whyToUse": "See and reuse results.",
           "inputRequired": "A concept and at least one platform",
           "restrictions": "Asset cards on this page show the image and text; they have no download button here."
+        },
+        {
+          "feature": "Brand DNA editing controls",
+          "explanation": "Tag lists for Tone of Voice, Personality, Key Messages and Fonts; color lists for Primary and Secondary colors with a picker and hex box; plain fields for Brand Name, Industry, Tagline, Value Proposition, Target Audience and Imagery Style. 'Save' stores everything.",
+          "whyToUse": "Correct what the analysis got wrong or empty so every campaign stays on-brand.",
+          "inputRequired": "None",
+          "restrictions": "Colors must be six-digit hex values such as #22d3ee; duplicate tags and colors are ignored."
+        },
+        {
+          "feature": "Campaign goals",
+          "explanation": "Six goal cards on the New Campaign page: Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership and Direct Sales, plus an optional creative direction box.",
+          "whyToUse": "Tell the concept generator what the campaign is for.",
+          "inputRequired": "One goal",
+          "restrictions": "'Generate 4 Concepts' stays disabled until a goal is chosen."
+        },
+        {
+          "feature": "Platforms",
+          "explanation": "Eight toggle buttons: Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header and YouTube Thumbnail.",
+          "whyToUse": "Create creatives only for the channels you use.",
+          "inputRequired": "A selected concept and at least one platform",
+          "restrictions": "Two platforms are generated at a time."
         }
       ],
       "outputs": [
@@ -11665,7 +11914,12 @@
         "Playground built from the chosen model: upload boxes, Prompt box and a Settings panel change with the model",
         "Upload a file, paste a file URL, or pick a saved file with the Saved button",
         "Result panel with Download and Use as input, plus a This session strip to flip between earlier runs",
-        "Switch tool dropdown to jump to another tool without returning to the gallery"
+        "Switch tool dropdown to jump to another tool without returning to the gallery",
+        "Tool cards show an Image, Video or Audio badge, the tool name, a one-line hint and how many models it offers; the \"← All tools\" button returns to the gallery",
+        "Model dropdown (shown when a tool has more than one model) groups models by type such as Text to image, Image to image or Video to video when a tool mixes types, and shows the chosen model's description",
+        "Upload boxes that accept several files show how many you can add; a single-file box offers Replace, and each uploaded file has an x (Remove) button and shows upload progress",
+        "While a run is working, the Result panel shows a seconds counter and the Request id; tools that return several outputs show them side by side, each with its own Download and Use as input",
+        "Missing required inputs and wrong file types are reported in pop-up messages, and Generate stays disabled while an upload is in progress"
       ],
       "howToSteps": [
         "Open the Edit tab in the studio tab bar, or go to /studio/edit. You will see the gallery headed \"AI tools, one click away\".",
@@ -12700,17 +12954,29 @@
       "route": "/studio/zackd",
       "description": "A step-by-step builder for a vertical (9:16) animated explainer short: start from a topic, edit a starter script, generate character sheets and keyframe images, animate them into clips, add narration and optional music, then render the final video in your browser.",
       "keyFeatures": [
-        "Six-step guided flow with numbered step buttons: Topic, Script, Characters & keyframes, Motion clips, Voice & music, Final cut",
-        "Starter script from your topic that you edit by hand (narration and scene text for each beat and shot)",
+        "One gallery page with a bottom prompt bar: the main action button always runs the next step (Write script, Approve script, Generate character sheets, Generate keyframes, Animate clips, Render final cut)",
+        "Starter script from your topic (Topic box, up to 200 characters) that you edit by hand: a narration box for each beat and a scene box for each shot, up to 400 characters each",
         "Templates: one finished demo and two script-only templates that need no paid generation to load",
         "Three looks: Plasticine clay, Translucent glass, Bright toy studio",
         "Character sheets and 9:16 keyframes generated as images; keyframes animated into clips",
         "Narration with a choice of preset voices, and optional background music",
         "Final cut rendered in your browser, with the option to keep the clips' own sound",
-        "Downloads: video, free .srt captions file; paid burned-in animated captions; post to social",
-        "Confirmation prompt before paid steps and a Redo button to retry any item"
+        "Final cut downloads: 'Download video', free 'Captions (.srt)', 'Post to social', and paid burned-in animated captions",
+        "Confirmation prompt before paid steps and a Redo button to retry any item",
+        "Look picker in the prompt bar: Plasticine clay, Translucent glass or Bright toy studio, applied to character sheets and keyframes",
+        "Narration voice picker with thirteen preset voices (default Casual Guy); the 9:16 chip is fixed because every short is vertical",
+        "Templates menu in the prompt bar with the three templates plus four 'Ideas' topics (swallow gum, mosquito blood, brain freeze, three days without sleep) that fill the Topic box",
+        "Empty-state start page with sample keyframes, 'Try the demo project', and template cards with a preview video or poster and 'Use as template' / 'Use script' buttons",
+        "'Rewrite script' button (before the script is approved) that rebuilds the starter script from the topic after a confirmation, and a template banner with a clear button once a template is loaded",
+        "Advanced menu with four switches: keep the clips' own sound, mix in the narration and music you generated, trim each clip to its planned 2-4 second length, and add character descriptions to the image prompts",
+        "Result cards for character sheets, keyframes and clips: click to open a full-screen preview (Esc or the close button to leave), hover to play clips, and use the overlay or mobile actions to copy the prompt, download, 'Redo' or 'Redo keyframe'",
+        "Voice and music cards after all clips exist: preview the narration text and audio, 'Generate narration' / 'Regenerate narration', and optional 'Generate music (optional)' / 'Regenerate music'",
+        "Burned-in captions options: a 'Caption language' drop-down and theme buttons (Hormozi 1, Hormozi 2, Hormozi 3, Beast, Ali, Noah, Karl, Luke); the captioned video gets its own player, an 'Open / download captioned video' link and a publish step",
+        "'New project' button after the final cut, and an automatic confirmation to clear the saved project",
+        "History grid of your captioned videos (latest 30) and recovery of generations still running after a page reload",
+        "Progress line in the prompt bar for batches and rendering, and a reminder to add your MuAPI key in Settings when media steps are blocked"
       ],
-      "howToUse": "Open Zack D Studio at /studio/zackd. Type a topic and click Write starter script (or load a template), edit the script and click Approve script, then work through the steps: generate character sheets and keyframes, approve keyframes, generate clips, generate narration, and render the video in Final cut.",
+      "howToUse": "Open Zack D Studio at /studio/zackd. Type a topic in the prompt bar and click Write script (or load a template), edit the beats and shots, click Approve script, then keep clicking the main action button: it generates character sheets, keyframes and clips in turn. Optionally generate narration and music, then click Render final cut and download the video.",
       "inputs": [
         "topic",
         "script text",
@@ -12737,7 +13003,11 @@
       "advancedFeatures": [
         "Redo and per-item Generate",
         "Keep the clips' own sound",
-        "Burn captions into the video"
+        "Burn captions into the video",
+        "Advanced switches (mix voice and music, trim to planned length, character descriptions)",
+        "Recovery of running generations after a reload",
+        "Caption language and theme choice",
+        "Full-screen preview and copy prompt on result cards"
       ],
       "outputs": [
         "final video",
@@ -12750,11 +13020,12 @@
         "Paid steps use your MuAPI credits",
         "The rendered video is not saved across page loads",
         "Voice cloning is not supported",
-        "The final video is 9:16 only"
+        "The final video is 9:16 only",
+        "A render in progress cannot be cancelled from the screen"
       ],
       "troubleshooting": [
         "Images, clips or audio fail",
-        "Render video fails or says the browser cannot encode video",
+        "Render final cut fails or says the browser cannot encode video",
         "Project is not what I expected after loading a template"
       ],
       "relatedStudios": [
@@ -12778,8 +13049,8 @@
         "verifiedAt": "2026-11-11",
         "verifiedBy": "Code review 2026-11-11"
       },
-      "shortDescription": "A step-by-step builder for a vertical (9:16) animated explainer short: start from a topic, edit a starter script, generate character sheets and keyframe images, animate them into clips, add narration and optional music, then render the final video in your browser.",
-      "fullDescription": "Zack D Studio guides you through six numbered steps: Topic, Script, Characters & keyframes, Motion clips, Voice & music and Final cut. You start with one topic (or a template). The studio writes a fixed starter script of three beats that you edit by hand. After you approve the script, you pick a look, generate character sheets and one keyframe image per shot, animate each keyframe into a clip, generate narration (and optionally music), and finally render a 720x1280 video in your browser with transitions between shots. You can download the video or an .srt caption file, post it to social media, or pay to burn animated captions into it. Every paid generation asks for confirmation first, and your project is saved in this browser. The studio is adapted from the open-source Zack D Films project.",
+      "shortDescription": "A builder for a vertical (9:16) animated explainer short: start from a topic, edit a starter script, generate character sheets and keyframe images, animate them into clips, add narration and optional music, then render the final video in your browser.",
+      "fullDescription": "Zack D Studio is one gallery page with a prompt bar at the bottom. You start with one topic (or a template). The studio builds a fixed starter script of three beats that you edit by hand. After you approve the script, you generate character sheets and one keyframe image per shot, animate each keyframe into a clip, optionally generate narration and music, and render a 720x1280 video in your browser with transitions between shots. You can download the video or an .srt caption file, post it to social media, or pay to burn animated captions into it. Every paid batch asks for confirmation first, and your project is saved in this browser. The studio is adapted from the open-source Zack D Films project.",
       "whenToUse": [
         "You want a complete vertical animated short built step by step from a topic",
         "You want to review and approve each stage before paying for the next"
@@ -12839,42 +13110,77 @@
           "whyToUse": "Subtitles or viral-style captions.",
           "inputRequired": "a rendered video; narration for burned-in captions",
           "restrictions": "Burned-in captions: about $0.20 minimum ($0.005 per second), 2-3 minutes."
+        },
+        {
+          "feature": "Look, voice and aspect ratio",
+          "explanation": "The prompt bar has a look drop-down (Plasticine clay, Translucent glass, Bright toy studio), a narration voice drop-down and a fixed 9:16 chip.",
+          "whyToUse": "Set the visual style and voice before generating.",
+          "inputRequired": "None (defaults: Plasticine clay, Casual Guy)",
+          "restrictions": "Changing the look later does not redo images that already exist. Vertical 9:16 only."
+        },
+        {
+          "feature": "Templates and Ideas menu",
+          "explanation": "The Templates button lists the three templates (marked 'Script + keyframes + clips' or 'Script only') and four Ideas topics that fill the Topic box.",
+          "whyToUse": "Start quickly without typing a topic.",
+          "inputRequired": "None",
+          "restrictions": "Loading a template asks to confirm if you already have a script; your look and voice are kept."
+        },
+        {
+          "feature": "Script editing",
+          "explanation": "Each beat has a narration box and each shot a scene box; the heading shows beats, shots and planned length. 'Rewrite script' rebuilds the starter script before approval.",
+          "whyToUse": "Make the script your own before paid generation.",
+          "inputRequired": "A script",
+          "restrictions": "Text only: beats and shots cannot be added or removed. Editing narration discards any narration audio you already generated."
+        },
+        {
+          "feature": "Result cards",
+          "explanation": "Every sheet, keyframe and clip card shows a preview, can be opened full screen, and offers copy prompt, download and Redo (or Generate when empty); a clip card also has 'Redo keyframe'.",
+          "whyToUse": "Fix or save a single item.",
+          "inputRequired": "An approved script",
+          "restrictions": "Buttons are disabled while another job runs or without a MuAPI key. 'Redo keyframe' discards the current clip."
+        },
+        {
+          "feature": "Advanced switches",
+          "explanation": "Keep the clips' own sound (on by default), Mix in the narration and music I generated (turns on by itself when they exist), Trim each clip to its planned 2-4 s shot length, Add character descriptions to the image prompts.",
+          "whyToUse": "Tune the final cut and image consistency.",
+          "inputRequired": "None",
+          "restrictions": "Mixing needs generated narration or music."
         }
       ],
       "inputDetails": [
         {
           "name": "topic",
-          "description": "Text field labelled TOPIC (placeholder e.g. What happens when you swallow gum?). Four example topic cards under the Templates section fill it in when clicked.",
+          "description": "Text box at the bottom of the page labelled Topic (placeholder: Ask one curiosity question, e.g. What happens when you swallow gum?). Four Ideas in the Templates menu fill it in.",
           "required": true,
           "whenToUse": "To start a new project from your own idea.",
-          "restrictions": "Up to 200 characters. Write starter script is disabled while the field is empty."
+          "restrictions": "Up to 200 characters. Write script is disabled while the box is empty."
         },
         {
           "name": "script text",
-          "description": "On the Script step, a narration box for each beat and a scene box for each shot.",
+          "description": "After the script is written, a narration box for each beat and a scene box for each shot.",
           "required": false,
           "whenToUse": "Always worth editing: the starter script is a generic skeleton built from your topic.",
-          "restrictions": "Up to 400 characters per box. You can edit text only; beats and shots cannot be added or removed in the screen."
+          "restrictions": "Up to 400 characters per box. You can edit text only; beats and shots cannot be added or removed. Editing narration discards narration audio you already generated."
         },
         {
           "name": "look",
-          "description": "Three buttons on the Characters & keyframes step: Plasticine clay, Translucent glass and Bright toy studio.",
+          "description": "A drop-down in the prompt bar: Plasticine clay, Translucent glass and Bright toy studio.",
           "required": false,
           "whenToUse": "Before generating character sheets and keyframes, since it changes their prompts.",
           "restrictions": "Default is Plasticine clay."
         },
         {
           "name": "voice",
-          "description": "A dropdown (Voice) on the Voice & music step with twelve preset voice names such as Casual Guy and Wise Woman.",
+          "description": "A drop-down in the prompt bar (Narration voice) with thirteen preset voice names such as Casual Guy and Wise Woman.",
           "required": false,
           "whenToUse": "Before generating narration.",
-          "restrictions": "Preset voices only; the step notes that cloning from a voice sample is not supported yet. Default is Casual Guy."
+          "restrictions": "Preset voices only; no voice cloning. Default is Casual Guy."
         },
         {
           "name": "Keep the clips' own sound",
-          "description": "A checkbox in Final cut, on by default.",
+          "description": "A checkbox in the Advanced menu, on by default (the Advanced menu also has Mix in the narration and music I generated, Trim each clip to its planned 2-4 s shot length and Add character descriptions to the image prompts).",
           "required": false,
-          "whenToUse": "Leave on to keep the sound of the generated clips, quieter under narration; turn off for a silent or narration-only mix.",
+          "whenToUse": "Leave on to keep the sound of the generated clips; turn off for a silent or narration-only mix.",
           "restrictions": "With no narration and the box off, the video will be silent."
         },
         {
@@ -12882,13 +13188,13 @@
           "description": "In Burn captions into the video: a Caption language dropdown (default English) and theme buttons (default Hormozi 1).",
           "required": false,
           "whenToUse": "Only if you want paid, burned-in animated captions.",
-          "restrictions": "Needs narration. Paid: about $0.20 minimum ($0.005 per second)."
+          "restrictions": "Needs narration mixed into the cut. Paid: about $0.20 minimum ($0.005 per second)."
         }
       ],
       "modeExplanations": [
         {
           "mode": "Start from a topic",
-          "description": "Type a topic and click Write starter script. The studio builds a fixed three-beat script skeleton from your topic; it does not write a custom script, so edit it.",
+          "description": "Type a topic and click Write script. The studio builds a fixed three-beat script skeleton from your topic; it does not write a custom script, so edit it.",
           "acronymExpanded": "N/A",
           "useCase": "Making your own short"
         },
@@ -12901,17 +13207,16 @@
       ],
       "modelExplanations": "You do not choose models. If the first image or clip model fails or returns a placeholder, the studio tries the fallback automatically. The clips step text states that clips are animated with Veo 3.1 (fast, with the standard model as fallback), take a few minutes each and are the most expensive step. Narration uses preset MiniMax voices at a fixed speed. Music is optional.",
       "howToSteps": [
-        "Open Zack D Studio: choose Zack D Studio in the studio list, or go to /studio/zackd. Six step buttons (1. Topic to 6. Final cut) show where you are.",
-        "On the Topic step, type a question or idea in the TOPIC field (up to 200 characters), or click one of the example topic cards to fill it in. To start from a template instead, scroll to Templates and click Use as template (finished demo) or Use script.",
-        "Click Write starter script (it reads Rewrite starter script if a script already exists, and Continue current project takes you back to it). This builds a fixed three-beat script from your topic. No paid generation happens yet.",
-        "On the Script step, read the beats and edit the narration box of each beat and the scene box of each shot to fit your idea. When it reads right, click Approve script.",
-        "On the Characters & keyframes step, pick a look: Plasticine clay, Translucent glass or Bright toy studio.",
-        "In Character sheets, click Generate all character sheet(s) and confirm the prompt, or use Generate on each card. Then in Keyframes click Generate all keyframe(s) and confirm. These are paid image calls on your MuAPI key. If a card looks wrong, click Redo on it.",
-        "When every keyframe is done, click Approve keyframes to go to Motion clips.",
-        "On Motion clips click Generate all clip(s) and confirm the prompt (the most expensive step; each clip takes a few minutes). Use Redo on any single clip you do not like. When all clips exist, click Continue to audio.",
-        "On Voice & music choose a voice in the Voice dropdown, then click Generate narration (Regenerate narration if you already have one) and confirm. Optionally click Generate music under Background music (optional). Click Continue to final cut.",
-        "On Final cut leave Keep the clips' own sound (Veo audio), quieter under narration on or off as you prefer, then click Render video. Wait while it shows Rendering and a percentage; click Cancel to stop.",
-        "When the video appears, click Download video to save it. Optionally click Captions (.srt) for a free caption file, Post to social to publish it, or use Burn captions into the video (pick a Caption language and theme, then click Burn captions; the button reads Burn again once a captioned copy exists) for paid animated captions.",
+        "Open Zack D Studio: choose Zack D Studio in the studio list, or go to /studio/zackd.",
+        "Type a question or idea in the Topic box at the bottom (up to 200 characters), or open Templates and pick an idea, or click Use as template (finished demo) or Use script on a template card.",
+        "Optionally pick a look (Plasticine clay, Translucent glass, Bright toy studio) and a narration voice in the prompt bar.",
+        "Click Write script. This builds a fixed three-beat script from your topic; no paid generation happens yet.",
+        "Read the beats and edit the narration box of each beat and the scene box of each shot. Use Rewrite script to start over. When it reads right, click Approve script.",
+        "Click the action button again: it reads Generate N character sheets, then Generate N keyframes (confirm each batch; these are paid image calls on your MuAPI key). Use Generate or Redo on a single card to fix one item.",
+        "Click Animate N clips and confirm (the most expensive step; each clip is made with Veo 3.1). Use Redo on any clip you do not like.",
+        "When all clips exist, the Voice and music section appears: click Generate narration and, optionally, Generate music (optional). Open Advanced and tick Mix in the narration and music I generated if you want them in the video.",
+        "Click Render final cut. Wait while the prompt bar shows Rendering and a percentage.",
+        "When the video appears, click Download video. Optionally click Captions (.srt) for a free caption file, Post to social to publish it, or use Burn captions into the video (pick a Caption language and theme, then click Burn captions) for paid animated captions.",
         "To start over click New project and confirm. Your current project is saved in this browser until you do."
       ],
       "advancedFeatureExplanations": [
@@ -12932,6 +13237,30 @@
           "explanation": "Paid animated captions with a chosen language and theme.",
           "useCase": "Viral-style captions",
           "restrictions": "Needs narration"
+        },
+        {
+          "feature": "Advanced switches (mix voice and music, trim to planned length, character descriptions)",
+          "explanation": "Three extra switches beside 'keep the clips' own sound': mix the generated narration and music into the cut (clip sound is lowered under the voice), trim each clip to its planned length, and add the character sheet descriptions to image prompts.",
+          "useCase": "A finished cut with voice and music, or tighter shots and steadier characters.",
+          "restrictions": "These are additions to the original open-source project's behavior; defaults are off except keeping clip sound."
+        },
+        {
+          "feature": "Recovery of running generations after a reload",
+          "explanation": "Paid requests that were still running when the page was closed are resumed when you return, and a note says 'Recovered a generation that was still running'.",
+          "useCase": "Not losing a paid clip after a refresh or lost connection.",
+          "restrictions": "Only requests less than an hour old are recovered, and only for the same key."
+        },
+        {
+          "feature": "Caption language and theme choice",
+          "explanation": "Pick a language (English, Japanese, Chinese, German, Hindi, French, Korean, Spanish and others) and one of eight caption themes before 'Burn captions'.",
+          "useCase": "Viral-style captions in the viewer's language.",
+          "restrictions": "Needs narration mixed into the cut."
+        },
+        {
+          "feature": "Full-screen preview and copy prompt on result cards",
+          "explanation": "Click a card to open its image or clip full screen; the card overlay copies the generation prompt.",
+          "useCase": "Checking details or reusing a prompt elsewhere.",
+          "restrictions": "Prompt copy is shown only for cards that already have media."
         }
       ],
       "outputDetails": [
@@ -12941,7 +13270,7 @@
           "postGenerationActions": [
             "Download video",
             "Post to social (needs MP4; the button reads Post (needs MP4) for WebM)",
-            "Re-render"
+            "Render again"
           ]
         },
         {
@@ -12964,28 +13293,27 @@
         {
           "title": "Try it with the finished demo",
           "steps": [
-            "On Topic click Use as template under Swallow gum: finished demo.",
-            "On Script click Approve script, then Approve keyframes and Continue to audio.",
-            "On Voice & music click Continue to final cut.",
-            "Click Render video, then Download video."
+            "Click Try the demo project (or Use as template under Swallow gum: finished demo).",
+            "Edit any text if you like; the demo already has its keyframes and clips.",
+            "Click Render final cut, then Download video."
           ]
         },
         {
           "title": "Make your own short from a topic",
           "steps": [
-            "Type a topic and click Write starter script.",
+            "Type a topic and click Write script.",
             "Edit the narration and scene text, then click Approve script.",
-            "Pick a look, generate character sheets and keyframes, then click Approve keyframes.",
-            "Generate clips, generate narration, then render and download."
+            "Pick a look, then use the action button to generate character sheets, keyframes and clips.",
+            "Generate narration (and optional music), render the final cut and download it."
           ]
         },
         {
           "title": "Add burned-in captions",
           "steps": [
-            "Render the video on Final cut.",
+            "Generate narration and tick Mix in the narration and music I generated in Advanced.",
+            "Render the final cut.",
             "Under Burn captions into the video pick a Caption language and a theme.",
-            "Click Burn captions and confirm the price prompt.",
-            "Click Open / download captioned video when it appears."
+            "Click Burn captions and confirm the price prompt, then open the captioned video when it appears."
           ]
         }
       ],
@@ -12999,19 +13327,14 @@
       ],
       "commonProblems": [
         {
-          "problem": "Generate buttons are disabled",
-          "whyItHappens": "No MuAPI key is set, or another job is running.",
+          "problem": "The action button or Generate buttons are disabled",
+          "whyItHappens": "No MuAPI key is set, or another job is running (the bar then says to add your MuAPI key in Settings).",
           "howToFix": "Wait for the running job to finish. If generation is blocked, open the API keys settings and check your MuAPI key."
         },
         {
-          "problem": "Generate all clip(s) is disabled",
-          "whyItHappens": "Not every keyframe has been generated yet.",
-          "howToFix": "Go back to Characters & keyframes and generate the missing keyframes."
-        },
-        {
-          "problem": "Approve keyframes is disabled",
-          "whyItHappens": "At least one keyframe is missing.",
-          "howToFix": "Generate all keyframe(s) or click Generate on the missing cards."
+          "problem": "The action button does not say Animate clips",
+          "whyItHappens": "Character sheets or keyframes are still missing, so the button still offers those steps.",
+          "howToFix": "Finish the sheets and keyframes first (or use Generate on the missing cards)."
         },
         {
           "problem": "A message says some items failed",
@@ -13020,13 +13343,13 @@
         },
         {
           "problem": "A message says shots have no clip yet",
-          "whyItHappens": "Render video was clicked before every shot had a clip.",
-          "howToFix": "Go to Motion clips and generate the missing clips."
+          "whyItHappens": "Render final cut was clicked before every shot had a clip.",
+          "howToFix": "Animate the missing clips first."
         },
         {
           "problem": "Burn captions is disabled",
-          "whyItHappens": "No narration has been generated, or no video has been rendered.",
-          "howToFix": "Generate narration on Voice & music, render again, then click Burn captions."
+          "whyItHappens": "No narration has been generated, or the cut does not contain the narration.",
+          "howToFix": "Generate narration, turn on Mix in the narration and music I generated in Advanced, render again, then click Burn captions."
         },
         {
           "problem": "Post to social reads Post (needs MP4)",
@@ -13044,7 +13367,7 @@
           ]
         },
         {
-          "issue": "Render video fails or says the browser cannot encode video",
+          "issue": "Render final cut fails or says the browser cannot encode video",
           "steps": [
             "Read the red message.",
             "Try again in Chrome or Edge.",
@@ -13064,7 +13387,7 @@
         {
           "limitation": "The starter script is a fixed skeleton",
           "impact": "It does not write a custom script from your topic.",
-          "workaround": "Edit the narration and scene text on the Script step."
+          "workaround": "Edit the narration and scene text in the Script section."
         },
         {
           "limitation": "Beats and shots cannot be added or removed in the screen",
@@ -13125,7 +13448,7 @@
         },
         {
           "question": "Does it write the script for me?",
-          "answer": "It builds a fixed three-beat starter script from your topic. It is a skeleton, so edit the narration and scene text on the Script step before you approve it."
+          "answer": "It builds a fixed three-beat starter script from your topic. It is a skeleton, so edit the narration and scene text in the Script section before you approve it."
         },
         {
           "question": "What costs credits?",
@@ -13133,7 +13456,7 @@
         },
         {
           "question": "How long does the final video render take?",
-          "answer": "It renders in your browser and can take a minute or two. You can click Cancel to stop."
+          "answer": "It renders in your browser and can take a minute or two. The prompt bar shows the percentage."
         },
         {
           "question": "What shape is the video?",
@@ -13141,7 +13464,7 @@
         },
         {
           "question": "Can I keep the sound from the generated clips?",
-          "answer": "Yes. Keep the clips' own sound (Veo audio), quieter under narration is on by default in Final cut."
+          "answer": "Yes. Keep the clips' own sound is on by default in the Advanced menu."
         },
         {
           "question": "Can I clone my voice?",
@@ -13175,10 +13498,9 @@
       "competitivePositioning": "Zack D Studio is a fixed, vertical-only pipeline for one short format. It is not a free-form editor; use other studios or an editor for custom layouts.",
       "gettingStarted": [
         "Open Zack D Studio from the studio list (/studio/zackd).",
-        "To try it with no paid generation, click Use as template on Swallow gum: finished demo in the Templates section.",
-        "On the Script step, edit any text and click Approve script, then step through Approve keyframes and Continue to audio (a finished demo already has its keyframes and clips).",
-        "On Final cut click Render video and then Download video.",
-        "To make your own, start from a topic with Write starter script and follow the steps; every paid step asks for confirmation first."
+        "To try it with no paid generation, click Try the demo project (or Use as template on Swallow gum: finished demo).",
+        "Click Render final cut and then Download video; the demo already has its keyframes and clips.",
+        "To make your own, type a topic and click Write script, then follow the action button; every paid batch asks for confirmation first."
       ],
       "bestPractices": [
         "Finish and approve the script before spending on images.",
