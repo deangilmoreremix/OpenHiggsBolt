@@ -32,7 +32,7 @@ export async function runStudio(page: Page, context: BrowserContext, info: TestI
       return undefined;
     }
   };
-  const stats = await installDemoMocks(context, page, { resultKind: studio.result, files: studio.files });
+  const stats = await installDemoMocks(context, page, { resultKind: studio.result, files: studio.files, mediaOrigin: studio.mediaOrigin });
   await installCursor(page);
   await studio.setup?.(page);
 
@@ -69,6 +69,12 @@ export async function runStudio(page: Page, context: BrowserContext, info: TestI
         trace.push({ t, tEnd: now(), kind: 'upload' });
         break;
       }
+      case 'goto':
+        await page.goto(`${DEMO_ORIGIN}${step.path}`);
+        await page.waitForLoadState('networkidle');
+        await dismissModals(page);
+        await hold(page, step.pause ?? 1500);
+        break;
       case 'wait':
         await hold(page, step.ms);
         break;

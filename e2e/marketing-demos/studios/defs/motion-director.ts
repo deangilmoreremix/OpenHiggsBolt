@@ -14,7 +14,11 @@ const studio: DemoStudio = {
     { do: 'click', target: { role: 'button', name: /approve & build film/i }, pause: 1500 },
     // The build runs in the browser; the click waits for the finished film card, then opens the editable timeline.
     { do: 'click', target: { selector: '[data-testid="film-open-workbench"]' }, pause: 2500 },
-    { do: 'wait', ms: 5000 },
+    { do: 'wait', ms: 3000 },
+    // Move the playhead into the film (the first frame is a blank title card) and play it, so the preview shows real shots.
+    { do: 'click', target: { selector: '.timeline .ruler' }, pause: 1800 },
+    { do: 'click', target: { selector: '.btn-play' }, pause: 5000 },
+    { do: 'shot', name: '09-playing' },
   ],
   done: null,
   expectVisible: [/export video/i],

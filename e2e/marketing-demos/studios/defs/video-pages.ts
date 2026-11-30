@@ -2,15 +2,19 @@ import fs from 'fs';
 import path from 'path';
 import type { Page, Route } from '@playwright/test';
 import type { DemoStudio } from '../studios';
+import { rewriteDisplayedOrigin } from '../../helpers/displayOrigin';
 
 const VIDEO = 'public/media/promptfeed/videos/1521_luxury-diamond-ring-commercial-storyboard.mp4';
-const VIDEO_URL = 'https://demo.invalid/media/diamond-ring-launch.mp4';
+const VIDEO_HOST = 'https://cdn.smartvid.app';
+const VIDEO_URL = `${VIDEO_HOST}/demo/diamond-ring-launch.mp4`;
 
 type Row = Record<string, unknown> & { id: string; published: boolean };
 
 async function setup(page: Page) {
+  // The published-page link is built from the browser origin: show the production domain in the recording.
+  await rewriteDisplayedOrigin(page, process.env.DEMO_BASE_URL || 'http://localhost:3111', 'https://go.smartvid.app');
   // The page needs an https video link; serve the sample file from a fake https host.
-  await page.route('https://demo.invalid/**', (route: Route) =>
+  await page.route(`${VIDEO_HOST}/**`, (route: Route) =>
     route.fulfill({ status: 200, contentType: 'video/mp4', body: fs.readFileSync(path.resolve(process.cwd(), VIDEO)) }),
   );
 
@@ -72,8 +76,8 @@ const def: DemoStudio = {
     { do: 'click', target: { selector: '[data-video-pages-button]' }, pause: 1500 },
     { do: 'type', target: { selector: 'input[placeholder="https://…/video.mp4"]' }, text: VIDEO_URL },
     { do: 'click', target: { role: 'button', name: /^use link$/i }, pause: 1500 },
-    { do: 'type', target: { selector: 'input[aria-label="Search designs"]' }, text: 'roofing' },
-    { do: 'click', target: { text: /Roofing: more inspections and jobs/ }, pause: 3500 },
+    { do: 'type', target: { selector: 'input[aria-label="Search designs"]' }, text: 'luxury' },
+    { do: 'click', target: { text: /Luxury concierge/ }, pause: 3500 },
     { do: 'shot', name: '05-editor' },
     { do: 'click', target: { role: 'button', name: /save as my page/i }, pause: 2500 },
     { do: 'click', target: { role: 'button', name: /publish and copy link/i }, pause: 2500 },

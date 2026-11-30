@@ -45,7 +45,7 @@ const def: DemoStudio = {
     }, WORDS);
   },
   steps: [
-    { do: 'upload', input: 0, file: `${P}/videos/2984_the-decadent-snap-artisanal-chocolate-bar-video-prompt.mp4` },
+    { do: 'upload', input: 0, file: `${P}/videos/1521_luxury-diamond-ring-commercial-storyboard.mp4` },
     { do: 'click', target: { role: 'button', name: /^generate$/i } },
     { do: 'wait', ms: 4000 },
     // Each generated clip has a captions icon next to Post to social.

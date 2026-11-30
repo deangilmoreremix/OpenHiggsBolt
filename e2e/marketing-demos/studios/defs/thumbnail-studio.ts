@@ -7,22 +7,17 @@ const def: DemoStudio = {
   route: '/studio/thumbnail-studio',
   label: 'Thumbnail Studio',
   result: 'image',
-  files: {
-    image: [
-      `${P}/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.jpg`,
-      `${P}/1507_15-second-hyper-realistic-cinematic-luxury-jewelry-commercia.jpg`,
-    ],
-  },
+  files: { image: [`${P}/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.jpg`] },
   gated: true,
   steps: [
-    { do: 'click', target: { role: 'button', name: /^Gaming$/ }, pause: 900 },
-    { do: 'click', target: { role: 'button', name: /^Neon Glow$/ }, pause: 900 },
-    { do: 'type', target: { selector: 'textarea', nth: 0 }, text: ' Streamer reacting to a huge win, glowing neon title "INSANE COMEBACK"' },
+    { do: 'click', target: { role: 'button', name: /^Vlog$/ }, pause: 900 },
+    { do: 'click', target: { role: 'button', name: /^Bold Text$/ }, pause: 900 },
+    { do: 'type', target: { selector: 'textarea', nth: 0 }, text: ' Behind the scenes of a fashion photoshoot, model in a red dress, big headline "PHOTOSHOOT BACKSTAGE"' },
     { do: 'click', target: { role: 'button', name: /generate thumbnail/i } },
     { do: 'wait', ms: 5000 },
   ],
   done: null,
-  expectVisible: [/Epic gaming thumbnail/],
+  expectVisible: [/photoshoot/i],
   holdMs: 4000,
   setup: async (page) => {
     // Supabase REST (thumbnails history/community gallery + insert): resolve with empty/ok.

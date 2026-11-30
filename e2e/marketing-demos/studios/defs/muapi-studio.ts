@@ -32,11 +32,11 @@ const study: DemoStudio = {
   id: 'muapi-studio', route: '/studio/muapi-studio', label: 'Muapi Studio', result: 'image',
   files: {
     image: [
-      '1507_15-second-hyper-realistic-cinematic-luxury-jewelry-commercia.jpg',
-      '2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.jpg',
-      '1530_cinematic-vertical-beauty-vlog-for-skincare-product.jpg',
-      '2477_30-second-vertical-ai-ugc-product-commercial-for-premium-cof.jpg',
-    ].map((f) => `${P}/${f}`),
+      `${P}/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.jpg`,
+      'public/academy/08-ai-fashion-and-virtual-tryon/templates/examples/fashion-lookbook-model.jpg',
+      'public/academy/08-ai-fashion-and-virtual-tryon/templates/examples/linen-shirt-vto.jpg',
+      'public/academy/ugc/images/character-anchor.jpg',
+    ],
   },
   setup: async (page) => {
     const json = (body: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });

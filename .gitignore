@@ -101,3 +101,6 @@ scripts/e2e-video-pages/next.log
 /apps/smartwarmupai-help/node_modules/
 /apps/smartwarmupai-help/dist/
 /apps/smartwarmupai-help/broken-links.txt
+
+# derived demo media (reproducible via e2e/marketing-demos/scripts/prepare-demo-media.mjs)
+playwright/demo-media/

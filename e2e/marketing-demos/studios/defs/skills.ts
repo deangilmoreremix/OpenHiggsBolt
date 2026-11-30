@@ -9,7 +9,7 @@ const def: DemoStudio = {
   route: '/studio/skills',
   label: 'Recipes',
   result: 'image',
-  files: { image: [`${P}/previews/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.jpg`] },
+  files: { image: ['public/academy/08-ai-fashion-and-virtual-tryon/templates/examples/linen-shirt-vto.jpg'] },
   steps: [
     { do: 'click', target: { role: 'button', name: /^social$/i }, pause: 1400 },
     { do: 'click', target: { role: 'button', name: /^all$/i }, pause: 1000 },

@@ -12,7 +12,7 @@ export const SAMPLE_MEDIA = {
   audio: 'public/motion-studio/sfxlib/crowd/applause-rhythmic-loop.mp3',
 };
 const CONTENT_TYPES: Record<string, string> = {
-  '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg',
+  '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg',
 };
 export type MediaKind = 'image' | 'video' | 'audio';
 /** Per-studio overrides so the "generated" result matches the prompt on screen. */
@@ -24,7 +24,7 @@ export type MockStats = { muapiRequests: number; unmockedExternal: string[]; api
 export async function installDemoMocks(
   context: BrowserContext,
   page: Page,
-  opts: { resultKind?: MediaKind; files?: MediaFiles } = {},
+  opts: { resultKind?: MediaKind; files?: MediaFiles; mediaOrigin?: string } = {},
 ): Promise<MockStats> {
   const stats: MockStats = { muapiRequests: 0, unmockedExternal: [], apiErrors: [] };
   await context.addCookies([{ name: '__e2e_auth_bypass', value: '1', url: DEMO_ORIGIN }]);
@@ -40,12 +40,14 @@ export async function installDemoMocks(
     [FAKE_MUAPI_KEY, FAKE_OPENAI_KEY],
   );
 
+  // Where result media appears to live (shown on screen in a few studios); defaults to the dev server.
+  const MEDIA_ORIGIN = opts.mediaOrigin ?? DEMO_ORIGIN;
   const kind = opts.resultKind ?? 'image';
   const fileFor = (k: MediaKind, i: number): string => {
     const list = opts.files?.[k];
     return path.resolve(process.cwd(), list?.length ? list[i % list.length] : SAMPLE_MEDIA[k]);
   };
-  await page.route(`${DEMO_ORIGIN}/__demo_media__/**`, async (route: Route) => {
+  await page.route(`${MEDIA_ORIGIN}/__demo_media__/**`, async (route: Route) => {
     const m = new URL(route.request().url()).pathname.match(/__demo_media__\/(image|video|audio|sink)(?:\/(\d+))?/);
     if (!m || m[1] === 'sink') return route.fulfill({ status: 200, body: '' });
     const file = fileFor(m[1] as MediaKind, Number(m[2] ?? 0));
@@ -55,7 +57,7 @@ export async function installDemoMocks(
       body: fs.readFileSync(file),
     });
   });
-  const mediaUrl = (k: MediaKind, i = 0) => `${DEMO_ORIGIN}/__demo_media__/${k}/${i}`;
+  const mediaUrl = (k: MediaKind, i = 0) => `${MEDIA_ORIGIN}/__demo_media__/${k}/${i}`;
   const resultUrl = mediaUrl(kind);
   const resultUrls = Array.from({ length: Math.max(1, opts.files?.[kind]?.length ?? 1) }, (_, i) => mediaUrl(kind, i));
 
@@ -88,7 +90,7 @@ export async function installDemoMocks(
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        uploadUrl: `${DEMO_ORIGIN}/__demo_media__/sink`,
+        uploadUrl: `${MEDIA_ORIGIN}/__demo_media__/sink`,
         url: mediaUrl('image', 0),
         storagePath: 'demo/sample',
       }),

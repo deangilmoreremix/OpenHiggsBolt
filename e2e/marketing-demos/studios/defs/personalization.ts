@@ -27,17 +27,17 @@ async function setup(page: Page) {
   await page.route('**/api/personalization/lead-feedback**', (r) => json(r, { feedback: [] }));
   await page.route('**/api/personalization/record**', (r) => json(r, { ok: true }));
   await page.route('**/api/personalization/find-businesses', (r) => json(r, { ok: true, businesses: [] }));
-  await page.route('**/api/personalization/resolve-website', (r) => json(r, { website: 'https://joesroofing.com' }));
+  await page.route('**/api/personalization/resolve-website', (r) => json(r, { website: 'https://lumiere-jewelry.com' }));
   await page.route('**/api/personalization/enrich-business', (r) => json(r, { ok: true, enrichment: {} }));
   await page.route('**/api/personalization/image-analyze', (r) => json(r, { ok: true, analysis: { summary: 'Product photo', preserve: [] } }));
   await page.route('**/api/personalization/download-image', (r) => r.continue());
   await page.route('**/api/personalization/research-business', (r) =>
     json(r, {
       research: {
-        canonicalUrl: 'https://joesroofing.com', finalUrl: 'https://joesroofing.com', reachable: true, statusCode: 200,
-        title: 'ABC Roofing | Tampa roof repair and replacement', description: 'Family-owned roofers serving Tampa, Florida.',
-        socialLinks: {}, jsonLd: [], openGraph: {}, twitterCard: {}, contactInfo: { phones: ['(813) 555-0142'], emails: [], addresses: [] },
-        brandColors: { primary: '#0b3d91', accent: '#ff8a1f', palette: ['#0b3d91', '#ff8a1f'] },
+        canonicalUrl: 'https://lumiere-jewelry.com', finalUrl: 'https://lumiere-jewelry.com', reachable: true, statusCode: 200,
+        title: 'Lumière Jewelry | Fine diamond jewelry in Austin', description: 'Family-owned fine jewelers serving Austin, Texas.',
+        socialLinks: {}, jsonLd: [], openGraph: {}, twitterCard: {}, contactInfo: { phones: ['(512) 555-0142'], emails: [], addresses: [] },
+        brandColors: { primary: '#1b1b2f', accent: '#c9a24b', palette: ['#1b1b2f', '#c9a24b'] },
       },
     }),
   );
@@ -49,7 +49,7 @@ async function setup(page: Page) {
   );
   // Prompt personalization goes through the OpenAI proxy.
   await page.route('**/api/proxy/openai-enhance', (r) =>
-    json(r, { text: 'Cinematic close-up for ABC Roofing in Tampa, Florida: a crew finishing a new roof at golden hour, logo on the truck, confident narrator, end card "Free roof inspection".' }),
+    json(r, { text: 'Cinematic close-up for Lumière Jewelry in Austin, Texas: a velvet box opens to a sparkling diamond ring, soft golden light, logo on the box, end card "Book a private consultation".' }),
   );
 }
 
@@ -66,8 +66,8 @@ const def: DemoStudio = {
     { do: 'click', target: { role: 'button', name: /^video$/i }, pause: 900 },
     { do: 'upload', input: 0, file: 'public/media/promptfeed/videos/1521_luxury-diamond-ring-commercial-storyboard.mp4' },
     { do: 'click', target: { role: 'button', name: /^personalize$/i }, pause: 2500 },
-    { do: 'type', target: { selector: 'input[placeholder="Your business name"]' }, text: 'ABC Roofing' },
-    { do: 'type', target: { selector: 'input[placeholder="https://yourbusiness.com"]' }, text: 'https://joesroofing.com' },
+    { do: 'type', target: { selector: 'input[placeholder="Your business name"]' }, text: 'Lumière Jewelry' },
+    { do: 'type', target: { selector: 'input[placeholder="https://yourbusiness.com"]' }, text: 'https://lumiere-jewelry.com' },
     { do: 'click', target: { role: 'button', name: /find business assets/i }, pause: 4500 },
     { do: 'shot', name: '06-found' },
     { do: 'click', target: { role: 'button', name: /^continue/i }, pause: 2500 },

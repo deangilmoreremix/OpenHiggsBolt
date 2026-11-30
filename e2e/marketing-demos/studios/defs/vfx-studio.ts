@@ -2,7 +2,7 @@ import type { DemoStudio } from '../studios';
 
 const P = 'public/media/promptfeed';
 const SOURCE = `${P}/previews/3185_colossal-kaiju-vs-fighter-jet-in-coastal-city.jpg`;
-const RESULT = `${P}/videos/3185_colossal-kaiju-vs-fighter-jet-in-coastal-city.mp4`;
+const RESULT = 'playwright/demo-media/kaiju-720.mp4'; // 720p copy made by prepare-demo-media.mjs
 const ORIGIN = process.env.DEMO_BASE_URL || 'http://localhost:3111';
 
 const studio: DemoStudio = {

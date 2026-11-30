@@ -17,6 +17,7 @@ export type Step =
   | { do: 'upload'; input: number; file: string }
   | { do: 'wait'; ms: number }
   | { do: 'shot'; name: string }
+  | { do: 'goto'; path: string; pause?: number } // open another page of the app (like following a link)
   | { do: 'dialogs' }; // accept window.confirm/alert for the rest of the run
 
 export type DemoStudio = {
@@ -34,6 +35,8 @@ export type DemoStudio = {
   holdMs?: number;
   /** Extra per-studio route mocks (Supabase/Clerk-backed /api routes etc.), run before navigation. */
   setup?: (page: Page) => Promise<void>;
+  /** Origin the mocked result media appears to be served from (default: the local dev server). */
+  mediaOrigin?: string;
   /** Studio needs the paid/signed-in demo access flag. */
   gated?: boolean;
   /** Extra text that must be visible at the end (in addition to `done`). */
@@ -43,28 +46,32 @@ export type DemoStudio = {
 const P = 'public/media/promptfeed';
 const RECAST = 'public/media/recast-example';
 const GEN = /generate$/i;
+const A = 'public/academy';
+const DM = 'playwright/demo-media'; // derived files: node e2e/marketing-demos/scripts/prepare-demo-media.mjs
 
 const BASE_STUDIOS: DemoStudio[] = [
   {
     id: 'image', route: '/studio/image', label: 'Image Studio', result: 'image',
-    files: { image: [`${P}/previews/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.jpg`] },
+    files: { image: [`${A}/07-ai-product-photography/templates/examples/perfume-bottle-studio.jpg`] },
     steps: [
-      { do: 'type', target: { selector: 'textarea' }, text: 'A glass perfume bottle on wet black stone, golden-hour rim light, product photography' },
+      { do: 'type', target: { selector: 'textarea' }, text: 'A luxury perfume bottle on a travertine slab, warm golden light, product photography' },
       { do: 'click', target: { role: 'button', name: /^generate$/i } },
     ],
   },
   {
     id: 'cinema', route: '/studio/cinema', label: 'Cinema Studio', result: 'image',
+    files: { image: [`${A}/02-ai-filmmaking/templates/examples/the-last-signal-poster.jpg`] },
     steps: [
-      { do: 'type', target: { selector: 'textarea' }, text: 'A lone astronaut walking through a neon-lit rain-soaked alley, anamorphic lens flare' },
+      { do: 'type', target: { selector: 'textarea' }, text: 'An astronaut at a spaceship window watching a glowing green nebula, cinematic, anamorphic' },
       { do: 'click', target: { role: 'button', name: /shoot/i } },
     ],
   },
   {
     id: 'ai-influencer', route: '/studio/ai-influencer', label: 'AI Influencer Studio', result: 'image',
+    files: { image: [`${A}/05-ai-avatars-and-influencers/templates/examples/emma-master.jpg`] },
     steps: [
       { do: 'click', target: { role: 'button', name: /shuffle/i }, pause: 900 },
-      { do: 'type', target: { selector: 'input[type=text]' }, text: 'neon cyberpunk lighting, dramatic shadows' },
+      { do: 'type', target: { selector: 'input[type=text]' }, text: 'clean studio portrait, soft grey background, friendly smile' },
       { do: 'click', target: { role: 'button', name: /generate character/i } },
     ],
   },
@@ -79,24 +86,27 @@ const BASE_STUDIOS: DemoStudio[] = [
   },
   {
     id: 'video', route: '/studio/video', label: 'Video Studio', result: 'video',
+    files: { video: [`${P}/videos/1521_luxury-diamond-ring-commercial-storyboard.mp4`] },
     steps: [
-      { do: 'type', target: { selector: 'textarea' }, text: 'A slow cinematic push-in on a luxury diamond ring on velvet, soft bokeh' },
+      { do: 'type', target: { selector: 'textarea' }, text: 'A luxury jewelry commercial: a velvet box opens to reveal a sparkling diamond ring, slow push-in' },
       { do: 'click', target: { role: 'button', name: /^generate$/i } },
     ],
   },
   {
     id: 'vibe-motion', route: '/studio/vibe-motion', label: 'Vibe Motion', result: 'video',
+    files: { video: [`${A}/14-ai-freelancing-and-agency-business/templates/examples/client-dashboard-motion.mp4`] },
     steps: [
-      { do: 'type', target: { selector: 'textarea' }, text: 'Animated sales dashboard with glowing bar charts and rising numbers' },
+      { do: 'type', target: { selector: 'textarea' }, text: 'An animated client dashboard with a funnel chart, revenue numbers and rising bar charts' },
       { do: 'click', target: { role: 'button', name: GEN, nth: 'last' } },
     ],
   },
   {
     id: 'lipsync', route: '/studio/lipsync', label: 'Lip Sync', result: 'video',
+    files: { video: [`${A}/05-ai-avatars-and-influencers/templates/examples/emma-clip.mp4`] },
     steps: [
-      { do: 'upload', input: 0, file: `${RECAST}/character.jpg` },
-      { do: 'upload', input: 1, file: 'public/motion-studio/sfxlib/crowd/applause-rhythmic-loop.mp3' },
-      { do: 'type', target: { selector: 'textarea' }, text: 'Welcome to our spring collection. Every piece is made to be lived in.' },
+      { do: 'upload', input: 0, file: `${A}/05-ai-avatars-and-influencers/templates/examples/emma-master.jpg` },
+      { do: 'upload', input: 1, file: `${DM}/emma-speech.mp3` },
+      { do: 'type', target: { selector: 'textarea' }, text: 'Warm, friendly and natural, like talking to a friend over coffee' },
       { do: 'click', target: { role: 'button', name: /sync lip/i } },
     ],
   },
@@ -122,36 +132,39 @@ const BASE_STUDIOS: DemoStudio[] = [
   },
   {
     id: 'marketing', route: '/studio/marketing', label: 'Marketing Studio', result: 'video',
+    files: { video: ['public/media/minimax-h3/videos/emerald-bio-serum-product-film.webm'] },
     steps: [
-      { do: 'upload', input: 0, file: `${P}/previews/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.jpg` },
-      { do: 'type', target: { selector: 'textarea' }, text: 'Show @image1 in a bright, upbeat 15-second ad: close-up, lifestyle shot, big logo end card.' },
+      { do: 'upload', input: 0, file: `${DM}/serum-product.jpg` },
+      { do: 'type', target: { selector: 'textarea' }, text: 'Show @image1 in a calm, premium 15-second ad: close-up of the dropper, soft emerald light, elegant end card.' },
       { do: 'click', target: { role: 'button', name: /launch/i } },
     ],
   },
   {
     id: 'clipping', route: '/studio/clipping', label: 'AI Clipping', result: 'video',
-    files: { video: [`${P}/videos/1521_luxury-diamond-ring-commercial-storyboard.mp4`, `${P}/videos/1950_animated-forest-riverside-picnic.mp4`, `${P}/videos/3283_whole-life-cycle-time-lapse-of-a-seed-in-a-glass-jar.mp4`] },
+    files: { video: [`${DM}/clip-1.mp4`, `${DM}/clip-2.mp4`, `${DM}/clip-3.mp4`] },
     steps: [
-      { do: 'upload', input: 0, file: `${P}/videos/2984_the-decadent-snap-artisanal-chocolate-bar-video-prompt.mp4` },
+      { do: 'upload', input: 0, file: 'public/media/seedance-25/videos/video-3f856d6f703053cd.webm' },
       { do: 'click', target: { role: 'button', name: /^generate$/i } },
     ],
   },
   {
     id: 'audio', route: '/studio/audio', label: 'Audio Studio', result: 'audio',
+    files: { audio: ['public/motion-studio/bgmlib/tonight-hiphop.mp3'] },
     steps: [
-      { do: 'type', target: { selector: 'input[type=text]' }, text: 'warm lo-fi hip hop, mellow piano, vinyl crackle' },
-      { do: 'type', target: { selector: 'textarea' }, text: 'Late night city lights, we keep on dreaming' },
+      { do: 'type', target: { selector: 'input[type=text]' }, text: 'confident hip hop, punchy 808 bass, crisp hi-hats' },
+      { do: 'type', target: { selector: 'textarea' }, text: 'City lights and late night plans, we run it back again' },
       { do: 'click', target: { role: 'button', name: /generate track/i } },
     ],
   },
   {
-    id: 'edit', route: '/studio/edit/ai-image-editor', label: 'Edit Studio', result: 'image',
+    id: 'edit', route: '/studio/edit/image-upscale', label: 'Edit Studio', result: 'image',
+    files: { image: [`${A}/07-ai-product-photography/templates/examples/perfume-bottle-studio.jpg`] },
     steps: [
-      { do: 'upload', input: 0, file: `${P}/previews/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.jpg` },
-      { do: 'type', target: { selector: 'textarea' }, text: 'Change the red dress to emerald green, keep everything else the same' },
+      { do: 'upload', input: 0, file: `${DM}/perfume-lowres.jpg` },
       { do: 'click', target: { role: 'button', name: /^generate$/i } },
     ],
     done: null,
+    expectVisible: [/image upscale/i],
   },
   {
     id: 'apps', route: '/studio/apps', label: 'SmartVideo GO AI Apps', result: 'image',
