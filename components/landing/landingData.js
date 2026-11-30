@@ -1,6 +1,7 @@
 export const PRODUCT_NAME = 'SmartVideo GO';
 
 export const NAV_ITEMS = [
+  { label: 'Demos', href: '#studio-demos' },
   { label: 'Studio', href: '#studio' },
   { label: 'Workflow', href: '#workflow' },
   { label: 'Pricing', href: '#pricing' },
