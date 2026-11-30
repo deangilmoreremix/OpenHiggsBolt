@@ -76,6 +76,10 @@ export default function LazyVideo({
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
+  // keyboardToggle only: whether the video is actually playing (autoplay included), and a pause the visitor
+  // asked for with the keyboard, which holds until they press play again.
+  const [playing, setPlaying] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   // One stable stop function per video, so the playback limiter's registry
   // can find it again to release it. Being evicted also gives up the slot:
   // otherwise a tap could resume this video past the cap without asking.
@@ -120,7 +124,7 @@ export default function LazyVideo({
     return () => io.disconnect();
   }, []);
 
-  const shouldPlay = !reduced && !errored && (pinned || (inView && autoPlayInView) || (hovered && hoverPlay));
+  const shouldPlay = !reduced && !errored && !userPaused && (pinned || (inView && autoPlayInView) || (hovered && hoverPlay));
 
   useEffect(() => {
     const el = ref.current;
@@ -143,7 +147,7 @@ export default function LazyVideo({
     }
   }, [shouldPlay, src]);
 
-  const handleClick = useCallback((event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>) => {
+  const handleClick = useCallback((event: MouseEvent<HTMLDivElement>) => {
     if (!toggleOnClick) return;
     // The tap is for playback; keep it from reaching a clickable parent card.
     event.stopPropagation();
@@ -182,12 +186,32 @@ export default function LazyVideo({
         ? {
             role: 'button',
             tabIndex: 0,
-            'aria-pressed': pinned,
-            'aria-label': `${pinned ? 'Pause' : 'Play'}: ${label}`,
+            'aria-pressed': playing,
+            'aria-label': `${playing ? 'Pause' : 'Play'}: ${label}`,
             onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
               if (event.key !== 'Enter' && event.key !== ' ') return;
               event.preventDefault();
-              handleClick(event);
+              const el = ref.current;
+              if (!el) return;
+              if (!el.paused) {
+                setUserPaused(true);
+                setPinned(false);
+                if (activeRef.current) {
+                  releasePlay(stopRef.current);
+                  activeRef.current = false;
+                }
+                el.pause();
+                return;
+              }
+              setUserPaused(false);
+              setPinned(true);
+              if (!el.getAttribute('src')) el.setAttribute('src', src);
+              if (!activeRef.current) {
+                requestPlay(stopRef.current);
+                activeRef.current = true;
+              }
+              const p = el.play();
+              if (p && typeof p.catch === 'function') p.catch(() => {});
             },
           }
         : {})}
@@ -203,6 +227,8 @@ export default function LazyVideo({
         aria-hidden={decorative || undefined}
         aria-label={decorative ? undefined : label}
         tabIndex={-1}
+        onPlay={keyboardToggle ? () => setPlaying(true) : undefined}
+        onPause={keyboardToggle ? () => setPlaying(false) : undefined}
         className={`h-full w-full ${objectFit === 'contain' ? 'object-contain' : 'object-cover'} ${videoClassName}`}
       />
       {errored && (
