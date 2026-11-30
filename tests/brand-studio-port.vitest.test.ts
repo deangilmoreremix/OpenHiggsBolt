@@ -6,7 +6,7 @@ import { isUsableImageRef } from '../src/lib/brandStudio/imageRefs'
 import { extractText, parseConceptList, truncateWords } from '../src/lib/brandStudio/parse'
 import { buildConceptsPrompt, buildImagePrompt } from '../src/lib/brandStudio/prompts'
 import { parseBrandHtml, looksBlocked } from '../src/lib/brandStudio/staticScrape'
-import { createMuapi, renderCampaignImage } from '../src/lib/brandStudio/muapiServer'
+import { createMuapi, renderCampaignImage, errorDetail } from '../src/lib/brandStudio/muapiServer'
 import { pickPalette } from '../src/lib/brandStudio/pipeline'
 
 describe('Brand Studio parity data', () => {
@@ -92,6 +92,12 @@ describe('MuAPI client', () => {
     const mu = createMuapi({ key: 'k', fetchImpl: f as any, pollMs: 1 })
     await expect(mu.text('hi')).rejects.toThrow(/file format is not supported/)
     expect(f).toHaveBeenCalledTimes(2)
+  })
+  it('reads MuAPI error shapes, including a credits error with a nested error object', () => {
+    expect(errorDetail(JSON.stringify({ detail: { error: { code: 'INSUFFICIENT_CREDITS', message: 'Insufficient credit balance' } } }))).toBe('INSUFFICIENT_CREDITS: Insufficient credit balance')
+    expect(errorDetail(JSON.stringify({ detail: { status: 'failed', error: 'The file format is not supported' } }))).toBe('The file format is not supported')
+    expect(errorDetail(JSON.stringify({ detail: 'bad' }))).toBe('bad')
+    expect(errorDetail('plain')).toBe('plain')
   })
   it('requires a key', () => expect(() => createMuapi({ key: '' })).toThrow(/key required/))
   it('skips an SVG logo and falls back to text-to-image', async () => {

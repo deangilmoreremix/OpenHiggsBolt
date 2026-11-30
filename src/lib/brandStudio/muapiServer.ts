@@ -11,15 +11,22 @@ export class MuapiError extends Error {
 
 type Opts = { key: string; fetchImpl?: typeof fetch; pollMs?: number; maxPolls?: number }
 
-function errorDetail(text: string): string {
+const messageOf = (v: unknown): string => {
+  if (typeof v === 'string') return v
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>
+    const m = typeof o.message === 'string' ? o.message : typeof o.error === 'string' ? o.error : ''
+    return o.code && m ? `${o.code}: ${m}` : m
+  }
+  return ''
+}
+
+/** Readable reason out of MuAPI's error shapes: {detail:{error:{code,message}}}, {detail:'…'}, {error:'…'} or plain text. */
+export function errorDetail(text: string): string {
   try {
     const j = JSON.parse(text)
-    const d = j?.detail
-    if (typeof d === 'string') return d
-    if (d?.error) return String(d.error)
-    if (typeof j?.error === 'string') return j.error
-  } catch { /* not JSON */ }
-  return text.slice(0, 200)
+    return messageOf(j?.detail?.error) || messageOf(j?.detail) || messageOf(j?.error) || text.slice(0, 200)
+  } catch { return text.slice(0, 200) }
 }
 
 export function createMuapi({ key, fetchImpl = fetch, pollMs = 2500, maxPolls = 120 }: Opts) {
