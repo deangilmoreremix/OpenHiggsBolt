@@ -68,9 +68,10 @@ const Personalized: React.FC<{ p: PreviewInputProps }> = ({ p }) => (
   <PersonalizationComposition {...p} />
 );
 
-export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string; businessName: string }> = ({ input, video, businessName }) => {
+export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string; businessName: string; compareFrom?: number }> = ({ input, video, businessName, compareFrom = 0 }) => {
   const frame = useCurrentFrame();
-  const intro = sceneLengths(input.settings).intro;
+  // Part A compares the same moment of the footage on both sides, starting just after the brand transition.
+  const intro = sceneLengths(input.settings).intro + compareFrom;
   const x = (Math.min(100, posAt(frame)) / 100) * W;
   const vx = velocity((f) => (Math.min(100, posAt(f)) / 100) * W, frame);
   const speed = Math.abs(vx);
@@ -89,7 +90,7 @@ export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string
       {/* part A: original vs personalized, same footage */}
       {frame < SLIDER_FRAMES && (
         <AbsoluteFill style={{ opacity: partA }}>
-          <OffthreadVideo src={staticFile(`sources/${video}.mp4`)} muted style={{ width: W, height: H }} />
+          <OffthreadVideo src={staticFile(`sources/${video}.mp4`)} startFrom={compareFrom} muted style={{ width: W, height: H }} />
           <Tag label="Original demo" x={40} align="right" />
           <AbsoluteFill style={{ clipPath: `inset(0 ${Math.max(0, W - x)}px 0 0)` }}>
             <Sequence from={-intro}>

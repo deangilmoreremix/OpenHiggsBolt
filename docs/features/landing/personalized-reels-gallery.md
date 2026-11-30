@@ -13,13 +13,18 @@ code:
   - video/personalized-gallery/src/buildInput.ts
   - video/personalized-gallery/src/reels.ts
   - video/personalized-gallery/src/businesses.json
+  - video/personalized-gallery/src/DesignSheet.tsx
 ---
 
 ## What it does
 A gallery of 32 short videos. Each starts with a demo clip from the SmartVideo GO or SmartVideo landing page; a
-slider reveals the same clip personalized for a sample business, then the full personalized video plays: opening
-scene, the footage with the business's logo, photos, headline, offer, animated design, colour look and captions,
-then a branded end card or closing scene. Each card lists the personalization features its video uses.
+slider reveals the same clip personalized for a sample business, then the full personalized video plays. Every
+video stacks the platform's personalization features on a timeline: an opening title scene or a photo scene built
+from the business's pictures, a brand transition, a logo animation, a lower third, an animated headline with
+captions, the business photo in an image style with a promo/CTA design, a background effect and colour look, and
+the branded end screen (logo, name, phone, website, CTA). Each card lists the features its video uses; across the
+set they cover all 8 image styles, 6 looks, 4 lower thirds, 11 logo animations, 15 headline designs, 16
+transitions, 23 opening scenes, 6 promo designs, 10 effects and 18 caption styles.
 
 ## Where in the app
 Landing page, directly under the trust strip. Nine cards show at once; "Show all 32 personalized videos" reveals the

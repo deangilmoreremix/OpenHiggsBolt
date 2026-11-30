@@ -7,32 +7,32 @@ import { getRemotionDesignTemplate } from '@/shared/personalization/templates/re
 import { ALL_CAPTION_PRESETS } from '@/shared/personalization/preview/captions';
 import { LABELS, reelSpecs } from '../src/reels';
 
-const designName = (id?: string) => (id ? getRemotionDesignTemplate(id)?.name ?? id : undefined);
+const name = (id: string) => getRemotionDesignTemplate(id)?.name ?? id;
 const captionName = (id: string) => ALL_CAPTION_PRESETS.find((p) => p.id === id)?.label ?? id;
+const isScene = (id: string) => getRemotionDesignTemplate(id)?.role === 'scene';
 
-const reels = reelSpecs().map((s) => {
-  const features = [
-    'Logo & brand colours',
-    'Business photos',
-    LABELS[s.layout],
-    LABELS[s.imagePreset],
-    `${designName(s.overlayDesign)} design`,
-    `Opening scene: ${designName(s.introScene)}`,
-    s.outroScene ? `Closing scene: ${designName(s.outroScene)}` : 'Branded end card',
-    s.look ? LABELS[s.look] : undefined,
+const reels = reelSpecs().map((s) => ({
+  id: s.id,
+  business: s.brand.businessName,
+  headline: s.brand.headline,
+  sourceRepo: s.source,
+  video: `/landing/personalized/${s.id}.mp4`,
+  poster: `/landing/personalized/${s.id}.jpg`,
+  features: [
+    `${isScene(s.intro) ? 'Opening scene' : 'Photo scene'}: ${name(s.intro)}`,
+    `Transition: ${name(s.transition)}`,
+    `Logo animation: ${name(s.logoDesign)}`,
+    `Lower third: ${name(s.lowerThird)}`,
+    `Animated headline: ${name(s.headlineDesign)}`,
+    `${LABELS[s.imagePreset]}`,
+    `Promo: ${name(s.promoDesign)}`,
+    `Effect: ${name(s.effect)}`,
+    LABELS[s.look],
     `${captionName(s.captionPreset)} captions`,
-    'Offer, CTA, phone & website',
-  ].filter(Boolean);
-  return {
-    id: s.id,
-    business: s.brand.businessName,
-    headline: s.brand.headline,
-    sourceRepo: s.source,
-    video: `/landing/personalized/${s.id}.mp4`,
-    poster: `/landing/personalized/${s.id}.jpg`,
-    features,
-  };
-});
+    'Branded end screen',
+    'Logo, colours, offer, phone & website',
+  ],
+}));
 
 writeFileSync(process.argv[2] ?? '../../src/data/personalizedReels.json', JSON.stringify(reels, null, 2) + '\n');
 console.log(`${reels.length} reels`);

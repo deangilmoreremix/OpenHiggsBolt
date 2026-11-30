@@ -1,32 +1,35 @@
-// Builds PreviewInputProps the way the app does: default settings for a layout, then the app's own helpers
-// add designs (stacked overlay, opening/closing scene), an image style, a colour look and captions.
+// Builds PreviewInputProps with the app's own helpers: brand, designs (opening scene, transition, logo animation,
+// lower third, animated headline, promo/CTA, background effect), the business photo in an image style, a colour
+// look, captions and the branded end card. Designs take turns on a timeline (fractions of the video) so they
+// never sit on top of each other; the footprints were measured with the DesignSheet composition.
 import { staticFile } from 'remotion';
-import type { PersonalizationPreviewSettings, PreviewInputProps, PreviewLayer, PreviewLayoutId } from '@/shared/personalization/preview/types';
+import type { PersonalizationPreviewSettings, PreviewInputProps, PreviewLayer } from '@/shared/personalization/preview/types';
 import {
   addDesignTemplate,
   applyDesignTemplate,
   createDefaultPreviewSettings,
   createLayer,
-  createLayoutLayers,
 } from '@/shared/personalization/preview/presets';
 import { presetStyle, type ImagePresetId } from '@/shared/personalization/preview/imagePresets';
 import { applyLookPreset } from '@/shared/personalization/preview/effects';
 import { captionPreset, scriptToCues } from '@/shared/personalization/preview/captions';
+import sourceFrames from './sourceFrames.json';
 
 export const FPS = 30;
-export const VIDEO_FRAMES = 207; // every source clip is trimmed to 6.9 s
 
 export type ReelSpec = {
   id: string;
   video: string; // public/sources/<video>.mp4
-  layout: PreviewLayoutId;
   imagePreset: ImagePresetId;
-  overlayDesign?: string;
-  introScene?: string;
-  outroScene?: string;
-  look?: string;
+  intro: string; // opening scene (title scene or photo scene)
+  transition: string;
+  logoDesign: string;
+  lowerThird: string;
+  headlineDesign: string;
+  promoDesign: string;
+  effect: string;
+  look: string;
   captionPreset: string;
-  captionScript: string;
   colors: [string, string];
   brand: {
     businessName: string;
@@ -41,62 +44,67 @@ export type ReelSpec = {
   };
 };
 
-const IMAGE_KINDS = new Set(['productImage', 'serviceImage']);
+// Timeline windows as fractions of the video. The end card takes the last 20% (endCardFrames).
+const W = {
+  transition: [0, 0.1],
+  logo: [0.08, 0.34],
+  lowerThird: [0.1, 0.34],
+  headline: [0.34, 0.58],
+  captions: [0.36, 0.58],
+  photo: [0.58, 0.8],
+  promo: [0.58, 0.8],
+  cornerLogo: [0.34, 0.8],
+  effect: [0, 0.8],
+} as const;
 
-// The branded end card takes the last 1.5 s of the video (endCardFrames); the layout's layers bow out just before it.
-const LAYERS_END = VIDEO_FRAMES - 48;
-// Corner widget designs sit top-right, above the business photo.
-const WIDGET_DESIGNS = new Set(['rve-notification-pop', 'rve-countdown-timer', 'rve-subscribe-reminder', 'rve-stat-counter']);
-const WIDGET_PLACE = { x: 0.68, y: 0.22, scale: 0.62 };
-const IMAGE_UNDER_WIDGET = { y: 0.6, scale: 0.24 };
-
-// Layouts without a picture get one beside their text, so every reel shows the business's own photos.
-const EXTRA_IMAGE_LAYER: Partial<Record<PreviewLayoutId, Partial<PreviewLayer>>> = {
-  'special-offer': { x: 0.76, y: 0.42, scale: 0.3 },
-  'business-introduction': { x: 0.76, y: 0.4, scale: 0.3 },
-  'branded-ending': { x: 0.76, y: 0.4, scale: 0.28 },
+// Promo designs differ in where they draw; the photo card goes on the opposite side. Placements keep them on screen
+// and clear of the photo card and captions row (measured with DesignSheet).
+const PROMO_ON_LEFT = new Set(['rve-animated-list']);
+const PROMO_PLACE: Record<string, Partial<PreviewLayer>> = {
+  'promo-cta': { x: 0.75, y: 0.52, scale: 0.56 },
+  'rve-notification-pop': { x: 0.66, y: 0.28, scale: 0.66 },
 };
+// Background effects are drawn softly so the footage stays the star.
+const EFFECT_OPACITY = 0.5;
+
+/** Where part A of the reel (the slider comparison) starts in the video: just after the brand transition. */
+export const compareFrom = (spec: Pick<ReelSpec, 'video'>) => Math.round(W.transition[1] * videoFrames(spec));
+
+export const videoFrames = (spec: Pick<ReelSpec, 'video'>) => (sourceFrames as Record<string, number>)[spec.video] ?? 300;
 
 export function buildInputProps(spec: ReelSpec): PreviewInputProps {
+  const L = videoFrames(spec);
+  const at = (f: number) => Math.round(f * L);
+  const win = (w: readonly [number, number]) => ({ startFrame: at(w[0]), endFrame: at(w[1]) - 1 });
   const img = (name: string) => staticFile(`biz/${name}.jpg`);
   const logoUrl = staticFile(`biz/${spec.brand.logo}`);
-  const [main, ...more] = spec.brand.images;
+  const [main, second, ...rest] = spec.brand.images;
   const mainUrl = img(main);
+  const secondUrl = img(second ?? main);
   const [primary, accent] = spec.colors;
 
-  let layers = createLayoutLayers(spec.layout, '16:9');
-  const extra = EXTRA_IMAGE_LAYER[spec.layout];
-  if (extra) layers = [...layers, createLayer('productImage', { ...extra })];
-  const widget = spec.overlayDesign ? WIDGET_DESIGNS.has(spec.overlayDesign) : false;
-  const endFrame = spec.outroScene ? undefined : LAYERS_END;
-  layers = layers.map((layer) => {
-    const text: Partial<Record<string, string>> = {
-      businessName: spec.brand.businessName,
-      headline: spec.brand.headline,
-      tagline: spec.brand.tagline,
-      offer: spec.brand.offer,
-      cta: spec.brand.cta,
-    };
-    if (layer.kind === 'logo') return { ...layer, imageUrl: logoUrl, scale: 0.13, endFrame };
-    if (IMAGE_KINDS.has(layer.kind)) {
-      return {
-        ...layer,
-        ...(widget ? IMAGE_UNDER_WIDGET : {}),
-        endFrame,
-        imageUrl: mainUrl,
-        imageUrls: more.map(img),
-        imageStyle: presetStyle(spec.imagePreset, '16:9', false),
-      };
-    }
-    return text[layer.kind] !== undefined ? { ...layer, text: text[layer.kind], endFrame } : { ...layer, endFrame };
-  });
+  const photoLeft = !PROMO_ON_LEFT.has(spec.promoDesign);
+  const layers: PreviewLayer[] = [
+    createLayer('logo', { x: 0.08, y: 0.08, scale: 0.13, imageUrl: logoUrl, ...win(W.cornerLogo) }),
+    createLayer('productImage', {
+      x: photoLeft ? 0.24 : 0.76,
+      y: 0.44,
+      scale: 0.3,
+      imageUrl: mainUrl,
+      imageUrls: [secondUrl, ...rest.map(img)],
+      imageStyle: presetStyle(spec.imagePreset, '16:9', false),
+      animation: 'pop',
+      ...win(W.photo),
+    }),
+  ];
 
   let settings: PersonalizationPreviewSettings = createDefaultPreviewSettings({
-    layout: spec.layout,
+    layout: 'product-showcase',
     layers,
     brandColors: { primary, accent, text: '#ffffff', backgroundDim: 0.22 },
-    durationInFrames: VIDEO_FRAMES,
+    durationInFrames: L,
     fps: FPS,
+    showEndCard: true,
   });
   const ctx = {
     businessName: spec.brand.businessName,
@@ -108,28 +116,45 @@ export function buildInputProps(spec: ReelSpec): PreviewInputProps {
     website: spec.brand.website,
     logoUrl,
     productUrl: mainUrl,
-    serviceUrl: mainUrl,
+    serviceUrl: secondUrl,
   };
-  if (spec.overlayDesign) {
-    settings = addDesignTemplate(settings, spec.overlayDesign, ctx);
-    settings = {
-      ...settings,
-      layers: settings.layers.map((l) =>
-        l.kind === 'design' && l.designId === spec.overlayDesign && !l.id.startsWith('design-intro') && !l.id.startsWith('design-outro')
-          ? { ...l, ...(widget ? WIDGET_PLACE : {}), endFrame: endFrame ?? l.endFrame }
-          : l,
-      ),
+
+  // Overlay designs, each in its own window. addDesignTemplate keeps every one as its own layer.
+  const timed: [string, readonly [number, number]][] = [
+    [spec.effect, W.effect],
+    [spec.transition, W.transition],
+    [spec.logoDesign, W.logo],
+    [spec.lowerThird, W.lowerThird],
+    [spec.headlineDesign, W.headline],
+    [spec.promoDesign, W.promo],
+  ];
+  for (const [id, w] of timed) {
+    const before = settings.layers.length;
+    settings = addDesignTemplate(settings, id, ctx);
+    if (settings.layers.length === before) throw new Error(`design not added: ${id}`);
+    const layer = settings.layers[settings.layers.length - 1];
+    const placed = {
+      ...layer,
+      ...win(w),
+      animationDelay: 0,
+      ...(id === spec.promoDesign ? PROMO_PLACE[id] ?? {} : {}),
+      ...(id === spec.effect ? { opacity: EFFECT_OPACITY } : {}),
     };
+    settings = { ...settings, layers: [...settings.layers.slice(0, -1), placed] };
   }
-  if (spec.introScene) settings = applyDesignTemplate(settings, spec.introScene, ctx, 'intro');
-  if (spec.outroScene) settings = applyDesignTemplate(settings, spec.outroScene, ctx, 'outro');
-  if (spec.look) settings = { ...settings, look: applyLookPreset(spec.look) };
+  settings = applyDesignTemplate(settings, spec.intro, ctx, 'intro');
+  settings = { ...settings, showEndCard: true, look: applyLookPreset(spec.look) };
+
   const style = captionPreset(spec.captionPreset, { primary, accent, text: '#ffffff' });
   if (style) {
-    settings = {
-      ...settings,
-      captions: { enabled: true, cues: scriptToCues(spec.captionScript, VIDEO_FRAMES / FPS - 1.8, 5), style },
-    };
+    const [s0, s1] = W.captions;
+    const t0 = (s0 * L) / FPS;
+    const cues = scriptToCues(`${spec.brand.offer} at ${spec.brand.businessName}.`, ((s1 - s0) * L) / FPS, 5).map((c) => ({
+      ...c,
+      start: c.start + t0,
+      end: c.end + t0,
+    }));
+    settings = { ...settings, captions: { enabled: true, cues, style } };
   }
 
   return {
@@ -146,7 +171,7 @@ export function buildInputProps(spec: ReelSpec): PreviewInputProps {
       website: spec.brand.website,
       logoUrl,
       productUrl: mainUrl,
-      serviceUrl: mainUrl,
+      serviceUrl: secondUrl,
     },
     audioUrl: null,
   };

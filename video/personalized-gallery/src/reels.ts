@@ -1,7 +1,8 @@
-// The 32 reels: one landing-page demo clip each, personalized for a sample business. Features rotate through
-// curated lists so every reel shows 6–7 of them and the set covers every image style, look, scene and more.
+// The 32 reels: one landing-page demo clip each, personalized for a sample business. Each reel stacks a full set
+// of the platform's personalization features on a timeline (see buildInput.ts); every family below rotates so the
+// set covers each design in it. Footprints were checked with the DesignSheet composition: designs that draw an
+// opaque full-frame card (KPI cards, step timeline, donut chart, community chat) or no business content are left out.
 import type { ImagePresetId } from '@/shared/personalization/preview/imagePresets';
-import type { PreviewLayoutId } from '@/shared/personalization/preview/types';
 import businesses from './businesses.json';
 import type { ReelSpec } from './buildInput';
 
@@ -13,47 +14,47 @@ const IMAGE_PRESETS: ImagePresetId[] = [
   'circular-portrait', 'split-screen', 'soft-masked',
 ];
 
-// Stacked designs, drawn on top of the layout's own layers. Effects that draw their own headline or offer
-// (particle burst, spotlight, fireworks, falling snow) are left out: they would repeat the layout's text.
-const OVERLAYS = [
-  'rve-notification-pop', 'rve-countdown-timer', 'visual-effect', 'starfield-warp', 'rve-circular-progress',
-  'rve-subscribe-reminder', 'rve-matrix-rain', 'rve-stat-counter', 'pixel-mosaic-transition', 'rve-gradient-shift',
-  'rve-vignette-pulse', 'rve-noise-grain', 'loop-grid-wave', 'rve-liquid-wave', 'rve-sound-wave', 'rve-grid-pulse',
+// Opening scenes: the 12 title scenes and 12 photo scenes built from the business's own pictures, alternating.
+const TITLE_SCENES = [
+  'scene-typewriter', 'scene-kinetic-word-stack', 'scene-rve-cinematic-title', 'scene-gradient-text-sweep',
+  'scene-shatter-reveal', 'scene-logo-intro', 'scene-kinetic-text', 'scene-rve-logo-typewriter',
+  'scene-rve-text-highlight', 'scene-rve-quote-card', 'scene-fireworks-burst', 'scene-neon-sign',
+];
+const PHOTO_SCENES = [
+  'rve-gallery-grid', 'rve-image-carousel', 'rve-ken-burns', 'rve-masonry-gallery', 'rve-polaroid-frame',
+  'rve-image-zoom-reveal', 'rve-zoom-pulse', 'split-screen', 'social-reel', 'brito-promo', 'rve-photo-stack',
+  'rve-credits-roll',
 ];
 
-// Full-frame opening scenes (all 12 the app ships).
-const INTROS = [
-  'scene-typewriter', 'scene-kinetic-word-stack', 'scene-neon-sign', 'scene-gradient-text-sweep', 'scene-shatter-reveal',
-  'scene-rve-cinematic-title', 'scene-logo-intro', 'scene-kinetic-text', 'scene-rve-logo-typewriter',
-  'scene-rve-text-highlight', 'scene-rve-quote-card', 'scene-fireworks-burst',
+const TRANSITIONS = [
+  'transition-circle-wipe', 'ink-spread-transition', 'flip-page-transition', 'slide-wipe', 'whip-pan', 'camera-shake',
+  'card-flip-transition', 'rve-blinds-transition', 'rve-clock-wipe', 'rve-film-burn', 'rve-iris-transition',
+  'rve-letterbox-reveal', 'rve-push-transition', 'rve-zoom-through', 'rve-card-flip', 'rve-cross-dissolve',
 ];
 
-// Every fourth reel closes on a full-frame scene instead of the branded end card.
-const OUTROS = ['scene-fireworks-burst', 'scene-logo-intro', 'scene-rve-quote-card', 'scene-neon-sign', 'scene-shatter-reveal', 'scene-rve-cinematic-title', 'scene-gradient-text-sweep', 'scene-kinetic-text'];
+const LOGO_DESIGNS = [
+  'logo-reveal', 'logo-mask-wipe', 'brito-logo-intro', 'rve-logo-fade-reveal', 'rve-logo-glitch-reveal',
+  'rve-logo-scale-rotate', 'rve-logo-spin-reveal', 'rve-logo-typewriter', 'logo-bounce-drop', 'logo-split-reveal',
+  'logo-blur-reveal',
+];
 
-// Title scenes that truncate a long business name or headline: such reels take the next opening scene instead.
-const NAME_LIMIT: Record<string, number> = { 'scene-neon-sign': 13, 'scene-shatter-reveal': 20 };
-const HEADLINE_LIMIT: Record<string, number> = { 'scene-gradient-text-sweep': 27 };
-const fits = (s: string, name: string, headline: string) =>
-  (!NAME_LIMIT[s] || name.length <= NAME_LIMIT[s]) && (!HEADLINE_LIMIT[s] || headline.length <= HEADLINE_LIMIT[s]);
-const pickIntro = (i: number, name: string, headline: string) => {
-  for (let k = 0; k < INTROS.length; k++) {
-    const s = INTROS[(i + k) % INTROS.length];
-    if (fits(s, name, headline)) return s;
-  }
-  return INTROS[i % INTROS.length];
-};
+const LOWER_THIRDS = ['lower-third', 'rve-lower-third', 'brito-lower-thirds', 'rvt-slide-in-bar'];
 
-// A closing scene never repeats the reel's opening scene.
-const pickOutro = (i: number) => {
-  const base = Math.floor(i / 4);
-  const intro = pickIntro(i, businesses[i].name, businesses[i].headline);
-  for (let k = 0; k < OUTROS.length; k++) {
-    const o = OUTROS[(base + k) % OUTROS.length];
-    if (o !== intro) return o;
-  }
-  return OUTROS[0];
-};
+const HEADLINE_DESIGNS = [
+  'animated-headline', 'brush-stroke-reveal', 'text-mask-reveal', 'kinetic-word-stack', 'gradient-text-sweep',
+  'scramble-text', 'wave-text', 'rve-bounce-text', 'rve-text-highlight', 'rve-typewriter-subtitle', 'rve-slide-text',
+  'rve-animated-text', 'chapter-title', 'rve-title-split', 'glitch-text', 'brito-kinetic-text',
+];
+
+const PROMO_DESIGNS = [
+  'promo-cta', 'rve-notification-pop', 'rve-subscribe-reminder', 'rve-countdown-timer', 'rve-stat-counter',
+  'rve-animated-list',
+];
+
+const EFFECTS = [
+  'visual-effect', 'starfield-warp', 'rve-gradient-shift', 'rve-noise-grain', 'rve-vignette-pulse', 'loop-grid-wave',
+  'rve-liquid-wave', 'rve-sound-wave', 'rve-grid-pulse', 'rve-circular-progress',
+];
 
 const LOOKS = ['warm', 'cinematic', 'vivid', 'cool', 'vintage', 'bw'];
 
@@ -63,12 +64,26 @@ const CAPTIONS = [
   'capite-nordic-clean', 'capite-neon-cyber', 'capite-retro-glitch', 'capite-minimal', 'capite-bounce', 'capite-urban-rebel',
 ];
 
+// Designs that truncate long text: such reels take the next design in the family.
+const NAME_LIMIT: Record<string, number> = { 'scene-neon-sign': 13, 'scene-shatter-reveal': 20, 'logo-bounce-drop': 22, 'logo-blur-reveal': 22, 'logo-split-reveal': 22 };
+const HEADLINE_LIMIT: Record<string, number> = {
+  'scene-gradient-text-sweep': 27, 'glitch-text': 18, 'brush-stroke-reveal': 21, 'rve-slide-text': 28, 'rve-typewriter-subtitle': 30, 'rve-popping-text': 16, 'rve-floating-bubble-text': 16,
+  'rve-pulsing-text': 18, 'gradient-text-sweep': 30,
+};
+const fits = (id: string, b: Business) =>
+  (!NAME_LIMIT[id] || b.name.length <= NAME_LIMIT[id]) && (!HEADLINE_LIMIT[id] || b.headline.length <= HEADLINE_LIMIT[id]);
+const pick = (list: string[], i: number, b: Business) => {
+  for (let k = 0; k < list.length; k++) {
+    const id = list[(i + k) % list.length];
+    if (fits(id, b)) return id;
+  }
+  return list[i % list.length];
+};
+
 export const LABELS: Record<string, string> = {
   'rounded-floating-card': 'Floating card photo', 'product-spotlight': 'Product spotlight', 'cinematic-reveal': 'Cinematic photo reveal',
   'multi-image-collage': 'Photo collage', polaroid: 'Polaroid photo', 'circular-portrait': 'Circular portrait',
   'split-screen': 'Split-screen photo', 'soft-masked': 'Soft-masked photo',
-  'business-introduction': 'Business intro layout', 'product-showcase': 'Product showcase layout',
-  'service-promotion': 'Service promo layout', 'special-offer': 'Special offer layout', 'branded-ending': 'Branded ending layout',
   warm: 'Warm look', cinematic: 'Cinematic look', vivid: 'Vivid look', cool: 'Cool look', vintage: 'Vintage look', bw: 'Black & white look',
 };
 
@@ -77,14 +92,16 @@ export function reelSpecs(): (ReelSpec & { source: string })[] {
     id: b.id,
     source: b.source,
     video: b.video,
-    layout: b.layout as PreviewLayoutId,
     imagePreset: IMAGE_PRESETS[i % IMAGE_PRESETS.length],
-    overlayDesign: OVERLAYS[i % OVERLAYS.length],
-    introScene: pickIntro(i, b.name, b.headline),
-    outroScene: i % 4 === 3 ? pickOutro(i) : undefined,
+    intro: i % 2 === 0 ? pick(TITLE_SCENES, i / 2, b) : pick(PHOTO_SCENES, (i - 1) / 2, b),
+    transition: pick(TRANSITIONS, i, b),
+    logoDesign: pick(LOGO_DESIGNS, i, b),
+    lowerThird: LOWER_THIRDS[i % LOWER_THIRDS.length],
+    headlineDesign: pick(HEADLINE_DESIGNS, i, b),
+    promoDesign: PROMO_DESIGNS[i % PROMO_DESIGNS.length],
+    effect: EFFECTS[i % EFFECTS.length],
     look: LOOKS[i % LOOKS.length],
     captionPreset: CAPTIONS[i % CAPTIONS.length],
-    captionScript: `${b.headline}. ${b.offer} at ${b.name}.`,
     colors: b.colors as [string, string],
     brand: {
       businessName: b.name,
