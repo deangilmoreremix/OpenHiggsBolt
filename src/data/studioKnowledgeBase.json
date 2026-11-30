@@ -9647,7 +9647,14 @@
         "'Prompt Details' window with full prompt, author, engagement, recommended model, categories and a 'Copy' button",
         "Link back to the original post ('Open Source', 'View on X', 'Open on X')",
         "'Open in Studio' / 'Create This Style' to send a prompt to Image Studio, Thumbnail Studio, AI Influencer Studio, Marketing Studio, Video Studio or Cinema Studio",
-        "'View details' demo page and 'Personalize This Demo' on each card"
+        "'View details' demo page and 'Personalize This Demo' on each card",
+        "Header shows the total number of prompts (for example '120 prompts') next to the Feed, Video Prompts and Academy buttons",
+        "List layout rows show a thumbnail, title, the first 80 characters of the prompt, @author, date and engagement counts (likes, reposts, replies) with a 'Viral' flag at 50 or more likes",
+        "'Video Prompt' window for video items with the prompt, source language, and Open in Studio, View Details, Open Video and Copy Prompt buttons",
+        "Copy buttons confirm with 'Copied!' for two seconds",
+        "'Clear all filters' button when nothing matches, and a Retry button when a list fails to load",
+        "Result lists end with '— End of feed —' or '— End of video prompts —'; the highlighted card shows which prompt is open",
+        "'Curated by' credit with a link to the source record in the Prompt Details window"
       ],
       "howToUse": "Open /studio/go-ai-viral, browse or search the Feed, click 'View Prompt' on a card, then use 'Copy Prompt' or 'Open in Studio'.",
       "howToSteps": [
@@ -9778,7 +9785,9 @@
         "Send a prompt to another studio",
         "Demo page via 'View details'",
         "'Personalize This Demo'",
-        "Infinite scroll"
+        "Infinite scroll",
+        "Video Prompt window (Open in Studio, View Details, Open Video, Copy Prompt)",
+        "'Viral' flag in the list layout"
       ],
       "advancedFeatureExplanations": [
         {
@@ -9821,6 +9830,20 @@
           "whyToUse": "Send the prompt to a studio.",
           "inputRequired": "A record",
           "restrictions": "Target list depends on whether the prompt is an image or a video."
+        },
+        {
+          "feature": "Video Prompt window",
+          "explanation": "Clicking a card in Video Prompts opens a 'Video Prompt' window with the video, the prompt and the source language. Buttons: Open in Studio (asks which video studio), View Details (the item's demo page), Open Video (the video file) and Copy Prompt.",
+          "whyToUse": "Reuse a video prompt or watch the original clip.",
+          "inputRequired": "Click a card",
+          "restrictions": "Close with the close button"
+        },
+        {
+          "feature": "List layout rows",
+          "explanation": "The List view under 'View' shows one row per prompt with a thumbnail, title, the first 80 characters of the prompt, @author, date and engagement counts; items with 50 or more likes carry a 'Viral' flag.",
+          "whyToUse": "Scan many prompts quickly.",
+          "inputRequired": "None",
+          "restrictions": "Counts above 999 are shown as 1.2k style numbers"
         }
       ],
       "outputs": [
