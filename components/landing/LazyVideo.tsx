@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { useReducedMotion } from './useReducedMotion';
 
 /* ── Global playback limiter ────────────────────────────────────────────────
@@ -50,6 +50,9 @@ export type LazyVideoProps = {
   objectFit?: 'cover' | 'contain';
   /** Tap/click toggles playback (used on mobile cards). */
   toggleOnClick?: boolean;
+  /** With toggleOnClick: also make the video a focusable play/pause button (Enter or Space).
+   *  Leave off when the video sits inside another clickable element. */
+  keyboardToggle?: boolean;
 };
 
 export default function LazyVideo({
@@ -64,6 +67,7 @@ export default function LazyVideo({
   preload = 'none',
   objectFit = 'cover',
   toggleOnClick = false,
+  keyboardToggle = false,
 }: LazyVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const activeRef = useRef(false);
@@ -139,7 +143,7 @@ export default function LazyVideo({
     }
   }, [shouldPlay, src]);
 
-  const handleClick = useCallback((event: MouseEvent<HTMLDivElement>) => {
+  const handleClick = useCallback((event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>) => {
     if (!toggleOnClick) return;
     // The tap is for playback; keep it from reaching a clickable parent card.
     event.stopPropagation();
@@ -174,6 +178,19 @@ export default function LazyVideo({
       onMouseEnter={hoverPlay ? () => setHovered(true) : undefined}
       onMouseLeave={hoverPlay ? () => setHovered(false) : undefined}
       onClick={handleClick}
+      {...(toggleOnClick && keyboardToggle
+        ? {
+            role: 'button',
+            tabIndex: 0,
+            'aria-pressed': pinned,
+            'aria-label': `${pinned ? 'Pause' : 'Play'}: ${label}`,
+            onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              handleClick(event);
+            },
+          }
+        : {})}
     >
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <video

@@ -17,6 +17,7 @@ function ReelCard({ reel }: { reel: Reel }) {
         className="aspect-video w-full"
         hoverPlay
         toggleOnClick
+        keyboardToggle
       />
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-baseline justify-between gap-3">
@@ -51,9 +52,9 @@ export default function PersonalizedReelsGallery() {
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Personalized for every business</p>
           <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">One demo. Every business made the star.</h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/60">
-            Each clip starts as a demo from this page. SmartVideo GO then rebuilds it around one business — their logo,
+            Each clip starts as a demo from our template library. SmartVideo GO then rebuilds it around one business — their logo,
             photos, colours, offer and contact details — with animated designs, opening and closing scenes, colour looks
-            and captions. Slide to compare, then watch the full personalized video.
+            and captions. Watch the comparison, then the full personalized video.
           </p>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-white/40">
             Behind the scenes: website discovery finds a business&apos;s logo, photos and colours, the AI image editor cleans

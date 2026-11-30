@@ -1,11 +1,13 @@
 # Draws each sample business a monogram logo (public/biz/logos/<id>.png) from its name and colours.
 # Run from video/personalized-gallery: python3 scripts/draw-logos.py
+# Needs Pillow and Inter ExtraBold (https://rsms.me/inter/); set LOGO_FONT to the .otf/.ttf path if it is not at the default.
 import json,os
 from PIL import Image, ImageDraw, ImageFont
 B=json.load(open('src/businesses.json')); os.makedirs('public/biz/logos',exist_ok=True)
 missing=[i for b in B for i in b['images'] if not os.path.exists(f'public/biz/{i}.jpg')]
 print('missing images:',missing)
-F='/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
+F=os.environ.get('LOGO_FONT','/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf')
+if not os.path.exists(F): raise SystemExit(f'Font not found: {F}. Install Inter or set LOGO_FONT.')
 def hexrgb(h): h=h.lstrip('#'); return tuple(int(h[i:i+2],16) for i in (0,2,4))
 shapes=['circle','rounded','hex','shield']
 for n,b in enumerate(B):
