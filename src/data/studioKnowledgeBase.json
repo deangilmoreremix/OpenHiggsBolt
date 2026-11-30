@@ -11779,7 +11779,16 @@
         "'Learn How to Launch This App' opens the app's workshop in the Reseller Academy",
         "Two package cards: 'DIY App Builder' and 'Apps + Training', with Stripe Checkout links",
         "'Upgrade to Apps + Training for $400' button",
-        "'Reseller Setup Walkthrough' link to /academy/reseller/launch"
+        "'Reseller Setup Walkthrough' link to /academy/reseller/launch",
+        "Header with the 'SMARTVIDEO AI APPS RESELLER PROGRAM' badge and an 'Open the Reseller Deployment Center' button",
+        "Search box (waits 0.3 seconds after typing) that matches app name, description and category, with an 'All' chip plus one chip per category and a 'Showing N of 38 applications' counter; 'No apps found matching your criteria.' when nothing matches",
+        "App cards show a preview picture (a spinner while it loads and the app's first letter if it cannot load), name, category and a two-line description; clicking the picture opens the live demo when the app has one",
+        "'GitHub' link in each card's footer, greyed out when the app has no published repository",
+        "Package cards list four included items each; 'Apps + Training' carries a 'Most complete' badge; the price, 'one-time' label and a note that checkout opens in a new tab and purchases are verified server-side are shown on each card",
+        "Upgrade button feedback: 'Redirecting to secure checkout…' while it starts, then a plain message if the checkout is not configured yet, you already own Apps + Training, the account owns no DIY App Builder package, or a retryable error occurs",
+        "'How It Works' section with three steps (Choose Your App, Customize & Build, Launch Your Business)",
+        "Optional collaboration apps (Teamchat, Calendar, Contacts, Meetings, Email, Signatures) with a 'Collaboration' category, shown only when a Collab Suite address is configured; they carry only the 'Try Live Demo' link",
+        "Page text switches between English and Chinese with the app language"
       ],
       "howToUse": "Open /studio/apps, search or filter for an app, then use the buttons on its card: 'Try Live Demo', 'Deployment Guide', 'Source Code', 'Deploy on Vercel' or 'Learn How to Launch This App'. Use 'Reseller Setup Walkthrough' for the full guided course.",
       "howToSteps": [
@@ -11861,7 +11870,9 @@
         "Per-app deployment guide deep link",
         "Vercel import for deployable apps",
         "Per-app launch workshop",
-        "Upgrade path from DIY App Builder to Apps + Training"
+        "Upgrade path from DIY App Builder to Apps + Training",
+        "Collaboration apps entries",
+        "Chinese interface text"
       ],
       "advancedFeatureExplanations": [
         {
@@ -11887,6 +11898,18 @@
           "explanation": "Starts a secure checkout for the $400 difference when you own the DIY App Builder package.",
           "useCase": "Adding the training later.",
           "restrictions": "Only for owners of the DIY App Builder package; other accounts see an explanatory message."
+        },
+        {
+          "feature": "Collaboration apps entries",
+          "explanation": "When a Collab Suite address is configured, six extra link-only cards (Teamchat, Calendar, Contacts, Meetings, Email, Signatures) appear under a 'Collaboration' category.",
+          "useCase": "Opening the companion collaboration tools from the same gallery.",
+          "restrictions": "They offer only 'Try Live Demo'; no guide, source, Vercel or workshop buttons."
+        },
+        {
+          "feature": "Chinese interface text",
+          "explanation": "All headings, card buttons and messages have an English and a Chinese version that follow the app language.",
+          "useCase": "Showing the gallery to Chinese-speaking customers.",
+          "restrictions": "App names and descriptions stay in English."
         }
       ],
       "featureExplanations": [
@@ -11931,6 +11954,27 @@
           "whyToUse": "Choose self-guided or guided.",
           "inputRequired": "None",
           "restrictions": "The buttons open Stripe Checkout in a new tab."
+        },
+        {
+          "feature": "Search and category filter",
+          "explanation": "The search box filters cards 0.3 seconds after you stop typing by name, description and category; the category chips narrow the list further; a counter shows how many of the 38 apps are visible.",
+          "whyToUse": "Find the right app quickly.",
+          "inputRequired": "None",
+          "restrictions": "Shows 'No apps found matching your criteria.' when nothing matches."
+        },
+        {
+          "feature": "Hero and How It Works",
+          "explanation": "A header with the reseller program badge and an 'Open the Reseller Deployment Center' link, and a three-step 'How It Works' section.",
+          "whyToUse": "Understand the reseller path before choosing a package.",
+          "inputRequired": "None",
+          "restrictions": "The Deployment Center link opens in the same tab."
+        },
+        {
+          "feature": "Upgrade feedback",
+          "explanation": "The upgrade button shows progress and plain-language results: redirecting, checkout not configured, already on Apps + Training, not eligible (needs the DIY App Builder package) or a retryable error.",
+          "whyToUse": "Know why an upgrade did not start.",
+          "inputRequired": "Sign-in with the account that bought the package",
+          "restrictions": "Disabled while the request is running or when checkout is not configured."
         }
       ],
       "outputs": [
@@ -14105,7 +14149,20 @@
         "Dashboard for campaigns, mailboxes, warmup and the inbox",
         "Built-in Help site, one click away",
         "Runs on recorded demo data; nothing is sent",
-        "Help links inside the dashboard open the Help tab"
+        "Help links inside the dashboard open the Help tab",
+        "Inbox (unified inbox) at the top of the left menu, with an unread count, for replies across all connected mailboxes",
+        "Email menu: Accounts (connected mailboxes and their warmup), Campaigns, Contacts, Lead finder, Forms, Analytics, Reports, Deliverability and Placement tests",
+        "CRM menu: Pipelines, Deals, Tasks and Meetings",
+        "Resources menu: Templates, Integrations, Automations, API Keys and Audit log (the audit log is shown only to roles that can manage the workspace)",
+        "Campaign pages with separate tabs for steps, leads, schedule and preferences, and Contacts pages for the contact list, Segments, Labels and Suppressions",
+        "Placement tests, including a batch view, that show where a test copy landed at the seed inboxes",
+        "Integrations pages for HubSpot, Pipedrive, Salesforce, Apollo and Clay, plus webhooks, OAuth apps and MCP connections in Settings",
+        "Settings with Account (Profile, Notifications, Security), Workspace (Members, Teams, Roles & access, Workspace, Sending, Website tracking, Branding, Inbox tagging, AI skills, Billing, Limits), Developers (Mailbox sign-in, OAuth apps, Webhooks, Connections) and Advanced (Warmbly Cloud, Migrate from another tool, Data, Danger zone) sections",
+        "Header tools: breadcrumb, Search with the Ctrl or Cmd+K command palette, notification bell, 'Ask Remie' AI assistant (Ctrl or Cmd+I), plan and balance indicators, and live indicators for teammates, connection and outgoing mail",
+        "Advisor badges in the left menu that count open recommendations for the page where the fix lives",
+        "Collapsible left menu that shrinks to an icon rail with name tooltips, and rows that are locked (with a plan label or an access message) when the plan or role does not allow them",
+        "Agency pages (Home, Inbox, Clients, Mailboxes, Staff, Usage, Billing, Branding, API keys, Migrate) for workspaces that run outreach for several clients",
+        "In the recorded demo, creating, editing, deleting, starting and pausing items works but is kept only in the open page and is not sent anywhere"
       ],
       "howToUse": "Open /studio/smartwarmupai, explore the Dashboard, and switch to Help for guides.",
       "howToSteps": [
@@ -14136,7 +14193,8 @@
       ],
       "limitations": [
         "Runs on recorded demo data until a real backend is configured.",
-        "The dashboard and Help are built at deploy time; if they are not built the tab says so."
+        "The dashboard and Help are built at deploy time; if they are not built the tab says so.",
+        "Which menu rows are locked or hidden depends on the plan and role of the demo workspace and could not be confirmed from the code alone; the Agency pages appear only for agency workspaces."
       ],
       "troubleshooting": [
         "If the tab says the dashboard has not been built, run pnpm run build:smartwarmupai and reload."
@@ -14184,13 +14242,43 @@
       "modelCapabilities": "",
       "modelExplanations": "SmartWarmupAI does not use an AI model in this studio.",
       "advancedFeatures": [
-        "Dashboard / Help switch"
+        "Dashboard / Help switch",
+        "Command palette search",
+        "Remie AI assistant",
+        "Advisor recommendations",
+        "Settings sections",
+        "Agency pages"
       ],
       "advancedFeatureExplanations": [
         {
           "feature": "Dashboard / Help switch",
           "explanation": "Moves between the dashboard and the Help site without leaving the studio.",
           "whyToUse": "Look something up and go straight back."
+        },
+        {
+          "feature": "Command palette search",
+          "explanation": "The Search button in the header (Ctrl or Cmd+K) opens a search and command palette.",
+          "whyToUse": "Jump to a page or record quickly."
+        },
+        {
+          "feature": "Remie AI assistant",
+          "explanation": "The 'Ask Remie' button opens an AI assistant panel (Ctrl or Cmd+I).",
+          "whyToUse": "Ask questions about your data or have routine edits done with your approval."
+        },
+        {
+          "feature": "Advisor recommendations",
+          "explanation": "Watches sending and lists what to fix, with counts shown beside the relevant menu rows.",
+          "whyToUse": "Spot deliverability problems early."
+        },
+        {
+          "feature": "Settings sections",
+          "explanation": "Profile, Notifications, Security, Members, Teams, Roles & access, Workspace, Sending, Website tracking, Branding, Inbox tagging, AI skills, Billing, Limits, Mailbox sign-in, OAuth apps, Webhooks, Connections, Warmbly Cloud, Migrate from another tool, Data and Danger zone.",
+          "whyToUse": "Control the workspace, team and integrations."
+        },
+        {
+          "feature": "Agency pages",
+          "explanation": "Run outreach for many clients from one account: Clients, Mailboxes, Staff, Usage, Billing, Branding, API keys and Migrate pages.",
+          "whyToUse": "Agencies managing client workspaces."
         }
       ],
       "featureExplanations": [
@@ -14198,6 +14286,31 @@
           "feature": "Demo data",
           "explanation": "Every request is answered from recorded data, so nothing is sent.",
           "whyToUse": "Explore safely."
+        },
+        {
+          "feature": "Accounts, warmup and deliverability",
+          "explanation": "Accounts lists the connected sender mailboxes with their warmup status; Deliverability shows bounce, complaint and spam-placement health; Placement tests show where a test email landed.",
+          "whyToUse": "Check that mailboxes are healthy before sending."
+        },
+        {
+          "feature": "Campaigns and contacts",
+          "explanation": "Campaigns hold the steps (sequences with follow-ups and variants), leads, schedule and preferences; Contacts, Segments, Labels and Suppressions manage who can be emailed.",
+          "whyToUse": "Plan and manage outreach safely."
+        },
+        {
+          "feature": "Inbox",
+          "explanation": "A unified inbox across all connected mailboxes, with labels and threads.",
+          "whyToUse": "Read and answer replies in one place."
+        },
+        {
+          "feature": "Remie and Advisor",
+          "explanation": "Ask Remie in the header is the AI assistant that can search data and edit records; the Advisor flags what to fix and badges the page where the fix lives.",
+          "whyToUse": "Get help and recommendations without leaving the dashboard."
+        },
+        {
+          "feature": "CRM, templates and automations",
+          "explanation": "Pipelines, Deals, Tasks and Meetings track opportunities; Templates store reusable emails; Automations are a visual flow builder with triggers and actions; Integrations and API Keys connect other tools.",
+          "whyToUse": "Connect outreach to the rest of your sales work."
         }
       ],
       "outputDetails": [
