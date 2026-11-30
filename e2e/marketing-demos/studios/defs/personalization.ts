@@ -44,7 +44,7 @@ async function setup(page: Page) {
   await page.route('**/api/personalization/discover-assets', (r) =>
     json(r, {
       status: 'complete', providerUsed: 'demo',
-      discoveredAssets: [asset(0, 'logo', 'logo'), asset(0, 'product', 'products'), asset(0, 'person', 'person')].map((a, i) => ({ ...a, id: `asset-${i}` })),
+      discoveredAssets: [asset(0, 'logo', 'logo'), asset(0, 'product', 'products'), asset(1, 'person', 'person')].map((a, i) => ({ ...a, id: `asset-${i}` })),
     }),
   );
   // Prompt personalization goes through the OpenAI proxy.
@@ -58,7 +58,11 @@ const def: DemoStudio = {
   route: '/studio/lipsync',
   label: 'Personalization',
   result: 'video',
-  files: { video: ['public/media/promptfeed/videos/1521_luxury-diamond-ring-commercial-storyboard.mp4'] },
+  files: {
+    video: ['public/media/promptfeed/videos/1521_luxury-diamond-ring-commercial-storyboard.mp4'],
+    // 0 = the ring box (logo and product), 1 = the business owner (person)
+    image: [`${P}/1521_luxury-diamond-ring-commercial-storyboard.jpg`, 'public/academy/05-ai-avatars-and-influencers/templates/examples/avatar-brand-sponsor.jpg'],
+  },
   gated: true,
   setup,
   steps: [
@@ -75,9 +79,17 @@ const def: DemoStudio = {
     { do: 'click', target: { role: 'button', name: /^continue/i }, pause: 2500 },
     { do: 'shot', name: '08-step3' },
     { do: 'click', target: { role: 'button', name: /^continue/i }, pause: 3500 },
+    // Step 4: flip from the original video to the personalized preview and play it.
+    { do: 'click', target: { role: 'button', name: /^before$/i }, pause: 1500 },
+    { do: 'click', target: { selector: 'button[aria-label="Play preview"]' }, pause: 1500 },
+    { do: 'wait', ms: 3500 },
+    { do: 'shot', name: '09-branded' },
+    { do: 'click', target: { role: 'button', name: /service promotion/i }, pause: 1500 },
+    { do: 'click', target: { selector: 'button[aria-label="Play preview"]' }, pause: 1500 },
+    { do: 'wait', ms: 3500 },
   ],
   done: null,
-  expectVisible: [/quick adjustments/i],
+  expectVisible: [/lumière jewelry/i],
   holdMs: 3000,
 };
 export default def;

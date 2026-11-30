@@ -106,11 +106,11 @@ const BASE_STUDIOS: DemoStudio[] = [
   },
   {
     id: 'lipsync', route: '/studio/lipsync', label: 'Lip Sync', result: 'video',
-    files: { video: [`${A}/05-ai-avatars-and-influencers/templates/examples/emma-clip.mp4`] },
+    files: { image: [`${DM}/lipsync-portrait.jpg`], video: [`${DM}/lipsync-result.mp4`] },
     steps: [
-      { do: 'upload', input: 0, file: `${A}/05-ai-avatars-and-influencers/templates/examples/emma-master.jpg` },
-      { do: 'upload', input: 1, file: `${DM}/emma-speech.mp3` },
-      { do: 'type', target: { selector: 'textarea' }, text: 'Warm, friendly and natural, like talking to a friend over coffee' },
+      { do: 'upload', input: 0, file: `${DM}/lipsync-portrait.jpg` },
+      { do: 'upload', input: 1, file: `${DM}/lipsync-speech.mp3` },
+      { do: 'type', target: { selector: 'textarea' }, text: 'Casual, upbeat and conversational, like a quick selfie video' },
       { do: 'click', target: { role: 'button', name: /sync lip/i } },
     ],
   },

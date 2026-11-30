@@ -30,7 +30,7 @@ Landing page `/`, between the studio showcase and the live studio. The top nav h
 - `src/data/studioDemoDurations.json`, written by that same script, for the length badges.
 - The tour: `public/demos/tour.mp4` and `tour.jpg`, plus `src/data/studioTour.json` (length and chapter start times). Rebuild with `node scripts/build-tour.mjs`, render the `tour` composition, then `node scripts/publish-demos.mjs --tour` in `video/studio-demos`.
 - The copy lives in `src/data/studioDemos.ts`; add or reword an entry there and add its video to `public/demos`.
-- Walkthroughs use sample prompts and placeholder results, and the section says so. Smartvid Downloader is left out because its walkthrough used a stand-in page, and the landing page tour is left out because it is this page.
+- Walkthroughs use sample prompts, sample names and data and placeholder results, and the section says so. The agent, workflow, recipe-result, brand and prompt-library content shown in the recordings is mock data chosen for the demo, not the product's real templates. Smartvid Downloader is left out because its walkthrough used a stand-in page, and the landing page tour is left out because it is this page.
 
 ## How to test
 - `npx vitest run components/landing/__tests__/StudioDemosSection.test.tsx tests/studio-demos.vitest.test.ts`

@@ -1,11 +1,14 @@
 // Gathers Playwright capture output into public/studios/<id>/ for the promos.
-//   node scripts/collect-captures.mjs [captureDir ...]   (default: ../../playwright/marketing-artifacts/studio-demos)
+//   node scripts/collect-captures.mjs [--merge] [captureDir ...]   (default: ../../playwright/marketing-artifacts/studio-demos)
 // Later dirs win, so pass a re-run folder after the main one to override a single studio.
 import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const dirs = process.argv.slice(2).length ? process.argv.slice(2) : [path.resolve(root, '../../playwright/marketing-artifacts/studio-demos')];
+const argv = process.argv.slice(2);
+const merge = argv.includes('--merge'); // keep studios already in src/studios.json that are not in these dirs
+const dirArgs = argv.filter((a) => !a.startsWith('--'));
+const dirs = dirArgs.length ? dirArgs : [path.resolve(root, '../../playwright/marketing-artifacts/studio-demos')];
 // The Playwright video clock starts slightly before the runner's trace clock.
 const CLOCK_OFFSET = 0.05; // measured: click at 21.98 on the trace == ~22.0 on the video
 
@@ -143,5 +146,10 @@ for (const [id, { sub, meta }] of [...found].sort()) {
   fs.writeFileSync(path.join(out, 'meta.json'), JSON.stringify(out_meta, null, 2));
   ids.push(id);
 }
-fs.writeFileSync(path.join(root, 'src/studios.json'), JSON.stringify(ids, null, 2) + '\n');
+const listFile = path.join(root, 'src/studios.json');
+if (merge && fs.existsSync(listFile)) {
+  const prev = JSON.parse(fs.readFileSync(listFile, 'utf8'));
+  ids.splice(0, ids.length, ...prev, ...ids.filter((i) => !prev.includes(i)));
+}
+fs.writeFileSync(listFile, JSON.stringify(ids, null, 2) + '\n');
 console.log(`collected ${ids.length}: ${ids.join(', ')}`);

@@ -24,8 +24,13 @@ make('kaiju-720.mp4', (d) => ff('-i', pub('media/promptfeed/videos/3185_colossal
 // edit (Image Upscale): a deliberately low-resolution copy of the perfume photo goes in; the original comes out.
 make('perfume-lowres.jpg', (d) => ff('-i', pub('academy/07-ai-product-photography/templates/examples/perfume-bottle-studio.jpg'), '-vf', 'scale=344:-1,scale=1376:-1:flags=bicubic,noise=alls=10:allf=t', '-q:v', '5', d));
 
-// lipsync: the speech track of the avatar clip that matches the portrait (emma-master.jpg -> emma-clip.mp4).
-make('emma-speech.mp3', (d) => ff('-i', pub('academy/05-ai-avatars-and-influencers/templates/examples/emma-clip.mp4'), '-vn', '-c:a', 'libmp3lame', '-b:a', '128k', d));
+// lipsync: a real talking-head clip (scripted dialogue, speech verified by transcription). The portrait is one of its
+// frames, the speech track its first 4 s, and the "result" its first 6 s; the crop drops the corner mark.
+const TALK = pub('media/minimax-h3/videos/blackberry-vanilla-soda-ugc-vlog.webm');
+const CROP = 'crop=1152:648:64:0,scale=1280:720';
+make('lipsync-speech.mp3', (d) => ff('-t', '4.2', '-i', TALK, '-vn', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '128k', d));
+make('lipsync-portrait.jpg', (d) => ff('-ss', '0.6', '-i', TALK, '-frames:v', '1', '-vf', CROP, '-q:v', '3', d));
+make('lipsync-result.mp4', (d) => ff('-t', '6', '-i', TALK, '-vf', CROP, '-c:v', 'libx264', '-crf', '24', '-preset', 'medium', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', d));
 
 // clipping: three real clips cut from the long source video, so the results truly come from it.
 const LONG = pub('media/seedance-25/videos/video-3f856d6f703053cd.webm');
