@@ -8419,8 +8419,8 @@
       "shortDescription": "Turn a video into an editable, shareable landing page with a lead form, personal links and view analytics.",
       "fullDescription": "Video Pages builds a public landing page around one of your videos. You pick the video (from your library, an upload or a link) and a design, and the page opens in a visual editor where you click any text to change it, swap images, edit links and add, remove or reorder sections. Publishing gives you a link at /p/<page id> that anyone can open without signing in; viewers can play the video, press the call-to-action buttons and fill in the lead form, and you see views, plays, completions, button clicks and leads on the Analytics tab. Names, quotes and figures in the designs are sample content you replace before sharing.",
       "keyFeatures": [
-        "34 responsive landing page designs, each fully editable",
-        "Pick the video from your library, upload a file or paste an https link",
+        "77 responsive landing page designs, each fully editable, searchable and filterable by seven groups",
+        "Pick a video or a picture from your library (videos and images made in any studio), upload a file (mp4, webm, mov, png, jpg or webp) or paste an https link",
         "Visual editor: click text to edit, add, remove and reorder sections, change images and links",
         "Choose images from the image library inside the editor",
         "Publish to a public link and copy an embed code",
@@ -8429,18 +8429,34 @@
         "Analytics: views, plays, play rate, completions, button clicks, leads and likes",
         "Warns before publishing if sample names, quotes or numbers are still on the page",
         "Rewrite with AI: rewrite the whole page or one section on your own OpenAI key. Only the words change, you review every change first, and you can undo",
-        "MailerLite sync: send contacts with their personal link to your MailerLite account"
+        "MailerLite sync: send contacts with their personal link to your MailerLite account",
+        "Pages for pictures as well as videos: an image-only page shows the picture with no play button",
+        "Design picker with a search box, seven group chips, a live preview of each design and a 'My pages' button in its header",
+        "'Personalize for' panel: tick customers from the Personalization window (clients, 'Find your business') or saved Lead Finder leads, or 'Nobody (plain design)'; one customer writes their logo, colour, name and details into the page and can fill the video slot with their personalized image, several customers make one generic page with a personal link each",
+        "After saving: the page link, a draft or published note, up to four personal links, 'Copy all links (CSV)', 'Publish and copy link', 'Copy link', 'Open', 'Open in Video Pages' and 'Done'",
+        "My pages list of cards with title, design, Published or Draft chip, view count and link; a 'New page' button; also opened from the picker, from any studio's 'Landing page' button and from 'Create landing page' hand-offs",
+        "Editor header: editable page title, Draft or Published chip, 'Save' (enabled once something changed), 'Copy link', 'Embed', 'Open', 'Publish' / 'Unpublish' and 'Delete this page' with confirmation; a count of sections still using sample content stays visible while you edit",
+        "Page-wide settings: Look, accent, page background, text and card colours, heading and body fonts, thank-you message, what happens after a form is sent (message or redirect to an https page) and a greeting strip shown only on personal links",
+        "Section blocks you can add: menu bar, hero with video and form, logo or icon strip, heading and text, card grid, text with picture or photo banner, image, sign-up band, contact form band, List Builder and Lead Generator forms, bottom button bar and footer, plus cards for downloads, tables, big numbers, checklists, testimonials, steps, features, questions, a single number, a date picker and text with buttons",
+        "Video viewer options: start time, stop time, a frame used as the picture, a subtitles file (.vtt link), text on the video that can use name tokens, and a button that appears at a chosen second",
+        "Lead form options: Lead Generator, List Builder or Personalizer type, a full-screen gate with a Skip button, what happens after sending (message, thank-you button or redirect), privacy link, a pointer bubble at the form, Facebook, Google Analytics 4, TikTok and Tag Manager ids, button colour and corner radius, and the list of form boxes with types and required flags",
+        "Leads tab: counters (Leads, Lead Generator, List Builder, Personalizer, From personal links, Of viewers signed up), search, a table with a CSV download, and 'Where leads go' with up to three webhook addresses, a Save button and 'Test webhook'",
+        "Heat maps on the Analytics tab: Clicks drawn over the live page, Scroll depth, Video watched second by second and a Personal links table, filtered by device (all, desktop, tablet, mobile) and by 7, 30 or 90 days; a spot or second appears only after at least three different visitors reached it",
+        "Personal links tab: import a CSV of up to 1000 rows with a column-matching step, add one contact by hand, per-contact views, percent watched, clicks and lead status, 'Copy link', 'Preview', remove, and 'Export links (CSV)'",
+        "MailerLite sync details: connect with an API token (stored encrypted), pick a group, and send only contacts that have an email; each subscriber gets their personal link in a custom field called video page url, with a note when MailerLite rate limits",
+        "Editor preview as a real person: the editor previews name tokens with the page's first personal-link contact, or with a sample person when there is none",
+        "Public page extras: a title and picture for link previews, embed mode, name tokens read from the address (for example ?firstname=Ann), and tracking of views, plays, 25, 50 and 75 percent progress, completions, button clicks, likes and lead forms"
       ],
-      "howToUse": "Open /studio/video-pages, click New page, choose a video and a design, then edit the page, click Save and Publish to get your link.",
+      "howToUse": "Click the Video Pages button in the top bar (or the Landing page button on a studio's result), choose a video or picture and a design, edit the page, click Save as my page, then Publish to get your link. Saved pages are listed under My pages.",
       "howToSteps": [
-        "Open /studio/video-pages and click New page.",
-        "Choose the video: pick one from your library, upload a file or paste a permanent https link to a video.",
-        "Choose a design and click Create page.",
-        "Click any text on the page to edit it. Use the left panel to add, remove and reorder sections.",
-        "Replace the sample names, quotes and numbers with your own.",
-        "Click Save, then Publish, and copy the link or embed code.",
-        "Open the Analytics tab to see views, plays, button clicks and leads.",
-        "Open the Personal links tab, import a CSV of contacts, and send each person their own link.",
+        "Click Video Pages in the top bar. The 'Choose a landing page' window opens; its My pages button lists pages you already saved. (Opening /studio/video-pages takes you to Image Studio and opens My pages.)",
+        "Choose the video or picture: pick one from your library, click Choose a video or picture file to upload, or paste a permanent https link and click Use link.",
+        "Optionally tick one or more customers in Personalize for, or leave Nobody (plain design).",
+        "Search or filter the designs and click one to see the full page with your video in it.",
+        "Click any text on the page to edit it. Use the left panel to add, remove and reorder sections, and replace the sample names, quotes and numbers with your own.",
+        "Click Save as my page, then Publish and copy link (or Open in Video Pages to keep editing).",
+        "In My pages open the page: use Copy link, Embed or Open, and the Analytics tab to see views, plays, button clicks, leads and heat maps.",
+        "Open the Personal links tab, import a CSV of contacts (or add one), and send each person their own link.",
         "Optional: open Rewrite with AI above the editor to rewrite the words, or connect MailerLite on the Personal links tab to send your contacts."
       ],
       "gettingStarted": [
@@ -8478,7 +8494,10 @@
       "limitations": [
         "The video must be an https link that stays available.",
         "Uploads up to 100MB.",
-        "Sample content in the designs must be replaced by you."
+        "Sample content in the designs must be replaced by you.",
+        "Heat maps need at least three visitors per spot or second.",
+        "Subtitles files must be hosted on this site or its storage.",
+        "A CSV import takes up to 1000 rows."
       ],
       "troubleshooting": [
         "If the video will not play, check that its link opens in a browser tab.",
@@ -8518,14 +8537,14 @@
       "inputDetails": [
         {
           "name": "Video",
-          "description": "The video the page is built around: pick one from your library, upload a file (mp4, webm or mov, up to 100MB) or paste an https link.",
+          "description": "The video or picture the page is built around: pick one from your library, upload a file (mp4, webm or mov up to 100MB, or png, jpg or webp) or paste an https link.",
           "required": true,
           "whenToUse": "When you create a page",
           "restrictions": "It must be a permanent https link."
         },
         {
           "name": "Design",
-          "description": "One of the 34 landing page designs shown as cards on the New page screen.",
+          "description": "One of the 77 landing page designs shown as cards with a live preview on the picker screen.",
           "required": true,
           "whenToUse": "When you create a page",
           "restrictions": "You can restyle later in the editor."
@@ -8547,11 +8566,25 @@
         {
           "mode": "Analytics",
           "description": "Shows views, plays, play rate, completions, button clicks, leads, likes and the number of people reached by personal links."
+        },
+        {
+          "mode": "Personal links",
+          "description": "The editor tab for contacts: import a CSV or add a contact, copy each person's own link and see who opened it."
+        },
+        {
+          "mode": "Leads",
+          "description": "The editor tab that lists leads from the page's forms and where they are delivered."
         }
       ],
       "modelCapabilities": "",
       "modelExplanations": "Video Pages does not use an AI model to build pages. It uses the video and images you choose.",
-      "advancedFeatures": [],
+      "advancedFeatures": [
+        "Personalize for customers",
+        "Video viewer options",
+        "Lead form options",
+        "Heat maps",
+        "Rewrite with AI review and undo"
+      ],
       "advancedFeatureExplanations": [
         {
           "feature": "Personalisation tokens",
@@ -8566,12 +8599,47 @@
           "whyToUse": "Avoid sending a page with placeholder content.",
           "inputRequired": "None",
           "restrictions": "The warning is a prompt, not a block."
+        },
+        {
+          "feature": "Personalize for customers",
+          "explanation": "Fills a design with a chosen customer's logo, colour, name and details, and makes personal links for every ticked customer.",
+          "whyToUse": "One-to-one pages at scale.",
+          "inputRequired": "Customers from Personalization or Lead Finder",
+          "restrictions": "Brand fill needs exactly one customer."
+        },
+        {
+          "feature": "Video viewer options",
+          "explanation": "Start, stop, start frame, subtitles, text on the video and a timed button.",
+          "whyToUse": "Control what viewers see.",
+          "inputRequired": "A video",
+          "restrictions": "Subtitles must be hosted on this site or its storage."
+        },
+        {
+          "feature": "Lead form options",
+          "explanation": "Form type, full-screen gate with Skip, after-send action, privacy link, pointer and tracking ids.",
+          "whyToUse": "Tune how leads are collected.",
+          "inputRequired": "None",
+          "restrictions": "Tracking ids are only used on the public page."
+        },
+        {
+          "feature": "Heat maps",
+          "explanation": "Clicks, scroll depth, video watched and personal-link rows with device and date filters.",
+          "whyToUse": "Spot what works on the page.",
+          "inputRequired": "Published page",
+          "restrictions": "Needs at least three visitors per spot."
+        },
+        {
+          "feature": "Rewrite with AI review and undo",
+          "explanation": "Choose the whole page or one section, add an instruction of up to 300 characters, review each proposed change with checkboxes, Apply the chosen ones or Discard, and use 'Undo last rewrite'.",
+          "whyToUse": "Change the wording safely.",
+          "inputRequired": "Your OpenAI key (added in Settings)",
+          "restrictions": "Only words change; texts where the AI broke a token or marker are kept as they were."
         }
       ],
       "featureExplanations": [
         {
-          "feature": "34 landing page designs",
-          "explanation": "Each design is a real responsive page: a hero with your video and a form, proof sections, features, steps, questions and a footer, depending on the design.",
+          "feature": "77 landing page designs",
+          "explanation": "Each design is a real responsive page with a hero for your video and a form, proof sections, features, steps, questions and a footer, depending on the design. A search box and seven group chips (All, SaaS & outreach, Local business, Property & travel, Home services, Health, beauty & kids, Other) narrow the grid, and every card shows a small picture of the real page.",
           "whyToUse": "Start from a layout that already looks finished instead of a blank page.",
           "inputRequired": "A choice of design",
           "restrictions": "Names, quotes and figures in the designs are sample content you must replace."
@@ -8596,6 +8664,48 @@
           "whyToUse": "Share the page by link or put it on another site.",
           "inputRequired": "A saved page",
           "restrictions": "Unpublish to take it offline."
+        },
+        {
+          "feature": "Personalize for",
+          "explanation": "In the design picker, tick customers known to the Personalization window or saved Lead Finder leads. With one customer the design is filled with their brand and details, with several you get one page and a personal link for each.",
+          "whyToUse": "Make a page for a specific customer or a batch of customers without retyping their details.",
+          "inputRequired": "At least one customer in the Personalization window or Lead Finder (optional)",
+          "restrictions": "Brand and image filling work for exactly one customer; a plain design is always available."
+        },
+        {
+          "feature": "Video viewer options",
+          "explanation": "Start and stop times, a start frame, subtitles (.vtt), text on the video and a timed button on every design that has a video.",
+          "whyToUse": "Trim and decorate the video without editing the file.",
+          "inputRequired": "A video on the page",
+          "restrictions": "The subtitles file must be on the app's own address or its storage; other hosts are blocked by the security policy."
+        },
+        {
+          "feature": "Lead form options",
+          "explanation": "Choose the form type, show it full screen before the page with an optional Skip, decide what happens after sending, and add pixel ids and a privacy link.",
+          "whyToUse": "Turn the form into a list builder, a lead generator or a personalizer.",
+          "inputRequired": "None",
+          "restrictions": "Webhooks and delivery are set on the Leads tab."
+        },
+        {
+          "feature": "Leads tab",
+          "explanation": "Shows each lead with when, who, type and answers, matched to the personal link it came from, with search and CSV download.",
+          "whyToUse": "Follow up with the people who filled in the form.",
+          "inputRequired": "A published page",
+          "restrictions": "The Where leads go box offers webhooks (up to three); email and mailing-list delivery are not offered here."
+        },
+        {
+          "feature": "Heat maps",
+          "explanation": "Click, scroll, watch and per-person views of how visitors used the live page.",
+          "whyToUse": "See where people click, how far they scroll and where they stop watching.",
+          "inputRequired": "A published page with visits",
+          "restrictions": "Only visitors on the public page are sampled (not the editor or embeds); a spot or second needs at least three different visitors."
+        },
+        {
+          "feature": "My pages",
+          "explanation": "A list of your saved pages with their state and views; click one to edit it.",
+          "whyToUse": "Come back to a page, publish it or read its analytics.",
+          "inputRequired": "None",
+          "restrictions": "Shown in a window over the studio you are in."
         }
       ],
       "outputDetails": [
