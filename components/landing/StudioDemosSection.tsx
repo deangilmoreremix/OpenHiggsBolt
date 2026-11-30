@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import Reveal from './Reveal';
@@ -7,9 +7,117 @@ import { useReducedMotion } from './useReducedMotion';
 import {
   STUDIO_DEMOS,
   STUDIO_DEMO_CATEGORIES,
+  STUDIO_TOUR,
   formatDemoLength,
   type StudioDemo,
 } from '@/data/studioDemos';
+
+
+type Tour = typeof STUDIO_TOUR;
+
+/**
+ * The full tour: one video with a highlight of every studio, plus chapter buttons that jump straight
+ * to a category. The video loads nothing until play (preload="none"); a chapter button loads it,
+ * seeks and plays.
+ */
+function TourBlock({ tour }: { tour: Tour }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [active, setActive] = useState(0);
+
+  const chapterAt = useCallback(
+    (t: number) => {
+      let idx = 0;
+      tour.chapters.forEach((c, i) => {
+        if (t >= c.startSec - 0.25) idx = i;
+      });
+      return idx;
+    },
+    [tour.chapters],
+  );
+
+  const seek = useCallback((index: number) => {
+    const v = videoRef.current;
+    if (!v) return;
+    const start = tour.chapters[index].startSec;
+    const go = () => {
+      v.currentTime = start;
+      void v.play().catch(() => {});
+    };
+    setActive(index);
+    if (v.readyState >= 1) go();
+    else {
+      v.addEventListener('loadedmetadata', go, { once: true });
+      v.load();
+    }
+  }, [tour.chapters]);
+
+  const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+
+  return (
+    <Reveal className="mt-12">
+      <div className="landing-card grid gap-8 rounded-3xl p-5 md:p-7 lg:grid-cols-[1.35fr_1fr] lg:items-center">
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+          <video
+            ref={videoRef as RefObject<HTMLVideoElement>}
+            className="aspect-video w-full bg-black"
+            controls
+            playsInline
+            preload="none"
+            poster={tour.posterSrc}
+            aria-label="Full tour: every studio in one video"
+            onTimeUpdate={(e) => {
+              const idx = chapterAt(e.currentTarget.currentTime);
+              setActive((prev) => (prev === idx ? prev : idx));
+            }}
+          >
+            <source src={tour.videoSrc} type="video/mp4" />
+          </video>
+        </div>
+
+        <div>
+          <span className="glass-panel inline-block rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/90">
+            Full tour · {fmt(tour.seconds)}
+          </span>
+          <h3 className="mt-4 text-3xl font-black tracking-tight text-white">Every studio, in under three minutes.</h3>
+          <p className="mt-3 text-base leading-7 text-white/60">
+            A fast walk through all {tour.studios} studios: what each one does and the moment it delivers a result. Jump to a chapter,
+            or scroll down to watch a single studio in full.
+          </p>
+
+          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.3em] text-white/40">Chapters</p>
+          <ol className="mt-3">
+            {tour.chapters.map((chapter, i) => {
+              const isActive = i === active;
+              return (
+                <li key={chapter.title} className="border-b border-white/10 last:border-0">
+                  <button
+                    type="button"
+                    onClick={() => seek(i)}
+                    aria-current={isActive ? 'true' : undefined}
+                    className="group flex w-full items-center gap-3 py-3 text-left"
+                  >
+                    <span
+                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-black ${
+                        isActive ? 'bg-gradient-to-br from-cyan-400 to-purple-500 text-black' : 'bg-white/10 text-white/70 group-hover:bg-white/15'
+                      }`}
+                    >
+                      {i + 1}
+                    </span>
+                    <span className={`flex-1 text-sm font-semibold ${isActive ? 'text-white' : 'text-white/75 group-hover:text-white'}`}>
+                      {chapter.title}
+                      <span className="ml-2 font-normal text-white/40">{chapter.count} studios</span>
+                    </span>
+                    <span className="text-xs tabular-nums text-white/40">{fmt(chapter.startSec)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </div>
+    </Reveal>
+  );
+}
 
 const ALL = 'All';
 
@@ -24,9 +132,12 @@ const ALL = 'All';
 export default function StudioDemosSection({
   demos = STUDIO_DEMOS,
   sectionId = 'studio-demos',
+  tour = STUDIO_TOUR,
 }: {
   demos?: readonly StudioDemo[];
   sectionId?: string;
+  /** The combined tour video; pass null to hide it. */
+  tour?: Tour | null;
 }) {
   const reduced = useReducedMotion();
   const [category, setCategory] = useState<string>(ALL);
@@ -76,8 +187,17 @@ export default function StudioDemosSection({
           </p>
         </div>
 
+        {/* The whole platform in one video */}
+        {tour && <TourBlock tour={tour} />}
+
+        {/* One studio at a time */}
+        <div className="mx-auto mt-16 max-w-3xl text-center">
+          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">One studio at a time</p>
+          <h3 className="mt-3 text-2xl font-black tracking-tight md:text-3xl">Pick a studio to watch it in full.</h3>
+        </div>
+
         {/* Category filter */}
-        <div className="mt-10 flex flex-wrap justify-center gap-2" role="group" aria-label="Filter studio demos by category">
+        <div className="mt-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Filter studio demos by category">
           {categories.map(({ name, count }) => {
             const active = name === category;
             return (

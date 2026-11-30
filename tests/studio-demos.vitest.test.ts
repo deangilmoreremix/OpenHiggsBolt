@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { STUDIO_DEMOS, STUDIO_DEMO_CATEGORIES } from '../src/data/studioDemos'
+import { STUDIO_DEMOS, STUDIO_DEMO_CATEGORIES, STUDIO_TOUR } from '../src/data/studioDemos'
 
 const publicDir = path.resolve(__dirname, '../public')
 
@@ -26,5 +26,20 @@ describe('studio demos data', () => {
       expect(fs.existsSync(path.join(publicDir, d.posterSrc)), `missing ${d.posterSrc}`).toBe(true)
       expect(d.seconds, `no duration for ${d.id}`).toBeGreaterThan(10)
     }
+  })
+  it('has the tour video and poster on disk, with chapters in order inside its length', () => {
+    expect(fs.existsSync(path.join(publicDir, STUDIO_TOUR.videoSrc)), 'missing tour video').toBe(true)
+    expect(fs.existsSync(path.join(publicDir, STUDIO_TOUR.posterSrc)), 'missing tour poster').toBe(true)
+    expect(STUDIO_TOUR.seconds).toBeGreaterThan(60)
+    expect(STUDIO_TOUR.studios).toBe(STUDIO_DEMOS.length)
+    let last = -1
+    for (const c of STUDIO_TOUR.chapters) {
+      expect(c.startSec).toBeGreaterThan(last)
+      expect(c.startSec).toBeLessThan(STUDIO_TOUR.seconds)
+      expect(STUDIO_DEMO_CATEGORIES).toContain(c.title)
+      last = c.startSec
+    }
+    const counted = STUDIO_TOUR.chapters.reduce((n, c) => n + c.count, 0)
+    expect(counted).toBe(STUDIO_DEMOS.length)
   })
 })

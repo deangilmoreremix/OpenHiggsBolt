@@ -5,6 +5,7 @@
 // video/studio-demos (see docs/features/studio/studio-demo-videos.md); durations come from the generated
 // studioDemoDurations.json so they never drift from the files.
 import durations from './studioDemoDurations.json';
+import tourData from './studioTour.json';
 
 export const STUDIO_DEMO_CATEGORIES = ['Create', 'Edit & transform', 'Automate', 'Grow & publish'] as const;
 export type StudioDemoCategory = (typeof STUDIO_DEMO_CATEGORIES)[number];
@@ -237,3 +238,16 @@ export const formatDemoLength = (seconds: number): string => {
   const s = Math.round(seconds);
   return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `0:${String(s).padStart(2, '0')}`;
 };
+
+/**
+ * One video with every studio: a short highlight of each, in four chapters (one per category).
+ * Built by video/studio-demos (scripts/build-tour.mjs + the "tour" composition); chapter start times
+ * come from the generated studioTour.json so they always match the file.
+ */
+export const STUDIO_TOUR = {
+  videoSrc: '/demos/tour.mp4',
+  posterSrc: '/demos/tour.jpg',
+  seconds: tourData.seconds,
+  studios: tourData.studios,
+  chapters: tourData.chapters as readonly { title: string; count: number; startSec: number }[],
+} as const;

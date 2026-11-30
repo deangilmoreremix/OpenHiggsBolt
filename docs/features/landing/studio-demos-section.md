@@ -12,12 +12,15 @@ code:
   - components/landing/__tests__/StudioDemosSection.test.tsx
   - src/data/studioDemos.ts
   - src/data/studioDemoDurations.json
+  - src/data/studioTour.json
+  - video/studio-demos/src/Tour.tsx
+  - video/studio-demos/scripts/build-tour.mjs
   - tests/studio-demos.vitest.test.ts
   - video/studio-demos/scripts/publish-demos.mjs
 ---
 
 ## What it does
-A section on the landing page with a short screen-recorded walkthrough for each studio, plus a plain-language explanation of what the studio does and the three steps you take in it. Visitors filter by category (Create, Edit & transform, Automate, Grow & publish), pick any studio from the grid to load its video, and open that studio from a button next to the video.
+A section on the landing page that opens with a Full tour (one video of about 2.5 minutes with a highlight of every studio, split into four chapters), then offers a short screen-recorded walkthrough for each studio, plus a plain-language explanation of what the studio does and the three steps you take in it. Chapter buttons next to the tour jump straight to a category. Below it, visitors filter by category (Create, Edit & transform, Automate, Grow & publish), pick any studio from the grid to load its video, and open that studio from a button next to the video.
 
 ## Where in the app
 Landing page `/`, between the studio showcase and the live studio. The top nav has a "Demos" link that scrolls to it.
@@ -25,9 +28,10 @@ Landing page `/`, between the studio showcase and the live studio. The top nav h
 ## Depends on
 - Videos and posters in `public/demos/<id>.mp4` and `<id>.jpg` (720p H.264, produced from the promos in `video/studio-demos` by `node scripts/publish-demos.mjs`).
 - `src/data/studioDemoDurations.json`, written by that same script, for the length badges.
+- The tour: `public/demos/tour.mp4` and `tour.jpg`, plus `src/data/studioTour.json` (length and chapter start times). Rebuild with `node scripts/build-tour.mjs`, render the `tour` composition, then `node scripts/publish-demos.mjs --tour` in `video/studio-demos`.
 - The copy lives in `src/data/studioDemos.ts`; add or reword an entry there and add its video to `public/demos`.
 - Walkthroughs use sample prompts and placeholder results, and the section says so. Smartvid Downloader is left out because its walkthrough used a stand-in page, and the landing page tour is left out because it is this page.
 
 ## How to test
 - `npx vitest run components/landing/__tests__/StudioDemosSection.test.tsx tests/studio-demos.vitest.test.ts`
-- Open `/`, scroll to Studio demos (or use the Demos link), change category, pick a card, press play.
+- Open `/`, scroll to Studio demos (or use the Demos link), press play on the Full tour, click a chapter (it should seek and play), then change category, pick a card and press play.

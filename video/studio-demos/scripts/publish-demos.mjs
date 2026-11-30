@@ -17,11 +17,27 @@ const wanted = [...dataSrc.matchAll(/^\s+id: '([a-z-]+)', name:/gm)].map((m) => 
 const args = process.argv.slice(2);
 const postersOnly = args.includes('--posters-only');
 const given = args.filter((a) => !a.startsWith('--'));
-const ids = given.length ? given : wanted;
+const ids = given.length ? given : args.includes('--tour') ? [] : wanted;
 
 fs.mkdirSync(outDir, { recursive: true });
 const durations = fs.existsSync(durationsFile) ? JSON.parse(fs.readFileSync(durationsFile, 'utf8')) : {};
 const sh = (cmd, args) => execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
+
+// The combined tour video (out/tour.mp4): same web treatment, poster from the first chapter's clips,
+// and its real length goes into src/data/studioTour.json.
+if (args.includes('--tour')) {
+  const src = path.join(root, 'out', 'tour.mp4');
+  const dst = path.join(outDir, 'tour.mp4');
+  sh('ffmpeg', ['-v', 'error', '-y', '-i', src, '-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '96k', dst]);
+  sh('ffmpeg', ['-v', 'error', '-y', '-ss', '12', '-i', dst, '-frames:v', '1', '-vf', 'scale=1280:720', '-q:v', '4', path.join(outDir, 'tour.jpg')]);
+  const secs = parseFloat(sh('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', dst]));
+  const tourFile = path.join(repo, 'src/data/studioTour.json');
+  const tour = JSON.parse(fs.readFileSync(tourFile, 'utf8'));
+  tour.seconds = Math.round(secs * 10) / 10;
+  fs.writeFileSync(tourFile, JSON.stringify(tour, null, 2) + '\n');
+  console.log(`tour: ${(fs.statSync(dst).size / 1e6).toFixed(1)} MB, ${tour.seconds}s`);
+  if (!given.length) process.exit(0);
+}
 
 for (const id of ids) {
   const src = path.join(root, 'out', `${id}.mp4`);

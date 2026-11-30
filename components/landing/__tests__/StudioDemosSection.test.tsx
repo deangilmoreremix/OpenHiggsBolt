@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { afterEach, describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { cleanup, render, screen, within, fireEvent } from '@testing-library/react';
 import React from 'react';
 import StudioDemosSection from '../StudioDemosSection';
-import { STUDIO_DEMOS, STUDIO_DEMO_CATEGORIES } from '@/data/studioDemos';
+import { STUDIO_DEMOS, STUDIO_DEMO_CATEGORIES, STUDIO_TOUR } from '@/data/studioDemos';
 
 describe('StudioDemosSection', () => {
   afterEach(cleanup);
@@ -22,7 +22,7 @@ describe('StudioDemosSection', () => {
     const { container } = render(<StudioDemosSection />);
     expect(container.querySelectorAll('ul > li')).toHaveLength(STUDIO_DEMOS.length);
     container.querySelectorAll('img').forEach((img) => expect(img.getAttribute('loading')).toBe('lazy'));
-    const video = container.querySelector('video')!;
+    const video = container.querySelector('video[aria-label$="walkthrough video"]')!;
     expect(video.getAttribute('preload')).toBe('none');
     expect(video.getAttribute('poster')).toBe(STUDIO_DEMOS[0].posterSrc);
   });
@@ -37,10 +37,10 @@ describe('StudioDemosSection', () => {
   });
 
   it('switches the featured walkthrough when a card is chosen', () => {
-    render(<StudioDemosSection />);
+    const { container } = render(<StudioDemosSection />);
     const target = STUDIO_DEMOS[3];
-    const list = screen.getAllByRole('list')[1];
-    fireEvent.click(within(list).getByRole('button', { name: new RegExp(target.name) }));
+    const grid = container.querySelector('ul') as HTMLElement;
+    fireEvent.click(within(grid).getByRole('button', { name: new RegExp(target.name) }));
     expect(screen.getByRole('heading', { name: target.name, level: 3 })).toBeTruthy();
     expect(screen.getByRole('link', { name: `Open ${target.name}` }).getAttribute('href')).toBe(target.href);
   });
@@ -48,5 +48,38 @@ describe('StudioDemosSection', () => {
   it('is honest that walkthroughs use sample content', () => {
     render(<StudioDemosSection />);
     expect(screen.getByText(/sample prompts and placeholder results/i)).toBeTruthy();
+  });
+
+  describe('full tour', () => {
+    it('shows the combined video with its explanation and a button per chapter, without loading it', () => {
+      const { container } = render(<StudioDemosSection />);
+      const tourVideo = container.querySelectorAll('video')[0];
+      expect(tourVideo.getAttribute('preload')).toBe('none');
+      expect(tourVideo.getAttribute('poster')).toBe(STUDIO_TOUR.posterSrc);
+      expect(screen.getByRole('heading', { name: /every studio, in under three minutes/i, level: 3 })).toBeTruthy();
+      const chapters = container.querySelector('ol') as HTMLElement;
+      STUDIO_TOUR.chapters.forEach((c) => {
+        expect(within(chapters).getByRole('button', { name: new RegExp(c.title.replace(/[&]/g, '\\$&')) })).toBeTruthy();
+      });
+    });
+
+    it('jumps to the chapter start and plays when a chapter is chosen', () => {
+      vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+      const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => Promise.resolve());
+      const { container } = render(<StudioDemosSection />);
+      const video = container.querySelectorAll('video')[0] as HTMLVideoElement;
+      const chapters = container.querySelector('ol') as HTMLElement;
+      const target = STUDIO_TOUR.chapters[2];
+      fireEvent.click(within(chapters).getAllByRole('button')[2]);
+      video.dispatchEvent(new Event('loadedmetadata'));
+      expect(video.currentTime).toBeCloseTo(target.startSec, 1);
+      expect(play).toHaveBeenCalled();
+    });
+
+    it('can be hidden, and the studio walkthroughs stay either way', () => {
+      const { container } = render(<StudioDemosSection tour={null} />);
+      expect(container.querySelectorAll('video')).toHaveLength(1);
+      expect(container.querySelectorAll('ul > li')).toHaveLength(STUDIO_DEMOS.length);
+    });
   });
 });
