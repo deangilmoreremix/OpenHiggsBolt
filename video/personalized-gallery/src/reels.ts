@@ -31,12 +31,15 @@ const INTROS = [
 // Every fourth reel closes on a full-frame scene instead of the branded end card.
 const OUTROS = ['scene-fireworks-burst', 'scene-logo-intro', 'scene-rve-quote-card', 'scene-neon-sign', 'scene-shatter-reveal', 'scene-rve-cinematic-title', 'scene-gradient-text-sweep', 'scene-kinetic-text'];
 
-// Title scenes that truncate a long business name: such reels take the next opening scene instead.
+// Title scenes that truncate a long business name or headline: such reels take the next opening scene instead.
 const NAME_LIMIT: Record<string, number> = { 'scene-neon-sign': 13, 'scene-shatter-reveal': 20 };
-const pickIntro = (i: number, name: string) => {
+const HEADLINE_LIMIT: Record<string, number> = { 'scene-gradient-text-sweep': 27 };
+const fits = (s: string, name: string, headline: string) =>
+  (!NAME_LIMIT[s] || name.length <= NAME_LIMIT[s]) && (!HEADLINE_LIMIT[s] || headline.length <= HEADLINE_LIMIT[s]);
+const pickIntro = (i: number, name: string, headline: string) => {
   for (let k = 0; k < INTROS.length; k++) {
     const s = INTROS[(i + k) % INTROS.length];
-    if (!NAME_LIMIT[s] || name.length <= NAME_LIMIT[s]) return s;
+    if (fits(s, name, headline)) return s;
   }
   return INTROS[i % INTROS.length];
 };
@@ -44,7 +47,7 @@ const pickIntro = (i: number, name: string) => {
 // A closing scene never repeats the reel's opening scene.
 const pickOutro = (i: number) => {
   const base = Math.floor(i / 4);
-  const intro = pickIntro(i, businesses[i].name);
+  const intro = pickIntro(i, businesses[i].name, businesses[i].headline);
   for (let k = 0; k < OUTROS.length; k++) {
     const o = OUTROS[(base + k) % OUTROS.length];
     if (o !== intro) return o;
@@ -77,7 +80,7 @@ export function reelSpecs(): (ReelSpec & { source: string })[] {
     layout: b.layout as PreviewLayoutId,
     imagePreset: IMAGE_PRESETS[i % IMAGE_PRESETS.length],
     overlayDesign: OVERLAYS[i % OVERLAYS.length],
-    introScene: pickIntro(i, b.name),
+    introScene: pickIntro(i, b.name, b.headline),
     outroScene: i % 4 === 3 ? pickOutro(i) : undefined,
     look: LOOKS[i % LOOKS.length],
     captionPreset: CAPTIONS[i % CAPTIONS.length],
