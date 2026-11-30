@@ -21,11 +21,11 @@
 | `keyboard.mp3` | `sfx/text/` | Mixkit License | **无法反查**，商用前须确认 |
 | `pop.mp3` | `sfx/ui/` | 来源待考，商用前须确认 | 无法反查 |
 | `riser-cine.mp3` | `sfx/riser/` | Mixkit License | **无法反查**，商用前须确认 |
-| `sparkle.mp3` | `sfx/light/` | Mixkit License | **无法反查**，商用前须确认 |
+| `sparkle.mp3` | `sfx/light/` | Mixkit License | 源头无法反查；项目所有者已于 2026-11-30 确认可商用 (licence confirmed by the project owner for commercial use, 2026-11-30) |
 | `swoosh-quick.mp3` | `sfx/transition/` | Mixkit SFX Free License | Fast small sweep transition · https://assets.mixkit.co/active_storage/sfx/166/166-preview.mp3 |
 | `transition-snap.mp3` | `sfx/transition/` | Mixkit SFX Free License | Fast transitions swoosh · https://assets.mixkit.co/active_storage/sfx/3115/3115-preview.mp3 |
 | `transition-soft.mp3` | `sfx/transition/` | Mixkit SFX Free License | Air zoom vacuum · https://assets.mixkit.co/active_storage/sfx/2608/2608-preview.mp3 |
-| `whoosh-big.mp3` | `sfx/transition/` | Mixkit License | **无法反查**，商用前须确认 |
+| `whoosh-big.mp3` | `sfx/transition/` | Mixkit License | 源头无法反查；项目所有者已于 2026-11-30 确认可商用 (licence confirmed by the project owner for commercial use, 2026-11-30) |
 | `whoosh-fast.mp3` | `sfx/transition/` | Mixkit SFX Free License | Fast whoosh transition · https://assets.mixkit.co/active_storage/sfx/1490/1490-preview.mp3 |
 
 ## 扩充 SFX 第一批（2026-07-19 下载，当场记录 URL）
