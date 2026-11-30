@@ -147,8 +147,38 @@ export default function LazyVideo({
     }
   }, [shouldPlay, src]);
 
+  // keyboardToggle: click and Enter/Space both follow the video's actual state (autoplay included).
+  const togglePlayback = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!el.paused) {
+      setUserPaused(true);
+      setPinned(false);
+      if (activeRef.current) {
+        releasePlay(stopRef.current);
+        activeRef.current = false;
+      }
+      el.pause();
+      return;
+    }
+    setUserPaused(false);
+    setPinned(true);
+    if (!el.getAttribute('src')) el.setAttribute('src', src);
+    if (!activeRef.current) {
+      requestPlay(stopRef.current);
+      activeRef.current = true;
+    }
+    const p = el.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  }, [src]);
+
   const handleClick = useCallback((event: MouseEvent<HTMLDivElement>) => {
     if (!toggleOnClick) return;
+    if (keyboardToggle) {
+      event.stopPropagation();
+      togglePlayback();
+      return;
+    }
     // The tap is for playback; keep it from reaching a clickable parent card.
     event.stopPropagation();
     const el = ref.current;
@@ -174,7 +204,7 @@ export default function LazyVideo({
       }
       el.pause();
     }
-  }, [toggleOnClick, pinned, src]);
+  }, [toggleOnClick, keyboardToggle, togglePlayback, pinned, src]);
 
   return (
     <div
@@ -191,27 +221,7 @@ export default function LazyVideo({
             onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
               if (event.key !== 'Enter' && event.key !== ' ') return;
               event.preventDefault();
-              const el = ref.current;
-              if (!el) return;
-              if (!el.paused) {
-                setUserPaused(true);
-                setPinned(false);
-                if (activeRef.current) {
-                  releasePlay(stopRef.current);
-                  activeRef.current = false;
-                }
-                el.pause();
-                return;
-              }
-              setUserPaused(false);
-              setPinned(true);
-              if (!el.getAttribute('src')) el.setAttribute('src', src);
-              if (!activeRef.current) {
-                requestPlay(stopRef.current);
-                activeRef.current = true;
-              }
-              const p = el.play();
-              if (p && typeof p.catch === 'function') p.catch(() => {});
+              togglePlayback();
             },
           }
         : {})}
