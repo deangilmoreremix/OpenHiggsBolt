@@ -1,4 +1,4 @@
-// Renders every reel to out/<id>.mp4 at 1280x720 from one bundle. Usage: node scripts/render-all.mjs [id ...]
+// Renders every reel to out/<id>.mp4 at 1920x1080 from one bundle (delete out/bundle after changing src/). Usage: node scripts/render-all.mjs [id ...]
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import businesses from '../src/businesses.json' with { type: 'json' };

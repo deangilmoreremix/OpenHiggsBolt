@@ -65,13 +65,15 @@ const CAPTIONS = [
 ];
 
 // Designs that truncate long text: such reels take the next design in the family.
-const NAME_LIMIT: Record<string, number> = { 'scene-neon-sign': 13, 'scene-shatter-reveal': 20, 'logo-bounce-drop': 22, 'logo-blur-reveal': 22, 'logo-split-reveal': 22 };
+const NAME_LIMIT: Record<string, number> = { 'scene-neon-sign': 13, 'scene-shatter-reveal': 20, 'logo-bounce-drop': 20, 'logo-blur-reveal': 20, 'logo-split-reveal': 20, 'brito-promo': 14 };
 const HEADLINE_LIMIT: Record<string, number> = {
   'scene-gradient-text-sweep': 27, 'glitch-text': 18, 'brush-stroke-reveal': 21, 'rve-slide-text': 28, 'rve-typewriter-subtitle': 30, 'rve-popping-text': 16, 'rve-floating-bubble-text': 16,
   'rve-pulsing-text': 18, 'gradient-text-sweep': 30,
 };
+// scramble-text is left out: it doesn't resolve within the headline window.
+const SKIP = new Set(['scramble-text']);
 const fits = (id: string, b: Business) =>
-  (!NAME_LIMIT[id] || b.name.length <= NAME_LIMIT[id]) && (!HEADLINE_LIMIT[id] || b.headline.length <= HEADLINE_LIMIT[id]);
+  !SKIP.has(id) && (!NAME_LIMIT[id] || b.name.length <= NAME_LIMIT[id]) && (!HEADLINE_LIMIT[id] || b.headline.length <= HEADLINE_LIMIT[id]);
 const pick = (list: string[], i: number, b: Business) => {
   for (let k = 0; k < list.length; k++) {
     const id = list[(i + k) % list.length];
