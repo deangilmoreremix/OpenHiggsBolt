@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import LazyVideo from './LazyVideo';
+import { scrollToTarget, useLenis } from './fx/SmoothScroll';
 import reels from '@/data/personalizedReels.json';
 import { NICHE_CONTENT } from '@/data/nicheContent';
 
@@ -71,16 +72,18 @@ export default function PersonalizedReelsGallery() {
   const [niche, setNiche] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
+  const lenis = useLenis();
 
   useEffect(() => {
     const onFilter = (event: Event) => {
       const id = (event as CustomEvent<string>).detail;
       setNiche(PERSONALIZED_NICHES.some((n) => n.id === id) ? id : null);
-      sectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      // The page's smooth scroller (Lenis) owns scrolling; scrollToTarget falls back to native scrolling without it.
+      if (sectionRef.current) scrollToTarget(lenis, sectionRef.current);
     };
     window.addEventListener(PERSONALIZED_FILTER_EVENT, onFilter);
     return () => window.removeEventListener(PERSONALIZED_FILTER_EVENT, onFilter);
-  }, []);
+  }, [lenis]);
 
   const filtered = niche ? reelsForNiche(niche) : reels;
   const shown = niche || showAll ? filtered : filtered.slice(0, INITIAL);

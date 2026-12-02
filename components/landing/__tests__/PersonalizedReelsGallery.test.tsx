@@ -1,7 +1,22 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
+
+// The smooth-scroll module (via fx/gsap) reads matchMedia when it loads; jsdom has none.
+vi.hoisted(() => {
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+});
+
 import PersonalizedReelsGallery, {
   PERSONALIZED_NICHES,
   reelsForNiche,
@@ -12,19 +27,6 @@ import reels from '@/data/personalizedReels.json';
 import { NICHE_CONTENT } from '@/data/nicheContent';
 
 const cards = (container: HTMLElement) => container.querySelectorAll('article');
-
-beforeAll(() => {
-  window.matchMedia = ((query: string) => ({
-    matches: false,
-    media: query,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    addListener: () => {},
-    removeListener: () => {},
-    onchange: null,
-    dispatchEvent: () => false,
-  })) as unknown as typeof window.matchMedia;
-});
 
 describe('personalized reels data', () => {
   it('gives every reel an industry that exists on the page', () => {
