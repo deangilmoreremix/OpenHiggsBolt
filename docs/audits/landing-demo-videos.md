@@ -184,3 +184,7 @@ Method for the CDN clips: all 363 were downloaded; a static-corner detector flag
 - Only about 60% of the CDN clips and about 60% of the reviewed local clips are mark-free. Rows with the highest share of marked clips: sports-outdoors (16 of 29), beauty (15 of 27), general-business and wellness-fitness (12 each).
 - No landing component filters by `branding`, so these clips currently show with their watermarks.
 - Next step (not done): record these verdicts in the branding labels file, then filter or replace marked clips.
+
+## Filter applied (landing page)
+
+Logo and unsure clips are now filtered from the landing page via `src/data/landingBranding.ts`. UGC showcase and the Made-with reel are exempt and show a "Has logo / Remove logo with AI" prompt instead. Resulting counts: Seedance 2.5 gallery 50 to 24, Prompt Feed 29 to 18, Seedance 1 14 to 9, MiniMax 30 to 7, All demos 123 to 58, and niche rows (all clips) ecommerce 9, restaurants-food 15, real-estate 6, beauty 14, wellness-fitness 16, education 19, technology 20, finance 25, entertainment-media 16, automotive 21, travel-hospitality 19, sports-outdoors 12, general-business 17, viral-trending 26. Short rows: ecommerce, real-estate and sports-outdoors have the fewest clean clips and are the first to refill with new no-logo clips.

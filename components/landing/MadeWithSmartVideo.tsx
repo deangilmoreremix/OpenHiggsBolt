@@ -102,7 +102,7 @@ export default function MadeWithSmartVideo({ slugs, demos }: MadeWithSmartVideoP
         >
           {activeDemos.map((demo, i) => (
             <SwiperSlide key={demo.slug} className="!w-[85vw] sm:!w-[45%] lg:!w-[31%]">
-              <DemoMediaCard demo={demo} index={i} />
+              <DemoMediaCard demo={demo} index={i} showLogoRemoval />
             </SwiperSlide>
           ))}
         </Swiper>

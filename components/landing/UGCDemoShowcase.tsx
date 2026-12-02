@@ -82,6 +82,7 @@ export default function UGCDemoShowcase({ demos }: UGCDemoShowcaseProps) {
                   demo={item.demo}
                   index={i}
                   badge={item.badge}
+                  showLogoRemoval
                 />
               </motion.div>
             ))}

@@ -41,6 +41,9 @@ Landing page (go.smartvid.app):
 
 The empty "Community-Curated Seedance Prompts" gallery is hidden. Its videos stream from a third-party CDN.
 
+## Logo filtering
+Clips with a third-party logo or watermark are kept off the landing page. `src/data/landingBranding.ts` holds the verdicts (by slug for local clips, by URL for CDN clips) and `withoutLogoClips()` is applied in `NicheSection.tsx`, `SmartVideoShowcase.tsx` (Seedance 2.5, Prompt Feed, All demos) and `Seedance1Reel.tsx`. The UGC showcase and the "Made with" reel are exempt: their logo clips show a "Has logo" badge and a "Remove logo with AI" button, which opens the personalization flow (the paid remover is never run from the landing page). The verdicts come from the review in `docs/audits/landing-demo-videos.md`; add new clips there before adding them to a landing list.
+
 ## Depends on
 - **Embla carousels.** Only the cards near the screen are mounted; see `DemoCarousel.tsx`.
 - **Swiper coverflow** for the reel. Its slides take clicks because of the `.fx-reel .swiper-wrapper` rule in `app/globals.css`.
@@ -54,6 +57,7 @@ The empty "Community-Curated Seedance Prompts" gallery is hidden. Its videos str
 - Unit tests:
   - `components/landing/__tests__/DemoMediaCard.test.tsx`: card clicks and View Prompt;
   - `src/data/__tests__/nicheDemos.test.ts`: the staleness check;
+  - `src/data/__tests__/landingBranding.test.ts`: logo filtering;
   - `src/data/__tests__/demoLookup.niche.test.ts`.
 - By hand:
   1. On the landing page, swipe the reel.

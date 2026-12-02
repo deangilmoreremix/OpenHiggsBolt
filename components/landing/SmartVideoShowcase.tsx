@@ -12,17 +12,22 @@ import { SEEDANCE_1_DEMOS } from '@/data/seedance1Demos';
 import { PROMPTFEED_DEMOS } from '@/data/promptFeedDemos';
 import { MINIMAX_H3_DEMOS } from '@/data/minimaxH3Demos';
 import { type VideoDemo } from '@/data/types';
+import { withoutLogoClips } from '@/data/landingBranding';
 import { NICHE_CONTENT } from '@/data/nicheContent';
 import NicheSection from './NicheSection';
 import IndustryNav from './IndustryNav';
 import NearViewport from './fx/NearViewport';
 
-const COMBINED_DEMOS: VideoDemo[] = [
+// Logo-bearing clips are filtered out of every gallery here. The UGC and
+// "Made with" sections are exempt: they keep them to show AI logo removal.
+const CLEAN_SEEDANCE_25_DEMOS = withoutLogoClips(SEEDANCE_25_DEMOS);
+const CLEAN_PROMPTFEED_DEMOS = withoutLogoClips(PROMPTFEED_DEMOS);
+const COMBINED_DEMOS: VideoDemo[] = withoutLogoClips([
   ...MINIMAX_H3_DEMOS,
   ...SEEDANCE_25_DEMOS,
   ...SEEDANCE_1_DEMOS,
   ...PROMPTFEED_DEMOS,
-];
+]);
 
 /**
  * Single integration point for the SmartVideo GO AI video showcase. It wraps every
@@ -51,7 +56,7 @@ export default function SmartVideoShowcase() {
         {/* Seedance 2.5 — BeatAPI curated cinematic demos */}
         <NearViewport id="smartvideo-gallery-25">
           <AIVideoGallery
-            demos={SEEDANCE_25_DEMOS}
+            demos={CLEAN_SEEDANCE_25_DEMOS}
             label="Full showcase"
             heading="Every SmartVideo GO AI Demo, On Demand"
             subtext="Browse the full library. Open any prompt or jump straight into the matching studio."
@@ -73,7 +78,7 @@ export default function SmartVideoShowcase() {
         <PromptFeedHero />
         <NearViewport id="smartvideo-gallery-pf">
           <AIVideoGallery
-            demos={PROMPTFEED_DEMOS}
+            demos={CLEAN_PROMPTFEED_DEMOS}
             label="Visual prompt feed"
             heading="AI Video Demos from the Community"
             subtext="Real prompts, real results. Open any to see the full prompt or create your own."

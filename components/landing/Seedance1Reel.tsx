@@ -1,6 +1,9 @@
 'use client';
 import DemoCarousel from './DemoCarousel';
 import { SEEDANCE_1_DEMOS } from '@/data/seedance1Demos';
+import { withoutLogoClips } from '@/data/landingBranding';
+
+const CLEAN_SEEDANCE_1_DEMOS = withoutLogoClips(SEEDANCE_1_DEMOS);
 
 /**
  * Same reel and demos, on the shared DemoCarousel: drag/swipe with momentum,
@@ -20,7 +23,7 @@ export default function Seedance1Reel() {
           </h2>
         </div>
         <div className="mt-10">
-          <DemoCarousel demos={SEEDANCE_1_DEMOS} label="Seedance reel demos" />
+          <DemoCarousel demos={CLEAN_SEEDANCE_1_DEMOS} label="Seedance reel demos" />
         </div>
       </div>
     </section>
