@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, Audio, Easing, Sequence, OffthreadVideo, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Audio, Easing, Freeze, Sequence, OffthreadVideo, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { T } from '../tokens';
 
 export type TrackEvent = { k: 'move' | 'click' | 'hover'; t: number; x: number; y: number; w: number; h: number };
@@ -64,7 +64,11 @@ export const Segment: React.FC<SegmentProps> = (p) => {
 
   const videoLayer = (
     <div style={{ position: 'absolute', left: 0, top: 0, width: SRC_W, height: SRC_H, transformOrigin: '0 0', transform: `translate(${cam.tx + sx}px, ${cam.ty + sy}px) scale(${cam.S})` }}>
-      <OffthreadVideo src={staticFile(p.src)} startFrom={Math.round(p.srcStart * fps)} playbackRate={p.speed} muted style={{ width: SRC_W, height: SRC_H }} />
+      {(() => {
+        const holdAt = Math.max(1, Math.floor((p.srcDur / p.speed) * fps) - 2);
+        const vid = <OffthreadVideo src={staticFile(p.src)} startFrom={Math.round(p.srcStart * fps)} playbackRate={p.speed} muted style={{ width: SRC_W, height: SRC_H }} />;
+        return frame >= holdAt ? <Freeze frame={holdAt}>{vid}</Freeze> : vid;
+      })()}
       {focus.map((f, i) => {
         const d = s - f.s; const win = f.k === 'click' ? [-0.25, 1.1] : [-0.15, 0.9];
         if (d < win[0] || d > win[1]) return null;
