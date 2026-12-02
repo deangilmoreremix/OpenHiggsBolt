@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Encodes the rendered reels for the landing page: 960x540 H.264 (faststart, no audio) plus a JPEG poster
 # taken mid-slider, where both the original and the personalized version are on screen.
+# Usage: scripts/encode-web.sh [id ...]   (no ids: every reel in out/)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=../../public/landing/personalized
 mkdir -p "$OUT"
-for f in out/*.mp4; do
+if [ $# -gt 0 ]; then files=(); for id in "$@"; do files+=("out/$id.mp4"); done; else files=(out/*.mp4); fi
+for f in "${files[@]}"; do
   id=$(basename "$f" .mp4)
   ffmpeg -v error -y -i "$f" -vf scale=960:-2:flags=lanczos -c:v libx264 -crf 26 -preset slow -tune animation \
     -pix_fmt yuv420p -movflags +faststart -an "$OUT/$id.mp4"
