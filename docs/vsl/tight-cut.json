@@ -1,0 +1,1052 @@
+{
+  "voice": "am_michael",
+  "acts": [
+    {
+      "id": "A1",
+      "title": "Hook",
+      "kind": "card",
+      "lines": [
+        {
+          "id": "A1_01",
+          "text": "Stop scrolling. Give me a few minutes, and I'll show you how to replace six tools and a pile of subscriptions."
+        },
+        {
+          "id": "A1_02",
+          "text": "Picture this. A local business owner needs content. Videos. Ads. Posts. Branded, and ready to go."
+        },
+        {
+          "id": "A1_03",
+          "text": "Now picture making all of it from one place. Starting from their real website. Not a blank box."
+        },
+        {
+          "id": "A1_04",
+          "text": "Thirty plus studios. Over two hundred models. One login."
+        },
+        {
+          "id": "A1_05",
+          "text": "And these aren't mockups. This is the real software, running on your screen."
+        },
+        {
+          "id": "A1_06",
+          "text": "Stay with me, because the first thing I'm going to show you is free."
+        },
+        {
+          "id": "A1_07",
+          "text": "But first, let's talk about why the old way is quietly costing you clients."
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "title": "The problem",
+      "kind": "card",
+      "lines": [
+        {
+          "id": "A2_01",
+          "text": "Here's how content work goes right now. You land a client. Great. Now the scramble starts."
+        },
+        {
+          "id": "A2_02",
+          "text": "One tool for images. Another for video. A third for voice. A fourth for captions. A fifth for thumbnails. A sixth to schedule it all."
+        },
+        {
+          "id": "A2_03",
+          "text": "Six tools. Six logins. Six bills. And every month, they all renew."
+        },
+        {
+          "id": "A2_04",
+          "text": "Tabs everywhere. Files in downloads, files on your desktop, files you can't find. You export, you upload, you export again."
+        },
+        {
+          "id": "A2_05",
+          "text": "And not one of those tools knows your client."
+        },
+        {
+          "id": "A2_06",
+          "text": "It doesn't know the restaurant is family run. It doesn't know the realtor only works one neighborhood. So you explain it again. In every tool. From scratch."
+        },
+        {
+          "id": "A2_07",
+          "text": "The result? Generic output. The same glossy look everyone else gets. A video that could belong to any business on earth."
+        },
+        {
+          "id": "A2_08",
+          "text": "And your client can feel it. They might not say it. But you become easy to replace."
+        },
+        {
+          "id": "A2_09",
+          "text": "Now multiply that by three clients. Five clients. Ten."
+        },
+        {
+          "id": "A2_10",
+          "text": "More clients should mean more money. Instead it means more tabs, more late nights, more Sunday night rendering."
+        },
+        {
+          "id": "A2_11",
+          "text": "That's not a talent problem. It's a setup problem. You were handed a bag of tools and told to make it work."
+        },
+        {
+          "id": "A2_12",
+          "text": "So what if you threw out the bag?"
+        }
+      ]
+    },
+    {
+      "id": "A3",
+      "title": "The reveal",
+      "kind": "segment",
+      "lines": [
+        {
+          "id": "A3_01",
+          "text": "This is SmartVideo GO."
+        },
+        {
+          "id": "A3_02",
+          "text": "Thirty plus studios. Over two hundred models. All in one place."
+        },
+        {
+          "id": "A3_03",
+          "text": "Images. Video. Voices. Captions. Thumbnails. Publishing. Everything from that messy stack, in one tab. If you can name the step, there's probably a studio for it."
+        },
+        {
+          "id": "A3_04",
+          "text": "But here's the real difference. Everything starts from a real business."
+        },
+        {
+          "id": "A3_05",
+          "text": "Not a blank prompt box. A business. You enter their website, and SmartVideo GO pulls in their logo, their colors, their photos."
+        },
+        {
+          "id": "A3_06",
+          "text": "Then every studio works from that. So the work looks like them, and nobody else."
+        },
+        {
+          "id": "A3_07",
+          "text": "New client in. Branded content out. One loop."
+        },
+        {
+          "id": "A3_07b",
+          "text": "No more hopping between tabs. No more starting over for every client. One place, and it already knows the business."
+        },
+        {
+          "id": "A3_08",
+          "text": "Let me show you, right now. And this first part is completely free."
+        }
+      ]
+    },
+    {
+      "id": "A4",
+      "title": "Personalization, free",
+      "kind": "personalization",
+      "lines": [
+        {
+          "id": "A4_01",
+          "text": "Here's the real thing, on the real site. You click Personalize, and a short guided flow opens."
+        },
+        {
+          "id": "A4_02",
+          "text": "Step one. Find the business. Our example is a law firm called Kreindler. All I do is paste in their website address."
+        },
+        {
+          "id": "A4_03",
+          "text": "Then one click. Find business assets."
+        },
+        {
+          "id": "A4_04",
+          "text": "Watch what comes back. Their logos. Three, four of them. And two dozen or more images, pulled straight from their own site."
+        },
+        {
+          "id": "A4_04b",
+          "text": "No hunting for logos. No right clicking. No saving files one by one. It reads their public page, and brings it all back for you."
+        },
+        {
+          "id": "A4_05",
+          "text": "And this part is free. It runs right in your browser. No credits."
+        },
+        {
+          "id": "A4_06",
+          "text": "Want the logo on a clean background? One click removes it, free, right in your browser."
+        },
+        {
+          "id": "A4_07",
+          "text": "Step two. Your video. Browse the AI demos, the motion studio, or upload your own."
+        },
+        {
+          "id": "A4_08",
+          "text": "Pick one, and keep going."
+        },
+        {
+          "id": "A4_09",
+          "text": "Step three. Personalize. This is where the video becomes theirs. Their logo, their pictures, their details, dropped right in."
+        },
+        {
+          "id": "A4_10",
+          "text": "Scroll down and you can change the text and the details. Anything that's off, you fix it here, before anyone sees it."
+        },
+        {
+          "id": "A4_11",
+          "text": "Step four. Preview and approve. Press preview, and watch it come together with their name and branding."
+        },
+        {
+          "id": "A4_12",
+          "text": "Flip between before and after. Same video. Now it's theirs."
+        },
+        {
+          "id": "A4_13",
+          "text": "Want more control? There's a design library with one hundred forty two templates. Browse it. Add a lower third. Change the opening scene."
+        },
+        {
+          "id": "A4_14",
+          "text": "When it looks right, you approve it. Then render the branded video. Free, right in your browser."
+        },
+        {
+          "id": "A4_15",
+          "text": "That's it. Find the business. Pick the video. Personalize. Approve. Four steps. Zero credits."
+        },
+        {
+          "id": "A4_16",
+          "text": "Now picture sending that to a business, with their own name on it, before you've even pitched."
+        }
+      ]
+    },
+    {
+      "id": "A5",
+      "title": "Studio highlights",
+      "kind": "segment",
+      "lines": [
+        {
+          "id": "F1_01",
+          "text": "Part one. Create media. Pictures, video, music, motion, and more."
+        },
+        {
+          "id": "F2_01",
+          "text": "Part two. Characters and performance. Make them talk, move, and transform."
+        },
+        {
+          "id": "F3_01",
+          "text": "Part three. Edit and finish. Cut, fix, caption, and polish."
+        },
+        {
+          "id": "F4_01",
+          "text": "Part four. Plan and brand. Plan the shots, and lock in the look."
+        },
+        {
+          "id": "F5_01",
+          "text": "Part five. Automate. Build it once, and let it run."
+        },
+        {
+          "id": "F6_01",
+          "text": "Part six. Publish and grow. Get it seen, and get it sent."
+        }
+      ]
+    },
+    {
+      "id": "A6",
+      "title": "Recap and objections",
+      "kind": "card",
+      "lines": [
+        {
+          "id": "A6_01",
+          "text": "So let's recap. Thirty plus studios. Over two hundred models. One place."
+        },
+        {
+          "id": "A6_02",
+          "text": "Create media. Characters and performance. Edit and finish. Plan and brand. Automate. Publish and grow."
+        },
+        {
+          "id": "A6_03",
+          "text": "And all of it starts from a real business, with the free personalization you just saw."
+        },
+        {
+          "id": "A6_04",
+          "text": "Now let me be straight with you about a few things."
+        },
+        {
+          "id": "A6_05",
+          "text": "Are these demos real? Yes. What you saw is the real software, with sample results, so you can see how each tool works."
+        },
+        {
+          "id": "A6_06",
+          "text": "Does generating cost anything? Here's the honest answer. Generation runs on your own MuAPI key, so you pay MuAPI for what you make. The personalization and the branded video render you saw are free, right in your browser."
+        },
+        {
+          "id": "A6_07",
+          "text": "Will your results look just like the samples? That depends on your prompts, your assets, and the models you pick. The demos show how the tools work. They're not a promise of any result."
+        },
+        {
+          "id": "A6_08",
+          "text": "Do I need to be a video person? No. Start from the business, pick a studio, and follow the steps."
+        },
+        {
+          "id": "A6_08b",
+          "text": "Will it work for my kind of client? You start from the business's own website, whatever the business is. Restaurants, law firms, dentists, shops. If they have a site, you have a starting point."
+        },
+        {
+          "id": "A6_09",
+          "text": "Can't I use a free generator? Sure. But that starts from a blank box, one tool at a time. This starts from the client."
+        }
+      ]
+    },
+    {
+      "id": "A7",
+      "title": "Call to action",
+      "kind": "card",
+      "lines": [
+        {
+          "id": "A7_01",
+          "text": "So here's where you stand."
+        },
+        {
+          "id": "A7_02",
+          "text": "Door one. Keep the six tools, the six bills, and the tab chaos."
+        },
+        {
+          "id": "A7_03",
+          "text": "Door two. One place. Thirty plus studios. Starting from a real business."
+        },
+        {
+          "id": "A7_04",
+          "text": "Your next client is out there right now, with a website that needs help."
+        },
+        {
+          "id": "A7_05",
+          "text": "You don't need more time. You need a better setup."
+        },
+        {
+          "id": "A7_05b",
+          "text": "Start with the free personalization. Watch your first client's video come together."
+        },
+        {
+          "id": "A7_06",
+          "text": "Click the button on this page. And let's get to work."
+        }
+      ]
+    }
+  ],
+  "families": [
+    {
+      "name": "Create media",
+      "line": {
+        "id": "F1_01",
+        "text": "Part one. Create media. Pictures, video, music, motion, and more."
+      }
+    },
+    {
+      "name": "Characters and performance",
+      "line": {
+        "id": "F2_01",
+        "text": "Part two. Characters and performance. Make them talk, move, and transform."
+      }
+    },
+    {
+      "name": "Edit and finish",
+      "line": {
+        "id": "F3_01",
+        "text": "Part three. Edit and finish. Cut, fix, caption, and polish."
+      }
+    },
+    {
+      "name": "Plan and brand",
+      "line": {
+        "id": "F4_01",
+        "text": "Part four. Plan and brand. Plan the shots, and lock in the look."
+      }
+    },
+    {
+      "name": "Automate",
+      "line": {
+        "id": "F5_01",
+        "text": "Part five. Automate. Build it once, and let it run."
+      }
+    },
+    {
+      "name": "Publish and grow",
+      "line": {
+        "id": "F6_01",
+        "text": "Part six. Publish and grow. Get it seen, and get it sent."
+      }
+    }
+  ],
+  "studios": [
+    {
+      "studio": "image",
+      "index": 1,
+      "family": "Create media",
+      "tier": "feature",
+      "lines": [
+        {
+          "id": "S01_01",
+          "text": "Image Studio. Type what you want, a perfume bottle on a travertine slab, warm light. Press generate, and it lands in the gallery. The credit cost shows before you commit.",
+          "clip": {
+            "studio": "image",
+            "section": 2
+          }
+        },
+        {
+          "id": "S01_02",
+          "text": "Or sketch it. Draw a layout, add arrows and text, and the model builds the picture around your drawing.",
+          "clip": {
+            "studio": "image",
+            "section": 13
+          }
+        }
+      ]
+    },
+    {
+      "studio": "video",
+      "index": 2,
+      "family": "Create media",
+      "tier": "feature",
+      "lines": [
+        {
+          "id": "S02_01",
+          "text": "Video Studio. Same idea, but it moves. Describe the shot, a velvet box opening on a diamond ring, and your clip appears, ready to play.",
+          "clip": {
+            "studio": "video",
+            "section": 2
+          }
+        },
+        {
+          "id": "S02_02",
+          "text": "Pick Wan, upload a clip, and say what to change. Make the background a neon city at night. The model re-edits your footage.",
+          "clip": {
+            "studio": "video",
+            "section": 10
+          }
+        }
+      ]
+    },
+    {
+      "studio": "audio",
+      "index": 3,
+      "family": "Create media",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S03_01",
+          "text": "Audio Studio. Music, voices, and sound effects in one place. Write a style, press generate, and the track lands in a built in player.",
+          "clip": {
+            "studio": "audio",
+            "section": 3
+          }
+        },
+        {
+          "id": "S03_02",
+          "text": "Need a voiceover? Pick a speech model, type the line, choose a voice and an emotion, and you have a narration.",
+          "clip": {
+            "studio": "audio",
+            "section": 9
+          }
+        }
+      ]
+    },
+    {
+      "studio": "cinema",
+      "index": 8,
+      "family": "Create media",
+      "tier": "feature",
+      "lines": [
+        {
+          "id": "S08_01",
+          "text": "Cinema Studio. Describe a lone astronaut crossing a neon, rainy street, and press Shoot.",
+          "clip": {
+            "studio": "cinema",
+            "section": 2
+          }
+        },
+        {
+          "id": "S08_02",
+          "text": "And here's the twist. You pick the camera, the lens, the focal length, and the aperture, like a director of photography. Six camera bodies. Eleven lenses.",
+          "clip": {
+            "studio": "cinema",
+            "section": 5
+          }
+        }
+      ]
+    },
+    {
+      "studio": "marketing",
+      "index": 9,
+      "family": "Create media",
+      "tier": "feature",
+      "lines": [
+        {
+          "id": "S09_01",
+          "text": "Marketing Studio. Turn a product picture and a script into a video ad. Pick a format, like UGC, unboxing, product review, or TV spot, and each one plays a live preview.",
+          "clip": {
+            "studio": "marketing",
+            "section": 4
+          }
+        },
+        {
+          "id": "S09_02",
+          "text": "Add one of eight ready made presenters, press launch, and the ad opens full screen.",
+          "clip": {
+            "studio": "marketing",
+            "section": 7
+          }
+        }
+      ]
+    },
+    {
+      "studio": "vibe-motion",
+      "index": 5,
+      "family": "Create media",
+      "tier": "feature",
+      "lines": [
+        {
+          "id": "S05_01",
+          "text": "Vibe Motion. Describe an animated graphic in words. Here, a sales dashboard with glowing bar charts and rising numbers. Hit generate, and it shows up in the gallery.",
+          "clip": {
+            "studio": "vibe-motion",
+            "section": 2
+          }
+        },
+        {
+          "id": "S05_02",
+          "text": "Then switch to Edit, ask for purple and gold with faster numbers, and you get a remix of the same graphic.",
+          "clip": {
+            "studio": "vibe-motion",
+            "section": 7
+          }
+        }
+      ]
+    },
+    {
+      "studio": "zackd",
+      "index": 16,
+      "family": "Create media",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S16_01",
+          "text": "Zack D Studio. One curiosity question becomes a vertical animated explainer. Here's the demo project. Hover a shot to play it.",
+          "clip": {
+            "studio": "zackd",
+            "section": 5
+          }
+        }
+      ]
+    },
+    {
+      "studio": "thumbnail-studio",
+      "index": 17,
+      "family": "Create media",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S17_01",
+          "text": "Thumbnail Studio. Pick a template like gaming or finance, pick a style like neon glow or bold text, describe it, and generate.",
+          "clip": {
+            "studio": "thumbnail-studio",
+            "section": 2
+          }
+        },
+        {
+          "id": "S17_02",
+          "text": "Then keep talking to the picture. Describe a change, like a darker cityscape, and apply it.",
+          "clip": {
+            "studio": "thumbnail-studio",
+            "section": 7
+          }
+        }
+      ]
+    },
+    {
+      "studio": "lipsync",
+      "index": 7,
+      "family": "Characters and performance",
+      "tier": "feature",
+      "lines": [
+        {
+          "id": "S07_01",
+          "text": "Lip Sync. Upload a portrait and a voice recording. Pick a model, press Sync Lip, and your portrait talks.",
+          "clip": {
+            "studio": "lipsync",
+            "section": 5
+          }
+        },
+        {
+          "id": "S07_02",
+          "text": "Already have a video? Switch to video mode, add new audio, and re-sync it. Sixteen models, ten of them image based.",
+          "clip": {
+            "studio": "lipsync",
+            "section": 9
+          }
+        }
+      ]
+    },
+    {
+      "studio": "motion-control",
+      "index": 6,
+      "family": "Characters and performance",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S06_01",
+          "text": "Motion Control. Upload a reference video and a character picture, press generate, and your character performs the same moves.",
+          "clip": {
+            "studio": "motion-control",
+            "section": 11
+          }
+        }
+      ]
+    },
+    {
+      "studio": "recast",
+      "index": 10,
+      "family": "Characters and performance",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S10_01",
+          "text": "Body Swap. Take a video of a performance, add a new character picture, and press Swap Body. The new character takes over the performance, and the video joins your gallery.",
+          "clip": {
+            "studio": "recast",
+            "section": 8
+          }
+        }
+      ]
+    },
+    {
+      "studio": "ai-influencer",
+      "index": 12,
+      "family": "Characters and performance",
+      "tier": "feature",
+      "lines": [
+        {
+          "id": "S12_01",
+          "text": "AI Influencer Studio. Build a character by clicking pictures, not writing prompts. Eyes, skin, hair, style. Twenty groups of picture options.",
+          "clip": {
+            "studio": "ai-influencer",
+            "section": 2
+          }
+        },
+        {
+          "id": "S12_02",
+          "text": "Press Generate Character, and the image appears. Then personalize it for a business, or post it to social.",
+          "clip": {
+            "studio": "ai-influencer",
+            "section": 8
+          }
+        }
+      ]
+    },
+    {
+      "studio": "vfx-studio",
+      "index": 11,
+      "family": "Characters and performance",
+      "tier": "feature",
+      "lines": [
+        {
+          "id": "S11_01",
+          "text": "VFX Studio. Sixty four AI effects, forty seven camera moves, and nine big screen effects, all from a single image.",
+          "clip": {
+            "studio": "vfx-studio",
+            "section": 2
+          }
+        },
+        {
+          "id": "S11_02",
+          "text": "Pick one, add your picture, press generate, and a window opens with your video.",
+          "clip": {
+            "studio": "vfx-studio",
+            "section": 6
+          }
+        }
+      ]
+    },
+    {
+      "studio": "clipping",
+      "index": 4,
+      "family": "Edit and finish",
+      "tier": "feature",
+      "lines": [
+        {
+          "id": "S04_01",
+          "text": "AI Clipping. Give it one long video and ask for the funniest, most energetic moments. Short clips land in a gallery, and they play on hover.",
+          "clip": {
+            "studio": "clipping",
+            "section": 6
+          }
+        },
+        {
+          "id": "S04_02",
+          "text": "Or turn on Coordinates Only. You get a timeline with each highlight's start and end, and one click jumps right to it.",
+          "clip": {
+            "studio": "clipping",
+            "section": 9
+          }
+        }
+      ]
+    },
+    {
+      "studio": "layers",
+      "index": 13,
+      "family": "Edit and finish",
+      "tier": "feature",
+      "lines": [
+        {
+          "id": "S13_01",
+          "text": "Layers Studio. It splits a flat picture into separate layers. Step through them, hide one, or download them all.",
+          "clip": {
+            "studio": "layers",
+            "section": 4
+          }
+        },
+        {
+          "id": "S13_02",
+          "text": "Then color grade with live sliders. Bloom, halation, film grain. Drag a slider, and the canvas updates instantly.",
+          "clip": {
+            "studio": "layers",
+            "section": 6
+          }
+        }
+      ]
+    },
+    {
+      "studio": "edit",
+      "index": 14,
+      "family": "Edit and finish",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S14_01",
+          "text": "Edit Studio. A shelf of fourteen one purpose tools. Open a card, and you get just the inputs that tool needs.",
+          "clip": {
+            "studio": "edit",
+            "section": 1
+          }
+        }
+      ]
+    },
+    {
+      "studio": "caption",
+      "index": 30,
+      "family": "Edit and finish",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S30_01",
+          "text": "Caption Studio. Free, and it runs on your own device. Thirty two caption looks, with the highlight moving as each word is spoken.",
+          "clip": {
+            "studio": "caption",
+            "section": 5
+          }
+        },
+        {
+          "id": "S30_02",
+          "text": "Then burn them in. Render video, free, right in your browser, and download the result.",
+          "clip": {
+            "studio": "caption",
+            "section": 8
+          }
+        }
+      ]
+    },
+    {
+      "studio": "media",
+      "index": 32,
+      "family": "Edit and finish",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S32_01",
+          "text": "Media Hub. Paste a link to a video you have the right to use, press analyze, and see its title and length before anything is saved.",
+          "clip": {
+            "studio": "media",
+            "section": 2
+          }
+        }
+      ]
+    },
+    {
+      "studio": "storyboard",
+      "index": 15,
+      "family": "Plan and brand",
+      "tier": "feature",
+      "lines": [
+        {
+          "id": "S15_01",
+          "text": "Storyboard. Plan the video before you make it. Add your characters, then set each scene's shot, angle, lens, and aperture.",
+          "clip": {
+            "studio": "storyboard",
+            "section": 5
+          }
+        },
+        {
+          "id": "S15_02",
+          "text": "Then press generate, and the scenes render as one video that plays right on the page.",
+          "clip": {
+            "studio": "storyboard",
+            "section": 9
+          }
+        }
+      ]
+    },
+    {
+      "studio": "motion-director",
+      "index": 24,
+      "family": "Plan and brand",
+      "tier": "feature",
+      "lines": [
+        {
+          "id": "S24_01",
+          "text": "Motion Director. Describe your product film. It captures your site, lays out the storyboard shot by shot, and builds a film you can play in the chat.",
+          "clip": {
+            "studio": "motion-director",
+            "section": 6
+          }
+        },
+        {
+          "id": "S24_02",
+          "text": "Open it in the workbench for a multi track timeline. Select a clip, and edit its text, shot, and length.",
+          "clip": {
+            "studio": "motion-director",
+            "section": 13
+          }
+        }
+      ]
+    },
+    {
+      "studio": "brand-studio",
+      "index": 19,
+      "family": "Plan and brand",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S19_01",
+          "text": "Brand Studio. Paste a website and it builds an editable Brand DNA. Pick a campaign goal and a concept, then generate on brand images for eight platforms.",
+          "clip": {
+            "studio": "brand-studio",
+            "section": 5
+          }
+        }
+      ]
+    },
+    {
+      "studio": "photo-studio",
+      "index": 18,
+      "family": "Plan and brand",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S18_01",
+          "text": "Photo Studio. Six categories, thirty looks. Pick one, add your product, and place it in a studio grade scene.",
+          "clip": {
+            "studio": "photo-studio",
+            "section": 2
+          }
+        }
+      ]
+    },
+    {
+      "studio": "design-agent",
+      "index": 20,
+      "family": "Plan and brand",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S20_01",
+          "text": "The Go-AI design agent. You chat with it. Open the thirty ready made templates, type logo or thumbnail, and the list narrows.",
+          "clip": {
+            "studio": "design-agent",
+            "section": 2
+          }
+        },
+        {
+          "id": "S20_02",
+          "text": "It shows a plan with the cost of each step. Approve it, and the assets appear in the chat.",
+          "clip": {
+            "studio": "design-agent",
+            "section": 6
+          }
+        }
+      ]
+    },
+    {
+      "studio": "go-ai-viral",
+      "index": 25,
+      "family": "Plan and brand",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S25_01",
+          "text": "GO Viral. A feed of viral prompts. Open one, copy it, or send it straight to Image, Thumbnail, AI Influencer, or Marketing Studio.",
+          "clip": {
+            "studio": "go-ai-viral",
+            "section": 6
+          }
+        }
+      ]
+    },
+    {
+      "studio": "workflows",
+      "index": 21,
+      "family": "Automate",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S21_01",
+          "text": "Workflows. Open a template like Product Launch Kit, describe your product, pick a style, and press Run Workflow. The images appear. Or build your own on a full node canvas.",
+          "clip": {
+            "studio": "workflows",
+            "section": 5
+          }
+        },
+        {
+          "id": "S21_02",
+          "text": "Run All shows the total cost up front, then runs every node in order and fills each one with its result.",
+          "clip": {
+            "studio": "workflows",
+            "section": 9
+          }
+        }
+      ]
+    },
+    {
+      "studio": "agents",
+      "index": 22,
+      "family": "Automate",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S22_01",
+          "text": "Agents. Build an AI specialist once, with a standing instruction. Then chat with it whenever you need a script or a shot list.",
+          "clip": {
+            "studio": "agents",
+            "section": 4
+          }
+        }
+      ]
+    },
+    {
+      "studio": "skills",
+      "index": 23,
+      "family": "Automate",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S23_01",
+          "text": "Recipes. Ready made starting points. Open one, and the studio opens with the prompt filled in. Or run a multi step workflow, and see the cost per run first.",
+          "clip": {
+            "studio": "skills",
+            "section": 5
+          }
+        }
+      ]
+    },
+    {
+      "studio": "muapi-studio",
+      "index": 26,
+      "family": "Automate",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S26_01",
+          "text": "The MuAPI Studio tab. Pick any model in the catalog, set its options, see the estimated price, and generate.",
+          "clip": {
+            "studio": "muapi-studio",
+            "section": 4
+          }
+        }
+      ]
+    },
+    {
+      "studio": "apps",
+      "index": 27,
+      "family": "Automate",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S27_01",
+          "text": "AI Apps. A catalog of thirty eight ready made apps. Search it, or filter by category, like image, video, and marketing.",
+          "clip": {
+            "studio": "apps",
+            "section": 4
+          }
+        }
+      ]
+    },
+    {
+      "studio": "videopages",
+      "index": 28,
+      "family": "Publish and grow",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S28_01",
+          "text": "Video Pages. Turn a video into a branded landing page. Click a design, and the full page opens with your video already in it.",
+          "clip": {
+            "studio": "videopages",
+            "section": 4
+          }
+        },
+        {
+          "id": "S28_02",
+          "text": "Then save it, publish it, and copy the link. The page gets its own shareable link.",
+          "clip": {
+            "studio": "videopages",
+            "section": 6
+          }
+        }
+      ]
+    },
+    {
+      "studio": "social",
+      "index": 29,
+      "family": "Publish and grow",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S29_01",
+          "text": "Social Publishing. From any finished result, post to social. Choose from eight platforms, YouTube, Instagram, TikTok, and more.",
+          "clip": {
+            "studio": "social",
+            "section": 4
+          }
+        },
+        {
+          "id": "S29_02",
+          "text": "Review everything in one place, then press publish. In this demo nothing is posted, but you see each destination with a view link.",
+          "clip": {
+            "studio": "social",
+            "section": 5
+          }
+        }
+      ]
+    },
+    {
+      "studio": "outreach",
+      "index": 31,
+      "family": "Publish and grow",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S31_01",
+          "text": "Video Outreach. Write one message with merge tags, import your list, and each person's preview shows their own name and company.",
+          "clip": {
+            "studio": "outreach",
+            "section": 6
+          }
+        }
+      ]
+    },
+    {
+      "studio": "smartwarmupai",
+      "index": 33,
+      "family": "Publish and grow",
+      "tier": "quick",
+      "lines": [
+        {
+          "id": "S33_01",
+          "text": "SmartWarmupAI. A full cold email workspace. Mailboxes, campaigns, one inbox for replies, and analytics with charts over time.",
+          "clip": {
+            "studio": "smartwarmupai",
+            "section": 5
+          }
+        }
+      ]
+    }
+  ]
+}
