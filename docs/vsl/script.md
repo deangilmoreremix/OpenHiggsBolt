@@ -106,21 +106,27 @@ And when you finish a video for one client, AI Clipping cuts it into shorts, Cap
 
 That is not a feature list. That is an agency, in a browser tab.
 
-## 5. THE LOOP IN ACTION — two sample businesses (9:00–10:50)
+## 5. THE LOOP IN ACTION — the real Personalize modal (9:00–10:50)
 
-Let's run it. These are sample businesses from the product's gallery, not customers, so you can see the shape of the work.
+Let's run it. This is the actual Personalize modal, on a sample business from the product's own demo, a jewelry shop in Austin. It is not a customer, so you can see the shape of the work.
 
-A neighborhood coffee shop. Early Bird Coffee. A website, a few phone photos, no time.
+Step one, find your business. You type the business name and its website. Here, Lumière Jewelry.
 
-You drop in the website. The brand comes with it. The dim latte photo gets fixed. The cluttered counter disappears. Personalization shapes a promo around this shop's look. You borrow a proven prompt style from GO AI Viral, generate the video, add a soundtrack and captions, and publish.
+Then you click Find Business Assets. SmartVideo GO reads the public page and brings back what the business already has: the logo, the phone number, the details, the photos. Nothing is generated, and nothing is changed.
 
-Now a realtor. Keystone Realty. Calm, trustworthy, premium. Same loop, completely different personality. A cinematic still, movement, a soft music bed, a closing scene with a call to action.
+You save the business, pick the video you want to personalize, and move to step three.
 
-Two businesses. Two looks. Zero overlap. Nothing that feels copied.
+This is where it becomes theirs. The service image, the headline, the tagline, the logo, all swapped in for this business. You can see every layer on the timeline. And a layout check tells you if something overlaps, so you fix it before the client ever sees it.
 
-That is the thing generic generators cannot do. They give everyone the same look. This one starts from the client, so every client looks like themselves.
+Then you preview it. And there it is. A video for a business that has never heard of you. Their name. Their phone number. Their look.
 
-And here is the move that wins clients. You don't pitch them. You send them a video. With their name on it. Already looking like them. Before they've paid you anything.
+Approve it, and render the branded video, free, right in the browser. Or generate it with AI, on your own key.
+
+And this is not a one-off trick. The same loop works for a coffee shop, a realtor, a dental clinic. Different brands, different personalities, same workflow. Nothing that looks copied.
+
+That is the thing generic generators cannot do. They give everyone the same look. This starts from the client, so every client looks like themselves.
+
+And here is the move that wins clients. You don't pitch them. You send them a video, with their name on it, before they have paid you anything.
 
 Tell me how a business owner says no to that.
 
