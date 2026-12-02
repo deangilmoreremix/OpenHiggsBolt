@@ -15,6 +15,8 @@ const UNIQUE: Record<string, string[]> = { app_users: ['id', 'clerk_user_id'], w
 const UNIQUE_TOGETHER: Record<string, string[][]> = { workspace_members: [['workspace_id', 'user_id']] }
 
 let tables: Record<string, any[]>
+let injectWorkspaceInsertError: { message: string; code: string } | null = null
+let workspaceInsertAttempts = 0
 const dbError = (message: string, code = '23502') => ({ message, code })
 
 function makeFake() {
@@ -33,6 +35,10 @@ function makeFake() {
           op = 'insert'
         }
         if (op === 'insert') {
+          if (table === 'workspaces') {
+            workspaceInsertAttempts += 1
+            if (injectWorkspaceInsertError) { const e = injectWorkspaceInsertError; injectWorkspaceInsertError = null; return { data: null, error: e } }
+          }
           const row = { ...payload }
           for (const c of REQUIRED[table] || []) if (row[c] == null) return { data: null, error: dbError(`null value in column "${c}" of relation "${table}" violates not-null constraint`) }
           for (const c of UNIQUE[table] || []) if (tables[table].some((r) => r[c] === row[c])) return { data: null, error: dbError(`duplicate key value violates unique constraint on ${c}`, '23505') }
@@ -72,7 +78,7 @@ vi.mock('../src/lib/supabaseServer', () => ({ getSupabaseAdmin: () => makeFake()
 
 import { ensureUserAndWorkspace, getCurrentWorkspace, syncUserFromClerk } from '../src/lib/tenantSync'
 
-beforeEach(() => { tables = { app_users: [], workspaces: [], workspace_members: [] }; clerkUser = ANN })
+beforeEach(() => { tables = { app_users: [], workspaces: [], workspace_members: [] }; clerkUser = ANN; injectWorkspaceInsertError = null; workspaceInsertAttempts = 0 })
 
 describe('syncUserFromClerk', () => {
   it('creates the user with id = Clerk user id (the convention the other routes use)', async () => {
@@ -161,6 +167,21 @@ describe('ensureUserAndWorkspace', () => {
     expect(tables.workspaces).toHaveLength(1)
     expect(tables.workspace_members).toHaveLength(1)
     expect(tables.workspace_members[0]).toMatchObject({ workspace_id: 'ws_mine', user_id: 'user_abc', role: 'owner' })
+  })
+
+  it('surfaces a unique violation that is not about the slug instead of retrying it away', async () => {
+    injectWorkspaceInsertError = { code: '23505', message: 'duplicate key value violates unique constraint "workspaces_pkey"' }
+    await expect(ensureUserAndWorkspace()).rejects.toMatchObject({ code: '23505' })
+    expect(workspaceInsertAttempts).toBe(1)
+    expect(tables.workspaces).toHaveLength(0)
+  })
+
+  it('retries a slug conflict that happens at insert time and then succeeds', async () => {
+    injectWorkspaceInsertError = { code: '23505', message: 'duplicate key value violates unique constraint "workspaces_slug_unique"' }
+    const { workspace } = await ensureUserAndWorkspace()
+    expect(workspaceInsertAttempts).toBe(2)
+    expect(tables.workspaces).toHaveLength(1)
+    expect(workspace.slug).toBe('ann-s-workspace')
   })
 
   it('getCurrentWorkspace finds the workspace afterwards', async () => {

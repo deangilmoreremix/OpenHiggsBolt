@@ -35,6 +35,10 @@ const PAID_PATHS: string[] = [
   // tests/api/brand-route.test.ts and 12e0e1fde).
   'app/api/brand/route.ts',
   'app/api/brands/route.ts',
+  // Brand Studio (added in #267): owner-scoped persistence and the brand/campaign/asset endpoints, gated with the
+  // same entitlement contract. They were gated from the start; only this list was missing them.
+  'app/api/brand-studio/route.ts',
+  'app/api/brand-studio/store/route.ts',
   // vfx/*
   'app/api/vfx/cancel/route.ts',
   'app/api/vfx/generate/route.ts',
