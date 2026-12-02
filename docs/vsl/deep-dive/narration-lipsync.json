@@ -1,0 +1,12 @@
+{"studio":"lipsync","sections":[
+{"n":1,"id":"lipsync_1_open","label":"LIP SYNC","rec":"lipsync","text":"Now, Lip Sync. Make a portrait, or an existing video, speak any audio you give it."},
+{"n":2,"id":"lipsync_2_inputs","label":"LIP SYNC","rec":"lipsync","text":"In Portrait Image mode you need two things. Upload a portrait picture, then upload the audio, a voice recording or a song. Both show up as small previews, and the audio has its own play button."},
+{"n":3,"id":"lipsync_3_models","label":"LIP SYNC","rec":"lipsync","text":"The model dropdown lists every portrait model with a short description. Infinite Talk, Wan two point two Speech to Video, the LTX lip sync models, Kling Avatar, OmniHuman, and more. Scroll for the full list. We pick LTX two point three."},
+{"n":4,"id":"lipsync_4_resolution","label":"LIP SYNC","rec":"lipsync","text":"Resolution depends on the model. This one offers four eighty p, seven twenty p, and ten eighty p. Higher is sharper."},
+{"n":5,"id":"lipsync_5_generate","label":"LIP SYNC","rec":"lipsync","text":"The prompt is optional, and describes the speech style. Warm, friendly and confident, like a presenter. Press Sync Lip, and your talking video appears."},
+{"n":6,"id":"lipsync_6_result","label":"LIP SYNC","rec":"lipsync","text":"Hover over the result to copy the prompt, download it, post it, or delete it."},
+{"n":7,"id":"lipsync_7_video","label":"LIP SYNC","rec":"lipsync","text":"Switch to Video mode to re-sync a video that already exists. Upload your video, then the new audio."},
+{"n":8,"id":"lipsync_8_video_models","label":"LIP SYNC","rec":"lipsync","text":"Video mode has its own list of models. Sync Lipsync, LatentSync, Creatify, Veed Lipsync, Infinite Talk video to video, and more. We pick Veed."},
+{"n":9,"id":"lipsync_9_generate","label":"LIP SYNC","rec":"lipsync","text":"Press Sync Lip again, and the new video joins your gallery next to the first."},
+{"n":10,"id":"lipsync_10_library","label":"LIP SYNC","rec":"lipsync","text":"The Library button gives you saved images, audio and videos from every studio, so you never upload the same file twice."}
+]}

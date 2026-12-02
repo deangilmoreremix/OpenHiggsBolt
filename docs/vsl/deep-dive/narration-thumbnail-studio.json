@@ -1,0 +1,68 @@
+{
+ "studio": "thumbnail-studio",
+ "sections": [
+  {
+   "n": 1,
+   "id": "thumbnail-studio_1_open",
+   "label": "THUMBNAIL STUDIO",
+   "rec": "thumb",
+   "text": "Thumbnail Studio is a prompt engine built for click through rate. Pick a template, a style, a model and a size, and it builds the thumbnail for you."
+  },
+  {
+   "n": 2,
+   "id": "thumbnail-studio_2_templates_styles",
+   "label": "THUMBNAIL STUDIO",
+   "rec": "thumb",
+   "text": "Ten template chips fill the prompt for you: Gaming, Tutorial, Finance, Fitness, Food, Tech, Reaction, Vlog, Music and Education. Then pick one of eight styles: Cinematic, Vibrant, Bold Text, Face Focus, Minimal, Neon Glow, Retro or Photorealistic."
+  },
+  {
+   "n": 3,
+   "id": "thumbnail-studio_3_prompt",
+   "label": "THUMBNAIL STUDIO",
+   "rec": "thumb",
+   "text": "Describe your thumbnail in your own words. The wand in the corner can enhance the prompt, and it needs your own OpenAI key, so we leave it alone here."
+  },
+  {
+   "n": 4,
+   "id": "thumbnail-studio_4_model_size_quality",
+   "label": "THUMBNAIL STUDIO",
+   "rec": "thumb",
+   "text": "The model dropdown lists GPT Image two, GPT Image one, DALL E three and DALL E two, with a search box. Then choose a canvas size, from sixteen by nine HD to square, vertical, four by three and two K, and a quality preset: Draft, Standard or Best."
+  },
+  {
+   "n": 5,
+   "id": "thumbnail-studio_5_advanced",
+   "label": "THUMBNAIL STUDIO",
+   "rec": "thumb",
+   "text": "Advanced options set the output format, PNG, JPEG or WebP, the compression level, and one to four variations. A switch decides whether to share the result with the community gallery."
+  },
+  {
+   "n": 6,
+   "id": "thumbnail-studio_6_generate",
+   "label": "THUMBNAIL STUDIO",
+   "rec": "thumb",
+   "text": "Press Generate Thumbnail. The results appear in your gallery, tagged with the model, quality and size. In this recording the images come from a demo service."
+  },
+  {
+   "n": 7,
+   "id": "thumbnail-studio_7_refine",
+   "label": "THUMBNAIL STUDIO",
+   "rec": "thumb",
+   "text": "Refine last result lets you keep talking to the picture. Describe a change, like a darker cityscape background, and apply it. You can also post the result to social from here."
+  },
+  {
+   "n": 8,
+   "id": "thumbnail-studio_8_galleries",
+   "label": "THUMBNAIL STUDIO",
+   "rec": "thumb_b",
+   "text": "Mine keeps everything you made. Hover an image to reuse the prompt, copy, download or delete it. Community is the shared gallery of thumbnails people chose to publish. In this local demo it has no database connection, so it just keeps loading."
+  },
+  {
+   "n": 9,
+   "id": "thumbnail-studio_9_edit_mode",
+   "label": "THUMBNAIL STUDIO",
+   "rec": "thumb_b",
+   "text": "Switch to Edit image to start from your own picture. Upload it, paint a mask over the part you want changed, describe the change, and generate."
+  }
+ ]
+}
