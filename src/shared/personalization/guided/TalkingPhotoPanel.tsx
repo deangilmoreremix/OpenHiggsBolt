@@ -84,7 +84,7 @@ export function TalkingPhotoPanel(): React.JSX.Element {
     await runner.dispose()
     setBusy('Recording (takes as long as the speech)…')
     const p = photo.current
-    const blob = await recordTalkingPhoto({ image: p.base, imageSize: p.size, geometry: p.geometry, animation: anim, audio: { samples, sampleRate: rate }, canvas: canvas.current!, signal: ctl.current.signal })
+    const blob = await recordTalkingPhoto({ image: p.base, imageSize: p.size, geometry: p.geometry, animation: anim, audio: { samples, sampleRate: rate }, canvas: canvas.current ?? document.createElement('canvas'), signal: ctl.current.signal })
     if (blob) setVideoUrl(URL.createObjectURL(blob))
   })
 
