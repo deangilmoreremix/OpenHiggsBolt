@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { gsap, ScrollTrigger, DESKTOP_MOTION } from './fx/gsap';
+import LazyVideo from './LazyVideo';
 
 const LottieIcon = dynamic(() => import('./fx/LottieIcon'), { ssr: false });
 
@@ -12,6 +13,32 @@ const STEPS = [
   ['3', 'Refine', 'Review outputs, adjust prompts, and rerun in seconds.'],
   ['4', 'Launch', 'Export assets, embed videos, and track campaign performance.'],
 ] as const;
+
+/** One real studio walkthrough per step (files in public/demos, same clips as the studio demos section). */
+const CLIPS = [
+  { id: 'marketing', label: 'Marketing Studio: upload a product shot and write the ad script' },
+  { id: 'video', label: 'Video Studio: pick a model and generate the clip' },
+  { id: 'edit', label: 'Edit Studio: adjust the result and run it again' },
+  { id: 'social-publishing', label: 'Social Publishing: review and publish to your channels' },
+] as const;
+
+const StepClip = ({ index, className = '' }: { index: number; className?: string }) => {
+  const clip = CLIPS[index];
+  return (
+    <div className={`relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black ${className}`}>
+      <LazyVideo
+        src={`/demos/${clip.id}.mp4`}
+        poster={`/demos/${clip.id}.jpg`}
+        label={clip.label}
+        className="absolute inset-0"
+        objectFit="cover"
+      />
+      <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-300 backdrop-blur">
+        Step {index + 1} · {STEPS[index][1]}
+      </span>
+    </div>
+  );
+};
 
 /**
  * Workflow section, told as a scroll story.
@@ -25,6 +52,7 @@ export default function WorkflowStory() {
   const sectionRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
   const [active, setActive] = useState(0);
   const [pinned, setPinned] = useState(false);
   const [near, setNear] = useState(false);
@@ -61,8 +89,10 @@ export default function WorkflowStory() {
           if (railRef.current) gsap.set(railRef.current, { scaleY: self.progress });
         },
       });
+      triggerRef.current = st;
       return () => {
         st.kill();
+        triggerRef.current = null;
         setPinned(false);
       };
     });
@@ -84,6 +114,16 @@ export default function WorkflowStory() {
     return () => mm.revert();
   }, []);
 
+  // Pinned: scroll to the middle of that step's slice so the scroll-driven state agrees. Otherwise just switch.
+  const goTo = (i: number) => {
+    const st = triggerRef.current;
+    if (st) {
+      window.scrollTo({ top: st.start + ((i + 0.5) / STEPS.length) * (st.end - st.start), behavior: reduced ? 'auto' : 'smooth' });
+    } else {
+      setActive(i);
+    }
+  };
+
   return (
     <section ref={sectionRef} id="workflow" className="mx-auto max-w-7xl px-6 py-24">
       <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
@@ -96,6 +136,20 @@ export default function WorkflowStory() {
               Step {active + 1} / {STEPS.length}
             </p>
           )}
+          {/* Desktop: the clip for the active step sits under the headline. Phones show it inside the step. */}
+          <div className="mt-8 hidden lg:block">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={active}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduced ? 0 : 0.3 }}
+              >
+                <StepClip index={active} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
         <div className="landing-card relative rounded-3xl p-6">
           {/* Progress rail behind the badges */}
@@ -132,9 +186,17 @@ export default function WorkflowStory() {
                     {step}
                   </span>
                 </span>
-                <div>
-                  <h3 className="font-bold text-white">{title}</h3>
-                  <p className={`mt-1 text-sm leading-6 transition-colors duration-500 ${isActive ? 'text-white/80' : 'text-white/55'}`}>{copy}</p>
+                <div className="min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => goTo(i)}
+                    aria-current={isActive ? 'step' : undefined}
+                    className="block w-full rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
+                  >
+                    <h3 className="font-bold text-white">{title}</h3>
+                    <p className={`mt-1 text-sm leading-6 transition-colors duration-500 ${isActive ? 'text-white/80' : 'text-white/55'}`}>{copy}</p>
+                  </button>
+                  {isActive && <StepClip index={i} className="mt-4 lg:hidden" />}
                 </div>
               </motion.div>
             );
