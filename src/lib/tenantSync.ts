@@ -168,13 +168,9 @@ export async function ensureUserAndWorkspace(): Promise<{
       throw wsError;
     }
 
-    try {
-      await ensureOwnerMembership(workspace.id);
-    } catch (memError) {
-      // Do not leave a workspace nobody belongs to (we created it, so it is ours to remove).
-      await supabase.from('workspaces').delete().eq('id', workspace.id);
-      throw memError;
-    }
+    // If this fails the workspace is left without a member. It is deliberately NOT deleted: a parallel request may
+    // already have adopted it, and the next provisioning call finds it by slug and adds the membership itself.
+    await ensureOwnerMembership(workspace.id);
     return { user, workspace: workspace as Workspace };
   }
 

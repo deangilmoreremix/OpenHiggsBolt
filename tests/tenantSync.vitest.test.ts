@@ -118,7 +118,7 @@ describe('ensureUserAndWorkspace', () => {
     expect(workspace.slug).toBe('ann-s-workspace-1')
   })
 
-  it('does not leave an orphan workspace behind if the membership cannot be created', async () => {
+  it('repairs a workspace whose membership failed on the next call, without creating a second one', async () => {
     const real = REQUIRED.workspace_members
     REQUIRED.workspace_members = [...real, 'never_set']
     try {
@@ -126,7 +126,11 @@ describe('ensureUserAndWorkspace', () => {
     } finally {
       REQUIRED.workspace_members = real
     }
-    expect(tables.workspaces).toHaveLength(0)
+    expect(tables.workspaces).toHaveLength(1) // not deleted: a parallel request may already be using it
+    const { workspace } = await ensureUserAndWorkspace()
+    expect(workspace.id).toBe(tables.workspaces[0].id)
+    expect(tables.workspaces).toHaveLength(1)
+    expect(tables.workspace_members).toHaveLength(1)
   })
 
   it('overlapping first sign-ins of the same user create exactly one workspace and one membership', async () => {
