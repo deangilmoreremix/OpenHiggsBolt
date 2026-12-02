@@ -404,7 +404,10 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           muted={false}
           volume={sourceGain}
           onError={handleMediaError}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', filter: lookCss }}
+          // @remotion/media's Video takes the fit as a prop (default 'contain'); a CSS objectFit in `style` is ignored, which left
+          // a 16:9 source as a band with empty bars in a 9:16, 1:1 or 4:5 frame.
+          objectFit="cover"
+          style={{ width: '100%', height: '100%', filter: lookCss }}
         />
       )
     }
