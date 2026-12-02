@@ -8,6 +8,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Copy, Download, Mail, Plus, Trash2, Upload, Check } from 'lucide-react'
 import MediaChooser from '../video-pages/MediaChooser'
 import { ui } from '../video-pages/ui'
+import VideoOutreachPreview from './VideoOutreachPreview'
+import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { outreachApi, type Campaign } from '@/src/lib/outreach/api'
 import {
   DEFAULT_BODY, DEFAULT_SUBJECT, MAX_RECIPIENTS_PER_IMPORT, MERGE_TAGS, RECIPIENT_STATUSES, exportMergeCsv, mailtoUrl, problemsFor,
@@ -17,13 +19,36 @@ import {
 type Note = { kind: 'ok' | 'error'; text: string } | null
 const errText = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong')
 
+/** Shows an error note; a 403 "payment required" from the server (a lapsed purchase) also opens the upgrade prompt. */
+function useFail(setNote: (n: Note) => void) {
+  const { openUpgradeModal } = useSmartVideoAccess()
+  return useCallback((e: unknown, suffix = '') => {
+    if ((e as { paymentRequired?: boolean } | null)?.paymentRequired) openUpgradeModal('video-outreach')
+    setNote({ kind: 'error', text: `${errText(e)}${suffix}` })
+  }, [openUpgradeModal, setNote])
+}
+
+/**
+ * Video Outreach is sold separately. Everyone can open the studio and look around (a read-only sample); only
+ * buyers get the working editor. The API routes enforce the same rule, so this screen is not the security boundary.
+ */
 export default function VideoOutreachStudio() {
+  const { hasVideoOutreach, isSuperUser, isLoading, openUpgradeModal } = useSmartVideoAccess()
+  if (isLoading) return <div className={ui.root} aria-busy="true" data-testid="video-outreach-loading" />
+  if (!hasVideoOutreach && !isSuperUser) return <VideoOutreachPreview onUnlock={() => openUpgradeModal('video-outreach')} />
+  return <VideoOutreachWorkspace />
+}
+
+function VideoOutreachWorkspace() {
   const [campaigns, setCampaigns] = useState<Campaign[] | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [note, setNote] = useState<Note>(null)
+  const fail = useFail(setNote)
+  const failRef = useRef(fail) // kept in a ref so loading never re-runs just because the upgrade opener changed identity
+  failRef.current = fail
 
   const refresh = useCallback(async () => {
-    try { setCampaigns(await outreachApi.list()) } catch (e) { setCampaigns([]); setNote({ kind: 'error', text: errText(e) }) }
+    try { setCampaigns(await outreachApi.list()) } catch (e) { setCampaigns([]); failRef.current(e) }
   }, [])
   useEffect(() => { void refresh() }, [refresh])
 
@@ -31,7 +56,7 @@ export default function VideoOutreachStudio() {
     try {
       const c = await outreachApi.create({ name: 'New campaign', subject: DEFAULT_SUBJECT, body: DEFAULT_BODY })
       await refresh(); setOpenId(c.id)
-    } catch (e) { setNote({ kind: 'error', text: errText(e) }) }
+    } catch (e) { fail(e) }
   }
 
   return (
@@ -84,6 +109,9 @@ function CampaignEditor({ id, onGone }: { id: string; onGone: () => void }) {
   const [campaign, setCampaign] = useState<Campaign | null>(null)
   const [recipients, setRecipients] = useState<Recipient[]>([])
   const [note, setNote] = useState<Note>(null)
+  const fail = useFail(setNote)
+  const failRef = useRef(fail)
+  failRef.current = fail
   const [choosing, setChoosing] = useState(false)
   const [previewId, setPreviewId] = useState<string | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
@@ -105,7 +133,7 @@ function CampaignEditor({ id, onGone }: { id: string; onGone: () => void }) {
       .catch((e) => {
         // Keep the unsaved edits (newer typing wins) so the next save retries them instead of losing them.
         pending.current = { ...patch, ...pending.current }
-        if (mounted.current) setNote({ kind: 'error', text: `${errText(e)}. Your latest edits are not saved yet; keep this page open and try again.` })
+        if (mounted.current) failRef.current(e, '. Your latest edits are not saved yet; keep this page open and try again.')
       })
   }, [id])
 
@@ -113,7 +141,7 @@ function CampaignEditor({ id, onGone }: { id: string; onGone: () => void }) {
     let live = true
     mounted.current = true
     outreachApi.get(id).then((d) => { if (live) { setCampaign(d.campaign); setRecipients(d.recipients) } })
-      .catch((e) => { if (live) { setNote({ kind: 'error', text: errText(e) }) } })
+      .catch((e) => { if (live) { failRef.current(e) } })
     // Leaving the editor (All campaigns, another studio tab) saves what is still waiting.
     return () => { live = false; mounted.current = false; flush() }
   }, [id, flush])
@@ -127,7 +155,7 @@ function CampaignEditor({ id, onGone }: { id: string; onGone: () => void }) {
   }
 
   const setVideo = async (url: string | null) => {
-    try { const c = await outreachApi.update(id, { video_url: url }); setCampaign((p) => (p ? { ...p, video_url: c.video_url } : c)); setChoosing(false) } catch (e) { setNote({ kind: 'error', text: errText(e) }) }
+    try { const c = await outreachApi.update(id, { video_url: url }); setCampaign((p) => (p ? { ...p, video_url: c.video_url } : c)); setChoosing(false) } catch (e) { fail(e) }
   }
 
   const importCsv = async (file?: File | null) => {
@@ -140,19 +168,19 @@ function CampaignEditor({ id, onGone }: { id: string; onGone: () => void }) {
       const capped = skipped.some((x) => x.reason === 'over limit')
       const others = skipped.filter((x) => x.reason !== 'over limit').length
       setNote({ kind: 'ok', text: `Added ${added.length} recipient${added.length === 1 ? '' : 's'}${others ? `, skipped ${others} (duplicates or invalid rows)` : ''}.${capped ? ` Only ${MAX_RECIPIENTS_PER_IMPORT} can be imported at a time: import the rest in another file.` : ''}` })
-    } catch (e) { setNote({ kind: 'error', text: errText(e) }) }
+    } catch (e) { fail(e) }
     if (fileRef.current) fileRef.current.value = ''
   }
 
   const setStatus = async (r: Recipient, status: RecipientStatus) => {
-    try { const u = await outreachApi.updateRecipient(id, r.id, { status }); setRecipients((list) => list.map((x) => (x.id === r.id ? u : x))) } catch (e) { setNote({ kind: 'error', text: errText(e) }) }
+    try { const u = await outreachApi.updateRecipient(id, r.id, { status }); setRecipients((list) => list.map((x) => (x.id === r.id ? u : x))) } catch (e) { fail(e) }
   }
   const removeRecipient = async (r: Recipient) => {
-    try { await outreachApi.removeRecipient(id, r.id); setRecipients((list) => list.filter((x) => x.id !== r.id)) } catch (e) { setNote({ kind: 'error', text: errText(e) }) }
+    try { await outreachApi.removeRecipient(id, r.id); setRecipients((list) => list.filter((x) => x.id !== r.id)) } catch (e) { fail(e) }
   }
   const removeCampaign = async () => {
     if (!window.confirm('Delete this campaign and its recipients?')) return
-    try { await outreachApi.remove(id); onGone() } catch (e) { setNote({ kind: 'error', text: errText(e) }) }
+    try { await outreachApi.remove(id); onGone() } catch (e) { fail(e) }
   }
 
   const exportCsv = () => {

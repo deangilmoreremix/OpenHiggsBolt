@@ -30,6 +30,11 @@ function slugify(name: string): string {
 // Postgres unique_violation.
 const UNIQUE_VIOLATION = '23505';
 
+// A unique violation on the workspace slug (as opposed to any other unique constraint): the only conflict that is
+// resolved by looking at the slug again. Anything else must surface, not be retried away.
+const isSlugConflict = (e: { code?: string; message?: string; details?: string }) =>
+  e.code === UNIQUE_VIOLATION && /slug/i.test(`${e.message ?? ''} ${e.details ?? ''}`);
+
 export async function syncUserFromClerk(
   clerkUserId: string,
   email: string | null,
@@ -159,7 +164,7 @@ export async function ensureUserAndWorkspace(): Promise<{
 
     if (wsError) {
       // Someone took this slug between our lookup and the insert: look at the same slug again (now it exists).
-      if (wsError.code === UNIQUE_VIOLATION) {
+      if (isSlugConflict(wsError)) {
         attempt -= 1;
         slugRaces += 1;
         if (slugRaces > 12) throw wsError;
