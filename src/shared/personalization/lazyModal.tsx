@@ -10,9 +10,10 @@
  *   the component. Call it on intent (hover/focus of a Personalize button) so
  *   the click usually opens instantly.
  * - <LazyPersonalizationModal onClose />: renders the modal straight away once
- *   it is loaded; until then a full-screen spinner, then the modal. If the
- *   download fails, the overlay offers Try again and Close (and Escape closes
- *   it), since the modal's own controls never loaded.
+ *   it is loaded; until then a full-screen spinner, then the modal. Escape
+ *   closes it while loading, and a Close button appears if loading takes a
+ *   moment; if the download fails, the overlay offers Try again and Close,
+ *   since the modal's own controls never loaded.
  */
 import { useEffect, useState, type ComponentType } from 'react'
 
@@ -41,6 +42,14 @@ export function LazyPersonalizationModal({ onClose }: { onClose?: () => void }) 
   const [failed, setFailed] = useState(false)
   // Bumped by "Try again" to start a fresh download.
   const [attempt, setAttempt] = useState(0)
+  // Offer Close while loading too, after a moment (so it doesn't flash on a
+  // fast load): a stalled download must not trap a touch visitor.
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    if (Modal) return
+    const timer = window.setTimeout(() => setSlow(true), 1500)
+    return () => window.clearTimeout(timer)
+  }, [Modal])
 
   useEffect(() => {
     if (Modal) return
@@ -96,7 +105,18 @@ export function LazyPersonalizationModal({ onClose }: { onClose?: () => void }) 
           </div>
         </div>
       ) : (
-        <span className="h-8 w-8 animate-spin motion-reduce:animate-none rounded-full border-2 border-white/20 border-t-cyan-400" />
+        <div className="flex flex-col items-center gap-4">
+          <span className="h-8 w-8 animate-spin motion-reduce:animate-none rounded-full border-2 border-white/20 border-t-cyan-400" />
+          {slow && onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-white hover:bg-white/10"
+            >
+              Close
+            </button>
+          )}
+        </div>
       )}
     </div>
   )

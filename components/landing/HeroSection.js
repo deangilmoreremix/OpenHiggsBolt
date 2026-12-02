@@ -73,6 +73,21 @@ export default function HeroSection() {
     video.load();
     video.play?.()?.catch?.(() => {});
   }, [heroVideoReady]);
+
+  // Turning on reduced motion mid-visit hides the video (motion-reduce:hidden);
+  // pause it too, so it doesn't keep playing out of sight.
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return;
+    const onChange = () => {
+      const video = heroVideoRef.current;
+      if (!video) return;
+      if (mq.matches) video.pause();
+      else if (heroVideoReady) video.play?.()?.catch?.(() => {});
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [heroVideoReady]);
   const contentRef = useRef(null);
   const headlineRef = useRef(null);
 
