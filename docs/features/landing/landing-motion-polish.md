@@ -17,6 +17,10 @@ code:
   - src/shared/personalization/lazyModal.tsx
   - components/landing/HeroSection.js
   - components/landing/fx/HeroScene.tsx
+  - components/landing/fx/ParticleField.tsx
+  - components/landing/fx/DesktopOnly3D.tsx
+  - components/landing/fx/canRender3D.ts
+  - components/landing/fx/FrameCap.tsx
   - components/landing/VideoCreateTargetPicker.tsx
 ---
 
@@ -39,6 +43,10 @@ Everything is still for visitors who ask their device for reduced motion.
   - The landing page imports the provider and hook from their own files, not the `@/shared/personalization` barrel, which also re-exports the modal.
 - **The hero video** waits until the page has loaded and the browser is idle; its poster shows first. Reduced-motion visitors never download it.
 - **The 3D hero panels** use 640px copies (`public/landing/hero-panes/`).
+- **The desktop 3D scenes** (hero panels and the particle field) cost less to draw:
+  - they're capped at 30 frames a second (`FrameCap`, with `frameloop="demand"`);
+  - they draw at 1× pixel density without antialiasing; they sit behind a soft mask, so it doesn't show;
+  - `canRender3D()` skips them on software WebGL (SwiftShader, llvmpipe) and on machines reporting 4 or fewer CPU cores or 4 GB or less memory. Those visitors keep the hero's CSS backdrop. Add `?force3d=1` to the URL to skip that device check when measuring.
 - **The "Open in…" picker** renders into `<body>`, so carousel and reel transforms can't trap it inside a card.
 
 ## Where in the app
@@ -66,7 +74,8 @@ Landing page (go.smartvid.app):
   - the header rules;
   - when the cursor and glow appear;
   - where the cursor hides;
-  - Reveal under reduced motion and after its fade.
+  - Reveal under reduced motion and after its fade;
+  - the 3D device check and the 30 fps cap.
 - By hand:
   1. Scroll the landing page on desktop and on a phone. Sections fade up, and the header hides going down and returns going up.
   2. Hover the pricing card.

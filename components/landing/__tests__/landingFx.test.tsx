@@ -23,6 +23,8 @@ import CustomCursor, { cursorHiddenOver, cursorGrowsOver } from '../fx/CustomCur
 import AmbientGlow from '../fx/AmbientGlow';
 import Reveal from '../Reveal';
 import { DESKTOP_MOTION } from '../fx/gsap';
+import { canRender3D, resetCanRender3D } from '../fx/canRender3D';
+import { startFrameCap } from '../fx/FrameCap';
 
 /** matchMedia where only the listed queries match. */
 function mockMedia(matching: string[]) {
@@ -176,5 +178,109 @@ describe('Reveal', () => {
     fireEvent(el, new Event('webkitAnimationEnd', { bubbles: true }));
     expect(el.className).not.toContain('animate-fade-in-up');
     expect(el.className).not.toContain('opacity-0');
+  });
+});
+
+describe('3D scenes: device check', () => {
+  const UNMASKED = 0x9246;
+  function stubGPU(renderer: string | null) {
+    const lose = vi.fn();
+    const gl = renderer === null ? null : {
+      getExtension: (name: string) =>
+        name === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL: UNMASKED } : name === 'WEBGL_lose_context' ? { loseContext: lose } : null,
+      getParameter: (p: number) => (p === UNMASKED ? renderer : null),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(gl as never);
+    resetCanRender3D();
+    return lose;
+  }
+  function stubDevice(cores: number, memory?: number) {
+    vi.spyOn(navigator, 'hardwareConcurrency', 'get').mockReturnValue(cores);
+    Object.defineProperty(navigator, 'deviceMemory', { value: memory, configurable: true });
+    resetCanRender3D();
+  }
+  afterEach(() => {
+    Object.defineProperty(navigator, 'deviceMemory', { value: undefined, configurable: true });
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('draws on a desktop with a real graphics card, and frees the probe context', () => {
+    stubDevice(8, 8);
+    const lose = stubGPU('ANGLE (NVIDIA GeForce RTX 3060)');
+    expect(canRender3D()).toBe(true);
+    expect(lose).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips without WebGL 2', () => {
+    stubDevice(8, 8);
+    stubGPU(null);
+    expect(canRender3D()).toBe(false);
+  });
+
+  it('skips software WebGL (drawn on the CPU)', () => {
+    stubDevice(8, 8);
+    stubGPU('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)');
+    expect(canRender3D()).toBe(false);
+    stubGPU('llvmpipe (LLVM 15.0.7, 256 bits)');
+    expect(canRender3D()).toBe(false);
+  });
+
+  it('skips virtual-machine GPUs but not real GPUs on Linux (Mesa)', () => {
+    stubDevice(8, 8);
+    stubGPU('SVGA3D; build: RELEASE; LLVM;');
+    expect(canRender3D()).toBe(false);
+    stubGPU('Mesa Intel(R) UHD Graphics 620 (KBL GT2)');
+    expect(canRender3D()).toBe(true);
+  });
+
+  it('probes once per visit', () => {
+    stubDevice(8, 8);
+    stubGPU('Apple M1');
+    const spy = vi.mocked(HTMLCanvasElement.prototype.getContext);
+    canRender3D();
+    canRender3D();
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips on 4 cores or 4 GB of memory', () => {
+    stubGPU('Apple M1');
+    stubDevice(4, 8);
+    expect(canRender3D()).toBe(false);
+    stubDevice(8, 4);
+    expect(canRender3D()).toBe(false);
+    stubDevice(8); // memory not reported (Safari, Firefox)
+    expect(canRender3D()).toBe(true);
+  });
+
+  it('?force3d=1 skips the device check but still needs WebGL 2', () => {
+    window.history.replaceState(null, '', '/?force3d=1');
+    stubDevice(2, 2);
+    stubGPU('SwiftShader');
+    expect(canRender3D()).toBe(true);
+    stubGPU(null);
+    expect(canRender3D()).toBe(false);
+  });
+});
+
+describe('3D scenes: 30 fps cap', () => {
+  it('draws on every second 60 Hz frame, and stops when told', () => {
+    let now = 0;
+    let queued: FrameRequestCallback | null = null;
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      queued = cb;
+      return 1;
+    });
+    vi.stubGlobal('cancelAnimationFrame', () => {
+      queued = null;
+    });
+    const onFrame = vi.fn();
+    const stop = startFrameCap(30, onFrame);
+    for (let i = 0; i < 60; i++) {
+      now += 1000 / 60;
+      queued?.(now);
+    }
+    expect(onFrame).toHaveBeenCalledTimes(30);
+    stop();
+    expect(queued).toBeNull();
   });
 });
