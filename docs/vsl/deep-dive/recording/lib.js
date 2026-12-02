@@ -88,8 +88,6 @@ exports.start = async (name, opts = {}) => {
   });
   await page.route('**/api/help/chat', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
   await page.route('**/api/auth/muapi-key', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ key: 'demo-fake-muapi-key', openaiKey: 'demo-fake-openai-key' }) }));
-  // provider logos / card art live on third-party CDNs; stub so a blocked network does not leave broken images
-  await page.route(/cdn\.muapi\.ai|cloudfront\.net/, (route) => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" rx="8" fill="#1f2937"/></svg>' }));
   page.on('response', (r) => { const u = r.url(); if (u.startsWith(ORIGIN) && /\/api\//.test(u) && r.status() >= 400) state.apiErrors.push(`${r.status()} ${new URL(u).pathname}`); });
   page.on('request', (r) => { if (/fal\.run|replicate\.com|api\.openai\.com|elevenlabs\.io/.test(r.url())) state.external.push(r.url()); });
   page.on('dialog', (d) => { console.log('DIALOG', d.message().slice(0, 100)); d.accept().catch(() => {}); });
