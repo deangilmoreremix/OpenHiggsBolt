@@ -6,8 +6,6 @@ import MadeWithSmartVideo from './MadeWithSmartVideo';
 import UGCDemoShowcase from './UGCDemoShowcase';
 import AIVideoGallery from './AIVideoGallery';
 import Seedance1Reel from './Seedance1Reel';
-import SeedancePromptsHero from './SeedancePromptsHero';
-import PromptFeedHero from './PromptFeedHero';
 import { SEEDANCE_25_DEMOS } from '@/data/seedance25Demos';
 import { SEEDANCE_1_DEMOS } from '@/data/seedance1Demos';
 import { PROMPTFEED_DEMOS } from '@/data/promptFeedDemos';
@@ -69,12 +67,7 @@ export default function SmartVideoShowcase() {
           <Seedance1Reel />
         </NearViewport>
 
-        {/* Seedance 2.0 — HuyLe82US community-curated prompts. Its gallery had no
-            demos to show, so only the hero is rendered for now. */}
-        <SeedancePromptsHero />
-
         {/* Visual Prompt Feed — curated AI video demos from x.com */}
-        <PromptFeedHero />
         <NearViewport id="smartvideo-gallery-pf">
           <AIVideoGallery
             demos={PROMPTFEED_DEMOS}
