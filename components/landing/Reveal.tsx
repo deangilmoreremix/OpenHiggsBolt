@@ -11,12 +11,19 @@ export default function Reveal({
   className = '',
   delay = 0,
   as: Tag = 'div',
+  rootMargin = '0px 0px -10% 0px',
   ...rest
 }: Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'> & {
   children: ReactNode;
   className?: string;
   delay?: number;
   as?: 'div' | 'li' | 'section' | 'article';
+  /**
+   * IntersectionObserver margin. The default waits until the element clears
+   * the bottom 10% of the screen; pass '0px' for content at the very end of the
+   * page (the footer), which can never scroll that high.
+   */
+  rootMargin?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   // hidden -> animating -> done. Under reduced motion it goes straight to done.
@@ -44,11 +51,11 @@ export default function Reveal({
           io.disconnect();
         }
       },
-      { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
+      { rootMargin, threshold: 0.1 },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [rootMargin]);
 
   const stateClass = phase === 'hidden' ? 'opacity-0' : phase === 'animating' ? 'animate-fade-in-up' : '';
   return (

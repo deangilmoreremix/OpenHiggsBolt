@@ -33,7 +33,9 @@ export default function FaqAccordion({ faqs, idPrefix = 'faq' }: { faqs: Faq[]; 
             // at once (instant transition) instead of staying hidden.
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+            // A fifth of an item on screen is enough: the last item can sit at the
+            // bottom edge after a jump and should not stay blank there.
+            viewport={{ once: true, amount: 0.2 }}
             transition={
               reduced
                 ? instant

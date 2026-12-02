@@ -270,7 +270,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
 
       {/* ── Footer ── */}
       <footer className="mx-auto max-w-7xl px-6 py-10 text-sm text-white/40">
-        <Reveal className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <Reveal rootMargin="0px" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>{PRODUCT_NAME} — premium AI image, video, and campaign studio. Made with SmartVideo GO AI</div>
           <div className="flex gap-5">
             <a href="#studio" className="hover:text-white">Studio</a>
