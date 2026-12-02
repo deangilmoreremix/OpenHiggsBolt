@@ -98,15 +98,19 @@ const HEADLINE_LIMIT: Record<string, number> = {
 // scramble-text is left out: it doesn't resolve within the headline window.
 const SKIP = new Set(['scramble-text']);
 // Designs that break in a narrow frame (9:16, 1:1, 4:5), found with DesignSheet-<shape>: text-mask-reveal stacks wrapped words on
-// top of each other, gradient-text-sweep and the big-type scenes are cut off at the sides, the neon sign runs off the bottom. Narrow
+// top of each other, the one-word-per-line headline (kinetic-word-stack) runs into the captions, gradient-text-sweep and the big-type scenes are cut off at the sides, the neon sign runs off the bottom, brito-promo, split-screen and the credits roll cut the name or offer off with an ellipsis. Narrow
 // reels swap them for a design that lays out well in every shape; the 16:9 reels keep them.
 const NARROW_FALLBACK: Record<string, string> = {
   'text-mask-reveal': 'animated-headline',
+  'kinetic-word-stack': 'animated-headline',
   'gradient-text-sweep': 'animated-headline',
   'scene-gradient-text-sweep': 'scene-rve-cinematic-title',
   'scene-kinetic-word-stack': 'scene-rve-cinematic-title',
   'scene-neon-sign': 'scene-rve-cinematic-title',
   'scene-shatter-reveal': 'scene-rve-cinematic-title',
+  'brito-promo': 'scene-rve-cinematic-title',
+  'split-screen': 'scene-rve-cinematic-title',
+  'rve-credits-roll': 'scene-rve-cinematic-title',
 };
 export const forShape = (id: string, narrow: boolean): string => (narrow ? NARROW_FALLBACK[id] ?? id : id);
 const fits = (id: string, b: Business) =>
