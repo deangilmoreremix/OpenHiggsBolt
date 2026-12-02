@@ -10,7 +10,6 @@ import TrustStrip from './TrustStrip';
 import PersonalizedReelsGallery from './PersonalizedReelsGallery';
 import WorkflowStory from './WorkflowStory';
 import StudioFrame from './StudioFrame';
-import StudioDemosSection from './StudioDemosSection';
 import FaqAccordion from './FaqAccordion';
 import TestimonialCarousel from './TestimonialCarousel';
 import SmoothScroll from './fx/SmoothScroll';
@@ -194,9 +193,6 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       <DemoPersonalizeProvider>
         <SmartVideoShowcase />
       </DemoPersonalizeProvider>
-
-      {/* ── Studio demos: a walkthrough video + explanation for each studio ── */}
-      <StudioDemosSection />
 
       {/* ── Full studio ── */}
       <section id="studio" className="border-y border-white/10 bg-[#030303]">

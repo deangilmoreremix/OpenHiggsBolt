@@ -1,6 +1,7 @@
 'use client';
 import { DemoPromptProvider } from './DemoPromptModal';
 import InteractiveStudioSection from './InteractiveStudioSection';
+import StudioDemosSection from './StudioDemosSection';
 import MadeWithSmartVideo from './MadeWithSmartVideo';
 import UGCDemoShowcase from './UGCDemoShowcase';
 import AIVideoGallery from './AIVideoGallery';
@@ -34,6 +35,8 @@ export default function SmartVideoShowcase() {
     <DemoPromptProvider>
       <div id="smartvideo-showcase">
         <InteractiveStudioSection />
+        {/* Studio demos: a walkthrough video + explanation for each studio */}
+        <StudioDemosSection />
         <MadeWithSmartVideo />
         <UGCDemoShowcase />
 

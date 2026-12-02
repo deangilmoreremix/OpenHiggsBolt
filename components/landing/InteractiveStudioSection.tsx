@@ -5,7 +5,7 @@ import LazyVideo from './LazyVideo';
 import Reveal from './Reveal';
 import TiltCard from './fx/TiltCard';
 import { gsap, MOTION_OK } from './fx/gsap';
-import { INTERACTIVE_DEMO } from '@/data/minimaxH3Demos';
+import { STUDIO_TOUR } from '@/data/studioDemos';
 
 // Interaction verbs the platform exposes, presented as product-UI chips that
 // appear to drive the looping video. (We do NOT literally bind the video to the
@@ -44,7 +44,8 @@ function IconDot() {
  * - Motion: the frame tilts toward the cursor; workflow cards lift on hover.
  */
 export default function InteractiveStudioSection() {
-  const demo = INTERACTIVE_DEMO;
+  const demo = STUDIO_TOUR;
+  const studioCount = demo.studios;
   const reducedMotion = useReducedMotion();
   const frameRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLSpanElement>(null);
@@ -141,9 +142,9 @@ export default function InteractiveStudioSection() {
             <TiltCard max={5}>
             <div ref={frameRef} className="demo-stage relative overflow-hidden p-3">
               <LazyVideo
-                src={demo?.videoSrc ?? '/media/minimax-h3/videos/ice-gunslinger-interactive-web-loop.webm'}
-                poster={demo?.posterSrc ?? '/media/minimax-h3/previews/ice-gunslinger-interactive-web-loop.svg'}
-                label="Ice Gunslinger interactive web loop"
+                src={demo.videoSrc}
+                poster={demo.posterSrc}
+                label="SmartVideo GO full studio tour"
                 hoverPlay
                 toggleOnClick
                 className="aspect-video w-full rounded-2xl"
@@ -176,7 +177,7 @@ export default function InteractiveStudioSection() {
 
               {/* Faux product bar */}
               <div className="pointer-events-none absolute inset-x-5 bottom-5 flex items-center justify-between rounded-2xl border border-white/10 bg-black/55 px-4 py-3 backdrop-blur">
-                <span className="text-xs text-white/60">ice-gunslinger · web loop</span>
+                <span className="text-xs text-white/60">Full studio tour · {studioCount} studios</span>
                 <span data-generate className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 px-3 py-1.5 text-xs font-bold text-black">
                   Generate ▸
                 </span>
