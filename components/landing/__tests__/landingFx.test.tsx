@@ -23,7 +23,7 @@ import CustomCursor, { cursorHiddenOver, cursorGrowsOver } from '../fx/CustomCur
 import AmbientGlow from '../fx/AmbientGlow';
 import Reveal from '../Reveal';
 import { DESKTOP_MOTION } from '../fx/gsap';
-import { canRender3D } from '../fx/canRender3D';
+import { canRender3D, resetCanRender3D } from '../fx/canRender3D';
 import { startFrameCap } from '../fx/FrameCap';
 
 /** matchMedia where only the listed queries match. */
@@ -191,11 +191,13 @@ describe('3D scenes: device check', () => {
       getParameter: (p: number) => (p === UNMASKED ? renderer : null),
     };
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(gl as never);
+    resetCanRender3D();
     return lose;
   }
   function stubDevice(cores: number, memory?: number) {
     vi.spyOn(navigator, 'hardwareConcurrency', 'get').mockReturnValue(cores);
     Object.defineProperty(navigator, 'deviceMemory', { value: memory, configurable: true });
+    resetCanRender3D();
   }
   afterEach(() => {
     Object.defineProperty(navigator, 'deviceMemory', { value: undefined, configurable: true });
@@ -221,6 +223,23 @@ describe('3D scenes: device check', () => {
     expect(canRender3D()).toBe(false);
     stubGPU('llvmpipe (LLVM 15.0.7, 256 bits)');
     expect(canRender3D()).toBe(false);
+  });
+
+  it('skips virtual-machine GPUs but not real GPUs on Linux (Mesa)', () => {
+    stubDevice(8, 8);
+    stubGPU('SVGA3D; build: RELEASE; LLVM;');
+    expect(canRender3D()).toBe(false);
+    stubGPU('Mesa Intel(R) UHD Graphics 620 (KBL GT2)');
+    expect(canRender3D()).toBe(true);
+  });
+
+  it('probes once per visit', () => {
+    stubDevice(8, 8);
+    stubGPU('Apple M1');
+    const spy = vi.mocked(HTMLCanvasElement.prototype.getContext);
+    canRender3D();
+    canRender3D();
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it('skips on 4 cores or 4 GB of memory', () => {
