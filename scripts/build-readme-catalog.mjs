@@ -35,7 +35,7 @@ const TAB_ONLY = {};
 // Menu entries that are not tabs: header buttons/links of the studio shell.
 const HEADER_ENTRIES = ['video-pages']; // the "Video Pages" button in the top bar
 // Pages that live inside a menu studio (opened from it), shown under it in the table.
-const INSIDE = { 'photo-studio': 'brand-studio' }; // linked from the Brand Studio's own navigation
+const INSIDE = { 'photo-studio': 'brand-studio', animate: 'brand-studio' }; // linked from the Brand Studio's own navigation
 // app/ routes that no menu leads to, or that are not apps (auth, redirects, error pages). Not documented.
 const NOT_IN_MENUS_ROUTES = {
   'sign-in': 'authentication', 'sign-up': 'authentication', 'forgot-password': 'authentication', account: 'authentication (profile)',

@@ -29,7 +29,7 @@ npm run smartvid:start       # SMARTVID_PORT=3300 SMARTVID_DATA_DIR=… SMARTVID
 ## Access control (important)
 Upstream Smartvid Downloader is single-user and has no login; it can browse server folders, change its download directory and run an AI agent with tools.
 The host server is therefore only reachable through `app/smartvid/[[...path]]/route.ts` → `lib/smartvid/gate.mjs` (Clerk). Everything except the built static assets requires a signed-in, allow-listed user
-(`SMARTVID_ALLOWED_USERS`, user id or email; unset = everyone only in `NODE_ENV=development`). All allowed users share one library, queue, AI provider key and agent history.
+(`SMARTVID_ALLOWED_USERS`, user id or email; unset = every signed-in user when `SMARTVID_PER_USER=1`, nobody otherwise). With `SMARTVID_PER_USER=1` each user has a private library; otherwise all allowed users share one library, queue, AI provider key and agent history.
 The bridge binds to 127.0.0.1 by default; expose it only through the gate.
 
 ## What differs from the Electron app
@@ -67,3 +67,9 @@ real video sites, Docker.
 Upstream's layout and components are unchanged; only its design tokens are re-coloured with this app's palette (cyan #22d3ee on dark, #0e7490 on light), in **both** a light and a dark mode, and its buttons are outlined like the rest of this app's studios
 (`host-theme.css`, the button patches and the title-bar toggle `host-theme-toggle.tsx`, all listed in `apps/smartvid/UPSTREAM.md`). Modes follow upstream's own *Settings → Theme* (Light / Dark / System), and Smartvid Downloader's own title bar has a button that cycles Light → Dark → System (top right, next to the page's actions; it saves the same `theme` setting, which is shared by everyone using the same library). Default: dark. The host pages (Smartvid Downloader tab) carry no theme controls of their own.
 Screenshots: `docs/media-hub-screenshots/theme-{dark,light}-{home,transcript,settings}.png`. Regenerate the vendored copy with: `HOST_THEME=1 PRIMARY='#22d3ee' PRIMARY_SOFT='rgb(34 211 238 / 0.12)' PRIMARY_LIGHT='#0e7490' PRIMARY_SOFT_LIGHT='rgb(14 116 144 / 0.10)' python3 vendor.py apps/smartvid`
+
+
+## OpenGrab downloader (optional, replaces the iframe when enabled)
+Set `MEDIA_DOWNLOADER=opengrab` (with `MEDIA_WORKER_SECRET`; the worker's address comes from the Supabase `service_endpoints` registry, not an env var) and the tab shows a native downloader (Quick Download, Clip, History) backed by the shared
+`opengrab-worker` instead of the vendored iframe above. The routes are `app/api/media-download/*` (Clerk session, per-user rate limits, a fixed allow-list of calls); the worker is only ever
+called server to server. With the variable unset nothing changes. See `docs/features/studio/media-downloader-opengrab.md`.

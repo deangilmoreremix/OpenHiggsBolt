@@ -113,10 +113,11 @@ export async function runMotionCapture(job: MotionCaptureJobRequest, storage: Ca
     if (captureIsEmpty(capture)) return fail('CAPTURE_FAILED', 'The page could not be captured: it showed no picture and no text')
     const { assets: found, logo: crawledLogo } = await assetsRun
     // The browser could not cut the logo out of the page: use the one the crawl found.
-    const extraImages = !capture.logo && crawledLogo ? [{ name: 'logo.png', body: crawledLogo.body, contentType: crawledLogo.contentType }] : []
-    const assetImages = found.map((a, i) => ({ name: assetFileName(i, a.contentType), body: a.body, contentType: a.contentType }))
+    const extraImages = !capture.logo && crawledLogo ? [{ name: 'logo.png', body: crawledLogo.body, contentType: crawledLogo.contentType, optional: true }] : []
+    const assetImages = found.map((a, i) => ({ name: assetFileName(i, a.contentType), body: a.body, contentType: a.contentType, optional: true }))
     const urls = await storeCaptureImages(storage, userId, [...captureImages(capture), ...extraImages, ...assetImages])
-    const info = found.map((a, i) => ({ name: assetFileName(i, a.contentType), category: a.category, alt: a.alt }))
+    // Only the pictures that were stored are listed.
+    const info = found.map((a, i) => ({ name: assetFileName(i, a.contentType), category: a.category, alt: a.alt })).filter((a) => urls.has(a.name))
     await write({ state: 'done', finishedAt: new Date().toISOString(), capture: buildCaptureResponse(capture, urls, false, info) })
   }
 

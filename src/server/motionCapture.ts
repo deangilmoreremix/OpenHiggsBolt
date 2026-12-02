@@ -11,7 +11,8 @@ export const CAPTURE_BUCKET = 'motion-capture'
 
 export const sanitizeName = (value: string) => value.replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 96) || 'x'
 
-export type StoredImage = { name: string; body: Buffer; contentType: string }
+/** `optional`: a picture the film can do without (the asset finder's finds, a crawled logo); a failed upload drops it instead of the capture. */
+export type StoredImage = { name: string; body: Buffer; contentType: string; optional?: boolean }
 
 /** The slice of Supabase Storage (`client.storage.from(bucket)`) used here. */
 export interface CaptureStorage {
@@ -48,9 +49,19 @@ export async function storeCaptureImages(storage: CaptureStorage, userId: string
       const image = images[next++]
       const path = `${folder}/${image.name}`
       const { error } = await storage.upload(path, image.body, { contentType: image.contentType, upsert: false })
-      if (error) throw new Error(`storage upload failed: ${error.message}`)
+      if (error) {
+        // A site picture storage refuses (a type the bucket does not take, too large) is left out, not the whole capture.
+        if (image.optional) {
+          console.warn('[motion-studio/capture] left out', image.name, error.message)
+          continue
+        }
+        throw new Error(`storage upload failed: ${error.message}`)
+      }
       const { data } = storage.getPublicUrl(path)
-      if (!data?.publicUrl) throw new Error('storage returned no public URL')
+      if (!data?.publicUrl) {
+        if (image.optional) continue
+        throw new Error('storage returned no public URL')
+      }
       stored.push([image.name, data.publicUrl] as const)
     }
   })
