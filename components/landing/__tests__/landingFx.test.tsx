@@ -1,0 +1,180 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { act } from 'react';
+import React from 'react';
+
+// GSAP's ScrollTrigger reads matchMedia when fx/gsap loads; jsdom has none.
+vi.hoisted(() => {
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+});
+
+import { nextHeaderHidden, accumulateScroll, HEADER_HIDE_AFTER } from '../headerVisibility';
+import CustomCursor, { cursorHiddenOver, cursorGrowsOver } from '../fx/CustomCursor';
+import AmbientGlow from '../fx/AmbientGlow';
+import Reveal from '../Reveal';
+import { DESKTOP_MOTION } from '../fx/gsap';
+
+/** matchMedia where only the listed queries match. */
+function mockMedia(matching: string[]) {
+  window.matchMedia = vi.fn((query: string) => ({
+    matches: matching.includes(query),
+    media: query,
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  })) as unknown as typeof window.matchMedia;
+}
+
+const REDUCE = '(prefers-reduced-motion: reduce)';
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe('header hide on scroll', () => {
+  const base = { hidden: false, pinned: false };
+
+  it('stays shown near the top, even scrolling down', () => {
+    expect(nextHeaderHidden({ ...base, y: HEADER_HIDE_AFTER - 1, dy: 40 })).toBe(false);
+  });
+
+  it('hides scrolling down past the threshold and shows again on any scroll up', () => {
+    expect(nextHeaderHidden({ ...base, y: 600, dy: 30 })).toBe(true);
+    expect(nextHeaderHidden({ y: 580, dy: -20, hidden: true, pinned: false })).toBe(false);
+  });
+
+  it('ignores tiny jitter either way', () => {
+    expect(nextHeaderHidden({ y: 600, dy: 2, hidden: false, pinned: false })).toBe(false);
+    expect(nextHeaderHidden({ y: 600, dy: -2, hidden: true, pinned: false })).toBe(true);
+  });
+
+  it('a slow scroll up in small steps still brings the header back', () => {
+    let run = 0;
+    let hidden = true;
+    for (let i = 0; i < 5; i++) {
+      run = accumulateScroll(run, -3); // 3px at a time, under the 4px jitter tolerance
+      hidden = nextHeaderHidden({ y: 600 - i * 3, dy: run, hidden, pinned: false });
+    }
+    expect(hidden).toBe(false);
+    // Changing direction starts a new run.
+    expect(accumulateScroll(-15, 3)).toBe(3);
+  });
+
+  it('stays shown while pinned (an in-page jump, or focus in the header)', () => {
+    expect(nextHeaderHidden({ y: 4000, dy: 300, hidden: false, pinned: true })).toBe(false);
+    expect(nextHeaderHidden({ y: 4000, dy: 10, hidden: true, pinned: true })).toBe(false);
+  });
+});
+
+describe('custom cursor', () => {
+  it('renders nothing without a desktop pointer or with reduced motion', () => {
+    mockMedia([]); // DESKTOP_MOTION does not match: touch, narrow, or reduced motion
+    render(<CustomCursor />);
+    expect(screen.queryByTestId('cursor-ring')).toBeNull();
+  });
+
+  it('renders the ring and dot on desktop, hidden until the mouse moves', () => {
+    mockMedia([DESKTOP_MOTION]);
+    render(<CustomCursor />);
+    const ring = screen.getByTestId('cursor-ring');
+    expect(ring.dataset.visible).toBe('false');
+    expect(ring.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('a press is released when the window loses focus mid-press', () => {
+    mockMedia([DESKTOP_MOTION]);
+    render(<CustomCursor />);
+    const ring = screen.getByTestId('cursor-ring');
+    const down = Object.assign(new Event('pointerdown'), { pointerType: 'mouse', button: 0 });
+    act(() => {
+      window.dispatchEvent(down);
+    });
+    expect(ring.dataset.press).toBe('true');
+    act(() => {
+      window.dispatchEvent(new Event('blur'));
+    });
+    expect(ring.dataset.press).toBe('false');
+  });
+
+  it('grows over links and buttons, and steps aside over dialogs, the studio and fields', () => {
+    document.body.innerHTML = `
+      <a id="link" href="#x"><span id="inlink">go</span></a>
+      <p id="plain">text</p>
+      <div role="dialog"><button id="dlgbtn">ok</button></div>
+      <section id="studio"><div id="instudio"></div></section>
+      <input id="field" />`;
+    const $ = (id: string) => document.getElementById(id);
+    expect(cursorGrowsOver($('inlink'))).toBe(true);
+    expect(cursorGrowsOver($('plain'))).toBe(false);
+    expect(cursorHiddenOver($('dlgbtn'))).toBe(true);
+    expect(cursorHiddenOver($('instudio'))).toBe(true);
+    expect(cursorHiddenOver($('field'))).toBe(true);
+    expect(cursorHiddenOver($('plain'))).toBe(false);
+    document.body.innerHTML = '';
+  });
+});
+
+describe('ambient glow', () => {
+  it('shows on phones and tablets, where the 3D scenes never render', () => {
+    mockMedia([]);
+    render(<AmbientGlow variant="hero" />);
+    expect(screen.getByTestId('ambient-glow').dataset.variant).toBe('hero');
+  });
+
+  it('renders nothing on desktop, where the 3D scene takes its place', () => {
+    mockMedia([DESKTOP_MOTION]);
+    render(<AmbientGlow />);
+    expect(screen.queryByTestId('ambient-glow')).toBeNull();
+  });
+});
+
+describe('Reveal', () => {
+  it('under reduced motion shows content at once, with no animation class', () => {
+    mockMedia([REDUCE]);
+    render(<Reveal data-testid="r">hello</Reveal>);
+    const el = screen.getByTestId('r');
+    expect(el.className).not.toContain('opacity-0');
+    expect(el.className).not.toContain('animate-fade-in-up');
+  });
+
+  it('drops the animation (and its transform) once the fade ends', () => {
+    mockMedia([]);
+    let fire: ((entries: Array<{ isIntersecting: boolean }>) => void) | null = null;
+    class IO {
+      constructor(cb: typeof fire) {
+        fire = cb;
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', IO);
+    render(<Reveal data-testid="r" delay={100}>hello</Reveal>);
+    const el = screen.getByTestId('r');
+    expect(el.className).toContain('opacity-0');
+
+    act(() => fire!([{ isIntersecting: true }]));
+    expect(el.className).toContain('animate-fade-in-up');
+    expect(el.style.animationFillMode).toBe('both');
+
+    // jsdom has no CSS animations, so React may listen under the prefixed name.
+    fireEvent.animationEnd(el);
+    fireEvent(el, new Event('webkitAnimationEnd', { bubbles: true }));
+    expect(el.className).not.toContain('animate-fade-in-up');
+    expect(el.className).not.toContain('opacity-0');
+  });
+});

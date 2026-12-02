@@ -19,7 +19,8 @@ import {
   type ReactNode,
 } from 'react'
 import { useRouter } from 'next/navigation'
-import PersonalizationModal from './PersonalizationModal'
+// The modal loads on first open (lazyModal.tsx), not with every page that has a Personalize button.
+import { LazyPersonalizationModal as PersonalizationModal } from './lazyModal'
 import { readHandoff, writeHandoff, TARGET_SLUG, type StudioTarget } from '@/shared/crossStudio'
 import { SocialPublishContext } from '@/components/SocialPublishProvider'
 import { useAuthConfig } from '@/lib/authConfig'
@@ -6893,7 +6894,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     <PersonalizationContext.Provider value={ctxValue}>
       {children}
       {isOpen && source && (
-        <PersonalizationModal />
+        <PersonalizationModal onClose={closePersonalize} />
       )}
     </PersonalizationContext.Provider>
   )

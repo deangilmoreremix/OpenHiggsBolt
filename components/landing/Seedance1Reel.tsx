@@ -1,5 +1,6 @@
 'use client';
 import DemoCarousel from './DemoCarousel';
+import Reveal from './Reveal';
 import { SEEDANCE_1_DEMOS } from '@/data/seedance1Demos';
 
 /**
@@ -19,9 +20,9 @@ export default function Seedance1Reel() {
             From a single idea to a finished commercial.
           </h2>
         </div>
-        <div className="mt-10">
+        <Reveal delay={120} className="mt-10">
           <DemoCarousel demos={SEEDANCE_1_DEMOS} label="Seedance reel demos" />
-        </div>
+        </Reveal>
       </div>
     </section>
   );

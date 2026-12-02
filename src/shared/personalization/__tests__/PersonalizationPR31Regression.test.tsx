@@ -5,6 +5,14 @@ import { createRoot } from 'react-dom/client'
 import { screen } from '@testing-library/react'
 import { DemoPersonalizeProvider, useDemoPersonalize } from '../DemoPersonalizeProvider'
 import ImageEditorModal from '../image-editor/ImageEditorModal'
+import { beforeAll as beforeAllLoadModal } from 'vitest'
+import { loadPersonalizationModal } from '../lazyModal'
+
+// The provider loads the modal on first open (lazyModal.tsx); load it up
+// front here so these tests render it synchronously, as before.
+beforeAllLoadModal(async () => {
+  await loadPersonalizationModal()
+})
 
 beforeAll(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true

@@ -25,6 +25,8 @@ Links to a section always land just below the sticky header, on desktop and phon
 
 The jump still lands right when the sections it passes are still loading or resize late. Scrolling, tapping, clicking or typing stops a jump at once, so the page is never pulled back.
 
+The header slides away while scrolling down (see `landing-motion-polish.md`), but it stays shown during a jump, so a section always lands just below it.
+
 ## Where in the app
 Landing page (go.smartvid.app). The links are:
 - **Top nav:** Studio, Workflow, Pricing, FAQ.
