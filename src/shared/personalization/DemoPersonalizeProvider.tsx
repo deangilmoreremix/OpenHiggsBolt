@@ -6894,7 +6894,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     <PersonalizationContext.Provider value={ctxValue}>
       {children}
       {isOpen && source && (
-        <PersonalizationModal />
+        <PersonalizationModal onClose={closePersonalize} />
       )}
     </PersonalizationContext.Provider>
   )

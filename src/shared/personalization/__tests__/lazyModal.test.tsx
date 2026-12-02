@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import React from 'react'
 
 vi.mock('../PersonalizationModal', () => ({ default: () => <div data-testid="real-modal">modal</div> }))
@@ -37,17 +37,26 @@ describe('lazy Personalization Modal', () => {
     expect(c).toBe(a)
   })
 
-  it('says so when it cannot load, and a later open can try again', async () => {
+  it('when it cannot load, offers Try again and Close (and Escape), and Try again recovers', async () => {
     vi.doMock('../PersonalizationModal', () => {
       throw new Error('chunk failed')
     })
-    const { LazyPersonalizationModal, loadPersonalizationModal } = await freshModule()
-    render(<LazyPersonalizationModal />)
-    expect(await screen.findByRole('status', { name: 'Personalization could not load' })).toBeTruthy()
+    const { LazyPersonalizationModal } = await freshModule()
+    const onClose = vi.fn()
+    render(<LazyPersonalizationModal onClose={onClose} />)
+    const dialog = await screen.findByRole('alertdialog', { name: 'Personalization could not load' })
+    expect(dialog).toBeTruthy()
 
-    // The failed attempt is not cached: once the chunk is reachable again, it loads.
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(2)
+
+    // The connection is back: Try again downloads it and shows the modal.
     vi.doMock('../PersonalizationModal', () => ({ default: () => <div data-testid="real-modal">modal</div> }))
-    await expect(loadPersonalizationModal()).resolves.toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByTestId('real-modal')).toBeTruthy()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
     vi.doUnmock('../PersonalizationModal')
   })
 })

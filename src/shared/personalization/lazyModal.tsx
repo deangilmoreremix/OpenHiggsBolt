@@ -9,8 +9,10 @@
  * - loadPersonalizationModal(): starts (or reuses) the one import and caches
  *   the component. Call it on intent (hover/focus of a Personalize button) so
  *   the click usually opens instantly.
- * - <LazyPersonalizationModal />: renders the modal straight away once it is
- *   loaded; until then a full-screen spinner, then the modal.
+ * - <LazyPersonalizationModal onClose />: renders the modal straight away once
+ *   it is loaded; until then a full-screen spinner, then the modal. If the
+ *   download fails, the overlay offers Try again and Close (and Escape closes
+ *   it), since the modal's own controls never loaded.
  */
 import { useEffect, useState, type ComponentType } from 'react'
 
@@ -34,32 +36,65 @@ export function loadPersonalizationModal(): Promise<ComponentType> {
   return pending
 }
 
-export function LazyPersonalizationModal() {
+export function LazyPersonalizationModal({ onClose }: { onClose?: () => void }) {
   const [Modal, setModal] = useState<ComponentType | null>(() => loaded)
   const [failed, setFailed] = useState(false)
+  // Bumped by "Try again" to start a fresh download.
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (Modal) return
     let alive = true
+    setFailed(false)
     loadPersonalizationModal()
       .then((component) => alive && setModal(() => component))
       .catch(() => alive && setFailed(true))
     return () => {
       alive = false
     }
-  }, [Modal])
+  }, [Modal, attempt])
+
+  // Escape closes the overlay while the modal (and its own Escape handling) isn't there.
+  useEffect(() => {
+    if (Modal || !onClose) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [Modal, onClose])
 
   if (Modal) return <Modal />
   return (
     <div
-      role="status"
+      // A failed load offers buttons, so it is announced as a dialog; loading is a status.
+      role={failed ? 'alertdialog' : 'status'}
+      aria-modal={failed || undefined}
       aria-label={failed ? 'Personalization could not load' : 'Loading personalization'}
       className="fixed inset-0 z-[100] grid place-items-center bg-black/70 backdrop-blur-sm"
     >
       {failed ? (
-        <p className="rounded-xl bg-black/80 px-5 py-3 text-sm text-white">
-          Personalization could not load. Check your connection and try again.
-        </p>
+        <div className="max-w-sm rounded-2xl border border-white/10 bg-black/85 px-6 py-5 text-center text-sm text-white">
+          <p>Personalization could not load. Check your connection and try again.</p>
+          <div className="mt-4 flex justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => setAttempt((n) => n + 1)}
+              className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black hover:bg-white/90"
+            >
+              Try again
+            </button>
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-white hover:bg-white/10"
+              >
+                Close
+              </button>
+            )}
+          </div>
+        </div>
       ) : (
         <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-cyan-400" />
       )}
