@@ -3,7 +3,7 @@ name: Personalized for every business (before/after reels)
 area: landing
 status: live
 added: 2026-11-30
-pr: deangilmoreremix/OpenHiggsBolt#pending
+pr: deangilmoreremix/OpenHiggsBolt#282
 route: Landing page > "Personalized for every business" (below the trust strip), and each industry section
 code:
   - components/landing/PersonalizedReelsGallery.tsx
