@@ -55,7 +55,7 @@
    "id": "thumbnail-studio_8_galleries",
    "label": "THUMBNAIL STUDIO",
    "rec": "thumb_b",
-   "text": "Mine keeps everything you made. Hover an image to reuse the prompt, copy, download or delete it. Community is the shared gallery of thumbnails people chose to publish. In this local demo it has no database connection, so it just keeps loading."
+   "text": "Mine keeps everything you made. Hover an image to reuse the prompt, copy, download or delete it. Community is the shared gallery of thumbnails people chose to publish, and here it opens on the studio's built in sample gallery."
   },
   {
    "n": 9,
