@@ -23,6 +23,7 @@ import { transcribeVideo, WHISPER_CHOICES } from '../localAI/transcribe'
  * The new voice is synthetic, so it will not sound like the original speaker, and music mixed into the track is replaced in those ranges too.
  */
 import { MAX_AUDIO_TRACKS } from '../preview/audioMix'
+import { toPlayablePreviewMediaUrl } from '../preview/remoteMedia'
 
 const SOUNDTRACK_NAME = 'Personalized soundtrack.wav'
 /** Ids of soundtracks this editor added earlier, so applying again replaces them instead of stacking a second copy. */
@@ -34,7 +35,7 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
   const { engine, state, ensure } = useLocalVoice()
   // In this app `source.sourceMedia` is the video URL itself; the preview video (after a Recast) is an object with a url.
   const mediaUrl = typeof source?.sourceMedia === 'string' ? source.sourceMedia : (source?.sourceMedia as { url?: string } | null | undefined)?.url
-  const videoUrl = mediaUrl || previewVideo?.url || ''
+  const videoUrl = toPlayablePreviewMediaUrl(mediaUrl || previewVideo?.url || '')
   const [tokens, setTokens] = useState<ScriptToken[]>([])
   const [anchor, setAnchor] = useState<number | null>(null)
   const [focus, setFocus] = useState<number | null>(null)
