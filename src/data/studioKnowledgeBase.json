@@ -1586,10 +1586,11 @@
         "Clips Gallery Mode with hover preview, copy link and download for each clip",
         "Timeline Seek Mode with a Highlights Timeline and an Original Video Player you can seek by clicking a highlight",
         "Clipping History Runs list that keeps your previous runs in this browser (up to 30)",
-        "Free captions, Post to social and AI Assistant (star) buttons on each rendered clip, next to Copy Link and Download",
+        "Captions icon (opens Caption Studio, free), Post to social and AI Assistant (star) buttons on each rendered clip, next to Copy Link and Download",
         "Personalize, Landing page and Free captions buttons beside the source video preview once a video is loaded",
         "A template from the landing page or a Skills recipe can pre-fill the text box and aspect ratio (a Template loaded banner with Clear shows for templates)",
-        "Your source video, aspect ratio, highlight count, Coordinates Only choice, history and last result are remembered in this browser between visits"
+        "Your source video, aspect ratio, highlight count, Coordinates Only choice, history and last result are remembered in this browser between visits",
+        "Caption Studio window (opened by the captions icon on a clip or by Free captions beside the source video): free on-device captions with Generate, Script & Words, Motion & Style, Export and History tabs, Frame stepping, Speed, a Weight motion option, SRT, VTT, TXT and ASS downloads, 'Render video — free' and an Original | Captioned preview after a render"
       ],
       "howToUse": "Open AI Clipping at /studio/clipping, add a source video (upload, drag and drop, pick from Saved, or paste a direct video link into the text box), choose the aspect ratio and the Max Highlights count, optionally switch on Coordinates Only, then click Generate. Clips appear under Extracted Video Clips; in Coordinates Only mode a Highlights Timeline appears instead.",
       "inputs": [
@@ -1616,7 +1617,8 @@
       "advancedFeatures": [
         "Coordinates Only",
         "Saved library",
-        "Template and Skills recipe"
+        "Template and Skills recipe",
+        "Caption Studio"
       ],
       "outputs": [
         "highlight clips",
@@ -1650,9 +1652,9 @@
       ],
       "verification": {
         "status": "verified",
-        "evidence": "ClippingStudio.jsx, messages/en/clippingStudio.json, muapi.js runClipping, AssetLibraryButton.jsx read directly on 2026-11-11",
-        "verifiedAt": "2026-11-11",
-        "verifiedBy": "Code review 2026-11-11"
+        "evidence": "ClippingStudio.jsx clip actions and StandaloneShell.js renderCaptionAction read on 2026-11-11; src/shared/captionStudio/modal.js (tabs, Weight motion, Frame and Speed controls, Original and Captioned switch, step strips) read on 2026-12-02.",
+        "verifiedAt": "2026-12-02",
+        "verifiedBy": "Code review 2026-12-02"
       },
       "shortDescription": "Upload a long video (or paste a link to one), choose an aspect ratio and how many highlights you want, and get back short highlight clips, or only timing coordinates if you switch on Coordinates Only.",
       "fullDescription": "AI Clipping takes one source video and sends it, with your chosen aspect ratio, highlight count and the Coordinates Only setting, to the MuAPI ai-clipping service. In the default mode the result is a gallery of rendered highlight clips (Clips Gallery Mode) that you can preview, copy a link to, download or post. With Coordinates Only switched on you instead get a Highlights Timeline next to the original video player (Timeline Seek Mode), where each highlight shows a start and end time and clicking it jumps the player to that moment. Each run is kept in a Clipping History Runs list in your browser. The text box at the bottom of the studio accepts a pasted video link, and its text is not sent to the clipping service.",
@@ -1705,7 +1707,7 @@
         },
         {
           "feature": "Clip actions",
-          "explanation": "Each rendered clip card shows, on hover, Copy Link, Download, a Free captions button (adds captions on your device, free, no credits), a Post to social button (YouTube, Instagram or TikTok) and an AI Assistant star button that opens the shared AI Assistant panel for that clip. On small screens Copy link and Download are in a menu on the card.",
+          "explanation": "Each rendered clip card shows, on hover, Copy Link, Download, a captions icon button (tooltip 'Add captions on your device — free, no credits'; it opens Caption Studio), a Post to social button (YouTube, Instagram or TikTok) and an AI Assistant star button that opens the shared AI Assistant panel for that clip. On small screens Copy link and Download are in a menu on the card.",
           "whyToUse": "Finish and publish a clip without leaving the studio.",
           "inputRequired": "a rendered clip",
           "restrictions": "Only in Clips Gallery Mode; Coordinates Only results have no clip files."
@@ -1799,6 +1801,12 @@
           "explanation": "A template from the landing page or a Skills recipe fills the text box and aspect ratio. A Template loaded banner with a Clear button shows when a template was applied.",
           "useCase": "Start from a prepared style.",
           "restrictions": "The text box does not steer the clips; the aspect ratio is the part that changes the result."
+        },
+        {
+          "feature": "Caption Studio",
+          "explanation": "The captions icon on a rendered clip, and the Free captions button beside the source video, open Caption Studio, an on-device caption editor (no credits are used). Tabs: Generate (writes captions from the video's sound with a speech model that is downloaded once), Script & Words (edit text and timing, 'Shift all (s)'), Motion & Style (32 looks, size, height, page length and a 'Weight motion' choice of None, 'Light → bold (spoken word)' or 'Bold → light (spoken word)', which swaps the spoken word between light and bold), Export and History. Under the preview, 'Frame' buttons step one frame back or forward (the , and . keys or the left and right arrow keys; it pauses first and assumes 30 frames per second) and 'Speed' picks 0.75×, 1×, 1.25× or 1.5×. While it works a step strip shows 'Read audio', 'Speech model', 'Transcribe', 'Finish' for captions and 'Prepare', 'Render', 'Finalize' for the captioned video. After 'Render video — free', an 'Original' and 'Captioned' switch compares the two, a Download link saves the captioned video, and SRT, VTT, TXT and ASS files can be downloaded.",
+          "useCase": "Add burned-in or exported captions to a clip without spending credits.",
+          "restrictions": "Runs in your browser; the speech model is downloaded the first time."
         }
       ],
       "outputDetails": [
@@ -3589,9 +3597,9 @@
         "Drag scenes to reorder them",
         "Export as JSON, PDF (browser print dialog) or an animated GIF of the generated frames",
         "Generate Storyboard: one storyboard video from all scenes",
-        "Send to Video Studio, Cinema Studio or VFX Studio",
+        "Send to Video Studio, Cinema Studio or VFX Studio (the Send to button is greyed out while a storyboard video is generating, so switching studios cannot throw the result away, and when there are no scenes)",
         "Scene Analysis page with counts and a scene breakdown",
-        "Quick-add a scene field on the Storyboard page, and a Fit to button on the duration warning that rescales the scenes to add up to the clip length",
+        "Quick-add a scene field on the Storyboard page, and a Fit to button on the duration warning that rescales the scenes in half-second steps so they add up exactly to the clip length",
         "Script button that builds scenes, camera suggestions and characters from a pasted or uploaded script (.fdx, .fountain, .txt or .md)",
         "Animatic button that plays the frames as a timed preview with camera-move motion, a position slider and optional audio",
         "Deck button that downloads a print-ready pitch deck as an HTML file you can save as PDF",
@@ -3611,7 +3619,7 @@
         "Click Frame on a scene to draw its still frame. The button changes to Regenerate once a frame exists. With OpenAI Images you can also add a Sketch before generating, and use the Change this frame box with Edit after a frame exists.",
         "Drag the handle on a scene card to reorder scenes.",
         "To save the board, go back to the Storyboard page and use JSON or PDF at the top right. To make an animated preview, set seconds per frame in the ANIMATED GIF row of Shot Editor and click Export GIF.",
-        "To render a video from all scenes, click Generate Storyboard in 3. Generate Storyboard Video and wait for the player to appear. Use Send to to continue in Video Studio, Cinema Studio or VFX Studio."
+        "To render a video from all scenes, click Generate Storyboard in 3. Generate Storyboard Video and wait for the player to appear. Use Send to to continue in Video Studio, Cinema Studio or VFX Studio. Send to stays greyed out while the video is generating and becomes available when it finishes."
       ],
       "gettingStarted": [
         "Open Storyboard from the studio list (it opens on the Storyboard page).",
@@ -3622,7 +3630,7 @@
       ],
       "tips": [
         "Write the brief one line per scene; Brief → scenes then gives you a ready scene list.",
-        "Keep the scene lengths close to the clip length. If the total is off, the page shows a warning and a Fit to button that rescales every scene.",
+        "Keep the scene lengths close to the clip length. If the total is off, the page shows a warning ('Scenes add up to ..., ... over or under the ... clip. Scenes may be cut short or stretched.') and a Fit to button that rescales every scene so the total lands exactly on the clip length.",
         "Add a reference image to each character; it is sent with every scene where that character is tagged so the character stays recognisable.",
         "Use OpenAI Images when you want to refine one frame: type what to change in the Change this frame box and click Edit.",
         "Choose a low Panel detail (Low detail (fastest)) while testing ideas and a higher one for final frames.",
@@ -3781,7 +3789,7 @@
           "feature": "Send to",
           "explanation": "Hands the scenes, prompts, frames and (if generated) the storyboard video to Video Studio, Cinema Studio or VFX Studio.",
           "useCase": "Continue the project in another studio.",
-          "restrictions": "Needs at least one scene."
+          "restrictions": "Needs at least one scene. The Send to button is greyed out while a storyboard video is generating (switching studios would unmount the Storyboard and lose the result); it works again once generation ends."
         },
         {
           "feature": "Script import (.fdx, .fountain, .txt, .md)",
@@ -3840,10 +3848,10 @@
         },
         {
           "feature": "Quick-add and Fit to",
-          "explanation": "Type a scene into Quick-add a scene... and click Add (or press Enter) to add it with a 3 second length. When the scene lengths do not match the clip length a warning appears with a Fit to button that scales every scene, in half-second steps, so they add up to the clip length.",
+          "explanation": "Type a scene into Quick-add a scene... and click Add (or press Enter) to add it with a 3 second length. When the scene lengths do not match the clip length a warning appears with a Fit to button (for example 'Fit to 10s'). Fit to works in half-second steps: every scene gets at least half a second and the remaining time is shared in proportion to each scene's current length, so the total lands exactly on the clip length.",
           "whyToUse": "Build the list quickly and keep it in line with the clip length.",
           "inputRequired": "scene text",
-          "restrictions": "Fit to keeps each scene at least 0.5 seconds."
+          "restrictions": "Fit to keeps each scene at least 0.5 seconds. With more than two scenes per second of clip (for example more than 20 scenes in a 10 second clip) an exact fit is impossible, so the scenes still add up to more than the clip length and the warning stays on screen."
         },
         {
           "feature": "Script import",
@@ -3990,13 +3998,27 @@
           "steps": [
             "The project bar and the Shot Editor and Analysis buttons are locked while a storyboard video is generating; wait for it to finish."
           ]
+        },
+        {
+          "issue": "Send to is greyed out",
+          "steps": [
+            "Make sure the storyboard has at least one scene.",
+            "If a storyboard video is generating, wait for it to finish; Send to is locked during generation so the result is not lost."
+          ]
+        },
+        {
+          "issue": "The duration warning stays after clicking Fit to",
+          "steps": [
+            "Fit to gives every scene at least 0.5 seconds, so more than two scenes per second of clip cannot fit.",
+            "Delete or merge scenes, then click Fit to again."
+          ]
         }
       ],
       "commonProblems": [
         {
           "problem": "Scene lengths do not add up to the clip length",
           "whyItHappens": "The scenes total more or less than 5s or 10s.",
-          "howToFix": "Click Fit to on the warning to rescale the scenes, or edit the lengths."
+          "howToFix": "Click Fit to on the warning to rescale the scenes so they add up exactly to the clip length, or edit the lengths. If the warning stays after Fit to, there are more than two scenes per second of clip: remove scenes."
         },
         {
           "problem": "Sketch rejected",
@@ -4127,7 +4149,7 @@
         },
         {
           "question": "Can I send the storyboard to another studio?",
-          "answer": "Yes, with Send to you can continue in Video Studio, Cinema Studio or VFX Studio."
+          "answer": "Yes, with Send to you can continue in Video Studio, Cinema Studio or VFX Studio. The Send to button is greyed out while a storyboard video is generating, so wait for the generation to finish first."
         }
       ],
       "whenToUse": [
@@ -4261,7 +4283,8 @@
         "Sketch button is missing: Sketch and Edit only appear when FRAME ENGINE is set to OpenAI Images.",
         "Export GIF is disabled: Generate at least one frame first; the button title says 'Generate at least one frame first'.",
         "The PDF does not appear: Allow pop-ups for the site; if they are blocked an HTML file is downloaded instead.",
-        "Cannot switch project or leave the page: The project bar and the Shot Editor and Analysis buttons are locked while a storyboard video is generating; wait for it to finish."
+        "Cannot switch project or leave the page: The project bar and the Shot Editor and Analysis buttons are locked while a storyboard video is generating; wait for it to finish.",
+        "Send to is greyed out: Add at least one scene, and wait while a storyboard video is generating; the button works again when generation ends."
       ],
       "limitations": [
         "Generating frames or the storyboard video needs an active plan and your keys",
@@ -4274,9 +4297,9 @@
       "description": "Plan a short film as scenes with camera settings and characters, draw a still frame for each scene, export the board as JSON, PDF or an animated GIF, or render it as one storyboard video.",
       "verification": {
         "status": "verified",
-        "evidence": "Storyboard pages, shot editor, character library, export utilities and OpenAI panel route read directly from the repository on 2026-11-11.",
-        "verifiedAt": "2026-11-11",
-        "verifiedBy": "Code review 2026-11-11"
+        "evidence": "Storyboard pages, shot editor, character library, export utilities and OpenAI panel route read on 2026-11-11; re-read StoryboardPlanner.tsx (handleFitDurations, DurationWarning, SendToMenu disabled prop) and SendToMenu.tsx on 2026-12-02 for the Send to lock and the exact Fit.",
+        "verifiedAt": "2026-12-02",
+        "verifiedBy": "Code review 2026-12-02"
       }
     },
     {
@@ -8415,7 +8438,7 @@
       "id": "video-pages",
       "name": "Video Pages",
       "route": "/studio/video-pages",
-      "description": "Turns any video into a shareable landing page with a call to action, a lead form and analytics. Choose a video from your library, upload one or paste a link, pick one of 34 designs, then edit every word, image, link and section.",
+      "description": "Turns any video into a shareable landing page with a call to action, a lead form and analytics. Choose a video from your library, upload one or paste a link, pick one of 77 designs, then edit every word, image, link and section.",
       "shortDescription": "Turn a video into an editable, shareable landing page with a lead form, personal links and view analytics.",
       "fullDescription": "Video Pages builds a public landing page around one of your videos. You pick the video (from your library, an upload or a link) and a design, and the page opens in a visual editor where you click any text to change it, swap images, edit links and add, remove or reorder sections. Publishing gives you a link at /p/<page id> that anyone can open without signing in; viewers can play the video, press the call-to-action buttons and fill in the lead form, and you see views, plays, completions, button clicks and leads on the Analytics tab. Names, quotes and figures in the designs are sample content you replace before sharing.",
       "keyFeatures": [
@@ -9897,7 +9920,8 @@
         "'Personalize This Demo'",
         "Infinite scroll",
         "Video Prompt window (Open in Studio, View Details, Open Video, Copy Prompt)",
-        "'Viral' flag in the list layout"
+        "'Viral' flag in the list layout",
+        "Personalization window: website colour swatches, Caption Studio, opening and closing scenes, Render branded video"
       ],
       "advancedFeatureExplanations": [
         {
@@ -9917,6 +9941,12 @@
           "explanation": "Opens the item's own demo page.",
           "useCase": "Seeing the item on its own page.",
           "restrictions": "Leaves the studio view."
+        },
+        {
+          "feature": "Personalization window (shared by every studio's Personalize button)",
+          "explanation": "'Personalize This Demo' opens the same Personalization window that the Personalize buttons in other studios open. In Step 3 (Personalize), 'Brand colors' shows a 'From the website' row of swatches once Find My Brand (Step 1, 'Find your business') has read colours from the business's website: click Primary, Accent or Text to choose where a colour goes, then click a swatch to apply it; every colour can still be fine-tuned below. Step 3 also has 'Captions (optional)' with 'Open Caption Studio' (or 'Edit in the Caption Studio') for free on-device captions that carry on to Step 4. In Step 4 (Preview and approve), 'Quick adjustments' has 'Opening and closing scenes' (full-screen animated designs before and after the video; 'None' clears a slot). After 'Approve this personalization', 'Render branded video' bakes the approved overlays onto the video without AI credits, and 'Generate with AI' uses your own key for changes that need new imagery or footage.",
+          "useCase": "Making a branded version of a demo with the business's own colours, captions and opening or closing scenes.",
+          "restrictions": "The website swatches appear only when the business research returned colours. 'Generate with AI' needs your own key; 'Render branded video' uses no AI credits."
         }
       ],
       "featureExplanations": [
@@ -10231,133 +10261,184 @@
       ],
       "verification": {
         "status": "verified",
-        "evidence": "Read GoAiViralStudio.tsx, StudioTargetPicker.tsx, GoViralGate.tsx, DemoTemplateActions.tsx and crossStudio.ts on 2026-11-11.",
-        "verifiedAt": "2026-11-11",
-        "verifiedBy": "Code review 2026-11-11"
+        "evidence": "Read GoAiViralStudio.tsx, StudioTargetPicker.tsx, GoViralGate.tsx, DemoTemplateActions.tsx and crossStudio.ts on 2026-11-11. Re-read StepPersonalize.tsx (Brand colors swatches, Captions (optional)) and StepPreviewApprove.tsx (Opening and closing scenes, Render branded video, Generate with AI) on 2026-12-02.",
+        "verifiedAt": "2026-12-02",
+        "verifiedBy": "Code review 2026-12-02"
       }
     },
     {
       "id": "photo-studio",
       "name": "Photo Studio",
       "route": "/photo-studio",
-      "description": "Generates a square product photo from a category and a style preset, optionally starting from a product image link and optionally saved under one of your brands.",
-      "shortDescription": "Pick a category and a style, optionally add a product image link, and generate a square product photo.",
-      "fullDescription": "Photo Studio makes product photography. You choose one of six categories (E-commerce, Lifestyle, Food & Beverage, Tech & Electronics, Beauty & Fashion, Health & Wellness), then one of five style buttons in that category, optionally paste a product image URL, and click 'Generate'. The studio creates one square (1:1) image, shows it under 'Result' and keeps a history per brand. The brand drop-down at the top right chooses which brand the result is saved under and which brand's history is shown. Photo Studio lives inside the Brand Studio frame, with the same left menu, and needs SmartVideo GO access to generate.",
+      "description": "Places your product picture in one of 30 styled studio scenes: choose a category and a style, add a product picture (link, upload or a picture from the brand's site), optionally set the aspect, resolution and extra direction, and generate a product photo guided by one of your brands.",
+      "shortDescription": "Add a product picture, pick a category and a style, and generate a studio-grade product photo.",
+      "fullDescription": "Photo Studio makes product photography from a picture of your product. You choose one of six categories (General, Beauty, Fashion, Food & Beverage, Home & Living, Tech & Hardware), then one of five style buttons in that category (30 in all; each shows its preset aspect ratio), then give the product picture: paste a link into 'Product image URL', click 'Upload' (PNG, JPEG or WebP), or, when a brand is selected, click one of the pictures found on the brand's site. Optionally set 'Aspect' (the preset or 1:1, 4:5, 16:9, 9:16), 'Resolution' (1k, 2k or 4k, 2k by default) and type 'Extra direction (optional)'. Click 'Generate photoshoot': the studio edits your product picture into the chosen scene and keeps the product itself. When a brand is selected its palette and imagery style steer the scene and its logo link is sent as a second reference picture. The photo appears under its style and category with 'Open' and 'Animate' links and is saved under 'Recent photoshoots'. The brand drop-down at the top right (it starts on 'No brand') chooses which brand the photo is saved under and which brand's photos are listed. Photo Studio lives inside the Brand Studio frame, with the same left menu, and needs SmartVideo GO access and your MuAPI key to generate.",
       "keyFeatures": [
-        "Six category buttons with five style buttons each (30 styles in total, counted from the code)",
-        "Optional 'Product image URL (optional)' field",
-        "Brand drop-down starting on 'No brand'",
-        "'Generate' button with result polling (2-second checks, up to 90 tries)",
-        "'Result' panel with 'Download'",
-        "'History' grid for the selected brand",
+        "Six category buttons (General, Beauty, Fashion, Food & Beverage, Home & Living, Tech & Hardware) with five style buttons each (30 styles in total, counted from the code); each style button shows its preset aspect ratio",
+        "Required product picture: 'Product image URL' field, 'Upload' button (PNG, JPEG or WebP) and, when a brand with site pictures is selected, a row of pictures found on the brand's site to click",
+        "Aspect drop-down (the style's preset, 1:1, 4:5, 16:9 or 9:16), Resolution drop-down (1k, 2k, 4k) and an 'Extra direction (optional)' box",
+        "Brand drop-down starting on 'No brand'; with a brand its palette, imagery style and logo guide the scene",
+        "'Generate photoshoot' button; the finished photo appears under its style and category with 'Open' and 'Animate' links",
+        "'Recent photoshoots' grid for the selected brand (or for photos saved without a brand), each card with its style, category and an 'Animate' link",
         "'Personalize' button when a photo exists",
         "Shortcut from a brand's menu ('Photo Studio' link) with the brand pre-selected",
-        "Choosing a brand loads that brand's saved photos into 'History' (newest first, each card shows style and category) and clears the current result",
-        "Errors (failed or timed-out generation) appear as an on-screen alert and the 'Generate' button stays off until a style is chosen",
+        "Choosing a brand loads that brand's saved photos into 'Recent photoshoots' (newest first) and clears the current result",
+        "Errors (a failed generation) appear as an on-screen alert; the 'Generate photoshoot' button stays off until a style, a product picture and a MuAPI key are in place",
         "'Ask SmartVideo' help assistant launcher for Photo Studio questions"
       ],
-      "howToUse": "Open /photo-studio, choose a category and a style, optionally paste a product image link, then click 'Generate'.",
+      "howToUse": "Open /photo-studio, choose a category and a style, add your product picture (link, upload or a picture from the brand's site), then click 'Generate photoshoot'.",
       "howToSteps": [
-        "Open Photo Studio at /photo-studio (it opens inside the Brand Studio frame; you can also click 'Photo Studio' under 'Tools' in the left menu, or 'Photo Studio' under a brand). The page is titled 'Photo Studio' with the line 'Generate product photography with AI'.",
-        "Optional: use the drop-down at the top right (it starts on 'No brand') to pick one of your brands. Picking a brand attaches your result to that brand and shows that brand's earlier photos under 'History'.",
-        "Click a category button: E-commerce (selected by default), Lifestyle, Food & Beverage, Tech & Electronics, Beauty & Fashion or Health & Wellness. Each category shows its own five style buttons.",
-        "Click one style button. You must choose a style: the 'Generate' button stays disabled until you do, and changing the category clears your style.",
-        "Optional: paste the web address of your product photo into the box 'Product image URL (optional)'. It must be a link to an image that can be opened publicly.",
-        "Click 'Generate'. The button shows a spinner while the photo is made; the studio checks for the result every 2 seconds for up to about 3 minutes.",
-        "When it is ready, a 'Result' panel shows the photo. Click 'Download' to open the full image in a new browser tab, then save it from there.",
-        "Scroll to 'History' (shown when a brand is selected) to see earlier photos for that brand with their style and category.",
+        "Open Photo Studio at /photo-studio (it opens inside the Brand Studio frame; you can also click 'Photo Studio' under 'Tools' in the left menu, or 'Photo Studio' under a brand). The page is titled 'Photo Studio' with the line 'Place your product in 30 studio-grade scenes — 6 categories × 5 styles'.",
+        "Optional: use the drop-down at the top right (it starts on 'No brand') to pick one of your brands. Picking a brand attaches your result to that brand, lets its palette, imagery style and logo guide the scene, and shows that brand's earlier photos under 'Recent photoshoots'.",
+        "Click a category button: General (selected by default), Beauty, Fashion, Food & Beverage, Home & Living or Tech & Hardware. Each category shows its own five style buttons.",
+        "Click one style button. You must choose a style: 'Generate photoshoot' stays disabled until you do, and changing the category clears your style.",
+        "Under 'Product photo', give the picture of your product: paste its web address into 'Product image URL', or click 'Upload' and choose a PNG, JPEG or WebP file. With a brand selected you can instead click one of the pictures under 'Or pick an image found on the brand's site'. The picture is required.",
+        "Optional: choose 'Aspect' (the style's preset is used unless you pick 1:1, 4:5, 16:9 or 9:16), 'Resolution' (1k, 2k or 4k) and type 'Extra direction (optional)'.",
+        "Click 'Generate photoshoot'. The button shows a spinner while the photo is made.",
+        "When it is ready, the photo appears with its style and category. Click 'Open' to open the full image in a new browser tab and save it from there, or 'Animate' to make a short clip from it.",
+        "Scroll to 'Recent photoshoots' to see earlier photos (for the selected brand, or the ones saved without a brand) with their style and category and an 'Animate' link on each.",
         "Optional: click 'Personalize' next to the brand drop-down (it appears once there is a photo) to send the newest photo to the personalization window."
       ],
       "gettingStarted": [
         "Open /photo-studio.",
-        "Click a category such as E-commerce.",
-        "Click a style such as Studio White.",
-        "Optionally paste a product image link.",
-        "Click 'Generate' and then 'Download'."
+        "Click a category such as General.",
+        "Click a style such as Studio white.",
+        "Paste a product image link or click 'Upload'.",
+        "Click 'Generate photoshoot' and then 'Open'."
       ],
       "tips": [
         "Choose the category first: the style buttons change with it.",
-        "Use a clear, well-lit product picture for the 'Product image URL (optional)' field and make sure the link opens the image directly.",
-        "Pick a brand in the drop-down if you want the photo saved under it and visible in 'History'.",
+        "Use a clear, well-lit product picture on a plain background; the studio keeps the product's shape and color.",
+        "Pick a brand in the drop-down to use its palette, imagery style and logo and to keep the photo in that brand's list.",
         "Try several styles of the same product to compare looks.",
-        "The result is square (1:1), which suits product listings and social feeds."
+        "Each style shows a preset aspect (1:1, 4:5 or 16:9); change 'Aspect' only when you need another shape, for example 9:16 for a story.",
+        "'Extra direction (optional)' is a good place for props or mood, for example a season or a color."
       ],
       "bestPractices": [
-        "Start without a product link to explore styles, then add your product image for the final shot.",
+        "Start with one style to check the look, then try others with the same product picture.",
         "Use one category per product type so the style buttons fit.",
-        "Download results straight away from the 'Result' panel.",
-        "Keep the product link public: private or login-protected links cannot be read."
+        "Open and save results straight away from the photo panel.",
+        "Keep a product link public: private or login-protected links cannot be read; 'Upload' avoids that."
       ],
       "inputs": [
         "Brand (drop-down)",
         "Category",
         "Style",
-        "Product image URL"
+        "Product image (link, upload or brand site picture)",
+        "Aspect",
+        "Resolution",
+        "Extra direction"
       ],
       "requiredInputs": [
-        "Style"
+        "Style",
+        "Product image (link, upload or brand site picture)",
+        "MuAPI key saved in Settings"
       ],
       "optionalInputs": [
         "Brand (drop-down)",
-        "Category (E-commerce is preselected)",
-        "Product image URL"
+        "Category (General is preselected)",
+        "Aspect",
+        "Resolution",
+        "Extra direction (optional)"
       ],
       "inputDetails": [
         {
           "name": "Brand (drop-down)",
           "description": "A drop-down at the top right that starts on 'No brand' and lists your brands.",
           "required": false,
-          "whenToUse": "To save the result under a brand and see that brand's history",
-          "restrictions": "History is only loaded after a brand is picked. The brand's details are not used to write the photo prompt."
+          "whenToUse": "To save the result under a brand, use its palette, imagery style and logo, and see that brand's history",
+          "restrictions": "With 'No brand' the 'Recent photoshoots' list shows only photos saved without a brand."
         },
         {
           "name": "Category",
-          "description": "Six buttons: E-commerce (default), Lifestyle, Food & Beverage, Tech & Electronics, Beauty & Fashion, Health & Wellness.",
+          "description": "Six buttons: General (default), Beauty, Fashion, Food & Beverage, Home & Living, Tech & Hardware.",
           "required": false,
           "whenToUse": "To choose the type of product shot",
           "restrictions": "Changing the category clears the selected style."
         },
         {
           "name": "Style",
-          "description": "Five style buttons per category. E-commerce: Studio White, Marble Clean, Dark Moody, Gradient Pop, Flat Lay; Lifestyle: Urban Street, Golden Hour, Cozy Interior, Scandi Living, Café Scene; Food & Beverage: Restaurant Plated, Rustic Table, Bright & Fresh, Dark Kitchen, Flat Lay Food; Tech & Electronics: Dark Techy, Clean Desk, Neon Glow, Blueprint, Holographic; Beauty & Fashion: Beauty Flat Lay, Skin Texture, Fashion Editorial, Pastel Minimal, Gold Luxury; Health & Wellness: Nature Organic, Spa Minimal, Active Sports, Clean Science, Sunrise Glow.",
+          "description": "Five style buttons per category. General: Studio white, Lifestyle natural, Dark dramatic, Gradient modern, Paper set; Beauty: Marble clean, Water splash, Ingredient flat lay, Soft pastel, Magazine editorial; Fashion: Editorial studio, Urban street, Minimalist void, Golden hour, Monochrome; Food & Beverage: Top-down marble, Rustic wood, Ingredient scatter, Restaurant plated, Bright studio; Home & Living: Scandi living, Warm kitchen, Plant-filled, Gallery white, Cozy evening; Tech & Hardware: White studio iso, Dark techy, In-use lifestyle, Minimalist desk, Blueprint.",
           "required": true,
           "whenToUse": "Always",
-          "restrictions": "'Generate' is disabled until a style is selected."
+          "restrictions": "'Generate photoshoot' is disabled until a style is selected."
         },
         {
-          "name": "Product image URL",
-          "description": "A URL field with the placeholder 'Product image URL (optional)'.",
+          "name": "Product image",
+          "description": "A URL field with the placeholder 'Product image URL', an 'Upload' button for a PNG, JPEG or WebP file, and, for a selected brand that has pictures from its site, up to 12 clickable thumbnails.",
+          "required": true,
+          "whenToUse": "Always: the photo is made from your product picture",
+          "restrictions": "A link must open an image publicly. 'Upload' needs a MuAPI key; the brand's site pictures appear only for a selected brand whose site scan found usable pictures."
+        },
+        {
+          "name": "Aspect",
+          "description": "A drop-down whose first option shows the style's preset (for example 'Preset (4:5)'), then 1:1, 4:5, 16:9, 9:16.",
           "required": false,
-          "whenToUse": "To base the photo on your own product image",
-          "restrictions": "Must be a web address of an image the service can open. Leave empty to generate from category and style only."
+          "whenToUse": "To change the shape of the photo",
+          "restrictions": "Choosing another category or style goes back to the preset."
+        },
+        {
+          "name": "Resolution",
+          "description": "A drop-down with 1k, 2k (default) and 4k.",
+          "required": false,
+          "whenToUse": "To trade detail against speed",
+          "restrictions": "None shown."
+        },
+        {
+          "name": "Extra direction",
+          "description": "A text box with the placeholder 'Extra direction (optional)'.",
+          "required": false,
+          "whenToUse": "To add props, mood or other guidance to the style",
+          "restrictions": "None shown."
         }
       ],
       "generationModes": [
-        "Product photo generation (category + style, optional product image)"
+        "Product photo generation (product picture + category + style)"
       ],
       "modeExplanations": [
         {
           "mode": "Product photo generation",
-          "description": "Builds a prompt from the category and style ('Professional product photography of a <category> product in a <style> style, clean commercial studio lighting, high-resolution, e-commerce shot'), sends it with your optional product image link and returns one square image."
+          "description": "Builds a prompt from the chosen style (and, with a brand, its palette and imagery style, plus your extra direction) and edits your product picture into that scene, keeping the product's geometry, color and materials. With a brand the logo link is sent as a second reference; if the model rejects it, the photo is made without it."
         }
       ],
-      "modelCapabilities": "Photo Studio has no model selector. In the code it requests one 1:1 image per click from the gpt-image-2 model through your MuAPI key.",
-      "modelExplanations": "There is nothing to choose: the studio always requests a single square image from gpt-image-2. If you supply a product image URL it is sent along as the starting image.",
+      "modelCapabilities": "Photo Studio has no model selector. In the code it sends your product picture (and the brand's logo when there is one) with the style prompt to the nano-banana-2-edit model through your MuAPI key and returns one PNG in the aspect and resolution you choose.",
+      "modelExplanations": "There is nothing to choose: the studio always uses nano-banana-2-edit with your product picture as the starting image. Only the aspect (preset or your pick) and the resolution (1k, 2k, 4k) can be changed.",
       "advancedFeatures": [
-        "Brand history",
+        "Brand-guided scenes",
+        "Pictures found on the brand's site",
+        "Recent photoshoots",
+        "Animate links",
         "Personalize button",
         "Brand pre-selection from the Brand Studio menu"
       ],
       "advancedFeatureExplanations": [
         {
-          "feature": "History",
-          "explanation": "Earlier photos for the selected brand, newest first, each with its style and category.",
+          "feature": "Brand-guided scenes",
+          "explanation": "With a brand selected, its primary colors and imagery style are added to the prompt to influence the backdrop and props (not the product), and its logo link is sent as a second reference.",
+          "useCase": "Product photos that fit a brand.",
+          "restrictions": "A logo the model cannot read is dropped and the photo is made without it."
+        },
+        {
+          "feature": "Pictures found on the brand's site",
+          "explanation": "A row of up to 12 thumbnails under 'Or pick an image found on the brand's site'; click one to use it as the product picture.",
+          "useCase": "Starting from a picture already on the brand's website.",
+          "restrictions": "Shown only for a brand whose site scan found usable pictures."
+        },
+        {
+          "feature": "Recent photoshoots",
+          "explanation": "Earlier photos for the selected brand (or, with 'No brand', those saved without a brand), newest first, each with its style, category and an 'Animate' link.",
           "useCase": "Finding a previous photo.",
-          "restrictions": "Shown only when a brand is selected and has saved photos."
+          "restrictions": "Shown only when there are saved photos."
+        },
+        {
+          "feature": "Animate links",
+          "explanation": "'Animate' under the new photo and on each history card opens Animate with that photo already chosen.",
+          "useCase": "Turning a product photo into a short clip.",
+          "restrictions": "The new photo's link appears only once it has been saved."
         },
         {
           "feature": "Personalize",
-          "explanation": "A 'Personalize' button next to the brand drop-down that sends the newest photo (this session's result, or the latest from history) to the shared personalization window.",
+          "explanation": "A 'Personalize' button next to the brand drop-down that sends the newest photo (this session's result, or the latest from the list) to the shared personalization window.",
           "useCase": "Personalizing a product photo.",
           "restrictions": "Appears only when there is a photo."
         },
@@ -10373,90 +10454,97 @@
           "feature": "Category buttons",
           "explanation": "Choose one of six categories.",
           "whyToUse": "Filters the style buttons.",
-          "inputRequired": "None (E-commerce preselected)",
+          "inputRequired": "None (General preselected)",
           "restrictions": "Changing it clears the style."
         },
         {
           "feature": "Style buttons",
-          "explanation": "Five styles for the chosen category.",
+          "explanation": "Five styles for the chosen category, each labelled with its preset aspect ratio.",
           "whyToUse": "Sets the look of the photo.",
           "inputRequired": "One style",
           "restrictions": "Required."
         },
         {
-          "feature": "Result and Download",
-          "explanation": "Shows the new photo; 'Download' opens the image in a new tab.",
-          "whyToUse": "Save the photo.",
+          "feature": "Product photo panel",
+          "explanation": "'Product image URL', 'Upload', and the brand's site pictures give the picture that is placed into the scene; 'Aspect', 'Resolution' and 'Extra direction (optional)' adjust the result.",
+          "whyToUse": "Use your real product in the scene.",
+          "inputRequired": "A product picture",
+          "restrictions": "The picture is required; 'Upload' accepts PNG, JPEG and WebP."
+        },
+        {
+          "feature": "Result and Open",
+          "explanation": "Shows the new photo with its style and category; 'Open' opens the image in a new tab and 'Animate' sends it to Animate.",
+          "whyToUse": "Save or animate the photo.",
           "inputRequired": "A finished generation",
           "restrictions": "Save from the new tab with your browser."
         },
         {
           "feature": "Brand drop-down",
-          "explanation": "Starts on 'No brand'; choosing a brand ties the new photo to it, loads that brand's history and clears the current result.",
-          "whyToUse": "Keep product photos grouped per brand.",
+          "explanation": "Starts on 'No brand'; choosing a brand ties the new photo to it, lets its palette, imagery style and logo guide the scene, loads its photos and clears the current result.",
+          "whyToUse": "Keep product photos grouped per brand and on-brand.",
           "inputRequired": "None",
           "restrictions": "Brands come from Brand Studio."
         }
       ],
       "outputs": [
-        "One square (1:1) product photo per click"
+        "One product photo per click (PNG, in the chosen aspect and resolution)"
       ],
       "outputDetails": [
         {
           "outputType": "Product photo",
-          "description": "Shown in a 'Result' panel; listed in 'History' for the selected brand.",
+          "description": "Shown under its style and category with 'Open' and 'Animate' links; listed under 'Recent photoshoots'.",
           "postGenerationActions": [
-            "Download",
+            "Open",
+            "Animate",
             "Personalize"
           ]
         }
       ],
       "limitations": [
         "Needs SmartVideo GO access to generate.",
-        "Needs your own MuAPI key.",
-        "One square image per click; no size, quality or model controls.",
-        "Waits up to 90 checks of 2 seconds (about 3 minutes) before reporting a timeout.",
-        "'History' is shown only when a brand is selected.",
-        "The product image link must be publicly accessible."
+        "Needs your own MuAPI key saved in Settings.",
+        "A product picture is required; 'Generate photoshoot' stays disabled without one.",
+        "One image per click; the model cannot be chosen (aspect and resolution can).",
+        "'Recent photoshoots' lists the selected brand's photos, or only the photos saved without a brand when 'No brand' is selected.",
+        "A product image link must be publicly accessible."
       ],
       "limitationDetails": [
         {
           "limitation": "Access required",
-          "impact": "Without SmartVideo GO access an upgrade window opens when you click 'Generate'.",
+          "impact": "Without SmartVideo GO access an upgrade window opens when you click 'Generate photoshoot'.",
           "workaround": "Sign in with an account that has access."
         },
         {
-          "limitation": "Timeout",
-          "impact": "If the photo is not ready in about 3 minutes an alert says 'Generation timed out'.",
-          "workaround": "Click 'Generate' again."
+          "limitation": "MuAPI key required",
+          "impact": "Without a saved key the page says 'Add your MuAPI key in Settings to generate.' and the 'Generate photoshoot' button and 'Upload' stay off.",
+          "workaround": "Save your MuAPI key in Settings."
         },
         {
           "limitation": "Public product link",
           "impact": "A link the service cannot open will not work as the starting image.",
-          "workaround": "Use a direct, public image address or leave the field empty."
+          "workaround": "Use a direct, public image address or click 'Upload'."
         }
       ],
       "troubleshooting": [
         "If generation is blocked, open the API keys settings and check your MuAPI key.",
-        "'Generate' disabled: choose a style first.",
-        "Alert 'Generation timed out': try again.",
-        "Alert 'Generation failed': try again or use a different product image link.",
-        "Nothing under 'History': pick a brand in the top-right drop-down."
+        "'Generate photoshoot' disabled: choose a style, add a product picture and save a MuAPI key.",
+        "An alert with an error message: read it and try again, or use a different product picture.",
+        "Nothing under 'Recent photoshoots': pick the brand the photo was saved under, or choose 'No brand' for photos saved without one."
       ],
       "troubleshootingSteps": [
         {
-          "issue": "'Generate' is greyed out",
+          "issue": "'Generate photoshoot' is greyed out",
           "steps": [
-            "Click one style button.",
-            "Remember that changing the category clears the style."
+            "Click one style button (changing the category clears the style).",
+            "Paste a product image link or upload a picture.",
+            "Save your MuAPI key in Settings if the page asks for it."
           ]
         },
         {
-          "issue": "A pop-up message appears after 'Generate'",
+          "issue": "An error message appears after 'Generate photoshoot'",
           "steps": [
             "If generation is blocked, open the API keys settings and check your MuAPI key.",
-            "If the pop-up mentions a missing MuAPI key, check the key and retry.",
-            "Otherwise read the message and click 'Generate' again."
+            "Otherwise read the message and click 'Generate photoshoot' again."
           ]
         },
         {
@@ -10467,17 +10555,17 @@
           ]
         },
         {
-          "issue": "History is empty",
+          "issue": "Recent photoshoots is empty",
           "steps": [
-            "Select a brand in the drop-down at the top right.",
-            "History lists only photos saved under that brand."
+            "Select the brand the photos were saved under in the drop-down at the top right.",
+            "With 'No brand' only photos saved without a brand are listed."
           ]
         },
         {
           "issue": "The product does not look like my picture",
           "steps": [
-            "Check that the link opens the image directly in a browser without login.",
-            "Use a clear, well-lit image."
+            "Check that the link opens the image directly in a browser without login, or use 'Upload'.",
+            "Use a clear, well-lit image with the product fully in view."
           ]
         }
       ],
@@ -10488,13 +10576,13 @@
           "howToFix": "Click a style again."
         },
         {
-          "problem": "No History section",
-          "whyItHappens": "History loads only after you select a brand.",
-          "howToFix": "Choose a brand in the drop-down."
+          "problem": "Recent photoshoots is empty",
+          "whyItHappens": "The list follows the brand drop-down: a brand shows its own photos and 'No brand' shows photos saved without a brand.",
+          "howToFix": "Choose the brand the photo belongs to."
         },
         {
-          "problem": "Download opens a new tab",
-          "whyItHappens": "'Download' opens the image address in a new tab.",
+          "problem": "Open opens a new tab",
+          "whyItHappens": "'Open' opens the image address in a new tab.",
           "howToFix": "Save the image from that tab."
         }
       ],
@@ -10503,17 +10591,19 @@
           "title": "Quick product shot",
           "steps": [
             "Open /photo-studio.",
-            "Keep E-commerce and click Studio White.",
-            "Click 'Generate'.",
-            "Click 'Download' and save the image."
+            "Keep General and click Studio white.",
+            "Paste your product image link or click 'Upload'.",
+            "Click 'Generate photoshoot'.",
+            "Click 'Open' and save the image."
           ]
         },
         {
-          "title": "Photo from my own product image",
+          "title": "Photo with extra direction",
           "steps": [
-            "Choose Lifestyle and then Golden Hour.",
-            "Paste your product image link into 'Product image URL (optional)'.",
-            "Click 'Generate'."
+            "Choose Fashion and then Golden hour.",
+            "Add your product picture.",
+            "Type 'Extra direction (optional)' such as a color or prop.",
+            "Click 'Generate photoshoot'."
           ]
         },
         {
@@ -10521,8 +10611,17 @@
           "steps": [
             "Open Brand Studio and click your brand.",
             "Click 'Photo Studio' under the brand.",
-            "Pick a category and style and click 'Generate'.",
-            "Find earlier photos under 'History'."
+            "Pick a category and style and click a picture found on the brand's site, or upload one.",
+            "Click 'Generate photoshoot'.",
+            "Find earlier photos under 'Recent photoshoots'."
+          ]
+        },
+        {
+          "title": "Photo to clip",
+          "steps": [
+            "Generate a photo.",
+            "Click 'Animate' under it.",
+            "In Animate, click 'Animate' (see the Animate guide)."
           ]
         }
       ],
@@ -10531,9 +10630,9 @@
           "title": "Online store listings",
           "description": "Clean product images for a shop.",
           "steps": [
-            "Pick E-commerce.",
-            "Choose Studio White or Marble Clean.",
-            "Generate and download."
+            "Pick General.",
+            "Choose Studio white or Gradient modern.",
+            "Add your product picture, generate and open."
           ]
         },
         {
@@ -10541,56 +10640,56 @@
           "description": "Plated or rustic shots.",
           "steps": [
             "Pick Food & Beverage.",
-            "Choose a style such as Rustic Table.",
-            "Generate."
+            "Choose a style such as Rustic wood.",
+            "Add your product picture and generate."
           ]
         },
         {
           "title": "Beauty and fashion",
           "description": "Editorial looks.",
           "steps": [
-            "Pick Beauty & Fashion.",
-            "Choose Fashion Editorial.",
-            "Generate."
+            "Pick Beauty or Fashion.",
+            "Choose Magazine editorial or Editorial studio.",
+            "Add your product picture and generate."
           ]
         }
       ],
       "faqs": [
         {
           "question": "What categories are available?",
-          "answer": "E-commerce, Lifestyle, Food & Beverage, Tech & Electronics, Beauty & Fashion and Health & Wellness."
+          "answer": "General, Beauty, Fashion, Food & Beverage, Home & Living and Tech & Hardware."
         },
         {
           "question": "How many styles does each category have?",
-          "answer": "Five. E-commerce: Studio White, Marble Clean, Dark Moody, Gradient Pop, Flat Lay; Lifestyle: Urban Street, Golden Hour, Cozy Interior, Scandi Living, Café Scene; Food & Beverage: Restaurant Plated, Rustic Table, Bright & Fresh, Dark Kitchen, Flat Lay Food; Tech & Electronics: Dark Techy, Clean Desk, Neon Glow, Blueprint, Holographic; Beauty & Fashion: Beauty Flat Lay, Skin Texture, Fashion Editorial, Pastel Minimal, Gold Luxury; Health & Wellness: Nature Organic, Spa Minimal, Active Sports, Clean Science, Sunrise Glow."
+          "answer": "Five. General: Studio white, Lifestyle natural, Dark dramatic, Gradient modern, Paper set; Beauty: Marble clean, Water splash, Ingredient flat lay, Soft pastel, Magazine editorial; Fashion: Editorial studio, Urban street, Minimalist void, Golden hour, Monochrome; Food & Beverage: Top-down marble, Rustic wood, Ingredient scatter, Restaurant plated, Bright studio; Home & Living: Scandi living, Warm kitchen, Plant-filled, Gallery white, Cozy evening; Tech & Hardware: White studio iso, Dark techy, In-use lifestyle, Minimalist desk, Blueprint."
         },
         {
           "question": "Do I have to choose a style?",
-          "answer": "Yes. 'Generate' stays disabled until you click a style."
+          "answer": "Yes. 'Generate photoshoot' stays disabled until you click a style."
         },
         {
           "question": "Do I need a product image?",
-          "answer": "No. The 'Product image URL (optional)' field can stay empty."
+          "answer": "Yes. Paste a link into 'Product image URL', click 'Upload', or, with a brand selected, click a picture found on the brand's site."
         },
         {
           "question": "What size is the photo?",
-          "answer": "One square (1:1) image per click."
+          "answer": "The style's preset aspect (1:1, 4:5 or 16:9) unless you choose 1:1, 4:5, 16:9 or 9:16 under 'Aspect'. Resolution is 1k, 2k (default) or 4k."
         },
         {
-          "question": "Why is History empty?",
-          "answer": "History loads when you select a brand in the drop-down at the top right."
+          "question": "Why is Recent photoshoots empty?",
+          "answer": "The list follows the brand drop-down at the top right: pick the brand the photos were saved under, or 'No brand' for photos saved without a brand."
         },
         {
           "question": "Does the brand change the photo?",
-          "answer": "The brand is used to save and list your photos; the photo prompt is built from the category and style."
-        },
-        {
-          "question": "How long does it take?",
-          "answer": "The studio checks every 2 seconds for up to about 3 minutes before it reports 'Generation timed out'."
+          "answer": "Yes. A selected brand's primary colors and imagery style are added to the prompt to influence the backdrop and props, and its logo link is sent as a reference. The product itself is not repainted."
         },
         {
           "question": "How do I save the photo?",
-          "answer": "Click 'Download' under 'Result'; the image opens in a new tab where you can save it."
+          "answer": "Click 'Open' under the photo; the image opens in a new tab where you can save it."
+        },
+        {
+          "question": "Can I make a video from the photo?",
+          "answer": "Yes. Click 'Animate' under the photo or on a card under 'Recent photoshoots'; it opens Animate with the photo chosen."
         },
         {
           "question": "Why did an upgrade window open?",
@@ -10598,16 +10697,17 @@
         }
       ],
       "whenToUse": [
-        "Creating product photography",
+        "Creating product photography from your own product picture",
         "Trying different photo styles for one product",
         "Saving product photos under a brand"
       ],
       "whenToUseAnother": [
         "Use Brand Studio for campaign concepts and platform creatives",
+        "Use Animate to turn a photo into a short clip",
         "Use Image Studio for free-form images",
         "Use Thumbnail Studio for thumbnails"
       ],
-      "bestFor": "Sellers and marketers who need clean product photos in a chosen style.",
+      "bestFor": "Sellers and marketers who have a product picture and need clean, styled product photos.",
       "targetCustomers": [
         "E-commerce sellers",
         "Marketers",
@@ -10620,9 +10720,10 @@
         "Social product shots"
       ],
       "businessValue": "Produces styled product images without a photo shoot.",
-      "competitivePositioning": "A simple category-and-style picker for product photos inside the Brand Studio frame.",
+      "competitivePositioning": "A category-and-style picker that turns your own product picture into a styled photo, inside the Brand Studio frame.",
       "relatedStudios": [
         "brand-studio",
+        "animate",
         "image",
         "thumbnail-studio"
       ],
@@ -10631,13 +10732,19 @@
           "studio": "Brand Studio",
           "relationship": "Same menu and frame",
           "whenToMove": "When you need campaign concepts or brand details",
-          "why": "Brand Studio holds the brands you pick here."
+          "why": "Brand Studio holds the brands you pick here, and their palette, imagery style and logo guide the photo."
+        },
+        {
+          "studio": "Animate",
+          "relationship": "Photo to clip",
+          "whenToMove": "When you want the photo to move",
+          "why": "Animate can start from a photo saved here."
         },
         {
           "studio": "Image Studio",
           "relationship": "General images",
           "whenToMove": "When you want full control over prompts and models",
-          "why": "Photo Studio has no model or size controls."
+          "why": "Photo Studio has no model controls."
         }
       ],
       "academyGuidance": [
@@ -10649,79 +10756,470 @@
       "glossary": {
         "Category": "The type of product shot (six options).",
         "Style": "One of five looks per category.",
-        "Product image URL": "Optional link to your own product picture.",
-        "History": "Earlier photos for the selected brand."
+        "Product image URL": "The link to your own product picture; you can also upload one.",
+        "Recent photoshoots": "Earlier photos for the selected brand."
       },
       "sourceFiles": [
         "app/(brand-studio)/photo-studio/page.tsx",
         "app/(brand-studio)/layout.tsx",
-        "app/api/photo-studio/route.ts"
+        "app/api/brand-studio/route.ts",
+        "src/lib/brandStudio/photoPresets.ts",
+        "src/lib/brandStudio/pipeline.ts",
+        "src/lib/brandStudio/prompts.ts",
+        "src/lib/brandStudio/muapiServer.ts"
       ],
       "verification": {
         "status": "verified",
-        "evidence": "Read app/(brand-studio)/photo-studio/page.tsx, layout.tsx and app/api/photo-studio/route.ts on 2026-11-11.",
-        "verifiedAt": "2026-11-11",
-        "verifiedBy": "Code review 2026-11-11"
+        "evidence": "Read app/(brand-studio)/photo-studio/page.tsx, layout.tsx, app/api/brand-studio/route.ts and src/lib/brandStudio (photoPresets, pipeline, prompts, muapiServer) on 2026-12-02. Not exercised in a browser.",
+        "verifiedAt": "2026-12-02",
+        "verifiedBy": "Code review 2026-12-02"
+      }
+    },
+    {
+      "id": "animate",
+      "name": "Animate",
+      "route": "/animate",
+      "description": "Turns a still picture (a Brand Studio campaign asset, a Photo Studio photo, or an image you upload or link) into a short motion clip, with a motion prompt, a duration of 3 to 12 seconds and a resolution of 480p, 720p or 1080p.",
+      "shortDescription": "Turn a campaign asset, a product photo or any image into a short motion clip.",
+      "fullDescription": "Animate lives inside the Brand Studio frame (it is listed under 'Tools' in the Brand Studio menu on wider screens, and is also linked from Photo Studio and from the asset editor). You choose where the still comes from with three buttons: 'Campaign asset' (the creatives you generated in Brand Studio), 'Photoshoot' (your Photo Studio photos) or 'Upload / URL' (an 'Image URL' box and an 'Upload' button for a PNG, JPEG or WebP file). For the first two, click a thumbnail in the grid. A 'Motion prompt' box is filled with a default for the kind of source and can be edited; 'Duration' is a slider from 3 to 12 seconds (5 by default) and the resolution buttons are 480p (default), 720p and 1080p. Click 'Animate': the studio sends the picture to an image-to-video model, checks every few seconds, shows the finished clip in a player that loops and adds it to 'History'. The 'Animate' link on a Photo Studio photo or in the asset editor opens this page with that picture already chosen. It needs SmartVideo GO access and your MuAPI key.",
+      "keyFeatures": [
+        "Three sources: 'Campaign asset', 'Photoshoot' and 'Upload / URL' ('Image URL' box and 'Upload' button)",
+        "Thumbnail grid of your campaign assets or photoshoots to click; an empty grid says 'Nothing here yet — generate some in the campaign first.' or '... in the Photo Studio first.'",
+        "'Motion prompt' box prefilled with a default for each source and editable",
+        "'Duration' slider from 3 to 12 seconds (5 by default) and resolution buttons 480p (default), 720p and 1080p",
+        "'Animate' button with a spinner while the clip is made; the finished clip plays in a looping player",
+        "'History' grid of earlier clips with their duration and resolution",
+        "Opens with the picture already chosen from the 'Animate' link on a Photo Studio photo or in the Brand Studio asset editor",
+        "A red message under the button when something goes wrong, and 'Add your MuAPI key in Settings to animate.' when no key is saved"
+      ],
+      "howToUse": "Open /animate (Tools > Animate in the Brand Studio menu, or the 'Animate' link on a photo or asset), choose a source, click a picture or add an image, optionally edit the motion prompt, duration and resolution, then click 'Animate'.",
+      "howToSteps": [
+        "Open Animate: click 'Animate' under 'Tools' in the Brand Studio menu, or click the 'Animate' link under a Photo Studio photo or in the asset editor (those links open the page with the picture already chosen). The page is titled 'Animate' with the line 'Turn a still into a short motion clip.'",
+        "Choose the source with one of three buttons: 'Campaign asset', 'Photoshoot' or 'Upload / URL'. Switching source resets the motion prompt to that source's default and clears your selection.",
+        "For 'Campaign asset' or 'Photoshoot', click a thumbnail in the grid. For 'Upload / URL', type or paste a web address into 'Image URL' or click 'Upload' and choose a PNG, JPEG or WebP file.",
+        "Optional: edit the 'Motion prompt' to describe the movement you want.",
+        "Optional: drag the 'Duration' slider (3 to 12 seconds) and click 480p, 720p or 1080p.",
+        "Click 'Animate'. The button shows a spinner while the clip is made; the studio checks every few seconds and gives up with 'Animation timed out' after about 8 minutes.",
+        "When it is ready the clip plays in a player with controls that loops; it is also added to the top of 'History' with its duration and resolution."
+      ],
+      "gettingStarted": [
+        "Open /animate.",
+        "Click 'Campaign asset' or 'Photoshoot' and click a thumbnail, or choose 'Upload / URL' and add an image.",
+        "Click 'Animate' and wait for the clip."
+      ],
+      "tips": [
+        "Start from a clear image with one main subject; the default prompts keep text and product shapes as they are.",
+        "480p is the default and the cheapest way to try an idea; raise the resolution once the movement looks right.",
+        "Keep the motion prompt short and concrete, for example a slow push-in or a gentle light shift.",
+        "Switching the source button resets the motion prompt, so edit the prompt after choosing the source."
+      ],
+      "bestPractices": [
+        "Try a short duration first, then lengthen it.",
+        "Use creatives and photos you have already saved so the picture is on your account.",
+        "Check the clip in the player before changing the settings and trying again."
+      ],
+      "inputs": [
+        "Source (Campaign asset, Photoshoot, Upload / URL)",
+        "Picture (thumbnail, link or upload)",
+        "Motion prompt",
+        "Duration",
+        "Resolution",
+        "MuAPI key (Settings)"
+      ],
+      "requiredInputs": [
+        "A picture",
+        "MuAPI key saved in Settings"
+      ],
+      "optionalInputs": [
+        "Motion prompt (a default is filled in)",
+        "Duration (5 seconds by default)",
+        "Resolution (480p by default)"
+      ],
+      "inputDetails": [
+        {
+          "name": "Source",
+          "description": "Three buttons: 'Campaign asset', 'Photoshoot' and 'Upload / URL'.",
+          "required": true,
+          "whenToUse": "Always",
+          "restrictions": "Switching source clears the chosen picture and resets the motion prompt."
+        },
+        {
+          "name": "Picture",
+          "description": "A thumbnail from your campaign assets or photoshoots, or an 'Image URL' (with an 'Upload' button for PNG, JPEG or WebP files).",
+          "required": true,
+          "whenToUse": "Always",
+          "restrictions": "A link must open an image publicly. Thumbnails only list items you created in Brand Studio or Photo Studio."
+        },
+        {
+          "name": "Motion prompt",
+          "description": "A text area under 'Motion prompt' with a default for the source: a slow camera push-in for a campaign asset, a slow rotational move for a photoshoot, a subtle cinematic move for an image.",
+          "required": false,
+          "whenToUse": "To describe the movement",
+          "restrictions": "None shown."
+        },
+        {
+          "name": "Duration",
+          "description": "A slider labelled 'Duration: Ns' from 3 to 12 seconds, 5 by default.",
+          "required": false,
+          "whenToUse": "To choose the clip length",
+          "restrictions": "The server keeps the value between 3 and 12."
+        },
+        {
+          "name": "Resolution",
+          "description": "Three buttons: 480p (default), 720p, 1080p.",
+          "required": false,
+          "whenToUse": "To choose the quality",
+          "restrictions": "None shown."
+        }
+      ],
+      "generationModes": [
+        "Image to video (campaign asset, photoshoot or any image)"
+      ],
+      "modeExplanations": [
+        {
+          "mode": "Image to video",
+          "description": "Sends your picture, the motion prompt, the duration and the resolution to an image-to-video model and returns one clip."
+        }
+      ],
+      "modelCapabilities": "Animate has no model selector. In the code it submits your picture to the seedance-lite-i2v image-to-video model through your MuAPI key and polls for the result.",
+      "modelExplanations": "There is nothing to choose: the studio always uses seedance-lite-i2v. Only the motion prompt, the duration (3 to 12 seconds) and the resolution (480p, 720p, 1080p) can be changed.",
+      "advancedFeatures": [
+        "Prefilled motion prompts",
+        "Open with a picture already chosen",
+        "History of clips"
+      ],
+      "advancedFeatureExplanations": [
+        {
+          "feature": "Prefilled motion prompts",
+          "explanation": "Each source starts with its own motion prompt (campaign asset: slow push-in with gentle parallax that keeps typography and composition; photoshoot: slow rotational camera move that keeps product shape, color and shadows; image: subtle cinematic move).",
+          "useCase": "A good starting point without writing a prompt.",
+          "restrictions": "Switching source replaces your edits with that source's default."
+        },
+        {
+          "feature": "Open with a picture already chosen",
+          "explanation": "The 'Animate' link on a Photo Studio photo or on a card under 'Recent photoshoots', and the 'Animate' button in the Brand Studio asset editor, open this page with that picture selected.",
+          "useCase": "Going from a photo or creative to a clip in one click.",
+          "restrictions": "The picture must be one saved in your account."
+        },
+        {
+          "feature": "History",
+          "explanation": "A grid of your earlier clips, each with a player and its duration and resolution.",
+          "useCase": "Replaying or comparing clips.",
+          "restrictions": "Shown once you have at least one saved clip; clips that did not save to your account are not listed."
+        }
+      ],
+      "featureExplanations": [
+        {
+          "feature": "Source buttons",
+          "explanation": "'Campaign asset', 'Photoshoot' and 'Upload / URL' choose where the picture comes from.",
+          "whyToUse": "Reuse what you already made in Brand Studio and Photo Studio, or bring your own image.",
+          "inputRequired": "None",
+          "restrictions": "Switching clears the selection."
+        },
+        {
+          "feature": "Motion prompt, Duration and resolution",
+          "explanation": "A text box for the movement, a slider for 3 to 12 seconds and buttons for 480p, 720p and 1080p.",
+          "whyToUse": "Control how the clip moves and how long and sharp it is.",
+          "inputRequired": "None (defaults are set)",
+          "restrictions": "Defaults: 5 seconds and 480p."
+        },
+        {
+          "feature": "Animate button and player",
+          "explanation": "Starts the clip, waits for it and plays it in a looping player; it also saves the clip to 'History'.",
+          "whyToUse": "Make the clip.",
+          "inputRequired": "A picture and a MuAPI key",
+          "restrictions": "Disabled while a clip is being made, without a picture, or without a MuAPI key."
+        }
+      ],
+      "outputs": [
+        "One short video clip per click (3 to 12 seconds)"
+      ],
+      "outputDetails": [
+        {
+          "outputType": "Motion clip",
+          "description": "A looping player under the button, and a card with controls, duration and resolution under 'History'.",
+          "postGenerationActions": [
+            "Watch it in the player",
+            "Find it again under 'History'"
+          ]
+        }
+      ],
+      "limitations": [
+        "Needs SmartVideo GO access.",
+        "Needs your own MuAPI key saved in Settings.",
+        "One clip per click, 3 to 12 seconds, at 480p, 720p or 1080p.",
+        "A clip that takes longer than about 8 minutes ends with 'Animation timed out'.",
+        "The thumbnail grids only list pictures made in Brand Studio and Photo Studio; use 'Upload / URL' for anything else.",
+        "The 'Animate' link is in the Brand Studio side menu on wider screens; the phone menu row does not list it."
+      ],
+      "limitationDetails": [
+        {
+          "limitation": "MuAPI key required",
+          "impact": "Without a saved key the page says 'Add your MuAPI key in Settings to animate.' and the 'Animate' and 'Upload' buttons stay off.",
+          "workaround": "Save your MuAPI key in Settings."
+        },
+        {
+          "limitation": "Timeout",
+          "impact": "If the clip is not ready within about 8 minutes a red message says 'Animation timed out'.",
+          "workaround": "Try again with a shorter duration or a lower resolution."
+        },
+        {
+          "limitation": "Source pictures",
+          "impact": "'Campaign asset' and 'Photoshoot' list only items saved in your account.",
+          "workaround": "Generate them first, or use 'Upload / URL'."
+        }
+      ],
+      "troubleshooting": [
+        "'Animate' button greyed out: choose or add a picture and save a MuAPI key.",
+        "'Nothing here yet': generate a campaign asset or a Photo Studio photo first, or use 'Upload / URL'.",
+        "A red message under the button: read it and try again; 'Animation timed out' means the clip took too long."
+      ],
+      "troubleshootingSteps": [
+        {
+          "issue": "'Animate' is greyed out",
+          "steps": [
+            "Click a thumbnail, or add an 'Image URL' or an upload.",
+            "Save your MuAPI key in Settings if the page asks for it.",
+            "Wait for a clip that is being made to finish."
+          ]
+        },
+        {
+          "issue": "The grid says 'Nothing here yet'",
+          "steps": [
+            "Generate assets on a campaign page or a photo in Photo Studio first.",
+            "Or switch to 'Upload / URL' and add an image."
+          ]
+        },
+        {
+          "issue": "An error message appears",
+          "steps": [
+            "Read the message; if it mentions a key or credits, check your MuAPI key and balance.",
+            "Try again, or lower the resolution and duration."
+          ]
+        }
+      ],
+      "commonProblems": [
+        {
+          "problem": "My motion prompt disappeared",
+          "whyItHappens": "Switching the source button resets the prompt to that source's default.",
+          "howToFix": "Choose the source first, then edit the prompt."
+        },
+        {
+          "problem": "The clip is not in History",
+          "whyItHappens": "The clip is saved to your account after it is made; if saving fails it plays but is not listed.",
+          "howToFix": "Animate again if you need it listed; until you leave the page the player keeps showing the new clip."
+        }
+      ],
+      "exampleWorkflows": [
+        {
+          "title": "Animate a campaign creative",
+          "steps": [
+            "Open a campaign's asset in the asset editor and click 'Animate'.",
+            "Leave the default motion prompt or edit it.",
+            "Click 'Animate' and watch the clip."
+          ]
+        },
+        {
+          "title": "Animate a product photo",
+          "steps": [
+            "Generate a photo in Photo Studio.",
+            "Click 'Animate' under it.",
+            "Choose 5 seconds and 720p and click 'Animate'."
+          ]
+        },
+        {
+          "title": "Animate your own picture",
+          "steps": [
+            "Open /animate and click 'Upload / URL'.",
+            "Click 'Upload' and choose a PNG, JPEG or WebP file.",
+            "Click 'Animate'."
+          ]
+        }
+      ],
+      "useCases": [
+        {
+          "title": "Social motion creative",
+          "description": "Make a still campaign image move for a feed or story.",
+          "steps": [
+            "Pick 'Campaign asset' and a thumbnail.",
+            "Click 'Animate'."
+          ]
+        },
+        {
+          "title": "Product reveal",
+          "description": "Give a product photo a slow camera move.",
+          "steps": [
+            "Pick 'Photoshoot' and a photo.",
+            "Click 'Animate'."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What can I animate?",
+          "answer": "A campaign asset from Brand Studio, a photo from Photo Studio, or any PNG, JPEG or WebP image from a link or an upload."
+        },
+        {
+          "question": "How long can the clip be?",
+          "answer": "From 3 to 12 seconds; the slider starts at 5."
+        },
+        {
+          "question": "Which resolutions are available?",
+          "answer": "480p (default), 720p and 1080p."
+        },
+        {
+          "question": "Where do I find Animate?",
+          "answer": "Under 'Tools' in the Brand Studio side menu on wider screens, or through the 'Animate' link under a Photo Studio photo or in the asset editor."
+        },
+        {
+          "question": "Do I need a key?",
+          "answer": "Yes. Animate uses the MuAPI key saved in Settings and the account needs SmartVideo GO access."
+        },
+        {
+          "question": "Where do my clips go?",
+          "answer": "They play under the button and are listed under 'History'."
+        }
+      ],
+      "whenToUse": [
+        "Turning a campaign creative or a product photo into a short clip",
+        "Making a quick motion test from any still image"
+      ],
+      "whenToUseAnother": [
+        "Use Video Studio for text-to-video and full control over models",
+        "Use Photo Studio to make the still first",
+        "Use Brand Studio to make campaign creatives"
+      ],
+      "bestFor": "Marketers who want short motion clips from stills they already have.",
+      "targetCustomers": [
+        "Marketers",
+        "Agencies",
+        "E-commerce sellers",
+        "Small businesses"
+      ],
+      "contentTypes": [
+        "Short motion clips",
+        "Animated social creatives",
+        "Product reveals"
+      ],
+      "businessValue": "Turns stills into short clips without a separate video workflow.",
+      "competitivePositioning": "A one-screen image-to-video step next to the brand's creatives and photos.",
+      "relatedStudios": [
+        "brand-studio",
+        "photo-studio",
+        "video"
+      ],
+      "relatedStudioGuidance": [
+        {
+          "studio": "Brand Studio",
+          "relationship": "Source of campaign assets",
+          "whenToMove": "When you need a creative to animate",
+          "why": "Its asset editor has an 'Animate' button."
+        },
+        {
+          "studio": "Photo Studio",
+          "relationship": "Source of photos",
+          "whenToMove": "When you need a product photo to animate",
+          "why": "Its photos have an 'Animate' link."
+        },
+        {
+          "studio": "Video Studio",
+          "relationship": "General video generation",
+          "whenToMove": "When you want more models and controls",
+          "why": "Animate has one model and a few controls."
+        }
+      ],
+      "academyGuidance": [
+        {
+          "resource": "SmartVideo GO Academy (/academy)",
+          "whatYouLearn": "Course tracks and lessons for the SmartVideo GO studios, with example media and templates."
+        }
+      ],
+      "glossary": {
+        "Motion prompt": "The text that describes how the picture should move.",
+        "Source": "Where the still comes from: a campaign asset, a photoshoot or an uploaded or linked image.",
+        "History": "Your earlier clips."
+      },
+      "sourceFiles": [
+        "app/(brand-studio)/animate/page.tsx",
+        "app/(brand-studio)/layout.tsx",
+        "app/api/brand-studio/route.ts",
+        "src/lib/brandStudio/animate.ts",
+        "src/lib/brandStudio/client.ts",
+        "app/(brand-studio)/asset/[id]/edit/page.tsx",
+        "app/(brand-studio)/photo-studio/page.tsx"
+      ],
+      "verification": {
+        "status": "verified",
+        "evidence": "Read app/(brand-studio)/animate/page.tsx, layout.tsx (Tools menu), app/api/brand-studio/route.ts (animate and poll actions), src/lib/brandStudio/animate.ts and client.ts, and the Animate links in the asset editor and Photo Studio on 2026-12-02. Not exercised in a browser.",
+        "verifiedAt": "2026-12-02",
+        "verifiedBy": "Code review 2026-12-02"
       }
     },
     {
       "id": "brand-studio",
       "name": "Brand Studio",
       "route": "/brand-studio",
-      "description": "Paste a website address to create a brand profile (Brand DNA) you can edit, then generate four campaign concepts and platform-sized creatives for that brand. Photo Studio is available from the same menu.",
-      "shortDescription": "Create a brand profile from a website address, then generate campaign concepts and creatives for eight platforms.",
-      "fullDescription": "Brand Studio is a small workspace with one flow. On the 'New Brand' page you paste a website address and click 'Analyze'; the studio fetches the page and creates a brand entry (it reads the site's title or site name and its description to fill Brand Name and Tagline). On the Brand DNA page you edit and save the brand's identity, voice, colors, fonts and imagery style. From there you click 'New Campaign', choose a goal and click 'Generate 4 Concepts'. On the campaign page you pick a concept and one or more platforms (Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail) and click 'Generate Selected Assets'; the results are shown under 'Generated Assets'. A left menu lists your brands and links to 'Photo Studio'. Creating brands needs SmartVideo GO access.",
+      "description": "Paste a website address to create a brand profile (Brand DNA) you can edit, then generate four campaign concepts and platform-sized creatives, fine-tune each creative on a canvas editor, and make product photos (Photo Studio) and short motion clips (Animate) from the same menu.",
+      "shortDescription": "Create a brand profile from a website address, generate campaign concepts and creatives for eight platforms, and edit them on a canvas.",
+      "fullDescription": "Brand Studio is a small workspace with one flow. On the 'New Brand' page you paste a website address and click 'Analyze'. With a MuAPI key saved in Settings, the studio opens the site in a headless browser (screenshot, the colours and fonts the page really uses, its pictures and videos), falls back to a plain page read when the browser is unavailable or the page is thin, reads the screenshot with a vision model and fills most of the Brand DNA (name, industry, tagline, value proposition, tone, personality, audience, key messages, colors, fonts, logo, imagery and layout style). A page that shows a bot check or block page contributes no text, colors or screenshot, and the brand is then guessed from the domain name. Without a MuAPI key the older analyzer runs instead and only reads the site's title or site name and its description to fill Brand Name and Tagline. On the Brand DNA page you edit and save the brand's identity, voice, colors, fonts, imagery style, layout style and logo link. From there you click 'New Campaign', choose one of six goals and click 'Generate 4 Concepts'. On the campaign page you pick a concept (the platforms it recommends are pre-selected) and the platforms, click the 'Generate N assets' button and the results appear under 'Generated Assets'. Each generated asset opens in an asset editor (its 'Edit' link): a canvas with Headline, Body and CTA text blocks you can reposition, resize and recolor, buttons to 'Swap image', 'Clean background' or 'Upload' a picture, 'Animate' to turn it into a clip, 'Open' and 'Save'. A left menu lists your brands (each with 'Brand DNA', 'New Campaign' and 'Photo Studio') and a 'Tools' group with 'Photo Studio' and 'Animate'. Creating brands needs SmartVideo GO access; generating assets, swapping images, product photos and animations need your MuAPI key.",
       "keyFeatures": [
         "'New Brand' page: website address box and 'Analyze' button with three progress lines",
-        "Editable Brand DNA page: Core Identity, Voice & Personality, Colors, Fonts, Imagery Style, with 'Save'",
-        "Six campaign goals and an optional creative-direction box",
-        "'Generate 4 Concepts' creates four concept cards (title, tagline, visual theme)",
-        "Eight platform buttons for assets with progress per platform",
-        "'Generated Assets' cards with image, headline, body and call to action",
-        "Left menu with your brands, 'New Campaign' and 'Photo Studio' shortcuts",
+        "Site scrape when a MuAPI key is saved: a headless-browser read of the page (screenshot, the colors and fonts it uses, pictures and videos) with a plain page read as fallback; block or bot-check pages are ignored and the brand is guessed from the domain name",
+        "Editable Brand DNA page: Core Identity, Voice & Personality, Colors, Fonts, Imagery Style, Layout Style and Logo URL, with 'Save'",
+        "Six campaign goals with a short description each (Product launch, Lead generation, Brand awareness, Engagement, Thought leadership, Direct sales) and an optional creative-direction box",
+        "'Generate 4 Concepts' creates four concept cards (title, theme, key message, hook, visual direction and call to action)",
+        "Eight platform buttons for assets (Instagram — Feed (1:1), Instagram — Story (9:16), LinkedIn — Feed (1:1), Facebook — Feed Ad (1:1), X / Twitter — Post (16:9), Web — Hero Banner (16:9), Email — Header (16:9), YouTube — Thumbnail (16:9)); the platforms a concept recommends are pre-selected, and each platform shows its own progress",
+        "'Generated Assets' cards with image, platform, headline, body and call to action; each card has an 'Edit' link to the asset editor",
+        "Asset editor (/asset/<id>/edit, opened from a 'Generated Assets' card): preview at the platform's size, Headline, Body and CTA blocks with Text, Position (nine places), Size (small, medium, large, huge), Align, 'Text colour', 'Background' (with 'None') and 'Font'; 'Swap image', 'Clean background', 'Upload', 'Animate', 'Open' and 'Save'",
+        "'Past Campaigns' list on the Brand DNA page; each card shows the goal, the number of concepts and the date and opens that campaign",
+        "Left menu with 'New Brand', your brands (each with 'Brand DNA', 'New Campaign' and 'Photo Studio' links) and a 'Tools' group with 'Photo Studio' and 'Animate'",
         "'Personalize' button on the Brand DNA page when the brand has a screenshot",
-        "Brand DNA editing controls: Tone of Voice, Personality, Key Messages and Fonts are tag lists (type and press Enter or the plus button, remove a tag with its x); Primary and Secondary colors each have a color picker and a hex box that only accepts six-digit hex values; Value Proposition, Target Audience, Industry and Imagery Style are plain text fields",
-        "Brand DNA page header and visuals: the brand's first primary color shows as a dot next to the name, the website screenshot is shown as a banner and the logo (when there is one) appears under Imagery Style; header shortcuts 'New Campaign' and 'Photo Studio' sit beside 'Save', which briefly changes to 'Saved'",
-        "Concept and platform picking on the campaign page: the first concept is preselected, you can click another concept card, platform buttons switch on and off, and the 'Generate Selected Assets' button shows how many platforms are chosen and stays off until a concept and a platform are selected",
+        "Brand DNA editing controls: Tone of Voice, Personality, Key Messages and Fonts are tag lists (type and press Enter or the plus button, remove a tag with its x); Primary and Secondary colors each have a color picker and a hex box that only accepts six-digit hex values; Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style, Layout Style and Logo URL are plain text fields",
+        "Brand DNA page header and visuals: the brand's first primary color shows as a dot next to the name, the website screenshot is shown as a banner and the logo is previewed under Logo URL (PNG, JPG or WebP logos are used as a reference when generating creatives; SVG logos are shown but skipped); header shortcuts 'New Campaign' and 'Photo Studio' sit beside 'Save', which briefly changes to 'Saved'",
+        "Concept and platform picking on the campaign page: the first concept is preselected, you can click another concept card, platform buttons switch on and off, and the generate button reads 'Generate N asset(s)' with the number of platforms chosen and stays off until a platform is selected, a MuAPI key is saved and the brand has loaded",
         "Campaign page header shows the campaign goal and the brand it is for; 'New Campaign' goals are shown as cards with a short description each",
-        "Compact top menu on phones and narrow windows (New Brand, each brand, Photo Studio) and a 'SmartVideo GO' button in the header that returns to the main studio",
+        "Compact top menu on phones and narrow windows (New Brand, each brand, Photo Studio; the 'Animate' link is only in the side menu on wider screens) and a 'SmartVideo GO' button in the header that returns to the main studio",
         "'Ask SmartVideo' help assistant launcher on every Brand Studio page, answering questions with your own OpenAI key"
       ],
-      "howToUse": "Open /brand-studio, paste a website address and click 'Analyze', edit the Brand DNA and click 'Save', then click 'New Campaign', choose a goal, click 'Generate 4 Concepts', pick a concept and platforms and click 'Generate Selected Assets'.",
+      "howToUse": "Open /brand-studio, paste a website address and click 'Analyze', edit the Brand DNA and click 'Save', then click 'New Campaign', choose a goal, click 'Generate 4 Concepts', pick a concept and platforms and click the 'Generate N assets' button. Click a result's 'Edit' link to fine-tune its text and picture.",
       "howToSteps": [
-        "Open Brand Studio at /brand-studio (choose 'Brand Studio' in the studio list). The page is titled 'New Brand'. A menu on the left (a row of buttons at the top on a phone) has 'New Brand', your 'Brands' and a 'Tools' group with 'Photo Studio'.",
+        "Open Brand Studio at /brand-studio (choose 'Brand Studio' in the studio list). The page is titled 'New Brand'. A menu on the left (a row of buttons at the top on a phone) has 'New Brand', your 'Brands' and a 'Tools' group with 'Photo Studio' and 'Animate'.",
         "Click in the box that shows the placeholder 'https://your-brand.com' and type or paste the full web address of the brand's website.",
-        "Click 'Analyze'. Three progress lines appear in turn: 'Fetching website...', 'Analyzing brand identity...' and 'Saving brand DNA...'. When it finishes you land on the brand's Brand DNA page.",
-        "On the Brand DNA page, review and complete the details. 'Core Identity' has Brand Name, Industry, Tagline, Value Proposition and Target Audience. 'Voice & Personality' has Tone of Voice, Personality and Key Messages. 'Colors' has Primary and Secondary colors. Below are Fonts and Imagery Style.",
-        "To add an item to Tone of Voice, Personality, Key Messages or Fonts, type it in the 'Add...' box and press Enter or click the plus button; click the small x on an item to remove it. To add a color, pick one with the color box or type a six-digit hex value such as #1a2b3c, then click the plus button.",
+        "Click 'Analyze'. Three progress lines appear in turn: 'Fetching website...', 'Analyzing brand identity...' and 'Saving brand DNA...'. When it finishes you land on the brand's Brand DNA page; an error appears in red under the box if it fails.",
+        "On the Brand DNA page, review and complete the details. 'Core Identity' has Brand Name, Industry, Tagline, Value Proposition and Target Audience. 'Voice & Personality' has Tone of Voice, Personality and Key Messages. 'Colors' has Primary and Secondary colors. Below are Fonts, Imagery Style, Layout Style and Logo URL.",
+        "To add an item to Tone of Voice, Personality, Key Messages or Fonts, type it in the 'Add...' box and press Enter or click the plus button; click the small x on an item to remove it. To add a color, pick one with the color box or type a six-digit hex value such as #1a2b3c, then click the plus button. To change the logo, paste a link to a PNG, JPG or WebP picture into Logo URL.",
         "Click 'Save' (top right). The button shows 'Saved' for a moment when your changes are stored.",
-        "Click 'New Campaign' (top of the Brand DNA page, or under the brand in the left menu). Choose one goal card: Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership or Direct Sales. Optionally type extra guidance in the 'Optional creative direction...' box.",
+        "Click 'New Campaign' (top of the Brand DNA page, or under the brand in the left menu). Choose one goal card: Product launch, Lead generation, Brand awareness, Engagement, Thought leadership or Direct sales. Optionally type extra guidance in the 'Optional creative direction...' box.",
         "Click 'Generate 4 Concepts' (it stays disabled until you choose a goal). When it finishes you land on the campaign page.",
-        "On the campaign page, under 'Concepts', click the concept card you want (the first one is selected by default). Under 'Platforms', click one or more platform buttons: Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail.",
-        "Click 'Generate Selected Assets' (it shows how many platforms are selected, for example 'Generate Selected Assets (3)'). Each platform shows 'Queued...', then 'Generating...' and finally 'Done' or a 'Failed:' message; two platforms are worked on at a time.",
+        "On the campaign page, under 'Concepts', click the concept card you want (the first one is selected by default). Under 'Platforms', the formats the concept recommends are already switched on; click platform buttons to switch others on or off: Instagram — Feed (1:1), Instagram — Story (9:16), LinkedIn — Feed (1:1), Facebook — Feed Ad (1:1), X / Twitter — Post (16:9), Web — Hero Banner (16:9), Email — Header (16:9), YouTube — Thumbnail (16:9).",
+        "Click the 'Generate N assets' button (for example 'Generate 3 assets'; it needs a MuAPI key saved in Settings). Each platform shows 'Queued...', then 'Generating...' and finally 'Done' or a 'Failed:' message; two platforms are worked on at a time.",
         "When the run ends, your results appear under 'Generated Assets' as cards with the image, the platform name, a headline, body text and a call to action.",
-        "To make product photos for the brand, click 'Photo Studio' under the brand in the left menu or at the top of the Brand DNA page; the brand is pre-selected there (see the Photo Studio guide)."
+        "To change a result, click its card (it has an 'Edit' link). In the asset editor click Headline, Body or CTA, then change its Text, Position, Size, Align, 'Text colour', 'Background' and 'Font'. Use 'Swap image' for a new picture, 'Clean background' for a picture without text, or 'Upload' to use your own PNG, JPG or WebP. Click 'Save' (it shows 'Saved'); 'Open' opens the picture in a new tab and 'Animate' sends it to Animate.",
+        "To make product photos for the brand, click 'Photo Studio' under the brand in the left menu or at the top of the Brand DNA page; the brand is pre-selected there (see the Photo Studio guide). To turn a creative or a photo into a short clip, use 'Animate' (see the Animate guide)."
       ],
       "gettingStarted": [
         "Open /brand-studio.",
         "Paste your website address into the box ('https://your-brand.com') and click 'Analyze'.",
-        "On the Brand DNA page, fill in the details and click 'Save'.",
+        "On the Brand DNA page, check the details and click 'Save'.",
         "Click 'New Campaign', choose a goal and click 'Generate 4 Concepts'.",
-        "Pick a concept and platforms, then click 'Generate Selected Assets'."
+        "Pick a concept and platforms, then click the 'Generate N assets' button and edit the results with 'Edit'."
       ],
       "tips": [
         "Use the full address including https://.",
-        "After 'Analyze', fill in the empty Brand DNA fields (Industry, Value Proposition, Colors and so on) and click 'Save': the campaign steps use the brand details you provide.",
+        "Save your MuAPI key in Settings before you start: with it 'Analyze' reads the whole site (screenshot, colors, fonts, pictures); without it only the brand name and tagline are filled in.",
+        "After 'Analyze', check the Brand DNA and fix empty or wrong fields (Industry, Value Proposition, Colors and so on) and click 'Save': the campaign steps use the brand details you provide.",
         "Colors must be written as six-digit hex values such as #1a2b3c.",
         "Give a creative direction in the optional box when you have a specific angle in mind.",
+        "Generated pictures carry no text by default; add your wording in the asset editor, or use 'Swap image' if you want the headline drawn into the picture.",
         "Select only the platforms you need; each selected platform is a separate generation.",
         "Use the brand list in the left menu to jump back to an earlier brand."
       ],
       "bestPractices": [
         "Review and save the Brand DNA before creating a campaign.",
-        "Choose a goal that matches the real objective (for example Lead Generation vs Brand Awareness).",
-        "Start with one or two platforms to check the look before generating all eight.",
-        "Use a publicly reachable website address."
+        "Choose a goal that matches the real objective (for example Lead generation vs Brand awareness).",
+        "Start with the pre-selected platforms or one or two others to check the look before generating all eight.",
+        "Use a publicly reachable website address, and a PNG, JPG or WebP logo link so it can serve as a reference picture.",
+        "Click 'Save' in the asset editor before leaving it."
       ],
       "inputs": [
         "Website address",
@@ -10729,16 +11227,21 @@
         "Campaign goal",
         "Optional creative direction",
         "Selected concept",
-        "Selected platforms"
+        "Selected platforms",
+        "Asset editor text and layout",
+        "Replacement picture (upload)",
+        "MuAPI key (Settings)"
       ],
       "requiredInputs": [
         "Website address (New Brand)",
         "Campaign goal (New Campaign)",
-        "At least one platform (assets)"
+        "At least one platform (assets)",
+        "MuAPI key saved in Settings (assets and the editor's picture buttons)"
       ],
       "optionalInputs": [
         "Brand DNA edits",
-        "Optional creative direction"
+        "Optional creative direction",
+        "Asset editor edits"
       ],
       "inputDetails": [
         {
@@ -10750,14 +11253,14 @@
         },
         {
           "name": "Brand DNA fields",
-          "description": "Text fields (Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style), chip lists (Tone of Voice, Personality, Key Messages, Fonts) and color lists (Primary, Secondary).",
+          "description": "Text fields (Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style, Layout Style, Logo URL), chip lists (Tone of Voice, Personality, Key Messages, Fonts) and color lists (Primary, Secondary).",
           "required": false,
           "whenToUse": "After creating a brand",
-          "restrictions": "Colors accept six-digit hex codes only. Click 'Save' to store changes. The Logo is displayed when present and is not editable on this page."
+          "restrictions": "Colors accept six-digit hex codes only. Click 'Save' to store changes. Logo URL: PNG, JPG or WebP logos are used as a reference when generating creatives; SVG logos are shown but skipped."
         },
         {
           "name": "Campaign goal",
-          "description": "Six cards: Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership, Direct Sales.",
+          "description": "Six cards: Product launch, Lead generation, Brand awareness, Engagement, Thought leadership, Direct sales, each with a one-line description.",
           "required": true,
           "whenToUse": "On the 'New Campaign' page",
           "restrictions": "One goal. 'Generate 4 Concepts' stays disabled until one is chosen."
@@ -10771,38 +11274,54 @@
         },
         {
           "name": "Selected platforms",
-          "description": "Eight toggle buttons on the campaign page: Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail.",
+          "description": "Eight toggle buttons on the campaign page: Instagram — Feed (1:1), Instagram — Story (9:16), LinkedIn — Feed (1:1), Facebook — Feed Ad (1:1), X / Twitter — Post (16:9), Web — Hero Banner (16:9), Email — Header (16:9), YouTube — Thumbnail (16:9).",
           "required": true,
-          "whenToUse": "Before 'Generate Selected Assets'",
-          "restrictions": "At least one must be selected; the first concept is selected by default."
+          "whenToUse": "Before generating assets",
+          "restrictions": "At least one must be selected; the first concept is selected by default and its recommended platforms are switched on."
+        },
+        {
+          "name": "Asset editor controls",
+          "description": "For the chosen block (Headline, Body or CTA): a Text box, Position (nine places such as top left or bottom center), Size (small, medium, large, huge), Align (left, center, right), 'Text colour', 'Background' (with 'None') and 'Font'; plus 'Upload' for a replacement PNG, JPG or WebP picture.",
+          "required": false,
+          "whenToUse": "To change a generated creative",
+          "restrictions": "Click 'Save' to keep the layout. 'Swap image', 'Clean background' and 'Upload' need a MuAPI key."
         }
       ],
       "generationModes": [
         "Brand creation from a website address",
         "Campaign concept generation (4 concepts)",
-        "Platform asset generation"
+        "Platform asset generation",
+        "Asset editing (text layout, swap image, clean background, upload)"
       ],
       "modeExplanations": [
         {
           "mode": "Brand creation",
-          "description": "'Analyze' fetches the website and creates a brand entry using the site's title or site name and its description for Brand Name and Tagline."
+          "description": "'Analyze' reads the website. With a MuAPI key it takes a browser screenshot, the page's colors, fonts, pictures and text and fills most Brand DNA fields; without one it fetches the page and uses the site's title or site name and its description for Brand Name and Tagline."
         },
         {
           "mode": "Campaign concepts",
-          "description": "'Generate 4 Concepts' creates four concepts for the chosen goal; each has a title, tagline and visual theme."
+          "description": "'Generate 4 Concepts' creates four concepts for the chosen goal; each has a title, theme, key message, hook, visual direction, call to action and recommended platforms."
         },
         {
           "mode": "Platform assets",
-          "description": "'Generate Selected Assets' creates an image plus headline, body and call-to-action text for each selected platform."
+          "description": "The 'Generate N assets' button creates a headline, body text, call to action and a text-free picture sized for each selected platform."
+        },
+        {
+          "mode": "Asset editing",
+          "description": "The asset editor lays the headline, body and call to action over the picture at the platform's size, and can replace the picture ('Swap image' draws the headline into a new picture, 'Clean background' makes one without text, 'Upload' uses yours)."
         }
       ],
-      "modelCapabilities": "Concepts and asset copy are written by an OpenAI text model and asset images by an OpenAI image model, using the OpenAI key saved to your account.",
-      "modelExplanations": "Brand Studio has no model selector. In the code, campaign concepts and asset copy use the gpt-4o text model and asset images use dall-e-3 with your saved OpenAI key. Each platform has its own canvas size (for example Instagram Story 1080x1920).",
+      "modelCapabilities": "With a MuAPI key saved in Settings, brand analysis, concepts and asset copy use a text model (gpt-5-nano) and a vision model reads the site screenshot; campaign pictures use nano-banana, or nano-banana-edit when the brand has a PNG, JPG or WebP logo to use as a reference. Without a MuAPI key, 'Analyze' and 'Generate 4 Concepts' fall back to the older generators that use the OpenAI key saved on your account; the 'Generate N assets' button and the editor's picture buttons always need the MuAPI key.",
+      "modelExplanations": "Brand Studio has no model selector. In the code, the MuAPI path uses gpt-5-nano for text and for reading the site screenshot, nano-banana for campaign pictures and nano-banana-edit when a usable logo is attached as a reference (a logo the model rejects is dropped and the picture is made without it). Each platform has its own canvas size (for example Instagram — Story (9:16) is 1080x1920).",
       "advancedFeatures": [
+        "Site scrape with screenshot, colors and fonts",
         "Per-platform progress",
+        "Recommended platforms pre-selected",
+        "Asset editor with text layout",
+        "Past Campaigns on the Brand DNA page",
         "Brand menu with shortcuts",
         "Personalize button on the Brand DNA page",
-        "Photo Studio shortcut with the brand pre-selected",
+        "Photo Studio and Animate shortcuts",
         "Compact phone menu and back link to SmartVideo GO",
         "Ask SmartVideo help assistant"
       ],
@@ -10814,10 +11333,28 @@
           "restrictions": "The page lists generated assets after the run ends."
         },
         {
-          "feature": "Photo Studio shortcut",
-          "explanation": "The 'Photo Studio' link under a brand opens Photo Studio with that brand selected.",
-          "useCase": "Product photos tied to a brand.",
-          "restrictions": "Photo Studio is a separate page and guide."
+          "feature": "Recommended platforms",
+          "explanation": "Each concept names the platforms it suits; choosing a concept switches those platform buttons on (the line under 'Platforms' reads 'Recommended formats for this concept are pre-selected.'). You can still switch any button on or off.",
+          "useCase": "Starting from sensible formats for the concept.",
+          "restrictions": "Picking another concept resets the selection to that concept's recommendations."
+        },
+        {
+          "feature": "Asset editor",
+          "explanation": "Opened from the 'Edit' link on a 'Generated Assets' card (/asset/<id>/edit). It shows the picture at the platform's size with the Headline, Body and CTA text over it. Click a block (or its tab) to change its Text, Position, Size, Align, 'Text colour', 'Background' and 'Font'; 'Swap image', 'Clean background' and 'Upload' change the picture; 'Animate' opens Animate with this asset; 'Open' opens the picture in a new tab; 'Save' stores the text and layout.",
+          "useCase": "Fix wording, placement and the picture of a generated creative.",
+          "restrictions": "'Open' shows the picture without the text drawn over it, and no button in the editor exports the picture with the text; the text and layout are saved with the asset. 'Swap image', 'Clean background' and 'Upload' need a MuAPI key and the brand and concept to be available."
+        },
+        {
+          "feature": "Past Campaigns",
+          "explanation": "A list at the bottom of the Brand DNA page with one card per campaign for that brand, showing its goal, the number of concepts and the date.",
+          "useCase": "Returning to earlier concepts and assets.",
+          "restrictions": "Shown only when the brand has campaigns."
+        },
+        {
+          "feature": "Photo Studio and Animate shortcuts",
+          "explanation": "The 'Photo Studio' link under a brand opens Photo Studio with that brand selected; 'Photo Studio' and 'Animate' under 'Tools' open those pages.",
+          "useCase": "Product photos tied to a brand and short clips from creatives.",
+          "restrictions": "Photo Studio and Animate are separate pages with their own guides."
         },
         {
           "feature": "Personalize",
@@ -10829,7 +11366,7 @@
           "feature": "Compact phone menu and back link to SmartVideo GO",
           "explanation": "On narrow screens the side menu becomes a scrolling row of buttons (New Brand, each brand, Photo Studio); the header 'SmartVideo GO' button returns to the main studio.",
           "useCase": "Using Brand Studio on a phone.",
-          "restrictions": "None shown."
+          "restrictions": "The 'Animate' link is not in the phone row; open it from the side menu on a wider screen, or from a creative or photo."
         },
         {
           "feature": "Ask SmartVideo help assistant",
@@ -10841,75 +11378,87 @@
       "featureExplanations": [
         {
           "feature": "Analyze",
-          "explanation": "Fetches the page and creates the brand.",
+          "explanation": "Reads the website and creates the brand. With a MuAPI key it also takes a screenshot and reads the page's colors, fonts, pictures and text; without one it uses only the site's title or site name and its description.",
           "whyToUse": "Starting point for everything else.",
           "inputRequired": "Website address",
-          "restrictions": "Needs SmartVideo GO access; if it is missing the studio shows 'Payment required to analyze brands' and opens the upgrade window."
+          "restrictions": "Needs SmartVideo GO access; if it is missing the studio shows 'Payment required to analyze brands' and opens the upgrade window. The scrape and the analysis have a time limit of roughly half a minute each, so heavy sites may come back with less detail."
         },
         {
           "feature": "Brand DNA page",
-          "explanation": "Editable brand profile with 'Save'.",
+          "explanation": "Editable brand profile with 'Save', a 'Past Campaigns' list and shortcuts to 'New Campaign' and 'Photo Studio'.",
           "whyToUse": "Keep campaigns on-brand.",
           "inputRequired": "None",
           "restrictions": "Colors must be six-digit hex values."
         },
         {
           "feature": "Concepts",
-          "explanation": "Four concept cards per campaign.",
+          "explanation": "Four concept cards per campaign, each with a title, theme, key message, hook, visual direction and call to action.",
           "whyToUse": "Choose a creative direction.",
           "inputRequired": "A goal",
           "restrictions": "Click a card to select it."
         },
         {
           "feature": "Generated Assets",
-          "explanation": "Grid of created creatives.",
-          "whyToUse": "See and reuse results.",
+          "explanation": "Grid of created creatives; each card shows the picture, platform, headline, body and call to action, and opens the asset editor through its 'Edit' link.",
+          "whyToUse": "See, edit and reuse results.",
           "inputRequired": "A concept and at least one platform",
-          "restrictions": "Asset cards on this page show the image and text; they have no download button here."
+          "restrictions": "The campaign page has no download button; open the card and use 'Open' in the editor to get the picture."
         },
         {
           "feature": "Brand DNA editing controls",
-          "explanation": "Tag lists for Tone of Voice, Personality, Key Messages and Fonts; color lists for Primary and Secondary colors with a picker and hex box; plain fields for Brand Name, Industry, Tagline, Value Proposition, Target Audience and Imagery Style. 'Save' stores everything.",
+          "explanation": "Tag lists for Tone of Voice, Personality, Key Messages and Fonts; color lists for Primary and Secondary colors with a picker and hex box; plain fields for Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style, Layout Style and Logo URL. 'Save' stores everything.",
           "whyToUse": "Correct what the analysis got wrong or empty so every campaign stays on-brand.",
           "inputRequired": "None",
           "restrictions": "Colors must be six-digit hex values such as #22d3ee; duplicate tags and colors are ignored."
         },
         {
           "feature": "Campaign goals",
-          "explanation": "Six goal cards on the New Campaign page: Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership and Direct Sales, plus an optional creative direction box.",
+          "explanation": "Six goal cards on the New Campaign page: Product launch, Lead generation, Brand awareness, Engagement, Thought leadership, Direct sales, plus an optional creative direction box.",
           "whyToUse": "Tell the concept generator what the campaign is for.",
           "inputRequired": "One goal",
           "restrictions": "'Generate 4 Concepts' stays disabled until a goal is chosen."
         },
         {
           "feature": "Platforms",
-          "explanation": "Eight toggle buttons: Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header and YouTube Thumbnail.",
+          "explanation": "Eight toggle buttons: Instagram — Feed (1:1), Instagram — Story (9:16), LinkedIn — Feed (1:1), Facebook — Feed Ad (1:1), X / Twitter — Post (16:9), Web — Hero Banner (16:9), Email — Header (16:9), YouTube — Thumbnail (16:9). The formats a concept recommends are switched on when you pick it.",
           "whyToUse": "Create creatives only for the channels you use.",
           "inputRequired": "A selected concept and at least one platform",
-          "restrictions": "Two platforms are generated at a time."
+          "restrictions": "Two platforms are generated at a time; the 'Generate N assets' button needs a MuAPI key."
+        },
+        {
+          "feature": "Asset editor",
+          "explanation": "A canvas editor for one creative: three text blocks (Headline, Body, CTA) that can sit in any of nine positions, with size, alignment, text color, optional background color and font, plus picture buttons 'Swap image', 'Clean background' and 'Upload'.",
+          "whyToUse": "Finish a generated creative without leaving Brand Studio.",
+          "inputRequired": "A generated asset",
+          "restrictions": "'Save' stores the text and layout; the exported picture ('Open') has no text on it."
         }
       ],
       "outputs": [
         "Brand profile",
         "Four campaign concepts",
-        "Platform creatives (image, headline, body, call to action)"
+        "Platform creatives (image, headline, body, call to action)",
+        "Edited creatives (picture plus saved text layout)"
       ],
       "outputDetails": [
         {
           "outputType": "Campaign assets",
-          "description": "One card per generated platform asset with image, platform name, headline, body text and call to action.",
+          "description": "One card per generated platform asset with image, platform name, headline, body text and call to action; each opens in the asset editor.",
           "postGenerationActions": [
             "Review under 'Generated Assets'",
+            "Click 'Edit' to change text, layout or picture",
+            "'Open' the picture in a new tab",
+            "'Animate' it into a short clip",
             "Generate more platforms from the same campaign page"
           ]
         }
       ],
       "limitations": [
-        "Creating a brand needs SmartVideo GO access.",
-        "The Analyze step fills Brand Name and Tagline from the website's title and description; other Brand DNA fields start empty for you to fill in.",
-        "Campaign concepts and assets are generated with the OpenAI key saved on your account.",
-        "Brand entries created with 'Analyze' are held in the app server's memory in the current code and can disappear after a restart.",
-        "Asset cards on the campaign page do not have a download button."
+        "Creating brands needs SmartVideo GO access.",
+        "Generating assets, 'Swap image', 'Clean background', 'Upload', product photos and animations need your own MuAPI key saved in Settings.",
+        "Without a MuAPI key 'Analyze' fills only Brand Name and Tagline from the website's title and description, and concepts are written with the OpenAI key saved on your account.",
+        "A site that shows a bot check or block page gives no text, colors or screenshot; the brand is then guessed from the domain name.",
+        "In the current code the left menu and the Brand DNA page read brands from the app server's memory list, while 'Analyze' with a MuAPI key stores the brand in your account's database tables, so a brand made that way may not appear in the menu or open on the Brand DNA page (not checked in a browser).",
+        "Campaign pages have no download button; 'Open' in the asset editor opens the picture without the text drawn over it."
       ],
       "limitationDetails": [
         {
@@ -10918,27 +11467,38 @@
           "workaround": "Sign in with an account that has access."
         },
         {
-          "limitation": "Analyze fills few fields",
+          "limitation": "Needs a MuAPI key for pictures",
+          "impact": "Assets, 'Swap image', 'Clean background', 'Upload', Photo Studio and Animate show 'Add your MuAPI key in Settings...' and stay disabled without it.",
+          "workaround": "Save your MuAPI key in Settings."
+        },
+        {
+          "limitation": "Analyze without a MuAPI key fills few fields",
           "impact": "Only Brand Name and Tagline come from the website's title and description.",
-          "workaround": "Fill in the other fields on the Brand DNA page and click 'Save'."
+          "workaround": "Save a MuAPI key and analyze again, or fill in the other fields on the Brand DNA page and click 'Save'."
         },
         {
-          "limitation": "Brand list may not persist",
-          "impact": "The brand list is kept in server memory and can be lost when the service restarts.",
-          "workaround": "Note down your brand details; re-run 'Analyze' if a brand is gone."
+          "limitation": "Blocked or empty sites",
+          "impact": "A page that answers with a bot check or block page contributes no content, so the brand is inferred from the domain name.",
+          "workaround": "Use a public address, or correct the details on the Brand DNA page."
         },
         {
-          "limitation": "Uses your saved OpenAI key",
-          "impact": "Concept and asset generation read the OpenAI key stored on your account; without it they fail.",
-          "workaround": "Check your saved keys in the API keys settings."
+          "limitation": "Brand list source",
+          "impact": "The menu and the Brand DNA page use the app server's memory list, which is lost on restart, while a brand made with a MuAPI key is saved to your account's database tables; such a brand may not show in the menu.",
+          "workaround": "If a brand is missing or will not open, create it again with 'Analyze' and check the Brand DNA page."
+        },
+        {
+          "limitation": "No export of text on pictures",
+          "impact": "The text blocks live in the editor's layout; 'Open' shows the picture without them.",
+          "workaround": "Take a screenshot of the editor preview, or use 'Swap image' to draw the headline into the picture."
         }
       ],
       "troubleshooting": [
-        "If generation is blocked, open the API keys settings and check your MuAPI key.",
+        "If generation is blocked, open the API keys settings and check your MuAPI key; the pages say 'Add your MuAPI key in Settings to generate assets.' when none is saved.",
         "'Analyze' button greyed out: enter a website address.",
         "'Generate 4 Concepts' greyed out: choose a goal card.",
-        "'Generate Selected Assets' greyed out: select at least one platform.",
-        "A 'Failed:' line next to a platform shows the reason for that platform."
+        "The 'Generate N assets' button greyed out: select at least one platform, save a MuAPI key and wait for the brand to load.",
+        "A 'Failed:' line next to a platform shows the reason for that platform.",
+        "'Swap image', 'Clean background' or 'Upload' greyed out in the asset editor: save a MuAPI key in Settings."
       ],
       "troubleshootingSteps": [
         {
@@ -10966,15 +11526,23 @@
         {
           "issue": "My brand is missing from the menu",
           "steps": [
-            "The brand list is kept on the server and can be reset; create the brand again with 'Analyze'."
+            "The brand list can be reset when the service restarts, and a brand created with a MuAPI key is stored in your account's tables rather than in that list.",
+            "Create the brand again with 'Analyze' and open it from the Brand DNA page."
+          ]
+        },
+        {
+          "issue": "The asset editor's picture buttons are greyed out",
+          "steps": [
+            "Save your MuAPI key in Settings.",
+            "Reload the page and try 'Swap image', 'Clean background' or 'Upload' again."
           ]
         }
       ],
       "commonProblems": [
         {
-          "problem": "Brand DNA fields are empty after Analyze",
-          "whyItHappens": "Analyze only reads the site title/name and description.",
-          "howToFix": "Fill in the fields and click 'Save'."
+          "problem": "Brand DNA fields are mostly empty after Analyze",
+          "whyItHappens": "No MuAPI key was saved, so only the site's title or site name and description were read, or the site blocked the scrape.",
+          "howToFix": "Save a MuAPI key and analyze again, or fill in the fields and click 'Save'."
         },
         {
           "problem": "Cannot add a color",
@@ -10984,7 +11552,7 @@
         {
           "problem": "Cannot find a download button for assets",
           "whyItHappens": "The campaign page only displays the generated assets.",
-          "howToFix": "Right-click the image on its card and save it from your browser."
+          "howToFix": "Click a card to open the asset editor and use 'Open' to open the picture in a new tab, then save it from your browser. The text blocks are not part of that picture."
         }
       ],
       "exampleWorkflows": [
@@ -10993,8 +11561,8 @@
           "steps": [
             "Open /brand-studio and paste the website address.",
             "Click 'Analyze'.",
-            "Fill in Industry, Value Proposition and colors, then click 'Save'.",
-            "Click 'New Campaign', choose Product Launch and click 'Generate 4 Concepts'."
+            "Check Industry, Value Proposition and colors, then click 'Save'.",
+            "Click 'New Campaign', choose Product launch and click 'Generate 4 Concepts'."
           ]
         },
         {
@@ -11002,9 +11570,18 @@
           "steps": [
             "Open the campaign page.",
             "Click a concept card.",
-            "Click Instagram Feed and Instagram Story.",
-            "Click 'Generate Selected Assets' and wait for 'Done'.",
+            "Keep the pre-selected platforms or switch on Instagram — Feed (1:1) and Instagram — Story (9:16).",
+            "Click the 'Generate N assets' button and wait for 'Done'.",
             "Review the cards under 'Generated Assets'."
+          ]
+        },
+        {
+          "title": "Polish a creative",
+          "steps": [
+            "Click a card under 'Generated Assets' to open the asset editor.",
+            "Click Headline and change its Text, Position and Size.",
+            "Click 'Swap image' if you want another picture.",
+            "Click 'Save'."
           ]
         },
         {
@@ -11012,7 +11589,7 @@
           "steps": [
             "Click your brand in the left menu.",
             "Click 'Photo Studio' under it.",
-            "Choose a category and style and click 'Generate' (see the Photo Studio guide)."
+            "Choose a category and style, add your product picture and click 'Generate photoshoot' (see the Photo Studio guide)."
           ]
         }
       ],
@@ -11039,7 +11616,7 @@
       "faqs": [
         {
           "question": "What does Analyze do?",
-          "answer": "It fetches the website and creates a brand using the site's title or site name and its description for Brand Name and Tagline. You then complete the rest on the Brand DNA page."
+          "answer": "It reads the website and creates a brand. With a MuAPI key saved it takes a browser screenshot and reads the page's colors, fonts, pictures and text to fill most Brand DNA fields; without one it uses only the site's title or site name and its description for Brand Name and Tagline. You then complete the rest on the Brand DNA page."
         },
         {
           "question": "How many concepts do I get?",
@@ -11047,11 +11624,11 @@
         },
         {
           "question": "Which platforms are available?",
-          "answer": "Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header and YouTube Thumbnail."
+          "answer": "Instagram — Feed (1:1), Instagram — Story (9:16), LinkedIn — Feed (1:1), Facebook — Feed Ad (1:1), X / Twitter — Post (16:9), Web — Hero Banner (16:9), Email — Header (16:9), YouTube — Thumbnail (16:9)."
         },
         {
           "question": "Which goals can I choose?",
-          "answer": "Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership and Direct Sales."
+          "answer": "Product launch, Lead generation, Brand awareness, Engagement, Thought leadership, Direct sales."
         },
         {
           "question": "Where are my brands listed?",
@@ -11066,8 +11643,16 @@
           "answer": "Your account does not have SmartVideo GO access. An upgrade window opens."
         },
         {
+          "question": "Can I edit a generated creative?",
+          "answer": "Yes: click its card under 'Generated Assets' (it has an 'Edit' link). The asset editor lets you change the Headline, Body and CTA text, their Position, Size, Align, 'Text colour', 'Background' and 'Font', and swap, clean or upload the picture. Click 'Save' to keep your changes."
+        },
+        {
           "question": "Can I make product photos here?",
           "answer": "Yes: use 'Photo Studio' in the left menu or on the Brand DNA page. It is a separate page at /photo-studio."
+        },
+        {
+          "question": "Can I turn a creative into a video?",
+          "answer": "Yes: click 'Animate' in the asset editor, or open 'Animate' under 'Tools' in the left menu and choose 'Campaign asset'."
         },
         {
           "question": "Can I go back to the main studios?",
@@ -11075,16 +11660,18 @@
         },
         {
           "question": "Which key do campaigns use?",
-          "answer": "Concepts and assets are generated with the OpenAI key saved on your account."
+          "answer": "Assets, the editor's picture buttons, Photo Studio and Animate use the MuAPI key saved in Settings. Without it, 'Analyze' and 'Generate 4 Concepts' fall back to the OpenAI key saved on your account."
         }
       ],
       "whenToUse": [
         "Turning a website into a brand profile",
         "Generating campaign concepts for a goal",
-        "Creating creatives sized for social and web platforms"
+        "Creating creatives sized for social and web platforms",
+        "Adjusting a creative's text and picture on a canvas"
       ],
       "whenToUseAnother": [
         "Use Photo Studio for product photography",
+        "Use Animate to turn a creative into a short clip",
         "Use Image Studio for free-form images",
         "Use Thumbnail Studio for YouTube thumbnails"
       ],
@@ -11099,12 +11686,15 @@
         "Campaign concepts",
         "Social creatives",
         "Web banners",
-        "Email headers"
+        "Email headers",
+        "Product photos",
+        "Short motion clips"
       ],
-      "businessValue": "Moves from a website address to campaign ideas and platform creatives in one workspace.",
-      "competitivePositioning": "One workspace for brand profile, campaign concepts, creatives and product photos.",
+      "businessValue": "Moves from a website address to campaign ideas, platform creatives, product photos and short clips in one workspace.",
+      "competitivePositioning": "One workspace for brand profile, campaign concepts, creatives with a canvas editor, product photos and motion clips.",
       "relatedStudios": [
         "photo-studio",
+        "animate",
         "image",
         "thumbnail-studio",
         "marketing"
@@ -11115,6 +11705,12 @@
           "relationship": "Product photography",
           "whenToMove": "When you need product photos",
           "why": "It is in the same menu and can start with your brand pre-selected."
+        },
+        {
+          "studio": "Animate",
+          "relationship": "Short motion clips",
+          "whenToMove": "When you want a creative or a photo to move",
+          "why": "It is in the same menu and can start from a campaign asset or a photo."
         },
         {
           "studio": "Image Studio",
@@ -11136,10 +11732,11 @@
         }
       ],
       "glossary": {
-        "Brand DNA": "The editable brand profile: identity, voice, colors, fonts and imagery style.",
-        "Concept": "A campaign idea with a title, tagline and visual theme.",
+        "Brand DNA": "The editable brand profile: identity, voice, colors, fonts, imagery style, layout style and logo.",
+        "Concept": "A campaign idea with a title, theme, key message, hook, visual direction and call to action.",
         "Asset": "A generated creative for one platform.",
-        "Analyze": "The button that fetches a website and creates a brand."
+        "Asset editor": "The canvas page where an asset's Headline, Body and CTA text and its picture are adjusted.",
+        "Analyze": "The button that reads a website and creates a brand."
       },
       "sourceFiles": [
         "app/(brand-studio)/layout.tsx",
@@ -11148,16 +11745,23 @@
         "app/(brand-studio)/brand/[id]/campaigns/new/page.tsx",
         "app/(brand-studio)/campaign/[id]/page.tsx",
         "app/(brand-studio)/asset/[id]/edit/page.tsx",
+        "app/api/brand-studio/route.ts",
+        "app/api/brand-studio/store/route.ts",
+        "src/lib/brandStudio/client.ts",
+        "src/lib/brandStudio/goals.ts",
+        "src/lib/brandStudio/platforms.ts",
+        "src/lib/brandStudio/layout.ts",
+        "src/lib/brandStudio/pipeline.ts",
+        "src/lib/brandStudio/siteScrape.ts",
+        "src/lib/brandStudio/muapiServer.ts",
         "src/shared/brandStore.ts",
-        "src/lib/campaignGenerator.ts",
-        "src/lib/assetGenerator.ts",
         "app/api/brands/route.ts"
       ],
       "verification": {
-        "status": "verified",
-        "evidence": "Read every page under app/(brand-studio) (layout, brand-studio, brand/[id], campaigns/new, campaign/[id], asset/[id]/edit), app/api/brands/route.ts, src/lib/campaignGenerator.ts, src/lib/assetGenerator.ts and src/shared/brandStore.ts on 2026-11-11.",
-        "verifiedAt": "2026-11-11",
-        "verifiedBy": "Code review 2026-11-11"
+        "status": "partly verified",
+        "evidence": "Read every page under app/(brand-studio) (layout, brand-studio, brand/[id], campaigns/new, campaign/[id], asset/[id]/edit), app/api/brand-studio/route.ts and store/route.ts and src/lib/brandStudio/* (goals, platforms, layout, pipeline, siteScrape, client, muapiServer) on 2026-12-02. Not exercised in a browser; the menu and Brand DNA page still read the in-memory app/api/brands and app/api/brand routes while Analyze with a MuAPI key writes to the brand_dna table, which was not checked end to end.",
+        "verifiedAt": "2026-12-02",
+        "verifiedBy": "Code review 2026-12-02"
       }
     },
     {
@@ -11423,7 +12027,7 @@
         },
         {
           "feature": "Site capture",
-          "explanation": "The studio captures your site: a quick capture (up to about 2 to 4 minutes) before the storyboard, then the pages the storyboard needs are captured when the film is built.",
+          "explanation": "The studio captures your site: a quick capture (up to about 2 to 4 minutes) before the storyboard, then the pages the storyboard needs are captured when the film is built. If one of the extra page captures stalls, it is dropped when its time limit (about 4 minutes) passes and the film is built from the pages that did arrive. A site picture in WebP or GIF format no longer makes the whole capture fail. In the 'People & pictures' scene (the site's own pictures one after another), a picture's caption is the site's own description of it only when that description says in words what the picture shows; pictures of people get no name or file name as a caption and are captioned with the site's section names instead. Neighbouring picture cards in a clip never show the same picture.",
           "whyToUse": "Show real pages and your logo in the film.",
           "inputRequired": "a link in your message",
           "restrictions": "Public sites only; a failure message is shown and sample pages are used."
@@ -11868,9 +12472,9 @@
       "description": "Chat with an AI director that plans a storyboard for a product film (using your website's real pages if you give a link), builds it from motion shot cards, and lets you render an MP4 or keep editing in the Motion Workbench.",
       "verification": {
         "status": "verified",
-        "evidence": "Motion Director entry page, film chat, director hook, export button, workbench shell, i18n English strings and API routes read directly from the repository on 2026-11-11.",
-        "verifiedAt": "2026-11-11",
-        "verifiedBy": "Code review 2026-11-11"
+        "evidence": "Motion Director entry page, film chat, director hook, export button, workbench shell, i18n English strings and API routes read on 2026-11-11; re-read directorClient.ts (captureSite poll timeout), filmPipeline.ts (stage 4 deadline), buildFilm.ts (galleryCaptions), liveTexture.ts and the src/server/motionCapture.ts change from #257, #261 and #263 on 2026-12-02. The capture was not run against a live site here.",
+        "verifiedAt": "2026-12-02",
+        "verifiedBy": "Code review 2026-12-02"
       }
     },
     {
@@ -14499,7 +15103,7 @@
       "route": "/studio/media-hub",
       "description": "Download videos and audio from links, turn them into searchable transcripts with speaker labels, run AI skills such as summaries and translations on them, and subscribe to feeds that download new videos automatically. It is a vendored web edition of the open-source VidBee app, embedded in the studio.",
       "shortDescription": "Download videos and audio from links, with transcripts, AI summaries and subscriptions.",
-      "fullDescription": "Smartvid Downloader embeds a rebranded web edition of the open-source VidBee desktop app (see apps/smartvid/UPSTREAM.md) inside the studio. You paste links to download videos or audio (single videos, playlists or many links at once), watch a download queue with a history, create transcripts of downloads or of audio and video files you drop in, edit and search them, export them as text or subtitles, and run AI skills (overview, bullet points, mind map, FAQ, translate and more) or a chat agent with the AI provider you set up. Subscriptions watch feeds and queue new uploads. Everything runs on the Smartvid Downloader server, not in your browser, and access is limited to signed-in, allow-listed users who share one library.",
+      "fullDescription": "Smartvid Downloader embeds a rebranded web edition of the open-source VidBee desktop app (see apps/smartvid/UPSTREAM.md) inside the studio. You paste links to download videos or audio (single videos, playlists or many links at once), watch a download queue with a history, create transcripts of downloads or of audio and video files you drop in, edit and search them, export them as text or subtitles, and run AI skills (overview, bullet points, mind map, FAQ, translate and more) or a chat agent with the AI provider you set up. Subscriptions watch feeds and queue new uploads. Everything runs on the Smartvid Downloader server, not in your browser, and it is available to every signed-in user, each with their own private library (downloads, queue, history, transcripts, AI provider and agent history are yours alone). An administrator can still limit it to a list of users.",
       "keyFeatures": [
         "Add URL: paste one or more video links (one per line) and click Fetch to choose the format, or use One-Click Download to start straight away with the default settings from Settings",
         "Download dialog with Video or Audio type, format and quality choices, a custom or automatic download folder on the server, subtitles, and an optional time range with a start and an end",
@@ -14520,7 +15124,7 @@
       ],
       "howToUse": "Open /studio/media-hub, click Add URL, paste a link and click Fetch (or use One-Click Download). Watch the queue, open a finished item for its transcript, and run an AI skill on it.",
       "howToSteps": [
-        "Open the Smartvid Downloader tab (/studio/media-hub). You must be signed in and on the server's allow list.",
+        "Open the Smartvid Downloader tab (/studio/media-hub). You must be signed in; every signed-in user can use it, unless the administrator has limited it to a list of users.",
         "Click Add URL, paste one or more links (one per line) and click Fetch, then choose Video or Audio, the format and the save location, and start the download. Or click One-Click Download to use your default settings.",
         "To get a whole playlist, use Download Playlist: preview it, choose the entries or a range, and download.",
         "Watch the queue on the home page. Pause, resume, retry or cancel an item, and use the filters to find completed or failed items.",
@@ -14543,7 +15147,7 @@
       ],
       "bestPractices": [
         "Only download content you have the right to download.",
-        "Keep the provider key and cookies file private: all allowed users share one library, queue and provider.",
+        "Keep the provider key and cookies file private: they belong to your own library, but if the administrator runs the server without private libraries everyone allowed shares one library, queue and provider.",
         "Preview playlists before downloading them."
       ],
       "inputs": [
@@ -14799,7 +15403,7 @@
       ],
       "limitations": [
         "Runs on a server you or your host operates; it is not available on hosts that cannot run long-lived processes.",
-        "Access is limited to signed-in, allow-listed users who share one library.",
+        "Available to every signed-in user, each with a private library; an administrator can limit it to a list of users.",
         "Cookies can only be provided as an uploaded cookies.txt file.",
         "AI skills and Chat need your own provider and key.",
         "VidBee Cloud sign-in, auto-update, tray and OS integrations of the desktop app are not part of this web edition."
@@ -14811,9 +15415,9 @@
           "workaround": "Use Save to this computer."
         },
         {
-          "limitation": "Shared library",
-          "impact": "All allowed users see the same queue, history, AI provider and agent history.",
-          "workaround": "Limit the allow list."
+          "limitation": "Private library per user",
+          "impact": "Each signed-in user sees only their own queue, history, transcripts, AI provider and agent history; another user's files do not show up in yours.",
+          "workaround": "Use 'Save to this computer' to keep files, because the library lives on the server."
         },
         {
           "limitation": "Cookies from your browser",
@@ -14836,7 +15440,7 @@
         {
           "issue": "The tab shows an access or loading error",
           "steps": [
-            "Sign in with an account on the allow list.",
+            "Sign in. If you are signed in and see 'Smartvid Downloader is not enabled for your account', the administrator has limited it to a list of users and you need to be added.",
             "Ask the administrator to check that the Smartvid Downloader server is running."
           ]
         },
@@ -14944,7 +15548,7 @@
         },
         {
           "question": "Who can use it?",
-          "answer": "Signed-in users on the server's allow list. They share one library."
+          "answer": "Every signed-in user. Each user has a private library. An administrator can limit access to a list of users, in which case others see 'Smartvid Downloader is not enabled for your account'."
         },
         {
           "question": "Can it read my browser's cookies?",
@@ -15019,16 +15623,16 @@
       ],
       "verification": {
         "status": "partly verified",
-        "evidence": "Read src/apps/media-hub/MediaHub.jsx, apps/smartvid/UPSTREAM.md, docs/MEDIA_HUB.md and the English strings and main page files of the vendored app (apps/smartvid). The vendored screens were not exercised in a browser.",
-        "verifiedAt": "2026-11-30",
-        "verifiedBy": "Code review 2026-11-30"
+        "evidence": "Read src/apps/media-hub/MediaHub.jsx, apps/smartvid/UPSTREAM.md, docs/MEDIA_HUB.md and the English strings and main page files of the vendored app (apps/smartvid) on 2026-11-30; re-read lib/smartvid/gate.mjs and docs/MEDIA_HUB.md on 2026-12-02 for who can use it. The private library per user depends on the server setting SMARTVID_PER_USER=1, which could not be checked here. The vendored screens were not exercised in a browser.",
+        "verifiedAt": "2026-12-02",
+        "verifiedBy": "Code review 2026-12-02"
       }
     }
   ],
   "meta": {
-    "totalStudios": 27,
+    "totalStudios": 31,
     "generatedAt": "2026-11-11T00:00:00Z",
     "application": "SmartVideo GO",
-    "note": "Every entry re-verified against current component code on 2026-11-11 (see docs/studio-guides-refresh.md). UI labels quoted in guides are checked by tests/studio-guide-labels.vitest.test.ts against src/data/studioGuideLabels.json."
+    "note": "Every entry re-verified against current component code on 2026-11-11 (see docs/studio-guides-refresh.md). UI labels quoted in guides are checked by tests/studio-guide-labels.vitest.test.ts against src/data/studioGuideLabels.json. Brand Studio, Photo Studio and the new Animate entry were re-verified against the code on 2026-12-02; Storyboard, AI Clipping, Motion Director, Smartvid Downloader and GO-Viral entries were updated the same day."
   }
 }
