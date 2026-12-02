@@ -3,7 +3,7 @@ name: UGC gallery (landing page)
 area: landing
 status: live
 added: 2026-12-02
-pr: deangilmoreremix/OpenHiggsBolt#TBD
+pr: deangilmoreremix/OpenHiggsBolt#286
 route: / (landing page, industry sections: "UGC & Creator Ads")
 code:
   - src/data/nicheContent.ts
