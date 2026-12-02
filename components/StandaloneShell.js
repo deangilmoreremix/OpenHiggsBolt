@@ -161,7 +161,7 @@ const TABS = [
   { id: 'design-agent', label: 'Design Agent AI' },
   { id: 'vfx-studio', label: 'VFX' },
   { id: 'smartwarmupai', label: 'SmartWarmupAI' },
-  { id: 'agentsdr', label: 'AgentSDR' },
+  { id: 'agentsdr', label: 'SmartAgentSDR' },
   { id: 'thumbnail-studio', label: 'Thumbnail Studio' },
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
   { id: 'go-ai-viral', label: 'GO-Viral' },

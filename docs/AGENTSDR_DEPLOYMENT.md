@@ -1,6 +1,6 @@
-# AgentSDR deployment
+# SmartAgentSDR deployment
 
-AgentSDR (`apps/agentsdr`, vendored from Kandid-ai/AgentSDR, MIT) is a Next.js + PostgreSQL server with in-process background jobs. It does **not** run on Netlify and cannot be served under a path of this site (it uses root-relative URLs), so it runs on its own origin and SmartVideo frames it.
+SmartAgentSDR is the product name; the vendored upstream project is called AgentSDR. It (`apps/agentsdr`, vendored from Kandid-ai/AgentSDR, MIT) is a Next.js + PostgreSQL server with in-process background jobs. It does **not** run on Netlify and cannot be served under a path of this site (it uses root-relative URLs), so it runs on its own origin and SmartVideo frames it.
 
 ```
 this app (smartvid)  --iframe-->  https://agentsdr.smartvid.app  -->  Beam pod (PostgreSQL 16 + Next.js, data on a durable disk)
@@ -30,7 +30,7 @@ Run from the repository root. Exactly one instance (the scheduled jobs run insid
 Create `agentsdr.smartvid.app` (a CNAME to the pod's URL, or a proxy that forwards to it). It must be a subdomain of `smartvid.app` (same registrable domain as this app) so the login cookie is first-party inside the frame.
 
 ## 4. Tell the app where it is
-Set `NEXT_PUBLIC_AGENTSDR_URL=https://agentsdr.smartvid.app` (a build-time variable). `middleware.js` adds that origin to the CSP `frame-src` (https only) and the AgentSDR tab frames it. Without it the tab shows "not set up yet" and nothing breaks.
+Set `NEXT_PUBLIC_AGENTSDR_URL=https://agentsdr.smartvid.app` (a build-time variable). `middleware.js` adds that origin to the CSP `frame-src` (https only) and the SmartAgentSDR tab frames it. Without it the tab shows "not set up yet" and nothing breaks.
 
 ## Status
 The Beam image and entrypoint (`Dockerfile.beam`, `beam/entrypoint.sh`) have **not been run**: the sandbox they were written in has no Docker. Expect to debug the first build. AgentSDR's own Docker image (`apps/agentsdr/Dockerfile`, `docker-compose.yml`) is upstream's tested path if you would rather host it elsewhere.
