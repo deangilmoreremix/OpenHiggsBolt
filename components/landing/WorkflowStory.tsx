@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { gsap, ScrollTrigger, DESKTOP_MOTION } from './fx/gsap';
@@ -22,7 +22,7 @@ const CLIPS = [
   { id: 'social-publishing', label: 'Social Publishing: review and publish to your channels' },
 ] as const;
 
-const StepClip = ({ index, className = '' }: { index: number; className?: string }) => {
+const StepClip = memo(({ index, className = '' }: { index: number; className?: string }) => {
   const clip = CLIPS[index];
   return (
     <div className={`relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black ${className}`}>
@@ -38,7 +38,8 @@ const StepClip = ({ index, className = '' }: { index: number; className?: string
       </span>
     </div>
   );
-};
+});
+StepClip.displayName = 'StepClip';
 
 /**
  * Workflow section, told as a scroll story.
@@ -115,14 +116,17 @@ export default function WorkflowStory() {
   }, []);
 
   // Pinned: scroll to the middle of that step's slice so the scroll-driven state agrees. Otherwise just switch.
-  const goTo = (i: number) => {
-    const st = triggerRef.current;
-    if (st) {
-      window.scrollTo({ top: st.start + ((i + 0.5) / STEPS.length) * (st.end - st.start), behavior: reduced ? 'auto' : 'smooth' });
-    } else {
-      setActive(i);
-    }
-  };
+  const goTo = useCallback(
+    (i: number) => {
+      const st = triggerRef.current;
+      if (st) {
+        window.scrollTo({ top: st.start + ((i + 0.5) / STEPS.length) * (st.end - st.start), behavior: reduced ? 'auto' : 'smooth' });
+      } else {
+        setActive(i);
+      }
+    },
+    [reduced],
+  );
 
   return (
     <section ref={sectionRef} id="workflow" className="mx-auto max-w-7xl px-6 py-24">
@@ -190,6 +194,7 @@ export default function WorkflowStory() {
                   <button
                     type="button"
                     onClick={() => goTo(i)}
+                    aria-label={`Step ${step}: ${title}`}
                     aria-current={isActive ? 'step' : undefined}
                     className="block w-full rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
                   >
