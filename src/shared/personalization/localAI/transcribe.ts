@@ -2,7 +2,6 @@
  * Word-timestamped transcription for the Personalization Modal, on this app's own in-browser Whisper (src/shared/captionStudio/transcribeClient.js).
  * Runs on the viewer's device through Transformers.js; the model downloads once from Hugging Face after the existing consent prompt.
  */
-// @ts-ignore -- untyped JS module
 import { transcribeInBrowser } from '../../captionStudio/transcribeClient.js'
 
 export interface CaptionLine { text: string; startMs: number; endMs: number }

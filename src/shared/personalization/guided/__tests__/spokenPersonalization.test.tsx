@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 const h = vi.hoisted(() => ({
-  addAudioTrack: vi.fn(async (_f: File, _k: string) => undefined),
+  addAudioTrack: vi.fn(async () => undefined),
   updatePreviewComposition: vi.fn(),
   transcribe: vi.fn(),
   consent: false,
@@ -72,7 +72,7 @@ describe('Spoken personalization panel (this app)', () => {
     expect(h.synthesize.mock.calls[0][0].profile.variables).toMatchObject({ firstName: 'Ada', businessName: 'Analytical Engines' })
     fireEvent.click(screen.getByTestId('spoken-add-btn'))
     await waitFor(() => expect(h.addAudioTrack).toHaveBeenCalledTimes(1))
-    const [file, kind] = h.addAudioTrack.mock.calls[0] as [File, string]
+    const [file, kind] = h.addAudioTrack.mock.calls[0] as unknown as [File, string]
     expect(kind).toBe('voiceover'); expect(file.type).toBe('audio/wav')
   })
 

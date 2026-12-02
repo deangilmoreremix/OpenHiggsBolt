@@ -25,23 +25,32 @@
 // prompts insert `{{firstName}}`; older prompts that already contain
 // `{{First Name}}` keep working because labels are registered as aliases.
 
-function personalizationAssets(profile: any): Record<string, any> {
-  const assets = profile?.personalization?.assets;
-  return assets && typeof assets === 'object' ? assets : {};
+type Obj = Record<string, unknown>
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null
+const firstOf = (v: unknown): unknown => (Array.isArray(v) ? v[0] : undefined)
+
+function personalizationAssets(profile: unknown): Obj {
+  const assets = isObj(profile) && isObj(profile.personalization) ? profile.personalization.assets : undefined;
+  return isObj(assets) ? assets : {};
 }
 
-function assetUrl(asset: any): string | null {
+function assetUrl(asset: unknown): string | null {
   if (!asset) return null;
   if (typeof asset === 'string') return asset;
-  return asset.url || asset.originalUrl || null;
+  if (isObj(asset)) {
+    if (typeof asset.url === 'string' && asset.url) return asset.url;
+    if (typeof asset.originalUrl === 'string' && asset.originalUrl) return asset.originalUrl;
+  }
+  return null;
 }
 
 /** The primary asset of a list (by id), else the first one. */
-function primaryAssetUrl(profile: any, listKey: string, primaryKey: string): string | null {
+function primaryAssetUrl(profile: unknown, listKey: string, primaryKey: string): string | null {
   const assets = personalizationAssets(profile);
-  const list = Array.isArray(assets[listKey]) ? assets[listKey].filter(Boolean) : [];
+  const raw = assets[listKey];
+  const list: unknown[] = Array.isArray(raw) ? raw.filter(Boolean) : [];
   if (!list.length) return null;
-  return assetUrl(list.find((a) => a?.id && a.id === assets[primaryKey]) || list[0]);
+  return assetUrl(list.find((a) => isObj(a) && a.id && a.id === assets[primaryKey]) || list[0]);
 }
 
 /**
@@ -56,7 +65,7 @@ function primaryAssetUrl(profile: any, listKey: string, primaryKey: string): str
  *              (image tokens: the saved `variables` map can be stale)
  * - `kind`   — 'image' for tokens that resolve to an image URL
  */
-export interface TokenDef { key: string; label: string; paths?: string[]; aliases?: string[]; kind?: 'image'; resolve?: (profile: any) => string | null }
+export interface TokenDef { key: string; label: string; paths?: string[]; aliases?: string[]; kind?: 'image'; resolve?: (profile: unknown) => string | null }
 
 export const TOKEN_DEFS: TokenDef[] = [
   { key: 'firstName', label: 'First Name', paths: ['contact.firstName'] },
@@ -105,8 +114,8 @@ export const TOKEN_DEFS: TokenDef[] = [
     // `image` is the original editor's Personalized Image default token.
     aliases: ['avatar', 'presenterPhoto', 'photo', 'image'],
   },
-  { key: 'productImageUrl', label: 'Product Image', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).products?.[0]), aliases: ['productImage'] },
-  { key: 'brandImageUrl', label: 'Brand Image', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).brandReferences?.[0]), aliases: ['brandImage'] },
+  { key: 'productImageUrl', label: 'Product Image', kind: 'image', resolve: (p) => assetUrl(firstOf(personalizationAssets(p).products)), aliases: ['productImage'] },
+  { key: 'brandImageUrl', label: 'Brand Image', kind: 'image', resolve: (p) => assetUrl(firstOf(personalizationAssets(p).brandReferences)), aliases: ['brandImage'] },
   { key: 'ctaImageUrl', label: 'CTA Graphic', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).ctaGraphic), aliases: ['ctaImage', 'ctaGraphic'] },
   { key: 'firstFrameUrl', label: 'Opening Frame', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).firstFrame), aliases: ['firstFrame'] },
   { key: 'lastFrameUrl', label: 'Closing Frame', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).lastFrame), aliases: ['lastFrame'] },
@@ -191,11 +200,11 @@ export function canonicalTokenKey(name: unknown): string | null {
 }
 
 /** Read a dotted path (supporting numeric array indices) out of an object. */
-function readPath(obj: any, path: string): any {
-  let cursor = obj;
+function readPath(obj: unknown, path: string): unknown {
+  let cursor: unknown = obj;
   for (const segment of String(path).split('.')) {
     if (cursor == null) return undefined;
-    cursor = cursor[segment];
+    cursor = (cursor as Obj)[segment];
   }
   return cursor;
 }
@@ -222,10 +231,10 @@ function isUsable(value: unknown): boolean {
  * @param {string} rawName - token name as written by the user, e.g. "First Name"
  * @returns {string|null} the resolved value, or null when unresolvable
  */
-export function resolveToken(profile: any, rawName: unknown): string | null {
+export function resolveToken(profile: unknown, rawName: unknown): string | null {
   if (!profile) return null;
   const key = canonicalTokenKey(rawName);
-  const vars = profile.variables || {};
+  const vars: Obj = isObj(profile) && isObj(profile.variables) ? profile.variables : {};
 
   // 0) Live lookup (image tokens read the image finder's saved assets).
   const live = key ? KEY_TO_DEF[key]?.resolve?.(profile) ?? null : null;
@@ -265,7 +274,7 @@ export function resolveToken(profile: any, rawName: unknown): string | null {
  * @param {object} [seed] - values that take precedence over derived ones
  * @returns {Record<string,string>}
  */
-export function buildVariables(profile: any, seed: Record<string, unknown> = {}): Record<string, string> {
+export function buildVariables(profile: unknown, seed: Record<string, unknown> = {}): Record<string, string> {
   const variables: Record<string, string> = {};
   for (const key of TOKEN_KEYS) {
     if (isUsable(seed[key])) {
@@ -313,7 +322,7 @@ export function extractTokens(prompt: unknown): string[] {
  *   {{d firstname "Friend"}} value, or the quoted fallback
  * Unresolved plain tokens are left as written so the editor shows them.
  */
-export function resolveTokensInText(text: unknown, profile: any): string {
+export function resolveTokensInText(text: unknown, profile: unknown): string {
   if (text == null) return '';
   return String(text).replace(TOKEN_PATTERN, (match: string, raw: string) => {
     const body = raw.trim();

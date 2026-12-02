@@ -37,8 +37,7 @@ export function toggleFeature(sourceKey: string, featureId: string): void {
 }
 
 export function clearSelectedFeatures(sourceKey: string): void {
-  const { [sourceKey]: _removed, ...rest } = state
-  write(rest)
+  write(Object.fromEntries(Object.entries(state).filter(([k]) => k !== sourceKey)))
 }
 
 /** Test helper: re-read storage. */

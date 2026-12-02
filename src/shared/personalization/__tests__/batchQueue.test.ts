@@ -4,7 +4,7 @@ import { speechProcessor, memoryBlobStore } from '../localAI/batch/speechBatch'
 import { profileFromLead } from '../registry/variableRegistry'
 
 const rec = (id: string, biz: string, extra: Record<string, string> = {}): BatchRecord => ({ id, profile: { variables: { ...profileFromLead({ businessName: biz, contactName: `Person ${id}` }).variables, ...extra } } })
-const settle = async (q: BatchPersonalizationQueue<any>) => { for (let i = 0; i < 200 && q.getState() === 'running'; i++) await new Promise((r) => setTimeout(r, 0)) }
+const settle = async (q: BatchPersonalizationQueue<unknown>) => { for (let i = 0; i < 200 && q.getState() === 'running'; i++) await new Promise((r) => setTimeout(r, 0)) }
 const gate = () => { let open!: () => void; const p = new Promise<void>((r) => { open = r }); return { p, open } }
 
 describe('BatchPersonalizationQueue', () => {
@@ -107,7 +107,7 @@ describe('BatchPersonalizationQueue', () => {
 })
 
 describe('speechProcessor', () => {
-  const engine = (spoken = (s: string) => s) => ({ synthesize: vi.fn(async (r: { script: string; profile: any }) => ({ samples: new Float32Array(2400).fill(0.2), sampleRate: 24000, durationSec: 0.1, spokenText: spoken(r.script.replace('{{first_name}}', r.profile.variables.firstName).replace('{{business_name}}', r.profile.variables.businessName)) })) })
+  const engine = (spoken = (s: string) => s) => ({ synthesize: vi.fn(async (r: { script: string; profile: { variables: Record<string, string> } }) => ({ samples: new Float32Array(2400).fill(0.2), sampleRate: 24000, durationSec: 0.1, spokenText: spoken(r.script.replace('{{first_name}}', r.profile.variables.firstName).replace('{{business_name}}', r.profile.variables.businessName)) })) })
 
   it('speaks each prospect their own line and stores the audio under a key', async () => {
     const blobs = memoryBlobStore(); const e = engine()

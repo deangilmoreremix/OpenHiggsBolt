@@ -6,14 +6,14 @@ import { profileFromLead } from '../registry/variableRegistry'
 import { AUDIO2FACE } from '../localAI/face/AudioToFaceEngine'
 
 const rec = (id: string, biz: string, name: string): BatchRecord => ({ id, profile: profileFromLead({ businessName: biz, contactName: name }) })
-const settle = async (q: BatchPersonalizationQueue<any>) => { for (let i = 0; i < 300 && q.getState() === 'running'; i++) await new Promise((r) => setTimeout(r, 0)) }
+const settle = async (q: BatchPersonalizationQueue<unknown>) => { for (let i = 0; i < 300 && q.getState() === 'running'; i++) await new Promise((r) => setTimeout(r, 0)) }
 
 const setup = (over: Partial<VideoBatchOptions> = {}) => {
-  const engine = { synthesize: vi.fn(async (r: { script: string; profile: any }) => ({ samples: new Float32Array(24000), sampleRate: 24000, durationSec: 1, spokenText: r.script.replace('{{first_name}}', r.profile.variables.firstName).replace('{{business_name}}', r.profile.variables.businessName) })) }
+  const engine = { synthesize: vi.fn(async (r: { script: string; profile: { variables: Record<string, string> } }) => ({ samples: new Float32Array(24000), sampleRate: 24000, durationSec: 1, spokenText: r.script.replace('{{first_name}}', r.profile.variables.firstName).replace('{{business_name}}', r.profile.variables.businessName) })) }
   const runner = { run: vi.fn(async () => new Float32Array(AUDIO2FACE.windowFrames * AUDIO2FACE.channels)) }
   const loadRunner = vi.fn(async () => runner)
   const recorded: string[] = []
-  const record = vi.fn(async (_o: unknown) => { recorded.push('rec'); return new Blob(['webm-bytes'], { type: 'video/webm' }) })
+  const record = vi.fn(async (o: unknown) => { recorded.push(typeof o); return new Blob(['webm-bytes'], { type: 'video/webm' }) })
   const blobs = memoryBlobStore()
   const opts: VideoBatchOptions = {
     engine: engine as never, blobs, script: 'Hi {{first_name}}, welcome {{business_name}}.', batchId: 'v1',

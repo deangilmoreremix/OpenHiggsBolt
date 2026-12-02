@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 
 const h = vi.hoisted(() => ({
   faces: [] as Array<Array<{ x: number; y: number }>>,
-  record: vi.fn(async (_o?: unknown) => new Blob(['v'], { type: 'video/webm' })),
+  record: vi.fn(async () => new Blob(['v'], { type: 'video/webm' })),
   detectorCreated: vi.fn(),
 }))
 
@@ -18,7 +18,7 @@ vi.mock('../../localAI/face/AudioToFaceEngine', async () => {
 })
 vi.mock('../../localAI/face/talkingPhoto', async () => {
   const real = await vi.importActual<typeof import('../../localAI/face/talkingPhoto')>('../../localAI/face/talkingPhoto')
-  return { ...real, drawTalkingFrame: vi.fn(), recordTalkingPhoto: (o: unknown) => h.record(o) }
+  return { ...real, drawTalkingFrame: vi.fn(), recordTalkingPhoto: () => h.record() }
 })
 vi.mock('../../localAI/audio/decodeToMono', () => ({ decodeToMono: async () => ({ samples: new Float32Array(16000), sampleRate: 16000, durationSec: 1 }) }))
 vi.mock('../../localAI/voice/useLocalVoice', () => ({
