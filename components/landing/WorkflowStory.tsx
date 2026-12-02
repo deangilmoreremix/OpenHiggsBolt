@@ -146,7 +146,7 @@ export default function WorkflowStory() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: reduced ? 0 : 0.3 }}
               >
-                <StepClip index={active} />
+                <StepClip index={active} className="lg:aspect-auto lg:h-[min(34vh,320px)]" />
               </motion.div>
             </AnimatePresence>
           </div>
