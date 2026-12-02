@@ -1,6 +1,6 @@
 // One gallery reel: a logo-free demo clip from the template video library, then the same clip personalized by the app's own renderer.
-// Part A (before-after-slider-scrub card): the divider rests at 4%, winds up, flings to 76%, settles at 70%,
-// holds, sweeps slowly to 40% (card timing) — the personalized render underneath is offset past its opening
+// Part A (before-after-slider-scrub card, retimed so the personalized side dominates): the divider rests at 4%, winds up,
+// flings to 84%, settles at 80%, holds, eases back only to 66% — the personalized render underneath is offset past its opening
 // scene, so both sides show the same footage frame for frame. Then the divider glides fully across.
 // Part B: the complete personalized video plays from the start — opening scene, video, end card or closing scene.
 import React from 'react';
@@ -20,19 +20,20 @@ const PRE = 10;
 const T0 = 14;
 const FLING = 26;
 const BOUNCE = 38;
-const HOLD = 56;
-const SCRUB = 104;
-const FULL = 128; // divider reaches 100%
-export const SLIDER_FRAMES = 140; // then part B starts
+const HOLD = 74;
+const SCRUB = 112;
+const FULL = 136; // divider reaches 100%, then ~1 s fully personalized before part B
+// Source clips are >= 204 frames and part A starts <= 30 frames in, so keep this <= 170.
+export const SLIDER_FRAMES = 170; // then part B starts
 const XFADE = 10;
 
 const posAt = (f: number): number => {
   if (f < T0) return mix(REST_POS, REST_POS - 1, ramp(f, PRE, T0 - PRE, EASE.smooth));
-  if (f < FLING) return mix(REST_POS - 1, 76, ramp(f, T0, FLING - T0, EASE.out));
-  if (f < BOUNCE) return mix(76, 70, ramp(f, FLING, BOUNCE - FLING, EASE.smooth));
-  if (f < HOLD) return 70;
-  if (f < SCRUB) return mix(70, 40, ramp(f, HOLD, SCRUB - HOLD, EASE.smooth));
-  return mix(40, 101, ramp(f, SCRUB, FULL - SCRUB, EASE.smooth));
+  if (f < FLING) return mix(REST_POS - 1, 84, ramp(f, T0, FLING - T0, EASE.out));
+  if (f < BOUNCE) return mix(84, 80, ramp(f, FLING, BOUNCE - FLING, EASE.smooth));
+  if (f < HOLD) return 80;
+  if (f < SCRUB) return mix(80, 66, ramp(f, HOLD, SCRUB - HOLD, EASE.smooth));
+  return mix(66, 101, ramp(f, SCRUB, FULL - SCRUB, EASE.smooth));
 };
 
 // Part B starts XFADE frames before part A ends, so the reel ends exactly when the personalized video does.
