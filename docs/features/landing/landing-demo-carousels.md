@@ -39,7 +39,7 @@ Landing page (go.smartvid.app):
 - the libraries and industry rows are further down, and IndustryNav jumps to each row;
 - the "View all" link at each row's end opens its grid.
 
-The empty "Community-Curated Seedance Prompts" gallery is hidden. Its videos stream from a third-party CDN.
+The two full-screen video heroes ("Community Seedance Prompts" and the "AI Video Showcase" prompt-feed hero) were removed from the landing page. The galleries around them remain. The "Community-Curated Seedance Prompts" gallery is also hidden; its videos stream from a third-party CDN. `SeedancePromptsHero.tsx` and `PromptFeedHero.tsx` are no longer rendered.
 
 ## Depends on
 - **Embla carousels.** Only the cards near the screen are mounted; see `DemoCarousel.tsx`.
