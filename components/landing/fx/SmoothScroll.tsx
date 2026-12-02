@@ -63,6 +63,11 @@ let cancelActiveJump: (() => void) | null = null;
 /** Counts jumps, so a pending one (the #fragment on load) can tell a newer one started. */
 let jumpCount = 0;
 
+/** True while an in-page jump is gliding or keeping its target aligned (the header stays shown). */
+export function jumpInProgress() {
+  return cancelActiveJump !== null;
+}
+
 /**
  * Scroll to an element, smoothly when Lenis is running and natively otherwise.
  * `extraOffset` is added on top of the header height (e.g. for another sticky bar).

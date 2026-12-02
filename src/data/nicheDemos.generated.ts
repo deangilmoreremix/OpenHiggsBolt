@@ -612,6 +612,555 @@ export const NICHE_DEMOS: Record<string, VideoDemo[]> = {
       "sourceRepo": "seedance2prompt"
     }
   ],
+  "ugc": [
+    {
+      "id": 406,
+      "slug": "vlog-style-suspense-comedy-bathroom-video",
+      "title": "vlog style suspense comedy bathroom video",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/outputs/imported/seedance-v2/vlog-style-suspense-comedy-video-prompt.mp4",
+      "posterSrc": "https://cdn.seedance2prompt.com/seedance-featured/reference-images/imported/seedance-v2/vlog-style-suspense-comedy-bathroom-video-193.jpg",
+      "prompt": "Ultra-realistic vlog-style fixed shot in a bathroom. A girl brushes her teeth and makes silly faces; Her mirror reflection is synced. As she leaves the frame, the reflection stays behind, smirks mischievously at the…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "realistic"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/vlog-style-suspense-comedy-bathroom-video",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 761,
+      "slug": "9-16-vertical-smartphone-filming-perspective-realistic-bystander",
+      "title": "9 16 vertical smartphone filming perspective realistic bystander",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt",
+      "videoSrc": "https://cdn.seedance2prompt.com/outputs/imported/youmind/9-16-vertical-smartphone-filming-perspective-realistic-bystander.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3E91%3C/text%3E%3C/svg%3E",
+      "prompt": "9:16 vertical smartphone filming perspective, realistic bystander live-recording footage, subtle handheld shake, automatic exposure shifts, focus pulling, authentic environmental audio capture, distant city skyline…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "realistic",
+        "handheld"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/9-16-vertical-smartphone-filming-perspective-realistic-bystander",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 885,
+      "slug": "kitchen-scene-realistic-lifestyle-footage",
+      "title": "kitchen scene realistic lifestyle footage",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778830059444-cc6cw8.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EKI%3C/text%3E%3C/svg%3E",
+      "prompt": "Characters: A young boy, around 8–10 years old, wearing a casual t-shirt and shorts. Scene: A bright, tidy home kitchen with a stainless-steel refrigerator. Late afternoon natural light streaming through a window. Style…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "realistic"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/kitchen-scene-realistic-lifestyle-footage",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 914,
+      "slug": "motivational-speech-studio-video-script",
+      "title": "motivational speech studio video script",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778830454319-zjzqdh.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EMO%3C/text%3E%3C/svg%3E",
+      "prompt": "00-03s [The Hook]: Close-up of a person in a modern, sun-lit studio. They lean into the camera, hands resting on a desk. Natural lighting with slight lens flare. Voiceover: \"Stop trying to be loud. In a world of noise,…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "closeup"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/motivational-speech-studio-video-script",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 929,
+      "slug": "indonesian-coffee-ugc-video-script",
+      "title": "indonesian coffee ugc video script",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778830485421-tj7jb3.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EIN%3C/text%3E%3C/svg%3E",
+      "prompt": "UGC handheld video in an Indonesian home desk setup, hands-only casual creator style. Person shows a white Harvestside Arabica Instant Coffee pouch and a Diamond Fresh Milk carton clearly to camera, using the provided…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "handheld"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/indonesian-coffee-ugc-video-script",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 967,
+      "slug": "handheld-ufo-attack-vlog",
+      "title": "handheld ufo attack vlog",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778830555191-g4ki26.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EHA%3C/text%3E%3C/svg%3E",
+      "prompt": "single continuous shaky handheld mobile phone footage from 2005-2006, low bitrate, slight digital noise, authentic amateur camcorder look. Empty sunlit South American suburban street during bright daylight, clear blue…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "handheld",
+        "urban"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/handheld-ufo-attack-vlog",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 973,
+      "slug": "funny-rural-vlog-selfie",
+      "title": "funny rural vlog selfie",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778830569377-vh3kpb.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EFU%3C/text%3E%3C/svg%3E",
+      "prompt": "【Style】Funny Vlog/Handheld Selfie Drama (Handheld Selfie Vlog), authentic phone front camera quality, viral style, 1 person appearing 【Duration】10 seconds 【Scene】A drying yard in front of an adobe house in a rural area…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "handheld"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/funny-rural-vlog-selfie",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1041,
+      "slug": "gen-z-ugc-chocolate-ad",
+      "title": "gen z ugc chocolate ad",
+      "category": "Social",
+      "rawCategory": "social",
+      "useCase": "Text prompt, Video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778830730423-ognpfq.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EGE%3C/text%3E%3C/svg%3E",
+      "prompt": "Create a 15-second ultra-realistic Gen-Z UGC vertical video (9 :1 6) with a TikTok/Reels viral aesthetic. Style is handheld smartphone vlog, cozy bedroom night setting, soft neon lighting (purple + pink LED glow),…",
+      "studioTab": "video",
+      "tags": [
+        "social",
+        "realistic",
+        "handheld",
+        "night"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/gen-z-ugc-chocolate-ad",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1045,
+      "slug": "grocery-store-slice-of-life",
+      "title": "grocery store slice of life",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778830751686-271tat.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EGR%3C/text%3E%3C/svg%3E",
+      "prompt": "Style: Cinematic slice-of-life realism, soft natural lighting, handheld documentary feel, shallow depth of field, subtle emotional tone, ambient grocery store soundscape, slow-motion everyday highlights, grounded…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "cinematic",
+        "handheld"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/grocery-store-slice-of-life",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1114,
+      "slug": "ai-influencer-podcast-studio",
+      "title": "ai influencer podcast studio",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778830943339-lii51e.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EAI%3C/text%3E%3C/svg%3E",
+      "prompt": "Ultra-realistic AI influencer in a neon-lit podcast studio, modern aesthetic, soft purple-blue LED glow, cinematic yet authentic UGC vibe. 0–2s (HOOK): Extreme close-up, direct eye contact, neon reflection in eyes. She…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "cinematic",
+        "realistic",
+        "closeup"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/ai-influencer-podcast-studio",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1160,
+      "slug": "kelloggs-cornflakes-ugc-ad",
+      "title": "kelloggs cornflakes ugc ad",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778831059901-yq4ddv.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EKE%3C/text%3E%3C/svg%3E",
+      "prompt": "Style: Cinematic realistic UGC influencer ad, 9:16 vertical, 4K, iPhone aesthetic, warm natural morning light, vibrant color grading, high energy, playful realism ⏱️ Scene Breakdown (0–15s) 🎞 Scene 1 (0–3s) – Morning…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "cinematic",
+        "realistic",
+        "4k"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/kelloggs-cornflakes-ugc-ad",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1164,
+      "slug": "dubai-travel-mini-vlog",
+      "title": "dubai travel mini vlog",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778831070096-dj039l.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EDU%3C/text%3E%3C/svg%3E",
+      "prompt": "A 12-frame collage of candid, emotional snapshots of a woman traveling alone in Dubai, casually captured on a smartphone. Each frame feels like a fleeting personal memory - imperfect, sunlit, intimate, and unposed. The…",
+      "studioTab": "video",
+      "tags": [
+        "ugc"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/dubai-travel-mini-vlog",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1168,
+      "slug": "cinematic-morning-ritual-video",
+      "title": "cinematic morning ritual video",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778831077364-jho2ae.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3ECI%3C/text%3E%3C/svg%3E",
+      "prompt": "[00:00–00:01] Kitchen. Close-up. Clear glass placed on table, soft morning light. [00:01–00:02] Close-up. Ice cubes dropped into glass. [00:02–00:03] Close-up. Cold milk poured slowly. [00:03–00:04] Close-up. Espresso…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "cinematic",
+        "closeup"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/cinematic-morning-ritual-video",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1174,
+      "slug": "ugc-influencer-morning-routine-video",
+      "title": "ugc influencer morning routine video",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778831093764-ybyazk.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EUG%3C/text%3E%3C/svg%3E",
+      "prompt": "A cheerful and attractive American female influencer is filming a UGC-style video in a cozy, sunlit bedroom, speaking directly to the camera while casually going through her morning routine. The video feels natural and…",
+      "studioTab": "video",
+      "tags": [
+        "ugc"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/ugc-influencer-morning-routine-video",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1187,
+      "slug": "ugc-influencer-grwm-video",
+      "title": "ugc influencer grwm video",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778831123063-jxs923.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EUG%3C/text%3E%3C/svg%3E",
+      "prompt": "Cinematic UGC influencer video, 15s, 9:16 vertical, hyper-realistic 4K, iPhone 16 Pro aesthetic, soft natural window light, warm glow, slight handheld movement. Subject: Beautiful young Western woman, blonde balayage…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "cinematic",
+        "realistic",
+        "4k",
+        "handheld"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/ugc-influencer-grwm-video",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1196,
+      "slug": "natural-grwm-aesthetic-video",
+      "title": "natural grwm aesthetic video",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778831146741-57plxh.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3ENA%3C/text%3E%3C/svg%3E",
+      "prompt": "Setting & Aesthetic Filmed in a cozy, natural bedroom with soft neutral tones (beige, white, warm grey). Natural side lighting creates a warm, authentic feel. Background features a neatly made bed and bedside lamp —…",
+      "studioTab": "video",
+      "tags": [
+        "ugc"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/natural-grwm-aesthetic-video",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1361,
+      "slug": "peaceful-daily-routine-narrative-prompt",
+      "title": "peaceful daily routine narrative prompt",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778831585610-rb126k.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EPE%3C/text%3E%3C/svg%3E",
+      "prompt": "Scene 1 (0–4s): A young girl in a cozy kitchen gently prepares dinner. Soft warm lighting, steam rising from the pan. Calm, focused expression. Slow, natural movements. Background minimal and aesthetic. Scene 2 (4–8s):…",
+      "studioTab": "video",
+      "tags": [
+        "ugc"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/peaceful-daily-routine-narrative-prompt",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1399,
+      "slug": "emotional-vlog-style-japanese-woman-video",
+      "title": "emotional vlog style japanese woman video",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Image & video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778831690836-xfz4dp.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EEM%3C/text%3E%3C/svg%3E",
+      "prompt": "Convert each frame of @image-1 into video and connect them. An emotional vlog-style video. Natural hand shake. A young Japanese woman. Emotional BGM.",
+      "studioTab": "video",
+      "tags": [
+        "ugc"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/emotional-vlog-style-japanese-woman-video",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1426,
+      "slug": "realistic-bedroom-video-recording-prompt",
+      "title": "realistic bedroom video recording prompt",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778831772309-y8icvu.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3ERE%3C/text%3E%3C/svg%3E",
+      "prompt": "A realistic young woman sitting casually in a softly lit bedroom during late afternoon. She is holding her phone very close to her face as if recording a private video or voice note. Framing is tight and slightly…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "realistic"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/realistic-bedroom-video-recording-prompt",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1479,
+      "slug": "daily-routine-multi-shot-sequence",
+      "title": "daily routine multi shot sequence",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Image reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778831907146-ez1ju4.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EDA%3C/text%3E%3C/svg%3E",
+      "prompt": "SUBJECT: image1 WARDROBE: Sleep tee and lounge shorts at home. Tailored jacket, trousers, and lace-up shoes outside. ENVIRONMENT: Tiny apartment → fridge glow rain-dusted hallway chrome metro clean office bedroom (cool…",
+      "studioTab": "video",
+      "tags": [
+        "ugc"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/daily-routine-multi-shot-sequence",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1514,
+      "slug": "ugc-and-social-media-video-scenarios",
+      "title": "ugc and social media video scenarios",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778832008225-417968.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EUG%3C/text%3E%3C/svg%3E",
+      "prompt": "Sneaker hands‑on hook – an energetic man holds neon‑green sneakers close to the camera in a skatepark, rotates them, slides his foot in and stomps; shot at golden hour with a handheld iPhone. Kitchen discovery reaction…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "handheld",
+        "golden-hour"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/ugc-and-social-media-video-scenarios",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1517,
+      "slug": "social-media-ugc-content-prompts",
+      "title": "social media ugc content prompts",
+      "category": "Social",
+      "rawCategory": "social",
+      "useCase": "Text prompt",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778832016233-k01u78.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3ESO%3C/text%3E%3C/svg%3E",
+      "prompt": "01- TikTok talking head – a person speaks directly to camera with natural expressions; fixed medium close‑up and soft studio lighting create an authentic talking‑avatar feel. 02- Day‑in‑the‑life – vlog‑style short:…",
+      "studioTab": "video",
+      "tags": [
+        "social"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/social-media-ugc-content-prompts",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1542,
+      "slug": "realistic-digital-human-vlogger-prompt",
+      "title": "realistic digital human vlogger prompt",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Image & video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778832128772-e5di6q.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3ERE%3C/text%3E%3C/svg%3E",
+      "prompt": "The entire video has no subtitles. The character uses [Image 1], a virtual digital person, around 20 years old, Asian female, with delicate features, extremely realistic skin texture, and looking slightly tired. Scene:…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "realistic"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/realistic-digital-human-vlogger-prompt",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1630,
+      "slug": "product-review-ugc-prompt",
+      "title": "product review ugc prompt",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778832332697-5fzh28.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EPR%3C/text%3E%3C/svg%3E",
+      "prompt": "Woman talking to camera, reviewing product how happy she is with it saying \"Meno is best supplement i ever used!\"",
+      "studioTab": "video",
+      "tags": [
+        "ugc"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/product-review-ugc-prompt",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1665,
+      "slug": "ugc-lifestyle-morning-smoothie",
+      "title": "ugc lifestyle morning smoothie",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778832408316-6qnlko.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EUG%3C/text%3E%3C/svg%3E",
+      "prompt": "A man in his late 20s, casual white t-shirt and jeans, holds up a green smoothie and takes a sip, then smiles at the camera. Bright kitchen, morning sunlight from behind. Handheld, slight natural shake. Warm tones,…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "handheld"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/ugc-lifestyle-morning-smoothie",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 1820,
+      "slug": "1990s-vhs-home-video-style",
+      "title": "1990s vhs home video style",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778832765988-k2w151.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3E19%3C/text%3E%3C/svg%3E",
+      "prompt": "Create a 15-second cinematic home-video style outdoor scene set in the early 1990s. Several children are playing together in a neighborhood park, capturing the authentic spirit of 1990s childhood. The environment feels…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "cinematic"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/1990s-vhs-home-video-style",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 2039,
+      "slug": "daily-routine-15-cut-sequence-prompt",
+      "title": "daily routine 15 cut sequence prompt",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Image reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778833228723-30ysxn.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EDA%3C/text%3E%3C/svg%3E",
+      "prompt": "Show me @[image1]'s daily routine in 15 different cuts. Use different transitions and camera techniques.",
+      "studioTab": "video",
+      "tags": [
+        "ugc"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/daily-routine-15-cut-sequence-prompt",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 2181,
+      "slug": "authentic-ugc-video-generation",
+      "title": "authentic ugc video generation",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778833537867-nwibcj.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EAU%3C/text%3E%3C/svg%3E",
+      "prompt": "Create an authentic, iPhone-style vertical UGC video (9:16 aspect ratio) with a precise total duration of 12 seconds. The footage should have a natural handheld feel, shot in an interior space with natural daylight, and…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "handheld",
+        "space"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/authentic-ugc-video-generation",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 2312,
+      "slug": "one-take-ugc-video-of-a-woman-cutting-a-cake-and-a-cat-screaming",
+      "title": "one take ugc video of a woman cutting a cake and a cat screaming",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Image & video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778833842868-durc3b.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3EON%3C/text%3E%3C/svg%3E",
+      "prompt": "one-take video[14s][Apple iPhone front camera],[User daily UGC style],[Dramatic, exaggerated screaming sound effects],[Digital CGI for @image-1's exaggerated facial expressions and movements][In a static medium shot, a…",
+      "studioTab": "video",
+      "tags": [
+        "ugc"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/one-take-ugc-video-of-a-woman-cutting-a-cake-and-a-cat-screaming",
+      "sourceRepo": "seedance2prompt"
+    },
+    {
+      "id": 2439,
+      "slug": "sneaky-cat-pet-vlog-action-sequence",
+      "title": "sneaky cat pet vlog action sequence",
+      "category": "UGC",
+      "rawCategory": "ugc",
+      "useCase": "Text prompt, Video reference",
+      "videoSrc": "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1778834131923-8bqwwl.mp4",
+      "posterSrc": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20fill%3D%22%231e293b%22%20width%3D%22640%22%20height%3D%22360%22/%3E%3Ctext%20fill%3D%22%2394a3b8%22%20font-family%3D%22system-ui%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20x%3D%22320%22%20y%3D%22190%22%3ESN%3C/text%3E%3C/svg%3E",
+      "prompt": "Cinematic vertical video (9:16), photorealistic pet vlog style, warm indoor daytime setting, dining area or kitchen counter. CONTINUITY: After the betrayal of EP3, Grayson walked away with dignity. Now he has a new plan…",
+      "studioTab": "video",
+      "tags": [
+        "ugc",
+        "cinematic",
+        "photorealistic",
+        "realistic"
+      ],
+      "sourceUrl": "https://www.seedance2prompt.com/prompts/sneaky-cat-pet-vlog-action-sequence",
+      "sourceRepo": "seedance2prompt"
+    }
+  ],
   "restaurants-food": [
     {
       "id": 12,
