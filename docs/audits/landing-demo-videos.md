@@ -114,3 +114,13 @@ Logo verdicts come from `src/data/templateVideoLibrary.js` (`mmxLegacy:` for Min
 2. Filter landing components to `branding: none` and drop "All demos" duplicates (or make it exclude clips already shown above it).
 3. Source more no-logo clips: the Made-with reel, UGC and Niche: ecommerce / restaurants-food / beauty rows have almost none verified.
 4. Frame-level visual duplicate check across files was not run.
+
+## Visual duplicate check (frame hashing)
+
+Method: 3 frames per clip (10%, 50%, 90%), 64px difference hash, pairs flagged when 2 of 3 frames were within 6 bits. 189 local clips checked: `public/demos` (32), `public/landing` (hero, before/after and 32 personalized reels) and `public/media/{minimax-h3,seedance-25,seedance-1,promptfeed}` (123). Placeholder stubs under 20 KB were skipped.
+
+- **No visual duplicates** among the personalized reels, hero, or any of the 123 MiniMax / Seedance 2.5 / Seedance 1 / Prompt Feed clips.
+- **Studio demos look alike but are not duplicates.** 32 pairs matched, all among the `public/demos` studio walkthroughs. They share an identical template: a tilted app-screen intro, the same "Describe what you want" layout, and a "SmartVideo GO" end card. Middle frames differ only by studio name and prompt (e.g. image vs video vs marketing vs vibe-motion). This is probably what reads as duplicates in the Studio Demos section. Fix would be a design change (vary the template or show distinct footage), not removing files.
+- The tour video was not compared.
+- Not done: logo/watermark frame review of the unreviewed clips (Seedance 1, Prompt Feed, 363 CDN niche clips, studio demos, hero). The studio demos end on the product's own "SmartVideo GO" card.
+- The deployed page's files were not downloaded; local files were assumed to match the deployed ones.
