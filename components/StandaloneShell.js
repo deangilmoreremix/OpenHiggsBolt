@@ -60,6 +60,7 @@ const GoAiViralStudio = dynamic(() => import('../src/apps/go-ai-viral/GoAiViralS
 const MotionDirectorEntry = dynamic(() => import('../src/apps/motion-director/MotionStudio'), { ssr: false });
 const Storyboard = dynamic(() => import('../src/apps/storyboard/Storyboard'), { ssr: false });
 const ZackDStudio = dynamic(() => import('../src/apps/zackd/ZackD'), { ssr: false });
+const VideoOutreachStudio = dynamic(() => import('../src/apps/video-outreach/VideoOutreachStudio'), { ssr: false });
 const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/ThumbnailStudio'), { ssr: false });
 const MediaHubStudio = dynamic(() => import('../src/apps/media-hub/MediaHub'), { ssr: false });
 
@@ -163,11 +164,9 @@ const TABS = [
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
   { id: 'go-ai-viral', label: 'GO-Viral' },
   { id: 'media-hub', label: 'Smartvid Downloader' },
+  { id: 'video-outreach', label: 'Video Outreach' },
   { id: 'apps', label: 'SmartVideo GO AI Apps' },
 ];
-
-// Shown in the tab bar as a link (see the nav below): Video Outreach is part of the main SmartVideo app.
-const VIDEO_OUTREACH_URL = 'https://smartvid.app/#/outreach';
 
 function SignOutButton() {
   const { signOut } = useClerk();
@@ -193,7 +192,7 @@ const SLUG_TO_TAB = {
   workflows: 'workflows', agents: 'agents', 'design-agent': 'design-agent',
   'vfx-studio': 'vfx-studio',
   smartwarmupai: 'smartwarmupai',
-  'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', 'media-hub': 'media-hub', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
+  'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', 'media-hub': 'media-hub', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
   'muapi-studio': 'muapi-studio',
   'ai-influencer': 'ai-influencer',
   // Publishing is a modal opened from each image/video studio now; old links land in Image Studio.
@@ -930,19 +929,6 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
                    )}
                  </button>
                ))}
-               {/* Video Outreach lives in the main SmartVideo app (smartvid.app), not in this one: a link, not a studio tab. */}
-               <a
-                 href={VIDEO_OUTREACH_URL}
-                 target="_blank"
-                 rel="noopener noreferrer"
-                 data-tab-link="video-outreach"
-                 title="Send personalized video outreach campaigns. Opens Video Outreach on smartvid.app in a new tab."
-                 className="relative inline-flex text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 items-center h-full gap-1 text-white/50 hover:text-white"
-               >
-                 <span className="relative z-10">Video Outreach</span>
-                 <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
-                 <span className="sr-only">(opens smartvid.app in a new tab)</span>
-               </a>
                 <Link
                   href="/academy"
                   className={`relative inline-flex text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 items-center h-full ${
@@ -1041,6 +1027,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {activeTab === 'storyboard' && <MemoryRouter initialEntries={['/']}><Storyboard apiKey={apiKey} templateData={templateData} /></MemoryRouter>}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
          {activeTab === 'media-hub' && <MediaHubStudio />}
+         {activeTab === 'video-outreach' && <VideoOutreachStudio />}
          {activeTab === 'thumbnail-studio' && <ThumbnailStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} />}
          {activeTab === 'brand-studio' && (
            <div className="flex items-center justify-center h-full">
