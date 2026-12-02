@@ -49,6 +49,7 @@ export const STUDIO_SUGGESTIONS: Record<string, string[]> = {
   'thumbnail-studio': ['How do I design a thumbnail?', 'How do I make a thumbnail click-worthy?', 'Which lessons cover thumbnail design?'],
   'muapi-studio': ['How do I connect my MuAPI key?', 'How do I pick a model and see its cost?', 'How do I compare two models?'],
   'smartwarmupai': ['What is SmartWarmupAI?', 'How does mailbox warmup work?', 'Does it send real email?'],
+  'agentsdr': ['What is AgentSDR?', 'Does it send real email and LinkedIn messages?', 'Do I sign in separately?'],
   'video-pages': ['How do I turn a video into a landing page?', 'How do I publish and share my page?', 'How do I see who watched my page?'],
   'ai-influencer': ['How do I create a consistent AI character?', 'How do I make content with my character?', 'Which lessons cover monetizing a character?'],
   'go-ai-viral': ['How do I plan a viral short?', 'How do I produce a batch of shorts?', 'Which lessons cover short-form content?'],

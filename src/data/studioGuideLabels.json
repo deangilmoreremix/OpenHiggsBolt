@@ -1693,6 +1693,14 @@
         "Dashboard",
         "Help"
       ]
+    },
+    "agentsdr": {
+      "files": [
+        "src/apps/agentsdr/AgentSDR.jsx"
+      ],
+      "labels": [
+        "AgentSDR is not set up yet"
+      ]
     }
   }
 }
