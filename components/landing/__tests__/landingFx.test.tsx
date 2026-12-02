@@ -83,6 +83,21 @@ describe('custom cursor', () => {
     expect(ring.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('a press is released when the window loses focus mid-press', () => {
+    mockMedia([DESKTOP_MOTION]);
+    render(<CustomCursor />);
+    const ring = screen.getByTestId('cursor-ring');
+    const down = Object.assign(new Event('pointerdown'), { pointerType: 'mouse', button: 0 });
+    act(() => {
+      window.dispatchEvent(down);
+    });
+    expect(ring.dataset.press).toBe('true');
+    act(() => {
+      window.dispatchEvent(new Event('blur'));
+    });
+    expect(ring.dataset.press).toBe('false');
+  });
+
   it('grows over links and buttons, and steps aside over dialogs, the studio and fields', () => {
     document.body.innerHTML = `
       <a id="link" href="#x"><span id="inlink">go</span></a>

@@ -91,20 +91,29 @@ export default function CustomCursor() {
       dot.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`;
       if (!frame) frame = requestAnimationFrame(tick);
     };
-    const onLeave = () => setVisible(false);
-    const onDown = () => (ring.dataset.press = 'true');
-    const onUp = () => (ring.dataset.press = 'false');
+    const release = () => (ring.dataset.press = 'false');
+    // Leaving or blurring the window mid-press means no pointerup arrives, so
+    // clear the pressed state too; otherwise the ring would come back shrunk.
+    const onLeave = () => {
+      release();
+      setVisible(false);
+    };
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button === 0) ring.dataset.press = 'true';
+    };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
-    window.addEventListener('pointerup', onUp, { passive: true });
+    window.addEventListener('pointerup', release, { passive: true });
+    window.addEventListener('pointercancel', release, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
     window.addEventListener('blur', onLeave);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
-      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
       document.documentElement.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('blur', onLeave);
     };
