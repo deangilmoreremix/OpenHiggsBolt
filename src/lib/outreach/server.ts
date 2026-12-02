@@ -1,7 +1,7 @@
 /** Video Outreach data layer. Every query is scoped to the Clerk user; browser input is validated here. */
 import { HttpError } from '@/src/lib/landingPages/server/pages.js'
 import { CONTACT_FIELDS } from '@/src/lib/landingPages/csv.js'
-import { RECIPIENT_STATUSES, MAX_RECIPIENTS_PER_IMPORT } from './merge'
+import { RECIPIENT_STATUSES, MAX_RECIPIENTS_PER_IMPORT, MAX_RECIPIENTS_PER_CAMPAIGN } from './merge'
 
 type Db = any // Supabase service-role client; the project does not generate table types.
 
@@ -32,7 +32,7 @@ export async function getCampaign(db: Db, userId: string, id: string) {
   const { data, error } = await db.from('outreach_campaigns').select(CAMPAIGN_COLUMNS).eq('id', id).eq('clerk_user_id', userId).maybeSingle()
   dbFail(error)
   if (!data) throw notFound()
-  const rec = await db.from('outreach_recipients').select(RECIPIENT_COLUMNS).eq('campaign_id', id).eq('clerk_user_id', userId).order('created_at').limit(MAX_RECIPIENTS_PER_IMPORT * 4)
+  const rec = await db.from('outreach_recipients').select(RECIPIENT_COLUMNS).eq('campaign_id', id).eq('clerk_user_id', userId).order('created_at').limit(MAX_RECIPIENTS_PER_CAMPAIGN)
   dbFail(rec.error, 'Could not load recipients')
   return { campaign: data, recipients: rec.data || [] }
 }
@@ -96,6 +96,10 @@ export async function addRecipients(db: Db, userId: string, campaignId: string, 
   const rows = list.map((r: any) => ({ campaign_id: campaignId, clerk_user_id: userId, fields: cleanFields(r?.fields), video_url: httpsOrNull(r?.video_url), status: 'draft' }))
     .filter((r) => r.fields.email)
   if (!rows.length) throw bad('NO_EMAIL', 'Every recipient needs an email address')
+  // A campaign is loaded whole, so its size is capped here rather than silently truncated on read.
+  const { count, error: countError } = await db.from('outreach_recipients').select('id', { count: 'exact', head: true }).eq('campaign_id', campaignId).eq('clerk_user_id', userId)
+  dbFail(countError, 'Could not check the campaign size')
+  if ((count ?? 0) + rows.length > MAX_RECIPIENTS_PER_CAMPAIGN) throw bad('CAMPAIGN_FULL', `A campaign holds at most ${MAX_RECIPIENTS_PER_CAMPAIGN} recipients`)
   const { data, error } = await db.from('outreach_recipients').insert(rows).select(RECIPIENT_COLUMNS)
   dbFail(error, 'Could not add recipients')
   return data || []

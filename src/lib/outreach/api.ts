@@ -7,6 +7,7 @@ async function call<T>(path: string, init: { method?: string; body?: unknown } =
   const res = await fetch(`/api/outreach/campaigns${path}`, {
     method: init.method || 'GET',
     credentials: 'same-origin',
+    signal: AbortSignal.timeout(20_000),
     headers: init.body ? { 'Content-Type': 'application/json' } : undefined,
     body: init.body ? JSON.stringify(init.body) : undefined,
   })

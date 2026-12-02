@@ -10,7 +10,7 @@ import MediaChooser from '../video-pages/MediaChooser'
 import { ui } from '../video-pages/ui'
 import { outreachApi, type Campaign } from '@/src/lib/outreach/api'
 import {
-  DEFAULT_BODY, DEFAULT_SUBJECT, MERGE_TAGS, RECIPIENT_STATUSES, exportMergeCsv, mailtoUrl, problemsFor,
+  DEFAULT_BODY, DEFAULT_SUBJECT, MAX_RECIPIENTS_PER_IMPORT, MERGE_TAGS, RECIPIENT_STATUSES, exportMergeCsv, mailtoUrl, problemsFor,
   recipientsFromCsv, renderMessage, type Recipient, type RecipientStatus,
 } from '@/src/lib/outreach/merge'
 
@@ -89,19 +89,31 @@ function CampaignEditor({ id, onGone }: { id: string; onGone: () => void }) {
   const [copied, setCopied] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const pending = useRef<Partial<Pick<Campaign, 'name' | 'subject' | 'body'>>>({})
+
+  // Sends every edit made since the last save in one request (so editing two fields quickly loses neither).
+  const flush = useCallback(() => {
+    clearTimeout(saveTimer.current)
+    const patch = pending.current
+    if (!Object.keys(patch).length) return
+    pending.current = {}
+    outreachApi.update(id, patch).catch((e) => setNote({ kind: 'error', text: errText(e) }))
+  }, [id])
 
   useEffect(() => {
     let live = true
     outreachApi.get(id).then((d) => { if (live) { setCampaign(d.campaign); setRecipients(d.recipients) } })
       .catch((e) => { if (live) { setNote({ kind: 'error', text: errText(e) }) } })
-    return () => { live = false; clearTimeout(saveTimer.current) }
-  }, [id])
+    // Leaving the editor (All campaigns, another studio tab) saves what is still waiting.
+    return () => { live = false; flush() }
+  }, [id, flush])
 
   // Text edits save shortly after typing stops; the draft stays on screen if a save fails.
   const edit = (patch: Partial<Pick<Campaign, 'name' | 'subject' | 'body'>>) => {
     setCampaign((c) => (c ? { ...c, ...patch } : c))
+    pending.current = { ...pending.current, ...patch }
     clearTimeout(saveTimer.current)
-    saveTimer.current = setTimeout(() => { outreachApi.update(id, patch).catch((e) => setNote({ kind: 'error', text: errText(e) })) }, 600)
+    saveTimer.current = setTimeout(flush, 600)
   }
 
   const setVideo = async (url: string | null) => {
@@ -115,7 +127,9 @@ function CampaignEditor({ id, onGone }: { id: string; onGone: () => void }) {
     try {
       const added = await outreachApi.addRecipients(id, rows)
       setRecipients((r) => [...r, ...added])
-      setNote({ kind: 'ok', text: `Added ${added.length} recipient${added.length === 1 ? '' : 's'}${skipped.length ? `, skipped ${skipped.length} (duplicates or invalid rows)` : ''}.` })
+      const capped = skipped.some((x) => x.reason === 'over limit')
+      const others = skipped.filter((x) => x.reason !== 'over limit').length
+      setNote({ kind: 'ok', text: `Added ${added.length} recipient${added.length === 1 ? '' : 's'}${others ? `, skipped ${others} (duplicates or invalid rows)` : ''}.${capped ? ` Only ${MAX_RECIPIENTS_PER_IMPORT} can be imported at a time: import the rest in another file.` : ''}` })
     } catch (e) { setNote({ kind: 'error', text: errText(e) }) }
     if (fileRef.current) fileRef.current.value = ''
   }

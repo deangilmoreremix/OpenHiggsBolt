@@ -5,6 +5,7 @@ export const MERGE_TAGS = ['firstname', 'lastname', 'company', 'role', 'city', '
 export const RECIPIENT_STATUSES = ['draft', 'ready', 'sent', 'replied'] as const
 export type RecipientStatus = (typeof RECIPIENT_STATUSES)[number]
 export const MAX_RECIPIENTS_PER_IMPORT = 500
+export const MAX_RECIPIENTS_PER_CAMPAIGN = 2000
 
 export type Recipient = {
   id: string
