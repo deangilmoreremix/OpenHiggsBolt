@@ -6,6 +6,9 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render:all": "node scripts/render-all.mjs",
+    "count-catalog": "NODE_PATH=node_modules esbuild scripts/count-catalog.ts --bundle --platform=node --format=cjs --jsx=automatic --alias:@=../../src --loader:.woff2=empty --loader:.ttf=empty --loader:.png=empty --loader:.svg=empty --loader:.css=empty --outfile=out/count-catalog.cjs --log-level=error && node out/count-catalog.cjs",
+    "caption-manifest": "NODE_PATH=node_modules esbuild scripts/build-caption-looks.ts --bundle --platform=node --format=cjs --jsx=automatic --alias:@=../../src --loader:.woff2=empty --loader:.ttf=empty --loader:.png=empty --loader:.svg=empty --loader:.css=empty --outfile=out/build-caption-looks.cjs --log-level=error && node out/build-caption-looks.cjs",
+    "render:captions": "node scripts/render-caption-looks.mjs",
     "manifest": "NODE_PATH=node_modules esbuild scripts/build-manifest.ts --bundle --platform=node --format=cjs --jsx=automatic --alias:@=../../src --loader:.woff2=empty --loader:.ttf=empty --loader:.png=empty --loader:.svg=empty --loader:.css=empty --outfile=out/build-manifest.cjs --log-level=error && node out/build-manifest.cjs",
     "encode": "bash scripts/encode-web.sh"
   },
