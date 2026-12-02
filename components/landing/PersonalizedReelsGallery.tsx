@@ -90,6 +90,13 @@ export default function PersonalizedReelsGallery() {
           ))}
         </div>
 
+        {/* Announces the new result count when a chip or Show all changes the grid (focus stays on the button). */}
+        <p role="status" className="sr-only">
+          {niche
+            ? `${shown.length} ${PERSONALIZED_NICHES.find((n) => n.id === niche)?.label} videos shown`
+            : `${shown.length} of ${reels.length} personalized videos shown`}
+        </p>
+
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((reel) => (
             <ReelCard key={reel.id} reel={reel} />

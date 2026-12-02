@@ -52,6 +52,7 @@ describe('PersonalizedReelsGallery', () => {
     expect(chip.getAttribute('aria-pressed')).toBe('true');
     expect(cards(container)).toHaveLength(reelsForNiche(niche.id).length);
     expect(screen.queryByRole('button', { name: /^Show all/ })).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe(`${reelsForNiche(niche.id).length} ${niche.label} videos shown`);
     fireEvent.click(screen.getByRole('button', { name: /^All/ }));
     expect(cards(container)).toHaveLength(9);
   });
