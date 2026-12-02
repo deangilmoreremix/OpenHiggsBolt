@@ -6,7 +6,7 @@ Report only. No components, data or assets were changed. Scope: the repo's landi
 
 - **No file-level duplicates.** No two videos share a URL, filename, size or ETag, on the live page or in the repo catalogs.
 - **The repeats you see are the same clip reused across sections.** 36 clips appear in two sections (table below). In addition, every MiniMax, Seedance 2.5, Seedance 1 and Prompt Feed clip appears again in the "All demos" gallery (123 slots).
-- **Logo coverage is poor.** The landing components never read the `branding` field. Only 31 of the 123 library clips are verified no-logo, 47 are flagged as having a logo, and 45 plus all 363 CDN niche clips have never been reviewed.
+- **Logo coverage is poor.** See "Logo frame review" below: about a third of CDN niche clips carry a visible watermark, and so do many Seedance and Prompt Feed clips. The landing components never read the `branding` field.
 - **Live and repo differ.** The deployed page currently serves only the 32 personalized reels, 31 studio demos, the tour, hero and before/after (67 videos, all distinct, all HTTP 200). The showcase sections are in the repo but not in that deployed build.
 - **Personalized reels (32) are clean.** Their source clips are gated to `branding: none` by `video/personalized-gallery/scripts/fetch-sources.mjs`.
 - **Studio demos (31), tour and hero** have never had a logo review.
@@ -124,3 +124,63 @@ Method: 3 frames per clip (10%, 50%, 90%), 64px difference hash, pairs flagged w
 - The tour video was not compared.
 - Not done: logo/watermark frame review of the unreviewed clips (Seedance 1, Prompt Feed, 363 CDN niche clips, studio demos, hero). The studio demos end on the product's own "SmartVideo GO" card.
 - The deployed page's files were not downloaded; local files were assumed to match the deployed ones.
+
+## Logo frame review (visual)
+
+Reviewed by eye from extracted frames (5/50/95% per clip, with the final frame for end cards), 2026-12-02. Verdicts: **none** = no third-party mark seen, **logo** = visible watermark, platform badge, broadcast graphic, or brand end card, **unsure** = small or ambiguous mark. Own "SmartVideo GO" branding is not counted. Burned-in subtitles and in-scene signage are not counted. Small marks can still be missed at contact-sheet size, so treat "none" as "none seen", and re-check before relying on it.
+
+### Summary
+
+| Group | Clips | None | Logo | Unsure |
+|---|---|---|---|---|
+| Seedance 1 | 14 | 9 | 3 | 2 |
+| Prompt Feed | 29 | 18 | 8 | 3 |
+| CDN niche clips | 363 | 221 | 128 | 14 |
+| Hero, before/after, tour | 3 | 3 | 0 | 0 |
+| Unlabelled MiniMax | 2 | 0 | 2 | 0 |
+
+Roughly one in three CDN clips carries a visible mark. Watermarks seen: Yapper (most), Pollo.ai, YouArt, 即梦AI / Dreamina, 豆包AI生成, AI生成 badges, Sora, ElevenLabs, Kimi, KIRI Engine, CapCut, Claude end card, bilibili, Renoise.ai, ESPN and other broadcast graphics.
+
+### CDN niche rows
+
+| Row | CDN clips | No logo | Logo | Unsure |
+|---|---|---|---|---|
+| ecommerce | 21 | 9 | 8 | 4 |
+| restaurants-food | 25 | 13 | 11 | 1 |
+| real-estate | 9 | 5 | 4 | 0 |
+| beauty | 27 | 12 | 15 | 0 |
+| wellness-fitness | 26 | 14 | 12 | 0 |
+| education | 23 | 16 | 6 | 1 |
+| technology | 29 | 20 | 8 | 1 |
+| finance | 29 | 24 | 5 | 0 |
+| entertainment-media | 29 | 16 | 11 | 2 |
+| automotive | 29 | 21 | 8 | 0 |
+| travel-hospitality | 29 | 18 | 9 | 2 |
+| sports-outdoors | 29 | 12 | 16 | 1 |
+| general-business | 29 | 16 | 12 | 1 |
+| viral-trending | 29 | 25 | 3 | 1 |
+
+Method for the CDN clips: all 363 were downloaded; a static-corner detector flagged 102 (about 85 of them real marks, the rest false positives on static slides and stills), then the final frame of the other 261 was checked by eye. The detector alone caught only about half of the known-logo Seedance 2.5 clips, which is why the end-frame pass was added. Per-clip CDN verdicts: ids are the clip's position in the URL-sorted list of the 363 `cdn.seedance2prompt.com` URLs in `nicheDemos.generated.ts`; the list is not committed.
+
+### Seedance 1 (local)
+
+- Logo: `figure-1-vs-figure-2-martial-arts-tournament` (AI生成 badge), `nezha-and-ao-bing-ice-fire-clash-space-time-folding` (AI生成 + 即梦AI), `tournament-of-power` (faint "AI generated").
+- Unsure (creator brand text in the content): `motion-graphics` ("Vicky Cinema"), `perfume-mg-animation-style` ("VICKY CHEN").
+- None: the other 9.
+
+### Prompt Feed (local)
+
+- Logo: `1521` and `2477` (WaveSpeed), `3304` (Pollo.ai), `2984` (MiniMax / Hailuo AI), `2082` (Tresemmé end card), `3052` (KitKat end card), `2904` (Philosophy end card), `2291` (small corner mark).
+- Unsure: `1507` (Rivelezione end text), `2777` and `2781` (tiny corner icon).
+- None: the other 18.
+
+### Other
+
+- Logo (baked-in third-party branding): MiniMax `1980s-open-source-family-comedy` (MiniMax H3 on shirts and title) and `yellow-sunglasses-in-a-black-studio` (Pollo.ai).
+- None: hero, before/after slider (shows a "YOUR BRAND HERE" placeholder), and the tour. The 31 studio demos share the tour template and end on the product's own "SmartVideo GO" card; only 4 were viewed.
+
+### What this means
+
+- Only about 60% of the CDN clips and about 60% of the reviewed local clips are mark-free. Rows with the highest share of marked clips: sports-outdoors (16 of 29), beauty (15 of 27), general-business and wellness-fitness (12 each).
+- No landing component filters by `branding`, so these clips currently show with their watermarks.
+- Next step (not done): record these verdicts in the branding labels file, then filter or replace marked clips.
