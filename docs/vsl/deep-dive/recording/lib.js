@@ -93,22 +93,23 @@ exports.start = async (name, opts = {}) => {
   page.on('dialog', (d) => { console.log('DIALOG', d.message().slice(0, 100)); d.accept().catch(() => {}); });
   page.on('pageerror', (e) => console.log('PAGEERR', e.message.slice(0, 120)));
 
-  const T0 = Date.now(); const marks = []; let n = 0;
+  const T0 = Date.now(); const marks = []; const track = []; let n = 0;
+  const tnow = () => +((Date.now() - T0) / 1000).toFixed(2);
   const api = {
     page, ctx, state, marks,
     mark: (l) => { marks.push([+((Date.now() - T0) / 1000).toFixed(1), l]); console.log('MARK', marks[marks.length - 1].join(' ')); },
     shot: (l) => page.screenshot({ path: path.join(__dirname, `s_${name}_${String(++n).padStart(2, '0')}_${l}.png`) }),
     wait: (ms) => page.waitForTimeout(ms),
-    move: async (loc) => { await loc.scrollIntoViewIfNeeded(); const bb = await loc.boundingBox(); if (!bb) return; await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2, { steps: 26 }); await page.waitForTimeout(300); },
-    click: async (loc, pause = 700) => { await api.move(loc); try { await loc.click({ timeout: 6000 }); } catch (e) { await loc.click({ force: true, timeout: 6000 }); } await page.waitForTimeout(pause); },
-    hover: async (loc, pause = 900) => { await api.move(loc); await page.waitForTimeout(pause); },
+    move: async (loc) => { await loc.scrollIntoViewIfNeeded(); const bb = await loc.boundingBox(); if (!bb) return; const t0 = tnow(); await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2, { steps: 26 }); track.push({ k: 'move', t0, t: tnow(), x: Math.round(bb.x), y: Math.round(bb.y), w: Math.round(bb.width), h: Math.round(bb.height) }); await page.waitForTimeout(300); },
+    click: async (loc, pause = 700) => { await api.move(loc); if (track.length) { const m = track[track.length - 1]; track.push({ ...m, k: 'click', t: tnow() }); } try { await loc.click({ timeout: 6000 }); } catch (e) { await loc.click({ force: true, timeout: 6000 }); } await page.waitForTimeout(pause); },
+    hover: async (loc, pause = 900) => { await api.move(loc); if (track.length) { const m = track[track.length - 1]; track.push({ ...m, k: 'hover', t: tnow() }); } await page.waitForTimeout(pause); },
     type: async (loc, text, pause = 500) => { await api.click(loc, 200); await loc.fill(''); await loc.pressSequentially(text, { delay: 45 }); await page.waitForTimeout(pause); },
     upload: async (loc, files, pause = 1500) => { await loc.setInputFiles(files); await page.waitForTimeout(pause); },
     goto: async (p) => { await page.goto(ORIGIN + p, { waitUntil: 'networkidle', timeout: 240000 }); await page.waitForTimeout(1800); },
     text: () => page.evaluate(() => document.body.innerText),
     step: async (nm, fn) => { try { api.mark(nm); await fn(); } catch (e) { console.log('FAIL', nm, '::', e.message.split('\n').slice(0,14).join(' ').slice(0, 1200)); await api.shot('FAIL_' + nm.replace(/\W+/g, '_')); } },
     done: async () => {
-      fs.writeFileSync(path.join(__dirname, `marks_${name}.json`), JSON.stringify(marks, null, 1));
+      fs.writeFileSync(path.join(__dirname, `marks_${name}.json`), JSON.stringify(marks, null, 1)); fs.writeFileSync(path.join(__dirname, `track_${name}.json`), JSON.stringify(track));
       console.log('STATS apiErrors', JSON.stringify([...new Set(state.apiErrors)]), 'external', state.external.length);
       await page.close(); const v = await page.video(); await ctx.close(); await b.close(); const p = v ? await v.path() : null; console.log('VIDEO', p); return p;
     },
