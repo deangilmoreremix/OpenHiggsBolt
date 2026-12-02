@@ -70,6 +70,7 @@ export function SpokenPersonalizationPanel(): React.JSX.Element {
   })
   const addToVideo = () => run('add', async () => {
     if (!result || !engine) return
+    if (!globalThis.confirm?.('Adding this speech to the video saves a copy of the audio to this project\'s storage. Continue?')) return
     await addAudioTrack(new File([engine.toWav(result)], `Spoken ${result.spokenText.slice(0, 24)}.wav`, { type: 'audio/wav' }), 'voiceover')
     setAdded(true)
   })
@@ -79,7 +80,7 @@ export function SpokenPersonalizationPanel(): React.JSX.Element {
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Mic size={14} color={C.cyan} aria-hidden />
         <button type="button" data-testid="spoken-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, padding: '0 10px', flex: 1, textAlign: 'left' }}>Spoken personalization</button>
-        <span style={badgeStyle('green')} title="Runs in your browser: no credits, nothing uploaded">Free · local</span>
+        <span style={badgeStyle('green')} title="Runs in your browser: no credits. Audio is only saved to the project when you add it to the video.">Free · local</span>
       </div>
       {open && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
