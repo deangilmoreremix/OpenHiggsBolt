@@ -20,7 +20,7 @@ export const Root: React.FC = () => (
           key={spec.id}
           id={spec.id}
           component={BeforeAfterReel}
-          defaultProps={{ input, video: spec.video, businessName: spec.brand.businessName, compareFrom: compareFrom(spec) }}
+          defaultProps={{ input, video: spec.video, businessName: spec.brand.businessName, music: spec.music, compareFrom: compareFrom(spec) }}
           durationInFrames={reelDuration(input)}
           fps={FPS}
           width={1920}

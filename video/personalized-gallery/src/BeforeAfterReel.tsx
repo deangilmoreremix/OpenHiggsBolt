@@ -4,10 +4,12 @@
 // scene, so both sides show the same footage frame for frame. Then the divider glides fully across.
 // Part B: the complete personalized video plays from the start — opening scene, video, end card or closing scene.
 import React from 'react';
-import { AbsoluteFill, Easing, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from 'remotion';
+import { Audio } from '@remotion/media';
+import { AbsoluteFill, Easing, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { PersonalizationComposition } from '@/shared/personalization/preview/PersonalizationComposition';
 import { sceneLengths, totalDurationInFrames } from '@/shared/personalization/preview/presets';
 import type { PreviewInputProps } from '@/shared/personalization/preview/types';
+import { silent } from './buildInput';
 import { EASE, SpeedBlur, mix, ramp, softShadow, velocity } from './lib/Polish';
 
 const W = 1920;
@@ -66,12 +68,20 @@ const Tag: React.FC<{ label: string; x: number; after?: boolean; align?: 'left' 
   </div>
 );
 
-const Personalized: React.FC<{ p: PreviewInputProps }> = ({ p }) => (
-  <PersonalizationComposition {...p} />
+const Personalized: React.FC<{ p: PreviewInputProps; sound?: boolean }> = ({ p, sound = true }) => (
+  <PersonalizationComposition {...(sound ? p : silent(p))} />
 );
 
-export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string; businessName: string; compareFrom?: number }> = ({ input, video, businessName, compareFrom = 0 }) => {
+// Music level under the voiceover, and its fades. One bed plays for the whole reel (slider, opening scene, video, closing scene).
+const MUSIC_VOLUME = 0.3;
+const MUSIC_FADE_IN = 18;
+const MUSIC_FADE_OUT = 36;
+
+export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string; businessName: string; music: string; compareFrom?: number }> = ({ input, video, businessName, music, compareFrom = 0 }) => {
   const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const musicVolume = (f: number) =>
+    MUSIC_VOLUME * Math.min(1, f / MUSIC_FADE_IN) * Math.min(1, Math.max(0, (durationInFrames - f) / MUSIC_FADE_OUT));
   // Part A compares the same moment of the footage on both sides, starting just after the brand transition.
   const intro = sceneLengths(input.settings).intro + compareFrom;
   const x = (Math.min(100, posAt(frame)) / 100) * W;
@@ -84,6 +94,7 @@ export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string
 
   return (
     <AbsoluteFill style={{ background: '#000' }}>
+      <Audio src={staticFile(`music/${music}.mp3`)} volume={musicVolume} />
       {/* part B: the full personalized video from its first frame */}
       <Sequence from={SLIDER_FRAMES - XFADE}>
         <Personalized p={input} />
@@ -96,7 +107,7 @@ export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string
           <Tag label="Original demo" x={40} align="right" />
           <AbsoluteFill style={{ clipPath: `inset(0 ${Math.max(0, W - x)}px 0 0)` }}>
             <Sequence from={-intro}>
-              <Personalized p={input} />
+              <Personalized p={input} sound={false} />
             </Sequence>
             <Tag label={`Personalized for ${businessName}`} x={290} after />
           </AbsoluteFill>

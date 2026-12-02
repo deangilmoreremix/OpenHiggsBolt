@@ -60,6 +60,16 @@ const EFFECTS = [
 // Closing scenes: every fourth reel ends on one of these instead of the branded end card (they replace it).
 const OUTRO_SCENES = ['scene-rve-quote-card', 'scene-logo-intro', 'scene-rve-logo-typewriter', 'scene-rve-cinematic-title', 'rve-credits-roll', 'scene-kinetic-text', 'scene-rve-text-highlight', 'rve-gallery-grid'];
 
+// Background music (public/music, all CC0, see public/music/LICENSES.txt), picked by the kind of business.
+const MUSIC_BY_ID: Record<string, string> = {};
+const assign = (track: string, ids: string[]) => ids.forEach((id) => (MUSIC_BY_ID[id] = track));
+assign('etirwer', ['morning-ritual-cafe', 'early-bird-coffee', 'greenroot-garden', 'bloom-room-florist', 'han-river-kitchen', 'dashside-delivery', 'easel-and-oak']);
+assign('a-small-fire-will-do-calming-loop', ['stillwater-yoga', 'wanderwell-travel', 'deepblue-whale-tours', 'trailhead-outfitters', 'lagoon-kayak', 'clear-skin-clinic']);
+assign('coffee-house-bump', ['rouge-boutique', 'gloss-and-glow', 'sharp-and-co-barbers', 'lash-loft', 'maya-bridal-artistry', 'berry-bliss', 'castline-talent']);
+assign('another-august', ['retouch-lab', 'keystone-realty', 'brightpost-social']);
+assign('jrpg-piano', ['brightsmile-dental', 'apex-motors', 'ironside-moto']);
+assign('cyberpunk-moonlight-sonata', ['noir-atelier', 'lumen-perfumery', 'baseline-tennis', 'southpaw-boxing', 'frame-forward-studio', 'pitchperfect-video']);
+
 const LOOKS = ['warm', 'cinematic', 'vivid', 'cool', 'vintage', 'bw'];
 
 const CAPTIONS = [
@@ -100,6 +110,7 @@ export function reelSpecs(): (ReelSpec & { clip: string })[] {
     video: b.video,
     layout: b.layout as PreviewLayoutId,
     outro: i % 4 === 3 ? OUTRO_SCENES[(i - 3) / 4 % OUTRO_SCENES.length] : null,
+    music: MUSIC_BY_ID[b.id] ?? (() => { throw new Error(`no music assigned to ${b.id}`); })(),
     imagePreset: IMAGE_PRESETS[i % IMAGE_PRESETS.length],
     intro: i % 2 === 0 ? pick(TITLE_SCENES, i / 2, b) : pick(PHOTO_SCENES, (i - 1) / 2, b),
     transition: pick(TRANSITIONS, i, b),

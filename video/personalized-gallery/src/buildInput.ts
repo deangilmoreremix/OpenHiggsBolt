@@ -15,6 +15,8 @@ import { presetStyle, type ImagePresetId } from '@/shared/personalization/previe
 import { applyLookPreset } from '@/shared/personalization/preview/effects';
 import { captionPreset, scriptToCues } from '@/shared/personalization/preview/captions';
 import sourceFrames from './sourceFrames.json';
+import voiceSeconds from './voiceSeconds.json';
+import { newAudioTrack } from '@/shared/personalization/preview/audioMix';
 
 export const FPS = 30;
 
@@ -23,6 +25,7 @@ export type ReelSpec = {
   video: string; // public/sources/<video>.mp4
   layout: PreviewLayoutId;
   outro: string | null; // closing scene; replaces the branded end card
+  music: string; // public/music/<music>.mp3 (CC0)
   imagePreset: ImagePresetId;
   intro: string; // opening scene (title scene or photo scene)
   transition: string;
@@ -69,6 +72,8 @@ const PROMO_PLACE: Record<string, Partial<PreviewLayer>> = {
   'promo-cta': { x: 0.75, y: 0.52, scale: 0.56 },
   'rve-notification-pop': { x: 0.66, y: 0.28, scale: 0.66 },
 };
+// Vertical centre of bottom-positioned captions, as a fraction of the frame height: clear of the lower third.
+const CAPTION_Y = 0.66;
 // Background effects are drawn softly so the footage stays the star.
 const EFFECT_OPACITY = 0.5;
 
@@ -151,18 +156,31 @@ export function buildInputProps(spec: ReelSpec): PreviewInputProps {
   settings = { ...settings, showEndCard: true, look: applyLookPreset(spec.look) };
   if (spec.outro) settings = applyDesignTemplate(settings, spec.outro, ctx, 'outro');
 
-  const style = captionPreset(spec.captionPreset, { primary, accent, text: '#ffffff' });
+  // Voiceover over the video part (not the opening/closing scenes); the reel adds the music underneath from first frame to last
+  // (BeforeAfterReel). The voiceover starts a beat in, and every one was checked to end before its clip does
+  // (voiceSeconds.json vs sourceFrames.json).
+  const clipSeconds = L / FPS;
+  const voice = (voiceSeconds as Record<string, number>)[spec.id];
+  if (voice === undefined) throw new Error(`no voiceover for ${spec.id}`);
+  const voiceStart = Math.max(0, Math.min(0.4, clipSeconds - voice - 0.15));
+  settings = {
+    ...settings,
+    audioTracks: [
+      newAudioTrack({ id: 'voice', url: staticFile(`voice/${spec.id}.mp3`), name: `${spec.brand.businessName} voiceover`, kind: 'voiceover', volume: 1, start: voiceStart, fadeOut: 0.15 }),
+    ],
+  };
+
+  // Captions say what the voiceover says (same line, written as text: "$12", not "twelve dollars") and are spread across the
+  // voiceover's own time, stopping where the end card starts. Word timing is spread by word length, not transcribed.
+  const base = captionPreset(spec.captionPreset, { primary, accent, text: '#ffffff' });
+  // Bottom captions sit above the lower third (bottom left) and the end card margin; centred styles stay centred.
+  const style = base && base.position === 'bottom' ? { ...base, positionY: CAPTION_Y } : base;
   if (style) {
-    const [s0, s1] = W.captions;
-    const t0 = (s0 * L) / FPS;
-    const cues = scriptToCues(`${spec.brand.offer} at ${spec.brand.businessName}.`, ((s1 - s0) * L) / FPS, 5).map((c) => ({
-      ...c,
-      start: c.start + t0,
-      end: c.end + t0,
-    }));
+    const spoken = `${spec.brand.headline.replace(/[.!?]+$/, '')}. ${spec.brand.offer} at ${spec.brand.businessName}. ${spec.brand.cta}.`;
+    const end = Math.min(voiceStart + voice, 0.8 * clipSeconds);
+    const cues = scriptToCues(spoken, end - voiceStart, 5).map((c) => ({ ...c, start: c.start + voiceStart, end: c.end + voiceStart }));
     settings = { ...settings, captions: { enabled: true, cues, style } };
   }
-
   const contactExtra = endCardExtraLine({ email: spec.brand.email, instagram: spec.brand.instagram, cta: spec.brand.cta });
   return {
     videoUrl: staticFile(`sources/${spec.video}.mp4`),
@@ -184,3 +202,10 @@ export function buildInputProps(spec: ReelSpec): PreviewInputProps {
     audioUrl: null,
   };
 }
+
+/** The same input with every sound removed, for the slider part of a reel (the full video in part B carries the audio). */
+export const silent = (p: PreviewInputProps): PreviewInputProps => ({
+  ...p,
+  audioUrl: null,
+  settings: { ...p.settings, audio: null, audioTracks: undefined, videoMuted: true },
+});
