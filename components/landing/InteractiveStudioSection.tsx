@@ -7,17 +7,8 @@ import TiltCard from './fx/TiltCard';
 import { gsap, MOTION_OK } from './fx/gsap';
 import { STUDIO_TOUR } from '@/data/studioDemos';
 
-// Interaction verbs the platform exposes, presented as product-UI chips that
-// appear to drive the looping video. (We do NOT literally bind the video to the
-// page — these are synchronized visual labels.)
-const INTERACTIONS = [
-  { label: 'Loading', hint: 'Streaming the first frame' },
-  { label: 'Hover', hint: 'Preview a variant' },
-  { label: 'Click', hint: 'Open the studio' },
-  { label: 'Scroll', hint: 'Step through the timeline' },
-  { label: 'Drag', hint: 'Reposition keyframes' },
-  { label: 'Carousel', hint: 'Swap camera angles' },
-];
+// The tour's four chapters, shown as chips on the player. Clicking one jumps the video to that chapter.
+const CHAPTERS = STUDIO_TOUR.chapters;
 
 const WORKFLOW = [
   { label: 'Generate', hint: 'Prompt to a finished clip' },
@@ -49,6 +40,23 @@ export default function InteractiveStudioSection() {
   const reducedMotion = useReducedMotion();
   const frameRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLSpanElement>(null);
+
+  // Jump the tour video to a chapter and play it. The video attaches its source lazily, so do that first.
+  const seekToChapter = (index: number) => {
+    const v = frameRef.current?.querySelector('video');
+    if (!v) return;
+    const start = CHAPTERS[index].startSec;
+    const go = () => {
+      v.currentTime = start;
+      void v.play().catch(() => {});
+    };
+    if (!v.getAttribute('src')) v.setAttribute('src', demo.videoSrc);
+    if (v.readyState >= 1) go();
+    else {
+      v.addEventListener('loadedmetadata', go, { once: true });
+      v.load();
+    }
+  };
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -151,29 +159,30 @@ export default function InteractiveStudioSection() {
                 videoClassName="rounded-2xl"
               />
 
-              {/* Floating interaction chips around the media */}
-              <div className="pointer-events-none absolute left-5 top-5 flex flex-wrap gap-2">
-                {INTERACTIONS.slice(0, 3).map((it) => (
-                  <span
-                    key={it.label}
-                    data-chip
-                    className="glass-panel rounded-full px-3 py-1.5 text-xs font-semibold text-white/90"
-                  >
-                    {it.label}
-                  </span>
-                ))}
-              </div>
-              <div className="pointer-events-none absolute right-5 top-5 flex flex-wrap justify-end gap-2">
-                {INTERACTIONS.slice(3).map((it) => (
-                  <span
-                    key={it.label}
-                    data-chip
-                    className="glass-panel rounded-full px-3 py-1.5 text-xs font-semibold text-white/90"
-                  >
-                    {it.label}
-                  </span>
-                ))}
-              </div>
+              {/* Chapter chips: jump the tour to Create / Edit & transform / Automate / Grow & publish */}
+              {[CHAPTERS.slice(0, 2), CHAPTERS.slice(2)].map((group, g) => (
+                <div
+                  key={g}
+                  className={`absolute top-5 flex flex-wrap gap-2 ${g === 0 ? 'left-5' : 'right-5 justify-end'}`}
+                >
+                  {group.map((chapter, i) => {
+                    const index = g * 2 + i;
+                    return (
+                      <button
+                        key={chapter.title}
+                        type="button"
+                        data-chip
+                        onClick={() => seekToChapter(index)}
+                        aria-label={`Play the ${chapter.title} chapter of the tour`}
+                        className="glass-panel rounded-full px-3 py-1.5 text-xs font-semibold text-white/90 transition-colors hover:text-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+                      >
+                        {chapter.title}
+                        <span className="ml-1.5 text-white/50">{chapter.count}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
 
               {/* Faux product bar */}
               <div className="pointer-events-none absolute inset-x-5 bottom-5 flex items-center justify-between rounded-2xl border border-white/10 bg-black/55 px-4 py-3 backdrop-blur">
