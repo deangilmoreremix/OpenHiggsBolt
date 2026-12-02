@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { currentUser } from '@clerk/nextjs/server';
 import { getSupabaseAdmin } from './supabaseServer';
 
@@ -26,6 +27,9 @@ function slugify(name: string): string {
     .substring(0, 40) || 'workspace';
 }
 
+// Postgres unique_violation.
+const UNIQUE_VIOLATION = '23505';
+
 export async function syncUserFromClerk(
   clerkUserId: string,
   email: string | null,
@@ -34,23 +38,41 @@ export async function syncUserFromClerk(
   imageUrl: string | null
 ): Promise<SyncedUser> {
   const supabase = getSupabaseAdmin();
+  const fields = {
+    email,
+    first_name: firstName,
+    last_name: lastName,
+    image_url: imageUrl,
+    updated_at: new Date().toISOString(),
+  };
+
+  const find = async (): Promise<SyncedUser | null> => {
+    const { data, error } = await supabase.from('app_users').select().eq('clerk_user_id', clerkUserId).maybeSingle();
+    if (error) throw error;
+    return (data as SyncedUser | null) ?? null;
+  };
+
+  // app_users.id is a text primary key with no default. New rows use the Clerk user id (the same convention as
+  // the key routes), and an existing row keeps whatever id it has: other tables point at it, so it is never rewritten.
+  if (await find()) {
+    const { data, error } = await supabase.from('app_users').update(fields).eq('clerk_user_id', clerkUserId).select().single();
+    if (error) throw error;
+    return data as SyncedUser;
+  }
+
   const { data, error } = await supabase
     .from('app_users')
-    .upsert(
-      {
-        clerk_user_id: clerkUserId,
-        email,
-        first_name: firstName,
-        last_name: lastName,
-        image_url: imageUrl,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'clerk_user_id' }
-    )
+    .insert({ id: clerkUserId, clerk_user_id: clerkUserId, ...fields })
     .select()
     .single();
-
-  if (error) throw error;
+  if (error) {
+    // A parallel request (the webhook and whoami race on first sign-in) created the row first: use it.
+    if (error.code === UNIQUE_VIOLATION) {
+      const existing = await find();
+      if (existing) return existing;
+    }
+    throw error;
+  }
   return data as SyncedUser;
 }
 
@@ -107,23 +129,43 @@ export async function ensureUserAndWorkspace(): Promise<{
     slug = `${baseSlug}-${attempt}`;
   }
 
+  // workspaces.id, workspaces.tenant_id and workspace_members.id are required and have no database default, so they
+  // are supplied here. A workspace is its own tenant, so it gets a fresh tenant id.
   const { data: workspace, error: wsError } = await supabase
     .from('workspaces')
-    .insert({ name: baseName, slug, owner_id: user.id, plan: 'free' })
+    .insert({ id: `ws_${randomUUID()}`, tenant_id: randomUUID(), name: baseName, slug, owner_id: user.id, plan: 'free' })
     .select()
     .single();
 
-  if (wsError) throw wsError;
+  if (wsError) {
+    // Another request provisioned this user's workspace between our check and the insert (same slug): use theirs.
+    if (wsError.code === UNIQUE_VIOLATION) {
+      const { data: raced } = await supabase
+        .from('workspace_members')
+        .select('workspace:workspaces(*)')
+        .eq('user_id', user.id)
+        .limit(1)
+        .maybeSingle();
+      const rw = raced?.workspace;
+      if (rw) return { user, workspace: (Array.isArray(rw) ? rw[0] : rw) as unknown as Workspace };
+    }
+    throw wsError;
+  }
 
   const { error: memError } = await supabase
     .from('workspace_members')
     .insert({
+      id: `wm_${randomUUID()}`,
       workspace_id: workspace.id,
       user_id: user.id,
       role: 'owner',
     });
 
-  if (memError) throw memError;
+  if (memError) {
+    // Do not leave a workspace nobody belongs to: the next attempt would create a second one.
+    await supabase.from('workspaces').delete().eq('id', workspace.id);
+    throw memError;
+  }
 
   return { user, workspace: workspace as Workspace };
 }
