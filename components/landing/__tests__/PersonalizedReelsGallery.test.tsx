@@ -56,4 +56,13 @@ describe('PersonalizedReelsGallery', () => {
     fireEvent.click(screen.getByRole('button', { name: /^All/ }));
     expect(cards(container)).toHaveLength(9);
   });
+
+  it('goes back to nine cards and Show all after Show all, an industry, then All', () => {
+    const { container } = render(<PersonalizedReelsGallery />);
+    fireEvent.click(screen.getByRole('button', { name: /^Show all/ }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${PERSONALIZED_NICHES[0].label}`) }));
+    fireEvent.click(screen.getByRole('button', { name: /^All/ }));
+    expect(cards(container)).toHaveLength(9);
+    expect(screen.getByRole('button', { name: /^Show all/ })).toBeTruthy();
+  });
 });

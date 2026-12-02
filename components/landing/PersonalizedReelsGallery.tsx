@@ -83,7 +83,7 @@ export default function PersonalizedReelsGallery() {
         </div>
 
         <div role="group" aria-label="Filter personalized videos by industry" className="mt-10 flex flex-wrap justify-center gap-2">
-          <button type="button" aria-pressed={niche === null} onClick={() => setNiche(null)} className={chipClass(niche === null)}>
+          <button type="button" aria-pressed={niche === null} onClick={() => { setNiche(null); setShowAll(false); }} className={chipClass(niche === null)}>
             All <span className="opacity-60">{reels.length}</span>
           </button>
           {PERSONALIZED_NICHES.map((n) => (
