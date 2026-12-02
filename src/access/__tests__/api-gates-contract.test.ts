@@ -43,6 +43,8 @@ const PAID_PATHS: string[] = [
   'app/api/outreach/campaigns/route.ts',
   'app/api/outreach/campaigns/[id]/route.ts',
   'app/api/outreach/campaigns/[id]/recipients/route.ts',
+  // SmartAgentSDR (sold as its own product): the sign-in endpoint requires the smart_agent_sdr entitlement.
+  'app/api/smartagentsdr/session/route.ts',
   // vfx/*
   'app/api/vfx/cancel/route.ts',
   'app/api/vfx/generate/route.ts',

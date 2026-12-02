@@ -6,6 +6,8 @@ export const ENTITLEMENTS = {
   GO_VIRAL_AI: 'go_viral_ai',
   /** Video Outreach is sold as its own Stripe product; a purchase is recorded under this key. */
   VIDEO_OUTREACH: 'video_outreach',
+  /** SmartAgentSDR is sold as its own Stripe product; a purchase is recorded under this key. */
+  SMART_AGENT_SDR: 'smart_agent_sdr',
   FOUNDERS: 'founders',
 } as const;
 
@@ -24,6 +26,7 @@ export interface UserEntitlements {
   smartvideo_viral?: boolean;
   go_viral_ai?: boolean;
   video_outreach?: boolean;
+  smart_agent_sdr?: boolean;
   founders?: boolean;
 }
 
@@ -101,6 +104,15 @@ export function hasVideoOutreach(entitlements: UserEntitlements, status?: string
   return entitlements.video_outreach === true;
 }
 
+/**
+ * SmartAgentSDR is sold as its own product. Only a purchase recorded as `smart_agent_sdr` with a qualifying
+ * status unlocks it: no other purchase, and not base SmartVideo GO access, does. (The super user is handled by the callers.)
+ */
+export function hasSmartAgentSdr(entitlements: UserEntitlements, status?: string): boolean {
+  if (!isQualifyingStatus(status)) return false;
+  return entitlements.smart_agent_sdr === true;
+}
+
 export interface AccessState {
   clerkUserId: string;
   email: string;
@@ -110,6 +122,7 @@ export interface AccessState {
   hasSmartVideoGo: boolean;
   hasSmartVideoViral: boolean;
   hasVideoOutreach: boolean;
+  hasSmartAgentSdr: boolean;
   isSuperUser: boolean;
 }
 

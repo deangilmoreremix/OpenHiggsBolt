@@ -13596,9 +13596,9 @@
       "id": "agentsdr",
       "name": "SmartAgentSDR",
       "route": "/studio/agentsdr",
-      "description": "An AI sales development platform embedded as a studio: a lead database, enrichment tables, email and LinkedIn outreach sequences, and an AI CRM that drafts replies for a person to approve. It runs as its own service with its own sign-in.",
+      "description": "An AI sales development platform embedded as a studio: a lead database, enrichment tables, email and LinkedIn outreach sequences, and an AI CRM that drafts replies for a person to approve. It opens from inside SmartVideo with your SmartVideo account and is sold as its own product.",
       "shortDescription": "AI sales development: leads, enrichment, email and LinkedIn outreach, and an AI CRM.",
-      "fullDescription": "SmartAgentSDR is built on the open-source AgentSDR platform (MIT) and framed inside the studio. It runs on its own address (NEXT_PUBLIC_AGENTSDR_URL) with its own database and sign-in, and sign-up is invite-only by default. Inside it you manage leads, enrich them, run email and LinkedIn sequences from your own accounts, and review the replies its AI drafts before anything is sent. Until the service address is configured the tab says SmartAgentSDR is not set up yet.",
+      "fullDescription": "SmartAgentSDR is built on the open-source AgentSDR platform (MIT) and framed inside the studio. There is no separate sign-in: when you open the tab, SmartVideo checks that you bought SmartAgentSDR and signs you in to your own private workspace. Inside it you manage leads, enrich them, run email and LinkedIn sequences from your own accounts, and review the replies its AI drafts before anything is sent. Until the service address is configured the tab says SmartAgentSDR is not set up yet.",
       "keyFeatures": [
         "Lead database and enrichment tables",
         "Email and LinkedIn outreach sequences",
@@ -13606,16 +13606,15 @@
         "A person approves each AI draft before it is sent",
         "Runs on its own address with its own sign-in"
       ],
-      "howToUse": "Open /studio/agentsdr and sign in to SmartAgentSDR with the account you were invited with.",
+      "howToUse": "Open the SmartAgentSDR tab (/studio/agentsdr). You are signed in automatically if your account includes SmartAgentSDR.",
       "howToSteps": [
-        "Open the SmartAgentSDR tab (/studio/agentsdr).",
-        "Sign in to SmartAgentSDR with your invited account (the first sign-in creates the admin).",
+        "Open the SmartAgentSDR tab (/studio/agentsdr). You are signed in automatically with your SmartVideo account.",
         "Connect your email and LinkedIn accounts and any enrichment keys in SmartAgentSDR's Settings.",
         "Add or import leads, then build an outreach sequence.",
         "Review the replies SmartAgentSDR's AI drafts and approve each one before it is sent."
       ],
       "gettingStarted": [
-        "Ask your admin for an invitation if you cannot sign in.",
+        "Make sure SmartAgentSDR is part of your account; the tab offers it if it is not.",
         "Connect a mailbox in Settings before creating a sequence."
       ],
       "tips": [
@@ -13631,7 +13630,7 @@
         "Sequence steps and message text"
       ],
       "requiredInputs": [
-        "An SmartAgentSDR account"
+        "A SmartAgentSDR purchase on your SmartVideo account"
       ],
       "optionalInputs": [
         "Enrichment provider keys",
@@ -13641,15 +13640,21 @@
         "Outreach sequences, a lead and conversation database, and AI-drafted replies awaiting approval"
       ],
       "limitations": [
+        "Sold separately from the other SmartVideo products.",
         "Needs the SmartAgentSDR service deployed and its address configured; otherwise the tab says it is not set up yet.",
-        "It has its own sign-in and its own data, separate from your SmartVideo account.",
+        "Each account has one private workspace; team invitations are not offered.",
         "Runs as a single instance because its scheduled jobs run inside the app."
       ],
       "troubleshooting": [
-        "If the tab says SmartAgentSDR is not set up yet, the service address (NEXT_PUBLIC_AGENTSDR_URL) has not been configured on this deployment.",
-        "If the frame is blank, check that the service address uses https and is allowed by the app's Content Security Policy."
+        "If the tab says SmartAgentSDR is not in your plan, add it to your account and press Try again.",
+        "If the tab says SmartAgentSDR is not set up yet, the service address (SMARTAGENTSDR_URL) or its sign-in secret has not been configured on this deployment.",
+        "If the frame is blank, check that the service address uses https on the SmartVideo domain."
       ],
       "faqs": [
+        {
+          "question": "Do I sign in separately?",
+          "answer": "No. SmartAgentSDR opens with your SmartVideo account, in your own private workspace, as long as your account includes it."
+        },
         {
           "question": "Does it send real email and LinkedIn messages?",
           "answer": "Yes, from the accounts you connect. SmartAgentSDR drafts replies, and a person approves them before they are sent."
@@ -13661,12 +13666,13 @@
       ],
       "sourceFiles": [
         "src/apps/agentsdr/AgentSDR.jsx",
-        "apps/agentsdr/UPSTREAM.md",
+        "app/api/smartagentsdr/session/route.ts",
+        "apps/agentsdr/host/README.md",
         "docs/AGENTSDR_DEPLOYMENT.md"
       ],
       "verification": {
         "status": "verified",
-        "evidence": "Read src/apps/agentsdr/AgentSDR.jsx, apps/agentsdr/UPSTREAM.md and docs/AGENTSDR_DEPLOYMENT.md on 2026-12-02. The tab was not exercised against a deployed SmartAgentSDR service.",
+        "evidence": "Read src/apps/agentsdr/AgentSDR.jsx, app/api/smartagentsdr/session/route.ts and apps/agentsdr/host/README.md on 2026-12-02. Tested with the session route and tab unit tests and a local production run of the pod; not exercised against a deployed service or a real Stripe purchase.",
         "verifiedAt": "2026-12-02",
         "verifiedBy": "Code review 2026-12-02"
       },
@@ -13682,7 +13688,7 @@
       "modeExplanations": [
         {
           "mode": "SmartAgentSDR",
-          "description": "The framed SmartAgentSDR app with its own sign-in."
+          "description": "The framed SmartAgentSDR app, signed in with your SmartVideo account."
         }
       ],
       "modelCapabilities": "",
@@ -13713,25 +13719,32 @@
       ],
       "limitationDetails": [
         {
-          "limitation": "Separate sign-in and data",
-          "impact": "Your SmartVideo login does not sign you in to SmartAgentSDR.",
-          "workaround": "Ask your admin to invite you."
+          "limitation": "Sold separately",
+          "impact": "Without the purchase the tab shows an offer instead of the app.",
+          "workaround": "Add SmartAgentSDR to your account."
         }
       ],
       "troubleshootingSteps": [
         {
+          "issue": "The tab says SmartAgentSDR is not in your plan",
+          "steps": [
+            "Add SmartAgentSDR to your account.",
+            "Press Try again."
+          ]
+        },
+        {
           "issue": "The tab says SmartAgentSDR is not set up yet",
           "steps": [
-            "Set NEXT_PUBLIC_AGENTSDR_URL to the service's https address.",
-            "Rebuild and redeploy."
+            "Set SMARTAGENTSDR_URL and SMARTAGENTSDR_SSO_SECRET on the deployment.",
+            "Redeploy."
           ]
         }
       ],
       "commonProblems": [
         {
           "problem": "The frame stays blank",
-          "whyItHappens": "The service address is not allowed by the Content Security Policy, or the service is down.",
-          "howToFix": "Use an https address on the configured domain and check the service is running."
+          "whyItHappens": "The service address is not https on the SmartVideo domain, or the service is down.",
+          "howToFix": "Use an https address on the SmartVideo domain and check the service is running."
         }
       ],
       "exampleWorkflows": [

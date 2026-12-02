@@ -29,7 +29,7 @@ const IMPECCABLE_LIVE_DEV = process.env.NODE_ENV === 'development' ? ' http://lo
 // SmartAgentSDR (upstream AgentSDR) runs on its own origin (apps/agentsdr, docs/AGENTSDR_DEPLOYMENT.md) and is framed by the SmartAgentSDR tab. Only a plain https origin is allowed.
 const AGENTSDR_FRAME = (() => {
   try {
-    const u = new URL(process.env.NEXT_PUBLIC_AGENTSDR_URL || '');
+    const u = new URL(process.env.SMARTAGENTSDR_URL || process.env.NEXT_PUBLIC_AGENTSDR_URL || '');
     return u.protocol === 'https:' ? ` ${u.origin}` : '';
   } catch {
     return '';
