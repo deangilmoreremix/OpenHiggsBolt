@@ -6,7 +6,16 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=../../public/landing/personalized
 mkdir -p "$OUT"
-if [ $# -gt 0 ]; then files=(); for id in "$@"; do files+=("out/$id.mp4"); done; else files=(out/*.mp4); fi
+if [ $# -gt 0 ]; then
+  files=()
+  for id in "$@"; do files+=("out/$id.mp4"); done
+  # Check every requested render first, so a mistyped id stops the run before anything is encoded.
+  missing=0
+  for f in "${files[@]}"; do [ -f "$f" ] || { echo "Not found: $f (render it first)" >&2; missing=1; }; done
+  [ "$missing" -eq 0 ] || exit 1
+else
+  files=(out/*.mp4)
+fi
 for f in "${files[@]}"; do
   id=$(basename "$f" .mp4)
   ffmpeg -v error -y -i "$f" -vf scale=960:-2:flags=lanczos -c:v libx264 -crf 26 -preset slow -tune animation \

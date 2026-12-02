@@ -93,7 +93,7 @@ export default function PersonalizedReelsGallery() {
         {/* Announces the new result count when a chip or Show all changes the grid (focus stays on the button). */}
         <p role="status" className="sr-only">
           {niche
-            ? `${shown.length} ${PERSONALIZED_NICHES.find((n) => n.id === niche)?.label} videos shown`
+            ? `${shown.length} ${PERSONALIZED_NICHES.find((n) => n.id === niche)?.label ?? 'industry'} videos shown`
             : `${shown.length} of ${reels.length} personalized videos shown`}
         </p>
 
