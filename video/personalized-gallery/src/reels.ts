@@ -89,10 +89,11 @@ export const LABELS: Record<string, string> = {
   warm: 'Warm look', cinematic: 'Cinematic look', vivid: 'Vivid look', cool: 'Cool look', vintage: 'Vintage look', bw: 'Black & white look',
 };
 
-export function reelSpecs(): (ReelSpec & { clip: string })[] {
+export function reelSpecs(): (ReelSpec & { clip: string; niche: string })[] {
   return businesses.map((b: Business, i: number) => ({
     id: b.id,
     clip: b.clip,
+    niche: b.niche,
     video: b.video,
     imagePreset: IMAGE_PRESETS[i % IMAGE_PRESETS.length],
     intro: i % 2 === 0 ? pick(TITLE_SCENES, i / 2, b) : pick(PHOTO_SCENES, (i - 1) / 2, b),

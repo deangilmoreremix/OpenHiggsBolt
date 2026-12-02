@@ -1,13 +1,31 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import LazyVideo from './LazyVideo';
 import reels from '@/data/personalizedReels.json';
+import { NICHE_CONTENT } from '@/data/nicheContent';
 
-type Reel = (typeof reels)[number];
+export type PersonalizedReel = (typeof reels)[number];
+
+export const PERSONALIZED_GALLERY_ID = 'personalized-for-every-business';
+/** Window event an industry section sends to open the gallery filtered to its industry (detail: niche id). */
+export const PERSONALIZED_FILTER_EVENT = 'personalized-gallery:filter';
 
 const INITIAL = 9;
+/** Feature chips shown on a compact card before "+N more". */
+const COMPACT_FEATURES = 4;
 
-function ReelCard({ reel }: { reel: Reel }) {
+/** Industries that have at least one personalized reel, in the page's industry order. */
+export const PERSONALIZED_NICHES = NICHE_CONTENT.filter((n) => reels.some((r) => r.niche === n.id));
+
+export const reelsForNiche = (nicheId: string): PersonalizedReel[] => reels.filter((r) => r.niche === nicheId);
+
+export function showPersonalizedNiche(nicheId: string) {
+  window.dispatchEvent(new CustomEvent(PERSONALIZED_FILTER_EVENT, { detail: nicheId }));
+}
+
+export function ReelCard({ reel, compact = false }: { reel: PersonalizedReel; compact?: boolean }) {
+  const features = compact ? reel.features.slice(0, COMPACT_FEATURES) : reel.features;
+  const more = reel.features.length - features.length;
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
       <LazyVideo
@@ -26,27 +44,49 @@ function ReelCard({ reel }: { reel: Reel }) {
         </div>
         <p className="mt-1 text-sm text-white/55">{reel.headline}</p>
         <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Personalization features in this video">
-          {reel.features.map((f) => (
+          {features.map((f) => (
             <li key={f} className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-white/70">
               {f}
             </li>
           ))}
+          {more > 0 && <li className="px-1 py-1 text-[11px] font-medium text-white/45">+{more} more</li>}
         </ul>
       </div>
     </article>
   );
 }
 
+const chipClass = (active: boolean) =>
+  `rounded-full border px-4 py-2 text-sm font-semibold transition ${
+    active ? 'border-cyan-300 bg-cyan-300 text-black' : 'border-white/15 bg-white/[0.04] text-white/75 hover:bg-white/[0.08]'
+  }`;
+
 /**
- * Before/after reels: each landing-page demo clip, then the same clip personalized for a sample business by the
- * app's own personalization renderer (rendered from video/personalized-gallery). The first cards show at once; the
- * rest on request. Videos load only near the viewport and LazyVideo caps how many play together.
+ * Before/after reels: each logo-free demo clip, then the same clip personalized for a sample business by the app's own
+ * personalization renderer (rendered from video/personalized-gallery). Industry chips filter the reels; with "All" the
+ * first cards show at once and the rest on request. Industry sections open it filtered through PERSONALIZED_FILTER_EVENT.
+ * Videos load only near the viewport and LazyVideo caps how many play together.
  */
 export default function PersonalizedReelsGallery() {
+  const [niche, setNiche] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
-  const shown = showAll ? reels : reels.slice(0, INITIAL);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const onFilter = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      setNiche(PERSONALIZED_NICHES.some((n) => n.id === id) ? id : null);
+      sectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    };
+    window.addEventListener(PERSONALIZED_FILTER_EVENT, onFilter);
+    return () => window.removeEventListener(PERSONALIZED_FILTER_EVENT, onFilter);
+  }, []);
+
+  const filtered = niche ? reelsForNiche(niche) : reels;
+  const shown = niche || showAll ? filtered : filtered.slice(0, INITIAL);
+
   return (
-    <section id="personalized-for-every-business" className="border-y border-white/10 bg-[#030303] py-24">
+    <section ref={sectionRef} id={PERSONALIZED_GALLERY_ID} className="scroll-mt-24 border-y border-white/10 bg-[#030303] py-24">
       <div className="mx-auto max-w-7xl px-6">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Personalized for every business</p>
@@ -62,13 +102,24 @@ export default function PersonalizedReelsGallery() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div role="group" aria-label="Filter personalized videos by industry" className="mt-10 flex flex-wrap justify-center gap-2">
+          <button type="button" aria-pressed={niche === null} onClick={() => setNiche(null)} className={chipClass(niche === null)}>
+            All <span className="opacity-60">{reels.length}</span>
+          </button>
+          {PERSONALIZED_NICHES.map((n) => (
+            <button key={n.id} type="button" aria-pressed={niche === n.id} onClick={() => setNiche(n.id)} className={chipClass(niche === n.id)}>
+              {n.label} <span className="opacity-60">{reelsForNiche(n.id).length}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((reel) => (
             <ReelCard key={reel.id} reel={reel} />
           ))}
         </div>
 
-        {!showAll && reels.length > INITIAL && (
+        {!niche && !showAll && reels.length > INITIAL && (
           <div className="mt-10 text-center">
             <button
               type="button"

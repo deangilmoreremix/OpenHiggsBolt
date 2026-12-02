@@ -4,9 +4,11 @@ area: landing
 status: live
 added: 2026-11-30
 pr: deangilmoreremix/OpenHiggsBolt#pending
-route: Landing page > "Personalized for every business" (below the trust strip)
+route: Landing page > "Personalized for every business" (below the trust strip), and each industry section
 code:
   - components/landing/PersonalizedReelsGallery.tsx
+  - components/landing/PersonalizedForNiche.tsx
+  - components/landing/NicheSection.tsx
   - src/data/personalizedReels.json
   - public/landing/personalized
   - video/personalized-gallery/src/BeforeAfterReel.tsx
@@ -29,9 +31,13 @@ set they cover all 8 image styles, 6 looks, 4 lower thirds, 11 logo animations, 
 transitions, 22 opening and photo scenes, 6 promo designs, 10 effects and 18 caption styles.
 
 ## Where in the app
-Landing page, directly under the trust strip. Nine cards show at once; "Show all 50 personalized videos" reveals the
-rest. Videos load only when scrolled near and LazyVideo caps how many play together; hover (desktop) or tap
-(mobile) also plays a card. Reduced-motion visitors see the posters.
+Landing page, directly under the trust strip. Industry chips (All plus every industry that has reels, with counts)
+filter the gallery; with All, nine cards show and "Show all 50 personalized videos" reveals the rest. Each industry
+section (Restaurants & Food, Beauty, Fitness and so on) also opens with a "Personalized for businesses like yours" row
+of up to three of its own reels; "See all N … videos" scrolls up to the gallery filtered to that industry. Each
+business's industry is the `niche` field in `video/personalized-gallery/src/businesses.json`, matching the ids in
+`src/data/nicheContent.ts`. Videos load only when scrolled near and LazyVideo caps how many play together; hover
+(desktop), tap or Enter/Space plays a card. Reduced-motion visitors see the posters.
 
 ## Depends on
 Static files only: `public/landing/personalized/<id>.mp4` and `.jpg`. They are rendered offline from
@@ -42,6 +48,8 @@ build. To re-render: `cd video/personalized-gallery && npm ci && node scripts/fe
 encode with `scripts/encode-web.sh`.
 
 ## How to test
+Click an industry chip: only that industry's cards show and the Show all button goes away. Scroll to an industry
+section: its personalized row shows up to three cards, and "See all" jumps to the gallery filtered to it.
 Open the landing page, scroll to "Personalized for every business": cards play as they come into view, the slider
 reveal and full personalized video play in each, "Show all" adds the remaining cards, and the feature chips match
 what the video shows.

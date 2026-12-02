@@ -4,6 +4,7 @@
     "business": "Morning Ritual Café",
     "headline": "Slow mornings, served",
     "demoClip": "Mediterranean Coffee Run",
+    "niche": "restaurants-food",
     "video": "/landing/personalized/morning-ritual-cafe.mp4",
     "poster": "/landing/personalized/morning-ritual-cafe.jpg",
     "features": [
@@ -26,6 +27,7 @@
     "business": "Dashside Delivery",
     "headline": "Comfort food, door to door",
     "demoClip": "Diner Breakfast Splash",
+    "niche": "restaurants-food",
     "video": "/landing/personalized/dashside-delivery.mp4",
     "poster": "/landing/personalized/dashside-delivery.jpg",
     "features": [
@@ -48,6 +50,7 @@
     "business": "Han River Kitchen",
     "headline": "Seoul street food, made fresh",
     "demoClip": "Wok Street Food Close-Up",
+    "niche": "restaurants-food",
     "video": "/landing/personalized/han-river-kitchen.mp4",
     "poster": "/landing/personalized/han-river-kitchen.jpg",
     "features": [
@@ -70,6 +73,7 @@
     "business": "Berry Bliss Smoothies",
     "headline": "Real fruit. Zero shortcuts.",
     "demoClip": "Strawberry Drink Transformation",
+    "niche": "restaurants-food",
     "video": "/landing/personalized/berry-bliss.mp4",
     "poster": "/landing/personalized/berry-bliss.jpg",
     "features": [
@@ -92,6 +96,7 @@
     "business": "Noir Atelier Parfums",
     "headline": "A scent that stays",
     "demoClip": "Golden Smoke Perfume Reveal",
+    "niche": "ecommerce",
     "video": "/landing/personalized/noir-atelier.mp4",
     "poster": "/landing/personalized/noir-atelier.jpg",
     "features": [
@@ -114,6 +119,7 @@
     "business": "Lumen Perfumery",
     "headline": "Find your signature",
     "demoClip": "Cathedral Dome Fashion Spin",
+    "niche": "ecommerce",
     "video": "/landing/personalized/lumen-perfumery.mp4",
     "poster": "/landing/personalized/lumen-perfumery.jpg",
     "features": [
@@ -136,6 +142,7 @@
     "business": "Clear Skin Clinic",
     "headline": "Skin you can trust",
     "demoClip": "Bathroom Mirror Routine",
+    "niche": "beauty",
     "video": "/landing/personalized/clear-skin-clinic.mp4",
     "poster": "/landing/personalized/clear-skin-clinic.jpg",
     "features": [
@@ -158,6 +165,7 @@
     "business": "Gloss & Glow Salon",
     "headline": "Colour that turns heads",
     "demoClip": "Window-Light Dressing Scene",
+    "niche": "beauty",
     "video": "/landing/personalized/gloss-and-glow.mp4",
     "poster": "/landing/personalized/gloss-and-glow.jpg",
     "features": [
@@ -180,6 +188,7 @@
     "business": "Maya Makeup Artistry",
     "headline": "Your boldest evening look",
     "demoClip": "Candlelit Gown Detail",
+    "niche": "beauty",
     "video": "/landing/personalized/maya-bridal-artistry.mp4",
     "poster": "/landing/personalized/maya-bridal-artistry.jpg",
     "features": [
@@ -202,6 +211,7 @@
     "business": "Rouge Boutique",
     "headline": "Dressed for the moment",
     "demoClip": "Boutique Try-On Haul",
+    "niche": "beauty",
     "video": "/landing/personalized/rouge-boutique.mp4",
     "poster": "/landing/personalized/rouge-boutique.jpg",
     "features": [
@@ -224,6 +234,7 @@
     "business": "Stillwater Yoga",
     "headline": "Breathe. Move. Reset.",
     "demoClip": "Morning Yoga Stretch",
+    "niche": "wellness-fitness",
     "video": "/landing/personalized/stillwater-yoga.mp4",
     "poster": "/landing/personalized/stillwater-yoga.jpg",
     "features": [
@@ -246,6 +257,7 @@
     "business": "Early Bird Coffee",
     "headline": "Your 7am, sorted",
     "demoClip": "Morning Rush Breakfast",
+    "niche": "restaurants-food",
     "video": "/landing/personalized/early-bird-coffee.mp4",
     "poster": "/landing/personalized/early-bird-coffee.jpg",
     "features": [
@@ -268,6 +280,7 @@
     "business": "Apex Motors",
     "headline": "Drive it home today",
     "demoClip": "Classic Coupe Sunset Drive",
+    "niche": "automotive",
     "video": "/landing/personalized/apex-motors.mp4",
     "poster": "/landing/personalized/apex-motors.jpg",
     "features": [
@@ -290,6 +303,7 @@
     "business": "Ironside Moto",
     "headline": "Built to ride",
     "demoClip": "Garage Race Car Reveal",
+    "niche": "automotive",
     "video": "/landing/personalized/ironside-moto.mp4",
     "poster": "/landing/personalized/ironside-moto.jpg",
     "features": [
@@ -312,6 +326,7 @@
     "business": "BrightSmile Dental",
     "headline": "Gentle care for the whole family",
     "demoClip": "Parisian Rooftop Smile",
+    "niche": "wellness-fitness",
     "video": "/landing/personalized/brightsmile-dental.mp4",
     "poster": "/landing/personalized/brightsmile-dental.jpg",
     "features": [
@@ -334,6 +349,7 @@
     "business": "The Lash Loft",
     "headline": "Wake up ready",
     "demoClip": "Gallery Wine Glamour",
+    "niche": "beauty",
     "video": "/landing/personalized/lash-loft.mp4",
     "poster": "/landing/personalized/lash-loft.jpg",
     "features": [
@@ -356,6 +372,7 @@
     "business": "Greenroot Garden Centre",
     "headline": "Grow something good",
     "demoClip": "Misty Cabin Landscape",
+    "niche": "general-business",
     "video": "/landing/personalized/greenroot-garden.mp4",
     "poster": "/landing/personalized/greenroot-garden.jpg",
     "features": [
@@ -378,6 +395,7 @@
     "business": "Wanderwell Travel",
     "headline": "Your next escape, planned",
     "demoClip": "Seaside Alley Travel Vlog",
+    "niche": "travel-hospitality",
     "video": "/landing/personalized/wanderwell-travel.mp4",
     "poster": "/landing/personalized/wanderwell-travel.jpg",
     "features": [
@@ -400,6 +418,7 @@
     "business": "Deep Blue Whale Tours",
     "headline": "Meet the giants",
     "demoClip": "Underwater Kelp Descent",
+    "niche": "travel-hospitality",
     "video": "/landing/personalized/deepblue-whale-tours.mp4",
     "poster": "/landing/personalized/deepblue-whale-tours.jpg",
     "features": [
@@ -422,6 +441,7 @@
     "business": "Trailhead Outfitters",
     "headline": "Gear up for the wild",
     "demoClip": "Glacier Ice Cave Expedition",
+    "niche": "sports-outdoors",
     "video": "/landing/personalized/trailhead-outfitters.mp4",
     "poster": "/landing/personalized/trailhead-outfitters.jpg",
     "features": [
@@ -444,6 +464,7 @@
     "business": "Baseline Tennis Club",
     "headline": "Play your best set",
     "demoClip": "Table Tennis Rally",
+    "niche": "sports-outdoors",
     "video": "/landing/personalized/baseline-tennis.mp4",
     "poster": "/landing/personalized/baseline-tennis.jpg",
     "features": [
@@ -466,6 +487,7 @@
     "business": "Southpaw Boxing Gym",
     "headline": "Train like a fighter",
     "demoClip": "Late-Night Gym Workout",
+    "niche": "wellness-fitness",
     "video": "/landing/personalized/southpaw-boxing.mp4",
     "poster": "/landing/personalized/southpaw-boxing.jpg",
     "features": [
@@ -488,6 +510,7 @@
     "business": "Sharp & Co. Barbers",
     "headline": "Fresh cuts, no wait",
     "demoClip": "Neon Garage Selfie",
+    "niche": "beauty",
     "video": "/landing/personalized/sharp-and-co-barbers.mp4",
     "poster": "/landing/personalized/sharp-and-co-barbers.jpg",
     "features": [
@@ -510,6 +533,7 @@
     "business": "Bloom Room Florist",
     "headline": "Flowers that say it best",
     "demoClip": "Window Curtain Morning",
+    "niche": "general-business",
     "video": "/landing/personalized/bloom-room-florist.mp4",
     "poster": "/landing/personalized/bloom-room-florist.jpg",
     "features": [
@@ -532,6 +556,7 @@
     "business": "Frame Forward Studio",
     "headline": "Videos that sell",
     "demoClip": "Fisheye Street Fashion Sit",
+    "niche": "entertainment-media",
     "video": "/landing/personalized/frame-forward-studio.mp4",
     "poster": "/landing/personalized/frame-forward-studio.jpg",
     "features": [
@@ -554,6 +579,7 @@
     "business": "Keystone Realty",
     "headline": "Find the one",
     "demoClip": "Minimal Oak Chair Film",
+    "niche": "real-estate",
     "video": "/landing/personalized/keystone-realty.mp4",
     "poster": "/landing/personalized/keystone-realty.jpg",
     "features": [
@@ -576,6 +602,7 @@
     "business": "Retouch Lab",
     "headline": "Every photo, flawless",
     "demoClip": "Light Stripe Portrait",
+    "niche": "technology",
     "video": "/landing/personalized/retouch-lab.mp4",
     "poster": "/landing/personalized/retouch-lab.jpg",
     "features": [
@@ -598,6 +625,7 @@
     "business": "Castline Talent",
     "headline": "Faces that fit your brand",
     "demoClip": "Roadster Streetwear Lookbook",
+    "niche": "finance",
     "video": "/landing/personalized/castline-talent.mp4",
     "poster": "/landing/personalized/castline-talent.jpg",
     "features": [
@@ -620,6 +648,7 @@
     "business": "PitchPerfect Video",
     "headline": "Your spokesperson, on demand",
     "demoClip": "News Desk Presenter",
+    "niche": "entertainment-media",
     "video": "/landing/personalized/pitchperfect-video.mp4",
     "poster": "/landing/personalized/pitchperfect-video.jpg",
     "features": [
@@ -642,6 +671,7 @@
     "business": "BrightPost Social",
     "headline": "Posts that get noticed",
     "demoClip": "Bedroom Hat Dance Selfie",
+    "niche": "finance",
     "video": "/landing/personalized/brightpost-social.mp4",
     "poster": "/landing/personalized/brightpost-social.jpg",
     "features": [
@@ -664,6 +694,7 @@
     "business": "Lagoon Kayak Tours",
     "headline": "Paddle the hidden coast",
     "demoClip": "Beach Wakeboard Ride",
+    "niche": "travel-hospitality",
     "video": "/landing/personalized/lagoon-kayak.mp4",
     "poster": "/landing/personalized/lagoon-kayak.jpg",
     "features": [
@@ -686,6 +717,7 @@
     "business": "Easel & Oak Art Studio",
     "headline": "Paint your first landscape",
     "demoClip": "Miniature Build Time-Lapse",
+    "niche": "education",
     "video": "/landing/personalized/easel-and-oak.mp4",
     "poster": "/landing/personalized/easel-and-oak.jpg",
     "features": [
@@ -708,6 +740,7 @@
     "business": "Driftwood Beach Bar",
     "headline": "Sunset in a glass",
     "demoClip": "Tropical Sunset Cocktail Vlog",
+    "niche": "restaurants-food",
     "video": "/landing/personalized/driftwood-beach-bar.mp4",
     "poster": "/landing/personalized/driftwood-beach-bar.jpg",
     "features": [
@@ -730,6 +763,7 @@
     "business": "Clearview Eyewear",
     "headline": "See the difference",
     "demoClip": "Luxury Sunglasses Review",
+    "niche": "ecommerce",
     "video": "/landing/personalized/clearview-eyewear.mp4",
     "poster": "/landing/personalized/clearview-eyewear.jpg",
     "features": [
@@ -752,6 +786,7 @@
     "business": "Stepline Dance",
     "headline": "Find your rhythm",
     "demoClip": "Mirror Studio Dance Practice",
+    "niche": "education",
     "video": "/landing/personalized/stepline-dance.mp4",
     "poster": "/landing/personalized/stepline-dance.jpg",
     "features": [
@@ -774,6 +809,7 @@
     "business": "Backbeat Music School",
     "headline": "Play like you mean it",
     "demoClip": "Overhead Drum Performance",
+    "niche": "education",
     "video": "/landing/personalized/backbeat-music.mp4",
     "poster": "/landing/personalized/backbeat-music.jpg",
     "features": [
@@ -796,6 +832,7 @@
     "business": "Stride Run Lab",
     "headline": "Run stronger, longer",
     "demoClip": "Treadmill Studio Run",
+    "niche": "wellness-fitness",
     "video": "/landing/personalized/stride-run-lab.mp4",
     "poster": "/landing/personalized/stride-run-lab.jpg",
     "features": [
@@ -818,6 +855,7 @@
     "business": "Zip Scooter Rentals",
     "headline": "See the city your way",
     "demoClip": "Street Scooter Morning",
+    "niche": "automotive",
     "video": "/landing/personalized/zip-scooter-rentals.mp4",
     "poster": "/landing/personalized/zip-scooter-rentals.jpg",
     "features": [
@@ -840,6 +878,7 @@
     "business": "Green Ritual Juice",
     "headline": "Cold-pressed daily",
     "demoClip": "Green Juice Wellness Spot",
+    "niche": "restaurants-food",
     "video": "/landing/personalized/green-ritual-juice.mp4",
     "poster": "/landing/personalized/green-ritual-juice.jpg",
     "features": [
@@ -862,6 +901,7 @@
     "business": "Simmer Cooking Club",
     "headline": "Cook it like a chef",
     "demoClip": "Stovetop Cooking Evening",
+    "niche": "restaurants-food",
     "video": "/landing/personalized/simmer-cooking.mp4",
     "poster": "/landing/personalized/simmer-cooking.jpg",
     "features": [
@@ -884,6 +924,7 @@
     "business": "Good Boy Training",
     "headline": "Happy dogs, calm homes",
     "demoClip": "Agility Course Bulldog",
+    "niche": "education",
     "video": "/landing/personalized/good-boy-training.mp4",
     "poster": "/landing/personalized/good-boy-training.jpg",
     "features": [
@@ -906,6 +947,7 @@
     "business": "Whiskers Pet Care",
     "headline": "Home while you roam",
     "demoClip": "Bedroom Cat Cuddle",
+    "niche": "general-business",
     "video": "/landing/personalized/whiskers-pet-care.mp4",
     "poster": "/landing/personalized/whiskers-pet-care.jpg",
     "features": [
@@ -928,6 +970,7 @@
     "business": "Stillpoint Retreat",
     "headline": "Breathe. Reset. Return.",
     "demoClip": "Waterfall Meditation",
+    "niche": "wellness-fitness",
     "video": "/landing/personalized/stillpoint-retreat.mp4",
     "poster": "/landing/personalized/stillpoint-retreat.jpg",
     "features": [
@@ -950,6 +993,7 @@
     "business": "Blue Heron Charters",
     "headline": "Your best catch yet",
     "demoClip": "Lake Fisherman Close-Up",
+    "niche": "sports-outdoors",
     "video": "/landing/personalized/blue-heron-charters.mp4",
     "poster": "/landing/personalized/blue-heron-charters.jpg",
     "features": [
@@ -972,6 +1016,7 @@
     "business": "Dog-Eared Books",
     "headline": "Your next favourite read",
     "demoClip": "Quiet Reading Afternoon",
+    "niche": "general-business",
     "video": "/landing/personalized/dog-eared-books.mp4",
     "poster": "/landing/personalized/dog-eared-books.jpg",
     "features": [
@@ -994,6 +1039,7 @@
     "business": "Night Bites Tours",
     "headline": "Taste the night market",
     "demoClip": "Night Market Walk",
+    "niche": "travel-hospitality",
     "video": "/landing/personalized/night-bites-tours.mp4",
     "poster": "/landing/personalized/night-bites-tours.jpg",
     "features": [
@@ -1016,6 +1062,7 @@
     "business": "Kickoff Academy",
     "headline": "Train like the pros",
     "demoClip": "Rainy Stadium Kickoff Film",
+    "niche": "sports-outdoors",
     "video": "/landing/personalized/kickoff-academy.mp4",
     "poster": "/landing/personalized/kickoff-academy.jpg",
     "features": [
@@ -1038,6 +1085,7 @@
     "business": "Amplify Live",
     "headline": "Your night, amplified",
     "demoClip": "Live Stage Pop Performance",
+    "niche": "entertainment-media",
     "video": "/landing/personalized/amplify-live.mp4",
     "poster": "/landing/personalized/amplify-live.jpg",
     "features": [
@@ -1060,6 +1108,7 @@
     "business": "Orbit Observatory",
     "headline": "Look up tonight",
     "demoClip": "Planetarium Moon Rising",
+    "niche": "general-business",
     "video": "/landing/personalized/orbit-observatory.mp4",
     "poster": "/landing/personalized/orbit-observatory.jpg",
     "features": [
@@ -1082,6 +1131,7 @@
     "business": "Golden Hour Photo",
     "headline": "Love, in the best light",
     "demoClip": "Cobblestone Couple Stroll",
+    "niche": "entertainment-media",
     "video": "/landing/personalized/golden-hour-photo.mp4",
     "poster": "/landing/personalized/golden-hour-photo.jpg",
     "features": [

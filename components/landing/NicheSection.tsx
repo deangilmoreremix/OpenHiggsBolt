@@ -1,5 +1,6 @@
 'use client';
 import DemoCarousel from './DemoCarousel';
+import PersonalizedForNiche from './PersonalizedForNiche';
 import Reveal from './Reveal';
 import { getDemosForNiche } from '@/data/nicheDemos';
 import { type NicheConfig } from '@/data/nicheContent';
@@ -13,9 +14,10 @@ type NicheSectionProps = {
 };
 
 /**
- * One industry: heading and copy, then every demo for that industry on a
- * swipeable carousel row ("View all" opens the grid). Personalization is
- * attached to each demo card.
+ * One industry: heading and copy, the industry's personalized before/after
+ * reels (when it has any), then every demo for that industry on a swipeable
+ * carousel row ("View all" opens the grid). Personalization is attached to
+ * each demo card.
  */
 export default function NicheSection({ niche, demos, withAnchor = true }: NicheSectionProps) {
   const activeDemos = demos ?? getDemosForNiche(niche.id);
@@ -34,6 +36,8 @@ export default function NicheSection({ niche, demos, withAnchor = true }: NicheS
             <p className="mt-5 text-lg leading-8 text-white/60">{niche.subtext}</p>
           </Reveal>
         </div>
+
+        <PersonalizedForNiche nicheId={niche.id} label={niche.label} />
 
         <Reveal delay={160} className="mt-10">
           <DemoCarousel demos={activeDemos} label={`${niche.label} demos`} />
