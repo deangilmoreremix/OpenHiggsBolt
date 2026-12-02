@@ -116,58 +116,69 @@ export async function ensureUserAndWorkspace(): Promise<{
 
   const baseName = firstName ? `${firstName}'s workspace` : 'My workspace';
   const baseSlug = slugify(baseName);
-  let slug = baseSlug;
-  let attempt = 0;
-  while (attempt < 10) {
-    const { data: existing } = await supabase
-      .from('workspaces')
-      .select('id')
-      .eq('slug', slug)
-      .maybeSingle();
-    if (!existing) break;
-    attempt += 1;
-    slug = `${baseSlug}-${attempt}`;
-  }
+  let slugRaces = 0;
 
-  // workspaces.id, workspaces.tenant_id and workspace_members.id are required and have no database default, so they
-  // are supplied here. A workspace is its own tenant, so it gets a fresh tenant id.
-  const { data: workspace, error: wsError } = await supabase
-    .from('workspaces')
-    .insert({ id: `ws_${randomUUID()}`, tenant_id: randomUUID(), name: baseName, slug, owner_id: user.id, plan: 'free' })
-    .select()
-    .single();
-
-  if (wsError) {
-    // Another request provisioned this user's workspace between our check and the insert (same slug): use theirs.
-    if (wsError.code === UNIQUE_VIOLATION) {
-      const { data: raced } = await supabase
-        .from('workspace_members')
-        .select('workspace:workspaces(*)')
-        .eq('user_id', user.id)
-        .limit(1)
-        .maybeSingle();
-      const rw = raced?.workspace;
-      if (rw) return { user, workspace: (Array.isArray(rw) ? rw[0] : rw) as unknown as Workspace };
-    }
-    throw wsError;
-  }
-
-  const { error: memError } = await supabase
-    .from('workspace_members')
-    .insert({
+  // Make sure the owner is a member of `workspaceId`. A parallel request may have added them already.
+  const ensureOwnerMembership = async (workspaceId: string) => {
+    const { error } = await supabase.from('workspace_members').insert({
       id: `wm_${randomUUID()}`,
-      workspace_id: workspace.id,
+      workspace_id: workspaceId,
       user_id: user.id,
       role: 'owner',
     });
+    if (error && error.code !== UNIQUE_VIOLATION) throw error;
+  };
 
-  if (memError) {
-    // Do not leave a workspace nobody belongs to: the next attempt would create a second one.
-    await supabase.from('workspaces').delete().eq('id', workspace.id);
-    throw memError;
+  // Slugs are unique across all users, and two requests can be provisioning at once, so the slug is the
+  // arbiter: whoever inserts it first owns it. If the slug is already ours (a parallel request for this same
+  // user, or a workspace left without a membership by an earlier crash) we adopt that workspace instead of
+  // creating a second one; if it belongs to someone else we move on to the next suffix.
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const slug = attempt === 0 ? baseSlug : `${baseSlug}-${attempt}`;
+
+    const { data: existing, error: lookupError } = await supabase
+      .from('workspaces')
+      .select()
+      .eq('slug', slug)
+      .maybeSingle();
+    if (lookupError) throw lookupError;
+
+    if (existing) {
+      if (existing.owner_id !== user.id) continue;
+      await ensureOwnerMembership(existing.id);
+      return { user, workspace: existing as Workspace };
+    }
+
+    // workspaces.id, workspaces.tenant_id and workspace_members.id are required and have no database default, so
+    // they are supplied here. A workspace is its own tenant, so it gets a fresh tenant id.
+    const { data: workspace, error: wsError } = await supabase
+      .from('workspaces')
+      .insert({ id: `ws_${randomUUID()}`, tenant_id: randomUUID(), name: baseName, slug, owner_id: user.id, plan: 'free' })
+      .select()
+      .single();
+
+    if (wsError) {
+      // Someone took this slug between our lookup and the insert: look at the same slug again (now it exists).
+      if (wsError.code === UNIQUE_VIOLATION) {
+        attempt -= 1;
+        slugRaces += 1;
+        if (slugRaces > 12) throw wsError;
+        continue;
+      }
+      throw wsError;
+    }
+
+    try {
+      await ensureOwnerMembership(workspace.id);
+    } catch (memError) {
+      // Do not leave a workspace nobody belongs to (we created it, so it is ours to remove).
+      await supabase.from('workspaces').delete().eq('id', workspace.id);
+      throw memError;
+    }
+    return { user, workspace: workspace as Workspace };
   }
 
-  return { user, workspace: workspace as Workspace };
+  throw new Error('Could not find a free workspace slug');
 }
 
 export async function getCurrentWorkspace(): Promise<Workspace | null> {

@@ -11,6 +11,8 @@ const REQUIRED: Record<string, string[]> = {
   workspace_members: ['id', 'workspace_id', 'user_id', 'role'],
 }
 const UNIQUE: Record<string, string[]> = { app_users: ['id', 'clerk_user_id'], workspaces: ['id', 'slug'], workspace_members: ['id'] }
+// composite unique indexes, e.g. workspace_members_unique (workspace_id, user_id)
+const UNIQUE_TOGETHER: Record<string, string[][]> = { workspace_members: [['workspace_id', 'user_id']] }
 
 let tables: Record<string, any[]>
 const dbError = (message: string, code = '23502') => ({ message, code })
@@ -34,6 +36,7 @@ function makeFake() {
           const row = { ...payload }
           for (const c of REQUIRED[table] || []) if (row[c] == null) return { data: null, error: dbError(`null value in column "${c}" of relation "${table}" violates not-null constraint`) }
           for (const c of UNIQUE[table] || []) if (tables[table].some((r) => r[c] === row[c])) return { data: null, error: dbError(`duplicate key value violates unique constraint on ${c}`, '23505') }
+          for (const cols of UNIQUE_TOGETHER[table] || []) if (tables[table].some((r) => cols.every((c) => r[c] === row[c]))) return { data: null, error: dbError(`duplicate key value violates unique constraint on (${cols.join(',')})`, '23505') }
           tables[table].push(row)
           return { data: [row], error: null }
         }
@@ -60,14 +63,16 @@ function makeFake() {
   }
 }
 
-const clerkUser = { id: 'user_abc', emailAddresses: [{ emailAddress: 'a@example.com' }], firstName: 'Ann', lastName: 'Lee', imageUrl: null as string | null }
+let clerkUser: any = { id: 'user_abc', emailAddresses: [{ emailAddress: 'a@example.com' }], firstName: 'Ann', lastName: 'Lee', imageUrl: null as string | null }
 vi.mock('@clerk/nextjs/server', () => ({ currentUser: async () => clerkUser }))
+const ANN = { id: 'user_abc', emailAddresses: [{ emailAddress: 'a@example.com' }], firstName: 'Ann', lastName: 'Lee', imageUrl: null as string | null }
+const ANN2 = { id: 'user_def', emailAddresses: [{ emailAddress: 'b@example.com' }], firstName: 'Ann', lastName: 'Fox', imageUrl: null as string | null }
 vi.mock('@/src/lib/supabaseServer', () => ({ getSupabaseAdmin: () => makeFake() }))
 vi.mock('../src/lib/supabaseServer', () => ({ getSupabaseAdmin: () => makeFake() }))
 
 import { ensureUserAndWorkspace, getCurrentWorkspace, syncUserFromClerk } from '../src/lib/tenantSync'
 
-beforeEach(() => { tables = { app_users: [], workspaces: [], workspace_members: [] } })
+beforeEach(() => { tables = { app_users: [], workspaces: [], workspace_members: [] }; clerkUser = ANN })
 
 describe('syncUserFromClerk', () => {
   it('creates the user with id = Clerk user id (the convention the other routes use)', async () => {
@@ -108,7 +113,7 @@ describe('ensureUserAndWorkspace', () => {
   })
 
   it('picks the next free slug when the name is taken', async () => {
-    tables.workspaces.push({ id: 'ws_other', name: 'x', slug: 'ann-s-workspace', tenant_id: 't' })
+    tables.workspaces.push({ id: 'ws_other', name: 'x', slug: 'ann-s-workspace', owner_id: 'someone_else', tenant_id: 't' })
     const { workspace } = await ensureUserAndWorkspace()
     expect(workspace.slug).toBe('ann-s-workspace-1')
   })
@@ -116,9 +121,42 @@ describe('ensureUserAndWorkspace', () => {
   it('does not leave an orphan workspace behind if the membership cannot be created', async () => {
     const real = REQUIRED.workspace_members
     REQUIRED.workspace_members = [...real, 'never_set']
-    await expect(ensureUserAndWorkspace()).rejects.toBeTruthy()
-    REQUIRED.workspace_members = real
+    try {
+      await expect(ensureUserAndWorkspace()).rejects.toBeTruthy()
+    } finally {
+      REQUIRED.workspace_members = real
+    }
     expect(tables.workspaces).toHaveLength(0)
+  })
+
+  it('overlapping first sign-ins of the same user create exactly one workspace and one membership', async () => {
+    const [a, b, c] = await Promise.all([ensureUserAndWorkspace(), ensureUserAndWorkspace(), ensureUserAndWorkspace()])
+    expect(tables.workspaces).toHaveLength(1)
+    expect(tables.workspace_members).toHaveLength(1)
+    expect(new Set([a.workspace.id, b.workspace.id, c.workspace.id]).size).toBe(1)
+  })
+
+  it('two different users with the same first name each get their own workspace and slug', async () => {
+    clerkUser = ANN
+    const p1 = ensureUserAndWorkspace()
+    clerkUser = ANN2
+    const p2 = ensureUserAndWorkspace()
+    const [a, b] = await Promise.all([p1, p2])
+    expect(a.workspace.id).not.toBe(b.workspace.id)
+    expect(new Set([a.workspace.slug, b.workspace.slug]).size).toBe(2)
+    expect(tables.workspaces).toHaveLength(2)
+    expect(tables.workspace_members).toHaveLength(2)
+    expect(tables.workspace_members.find((m) => m.user_id === 'user_abc')!.workspace_id).toBe(a.workspace.id)
+    expect(tables.workspace_members.find((m) => m.user_id === 'user_def')!.workspace_id).toBe(b.workspace.id)
+  })
+
+  it('adopts a workspace this user owns that has no membership yet (parallel request or earlier crash)', async () => {
+    tables.workspaces.push({ id: 'ws_mine', name: "Ann's workspace", slug: 'ann-s-workspace', owner_id: 'user_abc', tenant_id: 't', plan: 'free' })
+    const { workspace } = await ensureUserAndWorkspace()
+    expect(workspace.id).toBe('ws_mine')
+    expect(tables.workspaces).toHaveLength(1)
+    expect(tables.workspace_members).toHaveLength(1)
+    expect(tables.workspace_members[0]).toMatchObject({ workspace_id: 'ws_mine', user_id: 'user_abc', role: 'owner' })
   })
 
   it('getCurrentWorkspace finds the workspace afterwards', async () => {
