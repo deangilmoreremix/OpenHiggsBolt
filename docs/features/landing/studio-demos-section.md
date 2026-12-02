@@ -7,6 +7,7 @@ pr: deangilmoreremix/OpenHiggsBolt#268
 route: / (landing page, "Demos" in the top nav, section #studio-demos)
 code:
   - components/landing/StudioDemosSection.tsx
+  - components/landing/InteractiveStudioSection.tsx
   - components/landing/LandingPage.js
   - components/landing/landingData.js
   - components/landing/__tests__/StudioDemosSection.test.tsx
@@ -21,6 +22,8 @@ code:
 
 ## What it does
 A section on the landing page that opens with a Full tour (one video of about 2.5 minutes with a highlight of every studio, split into four chapters), then offers a short screen-recorded walkthrough for each studio, plus a plain-language explanation of what the studio does and the three steps you take in it. Chapter buttons next to the tour jump straight to a category. Below it, visitors filter by category (Create, Edit & transform, Automate, Grow & publish), pick any studio from the grid to load its video, and open that studio from a button next to the video.
+
+The "One Creative Platform. Every AI Workflow." section above it (`InteractiveStudioSection`) also plays the same Full tour video (`STUDIO_TOUR`) in its framed player, replacing the earlier AI-generated ice-gunslinger clip.
 
 ## Where in the app
 Landing page `/`, between the studio showcase and the live studio. The top nav has a "Demos" link that scrolls to it.
