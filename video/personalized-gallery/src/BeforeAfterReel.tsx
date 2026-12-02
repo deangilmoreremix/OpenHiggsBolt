@@ -10,10 +10,9 @@ import { PersonalizationComposition } from '@/shared/personalization/preview/Per
 import { sceneLengths, totalDurationInFrames } from '@/shared/personalization/preview/presets';
 import type { PreviewInputProps } from '@/shared/personalization/preview/types';
 import { silent } from './buildInput';
+import { useInjectedMasks } from './useInjectedMasks';
 import { EASE, SpeedBlur, mix, ramp, softShadow, velocity } from './lib/Polish';
 
-const W = 1920;
-const H = 1080;
 const SANS = 'Inter, "Helvetica Neue", Arial, sans-serif';
 
 // part A timeline — card values up to SCRUB, then the reveal completes
@@ -41,12 +40,12 @@ const posAt = (f: number): number => {
 // Part B starts XFADE frames before part A ends, so the reel ends exactly when the personalized video does.
 export const reelDuration = (p: PreviewInputProps) => SLIDER_FRAMES - XFADE + Math.max(1, totalDurationInFrames(p.settings));
 
-const Tag: React.FC<{ label: string; x: number; after?: boolean; align?: 'left' | 'right' }> = ({ label, x, after, align = 'left' }) => (
+const Tag: React.FC<{ label: string; x: number; top: number; after?: boolean; align?: 'left' | 'right' }> = ({ label, x, top, after, align = 'left' }) => (
   <div
     style={{
       position: 'absolute',
       [align]: x,
-      top: 40,
+      top,
       height: 60,
       padding: '0 26px 0 20px',
       display: 'flex',
@@ -77,9 +76,11 @@ const MUSIC_VOLUME = 0.3;
 const MUSIC_FADE_IN = 18;
 const MUSIC_FADE_OUT = 36;
 
-export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string; businessName: string; music: string; compareFrom?: number }> = ({ input, video, businessName, music, compareFrom = 0 }) => {
+export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string; businessName: string; music: string; masks?: string | null; compareFrom?: number }> = ({ input, video, businessName, music, masks = null, compareFrom = 0 }) => {
   const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
+  useInjectedMasks(input.settings.cutout?.enabled ? input.videoUrl : null, masks);
+  const { durationInFrames, width: W, height: H } = useVideoConfig();
+  const narrow = W < 1500; // 9:16, 1:1 and 4:5: the two tags stack instead of sitting side by side
   const musicVolume = (f: number) =>
     MUSIC_VOLUME * Math.min(1, f / MUSIC_FADE_IN) * Math.min(1, Math.max(0, (durationInFrames - f) / MUSIC_FADE_OUT));
   // Part A compares the same moment of the footage on both sides, starting just after the brand transition.
@@ -103,13 +104,13 @@ export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string
       {/* part A: original vs personalized, same footage */}
       {frame < SLIDER_FRAMES && (
         <AbsoluteFill style={{ opacity: partA }}>
-          <OffthreadVideo src={staticFile(`sources/${video}.mp4`)} startFrom={compareFrom} muted style={{ width: W, height: H }} />
-          <Tag label="Original demo" x={40} align="right" />
+          <OffthreadVideo src={staticFile(`sources/${video}.mp4`)} startFrom={compareFrom} muted style={{ width: W, height: H, objectFit: 'cover' }} />
+          <Tag label={narrow ? 'Original' : 'Original demo'} x={narrow ? 24 : 40} align="right" top={narrow ? 116 : 40} />
           <AbsoluteFill style={{ clipPath: `inset(0 ${Math.max(0, W - x)}px 0 0)` }}>
             <Sequence from={-intro}>
               <Personalized p={input} sound={false} />
             </Sequence>
-            <Tag label={`Personalized for ${businessName}`} x={290} after />
+            <Tag label={`Personalized for ${businessName}`} x={narrow ? 40 : 290} after top={40} />
           </AbsoluteFill>
           <div style={{ position: 'absolute', left: x - 28, top: 0, width: 28, height: H, background: 'linear-gradient(90deg, rgba(8,8,12,0), rgba(8,8,12,0.16))' }} />
           <AbsoluteFill style={{ opacity: 1 - handleOut }}>

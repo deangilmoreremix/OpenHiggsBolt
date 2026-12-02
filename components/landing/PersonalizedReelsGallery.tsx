@@ -4,17 +4,28 @@ import LazyVideo from './LazyVideo';
 import reels from '@/data/personalizedReels.json';
 
 type Reel = (typeof reels)[number];
+type Shape = '16x9' | '9x16' | '1x1' | '4x5';
+
+const SHAPE_LABEL: Record<Shape, string> = { '16x9': '16:9 · YouTube', '9x16': '9:16 · Reels & TikTok', '1x1': '1:1 · Feed post', '4x5': '4:5 · Feed portrait' };
+const SHAPE_ASPECT: Record<Shape, string> = { '16x9': 'aspect-video', '9x16': 'aspect-[9/16]', '1x1': 'aspect-square', '4x5': 'aspect-[4/5]' };
+// Only the shapes every reel has, so switching never leaves a card on a different shape
+// (a data file from before shapes existed has no `shapes`: it only has 16:9)
+const shapesOf = (r: Reel): string[] => ((r as { shapes?: string[] }).shapes ?? ['16x9']);
+const SHAPES = (['16x9', '9x16', '1x1', '4x5'] as Shape[]).filter((sh) => reels.every((r) => shapesOf(r).includes(sh)));
+const mediaPath = (reel: Reel, shape: Shape, ext: 'mp4' | 'jpg') =>
+  shape === '16x9' ? (ext === 'mp4' ? reel.video : reel.poster) : `/landing/personalized/${shape}/${reel.id}.${ext}`;
 
 const INITIAL = 9;
 
-function ReelCard({ reel }: { reel: Reel }) {
+function ReelCard({ reel, shape }: { reel: Reel; shape: Shape }) {
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
       <LazyVideo
-        src={reel.video}
-        poster={reel.poster}
+        key={shape}
+        src={mediaPath(reel, shape, 'mp4')}
+        poster={mediaPath(reel, shape, 'jpg')}
         label={`Demo clip "${reel.demoClip}", then the same clip personalized for ${reel.business}`}
-        className="aspect-video w-full"
+        className={`${SHAPE_ASPECT[shape]} w-full`}
         hoverPlay
         toggleOnClick
         keyboardToggle
@@ -45,6 +56,8 @@ function ReelCard({ reel }: { reel: Reel }) {
  */
 export default function PersonalizedReelsGallery() {
   const [showAll, setShowAll] = useState(false);
+  const [shape, setShape] = useState<Shape>('16x9');
+  const tall = shape === '9x16' || shape === '4x5';
   const shown = showAll ? reels : reels.slice(0, INITIAL);
   return (
     <section id="personalized-for-every-business" className="border-y border-white/10 bg-[#030303] py-24">
@@ -63,9 +76,27 @@ export default function PersonalizedReelsGallery() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {SHAPES.length > 1 && (
+          <div className="mt-10 flex flex-wrap justify-center gap-2" role="group" aria-label="Video shape">
+            {SHAPES.map((sh) => (
+              <button
+                key={sh}
+                type="button"
+                aria-pressed={shape === sh}
+                onClick={() => setShape(sh)}
+                className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
+                  shape === sh ? 'border-cyan-300 bg-cyan-300/15 text-white' : 'border-white/15 bg-white/[0.04] text-white/70 hover:bg-white/[0.08]'
+                }`}
+              >
+                {SHAPE_LABEL[sh]}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className={`mt-8 grid gap-6 ${tall ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
           {shown.map((reel) => (
-            <ReelCard key={reel.id} reel={reel} />
+            <ReelCard key={reel.id} reel={reel} shape={shape} />
           ))}
         </div>
 

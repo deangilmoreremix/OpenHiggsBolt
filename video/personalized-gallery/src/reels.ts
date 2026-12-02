@@ -5,6 +5,7 @@
 import type { PreviewLayoutId } from '@/shared/personalization/preview/types';
 import type { ImagePresetId } from '@/shared/personalization/preview/imagePresets';
 import businesses from './businesses.json';
+import cutouts from './cutouts.json';
 import type { ReelSpec } from './buildInput';
 
 type Business = (typeof businesses)[number];
@@ -70,6 +71,13 @@ assign('another-august', ['retouch-lab', 'keystone-realty', 'brightpost-social']
 assign('jrpg-piano', ['brightsmile-dental', 'apex-motors', 'ironside-moto']);
 assign('cyberpunk-moonlight-sonata', ['noir-atelier', 'lumen-perfumery', 'baseline-tennis', 'southpaw-boxing', 'frame-forward-studio', 'pitchperfect-video']);
 
+// Industry examples
+assign('another-august', ['northfield-math', 'brightpath-advisors', 'harbor-and-main', 'tabletry']);
+assign('etirwer', ['flour-and-hearth', 'thrilltrail-park']);
+assign('a-small-fire-will-do-calming-loop', ['skyline-stays', 'summit-air', 'cliffside-estates']);
+assign('coffee-house-bump', ['lumi-lash-bar', 'lantern-pictures']);
+assign('cyberpunk-moonlight-sonata', ['nightrun-garage', 'ringside-fitness']);
+
 const LOOKS = ['warm', 'cinematic', 'vivid', 'cool', 'vintage', 'bw'];
 
 const CAPTIONS = [
@@ -86,6 +94,18 @@ const HEADLINE_LIMIT: Record<string, number> = {
 };
 // scramble-text is left out: it doesn't resolve within the headline window.
 const SKIP = new Set(['scramble-text']);
+// Designs that break in a narrow frame (9:16, 1:1, 4:5), found with DesignSheet-<shape>: text-mask-reveal stacks wrapped words on
+// top of each other, gradient-text-sweep and the big-type scenes are cut off at the sides, the neon sign runs off the bottom. Narrow
+// reels swap them for a design that lays out well in every shape; the 16:9 reels keep them.
+const NARROW_FALLBACK: Record<string, string> = {
+  'text-mask-reveal': 'animated-headline',
+  'gradient-text-sweep': 'animated-headline',
+  'scene-gradient-text-sweep': 'scene-rve-cinematic-title',
+  'scene-kinetic-word-stack': 'scene-rve-cinematic-title',
+  'scene-neon-sign': 'scene-rve-cinematic-title',
+  'scene-shatter-reveal': 'scene-rve-cinematic-title',
+};
+export const forShape = (id: string, narrow: boolean): string => (narrow ? NARROW_FALLBACK[id] ?? id : id);
 const fits = (id: string, b: Business) =>
   !SKIP.has(id) && (!NAME_LIMIT[id] || b.name.length <= NAME_LIMIT[id]) && (!HEADLINE_LIMIT[id] || b.headline.length <= HEADLINE_LIMIT[id]);
 const pick = (list: string[], i: number, b: Business) => {
@@ -110,6 +130,7 @@ export function reelSpecs(): (ReelSpec & { clip: string })[] {
     video: b.video,
     layout: b.layout as PreviewLayoutId,
     outro: i % 4 === 3 ? OUTRO_SCENES[(i - 3) / 4 % OUTRO_SCENES.length] : null,
+    cutout: Object.prototype.hasOwnProperty.call(cutouts, b.id),
     music: MUSIC_BY_ID[b.id] ?? (() => { throw new Error(`no music assigned to ${b.id}`); })(),
     imagePreset: IMAGE_PRESETS[i % IMAGE_PRESETS.length],
     intro: i % 2 === 0 ? pick(TITLE_SCENES, i / 2, b) : pick(PHOTO_SCENES, (i - 1) / 2, b),
