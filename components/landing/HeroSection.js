@@ -6,6 +6,7 @@ import Link from 'next/link';
 import AnimatedHeadline from './AnimatedHeadline';
 import AnimatedLine from './AnimatedLine';
 import Magnetic from './fx/Magnetic';
+import LazyVideo from './LazyVideo';
 import DesktopOnly3D from './fx/DesktopOnly3D';
 import { gsap, SplitText, MOTION_OK, DESKTOP_MOTION } from './fx/gsap';
 import {
@@ -192,6 +193,20 @@ export default function HeroSection() {
           <p className="mt-2 text-white/60">
             Turn what&apos;s already getting attention into branded campaigns built around the actual business you&apos;re promoting.
           </p>
+          <figure className="mt-5">
+            <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+              {/* LazyVideo attaches the source only when in view, and never for reduced-motion visitors (poster only). */}
+              <LazyVideo
+                src="/landing/before-after-personalize.mp4"
+                poster="/landing/before-after-personalize-poster.jpg"
+                label="A slider compares a generic viral coffee ad with the same ad personalized with a coffee shop's logo, colours, offer and location"
+                className="aspect-video w-full"
+              />
+            </div>
+            <figcaption className="mt-2 text-xs text-white/40">
+              Example: a viral ad template personalized for a sample coffee shop.
+            </figcaption>
+          </figure>
           <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Magnetic className="w-full sm:w-auto">
               <Link
