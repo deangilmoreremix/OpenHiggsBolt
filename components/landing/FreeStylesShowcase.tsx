@@ -25,10 +25,10 @@ function LookCard({ look }: { look: Look }) {
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="text-base font-bold text-white">{look.name}</h3>
-          <span className="shrink-0 text-xs text-white/40">{look.groupLabel}</span>
+          <span className="shrink-0 text-xs text-white/65">{look.groupLabel}</span>
         </div>
-        {look.description ? <p className="mt-1 text-sm text-white/55">{look.description}</p> : null}
-        <p className="mt-3 text-xs text-white/40">
+        {look.description ? <p className="mt-1 text-sm text-white/75">{look.description}</p> : null}
+        <p className="mt-3 text-xs text-white/65">
           Best for {look.bestFor.toLowerCase()} · {look.font}
         </p>
       </div>
@@ -52,7 +52,7 @@ export default function FreeStylesShowcase() {
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Made free in your browser</p>
           <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">Endless ways to make one video yours.</h2>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/60">
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/70">
             Pick a layout, a photo style, a look, captions, scenes and animated designs in the Personalization modal. The video is
             rendered right in your browser, so there is no sign-up, no upload to a server and no render credits.
           </p>
@@ -62,15 +62,15 @@ export default function FreeStylesShowcase() {
           {counts.map((c) => (
             <li key={c.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
               <p className="text-4xl font-black text-white">{c.value}</p>
-              <p className="mt-1 text-sm font-bold text-white/80">{c.label}</p>
-              <p className="mt-1 text-xs leading-5 text-white/45">{c.note}</p>
+              <p className="mt-1 text-sm font-bold text-white/90">{c.label}</p>
+              <p className="mt-1 text-xs leading-5 text-white/65">{c.note}</p>
             </li>
           ))}
         </ul>
 
         <div className="mt-16">
           <h3 className="text-2xl font-black text-white">{looks.length} caption looks</h3>
-          <p className="mt-2 max-w-2xl text-sm text-white/55">
+          <p className="mt-2 max-w-2xl text-sm text-white/70">
             Each plays the same sentence over the same clip, so you can compare them. The &ldquo;Your brand&rdquo; looks use the
             business&apos;s own colours; here they show a sample brand.
           </p>

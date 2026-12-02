@@ -16,6 +16,7 @@ code:
   - video/personalized-gallery/scripts/build-caption-looks.ts
   - video/personalized-gallery/scripts/render-caption-looks.mjs
   - video/personalized-gallery/scripts/encode-caption-looks.sh
+  - video/personalized-gallery/scripts/pick-caption-posters.py
 ---
 
 ## What it does
@@ -34,7 +35,7 @@ Static files only: `public/landing/caption-looks/<id>.mp4` and `.jpg`, plus two 
   `src/data/freeStyleCounts.json`. It fails if any design is not browser-exportable, because then it would not be free.
 - `npm run caption-manifest` writes `src/data/captionLooks.json` from the app's caption presets.
 - `npm run render:captions` renders every look (the `caption-<id>` compositions, drawn by the app's own caption layer), then
-  `scripts/encode-caption-looks.sh` writes the web files. Re-run all of these when a design or caption look is added.
+  `scripts/encode-caption-looks.sh` writes the web files and rotates each clip to open on the frame where its caption is most visible, which is also its poster (`scripts/pick-caption-posters.py`, needs numpy and Pillow). Without this a paused card shows a first frame with no caption. Re-run all of these when a design or caption look is added.
 
 ## How to test
 `npx vitest run components/landing/__tests__/FreeStylesShowcase.test.tsx` (counts show, "show all" and group filter work, every
