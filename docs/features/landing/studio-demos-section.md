@@ -8,6 +8,7 @@ route: / (landing page, "Demos" in the top nav, section #studio-demos)
 code:
   - components/landing/StudioDemosSection.tsx
   - components/landing/InteractiveStudioSection.tsx
+  - components/landing/SmartVideoShowcase.tsx
   - components/landing/LandingPage.js
   - components/landing/landingData.js
   - components/landing/__tests__/StudioDemosSection.test.tsx
@@ -26,7 +27,7 @@ A section on the landing page that opens with a Full tour (one video of about 2.
 The "One Creative Platform. Every AI Workflow." section above it (`InteractiveStudioSection`) also plays the same Full tour video (`STUDIO_TOUR`) in its framed player, replacing the earlier AI-generated ice-gunslinger clip.
 
 ## Where in the app
-Landing page `/`, between the studio showcase and the live studio. The top nav has a "Demos" link that scrolls to it.
+Landing page `/`, directly under the "One Creative Platform" video (rendered by `SmartVideoShowcase`, right after `InteractiveStudioSection`). The top nav has a "Demos" link that scrolls to it.
 
 ## Depends on
 - Videos and posters in `public/demos/<id>.mp4` and `<id>.jpg` (720p H.264, produced from the promos in `video/studio-demos` by `node scripts/publish-demos.mjs`).
