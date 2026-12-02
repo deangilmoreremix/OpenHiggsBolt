@@ -18,6 +18,7 @@ code:
   - video/personalized-gallery/public/music/LICENSES.txt
   - video/personalized-gallery/src/voiceSeconds.json
   - components/landing/LazyVideo.tsx
+  - components/landing/__tests__/PersonalizedReelsGallery.test.tsx
   - video/personalized-gallery/src/captionTiming.ts
   - video/personalized-gallery/src/voiceWords.json
   - video/personalized-gallery/src/cutouts.json
@@ -78,6 +79,7 @@ encode with `scripts/encode-web.sh` (keeps the audio). Presenter clips also need
 Industry examples are 16:9 only: render them with `SHAPES=16x9`.
 
 ## How to test
+`npx vitest run components/landing/__tests__/PersonalizedReelsGallery.test.tsx` (nine cards at first, shape switching, the industry tab, and a video and poster on disk for every shape each reel lists). In the video folder: `npm run check-assets`, `npm run check-captions`.
 Open the landing page, scroll to "Personalized for every business": cards play as they come into view, the slider
 reveal and full personalized video play in each, "Show all" adds the remaining cards, and the feature chips match
 what the video shows.
