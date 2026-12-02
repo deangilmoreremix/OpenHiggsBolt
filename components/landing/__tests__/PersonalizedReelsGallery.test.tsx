@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
-// The smooth-scroll module (via fx/gsap) reads matchMedia when it loads; jsdom has none.
+// LazyVideo reads matchMedia (reduced motion); jsdom has none.
 vi.hoisted(() => {
   window.matchMedia = ((query: string) => ({
     matches: false,
@@ -20,7 +20,6 @@ vi.hoisted(() => {
 import PersonalizedReelsGallery, {
   PERSONALIZED_NICHES,
   reelsForNiche,
-  showPersonalizedNiche,
 } from '../PersonalizedReelsGallery';
 import PersonalizedForNiche from '../PersonalizedForNiche';
 import reels from '@/data/personalizedReels.json';
@@ -57,23 +56,19 @@ describe('PersonalizedReelsGallery', () => {
     fireEvent.click(screen.getByRole('button', { name: /^All/ }));
     expect(cards(container)).toHaveLength(9);
   });
-
-  it('opens filtered when an industry section asks for it', () => {
-    const { container } = render(<PersonalizedReelsGallery />);
-    const niche = PERSONALIZED_NICHES[1];
-    act(() => showPersonalizedNiche(niche.id));
-    expect(cards(container)).toHaveLength(reelsForNiche(niche.id).length);
-  });
 });
 
 describe('PersonalizedForNiche', () => {
   afterEach(cleanup);
 
-  it('shows up to three of the industry reels with a link to the rest', () => {
+  it('is its own section with only that industry\'s reels: three, then the rest on request', () => {
     const niche = PERSONALIZED_NICHES.find((n) => reelsForNiche(n.id).length > 3)!;
+    const total = reelsForNiche(niche.id).length;
     const { container } = render(<PersonalizedForNiche nicheId={niche.id} label={niche.label} />);
+    expect(container.querySelector(`section#personalized-${niche.id}`)).toBeTruthy();
     expect(cards(container)).toHaveLength(3);
-    expect(screen.getByRole('button', { name: new RegExp(`See all ${reelsForNiche(niche.id).length}`) })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: `Show ${total - 3} more ${niche.label} videos` }));
+    expect(cards(container)).toHaveLength(total);
   });
 
   it('renders nothing for an industry without reels', () => {

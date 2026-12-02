@@ -1,15 +1,12 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import LazyVideo from './LazyVideo';
-import { scrollToTarget, useLenis } from './fx/SmoothScroll';
 import reels from '@/data/personalizedReels.json';
 import { NICHE_CONTENT } from '@/data/nicheContent';
 
 export type PersonalizedReel = (typeof reels)[number];
 
 export const PERSONALIZED_GALLERY_ID = 'personalized-for-every-business';
-/** Window event an industry section sends to open the gallery filtered to its industry (detail: niche id). */
-export const PERSONALIZED_FILTER_EVENT = 'personalized-gallery:filter';
 
 const INITIAL = 9;
 /** Feature chips shown on a compact card before "+N more". */
@@ -19,10 +16,6 @@ const COMPACT_FEATURES = 4;
 export const PERSONALIZED_NICHES = NICHE_CONTENT.filter((n) => reels.some((r) => r.niche === n.id));
 
 export const reelsForNiche = (nicheId: string): PersonalizedReel[] => reels.filter((r) => r.niche === nicheId);
-
-export function showPersonalizedNiche(nicheId: string) {
-  window.dispatchEvent(new CustomEvent(PERSONALIZED_FILTER_EVENT, { detail: nicheId }));
-}
 
 export function ReelCard({ reel, compact = false }: { reel: PersonalizedReel; compact?: boolean }) {
   const features = compact ? reel.features.slice(0, COMPACT_FEATURES) : reel.features;
@@ -65,31 +58,18 @@ const chipClass = (active: boolean) =>
 /**
  * Before/after reels: each logo-free demo clip, then the same clip personalized for a sample business by the app's own
  * personalization renderer (rendered from video/personalized-gallery). Industry chips filter the reels; with "All" the
- * first cards show at once and the rest on request. Industry sections open it filtered through PERSONALIZED_FILTER_EVENT.
+ * first cards show at once and the rest on request. Each industry also gets its own before/after section
+ * (PersonalizedForNiche) next to its template demos.
  * Videos load only near the viewport and LazyVideo caps how many play together.
  */
 export default function PersonalizedReelsGallery() {
   const [niche, setNiche] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
-  const sectionRef = useRef<HTMLElement>(null);
-  const lenis = useLenis();
-
-  useEffect(() => {
-    const onFilter = (event: Event) => {
-      const id = (event as CustomEvent<string>).detail;
-      setNiche(PERSONALIZED_NICHES.some((n) => n.id === id) ? id : null);
-      // The page's smooth scroller (Lenis) owns scrolling; scrollToTarget falls back to native scrolling without it.
-      if (sectionRef.current) scrollToTarget(lenis, sectionRef.current);
-    };
-    window.addEventListener(PERSONALIZED_FILTER_EVENT, onFilter);
-    return () => window.removeEventListener(PERSONALIZED_FILTER_EVENT, onFilter);
-  }, [lenis]);
-
   const filtered = niche ? reelsForNiche(niche) : reels;
   const shown = niche || showAll ? filtered : filtered.slice(0, INITIAL);
 
   return (
-    <section ref={sectionRef} id={PERSONALIZED_GALLERY_ID} className="scroll-mt-24 border-y border-white/10 bg-[#030303] py-24">
+    <section id={PERSONALIZED_GALLERY_ID} className="scroll-mt-24 border-y border-white/10 bg-[#030303] py-24">
       <div className="mx-auto max-w-7xl px-6">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Personalized for every business</p>
