@@ -38,12 +38,15 @@ vi.mock('../fx/gsap', () => ({
   DESKTOP_MOTION: '(min-width: 1024px)',
 }));
 vi.mock('../LazyVideo', () => ({
-  default: ({ src, label }: { src: string; label: string }) => <div data-testid="clip" data-src={src} aria-label={label} />,
+  default: ({ src, label, range }: { src: string; label: string; range?: { start: number; end: number } }) => (
+    <div data-testid="clip" data-src={src} data-start={range?.start} data-end={range?.end} aria-label={label} />
+  ),
 }));
 
 import WorkflowStory from '../WorkflowStory';
 
 const clipSrcs = () => screen.getAllByTestId('clip').map((c) => c.getAttribute('data-src'));
+const clipStarts = () => screen.getAllByTestId('clip').map((c) => c.getAttribute('data-start'));
 
 afterEach(cleanup);
 
@@ -61,19 +64,22 @@ beforeEach(() => {
 });
 
 describe('WorkflowStory', () => {
-  it('renders the four steps with accessible names and starts on the Brief clip', () => {
+  it('renders the four steps with accessible names and starts on the Brief chapter of the Workflows clip', () => {
     render(<WorkflowStory />);
     ['Step 1: Brief', 'Step 2: Generate', 'Step 3: Refine', 'Step 4: Launch'].forEach((n) =>
       expect(screen.getByRole('button', { name: n })).toBeTruthy(),
     );
-    expect(clipSrcs()[0]).toBe('/demos/marketing.mp4');
+    expect(clipSrcs()[0]).toBe('/demos/workflows.mp4');
+    expect(clipStarts()[0]).toBe('14');
+    expect(screen.getByRole('link', { name: /Workflows studio/ }).getAttribute('href')).toBe('/studio/workflows');
   });
 
-  it('switches the clip when a step is clicked (not pinned)', async () => {
+  it('moves to that step\'s chapter of the same clip when a step is clicked (not pinned)', async () => {
     render(<WorkflowStory />);
     fireEvent.click(screen.getByRole('button', { name: 'Step 3: Refine' }));
     await screen.findAllByTestId('clip');
-    expect(clipSrcs()).toContain('/demos/edit.mp4');
+    expect(new Set(clipSrcs())).toEqual(new Set(['/demos/workflows.mp4']));
+    expect(clipStarts()).toContain('30.5');
     expect(screen.getByRole('button', { name: 'Step 3: Refine' }).getAttribute('aria-current')).toBe('step');
     expect(window.scrollTo).not.toHaveBeenCalled();
   });
@@ -90,7 +96,7 @@ describe('WorkflowStory', () => {
 
       await act(async () => gsapMock.onUpdate!({ progress: 0.6 }));
       expect(screen.getByRole('button', { name: 'Step 3: Refine' }).getAttribute('aria-current')).toBe('step');
-      expect(clipSrcs()).toContain('/demos/edit.mp4');
+      expect(clipStarts()[0]).toBe('30.5');
 
       await act(async () => gsapMock.onUpdate!({ progress: 1 }));
       expect(screen.getByRole('button', { name: 'Step 4: Launch' }).getAttribute('aria-current')).toBe('step');
