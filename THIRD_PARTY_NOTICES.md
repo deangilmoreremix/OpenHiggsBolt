@@ -30,3 +30,7 @@ used. These entries have not been checked against the vendors' own documentation
 written from vendor documentation instead.
 
 The ISC license requires this notice to be kept with copies of the covered material.
+
+## AgentSDR
+
+`apps/agentsdr/` contains AgentSDR from https://github.com/Kandid-ai/AgentSDR, licensed under the MIT License (copy in `apps/agentsdr/LICENSE`). See `apps/agentsdr/UPSTREAM.md`.
