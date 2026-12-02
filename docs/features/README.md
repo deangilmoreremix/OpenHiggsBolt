@@ -17,6 +17,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Landing workflow story | landing | live | /#workflow | 2026-12-02 | [page](landing/workflow-story.md) |
 | Personalized for every business (before/after reels) | landing | live | Landing page > "Personalized for every business" (below the trust strip) | 2026-11-30 | [page](landing/personalized-reels-gallery.md) |
 | Prompt model labels (View Prompt and demo pages) | landing | live | Landing page > any demo card > View Prompt > Model; /demo/[slug] > Model | 2026-11-17 | [page](landing/prompt-model-labels.md) |
+| UGC gallery (landing page) | landing | live | / (landing page, industry sections: "UGC & Creator Ads") | 2026-12-02 | [page](landing/ugc-gallery.md) |
 | Brand discovery from business websites (images, colours, page text) | personalization | live | Personalize a video > Step 1 Find your business > Find My Brand; Step 3 Personalize > Brand colors | 2026-11-04 | [page](personalization/brand-discovery-from-websites.md) |
 | Captions in the personalization editor (Caption Studio) | personalization | live | Personalize > Step 3 Personalize > Captions (optional); Personalize > Advanced Editing > Step 4 Preview and approve > Captions | 2026-11-23 | [page](personalization/captions-studio.md) |
 | Design fixes from the template sweep (KPI figures, light logos, sparse brands) | personalization | live | Personalize this demo > Step 4 > Designs | 2026-11-23 | [page](personalization/design-fixes-and-kpi-figures.md) |
