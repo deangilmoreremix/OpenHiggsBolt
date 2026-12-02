@@ -767,7 +767,13 @@ export default function AiInfluencerStudio({
                 <AssistStep
                   assetUrl={previewUrl}
                   assetType="image"
-                  onApply={() => {}}
+                  onApply={(result) => {
+                    // "Apply enhanced image": make it the current result and add it to the history.
+                    if (result?.kind !== 'image' || !result.url) return;
+                    setCurrentResult(result.url);
+                    setHistory((prev) => [{ url: result.url, prompt: prev[0]?.prompt ?? '', ts: Date.now() }, ...prev]);
+                    setSelectedHistoryIdx(0);
+                  }}
                   className="absolute bottom-3 right-36 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 backdrop-blur-sm border border-white/10 text-white text-[11px] font-semibold hover:bg-black/80 transition-all"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -904,7 +910,12 @@ export default function AiInfluencerStudio({
                   <AssistStep
                     assetUrl={item.url}
                     assetType="image"
-                    onApply={() => {}}
+                    onApply={(result) => {
+                      // "Apply enhanced image": add it to the history as a new result.
+                      if (result?.kind !== 'image' || !result.url) return;
+                      setHistory((prev) => [{ url: result.url, prompt: item.prompt ?? '', ts: Date.now() }, ...prev]);
+                      setSelectedHistoryIdx(0);
+                    }}
                     className="p-1.5 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 transition-all cursor-pointer"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

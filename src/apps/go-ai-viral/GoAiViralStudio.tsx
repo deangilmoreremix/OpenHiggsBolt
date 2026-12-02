@@ -998,6 +998,7 @@ export function ListRowThumbnail({ record }: { record: PromptRecord }) {
 }
 
 export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
+  const router = useRouter()
   void apiKey // Reserved for future generation features; feed browsing needs no key.
   // Data
   const [records, setRecords] = useState<PromptRecord[]>([])
@@ -1332,10 +1333,10 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
             Video Prompts
           </button>
           <button
-            onClick={() => setStudioMode('academy')}
+            // The Academy lives on its own page; this button opens it (the studio itself has no Academy view).
+            onClick={() => router.push('/academy')}
             className="relative px-3 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5"
-            style={tabStyle(studioMode === 'academy')}
-            aria-pressed={studioMode === 'academy'}
+            style={tabStyle(false)}
           >
             <BookOpen size={10} />
             Academy

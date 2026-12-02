@@ -80,7 +80,6 @@ import {
   promptControlClassName,
 } from "./prompt/PromptComposer.jsx";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
-import { AssistStep } from "../../../../components/AiAssistantProvider";
 import en from "../messages/en/videoStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
@@ -644,7 +643,6 @@ export default function VideoStudioParity({
                   <GenerationCopyButtons prompt={entry.prompt} onCopyError={onGenerationError} />
                   <button type="button" onClick={() => downloadFile(entry.url, `video-${entry.id || index}.mp4`)} className="rounded-full border border-white/10 bg-black/65 p-2 text-white hover:bg-[#22d3ee] hover:text-black">↓</button>
                   <PublishStep mediaUrl={entry.url} mediaType="video" title={entry.prompt?.substring(0, 50) || "Generated video"} className="flex items-center justify-center rounded-full border border-white/10 bg-black/65 p-2 text-white hover:bg-[#22d3ee] hover:text-black" />
-                  <AssistStep assetUrl={entry.url} assetType="video" onApply={() => {}} className="flex items-center justify-center rounded-full border border-white/10 bg-black/65 p-2 text-white hover:bg-[#22d3ee] hover:text-black" />
                   <button type="button" onClick={() => deleteEntry(entry, index)} className="rounded-full border border-red-500/20 bg-black/65 p-2 text-red-400 hover:bg-red-500 hover:text-white">×</button>
                 </div>
                 <MobileGenerationActions

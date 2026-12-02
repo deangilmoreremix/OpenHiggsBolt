@@ -36040,7 +36040,7 @@ export const audioModels = [
   },
   {
     "id": "suno-generate-mashup",
-    "name": "Suno Geneate Mashup",
+    "name": "Suno Generate Mashup",
     "endpoint": "suno-generate-mashup",
     "family": "suno",
     "description": "Create a mashup using 1-5 audio tracks.",

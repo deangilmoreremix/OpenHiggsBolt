@@ -1086,7 +1086,14 @@ export default function CinemaStudio({
                   <AssistStep
                     assetUrl={entry.url}
                     assetType="image"
-                    onApply={() => {}}
+                    onApply={(result) => {
+                      // "Apply enhanced image": show it as a new shot, with the same settings as the original.
+                      if (result?.kind !== 'image' || !result.url) return;
+                      if (historyItems == null) {
+                        setInternalHistory((prev) => [{ url: result.url, timestamp: Date.now(), settings: entry.settings }, ...prev].slice(0, 50));
+                      }
+                      setCanvasUrl(result.url);
+                    }}
                     className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-[#22d3ee] hover:text-black transition-all border border-white/10 flex items-center justify-center"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

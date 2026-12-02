@@ -1710,7 +1710,18 @@ export default function ImageStudio({
                   <AssistStep
                     assetUrl={entry.url}
                     assetType="image"
-                    onApply={() => {}}
+                    onApply={(result) => {
+                      // "Apply enhanced image": show it in the gallery as a new result, next to the original.
+                      if (result?.kind !== 'image' || !result.url) return;
+                      addToHistory({
+                        id: Math.random().toString(36).substring(7),
+                        url: result.url,
+                        prompt: entry.prompt,
+                        model: entry.model,
+                        aspect_ratio: entry.aspect_ratio,
+                        timestamp: new Date().toISOString(),
+                      });
+                    }}
                     className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

@@ -116,7 +116,6 @@ import { fillTemplate } from "../lib/promptRecipes";
 import registry from "../skills/registry.json";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
 import AssetLibraryButton from "./AssetLibraryButton.jsx";
-import { AssistStep } from "../../../../components/AiAssistantProvider";
 
 async function downloadFile(url, filename) {
   try {
@@ -2754,16 +2753,6 @@ export default function VideoStudio({
                       title={entry.prompt?.substring(0, 50) || 'Generated video'}
                       className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
                     />
-                    <AssistStep
-                      assetUrl={entry.url}
-                      assetType="video"
-                      onApply={() => {}}
-                      className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/>
-                      </svg>
-                    </AssistStep>
                     <button
                       type="button"
                       title={copy.gallery.delete}

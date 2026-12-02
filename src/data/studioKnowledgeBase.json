@@ -14,7 +14,7 @@
         "Swap Face upload for face-swap models",
         "Draw to Edit modal (Draw button) for sketching on an image and generating from it",
         "Gallery with Download, Delete, copy, publish and fullscreen preview",
-        "Per-image hover actions also include Copy prompt, Copy image, an AI Assistant button (sparkle icon), and Personalize (shown next to the reference thumbnails once a source image is uploaded)",
+        "Per-image hover actions also include Copy prompt, Copy image, an AI Assistant button (sparkle icon; its 'Apply enhanced image' adds the result to the gallery), and Personalize (shown next to the reference thumbnails once a source image is uploaded)",
         "Draw to Edit toolbar: Selection pointer, Draw pencil, Eraser, Rectangle, Arrow, Text and Insert overlay image tools with number/letter shortcuts (V/1, B/2, E/3, R/4, A/5, T/6, I/7), preset colors, a brush/font size control, Undo/Redo (Ctrl+Z, Ctrl+Y), Delete to remove the selected object and Clear drawings",
         "Recipes button opens the Skills hub; applying a recipe prefills the prompt, model, aspect ratio, resolution and reference images, and some recipes switch on a Grok Edit mode with request_id and mask URL (optional) boxes",
         "Library button in the prompt bar reuses images you uploaded or generated earlier in any studio, and the x on a reference thumbnail removes it",
@@ -191,7 +191,7 @@
         },
         {
           "feature": "Extra gallery buttons",
-          "explanation": "Hovering a tile also shows Copy prompt, Copy image, an AI Assistant button (sparkle icon) that opens the shared AI Assistant window for that image, and the publish button. When a source image is uploaded, a Personalize button appears next to the reference thumbnails. Its 'Apply enhanced image' button does not send anything back into this studio (nothing is applied), so use the result from the window itself.",
+          "explanation": "Hovering a tile also shows Copy prompt, Copy image, an AI Assistant button (sparkle icon) that opens the shared AI Assistant window for that image, and the publish button. When a source image is uploaded, a Personalize button appears next to the reference thumbnails. Its 'Apply enhanced image' button adds the enhanced picture to your gallery as a new result.",
           "whyToUse": "Reuse a prompt, copy the picture, post it or improve it without leaving the studio",
           "inputRequired": "A generated image",
           "restrictions": "Image copy needs HTTPS or localhost; hover buttons are in a menu on small screens"
@@ -501,7 +501,7 @@
         "Seedance video tools (Continue a Seedance 2.0 result, Remove watermark) and Veo video tools (Continue Veo 3.1, Create a 4K copy) inside the Model picker",
         "Extend button on Seedance 2.0 results in the gallery",
         "Gallery with hover actions (Download, Delete, copy, publish) and fullscreen preview",
-        "Gallery tiles play a muted preview while you hover, and also offer Copy prompt and an AI Assistant button (sparkle icon); Personalize appears next to the reference thumbnails once a source video is uploaded",
+        "Gallery tiles play a muted preview while you hover, and also offer Copy prompt; Personalize appears next to the reference thumbnails once a source video is uploaded",
         "Model-specific Settings fields where the model has them: Seed (-1 for random), Generate audio, Fixed camera, High bitrate, Extra speed, up to 3 LoRAs (MiniMax), Prompt reasoning, Avoid, Shots, Expand prompt and Character animation (Wan), Keep original audio and Character pose (Kling), Background music and Motion (Vidu), Style, Prompt enhancement and Multiple shots (PixVerse), Style (xAI) and Audio (Happy Horse)",
         "Speed (Standard speed or Fast), Veo Generation (Standard, Fast, Lite) and MiniMax Customization (Standard, LoRA, Spicy) choices, plus Extension duration for Extend video; short notes under the controls explain when the model overrides a choice, for example when the resolution follows the source video",
         "Library button in the prompt bar reuses saved images, videos and audio, and the x on a reference thumbnail removes it",
@@ -682,7 +682,7 @@
         },
         {
           "feature": "Reference and result extras",
-          "explanation": "Library reuses saved files, the x on a thumbnail removes a reference, Personalize opens for an uploaded source video, and each result has Copy prompt and an AI Assistant button next to Download, Extend (Seedance 2.0), publish and Delete. Its 'Apply enhanced image' button does not send anything back into this studio (nothing is applied), so use the result from the window itself.",
+          "explanation": "Library reuses saved files, the x on a thumbnail removes a reference, Personalize opens for an uploaded source video, and each result has Copy prompt next to Download, Extend (Seedance 2.0), publish and Delete.",
           "whyToUse": "Reuse files and post-process results quickly",
           "inputRequired": "None",
           "restrictions": "Extend appears only on Seedance 2.0 results"
@@ -1586,7 +1586,7 @@
         "Clips Gallery Mode with hover preview, copy link and download for each clip",
         "Timeline Seek Mode with a Highlights Timeline and an Original Video Player you can seek by clicking a highlight",
         "Clipping History Runs list that keeps your previous runs in this browser (up to 30)",
-        "Captions icon (opens Caption Studio, free), Post to social and AI Assistant (star) buttons on each rendered clip, next to Copy Link and Download",
+        "Captions icon (opens Caption Studio, free), a Post to social button on each rendered clip, next to Copy Link and Download",
         "Personalize, Landing page and Free captions buttons beside the source video preview once a video is loaded",
         "A template from the landing page or a Skills recipe can pre-fill the text box and aspect ratio (a Template loaded banner with Clear shows for templates)",
         "Your source video, aspect ratio, highlight count, Coordinates Only choice, history and last result are remembered in this browser between visits",
@@ -1707,7 +1707,7 @@
         },
         {
           "feature": "Clip actions",
-          "explanation": "Each rendered clip card shows, on hover, Copy Link, Download, a captions icon button (tooltip 'Add captions on your device — free, no credits'; it opens Caption Studio), a Post to social button (YouTube, Instagram or TikTok) and an AI Assistant star button that opens the shared AI Assistant panel for that clip. On small screens Copy link and Download are in a menu on the card.",
+          "explanation": "Each rendered clip card shows, on hover, Copy Link, Download, a captions icon button (tooltip 'Add captions on your device — free, no credits'; it opens Caption Studio), and a Post to social button (YouTube, Instagram or TikTok). On small screens Copy link and Download are in a menu on the card.",
           "whyToUse": "Finish and publish a clip without leaving the studio.",
           "inputRequired": "a rendered clip",
           "restrictions": "Only in Clips Gallery Mode; Coordinates Only results have no clip files."
@@ -2102,7 +2102,7 @@
         "Gallery of past results (up to 30, kept in this browser) with hover preview, download, remix, post and delete",
         "Ctrl+Enter keyboard shortcut to run",
         "Personalize, Landing page and Free captions buttons for the newest generation, shown beside the prompt box once a result exists",
-        "AI Assistant (star) button on each gallery card, next to Post to social; deleting a card asks for confirmation"
+        "Deleting a card asks for confirmation"
       ],
       "howToUse": "Open Vibe Motion at /studio/vibe-motion, type a description of the motion graphic in the prompt box, optionally change the aspect ratio and duration buttons, then click Generate. To change a finished result, hover its card and click the remix button (tooltip Remix this generation), describe the change, and click Remix.",
       "inputs": [
@@ -2210,7 +2210,7 @@
         },
         {
           "feature": "Card actions",
-          "explanation": "Hover a card for Download, Remix this generation, Post to social, an AI Assistant star button and Delete (which asks you to confirm). On small screens the card has a menu with Download, Remix and Delete.",
+          "explanation": "Hover a card for Download, Remix this generation, Post to social and Delete (which asks you to confirm). On small screens the card has a menu with Download, Remix and Delete.",
           "whyToUse": "Handle a result without leaving the gallery.",
           "inputRequired": "a generated motion graphic",
           "restrictions": "Remix is unavailable for older generations without saved animation code."
@@ -2548,7 +2548,6 @@
         "Optional text box (\"Describe speech style...\") sent only to models that accept a prompt",
         "Upload from your computer, drag and drop, or pick from the shared \"Library\" of saved uploads and generations",
         "Gallery of your recent results with hover preview, full-screen view, copy prompt, Download, Post to social and Delete",
-        "AI Assistant button (sparkle icon) on each result card, which opens the shared AI Assistant window for that video. Its 'Apply enhanced image' button does not send anything back into this studio (nothing is applied).",
         "Personalize button that appears next to the uploads once a portrait image or source video is added, handing the subject to the shared Personalization window (the audio is not included)",
         "Upload buttons for the image or video and the audio show progress, the file name and a preview; clicking an uploaded audio button plays or pauses it, and the small corner badge clears any uploaded file"
       ],
@@ -3052,7 +3051,8 @@
         "Optional single reference image (upload, drag and drop, or \"Library\")",
         "Gallery with full-screen view, copy prompt, copy image, Download, Post to social and Delete",
         "Personalize and Landing page buttons next to the reference image box, working on the reference image or, without one, the newest shot",
-        "A Skills recipe, a landing-page template or a Storyboard hand-off can pre-fill the prompt, aspect ratio and resolution (hand-offs also fill the reference image); a Template loaded banner with Clear shows for templates"
+        "A Skills recipe, a landing-page template or a Storyboard hand-off can pre-fill the prompt, aspect ratio and resolution (hand-offs also fill the reference image); a Template loaded banner with Clear shows for templates",
+        "AI Assistant button (sparkle icon) on each saved shot: opens the shared AI Assistant window, and its 'Apply enhanced image' button adds the enhanced picture as a new shot."
       ],
       "howToUse": "1. Open Cinema Studio at /studio/cinema (the \"Cinema Studio\" tab in the studio tab bar). The controls are in the bar at the bottom of the page. 2. Type your scene in the text box (placeholder \"Describe your cinema scene...\"). The \"Shoot\" button stays disabled until the box has text. 3. Optional: add a reference image. Click the round picture button at the left of the text box to choose a file, drag an image onto it, or click \"Library\" to reuse a saved image. Click the picture again (an x appears on hover) to remove it. 4. Click the aspect ratio button (it shows 16:9 at first) and choose from the \"Aspect Ratio\" list: 16:9, 21:9, 9:16, 1:1 or 4:5. 5. Click the resolution button (it shows 2K at first) and choose from the \"Resolution\" list: 1K, 2K or 4K. 6. Click the camera summary button at the right of the controls (it reads like \"Modular 8K Digital · Creative Tilt Lens, 35mm, f/1.4\"). The \"Camera settings\" panel opens. 7. In the panel, scroll or drag each of the four columns, \"Camera\", \"Lens\", \"Focal length\" and \"Aperture\", until the option you want sits in the highlighted middle row; clicking an option also scrolls it into place. Close the panel with the Close button at the top right, with the Escape key, or by clicking outside it. 8. Click \"Shoot\". The button shows \"Generating...\" while the image is made. 9. The new image appears at the top of the gallery. Click it to open it full screen. Hover over a card to show the action icons: copy prompt, copy image, \"Download\", Post to social, an AI assist star and \"Delete\".",
       "inputs": [
@@ -4315,7 +4315,7 @@
         "Aspect ratio 9:16, 3:4, 4:3, 16:9 or 1:1; resolution 720p or 1080p; duration 4 to 15 seconds",
         "Opens the finished ad full screen and keeps results in a gallery with Download, Post to social and Delete",
         "Personalize and Landing page buttons next to the Product slot once an image is uploaded",
-        "Gallery cards also have Copy prompt and an AI Assistant (star) button; deleting a card asks for confirmation"
+        "Gallery cards also have a Copy prompt button; deleting a card asks for confirmation"
       ],
       "howToUse": "1. Open Marketing Studio at /studio/marketing (the \"Marketing Studio\" tab in the studio tab bar). The controls are in the bar at the bottom of the page. 2. Type your ad script in the large text box (placeholder \"Describe your ad script... Use @image1 for product, @image2 for avatar.\"). Use @image1 to refer to the product image and @image2 to refer to the avatar image. 3. Upload your product image with the first round button in the row of upload buttons (tooltip \"Upload Product\"). You can click it to choose a file or drag an image onto it. A product image is required. 4. Optional: add an avatar. Either upload your own image with the second round button (tooltip \"Upload Avatar\"), or click the avatar button (it shows \"Select Avatar\" at first) and pick a preset from \"Avatar Presets\". Hover over a preset and click the magnifier (\"Enlarge preview\") to see it larger, then click \"Select Avatar\". 5. Optional: add up to six reference images with the third round button (tooltip \"Upload References\"); you can select several files at once. They appear as small round thumbnails above the text box; hover over one and click its x to remove it. 6. Optional: instead of uploading, click \"Saved\" to reuse images you uploaded or generated before. The first pick fills the product slot, the next the avatar slot, then the references. 7. Click the format button (it shows \"UGC\" at first) and choose a preset from \"Video Format Presets\": UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot. 8. Choose the aspect ratio (9:16 at first, \"Aspect Ratio\" list), the resolution (1080p at first, \"Resolution\" list: 720p or 1080p) and the duration (5s at first, \"Duration\" list: 4s to 15s). 9. Click \"Launch\". The button shows \"Generating...\" while the ad is made. 10. When it is ready the video opens full screen; click outside it or the close button to return to the page. The ad is also added at the top of the gallery, where hover shows the actions: copy prompt, \"Download\", Post to social, an AI assist star and \"Delete\".",
       "inputs": [
@@ -4834,7 +4834,7 @@
         "\"Library\" (this browser's videos, images and results) and \"Saved\" (your saved uploads and generations from all studios)",
         "Gallery with hover preview, full screen, copy prompt, Download, Post to social and Delete",
         "Personalize, Landing page and Free captions buttons beside the source video preview once a video is loaded",
-        "AI Assistant (star) button on each gallery card, next to Post to social; deleting a card asks for confirmation"
+        "Deleting a gallery card asks for confirmation"
       ],
       "howToUse": "1. Open Body Swap at /studio/recast (the \"Body Swap\" tab in the studio tab bar). The controls are in the bar at the bottom of the page. 2. Add the source video, the clip whose movement you want to keep: click the first round button (tooltip \"Upload video file, or drag and drop\"), choose a file, or drag a video onto it. Videos must be under 50MB. 3. Add the character image, the person or character who should appear instead: click the second round button (tooltip \"Upload character image file, or drag and drop\") or drag an image onto it. Images must be under 10MB. 4. To remove an upload, click its round button again (the file name shows with \"click to clear\" in the tooltip). 5. Click the model button (it shows the current model name) and choose from the \"Model\" list: Kling 3.0 Pro Motion Control (selected at first), Runway Act Two or Wan2.2 Animate. 6. If you chose Runway Act Two, an aspect ratio button appears; click it and pick a value from the \"Aspect Ratio\" list. If you chose Kling 3.0 Pro Motion Control, an \"Orientation:\" button appears; choose \"Image\" or \"Video\" from the \"Orientation\" list (see the tips below). 7. Optional: type a note in the text box (placeholder \"Optional — describe the motion or scene...\"). It is used only by Kling 3.0 Pro Motion Control and Wan2.2 Animate; Runway Act Two ignores it. 8. Click \"Swap Body\". The button shows \"Swapping...\" while the video is made. 9. When it finishes, the new video appears at the top of the gallery. Hover over it to preview, click it for full screen, and use the icons that appear on hover to copy the prompt, download (\"Download\"), post to social or delete (\"Delete\").",
       "inputs": [
@@ -8838,7 +8838,8 @@
         "Hover a thumbnail in the 'Generated' column for copy prompt, copy image, download, Post to social and AI assistant buttons; on small screens a compact menu offers copy prompt, copy image and download",
         "Each history thumbnail carries a #N number badge and can be chosen with a click or the Enter key",
         "Failed generations show a message ('Generation failed. Please try again.' or the service's own message) and keep your selections",
-        "Star button on the preview opens the AI assistant with the character image"
+        "Star button on the preview opens the AI assistant with the character image",
+        "AI Assistant button (sparkle icon) on the preview and on each history item: its 'Apply enhanced image' button makes the enhanced picture the current result and adds it to the history."
       ],
       "howToUse": "Choose one tile in each Builder group (or click Shuffle), pick an aspect ratio, optionally type extra details, then click 'Generate Character'. Click 'Save' to download the result.",
       "howToSteps": [
@@ -9771,7 +9772,7 @@
       "route": "/studio/go-ai-viral",
       "description": "A browsable feed of AI image and video prompts collected from public X posts, with search, filters, a prompt detail window, and one-click sending of a prompt to another studio.",
       "shortDescription": "Browse a feed of viral AI image and video prompts, copy them, or send them straight to another studio.",
-      "fullDescription": "GO-Viral shows a feed of AI image and video prompts discovered from public X (Twitter) posts. Each record keeps its original author, source link, preview and recommended model, and credits ImgLume as the curator. The studio has three views (Feed, Video Prompts, Academy), a left sidebar with search, sort, category, model, view and (for video prompts) availability and language filters, and cards that open a detail window with the full prompt. From a card or the detail window you can copy the prompt, open the original post, or send the prompt to another studio. GO-Viral is sold separately: accounts without it see a locked screen with an 'Unlock GO-Viral' button, and every other studio stays open. Browsing the feed itself does not use your MuAPI key.",
+      "fullDescription": "GO-Viral shows a feed of AI image and video prompts discovered from public X (Twitter) posts. Each record keeps its original author, source link, preview and recommended model, and credits ImgLume as the curator. The studio has two views (Feed, Video Prompts) and an Academy button that opens the main Academy page, a left sidebar with search, sort, category, model, view and (for video prompts) availability and language filters, and cards that open a detail window with the full prompt. From a card or the detail window you can copy the prompt, open the original post, or send the prompt to another studio. GO-Viral is sold separately: accounts without it see a locked screen with an 'Unlock GO-Viral' button, and every other studio stays open. Browsing the feed itself does not use your MuAPI key.",
       "keyFeatures": [
         "Feed view of image and video prompts with preview media",
         "Video Prompts view with its own filters (Availability, Source Language)",
@@ -9792,7 +9793,7 @@
       "howToUse": "Open /studio/go-ai-viral, browse or search the Feed, click 'View Prompt' on a card, then use 'Copy Prompt' or 'Open in Studio'.",
       "howToSteps": [
         "Open GO-Viral (route /studio/go-ai-viral). If your account has not unlocked it, you see a locked screen titled 'GO-Viral is sold separately' with an 'Unlock GO-Viral' button instead of the feed; every other studio stays open.",
-        "At the top of the studio, choose a view with the three buttons: 'Feed' (the default), 'Video Prompts' or 'Academy'. The header also shows how many prompts are in the feed (for example '120 prompts').",
+        "At the top of the studio, choose a view with 'Feed' (the default) or 'Video Prompts'; the 'Academy' button opens the main Academy page. The header also shows how many prompts are in the feed (for example '120 prompts').",
         "To find prompts, use the Search box in the left sidebar (placeholder 'Search prompts, tags...' in Feed, 'Search video prompts...' in Video Prompts). In the Feed view the list updates about half a second after you stop typing.",
         "Narrow the list with the sidebar groups: 'Sort By' ('Newest first' or 'Oldest first'), 'Categories' (starting with 'All categories') and 'Recommended Model' (starting with 'All models'). In 'Video Prompts' view you also get 'Availability' ('With video + prompt', 'With video only', 'All prompts') and 'Source Language' ('All languages' or one language).",
         "Under 'View' in the sidebar, switch between the grid (tooltip 'Grid view') and the list ('List view') layouts. Scroll down to load more; the list loads in pages of 30 and ends with '— End of feed —'.",
@@ -9909,7 +9910,7 @@
         },
         {
           "mode": "Academy",
-          "description": "Third button in the header. In the code of this studio it switches the mode but no separate content is drawn for it."
+          "description": "Third button in the header. It opens the main Academy page (/academy)."
         }
       ],
       "modelCapabilities": "GO-Viral does not generate anything itself. Records show a 'Recommended Model' label so you can pick a matching studio and model.",
@@ -10069,11 +10070,6 @@
         }
       ],
       "commonProblems": [
-        {
-          "problem": "Academy button shows an empty area",
-          "whyItHappens": "The Academy mode has no content of its own in this studio.",
-          "howToFix": "Use the main Academy at /academy for lessons."
-        },
         {
           "problem": "Cannot find an image/video filter",
           "whyItHappens": "The sidebar has no media-type buttons.",
