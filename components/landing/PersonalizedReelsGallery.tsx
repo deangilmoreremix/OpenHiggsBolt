@@ -15,6 +15,9 @@ export const PERSONALIZED_NICHES = NICHE_CONTENT.filter((n) => reels.some((r) =>
 
 export const reelsForNiche = (nicheId: string): PersonalizedReel[] => reels.filter((r) => r.niche === nicheId);
 
+/** Reels per industry, for the chip counts (the reel data is a static import, so this is computed once). */
+const NICHE_COUNTS: Record<string, number> = Object.fromEntries(PERSONALIZED_NICHES.map((n) => [n.id, reelsForNiche(n.id).length]));
+
 function ReelCard({ reel }: { reel: PersonalizedReel }) {
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
@@ -85,7 +88,7 @@ export default function PersonalizedReelsGallery() {
           </button>
           {PERSONALIZED_NICHES.map((n) => (
             <button key={n.id} type="button" aria-pressed={niche === n.id} onClick={() => setNiche(n.id)} className={chipClass(niche === n.id)}>
-              {n.label} <span className="opacity-60">{reelsForNiche(n.id).length}</span>
+              {n.label} <span className="opacity-60">{NICHE_COUNTS[n.id]}</span>
             </button>
           ))}
         </div>
