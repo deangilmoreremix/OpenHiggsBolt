@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type AnimationEvent, type HTMLAttributes, type ReactNode } from 'react';
 
 /**
  * Reveals children with the project's existing `animate-fade-in-up` animation
@@ -19,19 +19,28 @@ export default function Reveal({
   as?: 'div' | 'li' | 'section' | 'article';
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
+  // hidden -> animating -> done. Under reduced motion it goes straight to done.
+  // The animation class is dropped once it ends: its final transform would
+  // otherwise stay on this element and make it the containing block for any
+  // `position: fixed` child (the card "Open in..." picker), trapping that
+  // overlay inside the card instead of covering the page.
+  const [phase, setPhase] = useState<'hidden' | 'animating' | 'done'>('hidden');
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setPhase('done');
+      return;
+    }
     if (typeof IntersectionObserver === 'undefined') {
-      setShown(true);
+      setPhase('done');
       return;
     }
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setShown(true);
+          setPhase('animating');
           io.disconnect();
         }
       },
@@ -41,12 +50,19 @@ export default function Reveal({
     return () => io.disconnect();
   }, []);
 
+  const stateClass = phase === 'hidden' ? 'opacity-0' : phase === 'animating' ? 'animate-fade-in-up' : '';
   return (
     <Tag
       {...rest}
       ref={ref as never}
-      className={`${className} ${shown ? 'animate-fade-in-up' : 'opacity-0'}`}
-      style={shown ? { ...rest.style, animationDelay: `${delay}ms` } : rest.style}
+      className={`${className} ${stateClass}`}
+      // 'both' keeps the hidden start state through the delay (with the class's
+      // 'forwards' alone, content flashed visible, then vanished, then faded in).
+      style={phase === 'animating' ? { ...rest.style, animationDelay: `${delay}ms`, animationFillMode: 'both' } : rest.style}
+      onAnimationEnd={(e: AnimationEvent<HTMLElement>) => {
+        rest.onAnimationEnd?.(e);
+        if (e.target === e.currentTarget) setPhase('done');
+      }}
     >
       {children}
     </Tag>

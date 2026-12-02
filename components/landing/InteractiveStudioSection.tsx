@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import LazyVideo from './LazyVideo';
 import Reveal from './Reveal';
 import TiltCard from './fx/TiltCard';
@@ -45,6 +45,7 @@ function IconDot() {
  */
 export default function InteractiveStudioSection() {
   const demo = INTERACTIVE_DEMO;
+  const reducedMotion = useReducedMotion();
   const frameRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLSpanElement>(null);
 
@@ -200,7 +201,7 @@ export default function InteractiveStudioSection() {
             {WORKFLOW.map((w, i) => (
               <Reveal key={w.label} delay={i * 80}>
                 <motion.div
-                  whileHover={{ y: -4, scale: 1.02 }}
+                  whileHover={reducedMotion ? undefined : { y: -4, scale: 1.02 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                   className="glass-panel flex h-full items-start gap-3 rounded-2xl p-4 transition-colors hover:border-cyan-400/30"
                 >

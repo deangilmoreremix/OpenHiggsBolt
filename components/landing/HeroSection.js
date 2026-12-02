@@ -8,6 +8,7 @@ import AnimatedLine from './AnimatedLine';
 import Magnetic from './fx/Magnetic';
 import LazyVideo from './LazyVideo';
 import DesktopOnly3D from './fx/DesktopOnly3D';
+import AmbientGlow from './fx/AmbientGlow';
 import { gsap, SplitText, MOTION_OK, DESKTOP_MOTION } from './fx/gsap';
 import {
   HERO_ANIMATED_CREATION_TYPES,
@@ -101,6 +102,8 @@ export default function HeroSection() {
       <div className="landing-orb" style={{ left: '-6rem', top: '6rem', height: '18rem', width: '18rem', background: '#22d3ee' }} aria-hidden="true" />
       <div className="landing-orb" style={{ right: 0, top: '10rem', height: '24rem', width: '24rem', background: '#a855f7' }} aria-hidden="true" />
       <DesktopOnly3D scene="hero" fullBleed className="-z-10 opacity-90 [mask-image:radial-gradient(ellipse_40%_50%_at_50%_42%,rgba(0,0,0,0.15)_30%,black_85%)]" />
+      {/* Phones and tablets, where the 3D scene above never renders. */}
+      <AmbientGlow variant="hero" className="-z-10" />
 
       <div ref={contentRef} className="relative mx-auto max-w-4xl text-center">
         <p data-hero-pill className="mb-5 inline-flex rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-cyan-200">

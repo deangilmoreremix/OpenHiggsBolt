@@ -27,6 +27,19 @@ export default function FaqAccordion({ faqs, idPrefix = 'faq' }: { faqs: Faq[]; 
           <motion.div
             key={faq.question}
             layout={!reduced}
+            // Items rise in one after another as the list comes into view.
+            initial={reduced ? false : { opacity: 0, y: 16 }}
+            whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+            transition={
+              reduced
+                ? instant
+                : {
+                    default: { duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: Math.min(i, 8) * 0.06 },
+                    // Opening a neighbour reflows this item: no stagger delay there.
+                    layout: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
+                  }
+            }
             className={`landing-card rounded-2xl transition-colors ${isOpen ? 'border-cyan-400/30' : ''}`}
           >
             <h3>
