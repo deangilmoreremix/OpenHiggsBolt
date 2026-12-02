@@ -4,11 +4,9 @@ area: landing
 status: live
 added: 2026-11-30
 pr: deangilmoreremix/OpenHiggsBolt#282
-route: Landing page > "Personalized for every business" (below the trust strip), and a before/after section ahead of each industry's templates
+route: Landing page > "Personalized for every business" (below the trust strip)
 code:
   - components/landing/PersonalizedReelsGallery.tsx
-  - components/landing/PersonalizedForNiche.tsx
-  - components/landing/SmartVideoShowcase.tsx
   - src/data/personalizedReels.json
   - public/landing/personalized
   - video/personalized-gallery/src/BeforeAfterReel.tsx
@@ -32,10 +30,8 @@ transitions, 22 opening and photo scenes, 6 promo designs, 10 effects and 18 cap
 
 ## Where in the app
 Landing page, directly under the trust strip. Industry chips (All plus every industry that has reels, with counts)
-filter the gallery; with All, nine cards show and "Show all 50 personalized videos" reveals the rest. Each industry
-with reels (Restaurants & Food, Beauty, Fitness and so on) also gets its own before/after section, kept apart from
-its template demos: "<Industry> · Before & after", three cards and "Show N more", placed just before that industry's
-template section and inside its jump-bar anchor, so jumping to an industry lands on its before/after videos first. Each
+filter the gallery; with All, nine cards show and "Show all 50 personalized videos" reveals the rest. All 50 before/after videos live
+in this one section, kept apart from the template demos further down the page. Each
 business's industry is the `niche` field in `video/personalized-gallery/src/businesses.json`, matching the ids in
 `src/data/nicheContent.ts`. Videos load only when scrolled near and LazyVideo caps how many play together; hover
 (desktop), tap or Enter/Space plays a card. Reduced-motion visitors see the posters.
@@ -49,8 +45,8 @@ build. To re-render: `cd video/personalized-gallery && npm ci && node scripts/fe
 encode with `scripts/encode-web.sh`.
 
 ## How to test
-Click an industry chip: only that industry's cards show and the Show all button goes away. Use the industry jump
-bar: each industry with reels opens on its "Before & after" section (only before/after videos), then its templates.
+Click an industry chip: only that industry's cards show and the Show all button goes away; All brings back nine
+cards and Show all.
 Open the landing page, scroll to "Personalized for every business": cards play as they come into view, the slider
 reveal and full personalized video play in each, "Show all" adds the remaining cards, and the feature chips match
 what the video shows.

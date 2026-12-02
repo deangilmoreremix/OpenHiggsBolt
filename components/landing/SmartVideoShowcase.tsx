@@ -13,7 +13,6 @@ import { MINIMAX_H3_DEMOS } from '@/data/minimaxH3Demos';
 import { type VideoDemo } from '@/data/types';
 import { NICHE_CONTENT } from '@/data/nicheContent';
 import NicheSection from './NicheSection';
-import PersonalizedForNiche from './PersonalizedForNiche';
 import IndustryNav from './IndustryNav';
 import NearViewport from './fx/NearViewport';
 
@@ -43,11 +42,9 @@ export default function SmartVideoShowcase() {
         {/* Sticky industry jump bar scoped to the niche sections */}
         <div>
           <IndustryNav niches={NICHE_CONTENT} />
-          {/* Each industry mounts as the visitor nears it; the wrapper keeps the anchor id. Its before/after reels
-              come first in a section of their own, then its template demos. */}
+          {/* Each industry mounts as the visitor nears it; the wrapper keeps the anchor id. */}
           {NICHE_CONTENT.map((niche) => (
             <NearViewport key={niche.id} id={`niche-${niche.id}`}>
-              <PersonalizedForNiche nicheId={niche.id} label={niche.label} />
               <NicheSection niche={niche} withAnchor={false} />
             </NearViewport>
           ))}

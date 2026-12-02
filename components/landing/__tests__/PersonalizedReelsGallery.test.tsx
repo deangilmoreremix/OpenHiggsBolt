@@ -21,7 +21,6 @@ import PersonalizedReelsGallery, {
   PERSONALIZED_NICHES,
   reelsForNiche,
 } from '../PersonalizedReelsGallery';
-import PersonalizedForNiche from '../PersonalizedForNiche';
 import reels from '@/data/personalizedReels.json';
 import { NICHE_CONTENT } from '@/data/nicheContent';
 
@@ -55,25 +54,5 @@ describe('PersonalizedReelsGallery', () => {
     expect(screen.queryByRole('button', { name: /^Show all/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^All/ }));
     expect(cards(container)).toHaveLength(9);
-  });
-});
-
-describe('PersonalizedForNiche', () => {
-  afterEach(cleanup);
-
-  it('is its own section with only that industry\'s reels: three, then the rest on request', () => {
-    const niche = PERSONALIZED_NICHES.find((n) => reelsForNiche(n.id).length > 3)!;
-    const total = reelsForNiche(niche.id).length;
-    const { container } = render(<PersonalizedForNiche nicheId={niche.id} label={niche.label} />);
-    expect(container.querySelector(`section#personalized-${niche.id}`)).toBeTruthy();
-    expect(cards(container)).toHaveLength(3);
-    fireEvent.click(screen.getByRole('button', { name: `Show ${total - 3} more ${niche.label} videos` }));
-    expect(cards(container)).toHaveLength(total);
-  });
-
-  it('renders nothing for an industry without reels', () => {
-    const empty = NICHE_CONTENT.find((n) => reelsForNiche(n.id).length === 0)!;
-    const { container } = render(<PersonalizedForNiche nicheId={empty.id} label={empty.label} />);
-    expect(container.innerHTML).toBe('');
   });
 });

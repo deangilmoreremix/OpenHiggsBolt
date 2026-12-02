@@ -6,20 +6,16 @@ import { NICHE_CONTENT } from '@/data/nicheContent';
 
 export type PersonalizedReel = (typeof reels)[number];
 
-export const PERSONALIZED_GALLERY_ID = 'personalized-for-every-business';
+const PERSONALIZED_GALLERY_ID = 'personalized-for-every-business';
 
 const INITIAL = 9;
-/** Feature chips shown on a compact card before "+N more". */
-const COMPACT_FEATURES = 4;
 
 /** Industries that have at least one personalized reel, in the page's industry order. */
 export const PERSONALIZED_NICHES = NICHE_CONTENT.filter((n) => reels.some((r) => r.niche === n.id));
 
 export const reelsForNiche = (nicheId: string): PersonalizedReel[] => reels.filter((r) => r.niche === nicheId);
 
-export function ReelCard({ reel, compact = false }: { reel: PersonalizedReel; compact?: boolean }) {
-  const features = compact ? reel.features.slice(0, COMPACT_FEATURES) : reel.features;
-  const more = reel.features.length - features.length;
+function ReelCard({ reel }: { reel: PersonalizedReel }) {
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
       <LazyVideo
@@ -38,12 +34,11 @@ export function ReelCard({ reel, compact = false }: { reel: PersonalizedReel; co
         </div>
         <p className="mt-1 text-sm text-white/55">{reel.headline}</p>
         <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Personalization features in this video">
-          {features.map((f) => (
+          {reel.features.map((f) => (
             <li key={f} className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-white/70">
               {f}
             </li>
           ))}
-          {more > 0 && <li className="px-1 py-1 text-[11px] font-medium text-white/45">+{more} more</li>}
         </ul>
       </div>
     </article>
@@ -58,8 +53,7 @@ const chipClass = (active: boolean) =>
 /**
  * Before/after reels: each logo-free demo clip, then the same clip personalized for a sample business by the app's own
  * personalization renderer (rendered from video/personalized-gallery). Industry chips filter the reels; with "All" the
- * first cards show at once and the rest on request. Each industry also gets its own before/after section
- * (PersonalizedForNiche) next to its template demos.
+ * first cards show at once and the rest on request.
  * Videos load only near the viewport and LazyVideo caps how many play together.
  */
 export default function PersonalizedReelsGallery() {
