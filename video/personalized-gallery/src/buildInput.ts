@@ -48,6 +48,7 @@ export type ReelSpec = {
   layout: PreviewLayoutId;
   outro: string | null; // closing scene; replaces the branded end card
   music: string; // public/music/<music>.mp3 (CC0)
+  niche?: string | null; // industry examples only
   cutout: boolean; // a person is in view for the whole clip: cut them out over a brand-colour backdrop (16:9 only)
   imagePreset: ImagePresetId;
   intro: string; // opening scene (title scene or photo scene)

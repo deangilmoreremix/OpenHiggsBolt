@@ -8,10 +8,19 @@ type Shape = '16x9' | '9x16' | '1x1' | '4x5';
 
 const SHAPE_LABEL: Record<Shape, string> = { '16x9': '16:9 · YouTube', '9x16': '9:16 · Reels & TikTok', '1x1': '1:1 · Feed post', '4x5': '4:5 · Feed portrait' };
 const SHAPE_ASPECT: Record<Shape, string> = { '16x9': 'aspect-video', '9x16': 'aspect-[9/16]', '1x1': 'aspect-square', '4x5': 'aspect-[4/5]' };
-// Only the shapes every reel has, so switching never leaves a card on a different shape
-// (a data file from before shapes existed has no `shapes`: it only has 16:9)
+// A data file from before shapes or industries existed has no `shapes` (16:9 only) or `niche` (a sample business).
 const shapesOf = (r: Reel): string[] => ((r as { shapes?: string[] }).shapes ?? ['16x9']);
-const SHAPES = (['16x9', '9x16', '1x1', '4x5'] as Shape[]).filter((sh) => reels.every((r) => shapesOf(r).includes(sh)));
+const nicheOf = (r: Reel): string | null => ((r as { niche?: string | null }).niche ?? null);
+// Only the shapes every reel in the group has, so switching never leaves a card on a different shape
+const shapesFor = (list: Reel[]) => (['16x9', '9x16', '1x1', '4x5'] as Shape[]).filter((sh) => list.every((r) => shapesOf(r).includes(sh)));
+
+type Group = 'business' | 'industry';
+const GROUP_LABEL: Record<Group, string> = { business: 'Sample businesses', industry: 'By industry' };
+const NICHE_LABEL: Record<string, string> = {
+  'beauty': 'Beauty', 'restaurants-food': 'Restaurants & food', 'real-estate': 'Real estate', 'education': 'Education', 'technology': 'Technology',
+  'finance': 'Finance', 'entertainment-media': 'Entertainment & media', 'automotive': 'Automotive', 'travel-hospitality': 'Travel & hospitality',
+  'sports-outdoors': 'Sports & outdoors', 'general-business': 'General business', 'viral-trending': 'Viral & trending', 'wellness-fitness': 'Wellness & fitness', 'ecommerce': 'Ecommerce',
+};
 const mediaPath = (reel: Reel, shape: Shape, ext: 'mp4' | 'jpg') =>
   shape === '16x9' ? (ext === 'mp4' ? reel.video : reel.poster) : `/landing/personalized/${shape}/${reel.id}.${ext}`;
 
@@ -34,9 +43,9 @@ function ReelCard({ reel, shape }: { reel: Reel; shape: Shape }) {
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="text-base font-bold text-white">{reel.business}</h3>
-          <span className="shrink-0 text-xs text-white/40">AI demo</span>
+          <span className="shrink-0 text-xs text-white/65">{nicheOf(reel) ? NICHE_LABEL[nicheOf(reel)!] ?? nicheOf(reel) : 'AI demo'}</span>
         </div>
-        <p className="mt-1 text-sm text-white/55">{reel.headline}</p>
+        <p className="mt-1 text-sm text-white/70">{reel.headline}</p>
         <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Personalization features in this video">
           {reel.features.map((f) => (
             <li key={f} className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-white/70">
@@ -56,9 +65,14 @@ function ReelCard({ reel, shape }: { reel: Reel; shape: Shape }) {
  */
 export default function PersonalizedReelsGallery() {
   const [showAll, setShowAll] = useState(false);
-  const [shape, setShape] = useState<Shape>('16x9');
+  const hasIndustry = reels.some((r) => nicheOf(r));
+  const [group, setGroup] = useState<Group>('business');
+  const groupReels = reels.filter((r) => (group === 'industry' ? nicheOf(r) : !nicheOf(r)));
+  const SHAPES = shapesFor(groupReels);
+  const [picked, setShape] = useState<Shape>('16x9');
+  const shape: Shape = SHAPES.includes(picked) ? picked : '16x9';
   const tall = shape === '9x16' || shape === '4x5';
-  const shown = showAll ? reels : reels.slice(0, INITIAL);
+  const shown = showAll ? groupReels : groupReels.slice(0, INITIAL);
   return (
     <section id="personalized-for-every-business" className="border-y border-white/10 bg-[#030303] py-24">
       <div className="mx-auto max-w-7xl px-6">
@@ -75,6 +89,27 @@ export default function PersonalizedReelsGallery() {
             them up, and Full Body Recast can even swap the person on screen. Businesses shown are samples.
           </p>
         </div>
+
+        {hasIndustry && (
+          <div className="mt-10 flex flex-wrap justify-center gap-2" role="group" aria-label="Which videos">
+            {(['business', 'industry'] as Group[]).map((g) => (
+              <button
+                key={g}
+                type="button"
+                aria-pressed={group === g}
+                onClick={() => {
+                  setGroup(g);
+                  setShowAll(false);
+                }}
+                className={`rounded-full border px-5 py-2 text-sm font-bold transition ${
+                  group === g ? 'border-white bg-white text-black' : 'border-white/15 bg-white/[0.04] text-white/80 hover:bg-white/[0.08]'
+                }`}
+              >
+                {GROUP_LABEL[g]}
+              </button>
+            ))}
+          </div>
+        )}
 
         {SHAPES.length > 1 && (
           <div className="mt-10 flex flex-wrap justify-center gap-2" role="group" aria-label="Video shape">
@@ -100,14 +135,14 @@ export default function PersonalizedReelsGallery() {
           ))}
         </div>
 
-        {!showAll && reels.length > INITIAL && (
+        {!showAll && groupReels.length > INITIAL && (
           <div className="mt-10 text-center">
             <button
               type="button"
               onClick={() => setShowAll(true)}
               className="rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-bold text-white transition hover:bg-white/[0.08]"
             >
-              Show all {reels.length} personalized videos
+              Show all {groupReels.length} personalized videos
             </button>
           </div>
         )}

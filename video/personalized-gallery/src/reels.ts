@@ -131,6 +131,7 @@ export function reelSpecs(): (ReelSpec & { clip: string })[] {
     layout: b.layout as PreviewLayoutId,
     outro: i % 4 === 3 ? OUTRO_SCENES[(i - 3) / 4 % OUTRO_SCENES.length] : null,
     cutout: Object.prototype.hasOwnProperty.call(cutouts, b.id),
+    niche: (b as { niche?: string }).niche ?? null,
     music: MUSIC_BY_ID[b.id] ?? (() => { throw new Error(`no music assigned to ${b.id}`); })(),
     imagePreset: IMAGE_PRESETS[i % IMAGE_PRESETS.length],
     intro: i % 2 === 0 ? pick(TITLE_SCENES, i / 2, b) : pick(PHOTO_SCENES, (i - 1) / 2, b),

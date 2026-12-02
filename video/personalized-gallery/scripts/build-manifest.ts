@@ -26,6 +26,7 @@ const reels = reelSpecs().map((s) => ({
   video: `/landing/personalized/${s.id}.mp4`,
   poster: `/landing/personalized/${s.id}.jpg`,
   shapes: shapesOf(s.id),
+  niche: s.niche,
   features: [
     `Layout: ${layoutName(s.layout)}`,
     `${isScene(s.intro) ? 'Opening scene' : 'Photo scene'}: ${name(s.intro)}`,
