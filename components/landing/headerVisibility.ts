@@ -28,3 +28,13 @@ export function nextHeaderHidden({
   if (dy < -DEADBAND) return false;
   return hidden;
 }
+
+/**
+ * Scroll distance travelled in the current direction. Small steps (a slow
+ * trackpad scroll sends a few px at a time) add up, so they eventually pass
+ * the jitter tolerance; changing direction starts a new run.
+ */
+export function accumulateScroll(run: number, dy: number): number {
+  if (dy === 0) return run;
+  return Math.sign(dy) === Math.sign(run) ? run + dy : dy;
+}

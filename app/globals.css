@@ -193,16 +193,18 @@ html.lenis, html.lenis body { height: auto; }
 .fx-ambient-blob {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(48px);
-  opacity: 0.28;
-  will-change: transform;
+  /* Soft edges come from the radial gradient itself: no blur filter, which is
+     costly on phones, and no permanent will-change (the running animation
+     promotes the layer on its own). */
+  background: radial-gradient(closest-side, var(--fx-blob), transparent);
+  opacity: 0.5;
   animation: fx-ambient-drift 18s ease-in-out infinite alternate;
 }
 .fx-ambient[data-paused='true'] .fx-ambient-blob { animation-play-state: paused; }
-.fx-ambient-blob--a { left: -10%; top: 8%; width: 70vw; height: 70vw; max-width: 28rem; max-height: 28rem; background: #22d3ee; }
-.fx-ambient-blob--b { right: -15%; top: 30%; width: 80vw; height: 80vw; max-width: 32rem; max-height: 32rem; background: #a855f7; animation-duration: 22s; animation-delay: -6s; }
-.fx-ambient-blob--c { left: 20%; bottom: -10%; width: 60vw; height: 60vw; max-width: 24rem; max-height: 24rem; background: #f0abfc; opacity: 0.16; animation-duration: 26s; animation-delay: -12s; }
-.fx-ambient[data-variant='cta'] .fx-ambient-blob { opacity: 0.18; }
+.fx-ambient-blob--a { left: -10%; top: 8%; width: 70vw; height: 70vw; max-width: 28rem; max-height: 28rem; --fx-blob: rgba(34, 211, 238, 0.55); }
+.fx-ambient-blob--b { right: -15%; top: 30%; width: 80vw; height: 80vw; max-width: 32rem; max-height: 32rem; --fx-blob: rgba(168, 85, 247, 0.55); animation-duration: 22s; animation-delay: -6s; }
+.fx-ambient-blob--c { left: 20%; bottom: -10%; width: 60vw; height: 60vw; max-width: 24rem; max-height: 24rem; --fx-blob: rgba(240, 171, 252, 0.45); opacity: 0.32; animation-duration: 26s; animation-delay: -12s; }
+.fx-ambient[data-variant='cta'] .fx-ambient-blob { opacity: 0.32; }
 @keyframes fx-ambient-drift {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
   50%  { transform: translate3d(6%, -5%, 0) scale(1.08); }

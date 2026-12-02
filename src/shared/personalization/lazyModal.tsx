@@ -96,7 +96,7 @@ export function LazyPersonalizationModal({ onClose }: { onClose?: () => void }) 
           </div>
         </div>
       ) : (
-        <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-cyan-400" />
+        <span className="h-8 w-8 animate-spin motion-reduce:animate-none rounded-full border-2 border-white/20 border-t-cyan-400" />
       )}
     </div>
   )

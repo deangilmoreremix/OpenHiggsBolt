@@ -47,8 +47,10 @@ export default function Reveal({
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setPhase('animating');
           io.disconnect();
+          // Reduced motion may have been switched on since mount: then just show it.
+          const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+          setPhase(reduced ? 'done' : 'animating');
         }
       },
       { rootMargin, threshold: 0.1 },

@@ -18,7 +18,7 @@ vi.hoisted(() => {
   })) as unknown as typeof window.matchMedia;
 });
 
-import { nextHeaderHidden, HEADER_HIDE_AFTER } from '../headerVisibility';
+import { nextHeaderHidden, accumulateScroll, HEADER_HIDE_AFTER } from '../headerVisibility';
 import CustomCursor, { cursorHiddenOver, cursorGrowsOver } from '../fx/CustomCursor';
 import AmbientGlow from '../fx/AmbientGlow';
 import Reveal from '../Reveal';
@@ -43,6 +43,7 @@ const REDUCE = '(prefers-reduced-motion: reduce)';
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('header hide on scroll', () => {
@@ -60,6 +61,18 @@ describe('header hide on scroll', () => {
   it('ignores tiny jitter either way', () => {
     expect(nextHeaderHidden({ y: 600, dy: 2, hidden: false, pinned: false })).toBe(false);
     expect(nextHeaderHidden({ y: 600, dy: -2, hidden: true, pinned: false })).toBe(true);
+  });
+
+  it('a slow scroll up in small steps still brings the header back', () => {
+    let run = 0;
+    let hidden = true;
+    for (let i = 0; i < 5; i++) {
+      run = accumulateScroll(run, -3); // 3px at a time, under the 4px jitter tolerance
+      hidden = nextHeaderHidden({ y: 600 - i * 3, dy: run, hidden, pinned: false });
+    }
+    expect(hidden).toBe(false);
+    // Changing direction starts a new run.
+    expect(accumulateScroll(-15, 3)).toBe(3);
   });
 
   it('stays shown while pinned (an in-page jump, or focus in the header)', () => {
@@ -149,7 +162,7 @@ describe('Reveal', () => {
       observe() {}
       disconnect() {}
     }
-    (window as any).IntersectionObserver = IO;
+    vi.stubGlobal('IntersectionObserver', IO);
     render(<Reveal data-testid="r" delay={100}>hello</Reveal>);
     const el = screen.getByTestId('r');
     expect(el.className).toContain('opacity-0');
@@ -163,6 +176,5 @@ describe('Reveal', () => {
     fireEvent(el, new Event('webkitAnimationEnd', { bubbles: true }));
     expect(el.className).not.toContain('animate-fade-in-up');
     expect(el.className).not.toContain('opacity-0');
-    delete (window as any).IntersectionObserver;
   });
 });

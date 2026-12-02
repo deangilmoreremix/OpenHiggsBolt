@@ -6,7 +6,7 @@ import { gsap, ScrollTrigger } from './fx/gsap';
 import { PRODUCT_NAME, NAV_ITEMS } from './landingData';
 import { useReducedMotion } from './useReducedMotion';
 import { jumpInProgress } from './fx/SmoothScroll';
-import { nextHeaderHidden } from './headerVisibility';
+import { accumulateScroll, nextHeaderHidden } from './headerVisibility';
 
 /**
  * Landing header. Same links and auth controls as before, plus:
@@ -27,13 +27,16 @@ export default function LandingNav({ AuthControls }: { AuthControls?: ComponentT
   const hiddenRef = useRef(false);
   hiddenRef.current = hidden;
   const lastY = useRef(0);
+  // Distance scrolled in the current direction (see accumulateScroll).
+  const run = useRef(0);
   const [active, setActive] = useState<string | null>(null);
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     setScrolled(y > 24);
-    const dy = y - lastY.current;
+    run.current = accumulateScroll(run.current, y - lastY.current);
     lastY.current = y;
+    const dy = run.current;
     const pinned = jumpInProgress() || Boolean(headerRef.current?.matches(':focus-within'));
     setHidden((was) => nextHeaderHidden({ y, dy, hidden: was, pinned }));
   });
