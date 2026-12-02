@@ -125,6 +125,7 @@ type LoadedWebRenderer = {
     videoCodec: WebRendererVideoCodec
     audioCodec: WebRendererAudioCodec | null
     muted: boolean
+    licenseKey: string
     signal: AbortSignal
     onProgress: (progress: RendererProgress) => void
   }) => Promise<RendererResult>
@@ -433,6 +434,9 @@ export async function exportPersonalizedVideo(
       videoCodec: plan.profile.videoCodec,
       audioCodec: plan.audioCodec,
       muted: plan.muted,
+      // Remotion 4.x asks every web render for a licence key. A company licence can be supplied through
+      // NEXT_PUBLIC_REMOTION_LICENSE_KEY; otherwise the free licence applies (same as the motion-director renderer).
+      licenseKey: process.env.NEXT_PUBLIC_REMOTION_LICENSE_KEY || 'free-license',
       signal: controller.signal,
       onProgress: (progress) => {
         onProgress?.(clampProgress(progress.progress))
