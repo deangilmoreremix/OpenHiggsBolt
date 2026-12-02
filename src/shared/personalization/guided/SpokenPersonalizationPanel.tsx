@@ -28,7 +28,7 @@ export function parsePronunciations(text: string): PronunciationDict {
  * The voice is synthetic and labelled; voice cloning is not offered (no validated local engine).
  */
 export function SpokenPersonalizationPanel(): React.JSX.Element {
-  const { clientForm = {}, addAudioTrack, previewSettings } = useDemoPersonalize()
+  const { clientForm = {}, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
   const { engine, state, ensure } = useLocalVoice()
   const [open, setOpen] = useState(false)
   const [script, setScript] = useState(DEFAULT_SCRIPT)
@@ -76,8 +76,17 @@ export function SpokenPersonalizationPanel(): React.JSX.Element {
   })
   const addToVideo = () => run('add', async () => {
     if (!result || !engine || stale) return
-    if ((previewSettings?.audioTracks?.length ?? 0) >= MAX_AUDIO_TRACKS) throw new Error(`The audio mix is full (${MAX_AUDIO_TRACKS} tracks). Remove one in the Audio mix first.`)
+    if ((previewSettings?.audioTracks?.length ?? 0) + (previewVideo?.audioUrl && !previewSettings?.audioTracks?.length ? 1 : 0) >= MAX_AUDIO_TRACKS) throw new Error(`The audio mix is full (${MAX_AUDIO_TRACKS} tracks). Remove one in the Audio mix first.`)
     if (!globalThis.confirm?.('Adding this speech to the video saves a copy of the audio to this project\'s storage. Continue?')) return
+    // a Recast's own soundtrack lives outside the audio mix and stops playing once any mix track exists, so bring it into the mix first
+    const existing = previewSettings?.audioTracks ?? []
+    const separate = previewVideo?.audioUrl
+    if (separate && existing.length === 0) {
+      if (MAX_AUDIO_TRACKS < 2) throw new Error('The audio mix has no room for the video\'s own soundtrack.')
+      let blob: Blob
+      try { blob = await (await fetch(separate)).blob() } catch { throw new Error('Could not read the video\'s own soundtrack, so the speech was not added (it would have silenced it).') }
+      await addAudioTrack(new File([blob], 'Video soundtrack', { type: blob.type || 'audio/mpeg' }), 'music')
+    }
     await addAudioTrack(new File([engine.toWav(result)], `Spoken ${result.spokenText.slice(0, 24)}.wav`, { type: 'audio/wav' }), 'voiceover')
     setAdded(true)
   })
