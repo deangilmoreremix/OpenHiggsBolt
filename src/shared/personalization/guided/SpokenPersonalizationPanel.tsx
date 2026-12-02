@@ -1,3 +1,4 @@
+import { MAX_AUDIO_TRACKS } from '../preview/audioMix'
 import { useMemo, useRef, useState } from 'react'
 import { Mic } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -27,7 +28,7 @@ export function parsePronunciations(text: string): PronunciationDict {
  * The voice is synthetic and labelled; voice cloning is not offered (no validated local engine).
  */
 export function SpokenPersonalizationPanel(): React.JSX.Element {
-  const { clientForm = {}, addAudioTrack } = useDemoPersonalize()
+  const { clientForm = {}, addAudioTrack, previewSettings } = useDemoPersonalize()
   const { engine, state, ensure } = useLocalVoice()
   const [open, setOpen] = useState(false)
   const [script, setScript] = useState(DEFAULT_SCRIPT)
@@ -40,11 +41,15 @@ export function SpokenPersonalizationPanel(): React.JSX.Element {
   const [result, setResult] = useState<SynthesizeResult | null>(null)
   const [url, setUrl] = useState<string | null>(null)
   const [added, setAdded] = useState(false)
+  const [resultKey, setResultKey] = useState('')
   const scriptRef = useRef<HTMLTextAreaElement>(null)
 
   const profile = useMemo(() => profileFromClient(clientForm as never), [clientForm])
   const missing = useMemo(() => validateTemplates([script], profile).filter((i) => i.severity === 'missing'), [script, profile])
   const variables = useMemo(() => listVariables().filter((v) => v.kind === 'text'), [])
+  // everything the generated speech was made from; if any of it changes, the audio no longer says what the preview shows
+  const inputKey = JSON.stringify([script, profile, voice, speed, pron, useSample])
+  const stale = !!result && resultKey !== inputKey
   const consent = state?.consent ?? false
   const downloading = state?.status === 'downloading'
 
@@ -63,13 +68,15 @@ export function SpokenPersonalizationPanel(): React.JSX.Element {
     const e = await ensure(); await e.prepare()
   })
   const preview = () => run('speak', async () => {
+    const spokenFrom = inputKey
     const e = await ensure()
     const r = await e.synthesize({ script, profile, voice, speed, pronunciations: parsePronunciations(pron), preview: useSample, onProgress: (m) => setBusy(m) })
     if (url) URL.revokeObjectURL(url)
-    setResult(r); setAdded(false); setUrl(URL.createObjectURL(e.toWav(r)))
+    setResult(r); setResultKey(spokenFrom); setAdded(false); setUrl(URL.createObjectURL(e.toWav(r)))
   })
   const addToVideo = () => run('add', async () => {
-    if (!result || !engine) return
+    if (!result || !engine || stale) return
+    if ((previewSettings?.audioTracks?.length ?? 0) >= MAX_AUDIO_TRACKS) throw new Error(`The audio mix is full (${MAX_AUDIO_TRACKS} tracks). Remove one in the Audio mix first.`)
     if (!globalThis.confirm?.('Adding this speech to the video saves a copy of the audio to this project\'s storage. Continue?')) return
     await addAudioTrack(new File([engine.toWav(result)], `Spoken ${result.spokenText.slice(0, 24)}.wav`, { type: 'audio/wav' }), 'voiceover')
     setAdded(true)
@@ -114,12 +121,13 @@ export function SpokenPersonalizationPanel(): React.JSX.Element {
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button type="button" data-testid="spoken-preview-btn" disabled={busy !== null || downloading || (missing.length > 0 && !useSample) || !consent} onClick={() => void preview()} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11, padding: '0 12px', borderColor: C.cyan, color: C.cyan }}>{busy && busy !== 'download' && busy !== 'add' ? 'Speaking…' : 'Preview speech'}</button>
             {busy && busy !== 'add' && <button type="button" data-testid="spoken-cancel" onClick={() => engine?.cancelAll()} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Cancel</button>}
-            <button type="button" data-testid="spoken-add-btn" disabled={!result || result.preview || busy !== null} title={result?.preview ? 'Sample-data previews cannot be added to the video' : undefined} onClick={() => void addToVideo()} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11, padding: '0 12px' }}>Add to video as voiceover</button>
+            <button type="button" data-testid="spoken-add-btn" disabled={!result || stale || result.preview || busy !== null} title={result?.preview ? 'Sample-data previews cannot be added to the video' : stale ? 'The script or details changed. Preview the speech again first.' : undefined} onClick={() => void addToVideo()} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11, padding: '0 12px' }}>Add to video as voiceover</button>
           </div>
           {result && url && (
             <div data-testid="spoken-result" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <audio data-testid="spoken-audio" controls src={url} style={{ width: '100%' }} />
               <div style={hintStyle}>“{result.spokenText}” · {result.durationSec.toFixed(1)}s{result.fromCache ? ' · from cache' : ''}{result.preview ? ' · sample data' : ''}{added ? ' · added to the audio mix' : ''}</div>
+              {stale && <div role="status" data-testid="spoken-stale" style={{ color: '#fcd34d', fontSize: 11 }}>The script or business details changed. Preview the speech again before adding it.</div>}
             </div>
           )}
           {error && <div role="alert" data-testid="spoken-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}

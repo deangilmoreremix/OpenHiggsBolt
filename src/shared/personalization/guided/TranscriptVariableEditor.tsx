@@ -35,7 +35,8 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
   const { engine, state, ensure } = useLocalVoice()
   // In this app `source.sourceMedia` is the video URL itself; the preview video (after a Recast) is an object with a url.
   const mediaUrl = typeof source?.sourceMedia === 'string' ? source.sourceMedia : (source?.sourceMedia as { url?: string } | null | undefined)?.url
-  const videoUrl = toPlayablePreviewMediaUrl(mediaUrl || previewVideo?.url || '')
+  // after a Recast the audible soundtrack is the performance clip's own audio, not the original demo's
+  const videoUrl = toPlayablePreviewMediaUrl(previewVideo?.audioUrl || mediaUrl || previewVideo?.url || '')
   const [tokens, setTokens] = useState<ScriptToken[]>([])
   const [anchor, setAnchor] = useState<number | null>(null)
   const [focus, setFocus] = useState<number | null>(null)

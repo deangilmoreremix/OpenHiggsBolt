@@ -118,6 +118,29 @@ describe('Spoken personalization panel (this app)', () => {
   })
 })
 
+describe('Spoken panel safety', () => {
+  const speak = async () => {
+    h.consent = true
+    open()
+    fireEvent.click(screen.getByTestId('spoken-preview-btn'))
+    await waitFor(() => expect(screen.getByTestId('spoken-result')).toBeTruthy())
+  }
+  it('blocks adding speech once the script changed after it was generated', async () => {
+    await speak()
+    expect((screen.getByTestId('spoken-add-btn') as HTMLButtonElement).disabled).toBe(false)
+    fireEvent.change(screen.getByTestId('spoken-script'), { target: { value: 'A different line for {{firstName}}' } })
+    expect(screen.getByTestId('spoken-stale')).toBeTruthy()
+    expect((screen.getByTestId('spoken-add-btn') as HTMLButtonElement).disabled).toBe(true)
+  })
+  it('refuses to add when the audio mix is full', async () => {
+    h.tracks = Array.from({ length: 6 }, (_, i) => ({ id: `t${i}`, name: `Music ${i}.mp3` }))
+    await speak()
+    fireEvent.click(screen.getByTestId('spoken-add-btn'))
+    await waitFor(() => expect(screen.getByTestId('spoken-error').textContent).toMatch(/audio mix is full/))
+    expect(h.addAudioTrack).not.toHaveBeenCalled()
+  })
+})
+
 describe('Transcript editor in this app (sourceMedia is a URL string)', () => {
   it('transcribes the source video URL with the chosen model, and makes a selected word a variable', async () => {
     open()
