@@ -7,6 +7,8 @@ pr: deangilmoreremix/OpenHiggsBolt#268
 route: / (landing page, "Demos" in the top nav, section #studio-demos)
 code:
   - components/landing/StudioDemosSection.tsx
+  - components/landing/InteractiveStudioSection.tsx
+  - components/landing/SmartVideoShowcase.tsx
   - components/landing/LandingPage.js
   - components/landing/landingData.js
   - components/landing/__tests__/StudioDemosSection.test.tsx
@@ -20,10 +22,12 @@ code:
 ---
 
 ## What it does
-A section on the landing page that opens with a Full tour (one video of about 2.5 minutes with a highlight of every studio, split into four chapters), then offers a short screen-recorded walkthrough for each studio, plus a plain-language explanation of what the studio does and the three steps you take in it. Chapter buttons next to the tour jump straight to a category. Below it, visitors filter by category (Create, Edit & transform, Automate, Grow & publish), pick any studio from the grid to load its video, and open that studio from a button next to the video.
+A section on the landing page that offers a short screen-recorded walkthrough for each studio, plus a plain-language explanation of what the studio does and the three steps you take in it. Visitors filter by category (Create, Edit & transform, Automate, Grow & publish), pick any studio from the grid to load its video, and open that studio from a button next to the video.
+
+The Full tour (one video of about 2.5 minutes with a highlight of every studio, split into four chapters) plays in the "One Creative Platform. Every AI Workflow." section directly above (`InteractiveStudioSection`, using `STUDIO_TOUR`). On the landing page this section hides its own tour block (`<StudioDemosSection tour={null} />` in `SmartVideoShowcase`) so the tour is not shown twice; the component still renders the tour, with chapter buttons, when `tour` is left at its default.
 
 ## Where in the app
-Landing page `/`, between the studio showcase and the live studio. The top nav has a "Demos" link that scrolls to it.
+Landing page `/`, directly under the "One Creative Platform" video (rendered by `SmartVideoShowcase`, right after `InteractiveStudioSection`). The top nav has a "Demos" link that scrolls to it.
 
 ## Depends on
 - Videos and posters in `public/demos/<id>.mp4` and `<id>.jpg` (720p H.264, produced from the promos in `video/studio-demos` by `node scripts/publish-demos.mjs`).
