@@ -28,8 +28,11 @@ export default function FaqAccordion({ faqs, idPrefix = 'faq' }: { faqs: Faq[]; 
             key={faq.question}
             layout={!reduced}
             // Items rise in one after another as the list comes into view.
-            initial={reduced ? false : { opacity: 0, y: 16 }}
-            whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+            // Always set both: the server can't know the reduced-motion setting,
+            // so items start hidden there; under reduced motion they then appear
+            // at once (instant transition) instead of staying hidden.
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '0px 0px -10% 0px' }}
             transition={
               reduced

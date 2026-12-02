@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import StandaloneShell from '@/components/StandaloneShell';
 import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
 import Reveal from './Reveal';
@@ -21,6 +20,7 @@ import TiltCard from './fx/TiltCard';
 import CountUp from './fx/CountUp';
 import DesktopOnly3D from './fx/DesktopOnly3D';
 import AmbientGlow from './fx/AmbientGlow';
+import NearViewport from './fx/NearViewport';
 import CustomCursor from './fx/CustomCursor';
 import { gsap, MOTION_OK } from './fx/gsap';
 import { DemoPersonalizeProvider } from '@/shared/personalization';
@@ -208,9 +208,17 @@ export default function LandingPage({ FullStudio, AuthControls }) {
             </p>
           </div>
         </div>
-        <StudioFrame>
-          {FullStudio ? <FullStudio embedded initialTab="image" demoMode /> : <StandaloneShell embedded initialTab="image" demoMode />}
-        </StudioFrame>
+        {/* The studio is a whole app: load and start it only when the visitor
+            nears it (or jumps to it), not during the page's first load.
+            FullStudio is a dynamic import (LandingPageClient.js); a static
+            import here used to pull the entire studio into the landing bundle. */}
+        <NearViewport placeholderClassName="min-h-[900px]">
+          {FullStudio && (
+            <StudioFrame>
+              <FullStudio embedded initialTab="image" demoMode />
+            </StudioFrame>
+          )}
+        </NearViewport>
       </section>
 
       {/* ── Workflow ── */}
