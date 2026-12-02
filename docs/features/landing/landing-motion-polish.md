@@ -1,5 +1,5 @@
 ---
-name: Landing motion polish (section entrances, phone glow, pricing card, cursor, hiding header)
+name: Landing motion polish and load speed (entrances, phone glow, pricing card, cursor, hiding header, lazy studio and modal)
 area: landing
 status: live
 added: 2026-12-02
@@ -14,6 +14,10 @@ code:
   - components/landing/LandingPage.js
   - components/landing/FaqAccordion.tsx
   - app/globals.css
+  - src/shared/personalization/lazyModal.tsx
+  - components/landing/HeroSection.js
+  - components/landing/fx/HeroScene.tsx
+  - components/landing/VideoCreateTargetPicker.tsx
 ---
 
 ## What it does
@@ -28,6 +32,14 @@ A second round of motion on the landing page:
 - **Hiding header.** The header slides away while you scroll down and comes back as soon as you scroll up.
 
 Everything is still for visitors who ask their device for reduced motion.
+
+**Load speed.** The landing page now loads less up front:
+- **The embedded studio** loads and starts only when the visitor nears it or jumps to it (`NearViewport` in `LandingPage.js`). A static `StandaloneShell` import used to pull the whole studio into the first download.
+- **The Personalization Modal** loads on first open (`lazyModal.tsx`). Its code is fetched as soon as the pointer or keyboard focus reaches a card's buttons, so the click is usually instant; otherwise a spinner shows briefly.
+  - The landing page imports the provider and hook from their own files, not the `@/shared/personalization` barrel, which also re-exports the modal.
+- **The hero video** waits until the page has loaded and the browser is idle; its poster shows first. Reduced-motion visitors never download it.
+- **The 3D hero panels** use 640px copies (`public/landing/hero-panes/`).
+- **The "Open in…" picker** renders into `<body>`, so carousel and reel transforms can't trap it inside a card.
 
 ## Where in the app
 Landing page (go.smartvid.app):

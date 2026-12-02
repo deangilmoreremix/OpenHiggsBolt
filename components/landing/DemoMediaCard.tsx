@@ -5,7 +5,9 @@ import Link from 'next/link'
 import LazyVideo from './LazyVideo';
 import Reveal from './Reveal';
 import { useDemoPrompt } from './DemoPromptModal';
-import { useDemoPersonalize } from '@/shared/personalization';
+// Direct paths, not the barrel: the barrel also re-exports the modal itself.
+import { useDemoPersonalize } from '@/shared/personalization/DemoPersonalizeProvider';
+import { loadPersonalizationModal } from '@/shared/personalization/lazyModal';
 import type { VideoDemo } from '@/data/types';
 import { DemoTemplateActions } from '@/shared/demo-actions';
 import { VideoCreateTargetPicker } from './VideoCreateTargetPicker';
@@ -88,7 +90,14 @@ export default function DemoMediaCard({
         </h3>
         <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-white/55">{demo.useCase}</p>
 
-        <div className="mt-auto pt-5" onClick={(event) => event.stopPropagation()}>
+        <div
+          className="mt-auto pt-5"
+          onClick={(event) => event.stopPropagation()}
+          // Start loading the Personalization Modal when a visitor reaches for
+          // these buttons, so "Personalize This Demo" usually opens instantly.
+          onPointerEnter={() => void loadPersonalizationModal().catch(() => {})}
+          onFocusCapture={() => void loadPersonalizationModal().catch(() => {})}
+        >
           <DemoTemplateActions
             onViewPrompt={(event) => {
               event.stopPropagation();

@@ -23,7 +23,8 @@ import AmbientGlow from './fx/AmbientGlow';
 import NearViewport from './fx/NearViewport';
 import CustomCursor from './fx/CustomCursor';
 import { gsap, MOTION_OK } from './fx/gsap';
-import { DemoPersonalizeProvider } from '@/shared/personalization';
+// Direct path, not the barrel: the barrel also re-exports the modal itself.
+import { DemoPersonalizeProvider } from '@/shared/personalization/DemoPersonalizeProvider';
 
 const SmartVideoShowcase = dynamic(() => import('./SmartVideoShowcase'), {
   loading: () => (

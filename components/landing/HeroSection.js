@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import AnimatedHeadline from './AnimatedHeadline';
@@ -35,8 +35,44 @@ const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : () 
  * Content is hidden by the `hero-pending` class until the entrance starts;
  * a CSS fallback reveals it after 2.5s if JavaScript never runs.
  */
+/**
+ * True once the page has finished loading and the browser is idle, and only
+ * when the visitor has not asked for reduced motion (they get the still image).
+ * The hero video (~850 KB) waits for this, so it no longer competes with the
+ * headline, buttons and scripts during the first load; its poster shows first.
+ */
+function useHeroVideoReady() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let idleId = 0;
+    const idle = window.requestIdleCallback ?? ((cb) => window.setTimeout(cb, 200));
+    const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
+    const go = () => {
+      idleId = idle(() => setReady(true), { timeout: 1500 });
+    };
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
+    return () => {
+      window.removeEventListener('load', go);
+      cancelIdle(idleId);
+    };
+  }, []);
+  return ready;
+}
+
 export default function HeroSection() {
   const rootRef = useRef(null);
+  const heroVideoRef = useRef(null);
+  const heroVideoReady = useHeroVideoReady();
+
+  // Once ready, the <source> is added: load it and start playing (muted, so autoplay is allowed).
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!heroVideoReady || !video) return;
+    video.load();
+    video.play?.()?.catch?.(() => {});
+  }, [heroVideoReady]);
   const contentRef = useRef(null);
   const headlineRef = useRef(null);
 
@@ -146,16 +182,17 @@ export default function HeroSection() {
       {/* Breaks out of the text column so the video's labels read at full size */}
       <div data-hero-reveal className="relative mx-auto mt-10 max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl shadow-purple-500/10">
         <video
+          ref={heroVideoRef}
           className="block aspect-video w-full motion-reduce:hidden"
           autoPlay
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           poster="/landing/hero-converge-poster.jpg"
           aria-label="SmartVideo GO pulls a business's branding, photos, products, services, people and offers into personalized videos, ads, graphics, viral campaigns and 20+ AI Studios"
         >
-          <source src="/landing/hero-converge.mp4" type="video/mp4" />
+          {heroVideoReady && <source src="/landing/hero-converge.mp4" type="video/mp4" />}
         </video>
         <Image
           className="hidden aspect-video w-full motion-reduce:block"
