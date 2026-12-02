@@ -104,28 +104,20 @@ export default function InteractiveStudioSection() {
               />
 
               {/* Chapter chips: jump the tour to Create / Edit & transform / Automate / Grow & publish */}
-              {[CHAPTERS.slice(0, 2), CHAPTERS.slice(2)].map((group, g) => (
-                <div
-                  key={g}
-                  className={`absolute top-5 flex flex-wrap gap-2 ${g === 0 ? 'left-5' : 'right-5 justify-end'}`}
-                >
-                  {group.map((chapter, i) => {
-                    const index = g * 2 + i;
-                    return (
-                      <button
-                        key={chapter.title}
-                        type="button"
-                        onClick={() => seekToChapter(index)}
-                        aria-label={`Play the ${chapter.title} chapter of the tour`}
-                        className="glass-panel rounded-full px-3 py-1.5 text-xs font-semibold text-white/90 transition-colors hover:text-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
-                      >
-                        {chapter.title}
-                        <span className="ml-1.5 text-white/50">{chapter.count}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
+              <div className="absolute inset-x-5 top-5 flex flex-wrap gap-2">
+                {CHAPTERS.map((chapter, index) => (
+                  <button
+                    key={chapter.title}
+                    type="button"
+                    onClick={() => seekToChapter(index)}
+                    aria-label={`Play the ${chapter.title} chapter of the tour`}
+                    className="glass-panel rounded-full px-3 py-1.5 text-xs font-semibold text-white/90 transition-colors hover:text-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+                  >
+                    {chapter.title}
+                    <span className="ml-1.5 text-white/50">{chapter.count}</span>
+                  </button>
+                ))}
+              </div>
 
               {/* Caption */}
               <div className="pointer-events-none absolute inset-x-5 bottom-5 flex items-center rounded-2xl border border-white/10 bg-black/55 px-4 py-3 backdrop-blur">
