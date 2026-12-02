@@ -56,6 +56,23 @@ NEXT_PUBLIC_SMART_AGENT_SDR_CHECKOUT_URL=<the Payment Link>
 ```
 The Stripe webhook records the purchase as the `smart_agent_sdr` entitlement. Nothing else unlocks it: not base SmartVideo GO, GO-Viral, Video Outreach, reseller or founders purchases (only the super user bypasses). Everyone else sees "SmartAgentSDR is not in your plan" with a "Get SmartAgentSDR" button.
 
+## Optional: customers' Chrome call recorder (WhatsApp calling)
+WhatsApp calls are dialed from the app and recorded by the **Call Recorder** Chrome extension. The image builds it, patched for this app's address and for running inside the SmartVideo frame (`host/README.md`), and the app serves it at `/downloads/call-recorder`. Each customer installs it once (Chrome, "Load unpacked" from the unzipped download) and needs a Cloudflare R2 bucket for recordings. If the address of the pod ever changes, edit `apps/agentsdr/host/hosts.json` and rebuild, so the extension is rebuilt with it.
+
+## Optional: the WhatsApp calling worker
+AI voice-agent calls, AgentSDR's own WhatsApp messaging (without Unipile), answering incoming calls and linking numbers run in a **separate service**, the call worker (upstream's `services/call-worker`). It is not deployed by default and is heavy: one real browser per WhatsApp number (about 1 GB of memory each), PulseAudio and a virtual screen, and a browser-profile provider (GoLogin, configured per organization, or the local launchers). Add it only if customers need those features.
+
+```bash
+docker build -f apps/agentsdr/Dockerfile.call-worker -t smartagentsdr-call-worker apps/agentsdr
+docker run -d --restart unless-stopped --shm-size=1g \
+  -e AGENTSDR_URL=https://agentsdr.smartvid.app -e CALL_WORKER_SECRET=<same value as the pod's> \
+  -e WORKER_ID=worker-1 -e KEEP_OPEN=3 \
+  -v agentsdr-profiles:/data -v agentsdr-gologin:/root/.gologin smartagentsdr-call-worker
+```
+Then create the Beam secrets `CALL_WORKER_SECRET` (and `GEMINI_API_KEY` for the AI voice agent), add their names to `SECRETS` in `beam/app.py`, and redeploy the pod. Run exactly one worker per WhatsApp number. The image has **not been built or run** (no Docker daemon in the sandbox), and the worker opens no port, so on Beam it would need a port or a different runner; any Docker host works. Redeploying the worker hangs up calls in progress.
+
+Feature-by-feature status: `docs/SMARTAGENTSDR_FEATURES.md`.
+
 ## Database
 On every start the pod runs `db:setup --if-empty` (creates the schema in an empty database) and then `beam/post-setup.sql` (idempotent fixes for upstream's lagging schema snapshot, and the operator organization). A nightly `pg_dump` goes to `/data/backups` on the durable disk (newest 7 kept). Restore: `gunzip -c /data/backups/<file>.sql.gz | psql "$DATABASE_URL"`.
 
