@@ -1,178 +1,189 @@
-# SmartVideo GO — Hype VSL script (draft 1)
+# SmartVideo GO — Hype VSL script (draft 2: sales-letter structure)
 
-About 1,950 spoken words: 12:10 at 160 wpm, about 13:00 at 150 wpm, plus pauses and music-only beats. Act timestamps are approximate and will be re-timed once a voiceover exists. Narration only is below; visuals are in `shotbook.md`.
-The offer and price are on the landing page, not in this video. The video ends with a CTA to the button on the page.
+This video sells the offer: **SmartVideo GO Pro, $299 one time, lifetime, every studio unlocked.** The landing page carries the button and pricing beside the video. The price line is tagged `[PRICE]` so it can be cut or changed without touching the rest.
+Runtime: about 1,930 spoken words: 12:00 at 160 wpm, 12:50 at 150 wpm, plus music-only beats and pauses, so about 13 minutes. Act timestamps are approximate and get re-timed to the generated voiceover.
 
-Claim rules used in this draft (from `PRODUCT.md` and `components/landing/landingData.js`):
-- No testimonials, customer names, income or result claims.
-- No pricing, countdown or scarcity claims. Urgency here is about the work, not a deadline.
-- Generation runs on MuAPI and needs the viewer's own MuAPI key. The script says so in the objections act.
-- Model counts and studio names match `FEATURES`. Items marked `[CONFIRM]` need an owner decision.
+Claim rules (from `PRODUCT.md` and `components/landing/landingData.js`):
+- No testimonials, customer names, income or result claims. Proof is the real studios on screen and sample businesses labeled as samples.
+- No fake scarcity or countdown. Urgency comes from the cost of waiting and from clients who need content now. `[CONFIRM]` marks any line that needs an owner decision (bonuses, refund policy).
+- Model counts and studio names match `FEATURES`. Generation runs on the viewer's own MuAPI key; the script says so.
+
+Delivery note: fast, punchy, direct address. Short sentences. Pattern interrupts every 30–45 seconds (a hard cut, a sound hit, a question). Rising music through the reveal and the stack, drop to near-silence before the price, then the biggest lift at the close.
 
 ---
 
-## ACT 1 — Hook (0:00–0:50)
+## 1. HOOK — the big promise (0:00–0:50)
 
-Your next client is a taxidermist. Or a dentist. Or a florist with forty-one followers and a website from 2014.
+Stop scrolling for sixty seconds, because what I'm about to show you replaces six tools, a pile of subscriptions, and most of the busywork you do for every single client.
 
-And they all want the same thing. Videos. Ads. Graphics. Posts. This week.
+Picture this. A local business owner emails you at nine in the morning. By lunch, they have a branded video, a set of ads, a stack of graphics, and posts ready to go out. Made for their business. Looking like their business. Published.
 
-So you open one tool for the images. Another for the video. A third for the voice. A fourth for the captions. A fifth for the thumbnails. And a spreadsheet to remember which login goes where.
+Not by a team of five. By you. In one place.
 
-Three hours later, you have one decent clip and a headache.
+I'm going to show you exactly how, with the real software on the screen. No mockups. No hype reels.
 
-What if all of that lived in one place? What if it started from the client's actual business, not from an empty prompt box? What if you went from "new client" to "published campaign" without leaving the tab?
+And at the end, I'll show you how to get all of it, for good, with one payment.
 
-That is SmartVideo GO. And for the next thirteen minutes, I'm going to show you the real thing. Not mockups. The actual studios.
+But first, you need to see why the way most people do this is quietly costing them clients.
 
-Stay with me, because the part about how it starts is the part that changes everything.
+## 2. THE PROBLEM — agitate (0:50–3:10)
 
-## ACT 2 — The problem (0:50–2:50)
+Here is how content work really goes right now.
 
-Let's be honest about how content work really goes.
+You land a client. Great. Then the scramble starts.
 
-You land a client. You need their logo, their photos, their colors, their tone. So you dig through their website, their social pages, a folder they emailed you called "final final v3."
+You open one tool for images. A second for video. A third for voice. A fourth for captions. A fifth for thumbnails. A sixth to schedule posts. Each one has its own login, its own limits, its own bill.
 
-Then you bring that into a generator. And the generator knows nothing. It does not know the restaurant sells wood-fired pizza. It does not know the realtor works one zip code. It does not know the contractor hates stock photos.
+And none of them know your client.
 
-So you explain it again. And again. In every tool.
+Not one knows that the restaurant is a family place, that the realtor works one neighborhood, that the contractor hates stock photos. So you explain it again. And again. In every tool, from scratch.
 
-Here is the real cost. It is not the subscription fees, although those add up. It is the switching. Every handoff between tools is a place where the brand drifts, where a file gets lost, where you burn an hour on export settings instead of on the idea.
+The output looks like everybody else's. The same glossy robot. The same floating dashboard. A video that could belong to any business on earth.
 
-And generic AI generators make it worse. They start from a blank prompt. A blank prompt makes everyone's output look the same. The same glossy robot. The same floating dashboard. The same video that could belong to anybody.
+And your client can tell. They might not say it. But they feel it. And when they feel it, you become replaceable.
 
-Your clients do not want content that could belong to anybody. They want content that is obviously, specifically theirs.
+Meanwhile the clock is running. Three hours to get one decent clip. A day to get a campaign. A week to get through a month of content. The more clients you take, the worse it gets. You are not growing a business. You are growing a to-do list.
 
-That is the gap. And that is exactly what SmartVideo GO was built to close.
+Here is the part nobody says out loud. The problem was never your talent. It was the setup. You were handed a bag of disconnected tools and told to make it work.
 
-## ACT 3 — The big idea: the business-to-content loop (2:50–4:50)
+Let me make it concrete. Monday, you have three clients. A pizza place that wants a weekend promo. A dentist who needs a trust-building video. A boutique that is launching a new collection.
 
-Here is the idea. Everything starts from a real business.
+That is three brands, three tones, three sets of assets, and every one of them wants it by Friday. With a stack of separate tools, that is a week of copying, pasting, exporting, re-uploading, and apologizing.
 
-You enter the client's website. Or you use business discovery to find local businesses that need help. Then the system goes to work.
+You have felt that Sunday-night dread. The one where you are still rendering, still fixing a font, still waiting on a file. It is not a skill problem. It is a systems problem.
 
-Step one. It pulls in the business's existing assets, the photos, the colors, the brand.
+What if you could throw out the bag?
 
-Step two. You clean those assets up with AI image editing. Fix the dull photo. Remove the clutter. Make the storefront look like the pictures on a magazine page.
+## 3. THE REVEAL — the big idea (3:10–4:50)
 
-Step three. Personalization. Your content is shaped around this specific business, its look, its style, its offer.
+This is SmartVideo GO.
 
-Step four. GO AI Viral. A feed of prompts that are already working out in the wild, source-linked, so you can borrow what's proven and aim it at your client.
+A complete AI content production system, with more than twenty studios, built around one idea. **Start from the real business.**
 
-Step five. The studios. Image, video, audio, clipping, ads, motion graphics, thumbnails, and more. Twenty-plus studios, one login.
+Not from a blank prompt box. From the client.
 
-And step six. Publishing, straight to the platforms your client lives on.
+Here is the loop. You enter the client's website, or use business discovery to find local businesses that need help. The system pulls in the business's real assets: the photos, the colors, the brand.
 
-One loop. Client in. Campaign out.
+You clean those assets up with AI image editing. You personalize the content so it looks like this business and nobody else. You pull proven prompts from GO AI Viral. Then you build, with more than twenty studios and over two hundred models. And you publish, straight to the platforms your client lives on.
 
-Let me show you how each piece actually works.
+New client in. Published campaign out. One loop.
 
-## ACT 4 — The studios, live (4:50–9:30)
+Let me prove it.
 
-**Image Studio.** Text-to-image and image-to-image across more than seventy models. Up to fourteen reference images at once, so you can hand it the client's real product shots and keep the look consistent. And inpainting, so when one corner is wrong, you fix one corner, not the whole picture.
+## 4. PROOF — the studios, live (4:50–9:00)
 
-**Video Studio.** More than two hundred and thirty models. Text-to-video. Image-to-video. Video-to-video. With motion control, so the camera does what you ask. That floating product reveal your client saw on someone else's page? You can make it for them by lunch.
+Every demo you're about to see opens the actual studio. Same interface, same models, same controls.
 
-**Audio Studio.** Music, voice, and sound, through Suno, Minimax, ElevenLabs, and MMAudio, with a built-in player so you can audition tracks without leaving the studio. The soundtrack and the voiceover live next to the picture.
+**Image Studio.** Seventy-four plus models. Text-to-image and image-to-image. Up to fourteen reference images, so you can hand it the client's real product shots and keep the look locked. Inpainting, so when one corner is wrong, you fix one corner.
 
-**Lip Sync.** Fourteen models. Give it a portrait, a video, or an avatar, and give it audio. It talks. Your client's spokesperson can say a hundred different lines without anyone booking a studio.
+**Video Studio.** Over two hundred thirty models. Text to video. Image to video. Video to video. With motion control, so the camera does exactly what you tell it. Cinematic movement for a business that has never had a film crew.
 
-**Cinema Studio.** This one is for when the shot has to look expensive. You choose the camera body, the lens, the focal length, the aperture. Real photographic controls, aimed at stills that look like a film frame.
+**Audio Studio.** Music, voice, and sound through Suno, Minimax, ElevenLabs, and MMAudio, with a built-in player to audition tracks. The soundtrack lives next to the picture.
 
-**Storyboard.** Paste a script. Get scenes, characters, episodes, and shots, with camera and angle controls. Show the client the plan before you spend anything on the final.
+**Lip Sync.** Fourteen models. Portrait, video or avatar, plus audio, and it talks. One spokesperson. A hundred lines. No studio booking.
 
-**Marketing Studio.** Video ads with selectable avatars, templates, and product images. Pick, adjust, and you have an ad.
+**Cinema Studio.** Choose the camera body, the lens, the focal length, the aperture. Stills that look like a frame from a film, not like AI.
 
-**AI Clipping.** Got a long interview or a webinar? It finds the highlights and the timing markers, so one recording becomes a week of short clips.
+**Storyboard.** Paste a script and get scenes, characters, episodes and shots, with camera and angle controls. Show the client the plan before you spend a minute on the final.
 
-**Vibe Motion.** Kinetic typography, animated charts, logo reveals, from a text prompt. Motion graphics without opening a timeline.
+**Marketing Studio.** Video ads with avatars, templates and product images. Built to sell.
 
-**Motion Director.** This is my favorite. You describe the film. It plans the storyboard, captures the client's real website, and builds an editable cinematic product film from a hundred and fifty shot recipes. You can export it as an MP4.
+**AI Clipping.** One long interview or webinar. It finds the highlights and the timing markers. One recording becomes a month of short clips.
 
-**Workflow Studio.** A node-based builder. Drag steps together: script to storyboard, storyboard to clips, clips to captions, captions to export. Build the pipeline once. Run it for every client.
+**Vibe Motion.** Kinetic type, animated charts, logo reveals, from a text prompt.
 
-**Agents and the Design Agent.** Chat with an agent, or hand a creative brief to Go-AI, the design agent, with thirty-three built-in templates for logos, ads, mockups, posters, and more.
+**Motion Director.** This one is wild. Describe the film. It plans the storyboard, captures the client's real website, and builds an editable cinematic product film from one hundred fifty shot recipes. Export it as an MP4.
 
-**Thumbnail Studio.** A click-through-focused engine for YouTube thumbnails, with style presets, category templates, and a gallery.
+**Workflow Studio.** Drag steps together: script, storyboard, clips, captions, export. Build the pipeline once. Run it for every client.
 
-**AI Influencer Studio.** Build a consistent character with an attribute builder, so the same face shows up across a whole campaign.
+**The Go-AI design agent,** with thirty-three templates for logos, ads, mockups and posters. **Thumbnail Studio** for click-driven YouTube thumbnails. **AI Influencer Studio** for characters that stay consistent across a whole campaign. **VFX Studio** and **Body Swap** for the shots that make people stop.
 
-**VFX Studio and Body Swap.** Levitate, explosions, three-sixty orbit. Swap the character in a video and keep the original motion.
+Now think about what each of those means for the client in front of you.
 
-That is the tour. Notice what is not on it: a tab for exporting to another tool, because it is all one product.
+For the pizza place, Image Studio makes the menu photos look like they cost a fortune, and Video Studio turns them into a weekend promo. For the dentist, Lip Sync gives a friendly spokesperson who can say twenty different reassuring lines, and Storyboard keeps the whole series consistent. For the boutique, Cinema Studio makes the collection look like a magazine shoot, and Thumbnail Studio makes people click.
 
-## ACT 4B — One client, start to finish (sample business) (9:30–11:10)
+And when you finish a video for one client, AI Clipping cuts it into shorts, Caption Studio dresses them, Video Pages turns one into a page you can send, and Social Publishing puts it out where the audience already is.
 
-Let's run the loop on one business. This is a sample business from the product's own demo gallery, not a customer, so you can see the shape of the work.
+That is not a feature list. That is an agency, in a browser tab.
 
-Say it's a neighborhood coffee shop. Early Bird Coffee. They have a website, a handful of phone photos, and no time.
+## 5. THE LOOP IN ACTION — two sample businesses (9:00–10:50)
 
-You drop in the website. The system reads it and finds the brand: the colors, the look, the feel of the place. In a few moments you have a branded starting point, instead of a blank page.
+Let's run it. These are sample businesses from the product's gallery, not customers, so you can see the shape of the work.
 
-Now the photos. The latte shot is dim. The counter is cluttered. You open the image editor and clean them up. Same coffee shop, but the pictures finally look like it.
+A neighborhood coffee shop. Early Bird Coffee. A website, a few phone photos, no time.
 
-Next, personalization. You pick the kind of content, a short promo, and it is shaped around that shop's brand. Opening scene. Closing scene. Their style, not a generic template.
+You drop in the website. The brand comes with it. The dim latte photo gets fixed. The cluttered counter disappears. Personalization shapes a promo around this shop's look. You borrow a proven prompt style from GO AI Viral, generate the video, add a soundtrack and captions, and publish.
 
-Then you want an edge. You open GO AI Viral, search for a prompt style that is already performing, copy it, and aim it at the coffee shop's product.
+Now a realtor. Keystone Realty. Calm, trustworthy, premium. Same loop, completely different personality. A cinematic still, movement, a soft music bed, a closing scene with a call to action.
 
-You send it to the Video Studio. You add a soundtrack from the Audio Studio. You add captions in Caption Studio, in a style that fits the brand.
+Two businesses. Two looks. Zero overlap. Nothing that feels copied.
 
-And then you publish. To Instagram, to TikTok, to YouTube. One flow.
+That is the thing generic generators cannot do. They give everyone the same look. This one starts from the client, so every client looks like themselves.
 
-That is a new client turned into a published campaign. Not a week of juggling. One loop, one workspace, one afternoon of focused work.
+And here is the move that wins clients. You don't pitch them. You send them a video. With their name on it. Already looking like them. Before they've paid you anything.
 
-Now watch it again, on a completely different client. A local realtor. Keystone Realty, another sample from the gallery.
+Tell me how a business owner says no to that.
 
-Same loop. Different business. You bring in the website, and the brand comes with it. Calm, trustworthy, a little premium. The listing photos get cleaned up. The grey sky becomes a blue one. The empty room gets a little life.
+## 6. THE OFFER — the stack (10:50–12:30)
 
-Then you ask for a very different kind of content. Not a quirky coffee promo. A confident, polished listing video. Cinema Studio gives you a still that looks like it was shot on a real lens. Video Studio turns it into movement. Audio Studio gives you a soft, expensive-sounding music bed.
+So what do you actually get?
 
-You add captions. You add a closing scene with the agent's name and the call to action. And you publish.
+Everything. Not a trial. Not a "starter." Everything.
 
-Two businesses. Two completely different personalities. Same tools, same loop, and nothing that looks copied from the first.
+Image Studio. Video Studio. Audio Studio. Lip Sync. Cinema Studio. Storyboard. Marketing Studio. AI Clipping. Vibe Motion. Motion Director. Workflow Studio. Agents and the Go-AI design agent. Thumbnail Studio. AI Influencer Studio. VFX Studio and Body Swap. Social Publishing to YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X. And the GO-Viral prompt feed.
 
-That is the thing generic generators cannot do. They give everyone the same look. This starts from the client, so every client looks like themselves.
+One plan. It's called Pro. No tiers. No hidden "pro plus." No studio held back for a higher price.
 
-Think about what that means for how you work. Your time stops going into hunting for files and exporting between apps. It goes into the part clients pay for: ideas, taste and follow-through.
+And it's a lifetime payment. Not monthly. Not yearly. You pay once, and it's yours.
 
-And you can do it for the next business, and the next, because the loop does not change. Only the business does.
+`[PRICE]` That price is two hundred ninety-nine dollars.
 
-## ACT 5 — Personalization and publishing (11:10–12:20)
+Now, do the math the way a business owner would. Add up what you pay every month for image tools, video tools, audio tools, scheduling. Multiply by twelve. Then think about what one client pays you for a month of content.
 
-Now, back to the idea that matters most.
+One client. One month. That's the number that tells you whether this pays for itself.
 
-Personalization is what makes this a business tool and not a toy. You give it a client's website, and the system discovers the brand. Their colors. Their look. Their opening and closing scenes. You get a branded render that is theirs, before you have spent a cent on a pitch.
+And remember what you're not buying. You're not buying six more logins. You're not buying a spreadsheet. You're not buying another thing to learn the hard way, one tab at a time.
 
-Think about what that does to a sales conversation. You do not email a business, "I make videos, want some?" You send them a video. It has their name on it. It already looks like them.
+You're buying the whole production line, built for people who make content for local businesses. Websites in. Campaigns out. Lifetime access to every studio, including the ones the team keeps adding.
 
-And when the client says yes, the same workspace keeps going. Caption Studio adds styled captions. Video Pages turn a video into a page you can send. And Social Publishing posts straight to YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads, and X. It even helps you write the post.
+`[CONFIRM: bonuses, refund policy, or reseller packages. None are stated in the product files, so none are promised here.]`
 
-You created it. You captioned it. You published it. In one place.
+## 7. OBJECTIONS (12:30–13:40)
 
-That is the loop.
+I know what you're thinking. Let me get ahead of it.
 
-## ACT 6 — The studios you can use today (12:30–13:20)
+"Are those demos real?" Yes. Every demo opens the actual studio.
 
-Here is what that looks like when you add it up. Image. Video. Audio. Lip Sync. Cinema. Storyboard. Marketing ads. Clipping. Motion graphics. Motion Director. Workflows. Agents and the Go-AI design agent. Thumbnails. AI influencers. VFX and Body Swap. Social Publishing. And the GO-Viral prompt feed.
+"Does it cost extra to generate?" Generation runs through MuAPI. You add your own MuAPI key in the studio settings, and you pay for what you make. The studios load without a key, so you can look around first.
 
-Not a tour of features you will never touch. A set of tools that hand work to each other, so the client's brand travels with the job from the first image to the final post.
+"Can't I use a free generator?" You can. You'll get what everyone else gets, from a blank box, one tool at a time. What you're paying for here is the loop.
 
-Every demo you have seen opens the actual studio. Same interface, same models, same controls. No mockups.
+"I'm not a video person." You don't need to be. Storyboard plans it. Motion Director builds it. Workflows run it. You bring the judgment about what the client needs.
 
-## ACT 7 — Objections and close (13:20–14:20)
+"Will I know how to use it?" There's an Academy inside the product with guided tracks.
 
-Let me answer the questions I'd be asking.
+## WHY NOW (13:40–14:20)
 
-"Can't I just use a free generator?" You can. And you will produce the same output as everyone else, from a blank box, one tool at a time. What changes here is the loop: the business comes first, and everything after it is connected.
+You might be thinking, "I'll get to it next month."
 
-"I am not a video person." You do not have to be. Storyboard plans the scenes. Motion Director builds the film. Workflows run the steps. You bring the judgment about what the client needs.
+Here is the problem with next month. Every week you wait, you spend another week on the old way. Another Sunday night rendering. Another client who gets generic content, quietly starts looking at somebody faster, and does not tell you why.
 
-"Do I need an account somewhere else to generate?" SmartVideo GO runs generation through MuAPI, so you add your own MuAPI key in the studio settings. The studios load without a key, so you can look around first.
+Meanwhile, the people who are already running the loop are sending business owners a finished video before the first invoice. They are not waiting for permission. They are winning the clients you wanted.
 
-"Is it hard to learn?" You have seen the loop. Start with a business. Follow it through. And there is an Academy inside the product with guided tracks.
+You do not need more time. You need the right system. And you can have it today.
 
-So here is where you are. You can keep stitching together six tools and a spreadsheet for every client. Or you can run the loop.
+## 8. THE CLOSE — call to action (14:20–15:00)
 
-The next client is already out there, posting with a website from 2014.
+So here's where you are.
 
-Click the button on this page, and make your first campaign. I will see you inside.
+Door number one: keep going the way you are. Six tools, six bills, a spreadsheet of logins, and content that looks like everyone else's.
+
+Door number two: pay once, open one place, and run the loop for every client you'll ever take.
+
+Your next client is already out there, posting from a website built in 2014, waiting for someone who can make them look great without making them wait.
+
+It could be you. It should be you.
+
+Click the button on this page. Get SmartVideo GO Pro. And go make your first campaign today.
+
+I'll see you inside.
