@@ -3,13 +3,14 @@
 // look, captions and the branded end card. Designs take turns on a timeline (fractions of the video) so they
 // never sit on top of each other; the footprints were measured with the DesignSheet composition.
 import { staticFile } from 'remotion';
-import type { PersonalizationPreviewSettings, PreviewInputProps, PreviewLayer } from '@/shared/personalization/preview/types';
+import type { PersonalizationPreviewSettings, PreviewInputProps, PreviewLayer, PreviewLayoutId } from '@/shared/personalization/preview/types';
 import {
   addDesignTemplate,
   applyDesignTemplate,
   createDefaultPreviewSettings,
   createLayer,
 } from '@/shared/personalization/preview/presets';
+import { endCardExtraLine } from '@/shared/personalization/preview/ctaSuggestions';
 import { presetStyle, type ImagePresetId } from '@/shared/personalization/preview/imagePresets';
 import { applyLookPreset } from '@/shared/personalization/preview/effects';
 import { captionPreset, scriptToCues } from '@/shared/personalization/preview/captions';
@@ -20,6 +21,8 @@ export const FPS = 30;
 export type ReelSpec = {
   id: string;
   video: string; // public/sources/<video>.mp4
+  layout: PreviewLayoutId;
+  outro: string | null; // closing scene; replaces the branded end card
   imagePreset: ImagePresetId;
   intro: string; // opening scene (title scene or photo scene)
   transition: string;
@@ -39,6 +42,8 @@ export type ReelSpec = {
     cta: string;
     phone: string;
     website: string;
+    email: string;
+    instagram: string;
     logo: string; // public/biz/<logo>
     images: string[]; // public/biz/<name>.jpg — first is the main picture
   };
@@ -86,7 +91,7 @@ export function buildInputProps(spec: ReelSpec): PreviewInputProps {
   const photoLeft = !PROMO_ON_LEFT.has(spec.promoDesign);
   const layers: PreviewLayer[] = [
     createLayer('logo', { x: 0.08, y: 0.08, scale: 0.13, imageUrl: logoUrl, ...win(W.cornerLogo) }),
-    createLayer('productImage', {
+    createLayer(spec.layout === 'service-promotion' ? 'serviceImage' : 'productImage', {
       x: photoLeft ? 0.24 : 0.76,
       y: 0.44,
       scale: 0.3,
@@ -99,7 +104,7 @@ export function buildInputProps(spec: ReelSpec): PreviewInputProps {
   ];
 
   let settings: PersonalizationPreviewSettings = createDefaultPreviewSettings({
-    layout: 'product-showcase',
+    layout: spec.layout,
     layers,
     brandColors: { primary, accent, text: '#ffffff', backgroundDim: 0.22 },
     durationInFrames: L,
@@ -144,6 +149,7 @@ export function buildInputProps(spec: ReelSpec): PreviewInputProps {
   }
   settings = applyDesignTemplate(settings, spec.intro, ctx, 'intro');
   settings = { ...settings, showEndCard: true, look: applyLookPreset(spec.look) };
+  if (spec.outro) settings = applyDesignTemplate(settings, spec.outro, ctx, 'outro');
 
   const style = captionPreset(spec.captionPreset, { primary, accent, text: '#ffffff' });
   if (style) {
@@ -157,6 +163,7 @@ export function buildInputProps(spec: ReelSpec): PreviewInputProps {
     settings = { ...settings, captions: { enabled: true, cues, style } };
   }
 
+  const contactExtra = endCardExtraLine({ email: spec.brand.email, instagram: spec.brand.instagram, cta: spec.brand.cta });
   return {
     videoUrl: staticFile(`sources/${spec.video}.mp4`),
     posterUrl: null,
@@ -169,6 +176,7 @@ export function buildInputProps(spec: ReelSpec): PreviewInputProps {
       cta: spec.brand.cta,
       phone: spec.brand.phone,
       website: spec.brand.website,
+      ...(contactExtra ? { contactExtra } : {}),
       logoUrl,
       productUrl: mainUrl,
       serviceUrl: secondUrl,

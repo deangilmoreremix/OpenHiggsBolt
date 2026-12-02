@@ -2,6 +2,7 @@
 // of the platform's personalization features on a timeline (see buildInput.ts); every family below rotates so the
 // set covers each design in it. Footprints were checked with the DesignSheet composition: designs that draw an
 // opaque full-frame card (KPI cards, step timeline, donut chart, community chat) or no business content are left out.
+import type { PreviewLayoutId } from '@/shared/personalization/preview/types';
 import type { ImagePresetId } from '@/shared/personalization/preview/imagePresets';
 import businesses from './businesses.json';
 import type { ReelSpec } from './buildInput';
@@ -56,6 +57,9 @@ const EFFECTS = [
   'rve-liquid-wave', 'rve-sound-wave', 'rve-grid-pulse', 'rve-circular-progress',
 ];
 
+// Closing scenes: every fourth reel ends on one of these instead of the branded end card (they replace it).
+const OUTRO_SCENES = ['scene-rve-quote-card', 'scene-logo-intro', 'scene-rve-logo-typewriter', 'scene-rve-cinematic-title', 'rve-credits-roll', 'scene-kinetic-text', 'scene-rve-text-highlight', 'rve-gallery-grid'];
+
 const LOOKS = ['warm', 'cinematic', 'vivid', 'cool', 'vintage', 'bw'];
 
 const CAPTIONS = [
@@ -94,6 +98,8 @@ export function reelSpecs(): (ReelSpec & { clip: string })[] {
     id: b.id,
     clip: b.clip,
     video: b.video,
+    layout: b.layout as PreviewLayoutId,
+    outro: i % 4 === 3 ? OUTRO_SCENES[(i - 3) / 4 % OUTRO_SCENES.length] : null,
     imagePreset: IMAGE_PRESETS[i % IMAGE_PRESETS.length],
     intro: i % 2 === 0 ? pick(TITLE_SCENES, i / 2, b) : pick(PHOTO_SCENES, (i - 1) / 2, b),
     transition: pick(TRANSITIONS, i, b),
@@ -113,6 +119,8 @@ export function reelSpecs(): (ReelSpec & { clip: string })[] {
       cta: b.cta,
       phone: b.phone,
       website: b.website,
+      email: b.email,
+      instagram: b.instagram,
       logo: `logos/${b.id}.png`,
       images: b.images,
     },
