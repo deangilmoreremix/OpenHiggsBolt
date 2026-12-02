@@ -35,7 +35,7 @@ export default function SmartVideoShowcase() {
         <InteractiveStudioSection />
         {/* Studio demos: a walkthrough video + explanation for each studio. The Full tour is
             already the player above, so it is hidden here. */}
-        <StudioDemosSection tour={null} />
+        <StudioDemosSection tour={null} showIntro={false} />
         <MadeWithSmartVideo />
         <UGCDemoShowcase />
 

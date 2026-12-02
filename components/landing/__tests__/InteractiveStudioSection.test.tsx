@@ -21,6 +21,12 @@ describe('InteractiveStudioSection', () => {
     expect(screen.getByText(new RegExp(`Full studio tour · ${STUDIO_TOUR.studios} studios`))).toBeTruthy();
   });
 
+  it('has no decorative leftovers: no Generate button and no fake cursor', () => {
+    const { container } = render(<InteractiveStudioSection />);
+    expect(screen.queryByText(/Generate ▸/)).toBeNull();
+    expect(container.querySelector('svg path[d^="M4 3l7.5"]')).toBeNull();
+  });
+
   it('has one chip per tour chapter, and a chip jumps the tour to that chapter', () => {
     const { container } = render(<InteractiveStudioSection />);
     const video = container.querySelector('video') as HTMLVideoElement;
