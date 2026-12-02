@@ -2,12 +2,23 @@
 import { useState } from 'react';
 import LazyVideo from './LazyVideo';
 import reels from '@/data/personalizedReels.json';
+import { NICHE_CONTENT } from '@/data/nicheContent';
 
-type Reel = (typeof reels)[number];
+export type PersonalizedReel = (typeof reels)[number];
+
+const PERSONALIZED_GALLERY_ID = 'personalized-for-every-business';
 
 const INITIAL = 9;
 
-function ReelCard({ reel }: { reel: Reel }) {
+/** Industries that have at least one personalized reel, in the page's industry order. */
+export const PERSONALIZED_NICHES = NICHE_CONTENT.filter((n) => reels.some((r) => r.niche === n.id));
+
+export const reelsForNiche = (nicheId: string): PersonalizedReel[] => reels.filter((r) => r.niche === nicheId);
+
+/** Reels per industry, for the chip counts (the reel data is a static import, so this is computed once). */
+const NICHE_COUNTS: Record<string, number> = Object.fromEntries(PERSONALIZED_NICHES.map((n) => [n.id, reelsForNiche(n.id).length]));
+
+function ReelCard({ reel }: { reel: PersonalizedReel }) {
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
       <LazyVideo
@@ -37,16 +48,25 @@ function ReelCard({ reel }: { reel: Reel }) {
   );
 }
 
+const chipClass = (active: boolean) =>
+  `rounded-full border px-4 py-2 text-sm font-semibold transition ${
+    active ? 'border-cyan-300 bg-cyan-300 text-black' : 'border-white/15 bg-white/[0.04] text-white/75 hover:bg-white/[0.08]'
+  }`;
+
 /**
- * Before/after reels: each landing-page demo clip, then the same clip personalized for a sample business by the
- * app's own personalization renderer (rendered from video/personalized-gallery). The first cards show at once; the
- * rest on request. Videos load only near the viewport and LazyVideo caps how many play together.
+ * Before/after reels: each logo-free demo clip, then the same clip personalized for a sample business by the app's own
+ * personalization renderer (rendered from video/personalized-gallery). Industry chips filter the reels; with "All" the
+ * first cards show at once and the rest on request.
+ * Videos load only near the viewport and LazyVideo caps how many play together.
  */
 export default function PersonalizedReelsGallery() {
+  const [niche, setNiche] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
-  const shown = showAll ? reels : reels.slice(0, INITIAL);
+  const filtered = niche ? reelsForNiche(niche) : reels;
+  const shown = niche || showAll ? filtered : filtered.slice(0, INITIAL);
+
   return (
-    <section id="personalized-for-every-business" className="border-y border-white/10 bg-[#030303] py-24">
+    <section id={PERSONALIZED_GALLERY_ID} className="scroll-mt-24 border-y border-white/10 bg-[#030303] py-24">
       <div className="mx-auto max-w-7xl px-6">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Personalized for every business</p>
@@ -62,13 +82,31 @@ export default function PersonalizedReelsGallery() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div role="group" aria-label="Filter personalized videos by industry" className="mt-10 flex flex-wrap justify-center gap-2">
+          <button type="button" aria-pressed={niche === null} onClick={() => { setNiche(null); setShowAll(false); }} className={chipClass(niche === null)}>
+            All <span className="opacity-60">{reels.length}</span>
+          </button>
+          {PERSONALIZED_NICHES.map((n) => (
+            <button key={n.id} type="button" aria-pressed={niche === n.id} onClick={() => setNiche(n.id)} className={chipClass(niche === n.id)}>
+              {n.label} <span className="opacity-60">{NICHE_COUNTS[n.id]}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Announces the new result count when a chip or Show all changes the grid (focus stays on the button). */}
+        <p role="status" className="sr-only">
+          {niche
+            ? `${shown.length} ${PERSONALIZED_NICHES.find((n) => n.id === niche)?.label ?? 'industry'} videos shown`
+            : `${shown.length} of ${reels.length} personalized videos shown`}
+        </p>
+
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((reel) => (
             <ReelCard key={reel.id} reel={reel} />
           ))}
         </div>
 
-        {!showAll && reels.length > INITIAL && (
+        {!niche && !showAll && reels.length > INITIAL && (
           <div className="mt-10 text-center">
             <button
               type="button"

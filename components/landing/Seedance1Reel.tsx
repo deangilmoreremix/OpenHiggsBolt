@@ -17,7 +17,7 @@ export default function Seedance1Reel() {
             Seedance 2.0
           </p>
           <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">
-            From a single idea to a finished commercial.
+            Community prompts, proven on screen.
           </h2>
         </div>
         <Reveal delay={120} className="mt-10">
