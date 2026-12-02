@@ -27,11 +27,10 @@ Maps each script act to existing footage. All paths are relative to the repo roo
 | 4B Walkthrough | Early Bird Coffee (sample business) | Source | `public/landing/personalized/early-bird-coffee.mp4` + `.jpg`; `public/demos/personalization.mp4`; `public/demos/go-ai-viral.mp4` (40s); `public/demos/caption-studio.mp4` (49s) | "SAMPLE BUSINESS — not a customer" (persistent lower-third) | Steady build |
 | 5 Personalize + publish | Branded render, captions, pages, publishing | Source | `public/landing/before-after-personalize.mp4`; `public/demos/video-pages.mp4` (50s); `public/demos/social-publishing.mp4` (49s) | "8 platforms" with platform names | |
 | 5 Personalize + publish | "Send them a video with their name on it" | Source | 6–8 quick cuts from `public/landing/personalized/` (keystone-realty, brightsmile-dental, bloom-room-florist, etc.) | "SAMPLE BUSINESSES" | Beat-synced cuts |
-| 6 Offer | Everything you get | Support | Stack card, one row per studio (names from `FEATURES`), checkmarks animating in | "All 20+ studios" | Rising bed |
-| 6 Offer | Price | Support | Single price card: "Pro — $299 one time — Lifetime" | `PRICING` in `landingData.js` | Impact on price reveal |
-| 6 Offer | Math | Support | Blank two-column card the viewer fills in mentally ("What you pay monthly now ×12" vs "$299"); no invented competitor prices | | |
+| 6 Studios recap | Stack of studio names | Support | Stack card, one row per studio (names from `FEATURES`), checkmarks animating in; then `public/demos/tour.mp4` excerpt for "every demo is the real studio" | "All 20+ studios" | Rising bed |
+| 4B Walkthrough | Keystone Realty (sample business) | Source | `public/landing/personalized/keystone-realty.mp4` + `.jpg`; `public/demos/cinema.mp4`, `public/demos/video.mp4`, `public/demos/audio.mp4` re-cut | "SAMPLE BUSINESS — not a customer" | Calmer, premium bed |
 | 7 Close | Objections | Support | Q&A text cards; real clip behind each (`tour.mp4` excerpts for "Are those demos real?") | Questions as headings | |
-| 7 Close | CTA | Support | Logo + button graphic + URL | "Get SmartVideo GO — go.smartvid.app" | Final hit, music resolve |
+| 7 Close | CTA | Support | Logo + generic button end card pointing at the landing-page button (no price, no offer text) | "Click the button on this page" | Final hit, music resolve |
 
 ## Gaps and risks
 
@@ -40,4 +39,5 @@ Maps each script act to existing footage. All paths are relative to the repo roo
 - No third-party tool UIs: the "5 tools" bit uses generic designed silhouettes, not other companies' branding.
 - `public/demos/*.mp4` were rendered by the product's own pipeline (`video/studio-demos`), so brand tokens match the app. Check audio tracks on these clips before reuse; mute them under the VSL music.
 - Total footage available covers about 14 minutes of runtime, so some holds need slow zooms or repeats; confirm pacing at the scene-plan gate.
-- Voiceover not generated (user chose script + visuals only). Beat timing will need re-sync when audio exists.
+- Offer and price live on the landing page and are not in the video.
+- Voiceover will be OpenMontage's free local voice (Piper); beat timing is re-synced to the generated audio length.

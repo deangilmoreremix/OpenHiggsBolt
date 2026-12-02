@@ -1,11 +1,11 @@
 # SmartVideo GO — Hype VSL script (draft 1)
 
 About 1,950 spoken words: 12:10 at 160 wpm, about 13:00 at 150 wpm, plus pauses and music-only beats. Act timestamps are approximate and will be re-timed once a voiceover exists. Narration only is below; visuals are in `shotbook.md`.
-Offer assumption (unconfirmed): Pro, $299 one-time lifetime, for service providers who make content for local businesses.
+The offer and price are on the landing page, not in this video. The video ends with a CTA to the button on the page.
 
 Claim rules used in this draft (from `PRODUCT.md` and `components/landing/landingData.js`):
 - No testimonials, customer names, income or result claims.
-- No countdown, scarcity or "price goes up" claim unless the owner confirms it is true. Urgency here is about the work, not a fake deadline.
+- No pricing, countdown or scarcity claims. Urgency here is about the work, not a deadline.
 - Generation runs on MuAPI and needs the viewer's own MuAPI key. The script says so in the objections act.
 - Model counts and studio names match `FEATURES`. Items marked `[CONFIRM]` need an owner decision.
 
@@ -121,6 +121,20 @@ And then you publish. To Instagram, to TikTok, to YouTube. One flow.
 
 That is a new client turned into a published campaign. Not a week of juggling. One loop, one workspace, one afternoon of focused work.
 
+Now watch it again, on a completely different client. A local realtor. Keystone Realty, another sample from the gallery.
+
+Same loop. Different business. You bring in the website, and the brand comes with it. Calm, trustworthy, a little premium. The listing photos get cleaned up. The grey sky becomes a blue one. The empty room gets a little life.
+
+Then you ask for a very different kind of content. Not a quirky coffee promo. A confident, polished listing video. Cinema Studio gives you a still that looks like it was shot on a real lens. Video Studio turns it into movement. Audio Studio gives you a soft, expensive-sounding music bed.
+
+You add captions. You add a closing scene with the agent's name and the call to action. And you publish.
+
+Two businesses. Two completely different personalities. Same tools, same loop, and nothing that looks copied from the first.
+
+That is the thing generic generators cannot do. They give everyone the same look. This starts from the client, so every client looks like themselves.
+
+Think about what that means for how you work. Your time stops going into hunting for files and exporting between apps. It goes into the part clients pay for: ideas, taste and follow-through.
+
 And you can do it for the next business, and the next, because the loop does not change. Only the business does.
 
 ## ACT 5 — Personalization and publishing (11:10–12:20)
@@ -137,40 +151,28 @@ You created it. You captioned it. You published it. In one place.
 
 That is the loop.
 
-## ACT 6 — The offer (12:20–13:20)
+## ACT 6 — The studios you can use today (12:30–13:20)
 
-So what does it cost?
+Here is what that looks like when you add it up. Image. Video. Audio. Lip Sync. Cinema. Storyboard. Marketing ads. Clipping. Motion graphics. Motion Director. Workflows. Agents and the Go-AI design agent. Thumbnails. AI influencers. VFX and Body Swap. Social Publishing. And the GO-Viral prompt feed.
 
-Let me show you what you get, so the number means something. You get Image Studio. Video Studio. Audio Studio. Lip Sync. Cinema Studio. Storyboard. Marketing Studio. AI Clipping. Vibe Motion. Motion Director. Workflow Studio. Agents and the Go-AI design agent. Thumbnail Studio. AI Influencer Studio. VFX and Body Swap. Social Publishing. And the GO-Viral prompt feed.
+Not a tour of features you will never touch. A set of tools that hand work to each other, so the client's brand travels with the job from the first image to the final post.
 
-Not a trial of those. All of them.
+Every demo you have seen opens the actual studio. Same interface, same models, same controls. No mockups.
 
-Not a monthly bill for every tool on the list. One plan. It is called Pro. It is two hundred ninety-nine dollars, one time. Lifetime. And it unlocks every studio I just showed you. No tiers, no hidden "pro plus," no studio held back.
-
-Do the math the way a service provider should. Take what you pay each month right now for image tools, video tools, audio tools, and the rest. Multiply by twelve. Compare that to a single payment of two hundred ninety-nine dollars.
-
-Now take one client. One local business paying you for a month of content. That is the number that tells you whether this tool pays for itself.
-
-`[CONFIRM: owner decides whether to name a refund policy, bonuses, or the reseller packages. None are stated in the product files except the lifetime Pro plan, so none are promised here.]`
-
-## ACT 7 — Objections and close (13:20–14:30)
+## ACT 7 — Objections and close (13:20–14:20)
 
 Let me answer the questions I'd be asking.
 
-"Can't I just use a free generator?" You can. And you will produce the same output as everyone else, from a blank box, one tool at a time. What you are paying for here is the loop: the business comes first, and everything after it is connected.
+"Can't I just use a free generator?" You can. And you will produce the same output as everyone else, from a blank box, one tool at a time. What changes here is the loop: the business comes first, and everything after it is connected.
 
 "I am not a video person." You do not have to be. Storyboard plans the scenes. Motion Director builds the film. Workflows run the steps. You bring the judgment about what the client needs.
 
-"Are those demos real?" Yes. Every demo on the page opens the actual studio. Same interface, same models, same controls. No mockups.
+"Do I need an account somewhere else to generate?" SmartVideo GO runs generation through MuAPI, so you add your own MuAPI key in the studio settings. The studios load without a key, so you can look around first.
 
-"Does generation cost extra?" Here is the honest answer. SmartVideo GO runs generation through MuAPI. You bring your own MuAPI key, and generation is billed there, based on what you make. The studios load without a key, so you can look around first. That is also why the price is a single payment and not a markup on every render.
+"Is it hard to learn?" You have seen the loop. Start with a business. Follow it through. And there is an Academy inside the product with guided tracks.
 
-"Is it hard to learn?" You have seen the loop. Start with a business. Follow it through. There is also an Academy inside the product with guided tracks.
-
-So here is where you are. You can keep stitching together six tools and a spreadsheet for every client. Or you can pay once, open one place, and run the loop.
+So here is where you are. You can keep stitching together six tools and a spreadsheet for every client. Or you can run the loop.
 
 The next client is already out there, posting with a website from 2014.
 
-Click the button below. Get SmartVideo GO. Pro, two hundred ninety-nine dollars, one time. And go make that first campaign.
-
-I will see you inside.
+Click the button on this page, and make your first campaign. I will see you inside.
