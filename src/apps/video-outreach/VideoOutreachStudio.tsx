@@ -90,6 +90,7 @@ function CampaignEditor({ id, onGone }: { id: string; onGone: () => void }) {
   const fileRef = useRef<HTMLInputElement>(null)
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const pending = useRef<Partial<Pick<Campaign, 'name' | 'subject' | 'body'>>>({})
+  const saving = useRef<Promise<unknown>>(Promise.resolve())
 
   // Sends every edit made since the last save in one request (so editing two fields quickly loses neither).
   const flush = useCallback(() => {
@@ -97,7 +98,10 @@ function CampaignEditor({ id, onGone }: { id: string; onGone: () => void }) {
     const patch = pending.current
     if (!Object.keys(patch).length) return
     pending.current = {}
-    outreachApi.update(id, patch).catch((e) => setNote({ kind: 'error', text: errText(e) }))
+    // One save at a time, in order: a slow earlier save can never land after (and overwrite) a newer one.
+    saving.current = saving.current
+      .then(() => outreachApi.update(id, patch))
+      .catch((e) => setNote({ kind: 'error', text: errText(e) }))
   }, [id])
 
   useEffect(() => {
