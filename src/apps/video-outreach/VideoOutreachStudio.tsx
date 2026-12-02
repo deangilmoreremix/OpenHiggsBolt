@@ -91,6 +91,7 @@ function CampaignEditor({ id, onGone }: { id: string; onGone: () => void }) {
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const pending = useRef<Partial<Pick<Campaign, 'name' | 'subject' | 'body'>>>({})
   const saving = useRef<Promise<unknown>>(Promise.resolve())
+  const mounted = useRef(true)
 
   // Sends every edit made since the last save in one request (so editing two fields quickly loses neither).
   const flush = useCallback(() => {
@@ -101,15 +102,20 @@ function CampaignEditor({ id, onGone }: { id: string; onGone: () => void }) {
     // One save at a time, in order: a slow earlier save can never land after (and overwrite) a newer one.
     saving.current = saving.current
       .then(() => outreachApi.update(id, patch))
-      .catch((e) => setNote({ kind: 'error', text: errText(e) }))
+      .catch((e) => {
+        // Keep the unsaved edits (newer typing wins) so the next save retries them instead of losing them.
+        pending.current = { ...patch, ...pending.current }
+        if (mounted.current) setNote({ kind: 'error', text: `${errText(e)}. Your latest edits are not saved yet; keep this page open and try again.` })
+      })
   }, [id])
 
   useEffect(() => {
     let live = true
+    mounted.current = true
     outreachApi.get(id).then((d) => { if (live) { setCampaign(d.campaign); setRecipients(d.recipients) } })
       .catch((e) => { if (live) { setNote({ kind: 'error', text: errText(e) }) } })
     // Leaving the editor (All campaigns, another studio tab) saves what is still waiting.
-    return () => { live = false; flush() }
+    return () => { live = false; mounted.current = false; flush() }
   }, [id, flush])
 
   // Text edits save shortly after typing stops; the draft stays on screen if a save fails.
