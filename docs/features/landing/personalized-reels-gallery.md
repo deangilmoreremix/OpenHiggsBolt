@@ -64,6 +64,14 @@ tracks from OpenGameArt in `public/music`, loudness-normalized, each with its li
 - **Captions** are the written line with each word timed from a Whisper transcript of the voiceover (the Caption Studio's model, run in
   Node: `npm run transcribe`; `npm run check-captions` verifies all reels). A misheard name does not change the words on screen.
 
+## Photos
+The sample businesses' photos come from the repo's existing thumbnails (`video/personalized-gallery/public/biz`). Ten of them show another
+company's name, a title overlay or a car badge, so no reel uses them: `facial` (Rejuvenate Aesthetics), `influencer` (Fashion Forward), `meeting`
+(Prestige Realty Group), `strength` ("Strength in Motion"), `studio-set` (Generis Innovations), `mechanic` (a Mercedes badge), `car-showroom`
+(Luxus Auto), `spa-treatment` (The Rejuvenation Clinic), `plated-dish` ("Culinary Stories" caption) and `perfume-gold` (Lumière Noire on the
+bottle). Check a new photo for visible names before using it. A few more have small generic text or a brand-like detail and are used on
+purpose or tolerated: `car-interior`, `heels`, `cafe-coffee`, `cafe-window`.
+
 ## Where in the app
 Landing page, directly under the trust strip. Nine cards show at once; "Show all 32 personalized videos" reveals the
 rest. Videos load only when scrolled near and LazyVideo caps how many play together; hover (desktop) or tap
