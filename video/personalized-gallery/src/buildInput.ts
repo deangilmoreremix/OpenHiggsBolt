@@ -13,9 +13,11 @@ import {
 import { endCardExtraLine } from '@/shared/personalization/preview/ctaSuggestions';
 import { presetStyle, type ImagePresetId } from '@/shared/personalization/preview/imagePresets';
 import { applyLookPreset } from '@/shared/personalization/preview/effects';
-import { captionPreset, scriptToCues } from '@/shared/personalization/preview/captions';
+import { captionPreset } from '@/shared/personalization/preview/captions';
 import sourceFrames from './sourceFrames.json';
 import voiceSeconds from './voiceSeconds.json';
+import voiceWords from './voiceWords.json';
+import { cuesFromVoiceover, type TimedWord } from './captionTiming';
 import { newAudioTrack } from '@/shared/personalization/preview/audioMix';
 
 export const FPS = 30;
@@ -170,15 +172,19 @@ export function buildInputProps(spec: ReelSpec): PreviewInputProps {
     ],
   };
 
-  // Captions say what the voiceover says (same line, written as text: "$12", not "twelve dollars") and are spread across the
-  // voiceover's own time, stopping where the end card starts. Word timing is spread by word length, not transcribed.
+  // Captions say what the voiceover says: the written line, with each word timed from a Whisper transcript of the voiceover
+  // (scripts/transcribe-voiceovers.mjs -> voiceWords.json), so the highlight lands on the word being said. They stop where the end
+  // card starts, and bottom-positioned styles sit above the lower third.
   const base = captionPreset(spec.captionPreset, { primary, accent, text: '#ffffff' });
-  // Bottom captions sit above the lower third (bottom left) and the end card margin; centred styles stay centred.
   const style = base && base.position === 'bottom' ? { ...base, positionY: CAPTION_Y } : base;
   if (style) {
     const spoken = `${spec.brand.headline.replace(/[.!?]+$/, '')}. ${spec.brand.offer} at ${spec.brand.businessName}. ${spec.brand.cta}.`;
-    const end = Math.min(voiceStart + voice, 0.8 * clipSeconds);
-    const cues = scriptToCues(spoken, end - voiceStart, 5).map((c) => ({ ...c, start: c.start + voiceStart, end: c.end + voiceStart }));
+    const transcript = (voiceWords as Record<string, TimedWord[]>)[spec.id];
+    if (!transcript?.length) throw new Error(`no transcript for ${spec.id}: run npm run transcribe`);
+    const stopAt = 0.8 * clipSeconds;
+    const cues = cuesFromVoiceover(spoken, transcript, voice, voiceStart)
+      .filter((c) => c.start < stopAt)
+      .map((c) => ({ ...c, end: Math.min(c.end, stopAt), words: c.words?.map((w) => ({ ...w, end: Math.min(w.end, stopAt) })) }));
     settings = { ...settings, captions: { enabled: true, cues, style } };
   }
   const contactExtra = endCardExtraLine({ email: spec.brand.email, instagram: spec.brand.instagram, cta: spec.brand.cta });

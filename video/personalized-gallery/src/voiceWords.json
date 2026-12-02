@@ -1,0 +1,2351 @@
+{
+ "apex-motors": [
+  {
+   "text": "Drive",
+   "start": 0,
+   "end": 0.28
+  },
+  {
+   "text": "at",
+   "start": 0.28,
+   "end": 0.44
+  },
+  {
+   "text": "home",
+   "start": 0.44,
+   "end": 0.6
+  },
+  {
+   "text": "today,",
+   "start": 0.6,
+   "end": 0.98
+  },
+  {
+   "text": "0",
+   "start": 1.5,
+   "end": 1.84
+  },
+  {
+   "text": "%",
+   "start": 1.84,
+   "end": 1.86
+  },
+  {
+   "text": "APR",
+   "start": 2.16,
+   "end": 2.74
+  },
+  {
+   "text": "for",
+   "start": 2.74,
+   "end": 2.94
+  },
+  {
+   "text": "60",
+   "start": 2.94,
+   "end": 3.42
+  },
+  {
+   "text": "months",
+   "start": 3.42,
+   "end": 3.7
+  },
+  {
+   "text": "at",
+   "start": 3.7,
+   "end": 4.08
+  },
+  {
+   "text": "Apex",
+   "start": 4.08,
+   "end": 4.4
+  },
+  {
+   "text": "Motors.",
+   "start": 4.4,
+   "end": 4.78
+  },
+  {
+   "text": "Book",
+   "start": 5.36,
+   "end": 5.48
+  },
+  {
+   "text": "a",
+   "start": 5.48,
+   "end": 5.56
+  },
+  {
+   "text": "test",
+   "start": 5.56,
+   "end": 5.7
+  },
+  {
+   "text": "drive.",
+   "start": 5.7,
+   "end": 6.12
+  }
+ ],
+ "baseline-tennis": [
+  {
+   "text": "Play",
+   "start": 0,
+   "end": 0.24
+  },
+  {
+   "text": "your",
+   "start": 0.24,
+   "end": 0.46
+  },
+  {
+   "text": "best",
+   "start": 0.46,
+   "end": 0.84
+  },
+  {
+   "text": "set.",
+   "start": 0.84,
+   "end": 1.24
+  },
+  {
+   "text": "Free",
+   "start": 1.78,
+   "end": 1.9
+  },
+  {
+   "text": "Junior",
+   "start": 1.9,
+   "end": 2.2
+  },
+  {
+   "text": "Clinic",
+   "start": 2.2,
+   "end": 2.54
+  },
+  {
+   "text": "at",
+   "start": 2.54,
+   "end": 2.86
+  },
+  {
+   "text": "baseline",
+   "start": 2.86,
+   "end": 3.16
+  },
+  {
+   "text": "tennis",
+   "start": 3.16,
+   "end": 3.46
+  },
+  {
+   "text": "club.",
+   "start": 3.46,
+   "end": 3.9
+  },
+  {
+   "text": "Book",
+   "start": 4.36,
+   "end": 4.42
+  },
+  {
+   "text": "a",
+   "start": 4.42,
+   "end": 4.56
+  },
+  {
+   "text": "court.",
+   "start": 4.56,
+   "end": 4.78
+  }
+ ],
+ "berry-bliss": [
+  {
+   "text": "Real",
+   "start": 0,
+   "end": 0.32
+  },
+  {
+   "text": "Fruit",
+   "start": 0.32,
+   "end": 0.72
+  },
+  {
+   "text": "Zero",
+   "start": 0.72,
+   "end": 1.46
+  },
+  {
+   "text": "Shortcuts.",
+   "start": 1.46,
+   "end": 2.02
+  },
+  {
+   "text": "Two",
+   "start": 2.38,
+   "end": 2.68
+  },
+  {
+   "text": "for",
+   "start": 2.68,
+   "end": 2.82
+  },
+  {
+   "text": "one",
+   "start": 2.82,
+   "end": 2.98
+  },
+  {
+   "text": "smoothies",
+   "start": 2.98,
+   "end": 3.36
+  },
+  {
+   "text": "Friday",
+   "start": 3.36,
+   "end": 3.66
+  },
+  {
+   "text": "at",
+   "start": 3.66,
+   "end": 4.04
+  },
+  {
+   "text": "Barry",
+   "start": 4.04,
+   "end": 4.32
+  },
+  {
+   "text": "Bliss",
+   "start": 4.32,
+   "end": 4.56
+  },
+  {
+   "text": "Smoothies.",
+   "start": 4.56,
+   "end": 5.12
+  },
+  {
+   "text": "Grab",
+   "start": 5.44,
+   "end": 5.6
+  },
+  {
+   "text": "yours.",
+   "start": 5.6,
+   "end": 5.94
+  }
+ ],
+ "bloom-room-florist": [
+  {
+   "text": "flowers",
+   "start": 0,
+   "end": 0.4
+  },
+  {
+   "text": "that",
+   "start": 0.4,
+   "end": 0.7
+  },
+  {
+   "text": "say",
+   "start": 0.7,
+   "end": 0.98
+  },
+  {
+   "text": "it",
+   "start": 0.98,
+   "end": 1.14
+  },
+  {
+   "text": "best.",
+   "start": 1.14,
+   "end": 1.36
+  },
+  {
+   "text": "Free",
+   "start": 2.08,
+   "end": 2.2
+  },
+  {
+   "text": "Vase",
+   "start": 2.2,
+   "end": 2.44
+  },
+  {
+   "text": "this",
+   "start": 2.44,
+   "end": 2.94
+  },
+  {
+   "text": "week",
+   "start": 2.94,
+   "end": 3.22
+  },
+  {
+   "text": "at",
+   "start": 3.22,
+   "end": 3.46
+  },
+  {
+   "text": "Bloom",
+   "start": 3.46,
+   "end": 3.66
+  },
+  {
+   "text": "Room",
+   "start": 3.66,
+   "end": 3.92
+  },
+  {
+   "text": "Flourist.",
+   "start": 3.92,
+   "end": 4.56
+  },
+  {
+   "text": "Send",
+   "start": 4.92,
+   "end": 5.06
+  },
+  {
+   "text": "flowers.",
+   "start": 5.06,
+   "end": 5.46
+  }
+ ],
+ "brightpost-social": [
+  {
+   "text": "posts",
+   "start": 0,
+   "end": 0.32
+  },
+  {
+   "text": "that",
+   "start": 0.32,
+   "end": 0.62
+  },
+  {
+   "text": "get",
+   "start": 0.62,
+   "end": 0.78
+  },
+  {
+   "text": "noticed.",
+   "start": 0.78,
+   "end": 1.2
+  },
+  {
+   "text": "30",
+   "start": 1.88,
+   "end": 2.1
+  },
+  {
+   "text": "days",
+   "start": 2.1,
+   "end": 2.28
+  },
+  {
+   "text": "of",
+   "start": 2.28,
+   "end": 2.42
+  },
+  {
+   "text": "content,",
+   "start": 2.42,
+   "end": 2.9
+  },
+  {
+   "text": "$2",
+   "start": 3.26,
+   "end": 3.4
+  },
+  {
+   "text": ".99",
+   "start": 3.4,
+   "end": 3.8
+  },
+  {
+   "text": "at",
+   "start": 3.8,
+   "end": 4.42
+  },
+  {
+   "text": "Brightpost",
+   "start": 4.42,
+   "end": 4.88
+  },
+  {
+   "text": "Social.",
+   "start": 4.88,
+   "end": 5.36
+  },
+  {
+   "text": "Book",
+   "start": 5.94,
+   "end": 6.06
+  },
+  {
+   "text": "a",
+   "start": 6.06,
+   "end": 6.14
+  },
+  {
+   "text": "strategy",
+   "start": 6.14,
+   "end": 6.52
+  },
+  {
+   "text": "call.",
+   "start": 6.52,
+   "end": 6.82
+  }
+ ],
+ "brightsmile-dental": [
+  {
+   "text": "gentle",
+   "start": 0,
+   "end": 0.38
+  },
+  {
+   "text": "care",
+   "start": 0.38,
+   "end": 0.68
+  },
+  {
+   "text": "for",
+   "start": 0.68,
+   "end": 0.96
+  },
+  {
+   "text": "the",
+   "start": 0.96,
+   "end": 1.1
+  },
+  {
+   "text": "whole",
+   "start": 1.1,
+   "end": 1.36
+  },
+  {
+   "text": "family.",
+   "start": 1.36,
+   "end": 1.94
+  },
+  {
+   "text": "$99",
+   "start": 2.44,
+   "end": 2.82
+  },
+  {
+   "text": "new",
+   "start": 2.82,
+   "end": 3.42
+  },
+  {
+   "text": "patient",
+   "start": 3.42,
+   "end": 3.76
+  },
+  {
+   "text": "exam",
+   "start": 3.76,
+   "end": 4.16
+  },
+  {
+   "text": "at",
+   "start": 4.16,
+   "end": 4.44
+  },
+  {
+   "text": "Bright",
+   "start": 4.44,
+   "end": 4.64
+  },
+  {
+   "text": "Smile",
+   "start": 4.64,
+   "end": 4.9
+  },
+  {
+   "text": "Dental.",
+   "start": 4.9,
+   "end": 5.3
+  },
+  {
+   "text": "Book",
+   "start": 5.82,
+   "end": 5.94
+  },
+  {
+   "text": "a",
+   "start": 5.94,
+   "end": 6.02
+  },
+  {
+   "text": "check",
+   "start": 6.02,
+   "end": 6.16
+  },
+  {
+   "text": "up.",
+   "start": 6.16,
+   "end": 6.52
+  }
+ ],
+ "castline-talent": [
+  {
+   "text": "Faces",
+   "start": 0,
+   "end": 0.4
+  },
+  {
+   "text": "that",
+   "start": 0.4,
+   "end": 0.66
+  },
+  {
+   "text": "fit",
+   "start": 0.66,
+   "end": 0.92
+  },
+  {
+   "text": "your",
+   "start": 0.92,
+   "end": 1.14
+  },
+  {
+   "text": "brand.",
+   "start": 1.14,
+   "end": 1.48
+  },
+  {
+   "text": "Free",
+   "start": 2.08,
+   "end": 2.18
+  },
+  {
+   "text": "Casting",
+   "start": 2.18,
+   "end": 2.62
+  },
+  {
+   "text": "Shortlist",
+   "start": 2.62,
+   "end": 3.08
+  },
+  {
+   "text": "at",
+   "start": 3.08,
+   "end": 3.48
+  },
+  {
+   "text": "Castline",
+   "start": 3.48,
+   "end": 3.98
+  },
+  {
+   "text": "Talent.",
+   "start": 3.98,
+   "end": 4.34
+  },
+  {
+   "text": "Request",
+   "start": 4.9,
+   "end": 5.2
+  },
+  {
+   "text": "Talent.",
+   "start": 5.2,
+   "end": 5.68
+  }
+ ],
+ "clear-skin-clinic": [
+  {
+   "text": "Skin",
+   "start": 0,
+   "end": 0.38
+  },
+  {
+   "text": "You",
+   "start": 0.38,
+   "end": 0.62
+  },
+  {
+   "text": "Can",
+   "start": 0.62,
+   "end": 0.78
+  },
+  {
+   "text": "Trust",
+   "start": 0.78,
+   "end": 1.06
+  },
+  {
+   "text": "$49",
+   "start": 1.06,
+   "end": 2.14
+  },
+  {
+   "text": "First",
+   "start": 2.14,
+   "end": 2.72
+  },
+  {
+   "text": "Facial",
+   "start": 2.72,
+   "end": 3.22
+  },
+  {
+   "text": "at",
+   "start": 3.22,
+   "end": 3.42
+  },
+  {
+   "text": "Clear",
+   "start": 3.42,
+   "end": 3.64
+  },
+  {
+   "text": "Skin",
+   "start": 3.64,
+   "end": 3.94
+  },
+  {
+   "text": "Clinic.",
+   "start": 3.94,
+   "end": 4.3
+  },
+  {
+   "text": "Book",
+   "start": 4.78,
+   "end": 4.86
+  },
+  {
+   "text": "your",
+   "start": 4.86,
+   "end": 5.02
+  },
+  {
+   "text": "visit.",
+   "start": 5.02,
+   "end": 5.34
+  }
+ ],
+ "dashside-delivery": [
+  {
+   "text": "Comfort",
+   "start": 0,
+   "end": 0.34
+  },
+  {
+   "text": "Food",
+   "start": 0.34,
+   "end": 0.7
+  },
+  {
+   "text": "Door",
+   "start": 0.7,
+   "end": 1.18
+  },
+  {
+   "text": "-to",
+   "start": 1.18,
+   "end": 1.34
+  },
+  {
+   "text": "-door.",
+   "start": 1.34,
+   "end": 1.62
+  },
+  {
+   "text": "$0",
+   "start": 1.98,
+   "end": 2.52
+  },
+  {
+   "text": "delivery",
+   "start": 2.52,
+   "end": 3.08
+  },
+  {
+   "text": "this",
+   "start": 3.08,
+   "end": 3.38
+  },
+  {
+   "text": "week",
+   "start": 3.38,
+   "end": 3.58
+  },
+  {
+   "text": "at",
+   "start": 3.58,
+   "end": 3.86
+  },
+  {
+   "text": "Dashside",
+   "start": 3.86,
+   "end": 4.44
+  },
+  {
+   "text": "Delivery.",
+   "start": 4.44,
+   "end": 4.9
+  },
+  {
+   "text": "Order",
+   "start": 5.3,
+   "end": 5.5
+  },
+  {
+   "text": "now.",
+   "start": 5.5,
+   "end": 5.86
+  }
+ ],
+ "deepblue-whale-tours": [
+  {
+   "text": "Meet",
+   "start": 0,
+   "end": 0.28
+  },
+  {
+   "text": "the",
+   "start": 0.28,
+   "end": 0.5
+  },
+  {
+   "text": "Giants.",
+   "start": 0.5,
+   "end": 1.18
+  },
+  {
+   "text": "Kids",
+   "start": 1.6,
+   "end": 1.82
+  },
+  {
+   "text": "ride",
+   "start": 1.82,
+   "end": 1.96
+  },
+  {
+   "text": "free",
+   "start": 1.96,
+   "end": 2.34
+  },
+  {
+   "text": "at",
+   "start": 2.34,
+   "end": 2.58
+  },
+  {
+   "text": "Deep",
+   "start": 2.58,
+   "end": 2.78
+  },
+  {
+   "text": "Blue",
+   "start": 2.78,
+   "end": 3
+  },
+  {
+   "text": "Whale",
+   "start": 3,
+   "end": 3.32
+  },
+  {
+   "text": "Tours.",
+   "start": 3.32,
+   "end": 3.64
+  },
+  {
+   "text": "Reserve",
+   "start": 4.04,
+   "end": 4.24
+  },
+  {
+   "text": "a",
+   "start": 4.24,
+   "end": 4.48
+  },
+  {
+   "text": "seat.",
+   "start": 4.48,
+   "end": 4.68
+  }
+ ],
+ "early-bird-coffee": [
+  {
+   "text": "Your",
+   "start": 0,
+   "end": 0.2
+  },
+  {
+   "text": "7am",
+   "start": 0.2,
+   "end": 0.74
+  },
+  {
+   "text": "sorted.",
+   "start": 0.74,
+   "end": 1.62
+  },
+  {
+   "text": "Order",
+   "start": 2.22,
+   "end": 2.4
+  },
+  {
+   "text": "ahead.",
+   "start": 2.4,
+   "end": 2.78
+  },
+  {
+   "text": "Skip",
+   "start": 3.16,
+   "end": 3.32
+  },
+  {
+   "text": "the",
+   "start": 3.32,
+   "end": 3.5
+  },
+  {
+   "text": "line",
+   "start": 3.5,
+   "end": 3.72
+  },
+  {
+   "text": "at",
+   "start": 3.72,
+   "end": 3.88
+  },
+  {
+   "text": "Early",
+   "start": 3.88,
+   "end": 4.12
+  },
+  {
+   "text": "Bird",
+   "start": 4.12,
+   "end": 4.32
+  },
+  {
+   "text": "Coffee.",
+   "start": 4.32,
+   "end": 4.72
+  },
+  {
+   "text": "Get",
+   "start": 5.18,
+   "end": 5.3
+  },
+  {
+   "text": "the",
+   "start": 5.3,
+   "end": 5.46
+  },
+  {
+   "text": "app.",
+   "start": 5.46,
+   "end": 5.68
+  }
+ ],
+ "easel-and-oak": [
+  {
+   "text": "Paint",
+   "start": 0,
+   "end": 0.24
+  },
+  {
+   "text": "your",
+   "start": 0.24,
+   "end": 0.4
+  },
+  {
+   "text": "first",
+   "start": 0.4,
+   "end": 0.82
+  },
+  {
+   "text": "landscape.",
+   "start": 0.82,
+   "end": 1.3
+  },
+  {
+   "text": "Materials",
+   "start": 1.88,
+   "end": 2.28
+  },
+  {
+   "text": "included",
+   "start": 2.28,
+   "end": 2.82
+  },
+  {
+   "text": "at",
+   "start": 2.82,
+   "end": 3.12
+  },
+  {
+   "text": "Easle",
+   "start": 3.12,
+   "end": 3.48
+  },
+  {
+   "text": "&",
+   "start": 3.48,
+   "end": 3.68
+  },
+  {
+   "text": "Oak",
+   "start": 3.68,
+   "end": 3.9
+  },
+  {
+   "text": "Art",
+   "start": 3.9,
+   "end": 4.08
+  },
+  {
+   "text": "Studio.",
+   "start": 4.08,
+   "end": 4.58
+  },
+  {
+   "text": "Join",
+   "start": 5.16,
+   "end": 5.34
+  },
+  {
+   "text": "a",
+   "start": 5.34,
+   "end": 5.48
+  },
+  {
+   "text": "class.",
+   "start": 5.48,
+   "end": 5.76
+  }
+ ],
+ "frame-forward-studio": [
+  {
+   "text": "Videos",
+   "start": 0,
+   "end": 0.42
+  },
+  {
+   "text": "that",
+   "start": 0.42,
+   "end": 0.74
+  },
+  {
+   "text": "sell.",
+   "start": 0.74,
+   "end": 1.2
+  },
+  {
+   "text": "Free",
+   "start": 1.78,
+   "end": 1.94
+  },
+  {
+   "text": "concept",
+   "start": 1.94,
+   "end": 2.32
+  },
+  {
+   "text": "call",
+   "start": 2.32,
+   "end": 2.62
+  },
+  {
+   "text": "at",
+   "start": 2.62,
+   "end": 2.92
+  },
+  {
+   "text": "FrameForwardStudio.",
+   "start": 2.92,
+   "end": 4.12
+  },
+  {
+   "text": "Start",
+   "start": 4.52,
+   "end": 4.76
+  },
+  {
+   "text": "a",
+   "start": 4.76,
+   "end": 4.9
+  },
+  {
+   "text": "project.",
+   "start": 4.9,
+   "end": 5.32
+  }
+ ],
+ "gloss-and-glow": [
+  {
+   "text": "color",
+   "start": 0,
+   "end": 0.34
+  },
+  {
+   "text": "that",
+   "start": 0.34,
+   "end": 0.58
+  },
+  {
+   "text": "turns",
+   "start": 0.58,
+   "end": 1.08
+  },
+  {
+   "text": "heads.",
+   "start": 1.08,
+   "end": 1.52
+  },
+  {
+   "text": "20",
+   "start": 2.06,
+   "end": 2.28
+  },
+  {
+   "text": "%",
+   "start": 2.28,
+   "end": 2.3
+  },
+  {
+   "text": "off",
+   "start": 2.56,
+   "end": 2.8
+  },
+  {
+   "text": "your",
+   "start": 2.8,
+   "end": 2.94
+  },
+  {
+   "text": "first",
+   "start": 2.94,
+   "end": 3.28
+  },
+  {
+   "text": "color",
+   "start": 3.28,
+   "end": 3.62
+  },
+  {
+   "text": "at",
+   "start": 3.62,
+   "end": 3.88
+  },
+  {
+   "text": "gloss",
+   "start": 3.88,
+   "end": 4.12
+  },
+  {
+   "text": "and",
+   "start": 4.12,
+   "end": 4.38
+  },
+  {
+   "text": "glow",
+   "start": 4.38,
+   "end": 4.54
+  },
+  {
+   "text": "salon.",
+   "start": 4.54,
+   "end": 4.92
+  },
+  {
+   "text": "Book",
+   "start": 5.4,
+   "end": 5.54
+  },
+  {
+   "text": "a",
+   "start": 5.54,
+   "end": 5.66
+  },
+  {
+   "text": "stylist.",
+   "start": 5.66,
+   "end": 6.04
+  }
+ ],
+ "greenroot-garden": [
+  {
+   "text": "grow",
+   "start": 0,
+   "end": 0.2
+  },
+  {
+   "text": "something",
+   "start": 0.2,
+   "end": 0.58
+  },
+  {
+   "text": "good.",
+   "start": 0.58,
+   "end": 0.92
+  },
+  {
+   "text": "Buy",
+   "start": 1.48,
+   "end": 1.58
+  },
+  {
+   "text": "three",
+   "start": 1.58,
+   "end": 1.9
+  },
+  {
+   "text": "plants,",
+   "start": 1.9,
+   "end": 2.26
+  },
+  {
+   "text": "get",
+   "start": 2.56,
+   "end": 2.68
+  },
+  {
+   "text": "one",
+   "start": 2.68,
+   "end": 2.84
+  },
+  {
+   "text": "free",
+   "start": 2.84,
+   "end": 3.16
+  },
+  {
+   "text": "at",
+   "start": 3.16,
+   "end": 3.5
+  },
+  {
+   "text": "Greenroot",
+   "start": 3.5,
+   "end": 4.04
+  },
+  {
+   "text": "Garden",
+   "start": 4.04,
+   "end": 4.36
+  },
+  {
+   "text": "Center.",
+   "start": 4.36,
+   "end": 4.74
+  },
+  {
+   "text": "Visit",
+   "start": 5.2,
+   "end": 5.38
+  },
+  {
+   "text": "this",
+   "start": 5.38,
+   "end": 5.64
+  },
+  {
+   "text": "weekend.",
+   "start": 5.64,
+   "end": 6
+  }
+ ],
+ "han-river-kitchen": [
+  {
+   "text": "Soul",
+   "start": 0,
+   "end": 0.26
+  },
+  {
+   "text": "Street",
+   "start": 0.26,
+   "end": 0.66
+  },
+  {
+   "text": "food",
+   "start": 0.66,
+   "end": 1.02
+  },
+  {
+   "text": "made",
+   "start": 1.02,
+   "end": 1.58
+  },
+  {
+   "text": "fresh.",
+   "start": 1.58,
+   "end": 2.18
+  },
+  {
+   "text": "Lunch",
+   "start": 2.68,
+   "end": 2.86
+  },
+  {
+   "text": "sets",
+   "start": 2.86,
+   "end": 3.04
+  },
+  {
+   "text": "from",
+   "start": 3.04,
+   "end": 3.3
+  },
+  {
+   "text": "$12",
+   "start": 3.3,
+   "end": 3.82
+  },
+  {
+   "text": "at",
+   "start": 3.82,
+   "end": 4.34
+  },
+  {
+   "text": "Han",
+   "start": 4.34,
+   "end": 4.56
+  },
+  {
+   "text": "River",
+   "start": 4.56,
+   "end": 4.82
+  },
+  {
+   "text": "Kitchen.",
+   "start": 4.82,
+   "end": 5.22
+  },
+  {
+   "text": "Book",
+   "start": 5.74,
+   "end": 5.86
+  },
+  {
+   "text": "a",
+   "start": 5.86,
+   "end": 5.96
+  },
+  {
+   "text": "table.",
+   "start": 5.96,
+   "end": 6.24
+  }
+ ],
+ "ironside-moto": [
+  {
+   "text": "Built",
+   "start": 0,
+   "end": 0.32
+  },
+  {
+   "text": "to",
+   "start": 0.32,
+   "end": 0.52
+  },
+  {
+   "text": "ride,",
+   "start": 0.52,
+   "end": 0.84
+  },
+  {
+   "text": "free",
+   "start": 1.3,
+   "end": 1.5
+  },
+  {
+   "text": "first",
+   "start": 1.5,
+   "end": 1.74
+  },
+  {
+   "text": "service",
+   "start": 1.74,
+   "end": 2.1
+  },
+  {
+   "text": "at",
+   "start": 2.1,
+   "end": 2.4
+  },
+  {
+   "text": "Ironside",
+   "start": 2.4,
+   "end": 2.88
+  },
+  {
+   "text": "Motow.",
+   "start": 2.88,
+   "end": 3.3
+  },
+  {
+   "text": "Visit",
+   "start": 3.82,
+   "end": 3.9
+  },
+  {
+   "text": "the",
+   "start": 3.9,
+   "end": 4.08
+  },
+  {
+   "text": "shop.",
+   "start": 4.08,
+   "end": 4.32
+  }
+ ],
+ "keystone-realty": [
+  {
+   "text": "Find",
+   "start": 0,
+   "end": 0.32
+  },
+  {
+   "text": "the",
+   "start": 0.32,
+   "end": 0.48
+  },
+  {
+   "text": "one",
+   "start": 0.48,
+   "end": 0.76
+  },
+  {
+   "text": "free",
+   "start": 0.76,
+   "end": 1.5
+  },
+  {
+   "text": "home",
+   "start": 1.5,
+   "end": 1.76
+  },
+  {
+   "text": "valuation",
+   "start": 1.76,
+   "end": 2.38
+  },
+  {
+   "text": "at",
+   "start": 2.38,
+   "end": 2.78
+  },
+  {
+   "text": "Keystone",
+   "start": 2.78,
+   "end": 3.2
+  },
+  {
+   "text": "Realty.",
+   "start": 3.2,
+   "end": 3.68
+  },
+  {
+   "text": "Get",
+   "start": 4.06,
+   "end": 4.26
+  },
+  {
+   "text": "my",
+   "start": 4.26,
+   "end": 4.5
+  },
+  {
+   "text": "valuation.",
+   "start": 4.5,
+   "end": 5.16
+  }
+ ],
+ "lagoon-kayak": [
+  {
+   "text": "Paddle",
+   "start": 0,
+   "end": 0.36
+  },
+  {
+   "text": "the",
+   "start": 0.36,
+   "end": 0.54
+  },
+  {
+   "text": "Hidden",
+   "start": 0.54,
+   "end": 0.82
+  },
+  {
+   "text": "Coast.",
+   "start": 0.82,
+   "end": 1.12
+  },
+  {
+   "text": "Book",
+   "start": 1.76,
+   "end": 1.88
+  },
+  {
+   "text": "4.",
+   "start": 1.88,
+   "end": 2.2
+  },
+  {
+   "text": "The",
+   "start": 2.52,
+   "end": 2.6
+  },
+  {
+   "text": "fifth",
+   "start": 2.6,
+   "end": 2.92
+  },
+  {
+   "text": "is",
+   "start": 2.92,
+   "end": 3.1
+  },
+  {
+   "text": "free",
+   "start": 3.1,
+   "end": 3.38
+  },
+  {
+   "text": "at",
+   "start": 3.38,
+   "end": 3.82
+  },
+  {
+   "text": "Lagoon",
+   "start": 3.82,
+   "end": 4.26
+  },
+  {
+   "text": "Chai",
+   "start": 4.26,
+   "end": 4.52
+  },
+  {
+   "text": "Actors.",
+   "start": 4.52,
+   "end": 4.98
+  },
+  {
+   "text": "Book",
+   "start": 5.5,
+   "end": 5.6
+  },
+  {
+   "text": "a",
+   "start": 5.6,
+   "end": 5.74
+  },
+  {
+   "text": "tour.",
+   "start": 5.74,
+   "end": 5.96
+  }
+ ],
+ "lash-loft": [
+  {
+   "text": "Wake",
+   "start": 0,
+   "end": 0.34
+  },
+  {
+   "text": "up",
+   "start": 0.34,
+   "end": 0.48
+  },
+  {
+   "text": "ready.",
+   "start": 0.48,
+   "end": 0.88
+  },
+  {
+   "text": "Lifts",
+   "start": 1.52,
+   "end": 1.7
+  },
+  {
+   "text": "from",
+   "start": 1.7,
+   "end": 1.94
+  },
+  {
+   "text": "$65",
+   "start": 1.94,
+   "end": 2.7
+  },
+  {
+   "text": "at",
+   "start": 2.7,
+   "end": 3.3
+  },
+  {
+   "text": "the",
+   "start": 3.3,
+   "end": 3.44
+  },
+  {
+   "text": "lash",
+   "start": 3.44,
+   "end": 3.66
+  },
+  {
+   "text": "loft.",
+   "start": 3.66,
+   "end": 3.98
+  },
+  {
+   "text": "Book",
+   "start": 4.44,
+   "end": 4.56
+  },
+  {
+   "text": "online.",
+   "start": 4.56,
+   "end": 4.98
+  }
+ ],
+ "lumen-perfumery": [
+  {
+   "text": "Find",
+   "start": 0,
+   "end": 0.32
+  },
+  {
+   "text": "your",
+   "start": 0.32,
+   "end": 0.5
+  },
+  {
+   "text": "signature.",
+   "start": 0.5,
+   "end": 0.94
+  },
+  {
+   "text": "Free",
+   "start": 1.54,
+   "end": 1.68
+  },
+  {
+   "text": "sample",
+   "start": 1.68,
+   "end": 2.04
+  },
+  {
+   "text": "set",
+   "start": 2.04,
+   "end": 2.26
+  },
+  {
+   "text": "at",
+   "start": 2.26,
+   "end": 2.56
+  },
+  {
+   "text": "Lumen",
+   "start": 2.56,
+   "end": 2.84
+  },
+  {
+   "text": "perfumery.",
+   "start": 2.84,
+   "end": 3.56
+  },
+  {
+   "text": "Book",
+   "start": 4.04,
+   "end": 4.1
+  },
+  {
+   "text": "a",
+   "start": 4.1,
+   "end": 4.22
+  },
+  {
+   "text": "consultation.",
+   "start": 4.22,
+   "end": 4.84
+  }
+ ],
+ "maya-bridal-artistry": [
+  {
+   "text": "Your",
+   "start": 0,
+   "end": 0.22
+  },
+  {
+   "text": "boldest",
+   "start": 0.22,
+   "end": 0.9
+  },
+  {
+   "text": "evening",
+   "start": 0.9,
+   "end": 1.26
+  },
+  {
+   "text": "look.",
+   "start": 1.26,
+   "end": 1.56
+  },
+  {
+   "text": "Free",
+   "start": 2.16,
+   "end": 2.3
+  },
+  {
+   "text": "trial",
+   "start": 2.3,
+   "end": 2.58
+  },
+  {
+   "text": "session",
+   "start": 2.58,
+   "end": 2.96
+  },
+  {
+   "text": "at",
+   "start": 2.96,
+   "end": 3.26
+  },
+  {
+   "text": "Maya",
+   "start": 3.26,
+   "end": 3.6
+  },
+  {
+   "text": "Makeup",
+   "start": 3.6,
+   "end": 3.96
+  },
+  {
+   "text": "Artistry.",
+   "start": 3.96,
+   "end": 4.44
+  },
+  {
+   "text": "Book",
+   "start": 4.88,
+   "end": 5
+  },
+  {
+   "text": "my",
+   "start": 5,
+   "end": 5.18
+  },
+  {
+   "text": "look.",
+   "start": 5.18,
+   "end": 5.44
+  }
+ ],
+ "morning-ritual-cafe": [
+  {
+   "text": "Slow",
+   "start": 0,
+   "end": 0.32
+  },
+  {
+   "text": "mornings",
+   "start": 0.32,
+   "end": 0.7
+  },
+  {
+   "text": "served.",
+   "start": 0.7,
+   "end": 1.54
+  },
+  {
+   "text": "Free",
+   "start": 2.12,
+   "end": 2.24
+  },
+  {
+   "text": "latte",
+   "start": 2.24,
+   "end": 2.56
+  },
+  {
+   "text": "with",
+   "start": 2.56,
+   "end": 2.84
+  },
+  {
+   "text": "any",
+   "start": 2.84,
+   "end": 3.14
+  },
+  {
+   "text": "stack",
+   "start": 3.14,
+   "end": 3.44
+  },
+  {
+   "text": "at",
+   "start": 3.44,
+   "end": 3.7
+  },
+  {
+   "text": "Morning",
+   "start": 3.7,
+   "end": 3.96
+  },
+  {
+   "text": "Ritual",
+   "start": 3.96,
+   "end": 4.38
+  },
+  {
+   "text": "Cafe.",
+   "start": 4.38,
+   "end": 4.78
+  },
+  {
+   "text": "Order",
+   "start": 5.28,
+   "end": 5.44
+  },
+  {
+   "text": "ahead.",
+   "start": 5.44,
+   "end": 5.8
+  }
+ ],
+ "noir-atelier": [
+  {
+   "text": "A",
+   "start": 0,
+   "end": 0.14
+  },
+  {
+   "text": "scent",
+   "start": 0.14,
+   "end": 0.46
+  },
+  {
+   "text": "that",
+   "start": 0.46,
+   "end": 0.68
+  },
+  {
+   "text": "stays.",
+   "start": 0.68,
+   "end": 1.26
+  },
+  {
+   "text": "Complementary",
+   "start": 1.9,
+   "end": 2.6
+  },
+  {
+   "text": "engraving",
+   "start": 2.6,
+   "end": 3.2
+  },
+  {
+   "text": "at",
+   "start": 3.2,
+   "end": 3.48
+  },
+  {
+   "text": "Noir",
+   "start": 3.48,
+   "end": 3.88
+  },
+  {
+   "text": "à",
+   "start": 3.88,
+   "end": 4.04
+  },
+  {
+   "text": "Thérier",
+   "start": 4.04,
+   "end": 4.36
+  },
+  {
+   "text": "-Bachfum's.",
+   "start": 4.36,
+   "end": 5.08
+  },
+  {
+   "text": "Shop",
+   "start": 5.42,
+   "end": 5.62
+  },
+  {
+   "text": "the",
+   "start": 5.62,
+   "end": 5.82
+  },
+  {
+   "text": "collection.",
+   "start": 5.82,
+   "end": 6.24
+  }
+ ],
+ "pitchperfect-video": [
+  {
+   "text": "your",
+   "start": 0,
+   "end": 0.2
+  },
+  {
+   "text": "spokesperson",
+   "start": 0.2,
+   "end": 0.8
+  },
+  {
+   "text": "on",
+   "start": 0.8,
+   "end": 1.52
+  },
+  {
+   "text": "demand.",
+   "start": 1.52,
+   "end": 1.84
+  },
+  {
+   "text": "First",
+   "start": 2.4,
+   "end": 2.68
+  },
+  {
+   "text": "video,",
+   "start": 2.68,
+   "end": 3.08
+  },
+  {
+   "text": "199",
+   "start": 3.4,
+   "end": 4.04
+  },
+  {
+   "text": "at",
+   "start": 4.04,
+   "end": 4.62
+  },
+  {
+   "text": "pitch",
+   "start": 4.62,
+   "end": 4.88
+  },
+  {
+   "text": "-perfect",
+   "start": 4.88,
+   "end": 5.22
+  },
+  {
+   "text": "video.",
+   "start": 5.22,
+   "end": 5.66
+  },
+  {
+   "text": "See",
+   "start": 6.02,
+   "end": 6.22
+  },
+  {
+   "text": "samples.",
+   "start": 6.22,
+   "end": 6.62
+  }
+ ],
+ "retouch-lab": [
+  {
+   "text": "every",
+   "start": 0,
+   "end": 0.3
+  },
+  {
+   "text": "photo",
+   "start": 0.3,
+   "end": 0.68
+  },
+  {
+   "text": "flawless.",
+   "start": 0.68,
+   "end": 1.72
+  },
+  {
+   "text": "First",
+   "start": 2.38,
+   "end": 2.52
+  },
+  {
+   "text": "five",
+   "start": 2.52,
+   "end": 2.76
+  },
+  {
+   "text": "images",
+   "start": 2.76,
+   "end": 3.08
+  },
+  {
+   "text": "free",
+   "start": 3.08,
+   "end": 3.48
+  },
+  {
+   "text": "at",
+   "start": 3.48,
+   "end": 3.8
+  },
+  {
+   "text": "ReTouch",
+   "start": 3.8,
+   "end": 4.2
+  },
+  {
+   "text": "Lab.",
+   "start": 4.2,
+   "end": 4.46
+  },
+  {
+   "text": "Upload",
+   "start": 5.02,
+   "end": 5.2
+  },
+  {
+   "text": "photos.",
+   "start": 5.2,
+   "end": 5.6
+  }
+ ],
+ "rouge-boutique": [
+  {
+   "text": "Dressed",
+   "start": 0,
+   "end": 0.3
+  },
+  {
+   "text": "for",
+   "start": 0.3,
+   "end": 0.54
+  },
+  {
+   "text": "the",
+   "start": 0.54,
+   "end": 0.64
+  },
+  {
+   "text": "moment.",
+   "start": 0.64,
+   "end": 0.96
+  },
+  {
+   "text": "Free",
+   "start": 1.56,
+   "end": 1.7
+  },
+  {
+   "text": "alterations",
+   "start": 1.7,
+   "end": 2.28
+  },
+  {
+   "text": "at",
+   "start": 2.28,
+   "end": 2.5
+  },
+  {
+   "text": "Rouge",
+   "start": 2.5,
+   "end": 2.66
+  },
+  {
+   "text": "boutique.",
+   "start": 2.66,
+   "end": 3.08
+  },
+  {
+   "text": "Shop",
+   "start": 3.6,
+   "end": 3.72
+  },
+  {
+   "text": "new",
+   "start": 3.72,
+   "end": 3.98
+  },
+  {
+   "text": "in.",
+   "start": 3.98,
+   "end": 4.46
+  }
+ ],
+ "sharp-and-co-barbers": [
+  {
+   "text": "Fresh",
+   "start": 0,
+   "end": 0.28
+  },
+  {
+   "text": "Cuts?",
+   "start": 0.28,
+   "end": 0.66
+  },
+  {
+   "text": "No",
+   "start": 0.96,
+   "end": 1.2
+  },
+  {
+   "text": "wait!",
+   "start": 1.2,
+   "end": 1.46
+  },
+  {
+   "text": "$10",
+   "start": 1.96,
+   "end": 2.3
+  },
+  {
+   "text": "off",
+   "start": 2.3,
+   "end": 2.66
+  },
+  {
+   "text": "your",
+   "start": 2.66,
+   "end": 2.8
+  },
+  {
+   "text": "first",
+   "start": 2.8,
+   "end": 3.14
+  },
+  {
+   "text": "cut",
+   "start": 3.14,
+   "end": 3.36
+  },
+  {
+   "text": "at",
+   "start": 3.36,
+   "end": 3.58
+  },
+  {
+   "text": "Sharp",
+   "start": 3.58,
+   "end": 3.82
+  },
+  {
+   "text": "&",
+   "start": 3.82,
+   "end": 4
+  },
+  {
+   "text": "Co.",
+   "start": 4,
+   "end": 4.18
+  },
+  {
+   "text": "Barbers.",
+   "start": 4.26,
+   "end": 4.58
+  },
+  {
+   "text": "Book",
+   "start": 5.06,
+   "end": 5.2
+  },
+  {
+   "text": "a",
+   "start": 5.2,
+   "end": 5.3
+  },
+  {
+   "text": "chair.",
+   "start": 5.3,
+   "end": 5.56
+  }
+ ],
+ "southpaw-boxing": [
+  {
+   "text": "train",
+   "start": 0,
+   "end": 0.3
+  },
+  {
+   "text": "like",
+   "start": 0.3,
+   "end": 0.48
+  },
+  {
+   "text": "a",
+   "start": 0.48,
+   "end": 0.62
+  },
+  {
+   "text": "fighter.",
+   "start": 0.62,
+   "end": 1.02
+  },
+  {
+   "text": "Three",
+   "start": 1.52,
+   "end": 1.72
+  },
+  {
+   "text": "classes",
+   "start": 1.72,
+   "end": 2.08
+  },
+  {
+   "text": "for",
+   "start": 2.08,
+   "end": 2.38
+  },
+  {
+   "text": "$30",
+   "start": 2.38,
+   "end": 2.82
+  },
+  {
+   "text": "at",
+   "start": 2.82,
+   "end": 3.34
+  },
+  {
+   "text": "South",
+   "start": 3.34,
+   "end": 3.74
+  },
+  {
+   "text": "Paw",
+   "start": 3.74,
+   "end": 3.88
+  },
+  {
+   "text": "Boxing",
+   "start": 3.88,
+   "end": 4.42
+  },
+  {
+   "text": "Gym.",
+   "start": 4.42,
+   "end": 4.6
+  },
+  {
+   "text": "Start",
+   "start": 5.04,
+   "end": 5.26
+  },
+  {
+   "text": "training.",
+   "start": 5.26,
+   "end": 5.66
+  }
+ ],
+ "stillwater-yoga": [
+  {
+   "text": "Breathe.",
+   "start": 0,
+   "end": 0.44
+  },
+  {
+   "text": "Move.",
+   "start": 1.18,
+   "end": 1.62
+  },
+  {
+   "text": "Reset.",
+   "start": 2.18,
+   "end": 2.56
+  },
+  {
+   "text": "First",
+   "start": 3.06,
+   "end": 3.4
+  },
+  {
+   "text": "week",
+   "start": 3.4,
+   "end": 3.6
+  },
+  {
+   "text": "free",
+   "start": 3.6,
+   "end": 3.9
+  },
+  {
+   "text": "at",
+   "start": 3.9,
+   "end": 4.14
+  },
+  {
+   "text": "StillwaterYoga.",
+   "start": 4.14,
+   "end": 5
+  },
+  {
+   "text": "Claim",
+   "start": 5.58,
+   "end": 5.7
+  },
+  {
+   "text": "your",
+   "start": 5.7,
+   "end": 5.88
+  },
+  {
+   "text": "week.",
+   "start": 5.88,
+   "end": 6.12
+  }
+ ],
+ "trailhead-outfitters": [
+  {
+   "text": "Gear",
+   "start": 0,
+   "end": 0.32
+  },
+  {
+   "text": "up",
+   "start": 0.32,
+   "end": 0.54
+  },
+  {
+   "text": "for",
+   "start": 0.54,
+   "end": 0.72
+  },
+  {
+   "text": "the",
+   "start": 0.72,
+   "end": 0.84
+  },
+  {
+   "text": "wild!",
+   "start": 0.84,
+   "end": 1.26
+  },
+  {
+   "text": "15",
+   "start": 1.72,
+   "end": 2
+  },
+  {
+   "text": "%",
+   "start": 2,
+   "end": 2.02
+  },
+  {
+   "text": "off",
+   "start": 2.3,
+   "end": 2.54
+  },
+  {
+   "text": "boots",
+   "start": 2.54,
+   "end": 2.78
+  },
+  {
+   "text": "at",
+   "start": 2.78,
+   "end": 3.06
+  },
+  {
+   "text": "Trailhead",
+   "start": 3.06,
+   "end": 3.52
+  },
+  {
+   "text": "Outfitters.",
+   "start": 3.52,
+   "end": 4.08
+  },
+  {
+   "text": "Shop",
+   "start": 4.48,
+   "end": 4.66
+  },
+  {
+   "text": "Gear",
+   "start": 4.66,
+   "end": 4.94
+  }
+ ],
+ "wanderwell-travel": [
+  {
+   "text": "Your",
+   "start": 0,
+   "end": 0.2
+  },
+  {
+   "text": "next",
+   "start": 0.2,
+   "end": 0.44
+  },
+  {
+   "text": "escape?",
+   "start": 0.44,
+   "end": 0.8
+  },
+  {
+   "text": "Plan.",
+   "start": 1.32,
+   "end": 1.6
+  },
+  {
+   "text": "Free",
+   "start": 2.08,
+   "end": 2.4
+  },
+  {
+   "text": "trip",
+   "start": 2.4,
+   "end": 2.58
+  },
+  {
+   "text": "planning",
+   "start": 2.58,
+   "end": 2.94
+  },
+  {
+   "text": "call",
+   "start": 2.94,
+   "end": 3.2
+  },
+  {
+   "text": "at",
+   "start": 3.2,
+   "end": 3.52
+  },
+  {
+   "text": "Wanderwell",
+   "start": 3.52,
+   "end": 3.96
+  },
+  {
+   "text": "Travel.",
+   "start": 3.96,
+   "end": 4.34
+  },
+  {
+   "text": "Plan",
+   "start": 4.9,
+   "end": 5.02
+  },
+  {
+   "text": "my",
+   "start": 5.02,
+   "end": 5.18
+  },
+  {
+   "text": "trip.",
+   "start": 5.18,
+   "end": 5.46
+  }
+ ]
+}
