@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireApiEntitlement } from '@/access/apiRequireEntitlement'
+import { ENTITLEMENTS } from '@/access/entitlements'
+import { outreachDenied } from '@/src/lib/outreach/gate'
 import { errorResponse, limited, readJson, serviceDb, signedInUser, unauthenticated } from '@/src/lib/landingPages/server/http'
 import { createCampaign, listCampaigns } from '@/src/lib/outreach/server'
 
@@ -7,6 +10,8 @@ export const runtime = 'nodejs'
 
 /** GET /api/outreach/campaigns → { campaigns }   POST { name, video_url?, subject?, body? } → { campaign } */
 export async function GET() {
+  const gate = await requireApiEntitlement(ENTITLEMENTS.VIDEO_OUTREACH)
+  if (!gate.allowed) return outreachDenied(gate)
   const userId = await signedInUser()
   if (!userId) return unauthenticated()
   try {
@@ -15,6 +20,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const gate = await requireApiEntitlement(ENTITLEMENTS.VIDEO_OUTREACH)
+  if (!gate.allowed) return outreachDenied(gate)
   const userId = await signedInUser()
   if (!userId) return unauthenticated()
   const blocked = limited(`outreach-create:${userId}`, { windowMs: 10 * 60_000, max: 60 })

@@ -39,6 +39,10 @@ const PAID_PATHS: string[] = [
   // same entitlement contract. They were gated from the start; only this list was missing them.
   'app/api/brand-studio/route.ts',
   'app/api/brand-studio/store/route.ts',
+  // Video Outreach (sold as its own product): every handler requires the video_outreach entitlement.
+  'app/api/outreach/campaigns/route.ts',
+  'app/api/outreach/campaigns/[id]/route.ts',
+  'app/api/outreach/campaigns/[id]/recipients/route.ts',
   // vfx/*
   'app/api/vfx/cancel/route.ts',
   'app/api/vfx/generate/route.ts',

@@ -1,4 +1,4 @@
-/** Browser client for /api/outreach (Clerk session cookie). */
+/** Browser client for /api/outreach (Clerk session cookie). A 403 PAYMENT_REQUIRED sets `paymentRequired` on the error. */
 import type { Recipient, RecipientStatus } from './merge'
 
 export type Campaign = { id: string; name: string; video_url: string | null; subject: string; body: string; created_at: string; updated_at: string; recipient_count?: number }
@@ -12,7 +12,11 @@ async function call<T>(path: string, init: { method?: string; body?: unknown } =
     body: init.body ? JSON.stringify(init.body) : undefined,
   })
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw Object.assign(new Error(res.status === 401 ? 'Sign in to use Video Outreach' : data?.error || `Request failed (${res.status})`), { status: res.status })
+  if (!res.ok) {
+    const paymentRequired = res.status === 403 && data?.error === 'PAYMENT_REQUIRED'
+    const message = res.status === 401 ? 'Sign in to use Video Outreach' : paymentRequired ? 'Video Outreach is sold separately' : data?.error || `Request failed (${res.status})`
+    throw Object.assign(new Error(message), { status: res.status, paymentRequired })
+  }
   return data as T
 }
 

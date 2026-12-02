@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireApiEntitlement } from '@/access/apiRequireEntitlement'
+import { ENTITLEMENTS } from '@/access/entitlements'
+import { outreachDenied } from '@/src/lib/outreach/gate'
 import { errorResponse, limited, readJson, serviceDb, signedInUser, unauthenticated } from '@/src/lib/landingPages/server/http'
 import { addRecipients, deleteRecipient, updateRecipient } from '@/src/lib/outreach/server'
 
@@ -8,6 +11,8 @@ type Ctx = { params: Promise<{ id: string }> }
 
 /** POST { recipients: [{ fields, video_url? }] } → { recipients }   PATCH { recipientId, status?, video_url?, fields? }   DELETE { recipientId } */
 export async function POST(req: NextRequest, { params }: Ctx) {
+  const gate = await requireApiEntitlement(ENTITLEMENTS.VIDEO_OUTREACH)
+  if (!gate.allowed) return outreachDenied(gate)
   const userId = await signedInUser()
   if (!userId) return unauthenticated()
   const blocked = limited(`outreach-import:${userId}`, { windowMs: 10 * 60_000, max: 30 })
@@ -18,6 +23,8 @@ export async function POST(req: NextRequest, { params }: Ctx) {
 }
 
 export async function PATCH(req: NextRequest, { params }: Ctx) {
+  const gate = await requireApiEntitlement(ENTITLEMENTS.VIDEO_OUTREACH)
+  if (!gate.allowed) return outreachDenied(gate)
   const userId = await signedInUser()
   if (!userId) return unauthenticated()
   const body = await readJson(req)
@@ -26,6 +33,8 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
 }
 
 export async function DELETE(req: NextRequest, { params }: Ctx) {
+  const gate = await requireApiEntitlement(ENTITLEMENTS.VIDEO_OUTREACH)
+  if (!gate.allowed) return outreachDenied(gate)
   const userId = await signedInUser()
   if (!userId) return unauthenticated()
   const body = await readJson(req)
