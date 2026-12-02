@@ -48,6 +48,9 @@ const HEADLINE_DESIGNS = [
   'rve-animated-text', 'chapter-title', 'rve-title-split', 'glitch-text', 'brito-kinetic-text',
 ];
 
+// A headline design that stacks one word per line is tall enough to run into the captions on a long headline; these reels use a one-line one.
+const HEADLINE_OVERRIDE: Record<string, string> = { 'northfield-math': 'animated-headline' };
+
 const PROMO_DESIGNS = [
   'promo-cta', 'rve-notification-pop', 'rve-subscribe-reminder', 'rve-countdown-timer', 'rve-stat-counter',
   'rve-animated-list',
@@ -138,7 +141,7 @@ export function reelSpecs(): (ReelSpec & { clip: string })[] {
     transition: pick(TRANSITIONS, i, b),
     logoDesign: pick(LOGO_DESIGNS, i, b),
     lowerThird: LOWER_THIRDS[i % LOWER_THIRDS.length],
-    headlineDesign: pick(HEADLINE_DESIGNS, i, b),
+    headlineDesign: HEADLINE_OVERRIDE[b.id] ?? pick(HEADLINE_DESIGNS, i, b),
     promoDesign: PROMO_DESIGNS[i % PROMO_DESIGNS.length],
     effect: EFFECTS[i % EFFECTS.length],
     look: LOOKS[i % LOOKS.length],
