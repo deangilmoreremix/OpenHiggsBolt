@@ -85,7 +85,7 @@ export default function LandingNav({ AuthControls }: { AuthControls?: ComponentT
   }, []);
 
   useEffect(() => {
-    const targets = NAV_ITEMS.map((item) => document.querySelector(item.href)).filter(Boolean) as Element[];
+    const targets = NAV_ITEMS.filter((item) => item.href.startsWith('#')).map((item) => document.querySelector(item.href)).filter(Boolean) as Element[];
     if (!targets.length || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(
       (entries) => {

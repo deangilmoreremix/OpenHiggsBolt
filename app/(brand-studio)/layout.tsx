@@ -272,7 +272,7 @@ export default function BrandStudioLayout({ children }: { children: React.ReactN
           <DemoPersonalizeProvider>{children}</DemoPersonalizeProvider>
         </main>
       </div>
-      {/* "Ask SmartVideo" help assistant, same launcher as the other studios */}
+      {/* "Ask GO AI" help assistant, same launcher as the other studios */}
       <HelpAgent studioId={isPhotoStudio ? 'photo-studio' : 'brand-studio'} studioLabel={isPhotoStudio ? 'Photo Studio' : 'Brand Studio'} />
     </div>
   );

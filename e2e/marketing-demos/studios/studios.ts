@@ -98,14 +98,6 @@ const BASE_STUDIOS: DemoStudio[] = [
     ],
   },
   {
-    id: 'vibe-motion', route: '/studio/vibe-motion', label: 'Vibe Motion', result: 'video',
-    files: { video: [`${A}/14-ai-freelancing-and-agency-business/templates/examples/client-dashboard-motion.mp4`] },
-    steps: [
-      { do: 'type', target: { selector: 'textarea' }, text: 'An animated client dashboard with a funnel chart, revenue numbers and rising bar charts' },
-      { do: 'click', target: { role: 'button', name: GEN, nth: 'last' } },
-    ],
-  },
-  {
     id: 'lipsync', route: '/studio/lipsync', label: 'Lip Sync', result: 'video',
     files: { image: [`${DM}/lipsync-portrait.jpg`], video: [`${DM}/lipsync-result.mp4`] },
     steps: [

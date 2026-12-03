@@ -148,7 +148,7 @@ const BUSINESS_ASSETS_PATH_RULES = [
   /(^|\/)(BusinessFinder|BusinessAsset)[^/]*$/i,
 ]
 const VIDEO_MOTION_PATH_RULES = [
-  /(^|\/)packages\/studio\/src\/components\/(VideoStudio\.jsx|MotionControlStudio\.jsx|MotionStudio[^/]*|VibeMotionStudio\.jsx)$/,
+  /(^|\/)packages\/studio\/src\/components\/(VideoStudio\.jsx|MotionControlStudio\.jsx|MotionStudio[^/]*)$/,
   /(^|\/)src\/apps\/(video-studio|motion-studio)\//,
   /(^|\/)packages\/studio\/src\/(models\.js|modelFamilies\.js|groupedVideoModels\.js|videoWorkflows\.js|videoToolCapabilities\.js|videoModelCopy\.js|seedanceModels\.js|veoModels\.js)$/,
 ]

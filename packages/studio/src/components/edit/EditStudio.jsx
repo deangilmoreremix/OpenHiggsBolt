@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Toaster } from "react-hot-toast";
 import {
+  EDIT_APPS,
   EDIT_TOOLS,
   EDIT_TOOL_CATEGORIES,
   getEditToolBySlug,
@@ -24,6 +25,7 @@ function readSlugFromLocation() {
 
 export function EditToolCard({ tool, onOpen }) {
   const modelCount = useMemo(() => getEditToolModels(tool).length, [tool]);
+  const presetCount = tool.isApp ? tool.app.presets.length : 0;
   // Gradient + icon show until the AI thumbnail loads, and stay if it fails.
   const [thumbnailState, setThumbnailState] = useState("loading");
   return (
@@ -74,7 +76,13 @@ export function EditToolCard({ tool, onOpen }) {
           <h3 className="text-sm font-bold text-white">{tool.name}</h3>
           <p className="text-xs text-white/50">{tool.hint}</p>
           <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-white/30">
-            {modelCount === 1 ? "1 model" : `${modelCount} models`}
+            {tool.isApp
+              ? presetCount > 0
+                ? `${presetCount} styles`
+                : "App"
+              : modelCount === 1
+                ? "1 model"
+                : `${modelCount} models`}
           </p>
         </div>
       </button>
@@ -84,7 +92,8 @@ export function EditToolCard({ tool, onOpen }) {
 
 export function EditToolGallery({ onOpen }) {
   const [category, setCategory] = useState("All");
-  const tools = category === "All" ? EDIT_TOOLS : EDIT_TOOLS.filter((tool) => tool.media === category);
+  const matches = (tool) => category === "All" || tool.media === category;
+  const tools = [...EDIT_TOOLS, ...EDIT_APPS].filter(matches);
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
       <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">

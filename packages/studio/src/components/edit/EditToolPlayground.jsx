@@ -5,7 +5,9 @@ import toast from "react-hot-toast";
 import { uploadFile } from "../../muapi.js";
 import { getUploadAcceptAttribute, isAllowedUploadMimeType } from "../../uploadContract.js";
 import {
+  EDIT_APPS,
   EDIT_TOOLS,
+  buildEditAppPrompt,
   editToolModelKey,
   getDefaultEditToolModel,
   getEditToolModels,
@@ -195,6 +197,13 @@ export default function EditToolPlayground({
   const fields = useMemo(() => getEditToolFields(catalog, model), [catalog, model]);
 
   const [prompt, setPrompt] = useState("");
+  const app = tool.isApp ? tool.app : null;
+  const [preset, setPreset] = useState(() => (app?.presets?.[0] && !app.sliders.length ? app.presets[0] : app?.presets?.length ? "Custom" : ""));
+  const [sliderValues, setSliderValues] = useState(() =>
+    Object.fromEntries((app?.sliders || []).map((slider) => [slider.key, slider.default])),
+  );
+  // Apps compose their final prompt from the base prompt, style and adjustments.
+  const effectivePrompt = app ? buildEditAppPrompt(tool, { preset, sliders: sliderValues, extra: prompt }) : prompt;
   const [uploads, setUploads] = useState({});
   const [uploading, setUploading] = useState({});
   const [values, setValues] = useState(() => getDefaultEditToolValues(catalog, model));
@@ -279,14 +288,14 @@ export default function EditToolPlayground({
       requireApiKey();
       return;
     }
-    const problem = validateEditToolInput(catalog, model, { prompt, uploads });
+    const problem = validateEditToolInput(catalog, model, { prompt: effectivePrompt, uploads });
     if (problem) {
       toast.error(problem);
       return;
     }
     const runId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     setRuns((previous) => [
-      { id: runId, status: "running", modelName: model.name, prompt, outputs: [], requestId: null, startedAt: Date.now() },
+      { id: runId, status: "running", modelName: model.name, prompt: effectivePrompt, outputs: [], requestId: null, startedAt: Date.now() },
       ...previous,
     ]);
     setActiveRunId(runId);
@@ -295,7 +304,7 @@ export default function EditToolPlayground({
       const result = await runEditTool(apiKey, {
         catalog,
         model,
-        prompt,
+        prompt: effectivePrompt,
         uploads,
         values,
         onRequestId: (requestId) => {
@@ -357,11 +366,20 @@ export default function EditToolPlayground({
             onChange={(event) => onOpenTool(event.target.value)}
             className="rounded-lg border border-white/10 bg-[#111] px-2 py-1.5 text-xs text-white outline-none"
           >
-            {EDIT_TOOLS.map((entry) => (
-              <option key={entry.slug} value={entry.slug}>
-                {entry.name}
-              </option>
-            ))}
+            <optgroup label="Tools">
+              {EDIT_TOOLS.map((entry) => (
+                <option key={entry.slug} value={entry.slug}>
+                  {entry.name}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Apps">
+              {EDIT_APPS.map((entry) => (
+                <option key={entry.slug} value={entry.slug}>
+                  {entry.name}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </label>
       </div>
@@ -415,11 +433,63 @@ export default function EditToolPlayground({
             </div>
           )}
 
-          {promptConfig.show && (
+          {app && app.presets.length > 0 && (
+            <div className={PANEL}>
+              <span className={LABEL}>{app.sliders.length ? "Preset" : "Style"}</span>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Style">
+                {(app.sliders.length ? ["Custom", ...app.presets] : app.presets).map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    role="radio"
+                    aria-checked={preset === name}
+                    onClick={() => setPreset(name)}
+                    className={`rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
+                      preset === name
+                        ? "border-[#22d3ee] bg-[#22d3ee]/15 text-[#22d3ee]"
+                        : "border-white/10 bg-white/5 text-white/60 hover:text-white"
+                    }`}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {app && app.sliders.length > 0 && (
+            <div className={`${PANEL} space-y-3`}>
+              <span className={LABEL}>Adjustments</span>
+              {app.sliders.map((slider) => (
+                <label key={slider.key} className="block text-xs text-white/70">
+                  <span className="mb-1 flex justify-between">
+                    <span>{slider.label}</span>
+                    <span className="font-semibold text-[#22d3ee]">
+                      {sliderValues[slider.key]}
+                      {slider.unit || ""}
+                    </span>
+                  </span>
+                  <input
+                    type="range"
+                    min={slider.min}
+                    max={slider.max}
+                    step={slider.step || 1}
+                    value={sliderValues[slider.key]}
+                    onChange={(event) =>
+                      setSliderValues((previous) => ({ ...previous, [slider.key]: Number(event.target.value) }))
+                    }
+                    className="w-full accent-[#22d3ee]"
+                  />
+                </label>
+              ))}
+            </div>
+          )}
+
+          {(promptConfig.show || (app && app.requiresPrompt)) && (
             <div className={PANEL}>
               <label className={LABEL} htmlFor={`edit-prompt-${tool.slug}`}>
-                Prompt
-                {promptConfig.required ? <span className="text-[#22d3ee]"> *</span> : <span className="normal-case text-white/30"> (optional)</span>}
+                {app ? "Extra details" : "Prompt"}
+                {promptConfig.required && !app ? <span className="text-[#22d3ee]"> *</span> : <span className="normal-case text-white/30"> (optional)</span>}
               </label>
               <textarea
                 id={`edit-prompt-${tool.slug}`}

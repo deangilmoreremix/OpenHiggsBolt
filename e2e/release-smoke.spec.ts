@@ -440,7 +440,7 @@ test.describe('studio workflows (MuAPI MOCKED)', () => {
     const errors = trackPageErrors(page);
     await openVideoStudio(page);
     const tabs = [
-      'image', 'audio', 'clipping', 'vibe-motion', 'motion-control', 'lipsync',
+      'image', 'audio', 'clipping', 'motion-control', 'lipsync',
       'cinema', 'storyboard', 'marketing', 'layers', 'workflows', 'agents',
       'ai-influencer', 'video',
     ];
