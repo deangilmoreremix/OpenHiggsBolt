@@ -1,12 +1,12 @@
-// How the signed-in header groups the studio tabs. Ordered the way a user makes a video:
+// How the LANDING page header groups the studios. Ordered the way a user makes a video:
 // plan it, make the images, make the video, add audio, edit, publish, then automate.
-// Only existing studio tabs belong here (the ids in StandaloneShell's TABS). Modals and
+// Only existing studio tabs belong here (the ids in StandaloneShell's TABS; the signed-in header itself is unchanged). Modals and
 // buttons (Video Pages, Social Publishing, Recipes) are not tabs and are not listed.
 // Each studio appears in exactly one group. Studios that need an upgrade stay visible,
 // but always sit at the end of their group.
 
 // Studios that are still in the shell's TABS (so old links and the MCP/help data keep working)
-// but are deliberately not in the header menu: Vibe Motion duplicates Motion Control, and
+// but are deliberately not in the menu: Vibe Motion duplicates Motion Control, and
 // Motion Studio is replaced by Motion Director.
 export const HIDDEN_FROM_MENU = ['vibe-motion', 'motion-studio'];
 
@@ -102,3 +102,40 @@ export const groupItemIds = (group) =>
 
 export const groupIdForTab = (tabId) =>
   TAB_GROUPS.find((g) => groupItemIds(g).includes(tabId))?.id ?? null;
+
+// Display names used by the menu (the signed-in tab bar keeps its own labels).
+export const TAB_LABELS = {
+  'brand-studio': 'Brand Studio',
+  storyboard: 'Storyboard',
+  'design-agent': 'Design Agent',
+  'go-ai-viral': 'GO-Viral',
+  image: 'Image Studio',
+  'ai-influencer': 'AI Influencer Studio',
+  layers: 'Layers Studio',
+  video: 'Video Studio',
+  cinema: 'Cinema Studio',
+  'vfx-studio': 'VFX Studio',
+  marketing: 'Marketing Studio',
+  zackd: 'Zack D Studio',
+  'motion-director': 'Motion Director',
+  'motion-control': 'Motion Control',
+  recast: 'Body Swap',
+  lipsync: 'Lip Sync',
+  audio: 'Audio Studio',
+  'media-hub': 'Media Hub',
+  clipping: 'AI Clipping',
+  edit: 'Edit Studio',
+  'thumbnail-studio': 'Thumbnail Studio',
+  smartwarmupai: 'SmartWarmupAI',
+  'video-outreach': 'Video Outreach',
+  workflows: 'Workflows',
+  agents: 'Agents',
+  'muapi-studio': 'Any Model',
+  apps: 'AI Apps',
+};
+
+// The landing page's studio deep dives use a few different ids than the app's tabs.
+const DEEP_DIVE_ID = { 'media-hub': 'media', 'video-outreach': 'outreach' };
+
+// Where a landing visitor goes: the studio's deep-dive video on the landing page (no sign-in needed).
+export const landingHrefFor = (tabId) => `#deep-dive-${DEEP_DIVE_ID[tabId] || tabId}`;
