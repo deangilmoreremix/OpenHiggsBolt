@@ -1,6 +1,9 @@
 const { createClient } = require('@supabase/supabase-js')
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL
+// remix: same URL fallbacks as the API's shims/env.ts (VITE_SUPABASE_URL is
+// the name remix deployments commonly set).
+const supabaseUrl =
+  process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
 const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY
 
 // Internal dispatch secret. The route handler forwards
@@ -8,7 +11,11 @@ const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY
 // the wrong value. Mirrors assets.js, brands.js, campaigns.js,
 // photo-studio.js. Anonymous end users can still trigger discovery — the
 // secret authenticates the dispatch, not the end user.
-const INTERNAL_FUNCTION_SECRET = process.env.INTERNAL_FUNCTION_SECRET || ''
+// remix: falls back to PERSONALIZATION_DISCOVERY_SECRET, the same fallback the
+// API applies in netlify/functions/_personalization/shims/env.ts, so the two
+// sides always agree on the secret.
+const INTERNAL_FUNCTION_SECRET =
+  process.env.INTERNAL_FUNCTION_SECRET || process.env.PERSONALIZATION_DISCOVERY_SECRET || ''
 
 function internalSecretOk(event) {
   // Fail closed: with no secret configured nothing can prove a dispatch came
@@ -41,24 +48,14 @@ function getSupabase() {
 // Resource limits / timeouts
 // ---------------------------------------------------------------------------
 
-/**
- * Same honest crawler agent as src/lib/siteRequestHeaders.ts (this plain-JS
- * worker cannot import TypeScript).
- */
-const SITE_USER_AGENT = 'Mozilla/5.0 (compatible; SmartVideoGO/1.0; +https://go.smartvid.app)'
-
 const BROWSER_FALLBACK_MAX_PAGES = 4
 // Time budget for the static / sitemap / Crawlee layers inside the worker.
 const FAST_DISCOVERY_BUDGET_MS = 20_000
 const BROWSER_FALLBACK_MAX_CANDIDATES = 60
-// JS-built pages (Wix, Squarespace, React) often need more than 5s to reach
-// DOMContentLoaded on a cold serverless Chromium, and their images load only
-// as the page is scrolled. 9s + three short scroll steps stays inside the
-// 60s run budget at 4 pages / 2 concurrent.
-const BROWSER_FALLBACK_NAVIGATION_TIMEOUT = 9000
+const BROWSER_FALLBACK_NAVIGATION_TIMEOUT = 5000
 const BROWSER_FALLBACK_SCROLL_TIMEOUT = 2000
-const BROWSER_FALLBACK_SCROLL_ATTEMPTS = 3
-const BROWSER_FALLBACK_SCROLL_DELAY = 300
+const BROWSER_FALLBACK_SCROLL_ATTEMPTS = 1
+const BROWSER_FALLBACK_SCROLL_DELAY = 100
 const BROWSER_FALLBACK_MAX_IMAGES_PER_PAGE = 40
 
 /** Hard cap on the redirect hops a single navigation may take. */
@@ -241,23 +238,13 @@ function loadNetworkSafety() {
   if (networkSafetyLoadAttempted) return networkSafetyModule
   networkSafetyLoadAttempted = true
 
-  const specifiers = [
-    '../../src/lib/networkSafety.ts',
-    '../../src/lib/networkSafety',
-    '../../src/lib/networkSafety.js',
-  ]
-
-  for (const specifier of specifiers) {
-    try {
-      // eslint-disable-next-line global-require
-      const loaded = require(specifier)
-      if (loaded && typeof loaded.isBlockedIpAddress === 'function') {
-        networkSafetyModule = loaded
-        break
-      }
-    } catch {
-      // Try the next spelling; the local gate remains the fallback.
-    }
+  // remix: the shared SSRF helpers are bundled from the ported server tree.
+  try {
+    // eslint-disable-next-line global-require
+    const loaded = require('./_personalization/src/lib/networkSafety')
+    if (loaded && typeof loaded.isBlockedIpAddress === 'function') networkSafetyModule = loaded
+  } catch {
+    // The local gate below remains the fallback.
   }
 
   return networkSafetyModule
@@ -963,32 +950,25 @@ async function verifyClerkSessionToken(token) {
     return { userId: null }
   }
 
-  let verifyToken
+  // remix: verify with the shared Clerk JWKS verifier used by every remix
+  // function (netlify/functions/_shared/clerkAuth.js) instead of @clerk/backend.
+  let verifyClerkToken
   try {
     // eslint-disable-next-line global-require
-    const clerk = require('@clerk/backend')
-    verifyToken = clerk && clerk.verifyToken
+    verifyClerkToken = require('./_shared/clerkAuth.js').verifyClerkToken
   } catch {
     return { error: 'Authentication service unavailable', status: 500 }
   }
-
-  if (typeof verifyToken !== 'function') {
+  if (typeof verifyClerkToken !== 'function') {
     return { error: 'Authentication service unavailable', status: 500 }
   }
 
-  const secretKey = process.env.CLERK_SECRET_KEY
-  if (!secretKey) {
-    console.warn(
-      '[personalization-browser-discovery] CLERK_SECRET_KEY is not set; session tokens cannot be verified against this instance',
-    )
-  }
-
   try {
-    const claims = await verifyToken(token, secretKey ? { secretKey } : undefined)
-    if (!claims || !claims.sub) {
+    const verified = await verifyClerkToken(token)
+    if (!verified || !verified.userId) {
       return { error: 'Invalid session token', status: 401 }
     }
-    return { userId: claims.sub, sessionId: claims.sid }
+    return { userId: verified.userId, sessionId: (verified.claims && verified.claims.sid) || null }
   } catch {
     // Any verification failure is an authentication failure. The underlying
     // reason is deliberately not echoed back to the caller.
@@ -1114,8 +1094,7 @@ async function collectBrowserCandidates(baseUrl, pages, pageTelemetry, existingB
 
   try {
     context = await browser.newContext({
-      userAgent: SITE_USER_AGENT,
-      locale: 'en-US',
+      userAgent: 'Mozilla/5.0 (compatible; AssetDiscovery/1.0; +https://example.com/bot)',
       viewport: { width: 1280, height: 900 },
       // A registered service worker issues its own `fetch`es in a worker scope
       // that `context.route()` never sees. Blocking them closes the bypass: the
@@ -1211,7 +1190,7 @@ async function collectBrowserCandidates(baseUrl, pages, pageTelemetry, existingB
             if (currentHeight === lastHeight) break
             lastHeight = currentHeight
             await page.evaluate('window.scrollBy(0, window.innerHeight * 0.8)')
-            await page.waitForTimeout(BROWSER_FALLBACK_SCROLL_DELAY)
+            await page.waitForTimeout(100)
             attempts++
           }
           await page.evaluate('window.scrollTo(0, 0)')
@@ -1562,11 +1541,26 @@ async function startAllowlistProxy(guard) {
 // Handler
 // ---------------------------------------------------------------------------
 
+// remix: this worker is only ever called server-to-server by
+// personalization-api (with x-internal-service-token), so it never needs to
+// be readable cross-origin. Advertise only the site's own origin, never `*`.
+const WORKER_ALLOWED_ORIGIN = (() => {
+  const raw = process.env.URL || process.env.NEXT_PUBLIC_SITE_URL || ''
+  try {
+    return raw ? new URL(raw).origin : ''
+  } catch {
+    return ''
+  }
+})()
+
+// eslint-disable-next-line no-unused-vars
 function corsHeaders(statusContentType) {
+  if (!WORKER_ALLOWED_ORIGIN) return {}
   return {
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': WORKER_ALLOWED_ORIGIN,
+    Vary: 'Origin',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-internal-service-token',
   }
 }
 
@@ -1581,14 +1575,12 @@ function jsonResponse(statusCode, payload) {
 /**
  * The static HTTP → sitemap → Crawlee/Cheerio layers.
  *
- * They live in TypeScript (`src/server/fastDiscovery.ts`), which this
- * function's default bundler ships as-is and Node cannot execute, so the
- * `prebuild` step compiles them to CommonJS at this path. The literal
- * `require` lets the bundler trace the file and its dependencies.
+ * remix bundles this function with esbuild (netlify.toml), which compiles the
+ * TypeScript source directly, so no prebuild step is needed.
  */
 function loadFastDiscovery() {
   // eslint-disable-next-line global-require
-  return require('../lib/fast-discovery.cjs')
+  return require('./_personalization/src/server/fastDiscovery')
 }
 
 /** Browser escalation is opt-in: it only runs when the flag is exactly 'true'. */
@@ -1618,9 +1610,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
       return {
         statusCode: 204,
         headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'POST, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-internal-service-token',
+          ...corsHeaders(),
         },
         body: '',
       }
@@ -1690,7 +1680,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
         ...(browserError ? { browserError } : {}),
       }
       const { error: saveError } = await supabase
-        .from('personalization_discovery_jobs')
+        .from('lead_finder_discovery_jobs')
         .update({
           status: 'complete',
           completed_at: new Date().toISOString(),
@@ -1714,7 +1704,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
 
     try {
       const { data: job, error: fetchError } = await supabase
-        .from('personalization_discovery_jobs')
+        .from('lead_finder_discovery_jobs')
         .select('*')
         .eq('id', jobId)
         .single()
@@ -1737,7 +1727,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
         const reason = err instanceof Error ? err.message : String(err)
         console.warn(`[personalization-browser-discovery] rejected destination ${websiteUrl}: ${reason}`)
         await supabase
-          .from('personalization_discovery_jobs')
+          .from('lead_finder_discovery_jobs')
           .update({
             status: 'error',
             completed_at: new Date().toISOString(),
@@ -1785,7 +1775,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
 
       const startedAt = new Date().toISOString()
       await supabase
-        .from('personalization_discovery_jobs')
+        .from('lead_finder_discovery_jobs')
         .update({ status: 'running', started_at: startedAt })
         .eq('id', jobId)
 
@@ -1833,7 +1823,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
         // The only enabled phase failed: that is an error, not "found nothing".
         if (fastError) {
           await supabase
-            .from('personalization_discovery_jobs')
+            .from('lead_finder_discovery_jobs')
             .update({
               status: 'error',
               completed_at: new Date().toISOString(),
@@ -1918,7 +1908,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
         }
 
         await supabase
-          .from('personalization_discovery_jobs')
+          .from('lead_finder_discovery_jobs')
           .update({
             status: 'complete',
             completed_at: browserCompletedAt,
@@ -1962,7 +1952,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
         }
 
         await supabase
-          .from('personalization_discovery_jobs')
+          .from('lead_finder_discovery_jobs')
           .update({
             status: 'error',
             completed_at: errorCompletedAt,
@@ -2026,7 +2016,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
 
       try {
         await supabase
-          .from('personalization_discovery_jobs')
+          .from('lead_finder_discovery_jobs')
           .update({
             status: 'error',
             completed_at: new Date().toISOString(),
