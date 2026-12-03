@@ -2,6 +2,7 @@
 import { DemoPromptProvider } from './DemoPromptModal';
 import InteractiveStudioSection from './InteractiveStudioSection';
 import StudioDemosSection from './StudioDemosSection';
+import StudioDeepDivesSection from './StudioDeepDivesSection';
 import MadeWithSmartVideo from './MadeWithSmartVideo';
 import UGCDemoShowcase from './UGCDemoShowcase';
 import AIVideoGallery from './AIVideoGallery';
@@ -36,6 +37,8 @@ export default function SmartVideoShowcase() {
         {/* Studio demos: a walkthrough video + explanation for each studio. The Full tour is
             already the player above, so it is hidden here. */}
         <StudioDemosSection tour={null} />
+        {/* Deep dives: a full-length session for every studio, grouped by what you want to do. */}
+        <StudioDeepDivesSection />
         <MadeWithSmartVideo />
         <UGCDemoShowcase />
 
