@@ -51,7 +51,7 @@ export default function VslPlayer({ vsl = VSL, sectionId = 'vsl' }: { vsl?: type
 
   return (
     <div id={sectionId} className="scroll-mt-24">
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl shadow-purple-500/10">
+      <div className="landing-frame relative bg-black">
         <video
           ref={videoRef as RefObject<HTMLVideoElement>}
           className="block aspect-video w-full bg-black"

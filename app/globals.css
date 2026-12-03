@@ -293,12 +293,22 @@ html.lenis, html.lenis body { height: auto; }
   color: transparent;
 }
 
+/* Vibrant purple outline with rounded corners for the major videos and graphics. */
+.landing-frame {
+  border: 2px solid #a855f7;
+  border-radius: 1.5rem;
+  box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.35), 0 0 28px rgba(168, 85, 247, 0.45), 0 20px 60px -20px rgba(168, 85, 247, 0.5);
+  overflow: hidden;
+}
+
 .landing-card {
   background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.09));
   border: 1px solid rgba(255,255,255,0.18);
   box-shadow: 0 24px 80px rgba(0,0,0,0.45);
   backdrop-filter: blur(16px);
 }
+
+.demo-stage.landing-frame { border: 2px solid #a855f7; border-radius: 1.5rem; }
 
 .demo-stage {
   min-height: 360px;
