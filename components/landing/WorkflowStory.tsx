@@ -43,7 +43,7 @@ const StepClip = memo(({ index, className = '' }: { index: number; className?: s
       objectFit="cover"
     />
     {/* Bottom-left: the clip's own titles sit along the top edge. */}
-    <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-300 backdrop-blur">
+    <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.15em] lg:bottom-3 lg:left-3 lg:px-3 lg:py-1 lg:text-[11px] lg:tracking-[0.2em] text-cyan-300 backdrop-blur">
       Step {index + 1} · {STEPS[index][1]}
     </span>
   </div>
