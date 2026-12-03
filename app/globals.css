@@ -433,3 +433,17 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 /* ── Clerk auth pages (sign-in / sign-up) branding ──────── */
+/* Cyber Week banner: scrolling strip above the landing nav */
+.cyber-marquee { height: 2.5rem; }
+.cyber-marquee-track { display: flex; width: max-content; height: 100%; animation: cyber-marquee var(--cyber-duration, 28s) linear infinite; }
+.cyber-marquee:hover .cyber-marquee-track { animation-play-state: paused; }
+.cyber-marquee-row { display: flex; flex-shrink: 0; align-items: center; }
+.cyber-marquee-item { display: inline-flex; align-items: center; gap: 0.75rem; padding: 0 1.5rem; font-size: 0.875rem; font-weight: 900; letter-spacing: 0.14em; white-space: nowrap; }
+.cyber-marquee-offer { border-radius: 9999px; background: #07090c; color: #fff; padding: 0.15rem 0.7rem; letter-spacing: 0.08em; }
+.cyber-marquee-dot { opacity: 0.7; }
+@media (min-width: 768px) { .cyber-marquee { height: 2.75rem; } .cyber-marquee-item { font-size: 1rem; } }
+@keyframes cyber-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .cyber-marquee-track { animation: none; width: 100%; justify-content: center; overflow: hidden; }
+  .cyber-marquee-row[aria-hidden="true"] { display: none; }
+}

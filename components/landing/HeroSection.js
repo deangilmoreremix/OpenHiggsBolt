@@ -211,7 +211,7 @@ export default function HeroSection() {
           playsInline
           preload="none"
           poster="/landing/hero-converge-poster.jpg"
-          aria-label="SmartVideo GO pulls a business's branding, photos, products, services, people and offers into personalized videos, ads, graphics, viral campaigns and 20+ AI Studios"
+          aria-label="SmartVideo GO pulls a business's branding, photos, products, services, people and offers into personalized videos, ads, graphics, viral campaigns and 30+ AI Studios"
         >
           {heroVideoReady && <source src="/landing/hero-converge.mp4" type="video/mp4" />}
         </video>
@@ -220,7 +220,7 @@ export default function HeroSection() {
           src="/landing/hero-converge-poster.jpg"
           width={1600}
           height={900}
-          alt="SmartVideo GO turns a business's assets into personalized videos, ads, graphics, viral campaigns and 20+ AI Studios"
+          alt="SmartVideo GO turns a business's assets into personalized videos, ads, graphics, viral campaigns and 30+ AI Studios"
         />
       </div>
 
@@ -244,7 +244,7 @@ export default function HeroSection() {
               <span>Offers</span>
             </span>
           </p>
-          <p>Clean up their assets, personalize their content, and turn everything into videos, ads, graphics and social media content using 20+ AI Studios.</p>
+          <p>Clean up their assets, personalize their content, and turn everything into videos, ads, graphics and social media content using 30+ AI Studios.</p>
         </div>
 
         <div data-hero-reveal className="hero-offer mx-auto mt-8 max-w-2xl rounded-3xl border border-cyan-500/20 bg-cyan-500/[0.04] p-6 text-center backdrop-blur-sm">
