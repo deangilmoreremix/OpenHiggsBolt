@@ -6,6 +6,7 @@ import Link from 'next/link';
 import AnimatedHeadline from './AnimatedHeadline';
 import AnimatedLine from './AnimatedLine';
 import Magnetic from './fx/Magnetic';
+import { CyberWeekCta } from './CyberWeek';
 import VslPlayer from './VslPlayer';
 import { STUDIO_DEEP_DIVES } from '@/data/studioDeepDives';
 import { formatDemoLength } from '@/data/studioDemos';
@@ -275,7 +276,10 @@ export default function HeroSection() {
               GO AI Viral deep dive{VIRAL_DEEP_DIVE.seconds > 0 ? ` · ${formatDemoLength(VIRAL_DEEP_DIVE.seconds)}` : ''}: personalize a viral concept for a business, start to finish. Results shown are sample content.
             </figcaption>
           </figure>
-          <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+            <Magnetic className="w-full sm:w-auto">
+              <CyberWeekCta className="w-full sm:w-auto" />
+            </Magnetic>
             <Magnetic className="w-full sm:w-auto">
               <Link
                 href="/studio/go-ai-viral"

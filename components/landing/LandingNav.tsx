@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { gsap, ScrollTrigger } from './fx/gsap';
 import { PRODUCT_NAME, NAV_ITEMS } from './landingData';
+import { CyberWeekCta } from './CyberWeek';
 import LandingStudioMenu from './LandingStudioMenu';
 import { useReducedMotion } from './useReducedMotion';
 import { jumpInProgress } from './fx/SmoothScroll';
@@ -157,6 +158,7 @@ export default function LandingNav({ AuthControls }: { AuthControls?: ComponentT
           ))}
         </nav>
         <div className="flex items-center gap-3">
+          <CyberWeekCta label="Cyber Week deal" className="!px-3 !py-1.5 !text-xs md:!px-4 md:!py-2 md:!text-sm" />
           {AuthControls && <AuthControls />}
         </div>
       </div>
