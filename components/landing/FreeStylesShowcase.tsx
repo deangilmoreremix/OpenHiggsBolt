@@ -3,8 +3,20 @@ import { useState } from 'react';
 import LazyVideo from './LazyVideo';
 import counts from '@/data/freeStyleCounts.json';
 import looks from '@/data/captionLooks.json';
+import designs from '@/data/designLooks.json';
 
-type Look = (typeof looks)[number];
+type Look = { id: string; name: string; description?: string; groupLabel: string; video: string; poster: string; bestFor?: string; font?: string };
+type Tab = 'captions' | 'scene' | 'transition';
+
+const scenes = designs.filter((d) => d.group === 'scene');
+const transitions = designs.filter((d) => d.group === 'transition');
+const TABS: { id: Tab; label: string; count: number }[] = [
+  { id: 'captions', label: 'Captions', count: looks.length },
+  { id: 'scene', label: 'Scenes', count: scenes.length },
+  { id: 'transition', label: 'Transitions', count: transitions.length },
+];
+/** Count tiles that open a gallery tab. */
+const TILE_TAB: Record<string, Tab> = { captions: 'captions', scenes: 'scene', transitions: 'transition' };
 
 const GROUPS = ['all', ...Array.from(new Set(looks.map((l) => l.group)))] as string[];
 const groupLabel = (g: string) => (g === 'all' ? 'All' : looks.find((l) => l.group === g)?.groupLabel ?? g);
@@ -16,7 +28,7 @@ function LookCard({ look }: { look: Look }) {
       <LazyVideo
         src={look.video}
         poster={look.poster}
-        label={`Caption look "${look.name}" over a sample clip`}
+        label={`${look.groupLabel === 'Scenes' ? 'Scene' : look.groupLabel === 'Transitions' ? 'Transition' : 'Caption look'} "${look.name}" over a sample clip`}
         className="aspect-video w-full"
         hoverPlay
         toggleOnClick
@@ -28,9 +40,11 @@ function LookCard({ look }: { look: Look }) {
           <span className="shrink-0 text-xs text-white/65">{look.groupLabel}</span>
         </div>
         {look.description ? <p className="mt-1 text-sm text-white/75">{look.description}</p> : null}
-        <p className="mt-3 text-xs text-white/65">
-          Best for {look.bestFor.toLowerCase()} · {look.font}
-        </p>
+        {look.bestFor ? (
+          <p className="mt-3 text-xs text-white/65">
+            Best for {look.bestFor.toLowerCase()} · {look.font}
+          </p>
+        ) : null}
       </div>
     </article>
   );
@@ -42,8 +56,16 @@ function LookCard({ look }: { look: Look }) {
  * Rendering happens in the visitor's browser, so none of it needs an account, a server render or credits.
  */
 export default function FreeStylesShowcase() {
+  const [tab, setTab] = useState<Tab>('captions');
   const [group, setGroup] = useState('all');
   const [showAll, setShowAll] = useState(false);
+  const openTab = (t: Tab) => {
+    setTab(t);
+    setGroup('all');
+    setShowAll(false);
+  };
+  const designList = tab === 'scene' ? scenes : transitions;
+  const designShown = showAll ? designList : designList.slice(0, INITIAL);
   const filtered = group === 'all' ? looks : looks.filter((l) => l.group === group);
   const shown = showAll || group !== 'all' ? filtered : filtered.slice(0, INITIAL);
   return (
@@ -59,53 +81,115 @@ export default function FreeStylesShowcase() {
         </div>
 
         <ul className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5" aria-label="What you can mix">
-          {counts.map((c) => (
-            <li key={c.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-              <p className="text-4xl font-black text-white">{c.value}</p>
-              <p className="mt-1 text-sm font-bold text-white/90">{c.label}</p>
-              <p className="mt-1 text-xs leading-5 text-white/65">{c.note}</p>
-            </li>
-          ))}
+          {counts.map((c) => {
+            const target = TILE_TAB[c.id];
+            const body = (
+              <>
+                <p className="text-4xl font-black text-white">{c.value}</p>
+                <p className="mt-1 text-sm font-bold text-white/90">{c.label}</p>
+                <p className="mt-1 text-xs leading-5 text-white/65">{c.note}</p>
+              </>
+            );
+            return (
+              <li key={c.id} className="rounded-2xl border border-white/10 bg-white/[0.03]">
+                {target ? (
+                  <button type="button" onClick={() => openTab(target)} className="block h-full w-full p-5 text-left transition hover:bg-white/[0.06]">
+                    {body}
+                  </button>
+                ) : (
+                  <div className="p-5">{body}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
 
         <div className="mt-16">
-          <h3 className="text-2xl font-black text-white">{looks.length} caption looks</h3>
-          <p className="mt-2 max-w-2xl text-sm text-white/70">
-            Each plays the same sentence over the same clip, so you can compare them. The &ldquo;Your brand&rdquo; looks use the
-            business&apos;s own colours; here they show a sample brand.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Caption group">
-            {GROUPS.map((g) => (
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Style gallery">
+            {TABS.map((t) => (
               <button
-                key={g}
+                key={t.id}
                 type="button"
-                aria-pressed={group === g}
-                onClick={() => {
-                  setGroup(g);
-                  setShowAll(false);
-                }}
-                className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
-                  group === g ? 'border-cyan-300 bg-cyan-300/15 text-white' : 'border-white/15 bg-white/[0.04] text-white/70 hover:bg-white/[0.08]'
+                role="tab"
+                aria-selected={tab === t.id}
+                onClick={() => openTab(t.id)}
+                className={`rounded-full border px-5 py-2 text-sm font-bold transition ${
+                  tab === t.id ? 'border-cyan-300 bg-cyan-300/15 text-white' : 'border-white/15 bg-white/[0.04] text-white/70 hover:bg-white/[0.08]'
                 }`}
               >
-                {groupLabel(g)}
+                {t.label} ({t.count})
               </button>
             ))}
           </div>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((l) => (
-              <LookCard key={l.id} look={l} />
-            ))}
-          </div>
-          {group === 'all' && !showAll && filtered.length > INITIAL && (
-            <div className="mt-10 text-center">
-              <button
-                type="button"
-                onClick={() => setShowAll(true)}
-                className="rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-bold text-white transition hover:bg-white/[0.08]"
-              >
-                Show all {filtered.length} caption looks
-              </button>
+
+          {tab === 'captions' ? (
+            <div role="tabpanel">
+              <h3 className="mt-8 text-2xl font-black text-white">{looks.length} caption looks</h3>
+              <p className="mt-2 max-w-2xl text-sm text-white/70">
+                Each plays the same sentence over the same clip, so you can compare them. The &ldquo;Your brand&rdquo; looks use the
+                business&apos;s own colours; here they show a sample brand.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Caption group">
+                {GROUPS.map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    aria-pressed={group === g}
+                    onClick={() => {
+                      setGroup(g);
+                      setShowAll(false);
+                    }}
+                    className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
+                      group === g ? 'border-cyan-300 bg-cyan-300/15 text-white' : 'border-white/15 bg-white/[0.04] text-white/70 hover:bg-white/[0.08]'
+                    }`}
+                  >
+                    {groupLabel(g)}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {shown.map((l) => (
+                  <LookCard key={l.id} look={l} />
+                ))}
+              </div>
+              {group === 'all' && !showAll && filtered.length > INITIAL && (
+                <div className="mt-10 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowAll(true)}
+                    className="rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-bold text-white transition hover:bg-white/[0.08]"
+                  >
+                    Show all {filtered.length} caption looks
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div role="tabpanel">
+              <h3 className="mt-8 text-2xl font-black text-white">
+                {designList.length} {tab === 'scene' ? 'full-screen scenes' : 'transitions'}
+              </h3>
+              <p className="mt-2 max-w-2xl text-sm text-white/70">
+                {tab === 'scene'
+                  ? 'Each opens a video as an animated scene built from a sample brand\u2019s name, logo and colours, then cuts to the clip.'
+                  : 'Each plays over the same sample clip, so you can compare how they cut in.'}
+              </p>
+              <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {designShown.map((d) => (
+                  <LookCard key={d.id} look={d} />
+                ))}
+              </div>
+              {!showAll && designList.length > INITIAL && (
+                <div className="mt-10 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowAll(true)}
+                    className="rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-bold text-white transition hover:bg-white/[0.08]"
+                  >
+                    Show all {designList.length} {tab === 'scene' ? 'scenes' : 'transitions'}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
