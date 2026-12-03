@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   TAB_GROUPS,
   TAB_DESCRIPTIONS,
@@ -85,7 +86,7 @@ function GroupBody({ group, labelFor, activeTab, onPick, recent }) {
  * Header studio menu: one button per step (Plan, Images, Video, ...) that opens a panel
  * of studios on desktop, and a single Menu button with an accordion sheet on mobile.
  */
-export default function StudioMenu({ activeTab, labelFor, onSelect }) {
+export default function StudioMenu({ activeTab, labelFor, onSelect, mobileFooter = null }) {
   const [openGroup, setOpenGroup] = useState(null); // desktop: group id
   const [sheetOpen, setSheetOpen] = useState(false); // mobile
   const [sheetGroup, setSheetGroup] = useState(null); // mobile accordion
@@ -166,7 +167,7 @@ export default function StudioMenu({ activeTab, labelFor, onSelect }) {
                 <div
                   role="menu"
                   aria-label={group.label}
-                  className="absolute left-0 top-full z-50 mt-px w-72 max-h-[calc(100vh-4rem)] overflow-y-auto rounded-xl border border-white/10 bg-[#0a0a0a]/95 p-2 shadow-2xl backdrop-blur-md"
+                  className="absolute left-0 top-full z-50 mt-px w-72 max-h-[calc(100vh-4rem)] overflow-y-auto rounded-xl border border-white/10 bg-[#0a0a0a] p-2 shadow-2xl"
                 >
                   <div className="px-3 pb-1 pt-1 text-[11px] text-white/40">{group.hint}</div>
                   <GroupBody group={group} labelFor={labelFor} activeTab={activeTab} onPick={pick} recent={recent} />
@@ -191,7 +192,7 @@ export default function StudioMenu({ activeTab, labelFor, onSelect }) {
         <span>{labelFor(activeTab)}</span>
       </button>
 
-      {sheetOpen && (
+      {sheetOpen && typeof document !== 'undefined' && createPortal(
         <div className="md:hidden fixed inset-0 z-[60] flex flex-col bg-[#050505]" role="dialog" aria-modal="true" aria-label="Studios">
           <div className="flex h-14 flex-shrink-0 items-center justify-between border-b border-white/10 px-4">
             <span className="text-sm font-bold text-white">Studios</span>
@@ -237,7 +238,13 @@ export default function StudioMenu({ activeTab, labelFor, onSelect }) {
               );
             })}
           </div>
-        </div>
+          {mobileFooter && (
+            <div className="flex flex-shrink-0 flex-wrap items-center gap-2 border-t border-white/10 p-3" onClick={() => setSheetOpen(false)}>
+              {mobileFooter}
+            </div>
+          )}
+        </div>,
+        document.body,
       )}
     </div>
   );
