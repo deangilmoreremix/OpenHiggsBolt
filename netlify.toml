@@ -101,3 +101,15 @@
   from = "/api/photo-studio"
   to = "/.netlify/functions/photo-studio"
   status = 200
+
+# Video Outreach (ported from remix-new-editor)
+[[redirects]]
+  from = "/api/timeline-image-generate"
+  to = "/.netlify/functions/timeline-image-generate"
+  status = 200
+
+# Video Outreach (ported from remix-new-editor)
+[[redirects]]
+  from = "/api/agent-audio"
+  to = "/.netlify/functions/agent-audio"
+  status = 200
