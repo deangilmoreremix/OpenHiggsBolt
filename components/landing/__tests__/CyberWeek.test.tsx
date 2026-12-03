@@ -10,6 +10,23 @@ async function load(offer: unknown) {
 
 const ACTIVE = { active: true, yearly: true };
 
+describe('FeaturePriceList', () => {
+  it('lists every studio plus the four upgrades, each priced, with the total', async () => {
+    vi.resetModules();
+    const { FeaturePriceList } = await import('../FeaturePriceList');
+    const { STUDIO_DEMOS } = await import('@/data/studioDemos');
+    render(<FeaturePriceList />);
+    const el = await screen.findByTestId('feature-price-list');
+    await screen.findByText('Upgrades');
+    const rows = el.querySelectorAll('li');
+    const core = STUDIO_DEMOS.filter((d) => d.id !== 'go-ai-viral' && d.id !== 'smartwarmupai').length;
+    expect(rows).toHaveLength(core + 4);
+    rows.forEach((r) => expect(r.textContent).toContain('$397/yr'));
+    expect(el.textContent).toContain('SmartVidSDR');
+    expect(el.textContent).toContain(`$${((core + 4) * 397).toLocaleString('en-US')}/yr`);
+  });
+});
+
 describe('Cyber Week banner and exit popup', () => {
   beforeEach(() => { cleanup(); sessionStorage.clear(); });
 

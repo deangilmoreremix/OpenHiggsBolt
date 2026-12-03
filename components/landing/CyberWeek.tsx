@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { FeaturePriceList } from './FeaturePriceList';
 import {
   CYBER_UPGRADES,
   CYBER_WEEK,
@@ -203,6 +204,8 @@ export function CyberWeekExitPopup() {
           <p className="mt-3 text-center text-sm text-white/50">
             {CYBER_UPGRADES.length} upgrades worth <s>{formatPrice(UPGRADES_TOTAL_VALUE)}/yr</s> — yours with either plan.
           </p>
+
+          <FeaturePriceList compact />
 
           {/* The two plans */}
           <div className={`mt-6 grid gap-4 ${offer.yearly ? 'sm:grid-cols-2' : ''}`}>

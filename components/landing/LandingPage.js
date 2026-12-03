@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
+import { FeaturePriceList } from './FeaturePriceList';
 import { CyberWeekBanner, CyberWeekExitPopup, startCheckout, useCyberWeek } from './CyberWeek';
 import { CYBER_WEEK, CYBER_UPGRADES, formatPrice } from '@/lib/cyberWeek';
 import Reveal from './Reveal';
@@ -172,6 +173,23 @@ function PricingCard({ plan }) {
   );
 }
 
+/** Every feature with its price, shown while the Cyber Week offer is live. */
+function CyberWeekFeatureList() {
+  const offer = useCyberWeek();
+  if (!offer.active) return null;
+  return (
+    <div className="mx-auto mt-14 max-w-5xl">
+      <h3 className="text-center text-2xl font-black text-white md:text-3xl">Everything in SmartVideo GO, feature by feature</h3>
+      <p className="mx-auto mt-3 max-w-2xl text-center text-white/55">
+        Every studio and upgrade is included with the Cyber Week plans. Here is what each is worth on its own.
+      </p>
+      <div className="mt-8">
+        <FeaturePriceList />
+      </div>
+    </div>
+  );
+}
+
 export default function LandingPage({ FullStudio, AuthControls }) {
   return (
     <SmoothScroll>
@@ -237,6 +255,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
         {PRICING.map((plan) => (
           <PricingCard key={plan.name} plan={plan} />
         ))}
+        <CyberWeekFeatureList />
       </section>
 
       {/* ── Testimonials ── */}

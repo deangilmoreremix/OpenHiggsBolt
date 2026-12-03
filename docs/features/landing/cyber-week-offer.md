@@ -18,6 +18,8 @@ code:
 ## What it does
 Cyber Week offer: SmartVideo GO Pro with four upgrades (GO-Viral, Video Outreach, Smart AI Warmup and SmartVidSDR, shown at $397/year each, $1,588/yr in all) as a $199 one-time payment (regular $299) or $99/year. While the offer is live the landing page shows a scrolling banner at the top, the $199 price on the pricing card, and a one-time exit pop-up with both plans and the upgrades. The pop-up opens when the mouse leaves through the top of the window (desktop) or when a tab left hidden for a minute is returned to (touch). When the offer is off, all of it disappears and the page shows $299.
 
+The full feature list (`components/landing/FeaturePriceList.tsx`) shows every studio from `src/data/studioDemos.ts` (grouped by category) plus the four upgrades, each at $397/yr crossed out and marked Included, with the total ($12,704/yr for 32 features) against the $199 / $99 plans. It appears under the pricing card and, collapsed, in the pop-up, only while the offer is live. The $397 is a display value, not a Stripe price.
+
 ## Where in the app
 go.smartvid.app `/`: banner above the header, `#pricing`, pop-up (once per browser session; Esc, the close button or "No thanks" dismiss it).
 
