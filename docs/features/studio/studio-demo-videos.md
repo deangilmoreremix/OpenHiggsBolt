@@ -1,0 +1,46 @@
+---
+name: Studio demo videos
+area: studio
+status: beta
+added: 2026-11-29
+pr: deangilmoreremix/OpenHiggsBolt#268
+route: Internal tooling (no in-app route). Output lands in video/studio-demos/out/
+code:
+  - playwright.studio-demos.config.ts
+  - e2e/marketing-demos/studios/studios.ts
+  - e2e/marketing-demos/studios/run.ts
+  - e2e/marketing-demos/studios/all.demo.spec.ts
+  - e2e/marketing-demos/fixtures/mock-muapi.ts
+  - e2e/marketing-demos/helpers/human.ts
+  - video/studio-demos/src/StudioPromo.tsx
+  - video/studio-demos/scripts/collect-captures.mjs
+  - video/studio-demos/scripts/render-all.mjs
+  - lib/e2eAuthBypass.js
+  - src/access/demoAccess.ts
+  - e2e/marketing-demos/scripts/prepare-demo-media.mjs
+  - e2e/marketing-demos/helpers/displayOrigin.ts
+  - packages/studio/src/utils/agentRoute.js
+  - video/studio-demos/src/Tour.tsx
+---
+
+## What it does
+Records a short promo for each studio (and a few surfaces like Personalization, Video Pages and the landing page) that shows someone really using it: typing a prompt, uploading media, pressing Generate and getting a result. Playwright drives the real app with every paid call mocked, then a Remotion composition turns each recording into a 30-40 second video: spotlight open, camera that follows the user's actions with dead time sped up, a crash-zoom onto the result, and a brand outro.
+
+## Where in the app
+Not user-facing. Run it locally; the videos are marketing assets.
+
+## Depends on
+- A local dev server started with `E2E_TEST_AUTH_BYPASS=true E2E_DEMO_STUDIO_BYPASS=true NEXT_PUBLIC_E2E_DEMO_ACCESS=true` and dummy Clerk keys (see `docs/e2e-auth-bypass.md`). All three flags only work in development, on localhost, with the `__e2e_auth_bypass` cookie.
+- Mocked `/api/api/v1/**`, uploads, asset library and per-studio routes. Nothing reaches MuAPI or any paid provider; the runner fails on unmocked provider hosts and on any failing same-origin `/api` call.
+- All data the studios would load from servers (agent and workflow templates, the GO-Viral prompt library, brands, business research, publish accounts) is mock data written for the recordings; it is sample content, not the product's real templates.
+- Result media comes from repo samples chosen so each result matches the prompt typed on screen (perfume bottle, astronaut, dashboard, serum film and so on). The few derived files (720p kaiju clip, a degraded copy for Image Upscale, extracted speech, clips cut from the long source video) are built by `node e2e/marketing-demos/scripts/prepare-demo-media.mjs` into the gitignored `playwright/demo-media/`. Studios set `files` per studio in `studios.ts` / `defs/`.
+- Recording-only touches, none of which change product code: Social Publishing's mocked media host is `https://cdn.smartvid.app` and plain `<img>` requests for the video get its poster frame (the review card has no thumbnail for videos); Video Pages' displayed origin is rewritten from the dev server to `https://go.smartvid.app` (`helpers/displayOrigin.ts`).
+- One product fix: `AgentStudio.jsx` now reads its route from `params.slug` (this app's `/studio/[[...slug]]` route) as well as `params.tab` (upstream), via `utils/agentRoute.js` with a unit test, so the in-studio chat view works. Card clicks still `router.push('/agents/...')`, which leaves the studio shell. An upstream sync can overwrite this fix; re-apply it if so.
+- Remotion (licence terms apply to commercial use) and the pre-installed Chromium headless shell.
+
+## How to test
+1. Start the dev server with the flags above on port 3111.
+2. `npx playwright test -c playwright.studio-demos.config.ts --workers=1 --output=/tmp/demos` (add `--grep "demo: image$"` for one studio). Use a single run per output folder: Playwright clears it at the start of each run.
+3. `cd video/studio-demos && node scripts/collect-captures.mjs /tmp/demos && node scripts/render-all.mjs` (when re-collecting only some studios, add `--merge` so the others stay in `src/studios.json`).
+4. Check `video/studio-demos/out/<id>.mp4`.
+5. The combined tour: `node scripts/build-tour.mjs`, render the `tour` composition, `node scripts/publish-demos.mjs --tour`; web versions of the walkthroughs: `node scripts/publish-demos.mjs [id ...]`.

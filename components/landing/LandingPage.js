@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import StandaloneShell from '@/components/StandaloneShell';
 import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
-import PersonalizedHeroHeading from './PersonalizedHeroHeading';
 import HeroSection from './HeroSection';
+import Reveal from './Reveal';
 import LandingNav from './LandingNav';
 import TrustStrip from './TrustStrip';
+import PersonalizedReelsGallery from './PersonalizedReelsGallery';
 import WorkflowStory from './WorkflowStory';
 import StudioFrame from './StudioFrame';
 import FaqAccordion from './FaqAccordion';
@@ -18,8 +18,12 @@ import Magnetic from './fx/Magnetic';
 import TiltCard from './fx/TiltCard';
 import CountUp from './fx/CountUp';
 import DesktopOnly3D from './fx/DesktopOnly3D';
+import AmbientGlow from './fx/AmbientGlow';
+import NearViewport from './fx/NearViewport';
+import CustomCursor from './fx/CustomCursor';
 import { gsap, MOTION_OK } from './fx/gsap';
-import { DemoPersonalizeProvider } from '@/shared/personalization';
+// Direct path, not the barrel: the barrel also re-exports the modal itself.
+import { DemoPersonalizeProvider } from '@/shared/personalization/DemoPersonalizeProvider';
 
 const SmartVideoShowcase = dynamic(() => import('./SmartVideoShowcase'), {
   loading: () => (
@@ -84,11 +88,22 @@ function PricingBuyButton() {
   );
 }
 
+/** A checkmark whose stroke draws in when the list gets `.is-drawn`. */
+function FeatureCheck({ delay }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="fx-check mt-0.5 h-4 w-4 shrink-0 text-cyan-300" style={{ '--fx-check-delay': `${delay}ms` }}>
+      <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function PricingCard({ plan }) {
   const listRef = useRef(null);
+  const cardRef = useRef(null);
   const priceMatch = /^(\D*)(\d+)(.*)$/.exec(plan.price);
 
-  // Stagger the feature list in as the card scrolls into view.
+  // Stagger the feature list in as the card scrolls into view, then draw each
+  // checkmark. Under reduced motion the list and checks simply show.
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
@@ -100,15 +115,30 @@ function PricingCard({ plan }) {
         duration: 0.6,
         ease: 'power3.out',
         stagger: 0.035,
-        scrollTrigger: { trigger: list, start: 'top 88%', once: true },
+        scrollTrigger: {
+          trigger: list,
+          start: 'top 88%',
+          once: true,
+          onEnter: () => list.classList.add('is-drawn'),
+        },
       });
+      return () => list.classList.remove('is-drawn');
     });
     return () => mm.revert();
   }, []);
 
+  // Coloured spotlight under the cursor (mouse only; CSS keeps it off for touch
+  // and reduced motion).
+  const onPointerMove = (e) => {
+    if (e.pointerType !== 'mouse' || !cardRef.current) return;
+    const r = cardRef.current.getBoundingClientRect();
+    cardRef.current.style.setProperty('--fx-x', `${e.clientX - r.left}px`);
+    cardRef.current.style.setProperty('--fx-y', `${e.clientY - r.top}px`);
+  };
+
   return (
     <TiltCard max={4} className="mx-auto mt-12 max-w-2xl">
-    <div className="landing-card fx-holo-border rounded-3xl p-9 text-center">
+    <div ref={cardRef} onPointerMove={onPointerMove} className="fx-price-card landing-card fx-holo-border rounded-3xl p-9 text-center">
       <div className="flex items-center justify-center gap-3">
         <h3 className="text-2xl font-bold text-white">{plan.name}</h3>
         {plan.badge && (
@@ -124,8 +154,8 @@ function PricingCard({ plan }) {
       </div>
       <p className="mt-4 text-base leading-7 text-white/55">{plan.description}</p>
       <ul ref={listRef} className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3 text-left text-sm text-white/65 sm:grid-cols-3">
-        {plan.features.map((f) => (
-          <li key={f} className="flex gap-3"><span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-cyan-300" />{f}</li>
+        {plan.features.map((f, i) => (
+          <li key={f} className="flex gap-3"><FeatureCheck delay={250 + Math.min(i, 20) * 45} />{f}</li>
         ))}
       </ul>
       <PricingBuyButton />
@@ -141,6 +171,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
   return (
     <SmoothScroll>
     <ScrollFx />
+    <CustomCursor />
     {/* overflow-x-clip (not overflow-hidden) so the sticky header keeps sticking. */}
     <main className="relative min-h-screen overflow-x-clip bg-black text-white">
       <div className="landing-noise" aria-hidden="true" />
@@ -154,6 +185,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
 
       {/* ── Social proof strip ── */}
       <TrustStrip />
+
+      {/* ── Before/after: landing demos personalized for sample businesses ── */}
+      <PersonalizedReelsGallery />
 
       {/* ── SmartVideo GO AI video showcase ── */}
       <DemoPersonalizeProvider>
@@ -171,9 +205,17 @@ export default function LandingPage({ FullStudio, AuthControls }) {
             </p>
           </div>
         </div>
-        <StudioFrame>
-          {FullStudio ? <FullStudio embedded initialTab="image" demoMode /> : <StandaloneShell embedded initialTab="image" demoMode />}
-        </StudioFrame>
+        {/* The studio is a whole app: load and start it only when the visitor
+            nears it (or jumps to it), not during the page's first load.
+            FullStudio is a dynamic import (LandingPageClient.js); a static
+            import here used to pull the entire studio into the landing bundle. */}
+        <NearViewport placeholderClassName="min-h-[900px]">
+          {FullStudio && (
+            <StudioFrame>
+              <FullStudio embedded initialTab="image" demoMode />
+            </StudioFrame>
+          )}
+        </NearViewport>
       </section>
 
       {/* ── Workflow ── */}
@@ -192,7 +234,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
 
       {/* ── Testimonials ── */}
       <section className="mx-auto max-w-7xl px-6 py-24">
-        <TestimonialCarousel testimonials={TESTIMONIALS} />
+        <Reveal>
+          <TestimonialCarousel testimonials={TESTIMONIALS} />
+        </Reveal>
       </section>
 
       {/* ── FAQ ── */}
@@ -204,27 +248,32 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       {/* ── Final CTA ── */}
       <section className="relative isolate overflow-hidden border-y border-white/10 bg-white/[0.02]">
         <DesktopOnly3D scene="particles" className="-z-10" />
+        <AmbientGlow variant="cta" className="-z-10" />
         <div className="mx-auto max-w-4xl px-6 py-20 text-center">
           <h2 className="text-4xl font-black tracking-tight md:text-5xl">Make the first demo feel like the full product.</h2>
-          <p className="mt-5 text-lg leading-8 text-white/60">Visitors should understand the platform, try a feature, and know exactly where to go next.</p>
-          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+          <Reveal delay={100}>
+            <p className="mt-5 text-lg leading-8 text-white/60">Visitors should understand the platform, try a feature, and know exactly where to go next.</p>
+          </Reveal>
+          <Reveal delay={200} className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
             <Magnetic>
               <a href="#studio" className="fx-shine w-full rounded-full bg-white px-6 py-3 text-sm font-bold text-black transition hover:bg-white/90 sm:w-auto">Try the studio</a>
             </Magnetic>
             <Magnetic>
               <a href="#studio" className="w-full rounded-full border border-white/10 bg-transparent px-6 py-3 text-sm font-bold text-white transition hover:bg-white/[0.08] sm:w-auto">Open full studio</a>
             </Magnetic>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ── Footer ── */}
-      <footer className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-10 text-sm text-white/40 md:flex-row md:items-center md:justify-between">
-        <div>{PRODUCT_NAME} — premium AI image, video, and campaign studio. Made with SmartVideo GO AI</div>
-        <div className="flex gap-5">
-          <a href="#studio" className="hover:text-white">Studio</a>
-          <a href="#faq" className="hover:text-white">FAQ</a>
-        </div>
+      <footer className="mx-auto max-w-7xl px-6 py-10 text-sm text-white/40">
+        <Reveal rootMargin="0px" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>{PRODUCT_NAME} — premium AI image, video, and campaign studio. Made with SmartVideo GO AI</div>
+          <div className="flex gap-5">
+            <a href="#studio" className="hover:text-white">Studio</a>
+            <a href="#faq" className="hover:text-white">FAQ</a>
+          </div>
+        </Reveal>
       </footer>
     </main>
     </SmoothScroll>

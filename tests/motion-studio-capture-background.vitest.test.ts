@@ -190,6 +190,53 @@ describe('the background worker', () => {
     expect(done.capture.partial).toBe(false)
   })
 
+  it('a site picture storage refuses (WebP into a bucket that only takes JPEG/PNG) is left out, not the whole capture', async () => {
+    const { findMotionAssets } = await import('../src/server/motionAssets')
+    vi.mocked(findMotionAssets).mockResolvedValueOnce({
+      assets: [
+        { body: Buffer.from('w'), contentType: 'image/webp', category: 'people', alt: 'Team', url: 'https://acme.test/team.webp' },
+        { body: Buffer.from('j'), contentType: 'image/jpeg', category: 'product', alt: 'Box', url: 'https://acme.test/box.jpg' },
+      ],
+      logo: null,
+    } as never)
+    storage.upload.mockImplementation(async (path: string, body: string | Buffer, opts?: { contentType?: string }) => {
+      if (opts?.contentType === 'image/webp') return { error: { message: 'mime type image/webp is not supported' } }
+      files.set(path, body)
+      return { error: null }
+    })
+    try {
+      const { runMotionCapture } = await import('@/src/server/motionCaptureWorker')
+      await runMotionCapture(job, storage)
+      const done = recordOf()
+      expect(done.state).toBe('done')
+      expect(done.capture.page.url).toMatch(/page\.jpg$/)
+      expect(done.capture.assets).toEqual([expect.objectContaining({ category: 'product', alt: 'Box', url: expect.stringMatching(/asset-2\.jpg$/) })])
+    } finally {
+      storage.upload.mockImplementation(async (path: string, body: string | Buffer) => {
+        files.set(path, body)
+        return { error: null }
+      })
+    }
+  })
+
+  it('a page shot storage refuses still fails the capture (nothing to build the film from)', async () => {
+    storage.upload.mockImplementation(async (path: string, body: string | Buffer) => {
+      if (String(path).endsWith('page.jpg')) return { error: { message: 'storage down' } }
+      files.set(path, body)
+      return { error: null }
+    })
+    try {
+      const { runMotionCapture } = await import('@/src/server/motionCaptureWorker')
+      await runMotionCapture(job, storage)
+      expect(recordOf()).toMatchObject({ state: 'error', code: 'CAPTURE_FAILED' })
+    } finally {
+      storage.upload.mockImplementation(async (path: string, body: string | Buffer) => {
+        files.set(path, body)
+        return { error: null }
+      })
+    }
+  })
+
   it('writes an error record when nothing could be read, or the capture throws, or the address is refused', async () => {
     const { runMotionCapture } = await import('@/src/server/motionCaptureWorker')
     capture.mockResolvedValueOnce({ ...fullCapture, page: null, title: '', content: { headline: '', description: '', headings: [], ctas: [], nav: [] } })

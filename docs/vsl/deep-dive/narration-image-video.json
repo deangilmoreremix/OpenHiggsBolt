@@ -1,0 +1,31 @@
+{
+  "image": [
+    {"id": "image_1_open", "text": "Let's start with Image Studio. This is where you turn a sentence, or a picture, into finished images."},
+    {"id": "image_2_generate", "text": "Type what you want to see. Here, a luxury perfume bottle on a travertine slab, warm golden light. Hover over Generate, and the studio reminds you that the credit cost is shown before you commit. Click it, and your image lands in the gallery in seconds."},
+    {"id": "image_3_gallery", "text": "Hover over a result and the tools appear. Copy the prompt to reuse it. Copy the image. Post it straight to social. Download it, or delete it. Click the image and it opens full screen."},
+    {"id": "image_4_models", "text": "Up here is the model picker. Filter by provider, or switch between All, Text to Image and Image to Image. Dozens of models, in one menu."},
+    {"id": "image_5_flux", "text": "Search for any model by name. Pick Flux Dev, and a Params panel appears with that model's own settings, like width and height."},
+    {"id": "image_6_aspect", "text": "Choose your shape: square, widescreen, tall for Reels and TikTok, even ultra-wide."},
+    {"id": "image_7_resolution", "text": "Some models, like Nano Banana Pro, add a Resolution control, so you can choose how sharp the final image should be."},
+    {"id": "image_8_batch", "text": "Want options? Raise the batch count up to four, and one click gives you several variations to choose from."},
+    {"id": "image_9_i2i", "text": "Now switch to Image to Image and upload a reference. Describe the change you want, here, put the bottle in a sunlit greenhouse, and the model reworks your picture around that instruction. Your original is the starting point, not the limit."},
+    {"id": "image_10_library", "text": "Anything you save lives in your Library, shared across every studio."},
+    {"id": "image_11_effects", "text": "Effects models turn a photo into a finished style in one click. Pick Image Effects, upload a portrait, and open Effect Type. There are eighteen to choose from, starting with Angel Figurine. Add a line of direction, and generate."},
+    {"id": "image_12_faceswap", "text": "AI Image Face Swap takes two pictures: the photo you want to change, and the face you want to put into it. Upload both, press generate, and you have the swap."},
+    {"id": "image_13_draw", "text": "And Draw to Edit is where it gets hands on. Start from a blank canvas, or upload a picture. Sketch with the pencil. Drop in a rectangle, draw an arrow, add some text. Erase what you don't like, undo and redo. Pick your colors and your brush size. Then describe what the sketch should become, choose the model and the aspect ratio, and press Generate Image. The model reads your drawing as the layout, and builds the finished picture around it."}
+  ],
+  "video": [
+    {"id": "video_1_open", "text": "Next, Video Studio. The same idea, but the output moves."},
+    {"id": "video_2_generate", "text": "Describe the shot. A luxury jewelry commercial, a velvet box opens to reveal a sparkling diamond ring, slow push in. Press Generate, and your clip appears in the gallery, ready to play."},
+    {"id": "video_3_models", "text": "The model picker works like the image one, with tabs for Text to Video, Image to Video, and Video Tools. Search a family like Wan or Kling, and pick the model that fits the job."},
+    {"id": "video_4_modes", "text": "Next to the model, the Video mode menu. From prompt. Animate image. Start and end frames. Use references. Each mode changes what you can feed the model."},
+    {"id": "video_5_animate", "text": "Choose Animate image, upload a still, and describe the motion: a slow dolly in, golden light shimmering on the glass. Your picture becomes a shot."},
+    {"id": "video_6_keyframes", "text": "With Start and end frames, you give it the first and last picture, and the model builds the move between them."},
+    {"id": "video_7_references", "text": "Use references lets you upload images, video or audio as guides."},
+    {"id": "video_8_menus", "text": "Set the length and the resolution right from the bar, with a menu for each, so you control quality and cost before you press Generate."},
+    {"id": "video_9_tools", "text": "The Video Tools tab is a toolbox: dance effects, face swap, a watermark remover, and more. And there are dedicated Seedance tool groups, to continue a result or remove a watermark."},
+    {"id": "video_10_wan", "text": "Pick Wan 2.7, and the mode list grows. Choose Edit video, upload a clip, and describe the change: make the background a neon city at night. The model re-edits your footage. There is an Extend video mode too, for adding new footage onto the end of a clip."},
+    {"id": "video_11_kling", "text": "And Kling 3.0 opens in Transfer motion. Upload a character image, upload a video with the movement you want, and the character performs those moves."},
+    {"id": "video_12_gallery", "text": "Every clip in the gallery plays on hover, and you can download or delete it. That is Video Studio."}
+  ]
+}

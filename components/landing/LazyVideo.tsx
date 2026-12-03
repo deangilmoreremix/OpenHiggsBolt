@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { useReducedMotion } from './useReducedMotion';
 
 /* ── Global playback limiter ────────────────────────────────────────────────
@@ -50,6 +50,12 @@ export type LazyVideoProps = {
   objectFit?: 'cover' | 'contain';
   /** Tap/click toggles playback (used on mobile cards). */
   toggleOnClick?: boolean;
+  /** With toggleOnClick: also make the video a focusable play/pause button (Enter or Space).
+   *  Leave off when the video sits inside another clickable element. */
+  keyboardToggle?: boolean;
+  /** Play only this part of the file, in seconds: start there, play once, then hold the last frame.
+   *  Changing it jumps to the new start and plays again. Without it the video loops as a whole. */
+  range?: { start: number; end: number };
 };
 
 export default function LazyVideo({
@@ -64,6 +70,8 @@ export default function LazyVideo({
   preload = 'none',
   objectFit = 'cover',
   toggleOnClick = false,
+  keyboardToggle = false,
+  range,
 }: LazyVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const activeRef = useRef(false);
@@ -72,6 +80,10 @@ export default function LazyVideo({
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
+  // keyboardToggle only: whether the video is actually playing (autoplay included), and a pause the visitor
+  // asked for with the keyboard, which holds until they press play again.
+  const [playing, setPlaying] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   // One stable stop function per video, so the playback limiter's registry
   // can find it again to release it. Being evicted also gives up the slot:
   // otherwise a tap could resume this video past the cap without asking.
@@ -116,7 +128,7 @@ export default function LazyVideo({
     return () => io.disconnect();
   }, []);
 
-  const shouldPlay = !reduced && !errored && (pinned || (inView && autoPlayInView) || (hovered && hoverPlay));
+  const shouldPlay = !reduced && !errored && !userPaused && (pinned || (inView && autoPlayInView) || (hovered && hoverPlay));
 
   useEffect(() => {
     const el = ref.current;
@@ -139,8 +151,83 @@ export default function LazyVideo({
     }
   }, [shouldPlay, src]);
 
+  // range: jump to the start (once the file's metadata is known), play to the end, then hold the last frame.
+  const rangeStart = range?.start;
+  const rangeEnd = range?.end;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || rangeStart === undefined || rangeEnd === undefined) return;
+    const seek = () => {
+      el.currentTime = rangeStart;
+    };
+    if (el.readyState >= 1) seek();
+    else {
+      // Also set it now: with no source yet this becomes the position playback starts from.
+      seek();
+      el.addEventListener('loadedmetadata', seek, { once: true });
+    }
+    if (shouldPlay && el.getAttribute('src')) {
+      const p = el.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+    // Watch the clock only while playing, so a held or hidden video costs nothing.
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      if (el.paused) return;
+      if (el.currentTime >= rangeEnd) {
+        el.pause();
+        el.currentTime = rangeEnd;
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const onPlay = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    el.addEventListener('play', onPlay);
+    if (!el.paused) onPlay();
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener('play', onPlay);
+      el.removeEventListener('loadedmetadata', seek);
+    };
+    // shouldPlay is read once per range change on purpose; the effect above owns play/pause.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rangeStart, rangeEnd]);
+
+  // keyboardToggle: click and Enter/Space both follow the video's actual state (autoplay included).
+  const togglePlayback = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!el.paused) {
+      setUserPaused(true);
+      setPinned(false);
+      if (activeRef.current) {
+        releasePlay(stopRef.current);
+        activeRef.current = false;
+      }
+      el.pause();
+      return;
+    }
+    setUserPaused(false);
+    setPinned(true);
+    if (!el.getAttribute('src')) el.setAttribute('src', src);
+    if (!activeRef.current) {
+      requestPlay(stopRef.current);
+      activeRef.current = true;
+    }
+    const p = el.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  }, [src]);
+
   const handleClick = useCallback((event: MouseEvent<HTMLDivElement>) => {
     if (!toggleOnClick) return;
+    if (keyboardToggle) {
+      event.stopPropagation();
+      togglePlayback();
+      return;
+    }
     // The tap is for playback; keep it from reaching a clickable parent card.
     event.stopPropagation();
     const el = ref.current;
@@ -166,7 +253,7 @@ export default function LazyVideo({
       }
       el.pause();
     }
-  }, [toggleOnClick, pinned, src]);
+  }, [toggleOnClick, keyboardToggle, togglePlayback, pinned, src]);
 
   return (
     <div
@@ -174,6 +261,19 @@ export default function LazyVideo({
       onMouseEnter={hoverPlay ? () => setHovered(true) : undefined}
       onMouseLeave={hoverPlay ? () => setHovered(false) : undefined}
       onClick={handleClick}
+      {...(toggleOnClick && keyboardToggle
+        ? {
+            role: 'button',
+            tabIndex: 0,
+            'aria-pressed': playing,
+            'aria-label': `${playing ? 'Pause' : 'Play'}: ${label}`,
+            onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              togglePlayback();
+            },
+          }
+        : {})}
     >
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <video
@@ -181,11 +281,13 @@ export default function LazyVideo({
         poster={poster}
         muted
         playsInline
-        loop
+        loop={!range}
         preload={preload}
         aria-hidden={decorative || undefined}
         aria-label={decorative ? undefined : label}
         tabIndex={-1}
+        onPlay={keyboardToggle ? () => setPlaying(true) : undefined}
+        onPause={keyboardToggle ? () => setPlaying(false) : undefined}
         className={`h-full w-full ${objectFit === 'contain' ? 'object-contain' : 'object-cover'} ${videoClassName}`}
       />
       {errored && (

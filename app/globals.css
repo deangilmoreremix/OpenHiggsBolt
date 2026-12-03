@@ -188,11 +188,117 @@ html.lenis, html.lenis body { height: auto; }
   pointer-events: none;
 }
 
+/* Phone/tablet glow behind the hero and final CTA (fx/AmbientGlow), where the
+   desktop 3D scenes never render. Transforms only; paused when off screen. */
+.fx-ambient-blob {
+  position: absolute;
+  border-radius: 9999px;
+  /* Soft edges come from the radial gradient itself: no blur filter, which is
+     costly on phones, and no permanent will-change (the running animation
+     promotes the layer on its own). */
+  background: radial-gradient(closest-side, var(--fx-blob), transparent);
+  opacity: 0.5;
+  animation: fx-ambient-drift 18s ease-in-out infinite alternate;
+}
+.fx-ambient[data-paused='true'] .fx-ambient-blob { animation-play-state: paused; }
+.fx-ambient-blob--a { left: -10%; top: 8%; width: 70vw; height: 70vw; max-width: 28rem; max-height: 28rem; --fx-blob: rgba(34, 211, 238, 0.55); }
+.fx-ambient-blob--b { right: -15%; top: 30%; width: 80vw; height: 80vw; max-width: 32rem; max-height: 32rem; --fx-blob: rgba(168, 85, 247, 0.55); animation-duration: 22s; animation-delay: -6s; }
+.fx-ambient-blob--c { left: 20%; bottom: -10%; width: 60vw; height: 60vw; max-width: 24rem; max-height: 24rem; --fx-blob: rgba(240, 171, 252, 0.45); opacity: 0.32; animation-duration: 26s; animation-delay: -12s; }
+.fx-ambient[data-variant='cta'] .fx-ambient-blob { opacity: 0.32; }
+@keyframes fx-ambient-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(6%, -5%, 0) scale(1.08); }
+  100% { transform: translate3d(-5%, 6%, 0) scale(0.95); }
+}
+
+/* Desktop cursor follower (fx/CustomCursor). The normal cursor stays visible;
+   this only accents it. Positioned by translate3d from script. */
+.fx-cursor-ring,
+.fx-cursor-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.fx-cursor-ring[data-visible='true'],
+.fx-cursor-dot[data-visible='true'] { opacity: 1; }
+.fx-cursor-ring::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: -16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 1px solid rgba(103, 232, 249, 0.55);
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.25);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, border-color 0.25s ease;
+}
+.fx-cursor-ring[data-grow='true']::before {
+  transform: scale(1.6);
+  background-color: rgba(34, 211, 238, 0.08);
+  border-color: rgba(168, 85, 247, 0.6);
+}
+.fx-cursor-ring[data-press='true']::before { transform: scale(0.85); }
+.fx-cursor-dot::before {
+  content: '';
+  position: absolute;
+  left: -2.5px;
+  top: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #67e8f9;
+}
+
+/* Pricing: feature checkmarks draw in one by one (stroke-dashoffset), started
+   when the list scrolls into view (.is-drawn). */
+.fx-check path {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--fx-check-delay, 0ms);
+}
+.is-drawn .fx-check path { stroke-dashoffset: 0; }
+
+/* Pricing card: a cyan/purple wash under the cursor and a soft outer glow on
+   hover (TiltCard adds its own white glare on top). Mouse only. */
+.fx-price-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease, box-shadow 0.4s ease;
+  background:
+    radial-gradient(320px circle at var(--fx-x, 50%) var(--fx-y, 50%), rgba(34, 211, 238, 0.12), transparent 60%),
+    radial-gradient(520px circle at var(--fx-x, 50%) var(--fx-y, 50%), rgba(168, 85, 247, 0.08), transparent 70%);
+}
+.fx-price-card > * { position: relative; z-index: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .fx-price-card:hover::after { opacity: 1; }
+  /* Keeps .landing-card's own drop shadow and adds the glow. */
+  .fx-price-card:hover { box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45), 0 30px 80px -30px rgba(34, 211, 238, 0.35), 0 0 0 1px rgba(168, 85, 247, 0.2); }
+}
+
 .landing-gradient-text {
   background: linear-gradient(90deg, #fff 0%, #a5f3fc 42%, #c4b5fd 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Vibrant purple outline with rounded corners for the major videos and graphics. */
+.landing-frame {
+  border: 2px solid #a855f7;
+  border-radius: 1.5rem;
+  box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.35), 0 0 28px rgba(168, 85, 247, 0.45), 0 20px 60px -20px rgba(168, 85, 247, 0.5);
+  overflow: hidden;
 }
 
 .landing-card {
@@ -201,6 +307,8 @@ html.lenis, html.lenis body { height: auto; }
   box-shadow: 0 24px 80px rgba(0,0,0,0.45);
   backdrop-filter: blur(16px);
 }
+
+.demo-stage.landing-frame { border: 2px solid #a855f7; border-radius: 1.5rem; }
 
 .demo-stage {
   min-height: 360px;
@@ -315,6 +423,11 @@ html.lenis, html.lenis body { height: auto; }
   .hero-pending [data-hero-reveal] { opacity: 1; animation: none; }
   .fx-holo-border::before { animation: none; }
   .fx-shine::after { display: none; }
+  .fx-ambient-blob { animation: none; }
+  .fx-cursor-ring, .fx-cursor-dot { display: none; }
+  .fx-check path { stroke-dashoffset: 0; transition: none; }
+  .fx-price-card::after { display: none; }
+  .fx-card::after { transition: none; }
   .fx-card-media video { transition: none; transform: none !important; }
   .animated-word,
   .animated-word--enter,

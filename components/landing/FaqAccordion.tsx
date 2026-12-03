@@ -27,6 +27,24 @@ export default function FaqAccordion({ faqs, idPrefix = 'faq' }: { faqs: Faq[]; 
           <motion.div
             key={faq.question}
             layout={!reduced}
+            // Items rise in one after another as the list comes into view.
+            // Always set both: the server can't know the reduced-motion setting,
+            // so items start hidden there; under reduced motion they then appear
+            // at once (instant transition) instead of staying hidden.
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            // A fifth of an item on screen is enough: the last item can sit at the
+            // bottom edge after a jump and should not stay blank there.
+            viewport={{ once: true, amount: 0.2 }}
+            transition={
+              reduced
+                ? instant
+                : {
+                    default: { duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: Math.min(i, 8) * 0.06 },
+                    // Opening a neighbour reflows this item: no stagger delay there.
+                    layout: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
+                  }
+            }
             className={`landing-card rounded-2xl transition-colors ${isOpen ? 'border-cyan-400/30' : ''}`}
           >
             <h3>

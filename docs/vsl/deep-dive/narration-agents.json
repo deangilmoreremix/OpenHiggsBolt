@@ -1,0 +1,40 @@
+{
+ "studio": "agents",
+ "sections": [
+  {
+   "n": 1,
+   "id": "agents_1_open",
+   "label": "AGENTS",
+   "rec": "ag",
+   "text": "Agents Studio is where you build and talk to AI specialists. The Templates tab lists ready made agents, like Caption Crafter, Ad Script Writer and Product Photographer, each with a category and its owner."
+  },
+  {
+   "n": 2,
+   "id": "agents_2_tabs",
+   "label": "AGENTS",
+   "rec": "ag",
+   "text": "My Agents holds the agents you created yourself. My Chats is your history: every conversation, with the agent, a title, how many messages it has, and how long ago it was updated. Click a card to pick up where you left off."
+  },
+  {
+   "n": 3,
+   "id": "agents_3_create",
+   "label": "AGENTS",
+   "rec": "ag",
+   "text": "Create opens a short form. Give the agent a name and a description. Then write its system prompt, which is the standing instruction that shapes everything it says. Add an optional welcome message, and press Create Agent. You land straight in a chat with your new agent."
+  },
+  {
+   "n": 4,
+   "id": "agents_4_chat",
+   "label": "AGENTS",
+   "rec": "ag",
+   "text": "Type a request and press Send. The agent replies in formatted markdown, with bold text and lists, and you can keep the conversation going. Here we ask for a fifteen second ring ad script, then for a vertical shot list. In this recording, the agent's replies are mocked samples."
+  },
+  {
+   "n": 5,
+   "id": "agents_5_history",
+   "label": "AGENTS",
+   "rec": "ag",
+   "text": "Back in My Chats, open a past conversation and the whole thread loads, so you can scroll through it and keep working. That is Agents: reusable specialists you create once and chat with whenever you need them."
+  }
+ ]
+}

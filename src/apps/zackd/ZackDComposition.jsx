@@ -33,7 +33,8 @@ export function ZackDComposition({ clips = [], narrationUrl = null, musicUrl = n
             // The clips' own (Veo) sound is kept by default; @remotion/media <Video> audio survives the web export.
             muted={!keepClipAudio}
             volume={clipVolume}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', transform: clip.zoom ? 'scale(1.05)' : undefined }}
+            objectFit="cover"
+            style={{ width: '100%', height: '100%', transform: clip.zoom ? 'scale(1.05)' : undefined }}
           />
         </AbsoluteFill>
       </TransitionSeries.Sequence>,

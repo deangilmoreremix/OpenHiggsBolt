@@ -78,6 +78,12 @@ const SILENT_RE = /\b(?:silent (?:film|video|movie)|no (?:sound|audio|sfx|sound 
 
 export type FilmStage = 'idle' | 'offer' | 'brief' | 'direction' | 'mapping' | 'storyboarding' | 'plan' | 'building' | 'film';
 
+/**
+ * Whether shot cards picked in Templates can be sent on their own (no typed words): to start a film, to answer
+ * the mode question ("Choose shot cards…"), or to add to an open storyboard or a finished film.
+ */
+export const picksCanBeSent = (stage: FilmStage): boolean => ['idle', 'offer', 'plan', 'film'].includes(stage);
+
 /** What a co-creation conversation has settled so far. */
 interface GuidedState {
   req: FilmRequest;
@@ -610,7 +616,9 @@ export function useFilmDirector(opts: {
       if (stage === 'offer' && offerReq.current) {
         const answer = readTemplateAnswer(text);
         const extra = parseFilmRequest(text);
-        if (answer || extra.recipes.length) {
+        // Shot cards picked in Templates ("Choose shot cards…") answer the question too: the film is made of them.
+        const picked = optsRef.current.settings().pickedRecipes ?? [];
+        if (answer || extra.recipes.length || picked.length) {
           say('user', text);
           const base = offerReq.current;
           // Keep what came with the answer: "yes, make it 30 seconds and focus on team features".
@@ -623,7 +631,7 @@ export function useFilmDirector(opts: {
             siteUrl: extra.siteUrl ?? base.siteUrl,
           };
           offerReq.current = null;
-          void runStoryboard(req, extra.recipes.length && answer !== 'inkpress' ? 'director' : answer ?? 'director');
+          void runStoryboard(req, (extra.recipes.length || picked.length) && answer !== 'inkpress' ? 'director' : answer ?? 'director');
           return true;
         }
         if (!(optsRef.current.isRequest ?? isFilmRequest)(text)) {

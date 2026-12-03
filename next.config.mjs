@@ -141,7 +141,6 @@ const nextConfig = {
     }
     return config;
   },
-  // Motion Studio was removed; its old links open Motion Director.
   // SmartWarmupAI studio: client-side routes of the embedded dashboard (public/smartwarmupai-app) serve its own index.html, and Help
   // pages (public/smartwarmupai-help/**/index.html) resolve their directory URLs. Real files always win (afterFiles).
   async rewrites() {
@@ -152,12 +151,6 @@ const nextConfig = {
         { source: '/smartwarmupai-help/:path*', destination: '/smartwarmupai-help/:path*/index.html' },
       ],
     };
-  },
-  async redirects() {
-    return [
-      { source: '/studio/motion-studio', destination: '/studio/motion-director', permanent: false },
-      { source: '/studio/motion-studio/:path*', destination: '/studio/motion-director', permanent: false },
-    ];
   },
   allowedDevOrigins: [
     'http://localhost:3000',
