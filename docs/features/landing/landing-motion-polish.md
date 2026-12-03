@@ -25,12 +25,15 @@ code:
   - public/landing/hero-bg.mp4
   - public/landing/hero-bg-sm.mp4
   - public/landing/hero-bg-poster.jpg
+  - public/landing/personalized
 ---
 
 ## What it does
 A second round of motion on the landing page:
-- **Hero background loop.** A cinematic loop plays full-bleed behind the first screen: translucent video frames and light streaks drifting through dark space, generated with ElevenLabs (Seedance 2.5) and encoded as a seamless 4-second loop.
-  - Desktop gets a 1280×720 copy (`hero-bg.mp4`, about 300 KB) and phones a 640×360 one (`hero-bg-sm.mp4`, about 80 KB), chosen with `<source media>`.
+- **Hero background video wall.** Behind the first screen, 16 of the site's own personalized business videos (`public/landing/personalized/`) drift in four columns, so visitors see at a glance what video personalization is: real people, each video carrying its own business's badge, headline and offer.
+  - It is a seamless 12-second loop: each column moves exactly one set of tiles per loop, and each tile's 4-second clip crossfades its end into its start.
+  - Desktop gets 1280×720 (`hero-bg.mp4`, about 1.35 MB) and phones the middle two columns at 480×540 (`hero-bg-sm.mp4`, about 490 KB), chosen with `<source media>`.
+  - An earlier abstract AI loop is kept as `public/landing/hero-bg-abstract.mp4`.
   - A dark wash keeps the headline readable, and the bottom fades into the page.
   - The diagram video under the overview player (`hero-converge.mp4`) is now its still poster. The mp4 stays in `public/landing/`.
 - **Headline at once.** The hero headline is never hidden before the scripts run. Its lines only settle (a small rise and a blur that clears) instead of sliding up from behind a mask, so the page's main content paints on first render.
@@ -49,7 +52,7 @@ Everything is still for visitors who ask their device for reduced motion.
 - **The embedded studio** loads and starts only when the visitor nears it or jumps to it (`NearViewport` in `LandingPage.js`). A static `StandaloneShell` import used to pull the whole studio into the first download.
 - **The Personalization Modal** loads on first open (`lazyModal.tsx`). Its code is fetched as soon as the pointer or keyboard focus reaches a card's buttons, so the click is usually instant; otherwise a spinner shows briefly.
   - The landing page imports the provider and hook from their own files, not the `@/shared/personalization` barrel, which also re-exports the modal.
-- **The hero background loop** waits until the page has loaded and the browser is idle; its 17 KB poster shows first. Reduced-motion visitors get the poster only and never download it.
+- **The hero background loop** waits until the page has loaded and the browser is idle; its 59 KB poster shows first. Reduced-motion visitors get the poster only and never download it.
 - **The 3D hero panels** use 640px copies (`public/landing/hero-panes/`).
 - **The desktop 3D scenes** (hero panels and the particle field) cost less to draw:
   - they're capped at 30 frames a second (`FrameCap`, with `frameloop="demand"`);

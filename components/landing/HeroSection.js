@@ -157,13 +157,14 @@ export default function HeroSection() {
     <section ref={rootRef} className="hero-pending relative isolate mx-auto max-w-7xl px-6 pb-20 pt-20 md:pb-32 md:pt-28">
       <div className="landing-orb" style={{ left: '-6rem', top: '6rem', height: '18rem', width: '18rem', background: '#22d3ee' }} aria-hidden="true" />
       <div className="landing-orb" style={{ right: 0, top: '10rem', height: '24rem', width: '24rem', background: '#a855f7' }} aria-hidden="true" />
-      {/* Cinematic background loop: full-bleed behind the first screen. The poster paints
-          first; the 300 KB loop (80 KB on phones) is added after load. A dark wash keeps the
-          headline's contrast, and the bottom fades into the page. */}
+      {/* Background video wall: 16 of our own personalized business videos (public/landing/
+          personalized) drifting in columns, so the first screen shows what personalization looks
+          like. The poster paints first; the loop (1.35 MB, 490 KB on phones) is added after load.
+          A dark wash keeps the headline's contrast, and the bottom fades into the page. */}
       <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 -z-20 h-[100svh] max-h-[1000px] min-h-[640px] w-screen -translate-x-1/2 overflow-hidden">
         <video
           ref={heroVideoRef}
-          className="h-full w-full object-cover opacity-70"
+          className="h-full w-full object-cover opacity-55"
           autoPlay
           muted
           loop
@@ -175,7 +176,7 @@ export default function HeroSection() {
           {heroVideoReady && <source src="/landing/hero-bg-sm.mp4" type="video/mp4" media="(max-width: 767px)" />}
           {heroVideoReady && <source src="/landing/hero-bg.mp4" type="video/mp4" />}
         </video>
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_40%,rgba(0,0,0,0.55),rgba(0,0,0,0.2)_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_65%_60%_at_50%_42%,rgba(0,0,0,0.82),rgba(0,0,0,0.45)_75%)]" />
         <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-b from-transparent to-black" />
       </div>
       <DesktopOnly3D scene="hero" fullBleed className="-z-10 opacity-90 [mask-image:radial-gradient(ellipse_40%_50%_at_50%_42%,rgba(0,0,0,0.15)_30%,black_85%)]" />
