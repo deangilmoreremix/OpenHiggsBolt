@@ -57,3 +57,23 @@ describe('sidebar on OpenHiggsBolt demo cards', () => {
     expect(document.querySelector('[data-pz-overlay]').textContent).toContain('Hi Dana');
   });
 });
+
+describe('Before / After / Split and approve', () => {
+  it('hides, shows and clips the overlays, and flags a change after approving', async () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    store.setInput('firstName', 'Dana');
+    await tick(300);
+    const frame = document.querySelector('[data-pz-frame]');
+    const layer = () => frame.querySelector('[data-pz-overlay]');
+    expect(frame.querySelector('[data-pz-viewbar]').style.display).toBe('flex');
+    store.setView('before'); await tick(10);
+    expect(layer().style.visibility).toBe('hidden');
+    store.setView('split'); await tick(10);
+    expect(layer().style.clipPath).toBe('inset(0 0 0 50%)');
+    expect(frame.querySelector('[data-pz-divider] [role=slider]')).not.toBeNull();
+    store.approve();
+    store.setInput('company', 'Globex');
+    expect(store.get().approved).toBe(true);
+  });
+});

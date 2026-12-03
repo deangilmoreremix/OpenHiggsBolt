@@ -14,7 +14,7 @@ code:
 ---
 
 ## What it does
-Each demo video card has a slim "Personalize" tab on the left edge of the video. Clicking it opens a panel the size of the video where a visitor types their name, company, role and offer (or pastes their website to auto-fill the company, logo and brand colours). Closing it shows their details as text on every demo video, live, with no sign-up.
+Each demo video card has a slim "Personalize" tab on the left edge of the video. Clicking it opens a panel the size of the video where a visitor types their name, company, role and offer (or pastes their website to auto-fill the company, logo and brand colours). Closing it shows their details as text on every demo video, live, with no sign-up. A small Before / After / Split bar on the video compares the original clip with the personalized one (drag the divider), and "Approve and keep" pins the details and warns if they change afterwards.
 
 ## Where in the app
 Demo cards rendered by `DemoMediaCard` (landing carousels and showcases). Comparison demos (slug or title with vs, comparison or before/after) never get the sidebar. The card's own buttons are unchanged.
