@@ -178,15 +178,22 @@ function SoundTab({ opts, set, clip }) {
   const [speaking, setSpeaking] = useState(false)
   const [capBusy, setCapBusy] = useState(false)
   const [capNote, setCapNote] = useState('')
+  // Leaving the Sound tab (or closing the studio) stops the transcription instead of leaving it running unseen.
+  const capCtl = useRef(null)
+  useEffect(() => () => { capCtl.current?.abort(); capCtl.current = null }, [])
   const makeCaptions = async () => {
+    if (capCtl.current) return
+    const ctl = new AbortController()
+    capCtl.current = ctl
     setCapBusy(true); setCapNote('')
     try {
-      const words = await makeCaptionCues(clip.videoUrl)
+      const words = await makeCaptionCues(clip.videoUrl, { signal: ctl.signal })
+      if (ctl.signal.aborted) return
       set({ captionWords: words })
       setCapNote(words.length ? `${words.length} words found in the demo.` : 'No speech was found in this demo, so there are no captions.')
     } catch (e) {
       setCapNote(e?.name === 'AbortError' ? 'Cancelled. Nothing was downloaded.' : `Could not make captions: ${e?.message || 'unknown error'}`)
-    } finally { setCapBusy(false) }
+    } finally { if (capCtl.current === ctl) capCtl.current = null; if (!ctl.signal.aborted) setCapBusy(false) }
   }
   const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
   const line = opts.headline || ''
