@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { colors, semantic } from '@/shared/styles/designTokens';
 import { deepDiveForStudio, type StudioDeepDive } from '@/data/studioDeepDives';
-import { formatDemoLength } from '@/data/studioDemos';
+import { demoForStudio, formatDemoLength, type StudioDemo } from '@/data/studioDemos';
 
 export interface HelpSource {
   id: string;
@@ -72,27 +72,55 @@ export function citedSources(text: string, sources: HelpSource[] = []): HelpSour
   return uniq.filter((s) => (urls.has(s.url) ? false : (urls.add(s.url), true)));
 }
 
+type Clip = { kind: 'full' | 'demo'; id: string; name: string; tagline: string; seconds: number; videoSrc: string; posterSrc: string };
+
+const clipOf = (kind: Clip['kind'], v: { id: string; name: string; tagline: string; seconds: number; videoSrc: string; posterSrc: string }): Clip => ({
+  kind, id: v.id, name: v.name, tagline: v.tagline, seconds: v.seconds, videoSrc: v.videoSrc, posterSrc: v.posterSrc,
+});
+
 /**
- * "Watch how to use this studio": the studio's full deep dive video, shown at the top of the assistant whenever
- * the visitor is on a studio. The poster turns into the player when pressed, so nothing downloads until then.
+ * "Watch how to use this studio": the studio's own videos, shown at the top of the assistant only while the visitor
+ * is on that studio: the full deep dive, plus the short demo when the studio has one (a switch picks between them).
+ * The poster turns into the player when pressed, so nothing downloads until then.
  */
-export function HowToVideo({ dive }: { dive: StudioDeepDive }) {
+export function HowToVideo({ dive, demo }: { dive?: StudioDeepDive; demo?: StudioDemo }) {
+  const clips: Clip[] = [dive && clipOf('full', dive), demo && clipOf('demo', demo)].filter(Boolean) as Clip[];
+  const [kind, setKind] = useState<Clip['kind']>(clips[0]?.kind ?? 'full');
   const [playing, setPlaying] = useState(false);
+  const clip = clips.find((c) => c.kind === kind) ?? clips[0];
+  if (!clip) return null;
+  const noun = clip.kind === 'full' ? 'how-to' : 'demo';
   return (
     <div className="rounded-xl border p-2.5" style={{ borderColor: 'rgba(168,85,247,0.6)', background: 'rgba(168,85,247,0.08)' }} data-testid="help-howto-video">
       <p className="text-[10px] font-bold uppercase tracking-wide" style={{ color: '#c4b5fd' }}>
-        Watch how to use {dive.name}{dive.seconds > 0 ? ` · ${formatDemoLength(dive.seconds)}` : ''}
+        Watch how to use {clip.name}{clip.seconds > 0 ? ` · ${formatDemoLength(clip.seconds)}` : ''}
       </p>
+      {clips.length > 1 && (
+        <div className="mt-2 flex gap-1.5" role="group" aria-label="Choose a video">
+          {clips.map((c) => (
+            <button
+              key={c.kind}
+              type="button"
+              aria-pressed={c.kind === clip.kind}
+              onClick={() => { setKind(c.kind); setPlaying(false); }}
+              className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
+              style={c.kind === clip.kind ? { background: '#a855f7', color: '#fff' } : { background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.7)' }}
+            >
+              {c.kind === 'full' ? 'Full how-to' : 'Quick demo'} {formatDemoLength(c.seconds)}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="mt-2 overflow-hidden rounded-lg bg-black" style={{ border: '1px solid rgba(168,85,247,0.6)' }}>
         {playing ? (
           // eslint-disable-next-line jsx-a11y/media-has-caption
-          <video className="block aspect-video w-full bg-black" controls autoPlay playsInline poster={dive.posterSrc} aria-label={`${dive.name} how-to video`}>
-            <source src={dive.videoSrc} type="video/mp4" />
+          <video key={clip.videoSrc} className="block aspect-video w-full bg-black" controls autoPlay playsInline poster={clip.posterSrc} aria-label={`${clip.name} ${noun} video`}>
+            <source src={clip.videoSrc} type="video/mp4" />
           </video>
         ) : (
-          <button type="button" onClick={() => setPlaying(true)} aria-label={`Play the ${dive.name} how-to video`} className="relative block w-full">
+          <button type="button" onClick={() => setPlaying(true)} aria-label={`Play the ${clip.name} ${noun} video`} className="relative block w-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={dive.posterSrc} alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
+            <img src={clip.posterSrc} alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
             <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-black/30">
               <span className="grid h-11 w-11 place-items-center rounded-full" style={{ background: colors.primary }}>
                 <svg viewBox="0 0 24 24" className="ml-0.5 h-5 w-5" fill="#000"><path d="M8 5v14l11-7z" /></svg>
@@ -102,8 +130,8 @@ export function HowToVideo({ dive }: { dive: StudioDeepDive }) {
         )}
       </div>
       <p className="mt-2 text-[11px] leading-snug" style={{ color: 'rgba(255,255,255,0.65)' }}>
-        {dive.tagline}.{' '}
-        <a href={`/how-to-create#${dive.id}`} className="font-semibold underline" style={{ color: '#c4b5fd' }}>All how-to videos</a>
+        {clip.tagline}.{' '}
+        <a href={`/how-to-create#${dive?.id ?? demo?.id}`} className="font-semibold underline" style={{ color: '#c4b5fd' }}>All how-to videos</a>
       </p>
     </div>
   );
@@ -206,6 +234,7 @@ export default function HelpAgent({
   if (!available) return null;
   const suggestions = (studioId && STUDIO_SUGGESTIONS[studioId]) || GENERIC;
   const dive = deepDiveForStudio(studioId);
+  const demo = demoForStudio(studioId);
 
   return (
     <>
@@ -239,7 +268,7 @@ export default function HelpAgent({
           </header>
 
           <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
-            {dive && <HowToVideo dive={dive} />}
+            {(dive || demo) && <HowToVideo dive={dive} demo={demo} />}
             {msgs.length === 0 && (
               <div>
                 <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.85)' }}>Ask how to do anything in SmartVideo GO AI. Answers come from our studio guides and courses, and link to the page they came from.</p>

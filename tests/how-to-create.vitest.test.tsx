@@ -56,3 +56,13 @@ describe('Ask GO AI how-to video', () => {
     expect(container.querySelector('a')?.getAttribute('href')).toBe('/how-to-create#image');
   });
 });
+
+describe('How to create: every demo video is on the page', () => {
+  it('has the tour, the overview and one quick demo per studio demo', async () => {
+    const { STUDIO_DEMOS } = await import('@/data/studioDemos');
+    render(<HowToCreate />);
+    expect(screen.getByRole('button', { name: 'Play the Studio tour tour video' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play the SmartVideo GO overview overview video' })).toBeTruthy();
+    for (const d of STUDIO_DEMOS) expect(screen.getByRole('button', { name: `Play the ${d.name} quick demo video` }), d.id).toBeTruthy();
+  });
+});
