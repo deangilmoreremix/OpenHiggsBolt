@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   TAB_GROUPS,
+  HIDDEN_FROM_MENU,
   TAB_BADGES,
   TAB_DESCRIPTIONS,
   groupItemIds,
@@ -18,9 +19,9 @@ describe('header studio menu groups', () => {
     expect(TAB_IDS).toHaveLength(29);
   });
 
-  it('puts every studio tab in exactly one group', () => {
+  it('puts every studio tab in exactly one group, except the ones hidden on purpose', () => {
     const all = TAB_GROUPS.flatMap(groupItemIds);
-    expect([...all].sort()).toEqual([...TAB_IDS].sort());
+    expect([...all].sort()).toEqual(TAB_IDS.filter((id) => !HIDDEN_FROM_MENU.includes(id)).sort());
     expect(new Set(all).size).toBe(all.length);
   });
 
@@ -45,6 +46,14 @@ describe('header studio menu groups', () => {
   });
 
   it('describes every studio', () => {
-    for (const id of TAB_IDS) expect(TAB_DESCRIPTIONS[id]).toBeTruthy();
+    for (const id of TAB_GROUPS.flatMap(groupItemIds)) expect(TAB_DESCRIPTIONS[id]).toBeTruthy();
+  });
+
+  it('keeps Motion Director in the menu and Vibe Motion / Motion Studio out of it', () => {
+    const all = TAB_GROUPS.flatMap(groupItemIds);
+    expect(all).toContain('motion-director');
+    expect(all).toContain('motion-control');
+    expect(all).not.toContain('vibe-motion');
+    expect(all).not.toContain('motion-studio');
   });
 });

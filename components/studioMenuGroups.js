@@ -5,6 +5,11 @@
 // Each studio appears in exactly one group. Studios that need an upgrade stay visible,
 // but always sit at the end of their group.
 
+// Studios that are still in the shell's TABS (so old links and the MCP/help data keep working)
+// but are deliberately not in the header menu: Vibe Motion duplicates Motion Control, and
+// Motion Studio is replaced by Motion Director.
+export const HIDDEN_FROM_MENU = ['vibe-motion', 'motion-studio'];
+
 export const TAB_GROUPS = [
   {
     id: 'plan',
@@ -23,7 +28,7 @@ export const TAB_GROUPS = [
     label: 'Video',
     hint: 'Turn ideas or images into video',
     sections: [
-      { label: 'Generate', items: ['video', 'cinema', 'vfx-studio', 'vibe-motion', 'motion-studio'] },
+      { label: 'Generate', items: ['video', 'cinema', 'vfx-studio'] },
       { label: 'Ready-made formats', items: ['marketing', 'zackd', 'motion-director'] },
       { label: 'Performance', items: ['motion-control', 'recast', 'lipsync'] },
     ],
@@ -66,8 +71,6 @@ export const TAB_DESCRIPTIONS = {
   video: 'Text to video, animate an image, extend and edit',
   cinema: 'Pick the camera, lens and aperture, then shoot',
   'vfx-studio': 'Camera moves, effects and transformations from one image',
-  'vibe-motion': 'Describe an animated graphic, then edit and remix it',
-  'motion-studio': 'Motion templates you can edit and render',
   marketing: 'A product photo and a script become a video ad',
   zackd: 'One curiosity question becomes a vertical explainer',
   'motion-director': 'Turn a product into an editable cinematic film',

@@ -19,7 +19,7 @@ The signed-in header groups the 29 studio tabs by the order a user makes a video
 Studio header. On small screens the groups collapse into one menu button that opens a full-screen list with an accordion per group.
 
 ## Depends on
-No API. Recently used studios are kept in localStorage (`studio_menu_recent_v1`). Only existing tabs are listed; Video Pages, Social Publishing and Recipes are not tabs and are not in the menu.
+No API. Recently used studios are kept in localStorage (`studio_menu_recent_v1`). Vibe Motion and Motion Studio are deliberately left out of the menu (`HIDDEN_FROM_MENU`); their old URLs still open. Only existing tabs are listed; Video Pages, Social Publishing and Recipes are not tabs and are not in the menu.
 
 ## How to test
 `vitest run tests/studio-menu-groups.vitest.test.ts` checks that every tab is in exactly one group. Manually: open /studio, open each group, pick a studio, check the URL is still /studio/<id>.
