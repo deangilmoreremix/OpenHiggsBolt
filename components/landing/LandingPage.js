@@ -24,6 +24,9 @@ import CustomCursor from './fx/CustomCursor';
 import { gsap, MOTION_OK } from './fx/gsap';
 // Direct path, not the barrel: the barrel also re-exports the modal itself.
 import { DemoPersonalizeProvider } from '@/shared/personalization/DemoPersonalizeProvider';
+import CyberWeekBanner from './CyberWeekBanner';
+import CyberWeekPromoBox from './CyberWeekPromoBox';
+import CyberWeekExitIntentModal from './CyberWeekExitIntentModal';
 
 const SmartVideoShowcase = dynamic(() => import('./SmartVideoShowcase'), {
   loading: () => (
@@ -177,6 +180,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       <div className="landing-noise" aria-hidden="true" />
       <div className="absolute inset-0 -z-10" style={{background:'radial-gradient(circle at top,rgba(34,211,238,0.12),transparent 28%),radial-gradient(circle at 80% 10%,rgba(168,85,247,0.10),transparent 30%),#050505'}} />
 
+      {/* ── Cyber Week announcement bar ── */}
+      <CyberWeekBanner />
+
       {/* ── Nav ── */}
       <LandingNav AuthControls={AuthControls} />
 
@@ -185,6 +191,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
 
       {/* ── Social proof strip ── */}
       <TrustStrip />
+
+      {/* ── Cyber Week sales box (early) — also the banner's #cyber-week anchor ── */}
+      <CyberWeekPromoBox anchor />
 
       {/* ── Before/after: landing demos personalized for sample businesses ── */}
       <PersonalizedReelsGallery />
@@ -220,6 +229,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
 
       {/* ── Workflow ── */}
       <WorkflowStory />
+
+      {/* ── Cyber Week sales box (mid-page) ── */}
+      <CyberWeekPromoBox compact />
 
       {/* ── Pricing ── */}
       <section id="pricing" className="mx-auto max-w-7xl px-6 py-24">
@@ -265,6 +277,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
         </div>
       </section>
 
+      {/* ── Cyber Week sales box (bottom) ── */}
+      <CyberWeekPromoBox />
+
       {/* ── Footer ── */}
       <footer className="mx-auto max-w-7xl px-6 py-10 text-sm text-white/40">
         <Reveal rootMargin="0px" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -275,6 +290,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
           </div>
         </Reveal>
       </footer>
+
+      {/* ── Exit-intent popup: the full bundle + pricing table ── */}
+      <CyberWeekExitIntentModal />
     </main>
     </SmoothScroll>
   );

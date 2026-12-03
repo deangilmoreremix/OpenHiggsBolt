@@ -286,6 +286,14 @@ html.lenis, html.lenis body { height: auto; }
   .fx-price-card:hover { box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45), 0 30px 80px -30px rgba(34, 211, 238, 0.35), 0 0 0 1px rgba(168, 85, 247, 0.2); }
 }
 
+/* Cyber Week announcement bar: a seamless leftward ticker. The track holds
+   the phrase repeated enough times that the loop point is never visible at
+   any viewport width; translating by exactly half its width (50%) hands off
+   to the duplicate set with no seam. Paused under reduced motion (see the
+   component, which renders a single static phrase instead) and on hover. */
+@keyframes fx-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.fx-marquee-track { animation: fx-marquee 32s linear infinite; }
+
 .landing-gradient-text {
   background: linear-gradient(90deg, #fff 0%, #a5f3fc 42%, #c4b5fd 100%);
   -webkit-background-clip: text;
@@ -419,6 +427,7 @@ html.lenis, html.lenis body { height: auto; }
   .fx-price-card::after { display: none; }
   .fx-card::after { transition: none; }
   .fx-card-media video { transition: none; transform: none !important; }
+  .fx-marquee-track { animation: none; }
   .animated-word,
   .animated-word--enter,
   .animated-word--exit,
