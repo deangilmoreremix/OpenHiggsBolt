@@ -18,7 +18,6 @@ export type StudioTarget =
   | 'ai-influencer'
   | 'marketing'
   | 'clipping'
-  | 'vibe-motion'
   | 'lipsync'
   | 'recast'
 
@@ -84,7 +83,6 @@ export const TARGET_SLUG: Record<StudioTarget, string> = {
   'ai-influencer': 'ai-influencer',
   marketing: 'marketing',
   'clipping': 'clipping',
-  'vibe-motion': 'vibe-motion',
   'lipsync': 'lipsync',
   'recast': 'recast',
 }
@@ -98,7 +96,6 @@ export const TARGET_LABEL: Record<StudioTarget, string> = {
   'ai-influencer': 'AI Influencer Studio',
   marketing: 'Marketing Studio',
   clipping: 'Clipping Studio',
-  'vibe-motion': 'Vibe Motion',
   lipsync: 'Lip Sync',
   recast: 'Recast',
 }
@@ -185,7 +182,7 @@ export type ViralSourceMedia = 'image' | 'video'
 /** Which creation studios are relevant for a given source media type. */
 export const VIRAL_TARGETS_BY_MEDIA: Record<ViralSourceMedia, StudioTarget[]> = {
   image: ['image', 'thumbnail-studio', 'ai-influencer', 'marketing'],
-  video: ['video', 'cinema', 'vfx-studio', 'clipping', 'vibe-motion', 'lipsync', 'recast'],
+  video: ['video', 'cinema', 'vfx-studio', 'clipping', 'lipsync', 'recast'],
 }
 
 /**

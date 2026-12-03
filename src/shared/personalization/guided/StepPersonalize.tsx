@@ -1,6 +1,7 @@
 'use client'
 
 import { AssetUsagePanel } from './AssetUsagePanel'
+import { CopySuggestionsPanel } from './CopySuggestionsPanel'
 import { useEffect, useRef, useState } from 'react'
 import { LayoutTemplate, Palette } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -12,6 +13,7 @@ import { C, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, s
 import { ColorField } from './editor/ColorField'
 import { LayoutThumbnails } from './LayoutThumbnails'
 import { CaptionsPanel } from './CaptionsPanel'
+import { PersonalizationOptions } from './PersonalizationOptions'
 import { buildPreviewInput } from './buildPreviewInput'
 import { researchedPalette } from '../researchHelpers'
 import type { ClientProfile } from '../types'
@@ -273,6 +275,7 @@ export function StepPersonalize({
             <p style={hintStyle}>Shown on the branded end card.</p>
           </div>
         </div>
+        <CopySuggestionsPanel client={clientForm} onPick={(field, value, layer) => setField(field, value, layer)} />
       </div>
 
       {/* ── Brand colors ────────────────────────────────────────────────── */}
@@ -402,6 +405,8 @@ export function StepPersonalize({
       </div>
 
       {/* ── Captions (optional): the free on-device Caption Studio, the same one as in the Step 4 editor ── */}
+      <PersonalizationOptions mode="choose" />
+
       <div style={softPanelStyle} data-testid="step3-captions">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Captions (optional)</span>

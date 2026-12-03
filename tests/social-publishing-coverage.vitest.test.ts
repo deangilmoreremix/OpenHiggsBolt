@@ -117,7 +117,6 @@ describe('Social Publishing Studio Coverage', () => {
   const supportedStudios = [
     { name: 'Image Studio', path: 'packages/studio/src/components/ImageStudio.jsx', type: 'package' },
     { name: 'Video Studio', path: 'packages/studio/src/components/VideoStudio.jsx', type: 'package' },
-    { name: 'Vibe Motion', path: 'packages/studio/src/components/VibeMotionStudio.jsx', type: 'package' },
     { name: 'Lip Sync', path: 'packages/studio/src/components/LipSyncStudio.jsx', type: 'package' },
     { name: 'Cinema Studio', path: 'packages/studio/src/components/CinemaStudio.jsx', type: 'package' },
     { name: 'Marketing Studio', path: 'packages/studio/src/components/MarketingStudio.jsx', type: 'package' },

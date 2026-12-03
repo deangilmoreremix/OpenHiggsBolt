@@ -58,7 +58,7 @@
     # and Google Fonts. Without this the Netlify Essential Next.js plugin's default
     # CSP blocks Clerk's JS/CSS/API and leaves /sign-in, /sign-up and the password-reset
     # pages blank.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com; worker-src 'self' blob:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://clerk.go.smartvid.app https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net; font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com;"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com; worker-src 'self' blob:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://clerk.go.smartvid.app https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com; font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com;"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
@@ -101,3 +101,131 @@
   from = "/api/photo-studio"
   to = "/.netlify/functions/photo-studio"
   status = 200
+
+# Video Outreach (ported from remix-new-editor)
+[[redirects]]
+  from = "/api/timeline-image-generate"
+  to = "/.netlify/functions/timeline-image-generate"
+  status = 200
+
+# Video Outreach (ported from remix-new-editor)
+[[redirects]]
+  from = "/api/agent-audio"
+  to = "/.netlify/functions/agent-audio"
+  status = 200
+
+# --- Video Outreach backend (ported from remix-new-editor/netlify.toml) ---
+[functions."website-builder-api"]
+  node_bundler = "esbuild"
+
+[functions."brand-scrape"]
+  node_bundler = "esbuild"
+  external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
+
+[functions."brand-kit"]
+  node_bundler = "esbuild"
+
+[functions."personalization-maps-businesses"]
+  node_bundler = "esbuild"
+  external_node_modules = ["@sparticuz/chromium", "playwright-core"]
+
+[[redirects]]
+  from = "/api/pixabay/*"
+  to = "/.netlify/functions/pixabay/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/pexels/*"
+  to = "/.netlify/functions/pexels/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/timeline-script"
+  to = "/.netlify/functions/timeline-script"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/video-agent"
+  to = "/.netlify/functions/video-agent"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/zackd"
+  to = "/.netlify/functions/zackd"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/timeline-ai"
+  to = "/.netlify/functions/timeline-ai"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/landing-sync"
+  to = "/.netlify/functions/landing-sync"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/landing-rewrite"
+  to = "/.netlify/functions/landing-rewrite"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/timeline-llm"
+  to = "/.netlify/functions/timeline-llm"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/timeline-voice"
+  to = "/.netlify/functions/timeline-voice"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/cinegen"
+  to = "/.netlify/functions/cinegen"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/watch-voice"
+  to = "/.netlify/functions/watch-voice"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/video-events"
+  to = "/.netlify/functions/video-events"
+  status = 200
+  force = true
+
+[functions."push-dispatch"]
+  external_node_modules = ["web-push"]
+
+[functions."push-quiet-flush"]
+  external_node_modules = ["web-push"]
+
+# Scheduled publishing (every minute): publishes due auto_publish rows of scheduled_posts through MuAPI with the owner's
+# encrypted key. Needs SUPABASE_SERVICE_ROLE_KEY and SCHEDULER_KEY_SECRET (32 random bytes, base64) in the Netlify environment.
+# (schedule is declared in the function file: netlify/functions/scheduled-publish.mjs)
+
+[functions."personalization-api"]
+  node_bundler = "esbuild"
+  # /api/motion-studio/capture falls back to an in-request browser capture.
+  external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
+
+[functions."motion-studio-capture-background"]
+  node_bundler = "esbuild"
+  external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
+
+[functions."personalization-browser-discovery"]
+  node_bundler = "esbuild"
+  external_node_modules = ["@sparticuz/chromium", "playwright-core"]

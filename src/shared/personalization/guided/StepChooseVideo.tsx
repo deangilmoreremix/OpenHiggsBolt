@@ -393,7 +393,7 @@ export function StepChooseVideo(): React.JSX.Element {
       <div>
         <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: C.text }}>Choose a video to personalize</h2>
         <p style={{ margin: '4px 0 0', color: C.muted, fontSize: 12, lineHeight: 1.55 }}>
-          Pick the video you opened, an AI demo, a Motion Studio recipe, or upload your own — your business
+          Pick the video you opened, an AI demo, a Motion Director recipe, or upload your own — your business
           details and edits stay either way.
         </p>
       </div>
@@ -417,7 +417,7 @@ export function StepChooseVideo(): React.JSX.Element {
           onClick={() => setActiveTab('demos')}
         />
         <TabButton
-          label="Motion Studio"
+          label="Motion Director"
           icon={Sparkles}
           active={activeTab === 'motion'}
           onClick={() => setActiveTab('motion')}

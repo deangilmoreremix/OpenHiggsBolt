@@ -58,6 +58,8 @@ export async function renderFinalCut({ shots, narrationUrl = null, musicUrl = nu
     const result = await renderer.renderMediaOnWeb({
       composition: { id: 'ZackDComposition', component: ZackDComposition, width: plan.width, height: plan.height, fps: plan.fps, durationInFrames: plan.durationInFrames, defaultProps: inputProps },
       inputProps,
+      // Without a key the renderer warns; the project uses Remotion's free license unless a company key is set.
+      licenseKey: process.env.NEXT_PUBLIC_REMOTION_LICENSE_KEY || 'free-license',
       container: profile.container,
       videoCodec: profile.videoCodec,
       audioCodec,

@@ -6,6 +6,7 @@
 import { useState } from 'react'
 import { Download, Copy, Trash2, ZoomIn, X, Globe, Lock } from 'lucide-react'
 import { panels, buttons, semantic } from '@/shared/styles/designTokens'
+import { VideoPageStep } from '@/components/VideoPageStep'
 import type { GeneratedImage, GalleryFilter } from './types'
 
 interface Props {
@@ -114,6 +115,15 @@ export default function ImageGallery({
               >
                 <Copy size={11} />
               </button>
+              <VideoPageStep
+                mediaUrl={img.url}
+                mediaType="image"
+                title={img.prompt?.slice(0, 80)}
+                studio="thumbnail-studio"
+                label=""
+                className="p-1.5 rounded-lg transition-all flex items-center justify-center"
+                style={buttons.iconOverlay}
+              />
               {onTogglePublic && (
                 <button
                   onClick={e => { e.stopPropagation(); onTogglePublic(img.id, !img.isPublic) }}
@@ -181,6 +191,15 @@ export default function ImageGallery({
               <button onClick={() => { onReuse(lightbox); setLightbox(null) }} className="p-2 rounded-xl transition-all" style={buttons.iconOverlay}>
                 <Copy size={14} />
               </button>
+              <VideoPageStep
+                mediaUrl={lightbox.url}
+                mediaType="image"
+                title={lightbox.prompt?.slice(0, 80)}
+                studio="thumbnail-studio"
+                label=""
+                className="p-2 rounded-xl transition-all flex items-center justify-center"
+                style={buttons.iconOverlay}
+              />
               <button onClick={() => setLightbox(null)} className="p-2 rounded-xl transition-all" style={buttons.iconOverlay}>
                 <X size={14} />
               </button>

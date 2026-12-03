@@ -21,6 +21,7 @@ import {
 } from '@/apps/vfx-studio/effectCatalog';
 import { readStoryboardHandoff } from '@/shared/crossStudio';
 import { PublishStep } from '@/components/SocialPublishProvider';
+import { VideoPageStep } from '@/components/VideoPageStep';
 import { AssistStep } from '@/components/AiAssistantProvider';
 import type { AspectRatio, Resolution, Quality, VFXEffect } from '@/types/vfx';
 
@@ -519,6 +520,13 @@ export default function VFXGenerate({ apiKey, onRequestApiKey, onDismissApiKey, 
                 mediaUrl={videoUrl}
                 mediaType="video"
                 title={selectedEffect?.name ? `${selectedEffect.name} video` : 'My VFX video'}
+                className={SECONDARY_BUTTON_CLASS}
+              />
+              <VideoPageStep
+                mediaUrl={videoUrl}
+                mediaType="video"
+                title={(selectedEffect?.name ? `${selectedEffect.name} video` : 'My VFX video').slice(0, 80)}
+                studio="vfx-studio"
                 className={SECONDARY_BUTTON_CLASS}
               />
               <AssistStep

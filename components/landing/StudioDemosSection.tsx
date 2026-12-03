@@ -11,6 +11,7 @@ import {
   formatDemoLength,
   type StudioDemo,
 } from '@/data/studioDemos';
+import { DEMO_TO_DEEP_DIVE, STUDIO_DEEP_DIVES } from '@/data/studioDeepDives';
 
 
 type Tour = typeof STUDIO_TOUR;
@@ -56,7 +57,7 @@ function TourBlock({ tour }: { tour: Tour }) {
   return (
     <Reveal className="mt-12">
       <div className="landing-card grid gap-8 rounded-3xl p-5 md:p-7 lg:grid-cols-[1.35fr_1fr] lg:items-center">
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+        <div className="landing-frame bg-black">
           <video
             ref={videoRef as RefObject<HTMLVideoElement>}
             className="aspect-video w-full bg-black"
@@ -133,11 +134,14 @@ export default function StudioDemosSection({
   demos = STUDIO_DEMOS,
   sectionId = 'studio-demos',
   tour = STUDIO_TOUR,
+  showIntro = true,
 }: {
   demos?: readonly StudioDemo[];
   sectionId?: string;
   /** The combined tour video; pass null to hide it. */
   tour?: Tour | null;
+  /** The "Studio demos / Watch every studio in action" heading and intro; pass false to start at "Pick a studio". */
+  showIntro?: boolean;
 }) {
   const reduced = useReducedMotion();
   const [category, setCategory] = useState<string>(ALL);
@@ -178,22 +182,28 @@ export default function StudioDemosSection({
   return (
     <section id={sectionId} className="border-y border-white/10 bg-[#030303] py-24">
       <div className="mx-auto max-w-7xl px-6">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Studio demos</p>
-          <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">Watch every studio in action.</h2>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/60">
-            Short walkthroughs of {demos.length} studios, each showing a real session from first click to finished result,
-            with a quick explanation of what it does and how to use it.
-          </p>
-        </div>
+        {showIntro && (
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Studio demos</p>
+            <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">Watch every studio in action.</h2>
+            <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/60">
+              Short walkthroughs of {demos.length} studios, each showing a real session from first click to finished result,
+              with a quick explanation of what it does and how to use it.
+            </p>
+          </div>
+        )}
 
         {/* The whole platform in one video */}
         {tour && <TourBlock tour={tour} />}
 
         {/* One studio at a time */}
-        <div className="mx-auto mt-16 max-w-3xl text-center">
+        <div className={`mx-auto max-w-3xl text-center ${showIntro ? 'mt-16' : ''}`}>
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">One studio at a time</p>
-          <h3 className="mt-3 text-2xl font-black tracking-tight md:text-3xl">Pick a studio to watch it in full.</h3>
+          {showIntro ? (
+            <h3 className="mt-3 text-2xl font-black tracking-tight md:text-3xl">Pick a studio to watch it in full.</h3>
+          ) : (
+            <h2 className="mt-3 text-3xl font-black tracking-tight md:text-4xl">Pick a studio to watch it in full.</h2>
+          )}
         </div>
 
         {/* Category filter */}
@@ -230,7 +240,7 @@ export default function StudioDemosSection({
         {/* Featured walkthrough */}
         <Reveal className="mt-10">
           <div ref={playerRef} className="landing-card grid gap-8 rounded-3xl p-5 md:p-7 lg:grid-cols-[1.35fr_1fr] lg:items-center">
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+            <div className="landing-frame bg-black">
               <video
                 key={selected.id}
                 className="aspect-video w-full bg-black"
@@ -271,6 +281,17 @@ export default function StudioDemosSection({
                 >
                   Open {selected.name}
                 </Link>
+                {(() => {
+                  const dive = STUDIO_DEEP_DIVES.find((d) => d.id === (DEMO_TO_DEEP_DIVE[selected.id] ?? selected.id));
+                  return dive ? (
+                    <a
+                      href={`#deep-dive-${dive.id}`}
+                      className="ml-3 inline-flex rounded-full border border-white/20 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+                    >
+                      Watch the full deep dive{dive.seconds > 0 ? ` (${formatDemoLength(dive.seconds)})` : ''}
+                    </a>
+                  ) : null;
+                })()}
               </div>
             </div>
           </div>

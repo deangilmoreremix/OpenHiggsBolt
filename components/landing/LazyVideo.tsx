@@ -56,6 +56,9 @@ export type LazyVideoProps = {
   /** Show a small speaker button. Videos always start muted (browsers only autoplay muted); the button lets a visitor turn this
    *  one video's sound on. Off by default, so videos without sound are unchanged. */
   sound?: boolean;
+  /** Play only this part of the file, in seconds: start there, play once, then hold the last frame.
+   *  Changing it jumps to the new start and plays again. Without it the video loops as a whole. */
+  range?: { start: number; end: number };
 };
 
 export default function LazyVideo({
@@ -72,6 +75,7 @@ export default function LazyVideo({
   toggleOnClick = false,
   keyboardToggle = false,
   sound = false,
+  range,
 }: LazyVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const activeRef = useRef(false);
@@ -151,6 +155,51 @@ export default function LazyVideo({
       el.pause();
     }
   }, [shouldPlay, src]);
+
+  // range: jump to the start (once the file's metadata is known), play to the end, then hold the last frame.
+  const rangeStart = range?.start;
+  const rangeEnd = range?.end;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || rangeStart === undefined || rangeEnd === undefined) return;
+    const seek = () => {
+      el.currentTime = rangeStart;
+    };
+    if (el.readyState >= 1) seek();
+    else {
+      // Also set it now: with no source yet this becomes the position playback starts from.
+      seek();
+      el.addEventListener('loadedmetadata', seek, { once: true });
+    }
+    if (shouldPlay && el.getAttribute('src')) {
+      const p = el.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+    // Watch the clock only while playing, so a held or hidden video costs nothing.
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      if (el.paused) return;
+      if (el.currentTime >= rangeEnd) {
+        el.pause();
+        el.currentTime = rangeEnd;
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const onPlay = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    el.addEventListener('play', onPlay);
+    if (!el.paused) onPlay();
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener('play', onPlay);
+      el.removeEventListener('loadedmetadata', seek);
+    };
+    // shouldPlay is read once per range change on purpose; the effect above owns play/pause.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rangeStart, rangeEnd]);
 
   // keyboardToggle: click and Enter/Space both follow the video's actual state (autoplay included).
   const togglePlayback = useCallback(() => {
@@ -242,7 +291,7 @@ export default function LazyVideo({
         poster={poster}
         muted
         playsInline
-        loop
+        loop={!range}
         preload={preload}
         aria-hidden={decorative || undefined}
         aria-label={decorative ? undefined : label}

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
+import { VideoPageStep } from "../../../../components/VideoPageStep";
 import AssetLibraryButton from "./AssetLibraryButton.jsx";
 import { AssistStep } from "../../../../components/AiAssistantProvider";
 import { uploadFile, generateMarketingStudioAd } from "../muapi.js";
@@ -563,6 +564,14 @@ export default function MarketingStudio({
                      title={entry.prompt?.substring(0, 50) || 'Marketing ad'}
                      className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
                    />
+                   <VideoPageStep
+                     mediaUrl={entry.url}
+                     mediaType="video"
+                     title={(entry.prompt || 'Marketing ad').substring(0, 80)}
+                     studio="marketing"
+                     label=""
+                     className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
+                   />
                    <AssistStep
                      assetUrl={entry.url}
                      assetType="video"
@@ -595,6 +604,7 @@ export default function MarketingStudio({
                    </button>
                 </div>
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: entry.url, mediaType: "video", title: (entry.prompt || 'Marketing ad').substring(0, 80), studio: "marketing" }}
                   prompt={entry.prompt}
                   onCopyError={onGenerationError}
                   actions={[
@@ -912,6 +922,16 @@ export default function MarketingStudio({
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm animate-fade-in" onClick={() => setFullscreenUrl(null)}>
           <button className="absolute top-6 right-6 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white border border-white/10 transition-colors shadow-2xl"><CloseSvg /></button>
           <video src={fullscreenUrl} controls autoPlay className="max-w-[95vw] max-h-[95vh] rounded-lg shadow-4xl animate-scale-up" onClick={e => e.stopPropagation()} />
+          <span className="contents" onClick={(e) => e.stopPropagation()}>
+            <VideoPageStep
+              mediaUrl={fullscreenUrl}
+              mediaType="video"
+              title="Marketing ad"
+              studio="marketing"
+              label="Video Page"
+              className="absolute bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors border border-white/10 flex items-center justify-center gap-2"
+            />
+          </span>
         </div>
       )}
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PromptPopover, promptControlClassName } from "./prompt/PromptComposer.jsx";
+import { useLandingPagePicker } from "../../../../src/apps/video-pages/LandingPagePicker";
 import { listAssets, deleteAsset, onLibraryChanged } from "../lib/assetStore.js";
 
 const KIND_LABELS = { image: "Images", video: "Videos", audio: "Audio" };
@@ -33,6 +34,7 @@ export default function AssetLibraryButton({ kinds = ["image"], onSelect, label 
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(false);
   const rootRef = useRef(null);
+  const { open: openVideoPage } = useLandingPagePicker();
 
   const latestRequest = useRef(0);
 
@@ -70,6 +72,12 @@ export default function AssetLibraryButton({ kinds = ["image"], onSelect, label 
   const remove = async (e, asset) => {
     e.stopPropagation();
     if (await deleteAsset(asset.id)) setAssets((prev) => prev.filter((a) => a.id !== asset.id));
+  };
+
+  const addToVideoPage = (e, asset) => {
+    e.stopPropagation();
+    openVideoPage({ video: { url: asset.url, kind: asset.kind, name: asset.name || undefined, studio: asset.source || undefined } });
+    setOpen(false);
   };
 
   return (
@@ -144,6 +152,17 @@ export default function AssetLibraryButton({ kinds = ["image"], onSelect, label 
                   >
                     ×
                   </button>
+                  {(asset.kind === "image" || asset.kind === "video") && /^https:\/\//i.test(asset.url || "") && (
+                    <button
+                      type="button"
+                      aria-label={`Add ${asset.name || asset.kind} to a Video Page`}
+                      title="Add to Video Page"
+                      onClick={(e) => addToVideoPage(e, asset)}
+                      className="absolute bottom-0.5 left-0.5 right-0.5 py-0.5 rounded-md bg-black/70 hover:bg-[#22d3ee] hover:text-black text-white text-[9px] font-bold leading-tight border border-white/20"
+                    >
+                      Add to Video Page
+                    </button>
+                  )}
                 </div>
               ))}
             </div>

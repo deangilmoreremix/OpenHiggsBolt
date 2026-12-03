@@ -73,7 +73,7 @@ const def: DemoStudio = {
   setup,
   steps: [
     { do: 'dialogs' },
-    { do: 'click', target: { selector: '[data-video-pages-button]' }, pause: 1500 },
+    { do: 'openVideoPages', pause: 1500 },
     { do: 'type', target: { selector: 'input[placeholder="https://…/video.mp4"]' }, text: VIDEO_URL },
     { do: 'click', target: { role: 'button', name: /^use link$/i }, pause: 1500 },
     { do: 'type', target: { selector: 'input[aria-label="Search designs"]' }, text: 'luxury' },

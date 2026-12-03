@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useT } from './i18n';
 import { useSocialPublish } from '@/components/SocialPublishProvider';
+import { VideoPageStep } from '@/components/VideoPageStep';
 import { storeFile } from './lib/mediaUpload';
 import { useStore } from './store';
 import { isMusicTrack } from './types';
@@ -158,14 +159,24 @@ const ExportButton: React.FC = () => {
     };
   }, []);
 
+  /** The hosted URL of the render that was last uploaded, so posting and adding to a Video Page upload it once. */
+  const uploadedRef = useRef<{ blob: Blob; url: string } | null>(null);
+  const uploadFilm = async (): Promise<string | null> => {
+    if (!job?.blob) return null;
+    if (uploadedRef.current?.blob === job.blob) return uploadedRef.current.url;
+    const name = `${job.filename ?? 'Motion Director'}.mp4`;
+    const url = await storeFile(new File([job.blob], name, { type: 'video/mp4' }));
+    if (url) uploadedRef.current = { blob: job.blob, url };
+    return url || null;
+  };
+
   /** Publishing needs a hosted file, and the exported MP4 only exists in this tab: store it first. */
   const postToSocial = async () => {
     if (!job?.blob || posting) return;
     const generation = exportGeneration.current;
     setPosting(true);
     try {
-      const name = `${job.filename ?? 'Motion Director'}.mp4`;
-      const url = await storeFile(new File([job.blob], name, { type: 'video/mp4' }));
+      const url = await uploadFilm();
       if (!url) {
         window.alert('Could not upload the film for publishing. Download it and post it from your device.');
         return;
@@ -229,6 +240,15 @@ const ExportButton: React.FC = () => {
         <button className="btn" onClick={postToSocial} disabled={posting} data-testid="export-post-to-social">
           {posting ? 'Uploading…' : 'Post to social'}
         </button>
+        {/* Not a real URL: a stable id for this render, so VideoPageStep drops an upload that a newer export replaced. */}
+        <VideoPageStep
+          mediaUrl={`render:${job.id}`}
+          mediaType="video"
+          title={String(job.filename ?? 'Motion Director film').slice(0, 80)}
+          studio="motion-director"
+          className="btn"
+          resolveUrl={uploadFilm}
+        />
         <button className="btn primary" onClick={start}>
           {t('export.again')}
         </button>
