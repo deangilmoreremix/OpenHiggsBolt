@@ -34,8 +34,12 @@ async function countClaimed(stripe: Stripe): Promise<number> {
  * an end date when they are set. Any Stripe failure reads as "no offer".
  */
 export async function getCyberWeekStatus(stripe: Stripe | null): Promise<CyberWeekStatus> {
-  if (!stripe) return INACTIVE_OFFER;
+  if (!stripe) {
+    console.warn('cyber-week: no Stripe client (STRIPE_SECRET_KEY missing at runtime)');
+    return INACTIVE_OFFER;
+  }
   const ids = cyberPriceIds();
+  if (!ids.lifetime) console.warn('cyber-week: STRIPE_PRICE_CYBER_LIFETIME missing at runtime');
   try {
     const [lifetime, yearly] = await Promise.all([price(stripe, ids.lifetime), price(stripe, ids.yearly)]);
     const seatsTotal = parseInt(env('CYBER_WEEK_SEATS_TOTAL'), 10);
