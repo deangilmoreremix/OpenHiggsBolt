@@ -31,7 +31,12 @@ Cyber Week buttons (`CyberWeekCta` in `CyberWeek.tsx`) sit in the header ("Cyber
 go.smartvid.app `/`: banner above the header, `#pricing`, pop-up (once per browser session; Esc, the close button or "No thanks" dismiss it).
 
 ## Depends on
-- Two Stripe prices: one-time $149 (env `STRIPE_PRICE_CYBER_LIFETIME`) and yearly $99 recurring (env `STRIPE_PRICE_CYBER_YEARLY`). The offer is live while the lifetime price is active; the yearly card shows only if its price is set and active. Archive the lifetime price in Stripe (or unset the env var) to end the offer. `GET /api/cyber-week` reports status (cached 30 s).
+- Created in the live Stripe account on 2026-12-03, each with every feature and upgrade in the product description:
+  - Lifetime, $149 one-time: product `prod_VkC0OOYBCco8GQ`, price `price_1UihcPBdz48jmuogpJ9XXh5d` → env `STRIPE_PRICE_CYBER_LIFETIME`.
+  - Yearly, $99/year: product `prod_VkC0DT6y7gN00v`, price `price_1UihcdBdz48jmuogo5GyAH1E` → env `STRIPE_PRICE_CYBER_YEARLY`.
+  - Add both to `STRIPE_PRODUCT_MAP` (merge with the existing entries): `"price_1UihcPBdz48jmuogpJ9XXh5d": "smartvideo_go+go_viral_ai+video_outreach"` and `"price_1UihcdBdz48jmuogo5GyAH1E": "smartvideo_go+go_viral_ai+video_outreach"`. Without these map entries the webhook ignores the purchase and grants nothing.
+  - If the feature list changes, update both product descriptions in Stripe to match (they are written out by hand, not generated).
+- The offer is live while the lifetime price is active; the yearly card shows only if its price is set and active. The offer is live while the lifetime price is active; the yearly card shows only if its price is set and active. Archive the lifetime price in Stripe (or unset the env var) to end the offer. `GET /api/cyber-week` reports status (cached 30 s).
 - Entitlements: map both prices in `STRIPE_PRODUCT_MAP` to `smartvideo_go+go_viral_ai+video_outreach`; the webhook grants all three. Checkout falls back to that bundle if the map has no entry.
 - Checkout: the page sends `offer: "cyber-week"` and `billing: "lifetime" | "yearly"`; `/api/stripe/checkout` re-checks the price (409 `offer_unavailable` if gone, never the regular price), and uses subscription mode for yearly.
 - Only GO-Viral and Video Outreach have access keys in this app. Smart AI Warmup and SmartVidSDR are listed as included, but a purchase does not grant them yet; how they are delivered still needs wiring.
