@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, renderHook, screen, fireEvent, cleanup } from '@testing-library/react';
 import { act } from 'react';
 import React from 'react';
 
@@ -25,6 +25,7 @@ import Reveal from '../Reveal';
 import { DESKTOP_MOTION } from '../fx/gsap';
 import { canRender3D, resetCanRender3D } from '../fx/canRender3D';
 import { startFrameCap } from '../fx/FrameCap';
+import useHeroVideoReady from '../useHeroVideoReady';
 
 /** matchMedia where only the listed queries match. */
 function mockMedia(matching: string[]) {
@@ -299,5 +300,63 @@ describe('hero headline paints at once', () => {
       expect(selector).not.toMatch(/\.hero-pending$/);
       expect(selector).not.toMatch(/\.hero-pending\s+\*$/);
     }
+  });
+});
+
+describe('useHeroVideoReady (background loop gate)', () => {
+  /** A reduced-motion query whose value the test flips, plus a manual idle queue. */
+  function setup(reduce: boolean) {
+    const listeners = new Set<() => void>();
+    const mq = {
+      matches: reduce,
+      media: '(prefers-reduced-motion: reduce)',
+      addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+      removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+    };
+    const realMatchMedia = window.matchMedia;
+    window.matchMedia = ((q: string) => (q.includes('reduced-motion') ? mq : realMatchMedia(q))) as typeof window.matchMedia;
+    const queue = new Map<number, () => void>();
+    let nextId = 1;
+    (window as any).requestIdleCallback = (cb: () => void) => { queue.set(nextId, cb); return nextId++; };
+    (window as any).cancelIdleCallback = (id: number) => queue.delete(id);
+    return {
+      setReduce(value: boolean) { mq.matches = value; act(() => listeners.forEach((fn) => fn())); },
+      runIdle() { act(() => { const cbs = [...queue.values()]; queue.clear(); cbs.forEach((cb) => cb()); }); },
+      queued: () => queue.size,
+      restore() { window.matchMedia = realMatchMedia; delete (window as any).requestIdleCallback; delete (window as any).cancelIdleCallback; },
+    };
+  }
+
+  it('becomes ready after load and idle when motion is allowed', () => {
+    const env = setup(false);
+    const { result } = renderHook(() => useHeroVideoReady());
+    expect(result.current).toBe(false);
+    env.runIdle();
+    expect(result.current).toBe(true);
+    env.restore();
+  });
+
+  it('stays off under reduced motion, and starts once it is turned off', () => {
+    const env = setup(true);
+    const { result } = renderHook(() => useHeroVideoReady());
+    expect(env.queued()).toBe(0);
+    env.runIdle();
+    expect(result.current).toBe(false);
+    env.setReduce(false);
+    expect(env.queued()).toBe(1);
+    env.runIdle();
+    expect(result.current).toBe(true);
+    env.restore();
+  });
+
+  it('turning reduced motion on while the idle callback is queued keeps it off', () => {
+    const env = setup(false);
+    const { result } = renderHook(() => useHeroVideoReady());
+    expect(env.queued()).toBe(1);
+    env.setReduce(true);
+    expect(env.queued()).toBe(0);
+    env.runIdle();
+    expect(result.current).toBe(false);
+    env.restore();
   });
 });

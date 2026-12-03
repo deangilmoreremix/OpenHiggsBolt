@@ -16,6 +16,7 @@ code:
   - app/globals.css
   - src/shared/personalization/lazyModal.tsx
   - components/landing/HeroSection.js
+  - components/landing/useHeroVideoReady.js
   - components/landing/fx/HeroScene.tsx
   - components/landing/fx/ParticleField.tsx
   - components/landing/fx/DesktopOnly3D.tsx
@@ -87,7 +88,8 @@ Landing page (go.smartvid.app):
   - where the cursor hides;
   - Reveal under reduced motion and after its fade;
   - the 3D device check and the 30 fps cap;
-  - that the pre-script hide (`.hero-pending`) never covers the headline.
+  - that the pre-script hide (`.hero-pending`) never covers the headline;
+  - the background loop gate (`useHeroVideoReady`), including reduced motion turned on or off mid-visit.
 - By hand:
   1. Scroll the landing page on desktop and on a phone. Sections fade up, and the header hides going down and returns going up.
   2. Hover the pricing card.
