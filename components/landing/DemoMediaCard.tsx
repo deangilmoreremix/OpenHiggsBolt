@@ -20,7 +20,7 @@ type DemoMediaCardProps = {
   objectFit?: 'cover' | 'contain';
   /** Stagger the reveal animation. */
   index?: number;
-  /** Flag a logo-bearing clip and offer "Remove logo with AI" (UGC and Made-with sections only). */
+  /** Flag a logo-bearing clip and offer "Personalize this clip" (UGC and Made-with sections only). */
   showLogoRemoval?: boolean;
 };
 
@@ -118,7 +118,7 @@ export default function DemoMediaCard({
               }}
               className="mb-3 w-full rounded-xl border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-sm font-semibold text-amber-100 transition hover:bg-amber-300/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
             >
-              Remove logo with AI
+              Personalize this clip
             </button>
           )}
           <DemoTemplateActions

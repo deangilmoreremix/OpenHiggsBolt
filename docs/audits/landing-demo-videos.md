@@ -187,7 +187,7 @@ Method for the CDN clips: all 363 were downloaded; a static-corner detector flag
 
 ## Filter applied (landing page)
 
-Logo and unsure clips are now filtered from the landing page via `src/data/landingBranding.ts`. UGC showcase and the Made-with reel are exempt and show a "Has logo / Remove logo with AI" prompt instead. Resulting counts: Seedance 2.5 gallery 50 to 24, Prompt Feed 29 to 18, Seedance 1 14 to 9, MiniMax 30 to 7, All demos 123 to 58, and niche rows (all clips) ecommerce 9, restaurants-food 15, real-estate 6, beauty 14, wellness-fitness 16, education 19, technology 20, finance 25, entertainment-media 16, automotive 21, travel-hospitality 19, sports-outdoors 12, general-business 17, viral-trending 26. Short rows: ecommerce, real-estate and sports-outdoors have the fewest clean clips and are the first to refill with new no-logo clips.
+Logo and unsure clips are now filtered from the landing page via `src/data/landingBranding.ts`. UGC showcase and the Made-with reel are exempt and show a "Has logo" badge and a "Personalize this clip" button instead (it opens the normal personalization flow; it does not remove the logo). Resulting counts: Seedance 2.5 gallery 50 to 24, Prompt Feed 29 to 18, Seedance 1 14 to 9, MiniMax 30 to 7, All demos 123 to 58, and niche rows (all clips) ecommerce 9, restaurants-food 15, real-estate 6, beauty 14, wellness-fitness 16, education 19, technology 20, finance 25, entertainment-media 16, automotive 21, travel-hospitality 19, sports-outdoors 12, general-business 17, viral-trending 26. Short rows: ecommerce, real-estate and sports-outdoors have the fewest clean clips and are the first to refill with new no-logo clips.
 
 ## Cross-section de-duplication
 
