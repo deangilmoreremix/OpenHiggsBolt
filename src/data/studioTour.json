@@ -1,5 +1,5 @@
 {
-  "seconds": 153.3,
+  "seconds": 148.9,
   "studios": 30,
   "chapters": [
     {
@@ -10,17 +10,17 @@
     {
       "title": "Edit & transform",
       "count": 7,
-      "startSec": 54.6
+      "startSec": 50.2
     },
     {
       "title": "Automate",
       "count": 5,
-      "startSec": 87.6
+      "startSec": 83.2
     },
     {
       "title": "Grow & publish",
       "count": 8,
-      "startSec": 111.8
+      "startSec": 107.4
     }
   ]
 }
