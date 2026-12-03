@@ -4,6 +4,7 @@
  * Loaded lazily the first time a visitor asks for it, so the landing page does not carry Remotion.
  */
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { CAPTION_MODEL_SIZE, makeCaptionCues } from './soundExtras.js'
 import { validateAudioFile } from '../guided/audioTrack'
 import { createRoot } from 'react-dom/client'
 import { createPortal } from 'react-dom'
@@ -168,10 +169,22 @@ function ScenesTab({ opts, set, photoUrl, onPhoto }) {
 }
 
 /** Sound: the visitor's own music (stays in their browser), volume, muting the demo's sound, and a speech preview. */
-function SoundTab({ opts, set }) {
+function SoundTab({ opts, set, clip }) {
   const fileRef = useRef(null)
   const [error, setError] = useState('')
   const [speaking, setSpeaking] = useState(false)
+  const [capBusy, setCapBusy] = useState(false)
+  const [capNote, setCapNote] = useState('')
+  const makeCaptions = async () => {
+    setCapBusy(true); setCapNote('')
+    try {
+      const words = await makeCaptionCues(clip.videoUrl)
+      set({ captionWords: words })
+      setCapNote(words.length ? `${words.length} words found in the demo.` : 'No speech was found in this demo, so there are no captions.')
+    } catch (e) {
+      setCapNote(e?.name === 'AbortError' ? 'Cancelled. Nothing was downloaded.' : `Could not make captions: ${e?.message || 'unknown error'}`)
+    } finally { setCapBusy(false) }
+  }
   const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
   const line = opts.headline || ''
   useEffect(() => () => { try { window.speechSynthesis?.cancel() } catch { /* ignore */ } }, [])
@@ -222,6 +235,14 @@ function SoundTab({ opts, set }) {
           <div style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.65)' }}>Preview only, with your browser&apos;s voice. It is not added to the downloaded video.</div>
         </div>
       )}
+
+      <div style={label}>Captions from the demo&apos;s speech</div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <button type="button" disabled={capBusy} onClick={makeCaptions} style={{ ...segBtn(false), borderRadius: 999 }}>{capBusy ? 'Working...' : opts.captionWords?.length ? 'Make them again' : `Make captions (one-time ${CAPTION_MODEL_SIZE} download)`}</button>
+        {opts.captionWords?.length > 0 && <button type="button" onClick={() => set({ captionWords: null })} style={{ ...segBtn(false), borderRadius: 999 }}>Remove</button>}
+      </div>
+      <div style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.65)' }}>Runs on your computer. You are asked before anything downloads, and it is saved for next time.</div>
+      {capNote && <div role="status" style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.85)' }}>{capNote}</div>}
     </div>
   )
 }
@@ -232,7 +253,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   // The card is too small for the advanced viewer's chrome, so the practice view opens the full-size studio.
   const studio = true
   const [tab, setTab] = useState('style')
-  const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true, trimStart: 0, length: null, rate: 1, music: null, videoMuted: false, style: { ...EMPTY_STYLE } })
+  const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true, trimStart: 0, length: null, rate: 1, music: null, videoMuted: false, captionWords: null, style: { ...EMPTY_STYLE } })
   const set = (patch) => setOpts((o) => ({ ...o, ...patch }))
   const after = useMemo(() => buildPracticeInput(clip, state, { ...opts, photoUrl }), [clip, state.inputs, state.brand, state.website, opts, photoUrl])
   const inputProps = after
@@ -292,7 +313,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
           )}
           {tab === 'scenes' && <ScenesTab opts={opts} set={set} photoUrl={photoUrl} onPhoto={setPhotoUrl} />}
           {tab === 'edit' && <EditTab clip={clip} opts={opts} set={set} />}
-          {tab === 'sound' && <SoundTab opts={opts} set={set} />}
+          {tab === 'sound' && <SoundTab opts={opts} set={set} clip={clip} />}
           {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={onFullEditor} />}
         </div>
       )}

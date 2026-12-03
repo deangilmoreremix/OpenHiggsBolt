@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
+import { usePersonalizeRails } from '@/shared/personalization/rail/usePersonalizeRails';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import Reveal from './Reveal';
@@ -21,6 +22,7 @@ type Tour = typeof STUDIO_TOUR;
  * seeks and plays.
  */
 function TourBlock({ tour }: { tour: Tour }) {
+  usePersonalizeRails(true);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [active, setActive] = useState(0);
 
@@ -56,7 +58,7 @@ function TourBlock({ tour }: { tour: Tour }) {
   return (
     <Reveal className="mt-12">
       <div className="landing-card grid gap-8 rounded-3xl p-5 md:p-7 lg:grid-cols-[1.35fr_1fr] lg:items-center">
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black" data-pz-frame="" data-pz-slug="studio-tour">
           <video
             ref={videoRef as RefObject<HTMLVideoElement>}
             className="aspect-video w-full bg-black"
@@ -139,6 +141,7 @@ export default function StudioDemosSection({
   /** The combined tour video; pass null to hide it. */
   tour?: Tour | null;
 }) {
+  usePersonalizeRails(true);
   const reduced = useReducedMotion();
   const [category, setCategory] = useState<string>(ALL);
   const [selectedId, setSelectedId] = useState<string>(demos[0]?.id ?? '');
@@ -230,7 +233,7 @@ export default function StudioDemosSection({
         {/* Featured walkthrough */}
         <Reveal className="mt-10">
           <div ref={playerRef} className="landing-card grid gap-8 rounded-3xl p-5 md:p-7 lg:grid-cols-[1.35fr_1fr] lg:items-center">
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black" data-pz-frame="" data-pz-slug={`walkthrough-${selected.id}`}>
               <video
                 key={selected.id}
                 className="aspect-video w-full bg-black"
