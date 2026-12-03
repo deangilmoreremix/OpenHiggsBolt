@@ -20,8 +20,12 @@ import { resolveRecipe, RECIPES } from './recipes.js';
 export const CARD_FRAME_SELECTOR = '[data-pz-frame]:not([data-no-personalize])';
 
 /** Demo frames under `root`: not inside an opted-out card, and the OUTERMOST when frames nest (a card wrapping a LazyVideo). */
+/** The rail lives on the landing page's demo videos only: never in the studios, modals, /demo pages or other routes. */
+export const LANDING_SCOPE = '[data-pz-scope="landing"]';
+export const inLandingScope = (frame) => !!frame.closest(LANDING_SCOPE);
+
 export function eligibleFrames(root) {
-  return [...root.querySelectorAll(CARD_FRAME_SELECTOR)].filter((f) => !f.closest('[data-no-personalize]') && !f.parentElement?.closest('[data-pz-frame]'));
+  return [...root.querySelectorAll(CARD_FRAME_SELECTOR)].filter((f) => inLandingScope(f) && !f.closest('[data-no-personalize]') && !f.parentElement?.closest('[data-pz-frame]'));
 }
 const HEX = /^#[0-9a-f]{6}$/i;
 

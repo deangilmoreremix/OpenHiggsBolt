@@ -13,6 +13,7 @@ const tick = (ms = 200) => vi.advanceTimersByTimeAsync(ms);
 let store;
 
 beforeEach(() => {
+  document.body.setAttribute('data-pz-scope', 'landing');
   vi.useFakeTimers();
   globalThis.IntersectionObserver = class { constructor(cb) { this.cb = cb; } observe(el) { this.cb([{ target: el, isIntersecting: true }]); } unobserve() {} disconnect() {} };
   globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
@@ -21,6 +22,15 @@ beforeEach(() => {
 afterEach(() => { stopPersonalizeRails(); vi.useRealTimers(); document.body.innerHTML = ''; });
 
 describe('recipes', () => {
+  it('only the landing page gets rails: other pages never do', async () => {
+    document.body.removeAttribute('data-pz-scope');
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store, onPreviewApprove: vi.fn(), onPractice: vi.fn() });
+    await tick();
+    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(0);
+    document.body.setAttribute('data-pz-scope', 'landing');
+  });
+
   it('resolves tokens and drops boxes with missing fields', () => {
     const boxes = resolveRecipe(null, { ...SAMPLE_INPUTS, painPoint: '' });
     expect(boxes.map((b) => b.text)).toEqual(['Hi Alex, this one is for you', 'ACME CO']);

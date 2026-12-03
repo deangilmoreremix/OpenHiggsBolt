@@ -11,7 +11,7 @@
 // `data-no-personalize` on the card or its frame (before/after comparisons).
 // Cards are found by selector, so no section needs to be edited to get one.
 
-import { createOverlayManager, eligibleFrames } from './personalizeOverlayManager.js';
+import { createOverlayManager, eligibleFrames, inLandingScope } from './personalizeOverlayManager.js';
 import { createPersonalizeRail } from './personalizeRail.js';
 import { personalizeStore } from './personalizeStore.js';
 import { defaultPreviewApprove } from './handoff.js';
@@ -73,7 +73,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
     }
     chip?.sync();
     for (const [frame, rail] of rails) {
-      if (!frame.isConnected || frame.closest('[data-no-personalize]')) { rail.destroy(); rails.delete(frame); }
+      if (!frame.isConnected || !inLandingScope(frame) || frame.closest('[data-no-personalize]')) { rail.destroy(); rails.delete(frame); }
     }
   };
   // First time a card is mostly on screen, show the effect once without the visitor doing anything.

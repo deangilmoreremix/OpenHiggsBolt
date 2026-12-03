@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { createOverlayManager, eligibleFrames } from '../personalizeOverlayManager.js';
 
 describe('eligibleFrames', () => {
+  beforeEach(() => document.body.setAttribute('data-pz-scope', 'landing'));
   afterEach(() => { document.body.innerHTML = ''; });
   it('keeps the outermost frame when a card wraps a LazyVideo, and skips opted-out frames', () => {
     document.body.innerHTML = `
