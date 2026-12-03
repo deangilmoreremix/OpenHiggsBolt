@@ -42,6 +42,8 @@ export function voiceScript({ firstName = '', company = '', offer = '', headline
 /** Make caption lines from the clip's speech. Rejects with AbortError if the visitor declines the download. */
 export async function makeCaptionCues(videoUrl, { onProgress, signal } = {}) {
   const { transcribeInBrowser } = await import('../../captionStudio/transcribeClient.js');
-  const { captions } = await transcribeInBrowser(videoUrl, { model: CAPTION_MODEL, onProgress, signal });
+  // Remote demo clips are not in the page's connect-src; the preview plays them through the media proxy, so transcribe the same URL.
+  const { toPlayablePreviewMediaUrl } = await import('../preview/remoteMedia')
+  const { captions } = await transcribeInBrowser(toPlayablePreviewMediaUrl(videoUrl), { model: CAPTION_MODEL, onProgress, signal });
   return captions;
 }
