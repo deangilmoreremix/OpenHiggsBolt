@@ -19,7 +19,9 @@ export function clientFromDetails({ inputs = {}, website = '' } = {}) {
   const client = {};
   if (v.firstName) client.name = v.firstName;
   if (v.company) client.businessName = v.company;
-  if (v.painPoint) client.callToAction = v.painPoint;
+  // Role and the offer/message feed the editor's headline and offer layers (same mapping as the practice studio).
+  if (v.title) client.productService = v.title;
+  if (v.painPoint) { client.callToAction = v.painPoint; client.offer = v.painPoint; }
   if (website) client.website = website;
   return client;
 }
