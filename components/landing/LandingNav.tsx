@@ -156,7 +156,7 @@ export default function LandingNav({ AuthControls }: { AuthControls?: ComponentT
           ))}
         </nav>
         <div className="flex items-center gap-3">
-          <CyberWeekCta label="Cyber Week deal" className="hidden !px-4 !py-2 md:inline-flex" />
+          <CyberWeekCta label="Cyber Week deal" className="!px-3 !py-1.5 !text-xs md:!px-4 md:!py-2 md:!text-sm" />
           {AuthControls && <AuthControls />}
         </div>
       </div>

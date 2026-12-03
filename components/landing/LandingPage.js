@@ -7,7 +7,7 @@ import HeroSection from './HeroSection';
 import { FeaturePriceList } from './FeaturePriceList';
 import { CyberWeekUrgency } from './CyberWeekUrgency';
 import { CyberWeekPricing } from './CyberWeekPricing';
-import { CyberWeekBand } from './CyberWeekBand';
+import { CyberWeekBand, CyberWeekBuyNow } from './CyberWeekBand';
 import { CyberWeekStickyBar } from './CyberWeekStickyBar';
 import { CyberWeekCta, CyberWeekBanner, CyberWeekExitPopup, startCheckout, useCyberWeek } from './CyberWeek';
 import { CYBER_WEEK, CYBER_UPGRADES, TOTAL_VALUE, formatPrice } from '@/lib/cyberWeek';
@@ -222,6 +222,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
 
       {/* ── Social proof strip ── */}
       <TrustStrip />
+      <CyberWeekBand id="after-trust" />
 
       {/* ── Before/after: landing demos personalized for sample businesses ── */}
       <PersonalizedReelsGallery />
@@ -241,6 +242,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
             <p className="mt-5 text-lg leading-8 text-white/60">
               The complete studio — switch between any tool, generate with your key, and explore every function without leaving the landing page.
             </p>
+            <CyberWeekBuyNow className="mt-6 inline-block" />
           </div>
         </div>
         {/* The studio is a whole app: load and start it only when the visitor
@@ -280,6 +282,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
         <Reveal>
           <TestimonialCarousel testimonials={TESTIMONIALS} />
         </Reveal>
+        <div className="mt-10 text-center"><CyberWeekBuyNow /></div>
       </section>
 
       <CyberWeekBand id="before-faq" />
@@ -289,6 +292,8 @@ export default function LandingPage({ FullStudio, AuthControls }) {
         <h2 className="text-center text-4xl font-black tracking-tight md:text-5xl">Questions before you launch?</h2>
         <FaqAccordion faqs={FAQS} />
       </section>
+
+      <CyberWeekBand id="after-faq" />
 
       {/* ── Final CTA ── */}
       <section className="relative isolate overflow-hidden border-y border-white/10 bg-white/[0.02]">
@@ -314,6 +319,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       </section>
 
       {/* ── Footer ── */}
+      <div className="px-6 pb-2 text-center"><CyberWeekBuyNow /></div>
       <footer className="mx-auto max-w-7xl px-6 py-10 pb-24 text-sm text-white/40">
         <Reveal rootMargin="0px" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>{PRODUCT_NAME} — premium AI image, video, and campaign studio. Made with SmartVideo GO AI</div>
