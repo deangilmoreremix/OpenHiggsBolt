@@ -1,0 +1,308 @@
+// personalizeRail.js
+//
+// The reusable expandable sidebar for ONE demo card.
+//
+//   createPersonalizeRail(frame, { store })
+//
+// Collapsed it is a slim "Personalize" tab on the left edge of the card's
+// video; click it and the inputs come up. It lives entirely INSIDE the video
+// frame: it is appended as one child and never touches the card's title,
+// description or action buttons. All state is the shared store, so every
+// card's sidebar shows the same details and personalizes together.
+//
+// Vanilla DOM + inline styles so it needs no stylesheet and works on every
+// card factory. Visitor text is only ever set through .value / textContent.
+
+import { fetchBrandFromUrl, normalizeWebsiteUrl } from './brandDiscovery.js';
+import { MAX_FIELD_LENGTH } from './recipes.js';
+import { isApprovalStale } from './personalizeStore.js';
+
+const NEON = '#29d3f2';
+const TAB_W = 26;
+const PANEL_W = 200;
+const SHEET_BELOW = 280; // frames narrower than this get a bottom sheet, not a side panel
+
+const FIELDS = [
+  { key: 'firstName', label: 'First name', placeholder: 'Alex' },
+  { key: 'company', label: 'Company', placeholder: 'Acme Co' },
+  { key: 'title', label: 'Role', placeholder: 'Founder' },
+  { key: 'painPoint', label: 'Offer or message', placeholder: 'Cut your editing time in half' },
+];
+
+let uid = 0;
+
+function el(tag, style = {}, props = {}) {
+  const node = document.createElement(tag);
+  Object.assign(node.style, style);
+  Object.assign(node, props);
+  return node;
+}
+
+export function createPersonalizeRail(frame, { store, onPreviewApprove = null, onPractice = null }) {
+  const id = `sv-pz-rail-${++uid}`;
+  let open = false;
+  let sheet = false;
+  let abort = null;
+
+  const root = el('div', { position: 'absolute', zIndex: '30', display: 'flex', pointerEvents: 'none' });
+  root.setAttribute('data-pz-rail', '');
+
+  // ---- tab (collapsed state) ------------------------------------------------
+  const tab = el('button', {
+    pointerEvents: 'auto', cursor: 'pointer', border: '0', color: NEON, fontWeight: '700', fontSize: '11px',
+    letterSpacing: '.08em', background: 'rgba(0,0,0,.55)', backdropFilter: 'blur(6px)', borderRight: `1px solid ${NEON}73`,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+  }, { type: 'button', textContent: '✦ Personalize' });
+  tab.setAttribute('aria-expanded', 'false');
+  tab.setAttribute('aria-controls', id);
+  tab.setAttribute('aria-label', 'Personalize this demo');
+
+  // ---- panel (expanded state) ----------------------------------------------
+  const panel = el('div', {
+    pointerEvents: 'auto', overflowY: 'auto', background: 'rgba(13,13,16,.95)', backdropFilter: 'blur(8px)',
+    color: '#fff', font: '12px/1.35 system-ui, sans-serif', padding: '9px 10px', boxSizing: 'border-box',
+    borderRight: `1px solid ${NEON}73`, display: 'none',
+  }, { id });
+  panel.setAttribute('role', 'group');
+  panel.setAttribute('aria-label', 'Personalize this demo');
+
+  const header = el('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' });
+  const title = el('strong', { fontSize: '12px' }, { textContent: 'Personalize' });
+  const closeBtn = el('button', { background: 'none', border: '0', color: '#9aa0aa', cursor: 'pointer', fontSize: '11px', padding: '2px 4px' }, { type: 'button', textContent: 'Close ✕' });
+  closeBtn.setAttribute('aria-label', 'Close personalize sidebar');
+  header.append(title, closeBtn);
+
+  const inputStyle = {
+    width: '100%', boxSizing: 'border-box', marginTop: '2px', padding: '5px 7px', borderRadius: '7px', fontSize: '11.5px',
+    border: '1px solid rgba(255,255,255,.16)', background: 'rgba(255,255,255,.06)', color: '#fff',
+  };
+  const labelStyle = { display: 'block', fontSize: '9px', letterSpacing: '.12em', textTransform: 'uppercase', color: '#9aa0aa' };
+  const miniBtn = { border: `1px solid ${NEON}8c`, color: NEON, background: 'transparent', borderRadius: '7px', padding: '5px 7px', fontSize: '10.5px', fontWeight: '700', cursor: 'pointer' };
+  const inputs = new Map();
+
+  const field = (key, label, placeholder, extra = {}) => {
+    const wrap = el('div', { marginBottom: '5px', ...(extra.wrap || {}) });
+    const lab = el('label', labelStyle, { textContent: label, htmlFor: `${id}-${key}` });
+    const input = el('input', inputStyle, { id: `${id}-${key}`, type: 'text', placeholder, autocomplete: 'off', maxLength: MAX_FIELD_LENGTH });
+    wrap.append(lab, input);
+    inputs.set(key, input);
+    return { wrap, input };
+  };
+
+  // website + auto-fill
+  const siteWrap = el('div', { marginBottom: '4px' });
+  siteWrap.appendChild(el('label', labelStyle, { textContent: 'Your website', htmlFor: `${id}-site` }));
+  const siteRow = el('div', { display: 'flex', gap: '5px', marginTop: '2px' });
+  const siteInput = el('input', { ...inputStyle, marginTop: '0', minWidth: '0', flex: '1' }, { id: `${id}-site`, type: 'text', placeholder: 'acme.com', autocomplete: 'off', inputMode: 'url' });
+  const fillBtn = el('button', miniBtn, { type: 'button', textContent: 'Auto-fill' });
+  siteRow.append(siteInput, fillBtn);
+  siteWrap.appendChild(siteRow);
+  const status = el('div', { fontSize: '10px', marginBottom: '2px' });
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+
+  // Brand colour swatches (shown after a website lookup found more than one colour).
+  const swatchRow = el('div', { display: 'none', gap: '6px', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap' });
+  panel.append(header, siteWrap, status, swatchRow);
+  const moreWrap = el('div', { display: 'none' });
+  const moreBtn = el('button', { background: 'none', border: '0', color: NEON, cursor: 'pointer', fontSize: '10.5px', fontWeight: '700', padding: '2px 0 6px' }, { type: 'button', textContent: 'More details +' });
+  moreBtn.setAttribute('aria-expanded', 'false');
+  moreBtn.addEventListener('click', () => {
+    const show = moreWrap.style.display === 'none';
+    moreWrap.style.display = show ? 'block' : 'none';
+    moreBtn.setAttribute('aria-expanded', String(show));
+    moreBtn.textContent = show ? 'Fewer details −' : 'More details +';
+  });
+  FIELDS.forEach((f, i) => (i === 0 ? panel : moreWrap).appendChild(field(f.key, f.label, f.placeholder).wrap));
+  panel.append(moreBtn, moreWrap);
+
+  const footer = el('div', { display: 'flex', gap: '10px', paddingTop: '2px' });
+  const sampleBtn = el('button', { background: 'none', border: '0', color: '#9aa0aa', textDecoration: 'underline', cursor: 'pointer', fontSize: '10px', padding: '0' }, { type: 'button', textContent: 'Use sample data' });
+  const clearBtn = el('button', { background: 'none', border: '0', color: '#9aa0aa', textDecoration: 'underline', cursor: 'pointer', fontSize: '10px', padding: '0' }, { type: 'button', textContent: 'Clear' });
+  footer.append(sampleBtn, clearBtn);
+  panel.appendChild(footer);
+
+  // Approve and keep (light version of the full modal's "Preview and approve" step).
+  const approveRow = el('div', { display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '8px', flexWrap: 'wrap' });
+  const approveBtn = el('button', miniBtn, { type: 'button', textContent: 'Approve and keep' });
+  const approveNote = el('span', { fontSize: '10px', color: '#9aa0aa' });
+  approveNote.setAttribute('role', 'status');
+  const fullBtn = el('button', { ...miniBtn, marginTop: '6px', width: '100%' }, { type: 'button', textContent: 'Preview and approve →' });
+  fullBtn.setAttribute('aria-label', 'Open the full Preview and approve step for this video');
+  fullBtn.style.display = onPreviewApprove ? 'block' : 'none';
+  // Practice: the REAL personalization engine on this clip (not the quick text overlay), shown over the video.
+  const practiceBtn = el('button', { ...miniBtn, marginTop: '6px', width: '100%' }, { type: 'button', textContent: 'See the real video' });
+  practiceBtn.setAttribute('aria-label', 'Render your details onto this demo with the real personalization engine');
+  practiceBtn.style.display = onPractice ? 'block' : 'none';
+  approveRow.append(approveBtn, approveNote, practiceBtn, fullBtn);
+  panel.appendChild(approveRow);
+
+  root.append(tab, panel);
+
+  // Before / After / Split bar: floats on the video while the panel is closed, so the
+  // visitor can compare the original clip with their personalized one.
+  const bar = el('div', {
+    position: 'absolute', top: '8px', left: '50%', transform: 'translateX(-50%)', zIndex: '30', display: 'none',
+    background: 'rgba(0,0,0,.6)', backdropFilter: 'blur(6px)', border: `1px solid ${NEON}73`, borderRadius: '999px', padding: '2px', gap: '2px',
+  });
+  bar.setAttribute('data-pz-viewbar', '');
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', 'Compare original and personalized');
+  const viewBtns = new Map();
+  for (const [key, label] of [['before', 'Before'], ['after', 'After'], ['split', 'Split']]) {
+    const b = el('button', { border: '0', background: 'transparent', color: '#fff', font: '700 10px/1 system-ui', padding: '5px 8px', borderRadius: '999px', cursor: 'pointer' }, { type: 'button', textContent: label });
+    b.addEventListener('click', () => store.setView(key));
+    viewBtns.set(key, b);
+    bar.appendChild(b);
+  }
+  function syncBar() {
+    const { enabled, view } = store.get();
+    bar.style.display = enabled && !open && !store.get().demoing ? 'flex' : 'none';
+    for (const [key, b] of viewBtns) {
+      b.setAttribute('aria-pressed', String(key === view));
+      b.style.background = key === view ? NEON : 'transparent';
+      b.style.color = key === view ? '#0b0b0b' : '#fff';
+    }
+  }
+  function syncApprove() {
+    const s = store.get();
+    const stale = isApprovalStale(s);
+    approveBtn.disabled = s.approved && !stale;
+    approveBtn.textContent = s.approved && !stale ? 'Approved ✓' : stale ? 'Approve again' : 'Approve and keep';
+    approveNote.textContent = stale ? 'Changed since you approved.' : '';
+  }
+
+  // ---- layout ---------------------------------------------------------------
+  function layout() {
+    sheet = frame.clientWidth > 0 && frame.clientWidth < SHEET_BELOW;
+    // Collapsed: a slim tab on the left edge. Expanded: the panel is the same size as the video frame.
+    if (open) {
+      Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: '0', height: '', flexDirection: 'row', alignItems: 'stretch' });
+      Object.assign(panel.style, { width: '100%', height: '100%', maxHeight: '', borderTop: '0', borderRight: '0' });
+      // The card draws its category badge and duration pill above the frame: leave that strip clear.
+      const pad = sheet ? '40px 10px 8px' : '42px 18px 14px';
+      panel.style.padding = pad;
+      Object.assign(panel.style, { maxWidth: '', });
+      for (const child of panel.children) child.style.maxWidth = sheet ? '' : `${PANEL_W + 120}px`;
+      for (const child of panel.children) { child.style.marginLeft = 'auto'; child.style.marginRight = 'auto'; child.style.width = '100%'; }
+    } else {
+      Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', height: '', flexDirection: 'row', alignItems: 'stretch' });
+      Object.assign(tab.style, { width: `${TAB_W}px`, height: '100%', writingMode: 'vertical-rl', padding: '0', borderRadius: '0', borderTop: '0' });
+    }
+  }
+
+  function setOpen(next, { focus = true } = {}) {
+    open = next;
+    layout();
+    panel.style.display = open ? 'block' : 'none';
+    tab.style.display = open ? 'none' : 'flex';
+    tab.setAttribute('aria-expanded', String(open));
+    syncBar();
+    if (open) {
+      store.stopDemo?.();
+      store.enable();
+      if (focus) (inputs.get('firstName') || siteInput).focus();
+    } else if (focus) {
+      tab.focus();
+    }
+  }
+
+  // ---- state sync (never overwrite the field being typed in) ---------------
+  function sync() {
+    const { inputs: values, website } = store.get();
+    for (const [key, input] of inputs) {
+      if (document.activeElement !== input && input.value !== (values[key] ?? '')) input.value = values[key] ?? '';
+    }
+    if (document.activeElement !== siteInput && siteInput.value !== website) siteInput.value = website;
+  }
+  function renderSwatches() {
+    const { brand } = store.get();
+    const palette = brand?.palette || [];
+    swatchRow.replaceChildren();
+    swatchRow.style.display = palette.length > 1 ? 'flex' : 'none';
+    if (palette.length < 2) return;
+    swatchRow.appendChild(el('span', { fontSize: '9px', letterSpacing: '.12em', textTransform: 'uppercase', color: '#9aa0aa' }, { textContent: 'Brand colour' }));
+    for (const hex of palette) {
+      const b = el('button', { width: '18px', height: '18px', borderRadius: '50%', background: hex, cursor: 'pointer', padding: '0', border: hex === brand.accent ? '2px solid #fff' : '1px solid rgba(255,255,255,.3)' }, { type: 'button' });
+      b.setAttribute('aria-label', `Use brand colour ${hex}`);
+      b.setAttribute('aria-pressed', String(hex === brand.accent));
+      b.addEventListener('click', () => store.setAccent(hex));
+      swatchRow.appendChild(b);
+    }
+  }
+  const unsubscribe = store.subscribe(() => { sync(); renderSwatches(); syncBar(); syncApprove(); });
+  sync();
+  renderSwatches();
+  syncBar();
+  syncApprove();
+
+  // ---- events ---------------------------------------------------------------
+  tab.addEventListener('click', () => setOpen(true));
+  tab.addEventListener('pointerenter', () => store.startDemo?.());
+  tab.addEventListener('focus', () => store.startDemo?.());
+  closeBtn.addEventListener('click', () => setOpen(false));
+  for (const [key, input] of inputs) input.addEventListener('input', () => store.setInput(key, input.value));
+  siteInput.addEventListener('input', () => store.setWebsite(siteInput.value));
+  siteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fillBtn.click(); } });
+  sampleBtn.addEventListener('click', () => store.useSample());
+  clearBtn.addEventListener('click', () => store.clear());
+  approveBtn.addEventListener('click', () => store.approve());
+  practiceBtn.addEventListener('click', () => { setOpen(false); Promise.resolve(onPractice?.(frame, store)).catch(() => { status.style.color = '#ff9a9a'; status.textContent = 'Could not start the real preview. Try again.'; }); });
+  fullBtn.addEventListener('click', () => { Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).catch(() => { status.style.color = '#ff9a9a'; status.textContent = 'Could not open the full preview. Try again.'; }); });
+
+  fillBtn.addEventListener('click', async () => {
+    const website = siteInput.value;
+    status.style.color = '#ff9a9a';
+    if (!normalizeWebsiteUrl(website)) { status.textContent = 'Enter a website like acme.com'; return; }
+    abort?.abort();
+    abort = new AbortController();
+    fillBtn.disabled = true;
+    status.style.color = '#9aa0aa';
+    status.textContent = 'Looking…';
+    try {
+      store.applyBrand(await fetchBrandFromUrl(website, { signal: abort.signal }));
+      status.style.color = NEON;
+      status.textContent = 'Pulled your brand';
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      status.style.color = '#ff9a9a';
+      status.textContent = err?.message || 'Lookup failed';
+    } finally {
+      fillBtn.disabled = false;
+    }
+  });
+
+  // The card is clickable (and `role=button`) in some places: nothing that
+  // happens in the sidebar may reach it, or typing a space would open the demo.
+  [root, bar].forEach((node) => ['click', 'dblclick', 'pointerdown', 'mousedown', 'touchstart', 'keydown', 'keyup', 'keypress', 'focusin'].forEach((type) => {
+    node.addEventListener(type, (e) => {
+      if (type === 'keydown' && e.key === 'Escape' && open) setOpen(false);
+      e.stopPropagation();
+    });
+  }));
+
+  let resizeObs = null;
+  if (typeof window.ResizeObserver === 'function') {
+    resizeObs = new window.ResizeObserver(() => layout());
+    resizeObs.observe(frame);
+  }
+
+  if (getComputedStyle(frame).position === 'static') frame.style.position = 'relative';
+  layout();
+  frame.appendChild(root);
+  frame.appendChild(bar);
+
+  return {
+    el: root,
+    open: () => setOpen(true),
+    close: () => setOpen(false),
+    isOpen: () => open,
+    destroy() {
+      abort?.abort();
+      unsubscribe();
+      resizeObs?.disconnect();
+      root.remove();
+      bar.remove();
+    },
+  };
+}

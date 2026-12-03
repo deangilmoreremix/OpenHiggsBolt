@@ -1,0 +1,105 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { createPersonalizeStore } from '../personalizeStore.js';
+import { startPersonalizeRails, stopPersonalizeRails } from '../personalizeRails.js';
+import { defaultDraft } from '../personalizeDraft.js';
+import { resolveRecipe, SAMPLE_INPUTS } from '../recipes.js';
+import { isComparisonDemo } from '../eligibility.ts';
+
+const CARD = (frameAttrs = 'data-pz-frame data-pz-slug="x"') => `
+  <article><div ${frameAttrs} style="width:380px;height:214px;position:relative"><video></video></div>
+  <div class="actions"><button>View prompt</button><button>Personalize This Demo</button></div></article>`;
+const tick = (ms = 200) => vi.advanceTimersByTimeAsync(ms);
+let store;
+
+beforeEach(() => {
+  document.body.setAttribute('data-pz-scope', 'landing');
+  vi.useFakeTimers();
+  globalThis.IntersectionObserver = class { constructor(cb) { this.cb = cb; } observe(el) { this.cb([{ target: el, isIntersecting: true }]); } unobserve() {} disconnect() {} };
+  globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+  store = createPersonalizeStore({ load: defaultDraft, save: () => {} });
+});
+afterEach(() => { stopPersonalizeRails(); vi.useRealTimers(); document.body.innerHTML = ''; });
+
+describe('recipes', () => {
+  it('only the landing page gets rails: other pages never do', async () => {
+    document.body.removeAttribute('data-pz-scope');
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store, onPreviewApprove: vi.fn(), onPractice: vi.fn() });
+    await tick();
+    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(0);
+    document.body.setAttribute('data-pz-scope', 'landing');
+  });
+
+  it('resolves tokens and drops boxes with missing fields', () => {
+    const boxes = resolveRecipe(null, { ...SAMPLE_INPUTS, painPoint: '' });
+    expect(boxes.map((b) => b.text)).toEqual(['Hi Alex, this one is for you', 'ACME CO']);
+    expect(resolveRecipe(null, {})[0].text).toBe('Hi there, this one is for you');
+  });
+});
+
+describe('eligibility', () => {
+  it('skips comparison demos only', () => {
+    expect(isComparisonDemo({ slug: 'grok-vs-seedance-2-0-comparison-skateboarder' })).toBe(true);
+    expect(isComparisonDemo({ slug: 'luxury-perfume-commercial', title: 'Luxury perfume' })).toBe(false);
+  });
+});
+
+describe('sidebar on OpenHiggsBolt demo cards', () => {
+  it('adds a left-edge sidebar only to marked frames and leaves the buttons alone', () => {
+    document.body.innerHTML = CARD() + CARD('data-no-personalize');
+    const actions = document.querySelector('.actions').outerHTML;
+    startPersonalizeRails({ store });
+    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(1);
+    expect(document.querySelector('.actions').outerHTML).toBe(actions);
+    expect(document.querySelector('[data-pz-rail]').style.left).toBe('0px');
+  });
+
+  it('expands on click, shows overlays for typed details, and stops clicks reaching the card', async () => {
+    document.body.innerHTML = CARD();
+    const onCard = vi.fn();
+    document.querySelector('article').addEventListener('click', onCard);
+    startPersonalizeRails({ store });
+    document.querySelector('[data-pz-rail] button').click();
+    expect(onCard).not.toHaveBeenCalled();
+    const first = document.querySelector('[data-pz-rail] input[placeholder="Alex"]');
+    first.value = 'Dana'; first.dispatchEvent(new Event('input', { bubbles: true }));
+    await tick(300);
+    expect(document.querySelector('[data-pz-overlay]').textContent).toContain('Hi Dana');
+  });
+});
+
+describe('Before / After / Split and approve', () => {
+  it('hides, shows and clips the overlays, and flags a change after approving', async () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    store.setInput('firstName', 'Dana');
+    await tick(300);
+    const frame = document.querySelector('[data-pz-frame]');
+    const layer = () => frame.querySelector('[data-pz-overlay]');
+    expect(frame.querySelector('[data-pz-viewbar]').style.display).toBe('flex');
+    store.setView('before'); await tick(10);
+    expect(layer().style.visibility).toBe('hidden');
+    store.setView('split'); await tick(10);
+    expect(layer().style.clipPath).toBe('inset(0 0 0 50%)');
+    expect(frame.querySelector('[data-pz-divider] [role=slider]')).not.toBeNull();
+    store.approve();
+    store.setInput('company', 'Globex');
+    expect(store.get().approved).toBe(true);
+  });
+});
+
+describe('Preview and approve hand-off', () => {
+  it('calls the handler registered for the card slug with the typed details', async () => {
+    const { registerPreviewApprove, clientFromDetails } = await import('../handoff.js');
+    const fn = vi.fn().mockReturnValue(true);
+    registerPreviewApprove('x', fn);
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    store.setInput('firstName', 'Dana');
+    [...document.querySelectorAll('[data-pz-rail] button')].find((b) => b.textContent.startsWith('Preview and approve')).click();
+    await tick(10);
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(clientFromDetails(fn.mock.calls[0][0]).name).toBe('Dana');
+  });
+});

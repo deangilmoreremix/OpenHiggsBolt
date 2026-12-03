@@ -1,0 +1,34 @@
+'use client'
+import { useEffect } from 'react'
+import { isComparisonDemo } from './eligibility'
+import { usePersonalizeRails } from './usePersonalizeRails'
+import { clientFromDetails, registerPreviewApprove } from './handoff.js'
+
+type OpenPersonalize = (opts: {
+  source: unknown
+  trigger?: HTMLElement | null
+  access?: 'anonymous' | 'authenticated'
+  initialGuidedStep?: 1 | 2 | 3 | 4
+  initialClient?: Record<string, unknown>
+}) => void
+
+/**
+ * One call makes a demo's video frame personalizable: starts the sidebar controller, registers the
+ * "Preview and approve" hand-off (full modal on step 4), and returns the attributes to spread on the frame.
+ * Comparison / before-after demos get the opt-out attribute instead.
+ */
+export function usePersonalizableDemo(
+  demo: { slug: string; title?: string },
+  openPersonalize: OpenPersonalize,
+): Record<string, string> {
+  const personalizable = !isComparisonDemo(demo)
+  usePersonalizeRails(personalizable)
+  useEffect(() => {
+    if (!personalizable) return undefined
+    return registerPreviewApprove(demo.slug, (state: Parameters<typeof clientFromDetails>[0], trigger?: HTMLElement | null) => {
+      openPersonalize({ source: demo, trigger: trigger ?? null, access: 'anonymous', initialGuidedStep: 4, initialClient: clientFromDetails(state) as unknown as Record<string, unknown> })
+      return true
+    })
+  }, [personalizable, demo, openPersonalize])
+  return personalizable ? { 'data-pz-frame': '', 'data-pz-slug': demo.slug } : { 'data-no-personalize': '' }
+}

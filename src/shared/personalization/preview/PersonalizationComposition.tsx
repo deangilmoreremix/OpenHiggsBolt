@@ -17,6 +17,7 @@ import {
   useVideoConfig,
 } from 'remotion'
 import { Video, Audio } from '@remotion/media'
+import { trimBeforeFrames, videoPlaybackRate } from './videoTiming'
 import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
 import { darkenColor } from '../templates/designs/shared'
 import { entranceFor, exitFor, itemEntrance, usesWordEntrance, wordEntrance } from './motion'
@@ -404,6 +405,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           muted={false}
           volume={sourceGain}
           onError={handleMediaError}
+          // Trim and speed are plain settings, so the preview and the browser export play the same stretch of the source.
+          trimBefore={trimBeforeFrames(settings) || undefined}
+          playbackRate={videoPlaybackRate(settings)}
           objectFit="cover"
           style={{ width: '100%', height: '100%', filter: lookCss }}
         />

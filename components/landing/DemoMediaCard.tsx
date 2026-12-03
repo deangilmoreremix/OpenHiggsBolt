@@ -11,6 +11,7 @@ import { loadPersonalizationModal } from '@/shared/personalization/lazyModal';
 import type { VideoDemo } from '@/data/types';
 import { DemoTemplateActions } from '@/shared/demo-actions';
 import { VideoCreateTargetPicker } from './VideoCreateTargetPicker';
+import { usePersonalizableDemo } from '@/shared/personalization/rail/usePersonalizableDemo';
 import { isLogoClip } from '@/data/landingBranding';
 
 type DemoMediaCardProps = {
@@ -37,6 +38,8 @@ export default function DemoMediaCard({
   const { openPrompt } = useDemoPrompt();
   const { openPersonalize } = useDemoPersonalize();
   const [showCreatePicker, setShowCreatePicker] = useState(false)
+  // Left-edge personalize sidebar inside the video; comparison demos opt out.
+  const frameProps = usePersonalizableDemo(demo, openPersonalize)
   const createStyleTriggerRef = useRef<HTMLElement | null>(null)
   const handleCreatePickerClose = useCallback(() => {
     setShowCreatePicker(false)
@@ -64,7 +67,7 @@ export default function DemoMediaCard({
     >
       <div className="fx-card flex flex-1 flex-col" onPointerMove={trackSpotlight}>
       {/* Media */}
-      <div className="fx-card-media relative">
+      <div className="fx-card-media relative" {...frameProps}>
         <LazyVideo
           src={demo.videoSrc}
           poster={demo.posterSrc}

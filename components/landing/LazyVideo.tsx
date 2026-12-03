@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { useReducedMotion } from './useReducedMotion';
+import { usePersonalizeRails } from '@/shared/personalization/rail/usePersonalizeRails';
 
 /* ── Global playback limiter ────────────────────────────────────────────────
  * Caps how many demo videos play at once so a 30-clip gallery doesn't try to
@@ -53,6 +54,11 @@ export type LazyVideoProps = {
   /** With toggleOnClick: also make the video a focusable play/pause button (Enter or Space).
    *  Leave off when the video sits inside another clickable element. */
   keyboardToggle?: boolean;
+  /** Adds the Personalize sidebar. Default on for every demo video, off for decorative backgrounds.
+   *  Pass false for before/after comparisons. */
+  personalize?: boolean;
+  /** Demo slug for the sidebar's recipes and hand-off (defaults to the video file name). */
+  slug?: string;
   /** Play only this part of the file, in seconds: start there, play once, then hold the last frame.
    *  Changing it jumps to the new start and plays again. Without it the video loops as a whole. */
   range?: { start: number; end: number };
@@ -71,8 +77,12 @@ export default function LazyVideo({
   objectFit = 'cover',
   toggleOnClick = false,
   keyboardToggle = false,
+  personalize,
+  slug,
   range,
 }: LazyVideoProps) {
+  const personalizable = personalize ?? !decorative;
+  usePersonalizeRails(personalizable);
   const ref = useRef<HTMLVideoElement>(null);
   const activeRef = useRef(false);
   const [errored, setErrored] = useState(false);
@@ -257,6 +267,9 @@ export default function LazyVideo({
 
   return (
     <div
+      {...(personalizable
+        ? { 'data-pz-frame': '', 'data-pz-slug': slug ?? (src.split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, '') }
+        : { 'data-no-personalize': '' })}
       className={`relative overflow-hidden bg-black/40 ${className}`}
       onMouseEnter={hoverPlay ? () => setHovered(true) : undefined}
       onMouseLeave={hoverPlay ? () => setHovered(false) : undefined}
