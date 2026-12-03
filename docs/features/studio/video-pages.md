@@ -4,7 +4,7 @@ area: studio
 status: live
 added: 2026-11-25
 pr: deangilmoreremix/OpenHiggsBolt#251
-route: Top bar > Video Pages; any studio's result > Add to Video Page; Video Pages window > My pages
+route: any studio's result > Add to Video Page; Video Pages window > My pages
 code:
   - src/apps/video-pages/LandingPagePicker.tsx
   - src/apps/video-pages/LandingPagePickerModal.tsx
@@ -23,10 +23,10 @@ code:
 Turns a video or picture into a branded, editable landing page with a call to action, a lead form and analytics. Video Pages is two windows, not a studio: the page picker (choose a design, then the full page editor opens; pick or upload the video or picture if none was handed over) and "My pages" (open, edit, publish, share and see analytics for saved pages). Every design with a video offers viewer options: start and stop time, a start frame shown as the picture, a subtitles file (.vtt, loaded by fetch, so it must be on the app origin or Supabase storage; other hosts are blocked by the CSP `connect-src`), text on the video (fills `{{tokens}}`), and a button that appears at a chosen second.
 
 ## Where in the app
-Top bar: Video Pages opens the picker, whose header has a My pages button. Next to "Post to social" on each studio's finished pictures and videos (result cards, history and full-screen views) there is an "Add to Video Page" button (`VideoPageStep`). It opens the picker with that result attached. Results that exist only in the browser (Zack D's final cut, Motion Director and Motion Studio renders) are uploaded first; anything that cannot be attached shows a disabled button with the reason. The saved-assets library tiles also offer "Add to Video Page". The older "Landing page" button in a studio's upload area still attaches the uploaded source. The "Create landing page" link in the generation toast works for any image or video result, even when the URL has no file extension. An old `/studio/video-pages` link opens My pages over Image Studio.
+There is no Video Pages button in the Studio header any more. Next to "Post to social" on each studio's finished pictures and videos (result cards, history and full-screen views) there is an "Add to Video Page" button (`VideoPageStep`). It opens the Video Pages window with that result already attached: the user picks a design, the page editor opens with the video or picture on it, and from there they save it, publish it and copy the link, add personal links, and open My pages to edit it again, share it and see analytics. Results that exist only in the browser (Zack D's final cut, Motion Director and Motion Studio renders) are uploaded first; anything that cannot be attached shows a disabled button with the reason. The saved-assets library tiles also offer "Add to Video Page". The older "Landing page" button in a studio's upload area still attaches the uploaded source. The "Create landing page" link in the generation toast works for any image or video result, even when the URL has no file extension. An old `/studio/video-pages` link opens My pages over Image Studio.
 
 ## Depends on
 Supabase tables and RPCs behind `src/lib/landingPages/api.js` (pages, contacts, events), the library in `studio/src/lib/assetStore.js` for the media chooser, and the page editor (`@puckeditor/core`).
 
 ## How to test
-`npx vitest run src/apps/video-pages src/lib/landingPages`. By hand: top bar > Video Pages > pick a video > click a design > edit text > Save as my page; then Video Pages > My pages and open it.
+`npx vitest run src/apps/video-pages src/lib/landingPages`. By hand: make a result in Image Studio > Add to Video Page > click a design > edit text > Save as my page; then Open in Video Pages (My pages) and open it.

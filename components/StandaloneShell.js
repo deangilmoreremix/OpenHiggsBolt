@@ -967,17 +967,6 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
               </div>
             </div>
 
-            <button
-              type="button"
-              data-video-pages-button
-              onClick={() => window.dispatchEvent(new CustomEvent(OPEN_VIDEO_PAGES_EVENT, { detail: { my: false } }))}
-              title="Put a video or picture on a landing page: pick a design, edit it, personalize it"
-              className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#22d3ee]/60 bg-transparent text-[13px] font-bold text-[#22d3ee] hover:bg-[#22d3ee]/10 hover:border-[#22d3ee] transition-colors"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 8h18" /><path d="M10 12.5l4 2.5-4 2.5z" fill="currentColor" /></svg>
-              <span>Video Pages</span>
-            </button>
-
             <PreviewModeBadge />
 
             {!demoMode && (

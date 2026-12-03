@@ -18,6 +18,7 @@ export type Step =
   | { do: 'wait'; ms: number }
   | { do: 'shot'; name: string }
   | { do: 'goto'; path: string; pause?: number } // open another page of the app (like following a link)
+  | { do: 'openVideoPages'; pause?: number } // open the Video Pages window with no video, as an "Add to Video Page" button does with none attached
   | { do: 'dialogs' }; // accept window.confirm/alert for the rest of the run
 
 export type DemoStudio = {
