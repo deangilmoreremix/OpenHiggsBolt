@@ -256,6 +256,7 @@ export default function HeroSection() {
                 poster="/landing/before-after-personalize-poster.jpg"
                 label="A slider compares a generic viral coffee ad with the same ad personalized with a coffee shop's logo, colours, offer and location"
                 className="aspect-video w-full"
+                personalize={false}
               />
             </div>
             <figcaption className="mt-2 text-xs text-white/40">

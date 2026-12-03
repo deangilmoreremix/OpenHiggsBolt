@@ -41,6 +41,9 @@ import {
   type WebRenderCodecSupport,
 } from './finalOutput'
 
+// A company licence can be supplied via NEXT_PUBLIC_REMOTION_LICENSE_KEY; otherwise the free licence applies (same as motion-director).
+const REMOTION_LICENSE_KEY: string = process.env.NEXT_PUBLIC_REMOTION_LICENSE_KEY || 'free-license'
+
 /** Video codecs the export engine can ask the renderer for. */
 export type WebExportVideoCodec = 'h264' | 'vp9' | 'vp8'
 
@@ -125,6 +128,7 @@ type LoadedWebRenderer = {
     videoCodec: WebRendererVideoCodec
     audioCodec: WebRendererAudioCodec | null
     muted: boolean
+    licenseKey: string
     signal: AbortSignal
     onProgress: (progress: RendererProgress) => void
   }) => Promise<RendererResult>
@@ -433,6 +437,7 @@ export async function exportPersonalizedVideo(
       videoCodec: plan.profile.videoCodec,
       audioCodec: plan.audioCodec,
       muted: plan.muted,
+      licenseKey: REMOTION_LICENSE_KEY,
       signal: controller.signal,
       onProgress: (progress) => {
         onProgress?.(clampProgress(progress.progress))
