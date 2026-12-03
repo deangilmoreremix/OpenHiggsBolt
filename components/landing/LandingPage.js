@@ -8,6 +8,7 @@ import PersonalizedHeroHeading from './PersonalizedHeroHeading';
 import HeroSection from './HeroSection';
 import LandingNav from './LandingNav';
 import TrustStrip from './TrustStrip';
+import VslSection from './VslSection';
 import PersonalizedReelsGallery from './PersonalizedReelsGallery';
 import WorkflowStory from './WorkflowStory';
 import StudioFrame from './StudioFrame';
@@ -152,6 +153,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
 
       {/* ── Hero ── */}
       <HeroSection />
+
+      {/* ── Main video ── */}
+      <VslSection />
 
       {/* ── Social proof strip ── */}
       <TrustStrip />
