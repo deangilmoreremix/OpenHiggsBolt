@@ -7,7 +7,7 @@
 export const CYBER_WEEK = {
   /** Regular Pro lifetime price in dollars (matches the Pro plan in landingData). */
   regularPrice: 299,
-  lifetimePrice: 199,
+  lifetimePrice: 149,
   yearlyPrice: 99,
   /** What each upgrade sells for on its own, in dollars per year. */
   upgradeValue: 397,

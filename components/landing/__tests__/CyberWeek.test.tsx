@@ -25,7 +25,7 @@ describe('FeaturePriceList', () => {
     expect(el.textContent).toContain('SmartVidSDR');
     expect(el.textContent).toContain(`$${((core + 4) * 397).toLocaleString('en-US')}/yr`);
     expect(el.querySelector('s')).toBeTruthy();
-    expect(el.textContent).toContain('$199');
+    expect(el.textContent).toContain('$149');
     expect(el.textContent).toContain('$99');
     // every row carries a description, not only a name and a price
     rows.forEach((r) => expect((r.textContent ?? '').length).toBeGreaterThan(30));
@@ -39,7 +39,7 @@ describe('CyberWeekCta', () => {
     render(<CyberWeekCta />);
     const a = (await screen.findByTestId('cyber-week-cta')) as HTMLAnchorElement;
     expect(a.getAttribute('href')).toBe('#pricing');
-    expect(a.textContent).toContain('$199');
+    expect(a.textContent).toContain('$149');
   });
   it('renders nothing when the offer is off', async () => {
     const { CyberWeekCta } = await load({ active: false, yearly: false, seatsLeft: null, seatsTotal: null, claimed: 0, endsAt: null });
@@ -75,7 +75,7 @@ describe('Cyber Week banner and exit popup', () => {
     const { CyberWeekBanner } = await load(ACTIVE);
     render(<CyberWeekBanner />);
     const text = (await screen.findByTestId('cyber-week-banner')).textContent;
-    expect(text).toContain('$199');
+    expect(text).toContain('$149');
     expect(text).toContain('$99/year');
   });
 
@@ -96,7 +96,7 @@ describe('Cyber Week banner and exit popup', () => {
     const dialog = await screen.findByRole('dialog');
     await screen.findByText('Smart AI Warmup'); // the feature list loads on demand
     const text = dialog.textContent ?? '';
-    expect(text).toContain('$199');
+    expect(text).toContain('$149');
     expect(text).toContain('$99');
     expect(text).toContain('GO-Viral');
     expect(text).toContain('Video Outreach');
@@ -107,7 +107,7 @@ describe('Cyber Week banner and exit popup', () => {
     expect(text).toContain('37 people have already claimed');
     const rows = await screen.findAllByRole('listitem');
     expect(rows.filter((r) => r.textContent?.includes('$397/yr')).length).toBeGreaterThanOrEqual(32);
-    expect(screen.getByRole('button', { name: 'Get lifetime — $199' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Get lifetime — $149' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Start yearly — $99/yr' })).toBeTruthy();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
