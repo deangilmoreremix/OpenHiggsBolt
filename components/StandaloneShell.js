@@ -1046,7 +1046,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
 
       {/* Hover help for every studio control (cyan/purple scheme of this app). */}
       <StudioTooltips />
-      {/* "Ask SmartVideo" help assistant — one launcher for every studio. Hides itself when the agent is not configured. */}
+      {/* "Ask GO AI" help assistant — one launcher for every studio. Hides itself when the agent is not configured. */}
       <HelpAgent studioId={activeTab} studioLabel={TABS.find((t) => t.id === activeTab)?.label ?? null} onRequestApiKey={() => (apiKey ? setShowSettings(true) : setShowApiKeyPopup(true))} />
 
       {/* Global generation activity and notification stack */}
