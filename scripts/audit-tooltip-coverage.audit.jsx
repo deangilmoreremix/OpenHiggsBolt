@@ -59,7 +59,7 @@ const pkg = (file) => () => import(/* @vite-ignore */ `studio/src/components/${f
 const app = (file) => () => import(/* @vite-ignore */ `../src/apps/${file}`);
 const STUDIOS = [
   ['ImageStudio', pkg('ImageStudio')], ['VideoStudio', pkg('VideoStudio')], ['EditStudio', pkg('edit/EditStudio')],
-  ['ClippingStudio', pkg('ClippingStudio')], ['VibeMotionStudio', pkg('VibeMotionStudio')], ['MotionControlStudio', pkg('MotionControlStudio')],
+  ['ClippingStudio', pkg('ClippingStudio')], ['MotionControlStudio', pkg('MotionControlStudio')],
   ['LipSyncStudio', pkg('LipSyncStudio')], ['CinemaStudio', pkg('CinemaStudio')], ['AudioStudio', pkg('AudioStudio')],
   ['MarketingStudio', pkg('MarketingStudio')], ['RecastStudio', pkg('RecastStudio')], ['LayersStudio', pkg('LayersStudio')],
   ['AiInfluencerStudio', pkg('AiInfluencerStudio')], ['WorkflowStudio', pkg('WorkflowStudio')], ['AgentStudio', pkg('AgentStudio')],

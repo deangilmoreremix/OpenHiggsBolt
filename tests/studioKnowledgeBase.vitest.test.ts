@@ -68,7 +68,7 @@ describe('studioKnowledgeBase source-of-truth', () => {
 
   it('all TABS ids are present in the knowledge base', () => {
     const tabIds = [
-      'image', 'video', 'audio', 'clipping', 'vibe-motion', 'lipsync',
+      'image', 'video', 'audio', 'clipping', 'lipsync',
       'cinema', 'storyboard', 'marketing', 'recast', 'layers', 'workflows',
       'agents', 'design-agent', 'vfx-studio', 'thumbnail-studio',
       'ai-influencer', 'social-publishing', 'go-ai-viral', 'motion-director'

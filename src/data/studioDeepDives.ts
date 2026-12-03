@@ -35,7 +35,6 @@ const DRAFTS: readonly Draft[] = [
   { id: 'audio', index: 3, name: 'Audio Studio', family: 'Create media', href: '/studio/audio', tagline: 'Music, remix, extend, mashup, sound effects and speech' },
   { id: 'cinema', index: 8, name: 'Cinema Studio', family: 'Create media', href: '/studio/cinema', tagline: 'Pick the camera, lens, focal length and aperture, then shoot' },
   { id: 'marketing', index: 9, name: 'Marketing Studio', family: 'Create media', href: '/studio/marketing', tagline: 'A product photo and a script become a video ad with an AI presenter' },
-  { id: 'vibe-motion', index: 5, name: 'Vibe Motion', family: 'Create media', href: '/studio/vibe-motion', tagline: 'Describe an animated graphic in words, then edit and remix it' },
   { id: 'zackd', index: 16, name: 'Zack D Studio', family: 'Create media', href: '/studio/zackd', tagline: 'One curiosity question becomes a vertical animated explainer' },
   { id: 'thumbnail-studio', index: 17, name: 'Thumbnail Studio', family: 'Create media', href: '/studio/thumbnail-studio', tagline: 'Templates, styles and sizes built for click-through' },
   { id: 'lipsync', index: 7, name: 'Lip Sync', family: 'Characters and performance', href: '/studio/lipsync', tagline: 'Make a portrait or a video speak any audio' },

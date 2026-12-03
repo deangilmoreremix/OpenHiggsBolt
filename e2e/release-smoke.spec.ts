@@ -439,7 +439,7 @@ test.describe('studio workflows (MuAPI MOCKED)', () => {
     const errors = trackPageErrors(page);
     await openVideoStudio(page);
     const tabs = [
-      'Image Studio', 'Audio Studio', 'AI Clipping', 'Vibe Motion', 'Motion Control', 'Lip Sync',
+      'Image Studio', 'Audio Studio', 'AI Clipping', 'Motion Control', 'Lip Sync',
       'Cinema Studio', 'Storyboard', 'Marketing Studio', 'Layers Studio', 'Workflows', 'Agents',
       'AI Influencer Studio', 'Video Studio',
     ];
