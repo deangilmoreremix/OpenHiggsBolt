@@ -48,18 +48,41 @@ const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : () 
 function useHeroVideoReady() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    let idleId = 0;
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const idle = window.requestIdleCallback ?? ((cb) => window.setTimeout(cb, 200));
     const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
-    const go = () => {
-      idleId = idle(() => setReady(true), { timeout: 1500 });
+    let idleId = 0;
+    let done = false;
+    // The preference is checked again when the idle callback fires, so turning on
+    // reduced motion while it is queued never adds the sources (autoPlay would start them).
+    const onIdle = () => {
+      idleId = 0;
+      if (mq?.matches) return;
+      done = true;
+      setReady(true);
     };
-    if (document.readyState === 'complete') go();
-    else window.addEventListener('load', go, { once: true });
+    const go = () => {
+      if (!idleId && !done) idleId = idle(onIdle, { timeout: 1500 });
+    };
+    const start = () => {
+      if (done || mq?.matches) return;
+      if (document.readyState === 'complete') go();
+      else window.addEventListener('load', go, { once: true });
+    };
+    // Turning reduced motion off later starts the loop (still after load and idle).
+    const onPreference = () => {
+      if (!mq.matches) start();
+      else if (idleId) {
+        cancelIdle(idleId);
+        idleId = 0;
+      }
+    };
+    start();
+    mq?.addEventListener?.('change', onPreference);
     return () => {
       window.removeEventListener('load', go);
-      cancelIdle(idleId);
+      if (idleId) cancelIdle(idleId);
+      mq?.removeEventListener?.('change', onPreference);
     };
   }, []);
   return ready;
@@ -76,6 +99,7 @@ export default function HeroSection() {
   useEffect(() => {
     const video = heroVideoRef.current;
     if (!heroVideoReady || !video) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     video.load();
     video.play?.()?.catch?.(() => {});
   }, [heroVideoReady]);

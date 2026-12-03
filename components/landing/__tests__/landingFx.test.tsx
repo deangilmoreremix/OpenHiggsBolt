@@ -292,6 +292,12 @@ describe('hero headline paints at once', () => {
     const css = readFileSync(join(process.cwd(), 'app/globals.css'), 'utf8');
     const rules = css.match(/[^{}]*\.hero-pending[^{}]*\{/g) ?? [];
     expect(rules.length).toBeGreaterThan(0);
-    for (const selector of rules) expect(selector).not.toMatch(/\.hero-pending\s+h1\b/);
+    const selectors = rules.flatMap((r) => r.replace('{', '').split(',')).map((x) => x.trim());
+    for (const selector of selectors) {
+      // Neither the h1 itself nor the whole section (an ancestor of the h1) may be hidden.
+      expect(selector).not.toMatch(/\.hero-pending\s+h1\b/);
+      expect(selector).not.toMatch(/\.hero-pending$/);
+      expect(selector).not.toMatch(/\.hero-pending\s+\*$/);
+    }
   });
 });
