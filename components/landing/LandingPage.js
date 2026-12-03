@@ -6,6 +6,7 @@ import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
 import Reveal from './Reveal';
 import LandingNav from './LandingNav';
+import CyberWeekBanner from './CyberWeekBanner';
 import TrustStrip from './TrustStrip';
 import PersonalizedReelsGallery from './PersonalizedReelsGallery';
 import WorkflowStory from './WorkflowStory';
@@ -176,6 +177,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
     <main className="relative min-h-screen overflow-x-clip bg-black text-white">
       <div className="landing-noise" aria-hidden="true" />
       <div className="absolute inset-0 -z-10" style={{background:'radial-gradient(circle at top,rgba(34,211,238,0.12),transparent 28%),radial-gradient(circle at 80% 10%,rgba(168,85,247,0.10),transparent 30%),#050505'}} />
+
+      {/* ── Cyber Week banner ── */}
+      <CyberWeekBanner />
 
       {/* ── Nav ── */}
       <LandingNav AuthControls={AuthControls} />
