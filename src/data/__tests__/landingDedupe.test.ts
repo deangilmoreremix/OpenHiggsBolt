@@ -15,11 +15,12 @@ describe('dedupeAcrossSections', () => {
     expect(a.map((c) => c.videoSrc)).toEqual(['y']);
   });
 
-  it('treats visually identical copies as one clip', () => {
+  it('treats visually identical copies (different files) as one clip', () => {
     const local = '/media/seedance-1/videos/perfume-mg-animation-style.mp4';
-    const copy = clipKey(clip(local));
-    const [a, b] = dedupeAcrossSections([[clip(local)], [clip(local), clip('other')]]);
-    expect(copy).toBeTruthy();
+    const cdnCopy =
+      'https://cdn.seedance2prompt.com/outputs/imported/seedance-v2/creative-ad-generation-prompt-for-luxury-perfume-products.mp4';
+    expect(clipKey(clip(cdnCopy))).toBe(local);
+    const [a, b] = dedupeAcrossSections([[clip(local)], [clip(cdnCopy), clip('other')]]);
     expect(a).toHaveLength(1);
     expect(b.map((c) => c.videoSrc)).toEqual(['other']);
   });
