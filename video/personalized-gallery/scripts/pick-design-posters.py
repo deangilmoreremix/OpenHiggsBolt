@@ -14,6 +14,8 @@ from PIL import Image
 OUT = Path('../../public/landing/design-looks')
 SRC_DIR = Path('out/designs')
 SOURCE = Path('public/sources/s03.mp4')
+# Fades and letterbox wipes differ most from the bare clip when nearly black; use the moment where the sample brand is readable instead.
+POSTER_AT = {'rve-fade-through-black': 1.5, 'rve-letterbox-reveal': 2.5}
 
 def run(cmd):
     return subprocess.run(cmd, capture_output=True, check=True).stdout
@@ -36,7 +38,7 @@ for mp4 in sorted(SRC_DIR.glob('*.mp4')):
     d = duration(mp4)
     times = [round(0.3 + 0.2 * i, 1) for i in range(int((d - 0.6) / 0.2))]
     best, best_t, best_img = -1.0, None, None
-    for t in times:
+    for t in (times if mp4.stem not in POSTER_AT else [POSTER_AT[mp4.stem]]):
         img = frame(mp4, t)
         score = float(np.abs(np.asarray(img, dtype=np.int16) - base(t)).mean())
         if score > best: best, best_t, best_img = score, t, img

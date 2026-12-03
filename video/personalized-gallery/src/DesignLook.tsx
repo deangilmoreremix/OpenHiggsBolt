@@ -32,6 +32,12 @@ const SAMPLE = {
   website: 'hanriver.example',
 };
 
+/** A few scenes truncate the full sample text ("Han River Kit..."), so they get a shorter sample line rather than a cut-off card. */
+const SAMPLE_OVERRIDE: Record<string, Partial<typeof SAMPLE>> = {
+  'brito-promo': { businessName: 'Han River' },
+  'shatter-reveal': { headline: 'Seoul street food' },
+};
+
 export const designLooks = (): { id: string; group: DesignGroup; name: string; description: string }[] =>
   DESIGN_GROUPS.flatMap(({ id: category, group }) =>
     listRemotionDesignTemplates()
@@ -41,7 +47,8 @@ export const designLooks = (): { id: string; group: DesignGroup; name: string; d
 
 export const designLookInput = (id: string, group: DesignGroup): PreviewInputProps => {
   const logoUrl = staticFile('biz/logos/han-river-kitchen.png');
-  const ctx = { ...SAMPLE, logoUrl, productUrl: img('chef-flames'), serviceUrl: img('burger') };
+  const sample = { ...SAMPLE, ...SAMPLE_OVERRIDE[id] };
+  const ctx = { ...sample, logoUrl, productUrl: img('chef-flames'), serviceUrl: img('burger') };
   let settings = createDefaultPreviewSettings({
     layers: [],
     brandColors: { ...BRAND, backgroundDim: 0.18 },
@@ -63,7 +70,7 @@ export const designLookInput = (id: string, group: DesignGroup): PreviewInputPro
     posterUrl: null,
     isImageSource: false,
     settings,
-    brand: { ...SAMPLE, logoUrl, productUrl: ctx.productUrl, serviceUrl: ctx.serviceUrl },
+    brand: { ...sample, logoUrl, productUrl: ctx.productUrl, serviceUrl: ctx.serviceUrl },
     audioUrl: null,
   };
 };
