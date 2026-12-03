@@ -245,3 +245,16 @@ export const STUDIO_TOUR = {
   studios: tourData.studios,
   chapters: tourData.chapters as readonly { title: string; count: number; startSec: number }[],
 } as const;
+
+/**
+ * Studio ids the shell and the assistant use -> demo id, where they differ from the demo's own id. (Studios not
+ * listed use the same id.) Studios with no short demo, such as Video Outreach, simply return undefined.
+ */
+const STUDIO_TO_DEMO: Readonly<Record<string, string>> = {};
+
+/** The short demo for the studio the visitor is on (by shell/assistant id), or undefined when it has none. */
+export const demoForStudio = (studioId: string | null | undefined): StudioDemo | undefined => {
+  if (!studioId) return undefined;
+  const id = STUDIO_TO_DEMO[studioId] ?? studioId;
+  return STUDIO_DEMOS.find((d) => d.id === id);
+};

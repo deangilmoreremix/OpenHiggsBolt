@@ -15,7 +15,7 @@ code:
 ---
 
 ## What it does
-The help assistant (previously "Ask SmartVideo") is now named **Ask GO AI**. Whenever the visitor is on a studio, the top of the panel shows that studio's deep dive video ("Watch how to use Image Studio · 2:58") with a link to all how-to videos on `/how-to-create`. The video loads only when played. Off a studio (the Academy) no video is shown. The Q&A itself is unchanged: it runs on the customer's own OpenAI key and answers from the studio guides and courses.
+The help assistant (previously "Ask SmartVideo") is now named **Ask GO AI**. Whenever the visitor is on a studio, the top of the panel shows that studio's deep dive video ("Watch how to use Image Studio · 2:58") plus, when the studio has one, a "Quick demo" switch for its under-a-minute demo (`demoForStudio` in `src/data/studioDemos.ts`). Each studio shows only its own videos. It also links to all how-to videos on `/how-to-create`. The video loads only when played. Off a studio (the Academy) no video is shown. The Q&A itself is unchanged: it runs on the customer's own OpenAI key and answers from the studio guides and courses.
 
 ## Where in the app
 Studio shell (`StandaloneShell`, with the active tab id), Brand Studio and Photo Studio (own layout), Academy pages. The studio id maps to a deep dive with `deepDiveForStudio` (`media-hub` → `media`, `video-outreach` → `outreach`, and so on).
