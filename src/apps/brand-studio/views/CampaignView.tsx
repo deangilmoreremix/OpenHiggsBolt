@@ -2,6 +2,10 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useBrandNav } from '../nav';
+import { useBrandCtx } from '../brandContext';
+import { PromptComposer, PromptFooter, PromptControls, PromptAction } from '../components/prompt';
+import Canvas from '../components/Canvas';
+import ModeBar from '../components/ModeBar';
 import { Loader2, Check, Pencil } from 'lucide-react';
 import { panels, buttons, semantic, optionStyle } from '@/shared/styles/designTokens';
 import { STUDIO_PLATFORMS, isRecommendedPlatform } from '@/src/lib/brandStudio/platforms';
@@ -11,6 +15,7 @@ import { studio, store, loadBrand, normalizeConcept, useHasMuapiKey } from '@/sr
 export default function CampaignView() {
   const nav = useBrandNav();
   const params = { id: nav.route.id };
+  const { gen, setActiveBrandId } = useBrandCtx();
   const hasKey = useHasMuapiKey();
   const [campaign, setCampaign] = useState<any>(null);
   const [brand, setBrand] = useState<any>(null);
@@ -30,6 +35,7 @@ export default function CampaignView() {
     store.get('campaign', String(params.id))
       .then(async (found) => {
         setCampaign(found);
+        if (found.brand_id) setActiveBrandId(found.brand_id);
         if (found.brand_id) setBrand(await loadBrand(found.brand_id).catch(() => null));
       })
       .catch((err) => setError(err.message));
@@ -50,6 +56,7 @@ export default function CampaignView() {
     if (!selectedPlatforms.size || !brand) return;
     setGenerating(true);
     setError(null);
+    gen.start();
     const queue = Array.from(selectedPlatforms);
     let cursor = 0;
     async function worker() {
@@ -62,28 +69,35 @@ export default function CampaignView() {
             brand_id: campaign.brand_id, campaign_id: campaign.id, platform: a.platform, concept_index: selectedConcept,
             headline: a.headline, body: a.body, cta: a.cta, image_url: a.imageUrl,
           });
+          gen.complete({ url: a.imageUrl });
           setProgress((p) => ({ ...p, [platform]: 'Done' }));
         } catch (err: any) {
+          gen.error(err.message);
           setProgress((p) => ({ ...p, [platform]: 'Failed: ' + err.message }));
         }
       }
     }
     await Promise.all(Array.from({ length: Math.min(2, queue.length) }, () => worker()));
+    gen.end();
     setGenerating(false);
     loadAssets();
   };
 
   if (!campaign) {
     return (
-      <div className="flex items-center justify-center py-24" style={{ color: error ? semantic.error : semantic.textSecondary }}>
-        {error ? error : <Loader2 size={24} className="animate-spin" />}
-      </div>
+      <Canvas composer={false}>
+        <div className="flex items-center justify-center py-24" style={{ color: error ? semantic.error : semantic.textSecondary }}>
+          {error ? error : <Loader2 size={24} className="animate-spin" />}
+        </div>
+      </Canvas>
     );
   }
 
 
   return (
-    <div className="p-6">
+    <>
+    <Canvas>
+    <div className="p-4 sm:p-6">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8">
           <p className="text-xs uppercase tracking-wider mb-1" style={{ color: semantic.textMuted }}>Campaign</p>
@@ -135,15 +149,6 @@ export default function CampaignView() {
             ))}
           </div>
           {!hasKey && <p className="mt-3 text-sm" style={{ color: semantic.error }}>Add your MuAPI key in Settings to generate assets.</p>}
-          <button
-            onClick={generateAssets}
-            disabled={generating || selectedPlatforms.size === 0 || !hasKey || !brand}
-            className="mt-4 px-6 py-2.5 rounded-lg font-semibold flex items-center gap-2 disabled:opacity-50"
-            style={buttons.primary}
-          >
-            {generating && <Loader2 size={18} className="animate-spin" />}
-            Generate {selectedPlatforms.size} asset{selectedPlatforms.size === 1 ? '' : 's'}
-          </button>
           {(generating || Object.keys(progress).length > 0) && (
             <div className="mt-4 space-y-1.5">
               {Array.from(selectedPlatforms).map((p) => (
@@ -180,5 +185,16 @@ export default function CampaignView() {
         )}
       </div>
     </div>
+    </Canvas>
+    <PromptComposer>
+      <PromptFooter className="!border-t-0 !pt-0">
+        <PromptControls><ModeBar /></PromptControls>
+        <PromptAction onClick={generateAssets} disabled={generating || selectedPlatforms.size === 0 || !hasKey || !brand}>
+          {generating && <Loader2 size={16} className="animate-spin" />}
+          Generate {selectedPlatforms.size} asset{selectedPlatforms.size === 1 ? '' : 's'}
+        </PromptAction>
+      </PromptFooter>
+    </PromptComposer>
+    </>
   );
 }

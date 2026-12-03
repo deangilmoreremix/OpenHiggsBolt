@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useBrandNav } from '../nav';
+import Canvas from '../components/Canvas';
 import { Save, Download, RefreshCw, Loader2, Eraser, Upload, Film, Check } from 'lucide-react';
 import { panels, buttons, semantic, optionStyle } from '@/shared/styles/designTokens';
 import { findPlatform } from '@/src/lib/brandStudio/platforms';
@@ -82,9 +83,11 @@ export default function AssetEditorView() {
 
   if (loading || !layout) {
     return (
-      <div className="flex items-center justify-center py-24" style={{ color: error ? semantic.error : semantic.textSecondary }}>
-        {error || <Loader2 size={24} className="animate-spin" />}
-      </div>
+      <Canvas composer={false}>
+        <div className="flex items-center justify-center py-24" style={{ color: error ? semantic.error : semantic.textSecondary }}>
+          {error || <Loader2 size={24} className="animate-spin" />}
+        </div>
+      </Canvas>
     );
   }
 
@@ -92,7 +95,8 @@ export default function AssetEditorView() {
   const block = layout[active];
 
   return (
-    <div className="p-6">
+    <Canvas composer={false}>
+    <div className="p-4 sm:p-6">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <button onClick={() => nav.back()} className="text-sm" style={{ color: semantic.textSecondary }}>← Back</button>
@@ -179,6 +183,7 @@ export default function AssetEditorView() {
         </div>
       </div>
     </div>
+    </Canvas>
   );
 }
 

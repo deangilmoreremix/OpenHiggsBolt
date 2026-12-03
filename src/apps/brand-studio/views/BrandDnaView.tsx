@@ -4,6 +4,10 @@ import { useState, useEffect } from 'react';
 import { Save, Loader2, Check, Plus, X, Camera, Sparkles } from 'lucide-react';
 import { panels, buttons, semantic } from '@/shared/styles/designTokens';
 import { useBrandNav } from '../nav';
+import { useBrandCtx } from '../brandContext';
+import { PromptComposer, PromptFooter, PromptControls, PromptAction } from '../components/prompt';
+import Canvas from '../components/Canvas';
+import ModeBar from '../components/ModeBar';
 import { store } from '@/src/lib/brandStudio/client';
 import { goalLabel } from '@/src/lib/brandStudio/goals';
 import PersonalizeVideoAction from '@/components/PersonalizeVideoAction';
@@ -29,8 +33,10 @@ type Brand = {
   screenshot_url: string;
 };
 
-export default function BrandDnaView({ onBrandSaved }: { onBrandSaved?: () => void }) {
+export default function BrandDnaView() {
   const nav = useBrandNav();
+  const { refreshBrands } = useBrandCtx();
+  const onBrandSaved = refreshBrands;
   const params = { id: nav.route.id };
   const [brand, setBrand] = useState<Brand | null>(null);
   const [loading, setLoading] = useState(true);
@@ -149,22 +155,28 @@ export default function BrandDnaView({ onBrandSaved }: { onBrandSaved?: () => vo
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24" style={{ color: semantic.textSecondary }}>
-        <Loader2 size={24} className="animate-spin" />
-      </div>
+      <Canvas composer={false}>
+        <div className="flex items-center justify-center py-24" style={{ color: semantic.textSecondary }}>
+          <Loader2 size={24} className="animate-spin" />
+        </div>
+      </Canvas>
     );
   }
 
   if (!brand) {
     return (
-      <div className="p-6" style={{ color: semantic.error }}>
-        {error || 'Brand not found'}
-      </div>
+      <Canvas composer={false}>
+        <div className="p-6" style={{ color: semantic.error }}>
+          {error || 'Brand not found'}
+        </div>
+      </Canvas>
     );
   }
 
   return (
-    <div className="p-6">
+    <>
+    <Canvas>
+    <div className="p-4 sm:p-6">
       <div className="mx-auto max-w-7xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -190,10 +202,6 @@ export default function BrandDnaView({ onBrandSaved }: { onBrandSaved?: () => vo
                 Personalize
               </PersonalizeVideoAction>
             )}
-            <button onClick={save} disabled={saving} className="rounded-lg px-4 py-2 font-semibold flex items-center gap-2 disabled:opacity-50" style={buttons.primary}>
-              {saving ? <Loader2 size={16} className="animate-spin" /> : saved ? <Check size={16} /> : <Save size={16} />}
-              {saved ? 'Saved' : 'Save'}
-            </button>
           </div>
         </div>
 
@@ -227,7 +235,7 @@ export default function BrandDnaView({ onBrandSaved }: { onBrandSaved?: () => vo
 
             <section className="rounded-xl p-6" style={panels.glass}>
               <h2 className="text-base font-semibold mb-4">Voice & Personality</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 xl:grid-cols-3 md:grid-cols-2 gap-6">
                 <ChipEditor label="Tone of Voice" values={form.tone_of_voice} onChange={(v) => update('tone_of_voice', v)} />
                 <ChipEditor label="Personality" values={form.brand_personality} onChange={(v) => update('brand_personality', v)} />
                 <ChipEditor label="Key Messages" values={form.key_messages} onChange={(v) => update('key_messages', v)} />
@@ -277,6 +285,17 @@ export default function BrandDnaView({ onBrandSaved }: { onBrandSaved?: () => vo
         )}
       </div>
     </div>
+    </Canvas>
+    <PromptComposer>
+      <PromptFooter className="!border-t-0 !pt-0">
+        <PromptControls><ModeBar /></PromptControls>
+        <PromptAction onClick={save} disabled={saving}>
+          {saving ? <Loader2 size={16} className="animate-spin" /> : saved ? <Check size={16} /> : <Save size={16} />}
+          {saved ? 'Saved' : 'Save Brand DNA'}
+        </PromptAction>
+      </PromptFooter>
+    </PromptComposer>
+    </>
   );
 }
 
@@ -309,7 +328,7 @@ function ChipEditor({ label, values, onChange }: { label: string; values: string
         ))}
       </div>
       <div className="flex gap-2">
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} placeholder="Add..." className="flex-1 rounded-lg px-3 py-1.5 text-sm outline-none" style={panels.card} />
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} placeholder="Add..." className="min-w-0 flex-1 rounded-lg px-3 py-1.5 text-sm outline-none" style={panels.card} />
         <button onClick={add} className="px-3 py-1.5 rounded-lg" style={buttons.ghost}><Plus size={16} /></button>
       </div>
     </div>
@@ -339,7 +358,7 @@ function ColorList({ label, values, onChange }: { label: string; values: string[
       </div>
       <div className="flex gap-2">
         <input type="color" value={draft} onChange={(e) => setDraft(e.target.value)} className="h-9 w-12 rounded cursor-pointer border-0 bg-transparent p-1" style={panels.card} />
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} className="flex-1 rounded-lg px-3 py-1.5 text-sm font-mono outline-none" style={panels.card} />
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} className="min-w-0 flex-1 rounded-lg px-3 py-1.5 text-sm font-mono outline-none" style={panels.card} />
         <button onClick={add} className="px-3 py-1.5 rounded-lg" style={buttons.ghost}><Plus size={16} /></button>
       </div>
     </div>

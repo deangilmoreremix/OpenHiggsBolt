@@ -2,130 +2,114 @@
 
 import { useState, useEffect } from 'react';
 import { Globe, Loader2, Check } from 'lucide-react';
-import { panels, buttons, semantic } from '@/shared/styles/designTokens';
+import { PromptComposer, PromptTextarea, PromptFooter, PromptControls, PromptAction } from '../components/prompt';
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider';
-import { studio, store, getMuapiKey } from '@/src/lib/brandStudio/client';
+import { studio, store, getMuapiKey, useHasMuapiKey } from '@/src/lib/brandStudio/client';
 import { useBrandNav } from '../nav';
+import { useBrandCtx } from '../brandContext';
+import BrandHero from '../components/BrandHero';
+import Canvas from '../components/Canvas';
+import ModeBar from '../components/ModeBar';
 
-const STEPS = [
-  'Fetching website...',
-  'Analyzing brand identity...',
-  'Saving brand DNA...',
-];
+const STEPS = ['Fetching website...', 'Analyzing brand identity...', 'Saving brand DNA...'];
 
-export default function NewBrandView({ onBrandCreated }: { onBrandCreated?: () => void }) {
+export default function NewBrandView() {
   const nav = useBrandNav();
+  const { refreshBrands, setActiveBrandId, gen } = useBrandCtx();
   const { requireEntitlement } = useSmartVideoAccess();
+  const hasKey = useHasMuapiKey();
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(-1);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!url.trim()) return;
+  const submit = () => {
+    const raw = url.trim();
+    if (!raw || loading) return;
+    const target = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
     requireEntitlement(
       ENTITLEMENTS.SMARTVIDEO_GO,
       async () => {
         setLoading(true);
         setError(null);
         setStep(0);
+        gen.start();
         try {
           // Open-Pomelli pipeline when the user has a MuAPI key; the original OpenAI analyzer otherwise.
           let data: any;
           if (getMuapiKey()) {
-            const site = await studio('scrape', { url }).catch(() => null);
-            const dna = await studio('analyze', { url, site });
+            const site = await studio('scrape', { url: target }).catch(() => null);
+            const dna = await studio('analyze', { url: target, site });
             data = await store.create('brand', dna);
           } else {
             const res = await fetch('/api/brands', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ url }),
+              body: JSON.stringify({ url: target }),
             });
             data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Failed to analyze brand');
           }
-          onBrandCreated?.();
+          gen.complete({ url: data?.screenshot_url || null });
+          refreshBrands();
+          setActiveBrandId(data.id);
           nav.go('brand', data.id);
         } catch (err: any) {
           setError(err.message);
+          gen.error(err.message);
         } finally {
+          gen.end();
           setLoading(false);
           setStep(-1);
         }
       },
-      () => {
-        setError('Payment required to analyze brands');
-      }
+      () => setError('Payment required to analyze brands')
     );
   };
 
   useEffect(() => {
     if (!loading) return;
-    const timers = [
-      setTimeout(() => setStep(0), 400),
-      setTimeout(() => setStep(1), 1800),
-      setTimeout(() => setStep(2), 3200),
-    ];
+    const timers = [setTimeout(() => setStep(0), 400), setTimeout(() => setStep(1), 1800), setTimeout(() => setStep(2), 3200)];
     return () => timers.forEach(clearTimeout);
   }, [loading]);
 
   return (
-    <div className="p-6">
-      <div className="mx-auto max-w-3xl">
-        <div className="mb-10 text-center">
-          <h1 className="mb-3 text-4xl font-bold">New Brand</h1>
-          <p className="text-lg" style={{ color: semantic.textSecondary }}>
-            Paste any website URL and Brand Studio extracts its Brand DNA, then generates on-brand campaigns,
-            platform creatives, and product photography — all in one workspace.
-          </p>
-        </div>
+    <>
+      <Canvas>
+        <BrandHero subtitle="Paste any website URL and Brand Studio extracts its Brand DNA, then generates on-brand campaigns, platform creatives and product photography." />
+      </Canvas>
 
-        <form onSubmit={handleSubmit}>
-          <div className="rounded-xl p-8" style={panels.glass}>
-            <div className="flex gap-3">
-              <input
-                type="url"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://your-brand.com"
-                className="flex-1 rounded-lg px-4 py-3 outline-none"
-                style={panels.card}
-                disabled={loading}
-              />
-              <button
-                type="submit"
-                disabled={loading || !url.trim()}
-                className="px-6 py-3 rounded-lg font-semibold flex items-center gap-2 disabled:opacity-50"
-                style={buttons.primary}
-              >
-                {loading ? <Loader2 size={18} className="animate-spin" /> : <Globe size={18} />}
-                Analyze
-              </button>
+      <PromptComposer>
+        <div className="flex flex-col gap-3">
+          {loading && (
+            <div className="space-y-1.5" role="status">
+              {STEPS.map((s, i) => (
+                <div key={s} className="flex items-center gap-2 text-xs text-white/60">
+                  {i < step ? <Check size={13} className="text-[#22d3ee]" /> : i === step ? <Loader2 size={13} className="animate-spin" /> : <span className="h-3 w-3 rounded-full border border-white/30" />}
+                  <span className={i <= step ? 'text-white' : 'text-white/30'}>{s}</span>
+                </div>
+              ))}
             </div>
-            {loading && (
-              <div className="mt-4 space-y-2">
-                {STEPS.map((s, i) => (
-                  <div key={s} className="flex items-center gap-2 text-sm" style={{ color: semantic.textSecondary }}>
-                    {i < step ? <Check size={14} style={{ color: semantic.success }} /> : i === step ? <Loader2 size={14} className="animate-spin" /> : <div className="w-3.5 h-3.5 rounded-full border border-current opacity-40" />}
-                    <span style={{ color: i <= step ? semantic.textPrimary : semantic.textMuted }}>{s}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-            {error && (
-              <div className="mt-4 p-3 rounded-lg text-sm" style={{ background: semantic.errorBg, border: `1px solid ${semantic.errorBorder}`, color: semantic.error }}>
-                {error}
-              </div>
-            )}
-          </div>
-        </form>
-
-        <p className="mt-6 text-center text-sm" style={{ color: semantic.textMuted }}>
-          Your existing brands are in the brand picker above. New brands you create appear there too.
-        </p>
-      </div>
-    </div>
+          )}
+          {error && <div role="alert" className="text-xs text-red-400">{error}</div>}
+          {!hasKey && <div className="text-xs text-white/40">Add your MuAPI key in Settings to use the full Brand Studio pipeline.</div>}
+          <PromptTextarea
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }}
+            placeholder="Paste your website URL, e.g. your-brand.com"
+            disabled={loading}
+            aria-label="Website URL"
+          />
+          <PromptFooter>
+            <PromptControls><ModeBar /></PromptControls>
+            <PromptAction onClick={submit} disabled={loading || !url.trim()}>
+              {loading ? <Loader2 size={16} className="animate-spin" /> : <Globe size={16} />}
+              Analyze
+            </PromptAction>
+          </PromptFooter>
+        </div>
+      </PromptComposer>
+    </>
   );
 }

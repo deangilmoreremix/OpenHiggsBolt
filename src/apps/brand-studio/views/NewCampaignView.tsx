@@ -1,27 +1,37 @@
 'use client';
 
 import { useState } from 'react';
-import { Sparkles, Loader2 } from 'lucide-react';
-import { panels, buttons, semantic } from '@/shared/styles/designTokens';
+import { Sparkles, Loader2, Target } from 'lucide-react';
+import { PromptComposer, PromptTextarea, PromptFooter, PromptControls, PromptAction } from '../components/prompt';
 import { STUDIO_GOALS } from '@/src/lib/brandStudio/goals';
 import { studio, store, loadBrand, getMuapiKey } from '@/src/lib/brandStudio/client';
 import { useBrandNav } from '../nav';
+import { useBrandCtx, brandLabel } from '../brandContext';
+import BrandHero from '../components/BrandHero';
+import Canvas from '../components/Canvas';
+import ModeBar from '../components/ModeBar';
+import PopoverSelect from '../components/PopoverSelect';
 
 export default function NewCampaignView() {
   const nav = useBrandNav();
+  const { brands, gen } = useBrandCtx();
   const brandId = nav.route.id;
+  const brand = brands.find((b) => b.id === brandId);
   const [goal, setGoal] = useState('');
   const [direction, setDirection] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const generate = async () => {
-    if (!goal || !brandId) return;
+    if (!goal || !brandId || loading) return;
     setLoading(true);
+    setError(null);
+    gen.start();
     try {
       let id: string;
       if (getMuapiKey()) {
-        const brand = await loadBrand(String(brandId));
-        const concepts = await studio('concepts', { brand, goal, direction });
+        const b = await loadBrand(String(brandId));
+        const concepts = await studio('concepts', { brand: b, goal, direction });
         const campaign = await store.create('campaign', { brand_id: brandId, goal, direction, concepts });
         id = campaign.id;
       } else {
@@ -34,52 +44,57 @@ export default function NewCampaignView() {
         if (!res.ok) throw new Error(data.error || 'Failed');
         id = data.id;
       }
+      gen.complete();
       nav.go('campaign', id);
     } catch (err: any) {
-      alert(err.message);
+      setError(err.message);
+      gen.error(err.message);
     } finally {
+      gen.end();
       setLoading(false);
     }
   };
 
+  const selected = STUDIO_GOALS.find((g) => g.value === goal);
+
   return (
-    <div className="p-6">
-      <div className="mx-auto max-w-3xl">
-        <p className="mb-1 text-xs uppercase tracking-wider" style={{ color: semantic.textMuted }}>
-          Campaigns
-        </p>
-        <h1 className="mb-6 text-2xl font-bold">New Campaign</h1>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          {STUDIO_GOALS.map((g) => (
-            <button
-              key={g.value}
-              onClick={() => setGoal(g.value)}
-              className={`rounded-xl p-5 text-left transition ${goal === g.value ? 'border-2' : ''}`}
-              style={goal === g.value ? { ...buttons.activePill, borderColor: 'var(--color-primary)' } : panels.card}
-            >
-              <p className="font-semibold">{g.label}</p>
-              <p className="text-sm mt-1" style={{ color: semantic.textSecondary }}>{g.description}</p>
-            </button>
-          ))}
-        </div>
-        <textarea
-          value={direction}
-          onChange={(e) => setDirection(e.target.value)}
-          placeholder="Optional creative direction..."
-          rows={3}
-          className="w-full rounded-lg px-4 py-3 outline-none mb-6"
-          style={panels.card}
+    <>
+      <Canvas>
+        <BrandHero
+          title="Campaigns"
+          subtitle={`Pick a goal${brand ? ` for ${brandLabel(brand)}` : ''}, add optional creative direction, and Brand Studio drafts four on-brand concepts.`}
         />
-        <button
-          onClick={generate}
-          disabled={!goal || loading}
-          className="px-6 py-3 rounded-lg font-semibold flex items-center gap-2 disabled:opacity-50"
-          style={buttons.primary}
-        >
-          {loading ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} />}
-          Generate 4 Concepts
-        </button>
-      </div>
-    </div>
+      </Canvas>
+
+      <PromptComposer>
+        <div className="flex flex-col gap-3">
+          {error && <div role="alert" className="text-xs text-red-400">{error}</div>}
+          <PromptTextarea
+            value={direction}
+            onChange={(e) => setDirection(e.target.value)}
+            placeholder="Optional creative direction…"
+            disabled={loading}
+            aria-label="Creative direction"
+          />
+          <PromptFooter>
+            <PromptControls>
+              <ModeBar />
+              <PopoverSelect
+                title="Campaign goal"
+                icon={<Target size={14} className="opacity-60" />}
+                label={selected?.label || 'Choose a goal'}
+                value={goal}
+                onChange={setGoal}
+                options={STUDIO_GOALS.map((g) => ({ value: g.value, label: g.label, description: g.description }))}
+              />
+            </PromptControls>
+            <PromptAction onClick={generate} disabled={!goal || loading}>
+              {loading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+              Generate 4 concepts
+            </PromptAction>
+          </PromptFooter>
+        </div>
+      </PromptComposer>
+    </>
   );
 }
