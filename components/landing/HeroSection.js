@@ -28,20 +28,22 @@ const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : () 
 
 /**
  * Hero. Same copy and links as before, enhanced with:
- * - GSAP SplitText: the headline rises line by line behind a mask.
+ * - GSAP SplitText: the headline lines settle into place (visible from the first paint).
  * - GSAP timeline: the supporting copy, offer card and workflow chips stagger in.
  * - GSAP ScrollTrigger (desktop): the content drifts up and fades as you scroll on.
  * - React Three Fiber + Drei (desktop): holographic demo panes behind the copy.
  * - Motion: magnetic, springy CTAs.
+ * - A cinematic AI-generated background loop (after load; poster only under reduced motion).
  *
- * Content is hidden by the `hero-pending` class until the entrance starts;
- * a CSS fallback reveals it after 2.5s if JavaScript never runs.
+ * Content (except the headline) is hidden by the `hero-pending` class until the
+ * entrance starts; a CSS fallback reveals it after 2.5s if JavaScript never runs.
+ * The headline is never hidden, so it counts as the page's main content at once.
  */
 /**
  * True once the page has finished loading and the browser is idle, and only
  * when the visitor has not asked for reduced motion (they get the still image).
- * The hero video (~850 KB) waits for this, so it no longer competes with the
- * headline, buttons and scripts during the first load; its poster shows first.
+ * The background loop waits for this, so it never competes with the headline,
+ * buttons and scripts during the first load; its poster shows first.
  */
 function useHeroVideoReady() {
   const [ready, setReady] = useState(false);
@@ -78,8 +80,7 @@ export default function HeroSection() {
     video.play?.()?.catch?.(() => {});
   }, [heroVideoReady]);
 
-  // Turning on reduced motion mid-visit hides the video (motion-reduce:hidden);
-  // pause it too, so it doesn't keep playing out of sight.
+  // Turning on reduced motion mid-visit pauses the loop on its current frame.
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (!mq) return;
@@ -110,7 +111,6 @@ export default function HeroSection() {
       headline.classList.remove('landing-gradient-text');
       const split = SplitText.create(headline, {
         type: 'lines',
-        mask: 'lines',
         linesClass: 'landing-gradient-text',
       });
 
@@ -122,8 +122,9 @@ export default function HeroSection() {
         },
       });
       tl.from(root.querySelector('[data-hero-pill]'), { y: 16, opacity: 0, duration: 0.9 })
-        .from(split.lines, { yPercent: 115, duration: 1.3, stagger: 0.12 }, '<0.1')
-        .from(root.querySelector('[data-hero-rotator]'), { yPercent: 40, opacity: 0, filter: 'blur(10px)', duration: 1.2 }, '<0.35')
+        // No opacity and no mask: the lines are on screen from the first paint and only settle.
+        .from(split.lines, { y: 18, filter: 'blur(6px)', duration: 0.9, stagger: 0.08 }, '<0.1')
+        .from(root.querySelector('[data-hero-rotator]'), { yPercent: 30, filter: 'blur(8px)', duration: 1 }, '<0.2')
         .from(root.querySelectorAll('[data-hero-reveal]'), { y: 26, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out' }, '<0.25')
         .from(root.querySelectorAll('[data-hero-step]'), { y: 12, opacity: 0, scale: 0.9, duration: 0.6, stagger: 0.05, ease: 'back.out(2)' }, '<0.3');
 
@@ -156,6 +157,27 @@ export default function HeroSection() {
     <section ref={rootRef} className="hero-pending relative isolate mx-auto max-w-7xl px-6 pb-20 pt-20 md:pb-32 md:pt-28">
       <div className="landing-orb" style={{ left: '-6rem', top: '6rem', height: '18rem', width: '18rem', background: '#22d3ee' }} aria-hidden="true" />
       <div className="landing-orb" style={{ right: 0, top: '10rem', height: '24rem', width: '24rem', background: '#a855f7' }} aria-hidden="true" />
+      {/* Cinematic background loop: full-bleed behind the first screen. The poster paints
+          first; the 300 KB loop (80 KB on phones) is added after load. A dark wash keeps the
+          headline's contrast, and the bottom fades into the page. */}
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 -z-20 h-[100svh] max-h-[1000px] min-h-[640px] w-screen -translate-x-1/2 overflow-hidden">
+        <video
+          ref={heroVideoRef}
+          className="h-full w-full object-cover opacity-70"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="none"
+          poster="/landing/hero-bg-poster.jpg"
+          tabIndex={-1}
+        >
+          {heroVideoReady && <source src="/landing/hero-bg-sm.mp4" type="video/mp4" media="(max-width: 767px)" />}
+          {heroVideoReady && <source src="/landing/hero-bg.mp4" type="video/mp4" />}
+        </video>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_40%,rgba(0,0,0,0.55),rgba(0,0,0,0.2)_70%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-b from-transparent to-black" />
+      </div>
       <DesktopOnly3D scene="hero" fullBleed className="-z-10 opacity-90 [mask-image:radial-gradient(ellipse_40%_50%_at_50%_42%,rgba(0,0,0,0.15)_30%,black_85%)]" />
       {/* Phones and tablets, where the 3D scene above never renders. */}
       <AmbientGlow variant="hero" className="-z-10" />
@@ -205,25 +227,15 @@ export default function HeroSection() {
 
       {/* Breaks out of the text column so the video's labels read at full size */}
       <div data-hero-reveal className="landing-frame relative mx-auto mt-8 max-w-6xl bg-black">
-        <video
-          ref={heroVideoRef}
-          className="block aspect-video w-full motion-reduce:hidden"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="none"
-          poster="/landing/hero-converge-poster.jpg"
-          aria-label="SmartVideo GO pulls a business's branding, photos, products, services, people and offers into personalized videos, ads, graphics, viral campaigns and 20+ AI Studios"
-        >
-          {heroVideoReady && <source src="/landing/hero-converge.mp4" type="video/mp4" />}
-        </video>
+        {/* A still now (the animated version, hero-converge.mp4, is kept in /public);
+            the moving picture is the cinematic loop behind the headline. */}
         <Image
-          className="hidden aspect-video w-full motion-reduce:block"
+          className="block aspect-video w-full"
           src="/landing/hero-converge-poster.jpg"
           width={1600}
           height={900}
-          alt="SmartVideo GO turns a business's assets into personalized videos, ads, graphics, viral campaigns and 20+ AI Studios"
+          sizes="(min-width: 1152px) 1152px, 100vw"
+          alt="SmartVideo GO pulls a business's branding, photos, products, services, people and offers into personalized videos, ads, graphics, viral campaigns and 20+ AI Studios"
         />
       </div>
 

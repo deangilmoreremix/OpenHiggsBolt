@@ -284,3 +284,14 @@ describe('3D scenes: 30 fps cap', () => {
     expect(queued).toBeNull();
   });
 });
+
+describe('hero headline paints at once', () => {
+  it('the pre-hydration hide never covers the h1', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const css = readFileSync(join(process.cwd(), 'app/globals.css'), 'utf8');
+    const rules = css.match(/[^{}]*\.hero-pending[^{}]*\{/g) ?? [];
+    expect(rules.length).toBeGreaterThan(0);
+    for (const selector of rules) expect(selector).not.toMatch(/\.hero-pending\s+h1\b/);
+  });
+});
