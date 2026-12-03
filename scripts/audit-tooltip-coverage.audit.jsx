@@ -41,6 +41,8 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
   useParams: () => ({}),
 }));
+// .js file containing JSX, which vite cannot parse in this harness; Brand Studio views only embed it as an action slot.
+vi.mock('@/components/PersonalizeVideoAction', () => ({ default: () => null }));
 vi.mock('@/components/SocialPublishProvider', async () => {
   const { createContext } = await import('react');
   return {
@@ -65,6 +67,7 @@ const STUDIOS = [
   ['AiInfluencerStudio', pkg('AiInfluencerStudio')], ['WorkflowStudio', pkg('WorkflowStudio')], ['AgentStudio', pkg('AgentStudio')],
   ['AppsStudio', pkg('AppsStudio')],
   ['ZackD', app('zackd/ZackD')], ['DesignAgent', app('design-agent/DesignAgent')], ['VFXStudio', app('vfx-studio/VFXStudio')],
+  ['BrandStudio', app('brand-studio/BrandStudio')],
   ['Storyboard', app('storyboard/Storyboard')], ['ThumbnailStudio', app('thumbnail-studio/ThumbnailStudio')],
   ['VideoPagesStudio', app('video-pages/VideoPagesStudio')], ['GoAiViralStudio', app('go-ai-viral/GoAiViralStudio')],
   ['MotionDirector', app('motion-director/MotionStudio'), { ownRouter: true, personalize: true }],

@@ -117,6 +117,7 @@ export default function CampaignView() {
                 key={i}
                 onClick={() => setSelectedConcept(i)}
                 data-concept={i}
+                data-help="campaign concept"
                 className={`rounded-xl p-5 text-left transition ${selectedConcept === i ? 'border-2' : ''}`}
                 style={selectedConcept === i ? { ...buttons.activePill, borderColor: 'var(--color-primary)' } : panels.card}
               >
@@ -143,7 +144,7 @@ export default function CampaignView() {
           <p className="text-xs mb-4" style={{ color: semantic.textMuted }}>Recommended formats for this concept are pre-selected.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {STUDIO_PLATFORMS.map((p) => (
-              <button key={p.id} onClick={() => togglePlatform(p.id)} data-platform={p.id} className="px-4 py-3 rounded-lg text-sm font-medium transition text-left" style={optionStyle(selectedPlatforms.has(p.id))}>
+              <button key={p.id} onClick={() => togglePlatform(p.id)} data-platform={p.id} data-help="campaign platform" className="px-4 py-3 rounded-lg text-sm font-medium transition text-left" style={optionStyle(selectedPlatforms.has(p.id))}>
                 {p.label}
               </button>
             ))}
@@ -167,7 +168,7 @@ export default function CampaignView() {
             <h2 className="text-lg font-semibold mb-4">Generated Assets</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {assets.map((a) => (
-                <button key={a.id} onClick={() => nav.go('asset', a.id)} className="rounded-xl overflow-hidden block group text-left" style={panels.card}>
+                <button key={a.id} data-help="open asset" onClick={() => nav.go('asset', a.id)} className="rounded-xl overflow-hidden block group text-left" style={panels.card}>
                   {a.image_url && <img src={a.image_url} alt={a.headline} className="w-full aspect-video object-cover" />}
                   <div className="p-4">
                     <p className="text-xs uppercase tracking-wide" style={{ color: semantic.textMuted }}>{STUDIO_PLATFORMS.find((x) => x.id === a.platform)?.label || a.platform}</p>
@@ -189,7 +190,7 @@ export default function CampaignView() {
     <PromptComposer>
       <PromptFooter className="!border-t-0 !pt-0">
         <PromptControls><ModeBar /></PromptControls>
-        <PromptAction onClick={generateAssets} disabled={generating || selectedPlatforms.size === 0 || !hasKey || !brand}>
+        <PromptAction data-help="generate assets" onClick={generateAssets} disabled={generating || selectedPlatforms.size === 0 || !hasKey || !brand}>
           {generating && <Loader2 size={16} className="animate-spin" />}
           Generate {selectedPlatforms.size} asset{selectedPlatforms.size === 1 ? '' : 's'}
         </PromptAction>

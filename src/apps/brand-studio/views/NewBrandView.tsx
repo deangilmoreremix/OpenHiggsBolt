@@ -99,11 +99,11 @@ export default function NewBrandView() {
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }}
             placeholder="Paste your website URL, e.g. your-brand.com"
             disabled={loading}
-            aria-label="Website URL"
+            aria-label="Website URL" data-help="brand website url"
           />
           <PromptFooter>
             <PromptControls><ModeBar /></PromptControls>
-            <PromptAction onClick={submit} disabled={loading || !url.trim()}>
+            <PromptAction data-help="analyze brand" onClick={submit} disabled={loading || !url.trim()}>
               {loading ? <Loader2 size={16} className="animate-spin" /> : <Globe size={16} />}
               Analyze
             </PromptAction>

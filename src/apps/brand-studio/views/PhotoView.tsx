@@ -116,7 +116,7 @@ export default function PhotoView() {
                 <img src={result.imageUrl} alt={result.styleLabel} className="max-h-96 mx-auto rounded-xl" />
                 <div className="mt-4 flex flex-wrap gap-2 justify-center">
                   <a href={result.imageUrl} target="_blank" rel="noreferrer" className="px-4 py-2 rounded-full border border-white/10 text-sm font-medium flex items-center gap-2 hover:bg-white/5"><Download size={14} /> Open</a>
-                  {result.id && <button onClick={() => nav.go('animate', undefined, { photoshoot_id: String(result.id) })} className="px-4 py-2 rounded-full border border-white/10 text-sm font-medium flex items-center gap-2 hover:bg-white/5"><Film size={14} /> Animate</button>}
+                  {result.id && <button data-help="animate photoshoot" onClick={() => nav.go('animate', undefined, { photoshoot_id: String(result.id) })} className="px-4 py-2 rounded-full border border-white/10 text-sm font-medium flex items-center gap-2 hover:bg-white/5"><Film size={14} /> Animate</button>}
                   {studioPersonalizeOptions && (
                     <PersonalizeVideoAction options={studioPersonalizeOptions} className="px-4 py-2 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 text-sm font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors">
                       Personalize
@@ -137,7 +137,7 @@ export default function PhotoView() {
                           <p className="font-medium text-sm truncate">{h.style}</p>
                           <p className="text-xs text-white/50 truncate">{h.category}</p>
                         </div>
-                        <button onClick={() => nav.go('animate', undefined, { photoshoot_id: String(h.id) })} className="text-xs flex items-center gap-1 text-[#22d3ee] shrink-0"><Film size={12} /> Animate</button>
+                        <button data-help="animate photoshoot" onClick={() => nav.go('animate', undefined, { photoshoot_id: String(h.id) })} className="text-xs flex items-center gap-1 text-[#22d3ee] shrink-0"><Film size={12} /> Animate</button>
                       </div>
                     </div>
                   ))}
@@ -153,20 +153,20 @@ export default function PhotoView() {
           {error && <div role="alert" className="text-xs text-red-400">{error}</div>}
           {!hasKey && <div className="text-xs text-white/40">Add your MuAPI key in Settings to generate.</div>}
           <div className="flex items-start gap-2.5">
-            <button type="button" onClick={() => fileRef.current?.click()} disabled={!hasKey || uploading} aria-label="Upload product photo" className={promptMediaButtonClassName({ active: !!productUrl, className: 'disabled:opacity-40' })}>
+            <button type="button" onClick={() => fileRef.current?.click()} disabled={!hasKey || uploading} aria-label="Upload product photo" data-help="product photo" className={promptMediaButtonClassName({ active: !!productUrl, className: 'disabled:opacity-40' })}>
               {uploading ? <Loader2 size={16} className="animate-spin" /> : productUrl ? <img src={productUrl} alt="" className={`${PROMPT_MEDIA_PREVIEW_CLASS} object-cover`} /> : <Upload size={16} className="opacity-60" />}
             </button>
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
             <div className="flex-1 min-w-0 flex flex-col gap-1">
-              <PromptTextarea value={direction} onChange={(e) => setDirection(e.target.value)} placeholder="Extra direction (optional) — then pick a look and shoot" aria-label="Extra direction" />
-              <input type="url" value={productUrl} onChange={(e) => setProductUrl(e.target.value)} placeholder="…or paste a product image URL" aria-label="Product image URL" className="w-full bg-transparent text-xs text-white/60 placeholder:text-white/20 focus:outline-none" />
+              <PromptTextarea value={direction} onChange={(e) => setDirection(e.target.value)} placeholder="Extra direction (optional) — then pick a look and shoot" aria-label="Extra direction" data-help="photo direction" />
+              <input type="url" value={productUrl} onChange={(e) => setProductUrl(e.target.value)} placeholder="…or paste a product image URL" aria-label="Product image URL" data-help="product image url" className="w-full bg-transparent text-xs text-white/60 placeholder:text-white/20 focus:outline-none" />
             </div>
           </div>
           {siteImages.length > 0 && (
             <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
               <span className="text-[11px] text-white/30 shrink-0 flex items-center gap-1"><ImageIcon size={12} /> From site</span>
               {siteImages.map((u) => (
-                <button key={u} onClick={() => setProductUrl(u)} className={`h-10 w-10 shrink-0 overflow-hidden rounded-full border ${productUrl === u ? 'border-[#22d3ee]/60' : 'border-white/10'}`}>
+                <button key={u} data-help="site image" aria-label="Use site image" onClick={() => setProductUrl(u)} className={`h-10 w-10 shrink-0 overflow-hidden rounded-full border ${productUrl === u ? 'border-[#22d3ee]/60' : 'border-white/10'}`}>
                   <img src={u} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
@@ -175,18 +175,18 @@ export default function PhotoView() {
           <PromptFooter>
             <PromptControls>
               <ModeBar />
-              <PopoverSelect compact title="Category" icon={<LayoutGrid size={14} className="opacity-60" />} label={category.label} value={categoryId}
+              <PopoverSelect compact title="Category" help="photo category" icon={<LayoutGrid size={14} className="opacity-60" />} label={category.label} value={categoryId}
                 onChange={(v) => { setCategoryId(v); setStyleId(''); setAspect(''); }}
                 options={PHOTO_CATEGORIES.map((c) => ({ value: c.id, label: c.label, description: c.description }))} />
-              <PopoverSelect compact title="Style" icon={<Sparkles size={14} className="opacity-60" />} label={found?.style.label || 'Choose style'} value={styleId}
+              <PopoverSelect compact title="Style" help="photo style" icon={<Sparkles size={14} className="opacity-60" />} label={found?.style.label || 'Choose style'} value={styleId}
                 onChange={(v) => { setStyleId(v); setAspect(''); }}
                 options={category.styles.map((s) => ({ value: s.id, label: s.label, description: s.aspect }))} />
-              <PopoverSelect compact title="Aspect ratio" icon={<PromptAspectRatioIcon />} label={aspect || found?.style.aspect || 'Aspect'} value={aspect}
+              <PopoverSelect compact title="Aspect ratio" help="aspect ratio" icon={<PromptAspectRatioIcon />} label={aspect || found?.style.aspect || 'Aspect'} value={aspect}
                 onChange={setAspect} options={ASPECTS.map((a) => ({ value: a, label: a }))} />
-              <PopoverSelect compact title="Resolution" icon={<PromptQualityIcon />} label={resolution.toUpperCase()} value={resolution}
+              <PopoverSelect compact title="Resolution" help="resolution" icon={<PromptQualityIcon />} label={resolution.toUpperCase()} value={resolution}
                 onChange={setResolution} options={RESOLUTIONS.map((r) => ({ value: r, label: r.toUpperCase() }))} />
             </PromptControls>
-            <PromptAction onClick={generate} disabled={loading || !styleId || !productUrl || !hasKey}>
+            <PromptAction data-help="shoot" onClick={generate} disabled={loading || !styleId || !productUrl || !hasKey}>
               {loading ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />}
               Shoot
             </PromptAction>

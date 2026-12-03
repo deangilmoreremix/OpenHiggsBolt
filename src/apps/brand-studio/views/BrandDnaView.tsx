@@ -189,11 +189,11 @@ export default function BrandDnaView() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={() => nav.go('new-campaign', params.id)} className="rounded-lg px-4 py-2 text-sm font-medium" style={buttons.ghost}>
+            <button data-help="new campaign" onClick={() => nav.go('new-campaign', params.id)} className="rounded-lg px-4 py-2 text-sm font-medium" style={buttons.ghost}>
               <Sparkles size={14} className="mr-1.5 inline" />
               New Campaign
             </button>
-            <button onClick={() => nav.go('photo', undefined, { brand_id: String(params.id) })} className="rounded-lg px-4 py-2 text-sm font-medium" style={buttons.ghost}>
+            <button data-help="brand photoshoot" onClick={() => nav.go('photo', undefined, { brand_id: String(params.id) })} className="rounded-lg px-4 py-2 text-sm font-medium" style={buttons.ghost}>
               <Camera size={14} className="mr-1.5 inline" />
               Photo Studio
             </button>
@@ -225,11 +225,11 @@ export default function BrandDnaView() {
               </div>
               <div className="mt-4">
                 <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Value Proposition</label>
-                <textarea value={form.value_proposition} onChange={(e) => update('value_proposition', e.target.value)} rows={3} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
+                <textarea data-help="brand dna field" aria-label="value proposition" value={form.value_proposition} onChange={(e) => update('value_proposition', e.target.value)} rows={3} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
               </div>
               <div className="mt-4">
                 <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Target Audience</label>
-                <textarea value={form.target_audience} onChange={(e) => update('target_audience', e.target.value)} rows={2} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
+                <textarea data-help="brand dna field" aria-label="target audience" value={form.target_audience} onChange={(e) => update('target_audience', e.target.value)} rows={2} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
               </div>
             </section>
 
@@ -254,15 +254,15 @@ export default function BrandDnaView() {
               <ChipEditor label="Fonts" values={form.fonts} onChange={(v) => update('fonts', v)} />
               <div className="mt-4">
                 <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Imagery Style</label>
-                <input value={form.imagery_style} onChange={(e) => update('imagery_style', e.target.value)} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
+                <input data-help="brand dna field" aria-label="Imagery style" value={form.imagery_style} onChange={(e) => update('imagery_style', e.target.value)} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
               </div>
               <div className="mt-4">
                 <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Layout Style</label>
-                <input data-field="layout_style" value={form.layout_style} onChange={(e) => update('layout_style', e.target.value)} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
+                <input data-help="brand dna field" aria-label="Layout style" data-field="layout_style" value={form.layout_style} onChange={(e) => update('layout_style', e.target.value)} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
               </div>
               <div className="mt-4">
                 <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Logo URL</label>
-                <input data-field="logo_url" value={form.logo_url} onChange={(e) => update('logo_url', e.target.value)} placeholder="https://…/logo.png" className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
+                <input data-field="logo_url" data-help="brand logo url" value={form.logo_url} onChange={(e) => update('logo_url', e.target.value)} placeholder="https://…/logo.png" className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
                 <p className="mt-1 text-[11px]" style={{ color: semantic.textMuted }}>PNG, JPG or WebP logos are used as a reference when generating creatives; SVG logos are shown but skipped.</p>
                 {form.logo_url && <img src={form.logo_url} alt="logo" className="mt-3 max-h-24 object-contain" />}
               </div>
@@ -275,7 +275,7 @@ export default function BrandDnaView() {
             <h2 className="text-base font-semibold mb-4">Past Campaigns</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {campaigns.map((c) => (
-                <button key={c.id} onClick={() => nav.go('campaign', c.id)} className="rounded-lg p-4 block text-left" style={panels.card}>
+                <button key={c.id} data-help="campaign concept" onClick={() => nav.go('campaign', c.id)} className="rounded-lg p-4 block text-left" style={panels.card}>
                   <p className="font-medium">{goalLabel(c.goal)}</p>
                   <p className="text-xs mt-1" style={{ color: semantic.textMuted }}>{(c.concepts || []).length} concepts · {c.created_at ? new Date(c.created_at).toLocaleDateString() : ''}</p>
                 </button>
@@ -289,7 +289,7 @@ export default function BrandDnaView() {
     <PromptComposer>
       <PromptFooter className="!border-t-0 !pt-0">
         <PromptControls><ModeBar /></PromptControls>
-        <PromptAction onClick={save} disabled={saving}>
+        <PromptAction data-help="save brand dna" onClick={save} disabled={saving}>
           {saving ? <Loader2 size={16} className="animate-spin" /> : saved ? <Check size={16} /> : <Save size={16} />}
           {saved ? 'Saved' : 'Save Brand DNA'}
         </PromptAction>
@@ -303,7 +303,7 @@ function Field({ label, value, onChange }: { label: string; value: string; onCha
   return (
     <div>
       <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>{label}</label>
-      <input value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
+      <input value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} data-help="brand dna field" className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
     </div>
   );
 }
@@ -323,13 +323,13 @@ function ChipEditor({ label, values, onChange }: { label: string; values: string
         {values.map((v, i) => (
           <span key={`${v}-${i}`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs" style={buttons.inactivePill}>
             {v}
-            <button onClick={() => onChange(values.filter((_, j) => j !== i))} style={{ color: semantic.textMuted }}><X size={12} /></button>
+            <button data-help="remove item" aria-label="Remove" onClick={() => onChange(values.filter((_, j) => j !== i))} style={{ color: semantic.textMuted }}><X size={12} /></button>
           </span>
         ))}
       </div>
       <div className="flex gap-2">
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} placeholder="Add..." className="min-w-0 flex-1 rounded-lg px-3 py-1.5 text-sm outline-none" style={panels.card} />
-        <button onClick={add} className="px-3 py-1.5 rounded-lg" style={buttons.ghost}><Plus size={16} /></button>
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} placeholder="Add..." aria-label={`Add ${label}`} data-help="add item" className="min-w-0 flex-1 rounded-lg px-3 py-1.5 text-sm outline-none" style={panels.card} />
+        <button data-help="add item" aria-label="Add" onClick={add} className="px-3 py-1.5 rounded-lg" style={buttons.ghost}><Plus size={16} /></button>
       </div>
     </div>
   );
@@ -350,16 +350,16 @@ function ColorList({ label, values, onChange }: { label: string; values: string[
       <div className="flex flex-wrap gap-2 mb-2">
         {values.map((c, i) => (
           <div key={`${c}-${i}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5" style={panels.card}>
-            <input type="color" value={c} onChange={(e) => onChange(values.map((x, j) => j === i ? e.target.value : x))} className="h-6 w-6 rounded border-0 bg-transparent p-0 cursor-pointer" />
+            <input type="color" data-help="brand colors" aria-label="Pick colour" value={c} onChange={(e) => onChange(values.map((x, j) => j === i ? e.target.value : x))} className="h-6 w-6 rounded border-0 bg-transparent p-0 cursor-pointer" />
             <span className="text-xs font-mono">{c}</span>
-            <button onClick={() => onChange(values.filter((_, j) => j !== i))} style={{ color: semantic.textMuted }}><X size={12} /></button>
+            <button data-help="remove item" aria-label="Remove" onClick={() => onChange(values.filter((_, j) => j !== i))} style={{ color: semantic.textMuted }}><X size={12} /></button>
           </div>
         ))}
       </div>
       <div className="flex gap-2">
-        <input type="color" value={draft} onChange={(e) => setDraft(e.target.value)} className="h-9 w-12 rounded cursor-pointer border-0 bg-transparent p-1" style={panels.card} />
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} className="min-w-0 flex-1 rounded-lg px-3 py-1.5 text-sm font-mono outline-none" style={panels.card} />
-        <button onClick={add} className="px-3 py-1.5 rounded-lg" style={buttons.ghost}><Plus size={16} /></button>
+        <input type="color" data-help="brand colors" aria-label="Pick colour" value={draft} onChange={(e) => setDraft(e.target.value)} className="h-9 w-12 rounded cursor-pointer border-0 bg-transparent p-1" style={panels.card} />
+        <input data-help="brand colors" aria-label="Hex colour" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} className="min-w-0 flex-1 rounded-lg px-3 py-1.5 text-sm font-mono outline-none" style={panels.card} />
+        <button data-help="add item" aria-label="Add" onClick={add} className="px-3 py-1.5 rounded-lg" style={buttons.ghost}><Plus size={16} /></button>
       </div>
     </div>
   );

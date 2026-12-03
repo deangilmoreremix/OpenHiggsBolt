@@ -99,21 +99,21 @@ export default function AssetEditorView() {
     <div className="p-4 sm:p-6">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <button onClick={() => nav.back()} className="text-sm" style={{ color: semantic.textSecondary }}>← Back</button>
+          <button data-help="asset back" onClick={() => nav.back()} className="text-sm" style={{ color: semantic.textSecondary }}>← Back</button>
           <div className="flex flex-wrap gap-2">
-            <button data-action="swap" disabled={!hasKey || !!busy} onClick={() => regenerate(false)} className="px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 disabled:opacity-50" style={buttons.ghost}>
+            <button data-action="swap" data-help="asset swap" disabled={!hasKey || !!busy} onClick={() => regenerate(false)} className="px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 disabled:opacity-50" style={buttons.ghost}>
               {busy === 'swap' ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Swap image
             </button>
-            <button data-action="clean" disabled={!hasKey || !!busy} onClick={() => regenerate(true)} className="px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 disabled:opacity-50" style={buttons.ghost}>
+            <button data-action="clean" data-help="asset clean" disabled={!hasKey || !!busy} onClick={() => regenerate(true)} className="px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 disabled:opacity-50" style={buttons.ghost}>
               {busy === 'clean' ? <Loader2 size={14} className="animate-spin" /> : <Eraser size={14} />} Clean background
             </button>
-            <button data-action="upload" disabled={!hasKey || !!busy} onClick={() => fileRef.current?.click()} className="px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 disabled:opacity-50" style={buttons.ghost}>
+            <button data-action="upload" data-help="asset upload" disabled={!hasKey || !!busy} onClick={() => fileRef.current?.click()} className="px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 disabled:opacity-50" style={buttons.ghost}>
               {busy === 'upload' ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} Upload
             </button>
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
-            <button onClick={() => nav.go('animate', undefined, { asset_id: String(params.id) })} className="px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5" style={buttons.ghost}><Film size={14} /> Animate</button>
+            <button data-help="asset animate" onClick={() => nav.go('animate', undefined, { asset_id: String(params.id) })} className="px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5" style={buttons.ghost}><Film size={14} /> Animate</button>
             <a href={imageUrl} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5" style={buttons.ghost}><Download size={14} /> Open</a>
-            <button data-action="save" onClick={save} disabled={!!busy} className="px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50" style={buttons.primary}>
+            <button data-action="save" data-help="asset save" onClick={save} disabled={!!busy} className="px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50" style={buttons.primary}>
               {busy === 'save' ? <Loader2 size={14} className="animate-spin" /> : saved ? <Check size={14} /> : <Save size={14} />} {saved ? 'Saved' : 'Save'}
             </button>
           </div>
@@ -149,35 +149,35 @@ export default function AssetEditorView() {
           <aside className="space-y-4">
             <div className="flex gap-2">
               {BLOCKS.map((b) => (
-                <button key={b.key} data-tab={b.key} onClick={() => setActive(b.key)} className="flex-1 rounded-lg px-3 py-2 text-sm font-medium" style={optionStyle(active === b.key)}>{b.label}</button>
+                <button key={b.key} data-tab={b.key} data-help="asset block" onClick={() => setActive(b.key)} className="flex-1 rounded-lg px-3 py-2 text-sm font-medium" style={optionStyle(active === b.key)}>{b.label}</button>
               ))}
             </div>
             <div className="rounded-xl p-4 space-y-3" style={panels.glass}>
               <Label>Text</Label>
-              <textarea data-field="text" value={block.text} onChange={(e) => patch(active, { text: e.target.value })} rows={active === 'body' ? 3 : 2} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
+              <textarea data-help="asset text" aria-label="Text" data-field="text" value={block.text} onChange={(e) => patch(active, { text: e.target.value })} rows={active === 'body' ? 3 : 2} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
               <Label>Position</Label>
               <div className="grid grid-cols-3 gap-1">
                 {POSITIONS.map((p) => (
-                  <button key={p} data-pos={p} onClick={() => patch(active, { position: p })} className="rounded px-1 py-1.5 text-[10px]" style={optionStyle(block.position === p)}>{p.replace('-', ' ')}</button>
+                  <button key={p} data-pos={p} data-help="asset position" onClick={() => patch(active, { position: p })} className="rounded px-1 py-1.5 text-[10px]" style={optionStyle(block.position === p)}>{p.replace('-', ' ')}</button>
                 ))}
               </div>
               <Label>Size</Label>
               <div className="flex gap-1">
-                {SIZES.map((s) => <button key={s} onClick={() => patch(active, { size: s })} className="flex-1 rounded px-2 py-1.5 text-xs capitalize" style={optionStyle(block.size === s)}>{s}</button>)}
+                {SIZES.map((s) => <button key={s} data-help="asset size" onClick={() => patch(active, { size: s })} className="flex-1 rounded px-2 py-1.5 text-xs capitalize" style={optionStyle(block.size === s)}>{s}</button>)}
               </div>
               <Label>Align</Label>
               <div className="flex gap-1">
-                {ALIGNS.map((a) => <button key={a} onClick={() => patch(active, { align: a })} className="flex-1 rounded px-2 py-1.5 text-xs capitalize" style={optionStyle(block.align === a)}>{a}</button>)}
+                {ALIGNS.map((a) => <button key={a} data-help="asset align" onClick={() => patch(active, { align: a })} className="flex-1 rounded px-2 py-1.5 text-xs capitalize" style={optionStyle(block.align === a)}>{a}</button>)}
               </div>
               <Label>Text colour</Label>
               <ColorRow value={block.color} onChange={(v) => patch(active, { color: v })} />
               <Label>Background</Label>
               <div className="flex items-center gap-2">
                 <ColorRow value={block.bg || '#000000'} onChange={(v) => patch(active, { bg: v })} />
-                <button onClick={() => patch(active, { bg: null })} className="rounded px-2 py-1.5 text-xs" style={buttons.ghost}>None</button>
+                <button data-help="asset background none" onClick={() => patch(active, { bg: null })} className="rounded px-2 py-1.5 text-xs" style={buttons.ghost}>None</button>
               </div>
               <Label>Font</Label>
-              <input value={block.fontFamily} onChange={(e) => patch(active, { fontFamily: e.target.value })} className="w-full rounded-lg px-3 py-2 text-sm outline-none" style={panels.card} />
+              <input data-help="asset font" aria-label="Font" value={block.fontFamily} onChange={(e) => patch(active, { fontFamily: e.target.value })} className="w-full rounded-lg px-3 py-2 text-sm outline-none" style={panels.card} />
             </div>
           </aside>
         </div>
@@ -193,8 +193,8 @@ function Label({ children }: { children: React.ReactNode }) {
 function ColorRow({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <div className="flex flex-1 items-center gap-2">
-      <input type="color" value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#000000'} onChange={(e) => onChange(e.target.value)} className="h-8 w-12 rounded border-0 bg-transparent p-1 cursor-pointer" />
-      <input value={value} onChange={(e) => onChange(e.target.value)} className="flex-1 rounded px-2 py-1 text-xs font-mono outline-none" style={panels.card} />
+      <input type="color" data-help="asset color" aria-label="Pick colour" value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#000000'} onChange={(e) => onChange(e.target.value)} className="h-8 w-12 rounded border-0 bg-transparent p-1 cursor-pointer" />
+      <input data-help="asset color" aria-label="Hex colour" value={value} onChange={(e) => onChange(e.target.value)} className="flex-1 rounded px-2 py-1 text-xs font-mono outline-none" style={panels.card} />
     </div>
   );
 }

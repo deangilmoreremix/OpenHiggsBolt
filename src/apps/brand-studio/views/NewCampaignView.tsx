@@ -74,13 +74,14 @@ export default function NewCampaignView() {
             onChange={(e) => setDirection(e.target.value)}
             placeholder="Optional creative direction…"
             disabled={loading}
-            aria-label="Creative direction"
+            aria-label="Creative direction" data-help="creative direction"
           />
           <PromptFooter>
             <PromptControls>
               <ModeBar />
               <PopoverSelect
                 title="Campaign goal"
+                help="campaign goal"
                 icon={<Target size={14} className="opacity-60" />}
                 label={selected?.label || 'Choose a goal'}
                 value={goal}
@@ -88,7 +89,7 @@ export default function NewCampaignView() {
                 options={STUDIO_GOALS.map((g) => ({ value: g.value, label: g.label, description: g.description }))}
               />
             </PromptControls>
-            <PromptAction onClick={generate} disabled={!goal || loading}>
+            <PromptAction data-help="generate concepts" onClick={generate} disabled={!goal || loading}>
               {loading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
               Generate 4 concepts
             </PromptAction>

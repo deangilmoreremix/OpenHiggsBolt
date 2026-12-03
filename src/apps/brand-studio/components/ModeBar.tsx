@@ -53,6 +53,7 @@ export default function ModeBar() {
         {MODES.map((m) => (
           <PromptSegmentOption
             key={m.id}
+            data-help={`${m.id} mode`}
             selected={mode === m.id}
             disabled={m.id === 'campaign' && !activeBrandId}
             className="disabled:opacity-30 disabled:cursor-not-allowed"
@@ -65,6 +66,7 @@ export default function ModeBar() {
       <PopoverSelect
         compact
         title="Brand"
+        help="brand picker"
         icon={active?.primary_colors
           ? <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-white/10" style={{ background: active.primary_colors.split(',')[0] }} />
           : <Palette size={14} className="opacity-60" />}

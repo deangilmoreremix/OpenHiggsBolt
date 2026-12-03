@@ -103,7 +103,7 @@ export default function AnimateView() {
                 <div className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3">
                   {list.length === 0 && <p className="col-span-full text-sm text-white/40">Nothing here yet — generate some in {source === 'asset' ? 'Campaign' : 'Photo'} mode first.</p>}
                   {list.map((x) => (
-                    <button key={x.id} onClick={() => setSelected({ url: x.image_url, brandId: x.brand_id, id: x.id })} className={`aspect-square overflow-hidden rounded-xl border ${selected?.url === x.image_url ? 'border-[#22d3ee]/70' : 'border-white/10'}`}>
+                    <button key={x.id} data-help="animate pick" aria-label="Pick source" onClick={() => setSelected({ url: x.image_url, brandId: x.brand_id, id: x.id })} className={`aspect-square overflow-hidden rounded-xl border ${selected?.url === x.image_url ? 'border-[#22d3ee]/70' : 'border-white/10'}`}>
                       <img src={x.image_url} alt="" className="h-full w-full object-cover" />
                     </button>
                   ))}
@@ -135,30 +135,30 @@ export default function AnimateView() {
           <div className="flex items-start gap-2.5">
             {source === 'image' && (
               <>
-                <button type="button" onClick={() => fileRef.current?.click()} disabled={!hasKey || busy} aria-label="Upload image" className={promptMediaButtonClassName({ active: !!imageUrl, className: 'disabled:opacity-40' })}>
+                <button type="button" onClick={() => fileRef.current?.click()} disabled={!hasKey || busy} aria-label="Upload image" data-help="animate upload" className={promptMediaButtonClassName({ active: !!imageUrl, className: 'disabled:opacity-40' })}>
                   {imageUrl ? <img src={imageUrl} alt="" className={`${PROMPT_MEDIA_PREVIEW_CLASS} object-cover`} /> : <Upload size={16} className="opacity-60" />}
                 </button>
                 <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
               </>
             )}
             <div className="flex-1 min-w-0 flex flex-col gap-1">
-              <PromptTextarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Describe the motion…" aria-label="Motion prompt" data-field="prompt" />
+              <PromptTextarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Describe the motion…" aria-label="Motion prompt" data-help="motion prompt" data-field="prompt" />
               {source === 'image' && (
-                <input type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="…or paste an image URL" aria-label="Image URL" className="w-full bg-transparent text-xs text-white/60 placeholder:text-white/20 focus:outline-none" />
+                <input type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="…or paste an image URL" aria-label="Image URL" data-help="animate image url" className="w-full bg-transparent text-xs text-white/60 placeholder:text-white/20 focus:outline-none" />
               )}
             </div>
           </div>
           <PromptFooter>
             <PromptControls>
               <ModeBar />
-              <PopoverSelect compact title="Source" icon={<Layers size={14} className="opacity-60" />} label={SOURCES.find((s) => s.id === source)?.label || 'Source'} value={source}
+              <PopoverSelect compact title="Source" help="animate source" icon={<Layers size={14} className="opacity-60" />} label={SOURCES.find((s) => s.id === source)?.label || 'Source'} value={source}
                 onChange={chooseSource} options={SOURCES.map((s) => ({ value: s.id, label: s.label }))} />
-              <PopoverSelect compact title="Duration" icon={<PromptDurationIcon />} label={`${duration}s`} value={String(duration)}
+              <PopoverSelect compact title="Duration" help="duration" icon={<PromptDurationIcon />} label={`${duration}s`} value={String(duration)}
                 onChange={(v) => setDuration(Number(v))} options={DURATIONS.map((d) => ({ value: String(d), label: `${d}s` }))} />
-              <PopoverSelect compact title="Resolution" icon={<PromptQualityIcon />} label={resolution} value={resolution}
+              <PopoverSelect compact title="Resolution" help="resolution" icon={<PromptQualityIcon />} label={resolution} value={resolution}
                 onChange={(v) => setResolution(v as (typeof RESOLUTIONS)[number])} options={RESOLUTIONS.map((r) => ({ value: r, label: r }))} />
             </PromptControls>
-            <PromptAction data-action="animate" onClick={animate} disabled={busy || !sourceUrl || !hasKey}>
+            <PromptAction data-help="animate run" data-action="animate" onClick={animate} disabled={busy || !sourceUrl || !hasKey}>
               {busy ? <Loader2 size={16} className="animate-spin" /> : <Film size={16} />}
               Animate
             </PromptAction>

@@ -19,10 +19,12 @@ type Props = {
   onChange: (value: string) => void;
   disabled?: boolean;
   compact?: boolean;
+  /** key into components/studio-tooltips/studioHelp.js */
+  help?: string;
 };
 
 /** A prompt-bar parameter control that opens a shared PromptPopover list. */
-export default function PopoverSelect({ icon, label, title, options, value, onChange, disabled, compact }: Props) {
+export default function PopoverSelect({ icon, label, title, options, value, onChange, disabled, compact, help }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -40,6 +42,8 @@ export default function PopoverSelect({ icon, label, title, options, value, onCh
       <button
         type="button"
         disabled={disabled}
+        data-help={help}
+        aria-label={title}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
