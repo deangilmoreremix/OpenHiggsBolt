@@ -43,3 +43,20 @@ Unit: `npx vitest run src/shared/personalization`. Manual: open the window, reac
 - Features this app does not have are listed as "not available in this window yet" (premium voices, upscaling, call/form buttons, per-contact links, AI Influencer).
 - Content-Security-Policy: `https://storage.googleapis.com` was added to `connect-src` (middleware.js and netlify.toml) so the MediaPipe face model can load; without it face detection is blocked in this app.
 - Dependency note: `pnpm-lock.yaml` was updated with only the new packages. `package-lock.json` was not regenerated (the Dockerfile's `npm install` reconciles it).
+
+## Browser test results (steps 3 and 4)
+
+Run in a real Chromium against the landing "Personalize this demo" button, each option ticked in step 3, then reviewed in step 4. Models download only after the confirm dialog.
+
+| Option | Result |
+| --- | --- |
+| Spoken variables (build, add to video, approve, stale after change) | Pass |
+| Translate (en to fr, `{{business_name}}` resolved, step 4 says "Separate download") | Pass |
+| Talking photo practice (face found, result with the "AI-generated" label, no upload) | Pass |
+| Batch speech (3 contacts, finished, Clear, interrupted batch offered again after reload) | Pass. Pause and Cancel buttons were not reachable in the browser because Kokoro finishes the three lines in seconds; both are covered by the queue unit tests |
+| Transcript variables, build, add, A/B compare in step 4 | Pass with a generated speech clip (the demo clip only has music) |
+| Advanced editing, Overlays & Create still shows the picker and panels; step 4 does not mount them twice | Pass |
+| Batch videos (talking photo per contact) | Not run in a browser (records in real time); unit tests only |
+| Anonymous visitor | Not a true test: the dev server runs with the auth bypass flags |
+
+Bugs found by this testing and fixed: the transcript editor transcribed the opened demo instead of the video chosen in step 2; the before/after comparison disappeared when leaving step 3; step 4 asked for spoken audio when only translate was ticked.
