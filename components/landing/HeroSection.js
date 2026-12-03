@@ -186,7 +186,7 @@ export default function HeroSection() {
             words never shift the page: 5 below 360px, 4 on phones, 2 from sm up. */}
         <div data-hero-reveal className="mt-4 min-h-[8.75rem] min-[360px]:min-h-[7rem] sm:min-h-[3.5rem]">
           <AnimatedLine
-            text="SmartVideo GO gives [ANIMATED] an entire AI content production system for serving [ANIMATED]"
+            text="SmartVideo GO gives [ANIMATED] an entire AI content production system for serving [ANIMATED]."
             words={[
               { phrases: HERO_AUDIENCE_PHRASES, interval: HERO_AUDIENCE_PHRASE_INTERVAL_MS },
               { phrases: HERO_BUSINESS_TYPE_PHRASES, interval: HERO_BUSINESS_TYPE_PHRASE_INTERVAL_MS },

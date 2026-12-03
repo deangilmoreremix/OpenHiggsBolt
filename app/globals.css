@@ -344,21 +344,11 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 .animated-word-container--inline {
-  display: inline-block;
+  display: inline-flex;
   vertical-align: bottom;
-  max-width: 100%;
-  text-align: center;
-}
-
-/* Phones: each rotating phrase gets its own centered line, so a long
-   phrase like "Almost Any Business" never leaves a stray off-center line. */
-@media (max-width: 639px) {
-  .animated-word-container--inline { display: block; width: 100%; }
 }
 
 .animated-word {
-  display: inline-block;
-  text-align: center;
   white-space: nowrap;
   will-change: transform, opacity, filter;
   backface-visibility: hidden;
