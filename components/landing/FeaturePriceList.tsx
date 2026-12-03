@@ -35,9 +35,9 @@ function useFeatureGroups(enabled: boolean): Group[] | null {
 const PRICE = formatPrice(CYBER_WEEK.upgradeValue);
 
 /** Total value struck out, then the Cyber Week prices. */
-function Totals({ count }: { count: number }) {
+function Totals({ count, className = '' }: { count: number; className?: string }) {
   return (
-    <div className="mt-5 rounded-2xl border border-cyan-400/40 bg-gradient-to-b from-cyan-400/10 to-purple-500/10 p-4 text-center">
+    <div className={`mt-5 ${className} rounded-2xl border border-cyan-400/40 bg-gradient-to-b from-cyan-400/10 to-purple-500/10 p-4 text-center`}>
       <p className="text-sm text-white/60">
         Total value: {count} features at {PRICE}/yr each
       </p>
@@ -55,14 +55,17 @@ function Totals({ count }: { count: number }) {
 }
 
 /** Every feature with its description and a sample price, then the total. `compact` limits the height (inside the pop-up). */
-export function FeaturePriceList({ compact = false }: { compact?: boolean }) {
+export function FeaturePriceList({ compact = false, onCount }: { compact?: boolean; onCount?: (n: number) => void }) {
   const groups = useFeatureGroups(true);
   const count = groups?.reduce((n, g) => n + g.items.length, 0) ?? 0;
+  useEffect(() => {
+    if (count) onCount?.(count);
+  }, [count, onCount]);
 
   if (!groups) return <p className="py-6 text-center text-sm text-white/50">Loading features…</p>;
   return (
     <div data-testid="feature-price-list">
-      <div className={compact ? 'space-y-4' : 'grid gap-6 md:grid-cols-2'}>
+      <div className={compact ? 'grid content-start gap-4 lg:grid-cols-2' : 'grid gap-6 md:grid-cols-2'}>
         {groups.map((g) => (
           <section key={g.title} aria-label={g.title}>
             <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">{g.title}</h4>
@@ -83,7 +86,7 @@ export function FeaturePriceList({ compact = false }: { compact?: boolean }) {
           </section>
         ))}
       </div>
-      <Totals count={count} />
+      <Totals count={count} className={compact ? 'lg:hidden' : ''} />
     </div>
   );
 }

@@ -107,6 +107,7 @@ export function CyberWeekExitPopup() {
   const offer = useCyberWeek();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<'lifetime' | 'yearly' | null>(null);
+  const [count, setCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const armedAt = useRef(0);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -168,7 +169,7 @@ export function CyberWeekExitPopup() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-3 backdrop-blur-sm sm:p-4"
       onClick={(e) => e.target === e.currentTarget && setOpen(false)}
     >
       <div
@@ -177,47 +178,57 @@ export function CyberWeekExitPopup() {
         aria-modal="true"
         aria-labelledby="cw-title"
         tabIndex={-1}
-        className="relative flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0a0a10] text-white shadow-2xl shadow-fuchsia-500/20 outline-none"
+        className="relative flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0a0a10] text-white shadow-2xl shadow-fuchsia-500/25 outline-none lg:h-[min(780px,94vh)] lg:max-w-6xl lg:flex-row"
       >
-        <div aria-hidden="true" className="pointer-events-none absolute -top-32 left-1/2 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-fuchsia-600/30 blur-3xl" />
         <button
           type="button"
           onClick={() => setOpen(false)}
           aria-label="Close"
-          className="absolute right-4 top-4 z-10 rounded-full p-2 text-white/60 hover:text-white"
+          className="absolute right-4 top-4 z-20 rounded-full bg-black/40 p-2 text-white/60 hover:text-white lg:right-[406px]"
         >
           ✕
         </button>
 
-        {/* Header: stays in view */}
-        <div className="relative px-6 pb-3 pt-7 text-center sm:px-10">
-          <span className="rounded-full bg-gradient-to-r from-purple-500 to-cyan-400 px-3 py-1 text-xs font-black uppercase tracking-wider text-black">
-            Cyber Week
-          </span>
-          <h2 id="cw-title" className="mt-3 text-2xl font-black tracking-tight sm:text-4xl">
-            Before you go — see what you’d leave behind
-          </h2>
-        </div>
-
-        {/* Body: scrolls */}
-        <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-4 sm:px-10">
-          <CyberWeekUrgency offer={offer} />
-          <p className="mt-3 text-center text-sm text-white/65 sm:text-base">
-            Leave now and the Cyber Week price goes with you. Buying later means {REGULAR} for Pro, plus{' '}
-            {UPGRADE_VALUE}/yr for each upgrade.
-          </p>
-
-          <h3 className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-300">
-            You’d miss out on all of this
-          </h3>
-          <div className="mt-2">
-            <FeaturePriceList compact />
+        {/* Left: what you'd miss */}
+        <section className="relative flex min-h-0 flex-1 flex-col">
+          <div aria-hidden="true" className="pointer-events-none absolute -top-32 left-1/3 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-fuchsia-600/25 blur-3xl" />
+          <div className="relative px-6 pb-3 pt-7 text-center sm:px-8 lg:text-left">
+            <span className="rounded-full bg-gradient-to-r from-purple-500 to-cyan-400 px-3 py-1 text-xs font-black uppercase tracking-wider text-black">
+              Cyber Week
+            </span>
+            <h2 id="cw-title" className="mt-3 text-2xl font-black tracking-tight sm:text-3xl lg:pr-10 lg:text-4xl">
+              Before you go — see what you’d leave behind
+            </h2>
+            <p className="mt-2 text-sm text-white/60 sm:text-base">
+              Leave now and the Cyber Week price goes with you. Buying later means {REGULAR} for Pro, plus {UPGRADE_VALUE}/yr
+              for each upgrade.
+            </p>
           </div>
-        </div>
+          <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-4 sm:px-8">
+            <CyberWeekUrgency offer={offer} className="mb-4 lg:hidden" />
+            <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-300">You’d miss out on all of this</h3>
+            <div className="mt-2">
+              <FeaturePriceList compact onCount={setCount} />
+            </div>
+          </div>
+        </section>
 
-        {/* Buying CTAs: always in view */}
-        <div className="relative border-t border-white/10 bg-[#0d0d14] px-6 pb-4 pt-4 sm:px-10">
-          <div className={`grid gap-2 sm:gap-3 ${offer.yearly ? 'grid-cols-2' : ''}`}>
+        {/* Right: the offer and the buy buttons, always in view */}
+        <aside className="relative border-t border-white/10 bg-gradient-to-b from-[#15111f] to-[#0b0b12] px-6 pb-4 pt-4 lg:flex lg:w-[390px] lg:shrink-0 lg:flex-col lg:justify-center lg:border-l lg:border-t-0 lg:px-7 lg:py-8">
+          <div className="hidden lg:block">
+            <CyberWeekUrgency offer={offer} />
+            <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-center">
+              <p className="text-sm text-white/60">
+                Total value{count ? `: ${count} features at ${UPGRADE_VALUE}/yr each` : ''}
+              </p>
+              <p className="mt-1 text-3xl font-black text-white/40">
+                <s>{count ? `${formatPrice(count * CYBER_WEEK.upgradeValue)}/yr` : '…'}</s>
+              </p>
+              <p className="mt-2 text-xs font-bold uppercase tracking-wider text-cyan-200">Your Cyber Week price</p>
+            </div>
+          </div>
+
+          <div className={`grid gap-2 sm:gap-3 lg:mt-4 ${offer.yearly ? 'grid-cols-2 lg:grid-cols-1' : ''}`}>
             <div className="relative rounded-2xl border-2 border-cyan-400/70 bg-gradient-to-b from-cyan-400/10 to-purple-500/10 p-3 text-center sm:p-4">
               <span className="absolute -top-2.5 left-3 rounded-full bg-cyan-300 px-2.5 py-0.5 text-[10px] font-black uppercase text-black sm:left-4">
                 Best value
@@ -230,7 +241,7 @@ export function CyberWeekExitPopup() {
                 type="button"
                 onClick={() => claim('lifetime')}
                 disabled={busy !== null}
-                className="mt-2 w-full rounded-xl bg-gradient-to-r from-cyan-400 to-purple-500 px-3 py-2.5 text-sm font-black sm:mt-3 sm:px-5 sm:py-3 sm:text-base text-black transition hover:opacity-90 disabled:opacity-70"
+                className="mt-2 w-full rounded-xl bg-gradient-to-r from-cyan-400 to-purple-500 px-3 py-2.5 text-sm font-black text-black transition hover:opacity-90 disabled:opacity-70 sm:mt-3 sm:px-5 sm:py-3 sm:text-base"
               >
                 {busy === 'lifetime' ? 'Redirecting to checkout…' : `Get lifetime — ${LIFETIME}`}
               </button>
@@ -246,7 +257,7 @@ export function CyberWeekExitPopup() {
                   type="button"
                   onClick={() => claim('yearly')}
                   disabled={busy !== null}
-                  className="mt-2 w-full rounded-xl border border-white/25 bg-white/10 px-3 py-2.5 text-sm font-black sm:mt-3 sm:px-5 sm:py-3 sm:text-base text-white transition hover:bg-white/15 disabled:opacity-70"
+                  className="mt-2 w-full rounded-xl border border-white/25 bg-white/10 px-3 py-2.5 text-sm font-black text-white transition hover:bg-white/15 disabled:opacity-70 sm:mt-3 sm:px-5 sm:py-3 sm:text-base"
                 >
                   {busy === 'yearly' ? 'Redirecting to checkout…' : `Start yearly — ${YEARLY}/yr`}
                 </button>
@@ -260,7 +271,7 @@ export function CyberWeekExitPopup() {
               No thanks, I’ll pay full price later
             </button>
           </p>
-        </div>
+        </aside>
       </div>
     </div>
   );
