@@ -55,6 +55,18 @@ describe('sidebar on OpenHiggsBolt demo cards', () => {
     expect(document.querySelector('[data-pz-rail]').style.left).toBe('0px');
   });
 
+  it('slides out as a column beside the video instead of covering it, and keeps the Before/After bar', async () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    await tick();
+    document.querySelector('[data-pz-rail] button').click();
+    const root = document.querySelector('[data-pz-rail]');
+    expect(root.style.width).toBe('200px'); // a bounded column, not the whole frame
+    expect(root.style.maxWidth).toBe('52%');
+    expect(root.style.right).toBe('auto');
+    expect(document.querySelector('[data-pz-viewbar]').style.display).toBe('flex');
+  });
+
   it('expands on click, shows overlays for typed details, and stops clicks reaching the card', async () => {
     document.body.innerHTML = CARD();
     const onCard = vi.fn();

@@ -72,6 +72,7 @@ export default function DemoMediaCard({
           src={demo.videoSrc}
           poster={demo.posterSrc}
           label={`${demo.title} — video preview`}
+          personalize
           hoverPlay
           toggleOnClick
           className={`${aspectClassName} w-full`}

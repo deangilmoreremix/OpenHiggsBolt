@@ -54,8 +54,8 @@ export type LazyVideoProps = {
   /** With toggleOnClick: also make the video a focusable play/pause button (Enter or Space).
    *  Leave off when the video sits inside another clickable element. */
   keyboardToggle?: boolean;
-  /** Adds the Personalize sidebar. Default on for every demo video, off for decorative backgrounds.
-   *  Pass false for before/after comparisons. */
+  /** Adds the Personalize sidebar. Off by default: only demo template cards (DemoMediaCard) turn it on.
+   *  Never for heroes, studio sections, tours or before/after comparisons. */
   personalize?: boolean;
   /** Demo slug for the sidebar's recipes and hand-off (defaults to the video file name). */
   slug?: string;
@@ -81,7 +81,8 @@ export default function LazyVideo({
   slug,
   range,
 }: LazyVideoProps) {
-  const personalizable = personalize ?? !decorative;
+  // Opt-in: only demo template cards (DemoMediaCard) pass `personalize`; heroes, studio sections and tours never get the rail.
+  const personalizable = personalize === true && !decorative;
   usePersonalizeRails(personalizable);
   const ref = useRef<HTMLVideoElement>(null);
   const activeRef = useRef(false);
