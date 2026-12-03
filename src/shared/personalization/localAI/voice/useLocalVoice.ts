@@ -8,10 +8,14 @@ export interface LocalVoiceModelState { status: string; consent: boolean; cached
  * Lazily creates the shared LocalVoiceEngine. Nothing is imported or downloaded until `ensure()` is called by a user action;
  * opening the modal never loads a model. The model manager is the app-wide one from CineGen (consent, cache, cancel, WebGPU->WASM fallback).
  */
+// One engine per page. A panel that unmounts (the visitor moves to the next step and back) must not forget that the model is
+// already downloaded and agreed to, or it would ask for the 93 MB again.
+let sharedEngine: LocalVoiceEngine | null = null
+
 export function useLocalVoice() {
-  const engineRef = useRef<LocalVoiceEngine | null>(null)
-  const [engine, setEngine] = useState<LocalVoiceEngine | null>(null)
-  const [state, setState] = useState<LocalVoiceModelState | null>(null)
+  const engineRef = useRef<LocalVoiceEngine | null>(sharedEngine)
+  const [engine, setEngine] = useState<LocalVoiceEngine | null>(sharedEngine)
+  const [state, setState] = useState<LocalVoiceModelState | null>(sharedEngine ? { ...sharedEngine.modelState() } : null)
 
   const ensure = useCallback(async (): Promise<LocalVoiceEngine> => {
     if (engineRef.current) return engineRef.current
@@ -19,6 +23,7 @@ export function useLocalVoice() {
     const manager = getAudioModelManager() as unknown as VoiceModelManager
     const e = new LocalVoiceEngine({ manager, cache: idbStore() })
     engineRef.current = e
+    sharedEngine = e
     setEngine(e)
     setState(e.modelState())
     return e
@@ -33,3 +38,6 @@ export function useLocalVoice() {
 
   return { engine, state, ensure }
 }
+
+/** Test hook: forget the shared engine. */
+export function __resetLocalVoice(): void { sharedEngine = null }
