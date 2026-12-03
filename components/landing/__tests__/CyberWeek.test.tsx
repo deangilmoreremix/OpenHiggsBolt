@@ -32,6 +32,23 @@ describe('FeaturePriceList', () => {
   });
 });
 
+describe('CyberWeekCta', () => {
+  beforeEach(() => cleanup());
+  it('is a link to the pricing section carrying the price while the offer is live', async () => {
+    const { CyberWeekCta } = await load(ACTIVE);
+    render(<CyberWeekCta />);
+    const a = (await screen.findByTestId('cyber-week-cta')) as HTMLAnchorElement;
+    expect(a.getAttribute('href')).toBe('#pricing');
+    expect(a.textContent).toContain('$199');
+  });
+  it('renders nothing when the offer is off', async () => {
+    const { CyberWeekCta } = await load({ active: false, yearly: false, seatsLeft: null, seatsTotal: null, claimed: 0, endsAt: null });
+    render(<CyberWeekCta />);
+    await act(async () => {});
+    expect(screen.queryByTestId('cyber-week-cta')).toBeNull();
+  });
+});
+
 describe('CyberWeekUrgency', () => {
   it('shows nothing when no cap or end time is set, so it never claims what it cannot back', async () => {
     vi.resetModules();

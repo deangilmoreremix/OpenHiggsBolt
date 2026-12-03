@@ -6,7 +6,7 @@ import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
 import { FeaturePriceList } from './FeaturePriceList';
 import { CyberWeekUrgency } from './CyberWeekUrgency';
-import { CyberWeekBanner, CyberWeekExitPopup, startCheckout, useCyberWeek } from './CyberWeek';
+import { CyberWeekCta, CyberWeekBanner, CyberWeekExitPopup, startCheckout, useCyberWeek } from './CyberWeek';
 import { CYBER_WEEK, CYBER_UPGRADES, formatPrice } from '@/lib/cyberWeek';
 import Reveal from './Reveal';
 import LandingNav from './LandingNav';
@@ -282,6 +282,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
             <p className="mt-5 text-lg leading-8 text-white/60">Visitors should understand the platform, try a feature, and know exactly where to go next.</p>
           </Reveal>
           <Reveal delay={200} className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+            <Magnetic>
+              <CyberWeekCta className="w-full sm:w-auto" label={`Claim Cyber Week — ${formatPrice(CYBER_WEEK.lifetimePrice)} lifetime`} />
+            </Magnetic>
             <Magnetic>
               <a href="#studio" className="fx-shine w-full rounded-full bg-white px-6 py-3 text-sm font-bold text-black transition hover:bg-white/90 sm:w-auto">Try the studio</a>
             </Magnetic>

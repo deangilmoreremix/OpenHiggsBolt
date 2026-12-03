@@ -84,6 +84,21 @@ export function CyberWeekBanner() {
   );
 }
 
+/** A call-to-action button for the landing page that carries the offer. Renders nothing while the offer is off. */
+export function CyberWeekCta({ className = '', label }: { className?: string; label?: string }) {
+  const offer = useCyberWeek();
+  if (!offer.active) return null;
+  return (
+    <a
+      href="#pricing"
+      data-testid="cyber-week-cta"
+      className={`fx-shine inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-fuchsia-500 via-purple-500 to-cyan-400 px-6 py-3 text-sm font-black text-black shadow-lg shadow-fuchsia-500/30 transition hover:opacity-90 ${className}`}
+    >
+      {label ?? `Cyber Week: ${LIFETIME} lifetime + 4 upgrades`}
+    </a>
+  );
+}
+
 /** Start checkout. Shared by the pricing card and the popup. */
 export async function startCheckout(withOffer: boolean, billing: 'lifetime' | 'yearly' = 'lifetime'): Promise<void> {
   const res = await fetch('/api/stripe/checkout', {
@@ -214,7 +229,7 @@ export function CyberWeekExitPopup() {
         </section>
 
         {/* Right: the offer and the buy buttons, always in view */}
-        <aside className="relative border-t border-white/10 bg-gradient-to-b from-[#15111f] to-[#0b0b12] px-6 pb-4 pt-4 lg:flex lg:w-[390px] lg:shrink-0 lg:flex-col lg:justify-center lg:border-l lg:border-t-0 lg:px-7 lg:py-8">
+        <aside className="relative border-t border-white/10 bg-gradient-to-b from-[#15111f] to-[#0b0b12] px-6 pb-4 pt-4 lg:flex lg:w-[390px] lg:shrink-0 lg:flex-col lg:justify-start lg:overflow-y-auto lg:[&>*:first-child]:mt-auto lg:[&>*:last-child]:mb-auto lg:border-l lg:border-t-0 lg:px-7 lg:py-8">
           <div className="hidden lg:block">
             <CyberWeekUrgency offer={offer} />
             <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-center">

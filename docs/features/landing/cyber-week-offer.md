@@ -25,6 +25,8 @@ The full feature list (`components/landing/FeaturePriceList.tsx`) shows every st
 
 The "ending soon" warning (`CyberWeekUrgency.tsx`, on the pricing card and in the pop-up, plus the banner) only states what is true: spots left and "N people have already claimed this offer" come from real paid Cyber Week checkouts counted in Stripe, and "ends in …" from the end time. If neither a cap nor an end time is set, no warning is shown.
 
+Cyber Week buttons (`CyberWeekCta` in `CyberWeek.tsx`) sit in the header ("Cyber Week deal", desktop), the hero button row ("Cyber Week: $199 lifetime + 4 upgrades") and the final call-to-action ("Claim Cyber Week — $199 lifetime"). Each jumps to `#pricing`; they render only while the offer is live.
+
 ## Where in the app
 go.smartvid.app `/`: banner above the header, `#pricing`, pop-up (once per browser session; Esc, the close button or "No thanks" dismiss it).
 
