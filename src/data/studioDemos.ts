@@ -56,12 +56,6 @@ const DRAFTS: readonly Draft[] = [
     steps: ['Describe the shot', 'Pick a model, length and ratio', 'Generate the clip'],
   },
   {
-    id: 'vibe-motion', name: 'Vibe Motion', category: 'Create', href: '/studio/vibe-motion',
-    tagline: 'Motion graphics from one line',
-    summary: 'Describe an animated graphic in plain language, like a sales dashboard with rising numbers, and get a finished motion piece. Good for explainers, intros and data stories.',
-    steps: ['Describe the animation', 'Choose duration and ratio', 'Generate the motion graphic'],
-  },
-  {
     id: 'layers', name: 'Layers Studio', category: 'Create', href: '/studio/layers',
     tagline: 'Split any image into editable layers',
     summary: 'Break a flat image into separate layers, such as subject, foreground and background, then move, restyle or replace each one. Upscale, remove backgrounds and expand the canvas without leaving the editor.',

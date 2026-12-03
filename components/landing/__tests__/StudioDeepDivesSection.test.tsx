@@ -8,10 +8,10 @@ import { DEEP_DIVE_FAMILIES, STUDIO_DEEP_DIVES } from '@/data/studioDeepDives';
 describe('StudioDeepDivesSection', () => {
   afterEach(cleanup);
 
-  it('has one deep dive for each of the 33 studios, numbered 1 to 33', () => {
-    expect(STUDIO_DEEP_DIVES).toHaveLength(33);
-    expect(STUDIO_DEEP_DIVES.map((d) => d.index).sort((a, b) => a - b)).toEqual(Array.from({ length: 33 }, (_, i) => i + 1));
-    expect(new Set(STUDIO_DEEP_DIVES.map((d) => d.id)).size).toBe(33);
+  it('has one deep dive for each of the 32 studios, numbered 1 to 32', () => {
+    expect(STUDIO_DEEP_DIVES).toHaveLength(32);
+    expect(STUDIO_DEEP_DIVES.map((d) => d.index).sort((a, b) => a - b)).toEqual(Array.from({ length: 32 }, (_, i) => i + 1));
+    expect(new Set(STUDIO_DEEP_DIVES.map((d) => d.id)).size).toBe(32);
   });
 
   it('features the first deep dive and loads nothing until play', () => {
@@ -22,7 +22,7 @@ describe('StudioDeepDivesSection', () => {
     expect(video.getAttribute('preload')).toBe('none');
     expect(video.getAttribute('poster')).toBe(first.posterSrc);
     container.querySelectorAll('img').forEach((img) => expect(img.getAttribute('loading')).toBe('lazy'));
-    expect(container.querySelectorAll('ul > li')).toHaveLength(33);
+    expect(container.querySelectorAll('ul > li')).toHaveLength(32);
   });
 
   it('filters by group and switches the featured video when a card is chosen', () => {

@@ -61,7 +61,7 @@ export const STUDIO_HELP = {
   'clips gallery mode': h('Clips Gallery Mode', 'Browse the clips as thumbnails.'),
   'timeline seek mode': h('Timeline Seek Mode', 'Jump through the video on the timeline.'),
 
-  // ── Vibe Motion / Motion Control / Body Swap ────────────────────────────────
+  // ── Motion Control / Body Swap ────────────────────────────────
   'remix': h('Remix', 'Make a variation of the source clip.'),
   'cancel edit mode': h('Cancel Edit Mode', 'Leave editing without changes.'),
   'reference video': h('Reference Video', 'The movement to copy.'),

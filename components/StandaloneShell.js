@@ -37,7 +37,6 @@ const loadStudio = (name) => dynamic(() => import('studio').then((m) => m[name])
 const ImageStudio = loadStudio('ImageStudio');
 const VideoStudio = loadStudio('VideoStudio');
 const ClippingStudio = loadStudio('ClippingStudio');
-const VibeMotionStudio = loadStudio('VibeMotionStudio');
 const MotionControlStudio = loadStudio('MotionControlStudio');
 const LipSyncStudio = loadStudio('LipSyncStudio');
 const CinemaStudio = loadStudio('CinemaStudio');
@@ -208,7 +207,7 @@ const SLUG_TO_TAB = {
 // studio — upstream's persistent background generation. Non-matching studios
 // keep their mount-on-active behaviour.
 const PERSISTENT_STUDIO_TABS = [
-  'image', 'video', 'clipping', 'vibe-motion', 'motion-control', 'lipsync', 'cinema',
+  'image', 'video', 'clipping', 'motion-control', 'lipsync', 'cinema',
   'audio', 'marketing', 'recast', 'layers', 'workflows', 'agents', 'ai-influencer', 'zackd', 'edit',
 ];
 
@@ -1009,7 +1008,6 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {persistentStudio('image', (active) => <ImageStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['image']} />)}
          {persistentStudio('video', (active) => <VideoStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeActionVideo} {...generationCallbacks['video']} />)}
          {persistentStudio('clipping', (active) => <ClippingStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} renderCaptionAction={renderCaptionAction} {...generationCallbacks['clipping']} />)}
-         {persistentStudio('vibe-motion', (active) => <VibeMotionStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['vibe-motion']} />)}
          {persistentStudio('motion-control', (active) => <MotionControlStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['motion-control']} />)}
          {persistentStudio('lipsync', (active) => <LipSyncStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['lipsync']} />)}
          {persistentStudio('cinema', (active) => <CinemaStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['cinema']} />)}
@@ -1047,7 +1045,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
 
       {/* Hover help for every studio control (cyan/purple scheme of this app). */}
       <StudioTooltips />
-      {/* "Ask SmartVideo" help assistant — one launcher for every studio. Hides itself when the agent is not configured. */}
+      {/* "Ask GO AI" help assistant — one launcher for every studio. Hides itself when the agent is not configured. */}
       <HelpAgent studioId={activeTab} studioLabel={TABS.find((t) => t.id === activeTab)?.label ?? null} onRequestApiKey={() => (apiKey ? setShowSettings(true) : setShowApiKeyPopup(true))} />
 
       {/* Global generation activity and notification stack */}
