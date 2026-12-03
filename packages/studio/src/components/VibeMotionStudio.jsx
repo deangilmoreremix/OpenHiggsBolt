@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
+import { VideoPageStep } from "../../../../components/VideoPageStep";
 import { AssistStep } from "../../../../components/AiAssistantProvider";
 import { runMotionGraphics, runMotionGraphicsEdit } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
@@ -320,6 +321,16 @@ export default function VibeMotionStudio({
             className="max-h-[90vh] max-w-[90vw] rounded shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           />
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2" onClick={(e) => e.stopPropagation()}>
+            <VideoPageStep
+              mediaUrl={fullscreenUrl}
+              mediaType="video"
+              title={history.find((h) => h.url === fullscreenUrl)?.prompt?.substring(0, 80)}
+              studio="vibe-motion"
+              label="Add to Video Page"
+              className="flex items-center justify-center gap-2 px-4 py-2 whitespace-nowrap text-sm bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors border border-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
+            />
+          </div>
           <button
             className="absolute top-6 right-6 text-white/60 hover:text-white transition-colors text-3xl font-light leading-none"
             onClick={() => setFullscreenUrl(null)}
@@ -441,6 +452,14 @@ export default function VibeMotionStudio({
                     mediaType="video"
                     title={entry.prompt?.substring(0, 50) || 'Motion graphic'}
                     className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
+                  />
+                  <VideoPageStep
+                    mediaUrl={entry.url}
+                    mediaType="video"
+                    title={entry.prompt?.substring(0, 80) || 'Motion graphic'}
+                    studio="vibe-motion"
+                    label="Video Page"
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 whitespace-nowrap text-xs bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
                   />
                   <AssistStep
                     assetUrl={entry.url}

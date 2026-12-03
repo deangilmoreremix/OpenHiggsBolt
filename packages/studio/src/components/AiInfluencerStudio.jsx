@@ -9,6 +9,7 @@ import MobileGenerationActions, {
 } from "./MobileGenerationActions.jsx";
 // ── SmartVideo local app integrations (no upstream equivalent) ───────────────
 import { PublishStep } from "../../../../components/SocialPublishProvider";
+import { VideoPageStep } from "../../../../components/VideoPageStep";
 import { AssistStep } from "../../../../components/AiAssistantProvider";
 import { getPendingRecipe, clearPendingRecipe } from "../lib/skillStore";
 import registry from "../skills/registry.json";
@@ -774,6 +775,14 @@ export default function AiInfluencerStudio({
                     <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/>
                   </svg>
                 </AssistStep>
+                <VideoPageStep
+                  mediaUrl={previewUrl}
+                  mediaType="image"
+                  title="AI Influencer"
+                  studio="ai-influencer"
+                  label="Video Page"
+                  className="absolute bottom-3 right-[12rem] flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 backdrop-blur-sm border border-white/10 text-white text-[11px] font-semibold hover:bg-black/80 transition-all"
+                />
                 {/* Personalize this character in the shared Personalization
                     Modal. Rendered inside the preview overlay, so the app root
                     should give it an absolute positioning class. */}
@@ -900,6 +909,14 @@ export default function AiInfluencerStudio({
                     mediaType="image"
                     title={`Influencer #${history.length - idx}`}
                     className="p-1.5 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 transition-all cursor-pointer"
+                  />
+                  <VideoPageStep
+                    mediaUrl={item.url}
+                    mediaType="image"
+                    title={`Influencer #${history.length - idx}`}
+                    studio="ai-influencer"
+                    label="Video Page"
+                    className="px-2 py-1.5 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white text-[11px] font-medium hover:bg-white/20 transition-all cursor-pointer flex items-center gap-1"
                   />
                   <AssistStep
                     assetUrl={item.url}

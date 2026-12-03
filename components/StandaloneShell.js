@@ -529,7 +529,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
           });
         },
         onGenerationComplete: (data) => {
-          pushNotification({ type: 'success', tabId, label: tabLabel(tabId), resultUrl: data?.url || null });
+          pushNotification({ type: 'success', tabId, label: tabLabel(tabId), resultUrl: data?.url || null, resultKind: data?.type === 'image' || data?.type === 'video' ? data.type : undefined });
         },
         onGenerationError: (errorOrMessage) => {
           const message = typeof errorOrMessage === 'string'
@@ -1137,11 +1137,11 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
                       >
                         {notificationCopy.open}
                       </button>
-                      {notif.resultUrl && normalizeVideo({ url: notif.resultUrl }, { allowImage: true }) && (
+                      {notif.resultUrl && normalizeVideo({ url: notif.resultUrl, kind: notif.resultKind }, { allowImage: true }) && (
                         <button
                           type="button"
                           data-action="create-landing-page"
-                          onClick={() => { if (openVideoPageFor({ url: notif.resultUrl, studio: notif.tabId }, { navigate: () => window.dispatchEvent(new CustomEvent(OPEN_VIDEO_PAGES_EVENT, { detail: { my: true } })) })) dismissNotification(notif.id); }}
+                          onClick={() => { if (openVideoPageFor({ url: notif.resultUrl, kind: notif.resultKind, studio: notif.tabId }, { navigate: () => window.dispatchEvent(new CustomEvent(OPEN_VIDEO_PAGES_EVENT, { detail: { my: true } })) })) dismissNotification(notif.id); }}
                           className="ml-3 mt-1.5 text-[11px] font-bold text-cyan-600 transition-colors hover:text-cyan-700"
                         >
                           Create landing page
