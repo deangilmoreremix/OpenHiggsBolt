@@ -299,6 +299,7 @@ export function StepPreviewApprove(): React.JSX.Element {
       <OverlayEditor
         inputProps={inputProps}
         liveStage
+        showOptionPanels={false}
         belowStage={<LayoutQualityPanel compact quality={quality} layers={previewSettings.layers} />}
       />
 
