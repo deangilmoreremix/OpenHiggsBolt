@@ -1,0 +1,61 @@
+{
+ "studio": "zackd",
+ "sections": [
+  {
+   "n": 1,
+   "id": "zackd_1_open",
+   "label": "ZACK D STUDIO",
+   "rec": "zackd",
+   "text": "Zack D Studio turns one curiosity question into a vertical nine by sixteen animated explainer short. Below the prompt bar you can see the finished demo and two script only templates."
+  },
+  {
+   "n": 2,
+   "id": "zackd_2_topic_controls",
+   "label": "ZACK D STUDIO",
+   "rec": "zackd",
+   "text": "Type your topic. Then choose a look, Plasticine clay, Translucent glass or Bright toy studio, and a narration voice from the preset list. The shape is always nine by sixteen. Templates and Ideas are in the Templates menu, and Advanced holds the final cut options."
+  },
+  {
+   "n": 3,
+   "id": "zackd_3_script",
+   "label": "ZACK D STUDIO",
+   "rec": "zackd",
+   "text": "Write script gives you an editable starter script, three beats with their shots. Edit anything, then approve it. Nothing is generated or charged until you approve."
+  },
+  {
+   "n": 4,
+   "id": "zackd_4_sheets",
+   "label": "ZACK D STUDIO",
+   "rec": "zackd",
+   "text": "After approval, the next button generates the character sheets, the consistency anchors for every keyframe. Keyframes and then animated clips follow the same way, one confirmed step at a time. This recording uses sample images."
+  },
+  {
+   "n": 5,
+   "id": "zackd_5_demo_project",
+   "label": "ZACK D STUDIO",
+   "rec": "zackd",
+   "text": "To see the whole thing finished, load the demo project. The script, the shots and all five animated clips are ready. Hover a shot to play it, and use the corner buttons to download it or redo it."
+  },
+  {
+   "n": 6,
+   "id": "zackd_6_voice_music",
+   "label": "ZACK D STUDIO",
+   "rec": "zackd",
+   "text": "Voice and music are optional. Generate narration reads the script in your chosen voice, and Generate music adds a background track. Each gets its own player."
+  },
+  {
+   "n": 7,
+   "id": "zackd_7_final_cut",
+   "label": "ZACK D STUDIO",
+   "rec": "zackd",
+   "text": "In Advanced you can mix the narration and music into the cut. Then Render final cut assembles everything right in your browser, in real time, so a longer cut takes a few minutes."
+  },
+  {
+   "n": 9,
+   "id": "zackd_9_result",
+   "label": "ZACK D STUDIO",
+   "rec": "zackd",
+   "text": "When it finishes, the cut plays on the page. Download the video, and a free dot S R T caption file. Burned in animated captions are a paid step, and the studio asks you to confirm the cost first."
+  }
+ ]
+}

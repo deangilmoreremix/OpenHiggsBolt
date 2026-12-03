@@ -1,0 +1,82 @@
+{
+ "studio": "workflows",
+ "sections": [
+  {
+   "n": 1,
+   "id": "workflows_1_open",
+   "label": "WORKFLOWS",
+   "rec": "wf",
+   "text": "Workflows turns a whole production pipeline into one reusable recipe. Open the studio and the Templates tab is full of ready made workflows, like Product Launch Kit, Fashion Lookbook and UGC Coffee Ad. Each card shows its category and a preview."
+  },
+  {
+   "n": 2,
+   "id": "workflows_2_tabs",
+   "label": "WORKFLOWS",
+   "rec": "wf",
+   "text": "My Workflows holds the pipelines you built yourself. Community shows workflows other creators have published, with their name on the card. Switch back to Templates to start from a proven recipe."
+  },
+  {
+   "n": 3,
+   "id": "workflows_3_rename_delete",
+   "label": "WORKFLOWS",
+   "rec": "wf",
+   "text": "On your own workflows, the three dot button opens a small menu. Rename lets you give a workflow a clearer name, then Save Name. Delete removes one you no longer need, after a confirmation."
+  },
+  {
+   "n": 4,
+   "id": "workflows_4_create",
+   "label": "WORKFLOWS",
+   "rec": "wf",
+   "text": "Create Workflow opens a blank canvas. Because it is empty, the studio offers starting points: an empty workflow, an image generator and editor, a video generator, an audio generator, and an LLM image captioning flow. Pick the image preset and a connected set of nodes appears."
+  },
+  {
+   "n": 5,
+   "id": "workflows_5_playground",
+   "label": "WORKFLOWS",
+   "rec": "wf",
+   "text": "Now open a template, Product Launch Kit. It opens in the Playground, a simple form with no wiring. Exit Zen mode to bring back the top bar, where an arrow takes you back to all workflows and a button switches to Zen mode. Describe your product, pick a style from the list, and press Run Workflow. The finished images appear on the right."
+  },
+  {
+   "n": 6,
+   "id": "workflows_6_template_canvas",
+   "label": "WORKFLOWS",
+   "rec": "wf",
+   "text": "Switch to Full Workflow to see what is under the hood. This is a template, so it is read only, and the only action offered is Duplicate. Duplicate copies it into your own workflows, ready to edit."
+  },
+  {
+   "n": 7,
+   "id": "workflows_7_node_menu",
+   "label": "WORKFLOWS",
+   "rec": "wf",
+   "text": "On your own workflow, the plus button opens the node menu. It has input models, text models, utilities, image generation and editing, video generation and editing, audio, and API nodes. Hover a category to see its models and click one to add it. The toolbox adds utility nodes such as the prompt concatenator, and the zoom, fit and pointer buttons help you move around."
+  },
+  {
+   "n": 8,
+   "id": "workflows_8_node_options",
+   "label": "WORKFLOWS",
+   "rec": "wf",
+   "text": "Click any node to open its Properties panel, with the model, prompt and settings, plus a Generate button that shows the cost. The three dot menu on a node can duplicate it, download its result or set it as the workflow thumbnail."
+  },
+  {
+   "n": 9,
+   "id": "workflows_9_save_publish_run",
+   "label": "WORKFLOWS",
+   "rec": "wf",
+   "text": "Click the workflow name to rename and save it. Settings has Make Template and Category. Publish shares the workflow with the community, and the button then becomes Unpublish. Run All shows the total cost up front, runs every node in order, and fills each node with its result."
+  },
+  {
+   "n": 10,
+   "id": "workflows_10_chat",
+   "label": "WORKFLOWS",
+   "rec": "wf",
+   "text": "The round assistant button opens an AI chat for the canvas. Describe the change you want, and the assistant answers and can update the workflow for you. In this recording the assistant's reply is a mocked sample. You can switch the window between narrow and wide, and clear the history."
+  },
+  {
+   "n": 11,
+   "id": "workflows_11_zen",
+   "label": "WORKFLOWS",
+   "rec": "wf",
+   "text": "Zen mode hides the studio header for a distraction free canvas. A small floating bar keeps Play and Builder switches, and Exit Zen brings the full header back. That is Workflows: templates, a simple playground, and a full node canvas."
+  }
+ ]
+}

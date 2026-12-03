@@ -1,0 +1,12 @@
+{"studio":"ai-influencer","sections":[
+{"n":1,"id":"ai-influencer_1_open","label":"AI INFLUENCER","rec":"influencer","text":"Now, AI Influencer Studio. Design a brand new character from scratch, by clicking pictures instead of writing prompts."},
+{"n":2,"id":"ai-influencer_2_face","label":"AI INFLUENCER","rec":"influencer","text":"The Builder is on the left, with three tabs. Face comes first. Every option is a picture tile. Pick a character type, a gender, an ethnicity, eye color, eye type, eye features, mouth and teeth, ears, horns, and skin conditions. Scroll down the panel to see them all."},
+{"n":3,"id":"ai-influencer_3_body","label":"AI INFLUENCER","rec":"influencer","text":"The Body tab covers skin material and skin pattern, body type, and each arm and leg."},
+{"n":4,"id":"ai-influencer_4_style","label":"AI INFLUENCER","rec":"influencer","text":"The Style tab sets hair, accessories and markings, and the rendering style, from realistic to cartoon. In total, that is twenty groups of picture options."},
+{"n":5,"id":"ai-influencer_5_aspect","label":"AI INFLUENCER","rec":"influencer","text":"At the top, choose the shape of your character image. Three by four, square, nine by sixteen, or sixteen by nine."},
+{"n":6,"id":"ai-influencer_6_shuffle","label":"AI INFLUENCER","rec":"influencer","text":"Not sure where to start? Press Shuffle, and every option is chosen at random. Reset puts everything back to the defaults."},
+{"n":7,"id":"ai-influencer_7_details","label":"AI INFLUENCER","rec":"influencer","text":"Your choices appear as tags under the preview. Click show more to see them all. Then add an extra details line, like warm golden hour light, a confident smile, fashion editorial."},
+{"n":8,"id":"ai-influencer_8_generate","label":"AI INFLUENCER","rec":"influencer","text":"Press Generate Character. The studio builds the prompt from your choices and generates the image with Nano Banana Pro. Your character appears in the center."},
+{"n":9,"id":"ai-influencer_9_actions","label":"AI INFLUENCER","rec":"influencer","text":"Along the bottom of the image are your actions. Personalize turns the character into a custom version for your business. Post to social shares it. And Save downloads it."},
+{"n":10,"id":"ai-influencer_10_history","label":"AI INFLUENCER","rec":"influencer","text":"Shuffle again and generate another. Every character is kept in the Generated panel on the right. Click one to bring it back, copy its prompt, or download it."}
+]}

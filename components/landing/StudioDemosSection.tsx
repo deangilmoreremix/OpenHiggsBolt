@@ -11,6 +11,7 @@ import {
   formatDemoLength,
   type StudioDemo,
 } from '@/data/studioDemos';
+import { DEMO_TO_DEEP_DIVE, STUDIO_DEEP_DIVES } from '@/data/studioDeepDives';
 
 
 type Tour = typeof STUDIO_TOUR;
@@ -280,6 +281,17 @@ export default function StudioDemosSection({
                 >
                   Open {selected.name}
                 </Link>
+                {(() => {
+                  const dive = STUDIO_DEEP_DIVES.find((d) => d.id === (DEMO_TO_DEEP_DIVE[selected.id] ?? selected.id));
+                  return dive ? (
+                    <a
+                      href={`#deep-dive-${dive.id}`}
+                      className="ml-3 inline-flex rounded-full border border-white/20 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+                    >
+                      Watch the full deep dive{dive.seconds > 0 ? ` (${formatDemoLength(dive.seconds)})` : ''}
+                    </a>
+                  ) : null;
+                })()}
               </div>
             </div>
           </div>
