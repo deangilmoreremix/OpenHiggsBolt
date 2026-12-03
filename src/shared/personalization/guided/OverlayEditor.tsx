@@ -16,6 +16,7 @@ import { PersonalizationPlayer } from '../preview/PersonalizationPlayer'
 import type { PlayerRef } from '@remotion/player'
 import { Timeline } from './editor/Timeline'
 import { EditorTour } from './editor/EditorTour'
+import { BrandAndTemplates } from './editor/BrandAndTemplates'
 import { KeyframePanel } from './editor/KeyframePanel'
 import { moveKeyframe } from '../preview/keyframes'
 import { NEUTRAL_KEYFRAME_STATE, keyframeStateFor, keyframeTransformParts } from '../preview/keyframes'
@@ -647,6 +648,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         frame, and positions are saved with your project.
       </p>
       <EditorTour />
+      <BrandAndTemplates />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: 14, marginTop: 12 }} className="guided-overlay-grid">
         {/* ── Stage column: stage + anything pinned directly under it ───── */}
