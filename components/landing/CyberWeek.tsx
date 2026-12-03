@@ -1,11 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { FeaturePriceList } from './FeaturePriceList';
+import { CyberWeekUrgency } from './CyberWeekUrgency';
 import {
   CYBER_UPGRADES,
   CYBER_WEEK,
   INACTIVE_OFFER,
   UPGRADES_TOTAL_VALUE,
+  timeLeft,
   formatPrice,
   type CyberWeekStatus,
 } from '@/lib/cyberWeek';
@@ -52,6 +54,18 @@ export function CyberWeekBanner() {
       <span aria-hidden="true">✦</span>
       <span>{CYBER_UPGRADES.map((u) => u.name).join(' + ')} — {formatPrice(UPGRADES_TOTAL_VALUE)}/yr of value</span>
       <span aria-hidden="true">✦</span>
+      {offer.seatsLeft !== null && (
+        <>
+          <span>Only {offer.seatsLeft} {offer.seatsLeft === 1 ? 'spot' : 'spots'} left</span>
+          <span aria-hidden="true">✦</span>
+        </>
+      )}
+      {timeLeft(offer.endsAt) && (
+        <>
+          <span>Ends in {timeLeft(offer.endsAt)}</span>
+          <span aria-hidden="true">✦</span>
+        </>
+      )}
       <a href="#pricing" className="underline underline-offset-2">Claim yours</a>
     </span>
   );
@@ -187,40 +201,18 @@ export function CyberWeekExitPopup() {
 
         {/* Body: scrolls */}
         <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-4 sm:px-10">
-          <p className="text-center text-sm text-white/65 sm:text-base">
-            Leave now and the Cyber Week price goes with you. Buying later means paying {REGULAR} for Pro, plus{' '}
-            {UPGRADE_VALUE}/yr for each upgrade you want.
+          <CyberWeekUrgency offer={offer} />
+          <p className="mt-3 text-center text-sm text-white/65 sm:text-base">
+            Leave now and the Cyber Week price goes with you. Buying later means {REGULAR} for Pro, plus{' '}
+            {UPGRADE_VALUE}/yr for each upgrade.
           </p>
 
-          <h3 className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-300">You’d miss out on</h3>
-          <ul className="mt-2 grid gap-3 sm:grid-cols-2" aria-label="Upgrades you would miss">
-            {CYBER_UPGRADES.map((u) => (
-              <li key={u.id} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-x-3">
-                  <span className="font-bold">{u.name}</span>
-                  <span className="text-sm">
-                    <s className="text-white/45">{UPGRADE_VALUE}/yr</s>{' '}
-                    <span className="font-black text-emerald-300">Included</span>
-                  </span>
-                </div>
-                <p className="mt-1 text-sm text-white/55">{u.blurb}</p>
-              </li>
-            ))}
-          </ul>
-          <ul className="mt-4 space-y-1.5 text-sm text-white/75">
-            <li>
-              <span className="text-emerald-300">✓</span> {CYBER_UPGRADES.length} upgrades worth{' '}
-              <s>{formatPrice(UPGRADES_TOTAL_VALUE)}/yr</s>, included free
-            </li>
-            <li>
-              <span className="text-emerald-300">✓</span> Every SmartVideo GO studio, for {LIFETIME} once instead of {REGULAR}
-            </li>
-            <li>
-              <span className="text-emerald-300">✓</span> Or keep it all for just {YEARLY}/year
-            </li>
-          </ul>
-
-          <FeaturePriceList compact />
+          <h3 className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-300">
+            You’d miss out on all of this
+          </h3>
+          <div className="mt-2">
+            <FeaturePriceList compact />
+          </div>
         </div>
 
         {/* Buying CTAs: always in view */}

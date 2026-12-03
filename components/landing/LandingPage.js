@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
 import { FeaturePriceList } from './FeaturePriceList';
+import { CyberWeekUrgency } from './CyberWeekUrgency';
 import { CyberWeekBanner, CyberWeekExitPopup, startCheckout, useCyberWeek } from './CyberWeek';
 import { CYBER_WEEK, CYBER_UPGRADES, formatPrice } from '@/lib/cyberWeek';
 import Reveal from './Reveal';
@@ -146,6 +147,7 @@ function PricingCard({ plan }) {
           Cyber Week — includes {CYBER_UPGRADES.map((u) => u.name).join(' + ')}
         </p>
       )}
+      <CyberWeekUrgency offer={offer} className="mt-5 text-left" />
       <div className="mt-5 text-5xl font-black text-white">
         {offer.active ? (
           <>
@@ -181,9 +183,8 @@ function CyberWeekFeatureList() {
     <div className="mx-auto mt-14 max-w-5xl">
       <h3 className="text-center text-2xl font-black text-white md:text-3xl">Everything in SmartVideo GO, feature by feature</h3>
       <p className="mx-auto mt-3 max-w-2xl text-center text-white/55">
-        Every studio and upgrade is included with the Cyber Week plans. Here is what each is worth on its own.
-      </p>
-      <div className="mt-8">
+        Every studio and upgrade is included with the Cyber Week plans. Here is what each does and what it is worth on its own.
+      </p>      <div className="mt-8">
         <FeaturePriceList />
       </div>
     </div>

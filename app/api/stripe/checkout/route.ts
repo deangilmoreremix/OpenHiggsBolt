@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { auth } from '@clerk/nextjs/server';
 import { CYBER_WEEK, CYBER_BUNDLE_ENTITLEMENT } from '@/lib/cyberWeek';
+import { getCyberWeekStatus } from '@/server/cyberWeekStatus';
 
 export const dynamic = "force-dynamic";
 
@@ -98,15 +99,12 @@ export async function POST(req: NextRequest) {
   let priceId = STRIPE_PRICE_LIFETIME;
   if (wantsOffer) {
     priceId = yearly ? STRIPE_PRICE_CYBER_YEARLY : STRIPE_PRICE_CYBER_LIFETIME;
-    let live = false;
-    try {
-      live = Boolean(priceId) && (await stripe.prices.retrieve(priceId)).active === true;
-    } catch {
-      live = false;
-    }
+    // Same limits the page showed: price live, spots left, not past the end time.
+    const status = await getCyberWeekStatus(stripe);
+    const live = Boolean(priceId) && status.active && (!yearly || status.yearly);
     if (!live) {
       return NextResponse.json(
-        { error: 'The Cyber Week offer has ended. The regular price still applies.', code: 'offer_unavailable' },
+        { error: 'The Cyber Week offer has ended or sold out. The regular price still applies.', code: 'offer_unavailable' },
         { status: 409 }
       );
     }

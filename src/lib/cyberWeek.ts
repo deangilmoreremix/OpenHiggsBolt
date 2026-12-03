@@ -52,20 +52,61 @@ export const CYBER_BUNDLE_ENTITLEMENT = [
 ].join('+');
 
 export type CyberWeekStatus = {
-  /** True while the Cyber Week prices are live. */
+  /** True while the Cyber Week prices are live, not sold out and not past the end time. */
   active: boolean;
   /** Whether the yearly plan can be bought (its price is set up and active). */
   yearly: boolean;
+  /** Spots left, or null when no cap is set. */
+  seatsLeft: number | null;
+  seatsTotal: number | null;
+  /** Real Cyber Week purchases so far. */
+  claimed: number;
+  /** ISO end time, or null when none is set. */
+  endsAt: string | null;
 };
 
-export const INACTIVE_OFFER: CyberWeekStatus = { active: false, yearly: false };
+export const INACTIVE_OFFER: CyberWeekStatus = {
+  active: false,
+  yearly: false,
+  seatsLeft: null,
+  seatsTotal: null,
+  claimed: 0,
+  endsAt: null,
+};
 
 type PriceLike = { active?: boolean | null } | null | undefined;
 
-/** Turns the two Stripe prices into the status the page shows. */
-export function offerFromPrices(lifetime: PriceLike, yearly: PriceLike): CyberWeekStatus {
+/**
+ * Turns the two Stripe prices, the purchases counted so far and the owner's
+ * limits (a seat cap and an end time, both optional) into the status the page
+ * shows. Every claim the page makes about scarcity comes from here.
+ */
+export function offerFromPrices(
+  lifetime: PriceLike,
+  yearly: PriceLike,
+  limits: { seatsTotal?: number | null; claimed?: number; endsAt?: string | null; now?: number } = {},
+): CyberWeekStatus {
   if (!lifetime?.active) return INACTIVE_OFFER;
-  return { active: true, yearly: Boolean(yearly?.active) };
+  const claimed = Math.max(0, limits.claimed ?? 0);
+  const seatsTotal = limits.seatsTotal && limits.seatsTotal > 0 ? limits.seatsTotal : null;
+  const seatsLeft = seatsTotal === null ? null : Math.max(0, seatsTotal - claimed);
+  const endMs = limits.endsAt ? Date.parse(limits.endsAt) : NaN;
+  const endsAt = Number.isNaN(endMs) ? null : new Date(endMs).toISOString();
+  const now = limits.now ?? Date.now();
+  if (seatsLeft === 0 || (endsAt !== null && endMs <= now)) return INACTIVE_OFFER;
+  return { active: true, yearly: Boolean(yearly?.active), seatsLeft, seatsTotal, claimed, endsAt };
+}
+
+/** "3 days", "5 hours" or "40 minutes" until `endsAt`, or null if it is past or unset. */
+export function timeLeft(endsAt: string | null, now = Date.now()): string | null {
+  if (!endsAt) return null;
+  const ms = Date.parse(endsAt) - now;
+  if (!(ms > 0)) return null;
+  const mins = Math.floor(ms / 60000);
+  const unit = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  if (mins >= 2880) return unit(Math.floor(mins / 1440), 'day');
+  if (mins >= 120) return unit(Math.floor(mins / 60), 'hour');
+  return unit(Math.max(1, mins), 'minute');
 }
 
 export function formatPrice(n: number): string {
