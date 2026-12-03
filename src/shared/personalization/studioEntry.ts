@@ -52,7 +52,6 @@ export type PersonalizationOriginStudio =
   | 'video'
   | 'image'
   | 'clipping'
-  | 'vibe-motion'
   | 'motion-control'
   | 'lipsync'
   | 'cinema'

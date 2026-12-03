@@ -16,12 +16,15 @@ import { PersonalizationPlayer } from '../preview/PersonalizationPlayer'
 import type { PlayerRef } from '@remotion/player'
 import { Timeline } from './editor/Timeline'
 import { EditorTour } from './editor/EditorTour'
+import { BrandAndTemplates } from './editor/BrandAndTemplates'
 import { KeyframePanel } from './editor/KeyframePanel'
 import { moveKeyframe } from '../preview/keyframes'
 import { NEUTRAL_KEYFRAME_STATE, keyframeStateFor, keyframeTransformParts } from '../preview/keyframes'
 import { lookFilter, lookOverlays, vignetteStops } from '../preview/effects'
 import { LookPanel } from './LookPanel'
 import { AudioPanel } from './AudioPanel'
+import { PersonalizationTypePicker } from './PersonalizationTypePicker'
+import { PersonalizationOptionPanels } from './PersonalizationOptionPanels'
 import { CaptionsPanel } from './CaptionsPanel'
 import { CaptionDragHandle } from './CaptionDragHandle'
 import { withPositionY } from '../captions/studioCaptions'
@@ -248,6 +251,8 @@ export interface OverlayEditorProps {
   liveStage?: boolean
   /** Shows an "Add a design" button that opens the full template library (all layouts and designs) above the stage. */
   addDesigns?: boolean
+  /** Inside the guided steps the picker and set-up panels live in step 3; the editor then leaves them out. */
+  showOptionPanels?: boolean
 }
 
 /**
@@ -277,7 +282,7 @@ const INSPECTOR_TABS: { id: InspectorTab; label: string }[] = [
   { id: 'timing', label: 'Timing' },
 ]
 
-export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false }: OverlayEditorProps): React.JSX.Element {
+export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false, showOptionPanels = true }: OverlayEditorProps): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
     previewSettings,
@@ -294,6 +299,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
     assets,
   } = ctx
   const settings: PersonalizationPreviewSettings = previewSettings
+  // "What to personalize": the picker's selection is shared by Simple and Advanced mode; each tool appears once its feature is ticked.
+  const pickerSourceKey = String((ctx as { source?: { id?: string } }).source?.id ?? 'default')
   const fieldPrefix = useId()
   const stageRef = useRef<HTMLDivElement>(null)
   const stageWidth = useStageWidth(stageRef)
@@ -631,6 +638,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         frame, and positions are saved with your project.
       </p>
       <EditorTour />
+      <BrandAndTemplates />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: 14, marginTop: 12 }} className="guided-overlay-grid">
         {/* ── Stage column: stage + anything pinned directly under it ───── */}
@@ -1079,7 +1087,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         {/* ── Layer list + controls ─────────────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
           <LookPanel inputProps={inputProps} />
+          {showOptionPanels && <PersonalizationTypePicker sourceKey={pickerSourceKey} />}
           <AudioPanel />
+          {showOptionPanels && <PersonalizationOptionPanels />}
           <CaptionsPanel inputProps={inputProps} />
           <CutoutPanel inputProps={inputProps} />
           <div style={labelStyle}>Layers</div>

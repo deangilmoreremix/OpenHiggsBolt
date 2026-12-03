@@ -46,7 +46,7 @@ vi.mock('../lib/directorClient', async (orig) => {
 });
 let guidedOn = true;
 
-import { useFilmDirector } from '../components/useFilmDirector';
+import { picksCanBeSent, useFilmDirector } from '../components/useFilmDirector';
 import { completeStage, newRun, startStage } from '../lib/productionRun';
 import { saveCheckpoint } from '../lib/runStore';
 import type { MotionTemplate } from '@/data/motionRecipeCatalog';
@@ -214,6 +214,29 @@ describe('useFilmDirector', () => {
     act(() => { result.current.send('Add the shot cards I picked: Hit Counter'); });
     await flush();
     expect(calls[1].recipes).toContain('HitCounter');
+  });
+
+  it('shot cards picked with "Choose shot cards…" answer the mode question and make the film (Fracture, production QA run)', async () => {
+    calls.length = 0;
+    const picked = [MOTION_TEMPLATES.find((t) => t.componentName === 'HitCounter')!];
+    let picks: typeof picked = [];
+    const { result } = renderHook(() => useFilmDirector({ settings: () => ({ ...settings(), pickedRecipes: picks }) }));
+    act(() => { result.current.send('make a promo for acme.io'); });
+    expect(result.current.stage).toBe('offer');
+    picks = picked;
+    // What the entry composer sends when only picks are selected.
+    let handled = false;
+    act(() => { handled = result.current.send('Use the shot cards I picked'); });
+    await flush();
+    expect(handled).toBe(true);
+    expect(result.current.stage).not.toBe('offer');
+    expect(calls[0].recipes).toContain('HitCounter');
+  });
+
+  it('picks alone can be sent while the mode question is open (Send stayed disabled there)', () => {
+    expect(picksCanBeSent('offer')).toBe(true);
+    for (const stage of ['idle', 'plan', 'film'] as const) expect(picksCanBeSent(stage)).toBe(true);
+    for (const stage of ['storyboarding', 'building'] as const) expect(picksCanBeSent(stage)).toBe(false);
   });
 
   it('with editFallback, a non-answer to the Ink Press question goes back as an edit', async () => {

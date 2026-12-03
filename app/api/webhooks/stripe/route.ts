@@ -82,6 +82,20 @@ export function getStripeProductMap(): Record<string, string> {
   }
 }
 
+/**
+ * A STRIPE_PRODUCT_MAP value normally names one entitlement ("go_viral_ai"). A bundle price can name several,
+ * joined with "+" ("go_viral_ai+video_outreach"); a purchase then grants every one of them. Commas and spaces
+ * also separate, duplicates collapse, and the order is kept.
+ */
+export function splitEntitlements(value: string): string[] {
+  const seen = new Set<string>();
+  for (const part of String(value || '').split(/[+,\s]+/)) {
+    const key = part.trim();
+    if (key) seen.add(key);
+  }
+  return [...seen];
+}
+
 export function resolveEntitlementFromSession(session: Stripe.Checkout.Session): string {
   const lineItems = session.line_items?.data || [];
   const priceId = lineItems[0]?.price?.id || '';
@@ -280,7 +294,8 @@ async function handleCheckoutSessionCompleted(event: Stripe.Event): Promise<void
     entitlementKey = await resolveEntitlementFromSessionId(session.id);
   }
 
-  if (!entitlementKey) {
+  const entitlementKeys = splitEntitlements(entitlementKey);
+  if (!entitlementKeys.length) {
     console.warn('[stripe webhook] unmapped price for session:', session.id);
     return;
   }
@@ -293,7 +308,7 @@ async function handleCheckoutSessionCompleted(event: Stripe.Event): Promise<void
     customerId,
     paymentIntentId,
     priceId: session.line_items?.data?.[0]?.price?.id || '',
-    entitlementKey,
+    entitlementKey: entitlementKeys.join('+'),
     amountTotal: session.amount_total ?? null,
     currency: session.currency ?? null,
     livemode: Boolean(session.livemode),
@@ -311,7 +326,9 @@ async function handleCheckoutSessionCompleted(event: Stripe.Event): Promise<void
 
   // (b) Grant by the Clerk id captured at checkout when there is one.
   if (clerkUserId) {
-    await grantEntitlement(clerkUserId, normalizedEmail, entitlementKey, 'stripe', grantOpts);
+    for (const key of entitlementKeys) {
+      await grantEntitlement(clerkUserId, normalizedEmail, key, 'stripe', grantOpts);
+    }
     return;
   }
 
@@ -324,7 +341,9 @@ async function handleCheckoutSessionCompleted(event: Stripe.Event): Promise<void
     .maybeSingle();
 
   if (existingUser?.clerk_user_id) {
-    await grantEntitlement(existingUser.clerk_user_id, normalizedEmail, entitlementKey, 'stripe', grantOpts);
+    for (const key of entitlementKeys) {
+      await grantEntitlement(existingUser.clerk_user_id, normalizedEmail, key, 'stripe', grantOpts);
+    }
     return;
   }
 
@@ -332,11 +351,13 @@ async function handleCheckoutSessionCompleted(event: Stripe.Event): Promise<void
   // purchase is never dropped. `restoreAccessByEmail` adopts it later once the
   // buyer signs in with the verified email. The placeholder key can never
   // satisfy hasSmartVideoGo for a real Clerk user.
-  await recordEmailOnlyPurchase(normalizedEmail, entitlementKey, {
-    stripe_customer_id: customerId || undefined,
-    stripe_subscription_id: subscriptionId || undefined,
-    source: 'stripe',
-  });
+  for (const key of entitlementKeys) {
+    await recordEmailOnlyPurchase(normalizedEmail, key, {
+      stripe_customer_id: customerId || undefined,
+      stripe_subscription_id: subscriptionId || undefined,
+      source: 'stripe',
+    });
+  }
 }
 
 function chargeRevocationTarget(charge: Stripe.Charge): RevokeTarget {
@@ -496,9 +517,9 @@ function mapSubscriptionStatus(status?: string | null): EntitlementStatus {
 
 async function handleSubscriptionEvent(subscription: any): Promise<void> {
   const priceId = subscription?.items?.data?.[0]?.price?.id || '';
-  const entitlementKey = priceId ? getStripeProductMap()[priceId] || '' : '';
+  const entitlementKeys = splitEntitlements(priceId ? getStripeProductMap()[priceId] || '' : '');
 
-  if (!entitlementKey) {
+  if (!entitlementKeys.length) {
     console.warn('[stripe webhook] unmapped subscription price:', priceId || '(none)');
     return;
   }
@@ -556,13 +577,15 @@ async function handleSubscriptionEvent(subscription: any): Promise<void> {
   };
 
   if (status === 'active') {
-    if (targetClerkUserId) {
-      await grantEntitlement(targetClerkUserId, targetEmail, entitlementKey, 'stripe', grantOpts);
-    } else {
-      await recordEmailOnlyPurchase(targetEmail, entitlementKey, {
-        ...grantOpts,
-        source: 'stripe',
-      });
+    for (const key of entitlementKeys) {
+      if (targetClerkUserId) {
+        await grantEntitlement(targetClerkUserId, targetEmail, key, 'stripe', grantOpts);
+      } else {
+        await recordEmailOnlyPurchase(targetEmail, key, {
+          ...grantOpts,
+          source: 'stripe',
+        });
+      }
     }
     return;
   }

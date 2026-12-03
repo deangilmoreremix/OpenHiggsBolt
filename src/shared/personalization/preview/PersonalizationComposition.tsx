@@ -408,7 +408,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // Trim and speed are plain settings, so the preview and the browser export play the same stretch of the source.
           trimBefore={trimBeforeFrames(settings) || undefined}
           playbackRate={videoPlaybackRate(settings)}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', filter: lookCss }}
+          objectFit="cover"
+          style={{ width: '100%', height: '100%', filter: lookCss }}
         />
       )
     }
@@ -814,7 +815,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
         })()))}
         <CaptionsLayer captions={settings.captions} compH={compH} />
         {settings.showEndCard ? (
-          <Sequence from={endCardStart} durationInFrames={endCardLen}>
+          // zIndex: layers are stacked up to stackOrder 65 * 100 + 99 (see layerZIndex), so
+          // the end card needs a higher level to stay on top of layers that run to the end.
+          <Sequence from={endCardStart} durationInFrames={endCardLen} style={{ zIndex: 10000 }}>
             <EndCard settings={settings} brand={brand} />
           </Sequence>
         ) : null}

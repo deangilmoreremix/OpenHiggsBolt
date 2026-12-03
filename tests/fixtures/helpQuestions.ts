@@ -29,8 +29,6 @@ export const STUDIO_QUESTIONS: HelpQuestion[] = [
   { q: 'generate background music for my video', studio: 'audio' },
   { q: 'cut a long podcast into short clips', studio: 'clipping' },
   { q: 'find the best moments in a long video', studio: 'clipping' },
-  { q: 'make an animated title graphic', studio: 'vibe-motion' },
-  { q: 'create motion graphics without after effects', studio: 'vibe-motion' },
   { q: 'make a character copy the moves from my video', studio: 'motion-control' },
   { q: 'transfer dance motion onto my character', studio: 'motion-control' },
   { q: 'make a photo talk with my recording', studio: 'lipsync' },

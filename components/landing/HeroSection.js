@@ -6,7 +6,9 @@ import Link from 'next/link';
 import AnimatedHeadline from './AnimatedHeadline';
 import AnimatedLine from './AnimatedLine';
 import Magnetic from './fx/Magnetic';
-import LazyVideo from './LazyVideo';
+import VslPlayer from './VslPlayer';
+import { STUDIO_DEEP_DIVES } from '@/data/studioDeepDives';
+import { formatDemoLength } from '@/data/studioDemos';
 import DesktopOnly3D from './fx/DesktopOnly3D';
 import AmbientGlow from './fx/AmbientGlow';
 import { gsap, SplitText, MOTION_OK, DESKTOP_MOTION } from './fx/gsap';
@@ -60,6 +62,8 @@ function useHeroVideoReady() {
   }, []);
   return ready;
 }
+
+const VIRAL_DEEP_DIVE = STUDIO_DEEP_DIVES.find((d) => d.id === 'go-ai-viral');
 
 export default function HeroSection() {
   const rootRef = useRef(null);
@@ -194,8 +198,13 @@ export default function HeroSection() {
         </div>
       </div>
 
+      {/* Main overview video (play-arrow overlay); the looping animation sits directly under it */}
+      <div data-hero-reveal className="relative mx-auto mt-10 max-w-6xl">
+        <VslPlayer />
+      </div>
+
       {/* Breaks out of the text column so the video's labels read at full size */}
-      <div data-hero-reveal className="relative mx-auto mt-10 max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl shadow-purple-500/10">
+      <div data-hero-reveal className="landing-frame relative mx-auto mt-8 max-w-6xl bg-black">
         <video
           ref={heroVideoRef}
           className="block aspect-video w-full motion-reduce:hidden"
@@ -249,18 +258,21 @@ export default function HeroSection() {
             Turn what&apos;s already getting attention into branded campaigns built around the actual business you&apos;re promoting.
           </p>
           <figure className="mt-5">
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
-              {/* LazyVideo attaches the source only when in view, and never for reduced-motion visitors (poster only). */}
-              <LazyVideo
-                src="/landing/before-after-personalize.mp4"
-                poster="/landing/before-after-personalize-poster.jpg"
-                label="A slider compares a generic viral coffee ad with the same ad personalized with a coffee shop's logo, colours, offer and location"
-                className="aspect-video w-full"
-                personalize={false}
-              />
+            <div className="landing-frame bg-black">
+              {/* Nothing downloads until play (preload="none"); the poster shows first. */}
+              <video
+                className="block aspect-video w-full bg-black"
+                controls
+                playsInline
+                preload="none"
+                poster={VIRAL_DEEP_DIVE.posterSrc}
+                aria-label="GO AI Viral deep dive video"
+              >
+                <source src={VIRAL_DEEP_DIVE.videoSrc} type="video/mp4" />
+              </video>
             </div>
             <figcaption className="mt-2 text-xs text-white/40">
-              Example: a viral ad template personalized for a sample coffee shop.
+              GO AI Viral deep dive{VIRAL_DEEP_DIVE.seconds > 0 ? ` · ${formatDemoLength(VIRAL_DEEP_DIVE.seconds)}` : ''}: personalize a viral concept for a business, start to finish. Results shown are sample content.
             </figcaption>
           </figure>
           <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">

@@ -1,0 +1,54 @@
+{
+ "studio": "muapi-studio",
+ "sections": [
+  {
+   "n": 1,
+   "id": "muapi-studio_1_open_studio",
+   "label": "STUDIO",
+   "rec": "mu",
+   "text": "The Studio tab is a generator for any model in the MuAPI catalog. Tabs across the top split it into Image, Video, Audio, Avatar, 3D, Tools, Text and More. On the left you choose a model and set its options, and on the right your generations appear. The model catalog in this recording is a small mock list."
+  },
+  {
+   "n": 2,
+   "id": "muapi-studio_2_model_picker",
+   "label": "STUDIO",
+   "rec": "mu",
+   "text": "The model picker lists the models for this tab with the price of each one. Category chips such as Text to Image and Image to Image narrow the list, there is a search box and a sort control, and every row has a heart for favourites."
+  },
+  {
+   "n": 3,
+   "id": "muapi-studio_3_prompt_and_params",
+   "label": "STUDIO",
+   "rec": "mu",
+   "text": "Pick a model, then describe what you want in the prompt box. The options below come from the model itself, here the aspect ratio and the number of images. A Form menu also offers a JSON view of the same settings."
+  },
+  {
+   "n": 4,
+   "id": "muapi-studio_4_generate_results",
+   "label": "STUDIO",
+   "rec": "mu",
+   "text": "The row of numbers at the top sets how many results each run makes, and the Generate button shows the estimated price before you spend anything. Choose two and the button reads Generate times two. The results land in the grid. The pictures here are sample media, not real generations."
+  },
+  {
+   "n": 5,
+   "id": "muapi-studio_5_review_results",
+   "label": "STUDIO",
+   "rec": "mu",
+   "text": "Each result has buttons to download, approve or reject it. Then the Approved, Rejected and Unlabeled filters sort your picks, and the search box finds a past prompt or model. Reuse loads a result's settings back into the form, and Re-run makes it again. Copy link copies the file address. The eye icon blurs the previews."
+  },
+  {
+   "n": 6,
+   "id": "muapi-studio_6_other_tabs",
+   "label": "STUDIO",
+   "rec": "mu",
+   "text": "The Video tab works the same way, with its own models. Choosing the text to video model and generating puts a playable clip in the grid, and the Audio tab does the same with a speech model, giving a player. These clips are sample files. The Avatar, 3D, Tools, Text and More tabs each open their own default model, with fields that fit it."
+  },
+  {
+   "n": 7,
+   "id": "muapi-studio_7_apps_and_key",
+   "label": "STUDIO",
+   "rec": "mu",
+   "text": "Switch from Models to Apps and you get one click apps, such as What's Next, Shots, Zooms, Expand Image and Color Grading, each described in a line. The Key button at the top right is where your own MuAPI key is managed."
+  }
+ ]
+}

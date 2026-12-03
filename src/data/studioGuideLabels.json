@@ -1437,35 +1437,6 @@
         "…or paste an image URL (https://) and press Enter"
       ]
     },
-    "vibe-motion": {
-      "files": [
-        "packages/studio/src/components/VibeMotionStudio.jsx",
-        "packages/studio/src/messages/en/vibeMotionStudio.json",
-        "components/SocialPublishProvider.tsx"
-      ],
-      "labels": [
-        "Aspect Ratio",
-        "Cancel Edit Mode",
-        "Ctrl+Enter to run",
-        "Delete",
-        "Describe the motion graphic",
-        "Download",
-        "Duration",
-        "Edit",
-        "Editing:",
-        "Generate",
-        "Generated",
-        "Generating motion graphics…",
-        "Generating...",
-        "Pick source…",
-        "Post this to a social network",
-        "Remix",
-        "Remix this generation",
-        "Remixing...",
-        "Select a source generation from the gallery",
-        "Source Generation"
-      ]
-    },
     "video": {
       "files": [
         "packages/studio/src/components/VideoStudio.jsx",

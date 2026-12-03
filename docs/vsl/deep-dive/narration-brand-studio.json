@@ -1,0 +1,40 @@
+{
+ "studio": "brand-studio",
+ "sections": [
+  {
+   "n": 1,
+   "id": "brand-studio_1_open",
+   "label": "BRAND STUDIO",
+   "rec": "brandstudio",
+   "text": "Brand Studio starts from a website. Paste an address, and it builds a Brand DNA you can use for campaigns, creatives and product photography."
+  },
+  {
+   "n": 2,
+   "id": "brand-studio_2_analyze",
+   "label": "BRAND STUDIO",
+   "rec": "brandstudio",
+   "text": "Enter the website and press Analyze. The studio fetches the site, analyzes the brand identity, and saves the result. In this recording the analysis is a demo, using an invented brand."
+  },
+  {
+   "n": 3,
+   "id": "brand-studio_3_brand_dna",
+   "label": "BRAND STUDIO",
+   "rec": "brandstudio",
+   "text": "The Brand DNA is fully editable. Identity, with the name, industry, tagline, value proposition and audience. Voice and personality chips. Colors, primary and secondary. Fonts, imagery style and layout style, and a logo. Press Save to keep your changes."
+  },
+  {
+   "n": 4,
+   "id": "brand-studio_4_goals_concepts",
+   "label": "BRAND STUDIO",
+   "rec": "brandstudio",
+   "text": "New Campaign starts with a goal: Product launch, Lead generation, Brand awareness, Engagement, Thought leadership or Direct sales. Add optional creative direction, and Generate four Concepts."
+  },
+  {
+   "n": 5,
+   "id": "brand-studio_5_platform_assets",
+   "label": "BRAND STUDIO",
+   "rec": "brandstudio",
+   "text": "Pick a concept, and its recommended platforms are ticked for you. There are eight platform generators, from Instagram feed and story to LinkedIn, Facebook, X, a web banner, an email header and YouTube. Generate, and each one gets an on brand image with a headline, body and call to action."
+  }
+ ]
+}
