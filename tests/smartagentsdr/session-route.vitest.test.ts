@@ -81,6 +81,7 @@ describe('POST /api/smartagentsdr/session', () => {
     const url = new URL((await res.clone().json()).url)
     expect(url.origin).toBe(ORIGIN)
     expect(url.pathname).toBe('/api/auth/sso/exchange')
+    expect(url.searchParams.get('brand')).toBe('ohb')
     const verified = verifySsoToken(await tokenOf(res), SECRET)
     expect(verified.ok).toBe(true)
     if (verified.ok) {

@@ -66,5 +66,5 @@ export async function POST() {
     },
     secret,
   )
-  return NextResponse.json({ url: `${origin}/api/auth/sso/exchange?token=${encodeURIComponent(token)}` }, { headers: noStore })
+  return NextResponse.json({ url: `${origin}/api/auth/sso/exchange?token=${encodeURIComponent(token)}&brand=ohb` }, { headers: noStore })
 }
