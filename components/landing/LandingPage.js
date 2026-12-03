@@ -6,6 +6,9 @@ import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
 import { FeaturePriceList } from './FeaturePriceList';
 import { CyberWeekUrgency } from './CyberWeekUrgency';
+import { CyberWeekPricing } from './CyberWeekPricing';
+import { CyberWeekBand } from './CyberWeekBand';
+import { CyberWeekStickyBar } from './CyberWeekStickyBar';
 import { CyberWeekCta, CyberWeekBanner, CyberWeekExitPopup, startCheckout, useCyberWeek } from './CyberWeek';
 import { CYBER_WEEK, CYBER_UPGRADES, TOTAL_VALUE, formatPrice } from '@/lib/cyberWeek';
 import Reveal from './Reveal';
@@ -94,6 +97,12 @@ function FeatureCheck({ delay }) {
 }
 
 function PricingCard({ plan }) {
+  const offer = useCyberWeek();
+  if (offer.active) return null;
+  return <SinglePricingCard plan={plan} />;
+}
+
+function SinglePricingCard({ plan }) {
   const listRef = useRef(null);
   const cardRef = useRef(null);
   const priceMatch = /^(\D*)(\d+)(.*)$/.exec(plan.price);
@@ -182,7 +191,7 @@ function CyberWeekFeatureList() {
   const offer = useCyberWeek();
   if (!offer.active) return null;
   return (
-    <div className="mx-auto mt-14 max-w-5xl">
+    <div id="cyber-week-features" className="mx-auto mt-14 max-w-5xl scroll-mt-28">
       <h3 className="text-center text-2xl font-black text-white md:text-3xl">Everything in SmartVideo GO, feature by feature</h3>
       <p className="mx-auto mt-3 max-w-2xl text-center text-white/55">
         Every studio and upgrade is included with the Cyber Week plans. Here is what each does and what it is worth on its own.
@@ -216,6 +225,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
 
       {/* ── Before/after: landing demos personalized for sample businesses ── */}
       <PersonalizedReelsGallery />
+      <CyberWeekBand id="after-reels" />
 
       {/* ── SmartVideo GO AI video showcase ── */}
       <DemoPersonalizeProvider>
@@ -245,16 +255,20 @@ export default function LandingPage({ FullStudio, AuthControls }) {
           )}
         </NearViewport>
       </section>
+      <CyberWeekBand id="after-studio" />
 
       {/* ── Workflow ── */}
-      <WorkflowStory />
+      {/* Wrapper: ScrollTrigger pins inside it, so siblings added later keep a valid DOM position. */}
+      <div><WorkflowStory /></div>
+      <CyberWeekBand id="after-workflow" />
 
       {/* ── Pricing ── */}
-      <section id="pricing" className="mx-auto max-w-7xl px-6 py-24">
+      <section id="pricing" className="scroll-mt-24 mx-auto max-w-7xl px-6 py-24">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Pricing</p>
-          <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">One plan. Every studio. Yours for life.</h2>
+          <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">Every studio. Every upgrade. Start today.</h2>
         </div>
+        <CyberWeekPricing />
         {PRICING.map((plan) => (
           <PricingCard key={plan.name} plan={plan} />
         ))}
@@ -267,6 +281,8 @@ export default function LandingPage({ FullStudio, AuthControls }) {
           <TestimonialCarousel testimonials={TESTIMONIALS} />
         </Reveal>
       </section>
+
+      <CyberWeekBand id="before-faq" />
 
       {/* ── FAQ ── */}
       <section id="faq" className="mx-auto max-w-4xl px-6 py-24">
@@ -298,7 +314,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       </section>
 
       {/* ── Footer ── */}
-      <footer className="mx-auto max-w-7xl px-6 py-10 text-sm text-white/40">
+      <footer className="mx-auto max-w-7xl px-6 py-10 pb-24 text-sm text-white/40">
         <Reveal rootMargin="0px" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>{PRODUCT_NAME} — premium AI image, video, and campaign studio. Made with SmartVideo GO AI</div>
           <div className="flex gap-5">
@@ -308,6 +324,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
         </Reveal>
       </footer>
       <CyberWeekExitPopup />
+      <CyberWeekStickyBar />
     </main>
     </SmoothScroll>
   );

@@ -16,16 +16,21 @@ code:
   - src/server/cyberWeekStatus.ts
   - components/landing/FeaturePriceList.tsx
   - components/landing/CyberWeekUrgency.tsx
+  - components/landing/CyberWeekPricing.tsx
+  - components/landing/CyberWeekBand.tsx
+  - components/landing/CyberWeekStickyBar.tsx
 ---
 
 ## What it does
-Cyber Week offer: SmartVideo GO Pro with four upgrades (GO-Viral, Video Outreach, Smart AI Warmup and SmartVidSDR, shown at $397/year each, $1,588/yr in all) as a $149 one-time payment (regular $299) or $99/year. While the offer is live the landing page shows a scrolling banner at the top, the $149 price on the pricing card, and a one-time exit pop-up with both plans and the upgrades. The pop-up opens when the mouse leaves through the top of the window (desktop) or when a tab left hidden for a minute is returned to (touch). When the offer is off, all of it disappears and the page shows $299.
+Cyber Week offer: SmartVideo GO Pro with four upgrades (GO-Viral, Video Outreach, Smart AI Warmup and SmartVidSDR, shown at $397/year each, $1,588/yr in all) as a $199 one-time payment (regular $299) or $99/year. While the offer is live the landing page shows a scrolling banner at the top, a two-plan pricing table in `#pricing`, buy strips through the page and a sticky bottom bar, and a one-time exit pop-up with both plans and the upgrades. The pop-up opens when the mouse leaves through the top of the window (desktop) or when a tab left hidden for a minute is returned to (touch). When the offer is off, all of it disappears and the page shows $299.
 
-The full feature list (`components/landing/FeaturePriceList.tsx`) shows every studio from `src/data/studioDemos.ts` (grouped by category, with its one-line description) plus the four upgrades, each with a sample price of $397/yr crossed out and marked Included. A total box strikes out the combined value ($12,704/yr for 32 features) above the $149 / $99 Cyber Week price. It appears under the pricing card and inside the pop-up, only while the offer is live. The $397 is a display value, not a Stripe price.
+The full feature list (`components/landing/FeaturePriceList.tsx`) shows every studio from `src/data/studioDemos.ts` (grouped by category, with its one-line description) plus the four upgrades, each with a sample price of $397/yr crossed out and marked Included. A total box strikes out the combined value ($12,704/yr for 32 features) above the $199 / $99 Cyber Week price. It appears under the pricing card and inside the pop-up, only while the offer is live. The $397 is a display value, not a Stripe price.
 
 The "ending soon" warning (`CyberWeekUrgency.tsx`, on the pricing card and in the pop-up, plus the banner) only states what is true: spots left and "N people have already claimed this offer" come from real paid Cyber Week checkouts counted in Stripe, and "ends in …" from the end time. If neither a cap nor an end time is set, no warning is shown.
 
-Cyber Week buttons (`CyberWeekCta` in `CyberWeek.tsx`) sit in the header ("Cyber Week deal", desktop), the hero button row ("Cyber Week: $149 lifetime + 4 upgrades") and the final call-to-action ("Claim Cyber Week — $149 lifetime"). Each jumps to `#pricing`; they render only while the offer is live.
+Cyber Week buttons (`CyberWeekCta` in `CyberWeek.tsx`) sit in the header ("Cyber Week deal", desktop), the hero button row ("Cyber Week: $199 lifetime + 4 upgrades") and the final call-to-action ("Claim Cyber Week — $199 lifetime"). Each jumps to `#pricing`; they render only while the offer is live.
+
+`#pricing` shows both plans side by side (`CyberWeekPricing.tsx`: Lifetime $199 "Best value", Yearly $99/yr, each with its own buy button; the yearly card only when its price is live). Slim buy strips (`CyberWeekBand.tsx`) sit after the reels gallery, the studio, the workflow section and before the FAQ, and a sticky bottom bar (`CyberWeekStickyBar.tsx`) appears after the first screen and hides while `#pricing` is in view; all link to `#pricing`. When the offer is off, the page shows the single $299 card and none of these.
 
 The lifetime card, the pricing card and the banner cross out the true total value ($12,704/yr: 32 features at $397/yr, from `FEATURE_COUNT` / `TOTAL_VALUE` in `src/lib/cyberWeek.ts`, checked by a test against the studio list) next to the $199 price, rather than the $299 Pro price.
 
@@ -38,7 +43,7 @@ go.smartvid.app `/`: banner above the header, `#pricing`, pop-up (once per brows
   - Yearly, $99/year: product `prod_VkC0DT6y7gN00v`, price `price_1UihcdBdz48jmuogo5GyAH1E` → env `STRIPE_PRICE_CYBER_YEARLY`.
   - Add both to `STRIPE_PRODUCT_MAP` (merge with the existing entries): `"price_1UiheKBdz48jmuoghOoShvGg": "smartvideo_go+go_viral_ai+video_outreach"` and `"price_1UihcdBdz48jmuogo5GyAH1E": "smartvideo_go+go_viral_ai+video_outreach"`. Without these map entries the webhook ignores the purchase and grants nothing.
   - If the feature list changes, update both product descriptions in Stripe to match (they are written out by hand, not generated).
-- The offer is live while the lifetime price is active; the yearly card shows only if its price is set and active. The offer is live while the lifetime price is active; the yearly card shows only if its price is set and active. Archive the lifetime price in Stripe (or unset the env var) to end the offer. `GET /api/cyber-week` reports status (cached 30 s).
+- The offer is live while the lifetime price is active; the yearly card shows only if its price is set and active. Archive the lifetime price in Stripe (or unset the env var) to end the offer. `GET /api/cyber-week` reports status (cached 30 s).
 - Entitlements: map both prices in `STRIPE_PRODUCT_MAP` to `smartvideo_go+go_viral_ai+video_outreach`; the webhook grants all three. Checkout falls back to that bundle if the map has no entry.
 - Checkout: the page sends `offer: "cyber-week"` and `billing: "lifetime" | "yearly"`; `/api/stripe/checkout` re-checks the price (409 `offer_unavailable` if gone, never the regular price), and uses subscription mode for yearly.
 - Only GO-Viral and Video Outreach have access keys in this app. Smart AI Warmup and SmartVidSDR are listed as included, but a purchase does not grant them yet; how they are delivered still needs wiring.

@@ -120,3 +120,58 @@ describe('Cyber Week banner and exit popup', () => {
     vi.useRealTimers();
   });
 });
+
+describe('Cyber Week pricing, bands and sticky bar', () => {
+  beforeEach(() => { cleanup(); });
+  const OFF = { active: false, yearly: false, seatsLeft: null, seatsTotal: null, claimed: 0, endsAt: null };
+
+  it('shows both plans with their buy buttons', async () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ACTIVE }) as any;
+    vi.resetModules();
+    const { CyberWeekPricing } = await import('../CyberWeekPricing');
+    render(<CyberWeekPricing />);
+    await screen.findByTestId('cyber-week-plan-lifetime');
+    expect(screen.getByTestId('cyber-week-plan-yearly')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Get lifetime — $199' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start yearly — $99/yr' })).toBeTruthy();
+  });
+
+  it('hides the yearly plan when it is not available, and everything when the offer is off', async () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ...ACTIVE, yearly: false }) }) as any;
+    vi.resetModules();
+    let m = await import('../CyberWeekPricing');
+    render(<m.CyberWeekPricing />);
+    await screen.findByTestId('cyber-week-plan-lifetime');
+    expect(screen.queryByTestId('cyber-week-plan-yearly')).toBeNull();
+    cleanup();
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => OFF }) as any;
+    vi.resetModules();
+    m = await import('../CyberWeekPricing');
+    const band = await import('../CyberWeekBand');
+    const bar = await import('../CyberWeekStickyBar');
+    render(<><m.CyberWeekPricing /><band.CyberWeekBand id="x" /><bar.CyberWeekStickyBar /></>);
+    await act(async () => {});
+    expect(screen.queryByTestId('cyber-week-plans')).toBeNull();
+    expect(screen.queryByTestId('cyber-week-band-x')).toBeNull();
+    expect(screen.queryByTestId('cyber-week-sticky')).toBeNull();
+  });
+
+  it('band links to #pricing; sticky bar shows after scrolling and hides at pricing', async () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ACTIVE }) as any;
+    let cb: (e: any[]) => void = () => {};
+    (global as any).IntersectionObserver = class { constructor(c: any) { cb = c; } observe() {} disconnect() {} };
+    vi.resetModules();
+    const { CyberWeekBand } = await import('../CyberWeekBand');
+    const { CyberWeekStickyBar } = await import('../CyberWeekStickyBar');
+    document.body.insertAdjacentHTML('beforeend', '<div id="pricing"></div>');
+    render(<><CyberWeekBand id="a" /><CyberWeekStickyBar /></>);
+    const band = await screen.findByTestId('cyber-week-band-a');
+    expect((await screen.findByTestId('cyber-week-cta')).getAttribute('href')).toBe('#pricing');
+    expect(band.contains(screen.getByTestId('cyber-week-cta'))).toBe(true);
+    expect(screen.queryByTestId('cyber-week-sticky')).toBeNull();
+    await act(async () => { Object.defineProperty(window, 'scrollY', { value: 2000, configurable: true }); window.dispatchEvent(new Event('scroll')); });
+    expect(screen.getByTestId('cyber-week-sticky')).toBeTruthy();
+    await act(async () => { cb([{ isIntersecting: true }]); });
+    expect(screen.queryByTestId('cyber-week-sticky')).toBeNull();
+  });
+});
