@@ -12,7 +12,8 @@ async function price(stripe: Stripe, id: string) {
   if (!id) return null;
   try {
     return await stripe.prices.retrieve(id);
-  } catch {
+  } catch (e) {
+    console.error('cyber-week: price lookup failed', id, e instanceof Error ? e.message : e);
     return null;
   }
 }
@@ -44,7 +45,8 @@ export async function getCyberWeekStatus(stripe: Stripe | null): Promise<CyberWe
       claimed,
       endsAt: env('CYBER_WEEK_ENDS_AT') || null,
     });
-  } catch {
+  } catch (e) {
+    console.error('cyber-week: status failed', e instanceof Error ? e.message : e);
     return INACTIVE_OFFER;
   }
 }
