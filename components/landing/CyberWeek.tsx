@@ -49,7 +49,7 @@ export function CyberWeekBanner() {
         {offer.yearly ? ` or ${YEARLY}/year` : ''} — every upgrade included
       </span>
       <span aria-hidden="true">✦</span>
-      <span>GO-Viral + Video Outreach, {formatPrice(UPGRADES_TOTAL_VALUE)} of value</span>
+      <span>{CYBER_UPGRADES.map((u) => u.name).join(' + ')} — {formatPrice(UPGRADES_TOTAL_VALUE)}/yr of value</span>
       <span aria-hidden="true">✦</span>
       <a href="#pricing" className="underline underline-offset-2">Claim yours</a>
     </span>
@@ -186,13 +186,13 @@ export function CyberWeekExitPopup() {
           </div>
 
           {/* The upgrades, with what each costs on its own */}
-          <ul className="mt-7 grid gap-3 sm:grid-cols-2" aria-label="Upgrades included">
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2" aria-label="Upgrades included">
             {CYBER_UPGRADES.map((u) => (
               <li key={u.id} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-x-3">
                   <span className="font-bold">{u.name}</span>
                   <span className="text-sm">
-                    <s className="text-white/45">{UPGRADE_VALUE}</s>{' '}
+                    <s className="text-white/45">{UPGRADE_VALUE}/yr</s>{' '}
                     <span className="font-black text-emerald-300">Included</span>
                   </span>
                 </div>
@@ -201,7 +201,7 @@ export function CyberWeekExitPopup() {
             ))}
           </ul>
           <p className="mt-3 text-center text-sm text-white/50">
-            Upgrades worth <s>{formatPrice(UPGRADES_TOTAL_VALUE)}</s> — yours with either plan.
+            {CYBER_UPGRADES.length} upgrades worth <s>{formatPrice(UPGRADES_TOTAL_VALUE)}/yr</s> — yours with either plan.
           </p>
 
           {/* The two plans */}

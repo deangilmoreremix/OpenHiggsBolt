@@ -40,7 +40,9 @@ describe('Cyber Week banner and exit popup', () => {
     expect(text).toContain('$99');
     expect(text).toContain('GO-Viral');
     expect(text).toContain('Video Outreach');
-    expect(text.match(/\$397/g)).toHaveLength(2);
+    expect(text).toContain('Smart AI Warmup');
+    expect(text).toContain('SmartVidSDR');
+    expect(text.match(/\$397\/yr/g)).toHaveLength(4);
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.mouseOut(document, { clientY: -1 });
