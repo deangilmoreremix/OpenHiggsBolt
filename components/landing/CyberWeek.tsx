@@ -7,6 +7,7 @@ import {
   CYBER_WEEK,
   INACTIVE_OFFER,
   UPGRADES_TOTAL_VALUE,
+  TOTAL_VALUE,
   timeLeft,
   formatPrice,
   type CyberWeekStatus,
@@ -38,6 +39,7 @@ export function useCyberWeek(): CyberWeekStatus {
 const LIFETIME = formatPrice(CYBER_WEEK.lifetimePrice);
 const YEARLY = formatPrice(CYBER_WEEK.yearlyPrice);
 const REGULAR = formatPrice(CYBER_WEEK.regularPrice);
+const TOTAL = formatPrice(TOTAL_VALUE);
 const UPGRADE_VALUE = formatPrice(CYBER_WEEK.upgradeValue);
 
 /** Scrolling top-of-page banner (a marquee; static under reduced motion). */
@@ -48,7 +50,7 @@ export function CyberWeekBanner() {
     <span className="mx-8 inline-flex items-center gap-3">
       <span className="rounded-full bg-black px-2 py-0.5 text-xs uppercase tracking-wider text-white">Cyber Week</span>
       <span>
-        {LIFETIME} lifetime <s className="opacity-60">{REGULAR}</s>
+        {LIFETIME} lifetime <s className="opacity-60">{TOTAL}/yr value</s>
         {offer.yearly ? ` or ${YEARLY}/year` : ''} — every upgrade included
       </span>
       <span aria-hidden="true">✦</span>
@@ -248,8 +250,11 @@ export function CyberWeekExitPopup() {
               <span className="absolute -top-2.5 left-3 rounded-full bg-cyan-300 px-2.5 py-0.5 text-[10px] font-black uppercase text-black sm:left-4">
                 Best value
               </span>
+              <p className="text-xs font-semibold text-white/50 sm:text-sm">
+                Total value <s className="text-white/60">{TOTAL}/yr</s>
+              </p>
               <p className="text-2xl font-black sm:text-3xl">
-                {LIFETIME} <s className="text-sm font-semibold text-white/40 sm:text-base">{REGULAR}</s>
+                {LIFETIME}
                 <span className="block text-xs font-semibold text-white/60 sm:ml-2 sm:inline sm:text-sm">one-time, yours for life</span>
               </p>
               <button

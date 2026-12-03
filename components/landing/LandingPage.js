@@ -7,7 +7,7 @@ import HeroSection from './HeroSection';
 import { FeaturePriceList } from './FeaturePriceList';
 import { CyberWeekUrgency } from './CyberWeekUrgency';
 import { CyberWeekCta, CyberWeekBanner, CyberWeekExitPopup, startCheckout, useCyberWeek } from './CyberWeek';
-import { CYBER_WEEK, CYBER_UPGRADES, formatPrice } from '@/lib/cyberWeek';
+import { CYBER_WEEK, CYBER_UPGRADES, TOTAL_VALUE, formatPrice } from '@/lib/cyberWeek';
 import Reveal from './Reveal';
 import LandingNav from './LandingNav';
 import TrustStrip from './TrustStrip';
@@ -152,7 +152,9 @@ function PricingCard({ plan }) {
         {offer.active ? (
           <>
             {formatPrice(CYBER_WEEK.lifetimePrice)}{' '}
-            <span className="text-3xl font-semibold text-white/40 line-through">{plan.price}</span>
+            <span className="block text-base font-semibold text-white/50">
+              Total value <s className="text-white/60">{formatPrice(TOTAL_VALUE)}/yr</s>
+            </span>
           </>
         ) : priceMatch ? (
           <CountUp prefix={priceMatch[1]} value={Number(priceMatch[2])} suffix={priceMatch[3]} />

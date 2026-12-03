@@ -27,14 +27,16 @@ The "ending soon" warning (`CyberWeekUrgency.tsx`, on the pricing card and in th
 
 Cyber Week buttons (`CyberWeekCta` in `CyberWeek.tsx`) sit in the header ("Cyber Week deal", desktop), the hero button row ("Cyber Week: $149 lifetime + 4 upgrades") and the final call-to-action ("Claim Cyber Week — $149 lifetime"). Each jumps to `#pricing`; they render only while the offer is live.
 
+The lifetime card, the pricing card and the banner cross out the true total value ($12,704/yr: 32 features at $397/yr, from `FEATURE_COUNT` / `TOTAL_VALUE` in `src/lib/cyberWeek.ts`, checked by a test against the studio list) next to the $199 price, rather than the $299 Pro price.
+
 ## Where in the app
 go.smartvid.app `/`: banner above the header, `#pricing`, pop-up (once per browser session; Esc, the close button or "No thanks" dismiss it).
 
 ## Depends on
 - Created in the live Stripe account on 2026-12-03, each with every feature and upgrade in the product description:
-  - Lifetime, $149 one-time: product `prod_VkC0OOYBCco8GQ`, price `price_1UihcPBdz48jmuogpJ9XXh5d` → env `STRIPE_PRICE_CYBER_LIFETIME`.
+  - Lifetime, $199 one-time: product `prod_VkC0OOYBCco8GQ`, price `price_1UiheKBdz48jmuoghOoShvGg` → env `STRIPE_PRICE_CYBER_LIFETIME`. (An earlier $149 price on this product, `price_1UihcPBdz48jmuogpJ9XXh5d`, was archived; do not use it.)
   - Yearly, $99/year: product `prod_VkC0DT6y7gN00v`, price `price_1UihcdBdz48jmuogo5GyAH1E` → env `STRIPE_PRICE_CYBER_YEARLY`.
-  - Add both to `STRIPE_PRODUCT_MAP` (merge with the existing entries): `"price_1UihcPBdz48jmuogpJ9XXh5d": "smartvideo_go+go_viral_ai+video_outreach"` and `"price_1UihcdBdz48jmuogo5GyAH1E": "smartvideo_go+go_viral_ai+video_outreach"`. Without these map entries the webhook ignores the purchase and grants nothing.
+  - Add both to `STRIPE_PRODUCT_MAP` (merge with the existing entries): `"price_1UiheKBdz48jmuoghOoShvGg": "smartvideo_go+go_viral_ai+video_outreach"` and `"price_1UihcdBdz48jmuogo5GyAH1E": "smartvideo_go+go_viral_ai+video_outreach"`. Without these map entries the webhook ignores the purchase and grants nothing.
   - If the feature list changes, update both product descriptions in Stripe to match (they are written out by hand, not generated).
 - The offer is live while the lifetime price is active; the yearly card shows only if its price is set and active. The offer is live while the lifetime price is active; the yearly card shows only if its price is set and active. Archive the lifetime price in Stripe (or unset the env var) to end the offer. `GET /api/cyber-week` reports status (cached 30 s).
 - Entitlements: map both prices in `STRIPE_PRODUCT_MAP` to `smartvideo_go+go_viral_ai+video_outreach`; the webhook grants all three. Checkout falls back to that bundle if the map has no entry.

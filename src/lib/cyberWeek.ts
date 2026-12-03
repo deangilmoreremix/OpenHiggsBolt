@@ -7,7 +7,7 @@
 export const CYBER_WEEK = {
   /** Regular Pro lifetime price in dollars (matches the Pro plan in landingData). */
   regularPrice: 299,
-  lifetimePrice: 149,
+  lifetimePrice: 199,
   yearlyPrice: 99,
   /** What each upgrade sells for on its own, in dollars per year. */
   upgradeValue: 397,
@@ -112,6 +112,15 @@ export function timeLeft(endsAt: string | null, now = Date.now()): string | null
 export function formatPrice(n: number): string {
   return Number.isInteger(n) ? `$${n.toLocaleString('en-US')}` : `$${n.toFixed(2)}`;
 }
+
+/**
+ * Features listed in the offer: every studio (minus GO-Viral and Smart AI Warmup,
+ * which are upgrades) plus the four upgrades. A test checks this against the
+ * studio list, so it cannot drift.
+ */
+export const FEATURE_COUNT = 32;
+/** What the features add up to at their stand-alone price, per year: the number struck out next to the Cyber Week price. */
+export const TOTAL_VALUE = FEATURE_COUNT * CYBER_WEEK.upgradeValue;
 
 /** Total of the upgrades at their stand-alone price. */
 export const UPGRADES_TOTAL_VALUE = CYBER_UPGRADES.length * CYBER_WEEK.upgradeValue;
