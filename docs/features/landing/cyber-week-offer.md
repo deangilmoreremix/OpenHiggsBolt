@@ -16,15 +16,16 @@ code:
 ---
 
 ## What it does
-50% off the Pro lifetime plan ($149.50 instead of $299) for a limited number of buyers. While seats remain, the landing page shows a banner at the top, the sale price and seats left on the pricing card, and a one-time pop-up when the visitor moves to leave (desktop) or returns to a tab left hidden for a minute (touch). When the seats run out, or the coupon is missing, everything disappears and the page shows the normal $299 price.
+Cyber Week offer: SmartVideo GO Pro with every upgrade (GO-Viral and Video Outreach, shown at $397 each) as a $199 one-time payment (regular $299) or $99/year. While the offer is live the landing page shows a scrolling banner at the top, the $199 price on the pricing card, and a one-time exit pop-up with both plans and the upgrades. The pop-up opens when the mouse leaves through the top of the window (desktop) or when a tab left hidden for a minute is returned to (touch). When the offer is off, all of it disappears and the page shows $299.
 
 ## Where in the app
-go.smartvid.app `/`: banner above the header, `#pricing`, pop-up (shown once per browser session; Esc, the close button or "No thanks" dismiss it).
+go.smartvid.app `/`: banner above the header, `#pricing`, pop-up (once per browser session; Esc, the close button or "No thanks" dismiss it).
 
 ## Depends on
-- Stripe coupon (50% off, once, `max_redemptions` = number of seats) whose id is in env `STRIPE_CYBER_WEEK_COUPON`. The seat cap is the coupon's `max_redemptions`; seats left come from its `times_redeemed`, via `GET /api/cyber-week` (cached 30 s).
-- Checkout: the page sends `offer: "cyber-week"`; `/api/stripe/checkout` re-checks the coupon, applies it, and answers 409 `offer_unavailable` if it is gone rather than charging $299.
-- To extend: create a new coupon with a higher cap and point the env var at it. Unset the env var to switch the offer off.
+- Two Stripe prices: one-time $199 (env `STRIPE_PRICE_CYBER_LIFETIME`) and yearly $99 recurring (env `STRIPE_PRICE_CYBER_YEARLY`). The offer is live while the lifetime price is active; the yearly card shows only if its price is set and active. Archive the lifetime price in Stripe (or unset the env var) to end the offer. `GET /api/cyber-week` reports status (cached 30 s).
+- Entitlements: map both prices in `STRIPE_PRODUCT_MAP` to `smartvideo_go+go_viral_ai+video_outreach`; the webhook grants all three. Checkout falls back to that bundle if the map has no entry.
+- Checkout: the page sends `offer: "cyber-week"` and `billing: "lifetime" | "yearly"`; `/api/stripe/checkout` re-checks the price (409 `offer_unavailable` if gone, never the regular price), and uses subscription mode for yearly.
+- There is no seat cap: Stripe prices cannot be capped.
 
 ## How to test
-`npx vitest run components/landing/__tests__/CyberWeek.test.tsx src/server/__tests__/zz-stripe-cyber-week.test.ts`. On production, set the env var, then check the banner, the price and a checkout page showing $149.50.
+`npx vitest run components/landing/__tests__/CyberWeek.test.tsx src/server/__tests__/zz-stripe-cyber-week.test.ts`. On production, set the env vars, then check the banner, the price and both checkout pages.

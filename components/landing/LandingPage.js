@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
 import { CyberWeekBanner, CyberWeekExitPopup, startCheckout, useCyberWeek } from './CyberWeek';
-import { CYBER_WEEK, formatPrice } from '@/lib/cyberWeek';
+import { CYBER_WEEK, CYBER_UPGRADES, formatPrice } from '@/lib/cyberWeek';
 import Reveal from './Reveal';
 import LandingNav from './LandingNav';
 import TrustStrip from './TrustStrip';
@@ -40,13 +40,13 @@ const SmartVideoShowcase = dynamic(() => import('./SmartVideoShowcase'), {
 function PricingBuyButton({ offer }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const price = offer.active ? formatPrice(CYBER_WEEK.salePrice) : '$299';
+  const price = offer.active ? formatPrice(CYBER_WEEK.lifetimePrice) : '$299';
 
   const handleClick = async () => {
     setLoading(true);
     setError(null);
     try {
-      await startCheckout(offer.active);
+      await startCheckout(offer.active, 'lifetime');
     } catch (err) {
       setError(err?.message || 'Something went wrong. Please try again.');
       setLoading(false);
@@ -142,13 +142,13 @@ function PricingCard({ plan }) {
       </div>
       {offer.active && (
         <p data-testid="cyber-week-pricing" className="mt-4 inline-block rounded-full bg-fuchsia-500/15 px-4 py-1 text-sm font-bold text-fuchsia-200">
-          Cyber Week — {CYBER_WEEK.percentOff}% off · {offer.seatsLeft === 1 ? 'Only 1 seat left' : `Only ${offer.seatsLeft} of ${offer.seatsTotal} seats left`}
+          Cyber Week — includes {CYBER_UPGRADES.map((u) => u.name).join(' + ')}
         </p>
       )}
       <div className="mt-5 text-5xl font-black text-white">
         {offer.active ? (
           <>
-            {formatPrice(CYBER_WEEK.salePrice)}{' '}
+            {formatPrice(CYBER_WEEK.lifetimePrice)}{' '}
             <span className="text-3xl font-semibold text-white/40 line-through">{plan.price}</span>
           </>
         ) : priceMatch ? (

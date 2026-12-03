@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { auth } from '@clerk/nextjs/server';
-import { CYBER_WEEK, offerFromCoupon } from '@/lib/cyberWeek';
+import { CYBER_WEEK, CYBER_BUNDLE_ENTITLEMENT } from '@/lib/cyberWeek';
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,8 @@ export const runtime = 'nodejs';
 // newline would otherwise make every checkout fail (the reseller routes trim too).
 const STRIPE_SECRET_KEY = (process.env.STRIPE_SECRET_KEY || '').trim();
 const STRIPE_PRICE_LIFETIME = (process.env.STRIPE_PRICE_LIFETIME || '').trim();
-const STRIPE_CYBER_WEEK_COUPON = (process.env.STRIPE_CYBER_WEEK_COUPON || '').trim();
+const STRIPE_PRICE_CYBER_LIFETIME = (process.env.STRIPE_PRICE_CYBER_LIFETIME || '').trim();
+const STRIPE_PRICE_CYBER_YEARLY = (process.env.STRIPE_PRICE_CYBER_YEARLY || '').trim();
 const STRIPE_PRODUCT_MAP = (process.env.NEXT_PUBLIC_STRIPE_PRODUCT_MAP ||
   process.env.STRIPE_PRODUCT_MAP ||
   '{}').trim();
@@ -83,27 +84,29 @@ export async function POST(req: NextRequest) {
     clerkUserId = null;
   }
 
-  let wantsOffer = false;
+  let body: { offer?: string; billing?: string } = {};
   try {
-    wantsOffer = (await req.json())?.offer === CYBER_WEEK.offerId;
+    body = (await req.json()) ?? {};
   } catch {
-    wantsOffer = false;
+    body = {};
   }
+  const wantsOffer = body.offer === CYBER_WEEK.offerId;
+  const yearly = wantsOffer && body.billing === 'yearly';
 
-  // The page showed the Cyber Week price: charge it, or say it is gone. Never
-  // quietly charge the full price after showing the sale price.
+  // The page showed a Cyber Week price: charge it, or say it is gone. Never
+  // quietly charge the regular price after showing the sale price.
+  let priceId = STRIPE_PRICE_LIFETIME;
   if (wantsOffer) {
+    priceId = yearly ? STRIPE_PRICE_CYBER_YEARLY : STRIPE_PRICE_CYBER_LIFETIME;
     let live = false;
     try {
-      live =
-        Boolean(STRIPE_CYBER_WEEK_COUPON) &&
-        offerFromCoupon(await stripe.coupons.retrieve(STRIPE_CYBER_WEEK_COUPON)).active;
+      live = Boolean(priceId) && (await stripe.prices.retrieve(priceId)).active === true;
     } catch {
       live = false;
     }
     if (!live) {
       return NextResponse.json(
-        { error: 'The Cyber Week offer has ended or sold out. The regular price still applies.', code: 'offer_unavailable' },
+        { error: 'The Cyber Week offer has ended. The regular price still applies.', code: 'offer_unavailable' },
         { status: 409 }
       );
     }
@@ -114,23 +117,20 @@ export async function POST(req: NextRequest) {
   const cancelUrl = `${origin}/#pricing`;
 
   try {
-    const entitlement = productMap()[STRIPE_PRICE_LIFETIME] || 'smartvideo_go';
+    const entitlement = productMap()[priceId] || (wantsOffer ? CYBER_BUNDLE_ENTITLEMENT : 'smartvideo_go');
 
     const session = await stripe.checkout.sessions.create({
-      mode: 'payment',
+      mode: yearly ? 'subscription' : 'payment',
       payment_method_types: ['card'],
-      line_items: [{ price: STRIPE_PRICE_LIFETIME, quantity: 1 }],
+      line_items: [{ price: priceId, quantity: 1 }],
       success_url: successUrl,
       cancel_url: cancelUrl,
-      // Stripe does not accept a discount and promotion codes together.
-      ...(wantsOffer
-        ? { discounts: [{ coupon: STRIPE_CYBER_WEEK_COUPON }] }
-        : { allow_promotion_codes: true }),
+      allow_promotion_codes: true,
       metadata: {
         ...(wantsOffer ? { offer: CYBER_WEEK.offerId } : {}),
         ...(clerkUserId ? { clerk_user_id: clerkUserId } : {}),
         entitlement,
-        plan: 'pro_lifetime',
+        plan: yearly ? 'pro_yearly' : 'pro_lifetime',
       },
     });
 

@@ -8,20 +8,21 @@ async function load(offer: unknown) {
   return import('../CyberWeek');
 }
 
-const ACTIVE = { active: true, seatsLeft: 38, seatsTotal: 50 };
+const ACTIVE = { active: true, yearly: true };
 
 describe('Cyber Week banner and exit popup', () => {
   beforeEach(() => { cleanup(); sessionStorage.clear(); });
 
-  it('banner shows the sale price and seats left when the offer is live', async () => {
+  it('banner shows the one-time and yearly prices when the offer is live', async () => {
     const { CyberWeekBanner } = await load(ACTIVE);
     render(<CyberWeekBanner />);
-    expect((await screen.findByTestId('cyber-week-banner')).textContent).toContain('$149.50');
-    expect(screen.getByTestId('cyber-week-banner').textContent).toContain('38 of 50 seats');
+    const text = (await screen.findByTestId('cyber-week-banner')).textContent;
+    expect(text).toContain('$199');
+    expect(text).toContain('$99/year');
   });
 
   it('banner renders nothing when the offer is not live', async () => {
-    const { CyberWeekBanner } = await load({ active: false, seatsLeft: 0, seatsTotal: 0 });
+    const { CyberWeekBanner } = await load({ active: false, yearly: false });
     render(<CyberWeekBanner />);
     await act(async () => {});
     expect(screen.queryByTestId('cyber-week-banner')).toBeNull();
@@ -34,7 +35,12 @@ describe('Cyber Week banner and exit popup', () => {
     await act(async () => {});
     vi.setSystemTime(Date.now() + 5000);
     fireEvent.mouseOut(document, { clientY: -1 });
-    expect((await screen.findByRole('dialog')).textContent).toContain('$149.50');
+    const text = (await screen.findByRole('dialog')).textContent ?? '';
+    expect(text).toContain('$199');
+    expect(text).toContain('$99');
+    expect(text).toContain('GO-Viral');
+    expect(text).toContain('Video Outreach');
+    expect(text.match(/\$397/g)).toHaveLength(2);
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.mouseOut(document, { clientY: -1 });
