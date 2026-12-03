@@ -27,10 +27,6 @@ import {
   assertNoOnboardingModal,
 } from './helpers/motion-studio';
 
-/** The Motion Studio tab of the SmartVideo GO studio header. */
-const motionStudioTab = (page: Page) =>
-  page.locator('header nav').getByRole('button', { name: 'Motion Studio', exact: true });
-
 /** Open the Motion Studio editor (entry-seen is seeded so /new is skipped). */
 async function openEditor(page: Page, url = '/studio/motion-studio'): Promise<void> {
   await installStudioSession(page, { entrySeen: true });
@@ -46,53 +42,29 @@ test.describe('Motion Studio UI verification', () => {
     test.setTimeout(300_000);
   });
 
-  // Check 1: Tab "Motion Studio" visible in the studio header.
-  test('CHECK 1: Motion Studio tab is visible in the studio header', async ({ page }) => {
+  // Check 1: Motion Studio is no longer a header menu item (Motion Director replaced it); its link still works.
+  test('CHECK 1: Motion Studio is not in the studio header menu', async ({ page }) => {
     await installStudioSession(page, { entrySeen: true });
     await page.goto(`${BASE_URL}/studio`, { waitUntil: 'load' });
-
-    // The shell must not have bounced us to the sign-in page.
     await expect(page).toHaveURL(/\/studio$/);
 
-    // The real studio header renders the whole tab rail.
     const nav = page.locator('header nav');
     await expect(nav).toBeVisible({ timeout: 120_000 });
-
-    const tab = motionStudioTab(page);
-    await expect(tab).toBeVisible();
-    await expect(tab).toHaveCount(1);
-
-    // It is a genuine tab of the studio rail, sitting between its siblings.
-    await expect(nav.getByRole('button', { name: 'Image Studio', exact: true })).toBeVisible();
-    await expect(nav.getByRole('button', { name: 'Video Studio', exact: true })).toBeVisible();
-    await expect(nav.getByRole('button', { name: 'Motion Studio', exact: true })).toBeVisible();
-
-    // The tab carries the studio label text (not an icon-only button).
-    await expect(tab).toHaveText(/Motion Studio/);
+    await expect(page.locator('header [data-group]')).toHaveCount(7);
+    // Open every group: none lists Motion Studio.
+    for (const group of ['plan', 'images', 'video', 'audio', 'edit', 'publish', 'automate']) {
+      await page.locator(`header [data-group="${group}"]`).click();
+      await expect(page.locator('header [role="menu"] [data-tab="motion-studio"]')).toHaveCount(0);
+    }
   });
 
-  // Check 2: Clicking the tab navigates to /studio/motion-studio only.
-  test('CHECK 2: clicking Motion Studio tab navigates to /studio/motion-studio', async ({
-    page,
-  }) => {
-    await installStudioSession(page, { entrySeen: true });
-    await page.goto(`${BASE_URL}/studio`, { waitUntil: 'load' });
-    await expect(page).toHaveURL(/\/studio$/);
-
-    const tabBtn = motionStudioTab(page);
-    await expect(tabBtn).toBeVisible();
-    await tabBtn.click();
-    await page.waitForURL(/\/studio\/motion-studio/, { timeout: 120_000 });
-
+  // Check 2: The old /studio/motion-studio link still opens the workspace.
+  test('CHECK 2: /studio/motion-studio still opens Motion Studio', async ({ page }) => {
+    await openEditor(page);
     const url = page.url();
-    const targets = url.match(/\/studio\/motion-studio/i);
-    const offImage = !url.toLowerCase().includes('image');
-    const offPersonalization = !url.toLowerCase().includes('personalization');
-    expect(Array.isArray(targets) && targets.length > 0, `unexpected url ${url}`).toBe(true);
-    expect(offImage, `must not land on the image studio: ${url}`).toBe(true);
-    expect(offPersonalization, `must not land on personalization: ${url}`).toBe(true);
-
-    // The navigation really opened Motion Studio (not a blank redirect).
+    expect(url, `unexpected url ${url}`).toMatch(/\/studio\/motion-studio/i);
+    expect(url.toLowerCase().includes('image'), `must not land on the image studio: ${url}`).toBe(false);
+    expect(url.toLowerCase().includes('personalization'), `must not land on personalization: ${url}`).toBe(false);
     await expect(page.locator('.ms-root')).toBeVisible({ timeout: 120_000 });
     await expect(page.locator('.topbar .logo')).toHaveText(/Motion\s*Studio/);
   });

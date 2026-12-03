@@ -6,12 +6,14 @@ import {
   HIDDEN_FROM_MENU,
   TAB_BADGES,
   TAB_DESCRIPTIONS,
+  TAB_LABELS,
   groupItemIds,
   groupIdForTab,
 } from '../components/studioMenuGroups';
 
 const shell = fs.readFileSync(path.resolve(process.cwd(), 'components/StandaloneShell.js'), 'utf8');
 const tabsBlock = shell.slice(shell.indexOf('const TABS = ['), shell.indexOf('];', shell.indexOf('const TABS = [')));
+const TAB_LABELS_IN_SHELL = Object.fromEntries([...tabsBlock.matchAll(/\{\s*id:\s*'([^']+)',\s*label:\s*'([^']+)'/g)].map((m) => [m[1], m[2]]));
 const TAB_IDS = [...tabsBlock.matchAll(/\{\s*id:\s*'([^']+)'/g)].map((m) => m[1]);
 
 describe('header studio menu groups', () => {
@@ -55,5 +57,16 @@ describe('header studio menu groups', () => {
     expect(all).toContain('motion-control');
     expect(all).not.toContain('vibe-motion');
     expect(all).not.toContain('motion-studio');
+  });
+
+  it('uses the same studio names in the landing menu and the signed-in tab bar', () => {
+    for (const id of TAB_GROUPS.flatMap(groupItemIds)) {
+      expect(TAB_LABELS[id], id).toBe(TAB_LABELS_IN_SHELL[id]);
+    }
+  });
+
+  it('mounts the grouped menu in the signed-in header, without a per-studio guide link', () => {
+    expect(shell).toContain('<StudioMenu');
+    expect(shell).not.toContain('getStudioGuide');
   });
 });

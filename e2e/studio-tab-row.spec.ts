@@ -1,46 +1,39 @@
 import { test, expect } from '@playwright/test';
 import { BASE_URL, installStudioSession } from './helpers/motion-studio';
+import { openStudio } from './helpers/studioMenu';
 
 /**
- * The studio tab row is wider than a desktop header. Every tab must still be
- * reachable: the row scrolls (mouse wheel included, its scrollbar is hidden)
- * and the open studio's tab is scrolled into view.
+ * The studio header groups the studios by the order a user makes a video (Plan, Images, Video, Audio,
+ * Edit, Publish, Automate). Every group fits in the header without scrolling, every studio is two clicks
+ * away, and the group of the open studio is highlighted.
  */
-test.describe('Studio tab row on desktop', () => {
+test.describe('Studio menu on desktop', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('the last studios are reachable with the mouse wheel', async ({ page }) => {
+  test('shows the seven steps in workflow order, without scrolling', async ({ page }) => {
     await installStudioSession(page);
     await page.goto(`${BASE_URL}/studio/image`);
-    const nav = page.locator('header nav').first();
-    const tab = nav.getByRole('button', { name: 'Motion Director', exact: true });
-    await expect(tab).toBeAttached({ timeout: 120_000 });
-    expect(await nav.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    const groups = page.locator('header [data-group]');
+    await expect(groups).toHaveCount(7, { timeout: 120_000 });
+    expect(await groups.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.group))).toEqual([
+      'plan', 'images', 'video', 'audio', 'edit', 'publish', 'automate',
+    ]);
+    await expect(page.locator('header nav').first().getByRole('link', { name: 'Academy' })).toBeVisible();
+  });
 
-    // Visible inside the header's tab area (not clipped by it or the window).
-    const shownInRow = () =>
-      tab.evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        const area = el.closest('nav')!.parentElement!.getBoundingClientRect();
-        return r.left >= area.left && r.right <= Math.min(area.right, window.innerWidth);
-      });
-    expect(await shownInRow()).toBe(false);
-
-    const box = (await nav.boundingBox())!;
-    await page.mouse.move(box.x + 200, box.y + box.height / 2);
-    for (let i = 0; i < 12 && !(await shownInRow()); i++) {
-      await page.mouse.wheel(0, 300);
-      await page.waitForTimeout(100);
-    }
-    expect(await shownInRow()).toBe(true);
-    await tab.click();
+  test('the last studios are two clicks away', async ({ page }) => {
+    await installStudioSession(page);
+    await page.goto(`${BASE_URL}/studio/image`);
+    await expect(page.locator('header [data-group="video"]')).toBeVisible({ timeout: 120_000 });
+    await openStudio(page, 'motion-director');
     await expect(page).toHaveURL(/\/studio\/motion-director/, { timeout: 30_000 });
   });
 
-  test('opening a studio scrolls its tab into view', async ({ page }) => {
+  test('opening a studio highlights its step and there is no per-studio guide link', async ({ page }) => {
     await installStudioSession(page);
     await page.goto(`${BASE_URL}/studio/motion-director`);
-    const tab = page.locator('header nav').first().getByRole('button', { name: 'Motion Director', exact: true });
-    await expect(tab).toBeInViewport({ timeout: 120_000 });
+    const video = page.locator('header [data-group="video"]');
+    await expect(video).toHaveClass(/text-\[#22d3ee\]/, { timeout: 120_000 });
+    await expect(page.locator('header a', { hasText: /guide$/ })).toHaveCount(0);
   });
 });

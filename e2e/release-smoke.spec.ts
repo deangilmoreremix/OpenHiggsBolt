@@ -23,6 +23,7 @@
  * access mode and UI are real.
  */
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import { openStudio } from './helpers/studioMenu';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -344,7 +345,7 @@ test.describe('studio workflows (MuAPI MOCKED)', () => {
     await expect(activity).toContainText('Video Studio is generating', { timeout: 30_000 });
 
     // Leave the studio while the job is still running.
-    await page.getByRole('button', { name: 'Image Studio', exact: true }).first().click();
+    await openStudio(page, 'image');
     await expect(page).toHaveURL(/\/studio\/image/);
     await expect(activity).toBeVisible();
     await shot(page, '10-background-generation-activity');
@@ -366,7 +367,7 @@ test.describe('studio workflows (MuAPI MOCKED)', () => {
     await openVideoStudio(page);
     const prompt = page.getByPlaceholder('Describe the video you want to create');
     await prompt.fill('unsaved draft prompt');
-    await page.getByRole('button', { name: 'Image Studio', exact: true }).first().click();
+    await openStudio(page, 'image');
     await expect(page).toHaveURL(/\/studio\/image$/);
     await expect(prompt).toBeHidden();
 
@@ -386,7 +387,7 @@ test.describe('studio workflows (MuAPI MOCKED)', () => {
     await openVideoStudio(page);
     const prompt = page.getByPlaceholder('Describe the video you want to create');
     await prompt.fill('old prompt before hand-off');
-    await page.getByRole('button', { name: 'Image Studio', exact: true }).first().click();
+    await openStudio(page, 'image');
     await expect(prompt).toBeHidden();
 
     // What the Storyboard "Send to" menu does: write the payload, then emit.
@@ -439,13 +440,13 @@ test.describe('studio workflows (MuAPI MOCKED)', () => {
     const errors = trackPageErrors(page);
     await openVideoStudio(page);
     const tabs = [
-      'Image Studio', 'Audio Studio', 'AI Clipping', 'Vibe Motion', 'Motion Control', 'Lip Sync',
-      'Cinema Studio', 'Storyboard', 'Marketing Studio', 'Layers Studio', 'Workflows', 'Agents',
-      'AI Influencer Studio', 'Video Studio',
+      'image', 'audio', 'clipping', 'vibe-motion', 'motion-control', 'lipsync',
+      'cinema', 'storyboard', 'marketing', 'layers', 'workflows', 'agents',
+      'ai-influencer', 'video',
     ];
     const failures: string[] = [];
     for (const tab of tabs) {
-      await page.getByRole('button', { name: tab, exact: true }).first().click();
+      await openStudio(page, tab);
       await page.waitForTimeout(1500);
       const text = (await page.locator('main, body').first().innerText()).trim();
       if (text.length < 20 || /Application error|Unhandled Runtime Error/i.test(text)) failures.push(tab);

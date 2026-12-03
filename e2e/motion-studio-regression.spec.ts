@@ -25,10 +25,6 @@ import {
   assertNoOnboardingModal,
 } from './helpers/motion-studio';
 
-/** The Motion Studio tab of the SmartVideo GO studio header. */
-const motionStudioTab = (page: Page) =>
-  page.locator('header nav').getByRole('button', { name: 'Motion Studio', exact: true });
-
 /** Open the Motion Studio editor (entry-seen is seeded so /new is skipped). */
 async function openEditor(page: Page, url = '/studio/motion-studio'): Promise<void> {
   await installStudioSession(page, { entrySeen: true });
@@ -80,21 +76,14 @@ test.describe('Motion Studio regression', () => {
     await expect(page.locator('.preview-stage')).toBeVisible({ timeout: 120_000 });
   });
 
-  test('Motion Studio tab remains selected and no personalization modal', async ({ page }) => {
+  test('Motion Studio opens by its link without a personalization modal', async ({ page }) => {
     await openEditor(page);
 
     // Check URL is motion-studio, not a modal
     expect(page.url()).toContain('/studio/motion-studio');
 
-    // The Motion Studio tab of the studio header is the selected one: it owns
-    // the selection underline, its siblings do not.
-    const tab = motionStudioTab(page);
-    await expect(tab).toBeVisible();
-    await expect(tab.locator('.bg-gradient-to-r')).toHaveCount(1);
-    await expect(
-      page.locator('header nav').getByRole('button', { name: 'Image Studio', exact: true })
-        .locator('.bg-gradient-to-r'),
-    ).toHaveCount(0);
+    // It is not a header menu item any more, so no step claims the selection underline.
+    await expect(page.locator('header [data-tab="motion-studio"]')).toHaveCount(0);
 
     // Ensure no personalization modal is opened
     const modal = page.locator('[role="dialog"], .personalization-modal, #personalization-modal');
