@@ -26,6 +26,7 @@ import GoViralGate from '@/access/GoViralGate';
 import { getCommonCopy } from '../lib/locales';
 import { muapiAuthMessage, isMuapiKeyAuthMessage } from '../lib/muapiAuthMessage';
 import { shouldPromptForKeys } from '../lib/firstLoginKeyPrompt';
+import StudioMenu from './StudioMenu';
 import { openVideoPageFor, normalizeVideo } from '@/src/lib/landingPages/handoff.js';
 import { LandingPagePickerProvider, LandingPageAction, OPEN_VIDEO_PAGES_EVENT } from '../src/apps/video-pages/LandingPagePicker';
 
@@ -142,8 +143,8 @@ const TABS = [
   { id: 'image',   label: 'Image Studio' },
   { id: 'brand-studio', label: 'Brand Studio' },
   { id: 'video',   label: 'Video Studio' },
-  { id: 'muapi-studio', label: 'Studio' },
-  { id: 'edit',    label: 'Edit' },
+  { id: 'muapi-studio', label: 'Any Model' },
+  { id: 'edit',    label: 'Edit Studio' },
   { id: 'audio',   label: 'Audio Studio' },
   { id: 'clipping', label: 'AI Clipping' },
   { id: 'vibe-motion', label: 'Vibe Motion' },
@@ -159,15 +160,15 @@ const TABS = [
   { id: 'layers', label: 'Layers Studio' },
   { id: 'workflows', label: 'Workflows' },
   { id: 'agents', label: 'Agents' },
-  { id: 'design-agent', label: 'Design Agent AI' },
-  { id: 'vfx-studio', label: 'VFX' },
+  { id: 'design-agent', label: 'Design Agent' },
+  { id: 'vfx-studio', label: 'VFX Studio' },
   { id: 'smartwarmupai', label: 'SmartWarmupAI' },
   { id: 'thumbnail-studio', label: 'Thumbnail Studio' },
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
   { id: 'go-ai-viral', label: 'GO-Viral' },
-  { id: 'media-hub', label: 'Smartvid Downloader' },
+  { id: 'media-hub', label: 'Media Hub' },
   { id: 'video-outreach', label: 'Video Outreach' },
-  { id: 'apps', label: 'SmartVideo GO AI Apps' },
+  { id: 'apps', label: 'AI Apps' },
 ];
 
 function SignOutButton() {
@@ -303,19 +304,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
   const settingsClosedAt = useRef(0);
   const [authError, setAuthError] = useState(null);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
-  const tabNavRef = useRef(null);
   const [hasMounted, setHasMounted] = useState(false);
-  // Keep the open studio's tab visible in the scrolling tab row (the header
-  // only renders once mounted, so re-run when it appears).
-  useEffect(() => {
-    const nav = tabNavRef.current;
-    const btn = nav?.querySelector(`[data-tab="${activeTab}"]`);
-    if (!nav || !btn) return;
-    const left = btn.offsetLeft - nav.offsetLeft;
-    if (left < nav.scrollLeft || left + btn.offsetWidth > nav.scrollLeft + nav.clientWidth) {
-      nav.scrollLeft = Math.max(0, left - nav.clientWidth / 2 + btn.offsetWidth / 2);
-    }
-  }, [activeTab, hasMounted, isHeaderVisible]);
   // Drag and Drop State
   const [isDragging, setIsDragging] = useState(false);
   const [droppedFiles, setDroppedFiles] = useState(null);
@@ -897,40 +886,17 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
             <span className="text-sm font-bold tracking-tight hidden sm:block">SmartVideo GO</span>
           </div>
 
-          {/* Center: Navigation Container with fade edges */}
-          <div className="flex-1 min-w-0 mx-4 sm:mx-6 relative overflow-hidden h-full flex items-center justify-start">
-            {/* Fade Left Overlay */}
-            <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-[#030303] to-transparent pointer-events-none z-10" />
-            
+          {/* Center: studio menu (grouped by the order a user makes a video). Not overflow-hidden: the panels drop below the bar. */}
+          <div className="flex-1 min-w-0 mx-2 sm:mx-4 relative h-full flex items-center justify-start">
              <nav
-               ref={tabNavRef}
-               onWheel={(e) => {
-                 // A mouse wheel scrolls vertically; turn it into a sideways
-                 // scroll so every studio tab is reachable without a trackpad.
-                 const el = e.currentTarget;
-                 if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) {
-                   el.scrollLeft += e.deltaY;
-                 }
-               }}
-               className="flex items-center gap-4 overflow-x-auto scrollbar-none w-full h-full px-4"
+               aria-label="Studio navigation"
+               className="flex items-center gap-2 w-full h-full px-4"
              >
-               {TABS.map((tab) => (
-                 <button
-                   key={tab.id}
-                   data-tab={tab.id}
-                   onClick={() => handleTabChange(tab.id)}
-                   className={`relative text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 flex items-center h-full ${
-                     activeTab === tab.id
-                       ? 'text-[#22d3ee]'
-                       : 'text-white/50 hover:text-white'
-                   }`}
-                 >
-                   <span className="relative z-10">{tab.label}</span>
-                   {activeTab === tab.id && (
-                     <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
-                   )}
-                 </button>
-               ))}
+               <StudioMenu
+                 activeTab={activeTab}
+                 labelFor={tabLabel}
+                 onSelect={handleTabChange}
+               />
                 <Link
                   href="/academy"
                   className={`relative inline-flex text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 items-center h-full ${
@@ -954,9 +920,6 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
                  </Link>
                )}
              </nav>
-            
-            {/* Fade Right Overlay */}
-            <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#030303] to-transparent pointer-events-none z-10" />
           </div>
 
           {/* Right: Actions */}
