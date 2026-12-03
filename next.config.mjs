@@ -146,9 +146,6 @@ const nextConfig = {
   async rewrites() {
     return {
       afterFiles: [
-        // Video Outreach calls the remix-new-editor paths; the OpenHiggsBolt handlers live under /api/landing-pages.
-        { source: '/api/landing-sync', destination: '/api/landing-pages/sync' },
-        { source: '/api/landing-rewrite', destination: '/api/landing-pages/rewrite' },
         { source: '/smartwarmupai-app/:path*', destination: '/smartwarmupai-app/index.html' },
         { source: '/smartwarmupai-help', destination: '/smartwarmupai-help/index.html' },
         { source: '/smartwarmupai-help/:path*', destination: '/smartwarmupai-help/:path*/index.html' },

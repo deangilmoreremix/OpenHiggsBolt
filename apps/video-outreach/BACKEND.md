@@ -10,11 +10,10 @@ functions deployed. Nothing here was applied to the live project; deploy only wh
 | SQL assertions | `supabase/tests/` |
 | Edge functions: `lead-capture`, `outreach-alerts`, `muapi-proxy`, `muapi-webhook`, `process-upload`, `create-share`, `generation-history`, `frame-agent`, `videoagent`, `social-schedule`, `social-schedule-worker`, `ai-cinematic-prompt-generator`, `ai-thumbnail-generator` | `supabase/functions/` (+ `_shared/clerkAuth`, `distributed-rate-limiter`, `sanitize-error`, `scheduledPosts`) |
 | `verify_jwt = false` for the functions that are live that way | `supabase/config.toml` |
-| API routes: `/api/outreach/site-shot`, `/api/personalization/find-businesses/enhance`, `/api/brand-kit` | `app/api/` |
-| Netlify functions: `/api/timeline-image-generate`, `/api/agent-audio` | `netlify/functions/` + `netlify.toml` |
-| `/api/landing-sync`, `/api/landing-rewrite` | rewritten to `/api/landing-pages/{sync,rewrite}` in `next.config.mjs` |
+| Next API routes: `/api/outreach/site-shot`, `/api/personalization/find-businesses/enhance` | `app/api/` |
+| Every remix Netlify function (`supabase-token`, `storage-delete`, `video-events`, `watch-voice`, `push-dispatch`, `push-quiet-flush`, `scheduled-publish`, `digest-daily`, `domain-alert-sweep`, `timeline-*`, `landing-sync`, `landing-rewrite`, `brand-kit`, `brand-scrape`, `agent-audio`, `cinegen`, `zackd`, `video-agent*`, `website-builder-*`, `pexels`, `pixabay`, ...) with `_shared/` and their repo imports | `netlify/functions/`, `src/`, `apps/openthorn/api/` |
+| Function config, schedules and `/api/*` redirects | `netlify.toml` |
 
-Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CLERK_SECRET_KEY`,
-`INTERNAL_FUNCTION_SECRET`, `OPENAI_API_KEY`, `MUAPI_API_KEY`, plus `RESEND_API_KEY` / `VAPID_*` for alerts and push.
+Deliberately not duplicated: remix's `personalization-api.mts` (OpenHiggsBolt serves `/api/personalization/*` from Next routes, which now cover the same paths) and the two browser-capture functions OpenHiggsBolt already had. `/api/analytics`, `/api/plugins` and `/api/system-fonts` have no server in remix production either (dev proxy or browser-only fallback).
 
-Not ported (optional, the studio degrades gracefully without them): `/api/analytics`, `/api/plugins`, `/api/system-fonts`.
+Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CLERK_SECRET_KEY`, `INTERNAL_FUNCTION_SECRET`, `OPENAI_API_KEY`, `MUAPI_API_KEY`, `RESEND_API_KEY`, `VAPID_*`, `PUSH_DISPATCH_SECRET`, `SCHEDULER_KEY_SECRET`.
