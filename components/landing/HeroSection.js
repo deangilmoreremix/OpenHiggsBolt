@@ -7,6 +7,7 @@ import AnimatedHeadline from './AnimatedHeadline';
 import AnimatedLine from './AnimatedLine';
 import Magnetic from './fx/Magnetic';
 import LazyVideo from './LazyVideo';
+import VslPlayer from './VslPlayer';
 import DesktopOnly3D from './fx/DesktopOnly3D';
 import { gsap, SplitText, MOTION_OK, DESKTOP_MOTION } from './fx/gsap';
 import {
@@ -140,8 +141,13 @@ export default function HeroSection() {
         </div>
       </div>
 
+      {/* Main overview video (play-arrow overlay); the looping animation sits directly under it */}
+      <div data-hero-reveal className="relative mx-auto mt-10 max-w-6xl">
+        <VslPlayer />
+      </div>
+
       {/* Breaks out of the text column so the video's labels read at full size */}
-      <div data-hero-reveal className="relative mx-auto mt-10 max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl shadow-purple-500/10">
+      <div data-hero-reveal className="relative mx-auto mt-8 max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl shadow-purple-500/10">
         <video
           className="block aspect-video w-full motion-reduce:hidden"
           autoPlay
