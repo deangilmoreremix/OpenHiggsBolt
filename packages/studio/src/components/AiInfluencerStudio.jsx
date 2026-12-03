@@ -915,8 +915,8 @@ export default function AiInfluencerStudio({
                     mediaType="image"
                     title={`Influencer #${history.length - idx}`}
                     studio="ai-influencer"
-                    label="Video Page"
-                    className="px-2 py-1.5 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white text-[11px] font-medium hover:bg-white/20 transition-all cursor-pointer flex items-center gap-1"
+                    label=""
+                    className="p-1.5 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 transition-all cursor-pointer"
                   />
                   <AssistStep
                     assetUrl={item.url}

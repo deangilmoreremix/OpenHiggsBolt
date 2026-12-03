@@ -1036,8 +1036,8 @@ export default function LipSyncStudio({
                     mediaType="video"
                     title={(entry.model?.name || 'Lip sync video').substring(0, 80)}
                     studio="lipsync"
-                    label="Video Page"
-                    className="px-3 py-2 bg-black/60 backdrop-blur-md rounded-full text-white text-xs font-medium hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center gap-1.5"
+                    label=""
+                    className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
                   />
                   <AssistStep
                     assetUrl={entry.url}

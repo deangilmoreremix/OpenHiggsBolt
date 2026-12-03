@@ -30,3 +30,7 @@ Supabase tables and RPCs behind `src/lib/landingPages/api.js` (pages, contacts, 
 
 ## How to test
 `npx vitest run src/apps/video-pages src/lib/landingPages`. By hand: make a result in Image Studio > Add to Video Page > click a design > edit text > Save as my page; then Open in Video Pages (My pages) and open it.
+
+## Button styling
+
+`VideoPageStep` copies the look of the studio's own "Post to social" button next to it: on result cards that is an icon-only round button (the name "Add to Video Page" is in its tooltip and `aria-label`); in full-screen views, side panels and export bars it is a text button in that studio's button style.

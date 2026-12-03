@@ -1007,8 +1007,8 @@ export default function MotionControlStudio({
                       mediaType="video"
                       title={(entry.prompt || "Motion control video").substring(0, 80)}
                       studio="motion-control"
-                      label="Video Page"
-                      className="px-3 py-2 bg-black/60 backdrop-blur-md rounded-full text-white text-xs font-medium hover:bg-[#22d3ee] hover:text-black transition-all border border-white/10 flex items-center justify-center gap-1.5"
+                      label=""
+                      className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-[#22d3ee] hover:text-black transition-all border border-white/10 flex items-center justify-center"
                     />
                   </span>
                   <button

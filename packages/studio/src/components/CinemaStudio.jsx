@@ -1089,8 +1089,8 @@ export default function CinemaStudio({
                     mediaType="image"
                     title={entry.settings?.prompt?.substring(0, 80) || 'Cinema shot'}
                     studio="cinema"
-                    label="Video Page"
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 whitespace-nowrap text-xs bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-[#22d3ee] hover:text-black transition-all border border-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                    label=""
+                    className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-[#22d3ee] hover:text-black transition-all border border-white/10 flex items-center justify-center"
                   />
                   <AssistStep
                     assetUrl={entry.url}

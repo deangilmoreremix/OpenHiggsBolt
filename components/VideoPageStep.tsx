@@ -87,11 +87,12 @@ export function VideoPageStep({
       onClick={onClick}
       disabled={disabled}
       title={reason}
+      aria-label={label ? undefined : 'Add to Video Page'}
       className={className || DEFAULT_CLASS}
       style={style}
     >
       <LayoutTemplate size={14} className="text-[#22d3ee]" aria-hidden="true" />
-      <span>{busy ? 'Uploading…' : error ? 'Try again' : label}</span>
+      {(busy || error || label) && <span>{busy ? 'Uploading…' : error ? 'Try again' : label}</span>}
     </button>
   );
 }

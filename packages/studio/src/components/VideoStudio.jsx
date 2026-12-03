@@ -2760,8 +2760,8 @@ export default function VideoStudio({
                       mediaType="video"
                       title={entry.prompt?.substring(0, 80) || 'Generated video'}
                       studio="video"
-                      label="Video Page"
-                      className="flex items-center justify-center gap-1.5 px-3 py-2 whitespace-nowrap text-xs bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                      label=""
+                      className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
                     />
                     <AssistStep
                       assetUrl={entry.url}
