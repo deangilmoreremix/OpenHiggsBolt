@@ -1,22 +1,20 @@
 import type { Page } from '@playwright/test';
 import { groupIdForTab } from '../../components/studioMenuGroups';
 
+/** The studio's link in the signed-in header's row (the row is in the order a user makes a video). */
+export const studioLink = (page: Page, tabId: string) => page.locator(`header nav [data-tab="${tabId}"]`);
+
 /**
- * Open a studio from the signed-in header's grouped menu (desktop viewport).
- * Studios deliberately left out of the menu (Vibe Motion, Motion Studio) are opened by their URL,
- * which still works.
+ * Open a studio from the header row (desktop viewport). The row scrolls sideways, so the link is scrolled into view first.
+ * Studios deliberately left out of the row (Vibe Motion, Motion Studio) are opened by their URL, which still works.
  */
 export async function openStudio(page: Page, tabId: string): Promise<void> {
-  const group = groupIdForTab(tabId);
-  if (!group) {
+  if (!groupIdForTab(tabId)) {
     const origin = new URL(page.url()).origin;
     await page.goto(`${origin}/studio/${tabId}`, { waitUntil: 'load' });
     return;
   }
-  await page.locator(`header [data-group="${group}"]`).click();
-  await page.locator(`header [role="menu"] [data-tab="${tabId}"]`).first().click();
+  const link = studioLink(page, tabId);
+  await link.scrollIntoViewIfNeeded();
+  await link.click();
 }
-
-/** The header menu button of the step a studio belongs to (it stays visible while you switch studios). */
-export const studioGroupButton = (page: Page, tabId: string) =>
-  page.locator(`header [data-group="${groupIdForTab(tabId)}"]`);

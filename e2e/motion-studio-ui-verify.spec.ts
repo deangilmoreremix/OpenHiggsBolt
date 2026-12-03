@@ -42,20 +42,16 @@ test.describe('Motion Studio UI verification', () => {
     test.setTimeout(300_000);
   });
 
-  // Check 1: Motion Studio is no longer a header menu item (Motion Director replaced it); its link still works.
-  test('CHECK 1: Motion Studio is not in the studio header menu', async ({ page }) => {
+  // Check 1: Motion Studio is no longer a header link (Motion Director replaced it); its link still works.
+  test('CHECK 1: Motion Studio is not in the studio header links', async ({ page }) => {
     await installStudioSession(page, { entrySeen: true });
     await page.goto(`${BASE_URL}/studio`, { waitUntil: 'load' });
     await expect(page).toHaveURL(/\/studio$/);
 
     const nav = page.locator('header nav');
     await expect(nav).toBeVisible({ timeout: 120_000 });
-    await expect(page.locator('header [data-group]')).toHaveCount(7);
-    // Open every group: none lists Motion Studio.
-    for (const group of ['plan', 'images', 'video', 'audio', 'edit', 'publish', 'automate']) {
-      await page.locator(`header [data-group="${group}"]`).click();
-      await expect(page.locator('header [role="menu"] [data-tab="motion-studio"]')).toHaveCount(0);
-    }
+    await expect(page.locator('header nav [role="group"]')).toHaveCount(7);
+    await expect(page.locator('header nav [data-tab="motion-studio"]')).toHaveCount(0);
   });
 
   // Check 2: The old /studio/motion-studio link still opens the workspace.

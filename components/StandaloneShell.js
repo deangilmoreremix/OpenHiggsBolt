@@ -25,7 +25,7 @@ import GoViralGate from '@/access/GoViralGate';
 import { getCommonCopy } from '../lib/locales';
 import { muapiAuthMessage, isMuapiKeyAuthMessage } from '../lib/muapiAuthMessage';
 import { shouldPromptForKeys } from '../lib/firstLoginKeyPrompt';
-import StudioMenu from './StudioMenu';
+import { TAB_GROUPS, groupItemIds } from './studioMenuGroups';
 import { openVideoPageFor, normalizeVideo } from '@/src/lib/landingPages/handoff.js';
 import { LandingPagePickerProvider, LandingPageAction, OPEN_VIDEO_PAGES_EVENT } from '../src/apps/video-pages/LandingPagePicker';
 
@@ -181,7 +181,7 @@ function SignOutButton() {
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
       </svg>
-      <span className="hidden md:inline">Sign out</span>
+      <span>Sign out</span>
     </button>
   );
 }
@@ -303,7 +303,19 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
   const settingsClosedAt = useRef(0);
   const [authError, setAuthError] = useState(null);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const tabNavRef = useRef(null);
   const [hasMounted, setHasMounted] = useState(false);
+  // Keep the open studio's tab visible in the scrolling tab row (the header
+  // only renders once mounted, so re-run when it appears).
+  useEffect(() => {
+    const nav = tabNavRef.current;
+    const btn = nav?.querySelector(`[data-tab="${activeTab}"]`);
+    if (!nav || !btn) return;
+    const left = btn.offsetLeft - nav.offsetLeft;
+    if (left < nav.scrollLeft || left + btn.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollLeft = Math.max(0, left - nav.clientWidth / 2 + btn.offsetWidth / 2);
+    }
+  }, [activeTab, hasMounted, isHeaderVisible]);
   // Drag and Drop State
   const [isDragging, setIsDragging] = useState(false);
   const [droppedFiles, setDroppedFiles] = useState(null);
@@ -874,7 +886,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
 
       {/* Header */}
       {isHeaderVisible && (
-        <header className="flex-shrink-0 h-14 border-b border-white/[0.03] flex items-center justify-between px-3 sm:px-6 bg-black/20 backdrop-blur-md z-40 gap-2 sm:gap-4">
+        <header className="flex-shrink-0 h-14 border-b border-white/[0.03] flex items-center justify-between px-6 bg-black/20 backdrop-blur-md z-40 gap-4">
           {/* Left: Logo */}
           <div className="flex-shrink-0 flex items-center gap-2">
             <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
@@ -885,49 +897,68 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
             <span className="text-sm font-bold tracking-tight hidden sm:block">SmartVideo GO</span>
           </div>
 
-          {/* Center: studio menu (grouped by the order a user makes a video). Not overflow-hidden: the panels drop below the bar. */}
-          <div className="flex-1 min-w-0 mx-2 sm:mx-4 relative h-full flex items-center justify-start">
+          {/* Center: studio links in the order a user makes a video, with fade edges */}
+          <div className="flex-1 min-w-0 mx-4 sm:mx-6 relative overflow-hidden h-full flex items-center justify-start">
+            <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-[#030303] to-transparent pointer-events-none z-10" />
+
              <nav
-               aria-label="Studio navigation"
-               className="flex items-center gap-2 w-full h-full px-4"
+               ref={tabNavRef}
+               aria-label="Studios"
+               onWheel={(e) => {
+                 // A mouse wheel scrolls vertically; turn it into a sideways
+                 // scroll so every studio tab is reachable without a trackpad.
+                 const el = e.currentTarget;
+                 if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) {
+                   el.scrollLeft += e.deltaY;
+                 }
+               }}
+               className="flex items-center gap-4 overflow-x-auto scrollbar-none w-full h-full pl-8 pr-8"
              >
-               <StudioMenu
-                 activeTab={activeTab}
-                 labelFor={tabLabel}
-                 onSelect={handleTabChange}
-                 mobileFooter={(
-                   <>
-                     <Link href="/academy" className="rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-[13px] font-bold text-white/80">Academy</Link>
+               {TAB_GROUPS.map((group, index) => (
+                 <div key={group.id} role="group" aria-label={group.label} className="flex items-center gap-4 h-full flex-shrink-0">
+                   {index > 0 && <span aria-hidden="true" className="h-4 w-px bg-white/10 flex-shrink-0" />}
+                   <span className="text-[10px] font-bold uppercase tracking-wider text-white/25 flex-shrink-0 select-none">{group.label}</span>
+                   {groupItemIds(group).map((id) => (
                      <button
-                       type="button"
-                       onClick={() => window.dispatchEvent(new CustomEvent(OPEN_VIDEO_PAGES_EVENT, { detail: { my: false } }))}
-                       className="rounded-md border border-[#22d3ee]/60 px-3 py-1.5 text-[13px] font-bold text-[#22d3ee]"
+                       key={id}
+                       data-tab={id}
+                       onClick={() => handleTabChange(id)}
+                       className={`relative text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 flex items-center h-full ${
+                         activeTab === id
+                           ? 'text-[#22d3ee]'
+                           : 'text-white/50 hover:text-white'
+                       }`}
                      >
-                       Video Pages
+                       <span className="relative z-10">{tabLabel(id)}</span>
+                       {activeTab === id && (
+                         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
+                       )}
                      </button>
-                     <span className="ml-auto text-xs font-bold text-white/60">${balance !== null ? `${balance}` : '---'}</span>
-                   </>
-                 )}
-               />
-                <Link
-                  href="/academy"
-                  className={`relative hidden md:inline-flex text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 items-center h-full ${
-                    pathname === '/academy'
-                      ? 'text-[#22d3ee]'
-                      : 'text-white/50 hover:text-white'
-                  }`}
-                >
+                   ))}
+                 </div>
+               ))}
+               <span aria-hidden="true" className="h-4 w-px bg-white/10 flex-shrink-0" />
+               <Link
+                 href="/academy"
+                 className={`relative inline-flex text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 items-center h-full ${
+                   pathname === '/academy'
+                     ? 'text-[#22d3ee]'
+                     : 'text-white/50 hover:text-white'
+                 }`}
+               >
                  <span className="relative z-10">Academy</span>
                  {pathname === '/academy' && (
                    <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
                  )}
                </Link>
              </nav>
+
+            <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#030303] to-transparent pointer-events-none z-10" />
           </div>
 
           {/* Right: Actions */}
           <div className="flex-shrink-0 flex items-center gap-4">
-            <div className="hidden md:flex items-center gap-3 bg-white/5 px-3 py-1.5 rounded-full border border-white/5 transition-colors">
+            <div className="flex items-center gap-3 bg-white/5 px-3 py-1.5 rounded-full border border-white/5 transition-colors">
               <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
               <div className="flex flex-col">
                 <span className="text-xs font-bold text-white/90">
@@ -941,7 +972,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
               data-video-pages-button
               onClick={() => window.dispatchEvent(new CustomEvent(OPEN_VIDEO_PAGES_EVENT, { detail: { my: false } }))}
               title="Put a video or picture on a landing page: pick a design, edit it, personalize it"
-              className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#22d3ee]/60 bg-transparent text-[13px] font-bold text-[#22d3ee] hover:bg-[#22d3ee]/10 hover:border-[#22d3ee] transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#22d3ee]/60 bg-transparent text-[13px] font-bold text-[#22d3ee] hover:bg-[#22d3ee]/10 hover:border-[#22d3ee] transition-colors"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 8h18" /><path d="M10 12.5l4 2.5-4 2.5z" fill="currentColor" /></svg>
               <span>Video Pages</span>
@@ -959,7 +990,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
                   <circle cx="12" cy="12" r="3" />
                   <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0-2.83l-.06-.06a1.65 1.65 0 0 0-.33-1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
                 </svg>
-                <span className="hidden md:inline">Settings</span>
+                <span>Settings</span>
               </button>
             )}
 

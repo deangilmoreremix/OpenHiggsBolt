@@ -82,7 +82,7 @@ test.describe('Motion Studio regression', () => {
     // Check URL is motion-studio, not a modal
     expect(page.url()).toContain('/studio/motion-studio');
 
-    // It is not a header menu item any more, so no step claims the selection underline.
+    // It is not a header link any more, so no step claims the selection underline.
     await expect(page.locator('header [data-tab="motion-studio"]')).toHaveCount(0);
 
     // Ensure no personalization modal is opened

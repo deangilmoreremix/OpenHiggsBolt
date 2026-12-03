@@ -65,8 +65,9 @@ describe('header studio menu groups', () => {
     }
   });
 
-  it('mounts the grouped menu in the signed-in header, without a per-studio guide link', () => {
-    expect(shell).toContain('<StudioMenu');
+  it('lists the studios in the signed-in header as plain links in that order (no dropdown), without a per-studio guide link', () => {
+    expect(shell).toContain('TAB_GROUPS.map');
+    expect(shell).not.toContain('StudioMenu');
     expect(shell).not.toContain('getStudioGuide');
   });
 });
