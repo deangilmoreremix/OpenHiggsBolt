@@ -3,7 +3,7 @@ name: Cyber Week offer (banner, pricing, exit pop-up)
 area: landing
 status: beta
 added: 2026-12-03
-pr: deangilmoreremix/OpenHiggsBolt#TBD
+pr: deangilmoreremix/OpenHiggsBolt#306
 route: / (banner at the top, #pricing, and a pop-up when the visitor is about to leave)
 code:
   - src/lib/cyberWeek.ts
