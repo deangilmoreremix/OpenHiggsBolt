@@ -47,7 +47,7 @@ describe('HelpAgent popup', () => {
       !init || init.method !== 'POST' ? new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }) : new Response('{"error":"OPENAI_KEY_REQUIRED"}', { status: 409 }));
     const onKey = vi.fn();
     render(<HelpAgent onRequestApiKey={onKey} />);
-    fireEvent.click(await screen.findByRole('button', { name: /Ask SmartVideo/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
     // before any question: normal suggestions, no key prompt, Send works
     expect(screen.queryByTestId('help-needs-key')).toBeNull();
     expect(screen.getByRole('button', { name: /What can I do in this studio/ })).toBeTruthy();
@@ -63,7 +63,7 @@ describe('HelpAgent popup', () => {
     fetchMock.mockImplementation(async (_u: string, init?: RequestInit) =>
       !init || init.method !== 'POST' ? new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }) : new Response('{}', { status: 409 }));
     render(<HelpAgent />);
-    fireEvent.click(await screen.findByRole('button', { name: /Ask SmartVideo/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
     fireEvent.click(screen.getByRole('button', { name: /What can I do in this studio/ }));
     expect((await screen.findByRole('link', { name: /add your key/ })).getAttribute('href')).toBe('/studio');
   });
@@ -71,7 +71,7 @@ describe('HelpAgent popup', () => {
     fetchMock.mockImplementation(async (_u: string, init?: RequestInit) =>
       !init || init.method !== 'POST' ? new Response(JSON.stringify({ available: true, hasKey: true }), { status: 200 }) : sseResponse([['sources', sources], ['error', { code: 'OPENAI_KEY_INVALID', message: 'x' }]]));
     render(<HelpAgent onRequestApiKey={() => {}} />);
-    fireEvent.click(await screen.findByRole('button', { name: /Ask SmartVideo/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
     fireEvent.click(screen.getByRole('button', { name: /What can I do in this studio/ }));
     expect((await screen.findByTestId('help-needs-key')).textContent).toMatch(/rejected/);
   });
@@ -81,7 +81,7 @@ describe('HelpAgent popup', () => {
       return sseResponse([['sources', sources], ['delta', { text: 'Register the endpoint ' }], ['delta', { text: 'in Stripe [S1].' }], ['done', { grounded: true }]]);
     });
     render(<HelpAgent studioId="apps" studioLabel="the Reseller Setup Walkthrough" />);
-    fireEvent.click(await screen.findByRole('button', { name: /Ask SmartVideo/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
     expect(screen.getByRole('dialog')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'How do I set up the webhook?' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
@@ -100,10 +100,37 @@ describe('HelpAgent popup', () => {
     fetchMock.mockImplementation(async (_u: string, init?: RequestInit) =>
       !init || init.method !== 'POST' ? new Response(JSON.stringify({ available: true }), { status: 200 }) : new Response('{}', { status: 429 }));
     render(<HelpAgent />);
-    fireEvent.click(await screen.findByRole('button', { name: /Ask SmartVideo/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
     fireEvent.click(screen.getByRole('button', { name: /What can I do in this studio/ }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/wait a moment/);
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+});
+
+describe('Ask GO AI shows the studio how-to video', () => {
+  it('shows the deep dive for the studio the visitor is on, and none off a studio', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: true }), { status: 200 }));
+    const { unmount } = render(<HelpAgent studioId="cinema" studioLabel="Cinema Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    expect(screen.getByTestId('help-howto-video').textContent).toMatch(/Watch how to use Cinema Studio/);
+    unmount();
+    render(<HelpAgent />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    expect(screen.queryByTestId('help-howto-video')).toBeNull();
+  });
+
+  it('offers that studio\'s quick demo, and each studio gets only its own videos', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: true }), { status: 200 }));
+    const { unmount } = render(<HelpAgent studioId="cinema" studioLabel="Cinema Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Quick demo/ }));
+    expect(screen.getByRole('button', { name: 'Play the Cinema Studio demo video' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Image Studio/ })).toBeNull();
+    unmount();
+    render(<HelpAgent studioId="video-outreach" studioLabel="Video Outreach" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    expect(screen.queryByRole('button', { name: /Quick demo/ })).toBeNull(); // no demo for this studio, full how-to only
+    expect(screen.getByRole('button', { name: 'Play the Video Outreach how-to video' })).toBeTruthy();
   });
 });

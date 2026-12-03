@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
+import { VideoPageStep } from "../../../../components/VideoPageStep";
 import AssetLibraryButton from "./AssetLibraryButton.jsx";
 import { AssistStep } from "../../../../components/AiAssistantProvider";
 import { runClipping, uploadFile } from "../muapi.js";
@@ -1023,6 +1024,16 @@ export default function ClippingStudio({
                               mediaType="video"
                               className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
                             />
+                            <span className="contents" onClick={(e) => e.stopPropagation()}>
+                              <VideoPageStep
+                                mediaUrl={clipUrl}
+                                mediaType="video"
+                                title={`Clip ${i + 1}`}
+                                studio="clipping"
+                                label=""
+                                className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
+                              />
+                            </span>
                             <AssistStep
                               assetUrl={clipUrl}
                               assetType="video"
@@ -1035,6 +1046,7 @@ export default function ClippingStudio({
                             </AssistStep>
                           </div>
                           <MobileGenerationActions
+                            videoPage={{ mediaUrl: clipUrl, mediaType: "video", title: `Clip ${i + 1}`, studio: "clipping" }}
                             prompt={result.prompt}
                             onCopyError={onGenerationError}
                             actions={[

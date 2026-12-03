@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Outreach</title>
+<style>html,body,#root{height:100%;margin:0;background:#050505}</style>
+<script>
+  // Runs inside the host app's iframe (same origin). The host owns the Clerk session; the studio reads window.Clerk.
+  try { if (window.parent !== window && window.parent.Clerk) Object.defineProperty(window, 'Clerk', { configurable: true, get: () => window.parent.Clerk }); } catch (e) { /* standalone */ }
+  window.__ovHostAccess = function () { try { return window.parent !== window && window.parent.__ovHasVideoOutreach === true; } catch (e) { return false; } };
+</script>
+</head>
+<body><div id="root"></div><script type="module" src="/entry.js"></script></body>
+</html>

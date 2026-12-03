@@ -1,5 +1,5 @@
 /**
- * Plain-language ways customers describe what they want. Indexed for "Ask SmartVideo" so natural
+ * Plain-language ways customers describe what they want. Indexed for "Ask GO AI" so natural
  * questions find the right studio, course or lesson even when they use none of our product words.
  * Rules: describe real capabilities only (checked against studio guides), no secrets, no promises.
  */
