@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
+import { VideoPageStep } from "../../../../components/VideoPageStep";
 import AssetLibraryButton from "./AssetLibraryButton.jsx";
 import { AssistStep } from "../../../../components/AiAssistantProvider";
 import { processRecast, uploadFile } from "../muapi.js";
@@ -961,6 +962,14 @@ export default function RecastStudio({
                     title={entry.prompt?.substring(0, 50) || 'Body swap video'}
                     className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
                   />
+                  <VideoPageStep
+                    mediaUrl={entry.url}
+                    mediaType="video"
+                    title={(entry.prompt || 'Body swap video').substring(0, 80)}
+                    studio="recast"
+                    label=""
+                    className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
+                  />
                   <AssistStep
                     assetUrl={entry.url}
                     assetType="video"
@@ -991,6 +1000,7 @@ export default function RecastStudio({
                   </button>
                 </div>
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: entry.url, mediaType: "video", title: (entry.prompt || 'Body swap video').substring(0, 80), studio: "recast" }}
                   prompt={entry.prompt}
                   onCopyError={onGenerationError}
                   actions={[
@@ -1364,7 +1374,8 @@ export default function RecastStudio({
                           fullscreenUrl.includes("/ai-images/") || 
                           fullscreenUrl.includes("image") || 
                           fullscreenUrl.startsWith("data:image");
-            return isImg ? (
+            return (<>
+              {isImg ? (
               <img
                 src={fullscreenUrl}
                 alt="Fullscreen Preview"
@@ -1380,7 +1391,18 @@ export default function RecastStudio({
                 className="max-w-[95vw] max-h-[95vh] rounded-2xl shadow-2xl object-contain animate-scale-up"
                 onClick={(e) => e.stopPropagation()}
               />
-            );
+              )}
+              <span className="contents" onClick={(e) => e.stopPropagation()}>
+                <VideoPageStep
+                  mediaUrl={fullscreenUrl}
+                  mediaType={isImg ? 'image' : 'video'}
+                  title="Recast result"
+                  studio="recast"
+                  label="Video Page"
+                  className="absolute bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors border border-white/10 flex items-center justify-center gap-2"
+                />
+              </span>
+            </>);
           })()}
         </div>
       )}

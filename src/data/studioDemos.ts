@@ -56,12 +56,6 @@ const DRAFTS: readonly Draft[] = [
     steps: ['Describe the shot', 'Pick a model, length and ratio', 'Generate the clip'],
   },
   {
-    id: 'vibe-motion', name: 'Vibe Motion', category: 'Create', href: '/studio/vibe-motion',
-    tagline: 'Motion graphics from one line',
-    summary: 'Describe an animated graphic in plain language, like a sales dashboard with rising numbers, and get a finished motion piece. Good for explainers, intros and data stories.',
-    steps: ['Describe the animation', 'Choose duration and ratio', 'Generate the motion graphic'],
-  },
-  {
     id: 'layers', name: 'Layers Studio', category: 'Create', href: '/studio/layers',
     tagline: 'Split any image into editable layers',
     summary: 'Break a flat image into separate layers, such as subject, foreground and background, then move, restyle or replace each one. Upscale, remove backgrounds and expand the canvas without leaving the editor.',
@@ -251,3 +245,16 @@ export const STUDIO_TOUR = {
   studios: tourData.studios,
   chapters: tourData.chapters as readonly { title: string; count: number; startSec: number }[],
 } as const;
+
+/**
+ * Studio ids the shell and the assistant use -> demo id, where they differ from the demo's own id. (Studios not
+ * listed use the same id.) Studios with no short demo, such as Video Outreach, simply return undefined.
+ */
+const STUDIO_TO_DEMO: Readonly<Record<string, string>> = {};
+
+/** The short demo for the studio the visitor is on (by shell/assistant id), or undefined when it has none. */
+export const demoForStudio = (studioId: string | null | undefined): StudioDemo | undefined => {
+  if (!studioId) return undefined;
+  const id = STUDIO_TO_DEMO[studioId] ?? studioId;
+  return STUDIO_DEMOS.find((d) => d.id === id);
+};

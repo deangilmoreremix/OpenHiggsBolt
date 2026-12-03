@@ -92,6 +92,12 @@ export default function StudioDeepDivesSection({
             {dives.length} full-length sessions{total ? `, about ${total} in all` : ''}. Each one is a real person-style run: click, type, open every menu,
             and hear exactly what each control does, so you know what you are getting before you start.
           </p>
+          <Link
+            href="/how-to-create"
+            className="mt-6 inline-flex rounded-full border border-purple-400/60 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-purple-500/20"
+          >
+            Browse all how-to videos
+          </Link>
         </div>
 
         {/* Family filter */}

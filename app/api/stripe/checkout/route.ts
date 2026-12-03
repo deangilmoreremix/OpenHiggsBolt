@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { auth } from '@clerk/nextjs/server';
+import { CYBER_WEEK, CYBER_BUNDLE_ENTITLEMENT } from '@/lib/cyberWeek';
+import { getCyberWeekStatus } from '@/server/cyberWeekStatus';
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +12,8 @@ export const runtime = 'nodejs';
 // newline would otherwise make every checkout fail (the reseller routes trim too).
 const STRIPE_SECRET_KEY = (process.env.STRIPE_SECRET_KEY || '').trim();
 const STRIPE_PRICE_LIFETIME = (process.env.STRIPE_PRICE_LIFETIME || '').trim();
+const STRIPE_PRICE_CYBER_LIFETIME = (process.env.STRIPE_PRICE_CYBER_LIFETIME || '').trim();
+const STRIPE_PRICE_CYBER_YEARLY = (process.env.STRIPE_PRICE_CYBER_YEARLY || '').trim();
 const STRIPE_PRODUCT_MAP = (process.env.NEXT_PUBLIC_STRIPE_PRODUCT_MAP ||
   process.env.STRIPE_PRODUCT_MAP ||
   '{}').trim();
@@ -81,24 +85,50 @@ export async function POST(req: NextRequest) {
     clerkUserId = null;
   }
 
+  let body: { offer?: string; billing?: string } = {};
+  try {
+    body = (await req.json()) ?? {};
+  } catch {
+    body = {};
+  }
+  const wantsOffer = body.offer === CYBER_WEEK.offerId;
+  const yearly = wantsOffer && body.billing === 'yearly';
+
+  // The page showed a Cyber Week price: charge it, or say it is gone. Never
+  // quietly charge the regular price after showing the sale price.
+  let priceId = STRIPE_PRICE_LIFETIME;
+  if (wantsOffer) {
+    priceId = yearly ? STRIPE_PRICE_CYBER_YEARLY : STRIPE_PRICE_CYBER_LIFETIME;
+    // Same limits the page showed: price live, spots left, not past the end time.
+    const status = await getCyberWeekStatus(stripe);
+    const live = Boolean(priceId) && status.active && (!yearly || status.yearly);
+    if (!live) {
+      return NextResponse.json(
+        { error: 'The Cyber Week offer has ended or sold out. The regular price still applies.', code: 'offer_unavailable' },
+        { status: 409 }
+      );
+    }
+  }
+
   const origin = getOrigin(req);
   const successUrl = `${origin}/?purchase=success&session_id={CHECKOUT_SESSION_ID}#pricing`;
   const cancelUrl = `${origin}/#pricing`;
 
   try {
-    const entitlement = productMap()[STRIPE_PRICE_LIFETIME] || 'smartvideo_go';
+    const entitlement = productMap()[priceId] || (wantsOffer ? CYBER_BUNDLE_ENTITLEMENT : 'smartvideo_go');
 
     const session = await stripe.checkout.sessions.create({
-      mode: 'payment',
+      mode: yearly ? 'subscription' : 'payment',
       payment_method_types: ['card'],
-      line_items: [{ price: STRIPE_PRICE_LIFETIME, quantity: 1 }],
+      line_items: [{ price: priceId, quantity: 1 }],
       success_url: successUrl,
       cancel_url: cancelUrl,
       allow_promotion_codes: true,
       metadata: {
+        ...(wantsOffer ? { offer: CYBER_WEEK.offerId } : {}),
         ...(clerkUserId ? { clerk_user_id: clerkUserId } : {}),
         entitlement,
-        plan: 'pro_lifetime',
+        plan: yearly ? 'pro_yearly' : 'pro_lifetime',
       },
     });
 

@@ -7,6 +7,7 @@ import { semantic, appWrapper } from '@/shared/styles/designTokens'
 import DesignAgentErrorBoundary from './ErrorBoundary'
 import { AttachButton, ChatBubble, HomeHero, NewProjectTile, PlanCard, ProjectTile, PromptCard, PromptInput, SelectedChip, SendButton, TemplateOption, TemplatePickerModal, TemplatesPill, useTypingPlaceholder } from './ui'
 import { PublishStep } from '@/components/SocialPublishProvider'
+import { VideoPageStep } from '@/components/VideoPageStep'
 import { AssistStep } from '@/components/AiAssistantProvider'
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider'
 import { getUploadLimit, isAllowedUploadMimeType } from '@/lib/uploadConfig'
@@ -221,6 +222,16 @@ function AssetModal({ asset, onClose, onAction }: { asset: Asset; onClose: () =>
                 mediaUrl={asset.url}
                 mediaType={asset.type === 'image' ? 'image' : 'video'}
                 title={asset.name}
+                className="px-4 py-2 rounded-lg text-sm font-medium"
+                style={{ background: 'var(--bg-page)', color: 'var(--text-primary)', border: '1px solid var(--border-color)' }}
+              />
+            )}
+            {(asset.type === 'image' || asset.type === 'video') && (
+              <VideoPageStep
+                mediaUrl={asset.url}
+                mediaType={asset.type === 'image' ? 'image' : 'video'}
+                title={asset.name?.slice(0, 80)}
+                studio="design-agent"
                 className="px-4 py-2 rounded-lg text-sm font-medium"
                 style={{ background: 'var(--bg-page)', color: 'var(--text-primary)', border: '1px solid var(--border-color)' }}
               />

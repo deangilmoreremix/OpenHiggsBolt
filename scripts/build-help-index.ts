@@ -1,6 +1,6 @@
 /**
  * Builds src/data/helpIndex.json — the searchable knowledge for the
- * "Ask SmartVideo" help agent. Run: npx tsx scripts/build-help-index.ts
+ * "Ask GO AI" help agent. Run: npx tsx scripts/build-help-index.ts
  *
  * Sources (all real content already in the repo; nothing is invented here):
  *   - src/data/studioKnowledgeBase.json       -> kind "studio"   (url = real studio route, guideUrl = Academy "Create with" guide)

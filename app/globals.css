@@ -443,3 +443,11 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 /* ── Clerk auth pages (sign-in / sign-up) branding ──────── */
+/* Cyber Week scrolling banner: the track holds four copies, so moving it by a
+   quarter loops seamlessly. Static under reduced motion. */
+@keyframes cw-marquee { to { transform: translateX(-25%); } }
+.cw-marquee-track { animation: cw-marquee 28s linear infinite; }
+.cw-marquee:hover .cw-marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .cw-marquee-track { animation: none; }
+}

@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 /**
- * POST /api/help/chat — "Ask SmartVideo" help agent (streaming, grounded).
+ * POST /api/help/chat — "Ask GO AI" help agent (streaming, grounded).
  *
  *   401 UNAUTHENTICATED · 403 PAYMENT_REQUIRED (existing SMARTVIDEO_GO gate)
  *   409 OPENAI_KEY_REQUIRED (customer has not added their OpenAI key) · 429 rate limited · 400 bad input
