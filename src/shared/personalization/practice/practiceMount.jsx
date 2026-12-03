@@ -327,6 +327,7 @@ export function closePractice(frame) {
   const entry = live.get(frame)
   if (!entry) return
   live.delete(frame)
+  clearInterval(entry.watch)
   entry.root.unmount()
   entry.host.remove()
   const video = frame.querySelector('video')
@@ -352,7 +353,10 @@ export async function openPractice(frame, store) {
   Object.assign(host.style, { position: 'absolute', inset: '0', zIndex: '40' })
   for (const ev of ['click', 'dblclick', 'pointerdown', 'mousedown', 'touchstart', 'keydown', 'keyup', 'focusin']) host.addEventListener(ev, (e) => e.stopPropagation())
   frame.appendChild(host)
+  // The studio is drawn on <body>, so it would outlive its page (Back button, route change). Close it when its frame leaves the page.
+  if (!frame.isConnected) { host.remove(); return }
   const root = createRoot(host)
-  live.set(frame, { root, host })
+  const watch = setInterval(() => { if (!frame.isConnected) closePractice(frame) }, 500)
+  live.set(frame, { root, host, watch })
   root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={() => import('../rail/handoff.js').then((m) => m.defaultPreviewApprove(frame, store.get(), null))} />)
 }
