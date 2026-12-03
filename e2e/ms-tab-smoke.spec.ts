@@ -11,13 +11,12 @@ async function enableDevAuth(page: Page) {
   await installStudioSession(page);
 }
 
-test('opens Motion Director via tab; no Motion Studio tab', async ({ page }) => {
+test('opens Motion Studio via tab', async ({ page }) => {
   await enableDevAuth(page);
   await page.goto('/studio');
   await expect(page).toHaveURL(/\/studio$/);
-  await expect(page.locator('button:has-text("Motion Studio")')).toHaveCount(0);
-  const tab = page.locator('button:has-text("Motion Director")').first();
+  const tab = page.locator('button:has-text("Motion Studio")').first();
   await tab.click();
-  await page.waitForURL(/\/studio\/motion-director/, { timeout: 60_000 });
-  await expect(page).toHaveURL(/\/studio\/motion-director/);
+  await page.waitForURL(/\/studio\/motion-studio/, { timeout: 60_000 });
+  await expect(page).toHaveURL(/\/studio\/motion-studio/);
 });

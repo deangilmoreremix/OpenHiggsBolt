@@ -36,7 +36,7 @@ export default function SmartVideoShowcase() {
         <InteractiveStudioSection />
         {/* Studio demos: a walkthrough video + explanation for each studio. The Full tour is
             already the player above, so it is hidden here. */}
-        <StudioDemosSection tour={null} />
+        <StudioDemosSection tour={null} showIntro={false} />
         {/* Deep dives: a full-length session for every studio, grouped by what you want to do. */}
         <StudioDeepDivesSection />
         <MadeWithSmartVideo />

@@ -34,7 +34,7 @@ import { drawsSampleScreen, isProductTextureShot } from '../lib/productShots';
 import { personalizableLabel } from '../lib/recipeContract';
 import { isSlowToExport } from '../lib/exportCost';
 import { FilmDirectorChat } from '../components/FilmDirectorChat';
-import { useFilmDirector } from '../components/useFilmDirector';
+import { picksCanBeSent, useFilmDirector } from '../components/useFilmDirector';
 import { MAX_PICKED_SHOTS } from '../lib/filmChat';
 import {
   searchMotionTemplates,
@@ -203,9 +203,7 @@ export default function MotionStudioEntry() {
   const fileRef = useRef<HTMLInputElement>(null);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const placeholder = useTypingPlaceholder(PLACEHOLDERS, Boolean(description));
-  // The removed Motion Studio's flag counts too: its saved project opens here (see store.ts).
-  const hasSeenEntry = typeof window !== 'undefined' &&
-    !!(window.localStorage.getItem('motion-director:entry-seen-v1') || window.localStorage.getItem('motion-studio:entry-seen-v1'));
+  const hasSeenEntry = typeof window !== 'undefined' && !!window.localStorage.getItem('motion-director:entry-seen-v1');
   const hasCurrentProject = hasSeenEntry && project.tracks.some((track) => track.clips.length > 0);
 
   const searchResults = useMemo(() => {
@@ -319,7 +317,7 @@ export default function MotionStudioEntry() {
   };
 
   const selectedTemplates = selectedRecipes.map((id) => TEMPLATE_BY_ID[id]).filter(Boolean);
-  const canCreate = Boolean(description.trim()) || (['idle', 'plan', 'film'].includes(director.stage) && selectedRecipes.length > 0);
+  const canCreate = Boolean(description.trim()) || (picksCanBeSent(director.stage) && selectedRecipes.length > 0);
 
   /** 本地素材 → object URL（不上传）；生成工程时再接进新工程 */
   const handleFiles = (files: FileList | null) => {

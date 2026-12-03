@@ -5,7 +5,6 @@ import type {
   WebRendererVideoCodec, 
   WebRendererAudioCodec, 
   WebRendererContainer, 
-  WebRendererOutputTarget,
   RenderMediaOnWebOptions,
   RenderStillOnWebOptions,
   RenderStillOnWebResult,
@@ -68,14 +67,13 @@ export const canRenderVideo = async (opts: {
     container: opts.container ?? 'mp4',
   });
 
-  const outputTarget = result.resolvedOutputTarget as (WebRendererOutputTarget & { container?: WebRendererContainer }) | null;
-
   return {
     canRender: result.canRender,
     issues: result.issues.map((i) => i.message),
     videoCodec: result.resolvedVideoCodec,
     audioCodec: result.resolvedAudioCodec,
-    container: outputTarget?.container ?? null,
+    // `resolvedOutputTarget` is where the file is written, not a container; the container is the one asked for.
+    container: result.canRender ? opts.container ?? 'mp4' : null,
   };
 };
 

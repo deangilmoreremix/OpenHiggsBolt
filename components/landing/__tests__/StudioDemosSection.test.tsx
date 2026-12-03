@@ -18,6 +18,13 @@ describe('StudioDemosSection', () => {
     expect(link.getAttribute('href')).toBe(first.href);
   });
 
+  it('can start at "Pick a studio" without the "Watch every studio in action" intro', () => {
+    const { container } = render(<StudioDemosSection tour={null} showIntro={false} />);
+    expect(screen.queryByText('Watch every studio in action.')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Pick a studio to watch it in full.', level: 2 })).toBeTruthy();
+    expect(container.querySelectorAll('ul > li')).toHaveLength(STUDIO_DEMOS.length);
+  });
+
   it('lists every walkthrough and loads nothing until play (lazy posters, preload none)', () => {
     const { container } = render(<StudioDemosSection />);
     expect(container.querySelectorAll('ul > li')).toHaveLength(STUDIO_DEMOS.length);
