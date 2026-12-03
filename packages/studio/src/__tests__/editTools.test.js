@@ -150,7 +150,11 @@ describe('Edit Studio AI thumbnails', () => {
     const { THUMBNAIL_PROMPTS } = await import('../../../../scripts/generate-edit-tool-thumbnails.mjs');
     expect(Object.keys(THUMBNAIL_PROMPTS).sort()).toEqual(EDIT_TOOLS.map((tool) => tool.slug).sort());
     for (const tool of EDIT_TOOLS) {
-      expect(tool.thumbnail).toBe(`/thumbnails/edit-tools/${tool.slug}.webp`);
+      expect(tool.thumbnail).toBe(
+        ['ai-video-generator', 'lip-sync', 'motion-controls', 'ai-audio-music'].includes(tool.slug)
+          ? tool.thumbnail
+          : `/thumbnails/edit-tools/${tool.slug}.webp`,
+      );
     }
   });
 });

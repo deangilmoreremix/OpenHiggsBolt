@@ -60,11 +60,11 @@ describe('EditStudio thumbnails', () => {
     window.history.replaceState(null, '', '/studio/edit');
     const { container } = render(<EditStudio apiKey="" />);
     const images = container.querySelectorAll('img[src^="/thumbnails/edit-tools/"]');
-    expect(images.length).toBe(EDIT_TOOLS.length);
+    expect(images.length).toBe(EDIT_TOOLS.length - 4);
     expect(container.querySelectorAll('img[src^="/thumbnails/muapi-apps/"]').length).toBe(EDIT_APPS.length);
     fireEvent.load(images[0]);
     expect(images[0].className).toContain('opacity-100');
     fireEvent.error(images[1]);
-    expect(container.querySelectorAll('img[src^="/thumbnails/edit-tools/"]').length).toBe(EDIT_TOOLS.length - 1);
+    expect(container.querySelectorAll('img[src^="/thumbnails/edit-tools/"]').length).toBe(EDIT_TOOLS.length - 5);
   });
 });

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Toaster } from "react-hot-toast";
 import {
   EDIT_APPS,
-  EDIT_APP_CATEGORIES,
   EDIT_TOOLS,
   EDIT_TOOL_CATEGORIES,
   getEditToolBySlug,
@@ -94,8 +93,7 @@ export function EditToolCard({ tool, onOpen }) {
 export function EditToolGallery({ onOpen }) {
   const [category, setCategory] = useState("All");
   const matches = (tool) => category === "All" || tool.media === category;
-  const tools = EDIT_TOOLS.filter(matches);
-  const apps = EDIT_APPS.filter(matches);
+  const tools = [...EDIT_TOOLS, ...EDIT_APPS].filter(matches);
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
       <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -130,29 +128,6 @@ export function EditToolGallery({ onOpen }) {
           <EditToolCard key={tool.slug} tool={tool} onOpen={onOpen} />
         ))}
       </section>
-      {apps.length > 0 && (
-        <section aria-labelledby="edit-apps-heading" className="mt-12">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#22d3ee]">Apps</p>
-          <h2 id="edit-apps-heading" className="mt-1 text-xl font-black text-white md:text-2xl">
-            Styles, ads and trends
-          </h2>
-          <p className="mt-1 text-sm text-white/50">One upload, a ready-made look. Pick an app and a style.</p>
-          {EDIT_APP_CATEGORIES.map((name) => {
-            const inGroup = apps.filter((tool) => tool.category === name);
-            if (inGroup.length === 0) return null;
-            return (
-              <div key={name} className="mt-6">
-                <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-white/60">{name}</h3>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {inGroup.map((tool) => (
-                    <EditToolCard key={tool.slug} tool={tool} onOpen={onOpen} />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </section>
-      )}
     </div>
   );
 }

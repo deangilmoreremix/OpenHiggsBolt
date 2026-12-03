@@ -42,6 +42,14 @@ export const CATALOG_OUTPUT = Object.freeze({
   audio: 'audio',
 });
 
+// OpenHiggsBolt's own studio art, kept as-is for these four tools.
+const OWN_ART = {
+  'ai-video-generator': '/demos/video.jpg',
+  'lip-sync': '/demos/lipsync.jpg',
+  'motion-controls': '/demos/motion-control.jpg',
+  'ai-audio-music': '/demos/audio.jpg',
+};
+
 const byIds = (catalog, ids) => ids.map((id) => ({ catalog, id }));
 const where = (catalog, predicate) =>
   EDIT_CATALOGS[catalog].filter(predicate).map((model) => ({ catalog, id: model.id }));
@@ -272,7 +280,7 @@ export const EDIT_TOOLS = Object.freeze([
     gradient: 'from-lime-400/40 via-green-600/30 to-emerald-800/40',
     models: () => byIds('i2i', ['add-image-watermark']),
   },
-].map((tool) => ({ thumbnail: `${EDIT_TOOL_THUMBNAIL_DIR}/${tool.slug}.webp`, ...tool })));
+].map((tool) => ({ thumbnail: OWN_ART[tool.slug] || `${EDIT_TOOL_THUMBNAIL_DIR}/${tool.slug}.webp`, ...tool })));
 
 // ---------------------------------------------------------------------------
 // Apps: prompt-template tools (styles, ads, trends) from the remix-new-editor
