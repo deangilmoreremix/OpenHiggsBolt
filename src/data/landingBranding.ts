@@ -275,3 +275,50 @@ export const isLogoClip = (demo: ClipRef): boolean =>
 /** Drops logo-bearing clips. Use on every landing list except the exempt logo-removal sections. */
 export const withoutLogoClips = <T extends ClipRef>(demos: readonly T[]): T[] =>
   demos.filter((demo) => !isLogoClip(demo));
+
+/**
+ * Clips that are the same footage under different files (found by frame hashing, see
+ * docs/audits/landing-demo-videos.md). Keyed by video URL or local path. Only the first
+ * copy shown on the page is kept.
+ */
+const DUPLICATE_GROUPS: readonly (readonly string[])[] = [
+  ["/media/seedance-1/videos/figure-1-vs-figure-2-martial-arts-tournament.mp4", "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1770955403226-id3g7d.mp4", "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1770955447657-h1di9r.mp4"],
+  ["/media/seedance-1/videos/hollywood-professional-racing-movie-style.mp4", "https://cdn.seedance2prompt.com/outputs/imported/seedance-v2/professional-cinematic-racing-film-prompt-part-1.mp4"],
+  ["/media/seedance-1/videos/perfume-mg-animation-style.mp4", "https://cdn.seedance2prompt.com/outputs/imported/seedance-v2/creative-ad-generation-prompt-for-luxury-perfume-products.mp4", "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1770955773476-jr7xi0.mp4"],
+  ["/media/seedance-1/videos/surrealistic-documentary-style.mp4", "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1770955509535-ytln19.mp4"],
+  ["https://cdn.seedance2prompt.com/outputs/imported/seedance-v2/fashion-showcase-with-dynamic-edits.mp4", "https://cdn.seedance2prompt.com/outputs/imported/youmind/reference-the-facial-features-of-the-model-in.mp4"],
+  ["https://cdn.seedance2prompt.com/outputs/imported/seedance-v2/futuristic-female-warrior-cyberpunk-transformation.mp4", "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1770955431197-u0gexd.mp4"],
+  ["https://cdn.seedance2prompt.com/outputs/imported/seedance-v2/hidden-billionaire-reveal-epic-chinese-ceo-drama-prompt.mp4", "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1770955638832-l90ad0.mp4"],
+  ["https://cdn.seedance2prompt.com/outputs/imported/seedance-v2/high-end-fashion-commercial-scene.mp4", "https://cdn.seedance2prompt.com/outputs/imported/youmind/segment-1-0-15-seconds-fashion-advertisement-blockbuster.mp4"],
+  ["https://cdn.seedance2prompt.com/outputs/imported/seedance-v2/northeast-sweet-girl-livestreaming-video-prompt.mp4", "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1770955207435-q2fw14.mp4"],
+  ["https://cdn.seedance2prompt.com/outputs/imported/seedance-v2/secret-nighttime-pets-short-film-cinematic-prompt.mp4", "https://cdn.seedance2prompt.com/outputs/imported/youmind/style-hyper-realistic-cinematic-cg-authentic-pet-documentary.mp4"],
+  ["https://cdn.seedance2prompt.com/outputs/imported/seedance-v2/taipei-sunset-date-girlfriend-pov-vlog-style.mp4", "https://cdn.seedance2prompt.com/seedance/examples/outputs/youmind-1770955398271-4t8xjb.mp4"],
+];
+
+const DUPLICATE_GROUP_OF: ReadonlyMap<string, string> = new Map(
+  DUPLICATE_GROUPS.flatMap((group) => group.map((member) => [member, group[0]] as const)),
+);
+
+/** Identity of a clip's footage: its video URL, or the first member of its duplicate group. */
+export const clipKey = (demo: Pick<VideoDemo, 'videoSrc'>): string =>
+  DUPLICATE_GROUP_OF.get(demo.videoSrc) ?? demo.videoSrc;
+
+/**
+ * Walks the landing sections in page order and returns each list with every clip removed
+ * that an earlier section already shows. `alreadyShown` seeds the set (hero clips and the
+ * exempt UGC / Made-with sections, which are not filtered themselves).
+ */
+export const dedupeAcrossSections = <T extends Pick<VideoDemo, 'videoSrc'>>(
+  sections: readonly (readonly T[])[],
+  alreadyShown: readonly Pick<VideoDemo, 'videoSrc'>[] = [],
+): T[][] => {
+  const seen = new Set(alreadyShown.map(clipKey));
+  return sections.map((section) =>
+    section.filter((demo) => {
+      const key = clipKey(demo);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }),
+  );
+};

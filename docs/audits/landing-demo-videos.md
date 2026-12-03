@@ -188,3 +188,16 @@ Method for the CDN clips: all 363 were downloaded; a static-corner detector flag
 ## Filter applied (landing page)
 
 Logo and unsure clips are now filtered from the landing page via `src/data/landingBranding.ts`. UGC showcase and the Made-with reel are exempt and show a "Has logo / Remove logo with AI" prompt instead. Resulting counts: Seedance 2.5 gallery 50 to 24, Prompt Feed 29 to 18, Seedance 1 14 to 9, MiniMax 30 to 7, All demos 123 to 58, and niche rows (all clips) ecommerce 9, restaurants-food 15, real-estate 6, beauty 14, wellness-fitness 16, education 19, technology 20, finance 25, entertainment-media 16, automotive 21, travel-hospitality 19, sports-outdoors 12, general-business 17, viral-trending 26. Short rows: ecommerce, real-estate and sports-outdoors have the fewest clean clips and are the first to refill with new no-logo clips.
+
+## Cross-section de-duplication
+
+`src/data/landingSections.ts` (`buildLandingSections`) walks the sections in page order (Made-with, UGC, niche rows, Seedance 2.5, Seedance 1, Prompt Feed, All demos) and shows each clip once, in the first section that has it. Clips that are the same footage under different files (11 groups found by frame hashing, listed in `DUPLICATE_GROUPS` in `src/data/landingBranding.ts`) count as one clip. Logo filtering runs first, so a clean copy of a footage group survives.
+
+Counts after both steps: niche rows ecommerce 8, restaurants-food 15, real-estate 6, beauty 14, wellness-fitness 15, education 18, technology 18, finance 25, entertainment-media 16, automotive 20, travel-hospitality 19, sports-outdoors 12, general-business 17, viral-trending 25; Seedance 2.5 21; Seedance 1 6; Prompt Feed 10. "All demos" would hold only 5 leftover clips, so it is hidden (threshold `MIN_ALL_DEMOS` = 6).
+
+## Not done (follow-ups)
+
+- **Unsure clips (19)** are still treated as logo clips (dropped), not re-reviewed at full size. Reviewing them would add back clean ones.
+- **Refill thin rows** (ecommerce, real-estate, sports-outdoors; Seedance 1 and Prompt Feed galleries) needs new no-logo clips; generating them costs MuAPI credit and was skipped.
+- **Paid before/after for logo removal** (`video-watermark-remover`, `REMOVE_BRANDING_CREDITS` is unset) was not run.
+- **Housekeeping:** `package-lock.json` is stale (the repo uses pnpm), and `scripts/generate-template-video-library.mjs` and `scripts/template-video-branding.json` are missing from the repo. Not changed.

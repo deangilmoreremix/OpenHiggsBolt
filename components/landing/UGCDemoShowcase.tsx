@@ -5,14 +5,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import DemoMediaCard from './DemoMediaCard';
 import { MINIMAX_H3_DEMOS } from '@/data/minimaxH3Demos';
 import { type VideoDemo } from '@/data/types';
+import { DEFAULT_UGC } from '@/data/landingSections';
 
-// Four UGC concepts presented as social-style cards.
-const DEFAULT_UGC = [
-  { slug: 'ramen-bowl-ugc-taste-test', badge: 'Restaurant' },
-  { slug: 'gourmet-burger-ugc-taste-test', badge: 'Local Business' },
-  { slug: 'blackberry-vanilla-soda-ugc-vlog', badge: 'Beverage' },
-  { slug: 'morning-lip-oil-ugc-testimonial', badge: 'Beauty' },
-];
 
 type UGCDemoShowcaseProps = {
   /** Override: pass pre-filtered demos directly. */
