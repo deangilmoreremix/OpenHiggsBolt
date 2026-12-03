@@ -64,6 +64,7 @@ const ZackDStudio = dynamic(() => import('../src/apps/zackd/ZackD'), { ssr: fals
 const VideoOutreachStudio = dynamic(() => import('../src/apps/video-outreach/VideoOutreachStudio'), { ssr: false });
 const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/ThumbnailStudio'), { ssr: false });
 const MediaHubStudio = dynamic(() => import('../src/apps/media-hub/MediaHub'), { ssr: false });
+const BrandStudio = dynamic(() => import('../src/apps/brand-studio/BrandStudio'), { ssr: false });
 
 // ── Shared Personalization Modal trigger ─────────────────────────────────────
 //
@@ -212,6 +213,7 @@ const SLUG_TO_TAB = {
 const PERSISTENT_STUDIO_TABS = [
   'image', 'video', 'clipping', 'vibe-motion', 'motion-control', 'lipsync', 'cinema',
   'audio', 'marketing', 'recast', 'layers', 'workflows', 'agents', 'ai-influencer', 'zackd', 'edit',
+  'brand-studio',
 ];
 
 const NOTIFICATIONS_STORAGE_KEY = 'open_gen_notifications_v1';
@@ -285,13 +287,6 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
   const [activeTab, setActiveTab] = useState(initialTab || getInitialTab());
   const apiKeyRef = useRef(apiKey);
   useEffect(() => { apiKeyRef.current = apiKey; }, [apiKey]);
-
-  useEffect(() => {
-    if (embedded) return;
-    if (activeTab === 'brand-studio') {
-      router.push('/brand-studio');
-    }
-  }, [activeTab, router, embedded]);
 
   const [balance, setBalance] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
@@ -395,11 +390,6 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
   }, [pathname, idFromParams, embedded]);
 
   const handleTabChange = (tabId) => {
-    if (tabId === 'brand-studio') {
-      if (embedded) { setActiveTab('brand-studio'); return; }
-      router.push('/brand-studio');
-      return;
-    }
     if (embedded) {
       setActiveTab(tabId);
       return;
@@ -1032,11 +1022,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {activeTab === 'media-hub' && <MediaHubStudio />}
          {activeTab === 'video-outreach' && <VideoOutreachStudio />}
          {activeTab === 'thumbnail-studio' && <ThumbnailStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} />}
-         {activeTab === 'brand-studio' && (
-           <div className="flex items-center justify-center h-full">
-             <p className="text-white/50">Loading Brand Studio…</p>
-           </div>
-         )}
+         {persistentStudio('brand-studio', () => <BrandStudio apiKey={apiKey} locale={locale} {...generationCallbacks['brand-studio']} />)}
          {persistentStudio('ai-influencer', (active) => <AiInfluencerStudio apiKey={apiKey} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeActionOverlay} {...generationCallbacks['ai-influencer']} />)}
           {activeTab === 'go-ai-viral' && <GoViralGate><GoAiViralStudio apiKey={apiKey} /></GoViralGate>}
           {activeTab === 'muapi-studio' && <MuapiStudioPanel apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
