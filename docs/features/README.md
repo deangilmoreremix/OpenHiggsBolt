@@ -18,6 +18,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Landing page studio demos | landing | beta | / (component kept, no longer shown on the landing page; the "Demos" nav link now goes to #deep-dives) | 2026-11-30 | [page](landing/studio-demos-section.md) |
 | Landing smooth scrolling, scroll effects and in-page jumps | landing | live | Landing page (go.smartvid.app) > nav links, IndustryNav, "Watch More", #section links | 2026-10-29 | [page](landing/landing-motion-and-jumps.md) |
 | Landing workflow story | landing | live | /#workflow | 2026-12-02 | [page](landing/workflow-story.md) |
+| Made free in your browser (style counts, caption looks, scenes and transitions) | landing | beta | Landing page > "Made free in your browser" (directly under "Personalized for every business") | 2026-12-02 | [page](landing/free-styles-showcase.md) |
 | Main overview video (landing page) | landing | live | Landing page > Hero, directly under the headline copy (above the looping animation), deep link /#vsl | 2026-12-03 | [page](landing/vsl-video.md) |
 | Personalized for every business (before/after reels) | landing | live | Landing page > "Personalized for every business" (below the trust strip) | 2026-11-30 | [page](landing/personalized-reels-gallery.md) |
 | Prompt model labels (View Prompt and demo pages) | landing | live | Landing page > any demo card > View Prompt > Model; /demo/[slug] > Model | 2026-11-17 | [page](landing/prompt-model-labels.md) |
