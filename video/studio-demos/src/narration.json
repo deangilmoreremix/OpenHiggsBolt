@@ -1,0 +1,43 @@
+{
+  "studios": {
+    "image": "Image Studio. Describe a scene, choose a model and a ratio, and get images back in seconds. Add reference images when you want a specific look. Then download or reuse the result.",
+    "cinema": "Cinema Studio. Describe the scene the way a cinematographer would, then set the camera, the lens and the look. Perfect for key art, mood boards and storyboard frames.",
+    "ai-influencer": "AI Influencer Studio. Build a consistent virtual character by picking attributes instead of writing prompts. Shuffle for ideas, add your own detail, and generate the character you'll reuse everywhere.",
+    "video": "Video Studio. Turn text or an image into video with the leading models. Describe the shot, pick a model, length and ratio, and generate a clip you can edit, caption or publish.",
+    "vibe-motion": "Vibe Motion. Describe an animated graphic in plain language, like a dashboard with rising numbers, and get a finished motion piece. Great for explainers, intros and data stories.",
+    "layers": "Layers Studio. Break a flat image into separate layers, then move, restyle or replace each one. Upscale, remove backgrounds and expand the canvas without leaving the editor.",
+    "thumbnail-studio": "Thumbnail Studio. Start from a proven template and style, add your idea, and generate sixteen by nine thumbnails built to get clicks. Everything you make is saved for later.",
+    "vfx-studio": "VFX Studio. Pick a visual effect, drop in a photo, and get a short effects clip. No compositing skills needed, and you can preview every effect first.",
+    "audio": "Audio Studio. Write the style and the lyrics, and generate a full track you can play and save. Use it for soundtracks, jingles and background music.",
+    "zackd": "Zack D Studio. A guided pipeline for short explainer videos. Start from a topic or a template, approve the script and scenes, then animate the clips and render the final cut.",
+    "storyboard": "Storyboard. Turn a story brief into numbered scenes, refine each shot, and generate a storyboard video. Add your characters to keep every scene consistent.",
+    "edit": "Edit Studio. Focused tools for fixing and changing media. Edit an image with words, upscale, remove backgrounds or watermarks, and more. Pick a tool, add your file and run it.",
+    "lipsync": "Lip Sync. Pair a portrait or a video with an audio track and get a natural talking result. Works for spokespeople, characters and brand mascots.",
+    "recast": "Body Swap. Replace the person in a video with your own character, while keeping the original movement, timing and scene. Handy for brand characters and consistent talent.",
+    "motion-control": "Motion Control. Take the movement from a reference video and apply it to your own character or object. Choose how to transfer the motion, and add the scene details.",
+    "clipping": "A I Clipping. Upload a long video and get its best moments cut into short clips automatically. Preview each clip, add captions, or share it straight to social.",
+    "caption-studio": "Caption Studio. Add captions to a video with transcription that runs on your device. Fix any word, pick a caption style, and render.",
+    "motion-director": "Motion Director. Describe a motion video and approve a storyboard of shots. Then open the film in the workbench to adjust every shot, transition, caption and sound on a timeline.",
+    "workflows": "Workflows. Run multi-step creative pipelines from ready-made templates, or build your own by connecting models. Fill in a few inputs and the whole sequence runs for you.",
+    "agents": "Agents. Browse ready-made agents or create your own, then chat with one to get work done. Your agents and conversations stay together in one place.",
+    "design-agent": "Design Agent. Chat with an agent that plans a design, asks for your approval, and then produces the assets. Attach references and get a finished set back in the same conversation.",
+    "skills": "Skills. Ready-made recipes for common jobs, like a social pack from one product name. Choose a recipe, fill in one field, and every step runs automatically.",
+    "muapi-studio": "The Studio. A model-first workspace across image, video, audio, avatar and three D. Pick any model, set its parameters, generate in batches, and compare results with a running cost.",
+    "brand-studio": "Brand Studio. Paste your website and it reads your brand, then helps you plan campaigns and generate on-brand assets. Keep every brand and campaign in one place.",
+    "marketing": "Marketing Studio. Turn a product photo and a short script into a finished ad video. Add an avatar or reference images, and refer to them in your script.",
+    "personalization": "Personalization. Take any demo video and brand it for a business. Find their logo and photos from their website, fill in the details, and preview the personalized version before you send it.",
+    "video-pages": "Video Pages. Wrap a video in a branded landing page with a call to action and a lead form. Pick a design, edit any word, then publish it with a shareable link.",
+    "social-publishing": "Social Publishing. Post a finished video to your connected channels without leaving the studio. Write the title and description, choose the destination, and review before it goes out.",
+    "go-ai-viral": "GO Viral. A searchable library of prompts behind videos that already work. Filter by category and model, copy any prompt, or open it in the studio that can run it.",
+    "apps": "SmartVideo GO A I Apps. A collection of finished A I apps you can preview, organized by category. Search the catalog to find the one that fits your business.",
+    "smartwarmupai": "Smart Warm-up A I. Keep your email deliverability healthy by warming up your mailboxes automatically. See analytics, deliverability and every campaign from one dashboard."
+  },
+  "tour": {
+    "intro": "Every studio, in under three minutes.",
+    "Create": "First, create. Images, video, audio and characters.",
+    "Edit & transform": "Next, edit and transform what you've made.",
+    "Automate": "Then automate, with workflows, agents and skills.",
+    "Grow & publish": "Finally, grow and publish.",
+    "outro": "SmartVideo GO. Everything you need to create."
+  }
+}
