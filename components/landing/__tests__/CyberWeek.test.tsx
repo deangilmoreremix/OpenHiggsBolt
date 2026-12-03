@@ -59,7 +59,12 @@ describe('Cyber Week banner and exit popup', () => {
     expect(text).toContain('Video Outreach');
     expect(text).toContain('Smart AI Warmup');
     expect(text).toContain('SmartVidSDR');
-    expect(text.match(/\$397\/yr/g)).toHaveLength(4);
+    const cards = screen.getByRole('list', { name: 'Upgrades you would miss' }).querySelectorAll('li');
+    expect(cards).toHaveLength(4);
+    cards.forEach((c) => expect(c.textContent).toContain('$397/yr'));
+    expect(text).toContain('You’d miss out on');
+    expect(screen.getByRole('button', { name: 'Get lifetime — $199' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start yearly — $99/yr' })).toBeTruthy();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.mouseOut(document, { clientY: -1 });
