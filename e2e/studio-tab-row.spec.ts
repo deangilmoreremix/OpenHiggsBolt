@@ -47,3 +47,23 @@ test.describe('Studio link row on desktop', () => {
     await expect(page).toHaveURL(/\/studio\/image/);
   });
 });
+
+test.describe('Studio link row on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('keeps enough room to scroll, and scrolls the open studio into view', async ({ page }) => {
+    await installStudioSession(page);
+    await page.goto(`${BASE_URL}/studio/apps`);
+    const nav = page.locator('header nav').first();
+    await expect(studioLink(page, 'apps')).toBeAttached({ timeout: 120_000 });
+    // The balance, Settings and Sign out buttons are icon-sized below md, so the row is not squeezed to a sliver.
+    expect(await nav.evaluate((el) => el.clientWidth)).toBeGreaterThanOrEqual(180);
+    await expect(async () => {
+      const inView = await studioLink(page, 'apps').evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left >= 0 && r.right <= window.innerWidth;
+      });
+      expect(inView).toBe(true);
+    }).toPass({ timeout: 10_000 });
+  });
+});
