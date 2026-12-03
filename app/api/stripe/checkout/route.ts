@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { auth } from '@clerk/nextjs/server';
+import { CYBER_WEEK, offerFromCoupon } from '@/lib/cyberWeek';
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ export const runtime = 'nodejs';
 // newline would otherwise make every checkout fail (the reseller routes trim too).
 const STRIPE_SECRET_KEY = (process.env.STRIPE_SECRET_KEY || '').trim();
 const STRIPE_PRICE_LIFETIME = (process.env.STRIPE_PRICE_LIFETIME || '').trim();
+const STRIPE_CYBER_WEEK_COUPON = (process.env.STRIPE_CYBER_WEEK_COUPON || '').trim();
 const STRIPE_PRODUCT_MAP = (process.env.NEXT_PUBLIC_STRIPE_PRODUCT_MAP ||
   process.env.STRIPE_PRODUCT_MAP ||
   '{}').trim();
@@ -81,6 +83,32 @@ export async function POST(req: NextRequest) {
     clerkUserId = null;
   }
 
+  let wantsOffer = false;
+  try {
+    wantsOffer = (await req.json())?.offer === CYBER_WEEK.offerId;
+  } catch {
+    wantsOffer = false;
+  }
+
+  // The page showed the Cyber Week price: charge it, or say it is gone. Never
+  // quietly charge the full price after showing the sale price.
+  if (wantsOffer) {
+    let live = false;
+    try {
+      live =
+        Boolean(STRIPE_CYBER_WEEK_COUPON) &&
+        offerFromCoupon(await stripe.coupons.retrieve(STRIPE_CYBER_WEEK_COUPON)).active;
+    } catch {
+      live = false;
+    }
+    if (!live) {
+      return NextResponse.json(
+        { error: 'The Cyber Week offer has ended or sold out. The regular price still applies.', code: 'offer_unavailable' },
+        { status: 409 }
+      );
+    }
+  }
+
   const origin = getOrigin(req);
   const successUrl = `${origin}/?purchase=success&session_id={CHECKOUT_SESSION_ID}#pricing`;
   const cancelUrl = `${origin}/#pricing`;
@@ -94,8 +122,12 @@ export async function POST(req: NextRequest) {
       line_items: [{ price: STRIPE_PRICE_LIFETIME, quantity: 1 }],
       success_url: successUrl,
       cancel_url: cancelUrl,
-      allow_promotion_codes: true,
+      // Stripe does not accept a discount and promotion codes together.
+      ...(wantsOffer
+        ? { discounts: [{ coupon: STRIPE_CYBER_WEEK_COUPON }] }
+        : { allow_promotion_codes: true }),
       metadata: {
+        ...(wantsOffer ? { offer: CYBER_WEEK.offerId } : {}),
         ...(clerkUserId ? { clerk_user_id: clerkUserId } : {}),
         entitlement,
         plan: 'pro_lifetime',

@@ -10,6 +10,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Feature | Area | Status | Where in app | Added | Details |
 |---|---|---|---|---|---|
 | Animated header logo | landing | beta | Landing page (/) > top bar, left | 2026-11-30 | [page](landing/header-animated-logo.md) |
+| Cyber Week offer (banner, pricing, exit pop-up) | landing | beta | / (banner at the top, #pricing, and a pop-up when the visitor is about to leave) | 2026-12-03 | [page](landing/cyber-week-offer.md) |
 | Landing demo carousels (reel, libraries, industry rows) | landing | live | Landing page (go.smartvid.app) > Made with SmartVideo GO AI, demo libraries, industry rows | 2026-11-14 | [page](landing/landing-demo-carousels.md) |
 | Landing hero: GO AI Viral deep dive and purple video frames | landing | beta | / (landing page hero) | 2026-12-03 | [page](landing/hero-viral-deep-dive-and-purple-frames.md) |
 | Landing motion polish and load speed (entrances, phone glow, pricing card, cursor, hiding header, lazy studio and modal) | landing | live | Landing page (go.smartvid.app) > industry rows, Seedance reel, testimonials, FAQ, pricing, final CTA, footer, header | 2026-12-02 | [page](landing/landing-motion-polish.md) |

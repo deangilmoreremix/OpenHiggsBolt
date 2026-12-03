@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
+import { CyberWeekBanner, CyberWeekExitPopup, startCheckout, useCyberWeek } from './CyberWeek';
+import { CYBER_WEEK, formatPrice } from '@/lib/cyberWeek';
 import Reveal from './Reveal';
 import LandingNav from './LandingNav';
 import TrustStrip from './TrustStrip';
@@ -35,24 +37,16 @@ const SmartVideoShowcase = dynamic(() => import('./SmartVideoShowcase'), {
   ssr: false,
 });
 
-function PricingBuyButton() {
+function PricingBuyButton({ offer }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const price = offer.active ? formatPrice(CYBER_WEEK.salePrice) : '$299';
 
   const handleClick = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/stripe/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan: 'pro_lifetime' }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.url) {
-        throw new Error(data?.error || 'Checkout failed');
-      }
-      window.location.href = data.url;
+      await startCheckout(offer.active);
     } catch (err) {
       setError(err?.message || 'Something went wrong. Please try again.');
       setLoading(false);
@@ -74,7 +68,7 @@ function PricingBuyButton() {
           </>
         ) : (
           <>
-            Buy Pro — $299
+            Buy Pro — {price}
             <span className="text-sm font-semibold text-black/70">Lifetime access</span>
           </>
         )}
@@ -101,6 +95,7 @@ function PricingCard({ plan }) {
   const listRef = useRef(null);
   const cardRef = useRef(null);
   const priceMatch = /^(\D*)(\d+)(.*)$/.exec(plan.price);
+  const offer = useCyberWeek();
 
   // Stagger the feature list in as the card scrolls into view, then draw each
   // checkmark. Under reduced motion the list and checks simply show.
@@ -145,8 +140,18 @@ function PricingCard({ plan }) {
           <span className="rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 px-3 py-1 text-xs font-bold text-black">{plan.badge}</span>
         )}
       </div>
+      {offer.active && (
+        <p data-testid="cyber-week-pricing" className="mt-4 inline-block rounded-full bg-fuchsia-500/15 px-4 py-1 text-sm font-bold text-fuchsia-200">
+          Cyber Week — {CYBER_WEEK.percentOff}% off · {offer.seatsLeft === 1 ? 'Only 1 seat left' : `Only ${offer.seatsLeft} of ${offer.seatsTotal} seats left`}
+        </p>
+      )}
       <div className="mt-5 text-5xl font-black text-white">
-        {priceMatch ? (
+        {offer.active ? (
+          <>
+            {formatPrice(CYBER_WEEK.salePrice)}{' '}
+            <span className="text-3xl font-semibold text-white/40 line-through">{plan.price}</span>
+          </>
+        ) : priceMatch ? (
           <CountUp prefix={priceMatch[1]} value={Number(priceMatch[2])} suffix={priceMatch[3]} />
         ) : (
           plan.price
@@ -158,7 +163,7 @@ function PricingCard({ plan }) {
           <li key={f} className="flex gap-3"><FeatureCheck delay={250 + Math.min(i, 20) * 45} />{f}</li>
         ))}
       </ul>
-      <PricingBuyButton />
+      <PricingBuyButton offer={offer} />
       <p className="mt-4 text-xs text-white/40">
         One-time payment. No subscriptions. 30-day money-back guarantee.
       </p>
@@ -176,6 +181,8 @@ export default function LandingPage({ FullStudio, AuthControls }) {
     <main className="relative min-h-screen overflow-x-clip bg-black text-white">
       <div className="landing-noise" aria-hidden="true" />
       <div className="absolute inset-0 -z-10" style={{background:'radial-gradient(circle at top,rgba(34,211,238,0.12),transparent 28%),radial-gradient(circle at 80% 10%,rgba(168,85,247,0.10),transparent 30%),#050505'}} />
+
+      <CyberWeekBanner />
 
       {/* ── Nav ── */}
       <LandingNav AuthControls={AuthControls} />
@@ -275,6 +282,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
           </div>
         </Reveal>
       </footer>
+      <CyberWeekExitPopup />
     </main>
     </SmoothScroll>
   );
