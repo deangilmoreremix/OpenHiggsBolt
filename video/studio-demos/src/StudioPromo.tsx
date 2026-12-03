@@ -24,16 +24,7 @@ import { CameraMotionBlur } from '@remotion/motion-blur';
 import { EASE, T } from './tokens';
 import type { Step, StudioMeta } from './meta';
 
-export type PromoProps = {
-  meta: StudioMeta;
-  bgm?: string | null;
-  /** Narration MP3 under public/ (e.g. vo/image.mp3) and its length in seconds. */
-  voice?: string | null;
-  voiceSec?: number;
-};
-
-/** Frame the narration starts on (the title card is already up). */
-export const VOICE_FROM = 24;
+export type PromoProps = { meta: StudioMeta; bgm?: string | null };
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const bz = (p: readonly [number, number, number, number]) => Easing.bezier(p[0], p[1], p[2], p[3]);
@@ -466,18 +457,14 @@ const Outro: React.FC<{ meta: StudioMeta }> = ({ meta }) => {
 };
 
 // ─────────────────────────────── root ───────────────────────────────
-// `duck` lowers a sound effect while the narration is speaking (global frame in, 0..1 gain out).
-const sfxBase = (file: string, from: number, volume = 0.6, duck?: (g: number) => number) => (
+const sfx = (file: string, from: number, volume = 0.6) => (
   <Sequence from={Math.max(0, from)} durationInFrames={90} key={`${file}-${from}`}>
-    <Audio src={staticFile(`sfx/${file}`)} volume={duck ? (f) => volume * duck(Math.max(0, from) + f) : volume} />
+    <Audio src={staticFile(`sfx/${file}`)} volume={volume} />
   </Sequence>
 );
 
-export const StudioPromo: React.FC<PromoProps> = ({ meta, bgm, voice, voiceSec = 0 }) => {
+export const StudioPromo: React.FC<PromoProps> = ({ meta, bgm }) => {
   const fps = T.fps;
-  const vEnd = VOICE_FROM + Math.round(voiceSec * fps);
-  const duck = (g: number) => (voice && g >= VOICE_FROM - 4 && g <= vEnd + 4 ? 0.35 : 1);
-  const sfx = (file: string, from: number, volume = 0.6) => sfxBase(file, from, volume, duck);
   const { segs, total } = React.useMemo(() => plan(meta, fps), [meta, fps]);
   const a0 = OPEN_D;
   const r0 = a0 + total;
@@ -511,11 +498,6 @@ export const StudioPromo: React.FC<PromoProps> = ({ meta, bgm, voice, voiceSec =
       {sfx('impact-zoom-quick.mp3', r0 + 36, 0.7)}
       {sfx('sparkle.mp3', r0 + 54, 0.35)}
       {sfx('transition-snap.mp3', o0 + 2, 0.5)}
-      {voice ? (
-        <Sequence from={VOICE_FROM} durationInFrames={Math.ceil(voiceSec * fps) + 6}>
-          <Audio src={staticFile(voice)} volume={1} />
-        </Sequence>
-      ) : null}
       {bgm ? (
         <Audio src={staticFile(bgm)} volume={(f) => 0.22 * interpolate(f, [0, 20, promoDuration(meta, fps) - 30, promoDuration(meta, fps)], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} />
       ) : null}

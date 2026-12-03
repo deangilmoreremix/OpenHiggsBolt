@@ -14,12 +14,8 @@ fs.mkdirSync(path.join(root, 'out'), { recursive: true });
 const failed = [];
 for (const id of ids.length ? ids : all) {
   if (fs.existsSync(path.join(root, `out/${id}.mp4`)) && !process.argv.includes('--force')) continue; // resume
-  // Narration, if a clip exists for this studio (public/vo/<id>.mp3).
-  const voiceFile = path.join(root, `public/vo/${id}.mp3`);
-  const voiceProps = fs.existsSync(voiceFile)
-    ? { voice: `vo/${id}.mp3`, voiceSec: Math.round(parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', voiceFile]).toString()) * 100) / 100 }
-    : {};
-  const run = (suffix, props0, conc) => { const props = { ...props0, ...voiceProps }; return execFileSync('npx', ['remotion', 'render', 'src/index.ts', id, `out/${id}${suffix}.mp4`, `--props=${JSON.stringify(props)}`, '--codec=h264', '--crf=18', `--concurrency=${conc}`], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] }); };
+  const run = (suffix, props, conc) =>
+    execFileSync('npx', ['remotion', 'render', 'src/index.ts', id, `out/${id}${suffix}.mp4`, `--props=${JSON.stringify(props)}`, '--codec=h264', '--crf=18', `--concurrency=${conc}`], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
   // A killed compositor (memory) is retried once with a single worker; one bad promo never stops the rest.
   try {
     try { run('', { bgm: null }, 2); } catch { run('', { bgm: null }, 1); }

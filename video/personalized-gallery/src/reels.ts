@@ -2,10 +2,8 @@
 // of the platform's personalization features on a timeline (see buildInput.ts); every family below rotates so the
 // set covers each design in it. Footprints were checked with the DesignSheet composition: designs that draw an
 // opaque full-frame card (KPI cards, step timeline, donut chart, community chat) or no business content are left out.
-import type { PreviewLayoutId } from '@/shared/personalization/preview/types';
 import type { ImagePresetId } from '@/shared/personalization/preview/imagePresets';
 import businesses from './businesses.json';
-import cutouts from './cutouts.json';
 import type { ReelSpec } from './buildInput';
 
 type Business = (typeof businesses)[number];
@@ -48,9 +46,6 @@ const HEADLINE_DESIGNS = [
   'rve-animated-text', 'chapter-title', 'rve-title-split', 'glitch-text', 'brito-kinetic-text',
 ];
 
-// A headline design that stacks one word per line is tall enough to run into the captions on a long headline; these reels use a one-line one.
-const HEADLINE_OVERRIDE: Record<string, string> = { 'northfield-math': 'animated-headline' };
-
 const PROMO_DESIGNS = [
   'promo-cta', 'rve-notification-pop', 'rve-subscribe-reminder', 'rve-countdown-timer', 'rve-stat-counter',
   'rve-animated-list',
@@ -60,26 +55,6 @@ const EFFECTS = [
   'visual-effect', 'starfield-warp', 'rve-gradient-shift', 'rve-noise-grain', 'rve-vignette-pulse', 'loop-grid-wave',
   'rve-liquid-wave', 'rve-sound-wave', 'rve-grid-pulse', 'rve-circular-progress',
 ];
-
-// Closing scenes: every fourth reel ends on one of these instead of the branded end card (they replace it).
-const OUTRO_SCENES = ['scene-rve-quote-card', 'scene-logo-intro', 'scene-rve-logo-typewriter', 'scene-rve-cinematic-title', 'rve-credits-roll', 'scene-kinetic-text', 'scene-rve-text-highlight', 'rve-gallery-grid'];
-
-// Background music (public/music, all CC0, see public/music/LICENSES.txt), picked by the kind of business.
-const MUSIC_BY_ID: Record<string, string> = {};
-const assign = (track: string, ids: string[]) => ids.forEach((id) => (MUSIC_BY_ID[id] = track));
-assign('etirwer', ['morning-ritual-cafe', 'early-bird-coffee', 'greenroot-garden', 'bloom-room-florist', 'han-river-kitchen', 'dashside-delivery', 'easel-and-oak']);
-assign('a-small-fire-will-do-calming-loop', ['stillwater-yoga', 'wanderwell-travel', 'deepblue-whale-tours', 'trailhead-outfitters', 'lagoon-kayak', 'clear-skin-clinic']);
-assign('coffee-house-bump', ['rouge-boutique', 'gloss-and-glow', 'sharp-and-co-barbers', 'lash-loft', 'maya-bridal-artistry', 'berry-bliss', 'castline-talent']);
-assign('another-august', ['retouch-lab', 'keystone-realty', 'brightpost-social']);
-assign('jrpg-piano', ['brightsmile-dental', 'apex-motors', 'ironside-moto']);
-assign('cyberpunk-moonlight-sonata', ['noir-atelier', 'lumen-perfumery', 'baseline-tennis', 'southpaw-boxing', 'frame-forward-studio', 'pitchperfect-video']);
-
-// Industry examples
-assign('another-august', ['northfield-math', 'brightpath-advisors', 'harbor-and-main', 'tabletry']);
-assign('etirwer', ['flour-and-hearth', 'thrilltrail-park']);
-assign('a-small-fire-will-do-calming-loop', ['skyline-stays', 'summit-air', 'cliffside-estates']);
-assign('coffee-house-bump', ['lumi-lash-bar', 'lantern-pictures']);
-assign('cyberpunk-moonlight-sonata', ['nightrun-garage', 'ringside-fitness']);
 
 const LOOKS = ['warm', 'cinematic', 'vivid', 'cool', 'vintage', 'bw'];
 
@@ -97,22 +72,6 @@ const HEADLINE_LIMIT: Record<string, number> = {
 };
 // scramble-text is left out: it doesn't resolve within the headline window.
 const SKIP = new Set(['scramble-text']);
-// Designs that break in a narrow frame (9:16, 1:1, 4:5), found with DesignSheet-<shape>: text-mask-reveal stacks wrapped words on
-// top of each other, the one-word-per-line headline (kinetic-word-stack) runs into the captions, gradient-text-sweep and the big-type scenes are cut off at the sides, the neon sign runs off the bottom, brito-promo, split-screen and the credits roll cut the name or offer off with an ellipsis. Narrow
-// reels swap them for a design that lays out well in every shape; the 16:9 reels keep them.
-const NARROW_FALLBACK: Record<string, string> = {
-  'text-mask-reveal': 'animated-headline',
-  'kinetic-word-stack': 'animated-headline',
-  'gradient-text-sweep': 'animated-headline',
-  'scene-gradient-text-sweep': 'scene-rve-cinematic-title',
-  'scene-kinetic-word-stack': 'scene-rve-cinematic-title',
-  'scene-neon-sign': 'scene-rve-cinematic-title',
-  'scene-shatter-reveal': 'scene-rve-cinematic-title',
-  'brito-promo': 'scene-rve-cinematic-title',
-  'split-screen': 'scene-rve-cinematic-title',
-  'rve-credits-roll': 'scene-rve-cinematic-title',
-};
-export const forShape = (id: string, narrow: boolean): string => (narrow ? NARROW_FALLBACK[id] ?? id : id);
 const fits = (id: string, b: Business) =>
   !SKIP.has(id) && (!NAME_LIMIT[id] || b.name.length <= NAME_LIMIT[id]) && (!HEADLINE_LIMIT[id] || b.headline.length <= HEADLINE_LIMIT[id]);
 const pick = (list: string[], i: number, b: Business) => {
@@ -135,17 +94,12 @@ export function reelSpecs(): (ReelSpec & { clip: string })[] {
     id: b.id,
     clip: b.clip,
     video: b.video,
-    layout: b.layout as PreviewLayoutId,
-    outro: i % 4 === 3 ? OUTRO_SCENES[(i - 3) / 4 % OUTRO_SCENES.length] : null,
-    cutout: Object.prototype.hasOwnProperty.call(cutouts, b.id),
-    niche: (b as { niche?: string }).niche ?? null,
-    music: MUSIC_BY_ID[b.id] ?? (() => { throw new Error(`no music assigned to ${b.id}`); })(),
     imagePreset: IMAGE_PRESETS[i % IMAGE_PRESETS.length],
     intro: i % 2 === 0 ? pick(TITLE_SCENES, i / 2, b) : pick(PHOTO_SCENES, (i - 1) / 2, b),
     transition: pick(TRANSITIONS, i, b),
     logoDesign: pick(LOGO_DESIGNS, i, b),
     lowerThird: LOWER_THIRDS[i % LOWER_THIRDS.length],
-    headlineDesign: HEADLINE_OVERRIDE[b.id] ?? pick(HEADLINE_DESIGNS, i, b),
+    headlineDesign: pick(HEADLINE_DESIGNS, i, b),
     promoDesign: PROMO_DESIGNS[i % PROMO_DESIGNS.length],
     effect: EFFECTS[i % EFFECTS.length],
     look: LOOKS[i % LOOKS.length],
@@ -159,8 +113,6 @@ export function reelSpecs(): (ReelSpec & { clip: string })[] {
       cta: b.cta,
       phone: b.phone,
       website: b.website,
-      email: b.email,
-      instagram: b.instagram,
       logo: `logos/${b.id}.png`,
       images: b.images,
     },

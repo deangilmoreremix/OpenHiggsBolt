@@ -21,19 +21,6 @@ describe('InteractiveStudioSection', () => {
     expect(screen.getByText(new RegExp(`Full studio tour · ${STUDIO_TOUR.studios} studios`))).toBeTruthy();
   });
 
-  it('starts muted and a button turns the tour narration on and off, with the AI-voice disclosure', () => {
-    const { container } = render(<InteractiveStudioSection />);
-    const video = container.querySelector('video') as HTMLVideoElement;
-    expect(video.muted).toBe(true);
-    expect(screen.getByText(/AI-generated voiceover/)).toBeTruthy();
-    const btn = screen.getByRole('button', { name: 'Turn on the tour narration' });
-    fireEvent.click(btn);
-    expect(video.muted).toBe(false);
-    expect(screen.getByRole('button', { name: 'Mute the tour narration' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: 'Mute the tour narration' }));
-    expect(video.muted).toBe(true);
-  });
-
   it('has no decorative leftovers: no Generate button and no fake cursor', () => {
     const { container } = render(<InteractiveStudioSection />);
     expect(screen.queryByText(/Generate ▸/)).toBeNull();

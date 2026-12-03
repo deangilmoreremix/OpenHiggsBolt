@@ -3,53 +3,23 @@
 // look, captions and the branded end card. Designs take turns on a timeline (fractions of the video) so they
 // never sit on top of each other; the footprints were measured with the DesignSheet composition.
 import { staticFile } from 'remotion';
-import type { PersonalizationPreviewSettings, PreviewAspectRatio, PreviewInputProps, PreviewLayer, PreviewLayoutId } from '@/shared/personalization/preview/types';
+import type { PersonalizationPreviewSettings, PreviewInputProps, PreviewLayer } from '@/shared/personalization/preview/types';
 import {
   addDesignTemplate,
   applyDesignTemplate,
   createDefaultPreviewSettings,
   createLayer,
 } from '@/shared/personalization/preview/presets';
-import { endCardExtraLine } from '@/shared/personalization/preview/ctaSuggestions';
-import { forShape } from './reels';
-import { DEFAULT_CUTOUT } from '@/shared/personalization/preview/cutout/cutoutSettings';
 import { presetStyle, type ImagePresetId } from '@/shared/personalization/preview/imagePresets';
 import { applyLookPreset } from '@/shared/personalization/preview/effects';
-import { captionPreset } from '@/shared/personalization/preview/captions';
+import { captionPreset, scriptToCues } from '@/shared/personalization/preview/captions';
 import sourceFrames from './sourceFrames.json';
-import voiceSeconds from './voiceSeconds.json';
-import voiceWords from './voiceWords.json';
-import { cuesFromVoiceover, type TimedWord } from './captionTiming';
-import { newAudioTrack } from '@/shared/personalization/preview/audioMix';
 
 export const FPS = 30;
-
-/** The four video shapes the modal exports. `16x9` is the landing page's default. */
-export type ShapeId = '16x9' | '9x16' | '1x1' | '4x5';
-/** A darker shade of a #rrggbb colour (0 = unchanged, 1 = black). */
-const darken = (hex: string, amount: number): string => {
-  const n = parseInt(hex.replace('#', ''), 16);
-  const c = (shift: number) => Math.round(((n >> shift) & 255) * (1 - amount)).toString(16).padStart(2, '0');
-  return `#${c(16)}${c(8)}${c(0)}`;
-};
-export const SHAPE_IDS: ShapeId[] = ['16x9', '9x16', '1x1', '4x5'];
-type Geometry = { x: number; y: number; scale: number };
-export const SHAPES: Record<ShapeId, { aspect: PreviewAspectRatio; width: number; height: number; label: string; logo: Geometry; photo: [Geometry, Geometry]; captionY: number }> = {
-  '16x9': { aspect: '16:9', width: 1920, height: 1080, label: '16:9', logo: { x: 0.08, y: 0.08, scale: 0.13 }, photo: [{ x: 0.24, y: 0.44, scale: 0.3 }, { x: 0.76, y: 0.44, scale: 0.3 }], captionY: 0.66 },
-  '9x16': { aspect: '9:16', width: 1080, height: 1920, label: '9:16', logo: { x: 0.16, y: 0.06, scale: 0.075 }, photo: [{ x: 0.5, y: 0.3, scale: 0.17 }, { x: 0.5, y: 0.3, scale: 0.17 }], captionY: 0.74 },
-  '1x1': { aspect: '1:1', width: 1080, height: 1080, label: '1:1', logo: { x: 0.12, y: 0.09, scale: 0.12 }, photo: [{ x: 0.5, y: 0.3, scale: 0.28 }, { x: 0.5, y: 0.3, scale: 0.28 }], captionY: 0.69 },
-  '4x5': { aspect: '4:5', width: 1080, height: 1350, label: '4:5', logo: { x: 0.14, y: 0.08, scale: 0.1 }, photo: [{ x: 0.5, y: 0.3, scale: 0.22 }, { x: 0.5, y: 0.3, scale: 0.22 }], captionY: 0.71 },
-};
-export const compositionId = (id: string, shape: ShapeId = '16x9') => (shape === '16x9' ? id : `${id}-${shape}`);
 
 export type ReelSpec = {
   id: string;
   video: string; // public/sources/<video>.mp4
-  layout: PreviewLayoutId;
-  outro: string | null; // closing scene; replaces the branded end card
-  music: string; // public/music/<music>.mp3 (CC0)
-  niche?: string | null; // industry examples only
-  cutout: boolean; // a person is in view for the whole clip: cut them out over a brand-colour backdrop (16:9 only)
   imagePreset: ImagePresetId;
   intro: string; // opening scene (title scene or photo scene)
   transition: string;
@@ -69,8 +39,6 @@ export type ReelSpec = {
     cta: string;
     phone: string;
     website: string;
-    email: string;
-    instagram: string;
     logo: string; // public/biz/<logo>
     images: string[]; // public/biz/<name>.jpg — first is the main picture
   };
@@ -104,8 +72,7 @@ export const compareFrom = (spec: Pick<ReelSpec, 'video'>) => Math.round(W.trans
 
 export const videoFrames = (spec: Pick<ReelSpec, 'video'>) => (sourceFrames as Record<string, number>)[spec.video] ?? 300;
 
-export function buildInputProps(spec: ReelSpec, shape: ShapeId = '16x9'): PreviewInputProps {
-  const sh = SHAPES[shape];
+export function buildInputProps(spec: ReelSpec): PreviewInputProps {
   const L = videoFrames(spec);
   const at = (f: number) => Math.round(f * L);
   const win = (w: readonly [number, number]) => ({ startFrame: at(w[0]), endFrame: at(w[1]) - 1 });
@@ -118,20 +85,21 @@ export function buildInputProps(spec: ReelSpec, shape: ShapeId = '16x9'): Previe
 
   const photoLeft = !PROMO_ON_LEFT.has(spec.promoDesign);
   const layers: PreviewLayer[] = [
-    createLayer('logo', { ...sh.logo, imageUrl: logoUrl, ...win(W.cornerLogo) }),
-    createLayer(spec.layout === 'service-promotion' ? 'serviceImage' : 'productImage', {
-      ...(shape === '16x9' ? sh.photo[photoLeft ? 0 : 1] : sh.photo[0]),
+    createLayer('logo', { x: 0.08, y: 0.08, scale: 0.13, imageUrl: logoUrl, ...win(W.cornerLogo) }),
+    createLayer('productImage', {
+      x: photoLeft ? 0.24 : 0.76,
+      y: 0.44,
+      scale: 0.3,
       imageUrl: mainUrl,
       imageUrls: [secondUrl, ...rest.map(img)],
-      imageStyle: presetStyle(spec.imagePreset, sh.aspect, false),
+      imageStyle: presetStyle(spec.imagePreset, '16:9', false),
       animation: 'pop',
       ...win(W.photo),
     }),
   ];
 
   let settings: PersonalizationPreviewSettings = createDefaultPreviewSettings({
-    layout: spec.layout,
-    aspectRatio: sh.aspect,
+    layout: 'product-showcase',
     layers,
     brandColors: { primary, accent, text: '#ffffff', backgroundDim: 0.22 },
     durationInFrames: L,
@@ -157,7 +125,7 @@ export function buildInputProps(spec: ReelSpec, shape: ShapeId = '16x9'): Previe
     [spec.transition, W.transition],
     [spec.logoDesign, W.logo],
     [spec.lowerThird, W.lowerThird],
-    [forShape(spec.headlineDesign, shape !== '16x9'), W.headline],
+    [spec.headlineDesign, W.headline],
     [spec.promoDesign, W.promo],
   ];
   for (const [id, w] of timed) {
@@ -169,50 +137,26 @@ export function buildInputProps(spec: ReelSpec, shape: ShapeId = '16x9'): Previe
       ...layer,
       ...win(w),
       animationDelay: 0,
-      ...(shape === '16x9' && id === spec.promoDesign ? PROMO_PLACE[id] ?? {} : {}),
+      ...(id === spec.promoDesign ? PROMO_PLACE[id] ?? {} : {}),
       ...(id === spec.effect ? { opacity: EFFECT_OPACITY } : {}),
     };
     settings = { ...settings, layers: [...settings.layers.slice(0, -1), placed] };
   }
-  settings = applyDesignTemplate(settings, forShape(spec.intro, shape !== '16x9'), ctx, 'intro');
+  settings = applyDesignTemplate(settings, spec.intro, ctx, 'intro');
   settings = { ...settings, showEndCard: true, look: applyLookPreset(spec.look) };
-  // Presenter cutout (the modal's free in-browser background removal). The masks are measured ahead of time (measure-masks.cjs). It is
-  // 16:9 only: the cutout draws the clip to fit inside the frame, which would leave bars in 9:16, 1:1 and 4:5.
-  if (spec.cutout && shape === '16x9') {
-    settings = { ...settings, cutout: { ...DEFAULT_CUTOUT, enabled: true, background: { kind: 'color', color: darken(primary, 0.55) } } };
-  }
-  if (spec.outro) settings = applyDesignTemplate(settings, forShape(spec.outro, shape !== '16x9'), ctx, 'outro');
 
-  // Voiceover over the video part (not the opening/closing scenes); the reel adds the music underneath from first frame to last
-  // (BeforeAfterReel). The voiceover starts a beat in, and every one was checked to end before its clip does
-  // (voiceSeconds.json vs sourceFrames.json).
-  const clipSeconds = L / FPS;
-  const voice = (voiceSeconds as Record<string, number>)[spec.id];
-  if (voice === undefined) throw new Error(`no voiceover for ${spec.id}`);
-  const voiceStart = Math.max(0, Math.min(0.4, clipSeconds - voice - 0.15));
-  settings = {
-    ...settings,
-    audioTracks: [
-      newAudioTrack({ id: 'voice', url: staticFile(`voice/${spec.id}.mp3`), name: `${spec.brand.businessName} voiceover`, kind: 'voiceover', volume: 1, start: voiceStart, fadeOut: 0.15 }),
-    ],
-  };
-
-  // Captions say what the voiceover says: the written line, with each word timed from a Whisper transcript of the voiceover
-  // (scripts/transcribe-voiceovers.mjs -> voiceWords.json), so the highlight lands on the word being said. They stop where the end
-  // card starts, and bottom-positioned styles sit above the lower third.
-  const base = captionPreset(spec.captionPreset, { primary, accent, text: '#ffffff' });
-  const style = base && base.position === 'bottom' ? { ...base, positionY: sh.captionY } : base;
+  const style = captionPreset(spec.captionPreset, { primary, accent, text: '#ffffff' });
   if (style) {
-    const spoken = `${spec.brand.headline.replace(/[.!?]+$/, '')}. ${spec.brand.offer} at ${spec.brand.businessName}. ${spec.brand.cta}.`;
-    const transcript = (voiceWords as Record<string, TimedWord[]>)[spec.id];
-    if (!transcript?.length) throw new Error(`no transcript for ${spec.id}: run npm run transcribe`);
-    const stopAt = 0.8 * clipSeconds;
-    const cues = cuesFromVoiceover(spoken, transcript, voice, voiceStart)
-      .filter((c) => c.start < stopAt)
-      .map((c) => ({ ...c, end: Math.min(c.end, stopAt), words: c.words?.map((w) => ({ ...w, end: Math.min(w.end, stopAt) })) }));
+    const [s0, s1] = W.captions;
+    const t0 = (s0 * L) / FPS;
+    const cues = scriptToCues(`${spec.brand.offer} at ${spec.brand.businessName}.`, ((s1 - s0) * L) / FPS, 5).map((c) => ({
+      ...c,
+      start: c.start + t0,
+      end: c.end + t0,
+    }));
     settings = { ...settings, captions: { enabled: true, cues, style } };
   }
-  const contactExtra = endCardExtraLine({ email: spec.brand.email, instagram: spec.brand.instagram, cta: spec.brand.cta });
+
   return {
     videoUrl: staticFile(`sources/${spec.video}.mp4`),
     posterUrl: null,
@@ -225,7 +169,6 @@ export function buildInputProps(spec: ReelSpec, shape: ShapeId = '16x9'): Previe
       cta: spec.brand.cta,
       phone: spec.brand.phone,
       website: spec.brand.website,
-      ...(contactExtra ? { contactExtra } : {}),
       logoUrl,
       productUrl: mainUrl,
       serviceUrl: secondUrl,
@@ -233,10 +176,3 @@ export function buildInputProps(spec: ReelSpec, shape: ShapeId = '16x9'): Previe
     audioUrl: null,
   };
 }
-
-/** The same input with every sound removed, for the slider part of a reel (the full video in part B carries the audio). */
-export const silent = (p: PreviewInputProps): PreviewInputProps => ({
-  ...p,
-  audioUrl: null,
-  settings: { ...p.settings, audio: null, audioTracks: undefined, videoMuted: true },
-});

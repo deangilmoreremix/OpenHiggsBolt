@@ -55,7 +55,6 @@ describe('StudioDemosSection', () => {
   it('is honest that walkthroughs use sample content', () => {
     render(<StudioDemosSection />);
     expect(screen.getByText(/sample prompts, sample names and data .* and placeholder results/i)).toBeTruthy();
-    expect(screen.getByText(/narration is an ai-generated voice/i)).toBeTruthy();
   });
 
   describe('full tour', () => {

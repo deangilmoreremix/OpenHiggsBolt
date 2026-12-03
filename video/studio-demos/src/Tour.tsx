@@ -124,20 +124,6 @@ const sfx = (file: string, from: number, volume: number) => (
   </Sequence>
 );
 
-// Narration cues: one line per intro / chapter card / outro (files under public/vo).
-const VO_CHAPTER: Record<string, string> = {
-  Create: 'tour-create',
-  'Edit & transform': 'tour-edit',
-  Automate: 'tour-automate',
-  'Grow & publish': 'tour-grow',
-};
-const voiceFor = (it: TourItem): { file: string; at: number } | null => {
-  if (it.kind === 'intro') return { file: 'tour-intro', at: it.from + 8 };
-  if (it.kind === 'chapter') return VO_CHAPTER[it.title] ? { file: VO_CHAPTER[it.title], at: it.from + 6 } : null;
-  if (it.kind === 'outro') return { file: 'tour-outro', at: it.from + 10 };
-  return null;
-};
-
 export const Tour: React.FC<{ tour: TourData }> = ({ tour }) => (
   <AbsoluteFill style={{ background: T.bg }}>
     <style>{`@font-face{font-family:'AppSans';src:url(${staticFile('fonts/personalization-sans-latin.woff2')}) format('woff2');font-weight:100 900;}`}</style>
@@ -156,13 +142,5 @@ export const Tour: React.FC<{ tour: TourData }> = ({ tour }) => (
           : it.kind === 'intro' ? sfx('sparkle.mp3', it.from + 14, 0.4)
             : sfx('transition-snap.mp3', it.from + 2, 0.45),
     )}
-    {tour.items.map((it) => {
-      const v = voiceFor(it);
-      return v ? (
-        <Sequence key={`vo-${v.file}`} from={v.at} durationInFrames={300}>
-          <Audio src={staticFile(`vo/${v.file}.mp3`)} volume={1} />
-        </Sequence>
-      ) : null;
-    })}
   </AbsoluteFill>
 );
