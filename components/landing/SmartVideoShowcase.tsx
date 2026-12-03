@@ -1,10 +1,9 @@
 'use client';
 import { DemoPromptProvider } from './DemoPromptModal';
 import InteractiveStudioSection from './InteractiveStudioSection';
+import StudioDemosSection from './StudioDemosSection';
 import AIVideoGallery from './AIVideoGallery';
 import Seedance1Reel from './Seedance1Reel';
-import SeedancePromptsHero from './SeedancePromptsHero';
-import PromptFeedHero from './PromptFeedHero';
 import MadeWithSmartVideo from './MadeWithSmartVideo';
 import UGCDemoShowcase from './UGCDemoShowcase';
 import { buildLandingSections, MIN_ALL_DEMOS } from '@/data/landingSections';
@@ -25,6 +24,9 @@ export default function SmartVideoShowcase() {
     <DemoPromptProvider>
       <div id="smartvideo-showcase">
         <InteractiveStudioSection />
+        {/* Studio demos: a walkthrough video + explanation for each studio. The Full tour is
+            already the player above, so it is hidden here. */}
+        <StudioDemosSection tour={null} showIntro={false} />
         <MadeWithSmartVideo />
         <UGCDemoShowcase />
 
@@ -56,12 +58,7 @@ export default function SmartVideoShowcase() {
           <Seedance1Reel demos={SECTIONS.seedance1} />
         </NearViewport>
 
-        {/* Seedance 2.0 — HuyLe82US community-curated prompts. Its gallery had no
-            demos to show, so only the hero is rendered for now. */}
-        <SeedancePromptsHero />
-
         {/* Visual Prompt Feed — curated AI video demos from x.com */}
-        <PromptFeedHero />
         <NearViewport id="smartvideo-gallery-pf">
           <AIVideoGallery
             demos={SECTIONS.promptFeed}

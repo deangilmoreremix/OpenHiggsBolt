@@ -1,5 +1,6 @@
 'use client';
 import DemoCarousel from './DemoCarousel';
+import Reveal from './Reveal';
 import { getDemosForNiche } from '@/data/nicheDemos';
 import { type NicheConfig } from '@/data/nicheContent';
 import { withoutLogoClips } from '@/data/landingBranding';
@@ -32,12 +33,14 @@ export default function NicheSection({ niche, demos, withAnchor = true }: NicheS
           <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">
             {niche.heading}
           </h2>
-          <p className="mt-5 text-lg leading-8 text-white/60">{niche.subtext}</p>
+          <Reveal delay={80}>
+            <p className="mt-5 text-lg leading-8 text-white/60">{niche.subtext}</p>
+          </Reveal>
         </div>
 
-        <div className="mt-10">
+        <Reveal delay={160} className="mt-10">
           <DemoCarousel demos={activeDemos} label={`${niche.label} demos`} />
-        </div>
+        </Reveal>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 'use client';
 import DemoCarousel from './DemoCarousel';
+import Reveal from './Reveal';
 import { SEEDANCE_1_DEMOS } from '@/data/seedance1Demos';
 import { type VideoDemo } from '@/data/types';
 import { withoutLogoClips } from '@/data/landingBranding';
@@ -29,9 +30,9 @@ export default function Seedance1Reel({ demos = CLEAN_SEEDANCE_1_DEMOS }: Seedan
             From a single idea to a finished commercial.
           </h2>
         </div>
-        <div className="mt-10">
+        <Reveal delay={120} className="mt-10">
           <DemoCarousel demos={demos} label="Seedance reel demos" />
-        </div>
+        </Reveal>
       </div>
     </section>
   );

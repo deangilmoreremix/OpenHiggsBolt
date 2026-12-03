@@ -1,9 +1,8 @@
-import { dedupeAcrossSections, isLogoClip, withoutLogoClips } from './landingBranding';
+import { dedupeAcrossSections, withoutLogoClips } from './landingBranding';
 import { getDemosForNiche } from './nicheDemos';
 import { NICHE_CONTENT } from './nicheContent';
 import { INTERACTIVE_DEMO, MINIMAX_H3_DEMOS } from './minimaxH3Demos';
-import { HERO_DEMO_PF, PROMPTFEED_DEMOS } from './promptFeedDemos';
-import { HERO_DEMO_SP } from './seedancePromptsDemos';
+import { PROMPTFEED_DEMOS } from './promptFeedDemos';
 import { SEEDANCE_25_DEMOS } from './seedance25Demos';
 import { SEEDANCE_1_DEMOS } from './seedance1Demos';
 import { type VideoDemo } from './types';
@@ -34,11 +33,7 @@ const ABOVE_THE_FOLD_CLIPS = [
   INTERACTIVE_DEMO,
   ...DEFAULT_REEL_SLUGS.map(bySlug),
   ...DEFAULT_UGC.map((u) => bySlug(u.slug)),
-  HERO_DEMO_SP,
 ].filter((d): d is VideoDemo => Boolean(d));
-
-const HERO_DEMO_PF_CLEAN =
-  HERO_DEMO_PF && !isLogoClip(HERO_DEMO_PF) ? HERO_DEMO_PF : withoutLogoClips(PROMPTFEED_DEMOS)[0];
 
 /**
  * Every landing gallery, logo-filtered and then de-duplicated in page order: a clip (or any
@@ -53,7 +48,7 @@ export const buildLandingSections = () => {
       withoutLogoClips(PROMPTFEED_DEMOS),
       withoutLogoClips([...MINIMAX_H3_DEMOS, ...SEEDANCE_25_DEMOS, ...SEEDANCE_1_DEMOS, ...PROMPTFEED_DEMOS]),
     ],
-    [...ABOVE_THE_FOLD_CLIPS, ...(HERO_DEMO_PF_CLEAN ? [HERO_DEMO_PF_CLEAN] : [])],
+    ABOVE_THE_FOLD_CLIPS,
   );
   const nicheCount = NICHE_CONTENT.length;
   const [seedance25, seedance1, promptFeed, all] = sections.slice(nicheCount);

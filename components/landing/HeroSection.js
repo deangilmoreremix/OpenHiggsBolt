@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import AnimatedHeadline from './AnimatedHeadline';
@@ -8,6 +8,7 @@ import AnimatedLine from './AnimatedLine';
 import Magnetic from './fx/Magnetic';
 import LazyVideo from './LazyVideo';
 import DesktopOnly3D from './fx/DesktopOnly3D';
+import AmbientGlow from './fx/AmbientGlow';
 import { gsap, SplitText, MOTION_OK, DESKTOP_MOTION } from './fx/gsap';
 import {
   HERO_ANIMATED_CREATION_TYPES,
@@ -34,8 +35,59 @@ const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : () 
  * Content is hidden by the `hero-pending` class until the entrance starts;
  * a CSS fallback reveals it after 2.5s if JavaScript never runs.
  */
+/**
+ * True once the page has finished loading and the browser is idle, and only
+ * when the visitor has not asked for reduced motion (they get the still image).
+ * The hero video (~850 KB) waits for this, so it no longer competes with the
+ * headline, buttons and scripts during the first load; its poster shows first.
+ */
+function useHeroVideoReady() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let idleId = 0;
+    const idle = window.requestIdleCallback ?? ((cb) => window.setTimeout(cb, 200));
+    const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
+    const go = () => {
+      idleId = idle(() => setReady(true), { timeout: 1500 });
+    };
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
+    return () => {
+      window.removeEventListener('load', go);
+      cancelIdle(idleId);
+    };
+  }, []);
+  return ready;
+}
+
 export default function HeroSection() {
   const rootRef = useRef(null);
+  const heroVideoRef = useRef(null);
+  const heroVideoReady = useHeroVideoReady();
+
+  // Once ready, the <source> is added: load it and start playing (muted, so autoplay is allowed).
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!heroVideoReady || !video) return;
+    video.load();
+    video.play?.()?.catch?.(() => {});
+  }, [heroVideoReady]);
+
+  // Turning on reduced motion mid-visit hides the video (motion-reduce:hidden);
+  // pause it too, so it doesn't keep playing out of sight.
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return;
+    const onChange = () => {
+      const video = heroVideoRef.current;
+      if (!video) return;
+      if (mq.matches) video.pause();
+      else if (heroVideoReady) video.play?.()?.catch?.(() => {});
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [heroVideoReady]);
   const contentRef = useRef(null);
   const headlineRef = useRef(null);
 
@@ -101,6 +153,8 @@ export default function HeroSection() {
       <div className="landing-orb" style={{ left: '-6rem', top: '6rem', height: '18rem', width: '18rem', background: '#22d3ee' }} aria-hidden="true" />
       <div className="landing-orb" style={{ right: 0, top: '10rem', height: '24rem', width: '24rem', background: '#a855f7' }} aria-hidden="true" />
       <DesktopOnly3D scene="hero" fullBleed className="-z-10 opacity-90 [mask-image:radial-gradient(ellipse_40%_50%_at_50%_42%,rgba(0,0,0,0.15)_30%,black_85%)]" />
+      {/* Phones and tablets, where the 3D scene above never renders. */}
+      <AmbientGlow variant="hero" className="-z-10" />
 
       <div ref={contentRef} className="relative mx-auto max-w-4xl text-center">
         <p data-hero-pill className="mb-5 inline-flex rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-cyan-200">
@@ -143,16 +197,17 @@ export default function HeroSection() {
       {/* Breaks out of the text column so the video's labels read at full size */}
       <div data-hero-reveal className="relative mx-auto mt-10 max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl shadow-purple-500/10">
         <video
+          ref={heroVideoRef}
           className="block aspect-video w-full motion-reduce:hidden"
           autoPlay
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           poster="/landing/hero-converge-poster.jpg"
           aria-label="SmartVideo GO pulls a business's branding, photos, products, services, people and offers into personalized videos, ads, graphics, viral campaigns and 20+ AI Studios"
         >
-          <source src="/landing/hero-converge.mp4" type="video/mp4" />
+          {heroVideoReady && <source src="/landing/hero-converge.mp4" type="video/mp4" />}
         </video>
         <Image
           className="hidden aspect-video w-full motion-reduce:block"

@@ -4,6 +4,7 @@
 
 export { DemoPersonalizeProvider, useDemoPersonalize } from './DemoPersonalizeProvider'
 export { default as PersonalizationModal } from './PersonalizationModal'
+export { loadPersonalizationModal } from './lazyModal'
 export type {
   PersonalizationSource,
   PersonalizationSourceType,

@@ -1,17 +1,54 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { motion, useReducedMotion } from 'motion/react';
 import { gsap, ScrollTrigger, DESKTOP_MOTION } from './fx/gsap';
+import LazyVideo from './LazyVideo';
 
 const LottieIcon = dynamic(() => import('./fx/LottieIcon'), { ssr: false });
 
 const STEPS = [
-  ['1', 'Brief', 'Enter a product, script, or campaign goal.'],
-  ['2', 'Generate', 'Use image, video, UGC, VFX, audio, or agent tools.'],
-  ['3', 'Refine', 'Review outputs, adjust prompts, and rerun in seconds.'],
-  ['4', 'Launch', 'Export assets, embed videos, and track campaign performance.'],
+  ['1', 'Brief', 'Pick a workflow template and enter a product, script, or campaign goal.'],
+  ['2', 'Generate', 'Run it: chained image, video, UGC, VFX, audio, or agent steps execute for you.'],
+  ['3', 'Refine', 'Review every output, adjust the inputs, and rerun in seconds.'],
+  ['4', 'Launch', 'Collect the finished set, then export assets, embed videos, and track campaign performance.'],
 ] as const;
+
+/**
+ * One real Workflows Studio run (public/demos/workflows.mp4, 41s), told in four chapters. Each step plays its
+ * own part once and holds the last frame. Times are seconds into the file:
+ *  1 Brief: template picked, brief typed. 2 Generate: Run workflow, pipeline executing.
+ *  3 Refine: the outputs come back. 4 Launch: "The whole workflow, completed" (stops before the end card).
+ */
+const WORKFLOW_CLIP = {
+  src: '/demos/workflows.mp4',
+  poster: '/demos/workflows.jpg',
+  label: 'Workflows Studio: pick a template, enter the brief, run the workflow and collect every output',
+} as const;
+const CHAPTERS = [
+  { start: 14, end: 27.5 },
+  { start: 28, end: 30.3 },
+  { start: 30.5, end: 34.8 },
+  { start: 35, end: 37.2 },
+] as const;
+
+const StepClip = memo(({ index, className = '' }: { index: number; className?: string }) => (
+  <div className={`relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black ${className}`}>
+    <LazyVideo
+      src={WORKFLOW_CLIP.src}
+      poster={WORKFLOW_CLIP.poster}
+      label={WORKFLOW_CLIP.label}
+      range={CHAPTERS[index]}
+      className="absolute inset-0"
+      objectFit="cover"
+    />
+    {/* Bottom-left: the clip's own titles sit along the top edge. */}
+    <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-300 backdrop-blur">
+      Step {index + 1} · {STEPS[index][1]}
+    </span>
+  </div>
+));
+StepClip.displayName = 'StepClip';
 
 /**
  * Workflow section, told as a scroll story.
@@ -25,6 +62,7 @@ export default function WorkflowStory() {
   const sectionRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
   const [active, setActive] = useState(0);
   const [pinned, setPinned] = useState(false);
   const [near, setNear] = useState(false);
@@ -61,8 +99,10 @@ export default function WorkflowStory() {
           if (railRef.current) gsap.set(railRef.current, { scaleY: self.progress });
         },
       });
+      triggerRef.current = st;
       return () => {
         st.kill();
+        triggerRef.current = null;
         setPinned(false);
       };
     });
@@ -84,6 +124,19 @@ export default function WorkflowStory() {
     return () => mm.revert();
   }, []);
 
+  // Pinned: scroll to the middle of that step's slice so the scroll-driven state agrees. Otherwise just switch.
+  const goTo = useCallback(
+    (i: number) => {
+      const st = triggerRef.current;
+      if (st) {
+        window.scrollTo({ top: st.start + ((i + 0.5) / STEPS.length) * (st.end - st.start), behavior: reduced ? 'auto' : 'smooth' });
+      } else {
+        setActive(i);
+      }
+    },
+    [reduced],
+  );
+
   return (
     <section ref={sectionRef} id="workflow" className="mx-auto max-w-7xl px-6 py-24">
       <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
@@ -96,6 +149,10 @@ export default function WorkflowStory() {
               Step {active + 1} / {STEPS.length}
             </p>
           )}
+          {/* Desktop: the clip for the active step sits under the headline. Phones show it inside the step. */}
+          <div className="mt-8 hidden lg:block">
+            <StepClip index={active} className="lg:aspect-auto lg:h-[min(34vh,320px)]" />
+          </div>
         </div>
         <div className="landing-card relative rounded-3xl p-6">
           {/* Progress rail behind the badges */}
@@ -132,13 +189,28 @@ export default function WorkflowStory() {
                     {step}
                   </span>
                 </span>
-                <div>
-                  <h3 className="font-bold text-white">{title}</h3>
-                  <p className={`mt-1 text-sm leading-6 transition-colors duration-500 ${isActive ? 'text-white/80' : 'text-white/55'}`}>{copy}</p>
+                <div className="min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => goTo(i)}
+                    aria-label={`Step ${step}: ${title}`}
+                    aria-current={isActive ? 'step' : undefined}
+                    className="block w-full rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
+                  >
+                    <h3 className="font-bold text-white">{title}</h3>
+                    <p className={`mt-1 text-sm leading-6 transition-colors duration-500 ${isActive ? 'text-white/80' : 'text-white/55'}`}>{copy}</p>
+                  </button>
+                  {isActive && <StepClip index={i} className="mt-4 lg:hidden" />}
                 </div>
               </motion.div>
             );
           })}
+          <a
+            href="/studio/workflows"
+            className="mt-2 inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-cyan-300 transition-colors hover:text-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
+          >
+            Open the Workflows studio <span aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
     </section>

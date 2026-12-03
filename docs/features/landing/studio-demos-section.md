@@ -7,6 +7,9 @@ pr: deangilmoreremix/OpenHiggsBolt#268
 route: / (landing page, "Demos" in the top nav, section #studio-demos)
 code:
   - components/landing/StudioDemosSection.tsx
+  - components/landing/InteractiveStudioSection.tsx
+  - components/landing/SmartVideoShowcase.tsx
+  - components/landing/__tests__/InteractiveStudioSection.test.tsx
   - components/landing/LandingPage.js
   - components/landing/landingData.js
   - components/landing/__tests__/StudioDemosSection.test.tsx
@@ -20,10 +23,12 @@ code:
 ---
 
 ## What it does
-A section on the landing page that opens with a Full tour (one video of about 2.5 minutes with a highlight of every studio, split into four chapters), then offers a short screen-recorded walkthrough for each studio, plus a plain-language explanation of what the studio does and the three steps you take in it. Chapter buttons next to the tour jump straight to a category. Below it, visitors filter by category (Create, Edit & transform, Automate, Grow & publish), pick any studio from the grid to load its video, and open that studio from a button next to the video.
+A section on the landing page (opening, on the landing page, at "Pick a studio to watch it in full") that offers a short screen-recorded walkthrough for each studio, plus a plain-language explanation of what the studio does and the three steps you take in it. Visitors filter by category (Create, Edit & transform, Automate, Grow & publish), pick any studio from the grid to load its video, and open that studio from a button next to the video.
+
+The Full tour (one video of about 2.5 minutes with a highlight of every studio, split into four chapters) plays in the "One Creative Platform. Every AI Workflow." section directly above (`InteractiveStudioSection`, using `STUDIO_TOUR`). Four chips on that player, one per tour chapter (Create, Edit & transform, Automate, Grow & publish), jump the video to that chapter and play it; a small caption under them shows the studio count and length. On the landing page this section hides its own tour block (`<StudioDemosSection tour={null} />` in `SmartVideoShowcase`) and its "Watch every studio in action" intro (`showIntro={false}`) so the tour is not shown twice; the component still renders the tour, with chapter buttons, when `tour` is left at its default.
 
 ## Where in the app
-Landing page `/`, between the studio showcase and the live studio. The top nav has a "Demos" link that scrolls to it.
+Landing page `/`, directly under the "One Creative Platform" video (rendered by `SmartVideoShowcase`, right after `InteractiveStudioSection`). The top nav has a "Demos" link that scrolls to it.
 
 ## Depends on
 - Videos and posters in `public/demos/<id>.mp4` and `<id>.jpg` (720p H.264, produced from the promos in `video/studio-demos` by `node scripts/publish-demos.mjs`).

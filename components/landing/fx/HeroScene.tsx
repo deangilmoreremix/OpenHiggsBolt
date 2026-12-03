@@ -3,16 +3,18 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Float, Image, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
+import FrameCap from './FrameCap';
 
-// Real demo stills already shipped in /public, shown as floating holographic panes.
+// Real demo stills, shown as floating holographic panes. 640px copies of the
+// Prompt Feed previews (public/landing/hero-panes): about 190 KB instead of 650 KB.
 const PANES = [
-  '/media/promptfeed/previews/1523_handheld-16mm-gym-vlog-pov-of-chase-in-an-evening-gym.jpg',
-  '/media/promptfeed/previews/1949_handheld-coffee-vlog-with-mini-dv-aesthetic.jpg',
-  '/media/promptfeed/previews/2082_tresemm-luxury-haircare-commercial.jpg',
-  '/media/promptfeed/previews/1950_animated-forest-riverside-picnic.jpg',
-  '/media/promptfeed/previews/2690_cinematic-korean-convenience-store-snack-challenge-vlog.jpg',
-  '/media/promptfeed/previews/2291_pixar-style-30-second-3d-animated-short-of-a-beggar-and-a-cr.jpg',
-  '/media/promptfeed/previews/2673_15-second-live-action-video-prompt-alex-time-warp-disaster.jpg',
+  '/landing/hero-panes/1523_handheld-16mm-gym-vlog-pov-of-chase-in-an-evening-gym.jpg',
+  '/landing/hero-panes/1949_handheld-coffee-vlog-with-mini-dv-aesthetic.jpg',
+  '/landing/hero-panes/2082_tresemm-luxury-haircare-commercial.jpg',
+  '/landing/hero-panes/1950_animated-forest-riverside-picnic.jpg',
+  '/landing/hero-panes/2690_cinematic-korean-convenience-store-snack-challenge-vlog.jpg',
+  '/landing/hero-panes/2291_pixar-style-30-second-3d-animated-short-of-a-beggar-and-a-cr.jpg',
+  '/landing/hero-panes/2673_15-second-live-action-video-prompt-alex-time-warp-disaster.jpg',
 ];
 
 const RADIUS = 5.2;
@@ -90,12 +92,14 @@ function CameraRig() {
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
   }, []);
-  useFrame(() => {
+  useFrame((_, delta) => {
     const { current: p } = pointer;
+    // Same easing whatever the frame rate (the factors were tuned at 60 fps).
+    const ease = (k: number) => 1 - Math.pow(1 - k, delta * 60);
     const scroll = Math.min(window.scrollY / window.innerHeight, 1.5);
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, p.x * 0.8, 0.04);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, p.y * 0.45 - scroll * 0.6, 0.04);
-    camera.position.z = THREE.MathUtils.lerp(camera.position.z, 8 + scroll * 3, 0.06);
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, p.x * 0.8, ease(0.04));
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, p.y * 0.45 - scroll * 0.6, ease(0.04));
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, 8 + scroll * 3, ease(0.06));
     camera.lookAt(0, 0, -2.5);
   });
   return null;
@@ -120,11 +124,14 @@ export default function HeroScene() {
   return (
     <div ref={wrap} className="absolute inset-0">
       <Canvas
-        dpr={[1, 1.5]}
-        frameloop={visible ? 'always' : 'never'}
+        // Behind a soft mask at 0.9 opacity: device-pixel sharpness and
+        // antialiasing don't show, but cost up to 2.25x the pixels on HiDPI.
+        dpr={1}
+        frameloop={visible ? 'demand' : 'never'}
         camera={{ position: [0, 0, 8], fov: 45 }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: false, alpha: true, powerPreference: 'low-power' }}
       >
+        {visible && <FrameCap fps={30} />}
         <Suspense fallback={null}>
           <PaneRing />
         </Suspense>

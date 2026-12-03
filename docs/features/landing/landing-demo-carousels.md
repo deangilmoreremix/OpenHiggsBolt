@@ -39,7 +39,7 @@ Landing page (go.smartvid.app):
 - the libraries and industry rows are further down, and IndustryNav jumps to each row;
 - the "View all" link at each row's end opens its grid.
 
-The empty "Community-Curated Seedance Prompts" gallery is hidden. Its videos stream from a third-party CDN.
+The two full-screen video heroes ("Community Seedance Prompts" and the "AI Video Showcase" prompt-feed hero) were removed from the landing page. The galleries around them remain. The "Community-Curated Seedance Prompts" gallery is also hidden; its videos stream from a third-party CDN. `SeedancePromptsHero.tsx` and `PromptFeedHero.tsx` are no longer rendered.
 
 ## Logo filtering
 Clips with a third-party logo or watermark are kept off the landing page. `src/data/landingBranding.ts` holds the verdicts (by slug for local clips, by URL for CDN clips) and `withoutLogoClips()` is applied in `NicheSection.tsx`, `SmartVideoShowcase.tsx` (Seedance 2.5, Prompt Feed, All demos) and `Seedance1Reel.tsx`. The UGC showcase and the "Made with" reel are exempt: their logo clips show a "Has logo" badge and a "Remove logo with AI" button, which opens the personalization flow (the paid remover is never run from the landing page). After filtering, `src/data/landingSections.ts` removes clips already shown in an earlier section (and visual copies of them), and the "All demos" gallery is hidden when fewer than 6 clips remain. The verdicts come from the review in `docs/audits/landing-demo-videos.md`; add new clips there before adding them to a landing list.
