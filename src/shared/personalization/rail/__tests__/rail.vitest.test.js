@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createPersonalizeStore } from '../personalizeStore.js';
 import { startPersonalizeRails, stopPersonalizeRails } from '../personalizeRails.js';

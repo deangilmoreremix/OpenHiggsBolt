@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useRef, useState, type PointerEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import LazyVideo from './LazyVideo';
@@ -11,9 +11,7 @@ import { loadPersonalizationModal } from '@/shared/personalization/lazyModal';
 import type { VideoDemo } from '@/data/types';
 import { DemoTemplateActions } from '@/shared/demo-actions';
 import { VideoCreateTargetPicker } from './VideoCreateTargetPicker';
-import { isComparisonDemo } from '@/shared/personalization/rail/eligibility';
-import { clientFromDetails, registerPreviewApprove } from '@/shared/personalization/rail/handoff';
-import { usePersonalizeRails } from '@/shared/personalization/rail/usePersonalizeRails';
+import { usePersonalizableDemo } from '@/shared/personalization/rail/usePersonalizableDemo';
 
 type DemoMediaCardProps = {
   demo: VideoDemo;
@@ -36,22 +34,7 @@ export default function DemoMediaCard({
   const { openPersonalize } = useDemoPersonalize();
   const [showCreatePicker, setShowCreatePicker] = useState(false)
   // Left-edge personalize sidebar inside the video; comparison demos opt out.
-  const personalizable = !isComparisonDemo(demo)
-  usePersonalizeRails(personalizable)
-  // The sidebar's "Preview and approve" opens the full modal on step 4 for this demo, free, with the typed details.
-  useEffect(() => {
-    if (!personalizable) return undefined
-    return registerPreviewApprove(demo.slug, (state: Parameters<typeof clientFromDetails>[0], trigger?: HTMLElement | null) => {
-      openPersonalize({
-        source: demo,
-        trigger: trigger ?? null,
-        access: 'anonymous',
-        initialGuidedStep: 4,
-        initialClient: clientFromDetails(state),
-      })
-      return true
-    })
-  }, [personalizable, demo, openPersonalize])
+  const frameProps = usePersonalizableDemo(demo, openPersonalize)
   const createStyleTriggerRef = useRef<HTMLElement | null>(null)
   const handleCreatePickerClose = useCallback(() => {
     setShowCreatePicker(false)
@@ -79,10 +62,7 @@ export default function DemoMediaCard({
     >
       <div className="fx-card flex flex-1 flex-col" onPointerMove={trackSpotlight}>
       {/* Media */}
-      <div
-        className="fx-card-media relative"
-        {...(personalizable ? { 'data-pz-frame': '', 'data-pz-slug': demo.slug } : { 'data-no-personalize': '' })}
-      >
+      <div className="fx-card-media relative" {...frameProps}>
         <LazyVideo
           src={demo.videoSrc}
           poster={demo.posterSrc}
