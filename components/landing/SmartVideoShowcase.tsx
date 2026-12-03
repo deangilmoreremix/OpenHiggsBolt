@@ -1,7 +1,6 @@
 'use client';
 import { DemoPromptProvider } from './DemoPromptModal';
 import InteractiveStudioSection from './InteractiveStudioSection';
-import StudioDemosSection from './StudioDemosSection';
 import StudioDeepDivesSection from './StudioDeepDivesSection';
 import AIVideoGallery from './AIVideoGallery';
 import Seedance1Reel from './Seedance1Reel';
@@ -25,9 +24,6 @@ export default function SmartVideoShowcase() {
     <DemoPromptProvider>
       <div id="smartvideo-showcase">
         <InteractiveStudioSection />
-        {/* Studio demos: a walkthrough video + explanation for each studio. The Full tour is
-            already the player above, so it is hidden here. */}
-        <StudioDemosSection tour={null} showIntro={false} />
         {/* Deep dives: a full-length session for every studio, grouped by what you want to do. */}
         <StudioDeepDivesSection />
         <MadeWithSmartVideo />

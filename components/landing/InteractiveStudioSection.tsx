@@ -92,7 +92,7 @@ export default function InteractiveStudioSection() {
           {/* Media frame with synchronized product-UI chips */}
           <Reveal className="relative">
             <TiltCard max={5}>
-            <div ref={frameRef} className="demo-stage relative overflow-hidden p-3">
+            <div ref={frameRef} className="demo-stage landing-frame relative overflow-hidden p-3">
               <LazyVideo
                 src={demo.videoSrc}
                 poster={demo.posterSrc}

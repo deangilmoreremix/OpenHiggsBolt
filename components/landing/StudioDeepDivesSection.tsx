@@ -126,7 +126,7 @@ export default function StudioDeepDivesSection({
         {/* Featured deep dive */}
         <Reveal className="mt-10">
           <div ref={playerRef} className="landing-card grid gap-8 rounded-3xl p-5 md:p-7 lg:grid-cols-[1.35fr_1fr] lg:items-center">
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+            <div className="landing-frame bg-black">
               <video
                 key={selected.id}
                 className="aspect-video w-full bg-black"
