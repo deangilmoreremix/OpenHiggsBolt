@@ -2,26 +2,17 @@
 import { DemoPromptProvider } from './DemoPromptModal';
 import InteractiveStudioSection from './InteractiveStudioSection';
 import StudioDemosSection from './StudioDemosSection';
-import MadeWithSmartVideo from './MadeWithSmartVideo';
-import UGCDemoShowcase from './UGCDemoShowcase';
 import AIVideoGallery from './AIVideoGallery';
 import Seedance1Reel from './Seedance1Reel';
-import { SEEDANCE_25_DEMOS } from '@/data/seedance25Demos';
-import { SEEDANCE_1_DEMOS } from '@/data/seedance1Demos';
-import { PROMPTFEED_DEMOS } from '@/data/promptFeedDemos';
-import { MINIMAX_H3_DEMOS } from '@/data/minimaxH3Demos';
-import { type VideoDemo } from '@/data/types';
+import MadeWithSmartVideo from './MadeWithSmartVideo';
+import UGCDemoShowcase from './UGCDemoShowcase';
+import { buildLandingSections, MIN_ALL_DEMOS } from '@/data/landingSections';
 import { NICHE_CONTENT } from '@/data/nicheContent';
 import NicheSection from './NicheSection';
 import IndustryNav from './IndustryNav';
 import NearViewport from './fx/NearViewport';
 
-const COMBINED_DEMOS: VideoDemo[] = [
-  ...MINIMAX_H3_DEMOS,
-  ...SEEDANCE_25_DEMOS,
-  ...SEEDANCE_1_DEMOS,
-  ...PROMPTFEED_DEMOS,
-];
+const SECTIONS = buildLandingSections();
 
 /**
  * Single integration point for the SmartVideo GO AI video showcase. It wraps every
@@ -45,7 +36,7 @@ export default function SmartVideoShowcase() {
           {/* Each industry mounts as the visitor nears it; the wrapper keeps the anchor id. */}
           {NICHE_CONTENT.map((niche) => (
             <NearViewport key={niche.id} id={`niche-${niche.id}`}>
-              <NicheSection niche={niche} withAnchor={false} />
+              <NicheSection niche={niche} demos={SECTIONS.niches.get(niche.id)} withAnchor={false} />
             </NearViewport>
           ))}
         </div>
@@ -53,7 +44,7 @@ export default function SmartVideoShowcase() {
         {/* Seedance 2.5 — BeatAPI curated cinematic demos */}
         <NearViewport id="smartvideo-gallery-25">
           <AIVideoGallery
-            demos={SEEDANCE_25_DEMOS}
+            demos={SECTIONS.seedance25}
             label="Full showcase"
             heading="Every SmartVideo GO AI Demo, On Demand"
             subtext="Browse the full library. Open any prompt or jump straight into the matching studio."
@@ -64,13 +55,13 @@ export default function SmartVideoShowcase() {
 
         {/* Seedance 1 — ZeroLu community prompts with proof clips */}
         <NearViewport placeholderClassName="min-h-[940px]">
-          <Seedance1Reel />
+          <Seedance1Reel demos={SECTIONS.seedance1} />
         </NearViewport>
 
         {/* Visual Prompt Feed — curated AI video demos from x.com */}
         <NearViewport id="smartvideo-gallery-pf">
           <AIVideoGallery
-            demos={PROMPTFEED_DEMOS}
+            demos={SECTIONS.promptFeed}
             label="Visual prompt feed"
             heading="AI Video Demos from the Community"
             subtext="Real prompts, real results. Open any to see the full prompt or create your own."
@@ -79,17 +70,19 @@ export default function SmartVideoShowcase() {
           />
         </NearViewport>
 
-        {/* Combined gallery — all demos */}
-        <NearViewport id="smartvideo-gallery-all">
-          <AIVideoGallery
-            demos={COMBINED_DEMOS}
-            label="All demos"
-            heading="Full Video Demo Library"
-            subtext="Browse every AI video demo across all sources. Open any prompt or jump straight into the matching studio."
-            sectionId="smartvideo-gallery-all"
-            withAnchor={false}
-          />
-        </NearViewport>
+        {/* Combined gallery — all demos (hidden when few clips remain after de-duplication) */}
+        {SECTIONS.all.length >= MIN_ALL_DEMOS && (
+          <NearViewport id="smartvideo-gallery-all">
+            <AIVideoGallery
+              demos={SECTIONS.all}
+              label="All demos"
+              heading="Full Video Demo Library"
+              subtext="Browse every AI video demo across all sources. Open any prompt or jump straight into the matching studio."
+              sectionId="smartvideo-gallery-all"
+              withAnchor={false}
+            />
+          </NearViewport>
+        )}
       </div>
     </DemoPromptProvider>
   );

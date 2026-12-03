@@ -9,15 +9,8 @@ import { useReducedMotion } from 'motion/react';
 import DemoMediaCard from './DemoMediaCard';
 import { MINIMAX_H3_DEMOS } from '@/data/minimaxH3Demos';
 import { type VideoDemo } from '@/data/types';
+import { DEFAULT_REEL_SLUGS } from '@/data/landingSections';
 
-const DEFAULT_REEL_SLUGS = [
-  'luxury-perfume-commercial',
-  'luxury-skincare-storyboard-commercial',
-  'yellow-sunglasses-in-a-black-studio',
-  'strawberry-drink-transformation-commercial',
-  'emerald-bio-serum-product-film',
-  'black-and-gold-perfume-commercial',
-];
 
 type MadeWithSmartVideoProps = {
   /** Slugs to feature in the reel. Defaults to the existing 6 Commercial/Fashion demos. */
@@ -102,7 +95,7 @@ export default function MadeWithSmartVideo({ slugs, demos }: MadeWithSmartVideoP
         >
           {activeDemos.map((demo, i) => (
             <SwiperSlide key={demo.slug} className="!w-[85vw] sm:!w-[45%] lg:!w-[31%]">
-              <DemoMediaCard demo={demo} index={i} />
+              <DemoMediaCard demo={demo} index={i} showLogoRemoval />
             </SwiperSlide>
           ))}
         </Swiper>
