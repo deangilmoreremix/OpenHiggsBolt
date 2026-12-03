@@ -1,0 +1,184 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  TAB_GROUPS,
+  TAB_LABELS,
+  TAB_DESCRIPTIONS,
+  TAB_BADGES,
+  landingHrefFor,
+} from '../studioMenuGroups';
+
+type Group = (typeof TAB_GROUPS)[number];
+type Section = { label: string | null; items: string[] };
+
+const sectionsOf = (group: Group): Section[] =>
+  'sections' in group && group.sections
+    ? (group.sections as Section[])
+    : [{ label: null, items: (group as { items: string[] }).items }];
+
+function Item({ id, onPick }: { id: string; onPick: () => void }) {
+  const badge = (TAB_BADGES as Record<string, string>)[id];
+  return (
+    <a
+      href={landingHrefFor(id)}
+      onClick={onPick}
+      className="block rounded-lg px-2.5 py-1.5 transition hover:bg-white/5 focus-visible:bg-white/5"
+    >
+      <span className="flex items-center gap-2 text-[13px] font-medium text-white/90">
+        {(TAB_LABELS as Record<string, string>)[id] ?? id}
+        {badge && (
+          <span className="rounded-full border border-purple-400/50 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-purple-300">
+            {badge}
+          </span>
+        )}
+      </span>
+      <span className="block text-[11px] leading-snug text-white/40">
+        {(TAB_DESCRIPTIONS as Record<string, string>)[id]}
+      </span>
+    </a>
+  );
+}
+
+function GroupBody({ group, onPick }: { group: Group; onPick: () => void }) {
+  return (
+    <>
+      {sectionsOf(group).map((section) => (
+        <div key={section.label ?? group.id}>
+          {section.label && (
+            <div className="px-2.5 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-white/30">
+              {section.label}
+            </div>
+          )}
+          {section.items.map((id) => (
+            <Item key={id} id={id} onPick={onPick} />
+          ))}
+        </div>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Landing header menu: every studio, grouped the way a user makes a video
+ * (Plan, Images, Video, Audio, Edit, Publish, Automate). Each link jumps to that
+ * studio's deep-dive video further down the page, so no sign-in is needed.
+ * Desktop: one "All studios" button opens a panel of columns. Mobile: a full-screen sheet.
+ */
+export default function LandingStudioMenu({ variant }: { variant: 'desktop' | 'mobile' }) {
+  const [open, setOpen] = useState(false);
+  const [sheetGroup, setSheetGroup] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onDown = (e: MouseEvent) => {
+      if (variant === 'desktop' && rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onDown);
+    };
+  }, [open, variant]);
+
+  const close = () => setOpen(false);
+
+  if (variant === 'desktop') {
+    return (
+      <div ref={rootRef} className="relative">
+        <button
+          type="button"
+          aria-haspopup="true"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          className={`flex items-center gap-1 py-1 transition hover:text-white ${open ? 'text-white' : ''}`}
+        >
+          All studios
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+        {open && (
+          <div
+            role="region"
+            aria-label="All studios, in the order you make a video"
+            className="absolute left-1/2 top-full z-50 mt-3 w-[min(72rem,calc(100vw-3rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#070707] p-4 shadow-2xl"
+          >
+            <p className="px-2.5 pb-3 text-xs text-white/40">
+              The order you make a video: plan it, make the images, make the video, add sound, edit, publish.
+            </p>
+            <div className="grid grid-cols-4 gap-x-3 gap-y-4 lg:grid-cols-7">
+              {TAB_GROUPS.map((group) => (
+                <div key={group.id} className={group.id === 'video' ? 'lg:col-span-2' : ''}>
+                  <div className="px-2.5 pb-1 text-[12px] font-bold text-cyan-300">{group.label}</div>
+                  <GroupBody group={group} onPick={close} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        className="relative block py-1 transition hover:text-white"
+      >
+        All studios
+      </button>
+      {open &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-[70] flex flex-col bg-[#050505]" role="dialog" aria-modal="true" aria-label="All studios">
+            <div className="flex h-14 flex-shrink-0 items-center justify-between border-b border-white/10 px-4">
+              <span className="text-sm font-bold text-white">All studios</span>
+              <button type="button" onClick={close} className="rounded-md px-3 py-1.5 text-[13px] font-bold text-white/80 hover:bg-white/10">
+                Close
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3">
+              {TAB_GROUPS.map((group) => {
+                const isOpen = sheetGroup === group.id;
+                return (
+                  <div key={group.id} className="mb-1 rounded-xl border border-white/5">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setSheetGroup(isOpen ? null : group.id)}
+                      className="flex w-full items-center justify-between px-4 py-3 text-left"
+                    >
+                      <span>
+                        <span className="block text-[14px] font-semibold text-white">{group.label}</span>
+                        <span className="block text-[11px] text-white/40">{group.hint}</span>
+                      </span>
+                      <svg
+                        width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
+                        className={`text-white/50 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true"
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </button>
+                    {isOpen && (
+                      <div className="px-2 pb-2">
+                        <GroupBody group={group} onPick={close} />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}

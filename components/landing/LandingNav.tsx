@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { gsap, ScrollTrigger } from './fx/gsap';
 import { PRODUCT_NAME, NAV_ITEMS } from './landingData';
+import LandingStudioMenu from './LandingStudioMenu';
 import { useReducedMotion } from './useReducedMotion';
 import { jumpInProgress } from './fx/SmoothScroll';
 import { accumulateScroll, nextHeaderHidden } from './headerVisibility';
@@ -136,6 +137,7 @@ export default function LandingNav({ AuthControls }: { AuthControls?: ComponentT
           )}
         </Link>
         <nav className="hidden items-center gap-7 text-sm text-white/60 md:flex" aria-label="Primary navigation">
+          <LandingStudioMenu variant="desktop" />
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
@@ -161,6 +163,9 @@ export default function LandingNav({ AuthControls }: { AuthControls?: ComponentT
 
       <nav aria-label="Section navigation" className="border-t border-white/10 md:hidden">
         <ul className="flex items-center justify-center gap-6 px-6 py-2 text-sm text-white/60">
+          <li>
+            <LandingStudioMenu variant="mobile" />
+          </li>
           {NAV_ITEMS.map((item) => (
             <li key={item.href}>
               <a

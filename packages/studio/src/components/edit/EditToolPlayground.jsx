@@ -23,6 +23,7 @@ import {
 import { ModelParameterFields } from "../ModelParameterControls.jsx";
 import EditToolIcon from "./EditToolIcon.jsx";
 import AssetLibraryButton from "../AssetLibraryButton.jsx";
+import { VideoPageStep } from "../../../../../components/VideoPageStep";
 
 const CATALOG_LABELS = {
   t2i: "Text to image",
@@ -568,6 +569,15 @@ export default function EditToolPlayground({
                           >
                             Use as input
                           </button>
+                        )}
+                        {(output.type === "image" || output.type === "video") && (
+                          <VideoPageStep
+                            mediaUrl={output.url}
+                            mediaType={output.type}
+                            title={tool.name}
+                            studio="edit"
+                            className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80 hover:text-white disabled:opacity-50"
+                          />
                         )}
                       </div>
                     </div>
