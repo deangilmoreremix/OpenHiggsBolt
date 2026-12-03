@@ -32,7 +32,6 @@ export const STUDIO_SUGGESTIONS: Record<string, string[]> = {
   edit: ['How do I edit and combine clips?', 'How do I export my edit?', 'Which lessons cover assembling a finished video?'],
   audio: ['How do I make a voiceover?', 'How do I generate music or sound effects?', 'Which lessons cover voice cloning and dubbing?'],
   clipping: ['How do I turn a long video into short clips?', 'How do I choose the best clips?', 'Which lessons cover Shorts and Reels?'],
-  'vibe-motion': ['How do I create a motion graphic?', 'What can I animate in Vibe Motion?', 'Which lessons cover short-form motion content?'],
   'motion-control': ['How do I drive a character with a reference video?', 'What inputs does Motion Control need?', 'Which lessons cover camera and motion?'],
   lipsync: ['How do I lip sync a video to audio?', 'What kind of portrait works best?', 'Which lessons cover voices and dialogue?'],
   cinema: ['How do I control the camera in Cinema Studio?', 'How do I keep shots consistent?', 'Which lessons teach filmmaking?'],

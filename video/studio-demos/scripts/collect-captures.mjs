@@ -18,7 +18,6 @@ const TAGLINES = {
   'ai-influencer': 'Design a character in a few clicks',
   layers: 'Split any image into editable layers',
   video: 'Turn a prompt into motion',
-  'vibe-motion': 'Motion graphics from one line',
   lipsync: 'Make any portrait speak',
   recast: 'Swap the performer, keep the performance',
   'motion-control': 'Transfer real motion to your character',

@@ -242,7 +242,7 @@ export function TemplateBrowser({ onSelect, onLaunch }: TemplateBrowserProps): R
               color: C.text,
             }}
           >
-            Motion Studio
+            Motion Director
           </h3>
           <span style={badgeStyle('muted')}>{cardCount} recipe cards</span>
           <span style={badgeStyle('muted')}>{clipCount} preview clips</span>
@@ -281,7 +281,7 @@ export function TemplateBrowser({ onSelect, onLaunch }: TemplateBrowserProps): R
           />
         </div>
         <p style={hintStyle}>
-          The Motion Studio library is the canonical recipe set: {MOTION_CATEGORIES.length} motion categories from
+          The Motion Director library is the canonical recipe set: {MOTION_CATEGORIES.length} motion categories from
           opening shots to outros. Each card lists the assets the recipe accepts (logo, image, text, CTA,
           …) so the in-modal preview can wire them up.
         </p>
@@ -291,7 +291,7 @@ export function TemplateBrowser({ onSelect, onLaunch }: TemplateBrowserProps): R
       <div style={panelStyle}>
         <div
           role="tablist"
-          aria-label="Motion Studio categories"
+          aria-label="Motion Director categories"
           style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}
         >
           <CategoryTab
@@ -320,12 +320,12 @@ export function TemplateBrowser({ onSelect, onLaunch }: TemplateBrowserProps): R
       {/* ── Grid ────────────────────────────────────────────────────────── */}
       <div style={panelStyle}>
         {visible.length === 0 ? (
-          <p style={hintStyle}>No Motion Studio recipes match that search. Try a different query or category.</p>
+          <p style={hintStyle}>No Motion Director recipes match that search. Try a different query or category.</p>
         ) : (
           <>
             <p style={{ ...hintStyle, marginTop: 0, marginBottom: 10 }}>
               {visible.length === cardCount
-                ? `All ${cardCount} recipe cards from the full Motion Studio library.`
+                ? `All ${cardCount} recipe cards from the full Motion Director library.`
                 : `Showing ${visible.length} of ${cardCount} recipe cards.`}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3" style={{ gap: 10 }}>
@@ -524,7 +524,7 @@ function TemplateCard({
           style={{ ...secondaryButtonStyle, minHeight: 36, fontSize: 11, padding: '0 12px' }}
         >
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <ExternalLink size={11} /> Motion Studio
+            <ExternalLink size={11} /> Motion Director
           </span>
         </button>
       </div>

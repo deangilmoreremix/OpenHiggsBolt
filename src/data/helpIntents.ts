@@ -12,7 +12,6 @@ export const STUDIO_INTENTS: Record<string, string[]> = {
   edit: ['trim, cut and combine clips on a timeline', 'add captions and subtitles', 'add music and sound to a video', 'edit and export my finished video', 'use ai tools inside the editor', 'resize a video for different platforms'],
   audio: ['make a voiceover or narration from text', 'text to speech', 'clone a voice', 'generate background music', 'create sound effects', 'change or translate speech', 'make a song'],
   clipping: ['cut a long video or podcast into short clips', 'find the best moments automatically', 'make vertical clips for tiktok, reels and shorts', 'repurpose a webinar or stream', 'add captions to clips'],
-  'vibe-motion': ['make an animated title or text intro', 'create motion graphics without after effects', 'animated lower thirds and overlays', 'turn text into an animated graphic', 'kinetic typography'],
   'motion-control': ['make a character copy the moves from a video', 'transfer dance or body motion to my character', 'use a reference video to control movement', 'animate a still character with real motion', 'motion transfer'],
   lipsync: ['make a photo talk using my recording', 'sync a mouth to audio', 'make my character speak these words', 'make an avatar say a script', 'dub a video so the lips match', 'talking head video from a portrait'],
   cinema: ['choose the camera angle, lens and movement', 'make a scene look like a movie', 'cinematic shots with depth of field', 'film-style stills and shots', 'control lighting and framing like a director of photography'],

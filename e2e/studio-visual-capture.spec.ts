@@ -138,11 +138,6 @@ const STUDIOS: StudioTarget[] = [
     route: '/studio/clipping',
   },
   {
-    slug: 'vibe-motion',
-    label: 'Vibe Motion',
-    route: '/studio/vibe-motion',
-  },
-  {
     slug: 'lipsync',
     label: 'Lip Sync',
     route: '/studio/lipsync',
