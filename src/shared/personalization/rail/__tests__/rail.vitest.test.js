@@ -77,3 +77,18 @@ describe('Before / After / Split and approve', () => {
     expect(store.get().approved).toBe(true);
   });
 });
+
+describe('Preview and approve hand-off', () => {
+  it('calls the handler registered for the card slug with the typed details', async () => {
+    const { registerPreviewApprove, clientFromDetails } = await import('../handoff.js');
+    const fn = vi.fn().mockReturnValue(true);
+    registerPreviewApprove('x', fn);
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    store.setInput('firstName', 'Dana');
+    [...document.querySelectorAll('[data-pz-rail] button')].find((b) => b.textContent.startsWith('Preview and approve')).click();
+    await tick(10);
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(clientFromDetails(fn.mock.calls[0][0]).name).toBe('Dana');
+  });
+});

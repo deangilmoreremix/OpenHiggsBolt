@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import LazyVideo from './LazyVideo';
@@ -12,6 +12,7 @@ import type { VideoDemo } from '@/data/types';
 import { DemoTemplateActions } from '@/shared/demo-actions';
 import { VideoCreateTargetPicker } from './VideoCreateTargetPicker';
 import { isComparisonDemo } from '@/shared/personalization/rail/eligibility';
+import { clientFromDetails, registerPreviewApprove } from '@/shared/personalization/rail/handoff';
 import { usePersonalizeRails } from '@/shared/personalization/rail/usePersonalizeRails';
 
 type DemoMediaCardProps = {
@@ -37,6 +38,20 @@ export default function DemoMediaCard({
   // Left-edge personalize sidebar inside the video; comparison demos opt out.
   const personalizable = !isComparisonDemo(demo)
   usePersonalizeRails(personalizable)
+  // The sidebar's "Preview and approve" opens the full modal on step 4 for this demo, free, with the typed details.
+  useEffect(() => {
+    if (!personalizable) return undefined
+    return registerPreviewApprove(demo.slug, (state: Parameters<typeof clientFromDetails>[0], trigger?: HTMLElement | null) => {
+      openPersonalize({
+        source: demo,
+        trigger: trigger ?? null,
+        access: 'anonymous',
+        initialGuidedStep: 4,
+        initialClient: clientFromDetails(state),
+      })
+      return true
+    })
+  }, [personalizable, demo, openPersonalize])
   const createStyleTriggerRef = useRef<HTMLElement | null>(null)
   const handleCreatePickerClose = useCallback(() => {
     setShowCreatePicker(false)

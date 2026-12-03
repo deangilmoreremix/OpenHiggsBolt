@@ -14,6 +14,7 @@
 import { createOverlayManager, CARD_FRAME_SELECTOR } from './personalizeOverlayManager.js';
 import { createPersonalizeRail } from './personalizeRail.js';
 import { personalizeStore } from './personalizeStore.js';
+import { defaultPreviewApprove } from './handoff.js';
 
 let running = null;
 let autoDemoDone = false;
@@ -52,7 +53,8 @@ function applyOverlays(manager, { inputs, brand, enabled, view, splitPos }) {
   else manager.start(next);
 }
 
-export function startPersonalizeRails({ root = document, store = personalizeStore } = {}) {
+
+export function startPersonalizeRails({ root = document, store = personalizeStore, onPreviewApprove = defaultPreviewApprove } = {}) {
   if (running || typeof document === 'undefined') return;
 
   let chip = null;
@@ -63,7 +65,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
   const scan = () => {
     for (const frame of root.querySelectorAll(CARD_FRAME_SELECTOR)) {
       if (!rails.has(frame)) {
-        rails.set(frame, createPersonalizeRail(frame, { store }));
+        rails.set(frame, createPersonalizeRail(frame, { store, onPreviewApprove }));
         watchForAutoDemo(frame);
       }
     }
