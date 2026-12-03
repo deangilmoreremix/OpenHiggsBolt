@@ -18,6 +18,11 @@ import { resolveRecipe, RECIPES } from './recipes.js';
 
 // Frames are marked by DemoMediaCard (components/landing/DemoMediaCard.tsx); comparison demos are never marked.
 export const CARD_FRAME_SELECTOR = '[data-pz-frame]:not([data-no-personalize])';
+
+/** Demo frames under `root`: not inside an opted-out card, and the OUTERMOST when frames nest (a card wrapping a LazyVideo). */
+export function eligibleFrames(root) {
+  return [...root.querySelectorAll(CARD_FRAME_SELECTOR)].filter((f) => !f.closest('[data-no-personalize]') && !f.parentElement?.closest('[data-pz-frame]'));
+}
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /**
@@ -194,7 +199,7 @@ export function createOverlayManager({ root = document, onSplit = null } = {}) {
   }
 
   function scan() {
-    root.querySelectorAll(CARD_FRAME_SELECTOR).forEach(track);
+    eligibleFrames(root).forEach(track);
     for (const f of [...frames]) if (!f.isConnected) { frames.delete(f); intersectionObs?.unobserve(f); resizeObs?.unobserve(f); }
   }
 

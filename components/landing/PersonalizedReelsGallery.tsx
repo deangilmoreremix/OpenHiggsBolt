@@ -11,6 +11,7 @@ function ReelCard({ reel }: { reel: Reel }) {
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
       <LazyVideo
+        personalize={false}
         src={reel.video}
         poster={reel.poster}
         label={`Demo clip "${reel.demoClip}", then the same clip personalized for ${reel.business}`}

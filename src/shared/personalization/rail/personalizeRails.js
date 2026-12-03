@@ -11,7 +11,7 @@
 // `data-no-personalize` on the card or its frame (before/after comparisons).
 // Cards are found by selector, so no section needs to be edited to get one.
 
-import { createOverlayManager, CARD_FRAME_SELECTOR } from './personalizeOverlayManager.js';
+import { createOverlayManager, eligibleFrames } from './personalizeOverlayManager.js';
 import { createPersonalizeRail } from './personalizeRail.js';
 import { personalizeStore } from './personalizeStore.js';
 import { defaultPreviewApprove } from './handoff.js';
@@ -63,7 +63,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
   let timer = 0;
 
   const scan = () => {
-    for (const frame of root.querySelectorAll(CARD_FRAME_SELECTOR)) {
+    for (const frame of eligibleFrames(root)) {
       if (!rails.has(frame)) {
         rails.set(frame, createPersonalizeRail(frame, { store, onPreviewApprove }));
         watchForAutoDemo(frame);
