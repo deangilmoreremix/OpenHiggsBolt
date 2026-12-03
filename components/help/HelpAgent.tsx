@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { colors, semantic } from '@/shared/styles/designTokens';
+import { deepDiveForStudio, type StudioDeepDive } from '@/data/studioDeepDives';
+import { formatDemoLength } from '@/data/studioDemos';
 
 export interface HelpSource {
   id: string;
@@ -68,6 +70,43 @@ export function citedSources(text: string, sources: HelpSource[] = []): HelpSour
   const uniq = [...new Set(ids)].map((i) => sources[i]).filter(Boolean);
   const urls = new Set<string>();
   return uniq.filter((s) => (urls.has(s.url) ? false : (urls.add(s.url), true)));
+}
+
+/**
+ * "Watch how to use this studio": the studio's full deep dive video, shown at the top of the assistant whenever
+ * the visitor is on a studio. The poster turns into the player when pressed, so nothing downloads until then.
+ */
+export function HowToVideo({ dive }: { dive: StudioDeepDive }) {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <div className="rounded-xl border p-2.5" style={{ borderColor: 'rgba(168,85,247,0.6)', background: 'rgba(168,85,247,0.08)' }} data-testid="help-howto-video">
+      <p className="text-[10px] font-bold uppercase tracking-wide" style={{ color: '#c4b5fd' }}>
+        Watch how to use {dive.name}{dive.seconds > 0 ? ` · ${formatDemoLength(dive.seconds)}` : ''}
+      </p>
+      <div className="mt-2 overflow-hidden rounded-lg bg-black" style={{ border: '1px solid rgba(168,85,247,0.6)' }}>
+        {playing ? (
+          // eslint-disable-next-line jsx-a11y/media-has-caption
+          <video className="block aspect-video w-full bg-black" controls autoPlay playsInline poster={dive.posterSrc} aria-label={`${dive.name} how-to video`}>
+            <source src={dive.videoSrc} type="video/mp4" />
+          </video>
+        ) : (
+          <button type="button" onClick={() => setPlaying(true)} aria-label={`Play the ${dive.name} how-to video`} className="relative block w-full">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={dive.posterSrc} alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
+            <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-black/30">
+              <span className="grid h-11 w-11 place-items-center rounded-full" style={{ background: colors.primary }}>
+                <svg viewBox="0 0 24 24" className="ml-0.5 h-5 w-5" fill="#000"><path d="M8 5v14l11-7z" /></svg>
+              </span>
+            </span>
+          </button>
+        )}
+      </div>
+      <p className="mt-2 text-[11px] leading-snug" style={{ color: 'rgba(255,255,255,0.65)' }}>
+        {dive.tagline}.{' '}
+        <a href={`/how-to-create#${dive.id}`} className="font-semibold underline" style={{ color: '#c4b5fd' }}>All how-to videos</a>
+      </p>
+    </div>
+  );
 }
 
 export default function HelpAgent({
@@ -166,6 +205,7 @@ export default function HelpAgent({
 
   if (!available) return null;
   const suggestions = (studioId && STUDIO_SUGGESTIONS[studioId]) || GENERIC;
+  const dive = deepDiveForStudio(studioId);
 
   return (
     <>
@@ -173,32 +213,33 @@ export default function HelpAgent({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Ask SmartVideo — open the help assistant"
+          aria-label="Ask GO AI — open the help assistant"
           className="fixed bottom-5 right-5 z-[60] flex items-center gap-2 rounded-full px-4 py-3 text-sm font-bold shadow-[0_8px_30px_rgba(0,0,0,0.6)] transition-transform hover:scale-[1.03] focus:outline-none focus-visible:ring-2"
           style={{ background: colors.primary, color: '#000' }}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
-          Ask SmartVideo
+          Ask GO AI
         </button>
       )}
 
       {open && (
         <section
           role="dialog"
-          aria-label="Ask SmartVideo help assistant"
+          aria-label="Ask GO AI help assistant"
           className="fixed z-[70] flex flex-col overflow-hidden border shadow-[0_20px_60px_rgba(0,0,0,0.7)] inset-0 sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[600px] sm:max-h-[calc(100vh-2.5rem)] sm:w-[400px] sm:rounded-2xl"
           style={{ background: '#0a0a0a', borderColor: 'var(--glass-border)' }}
           data-testid="help-agent"
         >
           <header className="flex items-center justify-between gap-2 border-b px-4 py-3" style={{ borderColor: 'var(--glass-border)' }}>
             <div>
-              <h2 className="text-sm font-extrabold text-white">Ask SmartVideo</h2>
+              <h2 className="text-sm font-extrabold text-white">Ask GO AI</h2>
               <p className="text-[11px]" style={{ color: semantic.textSecondary }}>{studioLabel ? `Help for ${studioLabel} and the whole app` : 'Help for every studio, the Academy and reseller setup'}</p>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close help assistant" className="rounded px-2 py-1 text-xs font-semibold" style={{ color: colors.primary }}>Close</button>
           </header>
 
           <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
+            {dive && <HowToVideo dive={dive} />}
             {msgs.length === 0 && (
               <div>
                 <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.85)' }}>Ask how to do anything in SmartVideo GO AI. Answers come from our studio guides and courses, and link to the page they came from.</p>
@@ -230,7 +271,7 @@ export default function HelpAgent({
                       <div className="rounded-xl border p-3" style={{ borderColor: 'rgba(34,211,238,0.3)', background: 'rgba(34,211,238,0.06)' }} data-testid="help-needs-key">
                         <p className="text-sm font-bold text-white">{m.needsKey === 'invalid' ? 'Your OpenAI key was rejected' : 'Add your OpenAI key to get an answer'}</p>
                         <p className="mt-1 text-xs leading-relaxed" style={{ color: semantic.textSecondary }}>
-                          {m.needsKey === 'invalid' ? 'OpenAI did not accept the saved key. Update it in the API keys settings, then ask again.' : 'Ask SmartVideo runs on your own OpenAI account. Add your key in the API keys settings, then ask again.'}
+                          {m.needsKey === 'invalid' ? 'OpenAI did not accept the saved key. Update it in the API keys settings, then ask again.' : 'Ask GO AI runs on your own OpenAI account. Add your key in the API keys settings, then ask again.'}
                         </p>
                         {onRequestApiKey ? (
                           <button type="button" onClick={() => { setOpen(false); onRequestApiKey(); }} className="mt-2 rounded-lg px-3 py-1.5 text-xs font-bold" style={{ background: colors.primary, color: '#000' }}>Open API keys</button>

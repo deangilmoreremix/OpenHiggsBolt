@@ -77,3 +77,29 @@ export const DEMO_TO_DEEP_DIVE: Readonly<Record<string, string>> = {
   'video-pages': 'videopages',
   'social-publishing': 'social',
 };
+
+/**
+ * Studio ids the in-app shell and the assistant use -> deep dive id, where they differ from the deep dive's own id.
+ * (Studios not listed here use the same id, e.g. "image" or "cinema".)
+ */
+export const STUDIO_TO_DEEP_DIVE: Readonly<Record<string, string>> = {
+  ...DEMO_TO_DEEP_DIVE,
+  'media-hub': 'media',
+  'video-outreach': 'outreach',
+};
+
+/** The deep dive for the studio the visitor is on (by shell/assistant id), or undefined when it has none. */
+export const deepDiveForStudio = (studioId: string | null | undefined): StudioDeepDive | undefined => {
+  if (!studioId) return undefined;
+  const id = STUDIO_TO_DEEP_DIVE[studioId] ?? studioId;
+  return STUDIO_DEEP_DIVES.find((d) => d.id === id);
+};
+
+/** Deep dives grouped by family, in the order the landing page lists the families. */
+export const deepDivesByFamily = (
+  dives: readonly StudioDeepDive[] = STUDIO_DEEP_DIVES,
+): { family: DeepDiveFamily; dives: StudioDeepDive[] }[] =>
+  DEEP_DIVE_FAMILIES.map((family) => ({
+    family,
+    dives: dives.filter((d) => d.family === family).sort((a, b) => a.index - b.index),
+  })).filter((g) => g.dives.length > 0);
