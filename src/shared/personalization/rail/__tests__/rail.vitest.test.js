@@ -1,0 +1,59 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { createPersonalizeStore } from '../personalizeStore.js';
+import { startPersonalizeRails, stopPersonalizeRails } from '../personalizeRails.js';
+import { defaultDraft } from '../personalizeDraft.js';
+import { resolveRecipe, SAMPLE_INPUTS } from '../recipes.js';
+import { isComparisonDemo } from '../eligibility.ts';
+
+const CARD = (frameAttrs = 'data-pz-frame data-pz-slug="x"') => `
+  <article><div ${frameAttrs} style="width:380px;height:214px;position:relative"><video></video></div>
+  <div class="actions"><button>View prompt</button><button>Personalize This Demo</button></div></article>`;
+const tick = (ms = 200) => vi.advanceTimersByTimeAsync(ms);
+let store;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  globalThis.IntersectionObserver = class { constructor(cb) { this.cb = cb; } observe(el) { this.cb([{ target: el, isIntersecting: true }]); } unobserve() {} disconnect() {} };
+  globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+  store = createPersonalizeStore({ load: defaultDraft, save: () => {} });
+});
+afterEach(() => { stopPersonalizeRails(); vi.useRealTimers(); document.body.innerHTML = ''; });
+
+describe('recipes', () => {
+  it('resolves tokens and drops boxes with missing fields', () => {
+    const boxes = resolveRecipe(null, { ...SAMPLE_INPUTS, painPoint: '' });
+    expect(boxes.map((b) => b.text)).toEqual(['Hi Alex, this one is for you', 'ACME CO']);
+    expect(resolveRecipe(null, {})[0].text).toBe('Hi there, this one is for you');
+  });
+});
+
+describe('eligibility', () => {
+  it('skips comparison demos only', () => {
+    expect(isComparisonDemo({ slug: 'grok-vs-seedance-2-0-comparison-skateboarder' })).toBe(true);
+    expect(isComparisonDemo({ slug: 'luxury-perfume-commercial', title: 'Luxury perfume' })).toBe(false);
+  });
+});
+
+describe('sidebar on OpenHiggsBolt demo cards', () => {
+  it('adds a left-edge sidebar only to marked frames and leaves the buttons alone', () => {
+    document.body.innerHTML = CARD() + CARD('data-no-personalize');
+    const actions = document.querySelector('.actions').outerHTML;
+    startPersonalizeRails({ store });
+    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(1);
+    expect(document.querySelector('.actions').outerHTML).toBe(actions);
+    expect(document.querySelector('[data-pz-rail]').style.left).toBe('0px');
+  });
+
+  it('expands on click, shows overlays for typed details, and stops clicks reaching the card', async () => {
+    document.body.innerHTML = CARD();
+    const onCard = vi.fn();
+    document.querySelector('article').addEventListener('click', onCard);
+    startPersonalizeRails({ store });
+    document.querySelector('[data-pz-rail] button').click();
+    expect(onCard).not.toHaveBeenCalled();
+    const first = document.querySelector('[data-pz-rail] input[placeholder="Alex"]');
+    first.value = 'Dana'; first.dispatchEvent(new Event('input', { bubbles: true }));
+    await tick(300);
+    expect(document.querySelector('[data-pz-overlay]').textContent).toContain('Hi Dana');
+  });
+});
