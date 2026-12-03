@@ -29,6 +29,7 @@ async function assetForFrame(frame) {
 }
 
 const live = new WeakMap() // frame -> { root, host }
+const pending = new WeakSet() // frames whose studio is still opening (metadata is awaited)
 
 const segBtn = (on) => ({
   padding: '4px 10px', border: '1px solid rgba(41,211,242,.5)', cursor: 'pointer', font: '600 11px system-ui',
@@ -335,7 +336,16 @@ export function closePractice(frame) {
 }
 
 export async function openPractice(frame, store) {
-  if (live.has(frame)) return
+  if (live.has(frame) || pending.has(frame)) return
+  pending.add(frame)
+  try {
+    await openPracticeNow(frame, store)
+  } finally {
+    pending.delete(frame)
+  }
+}
+
+async function openPracticeNow(frame, store) {
   const found = await assetForFrame(frame)
   if (!found) return
   const { asset } = found
