@@ -27,7 +27,7 @@ Claim rules: no testimonials, customers, results or scarcity. Generation is show
 
 | Id | Sec | Spoken line | On-screen kinetic text |
 |---|---|---|---|
-| A1_01 | 8.4 | Stop scrolling. Give me a few minutes, and I'll show you how to replace six tools and a pile of subscriptions. | STOP SCROLLING (hard cut, big type) |
+| A1_01 | 8.4 | Stop scrolling. Give me a few minutes, and I'll show you how to replace more than a dozen tools and a pile of subscriptions. | STOP SCROLLING (hard cut, big type) |
 | A1_02 | 6.4 | Picture this. A local business owner needs content. Videos. Ads. Posts. Branded, and ready to go. | VIDEOS. ADS. POSTS. (three words slam in) |
 | A1_03 | 7.2 | Now picture making all of it from one place. Starting from their real website. Not a blank box. | ONE PLACE. NOT A BLANK BOX. (strikethrough on 'blank box') |
 | A1_04 | 3.6 | Thirty plus studios. Over two hundred models. One login. | 30+ STUDIOS / 200+ MODELS / ONE LOGIN (counters roll up) |
@@ -40,8 +40,8 @@ Claim rules: no testimonials, customers, results or scarcity. Generation is show
 | Id | Sec | Spoken line | On-screen kinetic text |
 |---|---|---|---|
 | A2_01 | 6.4 | Here's how content work goes right now. You land a client. Great. Now the scramble starts. | NEW CLIENT. NOW WHAT? |
-| A2_02 | 10.0 | One tool for images. Another for video. A third for voice. A fourth for captions. A fifth for thumbnails. A sixth to schedule it all. | IMAGES / VIDEO / VOICE / CAPTIONS / THUMBNAILS / SCHEDULING (six generic silhouette tiles pop in, no real brand UIs) |
-| A2_03 | 4.8 | Six tools. Six logins. Six bills. And every month, they all renew. | 6 TOOLS. 6 LOGINS. 6 BILLS. |
+| A2_02 | 10.0 | One tool for images. Another for video. Music. Voice. Lip sync. Captions. Thumbnails. Clipping. Editing. Landing pages. Scheduling. Email outreach. | IMAGES · VIDEO · MUSIC · VOICE / LIP SYNC · CAPTIONS · THUMBNAILS · CLIPS / EDITING · PAGES · SCHEDULING · EMAIL (twelve generic silhouette tiles pop in, no real brand UIs) |
+| A2_03 | 4.8 | A dozen tools. A dozen logins. A dozen bills. And every month, they all renew. | 12 TOOLS. 12 LOGINS. 12 BILLS. |
 | A2_04 | 8.0 | Tabs everywhere. Files in downloads, files on your desktop, files you can't find. You export, you upload, you export again. | TAB CHAOS (tabs multiply) |
 | A2_05 | 3.6 | And not one of those tools knows your client. | NONE OF THEM KNOW YOUR CLIENT |
 | A2_06 | 10.8 | It doesn't know the restaurant is family run. It doesn't know the realtor only works one neighborhood. So you explain it again. In every tool. From scratch. | EXPLAIN IT AGAIN. AND AGAIN. (repeat x6 shrinking) |
@@ -110,7 +110,7 @@ Voiceover over the recorded Kreindler segment (4:12 raw, cut to about 3:00). Lin
 | Id | Sec | Spoken line | On-screen kinetic text |
 |---|---|---|---|
 | A7_01 | 2.0 | So here's where you stand. | YOUR MOVE |
-| A7_02 | 5.2 | Door one. Keep the six tools, the six bills, and the tab chaos. | DOOR 1: THE OLD WAY (dim) |
+| A7_02 | 5.2 | Door one. Keep the dozen tools, the dozen bills, and the tab chaos. | DOOR 1: THE OLD WAY (dim) |
 | A7_03 | 4.8 | Door two. One place. Thirty plus studios. Starting from a real business. | DOOR 2: ONE PLACE (bright) |
 | A7_04 | 5.6 | Your next client is out there right now, with a website that needs help. | YOUR NEXT CLIENT IS OUT THERE |
 | A7_05 | 4.0 | You don't need more time. You need a better setup. | BETTER SETUP, NOT MORE TIME |

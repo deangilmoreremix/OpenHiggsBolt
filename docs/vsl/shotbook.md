@@ -22,7 +22,7 @@ Footage notes: generated results in the recordings are sample media. Apps (`apps
 |---|---|---|---|
 | A2_01 | card: tool-pile animation starts | NEW CLIENT. NOW WHAT? | low tension bed in |
 | A2_02 | card: six tiles slam in on beat | IMAGES / VIDEO / VOICE / CAPTIONS / THUMBNAILS / SCHEDULING (six generic silhouette tiles pop in, no real brand UIs) | tick per tool |
-| A2_03 | card: tiles get price tags marked 'monthly' with no figures | 6 TOOLS. 6 LOGINS. 6 BILLS. | cash-register tick |
+| A2_03 | card: tiles get price tags marked 'monthly' with no figures | 12 TOOLS. 12 LOGINS. 12 BILLS. | cash-register tick |
 | A2_04 | card: browser-tab bar overflowing animation | TAB CHAOS (tabs multiply) | rapid click loop |
 | A2_05 | card: type only, long hold | NONE OF THEM KNOW YOUR CLIENT | silence beat |
 | A2_06 | card: brand notes pasted into six empty prompt boxes | EXPLAIN IT AGAIN. AND AGAIN. (repeat x6 shrinking) | repeat tick |
