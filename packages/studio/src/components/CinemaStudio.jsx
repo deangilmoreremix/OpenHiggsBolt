@@ -1122,6 +1122,7 @@ export default function CinemaStudio({
                   </button>
                 </div>
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: entry.url, mediaType: "image", title: entry.settings?.prompt?.substring(0, 80) || 'Cinema shot', studio: "cinema" }}
                   actions={[
                     {
                       kind: "text",

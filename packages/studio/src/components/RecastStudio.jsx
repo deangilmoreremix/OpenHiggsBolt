@@ -1000,6 +1000,7 @@ export default function RecastStudio({
                   </button>
                 </div>
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: entry.url, mediaType: "video", title: (entry.prompt || 'Body swap video').substring(0, 80), studio: "recast" }}
                   prompt={entry.prompt}
                   onCopyError={onGenerationError}
                   actions={[

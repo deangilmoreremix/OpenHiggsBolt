@@ -1046,6 +1046,7 @@ export default function ClippingStudio({
                             </AssistStep>
                           </div>
                           <MobileGenerationActions
+                            videoPage={{ mediaUrl: clipUrl, mediaType: "video", title: `Clip ${i + 1}`, studio: "clipping" }}
                             prompt={result.prompt}
                             onCopyError={onGenerationError}
                             actions={[

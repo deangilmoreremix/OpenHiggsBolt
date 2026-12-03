@@ -1069,6 +1069,7 @@ export default function LipSyncStudio({
                   </button>
                 </div>
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: entry.url, mediaType: "video", title: (entry.model?.name || 'Lip sync video').substring(0, 80), studio: "lipsync" }}
                   prompt={entry.prompt}
                   onCopyError={onGenerationError}
                   actions={[

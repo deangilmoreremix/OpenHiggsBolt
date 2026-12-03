@@ -2795,6 +2795,7 @@ export default function VideoStudio({
                     </button>
                   </div>
                   <MobileGenerationActions
+                    videoPage={{ mediaUrl: entry.url, mediaType: "video", title: entry.prompt?.substring(0, 80) || 'Generated video', studio: "video" }}
                     prompt={entry.prompt}
                     onCopyError={onGenerationError}
                     actions={[

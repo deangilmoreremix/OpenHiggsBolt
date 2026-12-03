@@ -491,6 +491,7 @@ export default function VibeMotionStudio({
                   </button>
                 </div>
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: entry.url, mediaType: "video", title: entry.prompt?.substring(0, 80) || 'Motion graphic', studio: "vibe-motion" }}
                   prompt={entry.prompt}
                   onCopyError={onGenerationError}
                   actions={[

@@ -604,6 +604,7 @@ export default function MarketingStudio({
                    </button>
                 </div>
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: entry.url, mediaType: "video", title: (entry.prompt || 'Marketing ad').substring(0, 80), studio: "marketing" }}
                   prompt={entry.prompt}
                   onCopyError={onGenerationError}
                   actions={[

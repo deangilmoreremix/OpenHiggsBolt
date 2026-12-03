@@ -1761,6 +1761,7 @@ export default function ImageStudio({
                   </button>
                 </div>
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: entry.url, mediaType: "image", title: entry.prompt?.substring(0, 80) || 'Generated image', studio: "image" }}
                   prompt={entry.prompt}
                   imageUrl={entry.url}
                   onCopyError={onGenerationError}

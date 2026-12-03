@@ -1049,6 +1049,7 @@ export default function MotionControlStudio({
                 </div>
 
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: entry.url, mediaType: "video", title: (entry.prompt || "Motion control video").substring(0, 80), studio: "motion-control" }}
                   prompt={entry.prompt}
                   onCopyError={onGenerationError}
                   actions={[

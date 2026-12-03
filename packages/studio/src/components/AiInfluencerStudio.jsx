@@ -930,6 +930,7 @@ export default function AiInfluencerStudio({
                   </AssistStep>
                 </div>
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: item.url, mediaType: "image", title: `Influencer #${history.length - idx}`, studio: "ai-influencer" }}
                   prompt={item.prompt}
                   imageUrl={item.url}
                   onCopyError={onGenerationError}
