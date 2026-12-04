@@ -1519,6 +1519,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const [access, setAccess] = useState<PersonalizationAccessMode>(
     () => accessProp || detectAnonymousAccessFlag() || 'authenticated',
   )
+  // A mount prop that changes later (a landing page that learns the visitor is signed in) takes effect without remounting.
+  useEffect(() => { if (accessProp) setAccess(accessProp) }, [accessProp])
   const triggerRef = useRef<HTMLElement | null>(null)
 
   // ── Studio hand-off options (Phase 1) ─────────────────────────────────────
