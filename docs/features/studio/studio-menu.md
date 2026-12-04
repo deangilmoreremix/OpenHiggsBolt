@@ -4,7 +4,7 @@ area: studio
 status: live
 added: 2026-12-03
 pr: deangilmoreremix/openhiggsbolt#0
-route: Landing page header > All studios; Studio header > links in workflow order (Plan, Images, Video, Audio, Edit, Publish, Automate)
+route: Landing page header > All studios; Studio header > links in workflow order (Plan, Images, Video & Audio, Finish, Automate)
 code:
   - components/landing/LandingStudioMenu.tsx
   - components/landing/LandingNav.tsx
@@ -15,7 +15,7 @@ code:
 ---
 
 ## What it does
-The landing page header has an "All studios" menu, and the signed-in Studio header shows the same studios as one row of plain links (no dropdowns), that list the studios in the order a user makes a video: Plan, Images, Video, Audio, Edit, Publish, Automate. Each studio has a one-line description. Studios that need an upgrade (GO-Viral, Video Outreach, AI Apps) show a badge and sit last in their group. On the landing page each link jumps to that studio's deep-dive video, so no sign-in is needed. In the Studio header each link opens the studio (`/studio/<id>`), a small label and divider mark each step, the open studio's link is underlined and scrolled into view, the row scrolls sideways (mouse wheel too), and there is no per-studio guide link.
+The landing page header has an "All studios" menu, and the signed-in Studio header shows the same studios as one row of plain links (no dropdowns), that list the studios in the order a user makes a video: Plan, Images, Video & Audio, Finish (Edit, then Publish), Automate. Each studio has a one-line description. Studios that need an upgrade (GO-Viral, Video Outreach, AI Apps) show a badge and sit last in their group. On the landing page each link jumps to that studio's deep-dive video, so no sign-in is needed. In the Studio header each link opens the studio (`/studio/<id>`), a small label and divider mark each step, the open studio's link is underlined and scrolled into view, the row scrolls sideways (mouse wheel too), and there is no per-studio guide link.
 
 ## Where in the app
 Landing page header (desktop: a panel of columns; mobile: a full-screen list with an accordion per group). Studio header: one scrolling row of links with step labels, on desktop and mobile.
