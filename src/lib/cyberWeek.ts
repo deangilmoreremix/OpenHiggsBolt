@@ -63,7 +63,34 @@ export type CyberWeekStatus = {
   claimed: number;
   /** ISO end time, or null when none is set. */
   endsAt: string | null;
+  /** Set only while checkout runs through Stripe Payment Links (the site cannot reach the Stripe API). */
+  links?: { lifetime: string; yearly: string };
 };
+
+/** Stripe Payment Links for the two plans. The lifetime link is capped at 10 purchases in Stripe. */
+export const CYBER_PAYMENT_LINKS = {
+  lifetime: 'https://buy.stripe.com/7sY3cubkUeaA6e1bYA5Rm1h',
+  yearly: 'https://buy.stripe.com/4gM14magQ2rS1XLfaM5Rm1f',
+} as const;
+
+/**
+ * Fallback when the Stripe API cannot be reached: the offer shows only while
+ * the owner's end time (CYBER_WEEK_ENDS_AT) is set and still in the future, and
+ * buying goes through the Payment Links. No spot count is claimed.
+ */
+export function offerFromLinks(endsAt: string | null | undefined, now = Date.now()): CyberWeekStatus {
+  const endMs = endsAt ? Date.parse(endsAt) : NaN;
+  if (Number.isNaN(endMs) || endMs <= now) return INACTIVE_OFFER;
+  return {
+    active: true,
+    yearly: true,
+    seatsLeft: null,
+    seatsTotal: null,
+    claimed: 0,
+    endsAt: new Date(endMs).toISOString(),
+    links: { ...CYBER_PAYMENT_LINKS },
+  };
+}
 
 export const INACTIVE_OFFER: CyberWeekStatus = {
   active: false,

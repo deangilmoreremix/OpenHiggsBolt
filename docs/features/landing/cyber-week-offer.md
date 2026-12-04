@@ -52,3 +52,7 @@ go.smartvid.app `/`: banner above the header, `#pricing`, pop-up (once per brows
 
 ## How to test
 `npx vitest run components/landing/__tests__/CyberWeek.test.tsx src/server/__tests__/zz-stripe-cyber-week.test.ts`. On production, set the env vars, then check the banner, the price and both checkout pages.
+
+## Payment Link fallback
+
+If the site cannot reach the Stripe API (for example `STRIPE_SECRET_KEY` is not a valid Stripe key), `getCyberWeekStatus` falls back to `offerFromLinks` (`src/lib/cyberWeek.ts`): the offer shows while `CYBER_WEEK_ENDS_AT` is in the future, no spot count is claimed, and `startCheckout` sends buyers to the Stripe Payment Links in `CYBER_PAYMENT_LINKS` (lifetime link capped at 10 completed sessions in Stripe). Access is then granted by hand (Clerk public metadata `legacy_access: true` on the buyer's email). Deactivate both links when the offer ends.

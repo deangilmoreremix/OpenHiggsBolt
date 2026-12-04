@@ -30,7 +30,7 @@ import NearViewport from './fx/NearViewport';
 import CustomCursor from './fx/CustomCursor';
 import { gsap, MOTION_OK } from './fx/gsap';
 // Direct path, not the barrel: the barrel also re-exports the modal itself.
-import { LandingDemoProvider } from './LandingDemoProvider';
+import { DemoPersonalizeProvider } from '@/shared/personalization/DemoPersonalizeProvider';
 
 const SmartVideoShowcase = dynamic(() => import('./SmartVideoShowcase'), {
   loading: () => (
@@ -229,9 +229,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       <CyberWeekBand id="after-reels" />
 
       {/* ── SmartVideo GO AI video showcase ── */}
-      <LandingDemoProvider>
+      <DemoPersonalizeProvider>
         <SmartVideoShowcase />
-      </LandingDemoProvider>
+      </DemoPersonalizeProvider>
 
       {/* ── Full studio ── */}
       <section id="studio" className="border-y border-white/10 bg-[#030303]">

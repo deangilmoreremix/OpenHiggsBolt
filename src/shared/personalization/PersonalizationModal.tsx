@@ -93,7 +93,6 @@ import { OverlayEditor } from './guided/OverlayEditor'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
-import { StockMediaPicker } from './StockMediaPicker'
 
 // ── Design tokens (mirror the approved HTML CSS variables) ──────────────────
 
@@ -298,7 +297,6 @@ function UploadZone({
   onUrl,
   collapsed = false,
   addLabel = '+ Add more',
-  stock = true,
 }: {
   primary: string
   secondary?: string
@@ -312,8 +310,6 @@ function UploadZone({
   /** The card already has images: show one compact row until it is opened. */
   collapsed?: boolean
   addLabel?: string
-  /** Offer free stock (Pexels) under the drop zone. */
-  stock?: boolean
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [isDragOver, setIsDragOver] = useState(false)
@@ -356,15 +352,10 @@ function UploadZone({
     }
   }, [handleUrlSubmit])
 
-  const stockPicker = stock && onUrl ? (
-    <StockMediaPicker videos={accept.includes('video')} disabled={disabled} onUrl={onUrl} onFiles={onFiles} />
-  ) : null
-
   if (collapsed && !expanded) {
     // Filled card: the URL box and big dropzone fold into one row (files can
     // still be dropped on it).
     return (
-      <div>
       <button
         type="button"
         data-testid="pz-upload-collapsed"
@@ -385,8 +376,6 @@ function UploadZone({
       >
         {disabled ? 'Limit reached — remove one to add another' : isDragOver ? 'Drop to add' : addLabel}
       </button>
-      {stockPicker}
-      </div>
     )
   }
 
@@ -467,7 +456,6 @@ function UploadZone({
           {secondary && <div className="text-[10px] text-[rgba(255,255,255,.36)] mt-0.5">{secondary}</div>}
         </div>
       </div>
-      {stockPicker}
     </div>
   )
 }
@@ -1470,20 +1458,8 @@ export default function PersonalizationModal() {
     : '✦ Generate Everything'
 
   // What is still missing, shown before the click (checklist, step bar, footer).
-  // A signed-out visitor only sees the business name; the other requirements belong to controls they never get.
-  const allProjectRequirements = validateProjectRequirements(ctx)
-  const projectRequirements = isAnonymous ? allProjectRequirements.filter((r) => r.field === 'client.businessName') : allProjectRequirements
+  const projectRequirements = validateProjectRequirements(ctx)
   const blockingRequirement = projectRequirements.find((r) => r.severity === 'error' && requirementLocation(r.field))
-  // The free Find My Brand tool has no create step, so it keeps the plain view without the bar.
-  const showCreateBar = !(isAnonymous && source?.sourceMetadata?.freeDiscovery === true)
-  /** Signed-out visitors can preview for free; creating the final result needs an account. */
-  const signInToCreate = () => {
-    closePersonalize()
-    try {
-      const back = `${window.location.pathname}${window.location.search}`
-      window.location.assign(`/sign-in?redirect_url=${encodeURIComponent(back)}`)
-    } catch { /* no window */ }
-  }
   const fixRequirement = (field: string) => {
     const location = requirementLocation(field)
     if (!location) return
@@ -1810,9 +1786,9 @@ export default function PersonalizationModal() {
         </main>
 
         {/* ── STICKY FOOTER ────────────────────────────────────────── */}
-        {/* Signed-out visitors get the same bar; its main button asks them to sign in (nothing is generated without an account). */}
+        {/* Anonymous sessions never generate: no footer action is offered. */}
         {/* Simple Mode replaces the footer with the wizard's own step navigation. */}
-        {showCreateBar && !personalizationInProgress && !simpleModeActive && generation.status !== 'complete' && generation.status !== 'error' && (
+        {!isAnonymous && !personalizationInProgress && !simpleModeActive && generation.status !== 'complete' && generation.status !== 'error' && (
           <footer
             className="flex flex-wrap items-center justify-end gap-2.5 flex-shrink-0"
             style={{
@@ -1849,8 +1825,8 @@ export default function PersonalizationModal() {
             <button
               // Videos go through createFinalVideo, so the on-video layers from
               // Create › Overlays end up in the file (not only in the preview).
-              onClick={isAnonymous ? signInToCreate : outputType === 'prompt' ? handlePersonalize : outputType === 'image' || !isVideo ? generate : () => { void ctx.createFinalVideo({ approveNow: true }) }}
-              disabled={(isAnonymous ? !(clientForm.businessName || clientForm.name) : !Boolean((clientForm.businessName || clientForm.name) && (outputType === 'prompt' || mode || creationMethod === 'browser'))) || Boolean(blockingRequirement) || personalizationInProgress}
+              onClick={outputType === 'prompt' ? handlePersonalize : outputType === 'image' || !isVideo ? generate : () => { void ctx.createFinalVideo({ approveNow: true }) }}
+              disabled={!Boolean((clientForm.businessName || clientForm.name) && (outputType === 'prompt' || mode || creationMethod === 'browser')) || Boolean(blockingRequirement) || personalizationInProgress}
               title={blockingRequirement ? blockingRequirement.message : undefined}
               className="rounded-[10px] text-[11px] font-extrabold uppercase tracking-wide disabled:opacity-50"
               style={{
@@ -1863,7 +1839,7 @@ export default function PersonalizationModal() {
                 boxShadow: '0 8px 26px rgba(41,211,242,.18)',
               }}
             >
-              {isAnonymous ? '✦ Sign in to create' : generateLabel}
+              {generateLabel}
             </button>
           </footer>
         )}

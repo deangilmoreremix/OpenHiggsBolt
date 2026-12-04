@@ -1,5 +1,5 @@
 import type Stripe from 'stripe';
-import { INACTIVE_OFFER, offerFromPrices, type CyberWeekStatus } from '@/lib/cyberWeek';
+import { INACTIVE_OFFER, offerFromLinks, offerFromPrices, type CyberWeekStatus } from '@/lib/cyberWeek';
 
 const env = (k: string) => (process.env[k] || '').trim();
 
@@ -8,13 +8,14 @@ export function cyberPriceIds() {
   return { lifetime: env('STRIPE_PRICE_CYBER_LIFETIME'), yearly: env('STRIPE_PRICE_CYBER_YEARLY') };
 }
 
+/** The price, null when it has no id, or `undefined` when Stripe could not be reached. */
 async function price(stripe: Stripe, id: string) {
   if (!id) return null;
   try {
     return await stripe.prices.retrieve(id);
   } catch (e) {
     console.error('cyber-week: price lookup failed', id, e instanceof Error ? e.message : e);
-    return null;
+    return undefined;
   }
 }
 
@@ -36,12 +37,13 @@ async function countClaimed(stripe: Stripe): Promise<number> {
 export async function getCyberWeekStatus(stripe: Stripe | null): Promise<CyberWeekStatus> {
   if (!stripe) {
     console.warn('cyber-week: no Stripe client (STRIPE_SECRET_KEY missing at runtime)');
-    return INACTIVE_OFFER;
+    return offerFromLinks(env('CYBER_WEEK_ENDS_AT'));
   }
   const ids = cyberPriceIds();
   if (!ids.lifetime) console.warn('cyber-week: STRIPE_PRICE_CYBER_LIFETIME missing at runtime');
   try {
     const [lifetime, yearly] = await Promise.all([price(stripe, ids.lifetime), price(stripe, ids.yearly)]);
+    if (lifetime === undefined) return offerFromLinks(env('CYBER_WEEK_ENDS_AT'));
     const seatsTotal = parseInt(env('CYBER_WEEK_SEATS_TOTAL'), 10);
     const claimed = lifetime?.active && seatsTotal > 0 ? await countClaimed(stripe) : 0;
     return offerFromPrices(lifetime, yearly, {

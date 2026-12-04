@@ -18,7 +18,6 @@ vi.mock('../useLayoutQuality', () => ({ useLayoutQuality: () => ({ report: { blo
 vi.mock('../LayoutQualityPanel', () => ({ LayoutQualityPanel: () => null }))
 vi.mock('../RemoveBrandingControl', () => ({ RemoveBrandingControl: () => null }))
 vi.mock('../ShapeExportPanel', () => ({ ShapeExportPanel: () => null }))
-vi.mock('../ExtraFormatsExport', () => ({ ExtraFormatsExport: () => null }))
 vi.mock('../AddDesignsPanel', () => ({ AddDesignsPanel: () => null }))
 const keys = { muapi: '', openai: '' }
 vi.mock('@/lib/authConfig', () => ({

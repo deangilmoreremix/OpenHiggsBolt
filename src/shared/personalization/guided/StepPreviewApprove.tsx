@@ -1,7 +1,6 @@
 'use client'
 
 import { ShapeExportPanel } from './ShapeExportPanel'
-import { ExtraFormatsExport } from './ExtraFormatsExport'
 import { suggestGoal } from '../templates/recommendations'
 import { AddDesignsPanel } from './AddDesignsPanel'
 import { useEffect, useState } from 'react'
@@ -86,7 +85,6 @@ export function StepPreviewApprove(): React.JSX.Element {
   const exportBlocked = quality.report.blocksExport
   const [rightsConfirmed, setRightsConfirmed] = useState(false)
   const rightsGate = quality.rightsNeedConfirmation && !rightsConfirmed
-  const [extraRunning, setExtraRunning] = useState(false)
   // Overlay-only personalizations render locally; AI modes keep the generation
   // pipeline. The active path is the primary action; the other stays visible
   // (and disabled) so the two operations are never conflated.
@@ -341,7 +339,7 @@ export function StepPreviewApprove(): React.JSX.Element {
                   type="button"
                   onClick={handleRender}
                   // The render uses exactly what was approved.
-                  disabled={generating || extraRunning || shapeExport.status === 'running' || !previewApproved || exportBlocked || rightsGate}
+                  disabled={generating || !previewApproved || exportBlocked || rightsGate}
                   title={isBrandedPath && !previewApproved ? 'Approve the preview first' : exportBlocked ? 'Fix the critical layout problem first' : rightsGate ? 'Confirm you may use this clip' : undefined}
                   aria-pressed={isBrandedPath}
                   style={{
@@ -480,16 +478,12 @@ export function StepPreviewApprove(): React.JSX.Element {
           )}
         </div>
         {isBrandedPath && previewApproved && (
-          <>
-            {/* Two free ways to export other shapes. They share one renderer, so each is disabled while the other runs. */}
-            <ExtraFormatsExport inputProps={inputProps} disabled={generating || exportBlocked || rightsGate || shapeExport.status === 'running'} onRunningChange={setExtraRunning} />
-            <ShapeExportPanel
-              state={shapeExport}
-              disabled={generating || exportBlocked || rightsGate || extraRunning}
-              onStart={() => { void exportAllShapes() }}
-              onCancel={cancelShapeExport}
-            />
-          </>
+          <ShapeExportPanel
+            state={shapeExport}
+            disabled={generating || exportBlocked || rightsGate}
+            onStart={() => { void exportAllShapes() }}
+            onCancel={cancelShapeExport}
+          />
         )}
         {generating && generation?.progressMessage && (
           <p style={{ ...hintStyle, marginTop: 8, color: C.cyan }}>{generation.progressMessage}</p>

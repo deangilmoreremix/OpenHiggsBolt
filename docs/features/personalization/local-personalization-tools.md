@@ -60,7 +60,3 @@ Run in a real Chromium against the landing "Personalize this demo" button, each 
 | Anonymous visitor | Not a true test: the dev server runs with the auth bypass flags |
 
 Bugs found by this testing and fixed: the transcript editor transcribed the opened demo instead of the video chosen in step 2; the before/after comparison disappeared when leaving step 3; step 4 asked for spoken audio when only translate was ticked.
-
-## Landing access and stock
-
-The landing page decides the modal's access from the visitor: signed in gives the full modal, everyone else gets the free preview. It is `components/landing/LandingDemoProvider.tsx`. Set `PEXELS_API_KEY` on the server to turn on Free stock (`app/api/stock/pexels`).

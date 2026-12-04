@@ -1,6 +1,6 @@
 /** Cyber Week offer: prices -> status, and the checkout route's handling of `offer`. */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { offerFromPrices, timeLeft, CYBER_BUNDLE_ENTITLEMENT } from '@/lib/cyberWeek';
+import { offerFromPrices, offerFromLinks, timeLeft, CYBER_BUNDLE_ENTITLEMENT, CYBER_PAYMENT_LINKS } from '@/lib/cyberWeek';
 
 const mockStripe = vi.hoisted(() => ({ createSession: vi.fn(), retrievePrice: vi.fn(), listSessions: vi.fn() }));
 
@@ -11,6 +11,18 @@ vi.mock('stripe', () => ({
     prices = { retrieve: mockStripe.retrievePrice };
   },
 }));
+
+describe('offerFromLinks (Stripe API unreachable)', () => {
+  const now = Date.parse('2026-12-04T12:00:00Z');
+  it('is on with the Payment Links only while the owner end time is in the future, and claims no spot count', () => {
+    const o = offerFromLinks('2026-12-05T04:59:00Z', now);
+    expect(o).toMatchObject({ active: true, yearly: true, seatsLeft: null, links: CYBER_PAYMENT_LINKS });
+  });
+  it('is off with no end time or a past one', () => {
+    expect(offerFromLinks(null, now).active).toBe(false);
+    expect(offerFromLinks('2026-12-04T11:00:00Z', now).active).toBe(false);
+  });
+});
 
 describe('offerFromPrices', () => {
   it('is live while the lifetime price is active, with yearly only if its price is too', () => {
