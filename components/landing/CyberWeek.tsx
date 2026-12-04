@@ -103,6 +103,13 @@ export function CyberWeekCta({ className = '', label }: { className?: string; la
 
 /** Start checkout. Shared by the pricing card and the popup. */
 export async function startCheckout(withOffer: boolean, billing: 'lifetime' | 'yearly' = 'lifetime'): Promise<void> {
+  if (withOffer) {
+    const offer = await loadOffer();
+    if (offer.links) {
+      window.location.href = offer.links[billing];
+      return;
+    }
+  }
   const res = await fetch('/api/stripe/checkout', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
