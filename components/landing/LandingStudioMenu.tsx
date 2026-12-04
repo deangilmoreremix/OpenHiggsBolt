@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   TAB_GROUPS,
@@ -28,7 +28,7 @@ function Item({ id, onPick }: { id: string; onPick: () => void }) {
       <span className="flex items-center gap-2 text-[13px] font-medium text-white/90">
         {(TAB_LABELS as Record<string, string>)[id] ?? id}
         {badge && (
-          <span className="rounded-full border border-purple-400/50 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-purple-300">
+          <span className="flex-shrink-0 whitespace-nowrap rounded-full border border-purple-400/50 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-purple-300">
             {badge}
           </span>
         )}
@@ -61,7 +61,7 @@ function GroupBody({ group, onPick }: { group: Group; onPick: () => void }) {
 
 /**
  * Landing header menu: every studio, grouped the way a user makes a video
- * (Plan, Images, Video, Audio, Edit, Publish, Automate). Each link jumps to that
+ * (Plan, Images, Video & Audio, Finish, Automate). Each link jumps to that
  * studio's deep-dive video further down the page, so no sign-in is needed.
  * Desktop: one "All studios" button opens a panel of columns. Mobile: a full-screen sheet.
  */
@@ -69,6 +69,18 @@ export default function LandingStudioMenu({ variant }: { variant: 'desktop' | 'm
   const [open, setOpen] = useState(false);
   const [sheetGroup, setSheetGroup] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  // The panel is wider than the space left of the button, so shift it to stay inside the window.
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    if (!open || variant !== 'desktop' || !rootRef.current || !panelRef.current) return;
+    const root = rootRef.current.getBoundingClientRect();
+    const width = panelRef.current.offsetWidth;
+    const margin = 12;
+    const centered = root.left + root.width / 2 - width / 2;
+    const left = Math.min(Math.max(centered, margin), window.innerWidth - width - margin);
+    setShift(left - centered);
+  }, [open, variant]);
 
   useEffect(() => {
     if (!open) return;
@@ -103,14 +115,16 @@ export default function LandingStudioMenu({ variant }: { variant: 'desktop' | 'm
         </button>
         {open && (
           <div
+            ref={panelRef}
+            style={{ marginLeft: shift }}
             role="region"
             aria-label="All studios, in the order you make a video"
-            className="absolute left-1/2 top-full z-50 mt-3 w-[min(72rem,calc(100vw-3rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#070707] p-4 shadow-2xl"
+            className="absolute left-1/2 top-full z-50 mt-3 w-[min(66rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#070707] p-4 shadow-2xl"
           >
             <p className="px-2.5 pb-3 text-xs text-white/40">
-              The order you make a video: plan it, make the images, make the video, add sound, edit, publish.
+              The order you make a video: plan it, make the images, make the video and its sound, then finish and publish.
             </p>
-            <div className="grid grid-cols-4 gap-x-3 gap-y-4 lg:grid-cols-7">
+            <div className="grid grid-cols-4 gap-x-3 gap-y-4 lg:grid-cols-6">
               {TAB_GROUPS.map((group) => (
                 <div key={group.id} className={group.id === 'video' ? 'lg:col-span-2' : ''}>
                   <div className="px-2.5 pb-1 text-[12px] font-bold text-cyan-300">{group.label}</div>

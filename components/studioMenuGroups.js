@@ -1,5 +1,5 @@
 // How the LANDING page header groups the studios. Ordered the way a user makes a video:
-// plan it, make the images, make the video, add audio, edit, publish, then automate.
+// plan it, make the images, make the video and its sound, finish (edit and publish), then automate.
 // Only existing studio tabs belong here (the ids in StandaloneShell's TABS; the signed-in header itself is unchanged). Modals and
 // buttons (Video Pages, Social Publishing, Recipes) are not tabs and are not listed.
 // Each studio appears in exactly one group. Studios that need an upgrade stay visible,
@@ -25,31 +25,23 @@ export const TAB_GROUPS = [
   },
   {
     id: 'video',
-    label: 'Video',
-    hint: 'Turn ideas or images into video',
+    label: 'Video & Audio',
+    hint: 'Make the video, then the sound',
     sections: [
       { label: 'Generate', items: ['video', 'cinema', 'vfx-studio'] },
       { label: 'Ready-made formats', items: ['marketing', 'zackd', 'motion-director'] },
       { label: 'Performance', items: ['motion-control', 'recast', 'lipsync'] },
+      { label: 'Sound', items: ['audio'] },
     ],
   },
   {
-    id: 'audio',
-    label: 'Audio',
-    hint: 'Music, voice and sound',
-    items: ['audio'],
-  },
-  {
-    id: 'edit',
-    label: 'Edit',
-    hint: 'Bring in, cut and finish',
-    items: ['media-hub', 'clipping', 'edit'],
-  },
-  {
-    id: 'publish',
-    label: 'Publish',
-    hint: 'Get it seen',
-    items: ['thumbnail-studio', 'smartwarmupai', 'video-outreach'],
+    id: 'finish',
+    label: 'Finish',
+    hint: 'Cut, polish and get it seen',
+    sections: [
+      { label: 'Edit', items: ['media-hub', 'clipping', 'edit'] },
+      { label: 'Publish', items: ['thumbnail-studio', 'smartwarmupai', 'video-outreach'] },
+    ],
   },
   {
     id: 'automate',

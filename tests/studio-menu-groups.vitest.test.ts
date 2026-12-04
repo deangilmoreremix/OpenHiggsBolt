@@ -43,8 +43,16 @@ describe('header studio menu groups', () => {
 
   it('keeps Images and Video as separate steps and Lip Sync only under Video', () => {
     const labels = TAB_GROUPS.map((g) => g.label);
-    expect(labels).toEqual(expect.arrayContaining(['Images', 'Video']));
+    expect(labels).toEqual(['Plan', 'Images', 'Video & Audio', 'Finish', 'Automate']);
+    expect(groupIdForTab('image')).toBe('images');
+    expect(groupIdForTab('video')).toBe('video');
     expect(groupIdForTab('lipsync')).toBe('video');
+    // Audio Studio follows the performance studios, inside Video & Audio.
+    const video = groupItemIds(TAB_GROUPS.find((g) => g.id === 'video'));
+    expect(video.indexOf('audio')).toBe(video.indexOf('lipsync') + 1);
+    // Edit and Publish studios are all in Finish, edit ones first.
+    const finish = groupItemIds(TAB_GROUPS.find((g) => g.id === 'finish'));
+    expect(finish).toEqual(['media-hub', 'clipping', 'edit', 'thumbnail-studio', 'smartwarmupai', 'video-outreach']);
   });
 
   it('describes every studio', () => {
