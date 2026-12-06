@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /**
  * The SmartAgentSDR tab has no login: it asks /api/smartagentsdr/session for a signed URL and frames it. The server is faked (no network);
- * these check what the customer sees for each answer, that no sign-in form is ever drawn, and the frame's "sign me in again" message.
+ * these check what the customer sees for each answer, that no sign-in form is ever drawn, that a visitor gets the locked preview instead of
+ * a sign-in notice, and the frame's "sign me in again" message.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, waitFor, cleanup, fireEvent, act } from '@testing-library/react'
@@ -10,10 +11,13 @@ import AgentSDR from '@/src/apps/agentsdr/AgentSDR'
 const POD = 'https://agentsdr.smartvid.app'
 const URL1 = `${POD}/api/auth/sso/exchange?token=abc`
 const reply = (status: number, body: unknown) => vi.fn(async () => ({ ok: status === 200, status, json: async () => body }))
+/** A signed-in Clerk session, so the tab asks the server instead of showing the visitor preview. */
+const signedIn = () => vi.stubGlobal('Clerk', { session: { getToken: async () => 'tok' } })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 describe('SmartAgentSDR tab', () => {
   it('posts to the session route and frames the URL it returns, with no sign-in form', async () => {
+    signedIn()
     const fetchMock = reply(200, { url: URL1 })
     vi.stubGlobal('fetch', fetchMock)
     const { container } = render(<AgentSDR />)
@@ -24,18 +28,32 @@ describe('SmartAgentSDR tab', () => {
     expect(container.querySelector('input[type="password"], input[type="email"], form')).toBeNull()
   })
 
-  it('401: asks the customer to sign in to SmartVideo', async () => {
-    vi.stubGlobal('fetch', reply(401, { error: 'UNAUTHENTICATED' }))
-    render(<AgentSDR />)
-    expect(await screen.findByText('Sign in to use SmartAgentSDR')).toBeTruthy()
+  it('a visitor (no Clerk session) sees the locked preview and never calls the endpoint', async () => {
+    const fetchMock = reply(200, { url: URL1 })
+    vi.stubGlobal('fetch', fetchMock)
+    const { container } = render(<AgentSDR />)
+    expect(await screen.findByText('Preview — unlock SmartAgentSDR to use it')).toBeTruthy()
+    expect(container.querySelector('[data-agentsdr-preview]')).toBeTruthy()
+    expect(container.querySelector('iframe')).toBeNull()
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('PAYMENT_REQUIRED: says it is sold on its own and links to the checkout', async () => {
+  it('401: shows the locked preview, not a sign-in notice', async () => {
+    signedIn()
+    vi.stubGlobal('fetch', reply(401, { error: 'UNAUTHENTICATED' }))
+    const { container } = render(<AgentSDR />)
+    expect(await screen.findByText('Preview — unlock SmartAgentSDR to use it')).toBeTruthy()
+    expect(container.querySelector('iframe')).toBeNull()
+    expect(screen.queryByText('Sign in to use SmartAgentSDR')).toBeNull()
+  })
+
+  it('PAYMENT_REQUIRED: shows the locked preview, not a checkout notice', async () => {
+    signedIn()
     vi.stubGlobal('fetch', reply(403, { error: 'PAYMENT_REQUIRED', entitlement: 'smart_agent_sdr' }))
     const { container } = render(<AgentSDR />)
-    expect(await screen.findByText('SmartAgentSDR is not in your plan')).toBeTruthy()
+    expect(await screen.findByText('Preview — unlock SmartAgentSDR to use it')).toBeTruthy()
     expect(container.querySelector('iframe')).toBeNull()
-    expect(screen.getByRole('link', { name: 'Get SmartAgentSDR' }).getAttribute('href')).toBeTruthy()
+    expect(screen.queryByText('SmartAgentSDR is not in your plan')).toBeNull()
   })
 
   it.each([
@@ -43,14 +61,16 @@ describe('SmartAgentSDR tab', () => {
     [503, { error: 'not_configured' }, 'SmartAgentSDR is not set up yet'],
     [500, {}, 'Could not open SmartAgentSDR'],
   ])('%s %j: shows %s', async (status, body, title) => {
+    signedIn()
     vi.stubGlobal('fetch', reply(status, body))
     render(<AgentSDR />)
     expect(await screen.findByText(title)).toBeTruthy()
   })
 
-  it('Try again asks the server again (for example after buying it)', async () => {
+  it('Try again asks the server again (for example after the pod is configured)', async () => {
+    signedIn()
     const fetchMock = vi.fn()
-      .mockResolvedValueOnce({ ok: false, status: 403, json: async () => ({ error: 'PAYMENT_REQUIRED' }) })
+      .mockResolvedValueOnce({ ok: false, status: 503, json: async () => ({ error: 'not_configured' }) })
       .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ url: URL1 }) })
     vi.stubGlobal('fetch', fetchMock)
     const { container } = render(<AgentSDR />)
@@ -63,6 +83,7 @@ describe('SmartAgentSDR tab', () => {
     const send = (frame: HTMLIFrameElement, origin = POD, source: unknown = frame.contentWindow) =>
       act(async () => { window.dispatchEvent(new MessageEvent('message', { data: { type: 'smartagentsdr:reauth' }, origin, source: source as MessageEventSource })) })
     async function framed() {
+      signedIn()
       const fetchMock = reply(200, { url: URL1 })
       vi.stubGlobal('fetch', fetchMock)
       const { container } = render(<AgentSDR />)

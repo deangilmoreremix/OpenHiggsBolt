@@ -22,7 +22,7 @@ const PREVIEW_LINE = 'Preview — unlock SmartAgentSDR to use it';
 const OPENING_LINE = 'Opening your SmartAgentSDR workspace…';
 
 const wrap = { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center', color: '#a1a1aa' };
-const btn = { display: 'inline-block', marginTop: 20, padding: '10px 20px', border: '1px solid #d9ff00', borderRadius: 8, background: 'transparent', color: '#d9ff00', fontWeight: 600, fontSize: 14, cursor: 'pointer', textDecoration: 'none' };
+const btnStyle = { display: 'inline-block', marginTop: 20, padding: '10px 20px', border: '1px solid #d9ff00', borderRadius: 8, background: 'transparent', color: '#d9ff00', fontWeight: 600, fontSize: 14, cursor: 'pointer', textDecoration: 'none' };
 
 function Notice({ title, text, retry, href, hrefLabel }) {
   return (
@@ -30,8 +30,8 @@ function Notice({ title, text, retry, href, hrefLabel }) {
       <div style={{ maxWidth: 420 }}>
         <h2 style={{ color: '#fff', fontSize: 20, fontWeight: 700, margin: '0 0 8px' }}>{title}</h2>
         <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>{text}</p>
-        {href && <a href={href} style={btn}>{hrefLabel}</a>}
-        {retry && <div><button type="button" onClick={retry} style={btn}>Try again</button></div>}
+        {href && <a href={href} style={btnStyle}>{hrefLabel}</a>}
+        {retry && <div><button type="button" onClick={retry} style={btnStyle}>Try again</button></div>}
       </div>
     </div>
   );
