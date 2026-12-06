@@ -28,6 +28,7 @@ export const STUDIO_INTENTS: Record<string, string[]> = {
   'thumbnail-studio': ['make a youtube thumbnail that gets clicks', 'design a cover image for my video', 'thumbnail with big text and a face', 'improve my click through rate', 'make thumbnails for shorts and videos'],
   'muapi-studio': ['use a muapi model', 'generate with my muapi key', 'try a different image or video model', 'compare models on the same prompt', 'see the cost before I generate'],
   'smartwarmupai': ['warm up my email mailboxes', 'explore a cold email dashboard', 'see how email warmup works', 'try cold email campaigns without sending', 'open the warmup help guides'],
+  'agentsdr': ['run ai outbound sales outreach', 'find and contact leads by email and linkedin', 'have ai draft replies for me to approve', 'enrich a list of leads', 'set up an ai sdr'],
   'video-pages': ['turn my video into a landing page', 'make a page for my video with a lead form', 'share a video with a link and a button', 'send a personal video page to a prospect', 'collect leads from a video', 'edit the text on my video page'],
   'ai-influencer': ['create a fictional person for my instagram', 'design a virtual model by choosing hair and eye color', 'make a consistent ai persona', 'build a character by clicking options', 'generate portraits of the same character', 'fantasy or realistic character design'],
   'go-ai-viral': ['make a viral short video', 'plan content that could go viral on tiktok', 'trending video ideas', 'produce a batch of shorts', 'turn a topic into a short form video'],

@@ -1664,6 +1664,14 @@
         "Dashboard",
         "Help"
       ]
+    },
+    "agentsdr": {
+      "files": [
+        "src/apps/agentsdr/AgentSDR.jsx"
+      ],
+      "labels": [
+        "SmartAgentSDR is not set up yet"
+      ]
     }
   }
 }
