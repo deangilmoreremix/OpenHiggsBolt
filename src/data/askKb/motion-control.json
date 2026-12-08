@@ -5,8 +5,8 @@
   "description": "Upload a reference video and one or more character images, and the studio rebuilds the video with your characters while keeping the original motion (Motion Transfer), or swaps outfits, characters or products in the same scene (Objects Swap).",
   "keyFeatures": [
     "Two modes: Motion Transfer and Objects Swap",
-    "Reference video upload (up to 100 MB; MP4, WebM or MOV) plus several character or performer images (up to 20 MB each)",
-    "Model selector with several Seedance Motion Control models; the maximum duration and number of images depend on the chosen model",
+    "Reference video upload (up to 50 MB; MP4, WebM or MOV) plus several character or performer images (up to 10 MB each; PNG, JPEG or WebP)",
+    "Model selector with four Seedance Motion Control models (2.5, 2.0, 2.5 Intl and 2.5 Spicy); the maximum duration, number of images and aspect ratios depend on the chosen model",
     "Aspect ratio choice that depends on the model, default 16:9",
     "Duration slider starting at 4 seconds with quick presets (5s, 10s, 15s, 20s, 30s up to the model maximum), default 5s",
     "Generate Audio toggle, High Bitrate (2.5 models), Quality (2.0 model) and Seed options",
@@ -42,7 +42,7 @@
     "Motion Transfer",
     "Objects Swap"
   ],
-  "modelCapabilities": "Several Seedance Motion Control models are offered in the Model menu (default Seedance 2.5 Motion Control). The 2.5 family supports up to 30 seconds and up to 30 images, adaptive and extra aspect ratios, audio generation, High Bitrate and Seed. Seedance 2.0 Motion Control supports up to 15 seconds and up to 9 images, audio generation, a Quality setting and Seed.",
+  "modelCapabilities": "Four Seedance Motion Control models are offered in the Model menu: Seedance 2.5 Motion Control (default), Seedance 2.0 Motion Control, Seedance 2.5 Intl Motion Control and Seedance 2.5 Spicy Motion Control. The three 2.5 models support 4 to 30 seconds, up to 30 images, the aspect ratios adaptive, 16:9, 9:16, 1:1, 4:3, 3:4, 21:9 and 9:21, audio generation, High Bitrate and Seed. Seedance 2.0 Motion Control supports 4 to 15 seconds, up to 9 images, the aspect ratios 16:9, 9:16, 4:3, 1:1, 3:4 and 21:9, audio generation, a Quality setting and Seed.",
   "advancedFeatures": [
     "Seed",
     "High Bitrate",
@@ -53,8 +53,8 @@
     "motion control video"
   ],
   "limitations": [
-    "Reference video limited to 100 MB",
-    "Each image limited to 20 MB",
+    "Reference video limited to 50 MB",
+    "Each image limited to 10 MB",
     "Image count and duration depend on the model",
     "Minimum duration is 4 seconds",
     "Library and gallery are kept in this browser"
@@ -74,15 +74,19 @@
     "packages/studio/src/messages/en/motionControlStudio.json",
     "packages/studio/src/models.js",
     "packages/studio/src/muapi.js",
+    "packages/studio/src/uploadContract.js",
     "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/lib/assetStore.js",
+    "components/StandaloneShell.js",
     "components/SocialPublishProvider.tsx",
-    "components/StandaloneShell.js"
+    "app/api/v1/[...slug]/route.ts",
+    "src/data/studioGuideLabels.json"
   ],
   "verification": {
-    "status": "verified",
-    "evidence": "MotionControlStudio.jsx, messages/en/motionControlStudio.json, models.js motionControlModels and muapi.js processMotionControl read directly on 2026-11-11",
-    "verifiedAt": "2026-11-11",
-    "verifiedBy": "Code review 2026-11-11"
+    "status": "code-review",
+    "evidence": "Read MotionControlStudio.jsx, messages/en/motionControlStudio.json, models.js (motionControlModels), muapi.js (processMotionControl, uploadFile) and uploadContract.js. Confirmed modes, defaults (5s, 16:9, Seedance 2.5, Motion Transfer), duration range 4 to 15 or 30, image limits of 9 or 30, option visibility and all quoted labels. Corrected the upload limits (the shared upload contract caps videos at 50 MB and images at 10 MB, below the studio's own 100 MB and 20 MB checks) and added the two 2.5 variants (Intl and Spicy) that were not described.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
   },
   "shortDescription": "Upload a reference video and one or more character images, and the studio rebuilds the video with your characters while keeping the original motion (Motion Transfer), or swaps outfits, characters or products in the same scene (Objects Swap).",
   "fullDescription": "Motion Control uses Seedance Motion Control models. You supply a reference video that holds the movement, choreography and camera work you want, plus one or more character or performer images. In Motion Transfer mode the studio extracts the motion from the video and rebuilds the scene with your characters. In Objects Swap mode the video scene is kept unchanged while outfits, characters or products are swapped for those in your images. An optional text box adds extra scene, lighting or motion notes. You choose the model, aspect ratio, duration, audio and advanced options in the bottom bar and click Generate Motion. Finished videos are shown in a gallery that is kept in your browser.",
@@ -92,7 +96,8 @@
   ],
   "whenToUseAnother": [
     "Use Video Studio to create video from a text prompt or a single image",
-    "Use Lip Sync studio to make a face speak audio"
+    "Use Lip Sync studio to make a face speak audio",
+    "Use Body Swap studio to replace the character in a video with one image"
   ],
   "bestFor": "Creators and marketers who want to reuse a recorded movement with their own character or product.",
   "featureExplanations": [
@@ -112,10 +117,10 @@
     },
     {
       "feature": "Library",
-      "explanation": "The Library button opens an Asset Library with Videos, Images and Results tabs holding items you uploaded or generated in this studio. Use as Video, Add as Image, Enlarge preview and Delete from Library are available per item.",
+      "explanation": "The Library button opens an Asset Library with Videos, Images and Results tabs holding items you uploaded or generated in this studio. Use as Video (videos and results), Add as Image (images), Enlarge preview and Delete from Library are available per item.",
       "whyToUse": "Reuse earlier uploads and results without uploading again.",
       "inputRequired": "none",
-      "restrictions": "Kept in this browser. The separate Saved button opens your shared library across studios."
+      "restrictions": "Kept in this browser (local storage, not tied to your account) with no count limit in the code. When the image count is already at the model limit, Add as Image does nothing. The separate Saved button opens your shared library across studios (videos and images)."
     },
     {
       "feature": "Use a result as the next reference",
@@ -131,14 +136,14 @@
       "description": "The video button on the left of the bottom bar (tooltip Upload reference video (MP4/WebM/MOV) or drag and drop). Click it to choose a file or drag a video onto it. When a video is loaded the button shows a preview; click it again to clear it.",
       "required": true,
       "whenToUse": "Always. It supplies the motion, choreography and camera movement (or the scene to keep in Objects Swap).",
-      "restrictions": "Files over 100 MB are refused with Video exceeds 100MB limit."
+      "restrictions": "Uploads over 50 MB are refused (a file over 100 MB shows Video exceeds 100MB limit.; one between 50 and 100 MB shows an upload failed message with a File too large reason). MP4, WebM and MOV only. A video chosen from Library or Saved is used as it is."
     },
     {
       "name": "character images",
       "description": "The image button next to the video button (tooltip Upload character or performer images (PNG/JPEG/WebP)). You can pick several at once. Thumbnails appear with a x button (tooltip Remove image) and a + button adds more.",
       "required": true,
       "whenToUse": "Always: at least one image of the character, performer, outfit or product to put into the video.",
-      "restrictions": "Each image up to 20 MB. The maximum number depends on the selected model; at the limit you see Maximum n images allowed for this model."
+      "restrictions": "Each uploaded image up to 10 MB (PNG, JPEG or WebP; a file over 20 MB shows Image exceeds 20MB limit.). The maximum number depends on the selected model; when you upload past the limit you see Maximum n images allowed for this model."
     },
     {
       "name": "prompt",
@@ -156,21 +161,21 @@
     },
     {
       "name": "model",
-      "description": "A button in the bottom bar (shows Seedance 2.5 at first) opening a Model menu with names and short descriptions.",
+      "description": "A button in the bottom bar (shows Seedance 2.5 at first; Seedance 2.0, Seedance 2.5 Intl or Seedance 2.5 Spicy after you change it) opening a Model menu with names and short descriptions.",
       "required": false,
       "whenToUse": "Choose by the maximum duration and image count you need.",
-      "restrictions": "Changing the model can reset the duration and aspect ratio to values that model supports."
+      "restrictions": "Changing the model lowers the duration to the model's maximum and changes the aspect ratio to the model's first option if the old one is not supported."
     },
     {
       "name": "aspect ratio",
       "description": "A button showing the current ratio (default 16:9) opening an Aspect Ratio menu with the ratios the selected model supports.",
       "required": false,
       "whenToUse": "Match your target platform.",
-      "restrictions": "Options differ per model."
+      "restrictions": "The 2.5 models also offer adaptive and 9:21; Seedance 2.0 does not."
     },
     {
       "name": "duration",
-      "description": "A button showing the current length (default 5s). Its popover has a slider and preset buttons.",
+      "description": "A button showing the current length (default 5s). Its popover has a slider (labelled Duration) and preset buttons 5s, 10s, 15s, 20s and 30s, limited to the model maximum.",
       "required": false,
       "whenToUse": "Match the length of the reference motion.",
       "restrictions": "Minimum 4 seconds; the maximum depends on the model (15s for Seedance 2.0 Motion Control, 30s for the 2.5 models)."
@@ -184,7 +189,7 @@
     },
     {
       "name": "advanced options",
-      "description": "A sliders icon button opens a popover with High Bitrate (shown for the 2.5 models), Quality with High or Basic (shown for Seedance 2.0 Motion Control only) and Seed.",
+      "description": "A sliders icon button opens a popover (headed Mode & Model Options) with High Bitrate (shown for the 2.5 models), Quality with High or Basic (shown for Seedance 2.0 Motion Control only) and Seed.",
       "required": false,
       "whenToUse": "To fine-tune encoding or to repeat a result with a fixed seed.",
       "restrictions": "Seed -1 means random."
@@ -204,14 +209,14 @@
       "useCase": "Changing a person, clothing or product in an existing shot"
     }
   ],
-  "modelExplanations": "Pick a model from the Model menu. The menu shows each model name with the start of its description. The default is Seedance 2.5 Motion Control. Seedance 2.0 Motion Control has a lower limit of 15 seconds and 9 images and offers a High or Basic Quality choice; the 2.5 models allow up to 30 seconds and 30 images and offer a High Bitrate switch. Other 2.5 variants listed in the menu follow the same limits; read their descriptions in the menu for what makes them different.",
+  "modelExplanations": "Pick a model from the Model menu. The menu shows each model name with the start of its description (first 80 characters). The default is Seedance 2.5 Motion Control. Seedance 2.0 Motion Control has a lower limit of 15 seconds and 9 images and offers a High or Basic Quality choice; the 2.5 models allow up to 30 seconds and 30 images and offer a High Bitrate switch. Seedance 2.5 Intl Motion Control and Seedance 2.5 Spicy Motion Control have the same limits and options as the default 2.5 model; their menu descriptions say the first is the international-region version and the second applies a bolder creative treatment.",
   "howToSteps": [
     "Open Motion Control: choose Motion Control in the studio list, or go to /studio/motion-control.",
     "At the top of the bottom bar choose Motion Transfer (rebuild the scene with your character using the video motion) or Objects Swap (keep the scene and swap outfits, characters or products).",
-    "Add the reference video: click the video button at the left (tooltip Upload reference video (MP4/WebM/MOV) or drag and drop) and pick a file up to 100 MB, or drag a video onto it, or click Library or Saved and choose a video. A preview shows when it is ready.",
-    "Add at least one character image: click the image button (tooltip Upload character or performer images (PNG/JPEG/WebP)) and choose one or more images up to 20 MB each, or pick images from Library (Add as Image) or Saved. Click the + button to add more; click the x on a thumbnail (tooltip Remove image) to remove one.",
+    "Add the reference video: click the video button at the left (tooltip Upload reference video (MP4/WebM/MOV) or drag and drop) and pick an MP4, WebM or MOV file up to 50 MB, or drag a video onto it, or click Library or Saved and choose a video. A preview shows when it is ready.",
+    "Add at least one character image: click the image button (tooltip Upload character or performer images (PNG/JPEG/WebP)) and choose one or more PNG, JPEG or WebP images up to 10 MB each, or pick images from Library (Add as Image) or Saved. Click the + button to add more; click the x on a thumbnail (tooltip Remove image) to remove one.",
     "Optional: type extra scene, lighting or motion notes in the text box (the placeholder starts with Optional — describe additional scene details).",
-    "Optional: click the model button (Seedance 2.5 by default) and choose a model from the Model menu. Remember the 2.0 model allows at most 9 images and 15 seconds.",
+    "Optional: click the model button (Seedance 2.5 by default) and choose a model from the Model menu. Remember the 2.0 model allows at most 9 images and 15 seconds, and the Intl and Spicy models are 2.5 variants with the 2.5 limits.",
     "Click the aspect ratio button (16:9 by default) and choose from the Aspect Ratio menu. Click the duration button (5s by default) and drag the slider (starts at 4 seconds) or click a preset such as 10s.",
     "Optional: click Generate Audio to turn sound generation on. Click the sliders icon to set High Bitrate, Quality or Seed.",
     "Click Generate Motion. The button shows Generating... while the video is made.",
@@ -220,19 +225,19 @@
   "advancedFeatureExplanations": [
     {
       "feature": "Seed",
-      "explanation": "A number box in the advanced popover; -1 means random.",
+      "explanation": "A number box in the advanced popover; -1 means random and sends no seed.",
       "useCase": "Trying to reproduce a result",
       "restrictions": "Not guaranteed to give an identical video"
     },
     {
       "feature": "High Bitrate",
-      "explanation": "Switch in the advanced popover for the 2.5 models: Enhanced video encoding fidelity.",
+      "explanation": "Switch in the advanced popover for the 2.5 models (including Intl and Spicy): Enhanced video encoding fidelity.",
       "useCase": "Higher encoding quality",
       "restrictions": "2.5 models only"
     },
     {
       "feature": "Quality",
-      "explanation": "High or Basic for Seedance 2.0 Motion Control. High is the default.",
+      "explanation": "High (highest cinematic detail and motion consistency, the default) or Basic (faster generation, standard resolution) for Seedance 2.0 Motion Control.",
       "useCase": "Faster Basic runs or highest detail with High",
       "restrictions": "Seedance 2.0 Motion Control only"
     },
@@ -246,13 +251,15 @@
   "outputDetails": [
     {
       "outputType": "motion control video",
-      "description": "A video card in the gallery showing the prompt text (or the mode name when no prompt was typed), a Motion Transfer or Objects Swap badge, the duration and aspect ratio.",
+      "description": "A video card in the gallery showing the prompt text (or the mode name when no prompt was typed), a Motion Transfer or Objects Swap badge, the duration and aspect ratio. The gallery has no count limit in the code and is kept in this browser.",
       "postGenerationActions": [
-        "Hover to preview, click to watch fullscreen",
+        "Hover to preview, click to watch fullscreen (the full-screen view has a Video Page button)",
+        "Copy prompt",
         "Download",
         "Post this to a social network (publish button)",
+        "Video page button",
         "Use as Video",
-        "Delete"
+        "Delete (asks for confirmation)"
       ]
     }
   ],
@@ -315,7 +322,7 @@
     },
     {
       "problem": "High Bitrate or Quality is not in the options popover",
-      "whyItHappens": "High Bitrate shows only for the 2.5 models and Quality only for Seedance 2.0 Motion Control.",
+      "whyItHappens": "High Bitrate shows only for the three 2.5 models and Quality only for Seedance 2.0 Motion Control.",
       "howToFix": "Choose the model that has the option."
     }
   ],
@@ -323,7 +330,7 @@
     {
       "issue": "Video or image upload fails",
       "steps": [
-        "Check the video is under 100 MB and each image under 20 MB (the messages are Video exceeds 100MB limit. and Image exceeds 20MB limit.).",
+        "Check the video is under 50 MB (MP4, WebM or MOV) and each image under 10 MB (PNG, JPEG or WebP). Files over 100 MB or 20 MB show the messages Video exceeds 100MB limit. and Image exceeds 20MB limit.; files between the limits fail with an upload failed message.",
         "Try again; an error message shows the reason.",
         "Use MP4, WebM or MOV for video and PNG, JPEG or WebP for images."
       ]
@@ -331,7 +338,7 @@
     {
       "issue": "Generation failed",
       "steps": [
-        "Read the error message at the top right.",
+        "Read the error message that appears at the top right.",
         "If generation is blocked, open the API keys settings and check your MuAPI key.",
         "Try a shorter duration, fewer images, or a different model, then click Generate Motion again."
       ]
@@ -347,18 +354,18 @@
   ],
   "limitationDetails": [
     {
-      "limitation": "Reference video limited to 100 MB",
-      "impact": "Larger files are refused.",
+      "limitation": "Reference video limited to 50 MB",
+      "impact": "Larger uploads are refused.",
       "workaround": "Trim or compress the video."
     },
     {
-      "limitation": "Each image limited to 20 MB",
-      "impact": "Larger images are refused.",
-      "workaround": "Resize or compress the image."
+      "limitation": "Each image limited to 10 MB",
+      "impact": "Larger uploads are refused.",
+      "workaround": "Resize or compress the image (PNG, JPEG or WebP)."
     },
     {
       "limitation": "Image count and duration depend on the model",
-      "impact": "Seedance 2.0 Motion Control: 9 images and 15 seconds. 2.5 models: 30 images and 30 seconds.",
+      "impact": "Seedance 2.0 Motion Control: 9 images and 15 seconds. The 2.5 models (Seedance 2.5, 2.5 Intl and 2.5 Spicy): 30 images and 30 seconds.",
       "workaround": "Choose the model that fits."
     },
     {
@@ -380,10 +387,10 @@
       "why": "Video Studio generates new video."
     },
     {
-      "studio": "Recast Studio",
+      "studio": "Body Swap Studio",
       "relationship": "Character replacement",
       "whenToMove": "When you want to replace a person in a video using a different workflow",
-      "why": "Recast is a separate studio for character replacement."
+      "why": "Body Swap (Recast) is a separate studio for replacing the character in a video using a video and a character image."
     },
     {
       "studio": "Lip Sync Studio",
@@ -395,7 +402,7 @@
   "academyGuidance": [
     {
       "resource": "SmartVideo GO Academy",
-      "whatYouLearn": "Choosing good reference footage and character images for motion transfer."
+      "whatYouLearn": "General background on choosing reference footage and character images; the lessons themselves were not checked against this studio."
     }
   ],
   "faqs": [
@@ -413,11 +420,11 @@
     },
     {
       "question": "What are the file size limits?",
-      "answer": "The reference video can be up to 100 MB and each image up to 20 MB."
+      "answer": "Uploaded reference videos can be up to 50 MB and each uploaded image up to 10 MB."
     },
     {
       "question": "How many images and how many seconds can I use?",
-      "answer": "It depends on the model: Seedance 2.0 Motion Control allows up to 9 images and 15 seconds; the 2.5 models allow up to 30 images and 30 seconds. The shortest duration is 4 seconds."
+      "answer": "It depends on the model: Seedance 2.0 Motion Control allows up to 9 images and 15 seconds; the three 2.5 models allow up to 30 images and 30 seconds. The shortest duration is 4 seconds."
     },
     {
       "question": "Is the text box required?",
@@ -425,7 +432,7 @@
     },
     {
       "question": "What does the seed do?",
-      "answer": "The Seed box in the sliders popover is -1 (random) by default. Enter a number to use a fixed seed."
+      "answer": "The Seed box in the sliders popover is -1 (random) by default. Enter a number to use a fixed seed; -1 sends no seed."
     },
     {
       "question": "What is the Library button for?",
@@ -458,7 +465,7 @@
   "gettingStarted": [
     "Open Motion Control from the studio list (/studio/motion-control).",
     "Leave the mode on Motion Transfer for your first try.",
-    "Upload a short reference video (under 100 MB) and one clear character image.",
+    "Upload a short reference video (under 50 MB) and one clear character image.",
     "Keep the default model, 16:9 and 5s.",
     "Click Generate Motion and wait for Generating... to finish.",
     "Preview and Download the result from the gallery."
@@ -502,5 +509,13 @@
     "Seed": "A number that fixes randomness; -1 means random.",
     "High Bitrate": "Option on the 2.5 models for higher encoding fidelity."
   },
-  "notConfirmed": []
+  "notConfirmed": [
+    "How each Seedance model behaves (motion fidelity, what Basic or High Bitrate change in the output, real generation time), which runs on the MuAPI service and not in this repo",
+    "Credit or price cost per generation, which likely varies with duration and model",
+    "Whether the 4 second minimum and the model maximums (15s, 30s) are all the limits the service enforces on reference video length and resolution",
+    "What the Intl and Spicy variants do beyond their one-line menu descriptions",
+    "Which plan grants the SmartVideo GO access that the API proxy checks for generation requests",
+    "How long an uploaded link stays valid (the code comment says the upload address expires after about an hour), so Library entries may stop working",
+    "Content of the Academy lessons mentioned in academyGuidance"
+  ]
 }

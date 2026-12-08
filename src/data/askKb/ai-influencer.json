@@ -13,20 +13,21 @@
     "Optional extra-details text line",
     "Selected-option pills with hover pictures and 'show more' / 'hide'",
     "'Generated' history column on the right",
-    "'Save', 'Post to social', star and 'Personalize' buttons on the result"
+    "Left Arm, Right Arm, Left Leg and Right Leg groups include a 'None' tile",
+    "'Save', 'Post to social', a star button, 'Video Page', 'Personalize' and 'Landing page' buttons on the result"
   ],
   "howToUse": "Choose one tile in each Builder group (or click Shuffle), pick an aspect ratio, optionally type extra details, then click 'Generate Character'. Click 'Save' to download the result.",
   "howToSteps": [
     "Open AI Influencer Studio (route /studio/ai-influencer). The screen has three areas: the Builder panel on the left, the character preview with the toolbar in the centre, and a 'Generated' history column on the right.",
     "In the Builder panel use the three tab buttons at the top: Face, Body and Style. Each tab lists groups of picture tiles. For example Face has Character Type, Gender, Ethnicity / Origin, Eye Color, Eye Type, Eye Features, Mouth & Teeth, Ears, Horns and Skin Conditions.",
-    "Click a tile in each group to choose it. One tile is always selected in every group (the first one by default) and the selected tile gets a check badge. There is no way to switch a group off, so look through every group on all three tabs, including Horns, Eye Features, Skin Conditions and Accessories & Markings, and pick the option closest to what you want.",
+    "Click a tile in each group to choose it. One tile is always selected in every group (the first one by default) and the selected tile gets a check badge. You cannot switch most groups off: Horns, Eye Features, Skin Conditions and Accessories & Markings have no 'none' tile (their first tiles are Small Horns, Heterochromia, Vitiligo and Tattoos). Only Left Arm, Right Arm, Left Leg and Right Leg have a 'None' tile, and Ears and Mouth & Teeth have 'No Ears' and 'No Teeth'. Look through every group on all three tabs and pick the option closest to what you want.",
     "To start over, click 'Reset' at the top of the Builder panel; it puts every group back to its first option. To try a random combination instead, click 'Shuffle' in the toolbar above the preview.",
     "In the toolbar above the preview, choose the picture shape with the four buttons 3:4 (selected by default), 1:1, 9:16 and 16:9.",
     "Optional: in the text bar at the bottom of the centre area, type extra details, for example 'neon cyberpunk lighting, dramatic shadows'. The placeholder reads 'Add extra details… e.g. neon cyberpunk lighting, dramatic shadows'. This text is added to the end of the prompt.",
     "Check the small pills above the text bar: they list your current choices (the first 7, then 'show more' / 'hide'). Hover over a pill to see its picture; click a pill to jump to the Builder tab that contains it.",
     "Click 'Generate Character'. The button shows 'Generating…' and the preview shows 'Generating your AI influencer…' while the image is made.",
-    "When the image is ready it appears in the preview with buttons in its lower-right corner: 'Save' (downloads a .webp file), 'Post to social', a star button and 'Personalize'.",
-    "Every result is also added to the 'Generated' column on the right (with a count such as '1 characters'). Click a thumbnail there to show it again in the preview. Hovering a thumbnail on a desktop screen reveals copy-prompt and copy-image buttons, a download button and the 'Post to social' and star buttons."
+    "When the image is ready it appears in the preview with buttons along its lower edge: 'Save' (downloads a .webp file), 'Post to social', a star button, 'Video Page', 'Personalize' and 'Landing page'.",
+    "Every result is also added to the 'Generated' column on the right (with a count such as '1 characters', newest first, numbered #1, #2 ...). Click a thumbnail there to show it again in the preview. Hovering a thumbnail on a desktop screen reveals copy-prompt and copy-image buttons, a download button, 'Post to social', a Video Page button and the star button; on smaller screens the thumbnail has its own action buttons."
   ],
   "gettingStarted": [
     "Open /studio/ai-influencer.",
@@ -37,7 +38,7 @@
   ],
   "tips": [
     "Click 'Shuffle' a few times to find a starting look, then adjust single groups.",
-    "Remember a tile is always selected in every group; check groups such as Horns, Eye Features, Skin Conditions, Accessories & Markings and Hair / Head Growth, because their default options will be included in the prompt.",
+    "Remember a tile is always selected in every group; check groups such as Horns, Eye Features, Skin Conditions, Accessories & Markings and Hair / Head Growth, because their first options are included in the prompt.",
     "Use the pills above the text bar to review all current choices at once; click a pill to jump to its group.",
     "Use the text bar for lighting, mood or background details that no tile covers.",
     "Pick 9:16 for vertical profile images and 16:9 for wide banners.",
@@ -67,7 +68,7 @@
       "description": "Picture tiles grouped by Face (Character Type, Gender, Ethnicity / Origin, Eye Color, Eye Type, Eye Features, Mouth & Teeth, Ears, Horns, Skin Conditions), Body (Face Skin Material, Skin Pattern, Body Type, Left Arm, Right Arm, Left Leg, Right Leg) and Style (Hair / Head Growth, Accessories & Markings, Rendering Style).",
       "required": true,
       "whenToUse": "Always; a default tile is selected in every group",
-      "restrictions": "Exactly one tile per group; a selection cannot be cleared, only changed. 'Reset' returns every group to its first option."
+      "restrictions": "Exactly one tile per group; a selection cannot be cleared, only changed. Only the four limb groups have a 'None' tile. 'Reset' returns every group to its first option."
     },
     {
       "name": "Aspect ratio",
@@ -81,7 +82,7 @@
       "description": "A single-line text bar at the bottom of the centre area. Its text is added at the end of the prompt.",
       "required": false,
       "whenToUse": "For lighting, mood or background ideas not covered by tiles",
-      "restrictions": "Single line. A 'Template loaded' banner with a 'Clear' button appears if the studio was opened from a template."
+      "restrictions": "Single line, no length limit set in the code. A 'Template loaded' banner with a 'Clear' button appears if the studio was opened from a template."
     }
   ],
   "generationModes": [
@@ -90,7 +91,7 @@
   "modeExplanations": [
     {
       "mode": "Attribute-guided portrait generation",
-      "description": "Each selected tile contributes a short phrase to the prompt, which starts with a fixed portrait sentence ('Ultra-realistic professional portrait photograph of an AI influencer character, 8k resolution, cinematic lighting, sharp detail') and ends with your extra details. One image is generated per click."
+      "description": "Each selected tile contributes a short phrase to the prompt, which starts with a fixed portrait sentence ('Ultra-realistic professional portrait photograph of an AI influencer character, 8k resolution, cinematic lighting, sharp detail') followed by the phrases of all 20 selected tiles and ends with your extra details. One image is generated per click."
     }
   ],
   "modelCapabilities": "Images are generated with the nano-banana-pro model. There is no model selector in this studio.",
@@ -101,14 +102,15 @@
     "Generated history column with copy prompt / copy image",
     "Hand-off from GO-Viral and Storyboard",
     "Template pre-fill with 'Template loaded' banner",
-    "Post to social and Personalize buttons"
+    "Skills recipe pre-fill",
+    "Post to social, Video Page, Personalize and Landing page buttons"
   ],
   "advancedFeatureExplanations": [
     {
       "feature": "Shuffle",
       "explanation": "Picks a random tile in every group in one click.",
       "useCase": "Exploring looks quickly.",
-      "restrictions": "Overwrites all your current selections (use 'Reset' to go back to first options)."
+      "restrictions": "Overwrites all your current selections (use 'Reset' to go back to first options). The random choice can include 'None' on limb groups."
     },
     {
       "feature": "Hand-off from GO-Viral / Storyboard",
@@ -121,6 +123,18 @@
       "explanation": "When opened from a landing-page template, the prompt text and aspect ratio can be filled in and a 'Template loaded' banner with a 'Clear' button appears.",
       "useCase": "Create-this-style flows.",
       "restrictions": "Clear removes the banner state."
+    },
+    {
+      "feature": "Skills recipe pre-fill",
+      "explanation": "When the studio is opened from a recipe in the Skills browser, the recipe's first step fills the extra-details text and can set the aspect ratio.",
+      "useCase": "Starting from a ready-made prompt recipe",
+      "restrictions": "Only the text and aspect ratio are filled; the tiles stay as they were"
+    },
+    {
+      "feature": "Result buttons",
+      "explanation": "Under the preview: Save downloads a .webp, Post to social opens the publishing dialog, the star button opens the shared assistant, Video Page opens the Video Pages picker with the image attached, Personalize hands the image to the personalization window and Landing page puts it on a landing page.",
+      "useCase": "Use the portrait elsewhere",
+      "restrictions": "The content of the dialogs they open belongs to other components"
     }
   ],
   "featureExplanations": [
@@ -164,7 +178,9 @@
         "Save",
         "Post to social",
         "Star button (assistant)",
+        "Video Page",
         "Personalize",
+        "Landing page",
         "Copy prompt / Copy image (history thumbnails)",
         "Download (history thumbnails)"
       ]
@@ -174,13 +190,13 @@
     "Generation needs your own MuAPI key.",
     "One image per click.",
     "The 'Generated' history is not saved after a reload.",
-    "Every group always has one option selected; there is no 'none' option in groups such as Horns, Eye Features, Skin Conditions or Accessories & Markings.",
+    "Horns, Eye Features, Skin Conditions and Accessories & Markings always have one option selected; there is no 'none' tile (only the four limb groups have 'None').",
     "Only the nano-banana-pro model is used."
   ],
   "limitationDetails": [
     {
       "limitation": "Options cannot be switched off",
-      "impact": "Defaults such as the first option in Horns, Eye Features or Skin Conditions are included in the prompt.",
+      "impact": "The first option of Horns, Eye Features, Skin Conditions and Accessories & Markings is included in the prompt unless you pick another.",
       "workaround": "Review every group on all three tabs and choose the closest option; use Shuffle or Reset to restart."
     },
     {
@@ -195,7 +211,7 @@
     }
   ],
   "troubleshooting": [
-    "If generation is blocked, open the API keys settings and check your MuAPI key.",
+    "If generation is blocked, check your MuAPI key in the settings.",
     "Button shows 'Generating…' for a long time: wait for it to finish; the button is disabled during generation.",
     "If you see an insufficient-credits message, top up your MuAPI wallet."
   ],
@@ -203,8 +219,9 @@
     {
       "issue": "Generation fails",
       "steps": [
-        "If generation is blocked, open the API keys settings and check your MuAPI key.",
+        "If generation is blocked, check your MuAPI key in the settings.",
         "If the message says 'Insufficient credits. Please top up your wallet.', add credits to your MuAPI account.",
+        "If the message says 'Too many requests. Please wait a moment and try again.', wait and click again.",
         "Otherwise click 'Generate Character' again; the fallback message is 'Generation failed. Please try again.'"
       ]
     },
@@ -311,7 +328,7 @@
     },
     {
       "question": "Can I turn an option off?",
-      "answer": "No. Every group always has one tile selected and the first is the default. You can only change it to another tile."
+      "answer": "Mostly no. Every group always has one tile selected and the first is the default. Only Left Arm, Right Arm, Left Leg and Right Leg have a 'None' tile; you can otherwise only change a group to another tile."
     },
     {
       "question": "What does Shuffle do?",
@@ -331,7 +348,7 @@
     },
     {
       "question": "How do I download the image?",
-      "answer": "Click 'Save' in the lower-right corner of the preview, or the download button on a history thumbnail. The file is a .webp."
+      "answer": "Click 'Save' on the preview, or the download button on a history thumbnail. The file is a .webp named ai-influencer-<time>.webp."
     },
     {
       "question": "Are my previous images kept?",
@@ -408,15 +425,25 @@
   "sourceFiles": [
     "packages/studio/src/components/AiInfluencerStudio.jsx",
     "packages/studio/src/messages/en/aiInfluencerStudio.json",
-    "packages/studio/src/muapi.js",
+    "packages/studio/src/components/TemplateBanner.jsx",
     "packages/studio/src/utils/formatError.js",
-    "packages/studio/src/components/TemplateBanner.jsx"
+    "packages/studio/src/components/MobileGenerationActions.jsx",
+    "components/SocialPublishProvider.tsx",
+    "components/VideoPageStep.tsx",
+    "components/StandaloneShell.js"
   ],
   "verification": {
-    "status": "verified",
-    "evidence": "Read AiInfluencerStudio.jsx, messages/en/aiInfluencerStudio.json, TemplateBanner.jsx, formatError.js, MobileGenerationActions.jsx and the StandaloneShell.js mount on 2026-11-11.",
-    "verifiedAt": "2026-11-11",
-    "verifiedBy": "Code review 2026-11-11"
+    "status": "code-review",
+    "evidence": "Read AiInfluencerStudio.jsx (all 20 groups and their tiles counted), messages/en/aiInfluencerStudio.json, TemplateBanner.jsx, formatError.js, VideoPageStep.tsx and the StandaloneShell.js mount. Confirmed model, ratios, labels and flow; corrected the claim that no group has a none tile (the four limb groups do) and added the Video Page, Landing page and Skills recipe features.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
   },
-  "notConfirmed": []
+  "notConfirmed": [
+    "Credit cost per generated image (no cost is shown in this studio's code)",
+    "Which paid plan, if any, unlocks the studio (no entitlement check found in AiInfluencerStudio.jsx)",
+    "Typical generation time (the code waits on the MuAPI request with no time stated)",
+    "Whether the same character looks identical across generations (only a fixed model and prompt are visible in code)",
+    "Contents of the Post to social, Personalize, Landing page and star-button dialogs (separate components)",
+    "How the tile pictures are loaded (hosted on an external CDN; a fallback picture is used if one fails)"
+  ]
 }

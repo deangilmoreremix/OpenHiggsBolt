@@ -44,8 +44,10 @@ describe('studio guides (public /studios pages)', () => {
   it('renders each guide page with its name, features and FAQ', () => {
     for (const g of guides) {
       const html = renderGuideHtml(g, guides.length);
-      expect(html, g.slug).toContain(g.name);
-      for (const f of g.features) expect(html, `${g.slug}/${f.name}`).toContain(f.name);
+      // The page escapes text (for example "&" becomes "&amp;"), so compare against the escaped form.
+      const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      expect(html, g.slug).toContain(esc(g.name));
+      for (const f of g.features) expect(html, `${g.slug}/${f.name}`).toContain(esc(f.name));
     }
   });
 
@@ -57,5 +59,25 @@ describe('studio guides (public /studios pages)', () => {
   it('resolves a guide by slug and returns null for an unknown slug', () => {
     expect(getGuideBySlug(guides[0].slug)?.slug).toBe(guides[0].slug);
     expect(getGuideBySlug('no-such-studio')).toBeNull();
+  });
+
+  it('"Open" buttons link to a same-site path, never a protocol-relative "//" URL', () => {
+    for (const g of guides) {
+      const html = renderGuideHtml(g, guides.length);
+      expect(html, g.slug).not.toMatch(/href="\/\//);
+      expect(html, g.slug).toContain(`href="/${g.route}"`);
+    }
+  });
+
+  it('records where each guide was checked: real source files, a verification stamp and the unconfirmed items', () => {
+    for (const f of kbFiles) {
+      const kb = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/data/askKb', f), 'utf8'));
+      expect(kb.sourceFiles.length, f).toBeGreaterThan(0);
+      for (const p of kb.sourceFiles) expect(fs.existsSync(path.join(process.cwd(), p)), `${f}: ${p}`).toBe(true);
+      expect(kb.verification?.status, f).toBe('code-review');
+      expect(kb.verification?.evidence?.length, f).toBeGreaterThan(20);
+      expect(kb.verification?.verifiedAt, f).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(Array.isArray(kb.notConfirmed), f).toBe(true);
+    }
   });
 });

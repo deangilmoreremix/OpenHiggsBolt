@@ -11,7 +11,7 @@
     "\"Library\" (this browser's videos, images and results) and \"Saved\" (your saved uploads and generations from all studios)",
     "Gallery with hover preview, full screen, copy prompt, Download, Post to social and Delete"
   ],
-  "howToUse": "1. Open Body Swap at /studio/recast (the \"Body Swap\" tab in the studio tab bar). The controls are in the bar at the bottom of the page. 2. Add the source video, the clip whose movement you want to keep: click the first round button (tooltip \"Upload video file, or drag and drop\"), choose a file, or drag a video onto it. Videos must be under 50MB. 3. Add the character image, the person or character who should appear instead: click the second round button (tooltip \"Upload character image file, or drag and drop\") or drag an image onto it. Images must be under 10MB. 4. To remove an upload, click its round button again (the file name shows with \"click to clear\" in the tooltip). 5. Click the model button (it shows the current model name) and choose from the \"Model\" list: Kling 3.0 Pro Motion Control (selected at first), Runway Act Two or Wan2.2 Animate. 6. If you chose Runway Act Two, an aspect ratio button appears; click it and pick a value from the \"Aspect Ratio\" list. If you chose Kling 3.0 Pro Motion Control, an \"Orientation:\" button appears; choose \"Image\" or \"Video\" from the \"Orientation\" list (see the tips below). 7. Optional: type a note in the text box (placeholder \"Optional — describe the motion or scene...\"). It is used only by Kling 3.0 Pro Motion Control and Wan2.2 Animate; Runway Act Two ignores it. 8. Click \"Swap Body\". The button shows \"Swapping...\" while the video is made. 9. When it finishes, the new video appears at the top of the gallery. Hover over it to preview, click it for full screen, and use the icons that appear on hover to copy the prompt, download (\"Download\"), post to social or delete (\"Delete\").",
+  "howToUse": "1. Open Body Swap at /studio/recast (the \"Body Swap\" tab in the studio tab bar). The controls are in the bar at the bottom of the page. 2. Add the source video, the clip whose movement you want to keep: click the first round button (tooltip \"Upload video file, or drag and drop\"), choose a file, or drag a video onto it. Videos must be under 50MB. 3. Add the character image, the person or character who should appear instead: click the second round button (tooltip \"Upload character image file, or drag and drop\") or drag an image onto it. Images must be under 10MB. 4. To remove an upload, click its round button again (the file name shows with \"click to clear\" in the tooltip). 5. Click the model button (it shows the current model name) and choose from the \"Model\" list: Kling 3.0 Pro Motion Control (selected at first), Runway Act Two or Wan2.2 Animate. 6. If you chose Runway Act Two, an aspect ratio button appears; click it and pick a value from the \"Aspect Ratio\" list. If you chose Kling 3.0 Pro Motion Control, an \"Orientation:\" button appears; choose \"Image\" or \"Video\" from the \"Orientation\" list (see the tips below); the button then shows the choice in lower case (image or video). 7. Optional: type a note in the text box (placeholder \"Optional — describe the motion or scene...\"). It is used only by Kling 3.0 Pro Motion Control and Wan2.2 Animate; Runway Act Two ignores it. 8. Click \"Swap Body\". The button shows \"Swapping...\" while the video is made. 9. When it finishes, the new video appears at the top of the gallery. Hover over it to preview, click it for full screen, and use the icons that appear on hover to copy the prompt, download (\"Download\"), post to social or delete (\"Delete\").",
   "inputs": [
     "Source video",
     "Character image",
@@ -67,17 +67,21 @@
   "sourceFiles": [
     "packages/studio/src/components/RecastStudio.jsx",
     "packages/studio/src/messages/en/recastStudio.json",
-    "packages/studio/src/components/AssetLibraryButton.jsx",
     "packages/studio/src/models.js",
     "packages/studio/src/muapi.js",
     "packages/studio/src/uploadContract.js",
-    "components/StandaloneShell.js"
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/lib/assetStore.js",
+    "components/StandaloneShell.js",
+    "components/SocialPublishProvider.tsx",
+    "app/api/v1/[...slug]/route.ts",
+    "src/data/studioGuideLabels.json"
   ],
   "verification": {
-    "status": "verified",
-    "evidence": "RecastStudio.jsx, messages/en/recastStudio.json, models.js (recastModels), muapi.js (processRecast, uploadFile), uploadContract.js and AssetLibraryButton.jsx read on 2026-11-11.",
-    "verifiedAt": "2026-11-11",
-    "verifiedBy": "Code review 2026-11-11"
+    "status": "code-review",
+    "evidence": "Read RecastStudio.jsx, messages/en/recastStudio.json, models.js (recastModels), muapi.js (processRecast, uploadFile), uploadContract.js and AssetLibraryButton.jsx. Confirmed the three models, which controls show for which model (aspect ratio for Runway Act Two only, Orientation for the Kling model only, note box for Kling and Wan only), the 50MB and 10MB limits, the 30-item Library and gallery caps and all quoted labels. Added details on the Library (local, not account based), orientation display and hover actions.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
   },
   "shortDescription": "Upload a source video and a character image, then swap the character in the video with the one in your image.",
   "fullDescription": "Body Swap (the \"Body Swap\" tab, also called Recast Studio; the page title reads \"BODY SWAP STUDIO\") takes two uploads: a source video that supplies the movement and a character image that supplies the new look. You choose one of the models from a dropdown, optionally type a short description of the motion or scene, and click \"Swap Body\". Depending on the model you may also see an aspect ratio button or an Orientation button. The finished video is added to the gallery at the top of the page, where you can preview it, open it full screen, download it, post it to social or delete it. A \"Library\" button keeps the videos, images and results you used in this browser, and a \"Saved\" button reuses files saved from any studio.",
@@ -108,7 +112,7 @@
     },
     {
       "feature": "Gallery",
-      "explanation": "Recent results as cards.",
+      "explanation": "Recent results as cards. Hover for icons: copy prompt, Download, post to social, video page, assistant and Delete (asks you to confirm); click a card for full screen.",
       "whyToUse": "Preview, download, post or delete.",
       "inputRequired": "None",
       "restrictions": "Keeps 30 results in this browser."
@@ -166,14 +170,14 @@
       "useCase": "Replace a performer, put a character into existing footage."
     }
   ],
-  "modelExplanations": "The dropdown shows a short description under each model name. Which extra controls appear depends on the model: Runway Act Two shows \"Aspect Ratio\", Kling 3.0 Pro Motion Control shows \"Orientation:\". The note box is used by Kling 3.0 Pro Motion Control and Wan2.2 Animate only.",
+  "modelExplanations": "The dropdown shows the start of a short description (first 75 characters) under each model name. Which extra controls appear depends on the model: Runway Act Two shows \"Aspect Ratio\", Kling 3.0 Pro Motion Control shows \"Orientation:\". The note box is used by Kling 3.0 Pro Motion Control and Wan2.2 Animate only.",
   "howToSteps": [
     "Open Body Swap at /studio/recast (the \"Body Swap\" tab in the studio tab bar). The controls are in the bar at the bottom of the page.",
     "Add the source video, the clip whose movement you want to keep: click the first round button (tooltip \"Upload video file, or drag and drop\"), choose a file, or drag a video onto it. Videos must be under 50MB.",
     "Add the character image, the person or character who should appear instead: click the second round button (tooltip \"Upload character image file, or drag and drop\") or drag an image onto it. Images must be under 10MB.",
     "To remove an upload, click its round button again (the file name shows with \"click to clear\" in the tooltip).",
     "Click the model button (it shows the current model name) and choose from the \"Model\" list: Kling 3.0 Pro Motion Control (selected at first), Runway Act Two or Wan2.2 Animate.",
-    "If you chose Runway Act Two, an aspect ratio button appears; click it and pick a value from the \"Aspect Ratio\" list. If you chose Kling 3.0 Pro Motion Control, an \"Orientation:\" button appears; choose \"Image\" or \"Video\" from the \"Orientation\" list (see the tips below).",
+    "If you chose Runway Act Two, an aspect ratio button appears; click it and pick a value from the \"Aspect Ratio\" list. If you chose Kling 3.0 Pro Motion Control, an \"Orientation:\" button appears; choose \"Image\" or \"Video\" from the \"Orientation\" list (see the tips below); the button then shows the choice in lower case (image or video).",
     "Optional: type a note in the text box (placeholder \"Optional — describe the motion or scene...\"). It is used only by Kling 3.0 Pro Motion Control and Wan2.2 Animate; Runway Act Two ignores it.",
     "Click \"Swap Body\". The button shows \"Swapping...\" while the video is made.",
     "When it finishes, the new video appears at the top of the gallery. Hover over it to preview, click it for full screen, and use the icons that appear on hover to copy the prompt, download (\"Download\"), post to social or delete (\"Delete\")."
@@ -181,9 +185,9 @@
   "advancedFeatureExplanations": [
     {
       "feature": "Library",
-      "explanation": "The \"Library\" button opens an \"Asset Library\" with \"Videos\", \"Images\" and \"Results\" tabs listing files you uploaded or generated in this studio on this browser; click \"Use\" to select one.",
+      "explanation": "The \"Library\" button opens an \"Asset Library\" with \"Videos\", \"Images\" and \"Results\" tabs listing files you uploaded or generated in this studio on this browser. Click \"Use\" to select one, click an item's preview to enlarge it, or use the trash icon to remove it.",
       "useCase": "Reuse a previous clip, character or result.",
-      "restrictions": "Keeps up to 30 per tab in this browser; the trash icon (\"Delete from Library\") removes an entry."
+      "restrictions": "Keeps up to 30 per tab in this browser (local storage, not tied to your account); the trash icon (\"Delete from Library\") removes an entry. Files picked through \"Saved\" are not added to it."
     },
     {
       "feature": "Saved",
@@ -201,7 +205,7 @@
       "feature": "Drag and drop",
       "explanation": "Drag a video or image onto the matching button, or onto the studio.",
       "useCase": "Faster than the file picker.",
-      "restrictions": "Dropped files go to the matching slot."
+      "restrictions": "Dropped files go to the matching slot by type (only video and image files are used). Each upload is still checked for size and type."
     }
   ],
   "outputDetails": [
@@ -210,12 +214,12 @@
       "description": "A video of the character from your image performing the motion of the source video, shown at the top of the gallery and downloaded as bodyswap-<id>.mp4.",
       "postGenerationActions": [
         "Preview on hover",
-        "Open full screen",
+        "Open full screen (the full-screen view has a Video Page button)",
         "Copy prompt",
         "Download",
         "Post to social",
-        "AI assist",
-        "Delete"
+        "Video page and AI assist icons",
+        "Delete (asks for confirmation)"
       ]
     }
   ],
@@ -279,7 +283,7 @@
     },
     {
       "problem": "My Library list is empty on another device",
-      "whyItHappens": "The \"Library\" button stores its lists in this browser.",
+      "whyItHappens": "The \"Library\" button stores its lists in this browser only.",
       "howToFix": "Use \"Saved\" instead."
     }
   ],
@@ -486,5 +490,11 @@
     "Saved": "Your saved uploads and generations from all studios.",
     "Source video": "The clip whose motion is kept."
   },
-  "notConfirmed": []
+  "notConfirmed": [
+    "How each model treats the source video and character image (quality, how well the body or face is matched), and the real maximum clip length for Runway Act Two and Wan2.2 Animate (only the Kling Image/Video orientation limits of 10s and 30s appear in the studio)",
+    "Credit or price cost per generation and typical generation time",
+    "Which plan grants the SmartVideo GO access that the API proxy checks for generation requests",
+    "How long an uploaded link stays valid (the code comment says the upload address expires after about an hour), so entries in Library and remembered uploads may stop working",
+    "Content of the Academy lessons mentioned in academyGuidance"
+  ]
 }

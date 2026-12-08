@@ -4,34 +4,34 @@
   "route": "/studio/design-agent",
   "description": "A chat-based design assistant called Go-AI: describe what you want or pick a template, approve its plan, and get images, videos, audio or text assets back, with optional reference media and a Brand Kit.",
   "shortDescription": "Chat with Go-AI, optionally pick a template and attach references, approve the plan, and download the generated assets.",
-  "fullDescription": "Design Agent AI opens on a home screen headed 'Design is easier with Go-AI'. A prompt box takes your request; beside it are a '+' button to upload reference media, a Templates pill, a reference counter (0/14 references) and a Send button. Under it, Recent Projects lists a New Project tile and your saved projects. Above the prompt are the mode pills (agent, generate, edit) and a Brand Kit button. Sending a message creates a project (if none is open) and starts a chat. Go-AI may first show an execution plan card with its steps and credit estimate; you press 'Approve & Generate' or 'Reject / Revise'. Results appear in the chat as asset thumbnails; click one to open a viewer with Download and image actions (Edit with Go-AI, Upscale, Remove BG, Vectorize, Enhance). The studio needs a paid SmartVideo GO plan; otherwise an upgrade prompt appears.",
+  "fullDescription": "Design Agent AI is the 'Design Agent' tab of the studios (route /studio/design-agent). It opens on a home screen headed 'Design is easier with Go-AI'. A prompt box takes your request; beneath it are a '+' button to upload reference media, a Templates pill, a reference counter (0/14 references) and a Send button. Above it are the mode pills (agent, generate, edit) and a Brand Kit button; a key icon opens the API key window. Under the prompt, Recent Projects lists a New Project tile and your saved projects. Sending a message creates a project (if none is open) and starts a chat. Go-AI may first show an execution plan card with its steps and credit estimate; you press 'Approve & Generate' or 'Reject / Revise'. Results appear in the chat as asset thumbnails; click one to open a viewer with Download, 'Add to Video Page', a post-to-social button and, for images, Edit with Go-AI, Upscale, Remove BG, Vectorize and Enhance. You must be signed in with SmartVideo GO access (included for signed-in accounts) and a MuAPI key must be set; otherwise the API key window or an upgrade prompt appears.",
   "keyFeatures": [
     "Chat with Go-AI from a prompt box with typing placeholder suggestions",
     "Templates picker with 30 built-in templates and a search box",
     "Mode pills: agent, generate, edit",
     "Brand Kit (logo, colors, fonts, tone, style) that is added to your messages when 'Use Brand Kit' is on",
-    "Upload reference media with '+' (up to 14 references per message, images, video or audio)",
+    "Upload reference media with '+' (up to 14 references at a time; images, video or audio)",
     "Execution plan card with 'Approve & Generate' and 'Reject / Revise'",
-    "Asset viewer with Download, Edit with Go-AI, Upscale, Remove BG, Vectorize, Enhance and a post-to-social button",
+    "Asset viewer with Download, Add to Video Page, Post to social, Edit with Go-AI, Upscale, Remove BG, Vectorize and Enhance",
     "Recent Projects with New Project tile and delete on hover"
   ],
   "howToUse": "Open Design Agent AI, type what you want (or choose a template with Templates), optionally attach references and turn on Brand Kit, press Send, approve the plan if one appears, then click a result to download it or run an image action.",
   "howToSteps": [
-    "Open the Design Agent AI tab (route /studio/design-agent). Without a MuAPI key in place, sending, uploading or creating a project opens the API key window instead.",
+    "Open the Design Agent tab (route /studio/design-agent). If no MuAPI key is set, sending, uploading or creating a project opens the API key window instead; the key icon at the top right opens the same window.",
     "You land on the home screen 'Design is easier with Go-AI'. Optionally click one of the mode pills at the top (agent, generate, edit); agent is selected at first.",
     "Optional: click the Brand Kit button, tick 'Use Brand Kit', fill the logo, colors, fonts, tone and style boxes, then click 'Save Brand Kit'. The Brand Kit button turns green while it is on.",
     "Optional: click Templates, search with 'Search templates...' and click a template card. A chip showing the template id (for example logo-design) appears next to the Templates button; click its x ('Clear template') to remove it.",
     "Optional: click the '+' button ('Upload reference media') and choose image, video or audio files. A counter shows how many of 14 references you used; 'Uploading reference…' appears while files upload, and each file shows as a chip you can remove.",
     "Type your request in the prompt box (Enter sends, Shift+Enter adds a new line). You can also send with only a template or only attachments selected.",
-    "Click Send (the arrow button, 'Send message'). A project named 'Project 1', 'Project 2' and so on is created automatically if none is open, and 'Go-AI is planning' appears.",
+    "Click Send (the arrow button, 'Send message'). A project named 'Project 1', 'Project 2' and so on is created automatically if none is open, and 'Go-AI is planning' appears in the activity lines above the prompt box.",
     "If a plan card titled 'GO-AI EXECUTION PLAN' appears, read its steps and the credit total, then click 'Approve & Generate' to run it, or 'Reject / Revise' to cancel it (the prompt box is pre-filled with 'Revise the plan: ' for you to explain what to change).",
     "Wait while 'Go-AI is working...' is shown. Generated assets appear under Go-AI's reply.",
-    "Click an asset to open the viewer. Click Download to save it; for images you can also click Edit with Go-AI, Upscale, Remove BG, Vectorize or Enhance. Edit with Go-AI, Upscale, Remove BG and Vectorize switch to edit mode, attach the image and prefill the prompt; you then press Send.",
+    "Click an asset to open the viewer. Click Download to save it. For images you can also click Edit with Go-AI, Upscale, Remove BG, Vectorize or Enhance. Edit with Go-AI, Upscale, Remove BG and Vectorize close the viewer, switch to edit mode, replace your current attachments with that image and prefill the prompt; you then press Send. Images and videos also have an 'Add to Video Page' button and a post-to-social button ('Post to social').",
     "Click '← Back' at the top-left of the chat to return to the home screen; your project is listed under Recent Projects."
   ],
   "gettingStarted": [
-    "Open Design Agent AI from the studio tabs (route /studio/design-agent).",
-    "Make sure you are signed in. SmartVideo GO access is included with your account; if it is not active, sending shows an upgrade prompt.",
+    "Open the Design Agent tab (route /studio/design-agent).",
+    "Make sure you are signed in and a MuAPI key is set (the key icon opens the key window). SmartVideo GO access is included with signed-in accounts; if it is not active, sending shows an upgrade prompt.",
     "Type a simple request such as the one suggested by the typing placeholder (for example 'Ask Go-AI to create a thumbnail...').",
     "Press Send and wait for the plan or the result.",
     "Click 'Approve & Generate' if a plan card shows.",
@@ -40,9 +40,10 @@
   "tips": [
     "Use Templates to start from a ready-made recipe; you can still add your own text.",
     "Turn on Brand Kit before generating so your colors, fonts, tone and style are sent with each message.",
-    "Attach reference images with the '+' button; they are listed in the chat with their labels.",
+    "Attach reference images with the '+' button; they are listed as chips and sent with your message.",
     "After an image is generated, use Upscale, Remove BG or Vectorize from the viewer instead of retyping a prompt.",
-    "The placeholder text cycles through ideas such as 'Ask Go-AI to design a brand kit...' to show what you can ask."
+    "The placeholder text cycles through ideas such as 'Ask Go-AI to design a brand kit...' to show what you can ask.",
+    "In an open project the Send button is disabled while a plan is waiting; approve or reject the plan first."
   ],
   "bestPractices": [
     "Read the credit total on the plan card before pressing 'Approve & Generate'.",
@@ -95,7 +96,7 @@
       "description": "The '+' button; opens a file picker for images, video and audio, several files at once.",
       "required": false,
       "whenToUse": "Giving Go-AI references",
-      "restrictions": "Maximum 14 references; files over the limit show an error such as '<name> exceeds the 10MB upload limit'; unsupported types are skipped silently"
+      "restrictions": "Maximum 14 references; a file over its size limit shows an error such as '<name> exceeds the 10MB upload limit' and stops the rest of that batch; unsupported types are skipped silently. Uploading starts a project if none is open."
     },
     {
       "name": "Brand Kit",
@@ -158,7 +159,7 @@
     },
     {
       "feature": "Image actions",
-      "explanation": "In the viewer for an image: Edit with Go-AI, Upscale, Remove BG and Vectorize prefill a prompt and attach the image; Enhance opens the assistant enhance step.",
+      "explanation": "In the viewer for an image: Edit with Go-AI, Upscale, Remove BG and Vectorize close the viewer, attach only that image, switch to edit mode and prefill a prompt; Enhance opens the assistant enhance step.",
       "useCase": "Post-processing results",
       "restrictions": "Image assets only"
     }
@@ -202,22 +203,24 @@
         "Remove BG",
         "Vectorize",
         "Enhance",
+        "Add to Video Page (images and videos)",
         "Post to social (images and videos)"
       ]
     }
   ],
   "limitations": [
-    "Needs SmartVideo GO access (included for signed-in accounts). If it is not active, an upgrade prompt opens and messages like 'Payment required to use Design Agent' appear.",
-    "Up to 14 reference files per message.",
+    "Needs sign-in with SmartVideo GO access (included for signed-in accounts). If it is not active, an upgrade prompt opens and messages like 'Payment required to use Design Agent' appear in the activity lines.",
+    "Needs a MuAPI key; without one the API key window opens.",
+    "Up to 14 reference files at a time.",
     "Reference upload limits: images 10 MB, video 50 MB, audio 10 MB; accepted types are jpg/png/webp images, mp4/webm/mov video and mp3/wav/webm audio. Unsupported types are skipped without a message.",
     "Projects and the Brand Kit are saved in this browser only, and chat messages are not restored when you reopen a project.",
     "Only the 8 most recent projects are shown on the home screen.",
-    "Polling for a job stops after 120 checks (about 4 minutes) and then shows the result or failure."
+    "Polling for a job stops after 120 checks (about 4 minutes) and then shows whatever result or failure was received."
   ],
   "limitationDetails": [
     {
       "limitation": "SmartVideo GO access",
-      "impact": "Sending, uploading and plan actions are blocked and an upgrade prompt opens.",
+      "impact": "Sending, uploading and plan actions are blocked and an upgrade prompt opens when access is not active (for example when signed out).",
       "workaround": "Sign in again; if the prompt keeps appearing, contact support so your access can be checked."
     },
     {
@@ -237,8 +240,8 @@
     }
   ],
   "troubleshooting": [
-    "If generation is blocked, open the API keys settings and check your MuAPI key.",
-    "If an upgrade prompt appears, your account's SmartVideo GO access is not active. Sign in again or contact support.",
+    "If the API key window opens when you press Send, set your MuAPI key first.",
+    "If an upgrade prompt appears, your account's SmartVideo GO access is not active or you are signed out. Sign in again or contact support.",
     "'Error: ... Please check your API key.' appears in the chat when a request fails.",
     "'Reference upload failed' or a size error means the file was refused.",
     "If no assets appear, read the activity lines above the prompt box for the error."
@@ -247,7 +250,7 @@
     {
       "issue": "Nothing happens when I press Send",
       "steps": [
-        "If generation is blocked, open the API keys settings and check your MuAPI key.",
+        "If the API key window opens, set your MuAPI key and press Send again.",
         "Make sure the prompt box has text, a template chip or an attachment.",
         "If an upgrade prompt opens, sign in again; if it persists, contact support."
       ]
@@ -284,7 +287,7 @@
     {
       "problem": "Image action did not generate anything",
       "whyItHappens": "The action only attaches the image and fills the prompt.",
-      "howToFix": "Press Send."
+      "howToFix": "Press Send; the action also replaces any other attachments with that image."
     },
     {
       "problem": "Brand Kit seems ignored",
@@ -346,7 +349,7 @@
   "faqs": [
     {
       "question": "Where do I open Design Agent AI?",
-      "answer": "The Design Agent AI tab, route /studio/design-agent."
+      "answer": "The Design Agent tab, route /studio/design-agent."
     },
     {
       "question": "How many templates are there?",
@@ -366,7 +369,7 @@
     },
     {
       "question": "What files can I attach?",
-      "answer": "jpg/png/webp images up to 10 MB, mp4/webm/mov video up to 50 MB, mp3/wav/webm audio up to 10 MB."
+      "answer": "jpg/png/webp images up to 10 MB, mp4/webm/mov video up to 50 MB, mp3/wav/webm audio up to 10 MB. Picking a file that is not in a supported type skips it without a message."
     },
     {
       "question": "What does Approve & Generate do?",
@@ -385,8 +388,8 @@
       "answer": "No extra purchase is needed: base SmartVideo GO access is included for every signed-in account. Sending and uploading check that access, and an upgrade prompt opens only if it is not active."
     },
     {
-      "question": "Generation is blocked, what do I check?",
-      "answer": "Open the API keys settings and check your MuAPI key."
+      "question": "Generation does nothing, what do I check?",
+      "answer": "Check that a MuAPI key is set (the key icon opens the key window) and that you are signed in."
     }
   ],
   "whenToUse": [
@@ -461,13 +464,28 @@
     "src/apps/design-agent/ui.tsx",
     "components/StandaloneShell.js",
     "components/SocialPublishProvider.tsx",
-    "packages/studio/src/uploadContract.js"
+    "components/VideoPageStep.tsx",
+    "src/access/SmartVideoAccessProvider.tsx",
+    "src/access/entitlements.ts",
+    "src/lib/uploadConfig.ts",
+    "packages/studio/src/uploadContract.js",
+    "app/api/design-agent/chat/route.ts",
+    "app/api/design-agent/lib/auth.ts",
+    "src/data/studioGuideLabels.json"
   ],
   "verification": {
-    "status": "verified",
-    "evidence": "DesignAgent.tsx, ui.tsx, StandaloneShell.js, SmartVideoAccessProvider.tsx, uploadContract.js read directly",
-    "verifiedAt": "2026-11-11",
-    "verifiedBy": "Code review 2026-11-11"
+    "status": "code-review",
+    "evidence": "Read DesignAgent.tsx and ui.tsx in full, the shell tab registration, the access provider and entitlement helpers, the upload contract and the design-agent chat and auth routes. Confirmed the 30 templates, labels, 14-reference and upload limits, plan card flow and local storage of projects; corrected the wording on paid access (SmartVideo GO access is true for signed-in accounts), the tab name, the viewer's extra buttons and how image actions replace attachments.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
   },
-  "notConfirmed": []
+  "notConfirmed": [
+    "Credit cost of each step or of a whole plan (the plan card shows figures returned by the MuAPI creative-agent service; this repo has no price table)",
+    "Which tools and models Go-AI chooses for a request; that is decided by the MuAPI creative-agent service",
+    "What the 'Enhance' step does in detail (its component lives in the shared assistant provider, which was not read)",
+    "Typical generation times; the code only polls every 2 seconds for up to 120 checks",
+    "How long uploaded references and generated assets stay available",
+    "Where the MuAPI key is entered and stored (the key window in the shell was not read in detail)",
+    "How the 'Add to Video Page' and 'Post to social' flows behave after the button is clicked"
+  ]
 }

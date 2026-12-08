@@ -34,7 +34,7 @@
     "Portrait Image",
     "Video"
   ],
-  "modelCapabilities": "The Model dropdown lists different models in each mode. Portrait Image mode lists Infinite Talk, Wan 2.2 Speech to Video, LTX 2.3 Lipsync, LTX 2 19B Lipsync, Kling v1 and v2 Avatar (Standard and Pro) and Omnihuman 1 5. Video mode lists Sync Lipsync, LatentSync, Creatify Lipsync, Veed Lipsync, Infinite Talk V2V and Volcengine Video to Video Lip Sync. Each entry shows a short description in the dropdown.",
+  "modelCapabilities": "The Model dropdown lists different models in each mode. Portrait Image mode lists Infinite Talk, Wan 2.2 Speech to Video, LTX 2.3 Lipsync, LTX 2 19B Lipsync, Kling v1 and v2 Avatar (Standard and Pro), Omnihuman 1 5 and OmniHuman 2.0. Video mode lists Sync Lipsync, LatentSync, Creatify Lipsync, Veed Lipsync, Infinite Talk V2V and Volcengine Video to Video Lip Sync. Each entry shows the first 60 characters of its description in the dropdown.",
   "advancedFeatures": [
     "Library",
     "Drag and drop",
@@ -72,16 +72,20 @@
     "packages/studio/src/muapi.js",
     "packages/studio/src/uploadContract.js",
     "packages/studio/src/components/AssetLibraryButton.jsx",
-    "components/StandaloneShell.js"
+    "packages/studio/src/lib/assetStore.js",
+    "components/StandaloneShell.js",
+    "components/SocialPublishProvider.tsx",
+    "app/api/v1/[...slug]/route.ts",
+    "src/data/studioGuideLabels.json"
   ],
   "verification": {
-    "status": "verified",
-    "evidence": "LipSyncStudio.jsx, messages/en/lipSyncStudio.json, models.js (lipsyncModels), muapi.js (processLipSync, uploadFile), uploadContract.js and AssetLibraryButton.jsx read on 2026-11-11.",
-    "verifiedAt": "2026-11-11",
-    "verifiedBy": "Code review 2026-11-11"
+    "status": "code-review",
+    "evidence": "Read LipSyncStudio.jsx, messages/en/lipSyncStudio.json, models.js (lipsyncModels, evaluated to list every model, its prompt support and resolutions), muapi.js (processLipSync, uploadFile), uploadContract.js and AssetLibraryButton.jsx. Confirmed modes, labels, size limits (10MB image, 50MB video, 10MB audio), file types and the 30-result gallery. Corrected the model list (OmniHuman 2.0 was missing) and the claim that all video models ignore the text note (Infinite Talk V2V accepts it).",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
   },
   "shortDescription": "Turn a portrait image or an existing video, plus an audio file, into a lip-synced talking video.",
-  "fullDescription": "Lip Sync Studio (the \"Lip Sync\" tab) has two input modes, \"Portrait Image\" and \"Video\". In Portrait Image mode you upload a still face image and an audio file and a model animates the face to speak that audio; the model list for this mode includes Infinite Talk, Wan 2.2 Speech to Video, LTX lipsync models, Kling avatar models and Omnihuman. In Video mode you upload an existing video and an audio file and a model re-syncs the speaker's mouth to the new audio; the list for this mode includes Sync Lipsync, LatentSync, Creatify, Veed, Infinite Talk V2V and a Volcengine model. You pick a model from a dropdown, optionally pick a resolution (only shown for models that offer one) and optionally type a short note in the text box (only sent to models that accept a prompt). Click \"Sync Lip\" and the finished video appears at the top of the gallery on the same page, where you can play it, open it full screen, download it, post it to social or delete it.",
+  "fullDescription": "Lip Sync Studio (the \"Lip Sync\" tab) has two input modes, \"Portrait Image\" and \"Video\". In Portrait Image mode you upload a still face image and an audio file and a model animates the face to speak that audio; the model list for this mode includes Infinite Talk, Wan 2.2 Speech to Video, LTX lipsync models, Kling avatar models and the Omnihuman models. In Video mode you upload an existing video and an audio file and a model re-syncs the speaker's mouth to the new audio; the list for this mode includes Sync Lipsync, LatentSync, Creatify, Veed, Infinite Talk V2V and a Volcengine model. You pick a model from a dropdown, optionally pick a resolution (only shown for models that offer one) and optionally type a short note in the text box (only sent to models that accept a prompt). Click \"Sync Lip\" and the finished video appears at the top of the gallery on the same page, where you can play it, open it full screen, download it, post it to social or delete it.",
   "whenToUse": [
     "You have a still image and a voice recording and want a talking video",
     "You have footage and want to change what the speaker says",
@@ -110,7 +114,7 @@
     },
     {
       "feature": "Results gallery",
-      "explanation": "Recent results appear as cards above the bottom bar; hover to preview, click for full screen.",
+      "explanation": "Recent results appear as cards above the bottom bar; hover to preview, click for full screen. Delete asks you to confirm.",
       "whyToUse": "Review, download or delete results.",
       "inputRequired": "None",
       "restrictions": "Keeps the 30 most recent results in your browser."
@@ -122,7 +126,7 @@
       "description": "A still image of a face. Used in Portrait Image mode via the upload button, drag and drop, or \"Library\".",
       "required": true,
       "whenToUse": "Portrait Image mode",
-      "restrictions": "Under 10MB. Upload accepts JPG, PNG and WEBP. Switching to Video mode clears it."
+      "restrictions": "Under 10MB. Upload accepts JPG, PNG and WEBP. Switching to Video mode clears it. In this mode clicking the uploaded thumbnail clears it."
     },
     {
       "name": "Source video",
@@ -133,10 +137,10 @@
     },
     {
       "name": "Audio",
-      "description": "The audio the face or video should speak. Uploaded with the microphone button, drag and drop, or \"Library\".",
+      "description": "The audio the face or video should speak. Uploaded with the microphone button (tooltip Upload Audio file), drag and drop, or \"Library\".",
       "required": true,
       "whenToUse": "Both modes",
-      "restrictions": "Under 10MB. Upload accepts MP3, WAV and WEBM audio."
+      "restrictions": "Under 10MB. Upload accepts MP3, WAV and WEBM audio; other types (for example M4A or OGG) are refused. Once uploaded, the button plays or pauses the audio."
     },
     {
       "name": "Model",
@@ -150,14 +154,14 @@
       "description": "Output size chosen from the \"Resolution\" dropdown.",
       "required": false,
       "whenToUse": "Only when the model offers it",
-      "restrictions": "The button is hidden for models without a resolution option. Infinite Talk, Wan 2.2 and Infinite Talk V2V offer 480p and 720p; the two LTX models offer 480p, 720p and 1080p."
+      "restrictions": "The button is hidden for models without a resolution option. Infinite Talk, Wan 2.2 and Infinite Talk V2V offer 480p and 720p (default 480p); the two LTX models offer 480p, 720p and 1080p (default 720p). The button shows the selected value."
     },
     {
       "name": "Text note",
       "description": "Short text typed in the box with placeholder \"Describe speech style...\".",
       "required": false,
       "whenToUse": "Models that accept a prompt",
-      "restrictions": "Sent only to models that accept a prompt; ignored by the others."
+      "restrictions": "Sent only to models that accept a prompt (every Portrait Image model and Infinite Talk V2V); ignored by the others."
     }
   ],
   "modeExplanations": [
@@ -174,7 +178,7 @@
       "useCase": "Dubbing, replacing a voice-over, changing what a speaker says."
     }
   ],
-  "modelExplanations": "Read the short description under each name in the \"Model\" dropdown. Only some models have a resolution choice and only some accept the text note; the buttons and the text box behaviour follow the selected model.",
+  "modelExplanations": "Read the short description under each name in the \"Model\" dropdown (it is cut off after 60 characters). Only some models have a resolution choice and only some accept the text note: every Portrait Image model and Infinite Talk V2V accept it, the other Video models do not. The Omnihuman models and the Volcengine model show no Resolution button. The first model of each mode (Infinite Talk, Sync Lipsync) is selected when you switch mode.",
   "howToSteps": [
     "Open Lip Sync Studio at /studio/lipsync (the \"Lip Sync\" tab in the studio tab bar). The bar at the bottom of the page holds all the controls.",
     "Choose the input mode with the two buttons at the top of the bottom bar: \"Portrait Image\" (a still face plus audio) or \"Video\" (an existing video plus audio). \"Portrait Image\" is selected when you first open the studio.",
@@ -203,7 +207,7 @@
       "feature": "Post to social",
       "explanation": "The Post to social button on a gallery card opens the social posting dialog for that video.",
       "useCase": "Publish a finished video.",
-      "restrictions": "Appears when you hover over a result card."
+      "restrictions": "Appears when you hover over a result card (on small screens use the card's actions menu)."
     }
   ],
   "outputDetails": [
@@ -212,10 +216,12 @@
       "description": "A video of the portrait (or the original video) speaking the uploaded audio, added to the gallery as an MP4 file name such as lipsync-<id>.mp4 when downloaded.",
       "postGenerationActions": [
         "Play on hover",
-        "Open full screen",
+        "Open full screen (the full-screen view has a Video Page button)",
+        "Copy prompt",
         "Download",
         "Post to social",
-        "Delete"
+        "Video page and assistant icons",
+        "Delete (asks for confirmation)"
       ]
     }
   ],
@@ -267,8 +273,8 @@
     "Use a clear, front-facing portrait with the whole face visible in Portrait Image mode.",
     "Use clean audio with little background noise so the mouth movement follows the speech clearly.",
     "Resolution and model are independent: if a model offers 480p, 720p or 1080p, the default is shown on the button, so check it before you generate.",
-    "Your uploads, selected model, resolution, text and recent results are remembered in your browser between visits, so you can leave and come back.",
-    "Use the text box only with models that accept a prompt; it has no effect on the video-to-video models such as Sync Lipsync, LatentSync, Creatify, Veed or Volcengine."
+    "Your uploads, selected model, resolution, text and recent results are remembered in your browser between visits, so you can leave and come back. Uploaded files are stored as links, so an old upload may stop working after some time; upload it again if generation fails.",
+    "Use the text box only with models that accept a prompt; it has no effect on Sync Lipsync, LatentSync, Creatify, Veed or Volcengine in Video mode (Infinite Talk V2V does accept it)."
   ],
   "commonProblems": [
     {
@@ -335,7 +341,7 @@
     },
     {
       "limitation": "Accepted file types",
-      "impact": "The upload accepts JPG, PNG and WEBP images, MP4, WEBM and MOV videos, and MP3, WAV and WEBM audio. Other formats (for example M4A, OGG, FLAC, AVIF or GIF) are rejected with an \"Invalid file type\" message.",
+      "impact": "The upload accepts JPG, PNG and WEBP images, MP4, WEBM and MOV videos, and MP3, WAV and WEBM audio. Other formats (for example M4A, OGG, FLAC, AVIF or GIF) fail with an upload error toast that includes \"Invalid file type\".",
       "workaround": "Convert the file to a supported format first."
     },
     {
@@ -350,7 +356,7 @@
     },
     {
       "limitation": "Audio length",
-      "impact": "No audio length limit is shown in the studio; any limit is set by the selected model.",
+      "impact": "No audio length limit is checked in the studio; any limit is set by the selected model's service.",
       "workaround": "Try a short clip first."
     }
   ],
@@ -395,7 +401,7 @@
     },
     {
       "question": "Does the text box change the result?",
-      "answer": "Only for models that accept a prompt. The video-to-video lip-sync models ignore it."
+      "answer": "Only for models that accept a prompt: every Portrait Image model and Infinite Talk V2V. Sync Lipsync, LatentSync, Creatify, Veed and Volcengine ignore it."
     },
     {
       "question": "Where does my finished video go?",
@@ -407,7 +413,7 @@
     },
     {
       "question": "How do I remove an uploaded file?",
-      "answer": "Click the small x on the corner of the upload button. For image and video, clicking the button itself also clears it; for audio, clicking the button plays or pauses it."
+      "answer": "Click the small x on the corner of the upload button. For image and video, clicking the uploaded thumbnail also clears it; for audio, clicking the button plays or pauses it."
     },
     {
       "question": "Can I drag and drop files?",
@@ -497,5 +503,12 @@
     "Library": "The button that opens your saved uploads and generations.",
     "Resolution": "The output size, shown only for models that offer a choice."
   },
-  "notConfirmed": []
+  "notConfirmed": [
+    "How each lip-sync model behaves, its quality, and its maximum audio or video length (set by the MuAPI services, not in this repo)",
+    "Credit or price cost per generation and typical generation time",
+    "Which plan grants the SmartVideo GO access that the API proxy checks for generation requests",
+    "Whether the Volcengine model's lite or basic mode is used (the studio sends no mode choice) and what the Omnihuman models' own output options do (the studio shows no control for them)",
+    "How long an uploaded link stays valid (the code comment says the upload address expires after about an hour), so remembered uploads may stop working",
+    "Content of the Academy lessons mentioned in academyGuidance"
+  ]
 }

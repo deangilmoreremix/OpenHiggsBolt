@@ -7,11 +7,11 @@
   "keyFeatures": [
     "Model picker with tabs All, Text to Video, Image to Video, Video Tools, provider icons and Search models...",
     "Video-mode menu per model family: From prompt, Animate image, Start & end frames, Use references, Edit video, Extend video, Transfer motion",
-    "Reference uploads for images (10MB each), videos (50MB each) and audio (50MB each) where the model accepts them; drag-and-drop works on the upload buttons and on the whole studio",
+    "Reference uploads for images (10MB each), videos (50MB each) and audio (50MB each) where the model accepts them; drag-and-drop works on the upload buttons and on the whole studio; Library lets you pick saved files",
     "Per-model Settings: Quality, Generation service (Standard, Pro, Fast and so on) and options such as Seed, Generate audio",
     "Seedance video tools (Continue a Seedance 2.0 result, Remove watermark) and Veo video tools (Continue Veo 3.1, Create a 4K copy) inside the Model picker",
-    "Extend button on Seedance 2.0 results in the gallery",
-    "Gallery with hover actions (Download, Delete, copy, publish) and fullscreen preview"
+    "Extend button on Seedance 2.0 results in the gallery (an arrow button, tooltip 'Extend this video using Seedance 2.0 Extend')",
+    "Gallery with hover actions (Download, Delete, copy, publish, assistant), play on hover and fullscreen preview"
   ],
   "howToSteps": [
     "Open Video Studio from the studio tab bar (tab 'Video Studio') or go to /studio/video.",
@@ -21,8 +21,8 @@
     "Type your prompt. The placeholder tells you what to write: for example 'Describe the video you want to create', 'Describe how to edit the video', or 'Describe the motion (optional)'.",
     "Set the options that are shown: Speed (if shown), Settings (Quality, Generation service under Advanced, and model options), Aspect Ratio, Effect, Duration and Resolution. Buttons that do not apply to the model are not shown.",
     "Click Generate. The button shows 'Generating...' and is disabled until the video returns (or while an upload is running).",
-    "Your video appears at the top of the gallery. Hover a tile to play it, click to open the fullscreen player; use the hover buttons to Download or Delete it (Delete asks to confirm).",
-    "To continue a Seedance 2.0 video, hover its tile and click Extend, then describe how to continue and click Generate."
+    "Your video appears at the top of the gallery. Hover a tile to play it (muted), click to open the fullscreen player. On a wider screen, hover buttons let you copy, publish, Download or Delete it (Delete asks to confirm); on a small screen the same actions are in a menu on the tile.",
+    "To continue a Seedance 2.0 video, hover its tile and click the arrow button (tooltip 'Extend this video using Seedance 2.0 Extend'; 'Extend' in the small-screen menu), describe how to continue and click Generate."
   ],
   "gettingStarted": [
     "Open Video Studio (/studio/video).",
@@ -37,13 +37,13 @@
     "Use 'Use references' to guide a video with uploaded images, videos or audio on models that accept them.",
     "If you upload a file the current model cannot use, the studio switches to a version of the same family that can, or tells you '<family> does not support <image/video/audio> references.'",
     "Duration, resolution and aspect ratio choices differ by model; if a choice is greyed out the message 'Unavailable for this version' appears.",
-    "Prompt, model and gallery are remembered in this browser."
+    "Prompt, model, settings, uploaded media links and the gallery are remembered in this browser (the gallery keeps the newest 30 videos)."
   ],
   "bestPractices": [
     "Choose the model and mode first; the other controls depend on them.",
     "Wait for uploads to finish before clicking Generate.",
     "Describe subject, action, setting and camera in one or two sentences.",
-    "Download videos you want to keep; the gallery is stored in your browser."
+    "Download videos you want to keep; the gallery is stored in your browser and holds only the newest 30."
   ],
   "inputDetails": [
     {
@@ -139,21 +139,21 @@
   "advancedFeatureExplanations": [
     {
       "feature": "Video tools in the Model picker",
-      "explanation": "Under 'Seedance video tools': 'Continue a Seedance 2.0 result' and 'Remove watermark'. Under 'Veo video tools': 'Continue Veo 3.1' and 'Create a 4K copy' (needs a completed Veo 3.1 result).",
+      "explanation": "Under 'Seedance video tools': 'Continue a Seedance 2.0 result' and 'Remove watermark'. Under 'Veo video tools' (help text 'Use a completed Veo 3.1 video.'): 'Continue Veo 3.1', which needs a 720p video made first with Veo 3.1 Standard or Fast, and 'Create a 4K copy', which needs a video made first with Veo 3.1 Standard or Fast. When no compatible result exists the message 'Choose a compatible <family> result to continue.' appears.",
       "useCase": "Post-process results",
       "restrictions": "Continue tools need a source video generated earlier"
     },
     {
       "feature": "Extend",
-      "explanation": "Gallery button on Seedance 2.0 results that opens the extend tool for that video.",
+      "explanation": "Gallery button on Seedance 2.0 results (an arrow, tooltip 'Extend this video using Seedance 2.0 Extend') that opens the extend tool for that video.",
       "useCase": "Make a longer clip",
       "restrictions": "Seedance 2.0 results only"
     },
     {
       "feature": "Draw",
-      "explanation": "Shown when the model takes images: opens Draw to Edit to create a reference image.",
+      "explanation": "Shown when the model takes images: opens Draw to Edit, where you sketch or upload an image and generate a picture with Nano Banana Pro or Nano Banana 2. The result is added to the studio as a reference image instead of the gallery.",
       "useCase": "Sketch a first frame",
-      "restrictions": "Result is added as a reference image"
+      "restrictions": "Result is added as a reference image; if the current mode has no free image slot the message 'The selected source does not accept images.' appears"
     }
   ],
   "featureExplanations": [
@@ -203,7 +203,8 @@
     "Upload limits: images 10MB, videos 50MB, audio 50MB",
     "Durations, resolutions, aspect ratios and reference counts depend on the model",
     "No cost estimate is shown in this screen",
-    "Gallery history lives in this browser"
+    "Gallery history lives in this browser and keeps the newest 30 videos",
+    "One video is made per Generate click (there is no batch stepper in this studio)"
   ],
   "limitationDetails": [
     {
@@ -213,13 +214,18 @@
     },
     {
       "limitation": "Upload size limits",
-      "impact": "Larger files are rejected with '<label> exceeds <limit>MB limit.'",
+      "impact": "Larger files are rejected with '<label> exceeds <limit>MB limit.' (images: 'Image exceeds 10MB limit.')",
       "workaround": "Compress or trim the file"
     },
     {
       "limitation": "Model-specific controls",
       "impact": "A control you expect may be missing",
       "workaround": "Switch model or mode"
+    },
+    {
+      "limitation": "Browser-stored gallery (newest 30)",
+      "impact": "Older videos drop out of the gallery and it may not follow you to another browser",
+      "workaround": "Download videos you need"
     }
   ],
   "troubleshootingSteps": [
@@ -332,7 +338,7 @@
     },
     {
       "question": "Where is the seed?",
-      "answer": "For models that support it, a Seed option appears under Settings (use -1 for random)."
+      "answer": "For models that support it, a Seed option appears under Settings (for several families use -1 for random; for Happy Horse leave it blank for random)."
     },
     {
       "question": "Is there a cost estimate?",
@@ -340,7 +346,7 @@
     },
     {
       "question": "How do I extend a video?",
-      "answer": "On a Seedance 2.0 result click Extend, or choose Extend video mode / the Continue tools in the Model picker."
+      "answer": "On a Seedance 2.0 result click the arrow Extend button, or choose Extend video mode (upload a video) or the Continue tools in the Model picker."
     },
     {
       "question": "How do I remove a watermark?",
@@ -348,11 +354,11 @@
     },
     {
       "question": "What is Speed?",
-      "answer": "A Standard / Fast choice shown for some model families."
+      "answer": "A Standard / Fast choice shown for some model families (Veo calls its version 'Generation' with Standard, Fast and Lite)."
     },
     {
       "question": "Where are my videos?",
-      "answer": "In the gallery in this browser; use Download to save."
+      "answer": "In the gallery in this browser (newest 30); use Download to save a .mp4."
     },
     {
       "question": "Do I need an API key?",
@@ -417,10 +423,14 @@
   "sourceFiles": [
     "packages/studio/src/components/VideoStudio.jsx",
     "packages/studio/src/components/VideoModelControls.jsx",
+    "packages/studio/src/components/DrawModal.jsx",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
     "packages/studio/src/messages/en/videoStudio.json",
     "packages/studio/src/videoWorkflows.js",
-    "packages/studio/src/muapi.js",
-    "packages/studio/src/models.js"
+    "packages/studio/src/models.js",
+    "packages/studio/src/xaiModels.js",
+    "src/data/studioGuideLabels.json",
+    "components/StandaloneShell.js"
   ],
   "description": "Create AI video from a prompt, a still image, start and end frames, references or an existing video. Choose a model, then a video mode, duration, aspect ratio and resolution in the prompt bar and click Generate.",
   "howToUse": "Open Video Studio from the studio tab bar (tab 'Video Studio') or go to /studio/video. Click the model button in the prompt bar. In the Model list use the tabs All, Text to Video, Image to Video or Video Tools, the provider icons (or All Providers) and the Search models... box, then click a model. If a video-mode button appears next to the model button, click it (header 'Video mode') and choose what you want to do: From prompt, Animate image, Start & end frames, Use references, Edit video, Extend video or Transfer motion. Each item has a one-line description.",
@@ -460,10 +470,16 @@
     "No video URL returned by API: Try again, or choose another model or settings."
   ],
   "verification": {
-    "status": "verified",
-    "evidence": "VideoStudio.jsx, VideoModelControls.jsx, videoWorkflows.js, messages/en/videoStudio.json read; VideoStudioParity.jsx is not imported anywhere.",
-    "verifiedAt": "2026-11-11",
-    "verifiedBy": "Code review 2026-11-11"
+    "status": "code-review",
+    "evidence": "Read VideoStudio.jsx (upload size limits, generate validation, gallery actions, history cap, Draw and Library buttons), VideoModelControls.jsx and videoStudio.json (all quoted labels and error text). Corrected the gallery size (newest 30), the Extend button description (arrow with tooltip), Veo tool prerequisites, Seed wording and the Draw result behaviour.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
   },
-  "notConfirmed": []
+  "notConfirmed": [
+    "Credit or price per video (no cost estimate in this studio's code)",
+    "Which durations, resolutions, aspect ratios and reference counts each model accepts: they come from model definitions and the MuAPI service at run time, so the guide describes them generally",
+    "Typical generation time and server-side limits (queueing, length caps, content filters) enforced only on MuAPI",
+    "What the Generation service names (Standard, Pro, VIP, Mini, Spicy and so on) cost or change beyond the short descriptions in the UI",
+    "Whether a paid plan or access level is required to use the studio (no entitlement check found in the studio component; the shell may gate access)"
+  ]
 }

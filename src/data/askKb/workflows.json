@@ -4,27 +4,28 @@
   "route": "/studio/workflows",
   "description": "Browse template, personal and community workflows, run a workflow from a simple Playground form, or edit it on a node canvas (Full Workflow).",
   "shortDescription": "Open a workflow from Templates, My Workflows or Community, run it in the Playground, or build and edit it in the Full Workflow canvas.",
-  "fullDescription": "The Workflows page has a list view and a workflow view. The list shows cards under three tabs: Templates, My Workflows and Community, with a Create Workflow button. Clicking a card opens the workflow, where two tabs let you either run it with a form (Playground) or open the node canvas (Full Workflow). In the Playground the form fields come from the workflow's own inputs, and the Run Workflow button shows the outputs as images, videos or text. In the canvas you add nodes, connect them, and use Run All, Publish and Save Workflow.",
+  "fullDescription": "The Workflows page has a list view and a workflow view. The list shows cards under three tabs: Templates, My Workflows and Community, with a Create Workflow button. Clicking a card opens the workflow (the address changes to /workflow/<id>/playground), where two tabs let you either run it with a form (Playground) or open the node canvas (Full Workflow). In the Playground the form fields come from the workflow's own inputs, and the Run Workflow button shows the outputs as images, videos or text. In the canvas you add nodes, connect them, and use Run All, Publish and the workflow name button (Save Workflow). The workflow list, inputs, node schemas and execution all go through your MuAPI key.",
   "keyFeatures": [
     "Three list tabs: Templates, My Workflows, Community",
-    "Create Workflow button that makes an 'Untitled Workflow' and opens the canvas",
+    "Create Workflow button that creates an 'Untitled Workflow' and opens it in the canvas",
     "Rename and Delete for your own workflows from the card menu",
     "Playground tab: form generated from the workflow's inputs, Run Workflow button, results grid",
     "Full Workflow tab: node canvas with node menu, Run All, Publish / Unpublish, Save Workflow",
     "Zen mode that hides the top bar (Enter Zen Mode / Exit Zen)",
-    "Duplicate button when a workflow is not yours to edit"
+    "Duplicate button when a workflow is not yours to edit",
+    "Add to Video Page button on image and video results in Playground"
   ],
   "howToUse": "Open Workflows, pick a tab, click a workflow card (or Create Workflow). In Playground fill the Configuration fields and click Run Workflow; in Full Workflow edit the canvas and click Run All.",
   "howToSteps": [
     "Open the Workflows tab (route /studio/workflows). You see the title 'Workflows' and the tabs Templates, My Workflows and Community.",
     "Click a tab: Templates for ready-made workflows, My Workflows for ones you created, Community for workflows others published. Each workflow is a card with a category and name. If a tab is empty you see 'No workflows found in this section.'",
-    "Click a card to open it. The top bar shows All Workflows (back), the tabs Playground and Full Workflow, and the workflow name. Playground is the first view.",
+    "Click a card to open it. The top bar shows All Workflows (back), the tabs Playground and Full Workflow, and the workflow name. Playground is the first view and the address becomes /workflow/<id>/playground.",
     "In Playground, fill the fields under Configuration. Each field is named by the workflow's own input (text fields are boxes, choices are dropdowns); starting values or examples are filled in for you.",
-    "Click Run Workflow. The button shows 'Generating...' and the right side shows 'Running Pipeline'. When it finishes you see 'Workflow Results' with a COMPLETED badge.",
-    "Look at the result cards: images, videos (with controls) or text. Hover a card to reveal the output id and a link button that opens the file in a new tab.",
-    "To change the workflow itself, click Full Workflow. The canvas opens; use the + button on the left, or right-click the canvas, to add nodes (Input Models, Text (LLMs), Generate Image, Edit Image, Generate Video, Edit Video, Generate Audio, Api Node, Utilities). The search box says 'Search nodes or models'.",
-    "Connect nodes by dragging between their handles and set each node's fields. Click Run All at the top right to save and run the whole workflow (it shows the total cost in dollars when known).",
-    "Click the workflow name at the top to open 'Save Workflow', type a name in 'Enter Workflow Name' and click Save. Use Publish (or Unpublish) to share or withdraw it.",
+    "Click Run Workflow. The button shows 'Generating...' and the right side shows 'Running Pipeline'. While it runs, the studio checks for the result every two seconds. When it finishes you see 'Workflow Results' with a COMPLETED badge; if the run fails you see an 'Execution Error' panel instead.",
+    "Look at the result cards: images, videos (with controls) or text. Image and video cards have an 'Add to Video Page' button at the top left. Hover a card to reveal the output id and a link button that opens the file in a new tab.",
+    "To change the workflow itself, click Full Workflow. The canvas opens; use the + button on the left, or right-click the canvas, to add nodes. The menu groups them as Input Models, Text (LLMs), Utilities, Generate Image, Edit Image, Generate Video, Edit Video, Generate Audio and Api Node, and the search box says 'Search nodes or models'. An empty canvas first offers 'Select a Workflow' presets and a 'Dismiss & Enter Empty Canvas' button.",
+    "Connect nodes by dragging between their handles and set each node's fields. Select a node and press Delete to remove it. Click Run All at the top right to save and run the whole workflow; it shows '($x.xxx)' after the label when the nodes report a total cost above zero.",
+    "Click the workflow name at the top to open 'Save Workflow', type a name in 'Enter Workflow Name' and click Save. Use Publish (or Unpublish) to share or withdraw it; Publish also saves the workflow first.",
     "Click All Workflows to return to the list. To create a new one, click Create Workflow on the list page."
   ],
   "gettingStarted": [
@@ -32,21 +33,21 @@
     "Start on the Templates tab and click a card that looks close to what you need.",
     "In Playground, fill in the Configuration fields.",
     "Click Run Workflow and wait for 'Workflow Results'.",
-    "If you want to change the steps, click Full Workflow. For templates you do not own the canvas is locked and shows Duplicate, which makes your own copy.",
-    "Use Create Workflow when you want to start from a blank 'Untitled Workflow'."
+    "If you want to change the steps, click Full Workflow. For a workflow you do not own the canvas is locked and the top bar shows Duplicate, which makes your own copy and opens it.",
+    "Use Create Workflow when you want to start from a new 'Untitled Workflow'."
   ],
   "tips": [
     "Try a Template in Playground first to see what inputs and outputs look like.",
     "Use Rename (card menu on My Workflows) to give workflows clear names.",
     "Playground text fields for image or video inputs are plain text boxes: paste a link rather than choosing a file.",
-    "If you use the top bar toggle Enter Zen Mode, the bar becomes a small floating pill with Play, Builder and Exit Zen.",
-    "Run All saves the workflow before running it, so you do not need to save first."
+    "Enter Zen Mode (the expand icon next to the workflow name) hides the top bar and shows a small floating pill with a back arrow, Play, Builder and Exit Zen.",
+    "Run All and Publish both save the workflow first, so you do not need to save before running."
   ],
   "bestPractices": [
     "Name each workflow clearly with Rename or Save Workflow before sharing it.",
     "Test in Playground before publishing.",
     "Duplicate a template instead of trying to edit it directly: a workflow you do not own cannot be edited.",
-    "Check the cost shown next to Run All before running big workflows.",
+    "Check the total shown in brackets next to Run All before running big workflows; it is only shown when the nodes report a cost.",
     "Use Community to learn how other people connect nodes."
   ],
   "inputs": [
@@ -70,14 +71,14 @@
       "description": "Generated from the workflow's input schema. Text inputs appear as multi-line boxes, enum inputs as dropdowns, other types as single-line boxes. Placeholder is the input's description or 'Enter <name>...'.",
       "required": false,
       "whenToUse": "Playground tab",
-      "restrictions": "Empty fields are not sent. Field names starting with text, image or video are sent as a prompt, image link or video link respectively."
+      "restrictions": "Empty fields are not sent. Fields whose key starts with text, image or video are sent as a prompt, image link or video link; other keys are sent as typed. Labels use the input's title or its key."
     },
     {
       "name": "Workflow Name",
-      "description": "Used in the Rename Workflow dialog (placeholder 'e.g. Cinematic Video Flow') and in the canvas 'Save Workflow' dialog (placeholder 'Enter Workflow Name').",
+      "description": "Used in the Rename Workflow dialog on the list (placeholder 'e.g. Cinematic Video Flow') and in the canvas 'Save Workflow' dialog (placeholder 'Enter Workflow Name').",
       "required": true,
       "whenToUse": "Renaming or saving",
-      "restrictions": "Rename needs a non-empty name"
+      "restrictions": "The Rename dialog ignores an empty name"
     }
   ],
   "generationModes": [
@@ -100,29 +101,36 @@
   "modelExplanations": "In Full Workflow the + menu groups nodes as Input Models, Text (LLMs), Utilities, Generate Image, Edit Image, Generate Video, Edit Video, Generate Audio and Api Node. Utility nodes include Prompt Concatenator and Video Combiner. Which models appear under each group is loaded from the backend.",
   "advancedFeatures": [
     "Publish / Unpublish a workflow",
-    "Make Template / Undo Template and Category (Settings menu, shown when template options are enabled)",
+    "Make Template / Undo Template and Category (Settings menu, shown only when the server enables it for your account)",
     "Duplicate a workflow you do not own",
-    "Chat widget inside the canvas ('Type a message...')",
-    "Zen mode"
+    "Chat widget inside the canvas (owner only)",
+    "Zen mode",
+    "Presets on an empty canvas (Select a Workflow)"
   ],
   "advancedFeatureExplanations": [
     {
       "feature": "Publish / Unpublish",
-      "explanation": "The Publish button in the canvas toggles whether the workflow is published; a toast says 'Published successfully' or 'Unpublished successfully'. Published workflows appear under Community for others.",
+      "explanation": "The Publish button in the canvas top bar saves the workflow and toggles whether it is published; a toast says 'Published successfully' or 'Unpublished successfully'. Published workflows are what the Community tab lists.",
       "useCase": "Sharing a finished workflow",
-      "restrictions": "Only the owner can use it"
+      "restrictions": "Shown only on workflows you own"
     },
     {
       "feature": "Duplicate",
-      "explanation": "When a workflow is not yours, the canvas is locked and the top bar shows Duplicate instead of Publish and Run All; it creates your own copy.",
+      "explanation": "On a workflow you do not own the canvas is locked (the lock button shows 'This workflow can't be edited.') and the top bar shows Duplicate instead of Publish and Run All. Duplicate creates your own copy and opens it.",
       "useCase": "Customising a template",
       "restrictions": "Not shown on workflows you own"
     },
     {
       "feature": "Zen mode",
-      "explanation": "The expand icon (title 'Enter Zen Mode') hides the top bar and shows a floating control with Play, Builder and Exit Zen.",
+      "explanation": "The expand icon (title 'Enter Zen Mode') hides the top bar and shows a floating control with a back arrow, Play, Builder and Exit Zen.",
       "useCase": "More room for the canvas or results",
       "restrictions": "None"
+    },
+    {
+      "feature": "Settings menu (Make Template, Category)",
+      "explanation": "A Settings button appears in the canvas top bar only when the server flags your account to see it. It offers Make Template (or Undo Template when already a template) and Category, which opens 'Edit Workflow Category' with a Save Category button.",
+      "useCase": "Organising templates",
+      "restrictions": "Not shown to most accounts; what enables it is decided on the server"
     }
   ],
   "featureExplanations": [
@@ -135,14 +143,14 @@
     },
     {
       "feature": "Playground",
-      "explanation": "Run a workflow from a simple form and view the results.",
+      "explanation": "Run a workflow from a simple form and view the results. Results come from the workflow's own outputs.",
       "whyToUse": "Use a workflow without touching the canvas.",
       "inputRequired": "The workflow's inputs",
-      "restrictions": "Run Workflow is disabled while running and for a workflow that has no id (not saved)"
+      "restrictions": "Run Workflow is disabled while running and for a workflow that has no id"
     },
     {
       "feature": "Full Workflow canvas",
-      "explanation": "Add nodes with the + button or right-click, connect them, configure them, then Run All, Publish or Save Workflow.",
+      "explanation": "Add nodes with the + button or right-click, connect them, configure them, then Run All, Publish, or click the name to Save Workflow. Press Delete to remove selected nodes.",
       "whyToUse": "Build or edit pipelines.",
       "inputRequired": "A workflow you own",
       "restrictions": "Locked for workflows you do not own ('This workflow can't be edited.')"
@@ -151,16 +159,18 @@
   "outputs": [
     "Result cards in Workflow Results (image, video or text)",
     "Link to open each output in a new tab",
+    "Add to Video Page button on image and video results",
     "Saved or published workflow"
   ],
   "outputDetails": [
     {
       "outputType": "Workflow Results",
-      "description": "Each output is shown as an image, a video player or text, with its output id and a link button on hover.",
+      "description": "Each output is shown as an image, a video player or text, with its output id and a link button on hover. Image and video outputs also have an 'Add to Video Page' button.",
       "postGenerationActions": [
         "Open an output in a new tab with the link button",
         "Run again with different inputs",
-        "Click Full Workflow to edit the pipeline"
+        "Click Full Workflow to edit the pipeline",
+        "Click Add to Video Page on an image or video result"
       ]
     }
   ],
@@ -169,7 +179,8 @@
     "Image and video inputs in Playground are text boxes, not upload buttons.",
     "You can only edit workflows you own; other workflows show a lock and Duplicate.",
     "Run Workflow is disabled while a run is in progress.",
-    "Delete asks for confirmation with 'Are you sure you want to delete this workflow?' and cannot be undone from the list."
+    "Delete asks for confirmation with 'Are you sure you want to delete this workflow?' and the studio offers no undo.",
+    "Playground stops waiting after about 30 minutes (900 checks, two seconds apart) and shows 'Workflow timed out after polling.'"
   ],
   "limitationDetails": [
     {
@@ -186,14 +197,19 @@
       "limitation": "No upload in Playground",
       "impact": "Image and video inputs are text boxes.",
       "workaround": "Paste a link to the file."
+    },
+    {
+      "limitation": "Long runs in Playground",
+      "impact": "After about 30 minutes without a finished result Playground shows 'Workflow timed out after polling.'",
+      "workaround": "Open Full Workflow to see node progress, or split the workflow into smaller ones."
     }
   ],
   "troubleshooting": [
     "If generation is blocked, open the API keys settings and check your MuAPI key.",
-    "'Failed to load workflows list.' means the list could not be fetched; reopen the tab.",
-    "'Failed to load full builder data. Some features may be disabled.' means the canvas data did not load; go back to All Workflows and open it again.",
-    "An 'Execution Error' panel shows the error text from the run.",
-    "'Save your workflow first to enable execution.' appears when the workflow has no id yet."
+    "'Failed to load workflows list.' is recorded when the list cannot be fetched but the list page itself shows no message; the grid stays empty or shows 'No workflows found in this section.'. Switch tabs or reload.",
+    "'Failed to load full builder data. Some features may be disabled.' is shown in the red panel on the Playground side when node data did not load; go back to All Workflows and open the workflow again.",
+    "A red panel headed 'Execution Error' shows the error text from the run.",
+    "'Save your workflow first to enable execution.' appears under Run Workflow when the workflow has no id yet."
   ],
   "troubleshootingSteps": [
     {
@@ -209,14 +225,14 @@
       "issue": "List stays empty",
       "steps": [
         "Switch to another tab (Templates, My Workflows, Community) and back.",
-        "If you see 'Failed to load workflows list.' reload the page."
+        "If it stays empty, reload the page and check your MuAPI key."
       ]
     },
     {
       "issue": "Canvas will not load",
       "steps": [
         "Wait for 'Loading Builder...'.",
-        "If you see 'Failed to load full builder data. Some features may be disabled.' click All Workflows and open the workflow again."
+        "If Playground shows 'Failed to load full builder data. Some features may be disabled.', click All Workflows and open the workflow again."
       ]
     },
     {
@@ -236,7 +252,7 @@
     {
       "problem": "Run Workflow button is disabled",
       "whyItHappens": "A run is in progress or the workflow has no id.",
-      "howToFix": "Wait for the run to finish, or save the workflow first."
+      "howToFix": "Wait for the run to finish, or save the workflow first (open it from the list so it has an id)."
     },
     {
       "problem": "Output is plain text instead of an image",
@@ -261,7 +277,7 @@
         "Open a template card.",
         "Click Full Workflow.",
         "Click Duplicate.",
-        "Edit the nodes in your copy and click the workflow name to Save Workflow with a new name.",
+        "Edit the nodes in your copy, and click the workflow name to Save Workflow with a new name.",
         "Click Run All."
       ]
     },
@@ -339,15 +355,19 @@
     },
     {
       "question": "How do I share a workflow?",
-      "answer": "Click Publish in the canvas top bar; click Unpublish to withdraw it."
+      "answer": "Click Publish in the canvas top bar; click Unpublish to withdraw it. Published workflows show on the Community tab."
     },
     {
       "question": "What does Run All do?",
-      "answer": "It saves the workflow and then runs every node; the button shows the total cost in dollars when known."
+      "answer": "It saves the workflow and then runs every node. The button shows the total cost in dollars in brackets when the nodes report one above zero."
     },
     {
       "question": "Generation is blocked, what do I check?",
       "answer": "Open the API keys settings and check your MuAPI key."
+    },
+    {
+      "question": "How do I remove a node?",
+      "answer": "Select it on the canvas and press Delete."
     }
   ],
   "whenToUse": [
@@ -418,13 +438,23 @@
     "packages/studio/src/components/WorkflowUI.jsx",
     "packages/workflow-builder/src/components/NodeFlow.jsx",
     "packages/workflow-builder/src/components/NodesNavbar.jsx",
-    "packages/studio/src/muapi.js"
+    "packages/studio/src/muapi.js",
+    "components/StandaloneShell.js",
+    "app/workflow/[id]/[tab]/page.js"
   ],
   "verification": {
-    "status": "verified",
-    "evidence": "WorkflowStudio.jsx, WorkflowUI.jsx, StandaloneShell.js, muapi.js workflow functions and the vendored builder packages/workflow-builder/src/components/NodeFlow.jsx + NodesNavbar.jsx read directly",
-    "verifiedAt": "2026-11-11",
-    "verifiedBy": "Code review 2026-11-11"
+    "status": "code-review",
+    "evidence": "Read WorkflowStudio.jsx, WorkflowUI.jsx, the workflow functions in muapi.js, NodeFlow.jsx (top bar, save/run/publish/duplicate, presets, Save Workflow dialog) and NodesNavbar.jsx menu groups. Corrected the address pattern, the Run All cost text, where load errors show, the Settings menu gating and added Add to Video Page, Delete key and the Playground timeout.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
   },
-  "notConfirmed": []
+  "notConfirmed": [
+    "Which models appear under each node group; the node schemas are loaded from the MuAPI server per workflow",
+    "Credit or dollar cost per node and per run; the total is computed from server-reported node costs",
+    "Which accounts see the Settings menu (Make Template, Category); the server flag is not in this repo",
+    "Limits on number of workflows, nodes or published workflows",
+    "Typical run time of a workflow",
+    "Content of the Templates and Community lists; they come from the server",
+    "Behaviour of the chat widget in the canvas beyond it existing (ChatWidget.jsx not read in full)"
+  ]
 }

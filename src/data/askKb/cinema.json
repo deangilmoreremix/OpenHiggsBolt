@@ -8,10 +8,10 @@
     "\"Camera settings\" panel with four scrolling columns: Camera, Lens, Focal length, Aperture",
     "Six camera bodies and eleven lenses to choose from, focal lengths 8, 14, 24, 35, 50 and 85 mm, apertures f/1.4, f/4 and f/11",
     "Aspect ratios 16:9, 21:9, 9:16, 1:1 and 4:5; resolutions 1K, 2K and 4K",
-    "Optional single reference image (upload, drag and drop, or \"Library\")",
-    "Gallery with full-screen view, copy prompt, copy image, Download, Post to social and Delete"
+    "Optional single reference image (upload with the picture button, drag and drop onto that button, or \"Library\")",
+    "Gallery with full-screen view, copy prompt, copy image, Download, Post to social, an AI assist star and Delete (a menu on the card on small screens)"
   ],
-  "howToUse": "1. Open Cinema Studio at /studio/cinema (the \"Cinema Studio\" tab in the studio tab bar). The controls are in the bar at the bottom of the page. 2. Type your scene in the text box (placeholder \"Describe your cinema scene...\"). The \"Shoot\" button stays disabled until the box has text. 3. Optional: add a reference image. Click the round picture button at the left of the text box to choose a file, drag an image onto it, or click \"Library\" to reuse a saved image. Click the picture again (an x appears on hover) to remove it. 4. Click the aspect ratio button (it shows 16:9 at first) and choose from the \"Aspect Ratio\" list: 16:9, 21:9, 9:16, 1:1 or 4:5. 5. Click the resolution button (it shows 2K at first) and choose from the \"Resolution\" list: 1K, 2K or 4K. 6. Click the camera summary button at the right of the controls (it reads like \"Modular 8K Digital · Creative Tilt Lens, 35mm, f/1.4\"). The \"Camera settings\" panel opens. 7. In the panel, scroll or drag each of the four columns, \"Camera\", \"Lens\", \"Focal length\" and \"Aperture\", until the option you want sits in the highlighted middle row; clicking an option also scrolls it into place. Close the panel with the Close button at the top right, with the Escape key, or by clicking outside it. 8. Click \"Shoot\". The button shows \"Generating...\" while the image is made. 9. The new image appears at the top of the gallery. Click it to open it full screen. Hover over a card to show the action icons: copy prompt, copy image, \"Download\", Post to social, an AI assist star and \"Delete\".",
+  "howToUse": "1. Open Cinema Studio at /studio/cinema (the \"Cinema Studio\" tab in the studio tab bar). The controls are in the bar at the bottom of the page. 2. Type your scene in the text box (placeholder \"Describe your cinema scene...\"). The \"Shoot\" button stays disabled until the box has text. 3. Optional: add a reference image. Click the round picture button at the left of the text box to choose a file, drag an image onto that button, or click \"Library\" to reuse a saved image. Click the picture again to remove it. 4. Click the aspect ratio button (it shows 16:9 at first) and choose from the \"Aspect Ratio\" list: 16:9, 21:9, 9:16, 1:1 or 4:5. 5. Click the resolution button (it shows 2K at first) and choose from the \"Resolution\" list: 1K, 2K or 4K. 6. Click the camera summary button at the right of the controls (it reads like \"Modular 8K Digital · Creative Tilt Lens, 35mm, f/1.4\"). The \"Camera settings\" panel opens. 7. In the panel, scroll or drag each of the four columns, \"Camera\", \"Lens\", \"Focal length\" and \"Aperture\", until the option you want sits in the highlighted middle row; clicking an option also scrolls it into place. Close the panel with the Close button at the top right, with the Escape key, or by clicking outside it. 8. Click \"Shoot\". The button shows \"Generating...\" while the image is made. 9. The new image appears at the top of the gallery. Click it to open it full screen. Hover over a card to show the action icons: copy prompt, copy image, \"Download\", Post to social, an AI assist star and \"Delete\".",
   "inputs": [
     "Scene description",
     "Reference image",
@@ -38,12 +38,13 @@
     "Text to image",
     "Reference image"
   ],
-  "modelCapabilities": "Cinema Studio has no model picker. It uses one image model for text-only shots and the matching edit model when a reference image is attached.",
+  "modelCapabilities": "Cinema Studio has no model picker. It uses one image model (nano-banana-pro) for text-only shots and its edit version (nano-banana-pro-edit) when a reference image is attached.",
   "advancedFeatures": [
     "Camera settings panel",
     "Library",
     "Storyboard hand-off",
-    "Copy image"
+    "Copy image",
+    "Skills recipes and landing-page templates fill the prompt, aspect ratio and resolution"
   ],
   "outputs": [
     "Cinematic still image"
@@ -72,18 +73,19 @@
   ],
   "sourceFiles": [
     "packages/studio/src/components/CinemaStudio.jsx",
-    "packages/studio/src/messages/en/cinemaStudio.json",
     "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/messages/en/cinemaStudio.json",
     "packages/studio/src/muapi.js",
     "packages/studio/src/uploadContract.js",
     "packages/studio/src/storyboardHandoff.js",
+    "src/data/studioGuideLabels.json",
     "components/StandaloneShell.js"
   ],
   "verification": {
-    "status": "verified",
-    "evidence": "CinemaStudio.jsx, messages/en/cinemaStudio.json, AssetLibraryButton.jsx, muapi.js (generateImage, uploadFile) and uploadContract.js read on 2026-11-11.",
-    "verifiedAt": "2026-11-11",
-    "verifiedBy": "Code review 2026-11-11"
+    "status": "code-review",
+    "evidence": "Read CinemaStudio.jsx (camera, lens, focal and aperture lists and defaults, prompt building, model choice, upload and drag-drop handlers, history cap, persistence, hand-off, overlay close behaviour), cinemaStudio.json, uploadContract.js and the uploadFile check in muapi.js. Existing counts, defaults and labels matched; corrected the drag-and-drop claim (only the picture button takes drops), the model names, and added recipes/templates and the error path.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
   },
   "shortDescription": "Describe a scene, choose a camera, lens, focal length and aperture, and shoot a cinematic still image.",
   "fullDescription": "Cinema Studio produces still images, not video. You type a scene description, optionally add one reference image, pick an aspect ratio and a resolution (1K, 2K or 4K), and open the camera summary button to choose a camera body, a lens, a focal length and an aperture in the \"Camera settings\" panel. When you click \"Shoot\", the studio adds your camera choices and some fixed quality wording to your text and generates the image. With a reference image attached it edits or builds on that image; without one it generates from text alone. Results are added to a gallery on the same page, where you can open them full screen, copy the prompt or the image, download, post to social or delete them.",
@@ -111,7 +113,7 @@
       "explanation": "Attach one image to build on.",
       "whyToUse": "Keep a subject or composition from an existing picture.",
       "inputRequired": "One image",
-      "restrictions": "Upload failures are silent."
+      "restrictions": "One image, JPG, PNG or WEBP up to 10MB; upload failures are silent."
     },
     {
       "feature": "Gallery",
@@ -127,7 +129,7 @@
       "description": "Text typed in the box with placeholder \"Describe your cinema scene...\".",
       "required": true,
       "whenToUse": "Always",
-      "restrictions": "The \"Shoot\" button is disabled while the box is empty."
+      "restrictions": "The \"Shoot\" button is disabled while the box is empty or while a shot is being generated."
     },
     {
       "name": "Reference image",
@@ -148,7 +150,7 @@
       "description": "Chosen from the \"Resolution\" list.",
       "required": false,
       "whenToUse": "Any shot",
-      "restrictions": "1K, 2K or 4K. Default 2K."
+      "restrictions": "1K, 2K or 4K. Default 2K. Sent to the model in lower case (1k, 2k, 4k)."
     },
     {
       "name": "Camera",
@@ -193,11 +195,11 @@
       "useCase": "Rework or restyle an existing image."
     }
   ],
-  "modelExplanations": "There is no model dropdown in Cinema Studio; the studio chooses the text-to-image model or the edit model automatically depending on whether a reference image is attached. Use Image Studio if you want to choose among many image models.",
+  "modelExplanations": "There is no model dropdown in Cinema Studio; the studio sends your shot to the nano-banana-pro model, or to nano-banana-pro-edit when a reference image is attached. Use Image Studio if you want to choose among many image models.",
   "howToSteps": [
     "Open Cinema Studio at /studio/cinema (the \"Cinema Studio\" tab in the studio tab bar). The controls are in the bar at the bottom of the page.",
     "Type your scene in the text box (placeholder \"Describe your cinema scene...\"). The \"Shoot\" button stays disabled until the box has text.",
-    "Optional: add a reference image. Click the round picture button at the left of the text box to choose a file, drag an image onto it, or click \"Library\" to reuse a saved image. Click the picture again (an x appears on hover) to remove it.",
+    "Optional: add a reference image. Click the round picture button at the left of the text box to choose a file, drag an image onto that button, or click \"Library\" to reuse a saved image. While it uploads the button shows a percentage. Click the picture again to remove it.",
     "Click the aspect ratio button (it shows 16:9 at first) and choose from the \"Aspect Ratio\" list: 16:9, 21:9, 9:16, 1:1 or 4:5.",
     "Click the resolution button (it shows 2K at first) and choose from the \"Resolution\" list: 1K, 2K or 4K.",
     "Click the camera summary button at the right of the controls (it reads like \"Modular 8K Digital · Creative Tilt Lens, 35mm, f/1.4\"). The \"Camera settings\" panel opens.",
@@ -229,6 +231,12 @@
       "explanation": "The copy-image icon on a gallery card copies the picture to the clipboard.",
       "useCase": "Paste a result into another app.",
       "restrictions": "Needs HTTPS or localhost; otherwise an error message is shown."
+    },
+    {
+      "feature": "Recipes and templates",
+      "explanation": "A Skills recipe chosen in the Skills hub, or a template opened from the landing page, can fill in the scene text, the aspect ratio and the resolution when the studio opens. A banner shows when a template is applied.",
+      "useCase": "Start from a ready-made scene",
+      "restrictions": "Only the text, aspect ratio and resolution are filled in; camera settings are not changed"
     }
   ],
   "outputDetails": [
@@ -307,9 +315,9 @@
       "howToFix": "Click the camera summary button on the bottom bar (it shows the camera, lens, focal length and aperture)."
     },
     {
-      "problem": "Nothing happens when I drop a video",
-      "whyItHappens": "Only image files are used as a reference.",
-      "howToFix": "Use a still image."
+      "problem": "Nothing happens when I drop a file onto the studio",
+      "whyItHappens": "Only the round picture button takes dropped files; the rest of the page does not",
+      "howToFix": "Drop the image onto the picture button (it highlights), or click it to choose a file. Use a JPG, PNG or WEBP image, not a video"
     }
   ],
   "troubleshootingSteps": [
@@ -330,6 +338,7 @@
     {
       "issue": "Generation fails",
       "steps": [
+        "Read the error message the studio shows (the first 120 characters of the error are passed on to the app's notification area).",
         "Click \"Shoot\" again.",
         "Try removing the reference image or lowering the resolution.",
         "If generation is blocked, open the API keys settings and check your MuAPI key."
@@ -522,5 +531,12 @@
     "Focal length": "The lens length in millimetres; smaller is wider.",
     "Reference image": "An optional picture the shot builds on."
   },
-  "notConfirmed": []
+  "notConfirmed": [
+    "Credit or price per shot at each resolution (no cost hint in this studio's code)",
+    "Real output pixel sizes behind 1K, 2K and 4K and which aspect ratios nano-banana-pro accepts: enforced by the MuAPI service, not in this repo",
+    "How much the camera, lens and aperture wording changes the picture: it is added to the prompt as text, and the result depends on the model",
+    "Where the generation error text appears (it is passed to the host app's notification handler, which is not part of the studio component)",
+    "Typical generation time and server-side content filters",
+    "Whether a paid plan or access level is required to use the studio (no entitlement check found in the studio component; the shell may gate access)"
+  ]
 }

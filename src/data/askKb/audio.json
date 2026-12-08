@@ -7,11 +7,11 @@
   "fullDescription": "Audio Studio has one settings panel on the left and a player area on the right. The panel is built from the model you choose: the Audio Model dropdown lists many music, speech, voice-cloning and sound models, and the fields below it (prompt, style, toggles, sliders, dropdowns, audio upload boxes) change to match the selected model. An Estimated cost line sits above the Generate Track button. When a track is ready it appears in a player with Play/Pause, a seek bar, volume and a Save button, and the last results are kept in a Generation History strip at the bottom of the page.",
   "keyFeatures": [
     "Audio Model dropdown with a short description for every model; the form below it changes with the model",
-    "Suno models for songs (Create Music, Remix Music, Extend Music, Add Vocals, Add Instrumental, Generate Mashup, Generate Sounds, Convert to WAV) and Suno Voice Cloning",
-    "Speech and voice models: Minimax Speech HD / Turbo, Minimax Voice Clone, ElevenLabs TTS Turbo 2.5, Eleven v4, ElevenLabs Text to Dialogue V3, Gemini TTS, Fish Audio S2.1 Pro",
+    "Suno models for songs (Create Music, Remix Music, Extend Music, Add Vocals, Add Instrumental, Generate Sounds, Convert to WAV and a mashup model that the list shows as 'Suno Geneate Mashup') and Suno Voice Cloning",
+    "Speech and voice models: Minimax Speech HD / Turbo, Minimax Voice Clone, ElevenLabs TTS Turbo 2.5, Eleven v4, ElevenLabs Text to Dialogue V3, Gemini 3.1 Flash TTS, Gemini 2.5 Pro TTS, 3.8 Flash, 3.8 Flash Lite, v4 Turbo Text to Speech, Fish Audio S2.1 Pro",
     "Music and sound models: MiniMax Music 3.0, Lyria 3 / Lyria 3 Pro / Lyria 2, MM Audio V2",
     "Audio upload boxes for models that take a source track or voice sample",
-    "Estimated cost line that updates as you change settings",
+    "Estimated cost line (a dollar amount) that updates a moment after you change settings",
     "Built-in player: Play/Pause, seek bar, Mute/Unmute and Save (download)",
     "Generation History of recent results, kept in the browser"
   ],
@@ -19,10 +19,10 @@
   "howToSteps": [
     "Open the Audio Studio tab (route /studio/audio). The settings panel is on the left and the player area on the right.",
     "Under Audio Model, click the dropdown (it shows Suno Create Music at first) and pick the model you want. Each entry shows a one-line description; the chosen model's description also appears under Description.",
-    "Fill in the fields shown for that model. Fields marked as required by the model must be completed or you get the message 'Please complete the required field: <field name>'. For Suno Create Music only Style is required; for Minimax Speech HD / Turbo the Prompt and Voice ID are required; for MiniMax Music 3.0 both Prompt and Lyrics are required.",
+    "Fill in the fields shown for that model. Fields marked as required by the model must be completed or you get the message 'Please complete the required field: <field name>'. For Suno Create Music only Style is required; for Minimax Speech HD / Turbo the Prompt and Voice ID are required (Voice ID starts on a preset voice); for MiniMax Music 3.0 both Prompt and Lyrics are required; for Suno Remix Music the Audio URL upload and Style are required.",
     "If the model has an upload box (for example Audio URL, Instrumental Audio, Vocal Audio, Voice Sample URL, Mashup Tracks), click the box labelled 'Upload audio track' or drag an audio file onto it. When the upload finishes the box shows the file name and 'Ready to generate'. Click Clear to remove the file.",
     "Optional: use the toggles, sliders and dropdowns (for example Custom Mode, Instrumental, Vocal Gender, Style Weight, Speed, Emotion) to fine-tune the result. For Suno models, turn Instrumental off if you want your Prompt sung as lyrics.",
-    "Look at Estimated cost above the button to see the price estimate (it shows 'calculating…' while it updates, or a dash if no estimate is available).",
+    "Look at Estimated cost above the button to see the price estimate in dollars (it shows 'calculating…' while it updates, or a dash if no estimate is available).",
     "Click Generate Track. The button changes to 'Generating Audio...' and the right side shows 'Generating Soundtrack'. Wait until the player appears.",
     "Under 'Now Playing', press the round Play button to listen, click the bar to jump to a point, use the speaker button (Mute/Unmute) and the volume slider that appears when you hover it.",
     "Click Save to download the audio (mp3 file named after the track title, or generated_audio.mp3).",
@@ -40,7 +40,7 @@
     "Suno's Prompt field is described as the exact lyrics that will be sung; describe the sound in Style and put lyrics only in Prompt.",
     "Suno Create Music starts with Instrumental switched on; switch it off when you want sung lyrics.",
     "Use Negative Tags (for example 'Heavy Metal, Upbeat Drums') to steer Suno away from styles you do not want.",
-    "Watch Estimated cost before clicking Generate Track, especially after changing sliders or toggles.",
+    "Watch Estimated cost before clicking Generate Track, especially after changing sliders or toggles; the figure is an estimate returned by the service.",
     "Click a Generation History card to replay earlier results without regenerating.",
     "For Suno Remix Music and Suno Extend Music the model description says the uploaded audio should not exceed 2 minutes."
   ],
@@ -95,14 +95,14 @@
       "name": "Prompt",
       "description": "Main text box. Its label and hint come from the model (for example 'Prompt (Lyrics)' for Suno Add Vocals). For Suno music models it is described as the lyrics that will be sung; for speech models it is the text to speak; for MM Audio V2 and Lyria it describes the sound or clip.",
       "required": false,
-      "whenToUse": "Required by most models except Suno Create Music, Remix Music, Mashup, Voice Cloning and Convert to WAV",
+      "whenToUse": "Required by Suno Extend Music, Add Vocals and Generate Sounds, by the speech models (Minimax Speech, ElevenLabs TTS Turbo 2.5, Eleven v4, v4 Turbo, Fish Audio), by MM Audio V2, Lyria and MiniMax Music 3.0. Optional for Suno Create Music, Remix Music, Mashup, Minimax Voice Clone (preview text) and the Suno Add Instrumental model, which does not have one. ElevenLabs Text to Dialogue V3 and the Gemini TTS models use Dialogue Script, Speakers and Dialogue Turns instead.",
       "restrictions": "Some models list character limits in their hints (for example Suno Remix/Extend: maximum 3000 characters; Minimax Voice Clone preview text: 2000 characters; Lyria 3: up to 2,000 characters)"
     },
     {
       "name": "Style",
       "description": "Music style text such as Jazz, Classical, Electronic, Pop, Rock, Hip-hop. Placeholder: 'Jazz, Classical, Electronic, Pop, Rock, Hip-hop, etc.'",
       "required": true,
-      "whenToUse": "Suno Create Music, Remix Music, Extend Music, Add Vocals",
+      "whenToUse": "Required for Suno Create Music, Remix Music, Extend Music and Add Vocals; also offered (optional) on Suno Generate Mashup",
       "restrictions": "Required for those models; the studio asks you to complete it before generating"
     },
     {
@@ -124,7 +124,7 @@
       "description": "Track title. Placeholder example: 'Peaceful Piano Meditation'. Also used as the name of the downloaded file and the history card.",
       "required": false,
       "whenToUse": "Suno music models",
-      "restrictions": "Required for Suno Add Vocals and Suno Add Instrumental"
+      "restrictions": "Required for Suno Add Vocals and Suno Add Instrumental (which starts on 'Instrumental Song'); Suno Generate Mashup starts on 'New Mashup'"
     },
     {
       "name": "Negative Tags",
@@ -152,25 +152,25 @@
       "description": "Sliders from 0 to 1 in steps of 0.05 (default 0.65). Hints: how strongly the style is followed, how experimental the result is, and the balance of audio features.",
       "required": false,
       "whenToUse": "Fine-tuning Suno results",
-      "restrictions": "Suno only"
+      "restrictions": "Suno models (Create, Remix, Extend, Add Vocals, Add Instrumental, Mashup)"
     },
     {
       "name": "Audio upload boxes",
       "description": "Box with the text 'Upload audio track' and the hint 'MP3, WAV, M4A up to 20MB'. Click or drag a file in. Mashup Tracks shows two boxes (Track #1, Track #2).",
       "required": false,
       "whenToUse": "Models that need a source track: Suno Remix / Extend / Add Vocals / Add Instrumental / Generate Mashup / Voice Cloning and Minimax Voice Clone",
-      "restrictions": "Code enforces 10 MB for audio files and only audio/mpeg (mp3), audio/wav and audio/webm; see limitations"
+      "restrictions": "The box hint says up to 20MB, but the code checks the shared upload limit: 10 MB for audio and only audio/mpeg (mp3), audio/wav and audio/webm; Required for Suno Remix, Extend, Add Vocals, Add Instrumental, Voice Cloning and Minimax Voice Clone; Mashup Tracks shows two boxes (Track #1, Track #2)"
     },
     {
       "name": "Voice ID / Voice",
-      "description": "Dropdown of preset voices for Minimax Speech, ElevenLabs TTS Turbo 2.5 (named voices such as 'James — Husky, Engaging and Bold'), Eleven v4 and Fish Audio S2.1 Pro.",
-      "required": true,
-      "whenToUse": "Speech models",
+      "description": "Dropdown of preset voices for Minimax Speech (starts on Friendly_Person), ElevenLabs TTS Turbo 2.5 (named voices such as 'James — Husky, Engaging and Bold'), Eleven v4 and Fish Audio S2.1 Pro (a short list of voices).",
+      "required": false,
+      "whenToUse": "Speech models. Required (and must be filled) for Minimax Speech HD / Turbo; the other speech models start with a voice already selected",
       "restrictions": "Available voices depend on the model"
     },
     {
       "name": "Speed, Volume, Pitch, Emotion",
-      "description": "Minimax Speech sliders: Speed 0.5 to 2, Volume 0.1 to 10, Pitch -12 to 12; Emotion dropdown: happy, sad, angry, fearful, disgusted, surprised, neutral.",
+      "description": "Minimax Speech sliders: Speed 0.5 to 2, Volume 0.1 to 10, Pitch -12 to 12; Emotion dropdown: happy (the starting value), sad, angry, fearful, disgusted, surprised, neutral. Minimax Speech also has Sample Rate, Bitrate, Channel, Format and Language Boost.",
       "required": false,
       "whenToUse": "Shaping spoken delivery",
       "restrictions": "Minimax Speech HD / Turbo"
@@ -181,6 +181,20 @@
       "required": false,
       "whenToUse": "Setting the length of an MM Audio V2 clip",
       "restrictions": "MM Audio V2 only"
+    },
+    {
+      "name": "Lyrics",
+      "description": "Text field for MiniMax Music 3.0 (together with Instrumental Only, Bitrate and Sample Rate).",
+      "required": false,
+      "whenToUse": "MiniMax Music 3.0, where both Prompt and Lyrics are required",
+      "restrictions": "Shown as a single-line text box"
+    },
+    {
+      "name": "Suno Voice Cloning fields",
+      "description": "Voice Sample URL (upload), Voice Name, Description, Style Tags, Language, Vocal Start (seconds) and Vocal End (seconds).",
+      "required": false,
+      "whenToUse": "Suno Voice Cloning",
+      "restrictions": "Only the Voice Sample URL upload is required; Vocal Start starts at 0 and Vocal End at 10 (each 0 to 60)"
     }
   ],
   "generationModes": [
@@ -218,7 +232,7 @@
     }
   ],
   "modelCapabilities": "The Audio Model dropdown lists the models defined in audioModels (packages/studio/src/models.js). Each model declares its own required fields and settings, and the form is generated from that definition. Suno models default to model version V5; the version dropdown is not shown in the form.",
-  "modelExplanations": "Suno models make full songs and handle remix, extend, add vocals, add instrumental, mashups, sounds, WAV conversion and voice cloning. Minimax Speech HD / Turbo and ElevenLabs / Eleven v4 / Fish Audio models turn text into speech with a chosen voice. Minimax Voice Clone and Suno Voice Cloning create voices from samples. MiniMax Music 3.0 and Lyria models make music from a prompt (MiniMax Music 3.0 also needs lyrics). MM Audio V2 makes audio from a prompt with a Duration. Read the Description shown under Audio Model for the model you pick.",
+  "modelExplanations": "Suno models make full songs and handle remix, extend, add vocals, add instrumental, mashups, sounds, WAV conversion and voice cloning. Minimax Speech HD / Turbo and ElevenLabs, Eleven v4, Gemini TTS and Fish Audio models turn text into speech with a chosen voice. Minimax Voice Clone and Suno Voice Cloning create voices from samples. MiniMax Music 3.0 and Lyria models make music from a prompt (MiniMax Music 3.0 also needs lyrics). MM Audio V2 makes audio from a prompt with a Duration (1 to 30, starting at 8). Read the Description shown under Audio Model for the model you pick.",
   "advancedFeatures": [
     "Custom Mode toggle on Suno music models",
     "Persona ID and Persona Model for Suno personas and cloned voices",
@@ -243,9 +257,9 @@
     },
     {
       "feature": "Estimated cost",
-      "explanation": "A line labelled 'Estimated cost' above Generate Track; it recalculates shortly after settings change.",
+      "explanation": "A line labelled 'Estimated cost' above Generate Track; it recalculates about half a second after settings change and shows the estimate as a dollar amount.",
       "useCase": "Checking price before generating",
-      "restrictions": "Shows a dash when no estimate is available"
+      "restrictions": "Shows a dash when no estimate is available (for example without a key)"
     }
   ],
   "featureExplanations": [
@@ -254,7 +268,7 @@
       "explanation": "The fields under Audio Model are created from the selected model's definition: text boxes, toggles, sliders, dropdowns and audio upload boxes.",
       "whyToUse": "You only see settings that apply to the model you chose.",
       "inputRequired": "Audio Model",
-      "restrictions": "Fields named 'model' are not shown, so Suno version stays at its default (V5)"
+      "restrictions": "Fields named 'model' are not shown, so Suno version stays at its default (V5); only a field called prompt gets the large text area, other text fields are single-line boxes"
     },
     {
       "feature": "Built-in audio player",
@@ -323,7 +337,7 @@
     },
     {
       "limitation": "List-style inputs",
-      "impact": "Dialogue Script, Speakers and Dialogue Turns appear as simple text boxes, so the expected structure is not guided.",
+      "impact": "Dialogue Script, Speakers and Dialogue Turns appear as simple single-line text boxes, so the expected structure is not guided.",
       "workaround": "Use the single-prompt speech models (Minimax Speech, ElevenLabs TTS Turbo 2.5, Eleven v4, Fish Audio S2.1 Pro) if you only need plain narration."
     }
   ],
@@ -339,7 +353,7 @@
       "issue": "Generation is blocked or fails immediately",
       "steps": [
         "If generation is blocked, open the API keys settings and check your MuAPI key.",
-        "Read the red toast in the top-right corner for the error text.",
+        "Read the error message shown (a toast in the corner or a notification, depending on how the studio is hosted).",
         "Click Generate Track again."
       ]
     },
@@ -477,7 +491,7 @@
     },
     {
       "question": "Which model should I start with?",
-      "answer": "The Audio Model dropdown starts on Suno Create Music, which only requires Style. For spoken audio choose a speech model such as Minimax Speech HD."
+      "answer": "The Audio Model dropdown starts on Suno Create Music, which only requires Style. For spoken audio choose a speech model such as Minimax Speech HD, or ElevenLabs TTS Turbo 2.5 and Eleven v4 which only require a Prompt."
     },
     {
       "question": "How do I get lyrics sung?",
@@ -501,7 +515,7 @@
     },
     {
       "question": "Does it show what a generation will cost?",
-      "answer": "Yes, an Estimated cost line above Generate Track, shown as 'calculating…' while updating or a dash if unavailable."
+      "answer": "Yes, an Estimated cost line above Generate Track shows a dollar estimate, 'calculating…' while updating, or a dash if unavailable. It is an estimate only."
     },
     {
       "question": "What does New Generation do?",
@@ -572,17 +586,26 @@
   },
   "sourceFiles": [
     "packages/studio/src/components/AudioStudio.jsx",
+    "packages/studio/src/components/CostEstimator.jsx",
     "packages/studio/src/messages/en/audioStudio.json",
     "packages/studio/src/models.js",
     "packages/studio/src/muapi.js",
     "packages/studio/src/uploadContract.js",
-    "packages/studio/src/components/CostEstimator.jsx"
+    "src/data/studioGuideLabels.json",
+    "components/StandaloneShell.js"
   ],
   "verification": {
-    "status": "verified",
-    "evidence": "AudioStudio.jsx, messages/en/audioStudio.json, audioModels in models.js, generateAudio/uploadFile in muapi.js and uploadContract.js read directly",
-    "verifiedAt": "2026-11-11",
-    "verifiedBy": "Code review 2026-11-11"
+    "status": "code-review",
+    "evidence": "Read AudioStudio.jsx (required-field check, upload handler, history cap, save, field rendering), CostEstimator.jsx, audioStudio.json, uploadContract.js and the audioModels definitions in models.js (listed every model with its required fields, defaults and slider ranges). Corrected model names (Gemini 3.1 Flash TTS, Gemini 2.5 Pro TTS, 3.8 Flash, 3.8 Flash Lite, v4 Turbo, 'Suno Geneate Mashup'), which fields are required per model, the Voice ID requirement, and the cost and error wording.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
   },
-  "notConfirmed": []
+  "notConfirmed": [
+    "What a generation really costs: the Estimated cost figure comes from a service call (estimateModelCost) whose rules are not in this repo",
+    "Behaviour of Suno, Minimax, ElevenLabs, Gemini, Fish and Lyria models themselves (quality, output length, voice lists beyond the dropdown, the 'V5 or V5_5' persona rule) beyond the model descriptions in models.js",
+    "Whether m4a or larger files are accepted by the upload service: only the local 10 MB and mp3/wav/webm check was read",
+    "Typical generation time; the code only waits up to about 30 minutes",
+    "Where error messages appear in a given deployment (toast or shell notification)",
+    "Whether a paid plan or access level is required to use the studio (no entitlement check found in the studio component; the shell may gate access)"
+  ]
 }
