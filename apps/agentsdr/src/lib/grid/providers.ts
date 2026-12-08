@@ -150,3 +150,17 @@ export async function getIntegrationCredentials(id: string): Promise<Record<stri
 export async function getIntegrationCredential(id: string): Promise<string | null> {
   return (await getIntegrationCredentials(id))?.apiKey ?? null;
 }
+
+export async function deleteIntegrationConnection(id: string): Promise<boolean> {
+  const deleted = await db
+    .delete(gridProviders)
+    .where(
+      and(
+        inOrg(gridProviders),
+        eq(gridProviders.id, id),
+        sql`${gridProviders.config} ? 'integrationKey'`,
+      ),
+    )
+    .returning({ id: gridProviders.id });
+  return deleted.length > 0;
+}

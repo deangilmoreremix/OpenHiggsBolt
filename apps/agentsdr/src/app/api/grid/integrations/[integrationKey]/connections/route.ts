@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { getIntegration } from "@/lib/integrations/catalog";
 import {
   createIntegrationConnection,
+  deleteIntegrationConnection,
   listIntegrationConnections,
 } from "@/lib/grid/providers";
 import { authContextErrorResponse, requirePermission, withOrgContext } from "@/lib/auth/context";
+import { isUuid } from "@/lib/grid/validate";
 
 export async function GET(
   _request: NextRequest,
@@ -57,6 +59,40 @@ export async function POST(
           { status: 400 },
         );
       }
+    });
+  } catch (error) {
+    const response = authContextErrorResponse(error);
+    if (response) return response;
+    throw error;
+  }
+}
+
+// DELETE /api/grid/integrations/[integrationKey]/connections/[id]
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ integrationKey: string }> },
+) {
+  try {
+    return await withOrgContext(request, async (ctx) => {
+      requirePermission(ctx, { integrations: ["manage"] });
+      const { integrationKey } = await params;
+      if (!getIntegration(integrationKey)) {
+        return NextResponse.json({ error: "integration not found" }, { status: 404 });
+      }
+      // Connection id is passed as a query param or body field
+      let body: { connectionId?: string };
+      try {
+        body = await request.json().catch(() => ({}));
+      } catch {
+        body = {};
+      }
+      const { connectionId } = body;
+      if (!connectionId || !isUuid(connectionId)) {
+        return NextResponse.json({ error: "connection id is required" }, { status: 400 });
+      }
+      const ok = await deleteIntegrationConnection(connectionId);
+      if (!ok) return NextResponse.json({ error: "not found" }, { status: 404 });
+      return NextResponse.json({ ok: true });
     });
   } catch (error) {
     const response = authContextErrorResponse(error);

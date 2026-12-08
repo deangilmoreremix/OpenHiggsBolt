@@ -42,6 +42,6 @@ People listed in `SMARTAGENTSDR_OPERATOR_EMAILS` become its owners when they sig
 (`SMARTAGENTSDR_SSO_SECRET` in each host). `SMARTAGENTSDR_OPERATOR_EMAILS`: comma-separated operator emails.
 
 ## Known limits
-- Team invitations are not offered: each customer has one private workspace.
+- Team invitations are offered through Settings → Members and Teams (owner/admin only, 7-day expiry). Invitation emails require `RESEND_API_KEY` + `AUTH_EMAIL_FROM` to deliver; without them the link is written to the server log.
 - AI assistants connecting over MCP sign in through the same stub; they need a SmartVideo session first.
 - Single-use token ids are kept in memory, which is enough because the pod is a single instance.
