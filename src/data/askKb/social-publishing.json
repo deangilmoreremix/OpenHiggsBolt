@@ -1,0 +1,499 @@
+{
+  "id": "social-publishing",
+  "name": "Social Publishing",
+  "route": "/studio/image",
+  "shortDescription": "A Publish to social window that opens on top of any studio after you create an image or video: it helps you write the post, then publishes it to your connected YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X accounts.",
+  "fullDescription": "Social Publishing is not a studio tab of its own. It is a window (modal) titled Publish to social that opens on top of whatever studio you are in when you click a Post to social button next to a finished image or video. There is no /studio/social-publishing page: that old address now lands in Image Studio (/studio/image). The window has four steps shown at the top: Write, Thumbnail, Destinations and Review & Publish. It shows a Preview of the image or video on the right. Accounts are connected on the Destinations step (a Connect button opens the platform's authorisation page in a new tab), and the actual publish request is sent from that step with the Publish Now button. Video can go to YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X; an image can go to Instagram, Facebook, LinkedIn, Pinterest, Threads and X.",
+  "keyFeatures": [
+    "Opens as a window from Post to social in the image and video studios (not a separate tab)",
+    "Four steps: Write, Thumbnail, Destinations, Review & Publish",
+    "Write: a Title field and post text with AI helpers (Write Post, Improve, Tone, Length, Platform Optimize), per-platform tabs for Master, YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X",
+    "AI writing runs on your own OpenAI key; you can always write by hand",
+    "Destinations: connect accounts for eight platforms and set the options each platform supports",
+    "One Publish button posts to every selected account, shows status for each, and Retry re-sends only the one that failed",
+    "Your Write-step text and Title are what get published; a thumbnail is sent as the Instagram cover and set as the YouTube thumbnail",
+    "Review shows an approximate MuAPI cost and tells you what to fix before publishing"
+  ],
+  "howToUse": "Social Publishing is not a studio. It is a window titled Publish to social that opens on top of whatever studio you are in when you click Post to social next to a finished image or video (there is no separate page; the address you are on stays the studio's, for example /studio/image). Move through Write (write or generate the post, add a Title), Thumbnail (optional), Destinations (connect and choose accounts, set per-platform options) and Review & Publish, then click Publish.",
+  "howToSteps": [
+    "Make an image or video in a studio, then click Post to social next to the finished result. The Publish to social window opens on Write.",
+    "Write step: type what the post is about in Post topic (What is this post about?), then click Write Post to generate copy, or write your own. Fill in Title (required for YouTube, up to 100 characters; TikTok allows 150). Use the Master tab for the main text and the YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X tabs to tailor it. Use Improve, Tone, Length and Platform Optimize to refine. If you click an AI action without an OpenAI key you will see Add your OpenAI key to use AI writing with an Open API keys button; you can still write by hand.",
+    "Click Continue. Thumbnail step (optional): generate a thumbnail, or click Continue to skip. For Instagram videos the thumbnail is sent as the cover, and for YouTube it is set on the video after it is published (JPEG or PNG under 2MB).",
+    "Destinations step: click a platform, click Connect, finish the sign-in on the platform in the new tab, then click Refresh. Tick each account to post to. Open an account to set its options (YouTube: Privacy, Category, Tags, Made for kids; Instagram: Placement, Also share to feed; TikTok: Who can view and Turn off comments, duet or stitch; Facebook and Threads: Placement; Pinterest: Board ID and Destination link; X: Who can reply).",
+    "Click Continue to reach Review & Publish. Check the text, the destinations and the estimated MuAPI cost. If something blocks publishing, a Fix this before publishing: box lists it.",
+    "Click Publish. Each destination shows its own status. If one fails, read its message and click Retry (only that one is re-sent), or click Reconnect if the account was disconnected.",
+    "When every destination shows Published successfully, use View to open the post."
+  ],
+  "gettingStarted": [
+    "Make an image or video in any studio and click Post to social.",
+    "On Write, add a Title and your post text (or click Write Post).",
+    "On Destinations, click a platform, then Connect, then Refresh and tick your account.",
+    "On Review & Publish, fix anything listed, then click Publish."
+  ],
+  "tips": [
+    "You can leave the window open while you authorise an account in the new tab; click Refresh afterwards to see it.",
+    "Choose the platforms first on Destinations; the platform tile shows a dot when an account of that platform is selected.",
+    "Press Esc or click outside the window to close it; your steps are kept for the current session of the page until you open it for another media item.",
+    "Use Retry on a failed destination instead of publishing everything again.",
+    "A video can go to every platform listed; an image only to the ones that accept images."
+  ],
+  "bestPractices": [
+    "Check the Preview on the right to be sure the right media is selected before publishing.",
+    "Publish to one account first to make sure the connection works, then to several.",
+    "Keep copy platform-appropriate: the Write step warns when text is over a platform's length limit (YouTube 5000, Instagram 2200, TikTok 2200, Facebook 63206 characters) or has more than 30 hashtags.",
+    "Review the summary on the Review & Publish step before leaving the window."
+  ],
+  "inputDetails": [
+    {
+      "name": "media",
+      "description": "The image or video taken from the studio that opened the window (shown in Preview).",
+      "required": true,
+      "whenToUse": "Always supplied by the studio.",
+      "restrictions": "The media must have a URL the platforms can fetch; if there is none, the error 'No media URL to publish.' appears."
+    },
+    {
+      "name": "platform",
+      "description": "The platform tile you choose on Destinations.",
+      "required": true,
+      "whenToUse": "Always.",
+      "restrictions": "YouTube and TikTok accept video only."
+    },
+    {
+      "name": "connected account",
+      "description": "An account connected through the Connect button, or an account ID added manually.",
+      "required": true,
+      "whenToUse": "At least one account must be ticked.",
+      "restrictions": "The message 'Select at least one destination.' appears otherwise."
+    },
+    {
+      "name": "post topic",
+      "description": "What the post is about (Write step).",
+      "required": false,
+      "whenToUse": "To generate copy with the AI helpers.",
+      "restrictions": "Needed for Write Post; 'Enter a post topic first' appears if empty."
+    },
+    {
+      "name": "copy",
+      "description": "The text in Social copy, with Master and per-platform tabs.",
+      "required": false,
+      "whenToUse": "Writing and polishing text.",
+      "restrictions": "See limitations: text from the Write step is not read by the publish request."
+    },
+    {
+      "name": "thumbnail settings",
+      "description": "Prompt, Aspect Ratio, model, variations and Advanced options on the Thumbnail step.",
+      "required": false,
+      "whenToUse": "To make a cover image.",
+      "restrictions": "Uses your own OpenAI key from Settings."
+    },
+    {
+      "name": "account settings",
+      "description": "Privacy (Public, Private, Unlisted), Schedule, Tags, Location and Alt text (images only), opened from the arrow on an account card.",
+      "required": false,
+      "whenToUse": "When an account needs non-default settings.",
+      "restrictions": "Platform support for each setting varies."
+    }
+  ],
+  "modeExplanations": [
+    {
+      "mode": "video publishing",
+      "description": "A video can be published to YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X.",
+      "acronymExpanded": "N/A",
+      "useCase": "Distribute a finished video."
+    },
+    {
+      "mode": "image publishing",
+      "description": "An image can be published to Instagram, Facebook, LinkedIn, Pinterest, Threads and X.",
+      "acronymExpanded": "N/A",
+      "useCase": "Distribute a finished image."
+    }
+  ],
+  "modelCapabilities": "Publishing goes through your MuAPI key (account listing, connecting and the publish requests). The Write and Thumbnail helpers use your own OpenAI key from Settings.",
+  "modelExplanations": "There is no model to pick for publishing itself. The Thumbnail step has an Image generation model drop-down (GPT Image 2, GPT Image 1, DALL·E 3) and the Write step uses an AI writing service.",
+  "advancedFeatures": [
+    "Multi-account selection",
+    "Per-account settings",
+    "Retry for failed destinations",
+    "Manual account ID entry",
+    "Scheduling field"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Manual account ID",
+      "explanation": "Paste a known account_id under Add account manually (account ID) and click Add to add it as a destination.",
+      "useCase": "An account that is already connected elsewhere.",
+      "restrictions": "The ID must be valid for the platform you selected."
+    },
+    {
+      "feature": "Per-account settings",
+      "explanation": "Open the arrow on an account card to set Privacy, Schedule, Tags, Location and Alt text (images).",
+      "useCase": "Different visibility per account.",
+      "restrictions": "Only Privacy is confirmed to be used for YouTube; other settings are passed along and honoured only if the platform supports them."
+    },
+    {
+      "feature": "Retry",
+      "explanation": "A failed account shows a Retry button that sends the post to that account again.",
+      "useCase": "Recover from a temporary failure.",
+      "restrictions": "Only for failed accounts."
+    },
+    {
+      "feature": "Disconnect",
+      "explanation": "Open an account's settings and click Disconnect to remove the connection.",
+      "useCase": "Remove an old account.",
+      "restrictions": "You must reconnect to use it again."
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Write step",
+      "explanation": "AI helper for post copy: Write Post makes three variants (VERSION 1 — Direct, VERSION 2 — High Energy, VERSION 3 — Storytelling), Improve, Tone, Length and Platform Optimize refine the text, Reset clears it.",
+      "whyToUse": "Draft copy quickly.",
+      "inputRequired": "Post topic",
+      "restrictions": "Needs your OpenAI key in Settings."
+    },
+    {
+      "feature": "Thumbnail step",
+      "explanation": "Generate thumbnails from templates or a prompt, then refine the chosen result.",
+      "whyToUse": "Make a cover image.",
+      "inputRequired": "a prompt, a template or the studio output as reference",
+      "restrictions": "Uses your OpenAI key; Build from this video or image can use your studio output as a reference."
+    },
+    {
+      "feature": "Destinations step",
+      "explanation": "Platform tiles, account connection, account selection and the Publish Now button.",
+      "whyToUse": "Choose where the post goes and send it.",
+      "inputRequired": "a connected account",
+      "restrictions": "Needs your MuAPI key."
+    },
+    {
+      "feature": "Review & Publish step",
+      "explanation": "A summary of media, thumbnail, copy and destinations with the publish results.",
+      "whyToUse": "Final check.",
+      "inputRequired": "none",
+      "restrictions": "The publish request itself is sent from Destinations with Publish Now."
+    }
+  ],
+  "outputs": [
+    "Posts on the selected platforms",
+    "A publish status per account (queued, uploading, processing, published, failed)",
+    "A link to each published post when the platform returns one"
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Published post",
+      "description": "Each result in Publish status shows the platform, the account number and, when available, a link; the Review & Publish step lists View links after success.",
+      "postGenerationActions": [
+        "Open the link",
+        "Copy",
+        "Retry (failed)"
+      ]
+    }
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Immediate publishing only",
+      "impact": "There is no schedule option; posts go out as soon as you click Publish.",
+      "workaround": "Click Publish at the time you want the post to go live."
+    },
+    {
+      "limitation": "Partial options on five platforms",
+      "impact": "Facebook, LinkedIn, Pinterest, Threads and X are published with the basics MuAPI documents (account, media, text and the options shown).",
+      "workaround": "Fine-tune anything else directly on the platform after posting."
+    },
+    {
+      "limitation": "AI writing needs an OpenAI key",
+      "impact": "Without it, the AI buttons show Add your OpenAI key to use AI writing.",
+      "workaround": "Add your key with Open API keys, or write the post yourself."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Publish is disabled",
+      "steps": [
+        "Read the Fix this before publishing: box on Review & Publish.",
+        "Go Back to the step it mentions, for example add a Title on Write.",
+        "Return to Review & Publish and click Publish."
+      ]
+    },
+    {
+      "issue": "An account shows as disconnected",
+      "steps": [
+        "On the failed destination click Reconnect.",
+        "Finish the sign-in on the platform, then click Refresh on Destinations.",
+        "Click Retry."
+      ]
+    },
+    {
+      "issue": "AI writing asks for an OpenAI key",
+      "steps": [
+        "Click Open API keys and add your OpenAI key.",
+        "Return to Write and click Write Post again, or write the post by hand."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "My text did not appear on the platform",
+      "whyItHappens": "Each platform uses its own tab on the Write step; if that tab is empty the Master text is used.",
+      "howToFix": "Check the platform's tab on Write before you publish. If the post is already live with the wrong text, edit it on the platform itself, or start a new publishing session; Retry only applies to destinations that failed."
+    },
+    {
+      "problem": "A platform I want is missing",
+      "whyItHappens": "YouTube and TikTok accept video only, so they are hidden for images.",
+      "howToFix": "Publish a video, or choose Instagram, Facebook, LinkedIn, Pinterest, Threads or X for images."
+    },
+    {
+      "problem": "Publish stays disabled",
+      "whyItHappens": "Something required is missing, such as a title or a connected account.",
+      "howToFix": "Read the Fix this before publishing: list and fix each item."
+    },
+    {
+      "problem": "Posted to one platform twice",
+      "whyItHappens": "This should not happen: Publish and Publish remaining skip destinations that already published.",
+      "howToFix": "Use Retry only on a destination that shows failed."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Publish an image to Instagram",
+      "steps": [
+        "Generate an image in Image Studio (/studio/image) and hover it, then click Post to social.",
+        "Click Continue twice to reach Destinations.",
+        "Choose Instagram, click the Connect button, approve, click Refresh.",
+        "Tick the account and click Publish Now."
+      ]
+    },
+    {
+      "title": "Publish a video to several platforms",
+      "steps": [
+        "Click Post to social beside a finished video.",
+        "On Destinations choose YouTube and tick an account, then choose TikTok and tick an account.",
+        "Check the Selected destinations box and click Publish Now.",
+        "Watch Publish status until each shows published."
+      ]
+    },
+    {
+      "title": "Retry a failed platform",
+      "steps": [
+        "In Publish status find the failed account.",
+        "Click Retry on that row.",
+        "If it fails again, open the account arrow and click Disconnect, then connect again."
+      ]
+    },
+    {
+      "title": "Publish a Motion Director film",
+      "steps": [
+        "Export the film in Motion Director.",
+        "Click Post to social; the film is uploaded first (the button reads Uploading… meanwhile).",
+        "Choose accounts on Destinations and click Publish Now."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Share a finished video",
+      "description": "Send a generated video to several platforms in one go.",
+      "steps": [
+        "Click Post to social on the video.",
+        "Select accounts on Destinations.",
+        "Click Publish Now."
+      ]
+    },
+    {
+      "title": "Post an image",
+      "description": "Publish a generated image to Instagram or another image platform.",
+      "steps": [
+        "Click Post to social on the image.",
+        "Pick an image platform.",
+        "Publish Now."
+      ]
+    },
+    {
+      "title": "Draft copy and a thumbnail",
+      "description": "Use the helpers to prepare text and a cover image.",
+      "steps": [
+        "Open Write and click Write Post.",
+        "Open Thumbnail and click Generate.",
+        "Copy the results to the platform if needed."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where is Social Publishing in the studio list?",
+      "answer": "It is not in the studio list. It opens as a window from the Post to social button next to finished images and videos."
+    },
+    {
+      "question": "Which platforms are supported?",
+      "answer": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X. Images are not accepted by YouTube or TikTok."
+    },
+    {
+      "question": "How do I connect an account?",
+      "answer": "On Destinations click the platform, click Connect, finish the sign-in in the new tab, then click Refresh."
+    },
+    {
+      "question": "Which button publishes?",
+      "answer": "Publish on Review & Publish, the Publish Now button on Destinations, and the footer Publish button on the last step all use the same publish action."
+    },
+    {
+      "question": "Does the AI write the post for me?",
+      "answer": "Yes, Write Post and the other AI buttons on the Write step draft and refine copy. They use your own OpenAI key. You can also write by hand."
+    },
+    {
+      "question": "Is the text I write what gets published?",
+      "answer": "Yes. Your Title and the text on the Write step (Master or the platform tab) are what is sent."
+    },
+    {
+      "question": "Do I have to make a thumbnail?",
+      "answer": "No. If you make one, it is sent as the cover for Instagram videos and set as the thumbnail of your YouTube video after it is published (JPEG or PNG under 2MB; custom YouTube thumbnails also need a verified channel). Other platforms do not use it."
+    },
+    {
+      "question": "Can I schedule a post?",
+      "answer": "No. MuAPI does not offer scheduling, so posts go out when you click Publish."
+    },
+    {
+      "question": "What does it cost?",
+      "answer": "MuAPI charges per publish (about $0.01 for YouTube and about $0.02 for the others). Review & Publish shows an estimate. See MuAPI pricing for current rates."
+    },
+    {
+      "question": "Do I need an API key?",
+      "answer": "You need your MuAPI key to publish and your OpenAI key only for the AI writing buttons. Add both in the API keys settings."
+    },
+    {
+      "question": "What if one platform fails?",
+      "answer": "Read its message in Publish status. Click Retry to re-send just that one, or Reconnect if the account was disconnected. Platforms that already published are not posted again."
+    }
+  ],
+  "whenToUse": [
+    "Posting a finished image or video to social platforms",
+    "Publishing to several platforms at once",
+    "Drafting post copy and thumbnails"
+  ],
+  "whenToUseAnother": [
+    "Use Video Studio or Image Studio to create the media first",
+    "Use Marketing Studio for ad creative",
+    "Use Thumbnail Studio for a dedicated thumbnail workflow"
+  ],
+  "bestFor": "Creators and marketing teams who want to publish generated media without leaving the studio.",
+  "targetCustomers": [
+    "social media managers",
+    "content creators",
+    "marketing teams"
+  ],
+  "contentTypes": [
+    "videos",
+    "images",
+    "post copy",
+    "thumbnails"
+  ],
+  "businessValue": "Publishing from inside the studios shortens the path from a finished asset to a live post.",
+  "competitivePositioning": "Publishing is built into every image and video studio, so there is no separate tool to switch to.",
+  "relatedStudios": [
+    "image",
+    "video",
+    "vfx-studio",
+    "storyboard",
+    "motion-director",
+    "thumbnail-studio"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Image Studio",
+      "relationship": "Opens this window from generated images",
+      "whenToMove": "To create an image to publish",
+      "why": "Image Studio is where /studio/image lives."
+    },
+    {
+      "studio": "Video Studio",
+      "relationship": "Opens this window from generated videos",
+      "whenToMove": "To create a video to publish",
+      "why": "Video can go to all eight platforms."
+    },
+    {
+      "studio": "Thumbnail Studio",
+      "relationship": "Dedicated thumbnail creation",
+      "whenToMove": "When you want more control over a thumbnail",
+      "why": "It is a full studio rather than one step."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "Connecting accounts, preparing copy and publishing from the studios."
+    }
+  ],
+  "glossary": {
+    "Publish to social": "The window that opens from Post to social buttons.",
+    "Destination": "An account you selected to publish to.",
+    "Master": "The generic copy tab; the other tabs are per platform.",
+    "Connect": "The button that opens a platform's authorisation page to link an account.",
+    "Publish Now": "The button on Destinations that sends the post."
+  },
+  "sourceFiles": [
+    "components/SocialPublishModal.tsx",
+    "components/SocialPublishProvider.tsx",
+    "components/social-publishing/steps/WriteStep.tsx",
+    "components/social-publishing/steps/ThumbnailStep.tsx",
+    "components/social-publishing/steps/DestinationsStep.tsx",
+    "components/social-publishing/steps/PlatformSettings.tsx",
+    "components/social-publishing/steps/ReviewPublishStep.tsx",
+    "components/social-publishing/copy/AiWritingToolbar.tsx",
+    "components/social-publishing/copy/PlatformCopyTabs.tsx",
+    "components/social-publishing/types.ts",
+    "src/shared/api/socialPayloads.ts",
+    "src/shared/api/publishOrchestrator.ts",
+    "src/lib/muapi.js"
+  ],
+  "inputs": [
+    "media",
+    "platform",
+    "connected account",
+    "post topic",
+    "copy",
+    "thumbnail settings",
+    "account settings"
+  ],
+  "requiredInputs": [
+    "media",
+    "platform",
+    "connected account"
+  ],
+  "optionalInputs": [
+    "post topic",
+    "copy",
+    "thumbnail settings",
+    "account settings"
+  ],
+  "generationModes": [
+    "video publishing",
+    "image publishing"
+  ],
+  "troubleshooting": [
+    "No Post to social button: finish generating an image or video first; the button appears next to a finished result.",
+    "Message 'Add your MuAPI key in the API keys settings first.': open the API keys settings and add your MuAPI key.",
+    "No accounts listed: click Connect for that platform, finish signing in, then click Refresh.",
+    "'YouTube needs a title (up to 100 characters).': type a Title on the Write step.",
+    "A destination failed: read its message in Publish status, fix the cause, then click Retry. Click Reconnect if it says the account is disconnected.",
+    "Select at least one destination: tick an account on the Destinations step."
+  ],
+  "limitations": [
+    "Needs connected accounts (Connect on the Destinations step)",
+    "Needs your MuAPI key, and each publish costs a small MuAPI charge (about $0.01 for YouTube, about $0.02 for the other platforms; see MuAPI pricing)",
+    "AI writing needs your own OpenAI key; publishing does not",
+    "MuAPI documents full options only for YouTube, Instagram and TikTok; for Facebook, LinkedIn, Pinterest, Threads and X only the account, media and text (and the placement, board, link or reply options shown) are sent",
+    "YouTube and TikTok accept video only",
+    "Instagram posting needs an Instagram Business account",
+    "MuAPI does not offer scheduling, so posts are published immediately",
+    "The media must be reachable by MuAPI: files stored only on your device are uploaded automatically when you publish",
+    "Text limits: YouTube title 100, TikTok title 150, X post 280 characters",
+    "YouTube custom thumbnails need a verified YouTube channel; if setting the thumbnail fails, the video is still published and you will see a note"
+  ],
+  "description": "A Publish to social window that opens on top of any studio after you create an image or video: it helps you write the post, then publishes it to your connected YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X accounts.",
+  "verification": {
+    "status": "verified",
+    "evidence": "Rewritten after the 2026-11-11 Social Publishing fixes: components/SocialPublishModal.tsx, components/social-publishing/steps/*, src/shared/api/socialPayloads.ts, publishOrchestrator.ts. Platform fields follow muapi.ai/docs/social-publishing and the muapi.ai/playground/<platform>-publish pages; the five partially documented platforms send only the documented basics.",
+    "verifiedAt": "2026-11-11",
+    "verifiedBy": "Code review 2026-11-11"
+  },
+  "notConfirmed": []
+}

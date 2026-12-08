@@ -1,0 +1,177 @@
+{
+  "id": "smartwarmupai",
+  "name": "SmartWarmupAI",
+  "route": "/studio/smartwarmupai",
+  "description": "A cold-email and mailbox-warmup dashboard with a built-in Help site, embedded as a studio. It runs on recorded demo data until a real backend is connected.",
+  "shortDescription": "Cold-email and mailbox-warmup dashboard (demo data) with a Help site.",
+  "fullDescription": "SmartWarmupAI embeds a rebranded copy of the open-source Warmbly dashboard and its Help site in the studio, with a Dashboard / Help switch. Without a backend it answers every request from recorded demo data, so you can explore campaigns, mailboxes, warmup and the inbox without sending anything.",
+  "keyFeatures": [
+    "Dashboard for campaigns, mailboxes, warmup and the inbox",
+    "Built-in Help site, one click away",
+    "Runs on recorded demo data; nothing is sent",
+    "Help links inside the dashboard open the Help tab"
+  ],
+  "howToUse": "Open /studio/smartwarmupai, explore the Dashboard, and switch to Help for guides.",
+  "howToSteps": [
+    "Open the SmartWarmupAI tab (/studio/smartwarmupai).",
+    "Explore the Dashboard: campaigns, mailboxes, warmup and the inbox.",
+    "Click Help for the guides.",
+    "Click a help link inside the dashboard to open that page in Help."
+  ],
+  "gettingStarted": [
+    "Start in the Dashboard to see the demo data.",
+    "Open Help for the step-by-step guides."
+  ],
+  "tips": [
+    "Use Help to learn the terms before changing settings."
+  ],
+  "bestPractices": [
+    "Treat the demo data as a sample; no emails are sent."
+  ],
+  "inputs": [
+    "Clicks and settings in the dashboard"
+  ],
+  "requiredInputs": [],
+  "optionalInputs": [
+    "Dashboard settings"
+  ],
+  "outputs": [
+    "Demo dashboards and Help articles; no emails are sent"
+  ],
+  "limitations": [
+    "Runs on recorded demo data until a real backend is configured.",
+    "The dashboard and Help are built at deploy time; if they are not built the tab says so."
+  ],
+  "troubleshooting": [
+    "If the tab says the dashboard has not been built, run pnpm run build:smartwarmupai and reload."
+  ],
+  "faqs": [
+    {
+      "question": "Does it send real email?",
+      "answer": "No. It runs on recorded demo data until a real backend is connected."
+    }
+  ],
+  "relatedStudios": [
+    "video-pages",
+    "marketing"
+  ],
+  "sourceFiles": [
+    "components/SmartWarmupAIStudio.jsx",
+    "apps/warmbly-web/UPSTREAM.md",
+    "apps/smartwarmupai-brand/README.md"
+  ],
+  "verification": {
+    "status": "verified",
+    "evidence": "Read SmartWarmupAIStudio.jsx and apps/warmbly-web/UPSTREAM.md on 2026-11-20. The dashboard's own screens were not exercised in a browser here.",
+    "verifiedAt": "2026-11-20",
+    "verifiedBy": "Code review 2026-11-20"
+  },
+  "inputDetails": [
+    {
+      "name": "Dashboard settings",
+      "description": "Settings in the embedded dashboard.",
+      "required": false,
+      "whenToUse": "When exploring or configuring"
+    }
+  ],
+  "generationModes": [],
+  "modeExplanations": [
+    {
+      "mode": "Dashboard",
+      "description": "The rebranded Warmbly dashboard on demo data."
+    },
+    {
+      "mode": "Help",
+      "description": "The Help site with step-by-step guides."
+    }
+  ],
+  "modelCapabilities": "",
+  "modelExplanations": "SmartWarmupAI does not use an AI model in this studio.",
+  "advancedFeatures": [
+    "Dashboard / Help switch"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Dashboard / Help switch",
+      "explanation": "Moves between the dashboard and the Help site without leaving the studio.",
+      "whyToUse": "Look something up and go straight back."
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Demo data",
+      "explanation": "Every request is answered from recorded data, so nothing is sent.",
+      "whyToUse": "Explore safely."
+    }
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Demo screens",
+      "description": "Dashboards and Help pages on recorded data.",
+      "postGenerationActions": "None; nothing is created."
+    }
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Demo data only",
+      "impact": "Nothing you do is sent or saved to a real account.",
+      "workaround": "Connect a real backend (see UPSTREAM.md)."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "The tab says the dashboard has not been built",
+      "steps": [
+        "Run pnpm run build:smartwarmupai.",
+        "Reload the page."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "The dashboard does not load",
+      "whyItHappens": "The site was not built at deploy time.",
+      "howToFix": "Run pnpm run build:smartwarmupai and redeploy."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Explore the demo",
+      "steps": [
+        "Open SmartWarmupAI.",
+        "Look through campaigns and mailboxes.",
+        "Switch to Help to read a guide."
+      ]
+    }
+  ],
+  "useCases": [],
+  "whenToUse": [
+    "Exploring a cold-email and warmup dashboard safely on demo data"
+  ],
+  "whenToUseAnother": [
+    "Use Marketing Studio for video ads"
+  ],
+  "bestFor": "Anyone evaluating a cold-email and mailbox-warmup workflow without sending real email.",
+  "targetCustomers": [],
+  "contentTypes": [],
+  "businessValue": "",
+  "competitivePositioning": "",
+  "relatedStudioGuidance": [
+    {
+      "studio": "Marketing Studio",
+      "relationship": "Makes campaign videos",
+      "whenToMove": "When you need video for outreach",
+      "why": "SmartWarmupAI does not create video."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy (/academy)",
+      "whatYouLearn": "Lessons on finding and winning clients."
+    }
+  ],
+  "glossary": {
+    "Warmup": "Gradually sending and receiving mail so a mailbox builds a good sending reputation."
+  },
+  "notConfirmed": []
+}

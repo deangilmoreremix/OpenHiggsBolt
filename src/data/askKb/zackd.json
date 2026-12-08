@@ -1,0 +1,519 @@
+{
+  "id": "zackd",
+  "name": "Zack D Studio",
+  "route": "/studio/zackd",
+  "description": "A step-by-step builder for a vertical (9:16) animated explainer short: start from a topic, edit a starter script, generate character sheets and keyframe images, animate them into clips, add narration and optional music, then render the final video in your browser.",
+  "keyFeatures": [
+    "Six-step guided flow with numbered step buttons: Topic, Script, Characters & keyframes, Motion clips, Voice & music, Final cut",
+    "Starter script from your topic that you edit by hand (narration and scene text for each beat and shot)",
+    "Templates: one finished demo and two script-only templates that need no paid generation to load",
+    "Three looks: Plasticine clay, Translucent glass, Bright toy studio",
+    "Character sheets and 9:16 keyframes generated as images; keyframes animated into clips",
+    "Narration with a choice of preset voices, and optional background music",
+    "Final cut rendered in your browser, with the option to keep the clips' own sound",
+    "Downloads: video, free .srt captions file; paid burned-in animated captions; post to social",
+    "Confirmation prompt before paid steps and a Redo button to retry any item"
+  ],
+  "howToUse": "Open Zack D Studio at /studio/zackd. Type a topic and click Write starter script (or load a template), edit the script and click Approve script, then work through the steps: generate character sheets and keyframes, approve keyframes, generate clips, generate narration, and render the video in Final cut.",
+  "inputs": [
+    "topic",
+    "script text",
+    "look",
+    "voice",
+    "Keep the clips' own sound",
+    "caption language and theme"
+  ],
+  "requiredInputs": [
+    "topic"
+  ],
+  "optionalInputs": [
+    "script text",
+    "look",
+    "voice",
+    "Keep the clips' own sound",
+    "caption language and theme"
+  ],
+  "generationModes": [
+    "Start from a topic",
+    "Start from a template"
+  ],
+  "modelCapabilities": "The studio uses MuAPI models behind the scenes: nano-banana-2 for images (with flux-dev-image as a fallback), Veo 3.1 fast image-to-video for clips (with the standard Veo 3.1 image-to-video as a fallback), a MiniMax speech model for narration, Suno for music and an AI captions service for burned-in captions. There is no model selector; the only choices on screen are the look, the voice and the caption language and theme.",
+  "advancedFeatures": [
+    "Redo and per-item Generate",
+    "Keep the clips' own sound",
+    "Burn captions into the video"
+  ],
+  "outputs": [
+    "final video",
+    "caption file",
+    "captioned video"
+  ],
+  "limitations": [
+    "The starter script is a fixed skeleton",
+    "Beats and shots cannot be added or removed in the screen",
+    "Paid steps use your MuAPI credits",
+    "The rendered video is not saved across page loads",
+    "Voice cloning is not supported",
+    "The final video is 9:16 only"
+  ],
+  "troubleshooting": [
+    "Images, clips or audio fail",
+    "Render video fails or says the browser cannot encode video",
+    "Project is not what I expected after loading a template"
+  ],
+  "relatedStudios": [
+    "storyboard",
+    "video",
+    "social-publishing"
+  ],
+  "sourceFiles": [
+    "src/apps/zackd/ZackD.jsx",
+    "src/apps/zackd/zackdPrompts.js",
+    "src/apps/zackd/jobs.js",
+    "src/apps/zackd/templates.js",
+    "src/apps/zackd/finalCut.js",
+    "src/apps/zackd/finalCutPlan.js",
+    "components/StandaloneShell.js"
+  ],
+  "verification": {
+    "status": "verified",
+    "evidence": "ZackD.jsx, zackdPrompts.js, jobs.js, templates.js, finalCut.js and finalCutPlan.js read directly on 2026-11-11",
+    "verifiedAt": "2026-11-11",
+    "verifiedBy": "Code review 2026-11-11"
+  },
+  "shortDescription": "A step-by-step builder for a vertical (9:16) animated explainer short: start from a topic, edit a starter script, generate character sheets and keyframe images, animate them into clips, add narration and optional music, then render the final video in your browser.",
+  "fullDescription": "Zack D Studio guides you through six numbered steps: Topic, Script, Characters & keyframes, Motion clips, Voice & music and Final cut. You start with one topic (or a template). The studio writes a fixed starter script of three beats that you edit by hand. After you approve the script, you pick a look, generate character sheets and one keyframe image per shot, animate each keyframe into a clip, generate narration (and optionally music), and finally render a 720x1280 video in your browser with transitions between shots. You can download the video or an .srt caption file, post it to social media, or pay to burn animated captions into it. Every paid generation asks for confirmation first, and your project is saved in this browser. The studio is adapted from the open-source Zack D Films project.",
+  "whenToUse": [
+    "You want a complete vertical animated short built step by step from a topic",
+    "You want to review and approve each stage before paying for the next"
+  ],
+  "whenToUseAnother": [
+    "Use Storyboard Studio to plan scenes more freely",
+    "Use Video Studio for single generated clips"
+  ],
+  "bestFor": "Creators building short-form animated explainers who want control at each stage.",
+  "featureExplanations": [
+    {
+      "feature": "Starter script",
+      "explanation": "Builds a three-beat script from your topic with a hook, a reaction beat and a resolution beat. The Script step then shows a count of beats and shots and the approximate length.",
+      "whyToUse": "Gives you a structure to edit.",
+      "inputRequired": "topic",
+      "restrictions": "It is a generic skeleton, not an AI-written script. You edit the text."
+    },
+    {
+      "feature": "Templates",
+      "explanation": "Three templates: Swallow gum: finished demo (Use as template), Swallow gum: script only (Use script) and Mosquito bite: script only (Use script).",
+      "whyToUse": "See a full example or reuse a ready script.",
+      "inputRequired": "none",
+      "restrictions": "Loading asks to confirm if you already have a script. Your chosen look and voice are kept."
+    },
+    {
+      "feature": "Character sheets and keyframes",
+      "explanation": "Generate all character sheet(s) and keyframe(s) in batches (up to three at a time), or one at a time with Generate or Redo on each card.",
+      "whyToUse": "Get the images that will be animated.",
+      "inputRequired": "approved script",
+      "restrictions": "Each image is a paid call on your MuAPI key; a confirmation asks first for the batch buttons."
+    },
+    {
+      "feature": "Motion clips",
+      "explanation": "Animates each keyframe into a clip.",
+      "whyToUse": "Turn still images into video.",
+      "inputRequired": "all keyframes",
+      "restrictions": "The batch button is disabled until every keyframe exists. Most expensive step."
+    },
+    {
+      "feature": "Voice & music",
+      "explanation": "Generates narration from all beat narration text, and optional background music.",
+      "whyToUse": "Add sound.",
+      "inputRequired": "script",
+      "restrictions": "Music is optional."
+    },
+    {
+      "feature": "Final cut",
+      "explanation": "Renders in your browser at 720x1280: transitions between shots, impact zooms on marked shots, narration with music ducked underneath. Can take a minute or two.",
+      "whyToUse": "Get the finished short.",
+      "inputRequired": "a clip for every shot",
+      "restrictions": "Needs a browser that can encode video; a Cancel button stops a render in progress."
+    },
+    {
+      "feature": "Captions",
+      "explanation": "Captions (.srt) downloads a free caption file. Burn captions into the video uploads your cut and adds animated word-by-word captions for a fee.",
+      "whyToUse": "Subtitles or viral-style captions.",
+      "inputRequired": "a rendered video; narration for burned-in captions",
+      "restrictions": "Burned-in captions: about $0.20 minimum ($0.005 per second), 2-3 minutes."
+    }
+  ],
+  "inputDetails": [
+    {
+      "name": "topic",
+      "description": "Text field labelled TOPIC (placeholder e.g. What happens when you swallow gum?). Four example topic cards under the Templates section fill it in when clicked.",
+      "required": true,
+      "whenToUse": "To start a new project from your own idea.",
+      "restrictions": "Up to 200 characters. Write starter script is disabled while the field is empty."
+    },
+    {
+      "name": "script text",
+      "description": "On the Script step, a narration box for each beat and a scene box for each shot.",
+      "required": false,
+      "whenToUse": "Always worth editing: the starter script is a generic skeleton built from your topic.",
+      "restrictions": "Up to 400 characters per box. You can edit text only; beats and shots cannot be added or removed in the screen."
+    },
+    {
+      "name": "look",
+      "description": "Three buttons on the Characters & keyframes step: Plasticine clay, Translucent glass and Bright toy studio.",
+      "required": false,
+      "whenToUse": "Before generating character sheets and keyframes, since it changes their prompts.",
+      "restrictions": "Default is Plasticine clay."
+    },
+    {
+      "name": "voice",
+      "description": "A dropdown (Voice) on the Voice & music step with twelve preset voice names such as Casual Guy and Wise Woman.",
+      "required": false,
+      "whenToUse": "Before generating narration.",
+      "restrictions": "Preset voices only; the step notes that cloning from a voice sample is not supported yet. Default is Casual Guy."
+    },
+    {
+      "name": "Keep the clips' own sound",
+      "description": "A checkbox in Final cut, on by default.",
+      "required": false,
+      "whenToUse": "Leave on to keep the sound of the generated clips, quieter under narration; turn off for a silent or narration-only mix.",
+      "restrictions": "With no narration and the box off, the video will be silent."
+    },
+    {
+      "name": "caption language and theme",
+      "description": "In Burn captions into the video: a Caption language dropdown (default English) and theme buttons (default Hormozi 1).",
+      "required": false,
+      "whenToUse": "Only if you want paid, burned-in animated captions.",
+      "restrictions": "Needs narration. Paid: about $0.20 minimum ($0.005 per second)."
+    }
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Start from a topic",
+      "description": "Type a topic and click Write starter script. The studio builds a fixed three-beat script skeleton from your topic; it does not write a custom script, so edit it.",
+      "acronymExpanded": "N/A",
+      "useCase": "Making your own short"
+    },
+    {
+      "mode": "Start from a template",
+      "description": "Use as template loads the finished demo with its keyframes and clips; Use script loads only the script. Loading a template never calls a paid service.",
+      "acronymExpanded": "N/A",
+      "useCase": "Trying the studio at no cost or starting from a ready script"
+    }
+  ],
+  "modelExplanations": "You do not choose models. If the first image or clip model fails or returns a placeholder, the studio tries the fallback automatically. The clips step text states that clips are animated with Veo 3.1 (fast, with the standard model as fallback), take a few minutes each and are the most expensive step. Narration uses preset MiniMax voices at a fixed speed. Music is optional.",
+  "howToSteps": [
+    "Open Zack D Studio: choose Zack D Studio in the studio list, or go to /studio/zackd. Six step buttons (1. Topic to 6. Final cut) show where you are.",
+    "On the Topic step, type a question or idea in the TOPIC field (up to 200 characters), or click one of the example topic cards to fill it in. To start from a template instead, scroll to Templates and click Use as template (finished demo) or Use script.",
+    "Click Write starter script (it reads Rewrite starter script if a script already exists, and Continue current project takes you back to it). This builds a fixed three-beat script from your topic. No paid generation happens yet.",
+    "On the Script step, read the beats and edit the narration box of each beat and the scene box of each shot to fit your idea. When it reads right, click Approve script.",
+    "On the Characters & keyframes step, pick a look: Plasticine clay, Translucent glass or Bright toy studio.",
+    "In Character sheets, click Generate all character sheet(s) and confirm the prompt, or use Generate on each card. Then in Keyframes click Generate all keyframe(s) and confirm. These are paid image calls on your MuAPI key. If a card looks wrong, click Redo on it.",
+    "When every keyframe is done, click Approve keyframes to go to Motion clips.",
+    "On Motion clips click Generate all clip(s) and confirm the prompt (the most expensive step; each clip takes a few minutes). Use Redo on any single clip you do not like. When all clips exist, click Continue to audio.",
+    "On Voice & music choose a voice in the Voice dropdown, then click Generate narration (Regenerate narration if you already have one) and confirm. Optionally click Generate music under Background music (optional). Click Continue to final cut.",
+    "On Final cut leave Keep the clips' own sound (Veo audio), quieter under narration on or off as you prefer, then click Render video. Wait while it shows Rendering and a percentage; click Cancel to stop.",
+    "When the video appears, click Download video to save it. Optionally click Captions (.srt) for a free caption file, Post to social to publish it, or use Burn captions into the video (pick a Caption language and theme, then click Burn captions; the button reads Burn again once a captioned copy exists) for paid animated captions.",
+    "To start over click New project and confirm. Your current project is saved in this browser until you do."
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Redo and per-item Generate",
+      "explanation": "Each character sheet, keyframe and clip card has its own Generate or Redo button.",
+      "useCase": "Fixing one item without regenerating everything",
+      "restrictions": "Disabled while another job is running or without a key"
+    },
+    {
+      "feature": "Keep the clips' own sound",
+      "explanation": "Mixes the Veo clip audio quietly under the narration.",
+      "useCase": "Natural ambient sound",
+      "restrictions": "none"
+    },
+    {
+      "feature": "Burn captions into the video",
+      "explanation": "Paid animated captions with a chosen language and theme.",
+      "useCase": "Viral-style captions",
+      "restrictions": "Needs narration"
+    }
+  ],
+  "outputDetails": [
+    {
+      "outputType": "final video",
+      "description": "A 9:16 video rendered in your browser, downloaded as zackd-short.mp4 (or .webm in browsers that cannot make MP4).",
+      "postGenerationActions": [
+        "Download video",
+        "Post to social (needs MP4; the button reads Post (needs MP4) for WebM)",
+        "Re-render"
+      ]
+    },
+    {
+      "outputType": "caption file",
+      "description": "A free .srt file with six words per caption.",
+      "postGenerationActions": [
+        "Captions (.srt)"
+      ]
+    },
+    {
+      "outputType": "captioned video",
+      "description": "A video with burned-in animated captions, shown after Burn captions.",
+      "postGenerationActions": [
+        "Open / download captioned video",
+        "Post to social modal"
+      ]
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Try it with the finished demo",
+      "steps": [
+        "On Topic click Use as template under Swallow gum: finished demo.",
+        "On Script click Approve script, then Approve keyframes and Continue to audio.",
+        "On Voice & music click Continue to final cut.",
+        "Click Render video, then Download video."
+      ]
+    },
+    {
+      "title": "Make your own short from a topic",
+      "steps": [
+        "Type a topic and click Write starter script.",
+        "Edit the narration and scene text, then click Approve script.",
+        "Pick a look, generate character sheets and keyframes, then click Approve keyframes.",
+        "Generate clips, generate narration, then render and download."
+      ]
+    },
+    {
+      "title": "Add burned-in captions",
+      "steps": [
+        "Render the video on Final cut.",
+        "Under Burn captions into the video pick a Caption language and a theme.",
+        "Click Burn captions and confirm the price prompt.",
+        "Click Open / download captioned video when it appears."
+      ]
+    }
+  ],
+  "tips": [
+    "Edit the starter script: it is a generic skeleton built from your topic.",
+    "Generate one item first (Generate on a single card) to check the look before running a whole batch.",
+    "Pick the look before generating images; changing it later does not redo existing images.",
+    "Use Redo only on the items that need it.",
+    "The .srt file is free; burned-in captions cost extra.",
+    "Use Chrome or Edge if your Post button says Post (needs MP4)."
+  ],
+  "commonProblems": [
+    {
+      "problem": "Generate buttons are disabled",
+      "whyItHappens": "No MuAPI key is set, or another job is running.",
+      "howToFix": "Wait for the running job to finish. If generation is blocked, open the API keys settings and check your MuAPI key."
+    },
+    {
+      "problem": "Generate all clip(s) is disabled",
+      "whyItHappens": "Not every keyframe has been generated yet.",
+      "howToFix": "Go back to Characters & keyframes and generate the missing keyframes."
+    },
+    {
+      "problem": "Approve keyframes is disabled",
+      "whyItHappens": "At least one keyframe is missing.",
+      "howToFix": "Generate all keyframe(s) or click Generate on the missing cards."
+    },
+    {
+      "problem": "A message says some items failed",
+      "whyItHappens": "One or more jobs in the batch failed.",
+      "howToFix": "Read the message, which ends with Use Redo to retry them., then click Redo on the failed items."
+    },
+    {
+      "problem": "A message says shots have no clip yet",
+      "whyItHappens": "Render video was clicked before every shot had a clip.",
+      "howToFix": "Go to Motion clips and generate the missing clips."
+    },
+    {
+      "problem": "Burn captions is disabled",
+      "whyItHappens": "No narration has been generated, or no video has been rendered.",
+      "howToFix": "Generate narration on Voice & music, render again, then click Burn captions."
+    },
+    {
+      "problem": "Post to social reads Post (needs MP4)",
+      "whyItHappens": "Your browser rendered a WebM file, which Instagram and TikTok reject.",
+      "howToFix": "Render again in a browser that can make MP4, such as Chrome or Edge."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Images, clips or audio fail",
+      "steps": [
+        "Read the red message at the top of the studio; it says how many items failed.",
+        "If generation is blocked, open the API keys settings and check your MuAPI key.",
+        "Click Redo on the failed items."
+      ]
+    },
+    {
+      "issue": "Render video fails or says the browser cannot encode video",
+      "steps": [
+        "Read the red message.",
+        "Try again in Chrome or Edge.",
+        "Make sure every shot has a clip."
+      ]
+    },
+    {
+      "issue": "Project is not what I expected after loading a template",
+      "steps": [
+        "Loading a template replaces the current script and media (it asks Replace the current project with this template?).",
+        "Your look and voice choices are kept.",
+        "Click New project to start clean."
+      ]
+    }
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "The starter script is a fixed skeleton",
+      "impact": "It does not write a custom script from your topic.",
+      "workaround": "Edit the narration and scene text on the Script step."
+    },
+    {
+      "limitation": "Beats and shots cannot be added or removed in the screen",
+      "impact": "Only the text can be edited.",
+      "workaround": "Rewrite the existing beats and shots."
+    },
+    {
+      "limitation": "Paid steps use your MuAPI credits",
+      "impact": "Character sheets, keyframes, clips, narration, music and burned-in captions each cost credits.",
+      "workaround": "Use the confirmation prompts, generate one item first, and use the free templates to learn."
+    },
+    {
+      "limitation": "The rendered video is not saved across page loads",
+      "impact": "After a refresh you must click Render video again.",
+      "workaround": "Download it right after rendering."
+    },
+    {
+      "limitation": "Voice cloning is not supported",
+      "impact": "Only preset voices can be chosen.",
+      "workaround": "Pick the closest preset voice."
+    },
+    {
+      "limitation": "The final video is 9:16 only",
+      "impact": "The cut is rendered at 720x1280.",
+      "workaround": "Re-edit elsewhere for other shapes."
+    }
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Storyboard Studio",
+      "relationship": "Planning",
+      "whenToMove": "When you want to plan scenes and shots more freely",
+      "why": "Storyboard is a general planning studio."
+    },
+    {
+      "studio": "Video Studio",
+      "relationship": "Single clips",
+      "whenToMove": "When you only need one generated clip",
+      "why": "Video Studio generates individual videos."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "Writing curiosity-driven scripts and structuring short-form explainers."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where do I open Zack D Studio?",
+      "answer": "Choose Zack D Studio in the studio list, or go to /studio/zackd."
+    },
+    {
+      "question": "Does it write the script for me?",
+      "answer": "It builds a fixed three-beat starter script from your topic. It is a skeleton, so edit the narration and scene text on the Script step before you approve it."
+    },
+    {
+      "question": "What costs credits?",
+      "answer": "Character sheets, keyframes, clips, narration, music and burned-in captions are paid calls on your MuAPI key. Loading a template and the free .srt file cost nothing. The studio asks you to confirm before each paid batch."
+    },
+    {
+      "question": "How long does the final video render take?",
+      "answer": "It renders in your browser and can take a minute or two. You can click Cancel to stop."
+    },
+    {
+      "question": "What shape is the video?",
+      "answer": "Vertical 9:16, rendered at 720x1280."
+    },
+    {
+      "question": "Can I keep the sound from the generated clips?",
+      "answer": "Yes. Keep the clips' own sound (Veo audio), quieter under narration is on by default in Final cut."
+    },
+    {
+      "question": "Can I clone my voice?",
+      "answer": "No. Only preset voices are offered."
+    },
+    {
+      "question": "How much do burned-in captions cost?",
+      "answer": "The studio says about $0.20 minimum ($0.005 per second) and 2-3 minutes. They need narration. The .srt file is free."
+    },
+    {
+      "question": "Is my work saved?",
+      "answer": "The project (script, images, clips, narration, music) is saved in this browser. The rendered video is not; download it after rendering."
+    },
+    {
+      "question": "What is the difference between Use as template and Use script?",
+      "answer": "Use as template loads the finished demo with its keyframes and clips. Use script loads just a script, and you generate the media yourself."
+    }
+  ],
+  "targetCustomers": [
+    "short-form creators",
+    "educators",
+    "explainer channels",
+    "marketers"
+  ],
+  "contentTypes": [
+    "9:16 animated explainers",
+    "curiosity-loop shorts",
+    "stylized 3D animated clips"
+  ],
+  "businessValue": "Zack D Studio puts script, images, clips, voice and final render in one guided flow, with confirmation before each paid step.",
+  "competitivePositioning": "Zack D Studio is a fixed, vertical-only pipeline for one short format. It is not a free-form editor; use other studios or an editor for custom layouts.",
+  "gettingStarted": [
+    "Open Zack D Studio from the studio list (/studio/zackd).",
+    "To try it with no paid generation, click Use as template on Swallow gum: finished demo in the Templates section.",
+    "On the Script step, edit any text and click Approve script, then step through Approve keyframes and Continue to audio (a finished demo already has its keyframes and clips).",
+    "On Final cut click Render video and then Download video.",
+    "To make your own, start from a topic with Write starter script and follow the steps; every paid step asks for confirmation first."
+  ],
+  "bestPractices": [
+    "Finish and approve the script before spending on images.",
+    "Check keyframes before generating clips, because clips are the most expensive step.",
+    "Generate narration before rendering if you want narration in the video.",
+    "Download the final video right after rendering: the rendered video is not kept if you leave or refresh the page, although the rest of the project is saved."
+  ],
+  "useCases": [
+    {
+      "title": "Curiosity explainer shorts",
+      "description": "Short animated explainers about everyday questions.",
+      "steps": [
+        "Choose a topic.",
+        "Edit the starter script.",
+        "Generate images, clips and narration.",
+        "Render and download."
+      ],
+      "expectedOutput": "A vertical animated short.",
+      "businessImpact": "Repeatable format for short-form channels."
+    },
+    {
+      "title": "Learn the workflow with a template",
+      "description": "Walk the whole flow at no generation cost.",
+      "steps": [
+        "Load the finished demo.",
+        "Edit the script.",
+        "Render the cut."
+      ],
+      "expectedOutput": "A rendered video from the demo assets.",
+      "businessImpact": "Understand the process before spending credits."
+    }
+  ],
+  "glossary": {
+    "Beat": "One unit of narration in the script, with one or more shots.",
+    "Shot": "A single clip in the final video, with its own scene description.",
+    "Keyframe": "The still 9:16 image that is animated into a clip.",
+    "Character sheet": "A reference image of a recurring character or object.",
+    "Look": "The visual style preset: Plasticine clay, Translucent glass or Bright toy studio.",
+    "Burned-in captions": "Captions drawn into the video itself (paid), as opposed to the free .srt file."
+  },
+  "notConfirmed": []
+}

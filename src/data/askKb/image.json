@@ -1,0 +1,462 @@
+{
+  "id": "image",
+  "name": "Image Studio",
+  "route": "/studio/image",
+  "shortDescription": "Create images from a text prompt or transform your own pictures. Pick a model, aspect ratio and quality in the prompt bar, click Generate, and your images appear in a gallery above it.",
+  "fullDescription": "Image Studio has a gallery on top and a prompt bar at the bottom. There is no separate text-to-image / image-to-image switch: the studio works in text-to-image mode until you add a reference image, and then switches to an image-to-image version of the same model when one exists. In the prompt bar you can add reference images, type a prompt, open the Model picker (tabs All, Text to Image, Image to Image, provider icons and a search box), set the aspect ratio, resolution (when the model has it), model-specific parameters, an Effect Type (for models that have effects), and a batch size of 1 to 4. A Draw button opens Draw to Edit, Recipes opens the prompt-recipe hub, and the Library button (or Saved) lets you reuse earlier uploads and generations.",
+  "keyFeatures": [
+    "Prompt bar with Model picker (tabs All, Text to Image, Image to Image; provider filter; Search models...)",
+    "Reference images: add them with the reference button, drag files onto the studio, or pick from Library; the number allowed depends on the model",
+    "Aspect ratio, resolution (shown only for models that have it), model-specific PARAMS, and Effect Type (models with effects)",
+    "Batch size stepper from 1 to 4 images per click (shown as n/4)",
+    "Swap Face upload for face-swap models",
+    "Draw to Edit modal (Draw button) for sketching on an image and generating from it",
+    "Gallery with Download, Delete, copy, publish and fullscreen preview"
+  ],
+  "howToSteps": [
+    "Open Image Studio from the studio tab bar (tab 'Image Studio') or go to /studio/image.",
+    "Click the model button in the prompt bar (it shows the current model name) to open the Model list. Use the tabs All, Text to Image or Image to Image, the provider icons (or All Providers) and the Search models... box, then click a model.",
+    "Type what you want in the prompt box: 'Describe the image you want to create'.",
+    "Optional, to transform your own picture: click the reference-image button (tooltip 'Reference image' or 'Add up to N images'), click 'Upload new' (or 'Upload files' when several are allowed), choose image files (max 10MB each) and, for multi-image models, click Done. You can also drag image files onto the studio, or choose a saved image with Library. The prompt placeholder changes to 'Describe how to transform this image (optional)'.",
+    "Click the aspect-ratio button and choose a ratio. If a quality/resolution button is shown, click it and choose a resolution.",
+    "Optional: open PARAMS (if shown) for extra settings of the chosen model, open Effect Type (if shown for an image-to-image model), and use the - and + buttons to set how many images to create (1 to 4).",
+    "Click Generate. The button shows 'Generating...' until the images arrive.",
+    "Your images appear in the gallery. Click one to open a fullscreen preview; hover it to Download or Delete (confirm prompt), copy the prompt, or publish.",
+    "To go on from a result, add it again as a reference image (Upload new or Library) and generate again."
+  ],
+  "gettingStarted": [
+    "Open Image Studio (/studio/image).",
+    "Type a prompt in the prompt bar.",
+    "Check the model, aspect ratio and (if shown) resolution buttons.",
+    "Click Generate.",
+    "Click an image in the gallery to preview it; hover it and use Download to save it."
+  ],
+  "tips": [
+    "Add a reference image to move from text-to-image to image-to-image: the studio switches to the model's image-reference version automatically; if the model cannot take references you see '<model> does not support image references.'",
+    "Describe subject, style, lighting and composition in the prompt for more predictable results.",
+    "Use batch size 2 to 4 to get several options at once.",
+    "The studio remembers your prompt, model, settings and gallery in this browser between visits (stored locally).",
+    "Use Library to reuse files you uploaded or generated in other studios."
+  ],
+  "bestPractices": [
+    "Choose the model first, then the aspect ratio, because available ratios and resolutions depend on the model.",
+    "For image-to-image, wait for the reference thumbnail to appear before clicking Generate.",
+    "Use clear reference images under 10MB.",
+    "Download the images you want to keep; the gallery is stored in your browser (the last 50 images)."
+  ],
+  "inputDetails": [
+    {
+      "name": "Prompt",
+      "description": "Text box in the prompt bar.",
+      "required": false,
+      "whenToUse": "Required for text-to-image; optional in image-to-image",
+      "restrictions": "Text-to-image without a prompt shows 'Please enter a prompt to generate an image.'"
+    },
+    {
+      "name": "Reference images",
+      "description": "One or more images added with the reference button, drag and drop or Library.",
+      "required": false,
+      "whenToUse": "To transform or guide with your own pictures",
+      "restrictions": "Max 10MB per file; the maximum number depends on the model ('Add up to N images'); image-to-image without a reference shows 'Please upload a reference image first.'"
+    },
+    {
+      "name": "Swap Face",
+      "description": "Second upload (labelled Face) shown for face-swap models.",
+      "required": false,
+      "whenToUse": "Face-swap models only",
+      "restrictions": "Required for those models: 'Please upload a swap face image.'"
+    },
+    {
+      "name": "Model",
+      "description": "Model picker.",
+      "required": true,
+      "whenToUse": "Always",
+      "restrictions": "A default model is preselected"
+    },
+    {
+      "name": "Aspect ratio",
+      "description": "Button showing the current ratio.",
+      "required": false,
+      "whenToUse": "To set the shape",
+      "restrictions": "Options depend on the model"
+    },
+    {
+      "name": "Resolution",
+      "description": "Quality/resolution button.",
+      "required": false,
+      "whenToUse": "When the model offers resolutions",
+      "restrictions": "Hidden when the model has none"
+    },
+    {
+      "name": "PARAMS",
+      "description": "Model-specific extra settings.",
+      "required": false,
+      "whenToUse": "When the model has them",
+      "restrictions": "Hidden when the model has none"
+    },
+    {
+      "name": "Effect Type",
+      "description": "Effect dropdown for image-to-image models that have effects.",
+      "required": false,
+      "whenToUse": "Effect models",
+      "restrictions": "Only some models"
+    },
+    {
+      "name": "Batch size",
+      "description": "Stepper n/4 with - and + buttons.",
+      "required": false,
+      "whenToUse": "To make several images per click",
+      "restrictions": "1 to 4"
+    }
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Text to Image",
+      "description": "Used when no reference image is added: generate from the prompt."
+    },
+    {
+      "mode": "Image to Image",
+      "description": "Used when reference images are added: transform or guide with them; the prompt is optional."
+    },
+    {
+      "mode": "Draw to Edit",
+      "description": "Draw button: sketch on a blank canvas or uploaded image, then Generate Image."
+    }
+  ],
+  "modelCapabilities": "The Model picker lists many text-to-image and image-to-image models grouped by provider. Aspect ratios, resolutions, extra PARAMS, effects and the number of reference images depend on the selected model.",
+  "modelExplanations": "Select a model from the Model list. Tabs All, Text to Image and Image to Image filter the list; the provider icons and the Search models... box narrow it further. When you add reference images the studio uses the image-to-image version of the same model when it has one.",
+  "advancedFeatures": [
+    "Multiple reference images",
+    "Effect Type",
+    "PARAMS model settings",
+    "Draw to Edit",
+    "Batch size up to 4",
+    "Recipes and Library"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Draw to Edit",
+      "explanation": "Opens a canvas ('DRAW TO EDIT'): Upload Media or Create blank, draw/type/insert, choose Nano Banana 2 or Nano Banana Pro, write a prompt (placeholder 'Describe what you want to generate…'), pick an aspect ratio and click Generate Image.",
+      "useCase": "Sketch-to-image edits",
+      "restrictions": "Uses one of two fixed models; results are added to the gallery"
+    },
+    {
+      "feature": "Recipes",
+      "explanation": "Opens the Skills hub at /studio/skills.",
+      "useCase": "Start from a ready-made prompt recipe",
+      "restrictions": "Recipes may prefill model, prompt and references"
+    },
+    {
+      "feature": "Library",
+      "explanation": "Pick an image you uploaded or generated earlier in any studio.",
+      "useCase": "Reuse files without uploading again",
+      "restrictions": "Appears as the Library button in the prompt bar"
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Batch size",
+      "explanation": "Runs the same request 1 to 4 times at once.",
+      "whyToUse": "Compare variations",
+      "inputRequired": "None",
+      "restrictions": "Maximum 4"
+    },
+    {
+      "feature": "Reference images",
+      "explanation": "Guide the result with your pictures.",
+      "whyToUse": "Keep a subject or composition",
+      "inputRequired": "Image files",
+      "restrictions": "10MB each; count depends on the model"
+    },
+    {
+      "feature": "Gallery actions",
+      "explanation": "Hover a tile for copy, publish, Download and Delete; click for fullscreen.",
+      "whyToUse": "Review and save results",
+      "inputRequired": "None",
+      "restrictions": "Delete asks for confirmation"
+    }
+  ],
+  "outputs": [
+    "Generated images in the gallery",
+    "Fullscreen preview",
+    "Downloaded image file"
+  ],
+  "outputDetails": [
+    {
+      "outputType": "image",
+      "description": "Each generated image appears as a gallery tile with its prompt, model and aspect ratio.",
+      "postGenerationActions": [
+        "Download",
+        "Delete",
+        "Copy prompt",
+        "Publish",
+        "Click for fullscreen"
+      ]
+    }
+  ],
+  "limitations": [
+    "Generation needs your own MuAPI key",
+    "Reference images: max 10MB per file; count and aspect ratios depend on the model",
+    "Gallery history kept in this browser: last 50 images",
+    "There is no seed, strength slider or inpainting control in this screen"
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "MuAPI key required",
+      "impact": "Generate fails",
+      "workaround": "Open the API keys settings and check your MuAPI key"
+    },
+    {
+      "limitation": "10MB per reference image",
+      "impact": "Larger files are rejected with an alert",
+      "workaround": "Resize or compress"
+    },
+    {
+      "limitation": "Browser-stored history",
+      "impact": "History may not follow you to another browser",
+      "workaround": "Download images you need"
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Nothing is generated",
+      "steps": [
+        "Read the message shown, e.g. 'Please enter a prompt to generate an image.' or 'Please upload a reference image first.'",
+        "Fix it and click Generate again.",
+        "If generation is blocked, open the API keys settings and check your MuAPI key."
+      ]
+    },
+    {
+      "issue": "'<model> does not support image references.'",
+      "steps": [
+        "Click the model button and choose a model from the Image to Image tab."
+      ]
+    },
+    {
+      "issue": "Reference upload fails",
+      "steps": [
+        "Check the file is an image under 10MB.",
+        "Try again or use Library."
+      ]
+    },
+    {
+      "issue": "Image generation failed",
+      "steps": [
+        "Try another model or a simpler prompt.",
+        "Check your key and balance."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "I can't find an image-to-image switch",
+      "whyItHappens": "Mode follows whether reference images are present",
+      "howToFix": "Add a reference image with the reference button"
+    },
+    {
+      "problem": "Resolution button missing",
+      "whyItHappens": "The selected model has no resolution options",
+      "howToFix": "Choose another model"
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Text to image",
+      "steps": [
+        "Type a prompt.",
+        "Choose an aspect ratio.",
+        "Click Generate.",
+        "Hover the result and click Download."
+      ]
+    },
+    {
+      "title": "Transform a photo",
+      "steps": [
+        "Click the reference-image button and upload your photo with Upload new.",
+        "Type how to change it (optional).",
+        "Click Generate."
+      ]
+    },
+    {
+      "title": "Four options at once",
+      "steps": [
+        "Press + until the stepper shows 4/4.",
+        "Click Generate.",
+        "Pick the best tile."
+      ]
+    },
+    {
+      "title": "Sketch to image",
+      "steps": [
+        "Click Draw.",
+        "Click Create blank or Upload Media.",
+        "Draw, write a prompt, click Generate Image."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Social post visuals",
+      "description": "Make images in the right ratio.",
+      "steps": [
+        "Pick ratio.",
+        "Prompt.",
+        "Generate."
+      ]
+    },
+    {
+      "title": "Restyle a product photo",
+      "description": "Use a reference.",
+      "steps": [
+        "Upload.",
+        "Prompt.",
+        "Generate."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I do image-to-image?",
+      "answer": "Add a reference image with the reference button, drag a file in, or use Library. There is no separate switch."
+    },
+    {
+      "question": "How big can reference images be?",
+      "answer": "Up to 10MB per image."
+    },
+    {
+      "question": "How many reference images?",
+      "answer": "It depends on the model; the button tooltip says 'Add up to N images'."
+    },
+    {
+      "question": "How many images per click?",
+      "answer": "1 to 4, set with the - and + stepper."
+    },
+    {
+      "question": "Does it have a seed or strength slider?",
+      "answer": "No. Extra settings, if any, appear under PARAMS for the chosen model."
+    },
+    {
+      "question": "Where are my images saved?",
+      "answer": "In the gallery in this browser (last 50). Click Download to keep a file."
+    },
+    {
+      "question": "What is Draw?",
+      "answer": "Draw to Edit: sketch on a canvas and generate from it with Nano Banana 2 or Nano Banana Pro."
+    },
+    {
+      "question": "What is Recipes?",
+      "answer": "A link to the Skills hub (/studio/skills) with ready-made recipes."
+    },
+    {
+      "question": "Do I need an API key?",
+      "answer": "Yes, your own MuAPI key. If generation is blocked, open the API keys settings and check your MuAPI key."
+    }
+  ],
+  "whenToUse": [
+    "New images from text",
+    "Restyling or transforming your pictures"
+  ],
+  "whenToUseAnother": [
+    "Use Edit Studio for single-purpose tools (upscale, cut-out)",
+    "Use Layers Studio for layers, expansion and color grading",
+    "Use Video Studio for video"
+  ],
+  "bestFor": "Creators who need images quickly with many model choices.",
+  "targetCustomers": [
+    "content creators",
+    "designers",
+    "marketers",
+    "e-commerce teams"
+  ],
+  "contentTypes": [
+    "illustrations",
+    "photos",
+    "product images",
+    "social graphics"
+  ],
+  "businessValue": "Fast visual content from a single prompt bar.",
+  "competitivePositioning": "One place to try many image models.",
+  "relatedStudios": [
+    "video",
+    "edit",
+    "layers",
+    "cinema",
+    "thumbnail-studio"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Layers Studio",
+      "relationship": "Finishing",
+      "whenToMove": "You need upscale, cut-out or layers",
+      "why": "Layers Studio has those tools"
+    },
+    {
+      "studio": "Video Studio",
+      "relationship": "Animate",
+      "whenToMove": "You want motion",
+      "why": "Video Studio turns images into video"
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "Browse the Academy for prompt-writing tutorials."
+    }
+  ],
+  "glossary": {
+    "Reference image": "An image you add to guide the result.",
+    "Batch size": "How many images one Generate click creates (1 to 4).",
+    "Aspect ratio": "The width:height shape of the image."
+  },
+  "sourceFiles": [
+    "packages/studio/src/components/ImageStudio.jsx",
+    "packages/studio/src/components/DrawModal.jsx",
+    "packages/studio/src/messages/en/imageStudio.json",
+    "packages/studio/src/muapi.js",
+    "packages/studio/src/models.js"
+  ],
+  "description": "Create images from a text prompt or transform your own pictures. Pick a model, aspect ratio and quality in the prompt bar, click Generate, and your images appear in a gallery above it.",
+  "howToUse": "Open Image Studio from the studio tab bar (tab 'Image Studio') or go to /studio/image. Click the model button in the prompt bar (it shows the current model name) to open the Model list. Use the tabs All, Text to Image or Image to Image, the provider icons (or All Providers) and the Search models... box, then click a model. Type what you want in the prompt box: 'Describe the image you want to create'.",
+  "inputs": [
+    "Prompt",
+    "Reference images",
+    "Swap Face",
+    "Model",
+    "Aspect ratio",
+    "Resolution",
+    "PARAMS",
+    "Effect Type",
+    "Batch size"
+  ],
+  "requiredInputs": [
+    "Model"
+  ],
+  "optionalInputs": [
+    "Prompt",
+    "Reference images",
+    "Swap Face",
+    "Aspect ratio",
+    "Resolution",
+    "PARAMS",
+    "Effect Type",
+    "Batch size"
+  ],
+  "generationModes": [
+    "Text to Image",
+    "Image to Image",
+    "Draw to Edit"
+  ],
+  "troubleshooting": [
+    "Nothing is generated: Read the message shown, e.g. 'Please enter a prompt to generate an image.' or 'Please upload a reference image first.'",
+    "'<model> does not support image references.': Click the model button and choose a model from the Image to Image tab.",
+    "Reference upload fails: Check the file is an image under 10MB.",
+    "Image generation failed: Try another model or a simpler prompt."
+  ],
+  "verification": {
+    "status": "verified",
+    "evidence": "ImageStudio.jsx, messages/en/imageStudio.json, DrawModal.jsx read; handleGenerate validation and upload limits confirmed; no seed/strength/inpaint controls found by grep.",
+    "verifiedAt": "2026-11-11",
+    "verifiedBy": "Code review 2026-11-11"
+  },
+  "notConfirmed": []
+}

@@ -1,0 +1,525 @@
+{
+  "id": "vfx-studio",
+  "name": "VFX Studio",
+  "route": "/studio/vfx-studio",
+  "shortDescription": "Turn one image into a short video with a chosen AI effect, camera move or VFX preset from a picture catalogue.",
+  "fullDescription": "The studio page is titled AI VFX Studio. You add one source image, pick an effect card from the catalogue (three categories: AI Effects, Motion Controls and VFX), optionally describe the subject in a text box, choose Aspect, Duration, Size and Quality, and click Generate. The result is a short video that you can download, copy as a URL, post to social, enhance or regenerate. The effect list is a fixed catalogue of named presets: the preset name decides the look and anything you type is added on top.",
+  "keyFeatures": [
+    "Effect catalogue with three category tabs showing their counts (AI Effects, Motion Controls, VFX) and a Search effects box",
+    "Effect cards with preview pictures; click a card to select it",
+    "One source image: upload, drag and drop, or paste an image URL",
+    "Optional prompt to describe the subject",
+    "Aspect (9:16 Portrait, 16:9 Landscape, 1:1 Square), Duration (5s or 10s), Size (480p or 720p) and Quality (Medium or High)",
+    "Progress bar with Cancel while a video is generating",
+    "Result panel with Download, Copy URL, Post to social, Enhance, Regenerate and New Video",
+    "Your settings and last effect are remembered in this browser",
+    "Prompt and aspect ratio can arrive from a Storyboard hand-off or from a landing-page template"
+  ],
+  "howToUse": "Open VFX Studio from the studio list (/studio/vfx-studio). Add an image with the Add image square (or paste an image URL), pick an effect card in one of the category tabs, optionally type a short description of the subject, choose the four settings, then click Generate ✨. When the video is ready use Download or the other buttons beside it.",
+  "howToSteps": [
+    "Open VFX Studio from the studio list. The page shows the AI VFX Studio banner, an input panel and, below it, the effect cards.",
+    "Click the Add image square on the left of the input panel and choose a JPEG, PNG or WebP image (you can also drag a file onto the square). Alternatively paste an https:// link ending in .jpg, .jpeg, .png or .webp into the …or paste an image URL (https://) and press Enter box and press Enter.",
+    "Wait until the image shows in the square. The Remove image button (an x on its corner) clears it if you picked the wrong one.",
+    "Choose a category tab: AI Effects, Motion Controls or VFX. Use Search effects... to find a card by name.",
+    "Click an effect card. The panel then shows Effect: followed by the card name.",
+    "Optional: type a short description in the box that starts with Optional: describe the subject (for example \"a red sports car\"). It is added on top of the effect.",
+    "Choose Aspect, Duration, Size and Quality in the row under the input.",
+    "Click Generate ✨. A window titled Generating your video... shows progress; you can click Cancel in the input panel to stop.",
+    "When the window says Your video is ready!, click Download to save the MP4, or Close to look at the result panel below the input.",
+    "In the result panel you can click Copy URL, Post to social, Enhance, Regenerate (run the same settings again) or New Video (clear everything and start over)."
+  ],
+  "gettingStarted": [
+    "Open VFX Studio from the studio list.",
+    "Add an image with Add image.",
+    "Click an effect card in the AI Effects tab, for example Fire.",
+    "Click Generate ✨ with the default settings (16:9 Landscape, 5s, 480p, Medium).",
+    "Download the finished video."
+  ],
+  "tips": [
+    "Use a clear, well-lit image where the subject is easy to see; the effect is applied to that image.",
+    "Leave the prompt empty at first. The preset name already picks the look; add a prompt only to name the subject.",
+    "The default settings (16:9 Landscape, 5s, 480p, Medium) are the quickest way to test an effect; raise Size and Quality for the final version.",
+    "Choose 9:16 Portrait for vertical social videos.",
+    "Use Search effects... if you know the name; the search filters the cards of the category tab you are on."
+  ],
+  "bestPractices": [
+    "Test an effect at the default size, then regenerate at 720p and High quality once you like it.",
+    "Match Aspect to where the video will be used before generating, because it cannot be changed afterwards without regenerating.",
+    "Keep the subject centered and uncluttered in the source image.",
+    "Use Regenerate to retry the same settings, and New Video when you want a different image or effect."
+  ],
+  "inputDetails": [
+    {
+      "name": "source image",
+      "description": "The picture the effect is applied to (Add image, drag and drop, or pasted URL).",
+      "required": true,
+      "whenToUse": "Always; the Generate button shows 'Upload an image or paste an image URL first' if it is missing.",
+      "restrictions": "JPEG, PNG or WebP files up to 10 MB. A pasted URL must start with http:// or https:// and end in .jpg, .jpeg, .png or .webp."
+    },
+    {
+      "name": "effect selection",
+      "description": "One effect card chosen in the catalogue.",
+      "required": true,
+      "whenToUse": "Always; without it the message 'Select an effect first' appears.",
+      "restrictions": "Choose from the cards of the three category tabs."
+    },
+    {
+      "name": "prompt",
+      "description": "An optional short text describing the subject.",
+      "required": false,
+      "whenToUse": "When you want to name what is in the picture, for example a red sports car.",
+      "restrictions": "Added on top of the preset; the preset name still decides the look."
+    },
+    {
+      "name": "aspect",
+      "description": "9:16 Portrait, 16:9 Landscape or 1:1 Square.",
+      "required": false,
+      "whenToUse": "Pick the shape for where the video will be shown.",
+      "restrictions": "Default is 16:9 Landscape."
+    },
+    {
+      "name": "duration",
+      "description": "5s or 10s.",
+      "required": false,
+      "whenToUse": "Shorter for tests, longer for the final.",
+      "restrictions": "Only 5s and 10s are offered. Default 5s."
+    },
+    {
+      "name": "size",
+      "description": "480p or 720p (the Size drop-down).",
+      "required": false,
+      "whenToUse": "480p for tests, 720p for the final.",
+      "restrictions": "Default 480p."
+    },
+    {
+      "name": "quality",
+      "description": "Medium or High.",
+      "required": false,
+      "whenToUse": "High for the final version.",
+      "restrictions": "Default Medium."
+    }
+  ],
+  "modeExplanations": [
+    {
+      "mode": "AI Effects",
+      "description": "Stylised transformations and looks (for example Pixar, Lego, Cyberpunk 2077, Fire, Film Noir, Inflate It).",
+      "acronymExpanded": "N/A",
+      "useCase": "Playful or stylised transformations of a picture."
+    },
+    {
+      "mode": "Motion Controls",
+      "description": "Camera moves and lens looks (for example Dolly In, Crane Up, 360 Orbit, Whip Pan, FPV Drone Cam, Lens Flare).",
+      "acronymExpanded": "N/A",
+      "useCase": "Give a still picture a cinematic camera move."
+    },
+    {
+      "mode": "VFX",
+      "description": "Large visual effects (Building Explosion, Car Explosion, Decay Time-Lapse, Disintegration, Electricity, Flying, Huge Explosion, Levitate, Tornado).",
+      "acronymExpanded": "VFX: visual effects",
+      "useCase": "Dramatic effects on a subject."
+    }
+  ],
+  "modelCapabilities": "The studio sends your image, the chosen preset name, the optional prompt and the four settings to an effect-generation service and polls until the video is ready. The preset list is fixed in the app (effectCatalog.ts); there is no model picker.",
+  "modelExplanations": "There is no model selector in this studio. Each card is a named preset; the preset name tells the service which look to apply, and any text you type is added on top.",
+  "advancedFeatures": [
+    "Remembered settings (last category, effect, image, prompt and options are kept in this browser)",
+    "Recovering a running generation after a page refresh",
+    "Storyboard hand-off (prompt and aspect ratio)",
+    "Landing-page template (prompt and aspect ratio)",
+    "Enhance and Post to social on the result"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Storyboard hand-off",
+      "explanation": "If you used Send to in Storyboard and chose VFX Studio, the combined scene prompt (or project name) fills the prompt box and the aspect ratio is copied.",
+      "useCase": "Continue a storyboard as an effect clip.",
+      "restrictions": "Only prompt and aspect ratio are used; you still add an image and pick an effect."
+    },
+    {
+      "feature": "Landing-page template",
+      "explanation": "Opening VFX Studio from a template fills the prompt and, if present, the aspect ratio.",
+      "useCase": "Start from a template idea.",
+      "restrictions": "You still add an image and pick an effect."
+    },
+    {
+      "feature": "Post to social",
+      "explanation": "Opens the Publish to social window with the finished video.",
+      "useCase": "Publish the result.",
+      "restrictions": "Needs a connected social account; see the Social Publishing guide."
+    },
+    {
+      "feature": "Enhance",
+      "explanation": "Button next to the result that opens the AI assistant with the video.",
+      "useCase": "Improve or continue with the finished video.",
+      "restrictions": "Exact assistant options not verified."
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Effect catalogue",
+      "explanation": "Cards grouped in three tabs; each tab label shows its count, and Search effects... filters by name.",
+      "whyToUse": "Find the right look quickly.",
+      "inputRequired": "none",
+      "restrictions": "The catalogue is fixed."
+    },
+    {
+      "feature": "Image input",
+      "explanation": "Add image, drag and drop, or paste an image URL.",
+      "whyToUse": "Supply the picture that the effect transforms.",
+      "inputRequired": "an image",
+      "restrictions": "JPEG, PNG or WebP up to 10 MB."
+    },
+    {
+      "feature": "Settings row",
+      "explanation": "Aspect, Duration, Size and Quality.",
+      "whyToUse": "Control the shape, length and detail of the video.",
+      "inputRequired": "none (defaults are set)",
+      "restrictions": "Only the listed options are offered."
+    },
+    {
+      "feature": "Cancel",
+      "explanation": "A Cancel button appears in the input panel while the video is queued or processing.",
+      "whyToUse": "Stop a generation you do not need.",
+      "inputRequired": "none",
+      "restrictions": "Only while running."
+    }
+  ],
+  "outputs": [
+    "A short MP4 video",
+    "A request ID shown in the progress window",
+    "A video URL that can be copied"
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Effect video",
+      "description": "A video of your image with the chosen effect, shown in the Your video is ready! window and in a result panel under the input.",
+      "postGenerationActions": [
+        "Download",
+        "Copy URL",
+        "Post to social",
+        "Enhance",
+        "Regenerate",
+        "New Video"
+      ]
+    }
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "One source image per video",
+      "impact": "Videos cannot be used as input.",
+      "workaround": "Export a frame from your video as an image and use that."
+    },
+    {
+      "limitation": "Fixed set of effects",
+      "impact": "You cannot define your own preset; you can only add a short prompt.",
+      "workaround": "Use Video Studio for free-form video generation."
+    },
+    {
+      "limitation": "Duration 5s or 10s; Size 480p or 720p",
+      "impact": "Longer or higher-resolution output is not offered.",
+      "workaround": "Use other studios for longer clips."
+    },
+    {
+      "limitation": "Image upload is limited to JPEG, PNG or WebP up to 10 MB",
+      "impact": "Other formats or larger files are rejected with a message.",
+      "workaround": "Convert or shrink the picture first."
+    },
+    {
+      "limitation": "Generation needs an active plan and your MuAPI key",
+      "impact": "Without them generation is blocked.",
+      "workaround": "Check your plan and the API keys settings."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Generate shows 'Select an effect first'",
+      "steps": [
+        "Click one of the effect cards (the panel shows Effect: and its name)."
+      ]
+    },
+    {
+      "issue": "Generate shows 'Upload an image or paste an image URL first'",
+      "steps": [
+        "Click Add image and choose a file, or paste an image URL and press Enter."
+      ]
+    },
+    {
+      "issue": "Image URL rejected",
+      "steps": [
+        "The link must start with http:// or https:// and end in .jpg, .jpeg, .png or .webp.",
+        "If the message says 'Invalid image URL', download the picture and upload it with Add image."
+      ]
+    },
+    {
+      "issue": "File rejected",
+      "steps": [
+        "Use a JPEG, PNG or WebP image; the message says 'Please upload an image file' for other files.",
+        "If the message says the file is too large, reduce it below 10 MB."
+      ]
+    },
+    {
+      "issue": "Generation is blocked or does not start",
+      "steps": [
+        "If generation is blocked, open the API keys settings and check your MuAPI key.",
+        "Check that your plan is active."
+      ]
+    },
+    {
+      "issue": "Generation failed or timed out",
+      "steps": [
+        "Read the Error message in the progress window and click Close.",
+        "Try again with Regenerate, or choose a different image or effect.",
+        "If you see 'Generation timed out. Please try again.' wait a little and retry."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "The effect does not look like the card preview",
+      "whyItHappens": "The result depends on your image; the preview is a sample.",
+      "howToFix": "Use a clearer image with a centered subject and try again."
+    },
+    {
+      "problem": "The prompt box seems to change nothing",
+      "whyItHappens": "The preset name decides the look; the prompt is only added on top.",
+      "howToFix": "Use the prompt to name the subject, and choose a different card for a different look."
+    },
+    {
+      "problem": "The studio shows my last settings",
+      "whyItHappens": "The studio remembers category, effect, prompt and options in this browser.",
+      "howToFix": "Click New Video (after a result) or change the values by hand."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Vertical explosion clip",
+      "steps": [
+        "Click the VFX tab and choose Car Explosion.",
+        "Add an image of a car with Add image.",
+        "Set Aspect to 9:16 Portrait.",
+        "Click Generate ✨ and then Download."
+      ]
+    },
+    {
+      "title": "Give a still a camera move",
+      "steps": [
+        "Click the Motion Controls tab and choose Dolly In.",
+        "Add your image.",
+        "Leave the prompt empty and click Generate ✨.",
+        "Click Regenerate if you want another take."
+      ]
+    },
+    {
+      "title": "Stylised portrait",
+      "steps": [
+        "Click the AI Effects tab and use Search effects... to find Pixar.",
+        "Add a portrait image.",
+        "Set Size to 720p and Quality to High.",
+        "Click Generate ✨, then Post to social."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Product teaser",
+      "description": "Make a product image feel alive with a camera move or effect.",
+      "steps": [
+        "Add the product image.",
+        "Pick a Motion Controls card.",
+        "Generate and download."
+      ]
+    },
+    {
+      "title": "Social effect clip",
+      "description": "Create a quick eye-catching clip for a vertical feed.",
+      "steps": [
+        "Pick an effect card.",
+        "Set Aspect to 9:16 Portrait.",
+        "Generate and use Post to social."
+      ]
+    },
+    {
+      "title": "Continue a storyboard",
+      "description": "Turn a storyboard idea into an effect clip.",
+      "steps": [
+        "In Storyboard click Send to and choose VFX Studio.",
+        "Add an image and pick an effect.",
+        "Generate."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where do I open VFX Studio?",
+      "answer": "From the studio list, at /studio/vfx-studio."
+    },
+    {
+      "question": "What do I need to start?",
+      "answer": "One image and one effect card. The prompt is optional."
+    },
+    {
+      "question": "What file types can I upload?",
+      "answer": "JPEG, PNG or WebP images up to 10 MB. A pasted URL must end in .jpg, .jpeg, .png or .webp."
+    },
+    {
+      "question": "Can I use a video as input?",
+      "answer": "No. The input is a single image."
+    },
+    {
+      "question": "How long can the video be?",
+      "answer": "Duration offers 5s and 10s."
+    },
+    {
+      "question": "Which resolutions can I choose?",
+      "answer": "The Size drop-down offers 480p and 720p."
+    },
+    {
+      "question": "What does Quality do?",
+      "answer": "It offers Medium or High. Use High for final videos."
+    },
+    {
+      "question": "How do I find an effect?",
+      "answer": "Switch between the AI Effects, Motion Controls and VFX tabs, or type a name into Search effects..."
+    },
+    {
+      "question": "How many effects are there?",
+      "answer": "Each category tab shows its own count after the name; the numbers come from the catalogue in the app."
+    },
+    {
+      "question": "Can I stop a generation?",
+      "answer": "Yes, click Cancel in the input panel while it is running."
+    },
+    {
+      "question": "What can I do with the finished video?",
+      "answer": "Download it, Copy URL, Post to social, Enhance, Regenerate or start over with New Video."
+    },
+    {
+      "question": "Are my settings saved?",
+      "answer": "Yes, the studio remembers them in this browser."
+    }
+  ],
+  "whenToUse": [
+    "Turn a single image into a short effect video",
+    "Add a camera move to a still picture",
+    "Create explosion, levitation or similar VFX from a picture",
+    "Make quick stylised clips for social media"
+  ],
+  "whenToUseAnother": [
+    "Use Video Studio for free-form video generation from a prompt",
+    "Use Cinema Studio for camera-driven shots with more control",
+    "Use Image Studio to create or edit the source image first",
+    "Use Storyboard to plan several scenes"
+  ],
+  "bestFor": "Creators and marketers who want fast, preset-driven effect clips from a single image.",
+  "targetCustomers": [
+    "social media creators",
+    "marketing teams",
+    "video editors"
+  ],
+  "contentTypes": [
+    "short effect videos",
+    "camera-move clips",
+    "VFX clips"
+  ],
+  "businessValue": "VFX Studio produces eye-catching short clips from existing images without manual compositing.",
+  "competitivePositioning": "VFX Studio is preset-driven: pick a card, add an image and generate, which is faster than building effects by hand but less flexible than free-form video prompts.",
+  "relatedStudios": [
+    "video",
+    "cinema",
+    "image",
+    "storyboard",
+    "motion-control"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Video Studio",
+      "relationship": "Free-form video generation",
+      "whenToMove": "When you want to describe the video in your own words",
+      "why": "VFX Studio only offers preset effects."
+    },
+    {
+      "studio": "Image Studio",
+      "relationship": "Source image creation",
+      "whenToMove": "When you need a better starting image",
+      "why": "The result depends on the source image."
+    },
+    {
+      "studio": "Storyboard",
+      "relationship": "Planning and hand-off",
+      "whenToMove": "When you want to plan scenes first",
+      "why": "Storyboard can send its prompt and aspect ratio to VFX Studio."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "Choosing effects, preparing source images and combining VFX clips with other studios."
+    }
+  ],
+  "glossary": {
+    "AI Effects": "The first category tab: stylised transformation presets.",
+    "Motion Controls": "The second category tab: camera move and lens presets.",
+    "VFX": "The third category tab: large visual effect presets.",
+    "Preset": "A named effect card; the name decides the look.",
+    "Aspect": "The shape of the video: 9:16, 16:9 or 1:1.",
+    "Size": "The resolution: 480p or 720p."
+  },
+  "sourceFiles": [
+    "src/apps/vfx-studio/VFXStudio.tsx",
+    "src/apps/vfx-studio/pages/VFXGenerate.tsx",
+    "src/apps/vfx-studio/components/VfxInputBar.tsx",
+    "src/apps/vfx-studio/components/promptKit.tsx",
+    "src/apps/vfx-studio/effectCatalog.ts",
+    "src/hooks/useVideoGeneration.ts",
+    "app/api/vfx/_validation.ts",
+    "packages/studio/src/uploadContract.js"
+  ],
+  "inputs": [
+    "source image",
+    "effect selection",
+    "prompt",
+    "aspect",
+    "duration",
+    "size",
+    "quality"
+  ],
+  "requiredInputs": [
+    "source image",
+    "effect selection"
+  ],
+  "optionalInputs": [
+    "prompt",
+    "aspect",
+    "duration",
+    "size",
+    "quality"
+  ],
+  "generationModes": [
+    "AI Effects",
+    "Motion Controls",
+    "VFX"
+  ],
+  "troubleshooting": [
+    "Generate shows 'Select an effect first': Click one of the effect cards (the panel shows Effect: and its name).",
+    "Generate shows 'Upload an image or paste an image URL first': Click Add image and choose a file, or paste an image URL and press Enter.",
+    "Image URL rejected: The link must start with http:// or https:// and end in .jpg, .jpeg, .png or .webp.",
+    "File rejected: Use a JPEG, PNG or WebP image; the message says 'Please upload an image file' for other files.",
+    "Generation is blocked or does not start: If generation is blocked, open the API keys settings and check your MuAPI key.",
+    "Generation failed or timed out: Read the Error message in the progress window and click Close."
+  ],
+  "limitations": [
+    "One source image per video",
+    "Fixed set of effects",
+    "Duration 5s or 10s; Size 480p or 720p",
+    "Image upload is limited to JPEG, PNG or WebP up to 10 MB",
+    "Generation needs an active plan and your MuAPI key"
+  ],
+  "description": "Turn one image into a short video with a chosen AI effect, camera move or VFX preset from a picture catalogue.",
+  "verification": {
+    "status": "verified",
+    "evidence": "VFX page, input bar, effect catalogue and generation hook read directly from the repository on 2026-11-11; category counts computed from effectCatalog.ts (64 / 47 / 9).",
+    "verifiedAt": "2026-11-11",
+    "verifiedBy": "Code review 2026-11-11"
+  },
+  "notConfirmed": []
+}

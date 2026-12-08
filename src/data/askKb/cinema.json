@@ -1,0 +1,526 @@
+{
+  "id": "cinema",
+  "name": "Cinema Studio",
+  "route": "/studio/cinema",
+  "description": "Generates cinematic still images from a text description, with a camera body, lens, focal length and aperture that you choose in a Camera settings panel.",
+  "keyFeatures": [
+    "Text-to-image with a cinematic prompt: your text plus the chosen camera, lens, focal length and aperture",
+    "\"Camera settings\" panel with four scrolling columns: Camera, Lens, Focal length, Aperture",
+    "Six camera bodies and eleven lenses to choose from, focal lengths 8, 14, 24, 35, 50 and 85 mm, apertures f/1.4, f/4 and f/11",
+    "Aspect ratios 16:9, 21:9, 9:16, 1:1 and 4:5; resolutions 1K, 2K and 4K",
+    "Optional single reference image (upload, drag and drop, or \"Library\")",
+    "Gallery with full-screen view, copy prompt, copy image, Download, Post to social and Delete"
+  ],
+  "howToUse": "1. Open Cinema Studio at /studio/cinema (the \"Cinema Studio\" tab in the studio tab bar). The controls are in the bar at the bottom of the page. 2. Type your scene in the text box (placeholder \"Describe your cinema scene...\"). The \"Shoot\" button stays disabled until the box has text. 3. Optional: add a reference image. Click the round picture button at the left of the text box to choose a file, drag an image onto it, or click \"Library\" to reuse a saved image. Click the picture again (an x appears on hover) to remove it. 4. Click the aspect ratio button (it shows 16:9 at first) and choose from the \"Aspect Ratio\" list: 16:9, 21:9, 9:16, 1:1 or 4:5. 5. Click the resolution button (it shows 2K at first) and choose from the \"Resolution\" list: 1K, 2K or 4K. 6. Click the camera summary button at the right of the controls (it reads like \"Modular 8K Digital · Creative Tilt Lens, 35mm, f/1.4\"). The \"Camera settings\" panel opens. 7. In the panel, scroll or drag each of the four columns, \"Camera\", \"Lens\", \"Focal length\" and \"Aperture\", until the option you want sits in the highlighted middle row; clicking an option also scrolls it into place. Close the panel with the Close button at the top right, with the Escape key, or by clicking outside it. 8. Click \"Shoot\". The button shows \"Generating...\" while the image is made. 9. The new image appears at the top of the gallery. Click it to open it full screen. Hover over a card to show the action icons: copy prompt, copy image, \"Download\", Post to social, an AI assist star and \"Delete\".",
+  "inputs": [
+    "Scene description",
+    "Reference image",
+    "Aspect Ratio",
+    "Resolution",
+    "Camera",
+    "Lens",
+    "Focal length",
+    "Aperture"
+  ],
+  "requiredInputs": [
+    "Scene description"
+  ],
+  "optionalInputs": [
+    "Reference image",
+    "Aspect Ratio",
+    "Resolution",
+    "Camera",
+    "Lens",
+    "Focal length",
+    "Aperture"
+  ],
+  "generationModes": [
+    "Text to image",
+    "Reference image"
+  ],
+  "modelCapabilities": "Cinema Studio has no model picker. It uses one image model for text-only shots and the matching edit model when a reference image is attached.",
+  "advancedFeatures": [
+    "Camera settings panel",
+    "Library",
+    "Storyboard hand-off",
+    "Copy image"
+  ],
+  "outputs": [
+    "Cinematic still image"
+  ],
+  "limitations": [
+    "Images only",
+    "One reference image",
+    "No model choice",
+    "Silent upload failures",
+    "Gallery length",
+    "Fixed negative wording"
+  ],
+  "troubleshooting": [
+    "The \"Shoot\" button is disabled: Type a scene description into the box.",
+    "The reference image does not attach: Check that the file is a JPG, PNG or WEBP under 10MB.",
+    "Generation fails: Click \"Shoot\" again.",
+    "Copy image does not work: Image copy needs a secure page (HTTPS or localhost).",
+    "My previous shot is gone from the gallery: The gallery keeps only the 50 most recent shots in this browser."
+  ],
+  "relatedStudios": [
+    "image",
+    "video",
+    "storyboard",
+    "thumbnail-studio",
+    "ai-influencer"
+  ],
+  "sourceFiles": [
+    "packages/studio/src/components/CinemaStudio.jsx",
+    "packages/studio/src/messages/en/cinemaStudio.json",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/muapi.js",
+    "packages/studio/src/uploadContract.js",
+    "packages/studio/src/storyboardHandoff.js",
+    "components/StandaloneShell.js"
+  ],
+  "verification": {
+    "status": "verified",
+    "evidence": "CinemaStudio.jsx, messages/en/cinemaStudio.json, AssetLibraryButton.jsx, muapi.js (generateImage, uploadFile) and uploadContract.js read on 2026-11-11.",
+    "verifiedAt": "2026-11-11",
+    "verifiedBy": "Code review 2026-11-11"
+  },
+  "shortDescription": "Describe a scene, choose a camera, lens, focal length and aperture, and shoot a cinematic still image.",
+  "fullDescription": "Cinema Studio produces still images, not video. You type a scene description, optionally add one reference image, pick an aspect ratio and a resolution (1K, 2K or 4K), and open the camera summary button to choose a camera body, a lens, a focal length and an aperture in the \"Camera settings\" panel. When you click \"Shoot\", the studio adds your camera choices and some fixed quality wording to your text and generates the image. With a reference image attached it edits or builds on that image; without one it generates from text alone. Results are added to a gallery on the same page, where you can open them full screen, copy the prompt or the image, download, post to social or delete them.",
+  "whenToUse": [
+    "You want a cinematic-looking still from text",
+    "You want to control camera, lens, focal length and aperture",
+    "You want to rework one existing image"
+  ],
+  "whenToUseAnother": [
+    "Use Video Studio for motion",
+    "Use Image Studio to choose a specific image model or use several reference images",
+    "Use Storyboard to plan a sequence of shots"
+  ],
+  "bestFor": "Creators who want film-style stills and key art with camera-style controls.",
+  "featureExplanations": [
+    {
+      "feature": "Camera settings",
+      "explanation": "Choose camera, lens, focal length and aperture in a scrolling panel.",
+      "whyToUse": "Control the cinematic look without writing camera jargon.",
+      "inputRequired": "None",
+      "restrictions": "Applied to the next shot you make with \"Shoot\"."
+    },
+    {
+      "feature": "Reference image",
+      "explanation": "Attach one image to build on.",
+      "whyToUse": "Keep a subject or composition from an existing picture.",
+      "inputRequired": "One image",
+      "restrictions": "Upload failures are silent."
+    },
+    {
+      "feature": "Gallery",
+      "explanation": "Shows your recent shots as cards.",
+      "whyToUse": "Review, copy, download, post or delete.",
+      "inputRequired": "None",
+      "restrictions": "Keeps the 50 most recent shots in this browser."
+    }
+  ],
+  "inputDetails": [
+    {
+      "name": "Scene description",
+      "description": "Text typed in the box with placeholder \"Describe your cinema scene...\".",
+      "required": true,
+      "whenToUse": "Always",
+      "restrictions": "The \"Shoot\" button is disabled while the box is empty."
+    },
+    {
+      "name": "Reference image",
+      "description": "One optional image attached with the picture button, drag and drop or \"Library\".",
+      "required": false,
+      "whenToUse": "When you want the shot to build on an existing image",
+      "restrictions": "One image only. The upload accepts JPG, PNG and WEBP up to 10MB. If an upload fails, no message is shown and the picture button stays empty."
+    },
+    {
+      "name": "Aspect Ratio",
+      "description": "Chosen from the \"Aspect Ratio\" list.",
+      "required": false,
+      "whenToUse": "Any shot",
+      "restrictions": "16:9, 21:9, 9:16, 1:1 or 4:5. Default 16:9."
+    },
+    {
+      "name": "Resolution",
+      "description": "Chosen from the \"Resolution\" list.",
+      "required": false,
+      "whenToUse": "Any shot",
+      "restrictions": "1K, 2K or 4K. Default 2K."
+    },
+    {
+      "name": "Camera",
+      "description": "Camera body chosen in the \"Camera settings\" panel.",
+      "required": false,
+      "whenToUse": "To set the camera look",
+      "restrictions": "Six options: Modular 8K Digital, Full-Frame Cine Digital, Grand Format 70mm Film, Studio Digital S35, Classic 16mm Film, Premium Large Format Digital. Default Modular 8K Digital."
+    },
+    {
+      "name": "Lens",
+      "description": "Lens chosen in the \"Camera settings\" panel.",
+      "required": false,
+      "whenToUse": "To set the lens look",
+      "restrictions": "Eleven options such as Creative Tilt Lens, Compact Anamorphic, Extreme Macro, 70s Cinema Prime, Classic Anamorphic, Swirl Bokeh Portrait and Halation Diffusion. Default Creative Tilt Lens."
+    },
+    {
+      "name": "Focal length",
+      "description": "Focal length chosen in the \"Camera settings\" panel.",
+      "required": false,
+      "whenToUse": "To set field of view",
+      "restrictions": "8, 14, 24, 35, 50 or 85 mm. Default 35 mm."
+    },
+    {
+      "name": "Aperture",
+      "description": "Aperture chosen in the \"Camera settings\" panel.",
+      "required": false,
+      "whenToUse": "To set depth of field",
+      "restrictions": "f/1.4, f/4 or f/11. Default f/1.4."
+    }
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Text to image",
+      "description": "With no reference image, the studio generates a new image from your text and camera choices.",
+      "acronymExpanded": "N/A",
+      "useCase": "Create a new cinematic still."
+    },
+    {
+      "mode": "Reference image",
+      "description": "With a reference image attached, the studio generates an image that uses your picture together with your text and camera choices.",
+      "acronymExpanded": "N/A",
+      "useCase": "Rework or restyle an existing image."
+    }
+  ],
+  "modelExplanations": "There is no model dropdown in Cinema Studio; the studio chooses the text-to-image model or the edit model automatically depending on whether a reference image is attached. Use Image Studio if you want to choose among many image models.",
+  "howToSteps": [
+    "Open Cinema Studio at /studio/cinema (the \"Cinema Studio\" tab in the studio tab bar). The controls are in the bar at the bottom of the page.",
+    "Type your scene in the text box (placeholder \"Describe your cinema scene...\"). The \"Shoot\" button stays disabled until the box has text.",
+    "Optional: add a reference image. Click the round picture button at the left of the text box to choose a file, drag an image onto it, or click \"Library\" to reuse a saved image. Click the picture again (an x appears on hover) to remove it.",
+    "Click the aspect ratio button (it shows 16:9 at first) and choose from the \"Aspect Ratio\" list: 16:9, 21:9, 9:16, 1:1 or 4:5.",
+    "Click the resolution button (it shows 2K at first) and choose from the \"Resolution\" list: 1K, 2K or 4K.",
+    "Click the camera summary button at the right of the controls (it reads like \"Modular 8K Digital · Creative Tilt Lens, 35mm, f/1.4\"). The \"Camera settings\" panel opens.",
+    "In the panel, scroll or drag each of the four columns, \"Camera\", \"Lens\", \"Focal length\" and \"Aperture\", until the option you want sits in the highlighted middle row; clicking an option also scrolls it into place. Close the panel with the Close button at the top right, with the Escape key, or by clicking outside it.",
+    "Click \"Shoot\". The button shows \"Generating...\" while the image is made.",
+    "The new image appears at the top of the gallery. Click it to open it full screen. Hover over a card to show the action icons: copy prompt, copy image, \"Download\", Post to social, an AI assist star and \"Delete\"."
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Camera settings panel",
+      "explanation": "A full-screen panel with scrolling Camera, Lens, Focal length and Aperture columns; the summary button on the bar shows the current choice.",
+      "useCase": "Fine control of the cinematic look.",
+      "restrictions": "Camera and lens columns show small pictures; changes apply to the next \"Shoot\"."
+    },
+    {
+      "feature": "Library",
+      "explanation": "The \"Library\" button opens your saved uploads and generations (shared across studios) so you can reuse an image as the reference.",
+      "useCase": "Reuse images from other studios.",
+      "restrictions": "Images only."
+    },
+    {
+      "feature": "Storyboard hand-off",
+      "explanation": "When the Storyboard studio sends a shot here, the studio fills in the prompt, the reference image and the aspect ratio automatically.",
+      "useCase": "Move a storyboard shot into a cinematic still.",
+      "restrictions": "Only works for a hand-off sent from Storyboard; the aspect ratio is applied only if it is 1:1, 16:9, 9:16, 21:9 or 4:5."
+    },
+    {
+      "feature": "Copy image",
+      "explanation": "The copy-image icon on a gallery card copies the picture to the clipboard.",
+      "useCase": "Paste a result into another app.",
+      "restrictions": "Needs HTTPS or localhost; otherwise an error message is shown."
+    }
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Cinematic still image",
+      "description": "One image per click on \"Shoot\", shown as a card at the top of the gallery. Downloads as a JPG named cinema-shot-<id>.jpg.",
+      "postGenerationActions": [
+        "Open full screen",
+        "Copy prompt",
+        "Copy image",
+        "Download",
+        "Post to social",
+        "AI assist",
+        "Delete"
+      ]
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "First cinematic shot",
+      "steps": [
+        "Open /studio/cinema.",
+        "Type a scene in the box.",
+        "Leave the camera settings as they are.",
+        "Click \"Shoot\".",
+        "Click the image in the gallery to view it full screen."
+      ]
+    },
+    {
+      "title": "Choose a camera look",
+      "steps": [
+        "Open the camera summary button on the bottom bar.",
+        "In the \"Camera settings\" panel, scroll \"Camera\" to Classic 16mm Film and \"Lens\" to Vintage Prime.",
+        "Set \"Aperture\" to f/1.4.",
+        "Close the panel and click \"Shoot\".",
+        "Compare with a second shot using Modular 8K Digital."
+      ]
+    },
+    {
+      "title": "Rework an existing image",
+      "steps": [
+        "Click \"Library\" (or the picture button) and choose an image.",
+        "Type how the shot should change.",
+        "Choose an aspect ratio and resolution.",
+        "Click \"Shoot\".",
+        "Download the result from the gallery card."
+      ]
+    },
+    {
+      "title": "Vertical cover frame",
+      "steps": [
+        "Open the aspect ratio button and choose 9:16.",
+        "Type your scene.",
+        "Choose 4K from the \"Resolution\" list.",
+        "Click \"Shoot\" and download the image."
+      ]
+    }
+  ],
+  "tips": [
+    "Describe subject, setting and mood in your own words; the camera, lens, focal length and aperture you pick are added for you, so you do not need to type them.",
+    "Pick the aspect ratio before shooting: 21:9 for wide cinematic frames, 9:16 for vertical video covers, 1:1 or 4:5 for social posts.",
+    "Use f/1.4 for a shallow depth of field and f/11 for a sharp background; the panel shows the choices as a scrolling list.",
+    "Try 1K or 2K while you are experimenting and 4K when you are happy with the framing.",
+    "Settings, text, the reference image and your recent shots are remembered in your browser between visits.",
+    "Use \"Copy prompt\" on a gallery card to reuse the text of a shot you liked."
+  ],
+  "commonProblems": [
+    {
+      "problem": "The camera choice does not seem to change the picture much",
+      "whyItHappens": "Your text is combined with the camera wording, so a very detailed text can dominate.",
+      "howToFix": "Simplify the text and change one camera setting at a time."
+    },
+    {
+      "problem": "I cannot find where to choose the camera",
+      "whyItHappens": "The camera controls are inside a panel.",
+      "howToFix": "Click the camera summary button on the bottom bar (it shows the camera, lens, focal length and aperture)."
+    },
+    {
+      "problem": "Nothing happens when I drop a video",
+      "whyItHappens": "Only image files are used as a reference.",
+      "howToFix": "Use a still image."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "The \"Shoot\" button is disabled",
+      "steps": [
+        "Type a scene description into the box.",
+        "The button becomes active as soon as the box contains text."
+      ]
+    },
+    {
+      "issue": "The reference image does not attach",
+      "steps": [
+        "Check that the file is a JPG, PNG or WEBP under 10MB.",
+        "Click the picture button and choose the file again, or pick it from \"Library\"."
+      ]
+    },
+    {
+      "issue": "Generation fails",
+      "steps": [
+        "Click \"Shoot\" again.",
+        "Try removing the reference image or lowering the resolution.",
+        "If generation is blocked, open the API keys settings and check your MuAPI key."
+      ]
+    },
+    {
+      "issue": "Copy image does not work",
+      "steps": [
+        "Image copy needs a secure page (HTTPS or localhost).",
+        "Use \"Download\" instead."
+      ]
+    },
+    {
+      "issue": "My previous shot is gone from the gallery",
+      "steps": [
+        "The gallery keeps only the 50 most recent shots in this browser.",
+        "Clearing browser data also clears it; download shots you want to keep."
+      ]
+    }
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Images only",
+      "impact": "Cinema Studio makes still images; it does not produce video.",
+      "workaround": "Use Video Studio to animate an image."
+    },
+    {
+      "limitation": "One reference image",
+      "impact": "Only one image can be attached.",
+      "workaround": "Combine images elsewhere first, for example in Image Studio."
+    },
+    {
+      "limitation": "No model choice",
+      "impact": "There is no model dropdown.",
+      "workaround": "Use Image Studio to pick a specific model."
+    },
+    {
+      "limitation": "Silent upload failures",
+      "impact": "If the reference image upload fails, nothing is shown to you and the picture button stays empty.",
+      "workaround": "Try again with a JPG, PNG or WEBP image under 10MB."
+    },
+    {
+      "limitation": "Gallery length",
+      "impact": "The gallery keeps your 50 most recent shots in this browser.",
+      "workaround": "Download shots you want to keep."
+    },
+    {
+      "limitation": "Fixed negative wording",
+      "impact": "The studio adds fixed avoid-wording (blurry, low quality, distortion, bad composition) that you cannot edit.",
+      "workaround": "Describe the look you want in the text instead."
+    }
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Video Studio",
+      "relationship": "Turns images into video",
+      "whenToMove": "When you want your still to move",
+      "why": "Cinema Studio makes only stills"
+    },
+    {
+      "studio": "Image Studio",
+      "relationship": "More image models and options",
+      "whenToMove": "When you want to pick the model or use several references",
+      "why": "Cinema Studio has no model picker"
+    },
+    {
+      "studio": "Storyboard",
+      "relationship": "Plans shots",
+      "whenToMove": "When you want to plan several shots first",
+      "why": "Storyboard can send a shot into Cinema Studio"
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "General guidance on writing scene descriptions for AI image tools."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Cinema Studio make video?",
+      "answer": "No. It generates still images. Use Video Studio to turn an image into video."
+    },
+    {
+      "question": "Where do I choose the camera and lens?",
+      "answer": "Click the camera summary button on the bottom bar. The \"Camera settings\" panel has columns for \"Camera\", \"Lens\", \"Focal length\" and \"Aperture\"."
+    },
+    {
+      "question": "Which aspect ratios and resolutions are available?",
+      "answer": "Aspect ratios 16:9, 21:9, 9:16, 1:1 and 4:5 (default 16:9). Resolutions 1K, 2K and 4K (default 2K)."
+    },
+    {
+      "question": "Can I choose the image model?",
+      "answer": "No. The studio picks a text-to-image model, or an edit model when a reference image is attached."
+    },
+    {
+      "question": "Why is the Shoot button grey?",
+      "answer": "It is disabled while the text box is empty or while a shot is being generated."
+    },
+    {
+      "question": "How many reference images can I add?",
+      "answer": "One. Click the picture button again to remove it, or choose another one."
+    },
+    {
+      "question": "How do I download or copy a result?",
+      "answer": "Hover over the card in the gallery and use the icons: \"Copy prompt\", \"Copy image\", \"Download\", Post to social, an AI assist star and \"Delete\". On small screens the same actions are in a menu on the card."
+    },
+    {
+      "question": "Are my shots saved?",
+      "answer": "Your recent shots, settings and text are kept in your browser (up to 50 shots), so they are still there when you return in the same browser."
+    },
+    {
+      "question": "Can I start from a template or a storyboard?",
+      "answer": "Yes: a template from the landing page or a hand-off from Storyboard can fill in the prompt and aspect ratio when you open the studio."
+    },
+    {
+      "question": "Why do I see a message about my MuAPI key?",
+      "answer": "If generation is blocked, open the API keys settings and check your MuAPI key."
+    }
+  ],
+  "targetCustomers": [
+    "filmmakers",
+    "video creators",
+    "designers",
+    "marketers",
+    "social media managers"
+  ],
+  "contentTypes": [
+    "cinematic stills",
+    "key art",
+    "concept frames",
+    "cover images"
+  ],
+  "businessValue": "Produces film-style still images from text, with camera-style choices handled for you.",
+  "competitivePositioning": "Cinema Studio wraps image generation in a camera, lens, focal length and aperture picker so the look is chosen from lists rather than written as prompt text.",
+  "gettingStarted": [
+    "Open Cinema Studio from the studio tab bar or go to /studio/cinema.",
+    "Type a scene description into the box that says \"Describe your cinema scene...\".",
+    "Open the camera summary button and choose a camera, lens, focal length and aperture, then close the panel.",
+    "Choose an aspect ratio and a resolution.",
+    "Click \"Shoot\" and wait for the image to appear in the gallery.",
+    "Hover over the image to download it or copy its prompt."
+  ],
+  "bestPractices": [
+    "Keep the text focused on what is in the frame and let the camera panel handle the look.",
+    "Change one camera setting at a time to see what it does.",
+    "Attach a reference image when you want the result to build on an existing picture instead of starting from text only.",
+    "Download shots you want to keep: the gallery keeps only your 50 most recent shots in this browser.",
+    "If the reference image will not attach, try a JPG, PNG or WEBP file under 10MB."
+  ],
+  "useCases": [
+    {
+      "title": "Concept frames for a film or video",
+      "description": "Explore the look of a scene before shooting.",
+      "steps": [
+        "Type a scene description.",
+        "Set camera, lens and aperture.",
+        "Shoot several variations and download the best."
+      ],
+      "expectedOutput": "A set of cinematic still frames.",
+      "businessImpact": "Lets you compare looks before committing to production."
+    },
+    {
+      "title": "Cover images and key art",
+      "description": "Make a wide or vertical hero image.",
+      "steps": [
+        "Pick 21:9 or 9:16.",
+        "Type the scene.",
+        "Shoot at 4K and download."
+      ],
+      "expectedOutput": "A high-resolution still.",
+      "businessImpact": "Produces artwork from text without a photo shoot."
+    },
+    {
+      "title": "Restyle an existing picture",
+      "description": "Use a reference image and change its look.",
+      "steps": [
+        "Attach the picture.",
+        "Describe the change.",
+        "Shoot and compare with the original."
+      ],
+      "expectedOutput": "A new image based on the reference.",
+      "businessImpact": "Reuses existing pictures."
+    }
+  ],
+  "glossary": {
+    "Shoot": "The button that generates the image.",
+    "Camera settings": "The panel where you choose camera, lens, focal length and aperture.",
+    "Aperture": "The f-number; lower values give a shallower depth of field.",
+    "Focal length": "The lens length in millimetres; smaller is wider.",
+    "Reference image": "An optional picture the shot builds on."
+  },
+  "notConfirmed": []
+}

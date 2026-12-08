@@ -1,0 +1,430 @@
+{
+  "id": "workflows",
+  "name": "Workflows",
+  "route": "/studio/workflows",
+  "description": "Browse template, personal and community workflows, run a workflow from a simple Playground form, or edit it on a node canvas (Full Workflow).",
+  "shortDescription": "Open a workflow from Templates, My Workflows or Community, run it in the Playground, or build and edit it in the Full Workflow canvas.",
+  "fullDescription": "The Workflows page has a list view and a workflow view. The list shows cards under three tabs: Templates, My Workflows and Community, with a Create Workflow button. Clicking a card opens the workflow, where two tabs let you either run it with a form (Playground) or open the node canvas (Full Workflow). In the Playground the form fields come from the workflow's own inputs, and the Run Workflow button shows the outputs as images, videos or text. In the canvas you add nodes, connect them, and use Run All, Publish and Save Workflow.",
+  "keyFeatures": [
+    "Three list tabs: Templates, My Workflows, Community",
+    "Create Workflow button that makes an 'Untitled Workflow' and opens the canvas",
+    "Rename and Delete for your own workflows from the card menu",
+    "Playground tab: form generated from the workflow's inputs, Run Workflow button, results grid",
+    "Full Workflow tab: node canvas with node menu, Run All, Publish / Unpublish, Save Workflow",
+    "Zen mode that hides the top bar (Enter Zen Mode / Exit Zen)",
+    "Duplicate button when a workflow is not yours to edit"
+  ],
+  "howToUse": "Open Workflows, pick a tab, click a workflow card (or Create Workflow). In Playground fill the Configuration fields and click Run Workflow; in Full Workflow edit the canvas and click Run All.",
+  "howToSteps": [
+    "Open the Workflows tab (route /studio/workflows). You see the title 'Workflows' and the tabs Templates, My Workflows and Community.",
+    "Click a tab: Templates for ready-made workflows, My Workflows for ones you created, Community for workflows others published. Each workflow is a card with a category and name. If a tab is empty you see 'No workflows found in this section.'",
+    "Click a card to open it. The top bar shows All Workflows (back), the tabs Playground and Full Workflow, and the workflow name. Playground is the first view.",
+    "In Playground, fill the fields under Configuration. Each field is named by the workflow's own input (text fields are boxes, choices are dropdowns); starting values or examples are filled in for you.",
+    "Click Run Workflow. The button shows 'Generating...' and the right side shows 'Running Pipeline'. When it finishes you see 'Workflow Results' with a COMPLETED badge.",
+    "Look at the result cards: images, videos (with controls) or text. Hover a card to reveal the output id and a link button that opens the file in a new tab.",
+    "To change the workflow itself, click Full Workflow. The canvas opens; use the + button on the left, or right-click the canvas, to add nodes (Input Models, Text (LLMs), Generate Image, Edit Image, Generate Video, Edit Video, Generate Audio, Api Node, Utilities). The search box says 'Search nodes or models'.",
+    "Connect nodes by dragging between their handles and set each node's fields. Click Run All at the top right to save and run the whole workflow (it shows the total cost in dollars when known).",
+    "Click the workflow name at the top to open 'Save Workflow', type a name in 'Enter Workflow Name' and click Save. Use Publish (or Unpublish) to share or withdraw it.",
+    "Click All Workflows to return to the list. To create a new one, click Create Workflow on the list page."
+  ],
+  "gettingStarted": [
+    "Open Workflows from the studio tabs (route /studio/workflows).",
+    "Start on the Templates tab and click a card that looks close to what you need.",
+    "In Playground, fill in the Configuration fields.",
+    "Click Run Workflow and wait for 'Workflow Results'.",
+    "If you want to change the steps, click Full Workflow. For templates you do not own the canvas is locked and shows Duplicate, which makes your own copy.",
+    "Use Create Workflow when you want to start from a blank 'Untitled Workflow'."
+  ],
+  "tips": [
+    "Try a Template in Playground first to see what inputs and outputs look like.",
+    "Use Rename (card menu on My Workflows) to give workflows clear names.",
+    "Playground text fields for image or video inputs are plain text boxes: paste a link rather than choosing a file.",
+    "If you use the top bar toggle Enter Zen Mode, the bar becomes a small floating pill with Play, Builder and Exit Zen.",
+    "Run All saves the workflow before running it, so you do not need to save first."
+  ],
+  "bestPractices": [
+    "Name each workflow clearly with Rename or Save Workflow before sharing it.",
+    "Test in Playground before publishing.",
+    "Duplicate a template instead of trying to edit it directly: a workflow you do not own cannot be edited.",
+    "Check the cost shown next to Run All before running big workflows.",
+    "Use Community to learn how other people connect nodes."
+  ],
+  "inputs": [
+    "Workflow card selection",
+    "Playground Configuration fields (defined by each workflow)",
+    "Workflow Name (rename and save)",
+    "Canvas nodes and connections (Full Workflow)"
+  ],
+  "requiredInputs": [
+    "A workflow to open (or Create Workflow)",
+    "Values for the workflow's own inputs in Playground"
+  ],
+  "optionalInputs": [
+    "Workflow Name",
+    "Category (Settings menu where available)",
+    "Zen mode"
+  ],
+  "inputDetails": [
+    {
+      "name": "Configuration fields",
+      "description": "Generated from the workflow's input schema. Text inputs appear as multi-line boxes, enum inputs as dropdowns, other types as single-line boxes. Placeholder is the input's description or 'Enter <name>...'.",
+      "required": false,
+      "whenToUse": "Playground tab",
+      "restrictions": "Empty fields are not sent. Field names starting with text, image or video are sent as a prompt, image link or video link respectively."
+    },
+    {
+      "name": "Workflow Name",
+      "description": "Used in the Rename Workflow dialog (placeholder 'e.g. Cinematic Video Flow') and in the canvas 'Save Workflow' dialog (placeholder 'Enter Workflow Name').",
+      "required": true,
+      "whenToUse": "Renaming or saving",
+      "restrictions": "Rename needs a non-empty name"
+    }
+  ],
+  "generationModes": [
+    "Playground (run a workflow with a form)",
+    "Full Workflow (node canvas, Run All)"
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Playground",
+      "description": "Form on the left, results on the right; Run Workflow runs the saved workflow with your inputs.",
+      "useCase": "Using a workflow like an app."
+    },
+    {
+      "mode": "Full Workflow",
+      "description": "Node canvas where you add, connect and configure nodes, then Run All, Publish or Save Workflow.",
+      "useCase": "Creating or changing a pipeline."
+    }
+  ],
+  "modelCapabilities": "Workflows do not have a model picker of their own. Node models are offered in the canvas node menu (text LLMs, image, video, audio models and an Api Node); the available list comes from the node schemas loaded for the workflow.",
+  "modelExplanations": "In Full Workflow the + menu groups nodes as Input Models, Text (LLMs), Utilities, Generate Image, Edit Image, Generate Video, Edit Video, Generate Audio and Api Node. Utility nodes include Prompt Concatenator and Video Combiner. Which models appear under each group is loaded from the backend.",
+  "advancedFeatures": [
+    "Publish / Unpublish a workflow",
+    "Make Template / Undo Template and Category (Settings menu, shown when template options are enabled)",
+    "Duplicate a workflow you do not own",
+    "Chat widget inside the canvas ('Type a message...')",
+    "Zen mode"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Publish / Unpublish",
+      "explanation": "The Publish button in the canvas toggles whether the workflow is published; a toast says 'Published successfully' or 'Unpublished successfully'. Published workflows appear under Community for others.",
+      "useCase": "Sharing a finished workflow",
+      "restrictions": "Only the owner can use it"
+    },
+    {
+      "feature": "Duplicate",
+      "explanation": "When a workflow is not yours, the canvas is locked and the top bar shows Duplicate instead of Publish and Run All; it creates your own copy.",
+      "useCase": "Customising a template",
+      "restrictions": "Not shown on workflows you own"
+    },
+    {
+      "feature": "Zen mode",
+      "explanation": "The expand icon (title 'Enter Zen Mode') hides the top bar and shows a floating control with Play, Builder and Exit Zen.",
+      "useCase": "More room for the canvas or results",
+      "restrictions": "None"
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Workflow list",
+      "explanation": "Cards under Templates, My Workflows and Community. My Workflows cards have a three-dot menu with Rename and Delete.",
+      "whyToUse": "Find, open, rename or delete workflows.",
+      "inputRequired": "None",
+      "restrictions": "Rename/Delete appear only on My Workflows"
+    },
+    {
+      "feature": "Playground",
+      "explanation": "Run a workflow from a simple form and view the results.",
+      "whyToUse": "Use a workflow without touching the canvas.",
+      "inputRequired": "The workflow's inputs",
+      "restrictions": "Run Workflow is disabled while running and for a workflow that has no id (not saved)"
+    },
+    {
+      "feature": "Full Workflow canvas",
+      "explanation": "Add nodes with the + button or right-click, connect them, configure them, then Run All, Publish or Save Workflow.",
+      "whyToUse": "Build or edit pipelines.",
+      "inputRequired": "A workflow you own",
+      "restrictions": "Locked for workflows you do not own ('This workflow can't be edited.')"
+    }
+  ],
+  "outputs": [
+    "Result cards in Workflow Results (image, video or text)",
+    "Link to open each output in a new tab",
+    "Saved or published workflow"
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Workflow Results",
+      "description": "Each output is shown as an image, a video player or text, with its output id and a link button on hover.",
+      "postGenerationActions": [
+        "Open an output in a new tab with the link button",
+        "Run again with different inputs",
+        "Click Full Workflow to edit the pipeline"
+      ]
+    }
+  ],
+  "limitations": [
+    "The Playground form shows only what the workflow defines as inputs; if the workflow has no input schema the form is empty.",
+    "Image and video inputs in Playground are text boxes, not upload buttons.",
+    "You can only edit workflows you own; other workflows show a lock and Duplicate.",
+    "Run Workflow is disabled while a run is in progress.",
+    "Delete asks for confirmation with 'Are you sure you want to delete this workflow?' and cannot be undone from the list."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Locked workflows",
+      "impact": "Clicking the lock shows 'This workflow can't be edited.'",
+      "workaround": "Click Duplicate to create your own copy."
+    },
+    {
+      "limitation": "Empty Playground form",
+      "impact": "A workflow without a defined input schema shows no fields.",
+      "workaround": "Open Full Workflow and check the input nodes."
+    },
+    {
+      "limitation": "No upload in Playground",
+      "impact": "Image and video inputs are text boxes.",
+      "workaround": "Paste a link to the file."
+    }
+  ],
+  "troubleshooting": [
+    "If generation is blocked, open the API keys settings and check your MuAPI key.",
+    "'Failed to load workflows list.' means the list could not be fetched; reopen the tab.",
+    "'Failed to load full builder data. Some features may be disabled.' means the canvas data did not load; go back to All Workflows and open it again.",
+    "An 'Execution Error' panel shows the error text from the run.",
+    "'Save your workflow first to enable execution.' appears when the workflow has no id yet."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Run Workflow fails with Execution Error",
+      "steps": [
+        "If generation is blocked, open the API keys settings and check your MuAPI key.",
+        "Read the message in the Execution Error panel.",
+        "Check the Configuration fields are filled and links are valid.",
+        "Click Run Workflow again."
+      ]
+    },
+    {
+      "issue": "List stays empty",
+      "steps": [
+        "Switch to another tab (Templates, My Workflows, Community) and back.",
+        "If you see 'Failed to load workflows list.' reload the page."
+      ]
+    },
+    {
+      "issue": "Canvas will not load",
+      "steps": [
+        "Wait for 'Loading Builder...'.",
+        "If you see 'Failed to load full builder data. Some features may be disabled.' click All Workflows and open the workflow again."
+      ]
+    },
+    {
+      "issue": "Cannot edit nodes",
+      "steps": [
+        "Check whether a lock icon is shown and the top bar has Duplicate.",
+        "Click Duplicate to make an editable copy."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "Canvas is locked",
+      "whyItHappens": "You are not the owner of the workflow.",
+      "howToFix": "Click Duplicate."
+    },
+    {
+      "problem": "Run Workflow button is disabled",
+      "whyItHappens": "A run is in progress or the workflow has no id.",
+      "howToFix": "Wait for the run to finish, or save the workflow first."
+    },
+    {
+      "problem": "Output is plain text instead of an image",
+      "whyItHappens": "The output type returned by the workflow is text.",
+      "howToFix": "Check the workflow's output node in Full Workflow."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Run a template",
+      "steps": [
+        "Open Workflows and stay on Templates.",
+        "Click a card.",
+        "Fill the Configuration fields.",
+        "Click Run Workflow.",
+        "View the Workflow Results."
+      ]
+    },
+    {
+      "title": "Make your own copy of a template",
+      "steps": [
+        "Open a template card.",
+        "Click Full Workflow.",
+        "Click Duplicate.",
+        "Edit the nodes in your copy and click the workflow name to Save Workflow with a new name.",
+        "Click Run All."
+      ]
+    },
+    {
+      "title": "Start from scratch",
+      "steps": [
+        "Click Create Workflow on the list page.",
+        "On the canvas choose a preset under 'Select a Workflow' or click 'Dismiss & Enter Empty Canvas'.",
+        "Add nodes with the + button and connect them.",
+        "Click Run All.",
+        "Click Publish if you want to share it."
+      ]
+    },
+    {
+      "title": "Rename or delete a workflow",
+      "steps": [
+        "Open the My Workflows tab.",
+        "Click the three-dot button on a card.",
+        "Choose Rename, type a new name in Workflow Name and click Save Name; or choose Delete and confirm."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Repeatable generation recipe",
+      "description": "Package a multi-step generation as a workflow and run it with different inputs.",
+      "steps": [
+        "Build it in Full Workflow.",
+        "Click Run All to test.",
+        "Switch to Playground and run with new inputs."
+      ]
+    },
+    {
+      "title": "Reuse a community workflow",
+      "description": "Try what others published.",
+      "steps": [
+        "Open the Community tab.",
+        "Open a card and run it in Playground.",
+        "Click Full Workflow and Duplicate it to adapt it."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where do I find Workflows?",
+      "answer": "The Workflows tab, route /studio/workflows."
+    },
+    {
+      "question": "What are the three tabs on the list?",
+      "answer": "Templates, My Workflows and Community."
+    },
+    {
+      "question": "What is the difference between Playground and Full Workflow?",
+      "answer": "Playground runs a workflow from a form; Full Workflow opens the node canvas to edit it."
+    },
+    {
+      "question": "How do I create a new workflow?",
+      "answer": "Click Create Workflow. It creates an 'Untitled Workflow' and opens the canvas."
+    },
+    {
+      "question": "How do I rename a workflow?",
+      "answer": "On My Workflows click the three-dot button on the card, choose Rename, type the new name and click Save Name."
+    },
+    {
+      "question": "How do I delete a workflow?",
+      "answer": "Use the same menu and choose Delete, then confirm 'Are you sure you want to delete this workflow?'."
+    },
+    {
+      "question": "Why can't I edit a template?",
+      "answer": "Workflows you do not own are locked ('This workflow can't be edited.'). Click Duplicate to get your own copy."
+    },
+    {
+      "question": "How do I add nodes?",
+      "answer": "Click the + button at the left of the canvas or right-click the canvas; the menu has a search box 'Search nodes or models'."
+    },
+    {
+      "question": "How do I share a workflow?",
+      "answer": "Click Publish in the canvas top bar; click Unpublish to withdraw it."
+    },
+    {
+      "question": "What does Run All do?",
+      "answer": "It saves the workflow and then runs every node; the button shows the total cost in dollars when known."
+    },
+    {
+      "question": "Generation is blocked, what do I check?",
+      "answer": "Open the API keys settings and check your MuAPI key."
+    }
+  ],
+  "whenToUse": [
+    "You want to reuse a multi-step generation recipe",
+    "You want to run a template or community workflow with your own inputs",
+    "You want to build a pipeline on a node canvas"
+  ],
+  "whenToUseAnother": [
+    "Use Image Studio or Video Studio for a single generation",
+    "Use Agents for a chat-style assistant"
+  ],
+  "bestFor": "People who want to chain generation steps and re-run them.",
+  "targetCustomers": [
+    "Creators",
+    "Marketing teams",
+    "Automation-minded users"
+  ],
+  "contentTypes": [
+    "Images",
+    "Videos",
+    "Audio",
+    "Text outputs"
+  ],
+  "businessValue": "Lets a repeatable multi-step process be saved and re-run instead of repeating each step by hand.",
+  "competitivePositioning": "A visual node canvas plus a simple form runner in the same studio.",
+  "relatedStudios": [
+    "agents",
+    "design-agent",
+    "image",
+    "video"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Agents",
+      "relationship": "Chat-based assistants",
+      "whenToMove": "When you prefer a conversation to a pipeline",
+      "why": "Agents are chat based"
+    },
+    {
+      "studio": "Design Agent AI",
+      "relationship": "Conversational design generation",
+      "whenToMove": "When you want assets from a chat",
+      "why": "It plans and generates assets from your messages"
+    },
+    {
+      "studio": "Image Studio",
+      "relationship": "Single image generation",
+      "whenToMove": "When one generation is enough",
+      "why": "Direct controls for one image"
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "Academy",
+      "whatYouLearn": "Tutorials on building and running workflows."
+    }
+  ],
+  "glossary": {
+    "Playground": "Tab that runs a workflow from a form.",
+    "Full Workflow": "Tab that opens the node canvas.",
+    "Node": "One step on the canvas, such as a text, image, video or audio model.",
+    "Run All": "Canvas button that saves and runs the whole workflow.",
+    "Zen mode": "View that hides the top bar; leave with Exit Zen.",
+    "Community": "Tab listing published workflows."
+  },
+  "sourceFiles": [
+    "packages/studio/src/components/WorkflowStudio.jsx",
+    "packages/studio/src/components/WorkflowUI.jsx",
+    "packages/workflow-builder/src/components/NodeFlow.jsx",
+    "packages/workflow-builder/src/components/NodesNavbar.jsx",
+    "packages/studio/src/muapi.js"
+  ],
+  "verification": {
+    "status": "verified",
+    "evidence": "WorkflowStudio.jsx, WorkflowUI.jsx, StandaloneShell.js, muapi.js workflow functions and the vendored builder packages/workflow-builder/src/components/NodeFlow.jsx + NodesNavbar.jsx read directly",
+    "verifiedAt": "2026-11-11",
+    "verifiedBy": "Code review 2026-11-11"
+  },
+  "notConfirmed": []
+}
