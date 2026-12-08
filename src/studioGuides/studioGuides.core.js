@@ -94,7 +94,8 @@ export function buildGuides(kbByStudio, { includeUnlisted = false } = {}) {
     return {
       slug: slugify(name),
       studioId,
-      route: kb.route || `/studio/${studioId}`,
+      // Stored without the leading slash: the renderer builds the link as `/${route}`.
+      route: String(kb.route || `/studio/${studioId}`).replace(/^\/+/, ''),
       name,
       category: CATEGORY_BY_STUDIO[studioId] || 'Agents',
       shortDescription: kb.shortDescription || '',
