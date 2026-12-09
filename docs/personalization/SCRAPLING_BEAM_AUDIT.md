@@ -1,6 +1,6 @@
 # SmartVideo GO AI — Scrapling + Beam Audit
 
-**Canonical commit:** `6692a4fed`
+**Canonical commit:** `87d744f85`
 **Repository:** OpenHiggsBolt (https://github.com/deangilmoreremix/OpenHiggsBolt)
 **Branch:** `scrapling-upgrade`
 

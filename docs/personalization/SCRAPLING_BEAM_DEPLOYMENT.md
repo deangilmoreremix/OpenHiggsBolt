@@ -1,6 +1,6 @@
 # SmartVideo GO AI — Scrapling + Beam Deployment
 
-**Canonical commit:** `6692a4fed`
+**Canonical commit:** `87d744f85`
 **Status:** Pre-deployment (requires owner approval and Beam credentials)
 
 ## Deployment Target

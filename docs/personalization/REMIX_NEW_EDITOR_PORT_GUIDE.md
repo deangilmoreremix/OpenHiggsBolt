@@ -1,6 +1,6 @@
 # SmartVideo GO AI — Remix-New-Editor Port Guide
 
-**Canonical commit:** `6692a4fed`
+**Canonical commit:** `87d744f85`
 **Source repository:** OpenHiggsBolt (https://github.com/deangilmorememix/OpenHiggsBolt)
 **Target repository:** remix-new-editor
 **Status:** Port guide prepared (port not yet implemented)

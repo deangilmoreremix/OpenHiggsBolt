@@ -1,6 +1,6 @@
 # SmartVideo GO AI — Scrapling + Beam Benchmark
 
-**Canonical commit:** `6692a4fed`
+**Canonical commit:** `87d744f85`
 **Status:** Pending (Phase 14 benchmark not yet executed)
 
 ## Benchmark Plan

@@ -13,6 +13,8 @@ code:
   - src/server/fastDiscovery.ts
   - src/server/businessDiscovery/researchProvider.ts
   - src/server/demoDiscovery.ts
+  - src/server/discoveryBeamClient.ts
+  - services/scrapling-worker/
   - netlify/functions/personalization-browser-discovery.js
   - src/shared/personalization/researchHelpers.ts
   - src/shared/personalization/guided/StepPersonalize.tsx
@@ -34,6 +36,9 @@ Personalize a video > Step 1 (Find your business) > Find My Brand. The swatches 
 - Research route: `/api/personalization/research-business` (signed in), which returns `brandColors` and `pageMarkdown`.
 - Anonymous demo: `/api/demo/discover`, which returns primary/accent colours and caches them in `personalization_demo_discovery_cache`.
 - Asset discovery: `/api/personalization/discover-assets`, which runs the Netlify worker `personalization-browser-discovery`.
+- Deep discovery and Complete Business Profile (any depth other than `quick`) go to the Scrapling worker on Beam when `BEAM_DISCOVERY_URL` and
+  `BEAM_DISCOVERY_SECRET` are set on the server (Netlify). Without them, or if Beam is unavailable, the existing worker is used. Quick discovery
+  never calls Beam. The URL and secret stay server-side. Details: `docs/personalization/SCRAPLING_BEAM_DEPLOYMENT.md`.
 - `ENABLE_BROWSER_DISCOVERY=true` (Netlify, deploy-preview and production) lets JS-only sites go to the browser step.
 - Every website request sends the honest crawler agent from `src/lib/siteRequestHeaders.ts`. Nothing tries to get past bot protection.
 - No paid services.

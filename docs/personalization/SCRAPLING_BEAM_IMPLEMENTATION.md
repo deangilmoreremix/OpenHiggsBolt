@@ -1,6 +1,6 @@
 # SmartVideo GO AI — Scrapling + Beam Implementation
 
-**Canonical commit:** `6692a4fed`
+**Canonical commit:** `87d744f85`
 **Status:** Implementation complete (pending Beam deployment and Phase 14 benchmark)
 
 ## What Was Built
