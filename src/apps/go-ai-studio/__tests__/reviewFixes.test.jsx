@@ -7,6 +7,7 @@ vi.mock('../../video-pages/LandingPagePicker', () => ({ useLandingPagePicker: ()
 import GenerationsPanel from '../GenerationsPanel';
 import SmartFieldRenderer from '../SmartFieldRenderer';
 import { normalizeSchema } from '../svStudio/schemaNormalizer';
+import { INVALID_INPUT, hasInvalidInput, withoutInvalidInput } from '../svStudio/invalidInput';
 
 afterEach(cleanup);
 
@@ -31,9 +32,11 @@ describe('structured list inputs', () => {
     fireEvent.change(box, { target: { value: '[{"text":"Hi","voice":"a"}]' } });
     expect(onChange).toHaveBeenLastCalledWith([{ text: 'Hi', voice: 'a' }]);
     fireEvent.change(box, { target: { value: '[{"text":' } });
-    expect(onChange).toHaveBeenLastCalledWith(undefined);
+    expect(onChange).toHaveBeenLastCalledWith(INVALID_INPUT);
     expect(screen.getByRole('alert')).toBeInTheDocument();
     fireEvent.change(box, { target: { value: '{"text":"x"}' } });
+    expect(onChange).toHaveBeenLastCalledWith(INVALID_INPUT);
+    fireEvent.change(box, { target: { value: '' } });
     expect(onChange).toHaveBeenLastCalledWith(undefined);
   });
 });
@@ -158,5 +161,26 @@ describe('dropping files on the video and audio zones', () => {
     expect(onChange).toHaveBeenCalledWith('blob:made');
     expect(outer).not.toHaveBeenCalled();
     URL.createObjectURL = original;
+  });
+});
+
+describe('unusable drafts and the seed range', () => {
+  it('tells an unusable draft apart from a cleared one', () => {
+    expect(hasInvalidInput({ a: INVALID_INPUT })).toBe(true);
+    expect(hasInvalidInput({ a: undefined })).toBe(false);
+    expect(withoutInvalidInput({ a: 1, b: INVALID_INPUT })).toEqual({ a: 1 });
+  });
+
+  it('randomizes inside the declared range, and inside signed 32-bit when none is declared', () => {
+    const run = (schema) => {
+      const onChange = vi.fn();
+      const { fields } = normalizeSchema({ seed: schema }, {});
+      const { unmount } = render(<SmartFieldRenderer field={fields[0]} value={undefined} onChange={onChange} />);
+      for (let i = 0; i < 60; i += 1) fireEvent.click(screen.getByLabelText('Randomize seed'));
+      unmount();
+      return onChange.mock.calls.map((c) => c[0]);
+    };
+    for (const n of run({ type: 'integer', min: 10, max: 20 })) expect(n >= 10 && n <= 20).toBe(true);
+    for (const n of run({ type: 'integer' })) expect(n >= 0 && n <= 2147483647).toBe(true);
   });
 });

@@ -17,6 +17,7 @@ import { submitGeneration, missingRequired, type GenerationJob } from './svStudi
 import { formatUsd, enhancePromptText } from './svStudio/format';
 import { detectOutputType } from './svStudio/outputRenderer';
 import { useCostEstimate } from './svStudio/useCostEstimate';
+import { hasInvalidInput, withoutInvalidInput } from './svStudio/invalidInput';
 import './goAiStudio.css';
 
 export interface GoAiStudioProps {
@@ -184,7 +185,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   const barValues = useMemo(() => {
     const text = prompt.trim();
     if (!activeModel || !promptKey || !text) return null;
-    return { ...formValues, [promptKey]: enhanceOn ? enhancePromptText(text) : text };
+    return { ...withoutInvalidInput(formValues), [promptKey]: enhanceOn ? enhancePromptText(text) : text };
   }, [activeModel, promptKey, prompt, formValues, enhanceOn]);
   const barCost = useCostEstimate(activeModel?.id ?? null, barValues);
 
@@ -327,6 +328,10 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       return;
     }
     const values = { ...formValuesRef.current, ...params.values };
+    if (hasInvalidInput(values)) {
+      setNotice('Fix the input marked in red before generating.');
+      return;
+    }
     // The bar's text is what the bar's Generate button sends; the form's Generate button sends the form's own prompt.
     if (fromBar && promptKey && prompt.trim()) values[promptKey] = prompt.trim();
     if (enhanceRef.current && promptKey && typeof values[promptKey] === 'string' && String(values[promptKey]).trim()) {
@@ -477,8 +482,8 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
           <button
             type="button"
             onClick={submitFromBar}
-            disabled={generating || !activeModel || !schemaReady}
-            title={!activeModel ? 'No model selected for this mode' : undefined}
+            disabled={generating || !activeModel || !schemaReady || hasInvalidInput(formValues)}
+            title={!activeModel ? 'No model selected for this mode' : hasInvalidInput(formValues) ? 'Fix the input marked in red first' : undefined}
             className="go-ai-prompt-submit"
           >
             {generating ? 'Generating...' : 'Generate'}

@@ -4,7 +4,8 @@
  * Renders individual form fields based on their normalized type.
  */
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { INVALID_INPUT, isInvalidInput } from './svStudio/invalidInput';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -545,7 +546,11 @@ function SeedField({ field, value, onChange }: { field: SmartField; value: unkno
 
   const randomize = () => {
     setRandomizing(true);
-    onChange(Math.floor(Math.random() * 4294967295));
+    // Stay inside the model's declared range; with none declared, 0..2147483647 is accepted by signed 32-bit seeds.
+    const num = (a: unknown, b: unknown) => (typeof a === 'number' ? a : typeof b === 'number' ? b : undefined);
+    const lo = Math.ceil(num(field.schema.minimum, field.schema.min) ?? 0);
+    const hi = Math.floor(num(field.schema.maximum, field.schema.max) ?? 2147483647);
+    onChange(hi > lo ? lo + Math.floor(Math.random() * (hi - lo + 1)) : lo);
     setTimeout(() => setRandomizing(false), 300);
   };
 
@@ -834,9 +839,11 @@ function RepeaterField({ field, value, onChange }: { field: SmartField; value: u
 }
 
 function JsonField({ field, value, onChange }: { field: SmartField; value: unknown; onChange: (val: unknown) => void }) {
-  const initial = value === undefined || value === null ? '' : typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+  const initial = value === undefined || value === null || isInvalidInput(value) ? '' : typeof value === 'string' ? value : JSON.stringify(value, null, 2);
   const [text, setText] = useState(initial);
   const [error, setError] = useState('');
+  // Remounted while holding an unusable draft whose text is gone: clear it so Generate is not stuck.
+  useEffect(() => { if (isInvalidInput(value)) onChange(undefined); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const wantsArray = field.schema.type === 'array';
   const items = field.schema.items as { properties?: Record<string, unknown> } | undefined;
   const itemKeys = items?.properties ? Object.keys(items.properties) : [];
@@ -852,7 +859,8 @@ function JsonField({ field, value, onChange }: { field: SmartField; value: unkno
       onChange(parsed);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Invalid JSON');
-      onChange(undefined);
+      // Not the same as clearing the box: the draft is unusable, so Generate must wait for a fix.
+      onChange(INVALID_INPUT);
     }
   };
 

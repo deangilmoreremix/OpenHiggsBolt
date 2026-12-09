@@ -314,3 +314,24 @@ describe('Reset keeps the defaults the form shows', () => {
     expect(body).toMatchObject({ prompt: 'a boat', mode: 'lite' });
   });
 });
+
+describe('an unusable JSON draft', () => {
+  it('keeps both Generate buttons from sending a run until the draft is fixed or cleared', async () => {
+    overrides['/api/v1/demo-image'] = () => json({ request_id: 'req-bad' });
+    overrides['/api/v1/predictions/req-bad/result'] = () => json({ status: 'completed', outputs: ['https://cdn.example.com/c.png'] });
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    fireEvent.change(bar(), { target: { value: 'a bird' } });
+    fireEvent.click(await screen.findByRole('button', { name: /Advanced/ }));
+    const box = screen.getByLabelText(/dialogue/i);
+    fireEvent.change(box, { target: { value: '[' } });
+    const buttons = screen.getAllByRole('button', { name: 'Generate' });
+    for (const b of buttons) expect(b).toBeDisabled();
+    fireEvent.click(buttons.at(-1));
+    await settle();
+    expect(calls.filter((p) => p === '/api/v1/demo-image')).toHaveLength(0);
+    fireEvent.change(box, { target: { value: '' } });
+    // The form's own button also wants its own prompt filled in, so only the bar's button is checked here.
+    expect(screen.getAllByRole('button', { name: 'Generate' }).at(-1)).not.toBeDisabled();
+  });
+});

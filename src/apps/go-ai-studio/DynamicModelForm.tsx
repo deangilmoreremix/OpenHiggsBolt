@@ -9,6 +9,7 @@ import { loadModelSchema } from './svStudio/modelRegistry';
 import { normalizeSchema, type SmartField, type NormalizedSchema } from './svStudio/schemaNormalizer';
 import { useCostEstimate } from './svStudio/useCostEstimate';
 import SmartFieldRenderer from './SmartFieldRenderer';
+import { hasInvalidInput, withoutInvalidInput } from './svStudio/invalidInput';
 import type { ModelMeta } from './svStudio/modelRegistry';
 import { formatUsd, enhancePromptText } from './svStudio/format';
 
@@ -101,9 +102,10 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
   const submitValues = useMemo(() => {
     if (!schema) return null;
     const key = schema.fields.find(f => f.normalizedKey === 'prompt' || f.normalizedKey === 'text')?.normalizedKey;
-    const text = key ? values[key] : undefined;
-    if (!enhancePrompt || !key || typeof text !== 'string' || !text.trim()) return values;
-    return { ...values, [key]: enhancePromptText(text.trim()) };
+    const sendable = withoutInvalidInput(values);
+    const text = key ? sendable[key] : undefined;
+    if (!enhancePrompt || !key || typeof text !== 'string' || !text.trim()) return sendable;
+    return { ...sendable, [key]: enhancePromptText(text.trim()) };
   }, [schema, values, enhancePrompt]);
   const costEstimate = useCostEstimate(modelId, submitValues);
 
@@ -116,6 +118,10 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
   }, []);
 
   const handleGenerate = useCallback(async () => {
+    if (hasInvalidInput(values)) {
+      setError('Fix the input marked in red before generating.');
+      return;
+    }
     setGenerating(true);
     setError(null);
 
@@ -348,7 +354,7 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
         <button
           type="button"
           onClick={handleGenerate}
-          disabled={generating || busy || (requiresPrompt && !values['prompt'] && !values['text'])}
+          disabled={generating || busy || hasInvalidInput(values) || (requiresPrompt && !values['prompt'] && !values['text'])}
           className="dynamic-form-generate-btn"
         >
           {generating || busy ? 'Generating...' : 'Generate'}
