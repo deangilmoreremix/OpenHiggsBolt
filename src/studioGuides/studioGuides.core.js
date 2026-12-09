@@ -94,6 +94,11 @@ export function buildGuides(kbByStudio, { includeUnlisted = false } = {}, media 
       restrictions: f.restrictions || '',
     }));
     const m = media[studioId];
+    // A live screenshot of the feature itself, when one was captured and matched (src/studioGuides/shots.json).
+    for (const f of features) {
+      const s = m && m.featureShots && m.featureShots[f.name];
+      if (s) { f.screenshot = s.src; f.caption = s.caption || ''; f.hasOwnScreenshot = true; }
+    }
     const keywords = [`${name} guide`, `${name} features`, `how to use ${name}`, ...features.slice(0, 6).map((f) => `${f.name} AI`)];
     return {
       slug: slugify(name),

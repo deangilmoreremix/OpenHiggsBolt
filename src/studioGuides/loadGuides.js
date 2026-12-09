@@ -5,6 +5,7 @@ import path from 'node:path';
 import { buildGuides, groupByCategory } from './studioGuides.core.js';
 import { STUDIO_DEEP_DIVES, deepDiveForStudio } from '../data/studioDeepDives';
 import { demoForStudio } from '../data/studioDemos';
+import SHOTS from './shots.json';
 
 const KB_DIR = path.join(process.cwd(), 'src', 'data', 'askKb');
 
@@ -41,13 +42,15 @@ function load() {
     const frame = `/studio-guides/${dive.id}.jpg`;
     const image = fs.existsSync(path.join(process.cwd(), 'public', frame)) ? frame : dive.posterSrc;
     // A screenshot of the studio itself (public/studio-guides/shots/<studio>.jpg) is the hero when one exists.
-    const shot = `/studio-guides/shots/${id}.jpg`;
+    const sh = SHOTS[id] || {};
+    const shot = sh.hero || `/studio-guides/shots/${id}.jpg`;
     const hero = fs.existsSync(path.join(process.cwd(), 'public', shot)) ? shot : image;
     const demo = demoForStudio(DEMO_ALIAS[id] || id);
     media[id] = {
       video: dive.videoSrc,
       poster: image,
       image: hero,
+      featureShots: sh.features || {},
       seconds: dive.seconds,
       tagline: dive.tagline,
       videos: [...(demo ? [promo(demo)] : []), ...(CAPTION_ON.has(id) ? captionVideos() : [])],

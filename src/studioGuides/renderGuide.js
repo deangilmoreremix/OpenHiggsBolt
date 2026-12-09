@@ -229,7 +229,7 @@ function featureCard(g, f, i) {
     f.restrictions && `<div class="limit"><dt>Limits and rules</dt><dd>${esc(f.restrictions)}</dd></div>`,
   ].filter(Boolean).join('');
   const shot = f.screenshot
-    ? `<figure class="sg-shot" style="margin:0"><a href="${esc(f.screenshot)}" target="_blank" rel="noopener" title="Open full-size screenshot">${img(f.screenshot, `${f.name} in ${g.name}`)}</a><figcaption class="sg-cap">${esc(f.name)}${f.hasOwnScreenshot ? '' : ` · ${esc(g.name)}`}</figcaption></figure>`
+    ? `<figure class="sg-shot" style="margin:0"><a href="${esc(f.screenshot)}" target="_blank" rel="noopener" title="Open full-size screenshot">${img(f.screenshot, `${f.name} in ${g.name}`)}</a><figcaption class="sg-cap">${esc(f.caption || f.name)}${f.hasOwnScreenshot ? '' : ` · ${esc(g.name)}`}</figcaption></figure>`
     : '';
   return `<article class="sg-feature${shot ? '' : ' sg-feature--text'}" id="feature-${esc(f.id)}">
   ${shot}
