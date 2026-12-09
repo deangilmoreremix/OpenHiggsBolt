@@ -240,6 +240,35 @@ describe('cost estimate', () => {
   });
 });
 
+describe('the price matches what each Generate button sends', () => {
+  const priced = [];
+  const setupPrice = () => {
+    priced.length = 0;
+    overrides['/api/v1/models/demo-image/estimate-cost'] = (init) => {
+      const body = JSON.parse(init.body || '{}');
+      priced.push(body.prompt);
+      return json({ cost: 0.01 * String(body.prompt || '').length });
+    };
+  };
+  const wait600 = async () => { await act(async () => { await vi.advanceTimersByTimeAsync(600); }); };
+
+  it('prices the bar\'s text beside the bar button, enhanced when Enhance is on', async () => {
+    setupPrice();
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    fireEvent.change(bar(), { target: { value: 'a red fox' } });
+    await wait600();
+    expect(priced).toContain('a red fox');
+    fireEvent.click(screen.getByRole('button', { name: /Enhance/ }));
+    await wait600();
+    vi.useRealTimers();
+    expect(priced.some((p) => p && p.startsWith('a red fox, highly detailed'))).toBe(true);
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+    expect(document.querySelector('.go-ai-prompt-cost')?.textContent).toMatch(/^~/);
+  });
+});
+
 describe('stylesheet', () => {
   it('styles the picker root the portal renders, which carries the scope class itself', async () => {
     const fs = await import('node:fs');

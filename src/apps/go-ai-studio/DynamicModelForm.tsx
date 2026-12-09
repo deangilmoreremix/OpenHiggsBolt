@@ -4,10 +4,10 @@
  * Renders a schema-driven form for the selected model.
  */
 
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { loadModelSchema } from './svStudio/modelRegistry';
 import { normalizeSchema, type SmartField, type NormalizedSchema } from './svStudio/schemaNormalizer';
-import { estimateCost } from './svStudio/costEstimator';
+import { useCostEstimate } from './svStudio/useCostEstimate';
 import SmartFieldRenderer from './SmartFieldRenderer';
 import type { ModelMeta } from './svStudio/modelRegistry';
 import { formatUsd, enhancePromptText } from './svStudio/format';
@@ -48,7 +48,6 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
   const [generating, setGenerating] = useState(false);
   // Bumped on Reset so every field (the JSON editor and upload boxes keep their own text) starts clean.
   const [resetCount, setResetCount] = useState(0);
-  const [costEstimate, setCostEstimate] = useState<{ cost: number; modelName: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [enhancePrompt, setEnhancePrompt] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -61,7 +60,6 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
       setLoading(true);
       setError(null);
       setValues({});
-      setCostEstimate(null);
 
       try {
         const [inputSchema, meta] = await Promise.all([
@@ -99,27 +97,15 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
     return () => { cancelled = true; };
   }, [modelId]);
 
-  // One estimate path, for the defaults and for every edit. Each run takes a ticket, so an estimate that was already
-  // in flight cannot overwrite a newer one, and the old price is not shown for a configuration that has changed.
-  const estimateTicket = useRef(0);
-  useEffect(() => {
-    if (!schema) return;
-    const ticket = ++estimateTicket.current;
-    setCostEstimate(null);
-
-    const timer = setTimeout(async () => {
-      try {
-        const estimate = await estimateCost(modelId, values);
-        if (estimateTicket.current === ticket) {
-          setCostEstimate({ cost: estimate.estimatedCost, modelName: estimate.modelName });
-        }
-      } catch {
-        // Silent fail on cost estimate
-      }
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, [values, modelId, schema]);
+  // Price what Generate will send: the form's values, with the enhanced prompt when Enhance is on.
+  const submitValues = useMemo(() => {
+    if (!schema) return null;
+    const key = schema.fields.find(f => f.normalizedKey === 'prompt' || f.normalizedKey === 'text')?.normalizedKey;
+    const text = key ? values[key] : undefined;
+    if (!enhancePrompt || !key || typeof text !== 'string' || !text.trim()) return values;
+    return { ...values, [key]: enhancePromptText(text.trim()) };
+  }, [schema, values, enhancePrompt]);
+  const costEstimate = useCostEstimate(modelId, submitValues);
 
   useEffect(() => {
     onValuesChange?.(values);

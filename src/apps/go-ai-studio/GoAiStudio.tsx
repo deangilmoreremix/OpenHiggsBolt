@@ -16,6 +16,7 @@ import GenerationsPanel from './GenerationsPanel';
 import { submitGeneration, missingRequired, type GenerationJob } from './svStudio/generationGateway';
 import { formatUsd, enhancePromptText } from './svStudio/format';
 import { detectOutputType } from './svStudio/outputRenderer';
+import { useCostEstimate } from './svStudio/useCostEstimate';
 import './goAiStudio.css';
 
 export interface GoAiStudioProps {
@@ -109,8 +110,10 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   const [notice, setNotice] = useState<string | null>(null);
   const formValuesRef = useRef<Record<string, unknown>>({});
   const enhanceRef = useRef(false);
-  const handleEnhanceChange = useCallback((on: boolean) => { enhanceRef.current = on; }, []);
-  const handleValuesChange = useCallback((values: Record<string, unknown>) => { formValuesRef.current = values; }, []);
+  const [enhanceOn, setEnhanceOn] = useState(false);
+  const [formValues, setFormValues] = useState<Record<string, unknown>>({});
+  const handleEnhanceChange = useCallback((on: boolean) => { enhanceRef.current = on; setEnhanceOn(on); }, []);
+  const handleValuesChange = useCallback((values: Record<string, unknown>) => { formValuesRef.current = values; setFormValues(values); }, []);
   const abortRef = useRef<AbortController | null>(null);
   const polling = useRef<Set<string>>(new Set());
   // The client of the current key, so a history reply that belongs to an earlier key can be dropped.
@@ -175,6 +178,15 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   // Which key the bottom prompt bar fills: undefined until the schema is known, null for models with no prompt.
   const promptKey: string | null | undefined = !activeModel || !activeSchema ? (activeModel ? undefined : null)
     : 'prompt' in activeSchema ? 'prompt' : 'text' in activeSchema ? 'text' : null;
+
+  // What the bar's Generate button will send (the bar's text over the form's values, enhanced when that is on), so the
+  // price shown beside it is for that request and not for the form's own prompt.
+  const barValues = useMemo(() => {
+    const text = prompt.trim();
+    if (!activeModel || !promptKey || !text) return null;
+    return { ...formValues, [promptKey]: enhanceOn ? enhancePromptText(text) : text };
+  }, [activeModel, promptKey, prompt, formValues, enhanceOn]);
+  const barCost = useCostEstimate(activeModel?.id ?? null, barValues);
 
   useEffect(() => {
     if (tabModels.length > 0) {
@@ -461,6 +473,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
               }
             }}
           />
+          {barCost && barCost.cost > 0 && <span className="go-ai-prompt-cost" aria-label="Estimated price">~{formatUsd(barCost.cost)}</span>}
           <button
             type="button"
             onClick={submitFromBar}

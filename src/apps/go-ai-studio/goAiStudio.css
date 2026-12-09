@@ -216,6 +216,13 @@
   background: rgba(255, 255, 255, 0.05);
 }
 
+.go-ai-scope .go-ai-prompt-cost {
+  align-self: center;
+  color: var(--goai-text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
 .go-ai-scope .go-ai-prompt-submit {
   padding: 10px 24px;
   /* App buttons are outline-only (outline-buttons.css): neon border and text, no fill. */
