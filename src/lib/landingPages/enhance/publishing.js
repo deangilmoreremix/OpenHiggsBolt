@@ -19,7 +19,7 @@ export const RESERVED_SLUGS = Object.freeze([
   'account', 'actions', 'agents', 'assistant', 'demo', 'env-error', 'forgot-password', 'go-ai-viral', 'how-to-create', 'personalization-demo', 'reseller', 'vfx', 'vidbee', 'workflow',
   'animate', 'asset', 'brand', 'brand-studio', 'campaign', 'photo-studio',
   'caption-looks', 'deep-dives', 'demos', 'fonts', 'landing', 'landing-art', 'layers-demo', 'lottie', 'media', 'mediapipe', 'motion-studio', 'thumbnails', 'vfx-effects', 'vfx-thumbs', 'vsl', 'zackd',
-  'sitemap', 'robots', 'favicon', 'manifest',
+  'signed-out', 'email-warmup', 'sitemap', 'robots', 'favicon', 'manifest',
 ]);
 export const VISIBILITY = Object.freeze(['public', 'unlisted', 'private']);
 
