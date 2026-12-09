@@ -159,11 +159,11 @@ describe('after research', () => {
     expect($$('[data-outreach-research-status]').slice(0, 2).map((n) => n.getAttribute('data-outreach-research-status'))).toEqual(['cancelled', 'cancelled'])
     expect(cancels.length).toBeGreaterThan(0)
   })
-  it('work that was running when the page closed is "can be resumed", not "running"', () => {
+  it('work that was running when the page closed is "can be resumed", not "running"', async () => {
     const d2 = defaultDraft(); d2.contacts = [contact('1', 'https://acme-plumbing.example')] as never
     d2.research = { 1: { contactId: '1', identity: 'acme-plumbing.example', depth: 'deep', jobId: 'jobX', status: 'running', approved: {}, overrides: {}, rejectedAssets: [], selectedBackground: null, snapshot: null } } as never
     const m = document.body.appendChild(el('div'))
-    const p2 = createResearchPanel({ getDraft: () => d2, persist: () => {}, rerender: () => {}, ui: ui as never, client: fakeClient() as never, store: memStore() as never }); m.replaceChildren(p2.render())
+    const p2 = createResearchPanel({ getDraft: () => d2, persist: () => {}, rerender: () => {}, ui: ui as never, client: fakeClient() as never, store: memStore() as never }); await tick(); m.replaceChildren(p2.render())
     expect(m.querySelector('[data-outreach-research-status]')!.getAttribute('data-outreach-research-status')).toBe('resumable')
     expect((m.querySelector('[data-outreach-research-resume]') as HTMLElement).textContent).toBe('Resume (1)')
   })

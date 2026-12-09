@@ -45,7 +45,8 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
   });
   // Approved facts reach every {{token}} (greeting, email, thumbnail) so the written and the spoken text agree.
   registerTokenSource((c) => researchValues(draft().research?.[String(c?.id)], { now: now() }).values);
-  runner.onReload(); // work that was running when the page closed is "can be resumed", not "running"
+  // Work that was running when the page closed is "can be resumed", not "running". Deferred one tick so the studio finishes setting itself up before this saves.
+  Promise.resolve().then(() => runner.onReload());
 
   const rec = (id) => draft().research?.[String(id)];
   const profileOf = (id) => runner.profileOf(rec(id));

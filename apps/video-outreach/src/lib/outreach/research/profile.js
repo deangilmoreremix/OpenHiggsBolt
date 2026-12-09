@@ -29,7 +29,7 @@ const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|0\.0\.0\.0|\[?::1?\]?)$
 
 /** Plain text from untrusted page text: no tags, no control characters, one line, capped. */
 export function cleanText(value, max = 300) {
-  return String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  return [...String(value ?? '').replace(/<[^>]*>/g, ' ')].map((ch) => { const c = ch.codePointAt(0); return c <= 0x1f || c === 0x7f ? ' ' : ch; }).join('').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
 /** An http(s) address with no credentials and no private/loopback/metadata host, or ''. (The server does the real SSRF checks; this is the second wall.) */
