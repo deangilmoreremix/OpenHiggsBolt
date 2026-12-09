@@ -21,10 +21,13 @@ export function placePicker(rect: { top: number; bottom: number; left: number; w
   const below = viewport.height - rect.bottom - GAP - EDGE;
   const aboveRoom = rect.top - GAP - EDGE;
   const above = below < Math.min(MAX_HEIGHT, MIN_BELOW_ROOM) && aboveRoom > below;
-  const maxHeight = Math.max(160, Math.min(MAX_HEIGHT, above ? aboveRoom : below));
+  // Keep 160px of list where the window allows it, but never more than fits inside it.
+  const room = above ? aboveRoom : below;
+  const maxHeight = Math.max(0, Math.min(MAX_HEIGHT, Math.max(room, Math.min(160, viewport.height - EDGE * 2))));
   const width = Math.min(Math.max(rect.width, MIN_WIDTH), viewport.width - EDGE * 2);
   const left = Math.min(Math.max(EDGE, rect.left), viewport.width - width - EDGE);
-  const top = above ? Math.max(EDGE, rect.top - GAP - maxHeight) : rect.bottom + GAP;
+  const rawTop = above ? rect.top - GAP - maxHeight : rect.bottom + GAP;
+  const top = Math.max(EDGE, Math.min(rawTop, viewport.height - EDGE - maxHeight));
   return { top, left, width, maxHeight, above };
 }
 

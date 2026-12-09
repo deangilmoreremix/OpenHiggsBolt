@@ -1026,7 +1026,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          )}
          {persistentStudio('ai-influencer', (active) => <AiInfluencerStudio apiKey={apiKey} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeActionOverlay} {...generationCallbacks['ai-influencer']} />)}
           {activeTab === 'go-ai-viral' && <GoViralGate><GoAiViralStudio apiKey={apiKey} /></GoViralGate>}
-          {activeTab === 'muapi-studio' && <GoAiStudioPanel apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
+          {activeTab === 'muapi-studio' && <GoAiStudioPanel apiKey={apiKey} onRequestApiKey={() => (apiKey ? setShowSettings(true) : setShowApiKeyPopup(true))} />}
           {activeTab === 'apps' && <AppsStudio locale={locale} />}
           {activeTab === 'skills' && <div className="h-full overflow-y-auto p-4 md:p-8"><SkillsBrowser apiKey={apiKey} /></div>}
       </div>

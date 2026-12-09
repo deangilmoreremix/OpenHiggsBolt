@@ -90,6 +90,13 @@ describe('placePicker', () => {
     expect(p.top + p.maxHeight).toBeLessThanOrEqual(800);
   });
 
+  test('stays inside a window shorter than the usual minimum list height', () => {
+    const vp2 = { width: 667, height: 320 };
+    const p = placePicker({ top: 130, bottom: 190, left: 164, width: 327 }, vp2);
+    expect(p.top).toBeGreaterThanOrEqual(8);
+    expect(p.top + p.maxHeight).toBeLessThanOrEqual(vp2.height - 8);
+  });
+
   test('a narrow box still gets a readable list, kept inside a small window', () => {
     const p = placePicker({ top: 100, bottom: 140, left: 300, width: 200 }, { width: 360, height: 700 });
     expect(p.width).toBe(320);

@@ -25,6 +25,13 @@ describe('GO AI Studio generations', () => {
     expect(container.querySelector('.generation-card-preview audio')).not.toBeNull();
   });
 
+  it('shows and searches the text of a model whose input is named text', () => {
+    render(<GenerationsPanel jobs={[job({ id: 't', modelName: 'Voice Model', input: { text: 'Hello there' } })]} />);
+    expect(screen.getByText('Hello there')).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText(/search/i), { target: { value: 'hello' } });
+    expect(screen.getByText('Hello there')).toBeInTheDocument();
+  });
+
   it('filters by type', () => {
     render(<GenerationsPanel jobs={jobs()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Images' }));

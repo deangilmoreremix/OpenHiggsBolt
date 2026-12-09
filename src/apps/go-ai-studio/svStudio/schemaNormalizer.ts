@@ -169,6 +169,9 @@ function inferSmartFieldType(
     return conceptTypeMap[normalizedKey]!;
   }
 
+  // An array of objects (video_clips, dialogue turns) is structured data whatever it is called: edit it as JSON.
+  if (schema.type === 'array' && (schema.items as { type?: string } | undefined)?.type === 'object') return 'json';
+
   // Media inputs named like image_url / images_list / video_url / audio_url.
   const mediaKind = getMediaKind(normalizedKey, schema);
   if (mediaKind && (schema.type === 'string' || schema.type === 'array' || schema.format === 'uri' || !schema.type) && !schema.enum) {
@@ -199,7 +202,7 @@ function inferSmartFieldType(
     if (normalizedKey.includes('image')) return 'image-upload';
     if (normalizedKey.includes('video')) return 'video-upload';
     if (normalizedKey.includes('audio')) return 'audio-upload';
-    if (schema.enum && Array.isArray(schema.enum) && schema.enum.length <= 8) return 'multi-select';
+    if (rawType === 'array' && Array.isArray(schema.enum) && schema.enum.length > 0) return 'multi-select';
     // Lists of objects or plain values (dialogue turns, speakers) are edited as JSON.
     return Array.isArray(schema.enum) ? 'select' : 'json';
   }

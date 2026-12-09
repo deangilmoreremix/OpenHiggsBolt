@@ -60,6 +60,14 @@ describe('MuapiClient requests', () => {
     expect(calls).toBe(2);
   });
 
+  it('does not cache a catalog that is not a model list', async () => {
+    let calls = 0;
+    const { client } = make(() => (++calls === 1 ? json({ message: '<html>bad gateway</html>' }) : json({ models: [] })));
+    await expect(client.models()).rejects.toMatchObject({ status: 502 });
+    expect(await client.models()).toEqual([]);
+    expect(calls).toBe(2);
+  });
+
   it('accepts a bare array as the catalog', async () => {
     const { client } = make(() => json([{ name: 'a' }]));
     expect(await client.models()).toEqual([{ name: 'a' }]);
@@ -212,8 +220,15 @@ describe('poll', () => {
     await expect(pollUntilDone(client, 'r', { wait, signal: controller.signal })).rejects.toMatchObject({ name: 'AbortError' });
   });
 
+  it('rejects when cancelled during the wait that ends the deadline', async () => {
+    const { client } = poll([{ status: 'processing' }]);
+    const controller = new AbortController();
+    const wait = vi.fn(async () => { await new Promise((r) => setTimeout(r, 15)); controller.abort(); });
+    await expect(pollUntilDone(client, 'r', { timeoutMs: 5, intervalMs: 1, wait, signal: controller.signal })).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
   it('reports a timeout as a failed run', async () => {
     const { client } = poll([{ status: 'processing' }]);
-    expect(await pollUntilDone(client, 'r', { timeoutMs: 0, wait: async () => {} })).toMatchObject({ status: 'failed', error: 'Timed out waiting for the result' });
+    expect(await pollUntilDone(client, 'r', { timeoutMs: 0, wait: async () => {} })).toMatchObject({ status: 'failed', error: 'Timed out waiting for the result', timedOut: true });
   });
 });

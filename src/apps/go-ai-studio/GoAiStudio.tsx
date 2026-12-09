@@ -240,6 +240,8 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       const signal = abortRef.current?.signal;
       pollUntilDone(client, item.request_id, { signal })
         .then((r) => {
+          // The wait ran out, not the generation: leave the row as listed so it is not marked failed.
+          if (r.timedOut) return;
           setHistory((prev) => prev.map((h) => (h.request_id === item.request_id
             ? { ...h, status: r.status, output: { ...h.output, outputs: r.outputs, error: r.error, cost: r.cost !== undefined ? { amount_usd: r.cost } : h.output?.cost } }
             : h)));
@@ -328,9 +330,10 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
     setNotice(null);
     setGenerating(true);
     try {
+      const submittedBarText = fromBar ? prompt.trim() : '';
       const job = await runJob(params.modelId, values);
-      // Keep the prompt editable when the request was rejected, so the user can fix and resend it.
-      if (job?.status !== 'failed') setPrompt('');
+      // Keep the prompt editable when the request was rejected, and keep anything typed while the run was in flight.
+      if (job?.status !== 'failed') setPrompt((cur) => (submittedBarText && cur.trim() === submittedBarText ? '' : cur));
     } catch (e) {
       if ((e as { name?: string })?.name === 'AbortError') return;
       console.error('[GoAiStudio] Generation failed', e);
@@ -408,7 +411,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       <div className="go-ai-studio-body">
         <ModeRail activeTab={activeTab} onTabChange={setActiveTab} modelsByTab={modelsByTab} />
         <div className="go-ai-studio-config">
-          <ModelSelector tabId={activeTab} selectedModelId={selectedModel?.id || null} onSelect={handleModelSelect} />
+          <ModelSelector key={apiKey} tabId={activeTab} selectedModelId={selectedModel?.id || null} onSelect={handleModelSelect} />
           {catalogError ? (
             <div className="go-ai-no-model" role="alert"><p>{catalogError}</p></div>
           ) : activeModel ? (

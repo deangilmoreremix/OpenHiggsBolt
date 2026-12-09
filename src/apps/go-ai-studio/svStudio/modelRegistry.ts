@@ -263,7 +263,10 @@ export async function loadModelSchema(modelId: string): Promise<Record<string, u
     return meta.input_schema;
   }
 
-  const entry = await getActiveClient().model(meta.model_name);
+  const requestClient = getActiveClient();
+  const entry = await requestClient.model(meta.model_name);
+  // The key or the model list changed while this was loading: this detail belongs to the old registry.
+  if (client !== requestClient || registry.get(modelId) !== meta) return loadModelSchema(modelId);
   const schema = schemaFromEntry(entry);
   schemaCache.set(meta.id, schema);
   // Keep the loaded schema and what it implies on the model, so cost, submit and the form agree.

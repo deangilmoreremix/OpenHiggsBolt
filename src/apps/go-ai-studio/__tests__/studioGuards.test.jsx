@@ -163,6 +163,92 @@ describe('optional and required prompts', () => {
   });
 });
 
+describe('field details', () => {
+  const FIELDS = {
+    name: 'demo-image', required_fields: ['text'],
+    input_schema: { schemas: { input_data: { properties: {
+      text: { type: 'string', examples: ['Say hello'] },
+      extra: { type: 'object' },
+      loud: { type: 'boolean', title: 'Loud mode' },
+    } } } },
+  };
+  const open = async () => {
+    overrides['/api/v1/models/demo-image'] = () => json(FIELDS);
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    const advanced = screen.queryByRole('button', { name: /Advanced/ });
+    if (advanced) fireEvent.click(advanced);
+  };
+
+  it('puts an example into the field that supplied it (text, not prompt)', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Say hello' }));
+    expect(document.querySelector('.dynamic-form-fields textarea').value).toBe('Say hello');
+  });
+
+  it('names the switch for screen readers', async () => {
+    await open();
+    expect(screen.getByRole('switch', { name: 'Loud mode' })).toBeInTheDocument();
+  });
+
+  it('rejects JSON that is not an object in an object field', async () => {
+    await open();
+    const box = screen.getByLabelText(/extra/i);
+    fireEvent.change(box, { target: { value: '42' } });
+    expect(box).toHaveAttribute('aria-invalid', 'true');
+    fireEvent.change(box, { target: { value: '{"a":1}' } });
+    expect(box).toHaveAttribute('aria-invalid', 'false');
+  });
+});
+
+describe('typing while a run is in flight', () => {
+  it('keeps the next prompt typed in the bar when the first run finishes', async () => {
+    let finish;
+    overrides['/api/v1/demo-image'] = () => json({ request_id: 'req-slow' });
+    overrides['/api/v1/predictions/req-slow/result'] = () => new Promise((resolve) => { finish = () => resolve(json({ status: 'completed', outputs: ['https://cdn.example.com/s.png'] })); });
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    fireEvent.change(bar(), { target: { value: 'first prompt' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Generate' }).at(-1));
+    await waitFor(() => expect(finish).toBeTypeOf('function'), { timeout: 5000 });
+    fireEvent.change(bar(), { target: { value: 'second prompt' } });
+    await act(async () => { finish(); await new Promise((r) => setTimeout(r, 50)); });
+    expect(bar().value).toBe('second prompt');
+  });
+});
+
+describe('cost estimate', () => {
+  it('shows the price of the latest edit even when an older estimate finishes last', async () => {
+    const releases = [];
+    overrides['/api/v1/models/demo-image/estimate-cost'] = (init) => new Promise((resolve) => {
+      const body = JSON.parse(init.body || '{}');
+      releases.push(() => resolve(json({ cost: body.prompt === 'second' ? 0.99 : 0.11 })));
+    });
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    const field = () => document.querySelector('.dynamic-form-fields textarea');
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    fireEvent.change(field(), { target: { value: 'first' } });
+    await act(async () => { await vi.advanceTimersByTimeAsync(600); });
+    fireEvent.change(field(), { target: { value: 'second' } });
+    await act(async () => { await vi.advanceTimersByTimeAsync(600); });
+    vi.useRealTimers();
+    expect(releases.length).toBeGreaterThanOrEqual(2);
+    // the newest request answers first, then the older one arrives late
+    await act(async () => { releases[releases.length - 1](); releases[releases.length - 2](); await new Promise((r) => setTimeout(r, 30)); });
+    expect(document.querySelector('.dynamic-form-cost')?.textContent).toContain('0.99');
+  });
+});
+
+describe('stylesheet', () => {
+  it('styles the picker root the portal renders, which carries the scope class itself', async () => {
+    const fs = await import('node:fs');
+    const css = fs.readFileSync(`${process.cwd()}/src/apps/go-ai-studio/goAiStudio.css`, 'utf8');
+    expect(css).toContain('.go-ai-scope.model-selector-picker {');
+    expect(css).not.toContain('.go-ai-scope .model-selector-picker {');
+  });
+});
+
 describe('long pick-lists', () => {
   const NAMES = Array.from({ length: 12 }, (_, i) => `effect-${i + 1}`);
   const LONG = {

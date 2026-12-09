@@ -27,6 +27,12 @@ type FilterType = 'all' | 'images' | 'video' | 'audio' | 'avatar' | '3d';
 const VIDEO_URL = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
 
 /** Full-size view of a finished result. Escape or a click outside closes it. */
+/** What the user typed: `prompt`, or `text` for models whose schema names it that way. */
+const promptOf = (j: GenerationJob): string => {
+  const v = j.input?.prompt ?? j.input?.text;
+  return typeof v === 'string' ? v : '';
+};
+
 function Viewer({ job, type, url, onClose }: { job: GenerationJob; type: string; url: string; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -36,7 +42,7 @@ function Viewer({ job, type, url, onClose }: { job: GenerationJob; type: string;
   return (
     <div className="generation-viewer" role="dialog" aria-modal="true" aria-label="Generation viewer" onClick={onClose}>
       <div className="generation-viewer-body" onClick={e => e.stopPropagation()}>
-        {type === 'image' && <img src={url} alt={String(job.input.prompt || 'Generated image')} />}
+        {type === 'image' && <img src={url} alt={promptOf(job) || 'Generated image'} />}
         {type === 'video' && <video src={url} controls autoPlay loop />}
         {type === 'audio' && <audio src={url} controls autoPlay />}
         <div className="generation-viewer-bar">
@@ -78,7 +84,7 @@ export default function GenerationsPanel({ jobs, loading, onRetry, onDelete, onU
       const q = searchQuery.toLowerCase();
       result = result.filter(j =>
         j.modelName.toLowerCase().includes(q) ||
-        (j.input?.prompt && String(j.input.prompt).toLowerCase().includes(q))
+        promptOf(j).toLowerCase().includes(q)
       );
     }
 
@@ -201,8 +207,8 @@ export default function GenerationsPanel({ jobs, loading, onRetry, onDelete, onU
                   {job.status === 'failed' && job.error && (
                     <p className="generation-card-error" role="alert">{job.error}</p>
                   )}
-                  {!!job.input?.prompt && (
-                    <p className="generation-card-prompt">{String(job.input.prompt)}</p>
+                  {!!promptOf(job) && (
+                    <p className="generation-card-prompt">{promptOf(job)}</p>
                   )}
                   <div className="generation-card-meta">
                     <span>{new Date(job.createdAt).toLocaleString()}</span>
@@ -237,7 +243,7 @@ export default function GenerationsPanel({ jobs, loading, onRetry, onDelete, onU
                         <VideoPageStep
                           mediaUrl={current}
                           mediaType={outputType === 'video' || VIDEO_URL.test(current) ? 'video' : 'image'}
-                          title={String(job.input?.prompt || '').slice(0, 80) || job.modelName}
+                          title={promptOf(job).slice(0, 80) || job.modelName}
                           studio="muapi-studio"
                           label=""
                           className="generation-action-btn generation-action-video-page"

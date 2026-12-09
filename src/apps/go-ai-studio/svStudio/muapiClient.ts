@@ -98,6 +98,8 @@ export interface PollResult {
   outputs: string[];
   error?: string;
   cost?: number;
+  /** The wait ran out before MuAPI finished: the request may still complete. */
+  timedOut?: boolean;
 }
 
 export interface HistoryItem {
@@ -173,7 +175,12 @@ export class MuapiClient {
   models(): Promise<CatalogEntry[]> {
     if (!this.catalog) {
       this.catalog = this.request<{ models?: CatalogEntry[] } | CatalogEntry[]>('/api/v1/models')
-        .then((data) => (Array.isArray(data) ? data : data?.models ?? []))
+        .then((data) => {
+          // A 200 that is not a model list (an HTML error page the proxy wrapped) must not be cached as an empty catalog.
+          if (Array.isArray(data)) return data;
+          if (data && Array.isArray(data.models)) return data.models;
+          throw new ApiError('The model list came back in an unexpected shape. Try again.', 502);
+        })
         .catch((err) => {
           this.catalog = undefined;
           throw err;
@@ -294,6 +301,7 @@ export async function pollUntilDone(
       else if (++failures >= 5) throw err;
     }
     await wait(nextWait, signal);
+    if (signal?.aborted) throw abortError();
   }
-  return { status: 'failed', outputs: [], error: 'Timed out waiting for the result' };
+  return { status: 'failed', outputs: [], error: 'Timed out waiting for the result', timedOut: true };
 }

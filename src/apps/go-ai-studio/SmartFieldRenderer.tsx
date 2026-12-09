@@ -513,6 +513,7 @@ function ToggleField({ field, value, onChange }: { field: SmartField; value: unk
       type="button"
       role="switch"
       aria-checked={checked}
+      aria-label={field.label}
       onClick={() => onChange(!checked)}
       className={`smart-field-toggle ${checked ? 'is-on' : ''}`}
     >
@@ -828,6 +829,7 @@ function JsonField({ field, value, onChange }: { field: SmartField; value: unkno
     try {
       const parsed = JSON.parse(next);
       if (wantsArray && !Array.isArray(parsed)) throw new Error('This input takes a JSON list, like [ ... ]');
+      if (!wantsArray && (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed))) throw new Error('This input takes a JSON object, like { ... }');
       setError('');
       onChange(parsed);
     } catch (e) {

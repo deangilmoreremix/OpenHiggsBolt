@@ -120,12 +120,14 @@ export async function submitGeneration(
     // submit path is MuAPI's endpoint_url, not the model-name fallback.
     if (!meta.endpoint_confirmed || !meta.input_schema) await loadModelSchema(meta.id);
     const payload = await preparePayload(meta.input_schema, params.values, (file) => client.upload(file));
+    if (opts.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
     const { requestId, cost } = await client.submit(meta.endpoint, payload);
     accepted = { requestId, cost };
     const result = await pollUntilDone(client, requestId, {
       signal: opts.signal, wait: opts.wait, intervalMs: opts.intervalMs, timeoutMs: opts.timeoutMs,
       onUpdate: (r) => opts.onUpdate?.(r, requestId),
     });
+    if (result.timedOut) throw new Error('Timed out waiting for the result');
     const base = { ...job, id: requestId, requestId, cost: result.cost ?? cost, updatedAt: new Date().toISOString() };
     if (result.status !== 'completed') {
       return { ...base, status: 'failed', error: result.error || 'The generation failed.' };

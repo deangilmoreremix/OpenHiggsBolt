@@ -355,7 +355,7 @@
   transition: transform 0.2s ease;
 }
 
-.go-ai-scope .model-selector-picker {
+.go-ai-scope.model-selector-picker {
   /* Placed by ModelSelector (top, left, width, max-height) on document.body, above everything in the studio. */
   position: fixed;
   z-index: 1000;
@@ -1507,6 +1507,8 @@
 
   .go-ai-scope .go-ai-studio-body {
     flex-direction: column;
+    /* Stacked panes scroll together, so the form and Generate stay reachable on a short screen. */
+    overflow-y: auto;
   }
 
   .go-ai-scope .mode-rail {
@@ -1532,10 +1534,14 @@
     min-width: 100%;
     border-right: none;
     border-bottom: 1px solid var(--goai-border);
+    flex: 0 0 auto;
+    overflow-y: visible;
   }
 
   .go-ai-scope .go-ai-studio-main {
+    flex: 0 0 auto;
     min-height: 400px;
+    overflow-y: visible;
   }
 }@media (min-width: 1024px) {
   .go-ai-scope .go-ai-studio-header-nav {

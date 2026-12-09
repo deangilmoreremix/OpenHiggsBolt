@@ -73,6 +73,20 @@ describe('submitGeneration', () => {
     expect(calls).not.toContain('/api/v1/demo-video');
   });
 
+  it('treats a wait that ran out as lost contact, not a plain failure', async () => {
+    const { client } = await setup((path) => (path === '/api/v1/demo-video-i2v' ? json({ request_id: 'req-slow' }) : json({ status: 'processing' })));
+    const job = await submitGeneration({ modelId: 'demo-video', values: { prompt: 'p' } }, { client, ...fast, timeoutMs: 0 });
+    expect(job).toMatchObject({ status: 'failed', pollLost: true, requestId: 'req-slow' });
+  });
+
+  it('does not send a paid request once the studio was closed or the key changed', async () => {
+    const { client, calls } = await setup(() => json({ request_id: 'never' }));
+    const controller = new AbortController();
+    controller.abort();
+    await expect(submitGeneration({ modelId: 'demo-video', values: { prompt: 'p' } }, { client, signal: controller.signal, ...fast })).rejects.toMatchObject({ name: 'AbortError' });
+    expect(calls.some((c) => c.path === '/api/v1/demo-video-i2v')).toBe(false);
+  });
+
   it('uploads browser-local files first and sends their hosted urls in the shape the schema wants', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(new Blob(['x'], { type: 'image/png' }))));
     const { client, calls } = await setup((path) => {

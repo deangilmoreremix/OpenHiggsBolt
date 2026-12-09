@@ -97,6 +97,26 @@ describe('catalog', () => {
   });
 });
 
+describe('field types', () => {
+  it('edits an array of objects as JSON even when the field is named like media', () => {
+    const fields = normalizeSchema(
+      { video_clips: { type: 'array', items: { type: 'object' } }, audio_list: { type: 'array', items: { type: 'string' } } },
+      {},
+    ).fields;
+    expect(fields.find((f) => f.normalizedKey === 'video_clips')?.type).toBe('json');
+    expect(fields.find((f) => f.normalizedKey === 'audio_list')?.type).toBe('audio-upload');
+  });
+});
+
+describe('long array enums', () => {
+  it('stay multi-select past eight choices, while a scalar enum stays a select', () => {
+    const many = Array.from({ length: 12 }, (_, i) => `c${i}`);
+    const fields = normalizeSchema({ tags: { type: 'array', enum: many }, style: { type: 'string', enum: many } }, {}).fields;
+    expect(fields.find((f) => f.normalizedKey === 'tags')?.type).toBe('multi-select');
+    expect(fields.find((f) => f.normalizedKey === 'style')?.type).toBe('select');
+  });
+});
+
 describe('schemas', () => {
   it('fetches the model detail once and caches it', async () => {
     const { fetchImpl } = setup();
@@ -106,6 +126,26 @@ describe('schemas', () => {
     expect(a).toBe(b);
     expect(fetchImpl.mock.calls.filter((c) => String(c[0]).endsWith('/api/v1/models/demo-video'))).toHaveLength(1);
     expect(getModelById('demo-video')?.endpoint).toBe('demo-video-i2v');
+  });
+
+  it('drops a detail that arrives after the key changed, and loads the new key\'s own', async () => {
+    let releaseA: (r: Response) => void = () => {};
+    const detailA = new Promise<Response>((res) => { releaseA = res; });
+    const list = { models: [{ name: 'demo-video', group_of: 'video', category: 'Image to Video' }] };
+    const mk = (detail: () => Promise<Response> | Response) => new MuapiClient({
+      apiKey: 'k', fetchImpl: (async (url: RequestInfo | URL) => (String(url).endsWith('/api/v1/models') ? json(list) : detail())) as unknown as typeof fetch,
+    });
+    const schemaOf = (field: string) => ({ ...DETAIL, input_schema: { schemas: { input_data: { properties: { [field]: { type: 'string' } } } } } });
+    const clientA = mk(() => detailA);
+    setActiveClient(clientA);
+    await syncCatalog();
+    const pending = loadModelSchema('demo-video');
+    setActiveClient(mk(() => json(schemaOf('from_b'))));
+    await syncCatalog();
+    releaseA(json(schemaOf('from_a')));
+    const schema = await pending;
+    expect(Object.keys(schema)).toEqual(['from_b']);
+    expect(Object.keys(getModelById('demo-video')?.input_schema || {})).toEqual(['from_b']);
   });
 
   it('rejects an unknown model', async () => {

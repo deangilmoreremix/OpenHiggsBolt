@@ -4,7 +4,7 @@
  * Renders a schema-driven form for the selected model.
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { loadModelSchema } from './svStudio/modelRegistry';
 import { normalizeSchema, type SmartField, type NormalizedSchema } from './svStudio/schemaNormalizer';
 import { estimateCost } from './svStudio/costEstimator';
@@ -85,11 +85,6 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
         const defaults = defaultsFor(normalized);
         setValues(defaults);
 
-        // Estimate cost
-        const estimate = await estimateCost(modelId, defaults);
-        if (!cancelled) {
-          setCostEstimate({ cost: estimate.estimatedCost, modelName: estimate.modelName });
-        }
       } catch (e) {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : 'Failed to load model schema');
@@ -104,14 +99,20 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
     return () => { cancelled = true; };
   }, [modelId]);
 
-  // Debounced cost estimation
+  // One estimate path, for the defaults and for every edit. Each run takes a ticket, so an estimate that was already
+  // in flight cannot overwrite a newer one, and the old price is not shown for a configuration that has changed.
+  const estimateTicket = useRef(0);
   useEffect(() => {
-    if (!schema || Object.keys(values).length === 0) return;
+    if (!schema) return;
+    const ticket = ++estimateTicket.current;
+    setCostEstimate(null);
 
     const timer = setTimeout(async () => {
       try {
         const estimate = await estimateCost(modelId, values);
-        setCostEstimate({ cost: estimate.estimatedCost, modelName: estimate.modelName });
+        if (estimateTicket.current === ticket) {
+          setCostEstimate({ cost: estimate.estimatedCost, modelName: estimate.modelName });
+        }
       } catch {
         // Silent fail on cost estimate
       }
@@ -148,6 +149,10 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
   }, [onReset, schema]);
 
   // Get example prompts from current model
+  const promptFieldKey = useMemo(
+    () => schema?.fields.find(f => f.normalizedKey === 'prompt' || f.normalizedKey === 'text')?.normalizedKey ?? 'prompt',
+    [schema],
+  );
   const examplePrompts = useMemo(() => {
     if (!schema) return [];
     const promptField = schema.fields.find(f => f.normalizedKey === 'prompt' || f.normalizedKey === 'text');
@@ -253,7 +258,7 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
               <button
                 key={idx}
                 type="button"
-                onClick={() => handleChange('prompt', example)}
+                onClick={() => handleChange(promptFieldKey, example)}
                 className="dynamic-form-example-chip"
               >
                 {example}
