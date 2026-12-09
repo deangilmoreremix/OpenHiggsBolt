@@ -62,3 +62,9 @@ test("netlify.toml serves every built page's directory URL with a forced rule (o
   const urls = pages.map((f) => brand.paths.help.replace(/\/$/, "") + "/" + path.relative(OUT, path.dirname(f)).split(path.sep).join("/")).map((u) => u.replace(/\/\.$/, ""));
   for (const u of urls) assert.ok(covered(u), `no forced rule for ${u}`);
 });
+test("no upstream plan, pack or per-unit prices are published (amounts you set yourself, such as a top-up or a spend cap, are fine)", () => {
+  const settable = /CAD \$10M|\$[0-9,.]+ to \$[0-9,]+|\*\*\$[0-9]+\*\*|\(default \$[0-9]+\)|\(\$[0-9.]+ by default|`\$0`|at least \$5|threshold \(\$[0-9.]+ by default|^\| \*\*(Add|Monthly limit|When the balance)|^\| (Tops up when|Each top-up|Monthly limit) /;
+  for (const f of walk(path.join(here, "content/docs/guides")).concat(walk(path.join(here, "content/docs/learn")))) {
+    for (const line of fs.readFileSync(f, "utf8").split("\n")) if (/\$[0-9]/.test(line)) assert.ok(settable.test(line), `${path.basename(f)}: ${line.slice(0, 140)}`);
+  }
+});
