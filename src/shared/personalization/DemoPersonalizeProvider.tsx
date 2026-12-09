@@ -1703,6 +1703,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const [discoveredAssets, setDiscoveredAssetsState] = useState<DiscoveredAsset[]>([])
   const [discoveryStatus, setDiscoveryStatus] = useState<'idle' | 'discovering' | 'reviewing' | 'importing'>('idle')
   const [discoveryDepth, setDiscoveryDepth] = useState<DiscoveryDepth>('quick')
+  /** The job the user is waiting on, so Cancel can stop the paid worker too, not just ignore its results. */
+  const activeDiscoveryJobRef = useRef<string | null>(null)
   const [discoveryPagesCrawled, setDiscoveryPagesCrawled] = useState(0)
   const [discoveredProfile, setDiscoveredProfile] = useState<BeamBusinessProfile | null>(null)
   const [discoveryError, setDiscoveryError] = useState<string | null>(null)
@@ -4453,7 +4455,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [discoveryStatus, discoveredAssets, assets, importDiscoveredAssets, clientForm.website, autoCutout.willAutoCutOut, autoCutout.needsConsent, autoImportWaitTick, access])
 
   const cancelDiscovery = useCallback(() => {
-    // Supersede any in-flight request so its late results are dropped.
+    // Stop the worker (a Deep run is paid compute), then supersede the request so late results are dropped.
+    const jobId = activeDiscoveryJobRef.current
+    activeDiscoveryJobRef.current = null
+    if (jobId) {
+      void fetch('/api/personalization/discover-assets/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jobId }),
+        credentials: 'same-origin',
+      }).catch(() => undefined)
+    }
     discoveryRequestRef.current += 1
     setDiscoveredProfile(null)
     setDiscoveryPagesCrawled(0)
@@ -5019,6 +5031,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const discoveredAssets: DiscoveredAsset[] = Array.isArray(data?.discoveredAssets) ? data.discoveredAssets : []
       const providerUsed = typeof data?.providerUsed === 'string' ? data.providerUsed : 'UNKNOWN'
       const jobId = typeof data?.jobId === 'string' ? data.jobId : null
+      if (jobId) activeDiscoveryJobRef.current = jobId
       const browserQueued = Boolean(data?.browserQueued)
       const responseStatus = typeof data?.status === 'string' ? data.status : (res.status === 202 ? 'processing' : 'complete')
 
