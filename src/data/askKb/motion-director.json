@@ -16,7 +16,7 @@
     "Attach images, videos and audio to the film",
     "Seven-step progress strip: Product, Capture, Storyboard, Animate, Beat sync, Frame QA, Deliver",
     "Final film player with Render MP4, Fast draft, Render without music (and Render both versions), Download MP4 and Design spec",
-    "Motion Workbench editor: Media, Motion, Sound and Themes library tabs, timeline, inspector, Edit agent, Export video",
+    "Motion Workbench editor: Templates, My Motion Recipes, Media and Sound library tabs, timeline, inspector, Edit agent, Export video",
     "Recent Projects tiles: New Project, Continue editing (your current project) and your recent film sessions",
     "Leave confirmations while an MP4 is rendering and a browser prompt while files upload",
     "Resume offer for a film that was interrupted (Resume or Start over)",
@@ -186,7 +186,7 @@
     },
     {
       "feature": "Motion Workbench",
-      "explanation": "Editor opened with Open in Motion Workbench: library tabs (Media, Motion, Sound, Themes), preview, timeline, inspector, Undo/Redo, Export JSON, Import, Reset to sample and the Edit agent chat. Its export button reads Export video.",
+      "explanation": "Editor opened with Open in Motion Workbench: library tabs (Templates, My Motion Recipes, Media, Sound), preview, timeline, inspector, Undo/Redo, Export JSON, Import, Reset to sample and the Edit agent chat. Its export button reads Export video.",
       "useCase": "Fine editing after generation.",
       "restrictions": "Opening it while an MP4 is rendering asks first, because leaving cancels the render."
     }

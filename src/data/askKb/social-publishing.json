@@ -111,7 +111,7 @@
     }
   ],
   "modelCapabilities": "Publishing goes through your MuAPI key (account listing, connecting and the publish requests). The Write and Thumbnail helpers use your own OpenAI key from Settings.",
-  "modelExplanations": "There is no model to pick for publishing itself. The Thumbnail step has an image model drop-down (GPT Image 2, Images 2.6 (Sunburst), Images 2.6 (Flare), GPT Image 1 and DALL·E 3) and the Write step uses an AI writing service through your OpenAI key.",
+  "modelExplanations": "There is no model to pick for publishing itself. The Thumbnail step has an image model drop-down (GPT Image 2, Images 2.6 (Sunburst), Images 2.6 (Sunburst), Images 2.6 (Flare), GPT Image 1 and DALL·E 3) and the Write step uses an AI writing service through your OpenAI key.",
   "advancedFeatures": [
     "Multi-account selection",
     "Per-account settings",

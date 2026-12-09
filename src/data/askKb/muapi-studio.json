@@ -138,7 +138,7 @@
   "advancedFeatureExplanations": [
     {
       "feature": "Per-model options",
-      "explanation": "Each model shows its own settings, such as size, duration or reference files.",
+      "explanation": "Each model shows its own settings, such as aspect ratio, resolution, duration or reference inputs.",
       "whyToUse": "Get the result you want without trial and error."
     },
     {

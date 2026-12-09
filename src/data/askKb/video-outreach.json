@@ -78,7 +78,7 @@
     },
     {
       "feature": "Generate and share",
-      "explanation": "Generate Videos makes every prospect's personal link. Then Copy email puts the finished email with its thumbnail on your clipboard, Gmail and Outlook open a draft, Download mail-merge .csv and Download .csv of links give files for other tools, and Download share pack (.zip) bundles them. Share video opens each prospect's Link, GIF (Copy GIF, Download GIF, Outlook still), Embed code and a QR code for their personal link. Design thumbnail edits the thumbnail text and look.",
+      "explanation": "Generate campaign makes every prospect's personal link. Then Copy email puts the finished email with its thumbnail on your clipboard, Gmail and Outlook open a draft, Download mail-merge .csv and Download .csv of links give files for other tools, and Download share pack (.zip) bundles them. Share video opens each prospect's Link, GIF (Copy GIF, Download GIF, Outlook still), Embed code and a QR code for their personal link. Design thumbnail edits the thumbnail text and look.",
       "whyToUse": "Send from your own mailbox with a link and thumbnail unique to each person.",
       "inputRequired": "generated campaign",
       "restrictions": "Nothing is sent by the studio itself. Animated GIFs play in Gmail, Apple Mail and Outlook on the web and Mac; Outlook on Windows shows the first frame, so use the Still image or the Outlook still URL. A QR code needs a secure (https) link."
@@ -106,7 +106,7 @@
     "AI intro step: pick Your voice (clone from my recording, record a voice sample) or a stock voice, write the Greeting with tags such as {{firstname}}, and set the language.",
     "Page step: click Choose landing page, pick a design, then Edit page to change its words, pictures and sections. Set the Header, Message and Call-to-action button.",
     "Prospects step: Upload a .csv (use Download template if you need the layout), or Add from my contacts, Add from Lead Finder or Add contact. Map your columns if asked and fix anything the checks flag.",
-    "Generate & share step: click Generate Videos and wait; use Try the failed ones again for any that fail.",
+    "Generate & share step: click Generate campaign and wait; use Try the failed ones again for any that fail.",
     "Write the Subject and body of the email once, using tags such as {{firstname}}, {{company}} and {{link}}, and use Design thumbnail if you want to change the thumbnail text.",
     "Send: use Copy email, Gmail or Outlook per prospect, or Download mail-merge .csv, Download .csv of links or Download share pack (.zip) for a mail tool.",
     "Open Videos to find the campaign later, then watch Recent activity and Who to follow up first to decide whom to contact next.",

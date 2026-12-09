@@ -195,7 +195,7 @@
       "feature": "Library",
       "explanation": "The \"Library\" button opens your saved uploads and generations (shared by all studios) and lets you reuse one as the image, video or audio.",
       "useCase": "Reuse a file you already uploaded in another studio.",
-      "restrictions": "In Portrait Image mode it offers Images and Audio tabs; in Video mode it offers Videos and Audio tabs."
+      "restrictions": "The Library shows one list of your uploads, filtered to the types this mode accepts."
     },
     {
       "feature": "Drag and drop",
@@ -409,7 +409,7 @@
     },
     {
       "question": "Can I reuse a file I uploaded earlier?",
-      "answer": "Yes. Click \"Library\" and pick it from the tabs. In Portrait Image mode the tabs are Images and Audio; in Video mode they are Videos and Audio."
+      "answer": "Yes. Click \"Library\" and pick it from the list, which is filtered to the types this mode accepts."
     },
     {
       "question": "How do I remove an uploaded file?",

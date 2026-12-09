@@ -48,7 +48,7 @@
     "Add a reference image to each character; it is sent with every scene where that character is tagged so the character stays recognisable.",
     "Use OpenAI Images when you want to refine one frame: type what to change in the Change this frame box and click Edit.",
     "Choose a low Panel detail (Low detail (fastest)) while testing ideas and a higher one for final frames.",
-    "Export GIF needs at least one generated frame; only scenes that already have a frame are included. With seconds per frame at 0, each frame is held for its scene length, kept between 0.3 and 5 seconds."
+    "Export GIF needs at least one generated frame; only scenes that already have a frame are included. With seconds per frame at 0, each frame is held for its scene length, kept between 0.3 and 5 seconds. A value you type is used as entered, up to 60 seconds."
   ],
   "bestPractices": [
     "Plan the story first (brief and scenes), then add characters, then draw frames; frames use the scene text, tagged characters and camera settings.",
@@ -203,7 +203,7 @@
       "feature": "Export GIF",
       "explanation": "Combines the generated frames into a looping animated GIF (640 pixels on the long side), one image per scene that has a frame.",
       "useCase": "A quick shareable animatic.",
-      "restrictions": "At least one frame is needed. seconds per frame of 0 uses each scene's own length, kept between 0.3 and 5 seconds."
+      "restrictions": "At least one frame is needed. seconds per frame of 0 uses each scene's own length, kept between 0.3 and 5 seconds. A typed value is used as entered, up to 60 seconds."
     },
     {
       "feature": "Send to",

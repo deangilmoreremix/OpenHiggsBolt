@@ -8,7 +8,7 @@
     "Quick Download tab with a Type choice of Video (MP4) or Audio only (MP3) and a Quality choice of Best available, 1080p, 720p or 480p",
     "Clip tab to download only a section, with Start and End boxes (m:ss or h:mm:ss) and two sliders",
     "History tab that lists your downloads with a live progress bar, speed and time left, and keeps running downloads after you refresh or reopen the tab",
-    "After a download finishes: Add to Library, Save to device, a Video Page button for video files, Retry for failed or cancelled downloads, Cancel while running and Delete when not running",
+    "After a download finishes: Add to Library, Save to device, an Add to Video Page button for video files, Retry for failed or cancelled downloads, Cancel while running and Delete when not running",
     "A required permission checkbox: I have permission to download and reuse this content",
     "Two layouts: a built-in downloader panel (Quick Download, Clip, History) when the downloader is switched on for the site, otherwise an embedded Smart Downloader app with its own download queue, transcripts, AI summaries, subscriptions and Settings"
   ],
