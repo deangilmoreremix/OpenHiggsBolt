@@ -523,5 +523,63 @@
         "\"Generate photoshoot\" stays greyed out until a style and a product image are chosen. If no MuAPI key is saved, the page asks you to add one in Settings."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Brand-guided scenes",
+      "steps": [
+        "Pick a brand in the drop-down at the top of Photo Studio, or keep “No brand”.",
+        "Click “Upload” and choose your product photo.",
+        "Choose a category and a style.",
+        "Click “Generate photoshoot”.",
+        "Check the result. The brand colors and imagery style shape the backdrop and props, not the product itself."
+      ],
+      "tip": "Brand colors and imagery style are used only when a brand is selected.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Recent photoshoots",
+      "steps": [
+        "Open Photo Studio.",
+        "Choose the brand in the drop-down, or “No brand”. The list follows this choice.",
+        "Scroll to “Recent photoshoots”.",
+        "Find the photo by its style and category."
+      ],
+      "tip": "The list shows the newest saved photos first, at most 200.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Animate",
+      "steps": [
+        "Under a photo in “Recent photoshoots”, click “Animate”, or click “Animate” under a new result.",
+        "On the Animate page, check which photo is selected.",
+        "Choose a duration from 3 to 12 seconds and a resolution of 480p, 720p or 1080p.",
+        "Click “Animate”."
+      ],
+      "tip": "The Animate button stays disabled until you add your MuAPI key in Settings.",
+      "notConfirmed": [
+        "The Animate page is not traced here, so it is not confirmed that the photo is selected automatically; the link does pass the photo ID."
+      ]
+    },
+    {
+      "feature": "Personalize",
+      "steps": [
+        "Make a photoshoot, or open Photo Studio when it already has a photo in its history.",
+        "Click “Personalize” next to the brand drop-down.",
+        "Continue in the personalization window that opens."
+      ],
+      "tip": "The button appears only when there is a photo to send.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Brand shortcut",
+      "steps": [
+        "Open the brand page, or open the Brand Studio menu.",
+        "Click “Photo Studio” under the brand.",
+        "Photo Studio opens with that brand already selected."
+      ],
+      "tip": "The brand page also has a “Photo Studio” button in its header.",
+      "notConfirmed": []
+    }
   ]
 }

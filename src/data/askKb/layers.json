@@ -618,5 +618,58 @@
         "The knowledge file says the drawing overlay is not included in the graded download; I did not confirm this."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Layer Carousel",
+      "steps": [
+        "Run the layer decomposition (the footer button that reads \"Separate layers\") on your image. The \"Layer Carousel\" appears with the layers.",
+        "Use \"Previous Layer\" and \"Next Layer\" to step through the layers.",
+        "Click the eye button (\"Toggle Visibility\") to hide or show the current layer.",
+        "Click the mode button to switch between \"Solo Active\" (only the active layer) and \"Stack Mode\" (all layers).",
+        "Click \"Save\" under a layer to download that layer, or click \"Download All\" to download every layer."
+      ],
+      "tip": "Layers are PNG files. Uploading a new image or choosing one from \"Saved\" clears the layers.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Lasso edit / Regional edit",
+      "steps": [
+        "In the toolbar, click \"Lasso Edit\" or \"Regional Edit\".",
+        "On the image, draw around the area (Lasso Edit) or drag a box over it (Regional Edit).",
+        "Type your change in the bar that reads \"Type your prompt here...\".",
+        "Press Enter, or click the round button with the tooltip \"Run Selection Edit\".",
+        "Look for the result as layers in the \"Layer Carousel\"."
+      ],
+      "tip": "A lasso needs a full outline. Very short strokes are ignored.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Marker pen / Eraser / Shapes",
+      "steps": [
+        "In the toolbar, click \"Highlight Marker Pen\", \"Eraser Tool\" or \"Shapes (R)\".",
+        "Set the color, and move the \"Size:\" slider (2 to 40) to set the width.",
+        "Draw on the image.",
+        "Use the \"Undo Stroke\" or \"Redo Stroke\" buttons to fix a mistake, or \"Clear Drawings\" to remove all drawings."
+      ],
+      "tip": "Shapes you draw also become marked regions for the next layer decomposition. Click \"Clear\" with the count to remove them.",
+      "notConfirmed": [
+        "The preset color list was not checked in the code, so the step only says to set the color."
+      ]
+    },
+    {
+      "feature": "Color Grading",
+      "steps": [
+        "Open the \"Color Grading\" panel from the tools list.",
+        "Expand a section (Color Correct, Soften Details, Bloom, Halation, Lens Instructions, Exposure or Film Grain) and adjust it.",
+        "Click the section's \"Reset\" to undo that section, or \"Reset All Color Grading\" to undo everything.",
+        "Click \"Download\" to save the graded image, or \"Post to social\" to share it.",
+        "Click \"Add to Video Page\" to send the graded image on to a video page."
+      ],
+      "tip": "Drawings from the marker pen or shapes are not part of the graded download.",
+      "notConfirmed": [
+        "The label \"Add to Video Page\" comes from the shared VideoPageStep component default; its text was not rendered here."
+      ]
+    }
   ]
 }

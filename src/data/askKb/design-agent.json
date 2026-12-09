@@ -533,5 +533,47 @@
         "The file size limits (10 MB for images and audio, 50 MB for video in the knowledge file) were not confirmed for this step."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Plan approval",
+      "steps": [
+        "Send your request to Go-AI in the message box.",
+        "When a plan is ready, read the card titled \"GO-AI EXECUTION PLAN\", including its steps and the line that reads \"N steps · M credits\".",
+        "Click \"Approve & Generate\" to run the plan.",
+        "Or click \"Reject / Revise\" to change the request instead.",
+        "Wait for the buttons to become active again; they are disabled while Go-AI is busy."
+      ],
+      "tip": "Compare the credit total on the plan card with what you expect before you approve.",
+      "notConfirmed": [
+        "That no credits are spent before approval was not confirmed in the code; only the approve and reject requests were checked."
+      ]
+    },
+    {
+      "feature": "Brand Kit",
+      "steps": [
+        "Click the \"Brand Kit\" button in the mode row.",
+        "Tick \"Use Brand Kit\".",
+        "Fill in \"logo\", \"colors\", \"fonts\", \"tone\" and \"style\"; the logo field takes a URL or an asset label.",
+        "Click \"Save Brand Kit\".",
+        "Send your message as usual; the brand details are added to each message."
+      ],
+      "tip": "Fields you leave empty are sent as \"not set\".",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Image actions",
+      "steps": [
+        "Click an image result to open it in the viewer.",
+        "Click \"Edit with Go-AI\", \"Upscale\", \"Remove BG\" or \"Vectorize\".",
+        "The viewer closes, the image is attached, and the mode switches to edit with a prompt already filled in.",
+        "For \"Edit with Go-AI\", type your change after the prefilled text \"Edit this image:\", then send it.",
+        "To enhance the image instead, click \"Enhance\" and follow the step it opens."
+      ],
+      "tip": "These buttons appear only for image results, not for video or audio.",
+      "notConfirmed": [
+        "What the \"Enhance\" step asks for was not confirmed, because the assistant step component was not checked."
+      ]
+    }
   ]
 }

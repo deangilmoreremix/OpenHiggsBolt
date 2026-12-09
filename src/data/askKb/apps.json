@@ -540,5 +540,57 @@
         "If checkout is not set up, the page shows \"Checkout is not configured yet\" and purchases stay unavailable."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Deployment Guide",
+      "steps": [
+        "Open the Apps studio and find the app card you want.",
+        "Click 'Deployment Guide' on that card.",
+        "The Reseller Deployment Center opens in the same tab, at that app's section.",
+        "Follow the setup steps for that app."
+      ],
+      "tip": "",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Deploy on Vercel",
+      "steps": [
+        "Find the app card and look at 'Deploy on Vercel'.",
+        "If the button is active, click 'Deploy on Vercel'. Vercel's import page opens in a new tab with the app's GitHub repository filled in.",
+        "If the button is greyed out, hover over it to read the reason: the app's repository is not published as a deployable template.",
+        "Finish the import on Vercel's page."
+      ],
+      "tip": "Only apps verified as deployable public templates have an active 'Deploy on Vercel' button.",
+      "notConfirmed": [
+        "Vercel's own steps after the import page opens are outside this app and were not checked."
+      ]
+    },
+    {
+      "feature": "Learn How to Launch This App",
+      "steps": [
+        "Find the app card you want.",
+        "Click 'Learn How to Launch This App'.",
+        "The app's workshop opens in the Reseller Academy.",
+        "Sign in if the page asks you to. The workshop needs sign-in and training access."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "What an account without training access sees on the workshop page was not fully checked. Signed-out visitors are sent to sign-in."
+      ]
+    },
+    {
+      "feature": "Upgrade to Apps + Training for $400",
+      "steps": [
+        "Sign in to the account that owns the DIY App Builder package.",
+        "In the Apps studio, find the upgrade section that says 'Upgrade from DIY App Builder to Apps + Training for a $400 difference.'",
+        "Click 'Upgrade to Apps + Training for $400'.",
+        "Complete the secure checkout on the page that opens. It opens in the same tab."
+      ],
+      "tip": "Only owners of the DIY App Builder package can upgrade. Other accounts see a message after they click the button.",
+      "notConfirmed": [
+        "The 'not eligible' message appears only after the button is clicked. The button itself is shown to every account."
+      ]
+    }
   ]
 }

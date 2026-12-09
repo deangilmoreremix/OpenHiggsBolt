@@ -567,5 +567,32 @@
         "The studio keeps up to 30 runs."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Coordinates Only",
+      "steps": [
+        "Choose your source video and any other settings.",
+        "Click \"Coordinates Only\" so it is switched on before you generate.",
+        "Click \"Generate\".",
+        "When the result appears, read the \"Highlights Timeline\" list beside the video player.",
+        "Use the timings to mark moments for manual editing."
+      ],
+      "tip": "Use this mode when you plan to edit the clips yourself, because it gives timings rather than clip files.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Saved library",
+      "steps": [
+        "Click \"Saved\" next to the source video area; it appears only while no source video is set.",
+        "In \"Your library\", choose a saved video from the Videos list.",
+        "The chosen video becomes the source video.",
+        "Click \"Generate\"."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "How to clear the current source video so that \"Saved\" appears again was not checked."
+      ]
+    }
   ]
 }

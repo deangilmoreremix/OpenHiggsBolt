@@ -550,5 +550,42 @@
         "The gallery's position above the bottom bar was not traced in the code; the card, hover, full-screen and button behavior were confirmed."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Library",
+      "steps": [
+        "In Lip Sync Studio, click \"Library\" next to the upload boxes.",
+        "In \"Your library\", click the thumbnail of the file you want.",
+        "The file fills the matching slot: an image or video for the picture or video, and audio for the audio slot."
+      ],
+      "tip": "The list shows only what fits the current mode. Portrait Image mode lists images and audio; Video mode lists videos and audio.",
+      "notConfirmed": [
+        "The knowledge file mentions Images and Audio tabs; the code shows one list filtered by file type, with no tab labels."
+      ]
+    },
+    {
+      "feature": "Drag and drop",
+      "steps": [
+        "Drag a file from your computer onto the matching upload box (image, video or audio).",
+        "Or drop the file anywhere on the Lip Sync Studio page while it is open.",
+        "Check that the file name appears in the box."
+      ],
+      "tip": "Dropping a video switches the studio to Video mode, and dropping an image switches it to Portrait Image mode.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Post to social",
+      "steps": [
+        "Finish a lip sync video so it appears in the results.",
+        "On a computer screen, move the mouse over the result card so its buttons appear.",
+        "Click \"Post to social\" on the card.",
+        "Complete the posting dialog that opens."
+      ],
+      "tip": "The card buttons only appear when you hover on medium and larger screens.",
+      "notConfirmed": [
+        "No separate actions menu for small screens was found in the Lip Sync code, so the step covers hover only."
+      ]
+    }
   ]
 }

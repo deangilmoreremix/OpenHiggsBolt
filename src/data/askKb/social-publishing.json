@@ -579,5 +579,57 @@
         "The footer \"Publish\" button on the last step is said to run the same action as the step's own buttons; this was not confirmed in a browser."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Manual account ID",
+      "steps": [
+        "Go to the Destinations step.",
+        "Under the label 'Add account manually (account ID)', paste the account ID into the box with the placeholder 'Paste a known account_id'.",
+        "Click 'Add', or press Enter.",
+        "Check that the account now appears in the list for that platform."
+      ],
+      "tip": "A manually added account is named 'Manual' followed by the platform name, so you can tell it apart from connected accounts.",
+      "notConfirmed": [
+        "The ID is not checked against the selected platform in the UI, so the rule that it must be valid for that platform could not be confirmed in code."
+      ]
+    },
+    {
+      "feature": "Per-account settings",
+      "steps": [
+        "On the Destinations step, tick the checkbox on the account card to select it.",
+        "Click the arrow button on the right of the account card to expand its settings.",
+        "For a YouTube account, set 'Privacy', 'Category', 'Tags' and 'Made for kids'.",
+        "For other platforms, set the options that platform shows, such as 'Placement', 'Who can view' or 'Who can reply'."
+      ],
+      "tip": "Settings are stored on each account, so two accounts on the same platform can use different options.",
+      "notConfirmed": [
+        "The restriction that there is no scheduling, location or alt text field was checked only in the platform settings component, not for every platform."
+      ]
+    },
+    {
+      "feature": "Retry",
+      "steps": [
+        "Find the account whose status shows 'failed'.",
+        "Expand that account card and click 'Retry', or click 'Retry' next to the failed result in the publish results list.",
+        "If the button reads 'Check again' instead, click it to re-check the result without posting again.",
+        "Wait until the account shows 'published' or 'failed' again."
+      ],
+      "tip": "Retry sends the post only to the account that failed, so accounts that already published are not posted twice.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Disconnect",
+      "steps": [
+        "On the Destinations step, click the arrow on the account card to expand its settings.",
+        "Click 'Disconnect'.",
+        "The account is removed from the list.",
+        "To use it again, connect it again with the Connect button for that platform."
+      ],
+      "tip": "The Disconnect button is greyed out for an account that has no account ID.",
+      "notConfirmed": [
+        "The Connect button is named in the publish results text ('click Connect for that platform'), but it was not found on the Destinations step in code, and there is no confirmation prompt before Disconnect."
+      ]
+    }
   ]
 }

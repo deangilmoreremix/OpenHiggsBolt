@@ -574,5 +574,54 @@
         "I did not confirm the phone layout of the result card beyond the Download and Delete actions in the code."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Seed",
+      "steps": [
+        "In Motion Control, click the sliders icon to open the advanced options. The popover is titled \"Mode & Model Options\".",
+        "Find the \"Seed\" box. It shows \"Random (-1)\" when no seed is set.",
+        "Type a whole number to fix the seed, or leave it at -1 for a random result.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "Use the same seed and settings to try to repeat a result. The output may still differ.",
+      "notConfirmed": [
+        "The sliders icon has no text label, so the step describes it by its icon."
+      ]
+    },
+    {
+      "feature": "High Bitrate",
+      "steps": [
+        "Choose a Seedance 2.5 model: \"Seedance 2.5 Motion Control\", the Intl version or the Spicy version.",
+        "Click the sliders icon to open the advanced options.",
+        "Turn on the \"High Bitrate\" switch.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "The \"High Bitrate\" switch only appears for the Seedance 2.5 models.",
+      "notConfirmed": [
+        "The description \"Enhanced video encoding fidelity\" is in the knowledge file only; the code shows just the label \"High Bitrate\"."
+      ]
+    },
+    {
+      "feature": "Quality",
+      "steps": [
+        "Choose \"Seedance 2.0 Motion Control\" as the model.",
+        "Click the sliders icon to open the advanced options.",
+        "Under \"Quality\", click \"High\" or \"Basic\". High is selected by default.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "Basic gives faster generation at standard resolution. High gives the most cinematic detail and motion consistency.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Generate Audio",
+      "steps": [
+        "In the bottom bar of Motion Control, find the \"Generate Audio\" toggle.",
+        "Click it to turn sound on. It is off by default.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "The toggle's setting is sent with the next generation.",
+      "notConfirmed": []
+    }
   ]
 }

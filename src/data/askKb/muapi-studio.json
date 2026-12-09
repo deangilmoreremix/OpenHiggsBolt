@@ -250,5 +250,31 @@
     "Typical generation time",
     "How many past runs the history keeps (not confirmed from the bundle)"
   ],
-  "featureDirections": []
+  "featureDirections": [],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Per-model options",
+      "steps": [
+        "Choose a model in the studio.",
+        "Look at the settings that appear for that model, such as aspect ratio, resolution, duration or reference files.",
+        "Fill in the settings and your prompt.",
+        "Click “Generate”."
+      ],
+      "tip": "Options differ between models, so check them again after you switch models.",
+      "notConfirmed": [
+        "The knowledge file mentions a “size” setting; the code shows aspect ratio, resolution, duration and reference inputs, so “size” is not used here."
+      ]
+    },
+    {
+      "feature": "Recent results strip",
+      "steps": [
+        "Finish a picture or video generation in the studio.",
+        "Look at the “Recent results” strip below the studio.",
+        "Click “Add to Video Page” under the result you want.",
+        "Pick a design in the window that opens."
+      ],
+      "tip": "A result that is only stored in your browser must be saved or uploaded before it can be added to a Video Page.",
+      "notConfirmed": []
+    }
+  ]
 }

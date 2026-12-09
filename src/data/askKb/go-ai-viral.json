@@ -526,5 +526,44 @@
         "The knowledge file says the picker needs \"A record\". The code opens it from a prompt card or the details window, so the steps follow the code."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Open in Studio / Create This Style",
+      "steps": [
+        "On a card, click \"Create This Style\" (or \"Open in Studio\" where that button appears).",
+        "In the \"Open in...\" window, click the studio you want.",
+        "The chosen studio opens with the card's prompt ready to use.",
+        "Edit the prompt if you like, then generate.",
+        "To close the window without choosing, click \"Cancel\"."
+      ],
+      "tip": "Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio; video cards offer Video Studio and Cinema Studio.",
+      "notConfirmed": [
+        "The prompt pre-fill was confirmed for Cinema Studio only; the other target studios were not checked.",
+        "The views that show \"Open in Studio\" were not fully traced."
+      ]
+    },
+    {
+      "feature": "Personalize This Demo",
+      "steps": [
+        "On a demo card, click \"Personalize This Demo\".",
+        "The personalization window opens with that demo's own image or video.",
+        "Follow the steps in that window to make your version."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The steps inside the personalization window were not in the files checked."
+      ]
+    },
+    {
+      "feature": "View details",
+      "steps": [
+        "On a card, click \"View details\" in its top-right corner.",
+        "The item's own demo page opens.",
+        "Use your browser's Back button to return."
+      ],
+      "tip": "",
+      "notConfirmed": []
+    }
   ]
 }

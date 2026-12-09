@@ -209,5 +209,18 @@
         "If the dashboard is not built yet, the page shows \"The SmartWarmupAI dashboard has not been built yet.\""
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Dashboard / Help switch",
+      "steps": [
+        "Open the SmartWarmupAI studio tab.",
+        "Click “Help” to open the Help site, or “Dashboard” to open the dashboard.",
+        "Click a help link inside the dashboard to open it in the “Help” tab.",
+        "Click “Dashboard” to go back."
+      ],
+      "tip": "If you see only the dashboard, the Help site has not been built.",
+      "notConfirmed": []
+    }
   ]
 }

@@ -663,5 +663,46 @@
         "Dropping an audio file onto the studio fills the first audio field, but where on the page a drop is accepted was not traced."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Persona ID and Persona Model",
+      "steps": [
+        "In the Audio studio, choose a Suno model: 'Suno Create Music', 'Suno Remix Music' or 'Suno Extend Music'.",
+        "Type the persona or cloned voice ID into the 'Persona ID' field.",
+        "Pick 'style_persona' or 'voice_persona' in the 'Persona Model' field.",
+        "If you picked 'voice_persona', set the 'Model' field to 'V5' or 'V5_5'. The default is 'V5'.",
+        "Click 'Generate Track'."
+      ],
+      "tip": "Use 'voice_persona' only for IDs from Suno Voice Cloning.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Negative Tags",
+      "steps": [
+        "Choose a Suno music model, such as 'Suno Create Music'.",
+        "In the 'Negative Tags' field, type the styles or traits you want to leave out. The example in the box is 'Heavy Metal, Upbeat Drums'.",
+        "Click 'Generate Track'.",
+        "Listen to the result. Change the tags and generate again if you still hear what you want to avoid."
+      ],
+      "tip": "The example separates tags with commas, so follow that pattern.",
+      "notConfirmed": [
+        "The field is defined in the schemas of Suno Create Music, Remix Music, Extend Music, Add Vocals and Add Instrumental. Whether the studio shows it for every Suno model was not checked in the UI code."
+      ]
+    },
+    {
+      "feature": "Estimated cost",
+      "steps": [
+        "Choose an audio model and fill in its settings.",
+        "Look at the line labelled 'Estimated cost' above the 'Generate Track' button.",
+        "Wait for 'calculating…' to change to a dollar amount.",
+        "If it shows a dash, no estimate is available, for example when no MuAPI key is set.",
+        "Click 'Generate Track' when the estimate suits you."
+      ],
+      "tip": "The estimate updates on its own when you change a setting; you do not need to refresh.",
+      "notConfirmed": [
+        "The knowledge file says the estimate updates about half a second after a change. The code waits 400 ms, so no timing is given here."
+      ]
+    }
   ]
 }

@@ -500,5 +500,78 @@
         "That the column is cleared when the page reloads was not confirmed in code."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Shuffle",
+      "steps": [
+        "Open the AI Influencer studio.",
+        "Click 'Shuffle' in the toolbar at the top, next to 'Generate Character'. Every option group gets a random choice.",
+        "Look over the choices. Some limb groups may now show 'None'.",
+        "Click 'Generate Character' to make an image from the new mix.",
+        "To go back to the first options, click 'Reset' in the Builder header."
+      ],
+      "tip": "Shuffle replaces all of your current choices, so note any choice you want to keep before you click it.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Hand-off from GO-Viral / Storyboard",
+      "steps": [
+        "Start the hand-off from GO-Viral or Storyboard, which sends a prompt to AI Influencer.",
+        "Open the AI Influencer studio. The 'Add extra details…' box is filled in with the sent prompt.",
+        "Check the selected aspect ratio button: 3:4, 1:1, 9:16 or 16:9.",
+        "Change any Builder options you want to adjust.",
+        "Click 'Generate Character'."
+      ],
+      "tip": "The hand-off does not change the Builder tiles, so your option choices stay as they were.",
+      "notConfirmed": [
+        "The button or menu in GO-Viral or Storyboard that starts the hand-off was not located in the code, so step 1 is described without its label."
+      ]
+    },
+    {
+      "feature": "Template pre-fill",
+      "steps": [
+        "On a landing-page template, click 'Create This Style'.",
+        "Choose AI Influencer as the studio.",
+        "Open AI Influencer. The prompt text is filled in, the aspect ratio is set, and a 'Template loaded' banner appears.",
+        "Edit the text in the 'Add extra details…' box if you like.",
+        "Click 'Generate Character'.",
+        "To hide the banner, click 'Clear'. The text and aspect ratio stay as they are."
+      ],
+      "tip": "'Clear' only removes the banner; it does not change the prompt text or the aspect ratio.",
+      "notConfirmed": [
+        "The picker that 'Create This Style' opens was not checked, so it is not confirmed that AI Influencer is listed there."
+      ]
+    },
+    {
+      "feature": "Skills recipe pre-fill",
+      "steps": [
+        "Open the Skills browser and find the recipe you want.",
+        "Click 'Open in Studio' on that recipe.",
+        "The AI Influencer studio opens. The recipe's first step fills the 'Add extra details…' box.",
+        "If the recipe sets an aspect ratio, that ratio is selected.",
+        "Click 'Generate Character'."
+      ],
+      "tip": "Only the text and aspect ratio are filled in, so you can still change the Builder options.",
+      "notConfirmed": [
+        "Which recipes are listed for AI Influencer depends on recipe data, which was not checked."
+      ]
+    },
+    {
+      "feature": "Result buttons",
+      "steps": [
+        "Generate a character first. The buttons appear along the bottom of the preview.",
+        "Click 'Save' to download the image as a .webp file.",
+        "Click 'Post to social' to open the publishing dialog.",
+        "Click 'Video Page' to open the Video Pages picker with the image attached.",
+        "Click 'Personalize' to open the personalization window, or 'Landing page' to put the image on a landing page.",
+        "Click the star icon to open the AI assistant with the image."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The star icon has no text label. 'Personalize' and 'Landing page' are added by the app shell, so they show only where it provides them.",
+        "The dialogs these buttons open belong to other components and were not checked."
+      ]
+    }
   ]
 }

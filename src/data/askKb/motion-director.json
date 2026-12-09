@@ -699,5 +699,64 @@
         "How to delete a recent project tile was not confirmed on screen."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Work it out together",
+      "steps": [
+        "In the film chat, describe the film you want, for example “make a promo for my product”.",
+        "When the offer appears, click “Work it out together”.",
+        "Answer each step with the buttons shown, such as “Looks right — next” or “You decide”. At the look step, you can also pick “Use A”, “Use B” or “Use C”.",
+        "When the shot plan is ready, click “Looks right — write the storyboard”.",
+        "Read the storyboard, then click “Approve & build film”."
+      ],
+      "tip": "It needs your OpenAI key, which you add in SmartVideo GO Settings; without one, the Ink Press template is used instead.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Revise",
+      "steps": [
+        "With the storyboard card open, click “Revise”.",
+        "Type the change in the chat, such as a shot to swap, a new length or new copy.",
+        "Read the updated storyboard, then click “Approve & build film”."
+      ],
+      "tip": "A message that clearly names a different film starts a new film instead of revising this one.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Render without music",
+      "steps": [
+        "Build a film that has a music track and wait for the result card.",
+        "Click “Render without music”. This button appears only when the film has music.",
+        "When the render finishes, click “Download version without music”."
+      ],
+      "tip": "Use this file if you plan to add your own music later.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Design spec",
+      "steps": [
+        "Click “Render MP4” on the finished film and wait for the render to finish.",
+        "Click “Design spec” to download the film’s design spec as a Markdown file."
+      ],
+      "tip": "The file is named after the product, ending in “-design-spec.md”.",
+      "notConfirmed": [
+        "The link appears only for films that carry a design spec; this is confirmed in code but depends on the film."
+      ]
+    },
+    {
+      "feature": "Motion Workbench",
+      "steps": [
+        "Build the film in the chat and wait for the result card.",
+        "Click “Open in Motion Workbench”.",
+        "If an MP4 is still rendering, answer the prompt before continuing: leaving cancels the render.",
+        "In the workbench, use the library tabs “Media” and “Sound” to find clips and audio.",
+        "Click “Export video” to export the film from the workbench."
+      ],
+      "tip": "Let a running MP4 render finish before you open the workbench.",
+      "notConfirmed": [
+        "The knowledge file lists library tabs “Motion” and “Themes”; the code shows “Templates”, “My Motion Recipes”, “Media” and “Sound” instead, so those names are not used here."
+      ]
+    }
   ]
 }

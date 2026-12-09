@@ -515,5 +515,85 @@
         "The exact text copied by \"Copy link\" and \"Embed\" was not run; the address format /p/<page id> was read from ids.js."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Personalisation tokens",
+      "steps": [
+        "Open the page in Video Pages and stay on the Design tab.",
+        "Click the text you want to personalise and type a token such as {{firstname|there}} where the viewer's name should appear.",
+        "Keep the text after the | as the fallback. It shows when a personal link does not carry a name.",
+        "Click Save, then Publish so your personal links work.",
+        "Open the Personal links tab and add a contact. Their name and company fill in the tokens on their own link."
+      ],
+      "tip": "Only these names fill in on the public page: firstname, lastname, company, companylogo, role, city, custom1, custom2 and custom3.",
+      "notConfirmed": [
+        "Typing a token into a text block in the editor was inferred from the token replacement code, not checked in the editor UI."
+      ]
+    },
+    {
+      "feature": "Sample content warning",
+      "steps": [
+        "Open the page's Design tab and look for the amber line that says how many sections still use sample content.",
+        "Replace the made-up names, numbers and quotes with your own text.",
+        "Click Save.",
+        "Click Publish.",
+        "If sections still use sample content, read the confirmation and click OK to publish anyway, or Cancel to keep editing."
+      ],
+      "tip": "The warning is a prompt, not a block: publishing still works if you confirm.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Rewrite with AI",
+      "steps": [
+        "Open the page's Design tab and click Rewrite with AI.",
+        "In the first dropdown, keep Whole page or pick one numbered section.",
+        "Optionally type a short instruction in the box, for example a tone or audience.",
+        "Click Rewrite and wait for the list of proposed changes.",
+        "Tick the changes to keep, click Apply, then click Save."
+      ],
+      "tip": "If you do not like the result, click Undo last rewrite before you click Save.",
+      "notConfirmed": [
+        "The Settings page where the OpenAI key is saved was not traced. Only the panel's 'Settings from the top bar' hint and the error text (Settings → API keys) were read."
+      ]
+    },
+    {
+      "feature": "Heat maps",
+      "steps": [
+        "Publish the page, because heat maps only collect data from the public page.",
+        "Open the Analytics tab.",
+        "Choose a device from the dropdown: All devices, Desktop, Tablet or Mobile.",
+        "Choose a period: Last 7 days, Last 30 days or Last 90 days.",
+        "Pick a view: Clicks, Scroll depth, Video watched or Personal links."
+      ],
+      "tip": "Your visits in the editor preview are not counted, so test with the public link.",
+      "notConfirmed": [
+        "The rule that a spot or second appears only when at least 3 different visitors reached it was not found in the heat code."
+      ]
+    },
+    {
+      "feature": "MailerLite sync",
+      "steps": [
+        "Open the page and click the Personal links tab.",
+        "In the MailerLite section, paste your token into the field labelled MailerLite API token.",
+        "Choose a group from the MailerLite group dropdown, or keep No group.",
+        "Click Send followed by the number of contacts, for example Send 5 contacts.",
+        "In your MailerLite email, use the custom field called video page url."
+      ],
+      "tip": "The token is stored encrypted and is only used to send your contacts. If MailerLite rate-limits the send, wait a minute and send again for the rest.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Where leads go",
+      "steps": [
+        "Open the page and click the Leads tab.",
+        "Open the Where leads go section.",
+        "Tick Send each lead to a webhook.",
+        "Type an https address in Webhook address (https). You can also fill in Webhook address 2 and Webhook address 3.",
+        "Click Save, then click Test webhook to check each address."
+      ],
+      "tip": "Every lead is saved in the studio first, and the webhooks run after it is saved.",
+      "notConfirmed": []
+    }
   ]
 }

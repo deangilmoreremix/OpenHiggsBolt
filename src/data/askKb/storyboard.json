@@ -767,5 +767,96 @@
       "tip": "Check the \"Frames\" count before you export; it shows how many scenes have a frame.",
       "notConfirmed": []
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "OpenAI Images frame engine",
+      "steps": [
+        "Save your own OpenAI API key in Settings first.",
+        "Open the shot editor for the scene you want to draw.",
+        "In the row labelled 'FRAME ENGINE', click 'OpenAI Images'.",
+        "Pick a model in the dropdown, 'Flare (fast)' or 'Sunburst (detailed)', and a 'Panel detail' level.",
+        "Draw the frame with the frame generation button, then check the result."
+      ],
+      "tip": "Tag characters on a scene to keep them looking the same, and add a sketch to steer the layout.",
+      "notConfirmed": [
+        "The name of the frame generation button was not identified in code, so step 5 is described rather than quoted.",
+        "The active plan requirement is enforced by the server route; the exact message a user sees was not checked."
+      ]
+    },
+    {
+      "feature": "Edit a frame",
+      "steps": [
+        "Open a shot that already has a frame, with 'OpenAI Images' selected under 'FRAME ENGINE'.",
+        "In the box that starts with 'Change this frame', type the change, for example make it night.",
+        "Click 'Edit', or press Enter.",
+        "Wait for the frame to update. The new image replaces the old frame in the same shot."
+      ],
+      "tip": "Keep each edit small, such as the time of day or one added object.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Sketch",
+      "steps": [
+        "With 'OpenAI Images' selected, click 'Sketch' in the shot's controls.",
+        "Choose an image file of 2.5 MB or less.",
+        "Write the frame's prompt and generate the frame with the sketch in place.",
+        "To remove the sketch, click 'Sketch added ×' again."
+      ],
+      "tip": "The sketch is not saved with the project, so add it again when you reopen the shot.",
+      "notConfirmed": [
+        "The claim that the prompt tells the model to follow the sketch's composition was not confirmed in the code paths read."
+      ]
+    },
+    {
+      "feature": "Export GIF",
+      "steps": [
+        "Make sure at least one shot has a frame. 'Export GIF' stays greyed out until one does.",
+        "In the row labelled 'ANIMATED GIF', set 'seconds per frame'. Leave it at 0 to use each shot's own length.",
+        "Click 'Export GIF'. The number in brackets is how many frames will be used.",
+        "Save the downloaded looping GIF."
+      ],
+      "tip": "Set a value above 0 to show every frame for the same time.",
+      "notConfirmed": [
+        "Only the 0 setting is limited to 0.3 to 5 seconds per frame. A value you type is used as entered, up to 60 seconds, and the input allows up to 10.",
+        "The 640 pixel size is the default width of the GIF export, applied to the long side of the image."
+      ]
+    },
+    {
+      "feature": "Send to",
+      "steps": [
+        "Build at least one scene in the storyboard.",
+        "Click 'Send to'.",
+        "Choose the target studio, such as 'Video Studio', 'Cinema Studio' or 'VFX Studio'.",
+        "Continue the work in that studio. The scenes, prompts and frames are passed along."
+      ],
+      "tip": "If a storyboard video was generated, it is passed along too.",
+      "notConfirmed": [
+        "The rule that 'Send to' needs at least one scene was not confirmed in the menu code.",
+        "The rule that the storyboard video is passed along only when generated was checked in the menu's hand-off options, not in the studio that receives it."
+      ]
+    },
+    {
+      "feature": "Script import",
+      "steps": [
+        "Click 'Script' in the storyboard toolbar.",
+        "Paste your script into the 'Script text' box, or upload a .fdx, .fountain, .txt or .md file.",
+        "Check the shots and characters the import found.",
+        "Click 'Add to storyboard'."
+      ],
+      "tip": "Files over 2 MB are refused. Split a long script and import it in parts.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Animatic and Deck",
+      "steps": [
+        "Add at least one scene. 'Animatic' and 'Deck' stay greyed out until a scene exists.",
+        "Click 'Animatic' to play the frames as a timed slideshow.",
+        "Click 'Deck' to download a pitch deck HTML file named after your project.",
+        "Open the downloaded file in a browser and use Save as PDF from the print dialog."
+      ],
+      "tip": "Open the HTML deck in a browser and check it before saving it as PDF.",
+      "notConfirmed": []
+    }
   ]
 }

@@ -538,5 +538,52 @@
         "The knowledge file says the gallery keeps the 30 most recent results; the code has a 30-item limit on a list, but I did not confirm that it is this gallery."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Library",
+      "steps": [
+        "Click “Library” in the studio’s control row.",
+        "Pick a tab: “Videos”, “Images” or “Results”.",
+        "Click “Use” on an item to load it into the studio.",
+        "To remove an item, click the trash icon titled “Delete from Library”."
+      ],
+      "tip": "Results are added to the Library automatically when a generation finishes.",
+      "notConfirmed": [
+        "The code keeps this list in the page’s memory and caps each tab at 30 items. It reads the localStorage key hg_recast_studio_assets but never writes it, so the list may be empty after a reload. The knowledge file’s “local storage” and “not tied to your account” claims are not used here."
+      ]
+    },
+    {
+      "feature": "Saved",
+      "steps": [
+        "Click “Saved”.",
+        "Pick the “Videos” or “Images” tab.",
+        "Click an item to use it in the studio."
+      ],
+      "tip": "Saved holds uploads and generations from every studio, so files here may come from other studios.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Results as source",
+      "steps": [
+        "Generate a result in Recast.",
+        "Click “Library”, then the “Results” tab.",
+        "Click “Use” on the result to load it as the source video."
+      ],
+      "tip": "Use a previous result as the source to chain another swap.",
+      "notConfirmed": [
+        "Whether a result stays usable once its link is gone is not checked in the code."
+      ]
+    },
+    {
+      "feature": "Drag and drop",
+      "steps": [
+        "Drag a video onto the video upload button, or an image onto the image upload button.",
+        "Or drop the file anywhere on the studio; it goes to the matching slot by its type.",
+        "Files that are not videos or images are not used."
+      ],
+      "tip": "Videos must be 50MB or less, and images 10MB or less.",
+      "notConfirmed": []
+    }
   ]
 }

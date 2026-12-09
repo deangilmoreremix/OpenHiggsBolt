@@ -852,5 +852,52 @@
         "The model names in the dropdown were not checked against the screen."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Per-tool address",
+      "steps": [
+        "In the Edit studio, click a tool in the gallery.",
+        "Check the address bar; it now ends with the tool's name, under /studio/edit/.",
+        "To return to the gallery, click \"← All tools\".",
+        "Or use your browser's Back button to return to the gallery.",
+        "To bookmark or share a tool, copy the address while that tool is open."
+      ],
+      "tip": "",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Use as input",
+      "steps": [
+        "Run a tool and wait for the \"Result\" panel to show the output.",
+        "Under the output, click \"Use as input\"; it appears only when the tool has an upload box of that type.",
+        "Wait for the \"Added as input.\" message; the result is now in the first upload box of that type.",
+        "Run the tool again to make a second pass on the result."
+      ],
+      "tip": "Use this to chain two passes of the same tool.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "This session",
+      "steps": [
+        "Run the same tool a second time.",
+        "A strip of thumbnails titled \"This session\" appears under the \"Result\" panel.",
+        "Click a thumbnail to view that run in the \"Result\" panel."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "Whether the strip is cleared when you leave the tool was not checked in code."
+      ]
+    },
+    {
+      "feature": "Add to Video Page",
+      "steps": [
+        "Run an image or video tool and wait for its result.",
+        "Click \"Add to Video Page\" under the result.",
+        "The Video Pages picker opens with that result attached."
+      ],
+      "tip": "Only image and video results show this button.",
+      "notConfirmed": []
+    }
   ]
 }

@@ -436,5 +436,33 @@
         "A conversation card opens the agent's chat page for that conversation; I did not open that page to confirm the earlier messages load."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Create Agent",
+      "steps": [
+        "On the Agents page, click the button with a '+' sign labelled 'Create' in the top right.",
+        "In the 'Name' box, type a name for the agent. This box is required.",
+        "In the 'System Prompt' box, describe how the agent should act. This box is required.",
+        "If you want, fill in 'Description' and 'Welcome Message (optional)'.",
+        "Click 'Create Agent'. The app opens the new agent's chat page."
+      ],
+      "tip": "The 'Welcome Message' is shown at the start of a new chat, before you send anything.",
+      "notConfirmed": [
+        "The 'Create' button opens /agents/create, which on this app loads the shared create page from the ai-agent package. The fields above come from the inline form in AgentStudio.jsx, which custom domains show; the fields of the shared page were not checked.",
+        "The knowledge file says the agent gets an empty skill list. The inline create call in the studio code sends no skill list, but the shared package's behaviour was not checked."
+      ]
+    },
+    {
+      "feature": "My Chats",
+      "steps": [
+        "Open the Agents page.",
+        "Click the 'My Chats' tab.",
+        "Look at each card. It shows the agent name, the chat title (or 'New Chat' if there is none) and the message count, such as '5 msgs'.",
+        "Click the card of the chat you want to continue. The chat opens with its earlier messages."
+      ],
+      "tip": "If the tab says 'No chats yet', start a chat with an agent first.",
+      "notConfirmed": []
+    }
   ]
 }

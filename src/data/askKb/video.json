@@ -528,5 +528,45 @@
         "The exact upload box label for a video tool was not confirmed."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Video tools in the Model picker",
+      "steps": [
+        "Open the model picker in the Video Studio.",
+        "For a Seedance result, open the section headed Seedance video tools and pick an item in the group Continue a Seedance 2.0 result or Remove watermark.",
+        "For a Veo result, open the section headed Veo video tools, read the line Use a completed Veo 3.1 video, and pick Continue Veo 3.1 or Create a 4K copy.",
+        "Under Source video, choose a finished video that fits the tool. Continue Veo 3.1 needs a 720p video, and Create a 4K copy needs a video, both made with Veo 3.1 Standard or Fast.",
+        "Click Generate."
+      ],
+      "tip": "Generate stays disabled until a compatible source is chosen. If none exists, the message Choose a compatible <family> result to continue. appears.",
+      "notConfirmed": [
+        "The name of the control that opens the model picker was not confirmed in the code. The tool group names and labels were."
+      ]
+    },
+    {
+      "feature": "Extend",
+      "steps": [
+        "Find a finished Seedance 2.0 video in the gallery.",
+        "Click the arrow button on that video. Its tooltip reads Extend this video using Seedance 2.0 Extend.",
+        "Check that the model is now Seedance 2.0 Extend. The prompt box is focused.",
+        "Type what should happen next in the video.",
+        "Click Generate."
+      ],
+      "tip": "Extend clears the current prompt and any uploaded reference files, so save any text you want to keep first.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Draw",
+      "steps": [
+        "In the prompt area, click the Draw button. It appears when the selected model accepts image references.",
+        "In the Draw modal, make sure the Draw to Edit tab is selected.",
+        "Sketch on the image, or click Upload Media to add one.",
+        "Use the model button at the bottom left to choose Nano Banana Pro or Nano Banana 2.",
+        "Click Generate Image. When the modal closes, the new picture is added to the studio as a reference image."
+      ],
+      "tip": "If you see The selected source does not accept images., the current model or mode has no free image slot.",
+      "notConfirmed": []
+    }
   ]
 }

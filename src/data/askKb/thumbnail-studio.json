@@ -715,5 +715,55 @@
         "The 'latest 50' limit and the built-in example thumbnails shown when no public images load come from the knowledge file and were not confirmed in code."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "CTR prompt engine",
+      "steps": [
+        "Type your idea in the description box.",
+        "Choose a style from the style buttons.",
+        "Click 'Generate Thumbnail', or 'Generate' with a number if you asked for several.",
+        "There is nothing to switch on. The click-through cues are added to your prompt automatically."
+      ],
+      "tip": "Write a clear description of one main subject, because the studio adds its own thumbnail cues after your text.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "AI enhance prompt",
+      "steps": [
+        "Type a short idea in the description box.",
+        "Click the wand button titled 'AI enhance prompt' at the top right of the box.",
+        "Read the line that starts with 'Enhanced:' under the box.",
+        "To go back to your own wording, edit the description box. Your edit clears the enhanced text."
+      ],
+      "tip": "If enhancing fails, nothing is shown and your own text is used.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "GO-Viral hand-off",
+      "steps": [
+        "Open Thumbnail Studio from a hand-off that sends a prompt to it.",
+        "Check that the description box holds the hand-off text.",
+        "Check the style and size yourself, because only the description is filled in.",
+        "Click 'Generate Thumbnail' when the description is right."
+      ],
+      "tip": "A landing-page template can also fill in the description and a matching style.",
+      "notConfirmed": [
+        "The GO-Viral 'Open in...' menu that starts this hand-off was not found in code. The receiving side is confirmed: the description is filled from the hand-off's combined prompt or project name."
+      ]
+    },
+    {
+      "feature": "Share to community",
+      "steps": [
+        "Turn on the switch labelled 'Share to community' (its note says 'Show in public gallery') before you generate.",
+        "Generate your thumbnails. They appear in the 'mine' tab.",
+        "On an image in the 'mine' tab, click the icon titled 'Make private' or 'Make public' to change it.",
+        "Open the 'community' tab to see public thumbnails from everyone."
+      ],
+      "tip": "Images are saved either way; the switch only decides whether they are public.",
+      "notConfirmed": [
+        "The 'Make private' and 'Make public' icon was confirmed in the gallery component code, but it was not checked in a rendered view."
+      ]
+    }
   ]
 }

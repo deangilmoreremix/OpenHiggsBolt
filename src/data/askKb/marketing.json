@@ -570,5 +570,42 @@
         "The copy-prompt, \"Post to social\" and AI assist buttons use shared components; I did not check their exact tooltips."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "@image placeholders",
+      "steps": [
+        "Add your product picture to the \"Product\" upload slot. It is required.",
+        "Choose an avatar preset, or upload one to the \"Avatar\" slot.",
+        "Type your ad script in the prompt box. Write @image1 where you mean the product and @image2 where you mean the avatar.",
+        "Add extra pictures to the \"References\" slot if you need them. You can add up to six.",
+        "Click \"Launch\"."
+      ],
+      "tip": "If you leave out the avatar, the references move up: the product stays @image1 and the first reference becomes @image2.",
+      "notConfirmed": [
+        "The studio code does not read @image tags. The numbers follow the order the images are sent: product, avatar, then references."
+      ]
+    },
+    {
+      "feature": "Saved",
+      "steps": [
+        "In Marketing Studio, click \"Saved\" in the upload area.",
+        "In \"Your library\", click the thumbnail of an image.",
+        "The image fills the \"Product\" slot first, then the \"Avatar\" slot, then the \"References\" slot."
+      ],
+      "tip": "Click \"Saved\" again to fill the next empty slot. Only images appear in this list.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Avatar preview",
+      "steps": [
+        "Click the avatar button. It shows the current avatar's name, or \"Select Avatar\" if none is chosen.",
+        "Hover over a preset and click the magnifier button, \"Enlarge preview\", in its top-left corner.",
+        "Use the left and right arrows to move to the previous or next preset.",
+        "Click \"Select Avatar\" to use the avatar shown."
+      ],
+      "tip": "For an avatar you uploaded, use \"Enlarge selected avatar\" next to the avatar button. Uploaded avatars have no arrows.",
+      "notConfirmed": []
+    }
   ]
 }

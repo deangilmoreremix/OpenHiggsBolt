@@ -620,5 +620,56 @@
         "I did not read the full list of caption languages."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Redo and per-item Generate",
+      "steps": [
+        "Open the Zack D Studio and find the character sheet, keyframe or clip card you want to change.",
+        "On a card with no image or video yet, click Generate. On a card that already has one, click Redo.",
+        "On a clip card, click Redo keyframe to make a new keyframe for that shot first.",
+        "If a confirmation appears, read it and click OK to continue.",
+        "Wait for the card to update before you change anything else."
+      ],
+      "tip": "The buttons are turned off while another job is running or when no API key is set.",
+      "notConfirmed": [
+        "Where the API key is entered was not traced in this file."
+      ]
+    },
+    {
+      "feature": "Advanced menu",
+      "steps": [
+        "Click Advanced in the studio controls.",
+        "Tick Keep the clips' own sound (Veo audio) to keep each clip's sound. It is on by default.",
+        "Tick Mix in the narration and music I generated to put your generated narration and music into the final cut.",
+        "Tick Trim each clip to its planned 2-4 s shot length to cut each clip to its planned length.",
+        "Tick Add character descriptions to the image prompts. It applies to the next image you generate."
+      ],
+      "tip": "The changes apply to the next render or the next image generation, not to files that already exist.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Burn captions into the video",
+      "steps": [
+        "In the Narration section, click Generate narration. Captions are made from the spoken audio.",
+        "Open Advanced, tick Mix in the narration and music I generated, then click Render final cut or Render again.",
+        "In the Final cut section, under Burn captions into the video, choose a Caption language and a caption theme.",
+        "Click Burn captions. The button reads Burn again after a first run.",
+        "Read the confirmation and click OK to continue. Wait for the captioned video to appear."
+      ],
+      "tip": "The studio asks you to confirm before it sends the paid captions job. The button stays off without an API key.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Recovery of running generations",
+      "steps": [
+        "Start a generation, such as a keyframe or a clip.",
+        "If you reload or close the page while it runs, open the Zack D Studio again in the same browser.",
+        "Wait. The studio resumes waiting for the generation on its own, so there is no button to click.",
+        "When it finishes, the result appears on its card and the message Recovered a generation that was still running shows."
+      ],
+      "tip": "Only generations started within the last hour are recovered.",
+      "notConfirmed": []
+    }
   ]
 }

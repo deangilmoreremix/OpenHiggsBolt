@@ -528,5 +528,55 @@
         "On phones the actions appear in a separate menu, which was traced in code but not seen on screen."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Draw to Edit",
+      "steps": [
+        "In Image Studio, click the \"Draw\" button in the prompt bar to open Draw to Edit.",
+        "Click \"Upload Media\" to add a picture, or \"Create blank\" to start an empty canvas.",
+        "Draw on the canvas, or add text or an overlay image.",
+        "Open the model button and choose \"Nano Banana 2\" or \"Nano Banana Pro\". Nano Banana Pro is selected first.",
+        "Type a prompt in the box that says \"Describe what you want to generate…\", pick an \"Aspect Ratio\", then click \"Generate Image\"."
+      ],
+      "tip": "Auto sends a 1:1 image, so choose a fixed ratio if you need another shape.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Recipes",
+      "steps": [
+        "In Image Studio, click \"Recipes\" in the prompt bar. This opens the Skills page.",
+        "Find a recipe and click \"Open in Studio\".",
+        "Image Studio opens with the recipe's model, prompt, aspect ratio, resolution and any reference images filled in.",
+        "Check the prompt, then run it as you would any other image."
+      ],
+      "tip": "If the \"request_id\" and \"mask URL (optional)\" boxes appear above the prompt bar, enter the values the recipe needs. The mask URL is optional.",
+      "notConfirmed": [
+        "Whether request_id is required for Grok Edit recipes is not checked in the code."
+      ]
+    },
+    {
+      "feature": "Library",
+      "steps": [
+        "In Image Studio, click \"Library\" in the prompt bar.",
+        "In \"Your library\", click the thumbnail of the image you want.",
+        "The image is added as a reference. A model that takes one reference image replaces the current one; a model that takes several adds it."
+      ],
+      "tip": "Your saved uploads and generations are shared by all studios, so you can reuse them without uploading again.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "PARAMS",
+      "steps": [
+        "Pick a model in Image Studio.",
+        "If a \"PARAMS\" button appears in the prompt bar, click it. It only appears for models that have extra settings.",
+        "Change the fields listed for that model, such as width and height, or Seed where the model shows it.",
+        "Run the image as usual. The values you set are sent with the request."
+      ],
+      "tip": "The fields change with the model, so choose the model first.",
+      "notConfirmed": [
+        "Which models list a Seed field is not listed in the code here; it depends on each model's settings."
+      ]
+    }
   ]
 }

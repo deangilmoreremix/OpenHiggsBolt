@@ -624,5 +624,75 @@
         "That the button label returns to \"Generate ✨\" after a cancel, and what the progress window shows, were not confirmed in code."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Storyboard hand-off",
+      "steps": [
+        "In Storyboard, click 'Send to' and choose 'VFX Studio'.",
+        "In VFX Studio, check that the prompt box holds the scene prompt or the project name.",
+        "Check the 'Aspect' setting, which is copied from the storyboard.",
+        "Click 'Add image', choose an effect, then click 'Generate ✨'."
+      ],
+      "tip": "Only the prompt and the aspect ratio come across. You still pick the image and the effect.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Landing-page template",
+      "steps": [
+        "Open VFX Studio from a landing-page template.",
+        "Check the prompt box, which the template fills in.",
+        "Check the 'Aspect' setting if the template set one.",
+        "Click 'Add image', choose an effect, then click 'Generate ✨'."
+      ],
+      "tip": "The template fills in only the prompt and the aspect ratio. Pick your own image and effect.",
+      "notConfirmed": [
+        "The landing-page button that opens a template was not identified in code."
+      ]
+    },
+    {
+      "feature": "Post to social",
+      "steps": [
+        "When the video finishes, click 'Post to social' under the result.",
+        "The 'Publish to social' window opens with your video.",
+        "Finish the post in that window."
+      ],
+      "tip": "'Post to social' sits in the column of buttons beside the finished video, with 'Download' and 'Copy URL'.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Enhance",
+      "steps": [
+        "When the video finishes, click 'Enhance' under the result.",
+        "The AI assistant opens for the finished video.",
+        "Ask the assistant for the change you want."
+      ],
+      "tip": "'Enhance' is one of the buttons beside the finished video, next to 'Regenerate'.",
+      "notConfirmed": [
+        "The assistant options it offers were not verified. VFX Studio passes an empty apply handler, so it is unclear whether the assistant returns changes to the studio."
+      ]
+    },
+    {
+      "feature": "Add to Video Page",
+      "steps": [
+        "When the video finishes, click 'Add to Video Page' under the result.",
+        "In the Video Pages picker that opens, choose the page you want the video on.",
+        "Finish in the picker to attach the video to that page."
+      ],
+      "tip": "This needs a hosted https video link. A result that exists only in the browser must be uploaded first.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Personalize",
+      "steps": [
+        "Add an image. Once it is loaded, a 'Personalize' button appears beside the 'Effect:' line.",
+        "Click 'Personalize' to open the personalization window with that image.",
+        "Make your changes in that window."
+      ],
+      "tip": "The 'Personalize' button only appears after an image is loaded.",
+      "notConfirmed": [
+        "The personalization window is a separate component, and its own steps were not checked here."
+      ]
+    }
   ]
 }

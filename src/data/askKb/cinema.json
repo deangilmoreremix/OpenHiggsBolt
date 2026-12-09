@@ -579,5 +579,70 @@
         "Whether the card buttons show icons or text was not confirmed; their titles are in the code."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Camera settings panel",
+      "steps": [
+        "Find the button under the prompt box that shows the camera name, lens, focal length and aperture.",
+        "Click that button to open the \"Camera settings\" panel.",
+        "Pick a choice in each column: \"Camera\", \"Lens\", \"Focal length\" and \"Aperture\". Scroll a column to see more options.",
+        "Click \"Close\" to return to the studio.",
+        "Type your scene in the prompt box and click \"Shoot\"."
+      ],
+      "tip": "Set your camera choices before you click \"Shoot\", because changes apply to the next shot.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Library",
+      "steps": [
+        "In the reference image area, click \"Library\".",
+        "In \"Your library\", pick an image from your saved uploads and generations.",
+        "The picture is set as the reference image for your next shot.",
+        "Click \"Shoot\" when you are ready."
+      ],
+      "tip": "This library lists images only for Cinema Studio.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Storyboard hand-off",
+      "steps": [
+        "In the Storyboard studio, send a shot to Cinema Studio.",
+        "Open Cinema Studio; the prompt box fills with the shot's prompt.",
+        "If the shot has a first frame or reference image, it is set as the reference image.",
+        "Check the \"Aspect Ratio\" button; it is changed only when the shot uses 1:1, 16:9, 9:16, 21:9 or 4:5.",
+        "Edit the prompt if needed, then click \"Shoot\"."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The control in the Storyboard studio that sends a shot was not in the files checked, so its label is not quoted.",
+        "The code also accepts hand-offs from GO-Viral; this entry covers the Storyboard path only."
+      ]
+    },
+    {
+      "feature": "Copy image",
+      "steps": [
+        "Find the result card in Cinema Studio's gallery.",
+        "Click the copy-image icon on the card; its tooltip reads \"Copy image\".",
+        "Wait for the \"Image copied\" confirmation.",
+        "Paste the image into another app."
+      ],
+      "tip": "Image copy needs a secure page (HTTPS or localhost); otherwise an error message appears.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Recipes and templates",
+      "steps": [
+        "Choose a recipe from the Skills area of the app; Cinema Studio opens with its scene text filled in.",
+        "Or open a template from the landing page; Cinema Studio opens with its scene text, aspect ratio and resolution filled in.",
+        "If a template is applied, the \"Template loaded\" banner shows; click \"Clear\" on it to dismiss it.",
+        "Adjust the camera settings if you want, then click \"Shoot\"."
+      ],
+      "tip": "A recipe or template does not change the camera settings, so set those yourself.",
+      "notConfirmed": [
+        "The Skills hub name and where it is opened from were not confirmed in the files checked.",
+        "The landing-page template button was not confirmed in the files checked."
+      ]
+    }
   ]
 }

@@ -502,5 +502,58 @@
         "Connecting nodes by dragging from a handle was not traced in the code; the step follows the canvas labels only."
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Publish / Unpublish",
+      "steps": [
+        "Open one of your own workflows on the canvas.",
+        "Click Publish in the top bar. The workflow is saved first.",
+        "Wait for the message Published successfully. The button now reads Unpublish.",
+        "To take it back, click Unpublish and wait for Unpublished successfully.",
+        "Open the Community tab on the Workflows page to see published workflows."
+      ],
+      "tip": "The Publish button only appears on workflows you own.",
+      "notConfirmed": [
+        "The Community tab is confirmed to exist, but the code read did not confirm exactly which list it fills from the published flag."
+      ]
+    },
+    {
+      "feature": "Duplicate",
+      "steps": [
+        "Open a workflow you do not own. The canvas is locked.",
+        "Click the lock button on the left to see the message This workflow can't be edited.",
+        "Click Duplicate in the top bar. The button reads Duplicating... while it works.",
+        "Wait for the studio to open your copy of the workflow.",
+        "Edit the copy as you like."
+      ],
+      "tip": "Duplicate replaces Publish and Run All in the top bar for workflows you do not own.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Zen mode",
+      "steps": [
+        "Open a workflow in the Workflows studio.",
+        "Click the expand icon next to the workflow name. Its tooltip reads Enter Zen Mode.",
+        "Use the floating control at the top: the back arrow goes to All Workflows, Play opens the playground, and Builder opens the builder.",
+        "Click Exit Zen to bring the top bar back."
+      ],
+      "tip": "",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Settings menu (Make Template, Category)",
+      "steps": [
+        "Open a workflow on the canvas. The Settings button appears in the top bar only for accounts the server allows.",
+        "Click Settings, then click Make Template. If the workflow is already a template, the item reads Undo Template.",
+        "To file the workflow under a group, click Settings and then Category.",
+        "In the Edit Workflow Category window, type a name in the box marked Enter category....",
+        "Click Save Category."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "Whether a given account sees the Settings button depends on a server flag that was not traced."
+      ]
+    }
   ]
 }
