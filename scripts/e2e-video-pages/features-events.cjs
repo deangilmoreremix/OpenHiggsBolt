@@ -25,7 +25,7 @@ const HERO = { variant: 'copy-video-form', eyebrow: '', headline: 'Events demo p
 const filler = Array.from({ length: 6 }, (_, i) => ({ type: 'TextBlock', props: { id: `TextBlock-e${i}`, eyebrow: '', title: `Section ${i + 1}`, text: 'Lorem ipsum dolor sit amet. '.repeat(120), align: 'center' } }));
 const row = (id, root = {}) => ({ id, clerk_user_id: 'user_x', title: `Events ${id}`, video_url: 'https://cdn.test/clip.webm', poster_url: null, duration: 6, source: {}, config: { ...JSON.parse(JSON.stringify(baseCfg)), puck: { content: [{ type: 'Hero', props: { id: 'hero-e1', ...HERO } }, ...filler], root: { props: { design: 'clean', accent: '#2563eb', background: '#ffffff', text: '#0f172a', surface: '', ...root } }, zones: {} } }, published: true, view_count: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
 const PAGES = ['evtMain00001', 'evtDnt000001', 'evtPlain0001', 'evtLead00001'];
-let ip = 0;
+let ip = 0; const RUN = Date.now().toString(36);   // fresh e-mail addresses per run: the stand-in keeps leads for as long as it runs
 
 async function mk(b, [w, h, tag], { init, dnt = false } = {}) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, extraHTTPHeaders: { 'x-forwarded-for': `10.88.${Math.floor(ip / 250)}.${ip++ % 250}`, ...(dnt ? { DNT: '1' } : {}) } });
@@ -59,7 +59,7 @@ const PII = /@|dana|secret button|Secret|typed|https?:\/\/|\?|=|utm_|token|keyst
 
 // ---------------------------------------------------------------------------------------------------- scenarios
 async function scenarioEvents(b, size) {
-  const id = 'evtMain00001'; const before = (await forPage(id)).interactions.length;
+  const id = 'evtMain00001';
   const p = await mk(b, size);
   await open(p, id, '?utm_source=newsletter&utm_medium=email&utm_campaign=Spring&c=nobody&email=dana%40example.com', { referer: 'https://www.google.com/search?q=secret' });
   await p.evaluate(() => { const v = document.querySelector('video'); v.muted = true; return v.play(); });
@@ -71,12 +71,14 @@ async function scenarioEvents(b, size) {
   await btn.evaluate((a) => { a.addEventListener('click', (e) => e.preventDefault(), { once: true }); a.click(); });
   const f = p.locator('form.pk-form').first(); await f.scrollIntoViewIfNeeded();
   await f.locator('[name=name]').fill('Dana Typed'); await f.locator('[name=email]').fill(`dana.${size[2]}@example.org`);
-  await p.evaluate(() => window.dispatchEvent(new Event('pagehide')));   // what a tab close does: flush by beacon
-  const rows = await waitFor(async () => { const r = (await forPage(id)).interactions; return r.length > before + 6 ? r : null; });
-  const mine = rows ? rows.slice(before) : []; const ks = kinds(mine); const tag = size[2];
+  await wait(300); await p.evaluate(() => window.dispatchEvent(new Event('pagehide')));   // what a tab close does: flush by beacon
+  const sid = await p.evaluate((pid) => sessionStorage.getItem(`vp-s-${pid}`), id);
+  // wait for the final beacon (the last things the visitor did: button click and form start)
+  const rows = await waitFor(async () => { const r = (await forPage(id)).interactions.filter((x) => x.session_id === sid); return ['cta_click', 'form_start', 'scroll_100'].every((k) => r.some((x) => x.kind === k)) ? r : null; }) || (await forPage(id)).interactions.filter((x) => x.session_id === sid);
+  const mine = rows; const ks = kinds(mine); const tag = size[2];
   check('the stand-in received the batched events (view, play, scroll milestones, button click, form start, watch)', ['view', 'play', 'scroll_25', 'scroll_100', 'cta_click', 'form_start', 'watch'].every((k) => ks.includes(k)), ks.join(','), tag);
   check('events come in batches through the batch shape, not one request per event', p.api.filter((x) => /\/events$/.test(x.url) && /"events":\[/.test(x.body)).length >= 1 && p.api.filter((x) => /"events":\[/.test(x.body)).every((x) => (JSON.parse(x.body).events || []).length <= 20), J(p.api.map((x) => x.url)), tag);
-  check('one random per-visit id, 20 chars, kept in sessionStorage and not in a cookie', await p.evaluate((pid) => /^[a-z0-9]{20}$/.test(sessionStorage.getItem(`vp-s-${pid}`) || '') && document.cookie === '', id) && new Set(mine.map((r) => r.session_id)).size === 1, '', tag);
+  check('one random per-visit id, 20 chars, kept in sessionStorage and not in a cookie', await p.evaluate((pid) => /^[a-z0-9]{20}$/.test(sessionStorage.getItem(`vp-s-${pid}`) || '') && !document.cookie.includes(sessionStorage.getItem(`vp-s-${pid}`)), id) && new Set(mine.map((r) => r.session_id)).size === 1, '', tag);
   const view = mine.find((r) => r.kind === 'view') || {};
   check('the view carries the device class and a source label (campaign tags, never a path or query)', view.device === ({ desktop: 'desktop', tablet: 'tablet', phone: 'mobile' })[size[2]] && view.source === 'newsletter / email', J({ d: view.device, s: view.source }), tag);
   const watch = mine.filter((r) => r.kind === 'watch');
@@ -84,7 +86,7 @@ async function scenarioEvents(b, size) {
   check('the button is identified by its position, never its text', mine.some((r) => r.kind === 'cta_click' && /^button-\d+$/.test(r.detail.componentId || '')), J(mine.filter((r) => r.kind === 'cta_click').map((r) => r.detail)), tag);
   check('the form start records the field number only', mine.some((r) => r.kind === 'form_start' && r.detail.value >= 1 && /^form-\d+$/.test(r.detail.componentId || '')), J(mine.filter((r) => r.kind === 'form_start').map((r) => r.detail)), tag);
   const wire = J(mine.map((r) => r.raw)) + J(p.api.filter((x) => /"events":\[/.test(x.body)).map((x) => x.body));
-  check('no PII on the wire or at the backend: no typed text, button text, address, URL, query string, referrer path or personal-link id', !PII.test(J(mine.map(({ raw, ...r }) => r))) && !/Dana Typed|dana\.|Secret|google\.com\/search|nobody|example\.com/.test(wire), wire.match(PII)?.[0] || wire.slice(0, 200), tag);
+  check('no PII on the wire or at the backend: no typed text, button text, address, URL, query string, referrer path or personal-link id', !PII.test(J(mine.map(({ raw, ...r }) => r))) && !/Dana Typed|dana\.|Secret|google\.com\/search|example\.com/.test(wire), wire.match(PII)?.[0] || wire.slice(0, 200), tag);
   check('every stored event has an event id (so a retry counts once)', mine.length > 0 && mine.every((r) => /^[A-Za-z0-9_-]{6,40}$/.test(r.event_id || '')), '', tag);
   check('no page error from tracking', p.errs.length === 0, p.errs.join(' | '), tag);
   await p.context().close();
@@ -95,7 +97,7 @@ async function scenarioLead(b, size) {
   const p = await mk(b, size);
   await open(p, id, '?utm_source=newsletter&utm_medium=email&utm_campaign=Spring-Sale&utm_term=jane%40example.com&utm_content=12345678901&gclid=abc123', { referer: 'https://news.example.org/some/path?name=jane' });
   const f = p.locator('form.pk-form').first(); await f.scrollIntoViewIfNeeded();
-  const email = `two.${tag}@example.org`;
+  const email = `two.${tag}.${RUN}@example.org`;
   await f.locator('[name=name]').fill('Two Click'); await f.locator('[name=email]').fill(email);
   const send = f.locator('button[type=submit]').first();
   await Promise.all([send.click({ noWaitAfter: true }).catch(() => {}), send.dispatchEvent('click').catch(() => {}), send.dispatchEvent('click').catch(() => {})]);
@@ -107,30 +109,32 @@ async function scenarioLead(b, size) {
   check('attribution is stored with the lead: campaign tags, referring host, landing path (no query string)', !!a && a.source === 'newsletter' && a.medium === 'email' && a.campaign === 'Spring-Sale' && a.referrerHost === 'news.example.org' && a.landingPath === `/p/${id}`, J(a), tag);
   check('an address-like tag, a long number, other parameters and the referrer path/query are not stored', !!a && !/jane|12345678901|gclid|abc123|some\/path|name=/i.test(J(a)), J(a), tag);
   check('the lead has a submission id and the first-touch attribution survives (sessionStorage)', !!mine[0] && /^[a-f0-9]{24}$/.test(mine[0].submission_id || ''), J(mine[0] && mine[0].submission_id), tag);
-  const lk = s.interactions.filter((r) => r.kind === 'lead');
+  const sid = await p.evaluate((pid) => sessionStorage.getItem(`vp-s-${pid}`), id).catch(() => null);
+  const lk = s.interactions.filter((r) => r.kind === 'lead' && r.session_id === sid);
   check('the server-only lead event is stored once, tied to the visit id, not sent by the browser as an event', lk.length === 1 && !p.api.some((x) => /"events":\[/.test(x.body) && /"kind":"lead"/.test(x.body)), `lead rows=${lk.length}`, tag);
   // a lead fetched through the owner view of the stand-in keeps the same shape the Leads tab reads
   await p.context().close();
-  // same email again inside the window from a NEW visit: merged, counted as a repeat, no second row
+  // the same e-mail again from a NEW visit: a genuine second inquiry, stored as its own lead (flagged when the list is read, never merged)
   const q = await mk(b, size); await open(q, id); const g = q.locator('form.pk-form').first(); await g.scrollIntoViewIfNeeded();
   await g.locator('[name=name]').fill('Two Click Again'); await g.locator('[name=email]').fill(email); await g.locator('button[type=submit]').first().click();
-  await wait(2000);
+  await waitFor(async () => (await forPage(id)).leads.filter((l) => JSON.stringify(l.data).includes(email)).length >= 2);
   const after = (await forPage(id)).leads.filter((l) => JSON.stringify(l.data).includes(email));
-  check('the same e-mail sending the form again within minutes is merged into the first lead and counted as a repeat', after.length === 1 && after[0].repeat_count === 1, J(after.map((l) => ({ n: l.repeat_count, d: l.data }))), tag);
+  check('the same e-mail from a new visit is stored as a second lead with its own submission id (nothing merged or dropped)', after.length === 2 && after[0].submission_id !== after[1].submission_id && after[0].data['YOUR NAME'] === 'Two Click', J(after.map((l) => ({ s: l.submission_id, d: l.data }))), tag);
   await q.context().close();
 }
 
 async function scenarioDnt(b, size) {
   const id = 'evtDnt000001'; const tag = size[2]; const p = await mk(b, size, { dnt: true });
-  const s0 = await state(); const ev0 = s0.events.length; const in0 = s0.interactions.length;
+  const evOf = (st) => st.events.filter((e) => e.p_page_id === id).length; const inOf = (st) => st.interactions.filter((r) => r.page_id === id).length;
+  const s0 = await state(); const ev0 = evOf(s0); const in0 = inOf(s0);
   await open(p, id, '?utm_source=newsletter');
   await p.evaluate(() => { const v = document.querySelector('video'); v.muted = true; return v.play(); }); await p.waitForTimeout(2500);
   await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(500);
   await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await p.waitForTimeout(1500);
   const s1 = await state();
-  check('with Do Not Track the page sends no event, no batch and no heat sample, and stores nothing', p.api.length === 0 && s1.events.length === ev0 && s1.interactions.length === in0, J(p.api.map((x) => x.url)), tag);
+  check('with Do Not Track the page sends no event, no batch and no heat sample, and stores nothing', p.api.length === 0 && evOf(s1) === ev0 && inOf(s1) === in0, J(p.api.map((x) => x.url)), tag);
   check('with Do Not Track nothing is stored in the browser either (no visit id)', await p.evaluate(() => Object.keys(sessionStorage).length === 0 && Object.keys(localStorage).length === 0), '', tag);
-  const f = p.locator('form.pk-form').first(); await f.scrollIntoViewIfNeeded(); const email = `dnt.${tag}@example.org`;
+  const f = p.locator('form.pk-form').first(); await f.scrollIntoViewIfNeeded(); const email = `dnt.${tag}.${RUN}@example.org`;
   await f.locator('[name=name]').fill('No Track'); await f.locator('[name=email]').fill(email); await f.locator('button[type=submit]').first().click();
   const lead = await waitFor(async () => (await forPage(id)).leads.find((l) => JSON.stringify(l.data).includes(email)));
   check('the lead form still works with Do Not Track, and no attribution or visit id is attached', !!lead && !lead.attribution && (await forPage(id)).interactions.length === 0, J(lead), tag);

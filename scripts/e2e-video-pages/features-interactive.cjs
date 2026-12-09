@@ -604,7 +604,7 @@ async function scenarioAttr(b, size) {
   check(['VP-079'], 'an email-like tag, a long number, other query parameters and the referrer path/query never leave the browser', !/jane@|jane%40|12345678901|gclid|abc123|secret|search\?q/i.test(raw), raw, p.tag);
   check(['VP-079'], 'the page URL query (with the email) is not placed in the lead answers', !/jane/.test(J(post.data)), J(post.data), p.tag);
   const last = (await state()).leads.filter((l) => l.page_id === 'interAttr00001').pop();
-  if (size[2] === 'desktop') nt('VP-079', `Reporting by source needs the server to store the attribution that the browser sends (verified above in the request body). The lead route (app/api/landing-pages/[id]/lead) ignores body.attribution and body.submissionId: the row the stand-in database received has keys ${Object.keys(last || {}).join(', ')} and data keys ${Object.keys(last?.data || {}).join(', ')}, so a Source column cannot be driven by a real submission yet (deferred server wiring, FEATURE_MATRIX VP-079).`);
+  if (size[2] === 'desktop') nt('VP-079', 'The lead route now stores the sanitized attribution (utm tags, referring host, landing path, variant) with the lead; that is verified through the real route in features-events.cjs. This spec mocks the lead route in the browser, so here only the request body is checked.');
   await p.context().close();
   // dedup: double click + retry reuse the id; a reload is a new inquiry
   p = await mk(b, size, { mode: 'pass' }); p.delay = 700; await open(p, 'interDedup0001'); const g = p.locator('form.pk-form').first(); await g.scrollIntoViewIfNeeded();
@@ -617,7 +617,7 @@ async function scenarioAttr(b, size) {
   await h.locator('[name=name]').fill('Dup Lead'); await h.locator('[name=email]').fill(`dup.${size[2]}@example.org`); await sendForm(p); await p.waitForTimeout(1500);
   check(['VP-078'], 'a genuine second inquiry later (a new visit) gets a new submission id and is stored', p.posts.length === 1 && p.posts[0].submissionId !== id1 && (await state()).leads.filter((l) => l.page_id === 'interDedup0001').length === n0 + 2, `${id1} vs ${p.posts[0]?.submissionId}`, p.tag);
   await p.context().close();
-  if (size[2] === 'desktop') nt('VP-078', 'Server-side lead de-duplication (dropping a repeated submissionId or identical answers inside a time window, scoped to tenant and page) is deferred: submitLead in src/lib/landingPages/server/pages.js ignores submissionId, so the stand-in database stores every request. The browser-side half (one request per double click, one stable submission id per retry, a new id for a new visit) is covered by checks tagged VP-078.');
+  if (size[2] === 'desktop') nt('VP-078', 'Server-side de-duplication (unique page + submission id; a different submission from the same e-mail is kept and flagged when the Leads list is read) exists in server/leadStore.js and is verified through the real route in features-events.cjs. This spec mocks the lead route, so here only the browser half is checked: one request per double click, one stable submission id per retry, a new id for a new visit.');
 }
 
 async function scenarioPackages(b, size) {

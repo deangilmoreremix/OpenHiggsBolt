@@ -9,7 +9,7 @@ import QualificationPanel from './QualificationPanel'
 import { ui } from './ui'
 
 export type Attribution = { source?: string; medium?: string; campaign?: string; term?: string; content?: string; referrerHost?: string; landingPath?: string; variant?: string }
-type Lead = { id: string; contactId: string | null; who: string; kind?: string; createdAt: string; answers: Record<string, string>; /** Stored by the server with the lead (VP-079). */ attribution?: Attribution | null; /** Quick re-submits by the same e-mail merged into this lead. */ repeatCount?: number }
+type Lead = { id: string; contactId: string | null; who: string; kind?: string; createdAt: string; answers: Record<string, string>; /** Stored by the server with the lead (VP-079). */ attribution?: Attribution | null; /** How many earlier leads on this page have the same e-mail address (flag only; nothing is merged). */ repeatCount?: number }
 export const KIND_LABEL: Record<string, string> = { 'lead-form': 'Lead Generator', 'list-builder': 'List Builder', personalizer: 'Personalizer' }
 type Settings = { webhookEnabled: boolean; webhook: string; webhook2: string; webhook3: string; emailEnabled: boolean; emailAddress: string; emailAddress2: string; emailAddress3: string; espProvider: string; espListId: string }
 
@@ -51,7 +51,7 @@ export const leadsCsv = (rows: Lead[], opts: { rules?: Rules; source?: boolean }
   // Attribution columns appear only when at least one lead has stored attribution, so older exports keep their shape.
   const attrCols = opts.source && rows.some((r) => attributionPairs(r.attribution).length) ? ATTRIBUTION_FIELDS : []
   const hasRepeats = !!opts.source && rows.some((r) => (r.repeatCount || 0) > 0)
-  const extra = [...(hasScore ? ['Score', 'Band', 'Reasons'] : []), ...(opts.source ? ['Source'] : []), ...attrCols.map(([, label]) => label), ...(hasRepeats ? ['Repeat submissions'] : [])]
+  const extra = [...(hasScore ? ['Score', 'Band', 'Reasons'] : []), ...(opts.source ? ['Source'] : []), ...attrCols.map(([, label]) => label), ...(hasRepeats ? ['Earlier leads from same e-mail'] : [])]
   const head = ['When', 'Who', 'Type', 'Personal link', ...extra, ...keys]
   const line = (r: Lead) => {
     const sc = hasScore ? leadScore(opts.rules, r.answers) : null
@@ -143,7 +143,7 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
                         </dl>
                       </details>
                     ) : r.src}
-                    {r.repeatCount ? <span className="block text-[11px] text-white/40">Sent again {r.repeatCount} time{r.repeatCount === 1 ? '' : 's'}</span> : null}
+                    {r.repeatCount ? <span className="block text-[11px] text-white/40">Same e-mail sent {r.repeatCount} time{r.repeatCount === 1 ? '' : 's'} before</span> : null}
                   </td>
                   {cols.map((c) => <td key={c} className="px-2 py-1">{r.answers[c] ?? ''}</td>)}
                 </tr>

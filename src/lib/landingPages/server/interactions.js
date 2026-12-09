@@ -58,6 +58,7 @@ const toRpcEvent = (e) => Object.fromEntries(RPC_KEYS.filter((k) => e[k] !== und
  * Store a browser batch for a PUBLISHED page. Returns { accepted } (events the page recorded; duplicates by eventId are
  * ignored by the database). Never throws for a missing table.
  */
+/** @param {any} db @param {string} pageId @param {any} body @param {string|null} [contactId] */
 export async function recordInteractions(db, pageId, body, contactId = null) {
   if (!validPageId(pageId)) throw new HttpError(400, 'BAD_PAGE', 'Bad page id');
   const batch = cleanBatch(body);
@@ -72,6 +73,7 @@ export async function recordInteractions(db, pageId, body, contactId = null) {
 }
 
 /** The server-only 'lead' row, written by the lead route with the service role after the lead is stored. Best effort. */
+/** @param {any} db @param {string} pageId @param {string} session @param {string|null} [contactId] @param {{ variant?: string }} [o] */
 export async function recordLeadInteraction(db, pageId, session, contactId = null, { variant = '' } = {}) {
   if (!validPageId(pageId) || typeof session !== 'string' || !SESSION_RE.test(session)) return false;
   const contact = typeof contactId === 'string' && CONTACT_ID_RE.test(contactId) ? contactId : null;
@@ -93,6 +95,7 @@ export function rowToEvent(r) {
 }
 
 /** Owner read. `since` is a Date or ISO string (default 30 days). { available:false } when the table is not migrated. */
+/** @param {any} db @param {string} userId @param {string} pageId @param {{ since?: Date|string, limit?: number }} [o] */
 export async function listInteractions(db, userId, pageId, { since, limit = 5000 } = {}) {
   await getOwnedPage(db, userId, pageId);
   const from = since ? new Date(since) : new Date(Date.now() - 30 * 86_400_000);

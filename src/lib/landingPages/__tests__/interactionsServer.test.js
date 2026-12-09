@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { cleanBrowserEvent, cleanBatch, recordInteractions, recordLeadInteraction, listInteractions, rowToEvent, MAX_BATCH, BROWSER_KINDS } from '../server/interactions.js';
 import { sanitizeLeadAttribution } from '../server/attribution.js';
-import { storeLead, REPEAT_WINDOW_MS } from '../server/leadStore.js';
+import { storeLead, withRepeatCounts } from '../server/leadStore.js';
 import { submitLead } from '../server/pages.js';
 import { funnel, formReport, scrollDepth, deviceReport, sourceReport } from '../enhance/analyticsModel.js';
 
@@ -135,21 +135,25 @@ describe('storeLead: idempotent submissions and repeats (VP-078)', () => {
     db.from = (n) => { const api = origFrom(n); if (first && n === 'landing_page_leads') { first = false; api.select = () => ({ eq: () => ({ eq: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }) }) }); } return api; };
     expect((await storeLead(db, args({ submissionId: 'abcdef0123456789abcdef01' }))).status).toBe('duplicate');
   });
-  it('merges a quick re-submit by the same e-mail into the first lead and counts it', async () => {
+  it('never merges or drops a different submission from the same e-mail: it is a new inquiry and is stored', async () => {
     const db = fakeDb();
     await storeLead(db, args({ submissionId: 'aaaaaaaa11111111aaaaaaaa' }));
     const again = await storeLead(db, args({ submissionId: 'bbbbbbbb22222222bbbbbbbb', clean: { EMAIL: 'dana@example.com', NAME: 'Dana W', PHONE: '555' } }));
-    expect(again.status).toBe('merged');
-    expect(db.tables.landing_page_leads).toHaveLength(1);
-    expect(db.tables.landing_page_leads[0]).toMatchObject({ repeat_count: 1, data: { EMAIL: 'dana@example.com', NAME: 'Dana W', PHONE: '555' } });
-  });
-  it('keeps a later inquiry, another e-mail or another form kind as separate leads', async () => {
-    const old = new Date(Date.now() - REPEAT_WINDOW_MS - 60_000).toISOString();
-    const db = fakeDb({ leads: [{ id: 1, page_id: PAGE.id, kind: 'lead-form', data: clean, created_at: old, repeat_count: 0 }] });
-    expect((await storeLead(db, args())).status).toBe('stored');
+    expect(again.status).toBe('stored');
+    expect(db.tables.landing_page_leads).toHaveLength(2);
+    expect(db.tables.landing_page_leads[0].data).toEqual(clean);   // the first lead is untouched
     expect((await storeLead(db, args({ clean: { EMAIL: 'other@example.com' } }))).status).toBe('stored');
     expect((await storeLead(db, args({ kind: 'list-builder' }))).status).toBe('stored');
-    expect(db.tables.landing_page_leads).toHaveLength(4);
+  });
+  it('flags repeats when the list is read: earlier leads with the same e-mail (any letter case), none for leads without one', () => {
+    const rows = [
+      { id: 4, created_at: '2026-12-01T10:30:00Z', data: { EMAIL: 'DANA@example.com' } },
+      { id: 3, created_at: '2026-12-01T10:20:00Z', data: { email: 'eli@example.com' } },
+      { id: 2, created_at: '2026-12-01T10:10:00Z', data: { 'YOUR EMAIL': ' dana@example.com ' } },
+      { id: 1, created_at: '2026-12-01T10:00:00Z', data: { EMAIL: 'dana@example.com' } },
+      { id: 0, created_at: '2026-11-30T10:00:00Z', data: { NAME: 'No mail' } },
+    ];
+    expect(withRepeatCounts(rows).map((r) => [r.id, r.repeat_count])).toEqual([[4, 2], [3, 0], [2, 1], [1, 0], [0, 0]]);   // same order in, same order out
   });
   it('without a submission id or e-mail it is a plain insert, as before', async () => {
     const db = fakeDb();

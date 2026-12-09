@@ -87,9 +87,9 @@ describe('Leads tab shows and exports the stored attribution', () => {
     expect(within(table).getByText('newsletter / email')).toBeTruthy()
     expect(within(table).getAllByText('google.com').length).toBe(2)   // the summary and the Referring site line
     expect(within(table).getByText('Direct or unknown')).toBeTruthy()
-    expect(screen.getByText('Sent again 2 times')).toBeTruthy()
+    expect(screen.getByText('Same e-mail sent 2 times before')).toBeTruthy()
     fireEvent.change(screen.getByLabelText('Filter by source'), { target: { value: 'google.com' } })
-    expect(screen.queryByText('Sent again 2 times')).toBeNull()
+    expect(screen.queryByText('Same e-mail sent 2 times before')).toBeNull()
   })
 
   it('exports attribution columns only when a lead has attribution, keeping formulas neutralised and older exports unchanged', () => {
@@ -97,7 +97,7 @@ describe('Leads tab shows and exports the stored attribution', () => {
     expect(plain.split('\r\n')[0]).toBe('"When","Who","Type","Personal link","Source","email"')
     const csv = leadsCsv([lead('1', { attribution: { source: 'newsletter', campaign: '=SUM(1)', referrerHost: 'news.example.com', landingPath: '/p/Page12345A' }, repeatCount: 1 }) as any, lead('2') as any], { source: true })
     const [head, a, b] = csv.split('\r\n')
-    expect(head).toBe('"When","Who","Type","Personal link","Source","Campaign source","Medium","Campaign","Term","Content","Referring site","Landing page","Variant","Repeat submissions","email"')
+    expect(head).toBe('"When","Who","Type","Personal link","Source","Campaign source","Medium","Campaign","Term","Content","Referring site","Landing page","Variant","Earlier leads from same e-mail","email"')
     expect(a).toContain('"\'=SUM(1)"')
     expect(a).toContain('"news.example.com","/p/Page12345A"')
     expect(b.split(',').length).toBe(head.split(',').length)

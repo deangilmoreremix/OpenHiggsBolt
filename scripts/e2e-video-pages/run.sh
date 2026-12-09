@@ -11,7 +11,7 @@ node "$HERE/seed.mjs"
 SEED="$PWD/$HERE/seed.json" node "$HERE/fake-supabase.cjs" & FAKE=$!
 mkdir -p app/harness-e2e && cp "$HERE/harness-page.tsx" app/harness-e2e/page.tsx   # dev-only page that mounts the studio without sign-in
 mkdir -p app/harness-e2e-library && cp "$HERE/harness-library.tsx" app/harness-e2e-library/page.tsx   # dev-only page that mounts the saved-section/template panel with a fixed owner
-for n in editor publish analytics drafts; do mkdir -p "app/harness-e2e-$n" && cp "$HERE/harness-$n.tsx" "app/harness-e2e-$n/page.tsx"; done   # dev-only pages for signed-in-only panels
+for n in editor publish analytics drafts events; do mkdir -p "app/harness-e2e-$n" && cp "$HERE/harness-$n.tsx" "app/harness-e2e-$n/page.tsx"; done   # dev-only pages for signed-in-only panels
 cleanup() { kill "$FAKE" "${NEXT:-0}" 2>/dev/null || true; rm -rf app/harness-e2e app/harness-e2e-library app/harness-e2e-editor app/harness-e2e-publish app/harness-e2e-analytics app/harness-e2e-drafts; }
 trap cleanup EXIT
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_$(printf 'example.clerk.accounts.dev$' | base64)" CLERK_SECRET_KEY=sk_test_dummy \

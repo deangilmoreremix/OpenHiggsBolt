@@ -7,6 +7,7 @@
 import dns from 'node:dns/promises';
 import { getOwnedPage, getPublishedPage, validPageId, HttpError, listContacts } from './pages.js';
 import { CONTACT_ID_RE } from '../ids.js';
+import { withRepeatCounts } from './leadStore.js';
 import { isForwardableWebhook, isValidEmail, isPrivateAddress, savedWebhooks, deliverWebhook, deriveSigningSecret, MAX_ATTEMPTS } from './leadDelivery/logic.ts';
 
 const bad = (code, message) => new HttpError(400, code, message);
@@ -166,12 +167,12 @@ export async function pageHeat(db, userId, pageId, { days = 30, viewport = 'all'
 export async function pageLeads(db, userId, pageId) {
   await getOwnedPage(db, userId, pageId);
   const load = (cols) => db.from('landing_page_leads').select(cols).eq('page_id', pageId).order('created_at', { ascending: false }).limit(2000);
-  const [first, contacts] = await Promise.all([load('id, contact_id, data, kind, created_at, attribution, repeat_count'), listContacts(db, userId, pageId)]);
-  // Before migration 20261210120000 the attribution / repeat columns do not exist: read the lead list the old way.
+  const [first, contacts] = await Promise.all([load('id, contact_id, data, kind, created_at, attribution'), listContacts(db, userId, pageId)]);
+  // Before migration 20261210120000 the attribution column does not exist: read the lead list the old way.
   const { data, error } = first.error ? await load('id, contact_id, data, kind, created_at') : first;
   dbFail(error, 'Could not load the leads');
   const byId = new Map(contacts.map((c) => [c.id, c.fields || {}]));
-  return (data || []).map((l) => {
+  return withRepeatCounts(data || []).map((l) => {
     const f = l.contact_id ? byId.get(l.contact_id) : null;
     const who = !l.contact_id ? 'Direct visit' : ([f?.firstname, f?.lastname].filter(Boolean).join(' ') || f?.company || `Link ${String(l.contact_id).slice(0, 6)}`);
     return { id: l.id, contactId: l.contact_id || null, who, kind: l.kind || 'lead-form', createdAt: l.created_at, answers: l.data || {}, attribution: l.attribution && typeof l.attribution === 'object' ? l.attribution : null, repeatCount: Number(l.repeat_count) || 0 };

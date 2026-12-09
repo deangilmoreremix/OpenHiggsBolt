@@ -1,6 +1,7 @@
 // Minimal fake Supabase REST server for the landing page routes (published page + contact + rpc + inserts).
 const http = require('http'); const fs = require('fs');
-const state = { pages: {}, contacts: {}, leads: [], events: [], landing_page_drafts: [], landing_page_versions: [] };
+const state = { pages: {}, contacts: {}, leads: [], events: [], landing_page_drafts: [], landing_page_versions: [], interactions: [] };
+let leadId = 0;
 const seedFile = process.env.SEED; if (seedFile && fs.existsSync(seedFile)) Object.assign(state, JSON.parse(fs.readFileSync(seedFile, 'utf8')));
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x'); let body = '';

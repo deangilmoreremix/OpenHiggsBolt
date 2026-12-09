@@ -18,9 +18,8 @@
 --      which takes the owner from the caller's own JWT `sub`. Both return rows only for pages that owner owns.
 --   4. landing_page_leads.submission_id (+ unique (page_id, submission_id)): the same form submitted twice (double click,
 --      retry after a timeout) is stored once.  landing_page_leads.attribution jsonb: campaign tags, referring host,
---      landing path and variant (strings only, no https:// and no query string).  landing_page_leads.repeat_count: how many
---      times the same e-mail address re-submitted the same form on the same page within 10 minutes. Those repeats are
---      merged into the first lead by the app (answers are merged, no second row, no second alert).
+--      landing path and variant (strings only, no https:// and no query string).  A second, different submission from the same
+--      e-mail address is NOT merged or dropped: it is stored as its own lead and flagged when the Leads list is read.
 --   5. prune_landing_page_interactions(days)  optional retention helper (service role only).
 --
 -- ROLLBACK (reverse order; data in the new table/columns is lost, nothing else changes):
@@ -30,8 +29,7 @@
 --   drop function if exists public.record_page_interaction(text, text, jsonb, text);
 --   drop table if exists public.landing_page_interactions;
 --   drop index if exists public.landing_page_leads_page_submission_uq;
---   alter table public.landing_page_leads drop column if exists submission_id, drop column if exists attribution,
---     drop column if exists repeat_count;
+--   alter table public.landing_page_leads drop column if exists submission_id, drop column if exists attribution;
 --
 -- RETENTION: keep detail events 400 days. Run prune_landing_page_interactions() from a scheduled job (service role), e.g.
 --   select public.prune_landing_page_interactions(400);   -- daily
@@ -174,7 +172,6 @@ grant execute on function public.prune_landing_page_interactions(integer) to ser
 -- ------------------------------------------------------------------ leads: de-duplication and attribution
 alter table public.landing_page_leads add column if not exists submission_id text;
 alter table public.landing_page_leads add column if not exists attribution jsonb;
-alter table public.landing_page_leads add column if not exists repeat_count integer not null default 0;
 
 alter table public.landing_page_leads drop constraint if exists landing_page_leads_submission_id_check;
 alter table public.landing_page_leads add constraint landing_page_leads_submission_id_check

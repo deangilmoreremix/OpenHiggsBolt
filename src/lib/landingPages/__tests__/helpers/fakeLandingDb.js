@@ -1,4 +1,5 @@
 /** In-memory stand-in for the Supabase client: select/eq/gte/contains/limit/order, insert, upsert (ignore duplicates), update, rpc. */
+/** @param {{ pages?: any[], leads?: any[], rpc?: Record<string, any>, missing?: string[], failInsertWith?: any }} [o] @returns {any} */
 export function fakeDb({ pages = [], leads = [], rpc = {}, missing = [], failInsertWith = null } = {}) {
   const tables = { landing_pages: pages, landing_page_leads: leads, landing_page_interactions: [] };
   const rpcCalls = []; let nextId = leads.length + 1;
