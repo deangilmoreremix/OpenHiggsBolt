@@ -566,6 +566,25 @@
         "The trash button's exact position on the card was not traced; its title \"Delete from history\" was confirmed.",
         "The studio keeps up to 30 runs."
       ]
+    },
+    {
+      "feature": "Free captions (Caption Studio)",
+      "steps": [
+        "In Clipping Studio, generate clips, then move your mouse over a clip's video on a computer.",
+        "Click the round captions icon that appears at the top right of that clip. Its tooltip reads \"Add captions on your device — free, no credits\". Do not click the video itself, because that opens the clip full screen.",
+        "In the \"Free AI Captions\" window, on the \"Generate\" tab, click \"Generate captions — free\". The first time, confirm the speech-model download when the browser asks.",
+        "Check and correct the words on the \"Script & Words\" tab.",
+        "On the \"Motion & Style\" tab, pick a look under \"Motion style presets\", or open \"Customize\" to change the Font, Size or Text colour.",
+        "Under \"Final captioned video\", click \"Render video — free\", then click \"Download\" to save the captioned clip.",
+        "To get subtitle files instead, click SRT, VTT, TXT or ASS under the same card."
+      ],
+      "tip": "The captions button only shows when you hover over a clip on a larger screen, because the clip buttons are hidden on small screens.",
+      "notConfirmed": [
+        "How long transcription and rendering take, and the largest video length that works (not in the code).",
+        "Which browsers run it well and how fast it is on a given device (not tested).",
+        "The size of the speech-model download, which is shown in the browser's confirm box at run time (not fixed in the code).",
+        "Whether the captions button appears on clips in every deployment: the app shell that supplies it was read, but it was not seen on screen."
+      ]
     }
   ],
   "advancedFeatureDirections": [

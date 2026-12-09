@@ -714,6 +714,23 @@
       "notConfirmed": [
         "The 'latest 50' limit and the built-in example thumbnails shown when no public images load come from the knowledge file and were not confirmed in code."
       ]
+    },
+    {
+      "feature": "Edit image mode",
+      "steps": [
+        "Open Thumbnail Studio and stay on the \"Generate\" tab.",
+        "Click \"✎ Edit image\" above the description box. The other option is \"✦ Generate\".",
+        "Under \"REFERENCE IMAGE\", click the dashed box that says \"Drop an image or click to upload\" and choose a picture, or drop a picture onto it.",
+        "Optional: click \"Add mask\", then \"Paint\" and brush over the part you want to change. Use \"Erase\" to remove strokes.",
+        "In the \"DESCRIBE YOUR THUMBNAIL\" box, type the change you want.",
+        "Click \"Generate Thumbnail\". If you asked for several, the button says \"Generate N Thumbnails\"."
+      ],
+      "tip": "The painted mask is not sent with the request yet, and the Generate button does not check for a reference image, so upload one first.",
+      "notConfirmed": [
+        "Whether an edit without a reference image is blocked or fails (the code sends the request without an image; this was not run).",
+        "Which plan is needed for the Generate button, since it runs a plan check whose plan name was not confirmed.",
+        "The credit cost of each edited image."
+      ]
     }
   ],
   "advancedFeatureDirections": [

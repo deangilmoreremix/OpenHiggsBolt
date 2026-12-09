@@ -514,6 +514,54 @@
       "notConfirmed": [
         "The exact text copied by \"Copy link\" and \"Embed\" was not run; the address format /p/<page id> was read from ids.js."
       ]
+    },
+    {
+      "feature": "77 landing page designs",
+      "steps": [
+        "Click \"Add to Video Page\" on a finished video or picture in any studio. You can also open My Video Pages and click \"New page\".",
+        "If no video is attached yet, choose one from your library, click \"Upload a file\", or paste a link and click \"Use link\".",
+        "In the \"Choose a landing page\" window, type in the \"Search designs\" box or click a category such as \"Local business\" or \"Home services\". \"All\" shows all 77 designs.",
+        "Click a design card to open its full page with your video already in it.",
+        "Click any text on the page to change it, and use the left panel to add, remove or reorder sections.",
+        "Click \"Save as my page\" at the top of the window."
+      ],
+      "tip": "Pick the design closest to your business, then replace the sample names and numbers before you publish.",
+      "notConfirmed": [
+        "Clicking text to edit it and the left panel come from the page editor package, whose source is not in this checkout; only the in-app hint text was confirmed.",
+        "How an item is picked from the library list in step 2 was not traced in detail."
+      ]
+    },
+    {
+      "feature": "Personal links",
+      "steps": [
+        "Open My Video Pages: click \"My pages\" in the \"Choose a landing page\" window, or click \"Open in Video Pages\" after you save a page.",
+        "Click the card for the page you want.",
+        "Click \"Publish\" at the top of the page, because personal links only work once the page is published.",
+        "Open the \"Personal links\" tab.",
+        "To add one person, type their first name, company or email under \"Add one contact\" and click \"Add contact\".",
+        "To add many people, click \"Choose a CSV file\", set each column's drop-down to a field such as \"First name\", \"Company\" or \"Email\" (or \"Ignore\"), then click \"Import\" with the number of rows.",
+        "Click \"Copy link\" beside a contact to copy their link, or click \"Export links (CSV)\" to download all of them."
+      ],
+      "tip": "Send each person their own link, then check the Personal links list to see who has watched and clicked.",
+      "notConfirmed": [
+        "The exact text each viewer sees with their name was not traced through the server code that fills in the page."
+      ]
+    },
+    {
+      "feature": "Personalize for",
+      "steps": [
+        "Add the customer in the Personalization window (Find your business) first, so they appear in the list.",
+        "Open the \"Choose a landing page\" window by clicking \"Add to Video Page\", or click \"New page\" in My Video Pages.",
+        "In the \"Personalize for\" box, tick the customer's name. Your current customer is ticked by default.",
+        "Leave \"Write their logo, colour, name and details into the page\" ticked. If you see \"Use their personalized image in the video slot\", tick it too. Both work only when exactly one customer is ticked.",
+        "Click a design card. The page opens with a note saying it is personalized for that customer. Click \"Use the plain design\" to undo this.",
+        "Click \"Save as my page\". Each ticked customer gets their own personal link."
+      ],
+      "tip": "Tick one customer to get their logo, colours and details written into the page; ticking several makes one page with a personal link for each.",
+      "notConfirmed": [
+        "Step 1 follows the box's own hint text; the Personalization window itself was not traced.",
+        "Exactly what is written into the page (logo, colour, name, details) was not traced in the code that applies it."
+      ]
     }
   ],
   "advancedFeatureDirections": [

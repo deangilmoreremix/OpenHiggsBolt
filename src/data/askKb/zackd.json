@@ -619,6 +619,52 @@
       "notConfirmed": [
         "I did not read the full list of caption languages."
       ]
+    },
+    {
+      "feature": "Character sheets",
+      "steps": [
+        "Make sure the script is right, then click \"Approve script\" in the bottom bar. Approving also starts the character sheets if any are missing.",
+        "When the box \"Generate N character sheet image(s)?\" appears, click OK to start them.",
+        "Watch the progress at the bottom of the screen, which counts up as \"Character sheets: 1/2\" and so on.",
+        "Scroll to the section titled \"Character sheets\" and check each sheet card.",
+        "To make one sheet again, hover over its card and click the round button titled \"Redo\". A card with no image yet shows \"Generate\" instead."
+      ],
+      "tip": "The sheets need your MuAPI key in Settings, and without it the buttons stay disabled.",
+      "notConfirmed": [
+        "The price of each character sheet image is paid but not stated in the code, so it was not confirmed.",
+        "The number of sheets in the starter script was not counted in code; it depends on the script's characters."
+      ]
+    },
+    {
+      "feature": "Keyframes",
+      "steps": [
+        "After the character sheets are done, the bottom button reads \"Generate N keyframes\" (or \"Generate 1 keyframe\"). Click it.",
+        "When the box \"Generate N keyframe image(s)?\" appears, click OK.",
+        "Watch the progress at the bottom of the screen, which counts up as \"Keyframes: 2/5\" and so on.",
+        "Scroll to the section titled \"Shots\". Each card is a tall picture for one shot, labelled with its shot number and camera move.",
+        "To make one keyframe again, hover over the shot card and click the round button titled \"Redo\". If the shot already has a clip, a button titled \"Redo keyframe\" appears; after you confirm, the clip is removed and must be made again."
+      ],
+      "tip": "Check each keyframe before you animate it, because each one becomes a clip.",
+      "notConfirmed": [
+        "The price of each keyframe image is paid but not stated in the code, so it was not confirmed.",
+        "The knowledge file calls the section \"Keyframes\", but the screen heading is \"Shots\"; the steps use the screen heading."
+      ]
+    },
+    {
+      "feature": "Voice and music",
+      "steps": [
+        "Wait until every shot has a clip. The section titled \"Voice and music\" then appears below the \"Shots\" section.",
+        "Optional: click the voice button in the bottom bar, which shows the current voice such as \"Casual Guy\", and pick a voice from the list headed \"Narration voice\".",
+        "Click \"Generate narration\", then click OK on the box \"Generate narration audio?\". Play the result with the audio controls that appear.",
+        "Optional: click \"Generate music (optional)\", then click OK on \"Generate a music track?\".",
+        "Click \"Advanced\" and check that \"Mix in the narration and music I generated\" is turned on, so the sound goes into the final cut. It turns on by itself after you generate."
+      ],
+      "tip": "Changing any narration text in the script removes the generated narration, so generate it again afterwards.",
+      "notConfirmed": [
+        "The price of narration and music is paid but not stated in the code, so it was not confirmed.",
+        "The voice \"male doc fast\" is labelled \"Upstream default (not verified on MuAPI)\" in the code, so its results were not confirmed.",
+        "The length of the music is set by the code to the video length plus 5 seconds; the final result was not checked on a live account."
+      ]
     }
   ],
   "advancedFeatureDirections": [

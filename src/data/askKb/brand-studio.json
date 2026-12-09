@@ -605,6 +605,21 @@
       "notConfirmed": [
         "The knowledge file says asset cards have no download button. The code shows only \"Edit\" on the campaign page; the \"Open\" button is on the edit page."
       ]
+    },
+    {
+      "feature": "Past Campaigns",
+      "steps": [
+        "In the left menu, under \"Brands\", click the brand's name to open its Brand DNA page.",
+        "Scroll to the bottom of the page to the \"Past Campaigns\" section.",
+        "Read each card: it shows the campaign's goal, how many concepts it has, and its date.",
+        "Click a card to open that campaign.",
+        "On the campaign page, review the \"Concepts\" and \"Generated Assets\" sections."
+      ],
+      "tip": "The \"Past Campaigns\" section only appears once the brand has at least one campaign; use \"New Campaign\" on the brand page to create one.",
+      "notConfirmed": [
+        "Whether campaigns made for a brand before the saved store was in use also appear in this list.",
+        "The order in which the cards are listed (newest first or not) was not checked."
+      ]
     }
   ],
   "advancedFeatureDirections": [

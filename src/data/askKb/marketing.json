@@ -569,6 +569,21 @@
       "notConfirmed": [
         "The copy-prompt, \"Post to social\" and AI assist buttons use shared components; I did not check their exact tooltips."
       ]
+    },
+    {
+      "feature": "Personalize",
+      "steps": [
+        "In Marketing Studio, click the \"Upload Product\" button and choose your product image.",
+        "Look for the \"Personalize\" button, which sits between the \"Product\" and \"Avatar\" upload slots.",
+        "Click \"Personalize\". A Personalization window opens titled \"Marketing Studio ad\", with your product image as its source.",
+        "Make your changes in that window.",
+        "Close the window to return to Marketing Studio."
+      ],
+      "tip": "The button only appears once an image is in one of the upload slots, and it uses the product image first, then the avatar, then the first reference image.",
+      "notConfirmed": [
+        "The controls inside the Personalization window and how it is closed (it is shared code and was not read in full).",
+        "Where finished personalized images are saved, since Marketing Studio does not take a result back from that window."
+      ]
     }
   ],
   "advancedFeatureDirections": [
