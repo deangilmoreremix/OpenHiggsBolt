@@ -649,10 +649,10 @@ function buildSmallEvents() {
       await openEditor(p, 'Ana bulk page', 'Personal links'); await p.waitForSelector('section[aria-label="Campaign preparation"]'); await p.waitForTimeout(2000); const cp = p.locator('section[aria-label="Campaign preparation"]');
       await cp.locator('button', { hasText: 'Add 12 as contacts' }).click(); const t1 = await waitText(p, /7 of 12 added · 5 failed/, 30000); await p.waitForTimeout(800);
       await check(['VP-117', 'VP-121', 'VP-123'], 'partial success is reported truthfully: one chunk fails ("7 of 12 added · 5 failed"), the others still complete, each failure lists its customer, reason and attempt', async () => {
-        assert(/7 of 12 added · 5 failed · 0 waiting · finished/.test(t1), t1); const li = await cp.locator('ul.text-red-300 li').allInnerTexts(); eq(li.length, 5, 'failure list');
+        assert(/7 of 12 added · 5 failed · 0 waiting · finished/.test(t1), t1); const li = await cp.locator('ul.text-red-400 li').allInnerTexts(); eq(li.length, 5, 'failure list');
         assert(li.every((x) => /Server busy \(attempt 1 of 3\)/.test(x)), JSON.stringify(li)); assert(await cp.locator('button', { hasText: 'Retry failed (5)' }).count(), 'retry button'); eq(st.contacts.length, 7, 'server contacts');
       });
-      const before = st.calls.length; const failedNames = (await cp.locator('ul.text-red-300 li').allInnerTexts()).map((x) => x.split(':')[0]).sort();
+      const before = st.calls.length; const failedNames = (await cp.locator('ul.text-red-400 li').allInnerTexts()).map((x) => x.split(':')[0]).sort();
       await cp.locator('button', { hasText: 'Retry failed (5)' }).click(); const t2 = await waitText(p, /12 of 12 added/, 30000);
       await check(['VP-123'], 'retry sends only the 5 failed customers (finished ones are not re-sent), then the batch is 12 of 12 with 12 unique contacts', async () => {
         const retried = st.calls.slice(before); eq(retried.length, 1, 'retry requests'); eq([...retried[0].companies].sort(), failedNames, 'retried names'); assert(/12 of 12 added · 0 failed/.test(t2), t2);
@@ -669,7 +669,7 @@ function buildSmallEvents() {
       for (let i = 0; i < 2; i += 1) { await cp.locator('button', { hasText: /Retry failed/ }).click(); await p.waitForTimeout(1200); }
       await check(['VP-123'], 'retries are bounded: after 3 attempts the 5 items stay failed, no Retry button, the panel says they will not be retried automatically; finished items unchanged', async () => {
         const t = await cp.innerText(); assert(/5 items failed 3 times and will not be retried automatically\./.test(t), t.slice(0, 600)); assert(!(await cp.locator('button', { hasText: /Retry failed/ }).count()), 'retry button should be gone');
-        assert(/7 of 12 added · 5 failed/.test(t), 'counts'); assert((await cp.locator('ul.text-red-300 li').first().innerText()).includes('attempt 3 of 3'), 'attempt label'); eq(st.contacts.length, 7, 'server contacts unchanged');
+        assert(/7 of 12 added · 5 failed/.test(t), 'counts'); assert((await cp.locator('ul.text-red-400 li').first().innerText()).includes('attempt 3 of 3'), 'attempt label'); eq(st.contacts.length, 7, 'server contacts unchanged');
         eq(st.calls.length, 5, 'requests: 3 chunks + 2 retries');
       });
       await shot(p, 'ana-campaign-retry-exhausted-desktop', { fullPage: true });

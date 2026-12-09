@@ -49,7 +49,8 @@ function Bars({ title, desc, rows }: { title: string; desc: string; rows: { labe
   const max = Math.max(1, ...rows.map((r) => r.value))
   const h = 26
   return (
-    <svg role="img" aria-labelledby={`${id}t ${id}d`} viewBox={`0 0 560 ${rows.length * h + 6}`} className="w-full max-w-xl">
+    <div className="overflow-x-auto custom-scrollbar">
+    <svg role="img" aria-labelledby={`${id}t ${id}d`} viewBox={`0 0 560 ${rows.length * h + 6}`} className="w-full min-w-[30rem] max-w-xl">
       <title id={`${id}t`}>{title}</title>
       <desc id={`${id}d`}>{desc}</desc>
       {rows.map((r, i) => (
@@ -60,6 +61,7 @@ function Bars({ title, desc, rows }: { title: string; desc: string; rows: { labe
         </g>
       ))}
     </svg>
+    </div>
   )
 }
 
