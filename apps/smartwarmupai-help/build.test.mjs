@@ -55,3 +55,10 @@ test("the originals are kept verbatim next to the rebranded copies", () => {
   assert.ok(/Warmbly Agent Notes/.test(fs.readFileSync(path.join(here, "upstream/AGENTS.md"), "utf8")));
   assert.ok(/SmartWarmupAI Agent Notes/.test(fs.readFileSync(path.join(here, "agent/AGENTS.md"), "utf8")));
 });
+test("netlify.toml serves every built page's directory URL with a forced rule (otherwise Netlify and Next redirect to each other forever)", () => {
+  const toml = fs.readFileSync(path.join(here, "../../netlify.toml"), "utf8");
+  const forced = [...toml.matchAll(/from = "(\/smartwarmupai-help[^"]*)"\n\s+to = "[^"]*"\n\s+status = 200\n\s+force = true/g)].map((m) => m[1]);
+  const covered = (url) => forced.includes(url) || forced.some((f) => f.endsWith("/*") && url.startsWith(f.slice(0, -1)));
+  const urls = pages.map((f) => brand.paths.help.replace(/\/$/, "") + "/" + path.relative(OUT, path.dirname(f)).split(path.sep).join("/")).map((u) => u.replace(/\/\.$/, ""));
+  for (const u of urls) assert.ok(covered(u), `no forced rule for ${u}`);
+});

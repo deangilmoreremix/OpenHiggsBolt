@@ -101,6 +101,460 @@
   status = 200
   force = true
 
+# SmartWarmupAI Help (apps/smartwarmupai-help/build.mjs writes public/smartwarmupai-help/**/index.html). Same trap as /email-warmup
+# above: Netlify redirects a directory URL to its trailing-slash form and Next strips it again, so the Help button looped
+# ("redirected you too many times"). Forced rules serve each index.html directly. Sections whose folders hold only pages use a
+# wildcard; /guides also holds screenshots (/guides/*.webp), so its pages are listed one by one (a test keeps the list complete).
+[[redirects]]
+  from = "/smartwarmupai-help"
+  to = "/smartwarmupai-help/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/"
+  to = "/smartwarmupai-help/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/index.html"
+  to = "/smartwarmupai-help/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/api"
+  to = "/smartwarmupai-help/api/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/api/"
+  to = "/smartwarmupai-help/api/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/api/*"
+  to = "/smartwarmupai-help/api/:splat/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/development"
+  to = "/smartwarmupai-help/development/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/development/"
+  to = "/smartwarmupai-help/development/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/development/*"
+  to = "/smartwarmupai-help/development/:splat/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/learn"
+  to = "/smartwarmupai-help/learn/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/learn/"
+  to = "/smartwarmupai-help/learn/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/learn/*"
+  to = "/smartwarmupai-help/learn/:splat/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/contributing"
+  to = "/smartwarmupai-help/contributing/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/contributing/"
+  to = "/smartwarmupai-help/contributing/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/contributing/*"
+  to = "/smartwarmupai-help/contributing/:splat/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/about"
+  to = "/smartwarmupai-help/about/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/about/"
+  to = "/smartwarmupai-help/about/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides"
+  to = "/smartwarmupai-help/guides/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/"
+  to = "/smartwarmupai-help/guides/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/advisor"
+  to = "/smartwarmupai-help/guides/advisor/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/agencies"
+  to = "/smartwarmupai-help/guides/agencies/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/ai-assistant"
+  to = "/smartwarmupai-help/guides/ai-assistant/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/ai-contact-research"
+  to = "/smartwarmupai-help/guides/ai-contact-research/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/ai-credits"
+  to = "/smartwarmupai-help/guides/ai-credits/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/ai-skills"
+  to = "/smartwarmupai-help/guides/ai-skills/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/ai-steps-in-automations"
+  to = "/smartwarmupai-help/guides/ai-steps-in-automations/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/ai-variables"
+  to = "/smartwarmupai-help/guides/ai-variables/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/analytics"
+  to = "/smartwarmupai-help/guides/analytics/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/apollo"
+  to = "/smartwarmupai-help/guides/apollo/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/appearance"
+  to = "/smartwarmupai-help/guides/appearance/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/automations"
+  to = "/smartwarmupai-help/guides/automations/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/billing"
+  to = "/smartwarmupai-help/guides/billing/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/browsing"
+  to = "/smartwarmupai-help/guides/browsing/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/campaigns"
+  to = "/smartwarmupai-help/guides/campaigns/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/clay"
+  to = "/smartwarmupai-help/guides/clay/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/client-reports"
+  to = "/smartwarmupai-help/guides/client-reports/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/collaboration"
+  to = "/smartwarmupai-help/guides/collaboration/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/connect-mcp-tools"
+  to = "/smartwarmupai-help/guides/connect-mcp-tools/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/contacts-crm"
+  to = "/smartwarmupai-help/guides/contacts-crm/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/deliverability"
+  to = "/smartwarmupai-help/guides/deliverability/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/expressions"
+  to = "/smartwarmupai-help/guides/expressions/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/forms"
+  to = "/smartwarmupai-help/guides/forms/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/hubspot"
+  to = "/smartwarmupai-help/guides/hubspot/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/inbox-agent"
+  to = "/smartwarmupai-help/guides/inbox-agent/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/inbox-tagging"
+  to = "/smartwarmupai-help/guides/inbox-tagging/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/integrations"
+  to = "/smartwarmupai-help/guides/integrations/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/lead-finder"
+  to = "/smartwarmupai-help/guides/lead-finder/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/mailbox-import"
+  to = "/smartwarmupai-help/guides/mailbox-import/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/mailboxes"
+  to = "/smartwarmupai-help/guides/mailboxes/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/make"
+  to = "/smartwarmupai-help/guides/make/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/meetings"
+  to = "/smartwarmupai-help/guides/meetings/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/migrate-from-another-tool"
+  to = "/smartwarmupai-help/guides/migrate-from-another-tool/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/n8n"
+  to = "/smartwarmupai-help/guides/n8n/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/notifications"
+  to = "/smartwarmupai-help/guides/notifications/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/partnership"
+  to = "/smartwarmupai-help/guides/partnership/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/pipedrive"
+  to = "/smartwarmupai-help/guides/pipedrive/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/placement-tests"
+  to = "/smartwarmupai-help/guides/placement-tests/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/regions-and-timezones"
+  to = "/smartwarmupai-help/guides/regions-and-timezones/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/salesforce"
+  to = "/smartwarmupai-help/guides/salesforce/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/security"
+  to = "/smartwarmupai-help/guides/security/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/segments"
+  to = "/smartwarmupai-help/guides/segments/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/sending-behavior"
+  to = "/smartwarmupai-help/guides/sending-behavior/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/sending-domains"
+  to = "/smartwarmupai-help/guides/sending-domains/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/sequences"
+  to = "/smartwarmupai-help/guides/sequences/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/slack"
+  to = "/smartwarmupai-help/guides/slack/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/team-roles"
+  to = "/smartwarmupai-help/guides/team-roles/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/unibox"
+  to = "/smartwarmupai-help/guides/unibox/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/unsubscribe"
+  to = "/smartwarmupai-help/guides/unsubscribe/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/warmbly-cloud"
+  to = "/smartwarmupai-help/guides/warmbly-cloud/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/warmup"
+  to = "/smartwarmupai-help/guides/warmup/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/webhooks"
+  to = "/smartwarmupai-help/guides/webhooks/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/website-tracking"
+  to = "/smartwarmupai-help/guides/website-tracking/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/white-label"
+  to = "/smartwarmupai-help/guides/white-label/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/workspace-export-import"
+  to = "/smartwarmupai-help/guides/workspace-export-import/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/zapier"
+  to = "/smartwarmupai-help/guides/zapier/index.html"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/smartwarmupai-app/*"
   to = "/smartwarmupai-app/index.html"
