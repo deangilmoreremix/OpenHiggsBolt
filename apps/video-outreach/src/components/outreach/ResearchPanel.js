@@ -13,6 +13,7 @@ import { rankAssets, backgroundOptions, PITCHES } from '../../lib/outreach/resea
 import { approve, setOverride, rejectAsset, selectBackground, statusCounts } from '../../lib/outreach/research/state.js';
 import { registerTokenSource } from '../../lib/outreach/draft.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
+import { contactFillProposals, applyProposal, undoProposal, applyBackground } from '../../lib/outreach/research/apply.js';
 
 /** Largest number of NEW site crawls in one run. Bigger batches are switched on only after they have been measured (docs/video-outreach/BENCHMARK.md). */
 export const ENABLED_BATCH = 30;
@@ -46,6 +47,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
 
   const rec = (id) => draft().research?.[String(id)];
   const profileOf = (id) => runner.profileOf(rec(id));
+  const setContact = (id, fn) => { draft().contacts = (draft().contacts || []).map((x) => (String(x.id) === String(id) ? fn(x) : x)); draft().campaign = null; persist(); rerender(); };
   const update = (fn) => { draft().research = fn(draft().research || {}); persist(); rerender(); };
   const chip = (text, tone = '') => el('span', `rounded-full border px-2 py-0.5 text-[11px] font-semibold ${tone || 'border-white/15 text-white/70'}`, text);
   const source = (fact) => { const a = el('a', 'text-[11px] text-primary/80 underline'); a.href = safeUrl(fact.sourceUrl) || '#'; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = (() => { try { return new URL(fact.sourceUrl).pathname || '/'; } catch { return 'source'; } })(); return a; };
@@ -109,6 +111,18 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     ap.appendChild(field('Offer end date', exp, 'An offer with no end date is left out unless you confirm it today.'));
     box.appendChild(ap);
 
+    // Contact details the research found. Empty fields can be filled; a field that already has a value is never replaced unless you choose to.
+    const props = contactFillProposals(c, p); const filled = Object.entries(c.researchFilled || {});
+    if (props.length || filled.length) {
+      const cf = el('div', 'flex flex-col gap-2'); cf.setAttribute('data-outreach-research-contact-fill', ''); cf.appendChild(el('h4', 'text-sm font-bold', 'Contact details found'));
+      for (const pr of props) { const row = el('div', 'flex flex-wrap items-center gap-2 text-xs'); row.append(el('span', 'text-white/50 w-20', pr.field), el('span', 'text-white/90', pr.value), source(pr));
+        if (pr.note) row.appendChild(el('span', 'text-white/45', pr.note));
+        if (pr.conflict) row.appendChild(el('span', 'text-amber-200', `Differs from yours (${pr.current}); yours is kept.`));
+        const b = button(pr.conflict ? 'Replace mine' : 'Fill in', { small: true }); b.addEventListener('click', () => setContact(c.id, (x) => applyProposal(x, pr, { replace: pr.conflict }).contact)); row.appendChild(b); cf.appendChild(row); }
+      for (const [field, f] of filled) { const row = el('div', 'flex flex-wrap items-center gap-2 text-xs text-white/60'); row.append(el('span', '', `${field} came from research`)); const u = button('Undo', { small: true }); u.addEventListener('click', () => setContact(c.id, (x) => undoProposal(x, field))); row.appendChild(u); cf.appendChild(row); }
+      box.appendChild(cf);
+    }
+
     // Opportunities.
     const opp = suggestOpportunities(p, { now: now() });
     const ob = el('div', 'flex flex-col gap-2'); ob.appendChild(el('h4', 'text-sm font-bold', 'Ideas for what to offer'));
@@ -137,7 +151,11 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     const bgs = backgroundOptions(p, { pitch: state.pitch, rejected: r.rejectedAssets, manual: r.selectedBackground?.optionId || null, now: now() });
     const bl = el('div', 'flex flex-col gap-1');
     for (const o of bgs) { const row = el('label', 'flex flex-wrap items-center gap-2 text-xs'); const radio = el('input'); radio.type = 'radio'; radio.name = `bg-${c.id}`; radio.checked = o.chosenByUser || (o.recommended && !r.selectedBackground?.optionId);
-      radio.addEventListener('change', () => update((all) => selectBackground(all, c.id, { optionId: o.id, url: o.url || '', kind: o.kind })));
+      radio.addEventListener('change', () => {
+        const res = applyBackground(c, o);
+        if (res.applied) setContact(c.id, () => res.contact); else state.message = res.reason ? `Not applied: ${res.reason}.` : '';
+        update((all) => selectBackground(all, c.id, { optionId: o.id, url: o.url || '', kind: o.kind }));
+      });
       row.append(radio, el('span', 'text-white/90', o.label), el('span', 'text-white/50', o.reason)); if (o.recommended) row.appendChild(chip('recommended', 'border-primary/40 text-primary')); if (o.warning) row.appendChild(el('span', 'text-amber-200', o.warning)); bl.appendChild(row); }
     imgs.appendChild(bl); box.appendChild(imgs);
 

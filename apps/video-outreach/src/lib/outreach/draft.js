@@ -519,9 +519,15 @@ export function siteKey(raw) {
   }
 }
 
-/** Every website a campaign needs a screenshot of: each contact's site, then the fallback. */
+/** The storage key of a captured PAGE of a prospect's site (a product, service or offer page chosen from research). */
+export const pageKey = (url) => (/^https:\/\/\S+$/i.test(String(url || '')) ? `page:${url}` : null);
+
+/** Every website a campaign needs a screenshot of: each contact's site (or the chosen page of it), then the fallback. */
 export function sitesToCapture(draft) {
-  const sites = new Set((draft.contacts || []).filter((c) => !c.backgroundShot).map((c) => siteKey(c.website)).filter(Boolean));
+  const keys = (draft.contacts || []).filter((c) => !c.backgroundShot).map((c) => (c.backgroundPage && siteKey(c.website) ? pageKey(c.backgroundPage) : null) || siteKey(c.website)).filter(Boolean);
+  const sites = new Set(keys);
+  // A prospect whose chosen page cannot be captured falls back to their home page, so that is captured too.
+  for (const c of draft.contacts || []) if (!c.backgroundShot && c.backgroundPage && siteKey(c.website)) sites.add(siteKey(c.website));
   const fallback = siteKey(draft.background?.fallbackSite);
   if (fallback) sites.add(fallback);
   return [...sites];
@@ -585,7 +591,7 @@ export function addressesToCapture(draft) {
 export function backgroundShotFor(draft, c) {
   const mode = draft.background?.mode;
   // An uploaded screenshot (Prospects → Upload screenshot) wins over the captured one.
-  if (mode === 'website') return (/^https:\/\//i.test(String(c.backgroundShot || '')) ? c.backgroundShot : '') || draft.siteShots?.[siteKey(c.website)] || '';
+  if (mode === 'website') return (/^https:\/\//i.test(String(c.backgroundShot || '')) ? c.backgroundShot : '') || (c.backgroundPage ? draft.siteShots?.[pageKey(c.backgroundPage)] : '') || draft.siteShots?.[siteKey(c.website)] || '';
   if (mode === 'image') return c.backgroundImage || '';
   if (mode === 'map') return draft.mapShots?.[mapKey(c.address)] || '';
   if (mode === 'profile') return draft.profileShots?.[cardKey(cardDetails(c, draft.fallbacks), cardSide(draft), cardTheme(draft))] || '';
