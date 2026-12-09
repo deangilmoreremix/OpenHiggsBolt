@@ -17,6 +17,7 @@ import {
 import MobileGenerationActions, { GenerationCopyButtons } from 'studio/src/components/MobileGenerationActions.jsx';
 import TemplateBanner from 'studio/src/components/TemplateBanner.jsx';
 import { PublishStep, useSocialPublish } from '@/components/SocialPublishProvider';
+import { VideoPageStep } from '@/components/VideoPageStep';
 import { scopedPersistKey } from 'studio/src/persistKey.js';
 import * as muapi from 'studio/src/muapi.js';
 import { createJobs, pool } from './jobs.js';
@@ -69,7 +70,7 @@ const ImageIcon = () => (
 );
 
 /** One result card, same anatomy as the Video Studio gallery: hover-play media, overlay actions, mobile actions, footer. */
-function MediaCard({ id, label, kind, url, prompt, aspect = 'aspect-[9/16]', pending, disabled, onRedo, onRedoKeyframe, onOpen, onCopyError }) {
+function MediaCard({ id, label, kind, url, poster, prompt, aspect = 'aspect-[9/16]', pending, disabled, onRedo, onRedoKeyframe, onOpen, onCopyError }) {
   const name = `${id.replace(/[^a-z0-9]+/gi, '-')}.${kind === 'video' ? 'mp4' : 'png'}`;
   const actions = [];
   if (url) actions.push({ kind: 'download', label: 'Download', onSelect: () => downloadFile(url, name) });
@@ -81,7 +82,7 @@ function MediaCard({ id, label, kind, url, prompt, aspect = 'aspect-[9/16]', pen
         <div className={`w-full ${aspect} bg-white/5 animate-pulse flex items-center justify-center text-[10px] text-white/40`}>Generating…</div>
       ) : url && kind === 'video' ? (
         <video
-          src={url} className={`w-full ${aspect} object-cover bg-black/40 hover:opacity-80`} loop muted playsInline controls={false} preload="metadata"
+          src={url} poster={poster} className={`w-full ${aspect} object-cover bg-black/40 hover:opacity-80`} loop muted playsInline controls={false} preload="metadata"
           onMouseOver={(e) => { const r = e.currentTarget.play?.(); r?.catch?.(() => {}); }}
           onMouseOut={(e) => { e.currentTarget.pause?.(); try { e.currentTarget.currentTime = 0; } catch { /* not ready */ } }}
         />
@@ -432,6 +433,20 @@ export default function ZackD({
         <div className="flex flex-wrap gap-2 justify-center">
           <button type="button" className={promptControlClassName({ compact: true })} onClick={() => downloadFile(final.url, `zackd-short.${final.ext}`)}><span className={PROMPT_CONTROL_LABEL_CLASS}>Download video</span></button>
           <PostFinalToSocial apiKey={apiKey} final={final} busy={busy} onError={fail} />
+          {/* The final cut is a browser blob: VideoPageStep uploads it on click, and drops the result if the cut changed meanwhile. */}
+          <VideoPageStep
+            mediaUrl={final.url}
+            mediaType="video"
+            title={final.topic ? String(final.topic).slice(0, 80) : 'Zack D short'}
+            studio="zackd"
+            className={promptControlClassName({ compact: true })}
+            resolveUrl={async () => {
+              if (!final?.blob) throw new Error('The final cut is not ready to upload.');
+              if (!apiKey) throw new Error('Add your API key to upload the video.');
+              const file = new File([final.blob], `zackd-short.${final.ext || 'mp4'}`, { type: final.blob.type || 'video/mp4' });
+              return muapi.uploadFile(apiKey, file);
+            }}
+          />
           <button type="button" className={promptControlClassName({ compact: true })} onClick={() => { const u = URL.createObjectURL(new Blob([buildSrt(project.map.beats, undefined, final.durations)], { type: 'text/plain' })); downloadFile(u, 'zackd-short.srt'); setTimeout(() => URL.revokeObjectURL(u), 2000); }}><span className={PROMPT_CONTROL_LABEL_CLASS}>Captions (.srt)</span></button>
           <button type="button" className={promptControlClassName({ compact: true })} onClick={newProject}><span className={PROMPT_CONTROL_LABEL_CLASS}>New project</span></button>
         </div>
@@ -460,6 +475,7 @@ export default function ZackD({
               <video src={captioned.url} className="max-h-[60vh] rounded-2xl bg-black border border-white/10" style={{ aspectRatio: '9 / 16' }} controls loop playsInline />
               <a className={promptControlClassName({ compact: true })} href={captioned.url} target="_blank" rel="noopener noreferrer"><span className={PROMPT_CONTROL_LABEL_CLASS}>Open / download captioned video</span></a>
               <PublishStep mediaUrl={captioned.url} mediaType="video" title={captioned.topic ? String(captioned.topic).slice(0, 50) : 'Zack D short'} />
+              <VideoPageStep mediaUrl={captioned.url} mediaType="video" title={captioned.topic ? String(captioned.topic).slice(0, 80) : 'Zack D short'} studio="zackd" className={promptControlClassName({ compact: true })} />
             </>
           )}
         </div>
@@ -537,7 +553,7 @@ export default function ZackD({
                       const asClip = e.keyframe && (e.clip || pending.has(`clip:${x.shot_id}`));
                       const label = `${x.shot_id} · ${x.camera_move.replace(/_/g, ' ')}`;
                       return asClip ? (
-                        <MediaCard key={x.shot_id} id={`clip:${x.shot_id}`} label={label} kind="video" url={e.clip} prompt={clipPrompt(x)}
+                        <MediaCard key={x.shot_id} id={`clip:${x.shot_id}`} label={label} kind="video" url={e.clip} poster={e.keyframe} prompt={clipPrompt(x)}
                           pending={pending.has(`clip:${x.shot_id}`)} disabled={busy || !hasKey || pending.has(`clip:${x.shot_id}`) || pending.has(`kf:${x.shot_id}`)} onOpen={(u, k) => setLightbox({ url: u, kind: k })} onCopyError={fail}
                           onRedo={() => batch('Clip', [x], (i) => `clip:${i.shot_id}`, genClip, 'Generate this clip?')}
                           onRedoKeyframe={e.clip ? () => batch('Keyframe', [x], (i) => `kf:${i.shot_id}`, genKeyframe, 'Regenerate this keyframe? The current clip is discarded and must be animated again (paid).') : undefined} />
@@ -588,10 +604,12 @@ export default function ZackD({
             )}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center h-full min-h-[50vh] animate-fade-in-up">
+          <div className="flex flex-col items-center min-h-full animate-fade-in-up">
+            {/* First screen = same compact hero as the other studios; the template cards sit below it. */}
+            <div className="flex flex-col items-center justify-center w-full min-h-full pt-6 pb-72 sm:pb-52 lg:pb-32 shrink-0">
             <div className="flex items-center justify-center gap-1.5 md:gap-3 mb-8 select-none">
               {SAMPLES.map((src, i) => (
-                <div key={src} className={`w-18 h-22 sm:w-24 sm:h-28 rounded-2xl border border-white/10 shadow-2xl hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden ${['-rotate-[12deg]', '-rotate-[4deg] -ml-3', 'rotate-[4deg] -ml-3', 'rotate-[12deg] -ml-3'][i]}`}>
+                <div key={src} className={`w-[4.5rem] h-[5.5rem] sm:w-24 sm:h-28 rounded-2xl border border-white/10 shadow-2xl hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden ${['-rotate-[12deg]', '-rotate-[4deg] -ml-3', 'rotate-[4deg] -ml-3', 'rotate-[12deg] -ml-3'][i]}`}>
                   <img src={src} alt="" className="w-full h-full object-cover" />
                 </div>
               ))}
@@ -611,6 +629,38 @@ export default function ZackD({
               ))}
             </div>
             <p className="text-[11px] text-white/30 mt-3">{TEMPLATE_ATTRIBUTION}</p>
+            <div className="mt-6 text-[11px] text-white/30 uppercase tracking-wider animate-bounce select-none" aria-hidden="true">Templates ↓</div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12 pb-72 sm:pb-52 lg:pb-24 w-full max-w-4xl px-4" data-zackd-templates>
+              {TEMPLATES.map((t) => {
+                const sameTopic = TEMPLATES.find((x) => x.demo && x.topic === t.topic);
+                const poster = t.poster || sameTopic?.poster;
+                return (
+                  <div key={t.id} className="rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0a] flex flex-col text-left">
+                    {t.demo ? (
+                      <video src={t.demo} poster={t.poster} muted loop playsInline preload="none" tabIndex={0} aria-label={`Play or pause demo: ${t.title}`}
+                        className="w-full aspect-[9/16] max-h-80 object-cover bg-black cursor-pointer hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22d3ee]"
+                        onMouseEnter={(e) => e.currentTarget.play().catch(() => {})} onMouseLeave={(e) => e.currentTarget.pause()}
+                        onClick={(e) => { const v = e.currentTarget; if (v.paused) v.play().catch(() => {}); else v.pause(); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const v = e.currentTarget; if (v.paused) v.play().catch(() => {}); else v.pause(); } }} />
+                    ) : poster ? (
+                      <img src={poster} alt={t.title} loading="lazy" className="w-full aspect-[9/16] max-h-80 object-cover" style={{ objectPosition: '50% 25%' }} />
+                    ) : (
+                      <div className="w-full aspect-[9/16] max-h-80 flex flex-col items-center justify-center gap-2 p-6 text-center bg-gradient-to-br from-[#2a1a3a] to-[#0a0a14]">
+                        <span className="text-[10px] font-bold tracking-widest text-[#22d3ee] uppercase">Script</span>
+                        <span className="text-lg font-black text-white leading-tight">{t.topic}</span>
+                      </div>
+                    )}
+                    <div className="p-3 flex flex-col gap-2">
+                      <div className="text-sm font-bold text-white">{t.title}</div>
+                      <button type="button" data-help-name={t.kind === 'finished' ? 'Use as template' : 'Use script'} data-help-text={t.kind === 'finished' ? 'Load this finished video, with its script, keyframes and clips, as your project.' : 'Load this script as your project, then generate the visuals yourself.'} className={promptControlClassName({ compact: true })} onClick={() => loadTemplate(t)}>
+                        <span className={PROMPT_CONTROL_LABEL_CLASS}>{t.kind === 'finished' ? 'Use as template' : 'Use script'}</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

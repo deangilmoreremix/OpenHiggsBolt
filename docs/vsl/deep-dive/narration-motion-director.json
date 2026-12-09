@@ -1,0 +1,110 @@
+{
+ "studio": "motion-director",
+ "sections": [
+  {
+   "n": 1,
+   "id": "motion-director_1_open",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "Motion Director turns a product into a cinematic, editable film. The page opens with one prompt box, example prompts, and your recent projects underneath."
+  },
+  {
+   "n": 2,
+   "id": "motion-director_2_templates_and_ratio",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "The Templates button opens a library of shot recipes with category chips and search. Pick one or two cards and they attach to the prompt, so the director builds from them. The ratio menu switches the film between landscape and vertical nine by sixteen."
+  },
+  {
+   "n": 3,
+   "id": "motion-director_3_attach_media",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "You can attach your own images to the prompt, and they appear as thumbnails before you send."
+  },
+  {
+   "n": 4,
+   "id": "motion-director_4_brand_kit",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "The brand kit dialog personalizes the film. It has four steps, Client, Assets, Full body recast, and Overlays, and a Find my brand option. Here it is only browsed and cancelled."
+  },
+  {
+   "n": 5,
+   "id": "motion-director_5_brief_capture_offer",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "Describe the film and press Generate. The director offers choices, including Ink Press, creating without AI, letting it pick, working it out together, or choosing shot cards. Ink Press captures your site. In this recording the capture is a mock that returns sample images."
+  },
+  {
+   "n": 6,
+   "id": "motion-director_6_ink_press_storyboard_build",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "With the Ink Press template, a seven step strip tracks Product, Capture, Storyboard, Animate, Beat sync, Frame QA and Deliver. The storyboard lists each shot. Approve and build produces a film you can play in the chat. A fast draft render starts in the browser, and we cancel it here instead of waiting."
+  },
+  {
+   "n": 7,
+   "id": "motion-director_7_director_picks_shots",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "In the let the director pick mode, it chooses the shots for you and shows the plan. The director replies in this recording are mocked samples."
+  },
+  {
+   "n": 8,
+   "id": "motion-director_8_work_it_out_together",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "The work it out together mode asks you questions one at a time, and your answers shape the plan."
+  },
+  {
+   "n": 9,
+   "id": "motion-director_9_choose_shot_cards",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "Or you choose the shot cards yourself. Your picks are kept, and the plan is built around them."
+  },
+  {
+   "n": 10,
+   "id": "motion-director_10_build_and_open_workbench",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "Once the film is built, open it in the Workbench, a full editor for the film with the chat alongside."
+  },
+  {
+   "n": 11,
+   "id": "motion-director_11_workbench_library_tabs",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "The library on the left has Templates, My Motion Recipes, Media and Sound tabs, plus category filters and search."
+  },
+  {
+   "n": 12,
+   "id": "motion-director_12_timeline_and_playback",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "Below the preview sits a multi track timeline. Seek, play, and zoom in on the clips."
+  },
+  {
+   "n": 13,
+   "id": "motion-director_13_inspector_and_theme",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "Select a clip and the inspector shows its properties. Edit the title text, shot and duration, and the preview updates. The Film theme tab sets the look of the whole film."
+  },
+  {
+   "n": 14,
+   "id": "motion-director_14_edit_agent",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "The Edit Agent takes plain language edits. Ask it to rewrite the opening line, and it answers. This reply is a mocked sample."
+  },
+  {
+   "n": 15,
+   "id": "motion-director_15_json_export_import_undo",
+   "label": "MOTION DIRECTOR",
+   "rec": "md",
+   "text": "Finally, Export JSON saves the project, Import loads it back, and Undo and Redo step through your changes. Rendering the final MP4 is not shown here."
+  }
+ ]
+}

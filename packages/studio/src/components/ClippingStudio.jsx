@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
+import { VideoPageStep } from "../../../../components/VideoPageStep";
 import AssetLibraryButton from "./AssetLibraryButton.jsx";
 import { AssistStep } from "../../../../components/AiAssistantProvider";
 import { runClipping, uploadFile } from "../muapi.js";
@@ -86,6 +87,13 @@ const ClockIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="12" r="10" />
     <polyline points="12 6 12 12 16 14" />
+  </svg>
+);
+
+const CaptionsIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="14" rx="3" />
+    <path d="M7 11h4M13 11h4M7 15h7" />
   </svg>
 );
 
@@ -240,6 +248,11 @@ export default function ClippingStudio({
    *     prompt: { text, model, modelName } }
    */
   renderPersonalizeAction,
+  /**
+   * Optional render prop for the free, on-device Caption Studio on a generated clip. The app root injects it (the studio package never imports
+   * the app's modules). Called with `{ videoUrl, className, children }`: render the returned element in the clip's action row.
+   */
+  renderCaptionAction,
 }) {
   const copy = resolveCopy(en, zh, locale);
   const LEGACY_PERSIST_KEY = "hg_clipping_studio_persistent";
@@ -998,11 +1011,29 @@ export default function ClippingStudio({
                             >
                               <DownloadIcon />
                             </button>
+                            {/* Free captions on this clip. The wrapper keeps the click from also opening the clip fullscreen. */}
+                            <span className="contents" onClick={(e) => e.stopPropagation()}>
+                              {renderCaptionAction?.({
+                                videoUrl: clipUrl,
+                                className: "p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10",
+                                children: <CaptionsIcon />,
+                              })}
+                            </span>
                             <PublishStep
                               mediaUrl={clipUrl}
                               mediaType="video"
                               className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
                             />
+                            <span className="contents" onClick={(e) => e.stopPropagation()}>
+                              <VideoPageStep
+                                mediaUrl={clipUrl}
+                                mediaType="video"
+                                title={`Clip ${i + 1}`}
+                                studio="clipping"
+                                label=""
+                                className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
+                              />
+                            </span>
                             <AssistStep
                               assetUrl={clipUrl}
                               assetType="video"
@@ -1015,6 +1046,7 @@ export default function ClippingStudio({
                             </AssistStep>
                           </div>
                           <MobileGenerationActions
+                            videoPage={{ mediaUrl: clipUrl, mediaType: "video", title: `Clip ${i + 1}`, studio: "clipping" }}
                             prompt={result.prompt}
                             onCopyError={onGenerationError}
                             actions={[

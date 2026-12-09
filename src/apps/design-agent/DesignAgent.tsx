@@ -7,6 +7,7 @@ import { semantic, appWrapper } from '@/shared/styles/designTokens'
 import DesignAgentErrorBoundary from './ErrorBoundary'
 import { AttachButton, ChatBubble, HomeHero, NewProjectTile, PlanCard, ProjectTile, PromptCard, PromptInput, SelectedChip, SendButton, TemplateOption, TemplatePickerModal, TemplatesPill, useTypingPlaceholder } from './ui'
 import { PublishStep } from '@/components/SocialPublishProvider'
+import { VideoPageStep } from '@/components/VideoPageStep'
 import { AssistStep } from '@/components/AiAssistantProvider'
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider'
 import { getUploadLimit, isAllowedUploadMimeType } from '@/lib/uploadConfig'
@@ -225,6 +226,16 @@ function AssetModal({ asset, onClose, onAction }: { asset: Asset; onClose: () =>
                 style={{ background: 'var(--bg-page)', color: 'var(--text-primary)', border: '1px solid var(--border-color)' }}
               />
             )}
+            {(asset.type === 'image' || asset.type === 'video') && (
+              <VideoPageStep
+                mediaUrl={asset.url}
+                mediaType={asset.type === 'image' ? 'image' : 'video'}
+                title={asset.name?.slice(0, 80)}
+                studio="design-agent"
+                className="px-4 py-2 rounded-lg text-sm font-medium"
+                style={{ background: 'var(--bg-page)', color: 'var(--text-primary)', border: '1px solid var(--border-color)' }}
+              />
+            )}
             <a href={asset.url} download target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-lg text-sm font-medium transition-all" style={{ background: 'var(--color-primary)', color: 'white' }}>Download</a>
             {asset.type === 'image' && (
               <AssistStep
@@ -370,7 +381,8 @@ export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templ
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages, pendingPlan, activity])
   useEffect(() => { saveProjects(projects) }, [projects])
   useEffect(() => { localStorage.setItem(LOCAL_KEY + '_brand_kit', JSON.stringify(brandKit)) }, [brandKit])
-  useEffect(() => () => { aliveRef.current = false }, [])
+  // Re-arm on mount: React StrictMode (dev) mounts, unmounts and remounts, which would otherwise leave aliveRef false for good.
+  useEffect(() => { aliveRef.current = true; return () => { aliveRef.current = false } }, [])
 
   const createNewProject = useCallback(async (): Promise<Project | null> => {
     if (!apiKey) { onRequestApiKey?.(); return null }

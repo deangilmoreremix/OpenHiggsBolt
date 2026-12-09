@@ -1,0 +1,40 @@
+{
+ "studio": "skills",
+ "sections": [
+  {
+   "n": 1,
+   "id": "skills_1_open",
+   "label": "RECIPES",
+   "rec": "sk",
+   "text": "Recipes are ready made creative starting points. You reach them from the Recipes button in Image Studio, and this page opens on the Skills tab. Every card shows a title, a short description, a category, and a badge saying whether it is a Recipe or a multi step Workflow."
+  },
+  {
+   "n": 2,
+   "id": "skills_2_filters",
+   "label": "RECIPES",
+   "rec": "sk",
+   "text": "The filter pills narrow the list. Visual, Motion, Social, Edit and Workflow each show only their own recipes, and All brings back the full set. Here we land on Social, where the Social Pack workflow lives."
+  },
+  {
+   "n": 3,
+   "id": "skills_3_prompts",
+   "label": "RECIPES",
+   "rec": "sk",
+   "text": "The Prompt Library tab holds ready written prompts, again filtered by category. Show Full reveals the whole prompt, and Enhance copies it so you can paste it into any studio."
+  },
+  {
+   "n": 4,
+   "id": "skills_4_studio",
+   "label": "RECIPES",
+   "rec": "sk",
+   "text": "A Recipe card has an Open in Studio button. Click it and the matching studio opens with the recipe's prompt already filled in, ready for you to adjust and generate."
+  },
+  {
+   "n": 5,
+   "id": "skills_5_social_pack",
+   "label": "RECIPES",
+   "rec": "sk",
+   "text": "A Workflow card has Run workflow instead. Open Social Pack, type a product name, and the dialog lists its steps and the estimated cost per run before you start. Press Run workflow and each step runs in order. The results appear in the dialog, each with an open or download link. The images here are mocked samples, so nothing was spent."
+  }
+ ]
+}

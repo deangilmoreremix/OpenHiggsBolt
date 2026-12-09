@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
+import { VideoPageStep } from "../../../../components/VideoPageStep";
 import AssetLibraryButton from "./AssetLibraryButton.jsx";
 import { processMotionControl, uploadFile } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
@@ -1003,6 +1004,14 @@ export default function MotionControlStudio({
                       title={entry.prompt?.substring(0, 50) || "Motion control video"}
                       className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-[#22d3ee] hover:text-black transition-all border border-white/10 flex items-center justify-center"
                     />
+                    <VideoPageStep
+                      mediaUrl={entry.url}
+                      mediaType="video"
+                      title={(entry.prompt || "Motion control video").substring(0, 80)}
+                      studio="motion-control"
+                      label=""
+                      className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-[#22d3ee] hover:text-black transition-all border border-white/10 flex items-center justify-center"
+                    />
                   </span>
                   <button
                     type="button"
@@ -1042,6 +1051,7 @@ export default function MotionControlStudio({
                 </div>
 
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: entry.url, mediaType: "video", title: (entry.prompt || "Motion control video").substring(0, 80), studio: "motion-control" }}
                   prompt={entry.prompt}
                   onCopyError={onGenerationError}
                   actions={[
@@ -1541,6 +1551,14 @@ export default function MotionControlStudio({
               autoPlay
               playsInline
               className="w-full max-h-[85vh] rounded-2xl object-contain shadow-2xl bg-black border border-white/10"
+            />
+            <VideoPageStep
+              mediaUrl={fullscreenUrl}
+              mediaType="video"
+              title="Motion control video"
+              studio="motion-control"
+              label="Video Page"
+              className="mt-4 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors border border-white/10 flex items-center justify-center gap-2"
             />
           </div>
         </div>

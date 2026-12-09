@@ -5,6 +5,14 @@ import { render, screen, act, configure, waitFor } from '@testing-library/react'
 import { createRoot } from 'react-dom/client';
 import PersonalizationModal from '../PersonalizationModal';
 import { DemoPersonalizeProvider, useDemoPersonalize } from '../DemoPersonalizeProvider';
+import { beforeAll as beforeAllLoadModal } from 'vitest'
+import { loadPersonalizationModal } from '../lazyModal'
+
+// The provider loads the modal on first open (lazyModal.tsx); load it up
+// front here so these tests render it synchronously, as before.
+beforeAllLoadModal(async () => {
+  await loadPersonalizationModal()
+})
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({

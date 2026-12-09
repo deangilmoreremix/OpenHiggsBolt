@@ -68,7 +68,7 @@ export interface CaptureLayout {
 }
 
 export class DirectorError extends Error {
-  constructor(message: string, readonly code: string, readonly status: number) {
+  constructor(message: string, readonly code: string, readonly status: number, /** What the server says to wait before trying again (a rate limit), in ms. */ readonly retryAfterMs?: number) {
     super(message);
   }
 }
@@ -94,7 +94,9 @@ async function post<T>(path: string, body: unknown, timeoutMs = 0): Promise<T> {
     if (timer) clearTimeout(timer);
   }
   if (!res.ok) {
-    throw new DirectorError(String(data?.message || data?.error || `Request failed (${res.status})`), String(data?.code || data?.error || 'FAILED'), res.status);
+    const hdr = Number(res.headers.get('retry-after'));
+    const wait = Number.isFinite(data?.retryAfterMs) ? Number(data.retryAfterMs) : Number.isFinite(hdr) && hdr > 0 ? hdr * 1000 : undefined;
+    throw new DirectorError(String(data?.message || data?.error || `Request failed (${res.status})`), String(data?.code || data?.error || 'FAILED'), res.status, wait);
   }
   return data as T;
 }
@@ -103,6 +105,9 @@ export { findSiteUrl } from './filmChat';
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/** How long one capture status request may take, body included. */
+export const CAPTURE_POLL_TIMEOUT_MS = 15_000;
+
 /**
  * Capture a site. On the host the server starts a background capture (a web request lasts only ~30 s, too
  * little to photograph a heavy page) and answers with a job id; this polls the job until it is done. Where the
@@ -110,21 +115,39 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
  */
 export async function captureSite(
   url: string,
-  opts: { onProgress?: (elapsedSec: number) => void; cancelled?: () => boolean; pollMs?: number; maxWaitMs?: number; targeted?: boolean } = {},
+  opts: { onProgress?: (elapsedSec: number) => void; cancelled?: () => boolean; signal?: AbortSignal; pollMs?: number; maxWaitMs?: number; targeted?: boolean } = {},
 ): Promise<SiteCapture> {
   const first = await post<SiteCapture & { jobId?: string }>('/api/motion-studio/capture', { url, ...(opts.targeted ? { targeted: true } : {}) }, 32_000);
   if (!first.jobId) return first;
   const started = Date.now();
-  // The quick capture is done in about 2 minutes; past 4 the film goes on with what it has (the words, no pictures).
-  const maxWait = opts.maxWaitMs ?? 270_000;
+  // The quick capture takes about 2 minutes; the worker's watchdog ends a job at 4 (WORKER_WATCHDOG_MS, 240 s),
+  // so the app waits just past it to read that last record, then the film goes on without the capture.
+  const maxWait = opts.maxWaitMs ?? 245_000;
   let failures = 0;
   while (Date.now() - started < maxWait) {
     await sleep(opts.pollMs ?? 2_000);
-    if (opts.cancelled?.()) throw new DirectorError('Stopped', 'CANCELLED', 0);
+    if (opts.cancelled?.() || opts.signal?.aborted) throw new DirectorError('Stopped', 'CANCELLED', 0);
     opts.onProgress?.(Math.round((Date.now() - started) / 1000));
+    // Each poll has its own limit, body included: a status request that stalls is dropped and the next one goes out,
+    // and a stopped build aborts the one in flight.
+    const poll = new AbortController();
+    const timer = setTimeout(() => poll.abort(), CAPTURE_POLL_TIMEOUT_MS);
+    const onStop = () => poll.abort();
+    opts.signal?.addEventListener('abort', onStop);
     try {
-      const res = await fetch(`/api/motion-studio/capture/status?jobId=${encodeURIComponent(first.jobId)}`, { cache: 'no-store' });
-      const job = (await res.json().catch(() => ({}))) as { state?: string; capture?: SiteCapture; code?: string; error?: string; timing?: Record<string, number> };
+      let res: Response;
+      let job: { state?: string; capture?: SiteCapture; code?: string; error?: string; timing?: Record<string, number> };
+      try {
+        res = await fetch(`/api/motion-studio/capture/status?jobId=${encodeURIComponent(first.jobId)}`, { cache: 'no-store', signal: poll.signal });
+        job = (await res.json().catch((error) => {
+          if (poll.signal.aborted) throw error;
+          return {};
+        })) as typeof job;
+      } catch (error) {
+        if (opts.signal?.aborted) throw new DirectorError('Stopped', 'CANCELLED', 0);
+        if (poll.signal.aborted) throw new DirectorError('The capture status did not answer', 'POLL_TIMEOUT', 0);
+        throw error;
+      }
       if (!res.ok) throw new DirectorError(String(job.error || `Request failed (${res.status})`), String(job.code || 'FAILED'), res.status);
       if (job.state === 'done' && job.capture) return job.capture;
       if (job.state === 'error') {
@@ -135,11 +158,15 @@ export async function captureSite(
       failures = 0;
     } catch (error) {
       // A poll that fails (network blip, record not visible yet) is tried again a few times; the capture goes on without it.
+      if (error instanceof DirectorError && error.code === 'CANCELLED') throw error;
       if (error instanceof DirectorError && error.code !== 'NOT_FOUND' && error.status !== 0 && error.status < 500) throw error;
       if (++failures > 5) throw error;
+    } finally {
+      clearTimeout(timer);
+      opts.signal?.removeEventListener('abort', onStop);
     }
   }
-  throw new DirectorError('it took longer than 2½ minutes', 'TIMEOUT', 408);
+  throw new DirectorError(`it took longer than ${Math.round(maxWait / 60_000 * 2) / 2} minutes`, 'TIMEOUT', 408);
 }
 
 export async function requestPlan(body: {
@@ -276,6 +303,8 @@ export interface AdaptRequest {
   recipe: string;
   source: string;
   layout?: unknown;
+  /** The page's geometry in the shape the repaired recipes read (cards, rows, main): lib/customerLayout. */
+  liveLayout?: unknown;
   screens?: number;
   crops?: number;
   brand?: { name?: string; accent?: string; background?: string; text?: string; font?: string };
@@ -332,9 +361,21 @@ export async function fetchReferenceFrames(stem: string): Promise<string[]> {
 export async function fetchRecipeSource(stem: string): Promise<string | null> {
   try {
     const res = await fetch(`/motion-studio/sources/${encodeURIComponent(stem)}.tsx.txt`);
+    if (res.status === 404) throw new SourcesUnavailableError(stem);
     return res.ok ? await res.text() : null;
-  } catch {
+  } catch (error) {
+    if (error instanceof SourcesUnavailableError) throw error;
     return null;
+  }
+}
+
+/**
+ * The recipe sources the adapter reads (public/motion-studio/sources, written by scripts/gen-demo-sources.mjs during the
+ * build) are not served. That is a deployment problem, not the model's: say so instead of "did not pass its checks".
+ */
+export class SourcesUnavailableError extends Error {
+  constructor(readonly stem: string) {
+    super(`The recipe sources are not deployed (/motion-studio/sources/${stem}.tsx.txt returned 404). Shots keep their plain recipes; this is a build problem, not a model failure.`);
   }
 }
 

@@ -3,11 +3,13 @@ import { useRef } from 'react';
 import LazyVideo from './LazyVideo';
 import Magnetic from './fx/Magnetic';
 import { useCinematicHero } from './fx/useCinematicHero';
-import { HERO_DEMO_PF } from '@/data/promptFeedDemos';
+import { HERO_DEMO_PF, PROMPTFEED_DEMOS } from '@/data/promptFeedDemos';
+import { isLogoClip, withoutLogoClips } from '@/data/landingBranding';
 import { getCreateUrl } from '@/data/types';
 
 export default function PromptFeedHero() {
-  const hero = HERO_DEMO_PF;
+  // A logo-bearing hero is swapped for the first clean Prompt Feed clip.
+  const hero = HERO_DEMO_PF && !isLogoClip(HERO_DEMO_PF) ? HERO_DEMO_PF : withoutLogoClips(PROMPTFEED_DEMOS)[0];
   const videoSrc = hero?.videoSrc ?? '/media/promptfeed/videos/placeholder.mp4';
   const posterSrc =
     hero?.posterSrc ?? '/media/promptfeed/previews/placeholder.jpg';

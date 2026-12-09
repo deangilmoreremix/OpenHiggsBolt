@@ -17,6 +17,7 @@ import {
 import en from "../messages/en/agentStudio.json";
 import zh from "../messages/zh/agentStudio.json";
 import { resolveCopy } from "../i18nUtils";
+import { resolveAgentRoute } from "../utils/agentRoute";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 function timeAgo(dateStr, copy) {
@@ -183,10 +184,9 @@ export default function AgentStudio({ apiKey, locale = "en" }) {
   // transparently rewritten by middleware.js back to this same catch-all shell route, so
   // reading it back out via useParams() here drives an inline view instead of navigating
   // anywhere — see docs/whitelabel_plan.md for the full routing writeup.
-  const tabSegments = Array.isArray(params?.tab) ? params.tab : [];
-  const agentsIdx = tabSegments.indexOf("agents");
-  const urlAgentSlug = agentsIdx === -1 ? null : tabSegments[agentsIdx + 1] || null;
-  const urlConversationId = agentsIdx === -1 ? null : tabSegments[agentsIdx + 2] || null;
+  // This app's catch-all route (app/studio/[[...slug]]) supplies the segments as params.slug, upstream's as
+  // params.tab; utils/agentRoute accepts both (WorkflowStudio does the same). See docs/features/studio/studio-demo-videos.md.
+  const { agentSlug: urlAgentSlug, conversationId: urlConversationId } = resolveAgentRoute(params);
 
   const [view, setView] = useState("list"); // 'list' | 'chat' | 'create'
   const [activeAgent, setActiveAgent] = useState(null);

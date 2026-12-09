@@ -27,11 +27,24 @@ const GATE_SYMBOL = 'requireApiEntitlement'
 // diff below catches a NEW gated route that is not yet listed here.
 // ---------------------------------------------------------------------------
 const PAID_PATHS: string[] = [
+  // MCP: users mint keys (entitlement-checked) and the gateway runs generations with them.
+  'app/api/mcp-keys/route.ts',
+  'app/api/mcp-gateway/[[...path]]/route.ts',
   // brand studio brand store: mutating paid surfaces (POST/PATCH), gated with
   // the same requireApiEntitlement contract as brand/analyze (see
   // tests/api/brand-route.test.ts and 12e0e1fde).
   'app/api/brand/route.ts',
   'app/api/brands/route.ts',
+  // Brand Studio (added in #267): owner-scoped persistence and the brand/campaign/asset endpoints, gated with the
+  // same entitlement contract. They were gated from the start; only this list was missing them.
+  'app/api/brand-studio/route.ts',
+  'app/api/brand-studio/store/route.ts',
+  // Video Outreach (sold as its own product): every handler requires the video_outreach entitlement.
+  'app/api/outreach/campaigns/route.ts',
+  'app/api/outreach/campaigns/[id]/route.ts',
+  'app/api/outreach/campaigns/[id]/recipients/route.ts',
+  // SmartAgentSDR (sold as its own product): the sign-in endpoint requires the smart_agent_sdr entitlement.
+  'app/api/smartagentsdr/session/route.ts',
   // vfx/*
   'app/api/vfx/cancel/route.ts',
   'app/api/vfx/generate/route.ts',
@@ -39,7 +52,7 @@ const PAID_PATHS: string[] = [
   'app/api/vfx/upload/route.ts',
   // photo-studio
   'app/api/photo-studio/route.ts',
-  // Ask SmartVideo help assistant: gated by SMARTVIDEO_GO, runs on the customer's own OpenAI key
+  // Ask GO AI help assistant: gated by SMARTVIDEO_GO, runs on the customer's own OpenAI key
   'app/api/help/chat/route.ts',
   // proxy/*
   'app/api/proxy/openai-image/route.ts',

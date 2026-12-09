@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { ENTITLEMENTS, type AccessState, type AccessResult } from '@/access/entitlements';
+import { DEMO_ACCESS_RESULT, isDemoAccessInBrowser } from '@/access/demoAccess';
 
 export { ENTITLEMENTS };
 
@@ -24,6 +25,8 @@ interface SmartVideoAccessContextValue {
   isSignedOut: boolean;
   isSignedIn: boolean | undefined;
   hasSmartVideoViral: boolean;
+  hasVideoOutreach: boolean;
+  hasSmartAgentSdr: boolean;
   isSuperUser: boolean;
   requireEntitlement: <T>(
     entitlement: string,
@@ -46,8 +49,18 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
   const [accessResult, setAccessResult] = useState<AccessResult>({ state: 'signed_out' });
   const [isLoading, setIsLoading] = useState(true);
   const [upgradeModal, setUpgradeModal] = useState({ isOpen: false, source: 'default' });
+  // Dev-only demo-recording access (see src/access/demoAccess.ts). Always false in production.
+  const [demoAccess, setDemoAccess] = useState(false);
+  useEffect(() => {
+    if (isDemoAccessInBrowser()) {
+      setDemoAccess(true);
+      setAccessResult(DEMO_ACCESS_RESULT);
+      setIsLoading(false);
+    }
+  }, []);
 
   const refreshAccess = useCallback(async () => {
+    if (demoAccess || isDemoAccessInBrowser()) return;
     if (!isSignedIn) {
       setAccessResult({ state: 'signed_out' });
       setIsLoading(false);
@@ -68,6 +81,8 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
         source: 'fallback',
         hasSmartVideoGo: true,
         hasSmartVideoViral: false,
+        hasVideoOutreach: false,
+        hasSmartAgentSdr: false,
         isSuperUser: false,
       },
     };
@@ -89,7 +104,7 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
     } finally {
       setIsLoading(false);
     }
-  }, [isSignedIn, user?.id, user?.emailAddresses]);
+  }, [demoAccess, isSignedIn, user?.id, user?.emailAddresses]);
 
   useEffect(() => {
     if (isLoaded) {
@@ -101,8 +116,10 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
   const isPaid = accessResult.state === 'paid';
   const isAuthenticatedUnpaid = accessResult.state === 'authenticated_unpaid';
   const isSignedOut = accessResult.state === 'signed_out';
-  const isSignedInBoolean = Boolean(isSignedIn);
+  const isSignedInBoolean = Boolean(isSignedIn) || demoAccess;
   const hasSmartVideoViral = Boolean(accessState?.hasSmartVideoViral);
+  const hasVideoOutreach = Boolean(accessState?.hasVideoOutreach);
+  const hasSmartAgentSdr = Boolean(accessState?.hasSmartAgentSdr);
   const isSuperUser = Boolean(accessState?.isSuperUser);
 
   const requireEntitlement = useCallback(
@@ -113,7 +130,11 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
     ): Promise<T | undefined> {
       const allowed = isGoViralEntitlement(entitlement)
         ? hasSmartVideoViral || isSuperUser
-        : isPaid;
+        : entitlement === ENTITLEMENTS.VIDEO_OUTREACH
+          ? hasVideoOutreach || isSuperUser
+          : entitlement === ENTITLEMENTS.SMART_AGENT_SDR
+            ? hasSmartAgentSdr || isSuperUser
+            : isPaid;
       if (allowed) {
         return await onAllowed();
       } else {
@@ -122,7 +143,7 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
         return undefined;
       }
     },
-    [isPaid, hasSmartVideoViral, isSuperUser, setUpgradeModal]
+    [isPaid, hasSmartVideoViral, hasVideoOutreach, hasSmartAgentSdr, isSuperUser, setUpgradeModal]
   );
 
   const openUpgradeModal = useCallback((source?: string) => {
@@ -161,6 +182,8 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
         isSignedOut,
         isSignedIn: isSignedInBoolean,
         hasSmartVideoViral,
+        hasVideoOutreach,
+        hasSmartAgentSdr,
         isSuperUser,
         requireEntitlement,
         openUpgradeModal,
@@ -184,6 +207,8 @@ export function NoClerkSmartVideoAccessProvider({ children }: { children: React.
     isSignedOut: true,
     isSignedIn: false,
     hasSmartVideoViral: false,
+    hasVideoOutreach: false,
+    hasSmartAgentSdr: false,
     isSuperUser: false,
     requireEntitlement: async (_entitlement, onAllowed) => {
       return await onAllowed();
@@ -217,6 +242,8 @@ export function useSmartVideoAccess(): SmartVideoAccessContextValue {
     isSignedOut: true,
     isSignedIn: false,
     hasSmartVideoViral: false,
+    hasVideoOutreach: false,
+    hasSmartAgentSdr: false,
     isSuperUser: false,
     requireEntitlement: async (_entitlement, onAllowed) => onAllowed(),
     openUpgradeModal: () => {},

@@ -3,9 +3,14 @@
  * (escaped), links/images go through safeUrl/safeImageUrl, and the video / lead form keep the same tracking
  * events and token rules as the classic renderer.
  */
-import { useEffect, useRef, useState } from 'react';
+import { parseChoices } from './choicesField.jsx';
+import { normalizeOptions, fieldRequired, afterSubmitPlan, personalizePage, hasTracking, gateSeen, markGateSeen, PointerHint } from './formOptions.jsx';
+import { PixelLoader } from './optinForm.jsx';
+import { tokenAnswers, leadKindFor } from '../leadPipeline.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { fillTokens, splitAccent, prefillFor, safeUrl, safeImageUrl } from '../templates.js';
-import { usePage, useThanks } from './context.js';
+import { usePage, useThanks, useFormSettings, useViewer } from './context.js';
 import { ICON_PATHS } from '../siteIcons.js';
 
 const MARKS = [{ at: 0.25, kind: 'progress_25' }, { at: 0.5, kind: 'progress_50' }, { at: 0.75, kind: 'progress_75' }];
@@ -47,9 +52,26 @@ export const isPlayableVideo = (u) => !!httpsMedia(u) && !IMAGE_PATH.test(pathOf
  */
 export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', bakedPlay = '' }) {
   const { page, handlers, preview } = usePage();
+  const viewer = useViewer();
   const fired = useRef(new Set());
   const ref = useRef(null);
   const [started, setStarted] = useState(false);
+  // Subtitles are fetched with CORS here and played from a same-origin copy. The video itself is never put in CORS mode, so videos on any https host keep playing.
+  const subtitlesUrl = safeUrl(viewer.subtitles);
+  const subtitlesLink = subtitlesUrl && /^https:/i.test(subtitlesUrl) ? subtitlesUrl : '';
+  const [subtitles, setSubtitles] = useState('');
+  useEffect(() => {
+    if (!subtitlesLink || typeof fetch !== 'function') { setSubtitles(''); return undefined; }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);   // a slow or unreachable captions host does not hold the request open
+    let live = true; let made = '';
+    fetch(subtitlesLink, { mode: 'cors', signal: controller.signal })
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error('subtitles'))))
+      .then((b) => { if (!live) return; made = URL.createObjectURL(new Blob([b], { type: 'text/vtt' })); setSubtitles(made); })
+      .catch(() => { if (live) setSubtitles(''); });
+    return () => { live = false; clearTimeout(timer); controller.abort(); if (made) URL.revokeObjectURL(made); };
+  }, [subtitlesLink]);
+  const [ctaShown, setCtaShown] = useState(false);
   const once = (kind, fn) => {
     if (preview || fired.current.has(kind)) return;
     fired.current.add(kind);
@@ -58,7 +80,9 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const pageVideo = isPlayableVideo(page?.video_url) ? page.video_url : '';
   const src = (isPlayableVideo(slotVideo) ? httpsMedia(slotVideo) : '') || pageVideo;
   const pageImage = !pageVideo && httpsMedia(page?.video_url) && IMAGE_PATH.test(pathOf(page.video_url)) ? httpsMedia(page.video_url) : '';
-  const userImage = safeImageUrl(slotImage) || pageImage;
+  // A picture can carry a token ({{custom3}}), so every contact's personal link shows their own picture.
+  const fill = useTokens();
+  const userImage = safeImageUrl(fill(slotImage)) || pageImage;
   const designPoster = safeImageUrl(poster) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(poster) ? poster : '');
   const posterUrl = userImage || safeImageUrl(page?.poster_url) || designPoster;
   const ownPicture = !!(userImage || safeImageUrl(page?.poster_url));
@@ -66,7 +90,22 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const baked = bakedPlay === true || bakedPlay === 'yes';
   const showPlay = !started && !still && (!baked || ownPicture);
   const mock = !src && !userImage;
-  const play = () => { const v = ref.current; if (v && src) { void v.play?.(); } };
+  // Trim, start frame, subtitles, a button at a moment, and text on the video.
+  const secs = (n) => { const x = Number(n); return Number.isFinite(x) && x > 0 ? Math.min(x, 86400) : 0; };
+  const startAt = secs(viewer.start);
+  const endAt = secs(viewer.end) > startAt ? secs(viewer.end) : 0;
+  const frameAt = !ownPicture && !designPoster ? secs(viewer.posterAt) : 0;
+  // A chosen start frame is a start-only fragment (an end before it would make the range invalid); the stop time is enforced while playing.
+  const fragment = src && (startAt || endAt || frameAt) ? (frameAt ? `#t=${frameAt}` : `#t=${startAt}${endAt ? `,${endAt}` : ''}`) : '';
+  const ctaAt = secs(viewer.ctaAt);
+  const ctaOn = ctaAt > 0 && !!fill(viewer.ctaLabel) && !!(safeUrl(viewer.ctaUrl) || anchor(viewer.ctaUrl));
+  const overlay = viewer.overlay ? fill(viewer.overlay) : '';
+  // Before the first play the video may sit on the chosen frame: playback starts at the start time (0 included). After it reached the stop time, playing again starts over.
+  const seekToStart = (v) => {
+    if ((!started && frameAt) || v.currentTime < startAt) v.currentTime = startAt;   // every play stays inside the range, replays and seeks before the start too
+    if (endAt && v.currentTime >= endAt - 0.05) v.currentTime = startAt;
+  };
+  const play = () => { const v = ref.current; if (v && src) { seekToStart(v); void v.play?.(); } };
   return (
     <div className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}`}>
       <video
@@ -74,17 +113,26 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
         controls={!!src}
         playsInline
         preload="metadata"
-        src={src || undefined}
+        src={src ? `${fragment ? src.replace(/#t=[^#]*$/, '') : src}${fragment}` : undefined}
         poster={posterUrl || undefined}
         aria-label={still || mock ? (page?.title ? `Picture for ${page.title}` : 'Video placeholder') : (page?.title || 'Video')}
-        onPlay={() => { setStarted(true); once('play', () => handlers.onPlay?.()); }}
+        onPlay={(e) => { seekToStart(e.currentTarget); setStarted(true); once('play', () => handlers.onPlay?.()); }}
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
-          if (!v.duration || !Number.isFinite(v.duration)) return;
-          MARKS.forEach((m) => { if (v.currentTime / v.duration >= m.at) once(m.kind, handlers.onProgress); });
+          if (!started) return;   // a start-frame seek before play is not watching: no progress, no timed button
+          if (ctaOn && v.currentTime >= ctaAt) setCtaShown(true);
+          // Progress (25/50/75%) counts over the part that plays: from the start time to the stop time (or the end).
+          const known = !!v.duration && Number.isFinite(v.duration);
+          const end = known ? Math.min(endAt || v.duration, v.duration) : endAt;   // a stop time past the video's real end counts to the real end
+          if (end > startAt) { const frac = (v.currentTime - startAt) / (end - startAt); MARKS.forEach((m) => { if (frac >= m.at) once(m.kind, handlers.onProgress); }); }
+          if (endAt && v.currentTime >= endAt) { v.pause(); once('complete', () => handlers.onComplete?.()); return; }
         }}
-        onEnded={() => once('complete', () => handlers.onComplete?.())}
-      />
+        onEnded={() => { if (ctaOn) setCtaShown(true); once('complete', () => handlers.onComplete?.()); }}
+      >
+        {subtitles ? <track kind="subtitles" src={subtitles} srcLang="en" label="Captions" default /> : null}
+      </video>
+      {overlay ? <span className="pk-video-overlay">{overlay}</span> : null}
+      {ctaOn && (preview || ctaShown) ? <SafeLink className="pk-btn pk-btn--primary pk-video-cta" href={viewer.ctaUrl} onClick={() => { if (!preview) handlers.onCta?.(); }}>{fill(viewer.ctaLabel)}</SafeLink> : null}
       {showPlay ? <button type="button" className="pk-video-play" aria-label={src ? 'Play video' : 'Video placeholder: your video goes here'} onClick={play} tabIndex={src ? 0 : -1} /> : null}
       {mock && preview ? <span className="pk-video-label">Your video goes here</span> : null}
     </div>
@@ -96,55 +144,117 @@ const DEFAULT_FIELDS = [
   { key: 'email', label: 'Email', type: 'email', required: true },
 ];
 
-export function LeadForm({ title, subtitle, submitLabel = 'Send', successMessage = 'Thanks!', privacy, fields = DEFAULT_FIELDS }) {
+/** One page-wide claim so only one gate opens when several forms have it switched on. */
+let gateOwner = null;
+
+function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 'Thanks!', privacy, fields = DEFAULT_FIELDS, o, onDone }) {
   const { handlers, preview, tokens } = usePage();
   const t = useTokens();
   const [state, setState] = useState({ status: 'idle', error: '' });
-  if (state.status === 'done') return <div className="pk-form pk-form--done"><p className="pk-thanks">{t(successMessage) || 'Thanks!'}</p></div>;
+  const root = useFormSettings();
+  const plan = afterSubmitPlan(o, root);
+  if (state.status === 'done') {
+    return (
+      <div className="pk-form pk-form--done">
+        <p className="pk-thanks">{t(successMessage) || 'Thanks!'}</p>
+        {plan.action === 'button' ? <a className="pk-btn pk-btn--primary" href={plan.url} target="_blank" rel="noopener noreferrer">{plan.text}</a> : null}
+      </div>
+    );
+  }
   const onSubmit = async (e) => {
     e.preventDefault();
     if (preview) { setState({ status: 'idle', error: 'Preview only: nothing is sent.' }); return; }
     const data = {};
     new FormData(e.currentTarget).forEach((v, k) => { data[k] = String(v); });
     setState({ status: 'sending', error: '' });
-    const res = await (handlers.onLead?.(data) ?? { error: 'Form is not available' });
-    if (res?.error) setState({ status: 'idle', error: 'Could not send. Please try again.' });
-    else setState({ status: 'done', error: '' });
+    // Saved the way the timeline's List Builder / Lead Generator saves: answers keyed by the box tokens, with the form's kind.
+    const res = await (handlers.onLead?.(tokenAnswers(fields, data), { kind: leadKindFor(o.kind) }) ?? { error: 'Form is not available' });
+    if (res?.error) { setState({ status: 'idle', error: 'Could not send. Please try again.' }); return; }
+    setState({ status: 'done', error: '' });
+    if (o.kind === 'personalizer' && personalizePage(tokenAnswers(fields, data))) return;
+    const go = plan.action === 'redirect' ? safeUrl(plan.url) : '';
+    if (go && /^https:/i.test(go)) setTimeout(() => { try { window.location.assign(go); } catch { /* the thank-you message stays */ } }, 1500);
+    onDone?.(data);
   };
+  const boxStyle = o.boxRadius != null ? { borderRadius: `${o.boxRadius}px` } : undefined;
   return (
-    <form className="pk-form" onSubmit={onSubmit}>
+    <form className="pk-form" onSubmit={onSubmit} data-kind={o.kind}>
       {title ? <AccentText as="h2" className="pk-form-title" text={title} /> : null}
       {subtitle ? <p className="pk-form-sub">{t(subtitle)}</p> : null}
-      {fields.map((f) => (
-        <label key={f.key} className="pk-field">
-          <span className="pk-sr">{f.label}</span>
-          {f.type === 'select'
-            ? (
-              <select name={f.key} required={!!f.required} defaultValue="">
-                <option value="" disabled>{t(f.placeholder || f.label)}</option>
-                {String(f.options || '').split(',').map((o) => o.trim()).filter(Boolean).map((o) => <option key={o} value={o}>{o}</option>)}
-              </select>
-            )
-            : f.type === 'textarea'
-            ? <textarea name={f.key} rows={3} required={!!f.required} placeholder={t(f.placeholder || f.label)} defaultValue={prefillFor(f.key, tokens) || ''} maxLength={2000} />
-            : <input name={f.key} type={['text', 'email', 'tel'].includes(f.type) ? f.type : 'text'} required={!!f.required} placeholder={t(f.placeholder || f.label)} defaultValue={prefillFor(f.key, tokens) || ''} maxLength={2000} />}
-        </label>
-      ))}
-      <button type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'}>{t(submitLabel)}</button>
+      {o.pointer && !preview ? <PointerHint text={o.pointerText} seconds={o.pointerSeconds} /> : null}
+      {fields.map((f) => {
+        const required = fieldRequired(f, o.kind);
+        return (
+          <label key={f.key} className="pk-field">
+            <span className="pk-sr">{f.label}</span>
+            {f.type === 'select'
+              ? (
+                <select name={f.key} required={required} defaultValue="" style={boxStyle}>
+                  <option value="" disabled>{t(f.placeholder || f.label)}</option>
+                  {parseChoices(f.options).map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              )
+              : f.type === 'textarea'
+              ? <textarea name={f.key} rows={3} required={required} placeholder={t(f.placeholder || f.label)} defaultValue={prefillFor(f.key, tokens) || ''} maxLength={2000} style={boxStyle} />
+              : <input name={f.key} type={['text', 'email', 'tel', 'number', 'date'].includes(f.type) ? f.type : 'text'} required={required} placeholder={t(f.placeholder || f.label)} defaultValue={prefillFor(f.key, tokens) || ''} maxLength={2000} style={boxStyle} />}
+          </label>
+        );
+      })}
+      <button type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'} style={o.buttonColor ? { background: o.buttonColor, borderColor: o.buttonColor } : undefined}>{t(submitLabel)}</button>
       <p className="pk-status" role="status">{state.error}</p>
-      {privacy ? <p className="pk-privacy">{t(privacy)}</p> : null}
+      {privacy || o.privacyLink ? <p className="pk-privacy">{privacy ? t(privacy) : null}{privacy && o.privacyLink ? ' ' : null}{o.privacyLink ? <a href={o.privacyLink} target="_blank" rel="noopener noreferrer">{o.privacyLinkText}</a> : null}</p> : null}
     </form>
+  );
+}
+
+/** The design's own form, shown full screen before the page is used (once per visitor). Public page only. */
+function FormGate(props) {
+  const { page, preview } = usePage();
+  const { o } = props;
+  const [open, setOpen] = useState(false);
+  const token = useRef({}).current;
+  useEffect(() => {
+    if (preview || !page?.id || typeof document === 'undefined') return undefined;
+    if (!o.askEveryVisit && gateSeen(page.id)) return undefined;
+    if (gateOwner && gateOwner !== token) return undefined;
+    gateOwner = token; setOpen(true);
+    return () => { if (gateOwner === token) gateOwner = null; };
+  }, [preview, page?.id, o.askEveryVisit, token]);
+  if (!open || typeof document === 'undefined') return null;
+  const close = () => { if (!o.askEveryVisit) markGateSeen(page.id); setOpen(false); };
+  const themed = document.querySelector('.pk-page');
+  return createPortal(
+    <div className={themed?.className || 'pk-page'} data-pk-gate="1" role="dialog" aria-modal="true" aria-label={props.title || 'Sign up'}
+      ref={(el) => { if (el && themed) el.style.cssText = `${themed.style.cssText};position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;min-height:0;background:rgba(8,12,24,.78);overflow:auto;padding:16px`; }}>
+      <div className="pk-gate-card" style={{ background: 'var(--pk-bg, #fff)', color: 'var(--pk-ink, inherit)', borderRadius: 18, padding: 20, width: 'min(460px, 100%)', boxShadow: '0 20px 60px rgba(0,0,0,.45)', position: 'relative' }}>
+        <LeadFormBody {...props} o={{ ...o, gate: false }} onDone={() => setTimeout(close, 1600)} />
+        {o.skip ? <button type="button" className="pk-gate-skip" onClick={close} style={{ marginTop: 10, background: 'none', border: 0, color: 'inherit', opacity: 0.75, cursor: 'pointer', textDecoration: 'underline', font: 'inherit' }}>{o.skipText}</button> : null}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** The form every design uses. `options` adds the List Builder / Lead Generator features (see formOptions.jsx). */
+export function LeadForm({ options, ...props }) {
+  const o = useMemo(() => normalizeOptions(options), [options]);
+  return (
+    <>
+      <LeadFormBody {...props} o={o} />
+      {o.gate ? <FormGate {...props} o={o} /> : null}
+      {hasTracking(o) ? <PixelLoader config={o} /> : null}
+    </>
   );
 }
 
 // In-page anchors (#lead, #contact...) are safe and let buttons scroll to a section.
 const anchor = (v) => (/^#[a-z0-9_-]{1,40}$/i.test(String(v || '').trim()) ? String(v).trim() : '');
 
-export function SafeLink({ href, children, className }) {
+export function SafeLink({ href, children, className, onClick }) {
   const url = safeUrl(href) || anchor(href);
   if (!url) return null;
   const external = /^https?:/i.test(url);
-  return <a className={className} href={url} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{children}</a>;
+  return <a className={className} href={url} onClick={onClick} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{children}</a>;
 }
 
 export function Icon({ name, className = 'pk-ico' }) {
@@ -209,7 +319,7 @@ const cssImage = (v) => {
   return u && !/["'()\\\s<>]/.test(u) ? `url(${JSON.stringify(u)})` : '';
 };
 
-export function Hero({ variant = 'copy-video-form', background, eyebrow, headline, subhead, bullets, chip, photo, slotImage, slotVideo, bakedPlay, formTitle, formSubtitle, submitLabel, formFields, privacy, buttons, showForm = 'yes' }) {
+export function Hero({ variant = 'copy-video-form', background, eyebrow, headline, subhead, bullets, chip, photo, slotImage, slotVideo, bakedPlay, formOptions, formTitle, formSubtitle, submitLabel, formFields, privacy, buttons, showForm = 'yes' }) {
   const t = useTokens();
   const fields = asList(formFields).filter((f) => f.key && f.label).map((f) => ({ ...f, key: String(f.key).replace(/[^a-z0-9_]/gi, '').toLowerCase() }));
   return (
@@ -225,7 +335,7 @@ export function Hero({ variant = 'copy-video-form', background, eyebrow, headlin
         <VideoPlayer poster={photo} slotImage={slotImage} slotVideo={slotVideo} bakedPlay={bakedPlay} />
         {chip ? <div className="pk-chip">{t(chip)}</div> : null}
       </div>
-      {showForm === 'yes' ? <div className="pk-hero-form" id="lead"><LeadForm title={formTitle} subtitle={formSubtitle} submitLabel={submitLabel} privacy={privacy} fields={fields.length ? fields : undefined} /></div> : null}
+      {showForm === 'yes' ? <div className="pk-hero-form" id="lead"><LeadForm options={formOptions} title={formTitle} subtitle={formSubtitle} submitLabel={submitLabel} privacy={privacy} fields={fields.length ? fields : undefined} /></div> : null}
     </header>
   );
 }
@@ -263,13 +373,13 @@ export function Band({ title, text, buttonLabel, placeholder, social, tagline, b
 }
 
 /** A contact form band with any number of fields (name, email, company, message...). */
-export function ContactBand({ eyebrow, title, text, fields, submitLabel, successMessage }) {
+export function ContactBand({ eyebrow, title, text, fields, submitLabel, successMessage, formOptions }) {
   const t = useTokens();
   return (
     <section className="pk-band pk-band--contact" id="contact">
       <div className="pk-band-in pk-band-in--contact">
         <div className="pk-band-text">{eyebrow ? <small className="pk-eyebrow-plain">{t(eyebrow)}</small> : null}<b>{t(title)}</b>{text ? <span>{t(text)}</span> : null}</div>
-        <LeadForm submitLabel={submitLabel || 'Contact us'} successMessage={successMessage} fields={asList(fields).filter((f) => f.key && f.label)} />
+        <LeadForm options={formOptions} submitLabel={submitLabel || 'Contact us'} successMessage={successMessage} fields={asList(fields).filter((f) => f.key && f.label)} />
       </div>
     </section>
   );

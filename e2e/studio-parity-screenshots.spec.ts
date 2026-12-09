@@ -175,7 +175,6 @@ const STUDIOS: StudioTarget[] = [
   { slug: 'video', label: 'Video Studio', route: '/studio/video' },
   { slug: 'audio', label: 'Audio Studio', route: '/studio/audio' },
   { slug: 'clipping', label: 'AI Clipping', route: '/studio/clipping' },
-  { slug: 'vibe-motion', label: 'Vibe Motion', route: '/studio/vibe-motion' },
   { slug: 'lipsync', label: 'Lip Sync', route: '/studio/lipsync' },
   { slug: 'cinema', label: 'Cinema Studio', route: '/studio/cinema' },
   { slug: 'marketing', label: 'Marketing Studio', route: '/studio/marketing' },
@@ -1196,28 +1195,6 @@ test.describe('Studio parity screenshots', () => {
       }
 
       const outDir = path.join(OUTPUT_DIR, 'desktop', 'recast');
-      await ensureDir(path.join(outDir, 'toast-validation-error.png'));
-      await page.screenshot({
-        path: path.join(outDir, 'toast-validation-error.png'),
-        fullPage: false,
-      });
-    });
-
-    test('Vibe Motion toast-validation-error', async ({ page }) => {
-      if (IS_PRODUCTION && process.env.E2E_TEST_EMAIL && process.env.E2E_TEST_PASSWORD) {
-        await setupClerkTestingToken({ page });
-      }
-      await page.goto(`${BASE}/studio/vibe-motion`);
-      await waitForVideoStudioReady(page);
-      await waitForFontsAndImages(page);
-
-      const generateBtn = page.locator('button:has-text("Generate")').first();
-      if (await generateBtn.count() > 0) {
-        await generateBtn.click();
-        await page.waitForTimeout(1500);
-      }
-
-      const outDir = path.join(OUTPUT_DIR, 'desktop', 'vibe-motion');
       await ensureDir(path.join(outDir, 'toast-validation-error.png'));
       await page.screenshot({
         path: path.join(outDir, 'toast-validation-error.png'),

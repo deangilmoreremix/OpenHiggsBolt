@@ -14,12 +14,16 @@ const STUDIO_NAMES: Record<string, string> = {
   'photo-studio': 'Photo Studio',
   'vfx-studio': 'VFX Studio',
   'design-agent': 'Design Agent',
-  'motion-studio': 'Motion Studio',
+  'motion-studio': 'Vibe Motion Studio',
   'motion-director': 'Motion Director',
   'storyboard': 'Storyboard',
   'go-ai-viral': 'GO-Viral',
   [ENTITLEMENTS.SMARTVIDEO_VIRAL]: 'GO-Viral',
   [ENTITLEMENTS.GO_VIRAL_AI]: 'GO-Viral',
+  'video-outreach': 'Video Outreach',
+  [ENTITLEMENTS.VIDEO_OUTREACH]: 'Video Outreach',
+  'agentsdr': 'SmartAgentSDR',
+  [ENTITLEMENTS.SMART_AGENT_SDR]: 'SmartAgentSDR',
   'cinema-studio': 'Cinema Studio',
   'thumbnail-studio': 'Thumbnail Studio',
   'social-publishing': 'Social Publishing',
@@ -32,6 +36,25 @@ const GO_VIRAL_SOURCES = new Set<string>([
   ENTITLEMENTS.SMARTVIDEO_VIRAL,
   ENTITLEMENTS.GO_VIRAL_AI,
 ]);
+
+/** Sources that open the modal for Video Outreach, a separately sold studio. */
+const VIDEO_OUTREACH_SOURCES = new Set<string>([
+  'video-outreach',
+  ENTITLEMENTS.VIDEO_OUTREACH,
+]);
+
+/** Sources that open the modal for SmartAgentSDR, a separately sold studio. */
+const SMART_AGENT_SDR_SOURCES = new Set<string>([
+  'agentsdr',
+  ENTITLEMENTS.SMART_AGENT_SDR,
+]);
+
+const SMART_AGENT_SDR_FEATURES = [
+  'Lead database and enrichment',
+  'Email and LinkedIn outreach sequences',
+  'AI drafts every reply, you approve it',
+  'Your own private workspace',
+];
 
 const SMARTVIDEO_GO_FEATURES = [
   'AI Video Generation',
@@ -50,6 +73,13 @@ const GO_VIRAL_FEATURES = [
   'Personalize any viral prompt',
 ];
 
+const VIDEO_OUTREACH_FEATURES = [
+  'Personalized video campaigns',
+  'One message with merge tags, one email per person',
+  'Import your list from a CSV',
+  'Per-recipient preview, copy and mail-merge export',
+];
+
 export default function UpgradeModal() {
   const { upgradeModal, setUpgradeModal, isSignedIn } = useSmartVideoAccess();
   const [email, setEmail] = React.useState('');
@@ -61,10 +91,16 @@ export default function UpgradeModal() {
 
   const studioName = STUDIO_NAMES[upgradeModal.source] || STUDIO_NAMES[ENTITLEMENTS.SMARTVIDEO_GO];
   const isGoViral = GO_VIRAL_SOURCES.has(upgradeModal.source);
-  const features = isGoViral ? GO_VIRAL_FEATURES : SMARTVIDEO_GO_FEATURES;
-  const checkoutUrl = isGoViral
-    ? process.env.NEXT_PUBLIC_GO_VIRAL_CHECKOUT_URL || '/#pricing'
-    : process.env.NEXT_PUBLIC_SMARTVIDEO_GO_CHECKOUT_URL || '/#pricing';
+  const isVideoOutreach = VIDEO_OUTREACH_SOURCES.has(upgradeModal.source);
+  const isSmartAgentSdr = SMART_AGENT_SDR_SOURCES.has(upgradeModal.source);
+  const features = isSmartAgentSdr ? SMART_AGENT_SDR_FEATURES : isVideoOutreach ? VIDEO_OUTREACH_FEATURES : isGoViral ? GO_VIRAL_FEATURES : SMARTVIDEO_GO_FEATURES;
+  const checkoutUrl = isSmartAgentSdr
+    ? process.env.NEXT_PUBLIC_SMART_AGENT_SDR_CHECKOUT_URL || '/#pricing'
+    : isVideoOutreach
+    ? process.env.NEXT_PUBLIC_VIDEO_OUTREACH_CHECKOUT_URL || '/#pricing'
+    : isGoViral
+      ? process.env.NEXT_PUBLIC_GO_VIRAL_CHECKOUT_URL || '/#pricing'
+      : process.env.NEXT_PUBLIC_SMARTVIDEO_GO_CHECKOUT_URL || '/#pricing';
 
   const handleClose = () => {
     setUpgradeModal({ isOpen: false, source: upgradeModal.source });
@@ -132,9 +168,11 @@ export default function UpgradeModal() {
           <p className="text-sm text-white/60">
             You&apos;re exploring {studioName}.
             <br />
-            {isGoViral
-              ? 'GO-Viral is sold separately. Purchase it to use this Studio.'
-              : 'Upgrade to create with this Studio and unlock SmartVideo GO creation tools.'}
+            {isVideoOutreach
+              ? 'Video Outreach is sold separately. Purchase it to create campaigns and send them.'
+              : isGoViral
+                ? 'GO-Viral is sold separately. Purchase it to use this Studio.'
+                : 'Upgrade to create with this Studio and unlock SmartVideo GO creation tools.'}
           </p>
         </div>
 
@@ -153,7 +191,7 @@ export default function UpgradeModal() {
           href={checkoutUrl}
           className="block w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-purple-500 text-black font-bold text-center hover:opacity-90 transition-opacity mb-3"
         >
-          {isGoViral ? 'Unlock GO-Viral' : 'Unlock SmartVideo GO'}
+          {isVideoOutreach ? 'Unlock Video Outreach' : isGoViral ? 'Unlock GO-Viral' : 'Unlock SmartVideo GO'}
         </a>
 
         {isSignedIn && (

@@ -1,0 +1,14 @@
+{
+  "audio": [
+    {"id": "audio_1_open", "text": "Now, Audio Studio. Music, voices and sound effects, all in one place."},
+    {"id": "audio_2_fields", "text": "Start with Suno Create Music. Type your lyrics or idea into the prompt, then set the style, like confident hip hop with punchy bass. Scroll down for Custom Mode, a title, negative tags to keep sounds out, vocal gender, and sliders for style weight, weirdness and audio weight."},
+    {"id": "audio_3_player", "text": "Press Generate Track, and the estimated cost is right there before you commit. Your song arrives in a built in player. Play it, scrub through it, change the volume, and save the file. Every track is kept in your generation history."},
+    {"id": "audio_4_models", "text": "The model dropdown is the heart of this studio. Music models, voice models and sound models, all in one list."},
+    {"id": "audio_5_remix", "text": "Suno Remix takes a track you upload, and transforms it into a new style."},
+    {"id": "audio_6_extend", "text": "Extend continues a track, and a Continue At slider lets you choose where the new part begins."},
+    {"id": "audio_7_mashup", "text": "Mashup blends two songs into one. Upload track one, then upload track two."},
+    {"id": "audio_8_sounds", "text": "Generate Sounds builds sound effects from a description, with loop, tempo and key controls."},
+    {"id": "audio_9_speech", "text": "For voice, pick Minimax Speech HD. Type the line you want spoken, choose a voice, an emotion, and the speed and pitch. Press generate, and you have a narration."},
+    {"id": "audio_10_other", "text": "And there is more to explore. ElevenLabs text to speech, with voice, stability and similarity controls. Fish Audio. Music models like MiniMax Music 3.0 and Lyria, which take lyrics and a style. Whatever your video needs, the sound is made right here."}
+  ]
+}

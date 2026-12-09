@@ -4,6 +4,7 @@
 // Labels below are the ones these studios actually render (from packages/studio/src/messages/en and the studio components).
 
 import { getStudioGuide } from '@/data/academyStudioGuides';
+import { TAB_DESCRIPTIONS, TAB_LABELS } from '../studioMenuGroups';
 
 const h = (name, summary, what, shortcut) => ({ name, summary, what, shortcut });
 
@@ -14,7 +15,9 @@ const h = (name, summary, what, shortcut) => ({ name, summary, what, shortcut })
  */
 export function studioEntry(id) {
   const g = getStudioGuide(id);
-  return g ? { name: g.label, summary: g.tagline } : null;
+  if (g) return { name: g.label, summary: g.tagline };
+  // Studios added after the Academy guides (e.g. Media Hub) use the menu's own label and description.
+  return TAB_LABELS[id] && TAB_DESCRIPTIONS[id] ? { name: TAB_LABELS[id], summary: TAB_DESCRIPTIONS[id] } : null;
 }
 
 export const STUDIO_HELP = {
@@ -73,7 +76,7 @@ export const STUDIO_HELP = {
   'clips gallery mode': h('Clips Gallery Mode', 'Browse the clips as thumbnails.'),
   'timeline seek mode': h('Timeline Seek Mode', 'Jump through the video on the timeline.'),
 
-  // ── Vibe Motion / Motion Control / Body Swap ────────────────────────────────
+  // ── Motion Control / Body Swap ────────────────────────────────
   'remix': h('Remix', 'Make a variation of the source clip.'),
   'cancel edit mode': h('Cancel Edit Mode', 'Leave editing without changes.'),
   'reference video': h('Reference Video', 'The movement to copy.'),

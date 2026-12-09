@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findHelp, place, mountStudioTooltips, TIP_CSS } from '../tooltipLayer.js';
 import { STUDIO_HELP, ALIASES, helpKey, idLabels, resolveStudioHelp, studioEntry } from '../studioHelp.js';
+import { HIDDEN_FROM_MENU } from '../../studioMenuGroups.js';
 
 describe('studioHelp', () => {
   it('normalizes labels (case, shortcut suffix, icons, counts, ellipsis)', () => {
@@ -118,6 +119,22 @@ describe('mountStudioTooltips', () => {
     expect(document.getElementById('studio-tip-card')).toBeNull();
     expect(b.getAttribute('title')).toBe('Pick one');
   });
+  it('keeps a control\'s own aria-describedby while the card is open and restores it after', async () => {
+    document.body.innerHTML = '<span id="hint">Hint</span><button id="b" aria-describedby="hint">Seed</button>';
+    const b = document.getElementById('b');
+    b.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+    await new Promise((r) => setTimeout(r, 420));
+    expect(b.getAttribute('aria-describedby')).toBe('hint studio-tip-card');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(b.getAttribute('aria-describedby')).toBe('hint');
+  });
+  it('leaves aria-describedby alone if the card never opened', () => {
+    document.body.innerHTML = '<span id="hint">Hint</span><button id="b" aria-describedby="hint">Seed</button>';
+    const b = document.getElementById('b');
+    b.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(b.getAttribute('aria-describedby')).toBe('hint');
+  });
 });
 
 describe('value, placeholder and label patterns found by the coverage audit', () => {
@@ -182,7 +199,9 @@ describe('studio-level tooltips (shell tabs, chrome, mounts)', () => {
   const { readFileSync: read } = require('node:fs');
   const shell = read(join(process.cwd(), 'components/StandaloneShell.js'), 'utf8');
   const tabIds = [...shell.slice(shell.indexOf('const TABS = ['), shell.indexOf('];', shell.indexOf('const TABS = [')))
-    .matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
+    .matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1])
+    // Studios the app itself keeps out of the menu (removed from the product) need no copy.
+    .filter((id) => !HIDDEN_FROM_MENU.includes(id));
 
   it('found the shell tabs (so the checks below are not vacuous)', () => { expect(tabIds.length).toBeGreaterThan(20); });
   it('every shell tab has studio-level copy: the owner\'s label and tagline from the Academy guides', () => {

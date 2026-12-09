@@ -9,6 +9,7 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import { Image, Wand2, Loader2, Globe, User, ChevronDown, ChevronUp, RefreshCw, Search } from 'lucide-react'
 import { ImageGallery, MuapiImageStream, ImageEditor } from '@/shared/components/ImageGen'
 import { PublishStep } from '@/components/SocialPublishProvider'
+import { VideoPageStep } from '@/components/VideoPageStep'
 import { AssistStep } from '@/components/AiAssistantProvider'
 import type { GeneratedImage, GenerationRequest, SizePreset } from '@/shared/components/ImageGen'
 import { SIZE_PRESETS, QUALITY_PRESETS } from '@/shared/components/ImageGen'
@@ -945,6 +946,14 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
                   mediaUrl={lastImageUrl}
                   mediaType="image"
                   title="My thumbnail"
+                  className="w-full py-2.5 rounded-lg text-xs font-medium"
+                  style={{ background: 'var(--bg-page)', color: 'var(--text-primary)', border: '1px solid var(--border-color)' }}
+                />
+                <VideoPageStep
+                  mediaUrl={lastImageUrl}
+                  mediaType="image"
+                  title="My thumbnail"
+                  studio="thumbnail-studio"
                   className="w-full py-2.5 rounded-lg text-xs font-medium"
                   style={{ background: 'var(--bg-page)', color: 'var(--text-primary)', border: '1px solid var(--border-color)' }}
                 />

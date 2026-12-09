@@ -1,3 +1,4 @@
+import { withPageTracking } from './lib/pageCsp.js';
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import { shouldBypassClerkForE2e } from './lib/e2eAuthBypass.js';
@@ -21,26 +22,44 @@ const isAuthRoute = createRouteMatcher([
 // defined via headers(), which stripped Clerk's cross-origin style/font/connect
 // origins and dropped frame-src — leaving /sign-in, /sign-up and the password-reset
 // pages blank. Middleware-set response headers are not rewritten by Next.
+// Dev-only allowance so the impeccable live-mode picker (localhost:8400) can load.
+// Never present in production builds.
+const IMPECCABLE_LIVE_DEV = process.env.NODE_ENV === 'development' ? ' http://localhost:8400' : '';
+
+// SmartAgentSDR (upstream AgentSDR) runs on its own origin (apps/agentsdr, docs/AGENTSDR_DEPLOYMENT.md) and is framed by the SmartAgentSDR tab. Only a plain https origin is allowed.
+const AGENTSDR_FRAME = (() => {
+  try {
+    const u = new URL(process.env.SMARTAGENTSDR_URL || process.env.NEXT_PUBLIC_AGENTSDR_URL || '');
+    return u.protocol === 'https:' ? ` ${u.origin}` : '';
+  } catch {
+    return '';
+  }
+})();
+
 const CSP = [
   "default-src 'self'",
   // cdn.jsdelivr.net: Transformers.js loads its ONNX Runtime WASM loader from there
   // (on-device background removal, @bg0/browser).
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://cdn.jsdelivr.net",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://cdn.jsdelivr.net" + IMPECCABLE_LIVE_DEV,
   "style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net",
+  "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com" + IMPECCABLE_LIVE_DEV,
   "font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com",
   "worker-src 'self' blob:",
-  "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com",
+  "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com" + AGENTSDR_FRAME,
 ].join('; ');
+
+function cspFor(pathname = '') {
+  return withPageTracking(CSP, pathname);
+}
 
 function localeFromPathname() {
   return 'en';
 }
 
-function applyResponseHeaders(response, locale) {
-  response.headers.set('Content-Security-Policy', CSP);
+function applyResponseHeaders(response, locale, pathname = '') {
+  response.headers.set('Content-Security-Policy', cspFor(pathname));
   response.headers.set('x-locale', locale);
   return response;
 }
@@ -124,7 +143,7 @@ const clerkHandler = clerkMiddleware(async (auth, request) => {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-locale', locale);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  return applyResponseHeaders(response, locale);
+  return applyResponseHeaders(response, locale, request.nextUrl.pathname);
 });
 
 // Local-only E2E bypass: must run BEFORE clerkMiddleware, because Clerk issues
@@ -146,6 +165,10 @@ export const config = {
     '/api/vfx/:path*',
     '/api/v1/:path*',
     '/((?!_next|.*\\..*).*)',
+    // Smartvid Downloader: export downloads (/vidbee/exports/<id>/<file>.srt) and protocol URLs (/vidbee/protocol/…/<file>.jpg) carry file
+    // extensions, which the pattern above skips. app/vidbee gates them and needs Clerk's auth context, or signed-in users get a 401.
+    '/vidbee/exports/:path*',
+    '/vidbee/protocol/:path*',
     '/__clerk/:path*',
   ],
 };

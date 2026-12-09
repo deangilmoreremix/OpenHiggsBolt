@@ -1,0 +1,82 @@
+{
+ "studio": "storyboard",
+ "sections": [
+  {
+   "n": 1,
+   "id": "storyboard_1_open",
+   "label": "STORYBOARD",
+   "rec": "storyboard",
+   "text": "Storyboard is a multi project planner for short videos. A project bar on top, the creative brief, your characters, your scenes, and a generate button at the bottom."
+  },
+  {
+   "n": 2,
+   "id": "storyboard_2_brief",
+   "label": "STORYBOARD",
+   "rec": "storyboard",
+   "text": "Name the project and write the brief. Choose a sixteen by nine or nine by sixteen frame, and a clip length of five or ten seconds, then press Brief to scenes. One scene is created for every line."
+  },
+  {
+   "n": 3,
+   "id": "storyboard_3_quick_add_fit",
+   "label": "STORYBOARD",
+   "rec": "storyboard",
+   "text": "Quick add a scene any time. When the scene lengths do not add up to the clip length, a warning appears, and Fit spreads the time across the scenes so they match exactly."
+  },
+  {
+   "n": 4,
+   "id": "storyboard_4_characters",
+   "label": "STORYBOARD",
+   "rec": "storyboard",
+   "text": "Characters keep your cast consistent. Give each one a name, traits, and a reference image, then add them. You can edit or remove them later, and their descriptions are woven into the shot prompts."
+  },
+  {
+   "n": 5,
+   "id": "storyboard_5_shot_editor",
+   "label": "STORYBOARD",
+   "rec": "storyboard",
+   "text": "The Shot Editor is where each scene gets its look. Edit the text and the length in seconds, add new scenes, and tag the characters that appear. Camera controls cover shot type, angle, movement, camera, lens, focal length and aperture, with a live prompt preview."
+  },
+  {
+   "n": 6,
+   "id": "storyboard_6_frames_engine",
+   "label": "STORYBOARD",
+   "rec": "storyboard",
+   "text": "Pick an image model, then generate a still frame for each scene. The frame engine switch also offers OpenAI Images, which needs your own OpenAI key, with a model choice and detail level, a sketch upload, and a text field to edit a frame. This recording uses sample frames."
+  },
+  {
+   "n": 7,
+   "id": "storyboard_7_reorder_gif",
+   "label": "STORYBOARD",
+   "rec": "storyboard",
+   "text": "Drag the handle to reorder scenes, and the storyboard follows. Export GIF turns the generated frames into a looping animation, with your choice of seconds per frame."
+  },
+  {
+   "n": 8,
+   "id": "storyboard_8_project_exports",
+   "label": "STORYBOARD",
+   "rec": "storyboard",
+   "text": "Back on the planner, the top bar exports the project as JSON or PDF, imports a script, plays an animatic, and downloads a pitch deck. Script import turns screenplay text into scenes."
+  },
+  {
+   "n": 9,
+   "id": "storyboard_9_generate",
+   "label": "STORYBOARD",
+   "rec": "storyboard",
+   "text": "Generate Storyboard renders the scenes as a single video, in the aspect ratio and clip length you chose. The finished video plays right on the page."
+  },
+  {
+   "n": 10,
+   "id": "storyboard_10_send_to",
+   "label": "STORYBOARD",
+   "rec": "storyboard",
+   "text": "The Send to menu hands the storyboard to another studio, with the prompts, frames and characters. It stays locked while a storyboard is generating, so nothing is lost."
+  },
+  {
+   "n": 11,
+   "id": "storyboard_11_analysis_projects",
+   "label": "STORYBOARD",
+   "rec": "storyboard",
+   "text": "Scene Analysis summarizes the project: scene count, total shot time, clip length, aspect ratio, frames and characters, plus a scene breakdown. And the project bar creates a new project or switches between them."
+  }
+ ]
+}

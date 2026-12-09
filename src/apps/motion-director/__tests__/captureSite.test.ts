@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { captureSite } from '../lib/directorClient';
+import { CAPTURE_POLL_TIMEOUT_MS, captureSite } from '../lib/directorClient';
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const capture = { url: 'https://acme.io/', title: 'Acme', page: { url: 'p', width: 1, height: 1 }, crops: [], brand: {} };
@@ -34,5 +34,33 @@ describe('captureSite', () => {
     vi.stubGlobal('fetch', fetchMock);
     await expect(captureSite('acme.io', { pollMs: 1, cancelled: () => true })).rejects.toMatchObject({ code: 'CANCELLED' });
     await expect(captureSite('acme.io', { pollMs: 5, maxWaitMs: 30 })).rejects.toMatchObject({ code: 'TIMEOUT' });
+  });
+
+  it('drops a status request that never answers and polls again (review on #216)', async () => {
+    vi.useFakeTimers();
+    try {
+      let polls = 0;
+      const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        if (!String(input).includes('/status')) return Promise.resolve(json(202, { jobId: 'j' }));
+        polls += 1;
+        if (polls === 1) return new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))));
+        return Promise.resolve(json(200, { state: 'done', capture }));
+      });
+      vi.stubGlobal('fetch', fetchMock);
+      const run = captureSite('acme.io', { pollMs: 10 });
+      await vi.advanceTimersByTimeAsync(CAPTURE_POLL_TIMEOUT_MS + 50);
+      await expect(run).resolves.toMatchObject({ title: 'Acme' });
+      expect(polls).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a stopped build aborts the status request in flight', async () => {
+    const stop = new AbortController();
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => (String(input).includes('/status') ? new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))) : Promise.resolve(json(202, { jobId: 'j' })))));
+    const run = captureSite('acme.io', { pollMs: 1, signal: stop.signal });
+    setTimeout(() => stop.abort(), 20);
+    await expect(run).rejects.toMatchObject({ code: 'CANCELLED' });
   });
 });

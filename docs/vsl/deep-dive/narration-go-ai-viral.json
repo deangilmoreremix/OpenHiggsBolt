@@ -1,0 +1,61 @@
+{
+ "studio": "go-ai-viral",
+ "sections": [
+  {
+   "n": 1,
+   "id": "go-ai-viral_1_open_feed",
+   "label": "GO-VIRAL",
+   "rec": "gv",
+   "text": "GO Viral is a feed of viral prompts. The header shows how many prompts are in the library, and the cards show the result image, a category tag, and the prompt. Each card has View Prompt, Personalize This Demo and Create This Style. The prompts you see here are sample data for this recording."
+  },
+  {
+   "n": 2,
+   "id": "go-ai-viral_2_search",
+   "label": "GO-VIRAL",
+   "rec": "gv",
+   "text": "The search box filters the feed as you type. Searching luxury narrows it to the luxury campaigns. Clear it and the full feed returns."
+  },
+  {
+   "n": 3,
+   "id": "go-ai-viral_3_categories_and_models",
+   "label": "GO-VIRAL",
+   "rec": "gv",
+   "text": "The sidebar lists categories with counts, such as Fashion, Product, Beauty and Food. Pick one and only those prompts remain. The Recommended Model list filters by the model each prompt was written for, for example GPT Image."
+  },
+  {
+   "n": 4,
+   "id": "go-ai-viral_4_sort_and_views",
+   "label": "GO-VIRAL",
+   "rec": "gv",
+   "text": "Sort By flips the feed between newest first and oldest first. The view buttons switch between the card grid and a compact list with the prompt, author and likes."
+  },
+  {
+   "n": 5,
+   "id": "go-ai-viral_5_scroll_load_more",
+   "label": "GO-VIRAL",
+   "rec": "gv",
+   "text": "Scroll to the bottom and the next page loads automatically, so the feed keeps going without page buttons."
+  },
+  {
+   "n": 6,
+   "id": "go-ai-viral_6_prompt_details",
+   "label": "GO-VIRAL",
+   "rec": "gv",
+   "text": "View Prompt opens the Prompt Details window with the full prompt. Copy Prompt puts it on your clipboard, and Open on X links to the original post, which we only hover here. Open in Studio asks where to send the prompt, with Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio, and Cancel closes it."
+  },
+  {
+   "n": 7,
+   "id": "go-ai-viral_7_video_prompts",
+   "label": "GO-VIRAL",
+   "rec": "gv",
+   "text": "The Video Prompts tab holds video prompts. Availability filters to prompts with a video and a prompt, a video only, or all. Search works here too. A video prompt opens in a player with the full shot by shot prompt, plus Open in Studio, Open Video and Copy Prompt."
+  },
+  {
+   "n": 8,
+   "id": "go-ai-viral_8_view_details_and_personalize",
+   "label": "GO-VIRAL",
+   "rec": "gv",
+   "text": "View details on a card opens its own demo page, with the video, tags, model, duration, aspect ratio and the full generation prompt, plus related demos. Back to all demos returns to the feed. The Academy tab exists in the header, but it was empty when recorded, so it is not shown."
+  }
+ ]
+}

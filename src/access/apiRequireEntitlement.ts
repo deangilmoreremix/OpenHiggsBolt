@@ -26,6 +26,12 @@ function checkEntitlementKey(entitlementKey: EntitlementKey | string, access: Ac
     case ENTITLEMENTS.SMARTVIDEO_VIRAL:
     case ENTITLEMENTS.GO_VIRAL_AI:
       return access.hasSmartVideoViral;
+    case ENTITLEMENTS.VIDEO_OUTREACH:
+      // Sold separately: only a qualifying video_outreach purchase (or the super user, handled above).
+      return access.hasVideoOutreach === true;
+    case ENTITLEMENTS.SMART_AGENT_SDR:
+      // Sold separately: only a qualifying smart_agent_sdr purchase (or the super user, handled above).
+      return access.hasSmartAgentSdr === true;
     case ENTITLEMENTS.SMARTVIDEO_AI:
       return access.entitlements.smartvideo_ai === true;
     case ENTITLEMENTS.FOUNDERS:

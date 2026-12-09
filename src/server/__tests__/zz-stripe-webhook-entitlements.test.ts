@@ -18,6 +18,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
+import { hasVideoOutreach } from '@/access/entitlements';
 
 // Mock the Stripe SDK: signature verification and session retrieval are driven
 // from the tests. Hoisted so the factory can reference the handles before the
@@ -189,6 +190,7 @@ const fakeSupabase = {
       op.filters.push({ column, value, isIn: true });
       return builder;
     };
+    builder.limit = () => builder;
     builder.maybeSingle = async () => {
       const { data, error } = executeQuery(table, op);
       return { data: Array.isArray(data) ? (data[0] ?? null) : (data ?? null), error };
@@ -743,6 +745,91 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
 
       expect(res.status).toBe(200);
       expect(db.user_entitlements).toHaveLength(0);
+    });
+  });
+  describe('bundle prices: one price grants several entitlements', () => {
+    const PRICE_BUNDLE = 'price_e2e_bundle';
+    const bundleEvent = (id: string, overrides: Record<string, any> = {}) =>
+      checkoutSessionEvent(id, { line_items: { data: [{ price: { id: PRICE_BUNDLE } }] }, ...overrides });
+
+    beforeEach(() => {
+      process.env.NEXT_PUBLIC_STRIPE_PRODUCT_MAP = JSON.stringify({
+        [PRICE_LIFETIME]: 'smartvideo_go',
+        [PRICE_BUNDLE]: 'go_viral_ai+video_outreach',
+      });
+    });
+
+    it('splitEntitlements: "+" , "," and spaces separate; duplicates collapse; empty gives none', async () => {
+      const { splitEntitlements } = await import('@/app/api/webhooks/stripe/route');
+      expect(splitEntitlements('video_outreach')).toEqual(['video_outreach']);
+      expect(splitEntitlements('go_viral_ai+video_outreach')).toEqual(['go_viral_ai', 'video_outreach']);
+      expect(splitEntitlements(' a , b + a  c ')).toEqual(['a', 'b', 'c']);
+      expect(splitEntitlements('')).toEqual([]);
+      expect(splitEntitlements(undefined as any)).toEqual([]);
+    });
+
+    it('a bundle checkout grants every entitlement on the buyer\'s row and records the purchase once', async () => {
+      const res = await route.POST(makeRequest(bundleEvent('evt_bundle_1')));
+      expect(res.status).toBe(200);
+
+      const row = rowFor('user_rebuild_buyer');
+      expect(row?.entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
+      expect(row?.status).toBe('active');
+      expect(hasVideoOutreach(row!.entitlements as any, row!.status)).toBe(true);
+      expect(db.user_entitlements.filter((r) => r.clerk_user_id === 'user_rebuild_buyer')).toHaveLength(1);
+
+      const purchases = db.upserts.filter((u) => u.stripe_session_id === 'cs_rebuild_1');
+      expect(purchases).toHaveLength(1);
+      expect(purchases[0]).toMatchObject({ entitlement_key: 'go_viral_ai+video_outreach', stripe_price_id: PRICE_BUNDLE });
+    });
+
+    it('keeps what the buyer already owns and adds the bundle on top', async () => {
+      db.user_entitlements.push({ id: 'ent_existing', clerk_user_id: 'user_rebuild_buyer', email: 'new.buyer@example.com', entitlements: { smartvideo_go: true, smartvideo_ai: true }, status: 'active', source: 'stripe' });
+      await route.POST(makeRequest(bundleEvent('evt_bundle_2')));
+      expect(rowFor('user_rebuild_buyer')?.entitlements).toMatchObject({ smartvideo_go: true, smartvideo_ai: true, go_viral_ai: true, video_outreach: true });
+    });
+
+    it('a buyer with no account yet gets one email-keyed row holding every entitlement', async () => {
+      const res = await route.POST(makeRequest(bundleEvent('evt_bundle_3', { metadata: {} })));
+      expect(res.status).toBe(200);
+      const rows = db.user_entitlements.filter((r) => String(r.clerk_user_id).startsWith('email:'));
+      expect(rows).toHaveLength(1);
+      expect(rows[0].entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
+    });
+
+    it('a buyer matched by email gets every entitlement on their existing row', async () => {
+      db.user_entitlements.push({ id: 'ent_by_email', clerk_user_id: 'user_by_email', email: 'new.buyer@example.com', entitlements: { smartvideo_go: true }, status: 'active', source: 'manual' });
+      await route.POST(makeRequest(bundleEvent('evt_bundle_4', { metadata: {} })));
+      expect(rowFor('user_by_email')?.entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
+      expect(db.user_entitlements).toHaveLength(1);
+    });
+
+    it('a refund revokes the whole bundle, including Video Outreach', async () => {
+      await route.POST(makeRequest(bundleEvent('evt_bundle_5')));
+      expect(hasVideoOutreach(rowFor('user_rebuild_buyer')!.entitlements as any, rowFor('user_rebuild_buyer')!.status)).toBe(true);
+      await route.POST(makeRequest(chargeRefundedEvent('evt_bundle_refund')));
+      const after = rowFor('user_rebuild_buyer')!;
+      expect(hasVideoOutreach(after.entitlements as any, after.status)).toBe(false);
+    });
+
+    it('a single-entitlement price still grants exactly that one', async () => {
+      await route.POST(makeRequest(checkoutSessionEvent('evt_single_1')));
+      const ents = rowFor('user_rebuild_buyer')?.entitlements as Record<string, boolean>;
+      expect(Object.keys(ents)).toEqual(['smartvideo_go']);
+    });
+
+    it('a price that is not in the map still grants nothing', async () => {
+      await route.POST(makeRequest(checkoutSessionEvent('evt_unmapped_1', { line_items: { data: [{ price: { id: 'price_unknown' } }] }, metadata: {} })));
+      expect(db.user_entitlements).toHaveLength(0);
+    });
+
+    it('a subscription price mapped to several entitlements grants all of them', async () => {
+      process.env.NEXT_PUBLIC_STRIPE_PRODUCT_MAP = JSON.stringify({ price_sub_bundle: 'go_viral_ai+video_outreach' });
+      db.user_entitlements.push({ id: 'ent_sub', clerk_user_id: 'user_sub', email: 'sub@example.com', entitlements: { smartvideo_go: true }, status: 'active', source: 'stripe', stripe_customer_id: 'cus_rebuild_1' });
+      const ev = subscriptionEvent('evt_sub_bundle', 'customer.subscription.created', 'active', { items: { data: [{ price: { id: 'price_sub_bundle' } }] } });
+      const res = await route.POST(makeRequest(ev));
+      expect(res.status).toBe(200);
+      expect(rowFor('user_sub')?.entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
     });
   });
 });

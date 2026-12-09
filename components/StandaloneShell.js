@@ -12,8 +12,8 @@ import { SocialPublishProvider } from '@/components/SocialPublishProvider';
 import { AiAssistantProvider } from '@/components/AiAssistantProvider';
 import HelpAgent from '@/components/help/HelpAgent';
 import StudioTooltips from './studio-tooltips/StudioTooltips';
-import { academyStudioUrl, getStudioGuide } from '@/data/academyStudioGuides';
 import PersonalizeVideoAction from '@/components/PersonalizeVideoAction';
+import CaptionStudioAction from '@/components/CaptionStudioAction';
 import { useAuthConfig } from '@/lib/authConfig';
 import { isValidKeyFormat } from '@/lib/keys';
 import { saveOpenAIKey, deleteOpenAIKey } from '@/shared/api/openaiKey';
@@ -24,8 +24,10 @@ import PreviewModeBadge from '@/access/PreviewModeBadge';
 import GoViralGate from '@/access/GoViralGate';
 import { getCommonCopy } from '../lib/locales';
 import { muapiAuthMessage, isMuapiKeyAuthMessage } from '../lib/muapiAuthMessage';
+import { shouldPromptForKeys } from '../lib/firstLoginKeyPrompt';
+import { TAB_GROUPS, groupItemIds } from './studioMenuGroups';
 import { openVideoPageFor, normalizeVideo } from '@/src/lib/landingPages/handoff.js';
-import { LandingPagePickerProvider, LandingPageAction } from '../src/apps/video-pages/LandingPagePicker';
+import { LandingPagePickerProvider, LandingPageAction, OPEN_VIDEO_PAGES_EVENT } from '../src/apps/video-pages/LandingPagePicker';
 
 // Lazily load the heavy `studio` package so its many studio modules are not
 // part of the initial bundle for /, /studio and /workflow. Each export is only
@@ -35,7 +37,6 @@ const loadStudio = (name) => dynamic(() => import('studio').then((m) => m[name])
 const ImageStudio = loadStudio('ImageStudio');
 const VideoStudio = loadStudio('VideoStudio');
 const ClippingStudio = loadStudio('ClippingStudio');
-const VibeMotionStudio = loadStudio('VibeMotionStudio');
 const MotionControlStudio = loadStudio('MotionControlStudio');
 const LipSyncStudio = loadStudio('LipSyncStudio');
 const CinemaStudio = loadStudio('CinemaStudio');
@@ -52,12 +53,16 @@ const EditStudio = loadStudio('EditStudio');
 
 const DesignAgentStudio = dynamic(() => import('../src/apps/design-agent/DesignAgent'), { ssr: false });
 const VFXStudio = dynamic(() => import('../src/apps/vfx-studio/VFXStudio'), { ssr: false });
+const SmartWarmupAIStudio = dynamic(() => import('./SmartWarmupAIStudio'), { ssr: false });
+const MuapiStudioPanel = dynamic(() => import('../src/apps/muapi-studio/MuapiStudioPanel'), { ssr: false });
 const GoAiViralStudio = dynamic(() => import('../src/apps/go-ai-viral/GoAiViralStudio'), { ssr: false });
 const MotionDirectorEntry = dynamic(() => import('../src/apps/motion-director/MotionStudio'), { ssr: false });
 const Storyboard = dynamic(() => import('../src/apps/storyboard/Storyboard'), { ssr: false });
 const ZackDStudio = dynamic(() => import('../src/apps/zackd/ZackD'), { ssr: false });
+const VideoOutreachStudio = dynamic(() => import('../src/apps/video-outreach/VideoOutreachStudio'), { ssr: false });
 const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/ThumbnailStudio'), { ssr: false });
-const VideoPagesStudio = dynamic(() => import('../src/apps/video-pages/VideoPagesStudio'), { ssr: false });
+const MediaHubStudio = dynamic(() => import('../src/apps/media-hub/MediaHub'), { ssr: false });
+const AgentSDRStudio = dynamic(() => import('../src/apps/agentsdr/AgentSDR'), { ssr: false });
 
 // ── Shared Personalization Modal trigger ─────────────────────────────────────
 //
@@ -91,12 +96,25 @@ const LANDING_TRIGGER_CLASS = PERSONALIZE_TRIGGER_CLASS;
 const LANDING_TRIGGER_CLASS_VIDEO = PERSONALIZE_TRIGGER_CLASS_VIDEO;
 const LANDING_TRIGGER_CLASS_OVERLAY = PERSONALIZE_TRIGGER_CLASS_OVERLAY.replace('right-52', 'right-[19.5rem]');
 
+// Free, on-device captions: the same Caption Studio from every video studio, offered next to Personalize / Landing page. Image sources get nothing.
+const CAPTION_TRIGGER_CLASS = PERSONALIZE_TRIGGER_CLASS;
+const CAPTION_TRIGGER_CLASS_VIDEO = PERSONALIZE_TRIGGER_CLASS_VIDEO;
+const CAPTION_TRIGGER_CLASS_OVERLAY = PERSONALIZE_TRIGGER_CLASS_OVERLAY.replace('right-52', 'right-[27rem]');
+const captionAction = (options, className) => {
+  const url = options?.media?.mediaType === 'video' ? options.media.url : null;
+  return url ? <CaptionStudioAction videoUrl={url} className={className}>Free captions</CaptionStudioAction> : null;
+};
+// For studios that show their own results (Clipping Studio's clips): they pass the clip and the icon to put in the button.
+const renderCaptionAction = ({ videoUrl, className, children } = {}) =>
+  (videoUrl ? <CaptionStudioAction videoUrl={videoUrl} className={className}>{children}</CaptionStudioAction> : null);
+
 const renderPersonalizeAction = (options) => (
   <>
     <PersonalizeVideoAction options={options} className={PERSONALIZE_TRIGGER_CLASS}>
       Personalize
     </PersonalizeVideoAction>
     <LandingPageAction video={landingVideo(options)} className={LANDING_TRIGGER_CLASS}>Landing page</LandingPageAction>
+    {captionAction(options, CAPTION_TRIGGER_CLASS)}
   </>
 );
 
@@ -106,6 +124,7 @@ const renderPersonalizeActionVideo = (options) => (
       Personalize
     </PersonalizeVideoAction>
     <LandingPageAction video={landingVideo(options)} className={LANDING_TRIGGER_CLASS_VIDEO}>Landing page</LandingPageAction>
+    {captionAction(options, CAPTION_TRIGGER_CLASS_VIDEO)}
   </>
 );
 
@@ -115,17 +134,18 @@ const renderPersonalizeActionOverlay = (options) => (
       Personalize
     </PersonalizeVideoAction>
     <LandingPageAction video={landingVideo(options)} className={LANDING_TRIGGER_CLASS_OVERLAY}>Landing page</LandingPageAction>
+    {captionAction(options, CAPTION_TRIGGER_CLASS_OVERLAY)}
   </>
 );
 const TABS = [
   { id: 'image',   label: 'Image Studio' },
   { id: 'brand-studio', label: 'Brand Studio' },
   { id: 'video',   label: 'Video Studio' },
-  { id: 'edit',    label: 'Edit' },
-  { id: 'video-pages', label: 'Video Pages' }, // near the front: the tab bar scrolls sideways and a tab at the far end is easy to miss
+  { id: 'muapi-studio', label: 'Any Model' },
+  { id: 'edit',    label: 'Edit Studio' },
   { id: 'audio',   label: 'Audio Studio' },
   { id: 'clipping', label: 'AI Clipping' },
-  { id: 'vibe-motion', label: 'Vibe Motion' },
+  { id: 'vibe-motion', label: 'Vibe Motion Studio' },
   { id: 'motion-control', label: 'Motion Control' },
   { id: 'lipsync', label: 'Lip Sync' },
   { id: 'cinema',  label: 'Cinema Studio' },
@@ -137,12 +157,16 @@ const TABS = [
   { id: 'layers', label: 'Layers Studio' },
   { id: 'workflows', label: 'Workflows' },
   { id: 'agents', label: 'Agents' },
-  { id: 'design-agent', label: 'Design Agent AI' },
-  { id: 'vfx-studio', label: 'VFX' },
+  { id: 'design-agent', label: 'Design Agent' },
+  { id: 'vfx-studio', label: 'VFX Studio' },
+  { id: 'smartwarmupai', label: 'SmartWarmupAI' },
+  { id: 'agentsdr', label: 'SmartAgentSDR' },
   { id: 'thumbnail-studio', label: 'Thumbnail Studio' },
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
   { id: 'go-ai-viral', label: 'GO-Viral' },
-  { id: 'apps', label: 'SmartVideo GO AI Apps' },
+  { id: 'media-hub', label: 'Media Hub' },
+  { id: 'video-outreach', label: 'Video Outreach' },
+  { id: 'apps', label: 'AI Apps' },
 ];
 
 function SignOutButton() {
@@ -151,12 +175,13 @@ function SignOutButton() {
     <button
       onClick={() => signOut({ redirectUrl: '/' })}
       title="Sign out of your account"
-      className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-white/10 bg-white/5 text-[13px] font-bold text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors"
+      aria-label="Sign out"
+      className="flex items-center gap-2 px-2 md:px-3 py-1.5 rounded-md border border-white/10 bg-white/5 text-[13px] font-bold text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors"
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
       </svg>
-      <span>Sign out</span>
+      <span className="hidden md:inline">Sign out</span>
     </button>
   );
 }
@@ -165,10 +190,13 @@ function SignOutButton() {
 const SLUG_TO_TAB = {
   image: 'image', 'brand-studio': 'brand-studio', video: 'video', edit: 'edit', audio: 'audio', clipping: 'clipping',
   'vibe-motion': 'vibe-motion', 'motion-control': 'motion-control', lipsync: 'lipsync', cinema: 'cinema',
-  storyboard: 'storyboard', zackd: 'zackd', marketing: 'marketing', 'motion-studio': 'motion-director', 'motion-director': 'motion-director', recast: 'recast', layers: 'layers',
+  storyboard: 'storyboard', zackd: 'zackd', marketing: 'marketing', 'motion-studio': 'vibe-motion', 'motion-director': 'motion-director', recast: 'recast', layers: 'layers',
   workflows: 'workflows', agents: 'agents', 'design-agent': 'design-agent',
   'vfx-studio': 'vfx-studio',
-  'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'video-pages',
+  smartwarmupai: 'smartwarmupai',
+  agentsdr: 'agentsdr',
+  'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', 'media-hub': 'media-hub', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
+  'muapi-studio': 'muapi-studio',
   'ai-influencer': 'ai-influencer',
   // Publishing is a modal opened from each image/video studio now; old links land in Image Studio.
   'social-publishing': 'image',
@@ -183,7 +211,7 @@ const SLUG_TO_TAB = {
 // studio — upstream's persistent background generation. Non-matching studios
 // keep their mount-on-active behaviour.
 const PERSISTENT_STUDIO_TABS = [
-  'image', 'video', 'clipping', 'vibe-motion', 'motion-control', 'lipsync', 'cinema',
+  'image', 'video', 'clipping', 'motion-control', 'lipsync', 'cinema',
   'audio', 'marketing', 'recast', 'layers', 'workflows', 'agents', 'ai-influencer', 'zackd', 'edit',
 ];
 
@@ -219,7 +247,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname();
-  const isSignedIn = useAuth().isSignedIn;
+  const { isLoaded: authLoaded, isSignedIn } = useAuth();
   const { openUpgradeModal } = useSmartVideoAccess();
   const auth = useAuthConfig();
   const slug = params?.slug || []; 
@@ -502,7 +530,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
           });
         },
         onGenerationComplete: (data) => {
-          pushNotification({ type: 'success', tabId, label: tabLabel(tabId), resultUrl: data?.url || null });
+          pushNotification({ type: 'success', tabId, label: tabLabel(tabId), resultUrl: data?.url || null, resultKind: data?.type === 'image' || data?.type === 'video' ? data.type : undefined });
         },
         onGenerationError: (errorOrMessage) => {
           const message = typeof errorOrMessage === 'string'
@@ -537,19 +565,26 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
     // old MuAPI key (e.g. one later regenerated at muapi.ai and re-saved from
     // another device), which MuAPI then rejects on every call. So we always ask
     // the account once, and only fall back to the local keys if it has none.
-    if (hasApiKey && hasOpenAiKey && accountKeysChecked.current) return;
-    accountKeysChecked.current = true;
+    // Wait for sign-in to load: asked earlier, the account answers "not signed in" and the
+    // key saved at sign-up looks missing. Check again when the visitor signs in or out.
+    if (!authLoaded) return;
+    const checkedAs = isSignedIn ? 'signed-in' : 'signed-out';
+    if (hasApiKey && hasOpenAiKey && accountKeysChecked.current === checkedAs) return;
+    accountKeysChecked.current = checkedAs;
     let cancelled = false;
     (async () => {
       let restored = '';
       let restoredOpenai = '';
+      let status = null;
       try {
-        const res = await fetch('/api/auth/muapi-key', { credentials: 'same-origin' });
-        if (res.ok) {
+        const res = isSignedIn ? await fetch('/api/auth/muapi-key', { credentials: 'same-origin' }) : null;
+        if (res?.ok) {
           const data = await res.json();
           restored = data?.key ? String(data.key).trim() : '';
           restoredOpenai = data?.openaiKey ? String(data.openaiKey).trim() : '';
         }
+        // Only a response that was read counts; one that fails to parse stays "unknown" (null).
+        status = res ? res.status : null;
       } catch {
         // Offline or not signed in — the user can still enter keys manually.
       }
@@ -563,15 +598,14 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
       if (restoredOpenai && restoredOpenai !== localOpenai) {
         setOpenAiKey(restoredOpenai);
       }
-      // Still missing at least one key after restore → prompt via the
-      // dedicated first-login popup (both keys required to proceed).
-      if ((restored || localKey) && (restoredOpenai || localOpenai)) return;
-      if (!embedded) {
+      // First-login pop-up only when a signed-in account truly has no MuAPI key (the OpenAI key is
+      // optional, as the pop-up says). Never on "not signed in" or a failed lookup.
+      if (!embedded && shouldPromptForKeys({ signedIn: !!isSignedIn, status, accountKey: restored, localKey })) {
         setShowApiKeyPopup(true);
       }
     })();
     return () => { cancelled = true; };
-  }, [fetchBalance, embedded, demoMode, hasApiKey, hasOpenAiKey, setApiKey, setOpenAiKey]);
+  }, [fetchBalance, embedded, demoMode, authLoaded, isSignedIn, hasApiKey, hasOpenAiKey, setApiKey, setOpenAiKey]);
 
   const [isSavingKey, setIsSavingKey] = useState(false);
 
@@ -853,7 +887,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
 
       {/* Header */}
       {isHeaderVisible && (
-        <header className="flex-shrink-0 h-14 border-b border-white/[0.03] flex items-center justify-between px-6 bg-black/20 backdrop-blur-md z-40 gap-4">
+        <header className="flex-shrink-0 h-14 border-b border-white/[0.03] flex items-center justify-between px-3 md:px-6 bg-black/20 backdrop-blur-md z-40 gap-2 md:gap-4">
           {/* Left: Logo */}
           <div className="flex-shrink-0 flex items-center gap-2">
             <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
@@ -864,13 +898,13 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
             <span className="text-sm font-bold tracking-tight hidden sm:block">SmartVideo GO</span>
           </div>
 
-          {/* Center: Navigation Container with fade edges */}
-          <div className="flex-1 min-w-0 mx-4 sm:mx-6 relative overflow-hidden h-full flex items-center justify-start">
-            {/* Fade Left Overlay */}
+          {/* Center: studio links in the order a user makes a video, with fade edges */}
+          <div className="flex-1 min-w-0 mx-1 sm:mx-6 relative overflow-hidden h-full flex items-center justify-start">
             <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-[#030303] to-transparent pointer-events-none z-10" />
-            
+
              <nav
                ref={tabNavRef}
+               aria-label="Studios"
                onWheel={(e) => {
                  // A mouse wheel scrolls vertically; turn it into a sideways
                  // scroll so every studio tab is reachable without a trackpad.
@@ -879,56 +913,53 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
                    el.scrollLeft += e.deltaY;
                  }
                }}
-               className="flex items-center gap-4 overflow-x-auto scrollbar-none w-full h-full px-4"
+               className="flex items-center gap-4 overflow-x-auto scrollbar-none w-full h-full pl-8 pr-8"
              >
-               {TABS.map((tab) => (
-                 <button
-                   key={tab.id}
-                   data-tab={tab.id}
-                   onClick={() => handleTabChange(tab.id)}
-                   className={`relative text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 flex items-center h-full ${
-                     activeTab === tab.id
-                       ? 'text-[#22d3ee]'
-                       : 'text-white/50 hover:text-white'
-                   }`}
-                 >
-                   <span className="relative z-10">{tab.label}</span>
-                   {activeTab === tab.id && (
-                     <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
-                   )}
-                 </button>
+               {TAB_GROUPS.map((group, index) => (
+                 <div key={group.id} role="group" aria-label={group.label} className="flex items-center gap-4 h-full flex-shrink-0">
+                   {index > 0 && <span aria-hidden="true" className="h-4 w-px bg-white/10 flex-shrink-0" />}
+                   <span className="text-[10px] font-bold uppercase tracking-wider text-white/25 flex-shrink-0 select-none">{group.label}</span>
+                   {groupItemIds(group).map((id) => (
+                     <button
+                       key={id}
+                       data-tab={id}
+                       onClick={() => handleTabChange(id)}
+                       className={`relative text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 flex items-center h-full ${
+                         activeTab === id
+                           ? 'text-[#22d3ee]'
+                           : 'text-white/50 hover:text-white'
+                       }`}
+                     >
+                       <span className="relative z-10">{tabLabel(id)}</span>
+                       {activeTab === id && (
+                         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
+                       )}
+                     </button>
+                   ))}
+                 </div>
                ))}
-                <Link
-                  href="/academy"
-                  className={`relative inline-flex text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 items-center h-full ${
-                    pathname === '/academy'
-                      ? 'text-[#22d3ee]'
-                      : 'text-white/50 hover:text-white'
-                  }`}
-                >
+               <span aria-hidden="true" className="h-4 w-px bg-white/10 flex-shrink-0" />
+               <Link
+                 href="/academy"
+                 className={`relative inline-flex text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 items-center h-full ${
+                   pathname === '/academy'
+                     ? 'text-[#22d3ee]'
+                     : 'text-white/50 hover:text-white'
+                 }`}
+               >
                  <span className="relative z-10">Academy</span>
                  {pathname === '/academy' && (
                    <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
                  )}
                </Link>
-               {getStudioGuide(activeTab) && (
-                 <Link
-                   href={academyStudioUrl(activeTab)}
-                   title={`Step-by-step guide for ${getStudioGuide(activeTab).label}`}
-                   className="relative inline-flex text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 items-center h-full text-[#22d3ee]/80 hover:text-[#22d3ee]"
-                 >
-                   <span className="relative z-10">{getStudioGuide(activeTab).label} guide</span>
-                 </Link>
-               )}
              </nav>
-            
-            {/* Fade Right Overlay */}
+
             <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#030303] to-transparent pointer-events-none z-10" />
           </div>
 
           {/* Right: Actions */}
-          <div className="flex-shrink-0 flex items-center gap-4">
-            <div className="flex items-center gap-3 bg-white/5 px-3 py-1.5 rounded-full border border-white/5 transition-colors">
+          <div className="flex-shrink-0 flex items-center gap-2 md:gap-4">
+            <div className="flex items-center gap-2 md:gap-3 bg-white/5 px-2 md:px-3 py-1.5 rounded-full border border-white/5 transition-colors">
               <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
               <div className="flex flex-col">
                 <span className="text-xs font-bold text-white/90">
@@ -943,13 +974,14 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
               <button
                 onClick={() => { setAuthError(null); setShowSettings(true); }}
                 title="Settings — API key, local models, preferences"
-                className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-white/10 bg-white/5 text-[13px] font-bold text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors"
+                aria-label="Settings"
+                className="flex items-center gap-2 px-2 md:px-3 py-1.5 rounded-md border border-white/10 bg-white/5 text-[13px] font-bold text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="3" />
                   <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0-2.83l-.06-.06a1.65 1.65 0 0 0-.33-1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
                 </svg>
-                <span>Settings</span>
+                <span className="hidden md:inline">Settings</span>
               </button>
             )}
 
@@ -962,12 +994,11 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
       <AiAssistantProvider apiKey={apiKey} openaiKey={openaiKey}>
       <SocialPublishProvider apiKey={apiKey} onRequestApiKey={() => (apiKey ? setShowSettings(true) : setShowApiKeyPopup(true))}>
       <DemoPersonalizeProvider apiKey={apiKey}>
-      <LandingPagePickerProvider openStudio={() => handleTabChange('video-pages')}>
+      <LandingPagePickerProvider>
       <div className="flex-1 min-h-0 relative overflow-hidden">
          {persistentStudio('image', (active) => <ImageStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['image']} />)}
          {persistentStudio('video', (active) => <VideoStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeActionVideo} {...generationCallbacks['video']} />)}
-         {persistentStudio('clipping', (active) => <ClippingStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['clipping']} />)}
-         {persistentStudio('vibe-motion', (active) => <VibeMotionStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['vibe-motion']} />)}
+         {persistentStudio('clipping', (active) => <ClippingStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} renderCaptionAction={renderCaptionAction} {...generationCallbacks['clipping']} />)}
          {persistentStudio('motion-control', (active) => <MotionControlStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['motion-control']} />)}
          {persistentStudio('lipsync', (active) => <LipSyncStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['lipsync']} />)}
          {persistentStudio('cinema', (active) => <CinemaStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['cinema']} />)}
@@ -981,9 +1012,12 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {persistentStudio('agents', (active) => <AgentStudio apiKey={apiKey} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={active ? templateData : null} locale={locale} />)}
          {activeTab === 'design-agent' && <DesignAgentStudio apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={templateData} />}
          {activeTab === 'vfx-studio' && <MemoryRouter initialEntries={['/']}><VFXStudio apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} onDismissApiKey={() => setShowApiKeyPopup(false)} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} /></MemoryRouter>}
+         {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
          {activeTab === 'storyboard' && <MemoryRouter initialEntries={['/']}><Storyboard apiKey={apiKey} templateData={templateData} /></MemoryRouter>}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
-         {activeTab === 'video-pages' && <VideoPagesStudio />}
+         {activeTab === 'media-hub' && <MediaHubStudio />}
+         {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}
+         {activeTab === 'video-outreach' && <VideoOutreachStudio />}
          {activeTab === 'thumbnail-studio' && <ThumbnailStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} />}
          {activeTab === 'brand-studio' && (
            <div className="flex items-center justify-center h-full">
@@ -992,6 +1026,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          )}
          {persistentStudio('ai-influencer', (active) => <AiInfluencerStudio apiKey={apiKey} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeActionOverlay} {...generationCallbacks['ai-influencer']} />)}
           {activeTab === 'go-ai-viral' && <GoViralGate><GoAiViralStudio apiKey={apiKey} /></GoViralGate>}
+          {activeTab === 'muapi-studio' && <MuapiStudioPanel apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
           {activeTab === 'apps' && <AppsStudio locale={locale} />}
           {activeTab === 'skills' && <div className="h-full overflow-y-auto p-4 md:p-8"><SkillsBrowser apiKey={apiKey} /></div>}
       </div>
@@ -1002,7 +1037,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
 
       {/* Hover help for every studio control (cyan/purple scheme of this app). */}
       <StudioTooltips />
-      {/* "Ask SmartVideo" help assistant — one launcher for every studio. Hides itself when the agent is not configured. */}
+      {/* "Ask GO AI" help assistant — one launcher for every studio. Hides itself when the agent is not configured. */}
       <HelpAgent studioId={activeTab} studioLabel={TABS.find((t) => t.id === activeTab)?.label ?? null} onRequestApiKey={() => (apiKey ? setShowSettings(true) : setShowApiKeyPopup(true))} />
 
       {/* Global generation activity and notification stack */}
@@ -1089,11 +1124,11 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
                       >
                         {notificationCopy.open}
                       </button>
-                      {notif.resultUrl && normalizeVideo({ url: notif.resultUrl }, { allowImage: true }) && (
+                      {notif.resultUrl && normalizeVideo({ url: notif.resultUrl, kind: notif.resultKind }, { allowImage: true }) && (
                         <button
                           type="button"
                           data-action="create-landing-page"
-                          onClick={() => { if (openVideoPageFor({ url: notif.resultUrl, studio: notif.tabId }, { navigate: () => handleTabChange('video-pages') })) dismissNotification(notif.id); }}
+                          onClick={() => { if (openVideoPageFor({ url: notif.resultUrl, kind: notif.resultKind, studio: notif.tabId }, { navigate: () => window.dispatchEvent(new CustomEvent(OPEN_VIDEO_PAGES_EVENT, { detail: { my: true } })) })) dismissNotification(notif.id); }}
                           className="ml-3 mt-1.5 text-[11px] font-bold text-cyan-600 transition-colors hover:text-cyan-700"
                         >
                           Create landing page

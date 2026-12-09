@@ -1450,8 +1450,7 @@
       ],
       "whenToUseAnother": [
         "Use Lip Sync Studio when you want a face to speak or sing to your audio",
-        "Use Video Studio when you want moving pictures",
-        "Use Vibe Motion for animated motion graphics"
+        "Use Video Studio when you want moving pictures"
       ],
       "bestFor": "Creators who need music, narration or sound clips from a model picker with a built-in player.",
       "targetCustomers": [
@@ -1472,8 +1471,7 @@
       "competitivePositioning": "One page that exposes music, speech, voice cloning and sound models from several providers with a shared player and history.",
       "relatedStudios": [
         "video",
-        "lipsync",
-        "vibe-motion"
+        "lipsync"
       ],
       "relatedStudioGuidance": [
         {
@@ -1487,12 +1485,6 @@
           "relationship": "Visuals for your soundtrack",
           "whenToMove": "When you need video to pair with the audio",
           "why": "Video Studio generates the picture side"
-        },
-        {
-          "studio": "Vibe Motion",
-          "relationship": "Animated graphics",
-          "whenToMove": "When you want motion graphics instead of audio only",
-          "why": "Different output type"
         }
       ],
       "academyGuidance": [
@@ -2005,437 +1997,6 @@
         "Clips Gallery Mode": "The default results view with rendered clips.",
         "Timeline Seek Mode": "The results view used with Coordinates Only.",
         "Max Highlights": "The menu with the slider that sets how many highlights to ask for (1 to 60)."
-      }
-    },
-    {
-      "id": "vibe-motion",
-      "name": "Vibe Motion",
-      "route": "/studio/vibe-motion",
-      "description": "Describe an animated motion graphic in words (kinetic typography, data charts, logo reveals) and get a rendered video; then remix a finished result by describing what to change.",
-      "keyFeatures": [
-        "Text prompt to motion graphic video",
-        "Aspect ratio choice: 16:9, 9:16 or 1:1 (default 16:9)",
-        "Duration choice: 5, 6, 8, 10, 12, 15, 20, 25 or 30 seconds (default 6s)",
-        "Generate / Edit toggle: remix an earlier generation by describing the change",
-        "Gallery of past results (up to 30, kept in this browser) with hover preview, download, remix, post and delete",
-        "Ctrl+Enter keyboard shortcut to run"
-      ],
-      "howToUse": "Open Vibe Motion at /studio/vibe-motion, type a description of the motion graphic in the prompt box, optionally change the aspect ratio and duration buttons, then click Generate. To change a finished result, hover its card and click the remix button (tooltip Remix this generation), describe the change, and click Remix.",
-      "inputs": [
-        "prompt",
-        "aspect ratio",
-        "duration",
-        "source generation (Edit mode only)"
-      ],
-      "requiredInputs": [
-        "prompt"
-      ],
-      "optionalInputs": [
-        "aspect ratio",
-        "duration",
-        "source generation (Edit mode only)"
-      ],
-      "generationModes": [
-        "Generate",
-        "Edit"
-      ],
-      "modelCapabilities": "Vibe Motion has no model selector. It uses one motion graphics service for new graphics and one for remixes, each receiving your prompt, the aspect ratio and the duration in seconds.",
-      "advancedFeatures": [
-        "Edit (remix)",
-        "Fullscreen preview"
-      ],
-      "outputs": [
-        "motion graphic video"
-      ],
-      "limitations": [
-        "Fixed menus for aspect ratio and duration",
-        "Remix needs a generation with saved animation code",
-        "Gallery is local to this browser and limited to 30 entries",
-        "No image or audio inputs"
-      ],
-      "troubleshooting": [
-        "Generation failed",
-        "Remix does nothing useful or is unavailable",
-        "My earlier results are gone"
-      ],
-      "relatedStudios": [
-        "video",
-        "motion-control",
-        "cinema"
-      ],
-      "sourceFiles": [
-        "packages/studio/src/components/VibeMotionStudio.jsx",
-        "packages/studio/src/messages/en/vibeMotionStudio.json",
-        "packages/studio/src/muapi.js",
-        "components/SocialPublishProvider.tsx",
-        "components/StandaloneShell.js"
-      ],
-      "verification": {
-        "status": "verified",
-        "evidence": "VibeMotionStudio.jsx, messages/en/vibeMotionStudio.json and muapi.js runMotionGraphics/runMotionGraphicsEdit read directly on 2026-11-11",
-        "verifiedAt": "2026-11-11",
-        "verifiedBy": "Code review 2026-11-11"
-      },
-      "shortDescription": "Describe an animated motion graphic in words (kinetic typography, data charts, logo reveals) and get a rendered video; then remix a finished result by describing what to change.",
-      "fullDescription": "Vibe Motion turns a text description into an animated motion graphic video. You write a prompt, choose an aspect ratio (16:9, 9:16 or 1:1) and a duration (5 to 30 seconds), and click Generate. Finished videos collect in a gallery in your browser. Each generation that returned an ID can be remixed: switch to Edit, pick the source generation, describe the change, and click Remix to produce a changed version. The loading screen notes that the graphic is rendered with React/Remotion on a remote service.",
-      "whenToUse": [
-        "You want an animated chart, title or logo-style graphic from a text description",
-        "You want to adjust an existing motion graphic by describing the change"
-      ],
-      "whenToUseAnother": [
-        "Use Video Studio for generated video scenes from text or images",
-        "Use Motion Control Studio to copy motion from a reference video onto your character images",
-        "Use Cinema Studio for camera-directed footage"
-      ],
-      "bestFor": "Creators and marketers who need short animated graphics, titles and charts from a text prompt.",
-      "featureExplanations": [
-        {
-          "feature": "Aspect ratio and duration",
-          "explanation": "Two buttons in the bottom bar open menus. Both values are sent with every Generate or Remix request and shown on the card (for example 16:9 and 6s).",
-          "whyToUse": "Match the video to where it will be used.",
-          "inputRequired": "none (defaults 16:9 and 6s)",
-          "restrictions": "Three ratios and nine durations only."
-        },
-        {
-          "feature": "Edit (remix)",
-          "explanation": "Click Edit, pick a source under Source Generation (or use the remix button on a card), describe the change and click Remix.",
-          "whyToUse": "Adjust an existing motion graphic without writing the whole prompt again.",
-          "inputRequired": "an earlier generation and a change description",
-          "restrictions": "Source must have an ID and saved animation code."
-        },
-        {
-          "feature": "Gallery",
-          "explanation": "Results appear as cards with a Generated or Edit tag, the prompt, the aspect ratio and duration. Hover to preview silently; click the card to open a fullscreen player.",
-          "whyToUse": "Compare versions and reuse earlier results.",
-          "inputRequired": "none",
-          "restrictions": "Up to 30 entries, stored in this browser only."
-        },
-        {
-          "feature": "Ctrl+Enter shortcut",
-          "explanation": "Press Ctrl+Enter (or Cmd+Enter) inside the prompt box to run, same as the button. A hint reading Ctrl+Enter to run shows on wider screens.",
-          "whyToUse": "Run without moving to the button.",
-          "inputRequired": "prompt",
-          "restrictions": "Same rules as the button."
-        }
-      ],
-      "inputDetails": [
-        {
-          "name": "prompt",
-          "description": "Text box at the bottom. In Generate mode its placeholder reads Describe the motion graphic with an example about an animated sales dashboard; in Edit mode it asks you to describe what to change.",
-          "required": true,
-          "whenToUse": "Always. Generate stays disabled while the box is empty.",
-          "restrictions": "Leading and trailing spaces are trimmed. No character limit is set in the code."
-        },
-        {
-          "name": "aspect ratio",
-          "description": "Button showing the current ratio (default 16:9). Its menu titled Aspect Ratio lists 16:9, 9:16 and 1:1.",
-          "required": false,
-          "whenToUse": "Choose before generating: 16:9 for wide video, 9:16 for vertical, 1:1 for square.",
-          "restrictions": "Only these three options."
-        },
-        {
-          "name": "duration",
-          "description": "Button showing the current length (default 6s). Its menu titled Duration lists 5s, 6s, 8s, 10s, 12s, 15s, 20s, 25s and 30s.",
-          "required": false,
-          "whenToUse": "Longer graphics with more elements generally need a longer duration; this is your choice.",
-          "restrictions": "Only these nine options."
-        },
-        {
-          "name": "source generation (Edit mode only)",
-          "description": "In Edit mode a button (shows Pick source… until you choose) opens a menu titled Source Generation listing your earlier generations; the chosen one is shown in the banner as Editing: with the start of its prompt.",
-          "required": false,
-          "whenToUse": "When remixing. You can also hover a card and click the remix button to set it automatically.",
-          "restrictions": "Only generations that returned an ID are listed. Edit is disabled until you have at least one."
-        }
-      ],
-      "modeExplanations": [
-        {
-          "mode": "Generate",
-          "description": "Default mode. Your prompt is sent with the chosen aspect ratio and duration and a new motion graphic is created.",
-          "acronymExpanded": "N/A",
-          "useCase": "Creating a new motion graphic"
-        },
-        {
-          "mode": "Edit",
-          "description": "Remix mode. Your prompt is treated as a description of what to change in a selected earlier generation. The button changes to Remix.",
-          "acronymExpanded": "N/A",
-          "useCase": "Changing colours, background or elements of an existing result"
-        }
-      ],
-      "modelExplanations": "There is no model picker in this studio. The loading screen states that the graphic is rendered with React/Remotion on a remote service. A remix only works for a generation whose animation code was saved by that service; older or unsupported results show a message and Edit mode is turned off.",
-      "howToSteps": [
-        "Open Vibe Motion: choose Vibe Motion in the studio list, or go to /studio/vibe-motion.",
-        "Make sure the Generate option is selected at the top of the bottom bar (it is the default).",
-        "Click the prompt box and describe the motion graphic, for example an animated sales dashboard with glowing bar charts and rising numbers.",
-        "Click the aspect ratio button (it shows 16:9 at first) and choose 16:9, 9:16 or 1:1 from the Aspect Ratio menu.",
-        "Click the duration button (it shows 6s at first) and choose a length from 5s up to 30s in the Duration menu.",
-        "Click Generate (or press Ctrl+Enter). The button changes to Generating... and a Generating motion graphics… screen shows a running timer.",
-        "When it finishes, the result appears as a card in the gallery. Hover over it to preview, or click it to watch it fullscreen.",
-        "To save the video, hover the card and click the download button (tooltip Download).",
-        "To change a result: hover its card and click the remix button (tooltip Remix this generation), or click Edit and pick it under Pick source…. Describe what to change in the prompt box and click Remix (it shows Remixing... while it works). The new version is added to the gallery with an Edit tag.",
-        "To leave Edit mode without remixing, click the x on the banner (tooltip Cancel Edit Mode) or click Generate in the toggle."
-      ],
-      "advancedFeatureExplanations": [
-        {
-          "feature": "Edit (remix)",
-          "explanation": "Turns an earlier generation into a new version using a text description of the change.",
-          "useCase": "Iterating on a result",
-          "restrictions": "Only generations with saved animation code can be remixed"
-        },
-        {
-          "feature": "Fullscreen preview",
-          "explanation": "Click a card to open the video in a large player; click the x or outside the video to close it.",
-          "useCase": "Checking details before downloading",
-          "restrictions": "none"
-        }
-      ],
-      "outputDetails": [
-        {
-          "outputType": "motion graphic video",
-          "description": "A video (downloaded as .mp4) shown as a card in the gallery with its prompt, aspect ratio and duration.",
-          "postGenerationActions": [
-            "Hover to preview",
-            "Download",
-            "Remix this generation",
-            "Post this to a social network (publish button)",
-            "Delete"
-          ]
-        }
-      ],
-      "exampleWorkflows": [
-        {
-          "title": "Animated sales dashboard",
-          "steps": [
-            "Type: Animated sales dashboard with glowing bar charts and rising numbers.",
-            "Keep 16:9 and choose 10s.",
-            "Click Generate.",
-            "Hover the card to preview, then Download."
-          ]
-        },
-        {
-          "title": "Vertical title card",
-          "steps": [
-            "Describe the title text and the movement you want.",
-            "Choose 9:16 in the Aspect Ratio menu and 6s in Duration.",
-            "Click Generate.",
-            "Click the card to check it fullscreen."
-          ]
-        },
-        {
-          "title": "Refine a result with a remix",
-          "steps": [
-            "Hover the finished card and click the remix button (Remix this generation).",
-            "Type: change background to dark navy, make bars gold.",
-            "Click Remix.",
-            "Compare the new card (Edit tag) with the original."
-          ]
-        }
-      ],
-      "tips": [
-        "Be concrete: name the elements, colours, background and movement you want in the prompt.",
-        "For a remix, describe only the change, for example the background colour or an added element.",
-        "Pick 9:16 for vertical video and 1:1 for square before you generate.",
-        "Use a short duration (5s or 6s) for a first test.",
-        "Download results you want to keep: the gallery is stored in this browser only."
-      ],
-      "commonProblems": [
-        {
-          "problem": "Generate is greyed out",
-          "whyItHappens": "The prompt box is empty (or, in Edit mode, no source generation is selected).",
-          "howToFix": "Type a description; in Edit mode pick a source under Pick source… (until you do, the banner says Select a source generation from the gallery) or use the remix button on a card."
-        },
-        {
-          "problem": "The Edit option is disabled",
-          "whyItHappens": "There is no earlier generation with an ID in your gallery yet.",
-          "howToFix": "Click Generate to create a motion graphic first, then use Edit."
-        },
-        {
-          "problem": "A message says the generation can not be remixed",
-          "whyItHappens": "The service did not keep the animation code for that generation.",
-          "howToFix": "Generate a new motion graphic and remix that one instead. The studio returns to Generate mode automatically."
-        },
-        {
-          "problem": "The remix button on a card is missing",
-          "whyItHappens": "The hover buttons show only on larger screens, and only generations with an ID can be remixed.",
-          "howToFix": "On a small screen use the actions menu on the card (Remix). Otherwise use Edit and Pick source…."
-        }
-      ],
-      "troubleshootingSteps": [
-        {
-          "issue": "Generation failed",
-          "steps": [
-            "Read the error message shown at the top right.",
-            "If generation is blocked, open the API keys settings and check your MuAPI key.",
-            "Click Generate again, or try a shorter duration or simpler prompt."
-          ]
-        },
-        {
-          "issue": "Remix does nothing useful or is unavailable",
-          "steps": [
-            "Check you have chosen a source under Pick source… (the banner shows Editing: followed by its prompt).",
-            "Type what to change in the prompt box.",
-            "If you see the message about animation code not being saved, generate a new graphic and remix that."
-          ]
-        },
-        {
-          "issue": "My earlier results are gone",
-          "steps": [
-            "The gallery is stored in this browser. Check you are in the same browser and signed in with the same key.",
-            "Download results you want to keep."
-          ]
-        }
-      ],
-      "limitationDetails": [
-        {
-          "limitation": "Fixed menus for aspect ratio and duration",
-          "impact": "Only 16:9, 9:16 and 1:1, and 5s to 30s in nine steps are offered.",
-          "workaround": "Pick the closest option."
-        },
-        {
-          "limitation": "Remix needs a generation with saved animation code",
-          "impact": "Some results cannot be remixed.",
-          "workaround": "Generate a new graphic and remix that."
-        },
-        {
-          "limitation": "Gallery is local to this browser and limited to 30 entries",
-          "impact": "Older entries drop off and nothing follows you to another browser.",
-          "workaround": "Download the videos you want to keep."
-        },
-        {
-          "limitation": "No image or audio inputs",
-          "impact": "This studio takes a text prompt only.",
-          "workaround": "Use other studios for image-to-video or audio work."
-        }
-      ],
-      "relatedStudioGuidance": [
-        {
-          "studio": "Video Studio",
-          "relationship": "Generated video",
-          "whenToMove": "When you need scenes, people or footage rather than graphics",
-          "why": "Video Studio generates video from text and images."
-        },
-        {
-          "studio": "Motion Control Studio",
-          "relationship": "Motion transfer",
-          "whenToMove": "When you want movement copied from a reference video onto your own character images",
-          "why": "Motion Control uses a reference video plus character images."
-        },
-        {
-          "studio": "Cinema Studio",
-          "relationship": "Camera-directed footage",
-          "whenToMove": "When you need cinematic shots",
-          "why": "Cinema Studio focuses on camera-directed footage."
-        }
-      ],
-      "academyGuidance": [
-        {
-          "resource": "SmartVideo GO Academy",
-          "whatYouLearn": "Writing clear prompts for animated graphics and choosing formats for different platforms."
-        }
-      ],
-      "faqs": [
-        {
-          "question": "Where do I open Vibe Motion?",
-          "answer": "Choose Vibe Motion in the studio list, or go to /studio/vibe-motion."
-        },
-        {
-          "question": "What aspect ratios can I use?",
-          "answer": "16:9, 9:16 and 1:1. The default is 16:9."
-        },
-        {
-          "question": "How long can the video be?",
-          "answer": "Choose 5s, 6s, 8s, 10s, 12s, 15s, 20s, 25s or 30s. The default is 6s."
-        },
-        {
-          "question": "How do I change a result I already made?",
-          "answer": "Hover its card and click the remix button (Remix this generation), or click Edit and choose it under Pick source…. Describe the change and click Remix."
-        },
-        {
-          "question": "Why is Edit greyed out?",
-          "answer": "Edit is available only after you have at least one earlier generation with an ID in your gallery. Generate one first."
-        },
-        {
-          "question": "What does the message about animation code mean?",
-          "answer": "That generation cannot be remixed because its animation code was not saved on the service. Generate a new graphic and remix that instead."
-        },
-        {
-          "question": "Is there a keyboard shortcut?",
-          "answer": "Yes, Ctrl+Enter (or Cmd+Enter on Mac) in the prompt box runs Generate or Remix."
-        },
-        {
-          "question": "How do I download a video?",
-          "answer": "Hover the card and click the download button (tooltip Download). It saves an .mp4. On small screens use the actions menu on the card."
-        },
-        {
-          "question": "Where are my results stored?",
-          "answer": "In this browser only, up to 30 entries. Download the videos you want to keep."
-        },
-        {
-          "question": "Can I upload an image or audio?",
-          "answer": "No. This studio takes a text prompt only."
-        }
-      ],
-      "targetCustomers": [
-        "social media managers",
-        "marketers",
-        "content creators",
-        "agencies",
-        "presenters"
-      ],
-      "contentTypes": [
-        "animated titles",
-        "data chart animations",
-        "logo reveal style graphics",
-        "kinetic typography",
-        "short explainer graphics"
-      ],
-      "businessValue": "Vibe Motion lets you get an animated graphic from a written description and iterate on it with remix, all in one screen.",
-      "competitivePositioning": "Vibe Motion is a prompt-only motion graphics tool with a remix loop. It has no timeline or manual keyframes; use a video editor for precise control.",
-      "gettingStarted": [
-        "Open Vibe Motion from the studio list (/studio/vibe-motion).",
-        "Type a description of the motion graphic you want in the prompt box.",
-        "Leave the defaults (16:9, 6s) for a first test, or change them with the two buttons next to the prompt.",
-        "Click Generate and wait for the Generating motion graphics… screen to finish.",
-        "Preview the card in the gallery, then Download it if you like it.",
-        "Use the remix button on the card (Remix this generation) to try a variation."
-      ],
-      "bestPractices": [
-        "Describe subject, motion and style in one clear sentence or two.",
-        "Generate a first version, then use Edit to refine instead of rewriting the whole prompt.",
-        "Match aspect ratio to the platform before generating.",
-        "Compare versions in the gallery and delete the ones you do not need."
-      ],
-      "useCases": [
-        {
-          "title": "Animated explainer graphic",
-          "description": "Create a short animated chart or title for a video.",
-          "steps": [
-            "Describe the graphic.",
-            "Pick the aspect ratio and duration.",
-            "Generate.",
-            "Download the video."
-          ],
-          "expectedOutput": "A short motion graphic video.",
-          "businessImpact": "A quick animated asset without opening an animation tool."
-        },
-        {
-          "title": "Variations for different looks",
-          "description": "Try colour or background variations of one graphic.",
-          "steps": [
-            "Generate a base version.",
-            "Use Remix with a change description.",
-            "Repeat for other variations."
-          ],
-          "expectedOutput": "Several versions in the gallery.",
-          "businessImpact": "Faster iteration on one design."
-        }
-      ],
-      "glossary": {
-        "Motion graphic": "An animated graphic such as a title, chart or logo reveal.",
-        "Remix": "Creating a changed version of an earlier generation from a text description of the change.",
-        "Edit mode": "The mode where Generate becomes Remix and works on a chosen source generation.",
-        "Source Generation": "The earlier result you choose to remix.",
-        "Aspect Ratio": "The shape of the video, for example 16:9 for wide."
       }
     },
     {
@@ -11067,8 +10628,7 @@
       "whenToUseAnother": [
         "Use Video Studio for AI-generated video clips",
         "Use Storyboard to plan scenes and frames",
-        "Use Design Agent for static designs",
-        "Use Vibe Motion for motion graphics"
+        "Use Design Agent for static designs"
       ],
       "bestFor": "Marketing teams and founders who want an editable promotional film made from their own site.",
       "targetCustomers": [
@@ -11087,7 +10647,6 @@
         "design-agent",
         "video",
         "storyboard",
-        "vibe-motion",
         "social-publishing"
       ],
       "relatedStudioGuidance": [
@@ -12282,7 +11841,6 @@
       ],
       "whenToUseAnother": [
         "Use Video Studio to create video from a text prompt or a single image",
-        "Use Vibe Motion for animated graphics from text",
         "Use Lip Sync studio to make a face speak audio"
       ],
       "bestFor": "Creators and marketers who want to reuse a recorded movement with their own character or product.",
@@ -12760,7 +12318,6 @@
       "relatedStudios": [
         "storyboard",
         "video",
-        "vibe-motion",
         "social-publishing"
       ],
       "sourceFiles": [
@@ -12786,8 +12343,7 @@
       ],
       "whenToUseAnother": [
         "Use Storyboard Studio to plan scenes more freely",
-        "Use Video Studio for single generated clips",
-        "Use Vibe Motion for animated graphics"
+        "Use Video Studio for single generated clips"
       ],
       "bestFor": "Creators building short-form animated explainers who want control at each stage.",
       "featureExplanations": [
@@ -13104,12 +12660,6 @@
           "relationship": "Single clips",
           "whenToMove": "When you only need one generated clip",
           "why": "Video Studio generates individual videos."
-        },
-        {
-          "studio": "Vibe Motion",
-          "relationship": "Animated graphics",
-          "whenToMove": "When you need an animated graphic or title",
-          "why": "Vibe Motion makes motion graphics from text."
         }
       ],
       "academyGuidance": [
@@ -13219,10 +12769,580 @@
         "Look": "The visual style preset: Plasticine clay, Translucent glass or Bright toy studio.",
         "Burned-in captions": "Captions drawn into the video itself (paid), as opposed to the free .srt file."
       }
+    },
+    {
+      "id": "muapi-studio",
+      "name": "Studio (Muapi)",
+      "route": "/studio/muapi-studio",
+      "description": "A muapi.ai/studio-style studio inside the app: Image, Video, Audio, Avatar, 3D, Tools, Text and More, able to generate with any model in the MuAPI catalog using your own MuAPI key.",
+      "shortDescription": "Generate with any MuAPI model from one studio, using your own MuAPI key.",
+      "fullDescription": "The Studio tab embeds a prebuilt muapi.ai/studio-style interface. You choose a category, pick a model (with cost estimates and its own options), write a prompt, and the generation runs through this app's /api/v1 proxy with your own MuAPI key. Results, history, balance and uploads are available inside the studio. The studio's media library and file deletion are switched off in this app.",
+      "keyFeatures": [
+        "Any model in the MuAPI catalog, grouped by category tabs (Image, Video, Audio, Avatar, 3D, Tools, Text, More)",
+        "Per-model options and cost estimates before you generate",
+        "History, balance and uploads inside the studio",
+        "Uses your own MuAPI key; the app asks for it if none is saved",
+        "One-click apps inside the Image and Video categories"
+      ],
+      "howToUse": "Open /studio/muapi-studio, connect your MuAPI key if asked, choose a category and a model, write a prompt, check the cost estimate and generate.",
+      "howToSteps": [
+        "Open the Studio tab (/studio/muapi-studio).",
+        "If it shows Connect your MuAPI key, click it and save your key.",
+        "Choose a category tab such as Image or Video.",
+        "Pick a model; read its options and cost estimate.",
+        "Write your prompt, add any reference files, and click Generate.",
+        "Find the result and earlier runs in the studio's history."
+      ],
+      "gettingStarted": [
+        "Save your MuAPI key first.",
+        "Start with the category that matches what you want to make.",
+        "Check the cost estimate before you generate."
+      ],
+      "tips": [
+        "Compare two models on the same prompt before a big batch.",
+        "Use the cost estimate to plan a batch."
+      ],
+      "bestPractices": [
+        "Keep your MuAPI balance topped up before long runs.",
+        "Use Image Studio or Video Studio when you want this app's own presets and editors."
+      ],
+      "inputs": [
+        "Prompt",
+        "Model",
+        "Reference files",
+        "Model options"
+      ],
+      "requiredInputs": [
+        "MuAPI key",
+        "Prompt"
+      ],
+      "optionalInputs": [
+        "Reference files",
+        "Model options"
+      ],
+      "outputs": [
+        "Generated images, videos, audio, avatars and 3D assets, kept in the studio's history"
+      ],
+      "limitations": [
+        "Needs your own MuAPI key and balance.",
+        "The studio's media library and deleting generated files are turned off in this app."
+      ],
+      "troubleshooting": [
+        "If it says Connect your MuAPI key, save a key and reopen the tab.",
+        "If a generation fails, check your MuAPI balance and the model's options."
+      ],
+      "faqs": [
+        {
+          "question": "Whose key does it use?",
+          "answer": "Your own MuAPI key. It is sent through this app's /api/v1 proxy, which applies the same access check as the other studios."
+        }
+      ],
+      "relatedStudios": [
+        "image",
+        "video"
+      ],
+      "sourceFiles": [
+        "src/apps/muapi-studio/MuapiStudioPanel.jsx",
+        "packages/muapi-studio/README.md",
+        "components/StandaloneShell.js"
+      ],
+      "verification": {
+        "status": "verified",
+        "evidence": "Read MuapiStudioPanel.jsx, packages/muapi-studio/README.md and the tab wiring in StandaloneShell.js on 2026-11-20. Model catalog size and the app list inside Image and Video were not counted here.",
+        "verifiedAt": "2026-11-20",
+        "verifiedBy": "Code review 2026-11-20"
+      },
+      "inputDetails": [
+        {
+          "name": "Prompt",
+          "description": "What you want the model to make.",
+          "required": true,
+          "whenToUse": "Every generation"
+        },
+        {
+          "name": "Model",
+          "description": "Any model from the MuAPI catalog, with its own options and cost estimate.",
+          "required": true,
+          "whenToUse": "Every generation"
+        }
+      ],
+      "generationModes": [],
+      "modeExplanations": [
+        {
+          "mode": "Category tabs",
+          "description": "Image, Video, Audio, Avatar, 3D, Tools, Text and More each list the models for that kind of output."
+        }
+      ],
+      "modelCapabilities": "",
+      "modelExplanations": "The studio lists the models in the MuAPI catalog; what each can do is shown with the model in the picker.",
+      "advancedFeatures": [
+        "Cost estimate before running",
+        "Per-model options"
+      ],
+      "advancedFeatureExplanations": [
+        {
+          "feature": "Per-model options",
+          "explanation": "Each model shows its own settings, such as size, duration or reference files.",
+          "whyToUse": "Get the result you want without trial and error."
+        }
+      ],
+      "featureExplanations": [
+        {
+          "feature": "Cost estimate",
+          "explanation": "Shows what a generation is expected to cost before you run it.",
+          "whyToUse": "Plan batches and avoid surprises."
+        }
+      ],
+      "outputDetails": [
+        {
+          "outputType": "Generated media",
+          "description": "The result of a run, kept in the studio's history.",
+          "postGenerationActions": "Open it from history, or download it."
+        }
+      ],
+      "limitationDetails": [
+        {
+          "limitation": "Your own MuAPI key and balance are required",
+          "impact": "Without a key the studio shows Connect your MuAPI key.",
+          "workaround": "Save a key; add balance in your MuAPI account."
+        }
+      ],
+      "troubleshootingSteps": [
+        {
+          "issue": "The studio asks for a key",
+          "steps": [
+            "Click Connect your MuAPI key.",
+            "Save a valid MuAPI key.",
+            "Reopen the tab."
+          ]
+        }
+      ],
+      "commonProblems": [
+        {
+          "problem": "A run fails straight away",
+          "whyItHappens": "The balance may be empty or an option is not valid for the model.",
+          "howToFix": "Check your MuAPI balance and the model's options, then try again."
+        }
+      ],
+      "exampleWorkflows": [
+        {
+          "title": "Compare two models",
+          "steps": [
+            "Open the Image category.",
+            "Run the same prompt on one model.",
+            "Switch to a second model and run it again.",
+            "Compare both results in history."
+          ]
+        }
+      ],
+      "useCases": [],
+      "whenToUse": [
+        "Trying a MuAPI model that the other studios do not list",
+        "Comparing models on the same prompt"
+      ],
+      "whenToUseAnother": [
+        "Use Image Studio or Video Studio for this app's own presets and editors"
+      ],
+      "bestFor": "People who already use MuAPI and want its full model catalog in one place.",
+      "targetCustomers": [],
+      "contentTypes": [],
+      "businessValue": "",
+      "competitivePositioning": "",
+      "relatedStudioGuidance": [
+        {
+          "studio": "Image Studio",
+          "relationship": "This app's own image workflows",
+          "whenToMove": "When you want presets and editing tools",
+          "why": "Image Studio is built around this app's workflows."
+        }
+      ],
+      "academyGuidance": [
+        {
+          "resource": "SmartVideo GO Academy (/academy)",
+          "whatYouLearn": "Lessons on choosing image and video models."
+        }
+      ],
+      "glossary": {
+        "MuAPI key": "Your personal key for muapi.ai, used to run generations."
+      }
+    },
+    {
+      "id": "smartwarmupai",
+      "name": "SmartWarmupAI",
+      "route": "/studio/smartwarmupai",
+      "description": "A cold-email and mailbox-warmup dashboard with a built-in Help site, embedded as a studio. It runs on recorded demo data until a real backend is connected.",
+      "shortDescription": "Cold-email and mailbox-warmup dashboard (demo data) with a Help site.",
+      "fullDescription": "SmartWarmupAI embeds a rebranded copy of the open-source Warmbly dashboard and its Help site in the studio, with a Dashboard / Help switch. Without a backend it answers every request from recorded demo data, so you can explore campaigns, mailboxes, warmup and the inbox without sending anything.",
+      "keyFeatures": [
+        "Dashboard for campaigns, mailboxes, warmup and the inbox",
+        "Built-in Help site, one click away",
+        "Runs on recorded demo data; nothing is sent",
+        "Help links inside the dashboard open the Help tab"
+      ],
+      "howToUse": "Open /studio/smartwarmupai, explore the Dashboard, and switch to Help for guides.",
+      "howToSteps": [
+        "Open the SmartWarmupAI tab (/studio/smartwarmupai).",
+        "Explore the Dashboard: campaigns, mailboxes, warmup and the inbox.",
+        "Click Help for the guides.",
+        "Click a help link inside the dashboard to open that page in Help."
+      ],
+      "gettingStarted": [
+        "Start in the Dashboard to see the demo data.",
+        "Open Help for the step-by-step guides."
+      ],
+      "tips": [
+        "Use Help to learn the terms before changing settings."
+      ],
+      "bestPractices": [
+        "Treat the demo data as a sample; no emails are sent."
+      ],
+      "inputs": [
+        "Clicks and settings in the dashboard"
+      ],
+      "requiredInputs": [],
+      "optionalInputs": [
+        "Dashboard settings"
+      ],
+      "outputs": [
+        "Demo dashboards and Help articles; no emails are sent"
+      ],
+      "limitations": [
+        "Runs on recorded demo data until a real backend is configured.",
+        "The dashboard and Help are built at deploy time; if they are not built the tab says so."
+      ],
+      "troubleshooting": [
+        "If the tab says the dashboard has not been built, run pnpm run build:smartwarmupai and reload."
+      ],
+      "faqs": [
+        {
+          "question": "Does it send real email?",
+          "answer": "No. It runs on recorded demo data until a real backend is connected."
+        }
+      ],
+      "relatedStudios": [
+        "video-pages",
+        "marketing"
+      ],
+      "sourceFiles": [
+        "components/SmartWarmupAIStudio.jsx",
+        "apps/warmbly-web/UPSTREAM.md",
+        "apps/smartwarmupai-brand/README.md"
+      ],
+      "verification": {
+        "status": "verified",
+        "evidence": "Read SmartWarmupAIStudio.jsx and apps/warmbly-web/UPSTREAM.md on 2026-11-20. The dashboard's own screens were not exercised in a browser here.",
+        "verifiedAt": "2026-11-20",
+        "verifiedBy": "Code review 2026-11-20"
+      },
+      "inputDetails": [
+        {
+          "name": "Dashboard settings",
+          "description": "Settings in the embedded dashboard.",
+          "required": false,
+          "whenToUse": "When exploring or configuring"
+        }
+      ],
+      "generationModes": [],
+      "modeExplanations": [
+        {
+          "mode": "Dashboard",
+          "description": "The rebranded Warmbly dashboard on demo data."
+        },
+        {
+          "mode": "Help",
+          "description": "The Help site with step-by-step guides."
+        }
+      ],
+      "modelCapabilities": "",
+      "modelExplanations": "SmartWarmupAI does not use an AI model in this studio.",
+      "advancedFeatures": [
+        "Dashboard / Help switch"
+      ],
+      "advancedFeatureExplanations": [
+        {
+          "feature": "Dashboard / Help switch",
+          "explanation": "Moves between the dashboard and the Help site without leaving the studio.",
+          "whyToUse": "Look something up and go straight back."
+        }
+      ],
+      "featureExplanations": [
+        {
+          "feature": "Demo data",
+          "explanation": "Every request is answered from recorded data, so nothing is sent.",
+          "whyToUse": "Explore safely."
+        }
+      ],
+      "outputDetails": [
+        {
+          "outputType": "Demo screens",
+          "description": "Dashboards and Help pages on recorded data.",
+          "postGenerationActions": "None; nothing is created."
+        }
+      ],
+      "limitationDetails": [
+        {
+          "limitation": "Demo data only",
+          "impact": "Nothing you do is sent or saved to a real account.",
+          "workaround": "Connect a real backend (see UPSTREAM.md)."
+        }
+      ],
+      "troubleshootingSteps": [
+        {
+          "issue": "The tab says the dashboard has not been built",
+          "steps": [
+            "Run pnpm run build:smartwarmupai.",
+            "Reload the page."
+          ]
+        }
+      ],
+      "commonProblems": [
+        {
+          "problem": "The dashboard does not load",
+          "whyItHappens": "The site was not built at deploy time.",
+          "howToFix": "Run pnpm run build:smartwarmupai and redeploy."
+        }
+      ],
+      "exampleWorkflows": [
+        {
+          "title": "Explore the demo",
+          "steps": [
+            "Open SmartWarmupAI.",
+            "Look through campaigns and mailboxes.",
+            "Switch to Help to read a guide."
+          ]
+        }
+      ],
+      "useCases": [],
+      "whenToUse": [
+        "Exploring a cold-email and warmup dashboard safely on demo data"
+      ],
+      "whenToUseAnother": [
+        "Use Marketing Studio for video ads"
+      ],
+      "bestFor": "Anyone evaluating a cold-email and mailbox-warmup workflow without sending real email.",
+      "targetCustomers": [],
+      "contentTypes": [],
+      "businessValue": "",
+      "competitivePositioning": "",
+      "relatedStudioGuidance": [
+        {
+          "studio": "Marketing Studio",
+          "relationship": "Makes campaign videos",
+          "whenToMove": "When you need video for outreach",
+          "why": "SmartWarmupAI does not create video."
+        }
+      ],
+      "academyGuidance": [
+        {
+          "resource": "SmartVideo GO Academy (/academy)",
+          "whatYouLearn": "Lessons on finding and winning clients."
+        }
+      ],
+      "glossary": {
+        "Warmup": "Gradually sending and receiving mail so a mailbox builds a good sending reputation."
+      }
+    },
+    {
+      "id": "agentsdr",
+      "name": "SmartAgentSDR",
+      "route": "/studio/agentsdr",
+      "description": "An AI sales development platform embedded as a studio: a lead database, enrichment tables, email and LinkedIn outreach sequences, and an AI CRM that drafts replies for a person to approve. It opens from inside SmartVideo with your SmartVideo account and is sold as its own product.",
+      "shortDescription": "AI sales development: leads, enrichment, email and LinkedIn outreach, and an AI CRM.",
+      "fullDescription": "SmartAgentSDR is built on the open-source AgentSDR platform (MIT) and framed inside the studio. There is no separate sign-in: when you open the tab, SmartVideo checks that you bought SmartAgentSDR and signs you in to your own private workspace. Inside it you manage leads, enrich them, run email and LinkedIn sequences from your own accounts, and review the replies its AI drafts before anything is sent. Until the service address is configured the tab says SmartAgentSDR is not set up yet.",
+      "keyFeatures": [
+        "Lead database and enrichment tables",
+        "Email and LinkedIn outreach sequences",
+        "AI CRM that classifies replies and drafts answers",
+        "A person approves each AI draft before it is sent",
+        "Runs on its own address with its own sign-in"
+      ],
+      "howToUse": "Open the SmartAgentSDR tab (/studio/agentsdr). You are signed in automatically if your account includes SmartAgentSDR.",
+      "howToSteps": [
+        "Open the SmartAgentSDR tab (/studio/agentsdr). You are signed in automatically with your SmartVideo account.",
+        "Connect your email and LinkedIn accounts and any enrichment keys in SmartAgentSDR's Settings.",
+        "Add or import leads, then build an outreach sequence.",
+        "Review the replies SmartAgentSDR's AI drafts and approve each one before it is sent."
+      ],
+      "gettingStarted": [
+        "Make sure SmartAgentSDR is part of your account; the tab offers it if it is not.",
+        "Connect a mailbox in Settings before creating a sequence."
+      ],
+      "tips": [
+        "Start with a small list to check your sequence before scaling up."
+      ],
+      "bestPractices": [
+        "Keep the AI-drafted replies under human review.",
+        "Back up the service's integration encryption key; it protects the keys you save."
+      ],
+      "inputs": [
+        "Leads (typed or imported)",
+        "Connected email and LinkedIn accounts",
+        "Sequence steps and message text"
+      ],
+      "requiredInputs": [
+        "A SmartAgentSDR purchase on your SmartVideo account"
+      ],
+      "optionalInputs": [
+        "Enrichment provider keys",
+        "Imported lead lists"
+      ],
+      "outputs": [
+        "Outreach sequences, a lead and conversation database, and AI-drafted replies awaiting approval"
+      ],
+      "limitations": [
+        "Sold separately from the other SmartVideo products.",
+        "Needs the SmartAgentSDR service deployed and its address configured; otherwise the tab says it is not set up yet.",
+        "Each account has one private workspace; team invitations are not offered.",
+        "Runs as a single instance because its scheduled jobs run inside the app."
+      ],
+      "troubleshooting": [
+        "If the tab says SmartAgentSDR is not in your plan, add it to your account and press Try again.",
+        "If the tab says SmartAgentSDR is not set up yet, the service address (SMARTAGENTSDR_URL) or its sign-in secret has not been configured on this deployment.",
+        "If the frame is blank, check that the service address uses https on the SmartVideo domain."
+      ],
+      "faqs": [
+        {
+          "question": "Do I sign in separately?",
+          "answer": "No. SmartAgentSDR opens with your SmartVideo account, in your own private workspace, as long as your account includes it."
+        },
+        {
+          "question": "Does it send real email and LinkedIn messages?",
+          "answer": "Yes, from the accounts you connect. SmartAgentSDR drafts replies, and a person approves them before they are sent."
+        }
+      ],
+      "relatedStudios": [
+        "video-pages",
+        "marketing"
+      ],
+      "sourceFiles": [
+        "src/apps/agentsdr/AgentSDR.jsx",
+        "app/api/smartagentsdr/session/route.ts",
+        "apps/agentsdr/host/README.md",
+        "docs/AGENTSDR_DEPLOYMENT.md"
+      ],
+      "verification": {
+        "status": "verified",
+        "evidence": "Read src/apps/agentsdr/AgentSDR.jsx, app/api/smartagentsdr/session/route.ts and apps/agentsdr/host/README.md on 2026-12-02. Tested with the session route and tab unit tests and a local production run of the pod; not exercised against a deployed service or a real Stripe purchase.",
+        "verifiedAt": "2026-12-02",
+        "verifiedBy": "Code review 2026-12-02"
+      },
+      "inputDetails": [
+        {
+          "name": "Leads",
+          "description": "People or companies to contact, typed in or imported.",
+          "required": true,
+          "whenToUse": "Before building a sequence"
+        }
+      ],
+      "generationModes": [],
+      "modeExplanations": [
+        {
+          "mode": "SmartAgentSDR",
+          "description": "The framed SmartAgentSDR app, signed in with your SmartVideo account."
+        }
+      ],
+      "modelCapabilities": "",
+      "modelExplanations": "SmartAgentSDR uses AI to classify replies and draft answers; the models are configured inside SmartAgentSDR, not in this studio.",
+      "advancedFeatures": [
+        "Enrichment tables"
+      ],
+      "advancedFeatureExplanations": [
+        {
+          "feature": "Enrichment tables",
+          "explanation": "Fill in missing details on leads from the enrichment providers you connect.",
+          "whyToUse": "Personalize outreach with accurate details."
+        }
+      ],
+      "featureExplanations": [
+        {
+          "feature": "Human approval",
+          "explanation": "AI-drafted replies wait for a person to approve them.",
+          "whyToUse": "Keep control of what is sent."
+        }
+      ],
+      "outputDetails": [
+        {
+          "outputType": "Outreach and drafts",
+          "description": "Sequences, conversations and AI-drafted replies.",
+          "postGenerationActions": "Approve, edit or discard each draft."
+        }
+      ],
+      "limitationDetails": [
+        {
+          "limitation": "Sold separately",
+          "impact": "Without the purchase the tab shows an offer instead of the app.",
+          "workaround": "Add SmartAgentSDR to your account."
+        }
+      ],
+      "troubleshootingSteps": [
+        {
+          "issue": "The tab says SmartAgentSDR is not in your plan",
+          "steps": [
+            "Add SmartAgentSDR to your account.",
+            "Press Try again."
+          ]
+        },
+        {
+          "issue": "The tab says SmartAgentSDR is not set up yet",
+          "steps": [
+            "Set SMARTAGENTSDR_URL and SMARTAGENTSDR_SSO_SECRET on the deployment.",
+            "Redeploy."
+          ]
+        }
+      ],
+      "commonProblems": [
+        {
+          "problem": "The frame stays blank",
+          "whyItHappens": "The service address is not https on the SmartVideo domain, or the service is down.",
+          "howToFix": "Use an https address on the SmartVideo domain and check the service is running."
+        }
+      ],
+      "exampleWorkflows": [
+        {
+          "title": "Run a first outreach sequence",
+          "steps": [
+            "Open SmartAgentSDR and sign in.",
+            "Connect a mailbox.",
+            "Import a few leads.",
+            "Create a sequence and start it.",
+            "Approve the AI-drafted replies as they arrive."
+          ]
+        }
+      ],
+      "useCases": [],
+      "whenToUse": [
+        "Running outbound sales outreach with AI-drafted replies under human review"
+      ],
+      "whenToUseAnother": [
+        "Use Video Outreach to send personalized video, and Marketing Studio for video ads"
+      ],
+      "bestFor": "Teams that want an open-source, self-hosted AI SDR with a human approving each reply.",
+      "targetCustomers": [],
+      "contentTypes": [],
+      "businessValue": "",
+      "competitivePositioning": "",
+      "relatedStudioGuidance": [
+        {
+          "studio": "Video Outreach",
+          "relationship": "Sends personalized video outreach",
+          "whenToMove": "When your outreach should include a video",
+          "why": "SmartAgentSDR does not create video."
+        }
+      ],
+      "academyGuidance": [
+        {
+          "resource": "SmartVideo GO Academy (/academy)",
+          "whatYouLearn": "Lessons on finding and winning clients."
+        }
+      ],
+      "glossary": {
+        "SDR": "Sales development representative: the person or AI that finds and contacts new prospects.",
+        "Enrichment": "Adding missing details, such as a work email or job title, to a lead record."
+      }
     }
   ],
   "meta": {
-    "totalStudios": 27,
+    "totalStudios": 30,
     "generatedAt": "2026-11-11T00:00:00Z",
     "application": "SmartVideo GO",
     "note": "Every entry re-verified against current component code on 2026-11-11 (see docs/studio-guides-refresh.md). UI labels quoted in guides are checked by tests/studio-guide-labels.vitest.test.ts against src/data/studioGuideLabels.json."

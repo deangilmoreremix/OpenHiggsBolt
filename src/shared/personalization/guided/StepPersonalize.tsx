@@ -1,6 +1,7 @@
 'use client'
 
 import { AssetUsagePanel } from './AssetUsagePanel'
+import { CopySuggestionsPanel } from './CopySuggestionsPanel'
 import { useEffect, useRef, useState } from 'react'
 import { LayoutTemplate, Palette } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -11,6 +12,10 @@ import { designPrimarySlotUpdates } from '../preview/designSlots'
 import { C, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, softPanelStyle } from './tokens'
 import { ColorField } from './editor/ColorField'
 import { LayoutThumbnails } from './LayoutThumbnails'
+import { CaptionsPanel } from './CaptionsPanel'
+import { PersonalizationOptions } from './PersonalizationOptions'
+import { buildPreviewInput } from './buildPreviewInput'
+import { researchedPalette } from '../researchHelpers'
 import type { ClientProfile } from '../types'
 import type { PreviewLayerKind, PreviewLayoutId } from '../preview/types'
 
@@ -67,6 +72,8 @@ export function StepPersonalize({
 }: StepPersonalizeProps = {}): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
+    source,
+    previewVideo,
     clientForm = {},
     selectedBusiness = null,
     updateClientForm,
@@ -84,6 +91,10 @@ export function StepPersonalize({
   // below stops overriding their choice for the rest of this visit. Falls back
   // to local state when the component is used outside the wizard.
   const [localChosenByUser, setLocalChosenByUser] = useState(false)
+  // The website's own colours, offered as one-click swatches. Which colour a
+  // swatch sets is the visitor's pick (primary by default).
+  const sitePalette = researchedPalette(ctx.businessResearch?.result?.brandColors)
+  const [swatchTarget, setSwatchTarget] = useState<'primary' | 'accent' | 'text'>('primary')
   const layoutChosenByUser = chosenByWizard || localChosenByUser
 
   const layers = previewSettings.layers
@@ -264,6 +275,7 @@ export function StepPersonalize({
             <p style={hintStyle}>Shown on the branded end card.</p>
           </div>
         </div>
+        <CopySuggestionsPanel client={clientForm} onPick={(field, value, layer) => setField(field, value, layer)} />
       </div>
 
       {/* ── Brand colors ────────────────────────────────────────────────── */}
@@ -274,6 +286,61 @@ export function StepPersonalize({
             Brand colors
           </h3>
         </div>
+        {sitePalette.length > 0 && (
+          <div data-testid="pz-site-palette" style={{ ...softPanelStyle, marginBottom: 12, padding: '8px 10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <span style={{ fontSize: 11, fontWeight: 700, color: C.text }}>From the website</span>
+              <div role="group" aria-label="Website colors" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {sitePalette.map((hex) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    data-testid={`pz-site-swatch-${hex.slice(1)}`}
+                    aria-label={`Use ${hex} as the ${swatchTarget} color`}
+                    title={`Use ${hex} as the ${swatchTarget} color`}
+                    aria-pressed={previewSettings.brandColors[swatchTarget].toLowerCase() === hex}
+                    onClick={() => updatePreviewBrandColors({ [swatchTarget]: hex })}
+                    style={{
+                      width: 24,
+                      height: 24,
+                      borderRadius: 6,
+                      background: hex,
+                      cursor: 'pointer',
+                      border: previewSettings.brandColors[swatchTarget].toLowerCase() === hex
+                        ? `2px solid ${C.text}`
+                        : `1px solid ${C.borderStrong}`,
+                    }}
+                  />
+                ))}
+              </div>
+              <div role="group" aria-label="Apply a website color to" style={{ display: 'flex', gap: 4, marginLeft: 'auto' }}>
+                {(['primary', 'accent', 'text'] as const).map((target) => (
+                  <button
+                    key={target}
+                    type="button"
+                    data-testid={`pz-site-swatch-target-${target}`}
+                    aria-pressed={swatchTarget === target}
+                    onClick={() => setSwatchTarget(target)}
+                    style={{
+                      ...softPanelStyle,
+                      cursor: 'pointer',
+                      padding: '2px 8px',
+                      fontSize: 10,
+                      textTransform: 'capitalize',
+                      color: swatchTarget === target ? C.text : C.muted2,
+                      fontWeight: swatchTarget === target ? 800 : 500,
+                    }}
+                  >
+                    {target}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p style={{ ...hintStyle, marginTop: 6 }}>
+              Pick where a color goes, then click a swatch. You can still fine-tune every color below.
+            </p>
+          </div>
+        )}
         <div className="grid grid-cols-2 md:grid-cols-4" style={{ gap: 12 }}>
           {(
             [
@@ -335,6 +402,20 @@ export function StepPersonalize({
             setPreviewLayout(layoutId)
           }}
         />
+      </div>
+
+      {/* ── Captions (optional): the free on-device Caption Studio, the same one as in the Step 4 editor ── */}
+      <PersonalizationOptions mode="choose" />
+
+      <div style={softPanelStyle} data-testid="step3-captions">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Captions (optional)</span>
+          <span style={{ marginLeft: 'auto', color: C.green, fontSize: 10 }}>Free · no credits</span>
+        </div>
+        <p style={{ ...hintStyle, marginTop: 6, marginBottom: 0 }}>
+          Add animated captions to your video now. They are made on this device from the video&apos;s speech, or from your own subtitles, and you can keep editing them in the next step.
+        </p>
+        <CaptionsPanel inputProps={buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets })} />
       </div>
 
       {/* ── What will be placed ─────────────────────────────────────────── */}

@@ -162,8 +162,12 @@ export function mountStudioTooltips() {
     if (!target) return;
     const { el, title } = target;
     if (title != null && !el.getAttribute('title')) el.setAttribute('title', title);
-    el.removeAttribute('aria-describedby');
-    describedEl(el).removeAttribute('aria-describedby');
+    if (target.described) {
+      // Give back exactly what the control had: drop only our id, keep any existing description.
+      const { node, before } = target.described;
+      if (before) node.setAttribute('aria-describedby', before);
+      else node.removeAttribute('aria-describedby');
+    }
     delete el.dataset.helpTitle;
     target = null;
   };
@@ -185,7 +189,10 @@ export function mountStudioTooltips() {
       const pos = place(el.getBoundingClientRect(), r.width, r.height);
       card.style.left = `${pos.left}px`;
       card.style.top = `${pos.top}px`;
-      describedEl(el).setAttribute('aria-describedby', CARD_ID);
+      const node = describedEl(el);
+      const before = node.getAttribute('aria-describedby');
+      target.described = { node, before };
+      node.setAttribute('aria-describedby', before ? `${before} ${CARD_ID}` : CARD_ID);
       if (entry.what) {
         timers.expand = setTimeout(() => {
           if (!card || target?.el !== el) return;

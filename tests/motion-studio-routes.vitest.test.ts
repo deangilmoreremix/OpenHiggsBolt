@@ -236,6 +236,26 @@ describe('POST /api/motion-studio/director', () => {
     expect(sent.instructions).toContain(shot.id)
   })
 
+  it('a picked card is used whatever its look family (Fracture, dark-only, on a light site came back with no scenes)', async () => {
+    vi.doMock('@/src/lib/openaiKeyServer', () => ({ getOpenAiKeyForUser: async () => 'sk-user' }))
+    const fetchMock = mockOpenAi({
+      title: 'Acme',
+      summary: '',
+      palette: { background: '#ffffff', text: '#000000', accent: '#ff0000' },
+      scenes: [
+        { kind: 'title', recipeId: '', durationSec: 3, headline: 'Acme', caption: '', transition: 'cut' },
+        { kind: 'shot', recipeId: shot.id, durationSec: 5, headline: 'Fast', caption: '', transition: 'cut' },
+      ],
+    })
+    const { POST } = await import('@/app/api/motion-studio/director/route')
+    const res = await POST(post('/api/motion-studio/director', { mode: 'plan', prompt: 'Launch film', durationSec: 10, requiredRecipes: [shot.id], siteGround: 'light' }))
+    expect(res.status).toBe(200)
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    const sent = JSON.parse(String(init.body))
+    expect(sent.instructions).toMatch(/requiredRecipes: a card the person picked is always used, whatever its look family/)
+    expect(sent.instructions).toMatch(/Never return an empty plan/)
+  })
+
   it('asks for a key when the user has none', async () => {
     vi.doMock('@/src/lib/openaiKeyServer', () => ({ getOpenAiKeyForUser: async () => null }))
     const { POST } = await import('@/app/api/motion-studio/director/route')
@@ -325,6 +345,16 @@ describe('POST /api/motion-studio/director', () => {
     const res = await POST(post('/api/motion-studio/director', { mode: 'plan', prompt: 'x' }))
     expect(res.status).toBe(401)
     expect((await res.json()).code).toBe('OPENAI_KEY_REJECTED')
+  })
+
+  it('does not call a 403 a bad key: tries the fallback models, then reports access denied', async () => {
+    vi.doMock('@/src/lib/openaiKeyServer', () => ({ getOpenAiKeyForUser: async () => 'sk-ok' }))
+    const fetchMock = mockOpenAi({ error: { message: 'no access to model' } }, 403)
+    const { POST } = await import('@/app/api/motion-studio/director/route')
+    const res = await POST(post('/api/motion-studio/director', { mode: 'plan', prompt: 'x' }))
+    expect(res.status).toBe(403)
+    expect((await res.json()).code).toBe('OPENAI_ACCESS_DENIED')
+    expect(fetchMock).toHaveBeenCalledTimes(3) // gpt-6-astra, gpt-4o, gpt-4o-mini
   })
 
   it('requires a signed-in user before calling OpenAI', async () => {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 // @ts-expect-error plain JS module
-import { isE2eAuthBypassAllowed, E2E_BYPASS_ROUTES } from '../lib/e2eAuthBypass.js'
+import { isE2eAuthBypassAllowed, E2E_BYPASS_ROUTES, isDemoStudioPage } from '../lib/e2eAuthBypass.js'
 
 const headers = (o: Record<string, string> = {}) => ({
   get: (n: string) => o[n.toLowerCase()] ?? null,
@@ -52,6 +52,14 @@ describe('E2E auth bypass', () => {
     ).toBe(true)
     expect(isE2eAuthBypassAllowed({ ...ok(), headers: headers({ host: 'localhost:3111', 'x-forwarded-for': '::1' }) })).toBe(true)
   })
+  it.each(['/studio/motion-director', '/studio/motion-director/new', '/studio/motion-director/workbench'])('allows the Motion Director page %s (all other conditions holding)', (pathname: string) => {
+    expect(isE2eAuthBypassAllowed({ ...ok(), pathname })).toBe(true)
+  })
+
+  it.each(['/studio/motion-director/other', '/studio/motion-director/new/extra', '/studio/motion-director/'])('does not widen to %s', (pathname: string) => {
+    expect(isE2eAuthBypassAllowed({ ...ok(), pathname })).toBe(false)
+  })
+
   it.each(['/', '/studio', '/api/personalization/discover-assets', '/api/v1/x', '/personalization-demo/extra', '/api/dev-login'])(
     'is off for non-allow-listed path %s',
     (pathname) => {
@@ -60,6 +68,32 @@ describe('E2E auth bypass', () => {
   )
   it('allow-lists page routes only (never an API route)', () => {
     expect(E2E_BYPASS_ROUTES.every((r: string) => !r.startsWith('/api'))).toBe(true)
+  })
+  describe('demo studio flag', () => {
+    const demo = (o: Record<string, unknown> = {}) => ({ ...ok(), pathname: '/studio/image', demoStudioFlag: 'true', ...o })
+    it('allows /studio pages only when the second flag is "true"', () => {
+      expect(isE2eAuthBypassAllowed(demo())).toBe(true)
+      expect(isE2eAuthBypassAllowed(demo({ pathname: '/studio' }))).toBe(true)
+      expect(isE2eAuthBypassAllowed(demo({ demoStudioFlag: undefined }))).toBe(false)
+      expect(isE2eAuthBypassAllowed(demo({ demoStudioFlag: 'TRUE' }))).toBe(false)
+    })
+    it.each(['/api/studio/image', '/studios', '/account', '/api/auth/muapi-key', '/api/brands', '/api/campaigns', '/brandx', '/brand', '/campaigns', '/photo-studios'])('stays off for %s', (pathname) => {
+      expect(isE2eAuthBypassAllowed(demo({ pathname }))).toBe(false)
+    })
+    it('still requires development, base flag, cookie and local host', () => {
+      expect(isE2eAuthBypassAllowed(demo({ nodeEnv: 'production' }))).toBe(false)
+      expect(isE2eAuthBypassAllowed(demo({ flag: undefined }))).toBe(false)
+      expect(isE2eAuthBypassAllowed(demo({ cookieValue: '0' }))).toBe(false)
+      expect(isE2eAuthBypassAllowed(demo({ hostname: 'go.smartvid.app', headers: headers({ host: 'go.smartvid.app' }) }))).toBe(false)
+    })
+    it.each(['/', '/brand-studio', '/brand/abc', '/campaign/abc', '/photo-studio', '/asset/abc/edit'])('allows Brand Studio page %s only with the flag', (pathname) => {
+      expect(isE2eAuthBypassAllowed(demo({ pathname }))).toBe(true)
+      expect(isE2eAuthBypassAllowed(demo({ pathname, demoStudioFlag: undefined }))).toBe(false)
+    })
+    it('isDemoStudioPage matches only /studio and /studio/*', () => {
+      expect(isDemoStudioPage('/studio/lipsync')).toBe(true)
+      expect(isDemoStudioPage('/studios')).toBe(false)
+    })
   })
   it('is off for missing input', () => {
     expect(isE2eAuthBypassAllowed(undefined as never)).toBe(false)

@@ -31,9 +31,10 @@ import {
 } from '@/apps/design-agent/ui';
 import { RecipePreview } from '../components/RecipePreview';
 import { drawsSampleScreen, isProductTextureShot } from '../lib/productShots';
+import { personalizableLabel } from '../lib/recipeContract';
 import { isSlowToExport } from '../lib/exportCost';
 import { FilmDirectorChat } from '../components/FilmDirectorChat';
-import { useFilmDirector } from '../components/useFilmDirector';
+import { picksCanBeSent, useFilmDirector } from '../components/useFilmDirector';
 import { MAX_PICKED_SHOTS } from '../lib/filmChat';
 import {
   searchMotionTemplates,
@@ -175,7 +176,7 @@ export default function MotionStudioEntry() {
   const t = useT();
   const navigate = useNavigate();
   const location = useLocation();
-  const { requireEntitlement } = useSmartVideoAccess();
+  const { requireEntitlement, accessState } = useSmartVideoAccess();
   // The Personalization context exposes clients + an asset library (not a singular "person").
   // We use the dedicated adapter to derive a typed PersonalizationPerson payload
   // for the entry — this keeps the mapping logic in one place and keeps this
@@ -202,9 +203,7 @@ export default function MotionStudioEntry() {
   const fileRef = useRef<HTMLInputElement>(null);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const placeholder = useTypingPlaceholder(PLACEHOLDERS, Boolean(description));
-  // The removed Motion Studio's flag counts too: its saved project opens here (see store.ts).
-  const hasSeenEntry = typeof window !== 'undefined' &&
-    !!(window.localStorage.getItem('motion-director:entry-seen-v1') || window.localStorage.getItem('motion-studio:entry-seen-v1'));
+  const hasSeenEntry = typeof window !== 'undefined' && !!window.localStorage.getItem('motion-director:entry-seen-v1');
   const hasCurrentProject = hasSeenEntry && project.tracks.some((track) => track.clips.length > 0);
 
   const searchResults = useMemo(() => {
@@ -234,6 +233,8 @@ export default function MotionStudioEntry() {
   }, [activeClient]);
 
   const director = useFilmDirector({
+    // A stored run is offered only to the account that made it (once the account is known).
+    ownerId: accessState?.clerkUserId || undefined,
     settings: () => ({
       aspectRatio,
       durationSec: DEFAULT_DURATION_SEC,
@@ -244,7 +245,7 @@ export default function MotionStudioEntry() {
       pickedRecipes: selectedRecipes.map((id) => TEMPLATE_BY_ID[id]).filter(Boolean),
     }),
   });
-  const conversing = director.messages.length > 0;
+  const conversing = director.messages.length > 0 || Boolean(director.resumeOffer);
   /** Keep the newest message / storyboard / film in view. */
   const chatRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -316,7 +317,7 @@ export default function MotionStudioEntry() {
   };
 
   const selectedTemplates = selectedRecipes.map((id) => TEMPLATE_BY_ID[id]).filter(Boolean);
-  const canCreate = Boolean(description.trim()) || (['idle', 'plan', 'film'].includes(director.stage) && selectedRecipes.length > 0);
+  const canCreate = Boolean(description.trim()) || (picksCanBeSent(director.stage) && selectedRecipes.length > 0);
 
   /** 本地素材 → object URL（不上传）；生成工程时再接进新工程 */
   const handleFiles = (files: FileList | null) => {
@@ -349,7 +350,7 @@ export default function MotionStudioEntry() {
       key={tpl.id}
       label={motionTemplateTitle(tpl)}
       meta={tpl.nameEn}
-      description={[description, isProductTextureShot(tpl.componentName) ? 'Shows your site\'s pages' : drawsSampleScreen(tpl) ? 'Draws a sample screen; your site appears beside it' : '', isSlowToExport(tpl.componentName) ? 'Slow to export' : ''].filter(Boolean).join(' · ')}
+      description={[description, personalizableLabel(tpl.componentName), isProductTextureShot(tpl.componentName) ? 'Shows your site\'s pages' : drawsSampleScreen(tpl) ? 'Draws a sample screen; your site appears beside it' : '', isSlowToExport(tpl.componentName) ? 'Slow to export' : ''].filter(Boolean).join(' · ')}
       selected={selectedRecipes.includes(tpl.id)}
       onSelect={() => pickRecipe(tpl.id)}
       media={<RecipePreview recipe={tpl} playing={playingRecipe === tpl.id} />}

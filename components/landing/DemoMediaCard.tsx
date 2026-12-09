@@ -5,10 +5,13 @@ import Link from 'next/link'
 import LazyVideo from './LazyVideo';
 import Reveal from './Reveal';
 import { useDemoPrompt } from './DemoPromptModal';
-import { useDemoPersonalize } from '@/shared/personalization';
+// Direct paths, not the barrel: the barrel also re-exports the modal itself.
+import { useDemoPersonalize } from '@/shared/personalization/DemoPersonalizeProvider';
+import { loadPersonalizationModal } from '@/shared/personalization/lazyModal';
 import type { VideoDemo } from '@/data/types';
 import { DemoTemplateActions } from '@/shared/demo-actions';
 import { VideoCreateTargetPicker } from './VideoCreateTargetPicker';
+import { isLogoClip } from '@/data/landingBranding';
 
 type DemoMediaCardProps = {
   demo: VideoDemo;
@@ -17,6 +20,8 @@ type DemoMediaCardProps = {
   objectFit?: 'cover' | 'contain';
   /** Stagger the reveal animation. */
   index?: number;
+  /** Flag a logo-bearing clip and offer "Personalize this clip" (UGC and Made-with sections only). */
+  showLogoRemoval?: boolean;
 };
 
 export default function DemoMediaCard({
@@ -25,7 +30,9 @@ export default function DemoMediaCard({
   aspectClassName = 'aspect-video',
   objectFit = 'cover',
   index = 0,
+  showLogoRemoval = false,
 }: DemoMediaCardProps) {
+  const hasLogo = showLogoRemoval && isLogoClip(demo);
   const router = useRouter();
   const { openPrompt } = useDemoPrompt();
   const { openPersonalize } = useDemoPersonalize();
@@ -71,6 +78,11 @@ export default function DemoMediaCard({
         <span className="glass-panel absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/90">
           {badge ?? demo.category}
         </span>
+        {hasLogo && (
+          <span className="absolute right-3 top-3 rounded-full bg-amber-400/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-black">
+            Has logo
+          </span>
+        )}
       </div>
 
       {/* Body */}
@@ -88,7 +100,27 @@ export default function DemoMediaCard({
         </h3>
         <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-white/55">{demo.useCase}</p>
 
-        <div className="mt-auto pt-5" onClick={(event) => event.stopPropagation()}>
+        <div
+          className="mt-auto pt-5"
+          onClick={(event) => event.stopPropagation()}
+          // Start loading the Personalization Modal when a visitor reaches for
+          // these buttons, so "Personalize This Demo" usually opens instantly.
+          onPointerEnter={() => void loadPersonalizationModal().catch(() => {})}
+          onFocusCapture={() => void loadPersonalizationModal().catch(() => {})}
+        >
+          {hasLogo && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                event.preventDefault();
+                openPersonalize({ source: demo, trigger: event.currentTarget });
+              }}
+              className="mb-3 w-full rounded-xl border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-sm font-semibold text-amber-100 transition hover:bg-amber-300/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+            >
+              Personalize this clip
+            </button>
+          )}
           <DemoTemplateActions
             onViewPrompt={(event) => {
               event.stopPropagation();
