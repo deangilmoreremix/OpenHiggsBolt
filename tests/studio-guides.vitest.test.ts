@@ -129,4 +129,19 @@ describe('studio guides (public /studios pages)', () => {
       expect(g.overview).toBe(`/studio-guides/shots/${f}`);
     }
   });
+
+  it('every feature screenshot in shots.json exists and belongs to a real feature', () => {
+    const shots = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/studioGuides/shots.json'), 'utf8'));
+    for (const [id, entry] of Object.entries(shots) as [string, any][]) {
+      const g = guides.find((x) => x.studioId === id);
+      expect(g, `no guide for ${id}`).toBeTruthy();
+      for (const [name, s] of Object.entries(entry.features || {}) as [string, any][]) {
+        expect(fs.existsSync(path.join(process.cwd(), 'public', s.src)), `${id}/${name}: file missing`).toBe(true);
+        const f = g.features.find((x) => x.name === name);
+        expect(f, `${id}: no feature named "${name}"`).toBeTruthy();
+        expect(f.screenshot, `${id}/${name} not applied`).toBe(s.src);
+        expect(s.caption.length).toBeGreaterThan(5);
+      }
+    }
+  });
 });

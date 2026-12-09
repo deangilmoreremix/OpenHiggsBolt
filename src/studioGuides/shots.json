@@ -1,1 +1,98 @@
-{}
+{
+ "ai-influencer": {
+  "features": {
+   "Builder tabs Face / Body / Style": {
+    "src": "/studio-guides/shots/ai-influencer/02-body.jpg",
+    "caption": "The Body tab selected, listing skin material, skin pattern and body type tiles."
+   }
+  }
+ },
+ "clipping": {
+  "features": {
+   "Aspect ratio": {
+    "src": "/studio-guides/shots/clipping/01-9-16.jpg",
+    "caption": "The aspect ratio menu open on the prompt bar, listing 9:16, 16:9, 1:1, 4:5, 4:3 and 3:4 with 9:16 ticked."
+   },
+   "Max Highlights slider": {
+    "src": "/studio-guides/shots/clipping/02-3-highlights.jpg",
+    "caption": "The Max Highlights popup with a Limit slider currently set to 3."
+   }
+  }
+ },
+ "design-agent": {
+  "features": {
+   "Templates picker": {
+    "src": "/studio-guides/shots/design-agent/04-templates.jpg",
+    "caption": "The Templates dialog, 'Pick a starting point', with a search box and a list of ready-made template cards."
+   }
+  }
+ },
+ "edit": {
+  "features": {
+   "AI Audio & Music": {
+    "src": "/studio-guides/shots/edit/04-audio.jpg",
+    "caption": "The Audio filter selected, showing the single AI Audio & Music card: songs, voices and sound effects."
+   }
+  }
+ },
+ "lipsync": {
+  "features": {
+   "Video mode": {
+    "src": "/studio-guides/shots/lipsync/02-video.jpg",
+    "caption": "The Video tab is active with a video upload button, audio button and the Sync Lipsync model."
+   }
+  }
+ },
+ "motion-control": {
+  "features": {
+   "Objects Swap": {
+    "src": "/studio-guides/shots/motion-control/02-objects-swap.jpg",
+    "caption": "The Objects Swap tab is selected: keep the video scene unchanged and swap outfits, characters or products."
+   },
+   "Library": {
+    "src": "/studio-guides/shots/motion-control/06-library.jpg",
+    "caption": "The Library button opens an Asset Library with Videos, Images and Results tabs."
+   }
+  }
+ },
+ "recipes": {
+  "features": {
+   "Skills view and category buttons": {
+    "src": "/studio-guides/shots/recipes/04-visual.jpg",
+    "caption": "Skills view with the Visual category button selected, listing only Visual recipe cards with Open in Studio."
+   },
+   "Prompt Library": {
+    "src": "/studio-guides/shots/recipes/02-prompt-library.jpg",
+    "caption": "Prompt Library view with prompt cards, category buttons, and Show Full and Enhance buttons."
+   }
+  }
+ },
+ "thumbnail-studio": {
+  "features": {
+   "Template chips": {
+    "src": "/studio-guides/shots/thumbnail-studio/04-gaming.jpg",
+    "caption": "Clicking the Gaming chip fills the description box with a ready-made gaming thumbnail prompt."
+   },
+   "Edit image mode": {
+    "src": "/studio-guides/shots/thumbnail-studio/03--edit-image.jpg",
+    "caption": "Edit Image mode with a reference image upload box above the description, style and model options."
+   }
+  }
+ },
+ "vfx-studio": {
+  "features": {
+   "Effect catalogue": {
+    "src": "/studio-guides/shots/vfx-studio/03--motion-controls-47.jpg",
+    "caption": "Motion Controls tab selected, showing its effect cards with the three tab counts and the Search effects box."
+   }
+  }
+ },
+ "workflows": {
+  "features": {
+   "Workflow list": {
+    "src": "/studio-guides/shots/workflows/02-my-workflows.jpg",
+    "caption": "Workflow cards under the Templates, My Workflows and Community tabs, each with a three-dot menu."
+   }
+  }
+ }
+}
