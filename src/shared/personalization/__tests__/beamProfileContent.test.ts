@@ -56,4 +56,10 @@ describe('review-and-apply helpers', () => {
     expect(clientPatchForFact(f, { productService: 'Sink' })).toEqual({ productService: 'Sink, Faucet' })
     expect(clientPatchForFact(f, { productService: 'sink, faucet' })).toEqual({})
   })
+  it('picks a branch: its place replaces the location, its phone only fills an empty phone', () => {
+    const f = { kind: 'location' as const, fact: { location_id: 'l1', name: 'Downtown', address: '1 Main St, Austin', phone: '555-0100', ...src } }
+    expect(clientPatchForFact(f, { phone: '' })).toEqual({ location: '1 Main St, Austin', phone: '555-0100' })
+    expect(clientPatchForFact(f, { phone: '555-9999' })).toEqual({ location: '1 Main St, Austin' })
+    expect(clientPatchForFact({ kind: 'location', fact: { location_id: 'l2', ...src } })).toEqual({})
+  })
 })

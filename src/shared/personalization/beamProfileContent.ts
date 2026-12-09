@@ -83,6 +83,7 @@ export type ApplicableFact =
   | { kind: 'selling_point'; fact: ProfileSellingPoint }
   | { kind: 'about'; text: string }
   | { kind: 'slogan'; text: string }
+  | { kind: 'location'; fact: ProfileLocation }
 
 export function isExpired(validUntil: Maybe<string>, now: Date = new Date()): boolean {
   if (!validUntil) return false
@@ -108,7 +109,7 @@ export function describeProfileHours(hours: Maybe<ProfileHours[]>): string[] {
   return lines
 }
 
-export function clientPatchForFact(item: ApplicableFact, current: { productService?: string } = {}): Record<string, string> {
+export function clientPatchForFact(item: ApplicableFact, current: { productService?: string; phone?: string } = {}): Record<string, string> {
   switch (item.kind) {
     case 'offer': return { offer: clean(item.fact.text) }
     case 'cta': return isHttp(item.fact.url) ? { callToAction: clean(item.fact.text) } : {}
@@ -121,5 +122,15 @@ export function clientPatchForFact(item: ApplicableFact, current: { productServi
     case 'selling_point': return { ctaHeadline: clean(item.fact.text) }
     case 'about': return { brandDescription: clean(item.text) }
     case 'slogan': return { ctaHeadline: clean(item.text) }
+    case 'location': {
+      // Picking a branch is the user's explicit choice, so its place replaces the current one. Its phone only
+      // fills an empty phone: a number the user typed is never swapped out.
+      const place = clean(item.fact.address) || [clean(item.fact.name), clean(item.fact.city)].filter(Boolean).join(', ')
+      const phone = clean(item.fact.phone)
+      return {
+        ...(place ? { location: place } : {}),
+        ...(phone && !clean(current.phone) ? { phone } : {}),
+      }
+    }
   }
 }

@@ -115,12 +115,12 @@ export function BusinessProfilePanel({ profile, saved, onApply, colors }: Props)
       </Section>
       <Section title="Locations" count={(profile.locations ?? []).length}>
         {(profile.locations ?? []).slice(0, 10).map((l, i) => (
-          <Row key={`l${i}`} id={`l${i}`} label={[l.name, l.address].filter(Boolean).join(' — ')} src={l} />
+          <Row key={`l${i}`} id={`l${i}`} label={[l.name, l.address].filter(Boolean).join(' — ')} src={l} item={{ kind: 'location', fact: l }} note={(profile.locations ?? []).length > 1 ? 'pick the branch this video is for' : undefined} />
         ))}
       </Section>
       {hours.length > 0 && (
         <section style={{ marginTop: 10 }}>
-          <h4 style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', color: colors.muted }}>Opening hours (from the website)</h4>
+          <h4 style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', color: colors.muted }}>Opening hours (from the website — check they match the map listing)</h4>
           <div style={{ fontSize: 12 }}>{hours.join(' · ')}</div>
         </section>
       )}
