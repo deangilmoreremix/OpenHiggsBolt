@@ -72,6 +72,13 @@ const nextConfig = {
     '/api/motion-studio/capture': CHROMIUM_BIN,
   },
   outputFileTracingExcludes: {
+    // The studio guides (/studios, /studios/[slug]) are statically generated. Their loader checks
+    // public/ with fs.existsSync(path.join(process.cwd(), 'public', <dynamic>)) at build time, which the
+    // file tracer cannot resolve, so it pulls ALL of public/ (~1.4 GB, 2,200+ files) into the server
+    // bundle and Netlify rejects ___netlify-server-handler as "request body too large". Netlify serves
+    // public/ itself and nothing reads it at request time, so keep it out of these routes' trace.
+    '/studios': ['public/**'],
+    '/studios/[slug]': ['public/**'],
     '*': [
       'node_modules/playwright/**',
       'node_modules/@playwright/**',
