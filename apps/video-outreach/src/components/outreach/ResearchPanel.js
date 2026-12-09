@@ -245,7 +245,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
 
   /** The logo you chose for this contact (never the merely recommended one): used first by the thumbnail step. */
   const approvedLogoFor = (c) => { const r = rec(c?.id); return (r?.overrides?.logo || r?.approved?.logo || '') && safeUrl(r.overrides?.logo || r.approved?.logo) || ''; };
-  /** The approved researched values a landing page can read from a contact's link (city, offer, industry). */
-  const landingTokensFor = (c) => { const v = researchValues(rec(c?.id), { now: now() }).values; return { city: v.city || '', offer: v.offer || '', industry: v.industry || '' }; };
+  /** The approved researched values a landing page can read from a contact's link (city, industry; never the prospect's own offer). */
+  const landingTokensFor = (c) => { const v = researchValues(rec(c?.id), { now: now() }).values; return { city: v.city || '', industry: v.industry || '' }; };
   return { render, runner, selected, state, store, approvedLogoFor, landingTokensFor };
 }

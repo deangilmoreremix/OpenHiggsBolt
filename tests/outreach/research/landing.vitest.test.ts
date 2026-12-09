@@ -9,11 +9,12 @@ const q = (u: string) => Object.fromEntries(new URL(u).searchParams)
 describe('landing links with researched tokens (VO-L01, L10, L15)', () => {
   it('only offers tokens the page is allowed to show a viewer', () => {
     for (const k of RESEARCH_PAGE_TOKENS) expect(PUBLIC_TOKEN_KEYS).toContain(k)
-    expect(RESEARCH_PAGE_TOKENS).not.toContain('product') // would need a database change; documented as partial
+    expect(RESEARCH_PAGE_TOKENS).not.toContain('offer'); expect(RESEARCH_PAGE_TOKENS).not.toContain('product') // would need a database change; documented as partial
   })
   it('keeps the player params (so views and clicks stay attributed) and adds the approved researched values', () => {
-    const p = q(landingLink(page, watch, { firstName: 'Ann', company: 'Acme' }, { city: 'Tampa', offer: '10% off', industry: 'Plumbing' }))
-    expect(p).toMatchObject({ c: '42', firstName: 'Ann', firstname: 'Ann', company: 'Acme', city: 'Tampa', offer: '10% off', industry: 'Plumbing' })
+    const p = q(landingLink(page, watch, { firstName: 'Ann', company: 'Acme' }, { city: 'Tampa', industry: 'Plumbing', offer: '10% off' }))
+    expect(p).toMatchObject({ c: '42', firstName: 'Ann', firstname: 'Ann', company: 'Acme', city: 'Tampa', industry: 'Plumbing' })
+    expect(p.offer).toBeUndefined() // the prospect's own promotion is never passed as if the sender were offering it
   })
   it('the contact record wins over research', () => {
     const p = q(landingLink(page, watch, { firstName: 'Ann', city: 'Miami' }, { city: 'Tampa' }))

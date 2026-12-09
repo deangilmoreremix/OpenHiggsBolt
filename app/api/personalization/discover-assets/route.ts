@@ -662,7 +662,7 @@ export async function DELETE(req: NextRequest) {
     status: 'cancelled',
     completedAt: new Date().toISOString(),
     telemetry: { ...(telemetry || {}), cancelledByUser: true, workerStopped },
-    expectedStatus: job.status as any,
+    expectedStatus: job.status,
   })).catch(() => null)
 
   if (!updated) {
