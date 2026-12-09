@@ -890,6 +890,9 @@ export type DemoPersonalizeContextValue = {
   /** Quick = existing engine; deep / complete_profile = native Scrapling on Beam (falls back to quick server-side). */
   discoveryDepth: DiscoveryDepth
   setDiscoveryDepth: (depth: DiscoveryDepth) => void
+  /** Optional asset-type filter for deep / complete discovery; empty = all. */
+  discoveryCategories: string[]
+  setDiscoveryCategories: (c: string[]) => void
   /** Pages crawled so far by an extended discovery, when reported. */
   discoveryPagesCrawled: number
   /** Reusable profile from Deep / Complete discovery (facts with sources). Review-only until the user applies a fact. */
@@ -1703,6 +1706,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const [discoveredAssets, setDiscoveredAssetsState] = useState<DiscoveredAsset[]>([])
   const [discoveryStatus, setDiscoveryStatus] = useState<'idle' | 'discovering' | 'reviewing' | 'importing'>('idle')
   const [discoveryDepth, setDiscoveryDepth] = useState<DiscoveryDepth>('quick')
+  const [discoveryCategories, setDiscoveryCategories] = useState<string[]>([])
   /** The job the user is waiting on, so Cancel can stop the paid worker too, not just ignore its results. */
   const activeDiscoveryJobRef = useRef<string | null>(null)
   const [discoveryPagesCrawled, setDiscoveryPagesCrawled] = useState(0)
@@ -5006,7 +5010,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const res = await fetch('/api/personalization/discover-assets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth } : {}) }),
+        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth, ...(discoveryCategories.length ? { categories: discoveryCategories } : {}) } : {}) }),
         credentials: 'same-origin',
       })
 
@@ -5160,7 +5164,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setError(error instanceof Error ? error.message : 'Discovery failed')
       setStatus('idle')
     }
-  }, [access, discoverDemoAssets, mergeBeamProfileIntoClientForm, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth])
+  }, [access, discoverDemoAssets, mergeBeamProfileIntoClientForm, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth, discoveryCategories])
 
 
   /**
@@ -6808,6 +6812,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     discoverAssets,
     discoveryDepth,
     setDiscoveryDepth,
+    discoveryCategories,
+    setDiscoveryCategories,
     discoveryPagesCrawled,
     discoveredProfile,
     applyProfileFact,
