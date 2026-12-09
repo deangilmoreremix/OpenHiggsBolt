@@ -114,3 +114,26 @@ describe('listed durations', () => {
     expect(screen.getByRole('spinbutton')).toBeInTheDocument();
   });
 });
+
+describe('results that differ from the model group', () => {
+  const effectJob = {
+    id: 'fx', modelId: 'image-effects', modelName: 'Image Effects', status: 'completed', input: { prompt: 'pop art' },
+    output: 'https://cdn.example.com/fx.png', outputs: ['https://cdn.example.com/fx.png'],
+    outputType: 'video', createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z',
+  };
+
+  it('shows a picture from a video-grouped model as a picture, and files it under Images', () => {
+    const { container } = render(<GenerationsPanel jobs={[effectJob]} />);
+    expect(container.querySelector('.generation-card-preview img').getAttribute('src')).toBe('https://cdn.example.com/fx.png');
+    expect(container.querySelector('.generation-card-preview video')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Images' }));
+    expect(screen.getByText('Image Effects')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Video' }));
+    expect(screen.queryByText('Image Effects')).toBeNull();
+  });
+
+  it('still trusts the model type when the URL has no file extension', () => {
+    const { container } = render(<GenerationsPanel jobs={[{ ...effectJob, output: 'https://cdn.example.com/fx', outputs: ['https://cdn.example.com/fx'] }]} />);
+    expect(container.querySelector('.generation-card-preview video')).not.toBeNull();
+  });
+});

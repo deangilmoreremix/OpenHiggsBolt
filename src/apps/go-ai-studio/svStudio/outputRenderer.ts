@@ -7,6 +7,17 @@
 
 export type OutputType = 'image' | 'video' | 'audio' | '3d' | 'text' | 'unknown';
 
+/** The type a result's file extension states, or undefined when the URL says nothing (the model's own type then applies). */
+export function extensionOutputType(output: unknown): OutputType | undefined {
+  if (!output) return undefined;
+  const url = String(output).split('?')[0].split('#')[0].toLowerCase();
+  if (/\.(png|jpe?g|webp|gif|avif|bmp)$/.test(url)) return 'image';
+  if (/\.(mp4|webm|mov|m4v|mkv)$/.test(url)) return 'video';
+  if (/\.(mp3|wav|ogg|m4a|aac|flac)$/.test(url)) return 'audio';
+  if (/\.(glb|gltf|obj|fbx|usdz)$/.test(url)) return '3d';
+  return undefined;
+}
+
 export function detectOutputType(output: unknown, modelId: string): OutputType {
   if (!output) return 'unknown';
 

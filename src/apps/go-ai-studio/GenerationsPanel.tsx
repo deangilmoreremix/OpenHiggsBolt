@@ -6,7 +6,7 @@
 
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { type GenerationJob } from './svStudio/generationGateway';
-import { detectOutputType } from './svStudio/outputRenderer';
+import { detectOutputType, extensionOutputType } from './svStudio/outputRenderer';
 import { formatUsd } from './svStudio/format';
 import { VideoPageStep, isHostedUrl } from '../../../components/VideoPageStep';
 
@@ -63,7 +63,7 @@ export default function GenerationsPanel({ jobs, loading, onRetry, onDelete, onU
     // Filter by type
     if (filter !== 'all') {
       result = result.filter(j => {
-        const type = j.outputType || detectOutputType(j.output, j.modelId);
+        const type = extensionOutputType(j.output) || j.outputType || detectOutputType(j.output, j.modelId);
         if (filter === 'images') return type === 'image';
         if (filter === 'video') return type === 'video';
         if (filter === 'audio') return type === 'audio';
@@ -148,7 +148,8 @@ export default function GenerationsPanel({ jobs, loading, onRetry, onDelete, onU
             const at = Math.min(picked[job.id] ?? 0, Math.max(all.length - 1, 0));
             const current = all[at];
             const step = (by: number) => setPicked(prev => ({ ...prev, [job.id]: (at + by + all.length) % all.length }));
-            const outputType = current ? (job.outputType || detectOutputType(current, job.modelId)) : 'unknown';
+            // What the file itself is wins: a model grouped under video (an effects model) can still return a picture.
+            const outputType = current ? (extensionOutputType(current) || job.outputType || detectOutputType(current, job.modelId)) : 'unknown';
             const shownType = outputType;
             const statusClass = job.status === 'completed' ? 'is-completed' :
                                job.status === 'failed' ? 'is-failed' : 'is-processing';
