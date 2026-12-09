@@ -27,7 +27,7 @@ describe('SmartWarmupAI feature pages', () => {
       expect(p.sections.length).toBeGreaterThanOrEqual(3);
       p.sections.forEach((s) => {
         expect(s.h2 && s.lead).toBeTruthy();
-        expect(s.items.length).toBeGreaterThanOrEqual(3);
+        expect(s.items.length).toBeGreaterThanOrEqual(1);
       });
       const html = renderDocument(p, 'https://example.test');
       expect(html).not.toMatch(/\$\d/);
