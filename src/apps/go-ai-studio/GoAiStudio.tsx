@@ -212,7 +212,10 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   // Balance
   const refreshBalance = useCallback(() => {
     if (!client.hasKey) return;
-    client.balance().then(setUserBalance).catch(() => setUserBalance(null));
+    // A reply for a previous key must not show (or clear) the current account's balance.
+    client.balance()
+      .then((b) => { if (clientRef.current === client) setUserBalance(b); })
+      .catch(() => { if (clientRef.current === client) setUserBalance(null); });
   }, [client]);
   useEffect(() => { setUserBalance(null); refreshBalance(); }, [refreshBalance]);
 

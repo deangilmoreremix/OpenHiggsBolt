@@ -335,3 +335,24 @@ describe('an unusable JSON draft', () => {
     expect(screen.getAllByRole('button', { name: 'Generate' }).at(-1)).not.toBeDisabled();
   });
 });
+
+describe('the balance after a key change', () => {
+  it('shows the new account\'s balance even when the old key\'s reply arrives last', async () => {
+    let releaseOld;
+    let n = 0;
+    overrides['/api/v1/account/balance'] = () => {
+      n += 1;
+      if (n === 1) return new Promise((resolve) => { releaseOld = () => resolve(json({ balance: 111 })); });
+      return json({ balance: 7 });
+    };
+    const { rerender } = render(<GoAiStudio apiKey="old" />);
+    await settle();
+    rerender(<GoAiStudio apiKey="new" />);
+    await settle();
+    await waitFor(() => expect(document.querySelector('.go-ai-balance-value')?.textContent).toContain('7'));
+    releaseOld();
+    await settle();
+    expect(document.querySelector('.go-ai-balance-value')?.textContent).toContain('7');
+    expect(document.querySelector('.go-ai-balance-value')?.textContent).not.toContain('111');
+  });
+});
