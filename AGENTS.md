@@ -65,5 +65,5 @@ Both users have `legacy_access: true` and `qa_test_account: true` in Clerk publi
 PR #313 was squash-merged from a branch whose "Merge main" commit kept only the branch side. It silently reverted 649 files from #309, #310 and #311.
 
 - Update a branch with a normal `git merge origin/main` or a rebase. Never use `-s ours`, `-X ours`, or "accept current" on a whole merge.
-- Before merging, run `git diff --stat origin/main...HEAD`. The files listed must match what the PR says it changes.
-- The `PR scope guard` check fails when a PR deletes or reverts files that its own commits never touched. If it fails, update the branch from `main` properly. Don't bypass it.
+- Before merging, run `node scripts/check-branch-scope.mjs` (after `git fetch origin main`). It fails when merging the branch would change many files the branch's own commits never touched, which is how #313 happened. Also check that `git diff --stat origin/main...HEAD` matches what the PR says it changes.
+- If it fails, update the branch from `main` properly. Don't bypass it or merge anyway.
