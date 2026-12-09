@@ -3,7 +3,7 @@ name: Faster /demo, /personalization-demo and /academy
 area: landing
 status: live
 added: 2026-12-09
-pr: deangilmoreremix/OpenHiggsBolt#0
+pr: deangilmoreremix/OpenHiggsBolt#320
 route: /demo, /personalization-demo, /academy (Studio Reference tab)
 code:
   - src/shared/personalization/backgroundRemoval/useCutoutWarmup.ts
