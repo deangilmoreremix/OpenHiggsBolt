@@ -9,6 +9,21 @@ import SHOTS from './shots.json';
 
 const KB_DIR = path.join(process.cwd(), 'src', 'data', 'askKb');
 
+// Every image this loader checks lives under public/studio-guides. Read that ONE literal directory once and look names up
+// in a set. Do not call fs.existsSync(path.join(process.cwd(), 'public', <variable>)): the Next.js file tracer cannot resolve
+// a variable path, so it adds ALL of public/ (about 1.4 GB) to the server bundle and Netlify rejects the function upload
+// ("request body too large"). It also skips outputFileTracingExcludes for static pages, so a config exclude cannot undo it.
+const GUIDE_IMAGE_DIR = path.join(process.cwd(), 'public', 'studio-guides');
+let guideImages = null;
+const publicImageExists = (publicPath) => {
+  if (!guideImages) {
+    guideImages = new Set(
+      fs.readdirSync(GUIDE_IMAGE_DIR, { recursive: true }).map((f) => `/studio-guides/${String(f).split(path.sep).join('/')}`),
+    );
+  }
+  return guideImages.has(publicPath);
+};
+
 let cache = null;
 
 function load() {
@@ -40,11 +55,11 @@ function load() {
     if (!dive) continue;
     // Where the poster frame is nearly empty, a better frame of the same video lives in public/studio-guides/.
     const frame = `/studio-guides/${dive.id}.jpg`;
-    const image = fs.existsSync(path.join(process.cwd(), 'public', frame)) ? frame : dive.posterSrc;
+    const image = publicImageExists(frame) ? frame : dive.posterSrc;
     // A screenshot of the studio itself (public/studio-guides/shots/<studio>.jpg) is the hero when one exists.
     const sh = SHOTS[id] || {};
     const shot = sh.hero || `/studio-guides/shots/${id}.jpg`;
-    const hero = fs.existsSync(path.join(process.cwd(), 'public', shot)) ? shot : image;
+    const hero = publicImageExists(shot) ? shot : image;
     const demo = demoForStudio(DEMO_ALIAS[id] || id);
     media[id] = {
       video: dive.videoSrc,
