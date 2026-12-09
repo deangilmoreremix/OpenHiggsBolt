@@ -1,0 +1,68 @@
+# Video Pages: known limitations
+
+An honest list, written at branch tip `36d0fbc44`. Sources: the `limitation` fields in `scripts/video-pages-features.mjs` (the matrix source behind `FEATURE_MATRIX.md` and `FEATURE_MANIFEST.json`), `BROWSER_TEST_REPORT.md`, and a read of the code. Where the generated documents and the code disagree, this page says so rather than choosing the more flattering one.
+
+## 1. The generated documents are older than the server work
+
+`FEATURE_MANIFEST.json`, `FEATURE_MATRIX.md`, `COMPLETE_FEATURE_INVENTORY.md`, `BROWSER_TEST_REPORT.md` and `browser-verified.json` were last generated on 2026-12-09 at 16:54 UTC, before the final server commits of the branch (server drafts and versions, publish enforcement, interaction events, lead de-duplication and attribution, per-contact variants, saved business profile). They are produced by `scripts/video-pages-features.mjs` and `scripts/video-pages-browser-report.mjs` and are not hand-edited. Consequences, all still to be fixed by regenerating after the matrix source is updated:
+
+- Many `limitation` fields still say "Needs the deferred server wiring" or "Drafts are kept on this device. A private server-side draft is not built" (VP-035, VP-036, VP-046..053, VP-056, VP-078, VP-079, VP-091..096, VP-098..100, VP-117). The code now has server routes, tables and tests for drafts, versions, events, de-duplication, attribution and variants. Whether each of those items can move to `implemented` is decided by evidence (a passing real-browser run plus the matrix source edit), which this page does not assume.
+- `BROWSER_TEST_REPORT.md` notes for VP-044 and VP-105..114 say the server enforcement "is not in the code". It is in the code now (`server/publishGate.js`, `slugs.js`, `publicAccess.js`, migrations). The saved results behind the report are five files (discovery, editor, interactive, publish, analytics). The newer specs `features-drafts`, `features-events`, `features-variants`, `features-variant-authoring` and `features-profile-persist` exist and are part of `run.sh`, but their results are **not saved in `docs/video-pages/browser-results/`**, so the committed report does not cover them.
+- The report header line ("Failing: 1. Not covered: 1.") counts the words "FAILED" and "not covered" inside the explanatory notes. The table has 134 rows: 80 browser-tested, 45 tested in part, 9 not testable in a browser, and the saved results are 697 of 697 checks passed (one dev-server compile timeout check is excluded by the report script).
+- `docs/marketing/video-pages/browser-verified.json` lists 80 ids; 53 of those are `implemented` or `existing` and therefore `advertisable`.
+
+## 2. What has not been verified
+
+| Not verified | Why | State |
+|---|---|---|
+| **Production** | Nothing from this branch has been deployed or exercised on smartvid.app / go.smartvid.app. | The three migrations are applied to the production Supabase project (reported, not re-checked here); the code is not deployed. |
+| **Real Clerk sign-in** | Every browser run used dummy Clerk keys with signed-out cookies. Owner-only screens and routes were mounted through dev-only harness pages with a fixed owner, or called through the real server functions with a stand-in database. | A signed-in QA-account run on production or a preview has not happened (`AGENTS.md` describes the QA accounts). |
+| **Real database behaviour** | The e2e and unit tests run the real `src/lib/landingPages/server/*.js` code against an in-memory stand-in (`memdb.cjs`, `fake-supabase.cjs`, `helpers/fakeLandingDb.js`). Row-level security, the SQL functions (`record_page_interaction`, the owner RPCs), the unique indexes, check constraints and the prune trigger were not exercised by any automated test. | Migration text was reviewed; applying it to production was done by hand. |
+| **Netlify deploy** | The middleware `frame-policy` self-fetch (`request origin + /api/landing-pages/frame-policy`, 1.5 s, fails open) and `x-pathname` have only run under `next dev`. | Untested on any Netlify deploy or preview. |
+| **Live discovery** ("Create from website", VP-001..013) | Tested against mocked answers only. The shared discovery service was not called live from this work, and no permitted business website was run end to end against it. | Merged `main` contains the deployed discovery integration (see the completion report); live calls are pending. |
+| **Discovery at scale** | No benchmark across business types, no measured accuracy, coverage, cost or worker time. | Pending. |
+| **Performance** | No measured page-load, layout-shift, bundle-size or interaction numbers. | Pending; no figure is claimed anywhere. |
+| **Demonstration recordings** | None recorded. Screenshots exist (stand-in backend, generated test clip). | Pending the recording task. |
+| **Email/booking/payment providers** | No external service was called. Lead-magnet e-mail, confirmed bookings, confirmed purchases need integrations that are not wired. | Not covered. |
+
+## 3. The stand-in-backend caveat
+
+All real-browser evidence in this repository was produced against a stand-in backend: a small fake Supabase REST server, an in-memory query builder and a fixed signed-out test session, with OpenAI and MailerLite mocked in the browser. It proves the UI, the real server logic and the real Next.js routes behave as written for the cases tested. It does not prove production behaviour, RLS, SQL, performance, real Clerk or third-party services. A passing mocked test is not production verification.
+
+Unit and component totals: see the completion report (one run of `npx vitest run src/apps/video-pages src/lib/landingPages`: 2,159 of 2,160 passed; the failure is the reserved-words test reacting to temporary `app/harness-e2e*` folders created by a concurrent e2e run).
+
+## 4. Not built
+
+From the matrix source (`status` partial or implemented-but-not-advertised, with the reason given there):
+
+- **Shared profiles and kits:** a profile saved by Personalization or Video Outreach is not reused (VP-012); a brand imagery library shared across pages (VP-027) and reusing a brand kit on a new page (VP-031) are not wired. Profiles live on the page and in a per-browser-session cache.
+- **Discovery depth:** no scope control in the UI; it always runs a quick read (VP-002). Discovered videos are not checked for rights or playability and are not imported (VP-007). Per-service pictures stay in the saved profile (VP-005).
+- **Website-to-page fills what exists:** products, services, galleries, FAQs and offers fill the cards a design already has; they do not add new sections (VP-017..021). Logo variations (VP-024) and website-derived tone suggestions (VP-029) exist as logic with no screen.
+- **Libraries are per browser:** saved sections and "My templates" are kept in the signed-in owner's browser, not on the server, and do not follow them to another device (VP-038, VP-039). Their picker tab is covered by component tests only.
+- **Sales designs:** existing designs are categorised; no dedicated picker filter and no new designs for sales letters, demos and proposals (VP-081..083).
+- **Forms and rules:** progressive profiling does not skip known fields yet (VP-071); conversion rules are after-submit actions only, no general rules engine (VP-090); a lead-magnet e-mail needs an ESP key (VP-074); confirmed bookings need a booking integration (VP-077).
+- **A/B testing is reporting only:** arms cannot be set up and visitors are not assigned on the live page (VP-103).
+- **Interactive transcript** lives in the legacy template renderer and is not rendered on Puck pages (VP-062). Answers to interactive questions are not stored (VP-064).
+- **Sharing assets:** QR and social-image settings exist; branded asset generation does not (VP-114).
+- **Campaigns:** the import works from saved customers, not a spreadsheet of businesses (VP-115); cached public profiles are not wired into bulk preparation (VP-116); the video section is not visible in the real editor because `PageEditor` does not pass `videos` to the contacts tab (VP-118); batch resume uses this browser's storage, not a durable server job (VP-122). No cost cap, durable jobs or cancellation across devices exist.
+- **Performance:** lazy video loading helpers exist but the player keeps its metadata preload (VP-127); responsive images are opt-in per image and only for hosts that resize (VP-128); reduced-motion support covers the new interactive layer, older design animations are unchanged (VP-133); an `http://` picture is not reported by broken-asset detection (VP-132).
+- **Analytics:** version-aware heat-map overlay is not implemented (VP-097); consent and retention policies are limited to Do Not Track, Global Privacy Control, an opt-out key and a 400-day prune function that **nothing schedules** (VP-101).
+- **No feature flags.** There is no switch to turn the new server behaviour off in place; rollback is a redeploy (see `DEPLOYMENT_AND_ROLLBACK.md`).
+- **Rate limits** are in memory per server instance, not a global quota.
+- **`studio.cjs`** (the older studio spec) has stale selectors and is documented as such; it is not part of the enhancement evidence.
+
+## 5. Features marked partial and why (summary)
+
+The matrix counts at generation time were: implemented 56, existing 12, partial 54, depends 12, not built 0 (134). By reason:
+
+- **Depends on the live discovery service (12):** VP-001..011 and VP-013. UI verified with mocked answers only.
+- **Partial because the server side was deferred when the matrix was last generated (about 30):** the items listed in section 1. The server pieces now exist in code; the status is unchanged until regenerated with evidence.
+- **Partial because a piece is genuinely not built:** the items in section 4 (VP-012, 017..021, 027, 031, 038, 039, 071, 081..083, 090, 103, 114, 115, 127, 128, 133 and similar).
+- **Implemented or existing but not advertisable (15):** VP-024, 029, 062, 064, 065, 074, 077, 080, 097, 101, 104, 116, 118, 122, 132. They have unit or component tests but a part is not testable in a browser (reasons in `BROWSER_TEST_REPORT.md`) or is not connected to a screen.
+
+## 6. Data and privacy notes an operator should know
+
+- Detail events are retained until pruned; no scheduled prune exists.
+- A repeat lead from the same e-mail address is stored and flagged, not merged. This is deliberate (no data is dropped) and differs from the wording in a code comment on the lead route.
+- The saved business profile (research, approvals, picture rights, quote permission) is private to the owner; public reads strip it. Third-party pictures and quotes still need the owner's rights confirmation before publishing; the product records the approval, it does not check legal rights.
+- Personalised content is applied on the server for that contact's link only and the route is never publicly cached; this was tested with the stand-in backend, not on production.

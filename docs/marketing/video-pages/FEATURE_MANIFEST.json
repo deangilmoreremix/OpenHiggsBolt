@@ -136,10 +136,10 @@
       "title": "Shared Business Profiles",
       "area": "Discovery",
       "status": "partial",
-      "source": "useBusinessDiscovery.ts (session cache), config.imports.profile",
-      "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
+      "source": "useBusinessDiscovery.ts (session cache), config.businessProfile, src/shared/profileBridge/, SavedProfileBridge.tsx",
+      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, profileBridge.test.ts, SavedProfileBridge.test.tsx",
       "verification": "unit+dom",
-      "limitation": "Profiles are cached per browser session and saved on the page. Sharing one profile with the Personalization Modal and Video Outreach is not built.",
+      "limitation": "A saved profile of the signed-in owner for the same website can be reused in Video Pages without a new read (it goes through the normal review), and a reviewed profile can be saved to the owner's clients for Personalization and Video Outreach. Both directions are on this device only; they need a browser check, and Video Outreach's campaign editor does not read the saved profile yet.",
       "advertisable": false
     },
     {

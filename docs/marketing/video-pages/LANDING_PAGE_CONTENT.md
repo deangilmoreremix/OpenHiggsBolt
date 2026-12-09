@@ -1,25 +1,24 @@
-# Video Pages — landing page content
+# Video Pages: landing page content
 
-> STATUS: DRAFT, NOT FOR PUBLICATION until reviewed. Only features marked advertisable in `FEATURE_MANIFEST.json` may be claimed; all were exercised in a real browser against a stand-in backend, none on production. See `docs/video-pages/BROWSER_TEST_REPORT.md`.
+> STATUS: DRAFT, NOT FOR PUBLICATION until reviewed. Only features marked `advertisable: true` in `FEATURE_MANIFEST.json` may be claimed as available. Those were exercised in a real browser against a stand-in backend, never on production. See `docs/video-pages/BROWSER_TEST_REPORT.md` and `KNOWN_LIMITATIONS.md`. No internal tool, service or route names appear in customer copy. No earnings or conversion promises.
 
-**Headline (safe today, describes shipped behaviour):** Turn any video into a branded page with a call to action, a lead form and analytics.
+**Headline:** Turn your video into a branded page that gets a response.
 
-**Supporting line:** Pick a design, edit the page by clicking its text, add personal links for each contact, publish and share.
+**Supporting line:** Pick a design, edit the page by clicking its text, give each contact their own link, and see who is interested.
 
-**Shipped capabilities (existing, regression-tested):** 77 designs · visual page editor · personal links with a contact's name and company · lead form with signed webhooks · click heat map · publish, copy link, embed.
+**What you can do today**
 
-**Verified in a real browser (may be advertised; counts come from `FEATURE_MANIFEST.json`):**
-- **Website to page:** Automatic Template Matching (VP-014), Automatic Page Headlines (VP-015), Automatic Page Descriptions (VP-016), Automatic Contact Sections (VP-022)
-- **Brand:** Automatic Logo Import (VP-023), Brand Color Import (VP-025), Brand Typography Import (VP-026), Brand Messaging (VP-028), Automatic Theme Recommendations (VP-030), Brand Profile Refresh (VP-032)
-- **Editor:** Enhanced Responsive Preview (VP-033), Undo and Redo (VP-034), Duplicate Sections (VP-037), Section Visibility Controls (VP-040), Advanced Image Positioning (VP-041), Layout Quality Checker (VP-042), Accessibility Checker (VP-043)
-- **Personalization:** Personalized Headlines (VP-045), Personalized Videos (VP-049), Conditional Page Content (VP-054), Individual Prospect Preview (VP-055)
-- **Interactive video:** Multiple Timed CTAs (VP-057), Interactive Product Hotspots (VP-058), Interactive Service Hotspots (VP-059), Timed Lead Forms (VP-060), Video Chapters (VP-061), Video End Screens (VP-063), Video Playlist Sections (VP-066), Picture-in-Picture Playback (VP-067), Advanced Playback Controls (VP-068)
-- **Leads:** Conditional Form Fields (VP-069), Multi-Step Lead Forms (VP-070), Lead Qualification Questions (VP-072), Rule-Based Lead Scoring (VP-073), Interactive Video Forms (VP-075), Personalized Thank-You Pages (VP-076)
-- **Sales:** Interactive Pricing Sections (VP-084), Verified Countdown Offers (VP-085), External Checkout Buttons (VP-086), Product Purchase CTAs (VP-087), Interactive Savings Calculator (VP-088), Personalized Proposal Acceptance (VP-089)
-- **Analytics:** Conversion Funnel Reports (VP-102)
-- **Publishing:** QR Code Sharing (VP-109)
-- **Campaigns:** Bulk Personalized Links (VP-119), Campaign Readiness Report (VP-120), Batch Progress (VP-121), Retry Failed Pages (VP-123), Campaign Export (VP-124)
-- **Performance:** Automatic Image Optimization (VP-125), Lazy Image Loading (VP-126), Adaptive Page Layouts (VP-129), Page Speed Diagnostics (VP-130), Automatic Draft Recovery (VP-131)
-Verified at desktop, tablet and phone widths with a stand-in backend and a signed-out test session; not yet verified on production or in a signed-in session. Features whose server side is not wired yet (link names, SEO fields, schedules, expiry, access rules, saved drafts and versions across devices, per-visitor reports, lead de-duplication) stay off the page until they are marked advertisable.
+1. **Start from a design, not a blank page.** Choose from 77 designs. Approve your business details and get a suggested design, headline, description, contact block, logo, colours and fonts. You review every change and can undo it. *(Existing designs; VP-014, VP-015, VP-016, VP-022, VP-023, VP-025, VP-026, VP-028, VP-030, VP-032)*
+2. **Reuse one design for many people.** Each contact gets a personal link that greets them by name and can show their own video; show or hide sections by device, contact, company, city or date; prepare many links at once, check what is ready, retry failures and export a clean spreadsheet. *(Existing personal links; VP-045, VP-049, VP-054, VP-055, VP-119, VP-120, VP-121, VP-123, VP-124)*
+3. **Make the video interactive.** Buttons at the right second, hotspots people can click or reach with the keyboard, chapters, a form at a chosen moment, playlists, speed control, picture-in-picture where the browser allows it, and an end screen with a next step. *(VP-057 to VP-061, VP-063, VP-066 to VP-068, VP-075)*
+4. **Capture and qualify leads.** Short or multi-step forms, fields that appear only when relevant, qualifying questions, rule-based scoring with the reason shown, and a thank-you step that fits the request. Leads go to your webhook or email list. *(Existing lead form; VP-069, VP-070, VP-072, VP-073, VP-076)*
+5. **See how people respond.** A view-to-play-to-lead funnel and click heat maps. *(Existing heat map; VP-102)*
+6. **Sell and propose.** Pricing packages, an external checkout button, a savings calculator, a countdown to a real date, and a proposal a prospect can acknowledge by typing their name. *(VP-084 to VP-089)*
+7. **Offer video marketing to clients.** Prepare personal pages for a client's contact list and hand over a clean export. *(Campaign features above)*
+8. **Publish with confidence.** Check layout and accessibility before you publish, preview on desktop, tablet and phone, recover unsaved work, and keep pages fast with sized and lazily loaded images. *(VP-033, VP-034, VP-037, VP-040 to VP-043, VP-125, VP-126, VP-129 to VP-131)*
 
-**Do not add yet:** anything the manifest does not mark advertisable.
+**Examples that fit today:** a restaurant sending a lunch-offer video with a booking button; a real-estate agent sending each buyer a walkthrough with a "book a viewing" form; a gym with a trial-offer countdown and qualifying questions; a salon or clinic with service hotspots; a local services firm with a quote form; an agency preparing 50 personal pages for one client. These describe how the features combine; they are not customer results.
+
+**Coming soon (do not present as available):** create a page from a website with live discovery; custom link names, search and social previews, scheduled publishing and expiry, public or private pages, embed controls and QR codes; drafts and version history across devices; a different approved page for each contact; per-visitor and per-video reports; lead de-duplication and source reporting; A/B tests from the editor.
+
+**Do not add:** anything the manifest does not mark advertisable; any percentage, time saving or revenue figure; any claim of production use.

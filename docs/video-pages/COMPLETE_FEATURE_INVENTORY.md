@@ -15,7 +15,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-009 Contact Discovery** (depends; Live discovery depends on the shared discovery service; verified only against mocked responses here.)
 - **VP-010 Location Discovery** (depends; Live discovery depends on the shared discovery service; verified only against mocked responses here.)
 - **VP-011 Testimonial Discovery** (depends; Testimonials stay unapproved until the owner confirms rights. Live discovery depends on the shared discovery service; verified only against mocked responses here.)
-- **VP-012 Shared Business Profiles** (partial; Profiles are cached per browser session and saved on the page. Sharing one profile with the Personalization Modal and Video Outreach is not built.)
+- **VP-012 Shared Business Profiles** (partial; A saved profile of the signed-in owner for the same website can be reused in Video Pages without a new read (it goes through the normal review), and a reviewed profile can be saved to the owner's clients for Personalization and Video Outreach. Both directions are on this device only; they need a browser check, and Video Outreach's campaign editor does not read the saved profile yet.)
 
 ## Website to page
 

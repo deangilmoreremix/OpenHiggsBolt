@@ -447,18 +447,34 @@ The studios below are documented in full. Studios already covered in their own s
 
 Turns a video into a branded, editable page with a call to action, lead form, personal links and analytics (Puck editor; picker, editor and "My pages"; tabs Design, Personal links, Leads, Analytics).
 
-**Added in the current enhancement pass** (status per item: [docs/video-pages/FEATURE_MATRIX.md](docs/video-pages/FEATURE_MATRIX.md); machine-readable: [docs/marketing/video-pages/FEATURE_MANIFEST.json](docs/marketing/video-pages/FEATURE_MANIFEST.json); guides in [docs/video-pages](docs/video-pages)). Only items the matrix marks **implemented** work end to end today; **partial** items have their interface but need server work that is not wired yet, and nothing new has been verified in production.
+**What it does today.** Status per item: [docs/video-pages/FEATURE_MATRIX.md](docs/video-pages/FEATURE_MATRIX.md); machine-readable: [docs/marketing/video-pages/FEATURE_MANIFEST.json](docs/marketing/video-pages/FEATURE_MANIFEST.json); guides in [docs/video-pages](docs/video-pages). Everything below has code and tests on the `ccr-1c391769-xzdge2` branch; **none of it has been verified on production**, the browser checks ran against a stand-in backend, and the generated matrix and browser report were produced before the server work and are being regenerated (see [KNOWN_LIMITATIONS](docs/video-pages/KNOWN_LIMITATIONS.md)).
 
-- **Create from a website** (picker): review discovered facts and pictures, approve rights, get three recommended designs, apply approved text and brand colours, refresh and undo in the Design tab. Live data comes from the existing discovery service; verified here only with mocked responses.
-- **Editor**: section visibility by device, personal link, field or date; image focus, fit and ratio; quality and accessibility check that blocks publishing on critical problems; broken-picture detection; on-request image optimisation; page diagnostics; draft recovery and version history (kept in this browser).
+*Server-backed (needs the three Supabase migrations, already applied to the production project, and the matching code):*
+
+- **Publish gates:** the server refuses to publish a page with a critical quality or accessibility problem, a schedule that ends before it starts, or an expiry link that is not https. Saving a draft and unpublishing are never blocked.
+- **Custom link names:** `/p/<name>` with a unique, reserved-word-safe name claimed atomically in the database; the page id keeps working.
+- **SEO and sharing:** title, description and social card from the page's own settings (generic previews, never a contact's details), QR code, `noindex` for anything that is not live.
+- **Schedule, expiry and visibility:** public, unlisted or private, decided on the server for every visit; scheduled and ended pages show a plain "not available" message, with an optional https link after the end.
+- **Embed origins:** the sites allowed to frame the page, applied as `frame-ancestors` (the lookup in the middleware is untested on a Netlify deploy).
+- **Server drafts and versions:** a private autosave draft and the last 20 versions per page, owner-only, so work follows you to another device; falls back to this browser if the tables are missing.
+- **Per-visit events:** anonymous, bounded events (scroll, buttons, watched seconds, form start) with a random per-visit id, no IP address or form values, Do Not Track and Global Privacy Control honoured; read in the Insights panel.
+- **Lead de-duplication and attribution:** a repeated submission is stored once; campaign tags, referring site and landing path are kept (no URLs or query strings); a repeat e-mail is flagged, not dropped.
+- **Per-contact variants:** approve a different headline, pictures, products, services, offer or button text for each contact from the Personal links tab; applied on the server for that contact's link only and never cached publicly.
+- **Saved business profile:** the reviewed profile (facts, approvals, picture rights) is stored with the page, private to the owner and removed from every public response.
+
+*In the editor and the page (browser features):*
+
+- **Create from a website** (picker): review discovered facts and pictures, approve rights, get three recommended designs, apply approved text and brand colours, refresh and undo in the Design tab. Live data comes from the existing shared discovery service; verified here only with mocked answers.
+- **Editor**: section visibility by device, personal link, field or date; image focus, fit and ratio; quality and accessibility check; broken-picture detection; page diagnostics; draft recovery and version history.
 - **Interactive video**: several timed buttons, hotspots with a keyboard list, chapters, end screen, timed form, branching clips, playlists, speed and picture-in-picture.
 - **Leads and sales**: multi-step and conditional forms, qualification questions, rule-based scoring with reasons, pricing packages, checkout buttons on allow-listed hosts, savings calculator, countdown, richer thank-you actions.
-- **Reuse and proposals**: save any section of a page and add it to another page; save a whole design as "My templates" and start new pages from it (private to you, kept in this browser; publish settings, website details, the video and contacts are never copied); a "Proposal acceptance" section where a visitor types their name and ticks one box, and you get who, when, which version and the exact text id as a lead (an acknowledgment, not a legally binding signature).
-- **Campaigns** (Personal links tab): readiness report, per-business video matching, cancel/resume/retry batches, formula-safe CSV (email only if you opt in).
-- **Publishing**: link name, search and social preview, schedule, expiry, visibility, QR code, embed code (saved with the page; enforcement at the public link is not wired yet).
-- **Analytics**: funnel from totals, plain-language observations, and per-visitor reports once interaction events are collected (not yet).
+- **Reuse and proposals**: save any section and add it to another page; "My templates" (private to you, kept in this browser; publish settings, website details, the video and contacts are never copied); a "Proposal acceptance" section (an acknowledgment, not a legally binding signature).
+- **Analytics**: conversion funnel from totals and plain-language observations (no promised lift); per-visit detail from the events above.
+- **Campaigns** (Personal links tab): readiness report, per-business video matching, cancel/resume/retry batches (resume uses this browser's storage), formula-safe CSV.
 
-**Real-browser results:** 658 of 669 checks pass across the five feature specs (desktop, tablet and phone). The 11 that fail are server enforcement that is deliberately not wired yet (link names, SEO fields, schedule, expiry, access, embed origins). Per-feature results, including what cannot be tested in a browser and why: [docs/video-pages/BROWSER_TEST_REPORT.md](docs/video-pages/BROWSER_TEST_REPORT.md). Everything ran against a stand-in backend, not production.
+**Not built or not verified** (details in [KNOWN_LIMITATIONS](docs/video-pages/KNOWN_LIMITATIONS.md)): production, real sign-in and Netlify behaviour; live discovery at scale; a profile shared with Personalization or Video Outreach; A/B arm setup; durable campaign jobs; branded sharing images; screen recordings and performance benchmarks.
+
+**Docs:** [feature matrix](docs/video-pages/FEATURE_MATRIX.md) · [inventory](docs/video-pages/COMPLETE_FEATURE_INVENTORY.md) · [browser test report](docs/video-pages/BROWSER_TEST_REPORT.md) · [completion report](docs/video-pages/FINAL_COMPLETION_REPORT.md) · [deployment and rollback](docs/video-pages/DEPLOYMENT_AND_ROLLBACK.md) · [known limitations](docs/video-pages/KNOWN_LIMITATIONS.md) · [port guide for remix-new-editor](docs/video-pages/REMIX_NEW_EDITOR_PORT_GUIDE.md) · [marketing drafts](docs/marketing/video-pages).
 
 Run the tests: `npx vitest run src/apps/video-pages src/lib/landingPages`; browser checks: `bash scripts/e2e-video-pages/run.sh`; manifest check: `npm run check:video-pages-manifest`.
 
