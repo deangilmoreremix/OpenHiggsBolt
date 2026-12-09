@@ -13,15 +13,27 @@
 .pk-hotspots li { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; animation: pk-cue-in .25s ease both; }
 .pk-hotspot { display: inline-flex; align-items: center; gap: 8px; max-width: 220px; padding: 7px 12px 7px 8px; border: 2px solid #fff; border-radius: 999px; background: rgba(8, 12, 24, .72); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
 .pk-hotspot i { width: 14px; height: 14px; border-radius: 50%; background: var(--pk-accent, #2563eb); box-shadow: 0 0 0 4px rgba(255, 255, 255, .35); }
-.pk-cuebox { position: absolute; right: 12px; bottom: 52px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: min(320px, 80%); animation: pk-cue-in .25s ease both; }
+.pk-cuebox { position: absolute; z-index: 2; right: 12px; bottom: 52px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: min(320px, 80%); animation: pk-cue-in .25s ease both; }
 .pk-cuebox-cta { box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
 .pk-question { padding: 10px 12px; border-radius: 12px; background: rgba(8, 12, 24, .82); color: #fff; font-size: 14px; }
 .pk-question p { margin: 0 0 8px; font-weight: 700; }
+.pk-question-form { display: grid; gap: 8px; }
+.pk-question-choices { display: grid; gap: 6px; }
+.pk-question-choice, .pk-question-consent { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; font-weight: 600; }
+.pk-question-consent { font-weight: 400; font-size: 13px; }
+.pk-question input[type="radio"], .pk-question input[type="checkbox"] { width: 18px; height: 18px; flex: none; accent-color: var(--pk-accent, #2563eb); }
+.pk-question input[type="text"] { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font: inherit; color: #0f172a; background: #fff; }
+.pk-question-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pk-question .pk-status { margin: 0; min-height: 1em; font-size: 12px; font-weight: 400; color: #fff; }
+.pk-question { text-align: left; }
 .pk-cueform { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(360px, 92%); display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: var(--pk-bg, #fff); color: var(--pk-text, #0f172a); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
 .pk-cueform--note { position: static; transform: none; margin: 0; font-size: 12px; }
 .pk-cueform-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .pk-endscreen { position: absolute; inset: 0; z-index: 3; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px; padding: 16px; background: rgba(8, 12, 24, .82); color: #fff; animation: pk-cue-in .25s ease both; }
 .pk-endscreen-text { flex-basis: 100%; margin: 0; text-align: center; font-weight: 700; }
+/* Narrow screens: the player draws the timed button and questions under the picture (CueBox below), never on it. */
+.pk-cuebox--below { position: static; align-items: stretch; max-width: none; margin-top: 8px; animation-name: pk-hot-in; }
+.pk-cuebox--below .pk-btn { width: 100%; text-align: center; box-sizing: border-box; }
 @keyframes pk-cue-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
 .pk-hotspots li { animation-name: pk-hot-in; }
 @keyframes pk-hot-in { from { opacity: 0; } to { opacity: 1; } }

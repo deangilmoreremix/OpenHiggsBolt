@@ -9,7 +9,7 @@
  * for reduced motion.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { hrefOf, validateBranching, resolveChoice, sanitizePlaylist, nextClip, PLAYBACK_RATES } from '../enhance/interactive.js';
+import { hrefOf, questionOptions, validateBranching, resolveChoice, sanitizePlaylist, nextClip, PLAYBACK_RATES } from '../enhance/interactive.js';
 
 /** Options typed into a text box arrive as a JSON string; the Puck data may also hold the array itself. */
 export function parseJson(value, fallback) {
@@ -55,6 +55,13 @@ export function useClips(viewer) {
       return to;
     },
     goto(i) { if (i >= 0 && i < list.length) { setIndex(i); return list[i]; } return null; },
+    /** Back to the first clip (the end of a path offers "Watch again"). Returns the clip when it is a different one, else null. */
+    restart() {
+      steps.current = 0;
+      if (graph) { const first = graph.nodes.find((n) => n.id === graph.start) || graph.nodes[0]; if (!first || first.id === node?.id) return null; setNodeId(first.id); return first; }
+      if (list.length && at !== 0) { setIndex(0); return list[0]; }
+      return null;
+    },
   };
 }
 
@@ -82,15 +89,68 @@ function CueForm({ cue, fill, onSubmit, onSkip }) {
   );
 }
 
+/** A question's answer controls: choice buttons (radio) or a short text box, an optional consent box, and Send. */
+function Question({ cue, fill, run, onAnswer, preview }) {
+  const opts = questionOptions(cue);
+  const [value, setValue] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [state, setState] = useState({ status: 'idle', error: '' });
+  const id = `pk-q-${cue.id}`;
+  const done = state.status === 'sent';
+  const send = async (e) => {
+    e.preventDefault();
+    if (preview) { setState({ status: 'idle', error: 'Preview only: nothing is sent.' }); return; }
+    setState({ status: 'sending', error: '' });
+    const res = await onAnswer(cue, { answer: value, consent });
+    if (res?.error) setState({ status: 'idle', error: res.error }); else setState({ status: 'sent', error: '' });
+  };
+  return (
+    <div className="pk-question" role="group" aria-label={fill(cue.label)}>
+      <p>{fill(cue.label)}</p>
+      {opts.answer !== 'none' ? (
+        <form className="pk-question-form" onSubmit={send} noValidate>
+          {opts.answer === 'choice' ? (
+            <div className="pk-question-choices" role="radiogroup" aria-label={fill(cue.label)}>
+              {opts.choices.map((c) => (
+                <label key={c} className="pk-question-choice"><input type="radio" name={id} value={c} checked={value === c} disabled={done} onChange={() => setValue(c)} /><span>{fill(c)}</span></label>
+              ))}
+            </div>
+          ) : (
+            <label className="pk-field"><span className="pk-sr">Your answer</span><input type="text" name={id} value={value} maxLength={500} placeholder="Your answer" disabled={done} onChange={(e) => setValue(e.target.value)} autoComplete="off" /></label>
+          )}
+          {opts.consent ? <label className="pk-question-consent"><input type="checkbox" name={`${id}-consent`} checked={consent} disabled={done} onChange={(e) => setConsent(e.target.checked)} /><span>{fill(opts.consent)}</span></label> : null}
+          <div className="pk-question-row">
+            <button type="submit" className="pk-btn pk-btn--primary" disabled={done || state.status === 'sending'}>{done ? 'Sent' : 'Send answer'}</button>
+            {cue.action ? <button type="button" className="pk-btn pk-btn--secondary" onClick={() => run(cue.action, cue)}>Continue</button> : null}
+          </div>
+          <p className="pk-status pk-question-status" role="status">{done ? 'Thanks, your answer was sent.' : state.error}</p>
+        </form>
+      ) : (cue.action ? <button type="button" className="pk-btn pk-btn--secondary" onClick={() => run(cue.action, cue)}>Continue</button> : null)}
+    </div>
+  );
+}
+
+/** True on narrow screens (phones and small tablets). False on the server and where matchMedia is missing. */
+export function useNarrow(query = '(max-width: 900px)') {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(query) : null;
+    if (!mq) return undefined;
+    const set = () => setNarrow(!!mq.matches);
+    set();
+    mq.addEventListener?.('change', set);
+    return () => mq.removeEventListener?.('change', set);
+  }, [query]);
+  return narrow;
+}
+
 /**
- * Everything drawn over the video. `shown` are the cues that are on right now (all of them, in the editor).
- * `Link` is the page's SafeLink, so every link still goes through the same URL checks.
+ * What sits on the picture: hotspots and the in-video lead form. `Link` is the page's SafeLink, so every link still
+ * goes through the same URL checks. The timed button and questions are drawn by CueBox.
  */
-export function CueLayer({ shown, fill, Link, run, onCta, form, preview }) {
+export function CueLayer({ shown, fill, run, form, preview }) {
   const hotspots = shown.filter((c) => c.type === 'hotspot');
-  const buttons = shown.filter((c) => c.type === 'cta');
-  const questions = shown.filter((c) => c.type === 'question');
-  if (!hotspots.length && !buttons.length && !questions.length && !form) return null;
+  if (!hotspots.length && !form) return null;
   return (
     <div className="pk-cues">
       {hotspots.length ? (
@@ -102,17 +162,6 @@ export function CueLayer({ shown, fill, Link, run, onCta, form, preview }) {
           ))}
         </ul>
       ) : null}
-      {buttons.length || questions.length ? (
-        <div className="pk-cuebox">
-          {questions.map((c) => (
-            <div key={c.id} className="pk-question" role="group" aria-label={fill(c.label)}>
-              <p>{fill(c.label)}</p>
-              {c.action ? <button type="button" className="pk-btn pk-btn--secondary" onClick={() => run(c.action, c)}>Continue</button> : null}
-            </div>
-          ))}
-          {buttons.map((c) => <Link key={c.id} className="pk-btn pk-btn--primary pk-cuebox-cta" href={hrefOf(c.action)} onClick={() => onCta(c)}>{fill(c.label)}</Link>)}
-        </div>
-      ) : null}
       {form ? (preview
         ? <p className="pk-cueform pk-cueform--note">{`In-video lead form at ${clock(form.cue.start)}: ${fill(form.cue.label)} (the video pauses here; preview only)`}</p>
         : <CueForm cue={form.cue} fill={fill} onSubmit={form.submit} onSkip={form.skip} />) : null}
@@ -120,9 +169,25 @@ export function CueLayer({ shown, fill, Link, run, onCta, form, preview }) {
   );
 }
 
-/** Shown when the video has ended: the end-screen cues, the branching choices or the next clip, and Watch again. */
+/**
+ * The timed button and the questions. On wide screens the box sits on the picture's bottom corner; on narrow ones the
+ * player draws it under the picture (`below`), so it can never cover a hotspot. Both stay real links and buttons, so
+ * keyboard and touch reach them either way.
+ */
+export function CueBox({ shown, fill, Link, run, onCta, onAnswer, preview, below }) {
+  const buttons = shown.filter((c) => c.type === 'cta');
+  const questions = shown.filter((c) => c.type === 'question');
+  if (!buttons.length && !questions.length) return null;
+  return (
+    <div className={`pk-cuebox${below ? ' pk-cuebox--below' : ''}`}>
+      {questions.map((c) => <Question key={c.id} cue={c} fill={fill} run={run} onAnswer={onAnswer} preview={preview} />)}
+      {buttons.map((c) => <Link key={c.id} className="pk-btn pk-btn--primary pk-cuebox-cta" href={hrefOf(c.action)} onClick={() => onCta(c)}>{fill(c.label)}</Link>)}
+    </div>
+  );
+}
+
+/** Shown when the video has ended: the end-screen cues, the branching choices or the next clip, and always Watch again (a final clip is never left empty). */
 export function EndScreen({ cues, choices, nextTitle, hasNext, fill, Link, run, onCta, onChoose, onNext, onReplay }) {
-  if (!cues.length && !choices.length && !hasNext) return null;
   return (
     <div className="pk-endscreen" role="group" aria-label="What next">
       {cues.map((c) => (c.action && hrefOf(c.action)

@@ -118,6 +118,62 @@ describe('interactive cues', () => {
   });
 });
 
+describe('question cues with answers (VP-064)', () => {
+  const run = async (cue, handlers = {}) => {
+    const onLead = vi.fn(async () => ({}));
+    const m = mount(ctx({ handlers: { onLead, ...handlers } }), { cues: JSON.stringify([{ id: 'q', type: 'question', start: 1, label: 'Which fits you best?', ...cue }]) }, <VideoPlayer />);
+    const video = m.root.querySelector('video'); start(video); tick(video, 2);
+    return { ...m, onLead };
+  };
+  it('a plain question (no choices configured) gets a short answer box and sends it to the lead endpoint', async () => {
+    const { root, onLead } = await run({});
+    type(root.querySelector('.pk-question input[type=text]'), 'Installation');
+    await act(async () => { root.querySelector('.pk-question form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(onLead).toHaveBeenCalledTimes(1);
+    const [fields, meta] = onLead.mock.calls[0];
+    expect(fields).toEqual({ 'Which fits you best': 'Installation', message: 'Video question: Which fits you best?' });
+    expect(meta.submissionId).toMatch(/^[a-f0-9]{24}$/);
+    expect(root.querySelector('.pk-question [role=status]').textContent).toContain('answer was sent');
+  });
+  it('choices are radio buttons; an answer is needed first, and a configured consent must be ticked', async () => {
+    const { root, onLead } = await run({ choices: ['Service', 'Product'], consent: 'You may contact me about my answer' });
+    const send = async () => { await act(async () => { root.querySelector('.pk-question form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }); };
+    expect([...root.querySelectorAll('.pk-question input[type=radio]')].map((r) => r.value)).toEqual(['Service', 'Product']);
+    await send(); expect(onLead).not.toHaveBeenCalled(); expect(root.querySelector('.pk-question [role=status]').textContent).toContain('Choose');
+    click(root.querySelectorAll('.pk-question input[type=radio]')[1]);
+    await send(); expect(onLead).not.toHaveBeenCalled(); expect(root.querySelector('.pk-question [role=status]').textContent).toContain('tick');
+    click(root.querySelector('.pk-question input[type=checkbox]'));
+    await send(); expect(onLead).toHaveBeenCalledTimes(1);
+    expect(onLead.mock.calls[0][0]).toEqual({ 'Which fits you best': 'Product', Consent: 'Yes', message: 'Video question: Which fits you best?' });
+  });
+  it('a failed send keeps the answer open and says so; a question marked answer:none keeps only Continue', async () => {
+    const failing = await run({}, { onLead: async () => ({ error: 'x' }) });
+    type(failing.root.querySelector('.pk-question input[type=text]'), 'Hello');
+    await act(async () => { failing.root.querySelector('.pk-question form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(failing.root.querySelector('.pk-question [role=status]').textContent).toContain('Could not send');
+    const none = await run({ answer: 'none', action: { kind: 'seek', value: '4' } });
+    expect(none.root.querySelector('.pk-question input')).toBeNull(); expect(none.root.querySelector('.pk-question button').textContent).toBe('Continue');
+  });
+  const both = JSON.stringify([{ id: 'c', type: 'cta', start: 1, label: 'Book now', action: { kind: 'link', value: 'https://example.com/b' } }, { id: 'h', type: 'hotspot', start: 1, label: 'Mug', x: 0.7, y: 0.6, action: { kind: 'link', value: 'https://example.com/m' } }]);
+  it('wide screens: the timed button sits in its own box on the picture, apart from the hotspot overlay', () => {
+    const { root } = mount(ctx(), { cues: both }, <VideoPlayer />);
+    const video = root.querySelector('video'); start(video); tick(video, 2);
+    expect(root.querySelector('.pk-cues .pk-hotspot')).not.toBeNull(); expect(root.querySelector('.pk-cues .pk-cuebox')).toBeNull();
+    expect(root.querySelector('.pk-video > .pk-cuebox:not(.pk-cuebox--below) .pk-cuebox-cta')).not.toBeNull();
+  });
+  it('narrow screens: the timed button and the hotspot are laid out apart (button under the picture), both still real controls', () => {
+    const mm = vi.fn((query) => ({ matches: /max-width: 900px/.test(query), media: query, addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal('matchMedia', mm); window.matchMedia = mm;
+    try {
+      const { root } = mount(ctx(), { cues: both }, <VideoPlayer />);
+      const video = root.querySelector('video'); start(video); tick(video, 2);
+      const box = root.querySelector('.pk-cuebox.pk-cuebox--below');
+      expect(box).not.toBeNull(); expect(box.parentElement.classList.contains('pk-video')).toBe(false); expect(box.previousElementSibling.classList.contains('pk-video')).toBe(true);
+      expect(root.querySelector('.pk-video .pk-hotspot').tagName).toBe('BUTTON'); expect(box.querySelector('a').getAttribute('href')).toBe('https://example.com/b');
+    } finally { vi.unstubAllGlobals(); delete window.matchMedia; }
+  });
+});
+
 describe('branching and playlists', () => {
   const A = 'https://cdn.test/a.mp4'; const B = 'https://cdn.test/b.mp4';
   const branching = JSON.stringify({ start: 'a', nodes: [{ id: 'a', title: 'A', url: A, choices: [{ label: 'Go to B', to: 'b' }] }, { id: 'b', title: 'B', url: B, choices: [] }] });
@@ -134,6 +190,25 @@ describe('branching and playlists', () => {
     expect(onComplete).not.toHaveBeenCalled();
     click([...root.querySelectorAll('.pk-endscreen button')].find((b) => b.textContent === 'Go to B'));
     expect(root.querySelector('video').getAttribute('src')).toBe(B);
+  });
+  it('the last clip of a path still has an end screen: Watch again restarts from the first clip', () => {
+    const { root } = mount(ctx(), { branching }, <VideoPlayer />);
+    let video = root.querySelector('video'); start(video); act(() => { video.dispatchEvent(new Event('ended')); });
+    click([...root.querySelectorAll('.pk-endscreen button')].find((b) => b.textContent === 'Go to B'));
+    expect(root.querySelector('video').getAttribute('src')).toBe(B);
+    video = root.querySelector('video'); start(video); act(() => { video.dispatchEvent(new Event('ended')); });
+    expect([...root.querySelectorAll('.pk-endscreen button')].map((b) => b.textContent)).toEqual(['Watch again']);
+    click(root.querySelector('.pk-endscreen button'));
+    expect(root.querySelector('video').getAttribute('src')).toBe(A); expect(root.querySelector('.pk-endscreen')).toBeNull();
+  });
+  it('the last clip also shows a configured end-screen button', () => {
+    const cues = JSON.stringify([{ id: 'e', type: 'end', start: 0, label: 'Book a call', action: { kind: 'link', value: 'https://example.com/call' } }]);
+    const { root } = mount(ctx(), { branching, cues }, <VideoPlayer />);
+    let video = root.querySelector('video'); start(video); act(() => { video.dispatchEvent(new Event('ended')); });
+    click([...root.querySelectorAll('.pk-endscreen button')].find((b) => b.textContent === 'Go to B'));
+    video = root.querySelector('video'); start(video); act(() => { video.dispatchEvent(new Event('ended')); });
+    expect(root.querySelector('.pk-endscreen a').getAttribute('href')).toBe('https://example.com/call');
+    expect([...root.querySelectorAll('.pk-endscreen button')].map((b) => b.textContent)).toEqual(['Watch again']);
   });
   it('a playlist lists its clips and offers the next one', () => {
     const playlist = JSON.stringify([{ title: 'One', url: A }, { title: 'Two', url: B }]);
@@ -241,6 +316,43 @@ describe('multi-step and conditional lead form', () => {
     const [data, meta] = onLead.mock.calls[0];
     expect(data).toMatchObject({ NAME: 'Dana', EMAIL: 'dana@example.com', 'AGENCY NAME': 'Acme Co' });
     expect(meta.submissionId).toMatch(/^[a-f0-9]{24}$/); expect(meta.attribution).toEqual({ source: 'newsletter', medium: 'email' }); expect(meta.kind).toBe('lead-form');
+  });
+  it('Next only moves on: it never sends the form, only the last step does', async () => {
+    const onLead = vi.fn(async () => ({}));
+    const { root } = mount(ctx({ handlers: { onLead } }), {}, <LeadForm fields={fields} />);
+    type(root.querySelector('input[name=name]'), 'Dana'); type(root.querySelector('input[name=email]'), 'dana@example.com');
+    const nextBtn = [...root.querySelectorAll('button')].find((b) => b.textContent === 'Next');
+    expect(nextBtn.type).toBe('button');
+    await act(async () => { nextBtn.click(); });   // a real click, including the browser's own submit behaviour
+    expect(onLead).not.toHaveBeenCalled();
+    expect(root.querySelector('.pk-steps-progress').textContent).toBe('Step 2 of 2'); expect(root.querySelector('.pk-thanks')).toBeNull();
+    expect(nextBtn.isConnected).toBe(false);   // the Next button is replaced, not turned into a submit button
+    const send = root.querySelector('button[type=submit]'); expect(send).not.toBeNull();
+    type(root.querySelector('select[name=kind]'), 'Owner');
+    await act(async () => { send.click(); });
+    expect(onLead).toHaveBeenCalledTimes(1);
+  });
+  it('boxes the personal link already answers are not shown again but are still sent; unanswered boxes stay', async () => {
+    const onLead = vi.fn(async () => ({}));
+    const simple = [{ key: 'name', label: 'Name', type: 'text', required: true }, { key: 'email', label: 'Email', type: 'email', required: true }, { key: 'company', label: 'Company', type: 'text' }];
+    const { root } = mount(ctx({ tokens: { firstname: 'Maya', lastname: 'Chen', company: 'Brightline' }, handlers: { onLead } }), {}, <LeadForm fields={simple} />);
+    expect(root.querySelector('input[name=name][type=text]')).toBeNull(); expect(root.querySelector('input[name=company][type=text]')).toBeNull();
+    expect(root.querySelector('input[name=email]')).not.toBeNull();
+    type(root.querySelector('input[name=email]'), 'maya@example.org');
+    await act(async () => { root.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(onLead.mock.calls[0][0]).toMatchObject({ NAME: 'Maya Chen', EMAIL: 'maya@example.org', COMPANY: 'Brightline' });
+  });
+  it('the same holds for a multi-step form, and an anonymous visitor is asked everything', async () => {
+    const onLead = vi.fn(async () => ({}));
+    const { root } = mount(ctx({ tokens: { firstname: 'Maya' }, handlers: { onLead } }), {}, <LeadForm fields={fields} />);
+    expect(root.querySelector('input[name=name]')).toBeNull(); expect(root.querySelector('input[name=email]')).not.toBeNull();
+    type(root.querySelector('input[name=email]'), 'maya@example.org');
+    await act(async () => { [...root.querySelectorAll('button')].find((b) => b.textContent === 'Next').click(); });
+    type(root.querySelector('select[name=kind]'), 'Owner');
+    await act(async () => { root.querySelector('button[type=submit]').click(); });
+    expect(onLead.mock.calls[0][0]).toMatchObject({ NAME: 'Maya', EMAIL: 'maya@example.org', 'YOU ARE': 'Owner' });
+    const anon = mount(ctx(), {}, <LeadForm fields={fields} />);
+    expect(anon.root.querySelector('input[name=name]')).not.toBeNull();
   });
   it('drops the answer of a box that is hidden again', async () => {
     const onLead = vi.fn(async () => ({}));

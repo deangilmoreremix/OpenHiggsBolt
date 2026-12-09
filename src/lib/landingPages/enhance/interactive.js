@@ -5,7 +5,7 @@
  * `viewerCues`: a versioned list of cues. `cuesFor(props)` returns the list to use and turns the legacy button into
  * a cue, so old pages play exactly as before and the two never double up.
  *
- *   cue = { id, type, start, end, label, action?, x?, y?, clipId? }
+ *   cue = { id, type, start, end, label, action?, x?, y?, clipId?, choices?, consent?, answer? }
  *   type   cta | hotspot | form | question | chapter | end
  *   action { kind: 'link' | 'scroll' | 'seek', value }   link = https/mailto/tel, scroll = '#lead' style anchor, seek = seconds
  */
@@ -62,10 +62,64 @@ export function sanitizeCues(raw, { duration = 0 } = {}) {
     let id = slug(c.id, `cue${i + 1}`); while (seen.has(id)) id = `${id}-${seen.size}`; seen.add(id);
     const cue = { id, type: c.type, start, end, label, ...(action ? { action } : {}) };
     if (c.type === 'hotspot') { cue.x = num(c.x, 0, 1); cue.y = num(c.y, 0, 1); cue.ariaLabel = clip(c.ariaLabel, 120) || label; }
+    if (c.type === 'question') Object.assign(cue, questionOptions(c));
     if (c.clipId) cue.clipId = slug(c.clipId, '');
     out.push(cue);
   });
   return out.slice(0, MAX_CUES).sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// questions: answer controls and the answer sent to the lead endpoint
+
+export const QUESTION_LIMITS = Object.freeze({ choices: 6, choiceLength: 60, consentLength: 200, answerLength: 500, keys: 12 });
+const LEAD_KEY = /^[A-Za-z0-9 _.-]{1,64}$/;
+
+/**
+ * Optional answer settings of a question cue (all backward compatible: a question with none of them gets a short
+ * text box). `choices` = up to 6 answer buttons, `consent` = text of an explicit consent box that must be ticked,
+ * `answer` = 'choice' | 'text' | 'none' ('none' keeps the old text plus Continue).
+ */
+export function questionOptions(c = {}) {
+  const raw = typeof c.choices === 'string' ? c.choices.split('|') : c.choices;
+  const choices = [...new Set((Array.isArray(raw) ? raw : []).map((x) => clip(x, QUESTION_LIMITS.choiceLength)).filter(Boolean))].slice(0, QUESTION_LIMITS.choices);
+  const consent = clip(c.consent, QUESTION_LIMITS.consentLength);
+  const answer = c.answer === 'none' ? 'none' : choices.length ? 'choice' : 'text';
+  return { answer, ...(choices.length ? { choices } : {}), ...(consent ? { consent } : {}) };
+}
+
+/** The key an answer is saved under: the question's words limited to what the lead endpoint accepts. */
+export function answerKeyOf(label) {
+  const k = clip(String(label ?? '').replace(/[^A-Za-z0-9 _.-]+/g, ' '), 64);
+  return LEAD_KEY.test(k) ? k : 'Answer';
+}
+
+/** Keep only fields the lead endpoint takes: safe key, string value up to 500 chars, at most 12 keys. */
+export function limitLeadFields(fields) {
+  const out = {};
+  for (const [k, v] of Object.entries(fields && typeof fields === 'object' ? fields : {})) {
+    if (Object.keys(out).length >= QUESTION_LIMITS.keys) break;
+    if (!LEAD_KEY.test(k) || typeof v !== 'string') continue;
+    const val = v.trim().slice(0, QUESTION_LIMITS.answerLength);
+    if (val) out[k] = val;
+  }
+  return out;
+}
+
+/**
+ * The lead fields for a viewer's answer, or { error } when it cannot be sent (nothing answered, an answer that is
+ * not one of the choices, or a required consent that is not ticked). Never carries anything but the answer,
+ * the consent and the question text.
+ */
+export function buildAnswerLead(cue, { answer = '', consent = false } = {}) {
+  const opts = cue?.type === 'question' ? questionOptions(cue) : null;
+  if (!opts || opts.answer === 'none') return { error: 'This question takes no answer' };
+  const text = clip(answer, QUESTION_LIMITS.answerLength);
+  if (!text) return { error: 'Choose or type an answer' };
+  if (opts.choices && !opts.choices.includes(text)) return { error: 'Choose one of the answers' };
+  if (opts.consent && !consent) return { error: 'Please tick the box to send your answer' };
+  const fields = { [answerKeyOf(cue.label)]: text, ...(opts.consent ? { Consent: 'Yes' } : {}), message: `Video question: ${clip(cue.label, 200)}` };
+  return { fields: limitLeadFields(fields) };
 }
 
 /** The legacy single timed button as a cue (version 0 -> 1 migration). */

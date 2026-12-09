@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { sanitizeCues, cuesFor, migrateLegacyCue, activeCues, chaptersOf, currentChapter, seekTarget, parseVtt, activeTranscriptIndex, validateBranching, resolveChoice, sanitizePlaylist, nextClip, pipAvailable, togglePip, prefersReducedMotion, qualityOptions, hrefOf, sanitizeAction } from '../enhance/interactive.js';
+import { sanitizeCues, cuesFor, migrateLegacyCue, activeCues, chaptersOf, currentChapter, seekTarget, parseVtt, activeTranscriptIndex, validateBranching, resolveChoice, sanitizePlaylist, nextClip, pipAvailable, togglePip, prefersReducedMotion, qualityOptions, hrefOf, sanitizeAction, questionOptions, answerKeyOf, limitLeadFields, buildAnswerLead } from '../enhance/interactive.js';
 
 const cta = (o = {}) => ({ type: 'cta', start: 5, label: 'Book', action: { kind: 'link', value: 'https://x.example/book' }, ...o });
 
@@ -110,5 +110,35 @@ describe('browser features are detected, not assumed (VP-067, 068, 133)', () => 
     expect(prefersReducedMotion({})).toBe(false); expect(prefersReducedMotion(undefined)).toBe(false);
     expect(qualityOptions(undefined)).toEqual([]); expect(qualityOptions([{ height: 720 }])).toEqual([]);
     expect(qualityOptions([{ height: 360 }, { height: 720 }]).map((q) => q.label)).toEqual(['360p', '720p']);
+  });
+});
+
+describe('question answers (VP-064)', () => {
+  const q = (o = {}) => ({ id: 'q', type: 'question', start: 1, label: 'Which fits you best?', ...o });
+  it('keeps old question cues as they were and adds answer settings only when given', () => {
+    const [plain] = sanitizeCues([q({ action: { kind: 'seek', value: '4' } })]);
+    expect(plain).toMatchObject({ type: 'question', label: 'Which fits you best?', action: { kind: 'seek', value: '4' }, answer: 'text' });
+    expect(plain.choices).toBeUndefined(); expect(plain.consent).toBeUndefined();
+    const [rich] = sanitizeCues([q({ choices: ['A', ' A ', 'B', '', 'C', 'D', 'E', 'F', 'G'], consent: 'OK to contact me' })]);
+    expect(rich.choices).toEqual(['A', 'B', 'C', 'D', 'E', 'F']); expect(rich).toMatchObject({ answer: 'choice', consent: 'OK to contact me' });
+    expect(sanitizeCues([q({ answer: 'none' })])[0].answer).toBe('none');
+    expect(questionOptions({ choices: 'Yes|No' }).choices).toEqual(['Yes', 'No']);
+  });
+  it('builds a lead the endpoint accepts: safe key, string values of 500 characters at most, no more than 12 keys', () => {
+    expect(answerKeyOf('Which fits you best?')).toBe('Which fits you best');
+    expect(answerKeyOf('???')).toBe('Answer'); expect(answerKeyOf('x'.repeat(200)).length).toBeLessThanOrEqual(64);
+    const out = limitLeadFields({ 'ok key': 'a'.repeat(900), 'bad/key': 'x', n: 5, ...Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`k${i}`, 'v'])) });
+    expect(out['ok key'].length).toBe(500); expect(out['bad/key']).toBeUndefined(); expect(out.n).toBeUndefined();
+    expect(Object.keys(out).length).toBe(12);
+    Object.keys(limitLeadFields({ a: 'x' })).forEach((k) => expect(k).toMatch(/^[A-Za-z0-9 _.-]{1,64}$/));
+  });
+  it('refuses an empty answer, a choice that is not offered and a missing consent; sends nothing else', () => {
+    const cue = sanitizeCues([q({ choices: ['Service', 'Product'], consent: 'OK to contact me' })])[0];
+    expect(buildAnswerLead(cue, { answer: '' }).error).toBeTruthy();
+    expect(buildAnswerLead(cue, { answer: 'Other', consent: true }).error).toBeTruthy();
+    expect(buildAnswerLead(cue, { answer: 'Service', consent: false }).error).toBeTruthy();
+    expect(buildAnswerLead(cue, { answer: 'Service', consent: true }).fields).toEqual({ 'Which fits you best': 'Service', Consent: 'Yes', message: 'Video question: Which fits you best?' });
+    expect(buildAnswerLead({ type: 'cta' }, { answer: 'x' }).error).toBeTruthy();
+    expect(buildAnswerLead(sanitizeCues([q({ answer: 'none' })])[0], { answer: 'x' }).error).toBeTruthy();
   });
 });

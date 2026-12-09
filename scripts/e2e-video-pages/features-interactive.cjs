@@ -318,6 +318,7 @@ async function scenarioQuestion(b, size) {
   check(['VP-064'], 'the question button runs its action (seek)', (await vstate(p)).t >= 3.8, J(await vstate(p)), p.tag);
   await seekTo(p, 1.3);
   const controls = await q.locator('input, select, textarea, [role=radio], [role=option]').count();
+  if (controls > 0) { await q.locator('input[type=text]').fill('Installation'); await q.locator('button[type=submit]').click(); await waitFor(async () => p.posts.length > 0, 8000).catch(() => {}); }
   check(['VP-064'], 'GAP: a question offers answers and an explicit consent, and an answer is sent to the lead endpoint', controls > 0 && p.posts.length > 0, `question has ${controls} answer controls; lead posts=${p.posts.length} (it is only text plus a Continue button)`, p.tag);
   await p.context().close();
 }
@@ -556,8 +557,10 @@ async function scenarioAfter(b, size) {
 async function scenarioThanks(b, size) {
   let p = await mk(b, size, { mode: 'mock' }); await open(p, 'interThanks001', '?c=interContact1'); await p.locator('.pk-contact, form.pk-form').first().scrollIntoViewIfNeeded().catch(() => {});
   let f = p.locator('form.pk-form').first();
-  check(['VP-076'], 'a personal link pre-fills the name box from the contact', (await f.locator('input[placeholder="Name"]').inputValue()) === 'Maya Chen', await f.locator('input[placeholder="Name"]').inputValue().catch(() => ''), p.tag);
+  // VP-071: a name the personal link already gives is not asked again (no Name box), but it still goes with the lead
+  check(['VP-076', 'VP-071'], 'a personal link does not ask for the name it already knows', (await f.locator('input[placeholder="Name"]').count()) === 0 && (await f.locator('input[placeholder="Work email"]').count()) === 1, '', p.tag);
   await f.locator('input[placeholder="Work email"]').fill('maya@example.org'); await sendForm(p); await p.waitForSelector('.pk-thanks', { timeout: 20000 }).catch(() => {});
+  check(['VP-076', 'VP-071'], 'the known name is still sent with the lead', p.posts.length === 1 && Object.values(p.posts[0].data || {}).includes('Maya Chen'), J(p.posts[0]), p.tag);
   const t1 = await p.locator('.pk-thanks').innerText();
   check(['VP-076'], 'the thank-you uses the contact first name', t1 === 'Thanks, Maya! We will email you.', t1, p.tag);
   await shot(p, 'thank-you-personal'); await p.context().close();
@@ -567,7 +570,8 @@ async function scenarioThanks(b, size) {
   check(['VP-076'], 'an anonymous visitor gets a clean sentence with no half-filled name', t2 === 'Thanks! We will email you.', t2, p.tag); await p.context().close();
   p = await mk(b, size, { mode: 'mock' }); let dialogs = 0; p.on('dialog', (d) => { dialogs += 1; d.dismiss().catch(() => {}); });
   await open(p, 'interThanks001', `?firstname=${encodeURIComponent('<img src=x onerror=alert(1)>')}`); f = p.locator('form.pk-form').first(); await f.scrollIntoViewIfNeeded();
-  await f.locator('input[placeholder="Name"]').fill('Xss'); await f.locator('input[placeholder="Work email"]').fill('x@example.org'); await sendForm(p); await p.waitForTimeout(900);
+  if (await f.locator('input[placeholder="Name"]').count()) await f.locator('input[placeholder="Name"]').fill('Xss');   // the link already gives the name, so the box may be skipped (VP-071)
+   await f.locator('input[placeholder="Work email"]').fill('x@example.org'); await sendForm(p); await p.waitForTimeout(900);
   check(['VP-076'], 'a hostile name in the link is shown as plain text, never as markup', (await p.locator('.pk-thanks img').count()) === 0 && dialogs === 0, (await p.locator('.pk-thanks').innerText()), p.tag); await p.context().close();
   p = await mk(b, size, { mode: 'fail' }); await open(p, 'interThanks001', '?c=interContact1'); f = p.locator('form.pk-form').first(); await f.scrollIntoViewIfNeeded();
   await f.locator('input[placeholder="Work email"]').fill('maya@example.org'); await sendForm(p); await p.waitForTimeout(900);
@@ -576,9 +580,13 @@ async function scenarioThanks(b, size) {
 
 async function scenarioProfile(b, size) {
   let p = await mk(b, size); await open(p, 'interProfile01', '?c=interContact2'); let f = p.locator('form.pk-form').first(); await f.scrollIntoViewIfNeeded();
-  const vals = { name: await f.locator('[name=name]').inputValue(), email: await f.locator('[name=email]').inputValue(), company: await f.locator('[name=company]').inputValue() };
-  check(['VP-071'], 'an identified visitor (personal link) gets their name and company pre-filled, but never their email', vals.name === 'Maya Chen' && vals.company === 'Brightline' && vals.email === '' && !(await p.content()).includes('maya.secret@brightline.test'), J(vals), p.tag);
-  check(['VP-071'], 'GAP: boxes the link already answers are skipped instead of asked again', (await f.locator('[name=name]').count()) === 0 && (await f.locator('[name=company]').count()) === 0, `the form still shows ${await f.locator('input').count()} boxes: ${J(vals)}`, p.tag);
+  const val = async (k) => ((await f.locator(`[name=${k}]`).count()) ? f.locator(`[name=${k}]`).inputValue() : '');   // a skipped box has no value to read
+  const vals = { name: await val('name'), email: await val('email'), company: await val('company') };
+  check(['VP-071'], 'an identified visitor (personal link) is never shown their email, and it is not in the page', vals.email === '' && !(await p.content()).includes('maya.secret@brightline.test'), J(vals), p.tag);
+  check(['VP-071'], 'GAP: boxes the link already answers are skipped instead of asked again', (await f.locator('[name=name]').count()) === 0 && (await f.locator('[name=company]').count()) === 0 && (await f.locator('[name=email]').count()) === 1, `the form still shows ${await f.locator('input').count()} boxes: ${J(vals)}`, p.tag);
+  await f.locator('[name=email]').fill('maya.new@example.org'); await f.locator('button[type=submit]').click(); await waitFor(async () => p.posts.length > 0, 8000);
+  const sent = Object.values(p.posts[0]?.data || {});
+  check(['VP-071'], 'the skipped boxes are still part of the submission (name and company from the link, email typed)', sent.includes('Maya Chen') && sent.includes('Brightline') && sent.includes('maya.new@example.org'), J(p.posts[0]), p.tag);
   await p.context().close();
   p = await mk(b, size); await open(p, 'interProfile01'); f = p.locator('form.pk-form').first(); await f.scrollIntoViewIfNeeded();
   const keys = await p.evaluate(() => ({ ls: Object.keys(localStorage), ss: Object.keys(sessionStorage), cookies: document.cookie }));

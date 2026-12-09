@@ -18,6 +18,7 @@ import { pageUrl, personalUrl } from '@/src/lib/landingPages/ids.js'
 import { exportLinksCsv } from '@/src/lib/landingPages/csv.js'
 import { normalizeWebsite, mergeOwnerDecisions } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { OBJECTIVE_KEYS, recommendTheme, brandKitFrom, applyBrandKitToRoot } from '@/src/lib/landingPages/enhance/brand.js'
+import { DESIGN_CATEGORIES, categorizeTemplate } from '@/src/lib/landingPages/enhance/sales.js'
 import { buildProposals, applyProposals, defaultSelection } from '@/src/lib/landingPages/enhance/profilePatch.js'
 import { applyCustomerToPuck, brandForConfig, customerTokens, toContactFields } from '@/src/lib/landingPages/customerProfile.js'
 import CustomerPanel, { useCustomerChoice } from './CustomerPanel'
@@ -79,6 +80,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const [templateId, setTemplateId] = useState('')
   const [q, setQ] = useState('')
   const [chip, setChip] = useState('all')
+  const [kind, setKind] = useState('all') // page type (video sales letter, product demonstration, service proposal...)
   const { user } = useUser()
   const [myTemplates, setMyTemplates] = useState<any[]>([])
   useEffect(() => { try { setMyTemplates(user?.id ? createLibraryStore(window.localStorage, user.id).read().templates : []) } catch { setMyTemplates([]) } }, [user?.id])
@@ -94,11 +96,13 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   // The page being edited: the design, with the chosen customer's brand written in when asked for.
   const [session, setSession] = useState<{ cfg: any; applied: string[]; plain: boolean; site: any; n: number } | null>(null)
   const template = useMemo(() => TEMPLATES.find((t: any) => t.id === templateId), [templateId])
+  const kindOf = useMemo(() => new Map((TEMPLATES as any[]).map((t) => [t.id, categorizeTemplate(t) as string])), [])
+  const kindCount = useMemo(() => { const n: Record<string, number> = {}; kindOf.forEach((k) => { n[k] = (n[k] || 0) + 1 }); return n }, [kindOf])
   const list = useMemo(() => {
     const m = CHIPS.find((c) => c.id === chip) || CHIPS[0]
     const s = q.trim().toLowerCase()
-    return (TEMPLATES as any[]).filter((t) => m.match(t.id) && (!s || `${t.name} ${t.description}`.toLowerCase().includes(s)))
-  }, [q, chip])
+    return (TEMPLATES as any[]).filter((t) => m.match(t.id) && (kind === 'all' || kindOf.get(t.id) === kind) && (!s || `${t.name} ${t.description}`.toLowerCase().includes(s)))
+  }, [q, chip, kind, kindOf])
 
   const pageRow = useMemo(() => ({ id: 'preview', title: video?.title || '', video_url: video?.url || '', poster_url: video?.posterUrl || null }), [video])
   // Each answer of the same read (cached copy, partial result, finished job) replaces the profile but keeps what the owner already ticked.
@@ -233,6 +237,10 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
                 <input className={`${ui.input} pl-9`} placeholder="Search designs" aria-label="Search designs" value={q} onChange={(e) => setQ(e.target.value)} />
               </label>
+              <select className={`${ui.input} w-auto`} aria-label="Page type" value={kind} disabled={chip === 'mine'} onChange={(e) => setKind(e.target.value)}>
+                <option value="all">All page types</option>
+                {(DESIGN_CATEGORIES as readonly { id: string; label: string }[]).filter((c) => kindCount[c.id]).map((c) => <option key={c.id} value={c.id}>{`${c.label} (${kindCount[c.id]})`}</option>)}
+              </select>
               {[...CHIPS, ...(myTemplates.length ? [{ id: 'mine', label: 'My templates' }] : [])].map((c) => <button key={c.id} type="button" aria-pressed={chip === c.id} className={ui.pill(chip === c.id).replace('flex-1 ', 'px-3 ')} onClick={() => setChip(c.id)}>{c.label}</button>)}
             </div>
             {video ? <p className="text-xs text-white/40 mb-4">Click a design to see the full page with your video in it, edit every word, then save.</p> : null}

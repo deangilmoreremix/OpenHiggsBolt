@@ -20,6 +20,7 @@ vi.mock('@/src/lib/landingPages/puck/config.jsx', () => ({ puckConfig: {} }))
 vi.mock('@/src/lib/landingPages/api.js', () => ({ createPage, updatePage: vi.fn(), addContacts }))
 import Modal from '../LandingPagePickerModal'
 import { TEMPLATES } from '@/src/lib/landingPages/templates.js'
+import { DESIGN_CATEGORIES, categorizeTemplate } from '@/src/lib/landingPages/enhance/sales.js'
 import { createLibraryStore, makeSavedTemplate } from '@/src/lib/landingPages/enhance/library.js'
 
 const video = { url: 'https://cdn.test/a.mp4', posterUrl: null, title: 'Hello', source: { studio: 'video', kind: 'video' } }
@@ -39,6 +40,28 @@ describe('LandingPagePickerModal', () => {
     act(() => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!; set.call(input, 'Spa'); input.dispatchEvent(new Event('input', { bubbles: true })) })
     expect(cards().length).toBeGreaterThan(0)
     expect(cards().length).toBeLessThan(TEMPLATES.length)
+  })
+
+  it('filters the designs by page type (video sales letter, product demonstration, service proposal) with the same categories as categorizeTemplate', () => {
+    mount(<Modal video={video} onClose={() => {}} />)
+    const cards = () => Array.from(document.body.querySelectorAll('div.grid button'))
+    const sel = q('select[aria-label="Page type"]') as HTMLSelectElement
+    const labels = Array.from(sel.options).map((o) => o.textContent || '')
+    expect(sel.value).toBe('all'); expect(cards().length).toBe(TEMPLATES.length)
+    for (const l of ['Video sales letter', 'Product demonstration', 'Service proposal']) expect(labels.some((t) => t.startsWith(l))).toBe(true)
+    const pick = (v: string) => act(() => { const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!; set.call(sel, v); sel.dispatchEvent(new Event('change', { bubbles: true })) })
+    for (const c of DESIGN_CATEGORIES as readonly { id: string }[]) {
+      const want = (TEMPLATES as any[]).filter((t) => categorizeTemplate(t) === c.id).length
+      if (!want) { expect(Array.from(sel.options).some((o) => o.value === c.id)).toBe(false); continue }
+      pick(c.id); expect(cards().length).toBe(want)
+    }
+    pick('vsl'); const names = cards().map((b) => b.textContent || '')
+    expect((TEMPLATES as any[]).filter((t) => categorizeTemplate(t) === 'vsl').every((t) => names.some((n) => n.includes(t.name)))).toBe(true)
+    // it combines with the existing chips and search, and "All page types" brings every design back
+    click(Array.from(document.body.querySelectorAll('button')).find((b) => b.textContent === 'SaaS & outreach') || null)
+    expect(cards().length).toBeLessThanOrEqual(names.length)
+    pick('all'); click(Array.from(document.body.querySelectorAll('button')).find((b) => b.textContent === 'All') || null)
+    expect(cards().length).toBe(TEMPLATES.length)
   })
 
   it('opens the editor for a design, saves with the video attached and returns the page link', async () => {

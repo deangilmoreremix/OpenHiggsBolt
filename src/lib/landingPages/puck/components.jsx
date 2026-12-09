@@ -13,10 +13,10 @@ import { fillTokens, splitAccent, prefillFor, safeUrl, safeImageUrl } from '../t
 import { usePage, useThanks, useFormSettings, useViewer, ImageRegistry, useImageIndex } from './context.js';
 import { imageAttrs, responsiveImage } from '../enhance/performance.js';
 import { ICON_PATHS } from '../siteIcons.js';
-import { cuesFor, activeCues, chaptersOf, currentChapter, seekTarget, hrefOf, anchorOf, sanitizeCues, pipAvailable, togglePip, prefersReducedMotion } from '../enhance/interactive.js';
-import { parseJson, useClips, CueLayer, EndScreen, PlayerBar } from './interactiveLayer.jsx';
+import { cuesFor, buildAnswerLead, activeCues, chaptersOf, currentChapter, seekTarget, hrefOf, anchorOf, sanitizeCues, pipAvailable, togglePip, prefersReducedMotion } from '../enhance/interactive.js';
+import { parseJson, useClips, useNarrow, CueLayer, CueBox, EndScreen, PlayerBar } from './interactiveLayer.jsx';
 import { makeSubmissionId, leadMeta } from './leadMeta.js';
-import { normalizeFields, validateAnswers, stepsOf, QUALIFICATION_PRESETS } from '../enhance/formRules.js';
+import { normalizeFields, validateAnswers, stepsOf, profileFields, QUALIFICATION_PRESETS } from '../enhance/formRules.js';
 import { thankYouText } from '../enhance/sales.js';
 
 const MARKS = [{ at: 0.25, kind: 'progress_25' }, { at: 0.5, kind: 'progress_50' }, { at: 0.75, kind: 'progress_75' }];
@@ -170,6 +170,14 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     if (!res?.error) { fire('form_submit', { id: cue.id }); closeForm(cue.id); }
     return res;
   };
+  const answerQuestion = async (cue, { answer, consent }) => {
+    const lead = buildAnswerLead(cue, { answer, consent });
+    if (lead.error) return lead;
+    const res = await (handlers.onLead?.(lead.fields, leadMeta('lead-generator', cueSubmission(`${cue.id}:${answer}`))) ?? { error: 'Could not send. Please try again.' });
+    if (res?.error) return { error: 'Could not send. Please try again.' };
+    fire('answer', { id: cue.id });
+    return { ok: true };
+  };
   const submissions = useRef({});
   const cueSubmission = (id) => { if (!submissions.current[id]) submissions.current[id] = makeSubmissionId(); return submissions.current[id]; };
   const chapters = layer ? chaptersOf(cues) : [];
@@ -177,8 +185,13 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const choose = (i) => { const to = clips.choose(i); if (to) { fire('branch', { to: to.id }); autoNext.current = true; setEnded(false); } };
   const playNext = () => { const to = clips.goto(clips.next); if (to) { fire('playlist', { to: to.id }); autoNext.current = true; } };
   const pick = (i) => { const to = clips.goto(i); if (to) { fire('playlist', { to: to.id }); autoNext.current = true; setEnded(false); } };
-  const replay = () => { setEnded(false); setTime(0); setDismissed([]); const v = ref.current; if (v) { v.currentTime = startAt; void v.play?.(); } };
+  const replay = () => {
+    setEnded(false); setTime(0); setDismissed([]);
+    if (clips.active && clips.final && clips.restart()) { autoNext.current = true; return; }   // the end of a path starts again from the first clip
+    const v = ref.current; if (v) { v.currentTime = startAt; void v.play?.(); } };
   const nextTitle = clips.next >= 0 ? clips.list[clips.next]?.title : '';
+  const narrow = useNarrow();
+  const cueBox = layer ? <CueBox shown={live} fill={fill} Link={SafeLink} run={run} onCta={onCueCta} onAnswer={answerQuestion} preview={preview} below={narrow} /> : null;
   const video = (
     <div className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}`}>
       <video
@@ -213,7 +226,8 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       {ctaOn && !layer && (preview || ctaShown) ? <SafeLink className="pk-btn pk-btn--primary pk-video-cta" href={viewer.ctaUrl} onClick={() => { if (!preview) handlers.onCta?.(); }}>{fill(viewer.ctaLabel)}</SafeLink> : null}
       {showPlay ? <button type="button" className="pk-video-play" aria-label={src ? 'Play video' : 'Video placeholder: your video goes here'} onClick={play} tabIndex={src ? 0 : -1} /> : null}
       {mock && preview ? <span className="pk-video-label">Your video goes here</span> : null}
-      {layer ? <CueLayer shown={live} fill={fill} Link={SafeLink} run={run} onCta={onCueCta} preview={preview} form={formCue ? { cue: formCue, submit: (f) => submitFormCue(formCue, f), skip: () => closeForm(formCue.id) } : formPreview ? { cue: formPreview } : null} /> : null}
+      {layer ? <CueLayer shown={live} fill={fill} run={run} preview={preview} form={formCue ? { cue: formCue, submit: (f) => submitFormCue(formCue, f), skip: () => closeForm(formCue.id) } : formPreview ? { cue: formPreview } : null} /> : null}
+      {layer && !narrow ? cueBox : null}
       {layer && ended ? <EndScreen cues={endCues} choices={clips.choices} hasNext={clips.next >= 0} nextTitle={nextTitle} fill={fill} Link={SafeLink} run={run} onCta={onCueCta} onChoose={choose} onNext={playNext} onReplay={replay} /> : null}
     </div>
   );
@@ -221,6 +235,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   return (
     <>
       {video}
+      {narrow ? cueBox : null}
       <PlayerBar
         chapters={chapters} current={currentChapter(chapters, time)} onSeek={(c) => { fire('chapter', { id: c.id }); seek(c.start); }} fill={fill}
         speed={!!src && !still} rate={rate} onRate={(r) => { setRate(r); if (ref.current) { ref.current.defaultPlaybackRate = r; ref.current.playbackRate = r; } }}
@@ -271,7 +286,9 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
   const formEl = useRef(null);
   const valueOf = (f) => (typed[f.key] !== undefined ? typed[f.key] : prefillFor(f.key, tokens) || '');
   const answers = Object.fromEntries(defs.map((f) => [f.key, valueOf(f)]));
-  const steps = advanced ? stepsOf(defs, answers) : [];
+  // Boxes the personal link already answers (name, company...) are not asked again; their values still go in the submission.
+  const known = new Set(profileFields(fields, tokens).known.map((k) => k.key));
+  const steps = advanced ? stepsOf(defs, answers).map((s) => ({ ...s, fields: s.fields.filter((f) => !known.has(f.key)) })).filter((s) => s.fields.length).map((s, i) => ({ ...s, index: i })) : [];
   const at = Math.min(step, Math.max(0, steps.length - 1));
   useEffect(() => { if (state.status === 'done' && plan.action === 'scroll') { try { document.querySelector(plan.url)?.scrollIntoView?.({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); } catch { /* no such section */ } } }, [state.status]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (state.status === 'done') {
@@ -315,6 +332,7 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
     }
     const data = {};
     new FormData(e.currentTarget).forEach((v, k) => { data[k] = String(v); });
+    known.forEach((k) => { data[k] = prefillFor(k, tokens); });   // boxes the personal link answered are not shown but are still sent
     await finish(data, fields);
   };
   const next = () => {
@@ -325,7 +343,7 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
     setTimeout(() => formEl.current?.querySelector?.('input, select, textarea')?.focus?.(), 0);
   };
   const boxStyle = o.boxRadius != null ? { borderRadius: `${o.boxRadius}px` } : undefined;
-  const shown = advanced ? (steps[at]?.fields || []) : fields;
+  const shown = advanced ? (steps[at]?.fields || []) : fields.filter((f) => !known.has(f.key));
   const last = !advanced || at >= steps.length - 1;
   return (
     <form className="pk-form" onSubmit={onSubmit} data-kind={o.kind} ref={formEl} noValidate={advanced || undefined}>
@@ -372,8 +390,8 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
           <div className="pk-step-nav">
             {at > 0 ? <button type="button" className="pk-btn pk-btn--secondary" onClick={() => { setErrors({}); setStep(at - 1); }}>Back</button> : null}
             {last
-              ? <button type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'} style={o.buttonColor ? { background: o.buttonColor, borderColor: o.buttonColor } : undefined}>{t(submitLabel)}</button>
-              : <button type="button" className="pk-btn pk-btn--primary" onClick={next} style={o.buttonColor ? { background: o.buttonColor, borderColor: o.buttonColor } : undefined}>Next</button>}
+              ? <button key="send" type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'} style={o.buttonColor ? { background: o.buttonColor, borderColor: o.buttonColor } : undefined}>{t(submitLabel)}</button>
+              : <button key="next" type="button" className="pk-btn pk-btn--primary" onClick={next} style={o.buttonColor ? { background: o.buttonColor, borderColor: o.buttonColor } : undefined}>Next</button>}
           </div>
         )}
       <p className="pk-status" role="status">{state.error}</p>
