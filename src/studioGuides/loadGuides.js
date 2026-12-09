@@ -6,23 +6,16 @@ import { buildGuides, groupByCategory } from './studioGuides.core.js';
 import { STUDIO_DEEP_DIVES, deepDiveForStudio } from '../data/studioDeepDives';
 import { demoForStudio } from '../data/studioDemos';
 import SHOTS from './shots.json';
+import GUIDE_IMAGE_PATHS from './publicImages.json';
 
 const KB_DIR = path.join(process.cwd(), 'src', 'data', 'askKb');
 
-// Every image this loader checks lives under public/studio-guides. Read that ONE literal directory once and look names up
-// in a set. Do not call fs.existsSync(path.join(process.cwd(), 'public', <variable>)): the Next.js file tracer cannot resolve
-// a variable path, so it adds ALL of public/ (about 1.4 GB) to the server bundle and Netlify rejects the function upload
-// ("request body too large"). It also skips outputFileTracingExcludes for static pages, so a config exclude cannot undo it.
-const GUIDE_IMAGE_DIR = path.join(process.cwd(), 'public', 'studio-guides');
-let guideImages = null;
-const publicImageExists = (publicPath) => {
-  if (!guideImages) {
-    guideImages = new Set(
-      fs.readdirSync(GUIDE_IMAGE_DIR, { recursive: true }).map((f) => `/studio-guides/${String(f).split(path.sep).join('/')}`),
-    );
-  }
-  return guideImages.has(publicPath);
-};
+// Which images exist under public/studio-guides, from a committed list (scripts/gen-studio-guide-images.mjs; a test keeps it in sync).
+// Do NOT check public/ with fs here (for example fs.existsSync(path.join(process.cwd(), 'public', x))): the Next.js file tracer
+// then copies those files, or ALL of public/ (about 1.4 GB) for a variable path, into the Netlify server handler, and Netlify
+// rejects the upload ("request body too large"). It also ignores outputFileTracingExcludes for static pages.
+const GUIDE_IMAGES = new Set(GUIDE_IMAGE_PATHS);
+const publicImageExists = (publicPath) => GUIDE_IMAGES.has(publicPath);
 
 let cache = null;
 

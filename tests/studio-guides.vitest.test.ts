@@ -11,6 +11,17 @@ const kbFiles = fs
   .filter((f) => f.endsWith('.json') && !f.startsWith('_'));
 
 describe('studio guides (public /studios pages)', () => {
+  it('keeps publicImages.json in sync with public/studio-guides (run scripts/gen-studio-guide-images.mjs)', () => {
+    const dir = path.join(process.cwd(), 'public/studio-guides');
+    const onDisk = fs
+      .readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((e) => e.isFile())
+      .map((e) => `/studio-guides/${path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join('/')}`)
+      .sort();
+    const listed = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/studioGuides/publicImages.json'), 'utf8'));
+    expect(listed).toEqual(onDisk);
+  });
+
   const guides = getAllGuides();
 
   it('has one guide per knowledge file and per studio in studioKnowledgeBase.json', () => {
