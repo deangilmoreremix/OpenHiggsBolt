@@ -1,0 +1,410 @@
+/**
+ * Business profile adapter (VP-001..012, 031, 032).
+ *
+ * Turns what discovery found about a business (the existing /api/personalization/discover-assets job result, the
+ * research-business / enrich-business answers, or a Beam "complete profile") into ONE versioned, reviewable shape.
+ *
+ *   normalizeWebsite(input)          owned-site check done in the browser; the server still applies its own SSRF gate
+ *   profileCacheKey(identity)        website + path + location + scope + schema -> same business, same key; branches differ
+ *   normalizeDiscovery(raw, opts)    raw discovery answer -> profile (every fact carries provenance; nothing is invented)
+ *   dedupeAssets(list)               one entry per picture, even when it was found under several URLs
+ *   approveProfile(profile, ids)     owner approval; only approved items can ever reach a page
+ *   diffProfiles(prev, next, manual) per-field changes between two revisions; manual edits win
+ *   isStaleRequest(token, current)   a late answer for another business/page is dropped
+ *
+ * Pure functions: no network, storage or React. Everything is clipped and URL-checked here.
+ */
+
+export const PROFILE_SCHEMA_VERSION = 1;
+export const DISCOVERY_SCOPES = Object.freeze(['quick', 'deep', 'complete_profile']);
+
+const clip = (v, n = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+const httpsUrl = (v) => { const s = clip(v, 2048); return /^https:\/\/[^\s"'<>()\\]+$/i.test(s) ? s : ''; };
+const hex = (v) => { const s = clip(v, 9).toLowerCase(); return /^#[0-9a-f]{6}$/.test(s) ? s : (/^#[0-9a-f]{3}$/.test(s) ? `#${s[1]}${s[1]}${s[2]}${s[2]}${s[3]}${s[3]}` : ''); };
+const toList = (v) => (Array.isArray(v) ? v : []);
+const rec = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+
+const MAX = { products: 40, services: 24, offers: 12, testimonials: 12, faqs: 20, locations: 20, assets: 120, colors: 8, fonts: 6 };
+
+// ---------------------------------------------------------------------------------------------------------------
+// website identity
+
+const PRIVATE_HOST = /^(localhost|.*\.(local|localhost|internal|lan|home|corp|intranet))$/i;
+
+function privateIpv4(host) {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (!m) return false;
+  const [a, b] = [Number(m[1]), Number(m[2])];
+  return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+}
+
+/**
+ * Normalise what a person typed into a public https website. Bare domains get https://. Anything that points at a
+ * private network, carries credentials or is not http(s) is rejected. This is a first, friendly check only: the
+ * server route repeats it with the shared SSRF gate (DNS, redirects), which is the one that protects the fetch.
+ * @returns {{ok:true,url:string,host:string,origin:string,path:string}|{ok:false,error:string}}
+ */
+export function normalizeWebsite(input) {
+  let s = clip(input, 2100);
+  if (!s) return { ok: false, error: 'Enter your business website' };
+  if (s.length > 2048) return { ok: false, error: 'That address is too long' };
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^https?:\/\//i.test(s)) return { ok: false, error: 'Use a normal web address (https://...)' };
+  if (!/^https?:\/\//i.test(s)) s = `https://${s}`;
+  let u;
+  try { u = new URL(s); } catch { return { ok: false, error: 'That does not look like a web address' }; }
+  if (u.username || u.password) return { ok: false, error: 'Remove the username or password from the address' };
+  const host = u.hostname.toLowerCase().replace(/\.$/, '');
+  if (!host.includes('.') && !host.includes(':')) return { ok: false, error: 'Enter a full address such as example.com' };
+  if (PRIVATE_HOST.test(host) || privateIpv4(host) || host.includes(':') || /^\[/.test(host) || /^\d+$/.test(host) || /^0x/i.test(host)) return { ok: false, error: 'That address is not a public website' };
+  if (u.port && !['80', '443', ''].includes(u.port)) return { ok: false, error: 'Use a standard web address without a port' };
+  const path = u.pathname.replace(/\/+$/, '') || '';
+  return { ok: true, url: `https://${host}${path}`, host: host.replace(/^www\./, ''), origin: `https://${host}`, path };
+}
+
+/**
+ * Cache identity. Same business site + same branch + same depth => same key; different branches on one domain or a
+ * different scope never share a result. `schema` invalidates every key when the profile shape changes.
+ */
+export function profileCacheKey({ website, locationId = '', scope = 'quick', schema = PROFILE_SCHEMA_VERSION } = {}) {
+  const w = normalizeWebsite(website);
+  if (!w.ok) return '';
+  const sc = DISCOVERY_SCOPES.includes(scope) ? scope : 'quick';
+  const loc = clip(locationId, 80).toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+  return ['bp', `v${schema}`, w.host, w.path || '/', loc || '_', sc].join('|');
+}
+
+/** Does a cached profile already answer the scope that is being asked for? (deep covers quick; complete covers both) */
+export function scopeSatisfies(have, want) {
+  const order = { quick: 1, deep: 2, complete_profile: 3 };
+  return (order[have] || 0) >= (order[want] || 99);
+}
+
+/** Freshness: a profile older than `maxAgeMs` should be refreshed (default 14 days). */
+export function isFresh(profile, now = Date.now(), maxAgeMs = 14 * 864e5) {
+  const t = Date.parse(profile?.discoveredAt || '');
+  return Number.isFinite(t) && now - t >= 0 && now - t < maxAgeMs;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// facts
+
+const METHODS = ['structured-data', 'page-text', 'meta-tag', 'image-context', 'css', 'manual', 'worker', 'unknown'];
+
+/**
+ * One observed value with where it came from. `kind`: observed (read from the site), inferred (worked out from what
+ * was read, e.g. a tone) or suggested (written by us as a starting point). Only observed facts may be shown as
+ * "from your website".
+ */
+export function makeFact(value, { sourceUrl = '', method = 'unknown', observedAt = '', confidence = null, kind = 'observed', locationId = '' } = {}) {
+  const c = Number(confidence);
+  return {
+    value,
+    sourceUrl: httpsUrl(sourceUrl),
+    method: METHODS.includes(method) ? method : 'unknown',
+    observedAt: clip(observedAt, 40),
+    confidence: Number.isFinite(c) ? Math.max(0, Math.min(1, c)) : null,   // a heuristic score, not a probability
+    kind: ['observed', 'inferred', 'suggested'].includes(kind) ? kind : 'observed',
+    ...(locationId ? { locationId: clip(locationId, 80) } : {}),
+  };
+}
+
+const factOf = (value, ctx, extra = {}) => makeFact(value, { sourceUrl: ctx.sourceUrl, method: ctx.method, observedAt: ctx.observedAt, confidence: ctx.confidence, ...extra });
+
+/** Stable short hash for ids (FNV-1a, 32 bit). Not security. */
+export function hashId(text) {
+  let h = 0x811c9dc5;
+  const s = String(text);
+  for (let i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(36).padStart(7, '0');
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// assets
+
+const TRACKING = /^(utm_|fbclid|gclid|mc_|ref$|_ga|v$|ver$|cb$|t$|timestamp)/i;
+
+/** The identity of a picture regardless of host case, fragments, tracking parameters and a trailing size suffix. */
+export function assetKey(url) {
+  const s = httpsUrl(url);
+  if (!s) return '';
+  try {
+    const u = new URL(s);
+    const keep = [...u.searchParams.entries()].filter(([k]) => !TRACKING.test(k)).sort(([a], [b]) => a.localeCompare(b));
+    const q = keep.length ? `?${keep.map(([k, v]) => `${k}=${v}`).join('&')}` : '';
+    const path = u.pathname.replace(/-\d{2,4}x\d{2,4}(?=\.[a-z0-9]+$)/i, '');
+    return `${u.hostname.toLowerCase().replace(/^www\./, '')}${path}${q}`;
+  } catch { return ''; }
+}
+
+export const ASSET_CATEGORIES = Object.freeze(['logo', 'product', 'service', 'completed_work', 'storefront', 'office', 'branded_vehicle', 'team', 'person', 'brand', 'video', 'other']);
+export const RIGHTS = Object.freeze(['unreviewed', 'owned', 'licensed', 'third_party', 'rejected']);
+
+/** One asset in the profile shape. Rights start as `unreviewed`: third-party imagery needs review before publishing. */
+export function normalizeAsset(raw, ctx = {}) {
+  const r = rec(raw);
+  const url = httpsUrl(r.sourceUrl || r.source_url || r.url || r.previewUrl || r.preview_url);
+  if (!url) return null;
+  const cat = clip(r.category, 40);
+  const isVideo = /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url) || cat === 'video';
+  const w = Number(r.width); const h = Number(r.height);
+  return {
+    id: clip(r.id, 80) || `a-${hashId(assetKey(url) || url)}`,
+    key: assetKey(url) || url,
+    url,
+    previewUrl: httpsUrl(r.previewUrl || r.preview_url) || url,
+    type: isVideo ? 'video' : 'image',
+    category: ASSET_CATEGORIES.includes(cat) ? cat : (r.isSiteLogo ? 'logo' : 'other'),
+    isSiteLogo: !!(r.isSiteLogo || cat === 'logo'),
+    alt: clip(r.altText || r.alt_text || r.alt, 160),
+    context: clip(r.contextText || r.context_text || r.ogContext, 240),
+    width: Number.isFinite(w) && w > 0 ? Math.round(w) : 0,
+    height: Number.isFinite(h) && h > 0 ? Math.round(h) : 0,
+    sourcePage: httpsUrl(r.sourcePage || r.source_page),
+    provenance: factOf(url, { ...ctx, method: ctx.method || 'image-context', sourceUrl: httpsUrl(r.sourcePage || r.source_page) || ctx.sourceUrl, confidence: r.confidence ?? r.relevanceScore ?? r.relevance_score ?? null }),
+    rights: RIGHTS.includes(r.rights) ? r.rights : 'unreviewed',
+    approved: false,
+    rejected: !!r.rejected || cat === 'irrelevant',
+    broken: false,
+  };
+}
+
+/** One entry per picture (see assetKey). The richer entry wins: logo flag, alt text, dimensions, a category other than `other`. */
+export function dedupeAssets(list) {
+  const out = new Map();
+  const richness = (a) => (a.isSiteLogo ? 4 : 0) + (a.alt ? 2 : 0) + (a.width ? 1 : 0) + (a.category !== 'other' ? 2 : 0) + (a.context ? 1 : 0);
+  toList(list).filter(Boolean).forEach((a) => {
+    const k = a.key || assetKey(a.url) || a.url;
+    const had = out.get(k);
+    if (!had) { out.set(k, a); return; }
+    if (richness(a) > richness(had)) out.set(k, { ...a, approved: had.approved || a.approved, rights: had.rights !== 'unreviewed' ? had.rights : a.rights });
+  });
+  return [...out.values()];
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// normalising a discovery answer
+
+const phone = (v) => { const s = clip(v, 40).replace(/[^\d+()\-.\s]/g, '').trim(); return /\d{6,}/.test(s.replace(/\D/g, '')) ? s : ''; };
+const email = (v) => { const s = clip(v, 254); return /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[^\s@<>"']{2,}$/.test(s) ? s.toLowerCase() : ''; };
+const money = (v) => { const n = typeof v === 'number' ? v : Number(String(v ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) && n >= 0 && n < 1e9 && String(v ?? '').trim() !== '' ? n : null; };
+const currency = (v) => { const s = clip(v, 3).toUpperCase(); return /^[A-Z]{3}$/.test(s) ? s : ''; };
+const isoDate = (v) => { const t = Date.parse(String(v ?? '')); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : ''; };
+
+function entity(raw, ctx, fields) {
+  const r = typeof raw === 'string' ? { name: raw } : rec(raw);
+  const name = clip(r.name || r.title, 120);
+  if (!name) return null;
+  const out = { id: `${fields.prefix}-${hashId(`${fields.prefix}:${name.toLowerCase()}`)}`, name, approved: false, provenance: factOf(name, { ...ctx, sourceUrl: httpsUrl(r.sourceUrl || r.url) || ctx.sourceUrl }) };
+  out.description = clip(r.description || r.text || r.summary, 400);
+  out.image = httpsUrl(r.image || r.imageUrl || r.image_url);
+  out.url = httpsUrl(r.url || r.link);
+  return out;
+}
+
+/**
+ * @param {object} raw  a discovery answer: the discover-assets job (`discoveredAssets`, `pagesCrawled`, ...) and/or a
+ *                      business profile (`business_profile`, `businessProfile`, `profile`) from research/enrich/Beam.
+ * @param {{websiteUrl?:string, scope?:string, locationId?:string, now?:string, jobId?:string, previousRevision?:number}} [opts]
+ */
+export function normalizeDiscovery(raw, opts = {}) {
+  const r = rec(raw);
+  const result = rec(r.result);
+  const bp = rec(r.business_profile || r.businessProfile || r.profile || result.business_profile || result.businessProfile);
+  const site = normalizeWebsite(opts.websiteUrl || r.websiteUrl || r.website_url || bp.website);
+  const observedAt = clip(opts.now || new Date().toISOString(), 40);
+  const ctx = { sourceUrl: site.ok ? site.url : '', method: bp.method || 'page-text', observedAt, confidence: null };
+  const warnings = [];
+
+  const assetsRaw = [...toList(r.discoveredAssets), ...toList(r.discovered_assets), ...toList(result.discoveredAssets), ...toList(result.discovered_assets), ...toList(bp.assets)];
+  const assets = dedupeAssets(assetsRaw.map((a) => normalizeAsset(a, ctx)).filter(Boolean)).slice(0, MAX.assets);
+
+  const name = clip(bp.name || bp.businessName || bp.business_name, 120);
+  const business = {
+    name: name ? factOf(name, ctx) : null,
+    tagline: clip(bp.tagline || bp.slogan, 160) ? factOf(clip(bp.tagline || bp.slogan, 160), ctx) : null,
+    description: clip(bp.description || bp.about || bp.summary, 600) ? factOf(clip(bp.description || bp.about || bp.summary, 600), ctx) : null,
+    industry: clip(bp.industry || bp.category, 80) ? factOf(clip(bp.industry || bp.category, 80), ctx) : null,
+    phone: phone(bp.phone || bp.telephone) ? factOf(phone(bp.phone || bp.telephone), ctx) : null,
+    email: email(bp.email) ? factOf(email(bp.email), ctx) : null,
+    address: clip(bp.address || bp.location, 200) ? factOf(clip(bp.address || bp.location, 200), ctx) : null,
+    hours: clip(bp.hours || bp.openingHours, 240) ? factOf(clip(bp.hours || bp.openingHours, 240), ctx) : null,
+  };
+
+  const products = toList(bp.products).map((p) => {
+    const e = entity(p, ctx, { prefix: 'prod' });
+    if (!e) return null;
+    const pr = rec(p);
+    const price = money(pr.price);
+    return { ...e, price, currency: price == null ? '' : currency(pr.currency || pr.priceCurrency), buyUrl: httpsUrl(pr.buyUrl || pr.checkoutUrl) };
+  }).filter(Boolean).slice(0, MAX.products);
+
+  const services = toList(bp.services).map((s) => entity(s, ctx, { prefix: 'svc' })).filter(Boolean).slice(0, MAX.services);
+
+  const offers = toList(bp.offers || bp.promotions).map((o) => {
+    const e = entity(o, ctx, { prefix: 'offer' });
+    if (!e) return null;
+    const or = rec(o);
+    const startsAt = isoDate(or.startsAt || or.validFrom);
+    const endsAt = isoDate(or.endsAt || or.validThrough || or.expires);
+    return { ...e, terms: clip(or.terms, 300), startsAt, endsAt, validity: endsAt ? 'dated' : 'unknown' };
+  }).filter(Boolean).slice(0, MAX.offers);
+
+  const testimonials = toList(bp.testimonials || bp.reviews).map((t) => {
+    const tr = typeof t === 'string' ? { quote: t } : rec(t);
+    const quote = clip(tr.quote || tr.text, 400);
+    if (!quote) return null;
+    const by = clip(tr.by || tr.author || tr.attribution, 120);
+    return { id: `quote-${hashId(quote)}`, quote, by, permission: 'unconfirmed', approved: false, provenance: factOf(quote, { ...ctx, sourceUrl: httpsUrl(tr.sourceUrl || tr.url) || ctx.sourceUrl }) };
+  }).filter(Boolean).slice(0, MAX.testimonials);
+
+  const faqs = toList(bp.faqs || bp.faq).map((f) => {
+    const fr = rec(f);
+    const q = clip(fr.q || fr.question, 200); const a = clip(fr.a || fr.answer, 600);
+    return q && a ? { id: `faq-${hashId(q.toLowerCase())}`, q, a, source: 'site', approved: false, provenance: factOf(q, { ...ctx, sourceUrl: httpsUrl(fr.sourceUrl || fr.url) || ctx.sourceUrl }) } : null;
+  }).filter(Boolean).slice(0, MAX.faqs);
+
+  const locations = toList(bp.locations || bp.branches).map((l) => {
+    const lr = rec(l);
+    const label = clip(lr.name || lr.label, 120) || clip(lr.address, 120);
+    if (!label) return null;
+    return {
+      id: `loc-${hashId(`${label.toLowerCase()}|${clip(lr.address, 200).toLowerCase()}`)}`, name: label, address: clip(lr.address, 200), phone: phone(lr.phone), hours: clip(lr.hours, 240),
+      sourceUrl: httpsUrl(lr.sourceUrl || lr.url), approved: false, provenance: factOf(label, { ...ctx, sourceUrl: httpsUrl(lr.sourceUrl || lr.url) || ctx.sourceUrl }),
+    };
+  }).filter(Boolean).slice(0, MAX.locations);
+
+  const colorsRaw = [...toList(bp.colors), ...toList(rec(bp.brand).colors), ...(bp.brandColor ? [bp.brandColor] : [])];
+  const colors = [...new Set(colorsRaw.map((c) => hex(typeof c === 'string' ? c : c?.hex)).filter(Boolean))].slice(0, MAX.colors);
+  const fontsRaw = [...toList(bp.fonts), ...toList(rec(bp.brand).fonts)];
+  const fonts = [...new Set(fontsRaw.map((f) => clip(typeof f === 'string' ? f : f?.family, 60)).filter(Boolean))].slice(0, MAX.fonts);
+
+  const pagesCrawled = Number(r.pagesCrawled ?? r.pages_crawled ?? result.pagesCrawled ?? 0) || 0;
+  if (!assets.length) warnings.push('No pictures were found on the pages that could be read.');
+  if (!business.name) warnings.push('No business name was found. Type it in.');
+  if (r.error || r.errorMessage) warnings.push(clip(r.errorMessage || r.error, 160));
+  const scope = DISCOVERY_SCOPES.includes(opts.scope) ? opts.scope : (DISCOVERY_SCOPES.includes(r.depth) ? r.depth : 'quick');
+
+  const logo = assets.find((a) => a.isSiteLogo) || assets.find((a) => a.category === 'logo');
+  return {
+    schemaVersion: PROFILE_SCHEMA_VERSION,
+    id: `bp-${hashId(profileCacheKey({ website: site.ok ? site.url : '', locationId: opts.locationId, scope }) || observedAt)}`,
+    revision: Math.max(0, Number(opts.previousRevision) || 0) + 1,
+    website: site.ok ? site.url : '',
+    locationId: clip(opts.locationId, 80),
+    scope,
+    jobId: clip(opts.jobId || r.jobId || r.job_id || r.id, 80),
+    discoveredAt: observedAt,
+    coverage: { pagesCrawled, assets: assets.length, products: products.length, services: services.length, offers: offers.length, testimonials: testimonials.length, faqs: faqs.length, locations: locations.length },
+    warnings,
+    business,
+    products, services, offers, testimonials, faqs, locations,
+    assets,
+    brand: { colors, fonts, logoId: logo?.id || '', tone: null },
+    manual: {},   // field path -> true once the owner typed it; refreshes never overwrite these
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// review, approval, manual edits
+
+const COLLECTIONS = ['products', 'services', 'offers', 'testimonials', 'faqs', 'locations', 'assets'];
+
+/** Mark items approved by id. `ids` is a Set/array of item ids and business field names ("business.phone"). Never un-approves anything. */
+export function approveProfile(profile, ids) {
+  const want = new Set(toList(ids instanceof Set ? [...ids] : ids));
+  const next = JSON.parse(JSON.stringify(profile));
+  COLLECTIONS.forEach((c) => { next[c] = toList(next[c]).map((it) => (want.has(it.id) ? { ...it, approved: true } : it)); });
+  next.approvedFields = [...new Set([...toList(profile.approvedFields), ...[...want].filter((i) => /^business\./.test(i))])];
+  return next;
+}
+
+/** An owner edit of a business field: marks it manual so a refresh keeps it. */
+export function editBusinessField(profile, field, value) {
+  const next = JSON.parse(JSON.stringify(profile));
+  const v = clip(value, 600);
+  next.business = { ...next.business, [field]: v ? makeFact(v, { method: 'manual', observedAt: new Date().toISOString(), kind: 'observed', sourceUrl: '' }) : null };
+  next.manual = { ...rec(next.manual), [`business.${field}`]: true };
+  next.approvedFields = [...new Set([...toList(next.approvedFields), `business.${field}`])];
+  return next;
+}
+
+/** Items the owner has approved and rights-cleared, ready to publish. Testimonials need permission; third-party assets need a rights decision. */
+export function publishable(profile) {
+  const ok = (it) => it.approved;
+  return {
+    products: toList(profile.products).filter(ok),
+    services: toList(profile.services).filter(ok),
+    offers: toList(profile.offers).filter(ok),
+    faqs: toList(profile.faqs).filter(ok),
+    locations: toList(profile.locations).filter(ok),
+    testimonials: toList(profile.testimonials).filter((t) => t.approved && t.permission === 'granted'),
+    assets: toList(profile.assets).filter((a) => a.approved && !a.rejected && !a.broken && ['owned', 'licensed'].includes(a.rights)),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// refresh
+
+const brief = (f) => (f && typeof f === 'object' && 'value' in f ? f.value : f ?? null);
+
+/**
+ * Compare two revisions field by field. `manual` (the previous profile's manual map) always wins: a manually edited
+ * field is reported as `kept`, never as a change to apply.
+ * @returns {{path:string,kind:'added'|'removed'|'changed'|'kept',before:any,after:any}[]}
+ */
+export function diffProfiles(prev, next, manual = rec(prev?.manual)) {
+  const out = [];
+  const keys = new Set([...Object.keys(rec(prev?.business)), ...Object.keys(rec(next?.business))]);
+  keys.forEach((k) => {
+    const [a, b] = [brief(prev?.business?.[k]), brief(next?.business?.[k])];
+    const path = `business.${k}`;
+    if (JSON.stringify(a) === JSON.stringify(b)) return;
+    if (manual[path]) { out.push({ path, kind: 'kept', before: a, after: b }); return; }
+    out.push({ path, kind: a == null ? 'added' : b == null ? 'removed' : 'changed', before: a, after: b });
+  });
+  COLLECTIONS.forEach((c) => {
+    const before = new Map(toList(prev?.[c]).map((i) => [i.id, i]));
+    const after = new Map(toList(next?.[c]).map((i) => [i.id, i]));
+    after.forEach((item, id) => {
+      if (!before.has(id)) out.push({ path: `${c}.${id}`, kind: 'added', before: null, after: item.name || item.q || item.quote || item.url });
+      else {
+        const [x, y] = [before.get(id), item];
+        const sig = (i) => JSON.stringify([i.description, i.price, i.endsAt, i.a, i.address, i.hours, i.alt]);
+        if (sig(x) !== sig(y)) out.push({ path: `${c}.${id}`, kind: manual[`${c}.${id}`] ? 'kept' : 'changed', before: x.name || x.q || x.url, after: y.name || y.q || y.url });
+      }
+    });
+    before.forEach((item, id) => { if (!after.has(id)) out.push({ path: `${c}.${id}`, kind: 'removed', before: item.name || item.q || item.quote || item.url, after: null }); });
+  });
+  return out;
+}
+
+/**
+ * Merge a refreshed profile into the previous one: new/changed items arrive unapproved, approved flags and manual
+ * edits of unchanged items are kept. The revision goes up by one.
+ */
+export function mergeRefresh(prev, next) {
+  const merged = JSON.parse(JSON.stringify(next));
+  const manual = rec(prev.manual);
+  merged.manual = { ...manual };
+  Object.keys(manual).forEach((path) => {
+    const [group, field] = path.split('.');
+    if (group === 'business' && prev.business?.[field]) merged.business[field] = prev.business[field];
+  });
+  COLLECTIONS.forEach((c) => {
+    const old = new Map(toList(prev[c]).map((i) => [i.id, i]));
+    merged[c] = toList(merged[c]).map((i) => {
+      const o = old.get(i.id);
+      return o ? { ...i, approved: o.approved, ...(o.rights ? { rights: o.rights } : {}), ...(o.permission ? { permission: o.permission } : {}) } : i;
+    });
+  });
+  merged.approvedFields = toList(prev.approvedFields);
+  merged.revision = (Number(prev.revision) || 0) + 1;
+  return merged;
+}
+
+/**
+ * A request token is `{ key, seq }` made when the request starts. When the person switches business/page/contact the
+ * current token changes; an answer that arrives with an older one is stale and must not be applied.
+ */
+export const makeRequestToken = (key, seq) => ({ key: String(key || ''), seq: Number(seq) || 0 });
+export const isStaleRequest = (token, current) => !token || !current || token.key !== current.key || token.seq !== current.seq;
