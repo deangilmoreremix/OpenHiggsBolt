@@ -439,6 +439,16 @@ Every image you upload is saved locally (URL + thumbnail) so you never upload th
 - Remove individual images from history with the ✕ button
 - History persists across browser sessions (stored in `localStorage`)
 
+## Video Outreach: research a prospect before you record
+
+Inside the existing Video Outreach studio, the Prospects step has a research card. It reads a prospect's website, shows each detail with the page it came from, and lets you approve what is used in your script, message, thumbnail and landing-page link. Nothing is sent or generated for a fee automatically.
+
+Built and tested (simulated browser and unit tests, not yet verified on a live deployment): research one or many prospects, review and approve with sources, fill empty contact details, pitch ideas with evidence, readiness counts, stop / resume / retry, shared lookups per business, specific scripts and subject lines, approved details in every message, product / service / location page backgrounds, a chosen logo on the thumbnail, and city and industry on the page link.
+
+**Not built yet:** segmentation, brand colours on thumbnails, multi-scene backgrounds, teleprompter research notes, follow-up topics and several landing-page blocks. A 100-site benchmark and cost figures have not been run.
+
+Status of every one of the 104 requested items: [docs/video-outreach/FEATURE_MATRIX.md](docs/video-outreach/FEATURE_MATRIX.md). Inventory, implementation notes, benchmark status and the port guide are in [docs/video-outreach/](docs/video-outreach/). Marketing copy and the feature manifest are in [docs/marketing/video-outreach/](docs/marketing/video-outreach/).
+
 ## Studio Deep Dives
 
 The studios below are documented in full. Studios already covered in their own sections (Image, Video, Lip Sync, Cinema, Workflows) are detailed above.

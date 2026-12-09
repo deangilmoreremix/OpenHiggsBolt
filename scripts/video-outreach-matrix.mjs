@@ -185,6 +185,16 @@ const manifest = {
   })),
 };
 
+// Customer-facing copy must not name the internal crawler or host, and must not promise earnings.
+const MKT = 'docs/marketing/video-outreach';
+if (fs.existsSync(path.join(root, MKT))) {
+  for (const f of fs.readdirSync(path.join(root, MKT)).filter((n) => n.endsWith('.md'))) {
+    const body = fs.readFileSync(path.join(root, MKT, f), 'utf8');
+    if (/scrapling|\bbeam\b/i.test(body.replace(/Do not name the internal crawler or its host[^\n]*/gi, ''))) problems.push(`${MKT}/${f}: names the internal crawler or host`);
+    if (/guaranteed (results|revenue|clients)|\$\d[\d,]*\s*(per|a|\/)\s*(month|year)|10x|double your/i.test(body)) problems.push(`${MKT}/${f}: looks like an earnings or results promise`);
+  }
+}
+
 if (process.argv.includes('--check')) {
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
   const same = (f, s) => fs.existsSync(path.join(root, f)) && fs.readFileSync(path.join(root, f), 'utf8') === s;
