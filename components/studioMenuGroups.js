@@ -122,7 +122,7 @@ export const TAB_LABELS = {
   recast: 'Body Swap',
   lipsync: 'Lip Sync',
   audio: 'Audio Studio',
-  'media-hub': 'Media Hub',
+  'media-hub': 'SmartDownloader',
   clipping: 'AI Clipping',
   edit: 'Edit Studio',
   'thumbnail-studio': 'Thumbnail Studio',

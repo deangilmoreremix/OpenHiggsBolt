@@ -162,7 +162,7 @@ const TABS = [
   { id: 'thumbnail-studio', label: 'Thumbnail Studio' },
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
   { id: 'go-ai-viral', label: 'GO-Viral' },
-  { id: 'media-hub', label: 'Media Hub' },
+  { id: 'media-hub', label: 'SmartDownloader' },
   { id: 'video-outreach', label: 'Video Outreach' },
   { id: 'apps', label: 'AI Apps' },
 ];
