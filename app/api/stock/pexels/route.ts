@@ -37,5 +37,7 @@ export async function GET(req: NextRequest) {
         return best ? [{ id: String(v.id), name: `pexels-video-${v.id}`, thumb: String(v.image), src: best.link, kind: 'videos' as const, credit: String(v.user?.name ?? ''), link: String(v.url) }] : []
       })
     : (data.photos ?? []).map((p) => ({ id: String(p.id), name: `pexels-${p.id}`, thumb: String(p.src?.medium), src: String(p.src?.large2x || p.src?.original), kind: 'images' as const, credit: String(p.photographer ?? ''), link: String(p.url) }))
-  return NextResponse.json({ items }, { headers: { 'Cache-Control': 'public, max-age=300' } })
+  // private: Netlify's CDN keys its cache on the path, not on q/kind/page, so a shared cache
+  // would hand every search the first answer. The browser still caches each URL for 5 minutes.
+  return NextResponse.json({ items }, { headers: { 'Cache-Control': 'private, max-age=300' } })
 }
