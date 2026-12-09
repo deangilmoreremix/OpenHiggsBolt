@@ -88,6 +88,7 @@ import { makeDiscoveredAssetVideoReady } from './image-editor/batchVideoReady'
 import { BusinessProfilePanel } from './BusinessProfilePanel'
 import { SuggestedReplacementsPanel } from './SuggestedReplacementsPanel'
 import { DiscoveryDepthControl } from './DiscoveryDepthControl'
+import { BulkDiscoveryPanel } from './BulkDiscoveryPanel'
 import { diffProfiles, isProfileStale } from './savedProfile'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
@@ -2210,6 +2211,7 @@ function ConfigurationView(props: any) {
     discoveredProfile,
     applyProfileFact,
     savedProfile,
+    updateClient,
     visionStatus,
     visionError,
     analyzeDiscoveredAssets,
@@ -3335,6 +3337,9 @@ function ConfigurationView(props: any) {
                       ? `Showing ${shownResultCount} of ${orderedResults.length}`
                       : `Showing all ${orderedResults.length}`}
                   </p>
+                )}
+                {access !== 'anonymous' && (
+                  <BulkDiscoveryPanel results={orderedResults} clients={clients} saveClient={updateClient} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
                 )}
               </div>
               )}

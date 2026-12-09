@@ -10,6 +10,7 @@ import { isOwnedWebsite, nonOwnedWebsiteMessage } from '../websiteClassification
 import type { BusinessOwnership, DiscoveredAsset } from '../types'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from '../DiscoveredAssetGrid'
 import { DiscoveryDepthControl } from '../DiscoveryDepthControl'
+import { BulkDiscoveryPanel } from '../BulkDiscoveryPanel'
 import { BusinessProfilePanel } from '../BusinessProfilePanel'
 import { SuggestedReplacementsPanel } from '../SuggestedReplacementsPanel'
 import { diffProfiles, isProfileStale } from '../savedProfile'
@@ -58,6 +59,7 @@ export function StepFindBusiness({
     clientForm = {},
     updateClientForm,
     clients = [],
+    updateClient,
     selectedClientId,
     selectClient,
     saveClient,
@@ -304,6 +306,9 @@ export function StepFindBusiness({
               )
             })}
           </div>
+        )}
+        {!isAnonymous && businessSearchResults.length > 1 && (
+          <BulkDiscoveryPanel results={businessSearchResults} clients={clients} saveClient={updateClient} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
         )}
       </div>
 
