@@ -63,4 +63,4 @@ Bugs found by this testing and fixed: the transcript editor transcribed the open
 
 ## Landing access and stock
 
-The landing page decides the modal's access from the visitor: signed in gives the full modal, everyone else gets the free preview. It is `components/landing/LandingDemoProvider.tsx`. Set `PEXELS_API_KEY` on the server to turn on Free stock (`app/api/stock/pexels`).
+The landing page decides the modal's access from the visitor: signed in gives the full modal, everyone else gets the free preview. It is `components/landing/LandingDemoProvider.tsx`. Set `PEXELS_API_KEY` on the server to turn on Free stock (`app/api/stock/pexels`). Its answers are marked `private` so Netlify's CDN, which ignores the query string, never hands one search's results to another; `tests/stockPexelsRoute.test.ts` checks this.
