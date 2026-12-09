@@ -458,6 +458,8 @@ Turns a video into a branded, editable page with a call to action, lead form, pe
 - **Publishing**: link name, search and social preview, schedule, expiry, visibility, QR code, embed code (saved with the page; enforcement at the public link is not wired yet).
 - **Analytics**: funnel from totals, plain-language observations, and per-visitor reports once interaction events are collected (not yet).
 
+**Real-browser results:** 658 of 669 checks pass across the five feature specs (desktop, tablet and phone). The 11 that fail are server enforcement that is deliberately not wired yet (link names, SEO fields, schedule, expiry, access, embed origins). Per-feature results, including what cannot be tested in a browser and why: [docs/video-pages/BROWSER_TEST_REPORT.md](docs/video-pages/BROWSER_TEST_REPORT.md). Everything ran against a stand-in backend, not production.
+
 Run the tests: `npx vitest run src/apps/video-pages src/lib/landingPages`; browser checks: `bash scripts/e2e-video-pages/run.sh`; manifest check: `npm run check:video-pages-manifest`.
 
 ### Audio Studio

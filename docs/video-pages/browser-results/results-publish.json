@@ -1,0 +1,1158 @@
+{
+  "checks": [
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "slug shorter than 3 characters is refused with a message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "slug with spaces/symbols is refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "slug with a double hyphen is refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "slug starting with a hyphen is refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "reserved names (admin, api, sign-in, embed, studio, login, Dashboard in any case) are refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "the one-letter reserved name \"p\" is refused too",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "an upper-case slug is accepted and shown lower-cased as the public path",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "\"Suggest from title\" fills a valid slug from the page title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-106"
+      ],
+      "name": "search title is limited to 70 characters and the counter says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-106"
+      ],
+      "name": "the live search-result preview shows the typed title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-106"
+      ],
+      "name": "with no search title the preview falls back to the page title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-107"
+      ],
+      "name": "search description is limited to 160 characters and the counter says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-107"
+      ],
+      "name": "an email address and a phone number typed into the description are NOT shown in the public preview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-108"
+      ],
+      "name": "an http (insecure) social picture is rejected and no image is shown in the card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-108"
+      ],
+      "name": "the social card preview shows the typed title, description and an https picture",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-111"
+      ],
+      "name": "choosing Unlisted tells the owner search engines are asked to skip the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-111"
+      ],
+      "name": "choosing Public removes the \"skip this page\" notice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-111"
+      ],
+      "name": "three modes are offered and unlisted is not called private",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-112"
+      ],
+      "name": "a winter start time in New York is saved as the correct UTC instant (14:00Z, daylight saving off)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-112"
+      ],
+      "name": "a summer start time in New York is saved as 13:00Z (daylight saving on)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-112"
+      ],
+      "name": "a Tokyo start time is saved as 01:00Z and the zone is remembered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-112"
+      ],
+      "name": "the time-zone list offers named zones and the input labels name the zone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-112",
+        "VP-113"
+      ],
+      "name": "an end time before the start time is not stored, but stays visible in the field (with the message below) instead of silently emptying",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-112",
+        "VP-113"
+      ],
+      "name": "the owner is TOLD why the end time was refused (message or aria-invalid), not silently dropped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-112"
+      ],
+      "name": "a start time in the future shows the \"Scheduled\" chip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-113"
+      ],
+      "name": "an end time in the past shows the \"Expired\" chip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-112",
+        "VP-113"
+      ],
+      "name": "a window that is open now shows the \"Live\" chip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-113"
+      ],
+      "name": "an insecure (http) fallback link is refused with a visible message, not left sitting in the field as if accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-110"
+      ],
+      "name": "on a plain-http origin (this dev server) there is no broken snippet and the panel says it needs a secure (https) link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-110"
+      ],
+      "name": "an allowed website is added once; http, path-carrying and duplicate entries are refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "the saved page carries the valid slug and never the refused one (\"admin\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-106"
+      ],
+      "name": "the saved page carries the search title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-107"
+      ],
+      "name": "the saved page carries the search description",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-108",
+        "VP-114"
+      ],
+      "name": "the saved page carries the social title, description and https picture",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-111"
+      ],
+      "name": "the saved page carries visibility = private",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-113"
+      ],
+      "name": "the saved page carries the expiry message, the https fallback link and the window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-110"
+      ],
+      "name": "the saved page carries the embed allow-list and embedAnywhere = false",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105",
+        "VP-106",
+        "VP-111"
+      ],
+      "name": "the rest of the page (design data) is still sent unchanged with the settings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105",
+        "VP-106",
+        "VP-111",
+        "VP-113"
+      ],
+      "name": "after reloading the editor the saved settings are shown again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105",
+        "VP-106",
+        "VP-107",
+        "VP-108",
+        "VP-109",
+        "VP-110",
+        "VP-111",
+        "VP-112",
+        "VP-113"
+      ],
+      "name": "the editor shows no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105",
+        "VP-106",
+        "VP-107",
+        "VP-108",
+        "VP-111"
+      ],
+      "name": "desktop: publish settings fit the screen with no horizontal overflow and no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105",
+        "VP-106",
+        "VP-107",
+        "VP-108",
+        "VP-111"
+      ],
+      "name": "tablet: publish settings fit the screen with no horizontal overflow and no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105",
+        "VP-106",
+        "VP-107",
+        "VP-108",
+        "VP-111"
+      ],
+      "name": "mobile: publish settings fit the screen with no horizontal overflow and no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "desktop: Publish is blocked in the editor while a critical issue (broken {{token}}) exists, with a plain message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "desktop: nothing was sent to the server when publishing was blocked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "desktop: the Quality check panel lists the critical issue under \"Must fix\" with how to fix it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "after the fix the Quality check no longer reports a problem to fix",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "after the fix Publish goes through and the page is saved as published with the fixed text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "the header chip switches to Published",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "desktop: no horizontal overflow or page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "tablet: Publish is blocked in the editor while a critical issue (broken {{token}}) exists, with a plain message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "tablet: nothing was sent to the server when publishing was blocked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "tablet: the Quality check panel lists the critical issue under \"Must fix\" with how to fix it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "tablet: no horizontal overflow or page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "mobile: Publish is blocked in the editor while a critical issue (broken {{token}}) exists, with a plain message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "mobile: nothing was sent to the server when publishing was blocked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "mobile: the Quality check panel lists the critical issue under \"Must fix\" with how to fix it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-134"
+      ],
+      "name": "mobile: no horizontal overflow or page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-109"
+      ],
+      "name": "the on-screen QR code encodes exactly https://smartvid.app/p/<page id> (module-by-module match, 0 differences)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-109"
+      ],
+      "name": "the comparison is meaningful: the same QR does NOT match a different URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-109"
+      ],
+      "name": "the QR has an accessible name and a note that it opens the general page (personal links are separate)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-109"
+      ],
+      "name": "after setting a custom link name the QR code still points at the working /p/<page id> link and the panel says the name goes live later (custom links are not served yet)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-109"
+      ],
+      "name": "the SVG download is a valid <svg> file named after the slug and its modules decode to the page URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-109"
+      ],
+      "name": "the PNG download is a real 1024x1024 PNG with a white background whose modules decode to the page URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-110"
+      ],
+      "name": "the embed code is ONE responsive iframe in a max-width wrapper, no script tags, pointing at https://smartvid.app/p/<page id>?embed=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-110"
+      ],
+      "name": "the iframe has a descriptive title, lazy loading, fullscreen permission and a strict referrer policy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-110"
+      ],
+      "name": "the Copy button puts exactly the embed code on the clipboard and says \"Copied\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-110"
+      ],
+      "name": "the embed allow-list is held as an https origin list with embedAnywhere = false",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-109",
+        "VP-110"
+      ],
+      "name": "the mounted panel shows no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-109"
+      ],
+      "name": "on a non-https origin no QR code is drawn, a clear message is shown and both download buttons are disabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-110"
+      ],
+      "name": "on a non-https origin there is no unsafe snippet and a short explanation is shown instead",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-110"
+      ],
+      "name": "the embed code on a 390px phone column fills the column, keeps a 16:9 shape and does not overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-109",
+        "VP-110"
+      ],
+      "name": "tablet: QR and embed controls fit with no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-109",
+        "VP-110"
+      ],
+      "name": "mobile: QR and embed controls fit with no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-132"
+      ],
+      "name": "a picture whose URL returns 404 is listed as \"Does not load\" with its URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-132"
+      ],
+      "name": "a video whose URL returns 404 is listed as \"Does not load\" with its URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-132"
+      ],
+      "name": "a picture that loads fine is NOT reported",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-132"
+      ],
+      "name": "the page video that loads fine is NOT reported",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-132"
+      ],
+      "name": "the checker makes real requests for the page assets (browser loads them; the app server never fetches them)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-130"
+      ],
+      "name": "Measure shows real numbers: load time and first byte equal what the browser Performance API recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-130"
+      ],
+      "name": "first content shown is reported when the browser measured it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-130"
+      ],
+      "name": "the readout says what it is: measured on this device, with limitations listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-130"
+      ],
+      "name": "a second page load gives its own freshly measured numbers (not a constant)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-125"
+      ],
+      "name": "a 3000x2000 photo is shrunk: the result is smaller than the original and fits within 2000px keeping the aspect ratio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-125"
+      ],
+      "name": "jpeg: the user downloads the smaller file themselves; it is a real image, smaller than the original, 2000px wide, named after the original",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-125"
+      ],
+      "name": "jpeg: nothing is uploaded or replaced (no POST/PUT/PATCH request during optimisation)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-125"
+      ],
+      "name": "a 3000x2000 transparent PNG is shrunk: the result is smaller than the original and fits within 2000px keeping the aspect ratio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-125"
+      ],
+      "name": "alpha: the user downloads the smaller file themselves; it is a real image, smaller than the original, 2000px wide, named after the original",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-125"
+      ],
+      "name": "transparency is preserved: the transparent corner stays transparent, painted pixels stay opaque",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-125"
+      ],
+      "name": "alpha: nothing is uploaded or replaced (no POST/PUT/PATCH request during optimisation)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-125"
+      ],
+      "name": "an already-small picture is either kept as is or made smaller, never made bigger",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-125"
+      ],
+      "name": "a broken/non-image file is handled calmly: kept as is, no download link, no crash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-125",
+        "VP-130",
+        "VP-132"
+      ],
+      "name": "the quality panel shows no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-132"
+      ],
+      "name": "when every asset loads the panel says so (and lists nothing)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-130",
+        "VP-132"
+      ],
+      "name": "tablet: quality panel fits with no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-130",
+        "VP-132"
+      ],
+      "name": "mobile: quality panel fits with no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "a fresh editor session with nothing unsaved shows no recovery notice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "typing marks the page \"Unsaved changes (kept on this device)\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "after the autosave interval the edit is written to this device and the status says \"Saved on this device only\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "reopening after the interruption offers the unsaved changes (\"from your last session\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "until the owner decides, the editor still holds the server version (recovery never silently overwrites)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "Restore brings back exactly the interrupted text and removes the notice and the local copy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "Discard removes the notice and the stored draft and keeps the server version",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "a different signed-in user in the same browser is NOT offered the first user's draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "after a real Save the local recovery copy is gone, so no stale \"unsaved\" notice appears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "a draft identical to what the server already has is not offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "the recovery flow causes no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "private drafts are cleared at sign-out: clearAllRecovery is actually called by the app (not only defined)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "tablet: the recovery notice fits the screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-131"
+      ],
+      "name": "mobile: the recovery notice fits the screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-126"
+      ],
+      "name": "the first picture on a public page is eager with high fetch priority (it is the likely hero)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-126"
+      ],
+      "name": "later pictures are lazy with async decoding",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-126"
+      ],
+      "name": "a picture with known dimensions carries explicit width/height (prevents layout shift)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-126"
+      ],
+      "name": "measured cumulative layout shift of the picture page is small (< 0.1)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-128"
+      ],
+      "name": "a picture set to \"smaller sizes for phones\" on a host that resizes gets a srcset with widths and a sizes hint",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-128"
+      ],
+      "name": "a picture on another host (no resizing) gets NO invented srcset",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-128"
+      ],
+      "name": "the browser selects a smaller asset on a 390px phone than on a 1500px desktop (currentSrc differs, phone width < desktop width)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-127"
+      ],
+      "name": "the single (first) public video keeps preload=\"metadata\", not a full download",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-129"
+      ],
+      "name": "a public page with a very long unbroken word in its headline does not scroll sideways at 1500, 768 or 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-133"
+      ],
+      "name": "sanity: with normal motion the interactive layer DOES animate (cue box, hotspot, end screen)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-133"
+      ],
+      "name": "with prefers-reduced-motion: reduce the timed button box, hotspot and end screen have NO animation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-133"
+      ],
+      "name": "the video is never forced to autoplay (no autoplay attribute) either way",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-133"
+      ],
+      "name": "the interactive layer renders without page errors in both modes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "ENFORCEMENT: the page can be opened at its custom link /p/pub-seo-slug",
+      "ok": false,
+      "detail": "GET /p/pub-seo-slug -> HTTP 404; public route resolves published pages by id only (getPublishedPage), no slug lookup/claims"
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "the original id link keeps working next to a custom slug (existing links are preserved)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-109"
+      ],
+      "name": "the URL the editor QR/embed/shown path use for a page with a custom link name (the id link, /p/<id>) actually opens the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-106"
+      ],
+      "name": "ENFORCEMENT: public <title> is the saved search title",
+      "ok": false,
+      "detail": "actual <title>=\"Pub page pubSeoPg01\" (expected \"Custom SEO Title for e2e\")"
+    },
+    {
+      "vp": [
+        "VP-107"
+      ],
+      "name": "ENFORCEMENT: public meta description is the saved search description",
+      "ok": false,
+      "detail": "actual meta description=\"Subhead from the page design\""
+    },
+    {
+      "vp": [
+        "VP-108"
+      ],
+      "name": "ENFORCEMENT: public og:title, og:description and og:image are the saved social card values",
+      "ok": false,
+      "detail": "actual og:title=\"Pub page pubSeoPg01\" og:description=\"Subhead from the page design\" og:image=null"
+    },
+    {
+      "vp": [
+        "VP-106"
+      ],
+      "name": "ENFORCEMENT: public page has a canonical link to the slug URL",
+      "ok": false,
+      "detail": "actual canonical=null"
+    },
+    {
+      "vp": [
+        "VP-111"
+      ],
+      "name": "ENFORCEMENT: a PRIVATE page is not served to an anonymous visitor (404)",
+      "ok": false,
+      "detail": "private page answered HTTP 200; page text starts: \"Skip to content\\nYour brand\\nProduct\\nPricing\\nResources\\nLog In\\n\""
+    },
+    {
+      "vp": [
+        "VP-111"
+      ],
+      "name": "ENFORCEMENT: an UNLISTED page carries robots noindex",
+      "ok": false,
+      "detail": "actual robots meta=null"
+    },
+    {
+      "vp": [
+        "VP-111"
+      ],
+      "name": "ENFORCEMENT: a PRIVATE page carries robots noindex",
+      "ok": false,
+      "detail": "actual robots meta=null"
+    },
+    {
+      "vp": [
+        "VP-112"
+      ],
+      "name": "ENFORCEMENT: a page scheduled for the future (30 days ahead) is not shown yet (404)",
+      "ok": false,
+      "detail": "scheduled page answered HTTP 200"
+    },
+    {
+      "vp": [
+        "VP-113"
+      ],
+      "name": "ENFORCEMENT: a page whose end time has passed is not shown (410/404) and offers the saved message",
+      "ok": false,
+      "detail": "expired page answered HTTP 200; body mentions the message: false"
+    },
+    {
+      "vp": [
+        "VP-110"
+      ],
+      "name": "ENFORCEMENT: embedding is restricted to the saved origins (frame-ancestors lists https://partner.example when ?embed=1)",
+      "ok": false,
+      "detail": "actual content-security-policy=\"default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://cdn.jsdelivr.net http://localhost:8400 https://www.googletagmanager.com https://connect.facebook.net https://analytics.tiktok.com; style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://c"
+    }
+  ],
+  "notTestable": [
+    {
+      "vp": "VP-134",
+      "reason": "The server-side half (\"critical validations enforced on server\") cannot be browser-tested: PATCH /api/landing-pages/<id> needs a signed-in Clerk owner and the real route; the dummy Clerk keys give no session. The feature matrix itself says \"The server does not re-check yet\"."
+    },
+    {
+      "vp": "VP-132",
+      "reason": "An http:// picture is not reported at all: collectAssets only gathers https URLs, so the \"Not a secure (https) link\" branch of the panel is unreachable from page data (observed: the http picture is simply ignored). Recorded in the product-bug list instead of failing a check on an unspecified behaviour."
+    },
+    {
+      "vp": "VP-127",
+      "reason": "The lazy part (preload \"none\" and loading a clip only when it scrolls near the viewport, via observeNear/videoPreload) is not wired into the video player: the matrix says \"the video player keeps its existing metadata preload\", and a page has one video, so there is no offscreen clip whose network request can be observed. Only the unit tests exercise the helpers."
+    },
+    {
+      "vp": "VP-133",
+      "reason": "Older design animations are not covered by reduced motion (the matrix lists VP-133 as partial: \"Applied to the new interactive layer; older design animations are unchanged\"); only the new interactive layer is asserted above."
+    },
+    {
+      "vp": "VP-114",
+      "reason": "Branded sharing assets are not built (matrix: \"QR and social image settings exist; branded asset generation is not built\"): there is no branded QR/thumbnail composition, export or library to drive in the UI. What exists is browser-tested above (social card picture saved and previewed, QR as SVG/PNG, share link); the public og:image is not rendered either (see the VP-108 enforcement check)."
+    },
+    {
+      "vp": "VP-105",
+      "reason": "Slug uniqueness/collision handling needs the deferred landing_page_slugs claim table and a server route; the editor only validates format. Nothing exists to exercise in a browser."
+    },
+    {
+      "vp": "VP-106",
+      "reason": "Enforcement items for VP-105..114 are reported as FAILED checks above (not \"not testable\"): the public route was loaded with seeded published pages carrying these settings and the real HTML/headers are in public-html-record.json."
+    }
+  ]
+}

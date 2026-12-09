@@ -1,0 +1,933 @@
+{
+  "checks": [
+    {
+      "vp": [
+        "VP-102",
+        "VP-091"
+      ],
+      "name": "editor Analytics: stat cards show exactly the numbers the stats API returned",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-102"
+      ],
+      "name": "totals funnel is labelled as totals (not different visitors) and gives per-100-views, never a share of the previous step",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-093",
+        "VP-094",
+        "VP-096",
+        "VP-098",
+        "VP-099",
+        "VP-100"
+      ],
+      "name": "without detailed events the tab says so and shows no retention, button, form, scroll, device or source numbers (nothing invented)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-104"
+      ],
+      "name": "recommendations: with 200 views and a 40% play rate there is no invented problem",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-103"
+      ],
+      "name": "A/B experiment configured on the page: the tab says results need detailed events and names no winner",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-102",
+        "VP-104"
+      ],
+      "name": "desktop: Analytics tab has no horizontal overflow (totals state)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-102"
+      ],
+      "name": "desktop: no page errors on the Analytics tab",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-102",
+        "VP-104"
+      ],
+      "name": "tablet: Analytics tab has no horizontal overflow (totals state)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-102"
+      ],
+      "name": "tablet: no page errors on the Analytics tab",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-102",
+        "VP-104"
+      ],
+      "name": "mobile: Analytics tab has no horizontal overflow (totals state)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-102"
+      ],
+      "name": "mobile: no page errors on the Analytics tab",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-102",
+        "VP-104"
+      ],
+      "name": "zero views: rates show a dash, no NaN/undefined/Infinity, and the sample-size note appears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-104"
+      ],
+      "name": "low data (12 views): the only observation is the sample-size warning",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-104",
+        "VP-102"
+      ],
+      "name": "low play rate (20 of 200 views): the observation cites 10 plays per 100 views and the sample, and promises no lift",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-102",
+        "VP-104"
+      ],
+      "name": "totals mode wording: the observation must not call views \"visitors\" while the same panel says totals are not different visitors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-103"
+      ],
+      "name": "events endpoint fails (404): falls back to the honest totals state, not an empty per-visitor report",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091"
+      ],
+      "name": "events endpoint returns an empty list: still the honest totals state (an empty report is never presented as zero visits)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-102"
+      ],
+      "name": "funnel by visit uses only sessions that viewed (60), counts a duplicated event once, and ignores 3 sessions that never viewed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-102"
+      ],
+      "name": "per-visitor funnel is worded per visit (not \"totals\"), is ordered, and never shows a booking or purchase step from booking_click events",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-092",
+        "VP-093"
+      ],
+      "name": "retention counts only actually watched seconds: a seek/skip is not watching, a replay is not a second viewer; 20 viewers, biggest drop-off named",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-094"
+      ],
+      "name": "button table: per button id and page version, duplicate delivery counted once, click rate only where impressions were tracked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-095",
+        "VP-096"
+      ],
+      "name": "form report: counts only, started 14, sent 6, abandoned 8 (57.1%), 10% of viewers sent; typed text in the events never shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-098"
+      ],
+      "name": "scroll depth: milestone shares of the 60 viewing visits (sessions without a view excluded)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-099"
+      ],
+      "name": "device report counts views per coarse class and keeps \"Unknown\" for missing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-100"
+      ],
+      "name": "source report counts views per source and labels the rest \"Direct or unknown\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-104"
+      ],
+      "name": "recommendations are rule based and cite their numbers and sample size; none promises a lift",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-103"
+      ],
+      "name": "A/B with enough data and separated 95% ranges names the winner and says to review; shows visitors, results, rate and range per variant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-102",
+        "VP-104"
+      ],
+      "name": "desktop: detailed Analytics view has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-093",
+        "VP-098"
+      ],
+      "name": "desktop: every chart has a title/description and a table with the same numbers",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091"
+      ],
+      "name": "desktop: no page errors with detailed events",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-102",
+        "VP-104"
+      ],
+      "name": "tablet: detailed Analytics view has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-093",
+        "VP-098"
+      ],
+      "name": "tablet: every chart has a title/description and a table with the same numbers",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091"
+      ],
+      "name": "tablet: no page errors with detailed events",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-102",
+        "VP-104"
+      ],
+      "name": "mobile: detailed Analytics view has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-093",
+        "VP-098"
+      ],
+      "name": "mobile: every chart has a title/description and a table with the same numbers",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091"
+      ],
+      "name": "mobile: no page errors with detailed events",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-103"
+      ],
+      "name": "A/B with overlapping ranges (14% vs 10%, 150 each): \"too close to call\", no winner",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-103"
+      ],
+      "name": "A/B with a tiny sample (20 visitors per variant, 30% vs 15%): \"not enough data\", no winner, no \"Ahead\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-093",
+        "VP-104"
+      ],
+      "name": "small sample (12 visits): sample-size note only, drop-off not named below 20 viewers, retention still shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-103"
+      ],
+      "name": "small A/B sample (8 vs 7 visitors): not enough data, no winner",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-096"
+      ],
+      "name": "form report with no form starts shows zero counts and dashes (no division by zero)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-097"
+      ],
+      "name": "heat map first loads with the default range and all devices (days=30, viewport=all)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-097"
+      ],
+      "name": "click map shows exactly the returned hot spots (18 clicks in 2 spots), the iframe is the live page, and each spot states clicks and visitors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-099",
+        "VP-097"
+      ],
+      "name": "choosing Mobile calls the API with viewport=mobile and shows the mobile data at phone width (390)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-097"
+      ],
+      "name": "choosing 7 days keeps the device and calls the API with days=7; an empty answer shows the privacy-threshold explanation, not a blank map",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-098",
+        "VP-097"
+      ],
+      "name": "scroll depth bars equal sessions / total visitors from the API (100%, 40%, 10% of 50)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-092",
+        "VP-093"
+      ],
+      "name": "video-watched heat map: one bar per second with the real visitor count in its tooltip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-101"
+      ],
+      "name": "per-link table: one row per personal link with names, views, plays, seconds, scroll, clicks, completed and leads (and no email addresses)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-097"
+      ],
+      "name": "the click map iframe really renders the public page (heat is drawn over the real page)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-097",
+        "VP-101"
+      ],
+      "name": "per-contact engagement from the Personal links tab: views, % watched, clicks and \"lead\"; contacts not opened show \"Not opened yet\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-097"
+      ],
+      "name": "desktop: heat map panel has no horizontal overflow (the wide preview scrolls inside its own box)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-097"
+      ],
+      "name": "tablet: heat map panel has no horizontal overflow (the wide preview scrolls inside its own box)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-097"
+      ],
+      "name": "mobile: heat map panel has no horizontal overflow (the wide preview scrolls inside its own box)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-097"
+      ],
+      "name": "unpublished page: heat maps are not requested and the tab says to publish first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-120",
+        "VP-116"
+      ],
+      "name": "readiness per contact: 4 of 7 complete (71% average completeness); each contact only gets its own business's picture",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-120"
+      ],
+      "name": "readiness explains what is missing across contacts and says completeness is not reply likelihood; no buying-intent claims",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-116",
+        "VP-117"
+      ],
+      "name": "preparing the readiness report makes no discovery/worker/publish request (cached profiles only, nothing published)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-124",
+        "VP-119"
+      ],
+      "name": "export (default): only ready contacts, columns firstname,lastname,company,link,status, no email column or address anywhere",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-124"
+      ],
+      "name": "export is formula-safe: cells starting with = + - @ are prefixed with an apostrophe (checked after CSV parsing, with and without emails)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-119"
+      ],
+      "name": "export is stable and idempotent (same file twice), and every link is the opaque /p/<page>?c=<contactId> of an existing contact, with no name or email in it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-119"
+      ],
+      "name": "revocation: removing a contact deletes it on the server, drops it from the readiness count and from the next export",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-115"
+      ],
+      "name": "CSV import of businesses: columns are matched, duplicate / invalid / empty rows are reported as skipped, only valid rows are sent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-120",
+        "VP-124"
+      ],
+      "name": "desktop: Personal links tab / campaign panel has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-120"
+      ],
+      "name": "desktop: no page errors on the Personal links tab",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-120",
+        "VP-124"
+      ],
+      "name": "tablet: Personal links tab / campaign panel has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-120"
+      ],
+      "name": "tablet: no page errors on the Personal links tab",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-120",
+        "VP-124"
+      ],
+      "name": "mobile: Personal links tab / campaign panel has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-120"
+      ],
+      "name": "mobile: no page errors on the Personal links tab",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-115",
+        "VP-119"
+      ],
+      "name": "customers already contacts (same business, same email) are not offered again: 14 customers, 12 to add",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-121",
+        "VP-117"
+      ],
+      "name": "bulk add runs in chunks of 5 (5, 5, 2) with real progress: the bar moves 0 -> 5 -> 10 -> 12 and the text reads \"N of 12 added\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-117",
+        "VP-119"
+      ],
+      "name": "each chunk is sent once per customer, without the owner's own email, and the server ends with 12 new unique contacts (no duplicates)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-117"
+      ],
+      "name": "bulk add never publishes: no page PATCH/publish, no sync, no AI or discovery request during the whole batch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-115",
+        "VP-116",
+        "VP-120"
+      ],
+      "name": "after the batch the contact list is refreshed and readiness reflects it: 11 of 14 complete (89%), the two customers with no picture need attention; re-running offers nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-122",
+        "VP-121"
+      ],
+      "name": "cancel while the first chunk is in flight: that chunk finishes, the rest stops (\"5 of 12 added\", 7 stopped), no further requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-121",
+        "VP-122"
+      ],
+      "name": "reload: the cancelled batch is restored from this browser with its counts and a Resume button (never restarts on its own)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-122",
+        "VP-123"
+      ],
+      "name": "resume continues from the checkpoint: only the 7 stopped items are sent (5 + 2), finished ones are untouched, end state 12 of 12 with 12 unique contacts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-122",
+        "VP-121"
+      ],
+      "name": "closed tab mid-chunk: the interrupted batch is offered for Resume (interrupted), not restarted silently",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-122",
+        "VP-123"
+      ],
+      "name": "resume after a closed tab: items the server already accepted must not be reported failed or added twice (12 of 12, 0 failed, 12 contacts)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-117",
+        "VP-121",
+        "VP-123"
+      ],
+      "name": "partial success is reported truthfully: one chunk fails (\"7 of 12 added · 5 failed\"), the others still complete, each failure lists its customer, reason and attempt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-123"
+      ],
+      "name": "retry sends only the 5 failed customers (finished ones are not re-sent), then the batch is 12 of 12 with 12 unique contacts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-123"
+      ],
+      "name": "retries are bounded: after 3 attempts the 5 items stay failed, no Retry button, the panel says they will not be retried automatically; finished items unchanged",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-117",
+        "VP-121"
+      ],
+      "name": "a batch is bounded: 205 customers offer \"Add 200 as contacts\" and say only the first 200 go in one batch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-121",
+        "VP-122"
+      ],
+      "name": "tablet: batch progress / finished state has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-121",
+        "VP-122"
+      ],
+      "name": "mobile: batch progress / finished state has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-118"
+      ],
+      "name": "videos are matched by business: Acme and Beta get their own, Gamma (insecure video) and unmatched stay on \"No video\"; nobody gets another business's video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-118",
+        "VP-120"
+      ],
+      "name": "mismatch rejection: a video for a business with no contact and a video whose link is not https are listed as not assigned with a reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-118"
+      ],
+      "name": "manual override: choosing another video for a contact is accepted, and an unusable (insecure) video chosen by hand is rejected with a reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-118",
+        "VP-124"
+      ],
+      "name": "matched videos are not written into the exported links (export columns stay firstname,lastname,company,link,status)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-118"
+      ],
+      "name": "desktop: video matching section has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-118"
+      ],
+      "name": "tablet: video matching section has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-118"
+      ],
+      "name": "mobile: video matching section has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-092"
+      ],
+      "name": "public page records play, progress milestones and completion when the video is really played",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-093"
+      ],
+      "name": "honesty: the server stores only aggregate event kinds (no session id, clip id or watched seconds), so per-visitor reports cannot yet be fed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-097",
+        "VP-098",
+        "VP-099"
+      ],
+      "name": "desktop heat samples carry only coordinates (0-1000), depth steps and seconds plus the device class; no text, element names or values",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-095"
+      ],
+      "name": "a lead the server rejects (invalid email, empty form) records no lead row and no lead event",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-095",
+        "VP-102"
+      ],
+      "name": "a lead the server accepts records exactly one lead row and one lead event",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-099"
+      ],
+      "name": "phone-width visits are classed \"mobile\" in the heat samples (layout-specific reports)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-097"
+      ],
+      "name": "mobile public page has no horizontal overflow (the page the heat map is drawn on)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-101",
+        "VP-091"
+      ],
+      "name": "owner-only data is refused to a signed-out browser: stats, per-contact stats, contacts, leads and heat all return 401",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notTestable": [
+    {
+      "vp": "VP-091",
+      "reason": "The server does not record visit sessions: landing_page_record_event stores only a kind and an optional contact (verified above on a real page load). Views vs eligible sessions and de-duplication are therefore asserted on the real UI with mocked event rows; the live collection path cannot be exercised."
+    },
+    {
+      "vp": "VP-092",
+      "reason": "(part) Clip ids, session ids and watched intervals are not collected by the server yet, so a real viewing cannot produce them; the real play/progress/complete events are tested above and retention/seek/replay is tested from mocked rows."
+    },
+    {
+      "vp": "VP-093",
+      "reason": "(part) Same reason as VP-092: no watch-interval events exist server-side, only the heat \"watch second\" samples (tested as the Video watched heat map). The retention chart is tested with mocked rows."
+    },
+    {
+      "vp": "VP-094",
+      "reason": "(part) Stable CTA ids and page revisions are not sent by the public page (it records a bare cta_click), so per-button reports are only testable with mocked rows."
+    },
+    {
+      "vp": "VP-095",
+      "reason": "(part) Per-form detail needs form events that are not collected; the server-side rule \"no lead event without an accepted submission\" is tested against the real routes."
+    },
+    {
+      "vp": "VP-096",
+      "reason": "form_start events are not collected by the public page and the server has no table for them; only the counts-only report and its privacy note are testable with mocked rows. \"Unsubmitted values are never logged\" cannot be shown end to end."
+    },
+    {
+      "vp": "VP-097",
+      "reason": "(part) \"Version-aware overlay\" is not implemented in HeatPanel (no page revision is requested or shown); the 40x40 cells, viewport/range filters, privacy threshold wording and iframe overlay are tested. The 3-visitor threshold itself is enforced in SQL (page_heat_*_for), not reachable through the stand-in Supabase."
+    },
+    {
+      "vp": "VP-098",
+      "reason": "(part) scroll_25/50/75/100 analytics events are not sent by the public page; real scroll tracking exists only as heat samples (tested: depth steps of 10, no content). The analytics scroll table is tested with mocked rows."
+    },
+    {
+      "vp": "VP-099",
+      "reason": "(part) The public page does not send a device on view events; only the heat samples carry a viewport class (tested for desktop and phone). The device table is tested with mocked rows."
+    },
+    {
+      "vp": "VP-100",
+      "reason": "No collector sends a traffic source and nothing sanitises attribution on the view event, so allow-listing and private-query-string stripping cannot be observed. Only the display of sources, with \"Direct or unknown\", is tested with mocked rows."
+    },
+    {
+      "vp": "VP-101",
+      "reason": "(part) Consent and retention rules are not part of the product yet and cannot be tested; per-contact activity (Personal links tab, heat table) and refusal to a signed-out browser are tested. Refusal for a signed-in non-owner needs real Clerk sessions."
+    },
+    {
+      "vp": "VP-103",
+      "reason": "(part) Setting up arms and assigning visitors on the live page is not built (reporting only), so stable random assignment and ab_exposure recording cannot be exercised in a browser."
+    },
+    {
+      "vp": "VP-104",
+      "reason": "(part) Rules are tested from totals and from mocked events; the \"evidence\" object each rule carries is not rendered, only the numbers inside the sentence."
+    },
+    {
+      "vp": "VP-115",
+      "reason": "(part) There is no \"spreadsheet of businesses\" importer or Business Finder feed in this tab; CSV contacts import and the saved-customers source are tested. Cross-owner isolation is enforced by Clerk + RLS and cannot be shown with the stand-in backend."
+    },
+    {
+      "vp": "VP-116",
+      "reason": "(part) Cached public profiles and approved private profiles are not wired into the tab: profiles come only from each saved customer's own record. \"Cache scope\" cannot be tested; the no-borrowing and no-discovery-request behaviour is."
+    },
+    {
+      "vp": "VP-117",
+      "reason": "(part) Per-contact page variants are computed in memory only; nothing stores them (no variant is written to the contacts), so preparation can be checked as a readiness report, bounded batches and no publishing, not as stored patches."
+    },
+    {
+      "vp": "VP-118",
+      "reason": "(part) PageEditor does not pass `videos` to ContactsTab, so the video section is invisible in the real editor; it is tested only through the component harness. Matches are also not stored or exported."
+    },
+    {
+      "vp": "VP-122",
+      "reason": "(part) Scale-to-zero/restart of a server job and ownership of a durable job are not applicable: the checkpoint lives in this browser's localStorage (reload and closed-tab cases are tested; another browser or device cannot resume)."
+    }
+  ]
+}

@@ -1,0 +1,1717 @@
+{
+ "checks": [
+  {
+   "vp": [
+    "VP-076",
+    "VP-071"
+   ],
+   "name": "a personal link does not ask for the name it already knows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076",
+    "VP-071"
+   ],
+   "name": "the known name is still sent with the lead",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076"
+   ],
+   "name": "the thank-you uses the contact first name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076"
+   ],
+   "name": "an anonymous visitor gets a clean sentence with no half-filled name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076"
+   ],
+   "name": "a hostile name in the link is shown as plain text, never as markup",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076"
+   ],
+   "name": "a failed send shows no thank-you",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-061"
+   ],
+   "name": "chapters are listed in time order with a clock and a label",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no timed cue is shown before the video starts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "a timed button is not shown before its start time",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "the first timed button shows at its time and the later one does not",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "a button with an end time disappears and the next timed button replaces it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "seeking back removes the later button and brings the earlier one back",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057",
+    "VP-090"
+   ],
+   "name": "cues with javascript:, data: or protocol-relative links, and a CTA that only seeks, are never drawn",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "clicking a timed button opens its own destination in a new tab",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057",
+    "VP-094"
+   ],
+   "name": "a timed-button click is recorded as one cta_click event",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-058"
+   ],
+   "name": "hotspots sit in a labelled list of real buttons",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-058"
+   ],
+   "name": "hotspots are placed at their normalised x/y of the player",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-058"
+   ],
+   "name": "a hotspot has its own accessible name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-058",
+    "VP-087"
+   ],
+   "name": "a product hotspot opens its approved product link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-058",
+    "VP-059",
+    "VP-057"
+   ],
+   "name": "no hotspot is hidden behind a timed button or another hotspot (every one can be clicked)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-059"
+   ],
+   "name": "a service hotspot opens its own destination (activated from the keyboard)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-058",
+    "VP-059"
+   ],
+   "name": "hotspots are reachable with the Tab key",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-058",
+    "VP-090"
+   ],
+   "name": "a scroll action brings the form into view",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-058"
+   ],
+   "name": "hotspots disappear after their end time",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-061"
+   ],
+   "name": "a chapter button seeks to its time",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-061"
+   ],
+   "name": "the current chapter is marked with aria-current",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-061"
+   ],
+   "name": "a chapter can be chosen with the keyboard (Enter)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-061"
+   ],
+   "name": "a chapter set beyond the video length is bounded to the clip",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-063"
+   ],
+   "name": "the end screen shows its link, its text and a Watch again button",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-063"
+   ],
+   "name": "timed buttons and hotspots are gone on the end screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-063"
+   ],
+   "name": "the end-screen link opens its destination",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-063",
+    "VP-057"
+   ],
+   "name": "Watch again clears the end screen and plays from the start (replay)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "after a replay the timed buttons start from the beginning again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no horizontal overflow (cues)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no page errors (cues)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057",
+    "VP-058"
+   ],
+   "name": "cues animate in when motion is allowed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057",
+    "VP-058",
+    "VP-063"
+   ],
+   "name": "cue animation is switched off when the visitor prefers reduced motion",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-058",
+    "VP-090"
+   ],
+   "name": "a scroll action still works under reduced motion",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-060",
+    "VP-075"
+   ],
+   "name": "the timed form opens at its cue and pauses the video",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-060"
+   ],
+   "name": "the timed form has a labelled email box that takes focus",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-060"
+   ],
+   "name": "Skip closes the form and the video keeps playing; nothing was sent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-060"
+   ],
+   "name": "a dismissed form does not come back",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-060"
+   ],
+   "name": "an invalid email is stopped by the form before anything is sent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-060",
+    "VP-075",
+    "VP-078"
+   ],
+   "name": "a double click on the timed form sends exactly one lead",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-075"
+   ],
+   "name": "the saved lead goes through the same pipeline (page, lead kind, email, video-form label)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-075",
+    "VP-078"
+   ],
+   "name": "the request carries a stable 24-hex submission id and a lead kind",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-060"
+   ],
+   "name": "after sending, the form closes and the video resumes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-060",
+    "VP-075"
+   ],
+   "name": "a failed send keeps the timed form open and says so",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-064"
+   ],
+   "name": "a timed question shows its text over the video as a labelled group",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-064"
+   ],
+   "name": "the question button runs its action (seek)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-064"
+   ],
+   "name": "GAP: a question offers answers and an explicit consent, and an answer is sent to the lead endpoint",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-065"
+   ],
+   "name": "the first clip of a branching video plays first",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-065"
+   ],
+   "name": "at the end of a clip the viewer is offered the choices",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-065"
+   ],
+   "name": "choosing a path loads that clip and plays it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-065"
+   ],
+   "name": "a \"Start over\" choice is offered where the graph allows it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-065"
+   ],
+   "name": "Start over returns to the first clip",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-065"
+   ],
+   "name": "a clip with no choices ends the path (no choice buttons, no Up next)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-063",
+    "VP-065"
+   ],
+   "name": "the last clip of a path still offers Watch again (end screen is not empty)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-065"
+   ],
+   "name": "completion is recorded once for the whole path (on the last clip only)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-065"
+   ],
+   "name": "an invalid graph (a loop) is ignored: the page video plays and no choices show",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-065"
+   ],
+   "name": "an invalid graph (a non-https clip) is ignored: the page video plays and no choices show",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-066"
+   ],
+   "name": "the playlist lists the clips in order and drops the non-https clip",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-066"
+   ],
+   "name": "the first clip is marked current and is the one loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-066"
+   ],
+   "name": "other clips are not downloaded until chosen (lazy)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-066"
+   ],
+   "name": "choosing a clip loads it, plays it and moves the current marker",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-066"
+   ],
+   "name": "a clip that was not chosen is still never requested",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-066"
+   ],
+   "name": "the playlist can be driven with the keyboard",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-066"
+   ],
+   "name": "at the end of a clip \"Up next\" names the next clip",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-066"
+   ],
+   "name": "Up next plays the next clip",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-066"
+   ],
+   "name": "the last clip offers no \"Up next\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no horizontal overflow (playlist)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no page errors (playlist)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-068"
+   ],
+   "name": "a speed menu offers 0.75x to 2x and is named \"Speed\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-068"
+   ],
+   "name": "choosing 1.5x sets the real playback rate",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-068"
+   ],
+   "name": "the speed menu can be changed with the keyboard",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-068"
+   ],
+   "name": "native controls (volume, captions, seek) stay on, and no fake quality menu is shown for a plain video file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-068"
+   ],
+   "name": "the chosen speed survives playing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-067"
+   ],
+   "name": "the Picture-in-Picture button is present exactly when this Chromium supports it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no horizontal overflow (extras)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no page errors (extras)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-067"
+   ],
+   "name": "where Picture-in-Picture is unsupported the button is hidden and the speed menu stays",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-067"
+   ],
+   "name": "with Picture-in-Picture supported the button shows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-067"
+   ],
+   "name": "clicking it requests Picture-in-Picture from a user gesture",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-067"
+   ],
+   "name": "clicking again leaves Picture-in-Picture",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-068"
+   ],
+   "name": "captions from an allowed https host are attached as a captions track",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-068"
+   ],
+   "name": "captions from a blocked host are skipped and the video still plays",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-070",
+    "VP-069"
+   ],
+   "name": "BUG: pressing Next on the step before the last moves to the last step and does not send the form",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-070"
+   ],
+   "name": "a form with steps shows \"Step 1 of 2\" and a Next button (no submit yet)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-069",
+    "VP-070"
+   ],
+   "name": "Next on empty required boxes shows an error per box and does not move on",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-070"
+   ],
+   "name": "invalid boxes are flagged with aria-invalid and the first one takes focus",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-070"
+   ],
+   "name": "an invalid email is refused with \"Enter a valid email\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-070"
+   ],
+   "name": "the Next button is the next Tab stop after the last box",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-070"
+   ],
+   "name": "Enter on Next moves to step 2 and focuses its first box",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-069"
+   ],
+   "name": "with \"No company\" the conditional company box is not shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-072"
+   ],
+   "name": "the budget qualification question is a dropdown with the preset choices and is optional",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-070"
+   ],
+   "name": "Back returns to step 1 with the typed values kept",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-070",
+    "VP-096"
+   ],
+   "name": "nothing typed is sent anywhere before the final submit (no unsubmitted PII in analytics)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-069",
+    "VP-070",
+    "VP-072"
+   ],
+   "name": "final submit sends one lead with the visible answers, no hidden company, and an empty optional budget left out",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-070",
+    "VP-078"
+   ],
+   "name": "the lead carries a submission id and the form kind",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-070"
+   ],
+   "name": "a thank-you replaces the form after sending",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-069"
+   ],
+   "name": "answering Yes shows the company box on the next step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-069"
+   ],
+   "name": "a shown required box blocks the submit until it is filled",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-069"
+   ],
+   "name": "switching back to No hides the company box again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-069"
+   ],
+   "name": "the stale answer of a hidden box is not sent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no horizontal overflow (advanced form)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no page errors (advanced form)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-069",
+    "VP-070",
+    "VP-072"
+   ],
+   "name": "the saved lead (real endpoint) holds name, email, company and the qualification answer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-072"
+   ],
+   "name": "the timeframe preset is a dropdown with its four choices",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-072"
+   ],
+   "name": "the qualification question is optional (no required marker)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-072"
+   ],
+   "name": "a lead can be sent without answering it, and the lead has no empty timeframe",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-072",
+    "VP-069"
+   ],
+   "name": "an answer that is not one of the allowed choices is refused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-072"
+   ],
+   "name": "a valid choice is sent as its stored value",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-074"
+   ],
+   "name": "if sending fails the download is not offered and an error is shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-074"
+   ],
+   "name": "a retry that succeeds shows the download button for the approved https file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-074",
+    "VP-078"
+   ],
+   "name": "the retry after a failure reuses the same submission id (safe to de-duplicate)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-074",
+    "VP-090"
+   ],
+   "name": "an unsafe lead-magnet / redirect address (http://) is ignored: message only, no link, no navigation",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-074",
+    "VP-090"
+   ],
+   "name": "an unsafe lead-magnet / redirect address (javascript:) is ignored: message only, no link, no navigation",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-074",
+    "VP-090"
+   ],
+   "name": "a page-wide download rule offers the approved https file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-077",
+    "VP-090"
+   ],
+   "name": "a page-wide booking rule offers a \"Book a time\" link to the allow-listed calendar (a click, not a confirmed booking)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-077",
+    "VP-090"
+   ],
+   "name": "a booking link on a host that is not an allowed calendar is not offered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-090"
+   ],
+   "name": "a page-wide scroll rule moves to the named section after sending",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076",
+    "VP-090"
+   ],
+   "name": "a page-wide https redirect sends the visitor to the thank-you page after a successful send",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076",
+    "VP-090"
+   ],
+   "name": "a failed send does not redirect and shows the error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-090"
+   ],
+   "name": "an open-redirect style destination (http://, javascript:, protocol-relative) is never followed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "scenario thanks ran to the end",
+   "ok": false,
+   "detail": "desktop: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('form.pk-form').first().locator('input[placeholder=\"Name\"]')\u001b[22m\n\n    at scenarioThanks (/home/user/OpenHiggsBolt/scripts/e2e-video-pages/features-interactive.cjs:573:48)\n    at async /home/user/OpenHiggsBolt/scripts/e2e- || tablet: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('form.pk-form').first().locator('input[placeholder=\"Name\"]')\u001b[22m\n\n    at scenarioThanks (/home/user/OpenHiggsBolt/scripts/e2e-video-pages/features-interactive.cjs:573:48)\n    at async /home/user/OpenHiggsBolt/scripts/e2e- || mobile: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting f"
+  },
+  {
+   "vp": [
+    "VP-071"
+   ],
+   "name": "an identified visitor (personal link) is never shown their email, and it is not in the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-071"
+   ],
+   "name": "GAP: boxes the link already answers are skipped instead of asked again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-071"
+   ],
+   "name": "the skipped boxes are still part of the submission (name and company from the link, email typed)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-071"
+   ],
+   "name": "an anonymous visitor is asked everything and nothing is stored to recognise them (no fingerprint, no tracking storage)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-079"
+   ],
+   "name": "the lead request carries only allow-listed campaign tags and the referring site host",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-079"
+   ],
+   "name": "an email-like tag, a long number, other query parameters and the referrer path/query never leave the browser",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-079"
+   ],
+   "name": "the page URL query (with the email) is not placed in the lead answers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-078"
+   ],
+   "name": "a double click sends one lead from the browser",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-078"
+   ],
+   "name": "a genuine second inquiry later (a new visit) gets a new submission id and is stored",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-084"
+   ],
+   "name": "at most four packages are shown (a fifth is cut) in the given order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-084"
+   ],
+   "name": "prices show real amounts, currency and billing period, and \"Contact us\" when there is no price",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-084"
+   ],
+   "name": "the highlighted plan carries the \"Most popular\" flag; terms and features are listed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-086",
+    "VP-087"
+   ],
+   "name": "approved hosted-checkout links render as links, others fall back to \"Get in touch\" (#lead)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-086"
+   ],
+   "name": "checkout links open in a new tab with noopener noreferrer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-084"
+   ],
+   "name": "the button names the plan (\"Choose Starter\") or says \"Contact us\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-084",
+    "VP-086"
+   ],
+   "name": "choosing a plan opens its checkout and records one cta_click",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-086"
+   ],
+   "name": "no card, payment or password input exists anywhere in the pricing section",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-085",
+    "VP-084"
+   ],
+   "name": "the package offer deadline shows a running countdown with days",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-084"
+   ],
+   "name": "the package cards reflow for the screen (several columns wide, one column on a phone) with no overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-086",
+    "VP-087",
+    "VP-090"
+   ],
+   "name": "unsafe checkout addresses (javascript:, http://, credentials, card data, look-alike or unapproved hosts, data:) never render as links",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-086"
+   ],
+   "name": "no anchor on the page points at an unsafe scheme or an unapproved host",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no horizontal overflow (packages)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no page errors (packages)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-085"
+   ],
+   "name": "a countdown to a real deadline shows hours:minutes:seconds that match the deadline (about 2 h)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-085"
+   ],
+   "name": "the clock ticks down in real time",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-085"
+   ],
+   "name": "the deadline is also written out as a date and time",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-085"
+   ],
+   "name": "a deadline in the past shows the expired text, not a clock",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-085"
+   ],
+   "name": "an invalid deadline shows nothing (no fake countdown)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-085"
+   ],
+   "name": "a reload never resets the deadline (it keeps counting down from the same moment)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no horizontal overflow (countdown)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no page errors (countdown)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-085"
+   ],
+   "name": "the remaining time is the same in another time zone (only the written deadline changes)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-085"
+   ],
+   "name": "when the deadline passes while the page is open the clock turns into the expired text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-085"
+   ],
+   "name": "once expired it stays expired (no automatic reset or rolling deadline)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-088"
+   ],
+   "name": "the starting values give the right answer (100 x 5 x 4 / 60 = 33 hours)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-088"
+   ],
+   "name": "the assumptions are shown and say it is an estimate",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-088"
+   ],
+   "name": "typing new numbers recalculates (300 x 10 x 4 / 60 = 200)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-088"
+   ],
+   "name": "a number above the highest allowed is clamped to the range (500 x 10 x 4 / 60 = 333)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-088"
+   ],
+   "name": "a negative number is clamped to the lowest allowed (0 hours)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-088"
+   ],
+   "name": "the slider works with the keyboard in its own step (+5 calls)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-088"
+   ],
+   "name": "the result is announced politely (role=status, aria-live=polite) and inputs have labels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-088"
+   ],
+   "name": "division is shown to two decimals (1000 / 3 = 333.33)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-088"
+   ],
+   "name": "division by zero says \"Not enough information\", never Infinity or NaN",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-088"
+   ],
+   "name": "a formula written as code, an unknown operator, or a missing assumptions line renders no calculator and runs nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no horizontal overflow (calculator)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-057"
+   ],
+   "name": "no page errors (calculator)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-089",
+    "VP-083"
+   ],
+   "name": "the proposal text is personalised for a personal link and the not-a-signature notice is shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-089",
+    "VP-083"
+   ],
+   "name": "the acceptance is saved against the personal-link contact with name, version, time and text id",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-089"
+   ],
+   "name": "a different proposal text has a different text id and version in the record",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-089"
+   ],
+   "name": "the saved record carries no signature claim and nothing the visitor did not type or tick",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-081"
+   ],
+   "name": "a published video sales letter design renders: one headline, one video, a lead form, long-form, no overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-082"
+   ],
+   "name": "a published product demonstration design renders: one headline, one video, a lead form, no overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-083"
+   ],
+   "name": "a published service proposal design renders: one headline, one video, a lead form, no overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-083"
+   ],
+   "name": "every link on the proposal design is https, mailto, tel or an in-page anchor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-072",
+    "VP-073"
+   ],
+   "name": "the Leads tab has a Form and scoring editor with presets for budget, timeframe and service",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-072"
+   ],
+   "name": "adding a preset adds an optional (not required) choice question with its options",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-072"
+   ],
+   "name": "a preset that is already on the form cannot be added twice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-069"
+   ],
+   "name": "the editor can make a question conditional on an earlier answer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-070"
+   ],
+   "name": "a question can be put on step 2 (up to 4 steps are offered)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-073"
+   ],
+   "name": "the sample preview adds the matching rules and explains each (30 + 25 = 55 of 55, medium)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-073"
+   ],
+   "name": "a negative rule subtracts and the band follows the score (-10, low)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-073"
+   ],
+   "name": "the editor says the score is not a prediction of purchase",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-073"
+   ],
+   "name": "the same answers always give the same score (30 + 25 = 55)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-073"
+   ],
+   "name": "each lead row shows its score, match band and the reasons (screen-reader text)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-073"
+   ],
+   "name": "the Match score column carries the explanation in its tooltip and the not-a-prediction note",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-073"
+   ],
+   "name": "the leads can be filtered by match band",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-079"
+   ],
+   "name": "the Source column summarises campaign tag or referring site only, never a full address",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-079"
+   ],
+   "name": "a source filter lists the sources found",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-073",
+    "VP-079"
+   ],
+   "name": "the CSV export has Score, Band, Reasons and Source columns and the scored values",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-072",
+    "VP-073"
+   ],
+   "name": "saving the page stores the qualification questions and scoring rules in its config",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-072"
+   ],
+   "name": "no page errors in the editor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-081",
+    "VP-082",
+    "VP-083"
+   ],
+   "name": "GAP: the design picker offers the sales categories (video sales letter, product demonstration, service proposal) to filter by",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076",
+    "VP-071"
+   ],
+   "name": "a personal link does not ask for the name it already knows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076",
+    "VP-071"
+   ],
+   "name": "the known name is still sent with the lead",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076"
+   ],
+   "name": "the thank-you uses the contact first name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076"
+   ],
+   "name": "an anonymous visitor gets a clean sentence with no half-filled name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076"
+   ],
+   "name": "a hostile name in the link is shown as plain text, never as markup",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076"
+   ],
+   "name": "a failed send shows no thank-you",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "notTestable": [
+  {
+   "vp": "VP-062",
+   "reason": "The interactive transcript lives in the legacy template renderer (config.transcript, parseTranscript). The public route app/p/[slug] renders only config.puck and returns 404 for a page without it, and no Puck component (src/lib/landingPages/puck/*) draws a transcript, so there is no transcript UI a browser can reach. The WebVTT parser (parseVtt) is covered by unit tests only."
+  },
+  {
+   "vp": "VP-065",
+   "reason": "Per-clip analytics for branching (which path was chosen, which clip was watched) cannot be observed: the player emits fire(\"branch\")/fire(\"playlist\") to handlers.onInteraction, and PublicPage does not define onInteraction (docs/video-pages/INTERACTIVE_VIDEO_GUIDE.md: \"none is connected yet\"). Choosing paths, validation and loop rejection are browser-tested above."
+  },
+  {
+   "vp": "VP-064",
+   "reason": "Storing a viewer's answer needs the server to record interaction events (FEATURE_MATRIX VP-064: \"Answers are not stored until the server records interaction events\"); the browser check \"GAP: a question offers answers...\" records the missing answer controls."
+  },
+  {
+   "vp": "VP-077",
+   "reason": "A confirmed appointment (as opposed to a click on the booking link) needs a booking integration and server-side confirmation from the calendar provider; the stand-in stack has neither. The allow-listed calendar link and the click-vs-booking wording after a form send are browser-tested."
+  },
+  {
+   "vp": "VP-080",
+   "reason": "Lead delivery and sync (signed webhooks, retries, delivery status, tenant isolation) run on the server after the lead is saved (server/leadsHeat.js deliverLead) and are configured from the signed-in owner API (/form-settings). The stand-in has no owner session and no outbound receiver, so signatures, retries and cross-tenant isolation cannot be observed from a browser; covered by the existing server tests."
+  },
+  {
+   "vp": "VP-074",
+   "reason": "The \"existing email integration\" way of delivering a lead magnet (an email sent after a successful submit) is a server-side step that needs an ESP key; only the download-button route is browser-tested."
+  },
+  {
+   "vp": "VP-090",
+   "reason": "A same-page redirect loop guard is implemented in sanitizeAfterSubmit (unit-tested) but the form uses afterSubmitPlan, which accepts any https redirect for the page-wide rule; on the localhost http origin a redirect back to \"the same page\" cannot be expressed as an https address, so that single rule cannot be driven from this browser. Open redirects (http://, javascript:, //host) are browser-tested."
+  },
+  {
+   "vp": "VP-079",
+   "reason": "Reporting by source needs the server to store the attribution that the browser sends (verified above in the request body). The lead route (app/api/landing-pages/[id]/lead) ignores body.attribution and body.submissionId: the row the stand-in database received has keys page_id, contact_id, data, kind and data keys YOUR NAME, YOUR EMAIL, so a Source column cannot be driven by a real submission yet (deferred server wiring, FEATURE_MATRIX VP-079)."
+  },
+  {
+   "vp": "VP-078",
+   "reason": "Server-side lead de-duplication (dropping a repeated submissionId or identical answers inside a time window, scoped to tenant and page) is deferred: submitLead in src/lib/landingPages/server/pages.js ignores submissionId, so the stand-in database stores every request. The browser-side half (one request per double click, one stable submission id per retry, a new id for a new visit) is covered by checks tagged VP-078."
+  }
+ ]
+}

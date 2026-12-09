@@ -140,7 +140,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-107 Meta Descriptions** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
 - **VP-108 Social Sharing Previews** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
 - **VP-109 QR Code Sharing** (implemented)
-- **VP-110 Responsive Embed Controls** (implemented)
+- **VP-110 Responsive Embed Controls** (partial; Embed code and sizing work; restricting embedding to saved origins (frame-ancestors) needs the deferred server wiring.)
 - **VP-111 Public and Private Pages** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
 - **VP-112 Scheduled Publishing** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
 - **VP-113 Page Expiration** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)

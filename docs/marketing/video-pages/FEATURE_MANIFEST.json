@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 59,
+    "implemented": 58,
     "existing": 12,
-    "partial": 51,
+    "partial": 52,
     "depends": 12,
     "not_built": 0
   },
@@ -39,7 +39,7 @@
       "status": "depends",
       "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js",
       "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Live discovery depends on the shared discovery service; verified only against mocked responses here.",
       "advertisable": false
     },
@@ -50,7 +50,7 @@
       "status": "depends",
       "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js",
       "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Live discovery depends on the shared discovery service; verified only against mocked responses here.",
       "advertisable": false
     },
@@ -72,7 +72,7 @@
       "status": "depends",
       "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js (asset grid, rights, approval)",
       "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Live discovery depends on the shared discovery service; verified only against mocked responses here.",
       "advertisable": false
     },
@@ -94,7 +94,7 @@
       "status": "depends",
       "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js",
       "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Live discovery depends on the shared discovery service; verified only against mocked responses here.",
       "advertisable": false
     },
@@ -105,7 +105,7 @@
       "status": "depends",
       "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js",
       "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Live discovery depends on the shared discovery service; verified only against mocked responses here.",
       "advertisable": false
     },
@@ -116,7 +116,7 @@
       "status": "depends",
       "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js",
       "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Live discovery depends on the shared discovery service; verified only against mocked responses here.",
       "advertisable": false
     },
@@ -127,7 +127,7 @@
       "status": "depends",
       "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js",
       "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Testimonials stay unapproved until the owner confirms rights. Live discovery depends on the shared discovery service; verified only against mocked responses here.",
       "advertisable": false
     },
@@ -149,7 +149,7 @@
       "status": "depends",
       "source": "LandingPagePickerModal.tsx, src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
       "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Live discovery depends on the shared discovery service; verified only against mocked responses here.",
       "advertisable": false
     },
@@ -160,9 +160,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (recommendTheme, rankTemplates)",
       "tests": "enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-015",
@@ -171,9 +171,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
       "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Applied only to existing text boxes as a reviewable change; nothing is invented.",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-016",
@@ -182,9 +182,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
       "tests": "enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-017",
@@ -193,7 +193,7 @@
       "status": "partial",
       "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
       "tests": "enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Fills the cards a design already has; it does not add new product sections.",
       "advertisable": false
     },
@@ -204,7 +204,7 @@
       "status": "partial",
       "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
       "tests": "enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Fills the cards a design already has; it does not add new service sections.",
       "advertisable": false
     },
@@ -215,7 +215,7 @@
       "status": "partial",
       "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
       "tests": "enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Fills existing image slots with approved, rights-cleared pictures.",
       "advertisable": false
     },
@@ -226,7 +226,7 @@
       "status": "partial",
       "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
       "tests": "enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Only published questions and answers; fills existing FAQ cards.",
       "advertisable": false
     },
@@ -237,7 +237,7 @@
       "status": "partial",
       "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
       "tests": "enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Fills existing offer text; never invents a price or deadline.",
       "advertisable": false
     },
@@ -248,9 +248,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
       "tests": "enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-023",
@@ -259,9 +259,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx, src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
       "tests": "enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-024",
@@ -281,9 +281,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (pickPalette, contrast-checked)",
       "tests": "enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-026",
@@ -292,9 +292,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (mapFonts)",
       "tests": "enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-027",
@@ -314,9 +314,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (brandKitFrom)",
       "tests": "enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-029",
@@ -336,9 +336,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (recommendTheme)",
       "tests": "enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-031",
@@ -358,9 +358,9 @@
       "status": "implemented",
       "source": "BusinessProfilePanel.tsx (refresh, diffProfiles, mergeRefresh)",
       "tests": "businessProfile.test.tsx, enhanceProfile.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Refresh needs the discovery service for live data.",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-033",
@@ -369,9 +369,9 @@
       "status": "existing",
       "source": "Puck viewport controls",
       "tests": "existing editor tests",
-      "verification": "existing",
+      "verification": "existing+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-034",
@@ -380,9 +380,9 @@
       "status": "existing",
       "source": "Puck undo/redo",
       "tests": "existing editor tests",
-      "verification": "existing",
+      "verification": "existing+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-035",
@@ -391,7 +391,7 @@
       "status": "partial",
       "source": "src/apps/video-pages/useAutosave.ts, enhance/drafts.js",
       "tests": "autosaveVersions.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Drafts are kept on this device. A private server-side draft is not built.",
       "advertisable": false
     },
@@ -402,7 +402,7 @@
       "status": "partial",
       "source": "src/apps/video-pages/VersionHistory.tsx",
       "tests": "autosaveVersions.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "History is kept in this browser (20 versions), not on the server.",
       "advertisable": false
     },
@@ -413,9 +413,9 @@
       "status": "existing",
       "source": "Puck duplicate",
       "tests": "existing editor tests",
-      "verification": "existing",
+      "verification": "existing+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-038",
@@ -424,7 +424,7 @@
       "status": "partial",
       "source": "src/lib/landingPages/enhance/library.js, src/apps/video-pages/LibraryPanel.tsx",
       "tests": "enhanceLibrary.test.js, LibraryPanel.test.tsx, e2e library.cjs",
-      "verification": "unit+dom+browser",
+      "verification": "unit+dom",
       "limitation": "Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Sections are cleaned of credential-like settings and tracking ids when saved and again when read.",
       "advertisable": false
     },
@@ -435,7 +435,7 @@
       "status": "partial",
       "source": "enhance/library.js (makeSavedTemplate, templateToDraftConfig), LibraryPanel.tsx, MyTemplates.tsx, LandingPagePickerModal.tsx (\"My templates\")",
       "tests": "enhanceLibrary.test.js, LibraryPanel.test.tsx, LandingPagePickerModal.test.tsx, e2e library.cjs",
-      "verification": "unit+dom+browser",
+      "verification": "unit+dom",
       "limitation": "Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Leaves out publish settings, website details, A/B tests, the video, contacts and leads. The picker tab is covered by component tests only: no signed-in browser session was available.",
       "advertisable": false
     },
@@ -446,9 +446,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/puck/visibility.jsx",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Device rules use CSS; personal-link, token and date rules are evaluated at render.",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-041",
@@ -457,9 +457,9 @@
       "status": "implemented",
       "source": "puck/components.jsx (imageLook, ImageScope)",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-042",
@@ -479,9 +479,9 @@
       "status": "implemented",
       "source": "enhance/qualityGate.js (auditDocument), QualityPanel.tsx",
       "tests": "enhanceQuality.test.js, qualityPublish.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Automated checks do not replace a manual accessibility review.",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-044",
@@ -501,9 +501,9 @@
       "status": "existing",
       "source": "templates.js (fillTokens), puck tokens",
       "tests": "existing token tests",
-      "verification": "existing",
+      "verification": "existing+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-046",
@@ -545,9 +545,9 @@
       "status": "existing",
       "source": "slotVideo + {{custom}} tokens",
       "tests": "existing tests",
-      "verification": "existing",
+      "verification": "existing+browser",
       "limitation": "Per-contact videos are assigned in the campaign panel; applying them on the page needs server wiring.",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-050",
@@ -600,9 +600,9 @@
       "status": "implemented",
       "source": "puck/visibility.jsx, enhance/variants.js (evaluateRule)",
       "tests": "videoPagesRender.test.jsx, enhanceVariants.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-055",
@@ -611,9 +611,9 @@
       "status": "existing",
       "source": "PageEditor.tsx previews the first personal-link contact",
       "tests": "existing",
-      "verification": "existing",
+      "verification": "existing+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-056",
@@ -655,9 +655,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-060",
@@ -666,9 +666,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-061",
@@ -732,9 +732,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js (sanitizePlaylist)",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-067",
@@ -743,9 +743,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Shown only where the browser supports it; the jsdom test cannot exercise the real button.",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-068",
@@ -754,9 +754,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-069",
@@ -765,9 +765,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/formRules.js, puck/components.jsx (LeadFormBody)",
       "tests": "videoPagesRender.test.jsx, enhanceFormsSales.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-070",
@@ -776,9 +776,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/formRules.js, puck/components.jsx (LeadFormBody)",
       "tests": "videoPagesRender.test.jsx, enhanceFormsSales.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-071",
@@ -787,7 +787,7 @@
       "status": "partial",
       "source": "enhance/formRules.js (profileFields)",
       "tests": "enhanceFormsSales.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "The rule exists; the form does not yet skip fields it already knows.",
       "advertisable": false
     },
@@ -798,9 +798,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/formRules.js, puck/components.jsx (LeadFormBody), QualificationPanel.tsx",
       "tests": "QualificationLeads.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-073",
@@ -809,9 +809,9 @@
       "status": "implemented",
       "source": "formRules.js (scoreLead), LeadsTab.tsx, QualificationPanel.tsx",
       "tests": "QualificationLeads.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Measures match with your own criteria, not purchase likelihood.",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-074",
@@ -831,9 +831,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-076",
@@ -842,9 +842,9 @@
       "status": "implemented",
       "source": "sales.js (thankYouText)",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-077",
@@ -897,7 +897,7 @@
       "status": "partial",
       "source": "enhance/sales.js (categorizeTemplate)",
       "tests": "enhanceFormsSales.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Existing designs are categorised; a dedicated picker filter and new designs are not built.",
       "advertisable": false
     },
@@ -908,7 +908,7 @@
       "status": "partial",
       "source": "enhance/sales.js (categorizeTemplate)",
       "tests": "enhanceFormsSales.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Existing designs are categorised; a dedicated picker filter and new designs are not built.",
       "advertisable": false
     },
@@ -919,7 +919,7 @@
       "status": "partial",
       "source": "enhance/sales.js (categorizeTemplate)",
       "tests": "enhanceFormsSales.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Existing designs are categorised; a dedicated picker filter and new designs are not built.",
       "advertisable": false
     },
@@ -930,9 +930,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/sales.js, puck/salesBlocks.jsx (PackagesCard)",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-085",
@@ -941,9 +941,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/sales.js, puck/salesBlocks.jsx (Countdown)",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Counts down to a time you set; it does not enforce the offer.",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-086",
@@ -952,9 +952,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/sales.js, puck/salesBlocks.jsx (allow-listed checkout hosts only)",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-087",
@@ -963,9 +963,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/sales.js, puck/salesBlocks.jsx",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-088",
@@ -974,9 +974,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/sales.js, puck/salesBlocks.jsx (CalculatorBlock)",
       "tests": "videoPagesRender.test.jsx, enhanceFormsSales.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-089",
@@ -1128,9 +1128,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx",
       "tests": "InsightsPanel.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Totals funnel today; per-visitor funnel needs events.",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-103",
@@ -1205,19 +1205,19 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx (qrSvgFor)",
       "tests": "enhancePublishing.test.js, qualityPublish.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-110",
       "title": "Responsive Embed Controls",
       "area": "Publishing",
-      "status": "implemented",
+      "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx (embedHtml)",
       "tests": "enhancePublishing.test.js, qualityPublish.test.tsx",
       "verification": "unit+dom",
-      "limitation": "",
+      "limitation": "Embed code and sizing work; restricting embedding to saved origins (frame-ancestors) needs the deferred server wiring.",
       "advertisable": false
     },
     {
@@ -1315,9 +1315,9 @@
       "status": "implemented",
       "source": "CampaignPanel.tsx (existing addContacts)",
       "tests": "CampaignPanel.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-120",
@@ -1326,9 +1326,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/variants.js, src/lib/landingPages/enhance/campaign.js, src/apps/video-pages/CampaignPanel.tsx (readinessReport)",
       "tests": "CampaignPanel.test.tsx, enhanceCampaign.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-121",
@@ -1337,9 +1337,9 @@
       "status": "implemented",
       "source": "CampaignPanel.tsx, enhance/campaign.js",
       "tests": "CampaignPanel.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-122",
@@ -1359,9 +1359,9 @@
       "status": "implemented",
       "source": "CampaignPanel.tsx, enhance/campaign.js",
       "tests": "CampaignPanel.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-124",
@@ -1370,9 +1370,9 @@
       "status": "implemented",
       "source": "enhance/campaign.js (campaignCsv, formula-safe, email opt-in)",
       "tests": "CampaignPanel.test.tsx, enhanceCampaign.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-125",
@@ -1381,9 +1381,9 @@
       "status": "implemented",
       "source": "enhance/performance.js (optimiseImage), QualityPanel.tsx",
       "tests": "enhanceCampaign.test.js, qualityPublish.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "On request for a picked picture; never automatic.",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-126",
@@ -1392,9 +1392,9 @@
       "status": "implemented",
       "source": "puck/components.jsx (imageAttrs)",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-127",
@@ -1414,7 +1414,7 @@
       "status": "partial",
       "source": "enhance/performance.js (responsiveImage)",
       "tests": "enhanceCampaign.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Opt-in per image; only for hosts that really resize.",
       "advertisable": false
     },
@@ -1425,9 +1425,9 @@
       "status": "existing",
       "source": "existing responsive designs",
       "tests": "existing tests",
-      "verification": "existing",
+      "verification": "existing+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-130",
@@ -1436,9 +1436,9 @@
       "status": "implemented",
       "source": "enhance/performance.js (measureDiagnostics), QualityPanel.tsx",
       "tests": "enhanceCampaign.test.js, qualityPublish.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Measures the editor page in your browser; not a lab benchmark.",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-131",
@@ -1447,9 +1447,9 @@
       "status": "implemented",
       "source": "useAutosave.ts, enhance/drafts.js",
       "tests": "autosaveVersions.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-132",

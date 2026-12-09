@@ -277,7 +277,7 @@ export const FEATURES = {
   'VP-107': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', SRV),
   'VP-108': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', SRV),
   'VP-109': E('implemented', 'Publishing', PUB + ' (qrSvgFor)', 'enhancePublishing.test.js, qualityPublish.test.tsx'),
-  'VP-110': E('implemented', 'Publishing', PUB + ' (embedHtml)', 'enhancePublishing.test.js, qualityPublish.test.tsx'),
+  'VP-110': E('partial', 'Publishing', PUB + ' (embedHtml)', 'enhancePublishing.test.js, qualityPublish.test.tsx', 'Embed code and sizing work; restricting embedding to saved origins (frame-ancestors) needs the deferred server wiring.'),
   'VP-111': E('partial', 'Publishing', PUB + ' (accessFor)', 'enhancePublishing.test.js', SRV),
   'VP-112': E('partial', 'Publishing', PUB + ' (scheduleState)', 'enhancePublishing.test.js', SRV),
   'VP-113': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', SRV),

@@ -1,0 +1,1140 @@
+{
+ "checks": [
+  {
+   "vp": [
+    "VP-001"
+   ],
+   "name": "invalid addresses (text, localhost, private IP, ftp, credentials, loopback:port) are refused with a message and nothing is sent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001"
+   ],
+   "name": "a bare domain is accepted, https is added, and discovery is called once",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001"
+   ],
+   "name": "only the website address is sent to discovery (no page, contact or account data)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001",
+    "VP-003"
+   ],
+   "name": "review shows business facts in editable fields",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-003"
+   ],
+   "name": "every fact shows where it came from",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-003",
+    "VP-001"
+   ],
+   "name": "review states nothing is added to the page until approved",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-003",
+    "VP-001"
+   ],
+   "name": "nothing is pre-approved (every box starts unticked)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-004"
+   ],
+   "name": "both products are listed for review (one has no price)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-005"
+   ],
+   "name": "both services are listed for review",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-006"
+   ],
+   "name": "duplicate pictures (tracking parameter, size suffix) collapse to one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-006"
+   ],
+   "name": "non-https and javascript: pictures are dropped (6 usable of 10 found)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-006"
+   ],
+   "name": "every picture starts as not usable (rights not checked, not approved)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-007"
+   ],
+   "name": "a discovered video appears as a reviewable tile, not placed on the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-008"
+   ],
+   "name": "the offer found on the website can be reviewed before use",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "the branches found on the website can be reviewed and one chosen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "the testimonial found on the website can be reviewed and permission confirmed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-009"
+   ],
+   "name": "phone and email are separate facts the owner can tick individually",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-006"
+   ],
+   "name": "a picture that fails to load is flagged as unavailable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001"
+   ],
+   "name": "no page errors on the review screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013",
+    "VP-015"
+   ],
+   "name": "with nothing approved, the editor preview shows none of the discovered facts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013",
+    "VP-015",
+    "VP-016"
+   ],
+   "name": "the saved page contains none of the unapproved text (name, tagline, description, phone)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "the unapproved logo is not written to the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "the page is saved as a draft and not published by the wizard",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-003",
+    "VP-006"
+   ],
+   "name": "unapproved items stay unapproved in what is saved (assets, services)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-006"
+   ],
+   "name": "only an approved picture the owner says they own/licence becomes \"Ready to use\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-006"
+   ],
+   "name": "a rejected picture cannot be approved again (Approve is disabled)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-006"
+   ],
+   "name": "a picture marked \"belongs to someone else\" explains why it is not usable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014",
+    "VP-030"
+   ],
+   "name": "three recommended designs are offered, best fit first, each with a reason",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "the best fit for a restaurant is a restaurant design and says why",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013",
+    "VP-015"
+   ],
+   "name": "the editor preview shows the approved name and tagline on the chosen design",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013",
+    "VP-023"
+   ],
+   "name": "the saved page uses the template the owner picked (puck-pa-bistro)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013",
+    "VP-015"
+   ],
+   "name": "saved: menu bar shows the approved business name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015",
+    "VP-028"
+   ],
+   "name": "saved: hero headline is the approved tagline",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016",
+    "VP-028"
+   ],
+   "name": "saved: hero description is the approved description",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "saved: the approved logo is placed in the menu bar",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "saved: footer carries the approved phone number",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-009",
+    "VP-022"
+   ],
+   "name": "saved: the email (not approved) is nowhere in the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-018"
+   ],
+   "name": "saved: approved services fill an existing feature-card section",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-006",
+    "VP-023"
+   ],
+   "name": "saved: unapproved, third-party, unreviewed or rejected pictures are not on the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-025"
+   ],
+   "name": "saved: the accent is the site colour that stays readable on this design (#c0392b); the too-dark brown one was skipped",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-030"
+   ],
+   "name": "saved: the recommended theme keeps the page accessible (accent contrast >= 3:1 on its background)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-026"
+   ],
+   "name": "saved: the known site font maps to a licensed font; the unknown one is never loaded from the site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-026"
+   ],
+   "name": "saved: no external stylesheet or font file reference was taken from the site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-006",
+    "VP-027"
+   ],
+   "name": "saved profile records rights per picture (owned / third-party / unreviewed) and approval",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-004"
+   ],
+   "name": "saved profile: product without a price has no price (nothing invented)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-005"
+   ],
+   "name": "saved profile keeps each service with its own image reference",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "nothing is published by the wizard; publish is a separate, explicit step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "no page errors across the whole website-to-page flow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "reading the same business again in this session makes no new discovery request",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012",
+    "VP-001"
+   ],
+   "name": "the cached answer is shown again for review (not a blank screen)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "a different business is a cache miss and is read again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "ranking is deterministic: the same facts give the same three designs in the same order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "choosing a different goal changes the reasons shown (\"sell products\")",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "the owner can still override the match: \"Browse all designs\" shows the full list",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001",
+    "VP-003"
+   ],
+   "name": "an empty result says nothing was found and asks the owner to type the name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-003"
+   ],
+   "name": "with nothing found no value is invented (all fields empty, tick boxes disabled)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-003",
+    "VP-032"
+   ],
+   "name": "a name typed by the owner is marked as typed by them and is ready to use",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001"
+   ],
+   "name": "a failed read shows the reason and a way to try another address; no review is shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001"
+   ],
+   "name": "signed-out (401) and not-allowed (403) answers get plain-language messages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001"
+   ],
+   "name": "a garbled (non-JSON) 200 answer does not crash the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001"
+   ],
+   "name": "markup in discovered text is shown as plain text and never runs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-009",
+    "VP-003"
+   ],
+   "name": "a phone number and an email that are not valid are dropped, not shown as facts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-003"
+   ],
+   "name": "very long discovered text is clipped",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-002"
+   ],
+   "name": "partial results (2 pictures) are already reviewable while the job is still running",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-002"
+   ],
+   "name": "while the job is still running the screen says so (progress / pictures found so far)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-002"
+   ],
+   "name": "when the job completes the full result (6 pictures) replaces the partial one and a poll was made for that job",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-002",
+    "VP-003"
+   ],
+   "name": "approvals and rights the owner gave on the partial result are kept when the full result arrives",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-002"
+   ],
+   "name": "fallback: a failed deep read still offers the pictures it did get, with an honest notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-002"
+   ],
+   "name": "fallback: a failed read with nothing salvaged ends in a clear error, not an endless spinner",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001",
+    "VP-032"
+   ],
+   "name": "a late answer after Cancel is dropped: the form stays, no review appears",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-032",
+    "VP-001"
+   ],
+   "name": "when two reads overlap only the newest answer is shown (stale answer rejected)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001"
+   ],
+   "name": "no page errors across all unhappy paths",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-031"
+   ],
+   "name": "a page with no saved profile offers \"Business website\" to start one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001"
+   ],
+   "name": "the editor panel also refuses an invalid address without calling discovery",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-031"
+   ],
+   "name": "after approval the details are kept with the page and the panel shows the saved profile (version 1)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015",
+    "VP-028"
+   ],
+   "name": "the panel previews headline/description changes as old-to-new before anything is applied",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015"
+   ],
+   "name": "nothing has changed on the page yet (preview only)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018",
+    "VP-004",
+    "VP-005"
+   ],
+   "name": "the panel proposes services and products for existing card sections",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "the panel proposes a footer contact line",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-025"
+   ],
+   "name": "a low-contrast brand colour carries a visible warning and is not ticked by default",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015",
+    "VP-016"
+   ],
+   "name": "Apply selected reports how many changes were made",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015",
+    "VP-016"
+   ],
+   "name": "the editor preview now shows the approved tagline (owner-typed wording) and description",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015",
+    "VP-016"
+   ],
+   "name": "saved: hero headline and description are the approved text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "saved: services and products are written into existing cards (price only when published)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-009",
+    "VP-022"
+   ],
+   "name": "saved: sender conversion buttons and links were not touched",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-027",
+    "VP-031"
+   ],
+   "name": "saved: profile (with the approved pictures) is stored on the page config",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015",
+    "VP-016"
+   ],
+   "name": "Undo last apply brings the original words back in the preview",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015",
+    "VP-016"
+   ],
+   "name": "saved after undo: hero text is back to the design's own",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-025",
+    "VP-026"
+   ],
+   "name": "Apply brand colours and fonts: accent is a readable site colour, heading font is a licensed one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-025"
+   ],
+   "name": "brand colour change can be undone (Undo last apply is offered)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-025"
+   ],
+   "name": "after undo the original accent is saved again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-029"
+   ],
+   "name": "choosing a tone shows plain writing guidance and makes no discovery or AI call",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-029",
+    "VP-031"
+   ],
+   "name": "the chosen tone of voice is kept with the page (survives save and reload)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-029"
+   ],
+   "name": "the tone is labelled as a guess from the website when we worked it out",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-031",
+    "VP-027"
+   ],
+   "name": "after a reload the saved profile and its approved pictures come back from the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-032"
+   ],
+   "name": "Refresh from website on a saved profile (after a reload) sends a new discovery request",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001",
+    "VP-003"
+   ],
+   "name": "no page errors in the editor flows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-032"
+   ],
+   "name": "refresh lists what changed field by field (phone changed, new service)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-032"
+   ],
+   "name": "the owner's own tagline wins over the new website text (\"Kept your edit\")",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-032"
+   ],
+   "name": "changes are listed in plain words (no internal ids)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-032"
+   ],
+   "name": "accepting the refresh bumps the version and says new items wait for approval",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-032"
+   ],
+   "name": "saved: the owner's tagline and approvals survive the refresh; the new service is unapproved; the new phone is taken",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-032"
+   ],
+   "name": "a refresh never writes to the page itself: the new service is not in any card",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-032"
+   ],
+   "name": "refreshing again with nothing new lists no changes to apply and offers only Dismiss (the owner's edit is still reported as kept)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "approved published questions and answers are proposed for the existing FAQ section, labelled as from the website",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-021",
+    "VP-008"
+   ],
+   "name": "an offer that ended in the past is blocked (\"This offer ended on 2020-03-01\") and cannot be ticked",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "a testimonial without confirmed permission is never offered for the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "the owner has a way to confirm permission for a testimonial in the UI",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "saved: the FAQ section holds the website's own question and answer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-021",
+    "VP-008"
+   ],
+   "name": "saved: the expired offer is not written and no invented price or deadline appears",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "saved: the unconfirmed testimonial is not on the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "saved: an approved, owned logo is written to the menu bar; a different existing logo is replaced only because the owner ticked it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-006"
+   ],
+   "name": "gallery: the approved owned picture is proposed for the image slot, the third-party one is not offered at all",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-006"
+   ],
+   "name": "saved: the gallery slot has the owned picture and its description for screen readers; the stock picture is nowhere",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "gallery: an existing image slot is filled, no new gallery section is added",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-006"
+   ],
+   "name": "pictures whose rights were never confirmed are not proposed for the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015",
+    "VP-028"
+   ],
+   "name": "with no tagline on the site the headline is offered as a clearly labelled suggestion with a warning, not ticked by default",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "a missing description leaves the existing hero description alone (no proposal, stays editable)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-003",
+    "VP-011",
+    "VP-006",
+    "VP-031"
+   ],
+   "name": "the published page does not send the private discovered profile (unapproved quotes, email, phone, unreviewed pictures) to visitors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001",
+    "VP-003"
+   ],
+   "name": "tablet: review screen shows the facts and is readable (name field visible)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001",
+    "VP-006"
+   ],
+   "name": "tablet: no horizontal overflow on the review screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "tablet: recommended designs are shown with reasons and no overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-031",
+    "VP-015"
+   ],
+   "name": "tablet: editor panel with a saved profile shows proposals and has no horizontal overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001",
+    "VP-003",
+    "VP-006",
+    "VP-014",
+    "VP-031"
+   ],
+   "name": "tablet: no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001",
+    "VP-003"
+   ],
+   "name": "mobile: review screen shows the facts and is readable (name field visible)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001",
+    "VP-006"
+   ],
+   "name": "mobile: no horizontal overflow on the review screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "mobile: recommended designs are shown with reasons and no overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-031",
+    "VP-015"
+   ],
+   "name": "mobile: editor panel with a saved profile shows proposals and has no horizontal overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-001",
+    "VP-003",
+    "VP-006",
+    "VP-014",
+    "VP-031"
+   ],
+   "name": "mobile: no page errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "notTestable": [
+  {
+   "vp": "VP-002",
+   "reason": "Deep/authorised scope selection cannot be driven: the UI always runs a quick read and the request body carries only {websiteUrl}; there is no scope control and the deeper service upgrade is not merged. Progress, partial results and the failed-job fallback ARE browser-tested above with a stand-in job."
+  },
+  {
+   "vp": "VP-001",
+   "reason": "Live discovery of a real public site needs the shared discovery service and public internet; here only the UI behaviour against stand-in answers is tested (invalid input, request body, review, errors)."
+  },
+  {
+   "vp": "VP-007",
+   "reason": "Verifying that a discovered video is public, rights-cleared and playable, and importing it through the library, needs the live service and is not built in the UI (a video shows as a \"Video\" tile and is never placed). Only review/gating of the tile is browser-tested."
+  },
+  {
+   "vp": "VP-012",
+   "reason": "Reusing a profile saved by Personalization or Video Outreach (shared, private-isolated profiles) is not built, and the server-side no-new-worker-task guarantee needs the live service. Only the per-browser-session cache is browser-tested."
+  },
+  {
+   "vp": "VP-024",
+   "reason": "Logo variations: rankLogoVariants() exists but no screen offers logo variants or a light/dark preview, so there is nothing to drive in a browser (unit tests only)."
+  },
+  {
+   "vp": "VP-005",
+   "reason": "Per-service images on the page: the existing card sections have no image field, so service images stay in the saved profile only; the page-level association cannot be asserted in a browser."
+  },
+  {
+   "vp": "VP-027",
+   "reason": "A brand imagery library shared across pages / the media picker is not built; only persistence of approved pictures on the page is browser-tested."
+  },
+  {
+   "vp": "VP-031",
+   "reason": "Reusing a brand kit on a NEW page is not wired (no config.brandKit, no kit picker); only the profile kept on the page and its reload are browser-tested."
+  },
+  {
+   "vp": "VP-029",
+   "reason": "Website-derived tone suggestion (inferTone) is not connected to any screen; only the manual tone choice and its guidance are browser-tested (see the failing persistence check)."
+  },
+  {
+   "vp": "VP-024",
+   "reason": "No signed-in session is needed here, but there is no UI at all for logo variants."
+  }
+ ]
+}

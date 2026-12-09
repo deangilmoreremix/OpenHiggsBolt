@@ -1,0 +1,893 @@
+{
+  "checks": [
+    {
+      "vp": [
+        "VP-040"
+      ],
+      "name": "desktop (1500px): only the sections meant for this device are visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040"
+      ],
+      "name": "desktop: no horizontal overflow and no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040"
+      ],
+      "name": "tablet (768px): only the sections meant for this device are visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040"
+      ],
+      "name": "tablet: no horizontal overflow and no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040"
+      ],
+      "name": "mobile (390px): only the sections meant for this device are visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040"
+      ],
+      "name": "mobile: no horizontal overflow and no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040"
+      ],
+      "name": "device rules switch exactly at 640px and 1024px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040",
+        "VP-054"
+      ],
+      "name": "no personal link: personal-only hidden, not-personal shown, company/city rules hidden, \"role is empty\" and the open date window shown, ended/future windows hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040",
+        "VP-054"
+      ],
+      "name": "personal link for Maya (Brightline, Austin, no role): the Brightline section, city \"one of\" and \"role empty\" show",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040",
+        "VP-054"
+      ],
+      "name": "personal link for Joe (Joe's Pizza, Denver, CEO): \"contains pizza\" and city \"one of\" show, Brightline and \"role empty\" do not",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-054"
+      ],
+      "name": "date rules: a window that has ended and one not started yet stay hidden, the open window shows (checked against the browser clock)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040",
+        "VP-054"
+      ],
+      "name": "content hidden by a personal-link, token or date rule is NOT in the HTML sent to an anonymous visitor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040",
+        "VP-054"
+      ],
+      "name": "content hidden from Joe (another company, ended and future windows) is NOT in the HTML sent for Joe's personal link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-054"
+      ],
+      "name": "rule values compared per contact are not exposed: Maya's email, private notes and stored variant are in nobody's HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-054",
+        "VP-045"
+      ],
+      "name": "a contact's own page never carries their email, notes or variant either",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-045"
+      ],
+      "name": "two contacts get different headlines from one page (\"Hi Maya, welcome Brightline\" / \"Hi Joe, welcome Joe's Pizza\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-045"
+      ],
+      "name": "a visitor without a personal link sees the safe fallbacks (\"Hi there, welcome friend\", \"your city\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-045"
+      ],
+      "name": "the subhead token uses the contact's city",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-045",
+        "VP-054"
+      ],
+      "name": "a contact value containing HTML is shown as text, never run (no script/onerror, no injected image or tag)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-045"
+      ],
+      "name": "revocation: a personal link whose contact no longer exists shows the generic page (fallbacks), not anyone's name",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-053"
+      ],
+      "name": "CTA text follows the contact (\"Book a call, Maya\") while the destination stays the sender's link for everyone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-053"
+      ],
+      "name": "a contact whose first name is a URL cannot change where the button goes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-046"
+      ],
+      "name": "business logo token in the nav-bar logo field: Maya's own https logo ({{companylogo}}) is shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-046"
+      ],
+      "name": "business logo token: a missing logo, or an invalid one (javascript: link), shows no image and no broken element",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-048"
+      ],
+      "name": "per-contact hero picture ({{custom3}}): Maya sees her own, Joe (none) and a visitor see the page poster/fallback, an http (insecure) link is refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "per-contact video: Maya's link plays her video and Joe's plays his ({{custom2}} in the video slot)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "per-contact video fallback: no contact, or an insecure/invalid link, plays the page video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-045"
+      ],
+      "name": "desktop: personalized page has no horizontal overflow or page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-045"
+      ],
+      "name": "tablet: personalized page has no horizontal overflow or page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-045"
+      ],
+      "name": "mobile: personalized page has no horizontal overflow or page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-033"
+      ],
+      "name": "the editor preview switches between small, medium and large viewports (frame width follows)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-033"
+      ],
+      "name": "no horizontal overflow inside the preview at any of the three sizes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-033"
+      ],
+      "name": "editor and public page show the same headings in the same order (parity, same contact)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-034"
+      ],
+      "name": "a text edit shows on the page, Undo brings the old text back, Redo reapplies it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-034"
+      ],
+      "name": "a theme change (accent colour) is applied to the page and Undo reverts it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-037"
+      ],
+      "name": "Duplicate on a section adds a second copy with a fresh id",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-037"
+      ],
+      "name": "duplicating a card grid (nested slots) copies the cards inside it too, every id stays unique",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040"
+      ],
+      "name": "in the editor a hidden section is still drawn, with a badge that says when it is hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-041"
+      ],
+      "name": "focal point, fit and shape controls change the picture in the preview (position 0% 100%, contain, 1:1)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-041"
+      ],
+      "name": "the same positioning holds in the phone-size preview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-037"
+      ],
+      "name": "the saved page has unique ids for every section and nested card (after the duplicates)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040"
+      ],
+      "name": "the saved page keeps the rule (hide on phones and tablets)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-041"
+      ],
+      "name": "the saved page keeps the image fit, focal point and shape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-034"
+      ],
+      "name": "Undo/Redo and duplicates did not publish anything: Save sent no \"published\" change",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040"
+      ],
+      "name": "desktop (1500px): the section saved as \"hidden on phones and tablets\" is shown on the public page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-041"
+      ],
+      "name": "desktop: the published page draws the picture with the saved position and fit and no overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040"
+      ],
+      "name": "tablet (768px): the section saved as \"hidden on phones and tablets\" is hidden on the public page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-041"
+      ],
+      "name": "tablet: the published page draws the picture with the saved position and fit and no overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-040"
+      ],
+      "name": "mobile (390px): the section saved as \"hidden on phones and tablets\" is hidden on the public page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-041"
+      ],
+      "name": "mobile: the published page draws the picture with the saved position and fit and no overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-033",
+        "VP-034",
+        "VP-037"
+      ],
+      "name": "no page errors in the editor session",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-033"
+      ],
+      "name": "tablet browser (768px): the editor opens and the small preview frame does not overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-033"
+      ],
+      "name": "mobile browser (390px): the editor opens and the small preview frame does not overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-055",
+        "VP-045"
+      ],
+      "name": "with personal links the editor previews the page as the first prospect (\"Hi Maya\", \"Made for Brightline\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-055"
+      ],
+      "name": "the prospect preview never shows the contact's email",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-055",
+        "VP-045"
+      ],
+      "name": "a prospect with no first name shows the written fallback (\"Hi there\") and their company elsewhere",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-055"
+      ],
+      "name": "with no personal links the editor previews the sample person (\"Hi Alex\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "desktop: the campaign panel lists every recipient and says how many pages are complete (\"0 of 3\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "desktop: each recipient has their own opaque link on the same page design (/p/<page>?c=<contact>)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "removing a recipient sends the revoke request for exactly that contact and drops their link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "tablet: the campaign panel lists every recipient and says how many pages are complete (\"0 of 3\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "tablet: each recipient has their own opaque link on the same page design (/p/<page>?c=<contact>)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "mobile: the campaign panel lists every recipient and says how many pages are complete (\"0 of 3\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "mobile: each recipient has their own opaque link on the same page design (/p/<page>?c=<contact>)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-042"
+      ],
+      "name": "the layout checker finds the real overflow created at phone width (a fixed-width element wider than the frame in a section) and reports it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-042"
+      ],
+      "name": "the checker offers \"Go to section\" for the problem and it selects that block in the editor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-042"
+      ],
+      "name": "after removing the wide element the overflow warning is gone (the check responds to the real layout)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-043"
+      ],
+      "name": "missing picture description is reported (picture with no alt text)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-043"
+      ],
+      "name": "low-contrast text is reported with its ratio (light grey text on white)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-043"
+      ],
+      "name": "writing the alt text clears the picture warnings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-043"
+      ],
+      "name": "each finding says in plain words how to fix it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-042"
+      ],
+      "name": "tablet browser: the checker still reports the overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-042"
+      ],
+      "name": "mobile browser: the checker still reports the overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-044"
+      ],
+      "name": "the checklist lists a broken {{token}} as a \"must fix\" item with the fix",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-044"
+      ],
+      "name": "Publish is blocked while a critical problem exists: a message names it and nothing is sent to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-044"
+      ],
+      "name": "once fixed, Publish goes through (a confirm for the remaining sample content, then the publish request)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035"
+      ],
+      "name": "before any edit there is no draft status",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035"
+      ],
+      "name": "a visible status appears straight away (\"Unsaved changes (kept on this device)\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035"
+      ],
+      "name": "about four seconds later it autosaves and says where (\"Saved on this device only\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035"
+      ],
+      "name": "the draft is stored privately under this owner and page, and holds the edited text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035"
+      ],
+      "name": "autosave never publishes: the live page still shows the old text and no server write was made",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035"
+      ],
+      "name": "after a reload (before the second autosave) the last autosaved draft is offered back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035"
+      ],
+      "name": "Restore puts the recovered text back into the editor and the live page is still unchanged",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035"
+      ],
+      "name": "a real Save makes the recovery copy go away and updates the live page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035"
+      ],
+      "name": "Discard removes the offer and the stored copy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035"
+      ],
+      "name": "another owner in the same browser is not offered the first owner's draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035"
+      ],
+      "name": "concurrent tab: when the saved page is newer than the draft was based on, the status says so (\"This page changed somewhere else\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035"
+      ],
+      "name": "concurrent tab: the stale edit is kept locally, never written over the live page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035"
+      ],
+      "name": "concurrent tab: on return the offer says the saved page is newer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-036"
+      ],
+      "name": "a page with no history says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-036"
+      ],
+      "name": "each Save adds a version to the list (3 saves = \"Versions (3/20)\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-036"
+      ],
+      "name": "saving the same content again does not add a duplicate version",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-036"
+      ],
+      "name": "Restore asks for confirmation first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-036"
+      ],
+      "name": "restoring the oldest version loads it as a draft and the published page stays as it was until you publish",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-036"
+      ],
+      "name": "the history is still there after a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-036"
+      ],
+      "name": "history is bounded: 30 stored versions show as at most 20 (\"Versions (20/20)\")",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-036"
+      ],
+      "name": "another owner does not see this owner's versions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-035",
+        "VP-036"
+      ],
+      "name": "no page errors in the harness session",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-036"
+      ],
+      "name": "tablet: history list has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-036"
+      ],
+      "name": "mobile: history list has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-043"
+      ],
+      "name": "the first Tab stop on a published page is the \"Skip to content\" link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-043"
+      ],
+      "name": "Enter on it moves focus to the main content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-043"
+      ],
+      "name": "the first 25 keyboard stops on the page all have a readable name",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notTestable": [
+    {
+      "vp": "VP-044",
+      "reason": "The matching server-side refusal of critical issues is not in the code (no API route calls checkPage/criticalIssues) and the owner routes need a signed-in Clerk session, so it cannot be driven from this browser.",
+      "part": "server-side enforcement"
+    },
+    {
+      "vp": "VP-046",
+      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". What exists today (a {{companylogo}} token in the nav-bar logo) IS browser-tested above."
+    },
+    {
+      "vp": "VP-047",
+      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". There is no token path for brand colours at all (accent only changes through a variant), so no per-contact colour can be shown; contrast clamping (contrastRatio >= 3) is unit-tested only."
+    },
+    {
+      "vp": "VP-048",
+      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". The approved-asset binding is the deferred part; per-contact pictures through {{custom3}} in the hero picture slot are browser-tested above."
+    },
+    {
+      "vp": "VP-050",
+      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". Product galleries per contact (variant.products -> first FeaturesCard) have no UI or route."
+    },
+    {
+      "vp": "VP-051",
+      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". Service lists per contact (variant.services) have no UI or route."
+    },
+    {
+      "vp": "VP-052",
+      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". Offer revision/validity per contact (variant.offer, expired offers suppressed) has no UI or route. A page-wide end date can be set with a date rule, which is browser-tested under VP-054."
+    },
+    {
+      "vp": "VP-053",
+      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". Button text through {{tokens}} and link isolation ARE browser-tested above; the variant ctaLabel override is the deferred part."
+    },
+    {
+      "vp": "VP-056",
+      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". The campaign panel (readiness, per-contact links, revocation) is browser-tested above; applying contact-specific approved overrides on the public page is not possible."
+    },
+    {
+      "vp": "VP-056",
+      "reason": "Page scoping of a personal link (a contact id belonging to page A must not personalise page B) is enforced by .eq(\"page_id\") in getContactTokens; the stand-in Supabase ignores that filter (observed: it personalised page B with page A's contact), so it can only be verified against a real database.",
+      "part": "cross-page isolation"
+    },
+    {
+      "vp": "VP-038",
+      "reason": "COVERED ELSEWHERE: browser-tested in scripts/e2e-video-pages/library.cjs (save, reload, add to page, owner isolation, delete); not duplicated here. Needs the signed-in owner id, so it runs in harness-e2e-library."
+    },
+    {
+      "vp": "VP-039",
+      "reason": "COVERED ELSEWHERE: browser-tested in scripts/e2e-video-pages/library.cjs (template saved without publish settings, video link or contacts; shown in the picker list); the picker tab inside the real signed-in modal is component-test only."
+    }
+  ]
+}
