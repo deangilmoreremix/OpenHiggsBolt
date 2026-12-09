@@ -66,3 +66,14 @@ No new table or migration is required by the app code. The cancelled status uses
 - The target has no worker; research needs the shared deployed worker and its credentials.
 - Nothing here has been tested against a deployed worker.
 - Hotlinked images: a chosen background or logo URL points at the prospect's own site and can break if they move it.
+
+## Batch 3 (scenes, page settings, saved setups, bulk preparation): what the port found
+
+Ported from OpenHiggsBolt commit `16b01d95` as a patch (`git apply --directory=src -p4`), plus the tests with their import paths rewritten.
+
+- **Name collision, fixed in both repos.** remix-new-editor already uses `draft.page` for the landing page design (`{ template, editor }`). The page settings are therefore stored as `draft.pageSettings`. The published project keeps `landing.page` for the settings and does not touch the design. A remix-new-editor test checks that both survive a save and load.
+- **The page is drawn by the watch page.** OpenHiggsBolt has no watch page, so L02 to L09 are marked partial there. In remix-new-editor, `src/pages/WatchPage.jsx` calls `buildPageSections` with the visitor's own link values and draws the colour, logo, gallery, background and three texts; `styles/watch.css` has the matching styles. The background picture is set from script so an address can never break out of the style. A test covers a normal link, a hostile link and settings switched off.
+- **Token schema.** Three new image tokens (`productImageUrl`, `serviceImageUrl`, `locationImageUrl`) were added next to `lastFrameUrl` in each copy (three in OpenHiggsBolt, one in remix-new-editor).
+- **Lint.** remix-new-editor reports `no-control-regex` for `\u0000-\u001f` ranges; use `\p{Cc}` with the `u` flag (done in `research/brand.js` in both repos).
+- **Not ported:** the worker changes (`profile_extract.py`, `schemas.py`). remix-new-editor has no Beam client, so the structured menu, job, FAQ, listing and credential ideas only appear there if a profile that already contains them is supplied.
+- **Not verified live:** no worker, no deployment, no real pictures drawn in a real browser.
