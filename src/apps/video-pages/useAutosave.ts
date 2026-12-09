@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
-import { AUTOSAVE_MS, compareRevisions, nextAutosaveState, retryDelay, statusText as baseStatusText, saveRecovery, loadRecovery, clearRecovery } from '@/src/lib/landingPages/enhance/drafts.js'
+import { AUTOSAVE_MS, compareRevisions, nextAutosaveState, retryDelay, statusText as baseStatusText, saveRecovery, loadRecovery, clearRecovery, clearAllRecovery } from '@/src/lib/landingPages/enhance/drafts.js'
 
 export type AutosaveOptions = {
   userId: string
@@ -89,6 +89,17 @@ export function useAutosave(opts: AutosaveOptions) {
   }, [send])
 
   useEffect(() => () => clearTimer(), [])
+
+  // Signing out (a user id that becomes empty) must not leave that person's private drafts in a shared browser.
+  const prevUserId = useRef(opts.userId)
+  useEffect(() => {
+    const prev = prevUserId.current; prevUserId.current = opts.userId
+    if (!prev || opts.userId) return
+    clearTimer()
+    const s = storage(); if (s) clearAllRecovery(s, prev)
+    bump()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opts.userId])
 
   const localOnly = !opts.saveDraft
   const text = state.status === 'saved' && localOnly ? 'Saved on this device only' : state.status === 'pending' && localOnly ? 'Unsaved changes (kept on this device)' : baseStatusText(state)

@@ -192,3 +192,12 @@
 /* Video viewer extras: text on the video, and a button that appears at a chosen moment */
 .pk-video-overlay { position: absolute; left: 12px; top: 12px; max-width: 70%; z-index: 2; padding: 6px 12px; border-radius: 999px; background: rgba(8,12,24,.62); color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
 .pk-video-cta { position: absolute; right: 12px; bottom: 52px; z-index: 2; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+
+/* ---------- long unbroken words never push the page sideways (VP-129) ----------
+   A grid or flex child defaults to min-width:auto, i.e. as wide as its longest word, and an implicit grid column is
+   "auto" for the same reason. Zero-specificity :where() rules let every design inherit this and still override it. */
+.pk-page :where(div, section, article, header, footer, nav, ul, ol, li, form, figure, blockquote, details, summary) { min-width: 0; }
+.pk-page :where(h1, h2, h3, h4, h5, h6, p, li, span, b, strong, i, em, small, a, label, blockquote, figcaption, summary, td, th, dt, dd, button, .pk-headline, .pk-subhead) { overflow-wrap: anywhere; }
+.pk-page :where(.pk-hero, .pk-hero-copy) { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .pk-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (min-width: 1100px) { .pk-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, .9fr); } }

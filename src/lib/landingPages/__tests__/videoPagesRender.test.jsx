@@ -312,3 +312,32 @@ describe('config extras', () => {
     expect(JSON.stringify(x.imports).length).toBeLessThanOrEqual(20000); expect(JSON.stringify(x.imports)).not.toContain('insecure'); expect(JSON.stringify(x.imports)).not.toContain('javascript');
   });
 });
+
+describe('tokens in the video slot and the nav-bar logo (VP-049, VP-046)', () => {
+  const PAGE_VIDEO = 'https://cdn.test/clip.webm';
+  const c = (tokens) => ctx({ page: { id: 'page1234', video_url: PAGE_VIDEO, title: 'Demo' }, tokens });
+  const srcOf = (tokens, slotVideo = '{{custom2}}') => (ssr(c(tokens), {}, <VideoPlayer slotVideo={slotVideo} />).match(/<video[^>]*\ssrc="([^"]+)"/) || [])[1];
+  it('plays the contact\'s own video from {{custom2}}', () => {
+    expect(srcOf({ custom2: 'https://cdn.test/maya.mp4' })).toBe('https://cdn.test/maya.mp4');
+    expect(srcOf({ custom2: 'https://cdn.test/joe.mp4' })).toBe('https://cdn.test/joe.mp4');
+  });
+  it('falls back to the page video when the token is empty or not an https video', () => {
+    expect(srcOf({})).toBe(PAGE_VIDEO);
+    expect(srcOf({ custom2: 'http://insecure.test/a.mp4' })).toBe(PAGE_VIDEO);
+    expect(srcOf({ custom2: 'javascript:alert(1)' })).toBe(PAGE_VIDEO);
+    expect(srcOf({ custom2: 'https://cdn.test/pic.png' })).toBe(PAGE_VIDEO);
+  });
+  const NavBar = puckConfig.components.NavBar.render;
+  const logoOf = (tokens, logo = '{{companylogo}}') => (ssr(c(tokens), {}, <NavBar id="n" brand="Acme" logo={logo} links={[]} />).match(/<img[^>]*\ssrc="([^"]+)"/) || [])[1];
+  it('fills {{companylogo}} in the nav-bar logo with safe images only', () => {
+    expect(logoOf({ companylogo: 'https://img.test/maya-logo.svg' })).toBe('https://img.test/maya-logo.svg');
+    expect(logoOf({})).toBeUndefined();
+    expect(logoOf({ companylogo: 'javascript:alert(1)' })).toBeUndefined();
+    expect(logoOf({ companylogo: 'data:image/svg+xml,<svg/>' })).toBeUndefined();
+    expect(logoOf({ companylogo: 'http://img.test/a.png' })).toBeUndefined();
+  });
+  it('fills {{companylogo}} in a page picture too', () => {
+    const html = ssr(c({ companylogo: 'https://img.test/maya-logo.svg' }), {}, <PageImage src="{{companylogo}}" alt="" />);
+    expect(html).toContain('https://img.test/maya-logo.svg');
+  });
+});

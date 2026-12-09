@@ -129,7 +129,8 @@ export function buildMetadata(page, { personal = false, origin = '' } = {}) {
   const ogDescription = clip(stripPii(pub.ogDescription || description), 200);
   const image = pub.ogImage || safeImageUrl(page?.poster_url);
   const noindex = personal || pub.visibility !== 'public';
-  const canonical = origin ? `${origin}/p/${encodeURIComponent(pub.slug || page?.id || '')}` : '';
+  // The id link is the one that resolves today; a custom link name is saved but not served yet, so never canonicalise to it.
+  const canonical = origin ? `${origin}/p/${encodeURIComponent(page?.id || '')}` : '';
   return {
     title, description: description || undefined,
     robots: noindex ? { index: false, follow: false } : { index: true, follow: true },
@@ -178,5 +179,17 @@ export async function qrSvgFor(pageUrl, origin, { margin = 2 } = {}) {
   return QR.toString(qrTargetFor(pageUrl, origin), { type: 'svg', errorCorrectionLevel: 'M', margin });
 }
 
-/** The public URL for a page, using its slug alias when it has one (the id link keeps working too). */
-export const publicPath = (page) => `/p/${encodeURIComponent(sanitizePublish(page?.config?.publish).slug || page?.id || '')}`;
+/**
+ * The public URL path that works today: always the page id. Custom link names (publish.slug) are validated and saved,
+ * but the public route does not resolve them yet, so sharing one would give visitors a "not found". Use `slugPath` only
+ * to show the saved name.
+ */
+export const publicPath = (page) => `/p/${encodeURIComponent(page?.id || '')}`;
+/** The path the saved custom link name will have once custom links are switched on ('' when none is saved). */
+export const slugPath = (page) => { const s = sanitizePublish(page?.config?.publish).slug; return s ? `/p/${encodeURIComponent(s)}` : ''; };
+/** Plain-words status of the custom link name, shown next to the field. */
+export const SLUG_PENDING_NOTE = 'Saved. It goes live when custom links are switched on. Until then, share the link shown above.';
+/** Shown instead of a QR code / embed code when the page is not on a secure (https) address. */
+export const NEEDS_HTTPS_NOTE = 'Needs a secure (https) link; available on your live site.';
+/** Why an "end" time was cleared, or '' when both are fine. Mirrors sanitizePublish. */
+export const endBeforeStart = (publishAt, expiresAt) => { const a = Date.parse(publishAt || ''); const b = Date.parse(expiresAt || ''); return Number.isFinite(a) && Number.isFinite(b) && b <= a; };

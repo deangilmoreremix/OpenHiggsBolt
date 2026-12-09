@@ -257,17 +257,17 @@ function buildSmallEvents() {
         const t = await p.locator('body').innerText(); assert(!/NaN|undefined|Infinity/.test(t), 'bad number text');
         assert(/play rate\s*–/i.test(t.replace(/\n/g, ' ')), 'play rate should be a dash with no views');
         const rows = await tableRows(tableBy(p.locator('section[aria-label="Insights"]'), 'Funnel totals')); assert(rows.every((r) => r[2] === '–'), `per-100 should be dashes: ${JSON.stringify(rows)}`);
-        assert(/Only 0 visits so far\. Reports become useful around 30 or more\./.test(t), 'low-data observation missing');
+        assert(/Only 0 views so far\. Reports become useful around 30 or more\./.test(t), 'low-data observation missing');
       });
       await p.close();
       p = await open({ ...ZERO, views: 12, plays: 4, completes: 1 });
       await check(['VP-104'], 'low data (12 views): the only observation is the sample-size warning', async () => {
-        const lis = await p.locator('[aria-label="Recommendations"] li').allInnerTexts(); eq(lis, ['Only 12 visits so far. Reports become useful around 30 or more.'], 'recommendations');
+        const lis = await p.locator('[aria-label="Recommendations"] li').allInnerTexts(); eq(lis, ['Only 12 views so far. Reports become useful around 30 or more.'], 'recommendations');
       });
       await p.close();
       p = await open({ ...ZERO, views: 200, plays: 20, completes: 5 });
-      await check(['VP-104', 'VP-102'], 'low play rate (20 of 200 views): the observation cites the 10% and the sample, and promises no lift', async () => {
-        const lis = await p.locator('[aria-label="Recommendations"] li').allInnerTexts(); assert(lis.length === 1 && /Only 10% of/.test(lis[0]), JSON.stringify(lis));
+      await check(['VP-104', 'VP-102'], 'low play rate (20 of 200 views): the observation cites 10 plays per 100 views and the sample, and promises no lift', async () => {
+        const lis = await p.locator('[aria-label="Recommendations"] li').allInnerTexts(); assert(lis.length === 1 && /Only 10 plays per 100 views/.test(lis[0]), JSON.stringify(lis));
         assert(!/(increase|boost|lift|improve)\s.*\d+%|will (increase|improve)|guarantee/i.test(lis[0]), `promises a lift: ${lis[0]}`);
       });
       await check(['VP-102', 'VP-104'], 'totals mode wording: the observation must not call views "visitors" while the same panel says totals are not different visitors', async () => {
@@ -716,7 +716,7 @@ function buildSmallEvents() {
           await sel('Gamma Gym').selectOption('vidBeta'); await p.waitForTimeout(400);
           const rowsAfter = await tableRows(tableBy(cp, 'Completeness for each contact')); const gamma = rowsAfter.find((r) => r[0].startsWith('Sam')); assert(gamma[1] === 'Complete' && !/\bvideo\b/.test(gamma[3]), `Gamma should be complete once a video is chosen: ${JSON.stringify(gamma)}`);
           await sel('Gamma Gym').selectOption('vidHttp'); await p.waitForTimeout(400);
-          const li = await cp.locator('ul[aria-label="Videos not assigned"] li').allInnerTexts(); assert(li.some((x) => /Gamma Gym: That video is not available/.test(x)), JSON.stringify(li));
+          const li = await cp.locator('ul[aria-label="Videos not assigned"] li').allInnerTexts(); assert(li.some((x) => /Gamma Gym: (That video is not available|the video link is not secure \(https\))/.test(x)), JSON.stringify(li));
         });
         await check(['VP-118', 'VP-124'], 'matched videos are not written into the exported links (export columns stay firstname,lastname,company,link,status)', async () => {
           await sel('Gamma Gym').selectOption(''); const btn = cp.locator('button', { hasText: /Export \d+ approved link/ });

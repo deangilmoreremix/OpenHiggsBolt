@@ -17,7 +17,8 @@ import { useBusinessDiscovery, clearDiscoveryCache } from '../useBusinessDiscove
 import BusinessProfileReview, { approvedView } from '../BusinessProfileReview'
 import BusinessProfilePanel from '../BusinessProfilePanel'
 import Modal from '../LandingPagePickerModal'
-import { normalizeDiscovery, approveProfile, publishable } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { createPage } from '@/src/lib/landingPages/api.js'
+import { normalizeDiscovery, approveProfile, publishable, mergeRefresh } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { TEMPLATES } from '@/src/lib/landingPages/templates.js'
 
 const flush = async () => { await act(async () => { for (let i = 0; i < 10; i += 1) await Promise.resolve() }) }
@@ -126,5 +127,225 @@ describe('picker', () => {
     act(() => b.click())
     expect(document.querySelector('[data-from-website]')).not.toBeNull()
     expect(document.body.textContent).toContain('Read my website')
+  })
+})
+
+const setValue = (el: HTMLInputElement | HTMLSelectElement, v: string) => {
+  const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype
+  Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(el, v); el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }))
+}
+const richRaw = () => raw({
+  business_profile: {
+    name: 'Acme Plumbing', description: 'A friendly family business where the community comes together. Welcome, friendly neighbours.', phone: '555 123 4567',
+    services: [{ name: 'Drain cleaning' }],
+    offers: [{ name: 'Spring check-up', terms: 'Free call-out' }],
+    locations: [{ name: 'Downtown', address: '1 Main St' }, { name: 'Airport', address: 'Terminal 2' }],
+    testimonials: [{ quote: 'Best plumber ever.', by: 'Ann' }],
+  },
+})
+const stateful = (initial: any, props: any = {}) => {
+  const cur = { p: initial }
+  const h = document.createElement('div'); document.body.appendChild(h); const root = createRoot(h)
+  const render = () => act(() => { root.render(<BusinessProfileReview profile={cur.p} onChange={(n: any) => { cur.p = n; render() }} {...props} />) })
+  render(); return cur
+}
+const box = (label: string) => document.querySelector(`input[aria-label="${label}"]`) as HTMLInputElement
+
+describe('useBusinessDiscovery: refresh and cache', () => {
+  it('refresh works from a saved profile address after a reload (no earlier start)', async () => {
+    ;(fetch as any).mockResolvedValue(answer(raw()))
+    mount(<Probe />)
+    await act(async () => { await probe.refresh() }); await flush()
+    expect(fetch).not.toHaveBeenCalled()
+    await act(async () => { await probe.refresh({ website: 'https://acme.test', scope: 'quick' }) }); await flush()
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test' })
+    expect(probe.status).toBe('reviewing')
+  })
+
+  it('a cached result is handed out as a new object so the screen shows it again', async () => {
+    ;(fetch as any).mockResolvedValue(answer(raw()))
+    mount(<Probe />)
+    await act(async () => { await probe.start('acme.test') }); await flush()
+    const first = probe.profile
+    await act(async () => { await probe.start('acme.test') }); await flush()
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(probe.profile).not.toBe(first); expect(probe.profile).toEqual(first)
+  })
+})
+
+describe('BusinessProfileReview sections', () => {
+  it('shows offers, branches and customer quotes; nothing is ticked and a quote stays unusable until permission', () => {
+    const p0 = normalizeDiscovery(richRaw(), { websiteUrl: 'https://acme.test' })
+    const cur = stateful(p0)
+    const text = document.body.textContent || ''
+    expect(text).toContain('Offers'); expect(text).toContain('Branches'); expect(text).toContain('Customer quotes')
+    expect(text).toContain('Free call-out'); expect(text).toContain('No end date was found'); expect(text).not.toMatch(/\$|price/i)
+    expect(document.querySelector('input[value="Downtown"]')).not.toBeNull(); expect(document.querySelector('input[value="Airport"]')).not.toBeNull()
+    expect(text).toContain('Best plumber ever.')
+    expect(Array.from(document.querySelectorAll('input[type=checkbox]')).every((c) => !(c as HTMLInputElement).checked)).toBe(true)
+    // quote: cannot be used before permission
+    expect(box('Use this quote').disabled).toBe(true)
+    act(() => { box('Use Spring check-up').click(); box('Use Downtown').click() })
+    expect(publishable(cur.p).offers).toHaveLength(1); expect(publishable(cur.p).locations).toHaveLength(1)
+    act(() => { box('I have permission to show this quote').click() })
+    expect(cur.p.testimonials[0].permission).toBe('granted'); expect(publishable(cur.p).testimonials).toHaveLength(0)
+    act(() => { box('Use this quote').click() })
+    expect(publishable(cur.p).testimonials).toHaveLength(1); expect(approvedView(cur.p).testimonials).toHaveLength(1)
+    act(() => { box('I have permission to show this quote').click() })
+    expect(publishable(cur.p).testimonials).toHaveLength(0); expect(cur.p.testimonials[0].approved).toBe(false)
+  })
+
+  it('"Approve all text" never approves a quote', () => {
+    const cur = stateful(normalizeDiscovery(richRaw(), { websiteUrl: 'https://acme.test' }))
+    act(() => { (Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes('Approve all text')) as HTMLElement).click() })
+    expect(cur.p.testimonials[0].approved).toBe(false); expect(cur.p.offers[0].approved).toBe(true)
+  })
+
+  it('a picture that fails to load is flagged, un-approved and cannot be approved', async () => {
+    const p0 = approveProfile(normalizeDiscovery(raw(), { websiteUrl: 'https://acme.test' }), [])
+    const [a1, a2] = p0.assets.map((a: any) => a.id)
+    const cur = stateful({ ...p0, assets: p0.assets.map((a: any) => ({ ...a, approved: true, rights: 'owned' })) })
+    const img = (id: string) => document.querySelector(`[data-asset="${id}"] img`) as HTMLElement
+    expect(publishable(cur.p).assets).toHaveLength(2)
+    act(() => { img(a1).dispatchEvent(new Event('error')); img(a2).dispatchEvent(new Event('error')) })   // both fail in the same moment
+    await act(async () => {}); await flush()
+    expect(cur.p.assets.every((a: any) => a.broken && !a.approved)).toBe(true)
+    expect(publishable(cur.p).assets).toHaveLength(0)
+    const card = document.querySelector(`[data-asset="${a1}"]`) as HTMLElement
+    expect(card.textContent).toMatch(/unavailable/i); expect(card.textContent).toMatch(/Could not load/i)
+    expect((Array.from(card.querySelectorAll('button')).find((b) => b.textContent?.includes('Approve')) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('picture tiles use a fluid grid that cannot overflow a narrow screen', () => {
+    stateful(normalizeDiscovery(raw(), { websiteUrl: 'https://acme.test' }))
+    const ul = document.querySelector('[data-asset]')!.parentElement!
+    expect(ul.className).toContain('auto-fill'); expect(ul.className).not.toMatch(/(^| )grid-cols-2( |$)/)
+    expect(document.querySelector('[data-asset]')!.className).toContain('min-w-0')
+    expect(ul.closest('fieldset')!.className).toContain('min-w-0')
+  })
+})
+
+describe('BusinessProfilePanel: saved profile', () => {
+  const saved = () => {
+    let p: any = normalizeDiscovery(richRaw(), { websiteUrl: 'https://acme.test' })
+    p = approveProfile(p, ['business.name', 'business.description'])
+    return p
+  }
+  it('Refresh from website works with only the saved address and lists changes in plain words', async () => {
+    const prev = saved()
+    ;(fetch as any).mockResolvedValue(answer({ ...richRaw(), business_profile: { ...richRaw().business_profile, phone: '555 999 0000', services: [{ name: 'Drain cleaning' }, { name: 'Wine pairing' }] } }))
+    mount(<BusinessProfilePanel defaultOpen getData={() => ({ root: { props: {} }, content: [] })} applyData={() => {}} profile={prev} onProfile={() => {}} />)
+    const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes('Refresh from website')) as HTMLElement
+    await act(async () => { btn.click() }); await flush()
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test' })
+    const diff = (document.querySelector('[data-refresh-changes]') as HTMLElement).textContent || ''
+    expect(diff).toContain('Changed: phone (555 123 4567 to 555 999 0000)')
+    expect(diff).toContain('New: service "Wine pairing"')
+    expect(diff).not.toMatch(/svc-|nothing to/)
+  })
+
+  it('the chosen tone is saved in the page brand kit; a guess is offered but never applied by itself', () => {
+    const kits: any[] = []
+    mount(<BusinessProfilePanel defaultOpen getData={() => ({ root: { props: {} }, content: [] })} applyData={() => {}} profile={saved()} onProfile={() => {}} onBrandKit={(k: any) => kits.push(k)} />)
+    const scope = document.querySelector('[data-business-profile-panel]') as HTMLElement
+    expect(kits).toHaveLength(0)
+    expect(scope.querySelector('[data-tone-suggestion]')!.textContent).toMatch(/Our guess from your website: friendly/)
+    expect((scope.querySelector('select[aria-label="Tone of voice"]') as HTMLSelectElement).value).toBe('')
+    act(() => { setValue(scope.querySelector('select[aria-label="Tone of voice"]') as HTMLSelectElement, 'calm') })
+    expect(kits.at(-1)).toMatchObject({ version: 1, tone: 'calm', name: 'Acme Plumbing' })
+    act(() => { (Array.from(scope.querySelectorAll('button')).find((b) => b.textContent?.includes('Use friendly')) as HTMLElement).click() })
+    expect(kits.at(-1).tone).toBe('friendly')
+  })
+
+  it('the brand kit holds only approved details (no unapproved tagline or logo)', () => {
+    const kits: any[] = []
+    const p = saved()
+    mount(<BusinessProfilePanel defaultOpen getData={() => ({ root: { props: {} }, content: [] })} applyData={() => {}} profile={{ ...p, business: { ...p.business, tagline: { ...p.business.name, value: 'Secret tagline' } } }} onProfile={() => {}} onBrandKit={(k: any) => kits.push(k)} />)
+    act(() => { setValue(document.querySelector('select[aria-label="Tone of voice"]') as HTMLSelectElement, 'calm') })
+    expect(kits.at(-1).tagline).toBe(''); expect(kits.at(-1).logoUrl).toBe('')
+  })
+
+  it('a saved tone is shown again after reload', () => {
+    mount(<BusinessProfilePanel defaultOpen getData={() => ({ root: { props: {} }, content: [] })} applyData={() => {}} profile={saved()} onProfile={() => {}} brandKit={{ version: 1, tone: 'premium' }} />)
+    expect((document.querySelector('select[aria-label="Tone of voice"]') as HTMLSelectElement).value).toBe('premium')
+  })
+
+  it('permission for a quote can be given from the editor panel and is saved through onProfile', () => {
+    let p = saved()
+    const h = document.createElement('div'); document.body.appendChild(h); const root = createRoot(h)
+    const render = () => act(() => { root.render(<BusinessProfilePanel defaultOpen getData={() => ({ root: { props: {} }, content: [] })} applyData={() => {}} profile={p} onProfile={(n: any) => { p = n; render() }} />) })
+    render()
+    act(() => { box('I have permission to show this quote').click() })
+    expect(p.testimonials[0].permission).toBe('granted')
+    expect(document.querySelector('[data-business-profile-panel] fieldset [aria-label*="permission"]')).toBeNull()   // not in a fieldset: bulk ticking cannot grant it
+  })
+
+  it('a refresh keeps the owner\'s rejection and typed names', () => {
+    const prev = saved()
+    const rejected = { ...prev, assets: prev.assets.map((a: any, i: number) => (i === 0 ? { ...a, rejected: true, rights: 'rejected' } : a)) }
+    const next = normalizeDiscovery(richRaw(), { websiteUrl: 'https://acme.test' })
+    expect(mergeRefresh(rejected, next).assets[0]).toMatchObject({ rejected: true, rights: 'rejected', approved: false })
+  })
+})
+
+describe('Create from website in the picker', () => {
+  const video = { url: 'https://cdn.test/a.mp4', posterUrl: null, title: 'Hi', source: {} } as any
+  const btn = (t: string) => Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes(t)) as HTMLElement
+  const readSite = async () => {
+    act(() => { (document.querySelector('[data-from-website-button]') as HTMLElement).click() })
+    act(() => { setValue(document.querySelector('[data-from-website] input[inputmode=url]') as HTMLInputElement, 'acme.test') })
+    await act(async () => { btn('Read my website').click() }); await flush()
+  }
+  const toGrid = () => { act(() => { btn('All pages').click() }) }
+
+  it('reading the same website again shows the cached review, not a blank screen', async () => {
+    ;(fetch as any).mockResolvedValue(answer(richRaw()))
+    mount(<Modal video={video} onClose={() => {}} />)
+    await readSite()
+    expect(document.querySelector('[data-business-profile-review]')).not.toBeNull()
+    toGrid(); await readSite()
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(document.querySelector('[data-business-profile-review]')).not.toBeNull()
+  })
+
+  it('keeps the progress banner while a job is polled and keeps the owner\'s choices when it finishes', async () => {
+    vi.useFakeTimers()
+    try {
+      ;(fetch as any)
+        .mockResolvedValueOnce(answer({ ...richRaw(), jobId: 'j1', status: 'processing' }, 202))
+        .mockResolvedValueOnce(answer({ status: 'complete', jobId: 'j1', result: { discoveredAssets: [asset(1), asset(2), asset(3)], business_profile: richRaw().business_profile } }))
+      mount(<Modal video={video} onClose={() => {}} />)
+      await readSite()
+      const review = () => document.querySelector('[data-business-profile-review]') as HTMLElement
+      expect(review()).not.toBeNull()
+      expect(document.querySelector('[data-from-website] [role=status]')!.textContent).toMatch(/Reading your website \(2 pictures so far\)/)
+      act(() => { box('Use business name').click() })
+      act(() => { const sel = review().querySelector('[data-asset] select') as HTMLSelectElement; setValue(sel, 'owned') })
+      act(() => { box('Use Spring check-up').click() })
+      await act(async () => { await vi.advanceTimersByTimeAsync(2100) }); await flush()
+      expect(document.querySelectorAll('[data-asset]').length).toBe(3)
+      expect(document.querySelector('[data-reading]')).toBeNull()
+      expect(box('Use business name').checked).toBe(true)
+      expect(box('Use Spring check-up').checked).toBe(true)
+      expect((review().querySelector('[data-asset] select') as HTMLSelectElement).value).toBe('owned')
+    } finally { vi.useRealTimers() }
+  })
+
+  it('saves the chosen tone in config.brandKit', async () => {
+    ;(fetch as any).mockResolvedValue(answer(richRaw()))
+    ;(createPage as any).mockResolvedValue({ id: 'p1', published: false, config: {} })
+    mount(<Modal video={video} onClose={() => {}} />)
+    await readSite()
+    act(() => { box('Use business name').click() })
+    act(() => { btn('Approve and see designs').click() })
+    expect(document.querySelector('[data-site-tone]')!.textContent).toMatch(/Our guess from your website: friendly/)
+    act(() => { setValue(document.querySelector('[data-site-tone] select') as HTMLSelectElement, 'premium') })
+    act(() => { (document.querySelector('[data-recommended]') as HTMLElement).click() })
+    await act(async () => { btn('Save as my page').click() }); await flush()
+    const cfg = (createPage as any).mock.calls.at(-1)[0].config
+    expect(cfg.brandKit).toMatchObject({ version: 1, tone: 'premium', name: 'Acme Plumbing' })
+    expect(JSON.stringify(cfg.brandKit)).not.toContain('Fast fixes')
   })
 })

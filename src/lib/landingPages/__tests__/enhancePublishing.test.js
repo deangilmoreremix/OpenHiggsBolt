@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateSlug, slugify, sanitizePublish, scheduleState, accessFor, buildMetadata, stripPii, embedHtml, allowedFrameAncestors, qrTargetFor, publicPath, zonedToUtc } from '../enhance/publishing.js';
+import { validateSlug, slugify, sanitizePublish, scheduleState, accessFor, buildMetadata, stripPii, embedHtml, allowedFrameAncestors, qrTargetFor, publicPath, slugPath, endBeforeStart, zonedToUtc } from '../enhance/publishing.js';
 
 const NOW = Date.parse('2026-12-10T12:00:00Z');
 
@@ -65,7 +65,7 @@ describe('metadata (VP-106..108)', () => {
   it('strips contact details and tokens from public metadata', () => {
     const m = buildMetadata(page, { origin: 'https://go.example' });
     expect(JSON.stringify(m)).not.toMatch(/@x\.example|555|\{\{/);
-    expect(m.alternates.canonical).toBe('https://go.example/p/joes-pizza');
+    expect(m.alternates.canonical).toBe('https://go.example/p/abc12345XY'); // the id link; the saved link name is not served yet
     expect(m.robots).toEqual({ index: true, follow: true });
     expect(m.openGraph.images).toEqual(['https://cdn.example/p.jpg']);
   });
@@ -79,9 +79,18 @@ describe('metadata (VP-106..108)', () => {
     expect(m.title).toBe('Joe’s Pizza | Austin'); expect(m.openGraph).toMatchObject({ title: 'Order now', images: ['https://cdn.example/og.png'] });
     expect(stripPii('call 512-555-0100 now')).toBe('call now');
   });
-  it('public path prefers the slug', () => {
-    expect(publicPath(page)).toBe('/p/joes-pizza');
+  it('public path is always the working id link; the saved link name is shown separately', () => {
+    // Changed: this used to assert '/p/joes-pizza', but /p/<slug> returns 404 until custom links are served.
+    expect(publicPath(page)).toBe('/p/abc12345XY');
     expect(publicPath({ id: 'abc12345XY', config: {} })).toBe('/p/abc12345XY');
+    expect(slugPath(page)).toBe('/p/joes-pizza');
+    expect(slugPath({ id: 'abc12345XY', config: {} })).toBe('');
+  });
+  it('endBeforeStart flags an end that is not after the start', () => {
+    expect(endBeforeStart('2026-12-24T09:00:00Z', '2026-12-24T08:00:00Z')).toBe(true);
+    expect(endBeforeStart('2026-12-24T09:00:00Z', '2026-12-24T09:00:00Z')).toBe(true);
+    expect(endBeforeStart('2026-12-24T09:00:00Z', '2026-12-25T09:00:00Z')).toBe(false);
+    expect(endBeforeStart('', '2026-12-25T09:00:00Z')).toBe(false);
   });
 });
 

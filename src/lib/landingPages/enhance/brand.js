@@ -6,6 +6,7 @@
  *   pickPalette(colors, {mode})                      accent/background/text that pass contrast, from the site's colours
  *   mapFonts(names)                                  site fonts -> the licensed fonts this app already serves
  *   inferTone(texts)                                 a labelled heuristic guess at tone from the site's own words
+ *   suggestTone(profile)                             the same guess from a profile's description, tagline, services and offers
  *   recommendTheme(profile, templates)               design + palette + font together, with an accessibility check
  *   brandKitFrom(profile)                            the reusable, private kit saved with the owner's profile
  *
@@ -151,6 +152,14 @@ export function inferTone(texts) {
   const top = counts[0];
   if (!top || top.hits < 2) return { tone: '', kind: 'inferred', evidence: 0, note: 'Not enough text on the site to suggest a tone.' };
   return { tone: top.tone, kind: 'inferred', evidence: top.hits, note: `Guessed from ${top.hits} matching words on your site. Change it if it is wrong.` };
+}
+
+/** inferTone over the words a business used about itself (description, tagline, services, products, offers). Labelled `inferred`. */
+export function suggestTone(profile) {
+  const biz = profile?.business || {};
+  const texts = [biz.description?.value, biz.tagline?.value, biz.industry?.value];
+  ['services', 'products', 'offers'].forEach((c) => (profile?.[c] || []).forEach((i) => texts.push(i.name, i.description)));
+  return inferTone(texts.filter(Boolean));
 }
 
 /** Writing hints for each tone, shown beside the AI writer or used by hand. */

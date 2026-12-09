@@ -86,8 +86,8 @@ describe('CampaignPanel batch', () => {
   it('resume after the server accepted a chunk counts those contacts as added, never failed, and does not send them again', async () => {
     const cs = Array.from({ length: 12 }, (_, i) => ({ ...customer(`k${i}`, `Biz ${i}`), email: `p${i}@x.co` }))
     customersState.value = { customers: cs, activeId: '', loading: false }
-    // The first chunk (k0..k4) was accepted by the server while the tab was closed: they are contacts now, still marked running.
-    const saved = { id: 'b1', pageId: 'p1', ownerId: 'o1', createdAt: 1, state: 'running', items: cs.map((c, i) => ({ id: c.id, status: i < 5 ? 'running' : 'queued', attempts: i < 5 ? 1 : 0, error: '' })) }
+    // The first chunk (k0..k4) was accepted by the server while the tab was closed: they are contacts now, saved as failed ('Failed to fetch') because the reload cut the request off.
+    const saved = { id: 'b1', pageId: 'p1', ownerId: 'o1', createdAt: 1, state: 'running', items: cs.map((c, i) => ({ id: c.id, status: i < 5 ? 'failed' : 'queued', attempts: i < 5 ? 1 : 0, error: i < 5 ? 'Failed to fetch' : '' })) }
     localStorage.setItem(batchKey('o1', 'p1'), JSON.stringify(saved))
     const existing = cs.slice(0, 5).map((c, i) => ({ id: `ct${i}`, fields: { firstname: c.label, company: c.label, email: `p${i}@x.co` } }))
     const asContact = (c: any) => ({ id: `ct-${c.id}`, fields: { firstname: c.label, company: c.label, email: c.email } })

@@ -16,7 +16,7 @@ import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { createPage, updatePage, addContacts } from '@/src/lib/landingPages/api.js'
 import { pageUrl, personalUrl } from '@/src/lib/landingPages/ids.js'
 import { exportLinksCsv } from '@/src/lib/landingPages/csv.js'
-import { normalizeWebsite } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { normalizeWebsite, mergeOwnerDecisions } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { OBJECTIVE_KEYS, recommendTheme, brandKitFrom, applyBrandKitToRoot } from '@/src/lib/landingPages/enhance/brand.js'
 import { buildProposals, applyProposals, defaultSelection } from '@/src/lib/landingPages/enhance/profilePatch.js'
 import { applyCustomerToPuck, brandForConfig, customerTokens, toContactFields } from '@/src/lib/landingPages/customerProfile.js'
@@ -25,7 +25,7 @@ import { useCustomers } from './useCustomers'
 import DesignPreview from './DesignPreview'
 import MyTemplates from './MyTemplates'
 import MediaChooser from './MediaChooser'
-import BusinessProfileReview, { approvedView } from './BusinessProfileReview'
+import BusinessProfileReview, { approvedView, ToneField } from './BusinessProfileReview'
 import { useBusinessDiscovery } from './useBusinessDiscovery'
 import { ui } from './ui'
 import type { PickedPage } from './LandingPagePicker'
@@ -44,7 +44,7 @@ const CHIPS: { id: string; label: string; match: (id: string) => boolean }[] = [
 const OBJECTIVE_LABEL: Record<string, string> = { leads: 'Get leads', bookings: 'Get bookings', awareness: 'Introduce the business', sales: 'Sell products' }
 
 /** Write the approved profile into a fresh page: default (safe) proposals only, then the brand kit. Keeps the profile on config.imports. */
-function applySiteProfile(cfg: any, site: any) {
+function applySiteProfile(cfg: any, site: any, tone = '') {
   const view = approvedView(site)
   let puck = cfg.puck
   if (puck) {
@@ -52,7 +52,8 @@ function applySiteProfile(cfg: any, site: any) {
     puck = applyProposals(puck, proposals, defaultSelection(proposals)).data
     puck = { ...puck, root: { ...(puck.root || {}), props: applyBrandKitToRoot(puck.root?.props, brandKitFrom(view)) } }
   }
-  return { ...cfg, ...(puck ? { puck } : {}), imports: { profile: site } }
+  // The kit kept with the page: approved name, tagline and logo, the site's colours and fonts, and the tone the owner chose.
+  return { ...cfg, ...(puck ? { puck } : {}), brandKit: brandKitFrom(view, { tone: tone || undefined }), imports: { profile: site } }
 }
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
 
@@ -73,6 +74,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const [siteStep, setSiteStep] = useState<'form' | 'review' | 'pick'>('form')
   const [siteProfile, setSiteProfile] = useState<any>(null)
   const [approvedSite, setApprovedSite] = useState<any>(null)
+  const [siteTone, setSiteTone] = useState('')
   const discovery = useBusinessDiscovery()
   const [templateId, setTemplateId] = useState('')
   const [q, setQ] = useState('')
@@ -99,7 +101,8 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   }, [q, chip])
 
   const pageRow = useMemo(() => ({ id: 'preview', title: video?.title || '', video_url: video?.url || '', poster_url: video?.posterUrl || null }), [video])
-  useEffect(() => { if (discovery.profile) setSiteProfile(discovery.profile) }, [discovery.profile])
+  // Each answer of the same read (cached copy, partial result, finished job) replaces the profile but keeps what the owner already ticked.
+  useEffect(() => { if (discovery.profile) setSiteProfile((prev: any) => (prev ? mergeOwnerDecisions(prev, discovery.profile) : discovery.profile)) }, [discovery.profile])
   const picks = useMemo(() => {
     if (!approvedSite) return []
     const r = recommendTheme(approvedSite, TEMPLATES, { objective })
@@ -109,7 +112,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const startSite = () => {
     const w = normalizeWebsite(siteUrl)
     if (!w.ok) { setError(w.error); return }
-    setError(''); setSiteProfile(null); setApprovedSite(null); setSiteStep('review'); void discovery.start(w.url, 'quick')
+    setError(''); setSiteProfile(null); setApprovedSite(null); setSiteTone(''); setSiteStep('review'); void discovery.start(w.url, 'quick')
   }
   const closeSite = () => { discovery.cancel(); setSiteStep('form'); setView('grid'); setError('') }
   const initial = session?.cfg ?? null
@@ -142,7 +145,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     let cfg = defaultConfig(id, { title: video?.title || '', ...(withBrand ? { brand: brandForConfig(one) } : {}) })
     let applied: string[] = []
     if (withBrand || withImage) { const r = applyCustomerToPuck(cfg.puck, one, { useImage: choice.image, brand: withBrand }); cfg = { ...cfg, puck: r.data }; applied = r.applied }
-    if (site && !plain) cfg = applySiteProfile(cfg, site)
+    if (site && !plain) cfg = applySiteProfile(cfg, site, siteTone)
     data.current = cfg.puck || t?.puckData
     setSession((prev) => ({ cfg, applied, plain, site, n: (prev?.n || 0) + 1 }))
     setTemplateId(id); setError(''); setView('edit')
@@ -262,8 +265,8 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
               </form>
             ) : siteStep === 'review' ? (
               <div className="grid gap-4">
-                {discovery.status === 'discovering' ? (
-                  <div role="status" className={`${ui.panel} flex items-center gap-3 text-xs text-white/70`}>
+                {discovery.status === 'discovering' || discovery.partial ? (
+                  <div role="status" data-reading className={`${ui.panel} flex items-center gap-3 text-xs text-white/70`}>
                     <span>Reading your website{siteProfile ? ` (${siteProfile.assets.length} pictures so far)` : ''}…</span>
                     <button type="button" className={ui.ghost} onClick={() => { discovery.cancel(); setSiteStep('form') }}>Cancel</button>
                   </div>
@@ -273,12 +276,13 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                 ) : null}
                 {discovery.status === 'reviewing' && discovery.error ? <div role="status" className="text-xs text-amber-300">{discovery.error}</div> : null}
                 {siteProfile && discovery.status !== 'error' ? (
-                  <BusinessProfileReview profile={siteProfile} onChange={setSiteProfile} busy={discovery.status === 'discovering'} approveLabel="Approve and see designs" onApprove={(p) => { setApprovedSite(p); setSiteStep('pick') }} />
+                  <BusinessProfileReview profile={siteProfile} onChange={setSiteProfile} busy={discovery.status === 'discovering' || discovery.partial} approveLabel="Approve and see designs" onApprove={(p) => { setApprovedSite(p); setSiteStep('pick') }} />
                 ) : null}
               </div>
             ) : (
               <div className="grid gap-4">
                 <p className="text-xs text-white/50">Best fits for {approvedSite?.business?.name?.value || 'your business'}. Your approved details are filled in; you can edit everything next.</p>
+                <div data-site-tone className={`${ui.panel} max-w-md`}><ToneField profile={approvedSite} value={siteTone} onChange={setSiteTone} /></div>
                 {!video ? <MediaChooser onPick={(v) => { setVideo(v); setError('') }} /> : <p className="text-xs text-white/40">On the page: {video.title}</p>}
                 <div className="grid gap-3 sm:grid-cols-3">
                   {picks.map((x: any, i: number) => (

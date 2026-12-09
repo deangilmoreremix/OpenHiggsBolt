@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   PROFILE_SCHEMA_VERSION, normalizeWebsite, profileCacheKey, scopeSatisfies, isFresh, normalizeDiscovery, dedupeAssets, assetKey, normalizeAsset,
   approveProfile, editBusinessField, publishable, diffProfiles, mergeRefresh, makeRequestToken, isStaleRequest,
+  mergeOwnerDecisions, describeChange, setTestimonialPermission,
 } from '../enhance/businessProfile.js';
 import { buildProposals, applyProposals, getAt, defaultSelection, groupProposals, componentsOf } from '../enhance/profilePatch.js';
-import { rankTemplates, rankLogoVariants, pickPalette, mapFonts, inferTone, recommendTheme, brandKitFrom, applyBrandKitToRoot } from '../enhance/brand.js';
+import { rankTemplates, rankLogoVariants, pickPalette, mapFonts, inferTone, suggestTone, recommendTheme, brandKitFrom, applyBrandKitToRoot } from '../enhance/brand.js';
 import { TEMPLATES, getTemplate } from '../templates.js';
 
 const NOW = '2026-12-01T10:00:00.000Z';
@@ -306,5 +307,82 @@ describe('makeFact confidence', () => {
     expect(makeFact('x', {}).confidence).toBeNull();
     expect(makeFact('x', { confidence: 0 }).confidence).toBe(0);
     expect(makeFact('x', { confidence: 0.7 }).confidence).toBe(0.7);
+  });
+});
+
+describe('owner decisions survive a later read of the same site', () => {
+  const partial = normalizeDiscovery({ ...RAW, discoveredAssets: RAW.discoveredAssets }, { websiteUrl: 'https://joes.example', now: NOW });
+  const full = normalizeDiscovery(RAW, { websiteUrl: 'https://joes.example', now: '2026-12-01T10:05:00.000Z' });
+  it('keeps ticks, rights, permission and typed values for items that still exist; drops gone ones', () => {
+    let owner = approveProfile(partial, ['business.name', partial.products[0].id, partial.assets[0].id]);
+    owner = { ...owner, assets: owner.assets.map((a, i) => (i === 0 ? { ...a, rights: 'owned' } : a)) };
+    owner = setTestimonialPermission(owner, owner.testimonials[0].id, true);
+    owner = editBusinessField(owner, 'tagline', 'Typed by owner');
+    const next = JSON.parse(JSON.stringify(full));
+    next.products = next.products.slice(1);   // the first product is gone in the new read
+    const m = mergeOwnerDecisions(owner, next);
+    expect(m.approvedFields).toEqual(expect.arrayContaining(['business.name', 'business.tagline']));
+    expect(m.business.tagline.value).toBe('Typed by owner');
+    expect(m.assets.find((a) => a.id === owner.assets[0].id)).toMatchObject({ approved: true, rights: 'owned' });
+    expect(m.testimonials[0].permission).toBe('granted');
+    expect(m.products.find((p) => p.id === owner.products[0].id)).toBeUndefined();
+  });
+  it('a changed fact is no longer ticked; a new item arrives unapproved; a broken picture stays out', () => {
+    const owner = approveProfile(partial, ['business.name', 'business.phone']);
+    const next = JSON.parse(JSON.stringify(full));
+    next.business.name.value = 'Another Name';
+    next.services.push({ id: 'svc-new', name: 'Brand new', approved: false });
+    const m = mergeOwnerDecisions(owner, next);
+    expect(m.approvedFields).not.toContain('business.name');
+    expect(m.approvedFields).toContain('business.phone');
+    expect(m.services.find((x) => x.id === 'svc-new').approved).toBe(false);
+    const broken = { ...owner, assets: owner.assets.map((a, i) => (i === 0 ? { ...a, broken: true, approved: true } : a)) };
+    expect(mergeOwnerDecisions(broken, full).assets[0]).toMatchObject({ broken: true, approved: false });
+  });
+});
+
+describe('testimonials, broken pictures and offers never go public by themselves', () => {
+  const base = normalizeDiscovery(RAW, { websiteUrl: 'https://joes.example', now: NOW });
+  it('a quote needs permission set explicitly; taking it away un-approves it', () => {
+    const id = base.testimonials[0].id;
+    expect(base.testimonials[0]).toMatchObject({ permission: 'unconfirmed', approved: false });
+    let p = approveProfile(base, [id]);
+    expect(publishable(p).testimonials).toHaveLength(0);
+    p = setTestimonialPermission(p, id, true);
+    expect(publishable(p).testimonials).toHaveLength(1);
+    p = setTestimonialPermission(p, id, false);
+    expect(p.testimonials[0]).toMatchObject({ permission: 'unconfirmed', approved: false });
+    expect(setTestimonialPermission(base, id, 'granted').testimonials[0].permission).toBe('unconfirmed');
+  });
+  it('a picture that failed to load cannot be approved', () => {
+    const id = base.assets[0].id;
+    const broken = { ...base, assets: base.assets.map((a) => (a.id === id ? { ...a, broken: true } : a)) };
+    expect(approveProfile(broken, [id]).assets[0].approved).toBe(false);
+  });
+  it('offers carry no invented price or end date', () => {
+    const p = normalizeDiscovery({ business_profile: { offers: [{ name: 'Free quote' }] } }, { websiteUrl: 'https://joes.example', now: NOW });
+    expect(p.offers[0]).toMatchObject({ endsAt: '', startsAt: '', validity: 'unknown', approved: false });
+    expect(p.offers[0]).not.toHaveProperty('price');
+  });
+});
+
+describe('changes in plain words (VP-032)', () => {
+  it('never shows an internal id', () => {
+    expect(describeChange({ path: 'services.svc-0xx93rc', kind: 'added', before: null, after: 'Wine pairing' })).toEqual({ verb: 'New', what: 'service "Wine pairing"', detail: '' });
+    expect(describeChange({ path: 'business.phone', kind: 'changed', before: '1', after: '2' })).toEqual({ verb: 'Changed', what: 'phone', detail: '1 to 2' });
+    expect(describeChange({ path: 'business.tagline', kind: 'kept', before: 'a', after: 'b' })).toMatchObject({ verb: 'Kept your edit', what: 'tagline' });
+    expect(describeChange({ path: 'assets.a-1x', kind: 'removed', before: 'https://x.test/img/dish.jpg', after: null })).toMatchObject({ verb: 'Gone', what: 'picture "dish.jpg"' });
+    expect(describeChange({ path: 'locations.loc-1', kind: 'removed', before: 'Downtown', after: null }).what).toBe('branch "Downtown"');
+  });
+});
+
+describe('tone suggestion (VP-029)', () => {
+  it('is a labelled guess from the site words, empty when there is too little text', () => {
+    const p = normalizeDiscovery({ business_profile: { name: 'Joe', description: 'A friendly family place where the community comes together. Welcome.' } }, { websiteUrl: 'https://joes.example', now: NOW });
+    expect(suggestTone(p)).toMatchObject({ tone: 'friendly', kind: 'inferred' });
+    expect(suggestTone({ business: {} }).tone).toBe('');
+  });
+  it('brandKitFrom keeps the chosen tone', () => {
+    expect(brandKitFrom({ business: { name: { value: 'Joe' } }, brand: { colors: [] } }, { tone: 'calm' }).tone).toBe('calm');
   });
 });

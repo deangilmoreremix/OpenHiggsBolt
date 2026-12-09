@@ -20,6 +20,7 @@ import AiRewritePanel from './AiRewritePanel'
 import BusinessProfilePanel from './BusinessProfilePanel'
 import QualityPanel, { qualitySummary, runQuality } from './QualityPanel'
 import PublishPanel from './PublishPanel'
+import { PuckSelectBridge, type SelectBlock } from './PuckSelectBridge'
 import LibraryPanel from './LibraryPanel'
 import VersionHistory, { addVersion, localVersionStore } from './VersionHistory'
 import { useAutosave } from './useAutosave'
@@ -42,7 +43,9 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   // Qualification rules, form steps and experiments edited in the Leads and Analytics tabs; saved with the page.
   const [extras, setExtras] = useState<any>({ qualification: page.config?.qualification, experiments: page.config?.experiments })
   const [profile, setProfile] = useState<any>(page.config?.imports?.profile || null)
+  const [brandKit, setBrandKit] = useState<any>(page.config?.brandKit || null)   // colours, fonts, logo, tagline and the chosen tone
   const data = useRef<any>(page.config?.puck)
+  const selectBlock = useRef<SelectBlock | null>(null)   // filled by PuckSelectBridge from inside <Puck>
   const autosave = useAutosave({
     userId: userId || 'anonymous', pageId: page.id, getData: () => data.current, getTitle: () => title,
     baseUpdatedAt: page.updated_at, serverUpdatedAt: page.updated_at, serverPuck: page.config?.puck,
@@ -79,7 +82,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
     setBusy(true); setNote(null)
     try {
       const puck = sanitizePuck(data.current)
-      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { imports: { ...(page.config?.imports || {}), profile } } : {}) }, ...patch })
+      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { imports: { ...(page.config?.imports || {}), profile } } : {}), ...(brandKit ? { brandKit } : {}) }, ...patch })
       setPublished(saved.published); setDirty(false)
       autosave.markSaved()
       if (userId) { const next = addVersion(versionStore.load(), { puck, title, label: patch.published !== undefined ? (patch.published ? 'published' : 'unpublished') : 'saved' }); versionStore.save(next); setVersions(next) }
@@ -156,10 +159,10 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             ) : null}
             {autosave.statusText ? <div className="text-[11px] text-white/40" aria-live="polite">{autosave.statusText}</div> : null}
             <AiRewritePanel getData={() => data.current} applyData={applyData} context={`${title} (${page.config?.template || ''})`} />
-            <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(p); setDirty(true) }} />
+            <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(p); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} />
             <details className={ui.panel}>
               <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Quality check</summary>
-              <QualityPanel getData={() => data.current} page={page} templateId={page.config?.template || ''} imports={profile?.assets || []} previewDocument={previewDocument} />
+              <QualityPanel getData={() => data.current} page={page} templateId={page.config?.template || ''} imports={profile?.assets || []} previewDocument={previewDocument} onFix={(id: string) => { selectBlock.current?.(id) }} />
             </details>
             <details className={ui.panel}>
               <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Publish settings</summary>
@@ -171,13 +174,14 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             </details>
             <details className={ui.panel}>
               <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Saved sections and templates</summary>
-              <LibraryPanel ownerId={userId} getData={() => data.current} getConfig={() => ({ ...page.config, puck: data.current, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(profile ? { imports: { ...(page.config?.imports || {}), profile } } : {}) })} applyData={applyData} />
+              <LibraryPanel ownerId={userId} getData={() => data.current} getConfig={() => ({ ...page.config, puck: data.current, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(profile ? { imports: { ...(page.config?.imports || {}), profile } } : {}), ...(brandKit ? { brandKit } : {}) })} applyData={applyData} />
             </details>
             <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh' }}>
               <PageContext.Provider value={{ page, tokens: contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS, handlers: {}, preview: true }}>
                 <Puck
                   key={rev}
                   config={puckConfig as any}
+                  overrides={{ headerActions: ({ children }) => <><PuckSelectBridge selectRef={selectBlock} />{children}</> }}
                   data={initial}
                   onChange={(d) => { const next = sanitizePuck(d); if (!next) return; data.current = next; setDirty(true); autosave.markEdited(); setSampleCount(countSamples(next)) }}
                   onPublish={() => void save()}

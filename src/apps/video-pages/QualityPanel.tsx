@@ -23,6 +23,7 @@ export const FIX_HINTS: Record<string, string> = {
   'img-alt-missing': 'Describe the picture in its alt text.',
   'multiple-h1': 'Use one main heading and make the others smaller headings.',
   'heading-skip': 'Use heading levels in order (1, 2, 3).',
+  'insecure-asset': 'Use the https version of the link, or upload the file again so it gets a secure link.',
   'text-contrast': 'Pick a darker text or lighter background colour.',
 }
 
@@ -62,10 +63,10 @@ export function useQuality(opts: { getData: () => any; page: any; templateId: st
 
 const IMG_KEY = /(image|img|photo|picture|poster|logo|avatar|thumb|cover|background|src)/i
 const VID_KEY = /video/i
-/** https picture/video URLs found on the page. */
+/** http(s) picture/video URLs found on the page. http ones are kept so the panel can report them as not secure. */
 export function collectAssets(data: any, page: any = {}) {
   const found = new Map<string, 'image' | 'video'>()
-  const add = (url: any, type: 'image' | 'video') => { if (typeof url === 'string' && /^https:\/\//i.test(url) && !found.has(url)) found.set(url, type) }
+  const add = (url: any, type: 'image' | 'video') => { if (typeof url === 'string' && /^https?:\/\//i.test(url) && !found.has(url)) found.set(url, type) }
   add(page?.video_url, 'video'); add(page?.poster_url, 'image')
   const walk = (v: any, key = '', depth = 0) => {
     if (depth > 8 || v == null) return
@@ -160,7 +161,7 @@ export default function QualityPanel({ getData, page, templateId, imports, previ
         {!probing && broken && !broken.length && <p className="text-xs text-emerald-300 mt-2">Every picture and video loads.</p>}
         {!probing && broken && broken.length > 0 && (
           <ul className="mt-2 space-y-1" data-testid="broken-assets">
-            {broken.map((b) => <li key={b.url} className="text-xs text-red-400 break-all">{b.status === 'blocked' ? 'Not a secure (https) link' : b.status === 'timeout' ? 'Took too long to load' : 'Does not load'}: {b.url}</li>)}
+            {broken.map((b) => <li key={b.url} className="text-xs text-red-400 break-all">{b.status === 'blocked' ? 'Not a secure (https) link' : b.status === 'timeout' ? 'Took too long to load' : 'Does not load'}: {b.url}{b.status === 'blocked' && <span className="block text-white/50">How to fix: {FIX_HINTS['insecure-asset']}</span>}</li>)}
           </ul>
         )}
       </div>

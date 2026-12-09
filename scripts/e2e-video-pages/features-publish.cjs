@@ -189,7 +189,7 @@ async function matrixMismatches(p, src, mime, expectedUrl) {
     // end before start
     await p.fill('#pp-end', '2027-02-01T10:00'); await p.waitForTimeout(300);
     const endVal = await p.inputValue('#pp-end'); const endInvalid = await p.locator('#pp-end').getAttribute('aria-invalid'); const alerts = (await p.locator('section[aria-label="Publish settings"] [role=alert]').allInnerTexts()).filter((t) => !/name is reserved|link name|characters|letters/i.test(t));
-    check(['VP-112', 'VP-113'], 'an end time before the start time is NOT kept in the field', endVal === '', `end input value=${endVal}`);
+    check(['VP-112', 'VP-113'], 'an end time before the start time is not stored, but stays visible in the field (with the message below) instead of silently emptying', endVal === '2027-02-01T10:00', `end input value=${endVal}`);
     check(['VP-112', 'VP-113'], 'the owner is TOLD why the end time was refused (message or aria-invalid), not silently dropped', endInvalid === 'true' || alerts.some((a) => /after|before|end/i.test(a)), `aria-invalid=${endInvalid}; alerts=${JSON.stringify(alerts)}; the field simply empties`);
     // chips
     const fmt = (d) => new Date(now + d * 864e5).toISOString().slice(0, 16);
@@ -206,8 +206,9 @@ async function matrixMismatches(p, src, mime, expectedUrl) {
     await p.fill('#pp-exu', 'https://example.com/next-offer'); await p.locator('#pp-exu').blur(); await p.waitForTimeout(200);
 
     // --- VP-110 embed settings
-    const emb0 = await p.inputValue('textarea[aria-label="Embed code"]');
-    check('VP-110', 'on a plain-http origin (this dev server) the embed box is empty rather than showing a broken snippet', emb0 === '', emb0.slice(0, 80));
+    // Changed: used to assert the embed box is silently empty on http; now it must explain (bug 7).
+    const embNote = (await p.locator('[data-testid=embed-needs-https]').innerText().catch(() => '')).trim();
+    check('VP-110', 'on a plain-http origin (this dev server) there is no broken snippet and the panel says it needs a secure (https) link', (await p.locator('textarea[aria-label="Embed code"]').count()) === 0 && /Needs a secure \(https\) link; available on your live site/.test(embNote), embNote);
     await p.getByLabel('Allow embedding on any website').uncheck(); await p.waitForTimeout(250);
     const addO = async (v) => { await p.fill('input[aria-label^="Allowed website"]', v); await p.locator('section[aria-label="Publish settings"] button:text-is("Add")').click(); await p.waitForTimeout(200); };
     await addO('https://partner.example'); await addO('http://insecure.example'); await addO('https://x.example/some/path'); await addO('https://partner.example');
@@ -298,22 +299,22 @@ async function matrixMismatches(p, src, mime, expectedUrl) {
     check('VP-109', 'the comparison is meaningful: the same QR does NOT match a different URL', wrong.bad > 20, `bad=${wrong.bad}`);
     check('VP-109', 'the QR has an accessible name and a note that it opens the general page (personal links are separate)', (await p.locator('[data-testid=qr]').getAttribute('aria-label')) === 'QR code for this page' && (await p.locator('text=/opens the general page for everyone/').count()) === 1);
     await p.fill('#pp-slug', 'pub-qr-slug'); await p.waitForTimeout(800);
-    const svg1 = await p.locator('[data-testid=qr]').innerHTML(); const m1 = await matrixMismatches(p, svg1, 'image/svg+xml', 'https://smartvid.app/p/pub-qr-slug');
-    check('VP-109', 'after setting a custom link name the QR code is regenerated for /p/<slug>', m1.bad === 0 && svg1 !== svg0, `${m1.bad} modules differ`);
+    const svg1 = await p.locator('[data-testid=qr]').innerHTML(); const m1 = await matrixMismatches(p, svg1, 'image/svg+xml', 'https://smartvid.app/p/pubQrPage01');
+    check('VP-109', 'after setting a custom link name the QR code still points at the working /p/<page id> link and the panel says the name goes live later (custom links are not served yet)', m1.bad === 0 && svg1 === svg0 && /goes live when custom links are switched on/.test(await p.locator('[data-testid=slug-pending]').innerText().catch(() => '')), `${m1.bad} modules differ`);
     // downloads
     const [dSvg] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click('button:has-text("SVG")')]);
     const svgText = fs.readFileSync(await dSvg.path(), 'utf8'); fs.copyFileSync(await dSvg.path(), path.join(OUT, 'qr-download.svg'));
-    const mS = await matrixMismatches(p, svgText, 'image/svg+xml', 'https://smartvid.app/p/pub-qr-slug');
+    const mS = await matrixMismatches(p, svgText, 'image/svg+xml', 'https://smartvid.app/p/pubQrPage01');
     check('VP-109', 'the SVG download is a valid <svg> file named after the slug and its modules decode to the page URL', dSvg.suggestedFilename() === 'pub-qr-slug-qr.svg' && /^<svg[^>]+xmlns/.test(svgText.trim()) && /<path/.test(svgText) && mS.bad === 0, `${dSvg.suggestedFilename()} bad=${mS.bad} ${svgText.slice(0, 80)}`);
     const [dPng] = await Promise.all([p.waitForEvent('download', { timeout: 20000 }), p.click('button:has-text("PNG")')]);
     const pngBuf = fs.readFileSync(await dPng.path()); fs.copyFileSync(await dPng.path(), path.join(OUT, 'qr-download.png'));
     const sig = pngBuf.slice(0, 8).toString('hex'); const wpx = pngBuf.readUInt32BE(16); const hpx = pngBuf.readUInt32BE(20);
-    const mP = await matrixMismatches(p, 'data:image/png;base64,' + pngBuf.toString('base64'), 'image/png', 'https://smartvid.app/p/pub-qr-slug');
+    const mP = await matrixMismatches(p, 'data:image/png;base64,' + pngBuf.toString('base64'), 'image/png', 'https://smartvid.app/p/pubQrPage01');
     check('VP-109', 'the PNG download is a real 1024x1024 PNG with a white background whose modules decode to the page URL', dPng.suggestedFilename() === 'pub-qr-slug-qr.png' && sig === '89504e470d0a1a0a' && wpx === 1024 && hpx === 1024 && mP.bad === 0, `${dPng.suggestedFilename()} sig=${sig} ${wpx}x${hpx} bad=${mP.bad}`);
     // embed snippet
     const embedHtml = await p.inputValue('textarea[aria-label="Embed code"]');
     const emb = await p.evaluate((h) => { const d = new DOMParser().parseFromString(h, 'text/html'); const f = d.querySelectorAll('iframe'); const w = d.body.firstElementChild; return { iframes: f.length, scripts: d.querySelectorAll('script').length, src: f[0]?.getAttribute('src'), title: f[0]?.getAttribute('title'), loading: f[0]?.getAttribute('loading'), fs: f[0]?.hasAttribute('allowfullscreen'), style: f[0]?.getAttribute('style'), wrapStyle: w?.getAttribute('style'), referrer: f[0]?.getAttribute('referrerpolicy'), topTag: w?.tagName }; }, embedHtml);
-    check('VP-110', 'the embed code is ONE responsive iframe in a max-width wrapper, no script tags, pointing at https://smartvid.app/p/<slug>?embed=1', emb.iframes === 1 && emb.scripts === 0 && emb.src === 'https://smartvid.app/p/pub-qr-slug?embed=1' && /max-width:\s*960px/.test(emb.wrapStyle) && /width:\s*100%/.test(emb.wrapStyle) && /aspect-ratio:\s*16 \/ 9/.test(emb.style) && /border:\s*0/.test(emb.style), JSON.stringify(emb));
+    check('VP-110', 'the embed code is ONE responsive iframe in a max-width wrapper, no script tags, pointing at https://smartvid.app/p/<page id>?embed=1', emb.iframes === 1 && emb.scripts === 0 && emb.src === 'https://smartvid.app/p/pubQrPage01?embed=1' && /max-width:\s*960px/.test(emb.wrapStyle) && /width:\s*100%/.test(emb.wrapStyle) && /aspect-ratio:\s*16 \/ 9/.test(emb.style) && /border:\s*0/.test(emb.style), JSON.stringify(emb));
     check('VP-110', 'the iframe has a descriptive title, lazy loading, fullscreen permission and a strict referrer policy', emb.title === 'Pub QR page' && emb.loading === 'lazy' && emb.fs && emb.referrer === 'strict-origin-when-cross-origin', JSON.stringify(emb));
     await p.click('button:has-text("Copy embed code")'); await p.waitForTimeout(400);
     const clip = await p.evaluate(() => navigator.clipboard.readText());
@@ -331,8 +332,8 @@ async function matrixMismatches(p, src, mime, expectedUrl) {
     const ctx = await newCtx(b, 1500, 1000); const p = await ctx.newPage();
     await p.goto(`${BASE}/harness-e2e-publish?mode=panel&origin=${encodeURIComponent('http://localhost:3111')}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
     await p.waitForSelector('text=/secure \\(https\\)/', { timeout: 30000 }).catch(() => {});
-    check('VP-109', 'on a non-https origin no QR code is drawn, a clear message is shown and both download buttons are disabled', (await p.locator('[data-testid=qr]').count()) === 0 && (await p.locator('text=A QR code needs a secure (https) link.').count()) === 1 && (await p.locator('button:has-text("SVG")').isDisabled()) && (await p.locator('button:has-text("PNG")').isDisabled()));
-    check('VP-110', 'on a non-https origin the embed box stays empty (no unsafe snippet)', (await p.inputValue('textarea[aria-label="Embed code"]')) === '');
+    check('VP-109', 'on a non-https origin no QR code is drawn, a clear message is shown and both download buttons are disabled', (await p.locator('[data-testid=qr]').count()) === 0 && (await p.locator('[data-testid=qr-needs-https]:has-text("Needs a secure (https) link; available on your live site")').count()) === 1 && (await p.locator('button:has-text("SVG")').isDisabled()) && (await p.locator('button:has-text("PNG")').isDisabled()));
+    check('VP-110', 'on a non-https origin there is no unsafe snippet and a short explanation is shown instead', (await p.locator('textarea[aria-label="Embed code"]').count()) === 0 && (await p.locator('[data-testid=embed-needs-https]').count()) === 1);
     await ctx.close();
   }
   // embed snippet rendered at phone width: it must stay inside the container and keep 16:9
@@ -569,7 +570,7 @@ async function matrixMismatches(p, src, mime, expectedUrl) {
   const S = rec.pubSeoPg01;
   check('VP-105', 'ENFORCEMENT: the page can be opened at its custom link /p/pub-seo-slug', rec.slugRoute.status === 200, `GET /p/pub-seo-slug -> HTTP ${rec.slugRoute.status}; public route resolves published pages by id only (getPublishedPage), no slug lookup/claims`);
   check('VP-105', 'the original id link keeps working next to a custom slug (existing links are preserved)', S.status === 200, `HTTP ${S.status}`);
-  check('VP-109', 'the URL the QR code encodes for a page with a custom link name (/p/<slug>) actually opens the page', rec.slugRoute.status === 200, `The editor QR/embed/"public path" use /p/pub-seo-slug but that URL answers HTTP ${rec.slugRoute.status}; a printed QR code for a page with a custom slug would lead to a 404 today`);
+  check('VP-109', 'the URL the editor QR/embed/shown path use for a page with a custom link name (the id link, /p/<id>) actually opens the page', S.status === 200, `GET /p/<id> -> HTTP ${S.status}`);
   check('VP-106', 'ENFORCEMENT: public <title> is the saved search title', S.head.title === 'Custom SEO Title for e2e', `actual <title>=${JSON.stringify(S.head.title)} (expected "Custom SEO Title for e2e")`);
   check('VP-107', 'ENFORCEMENT: public meta description is the saved search description', S.head.description === 'Custom meta description for e2e', `actual meta description=${JSON.stringify(S.head.description)}`);
   check('VP-108', 'ENFORCEMENT: public og:title, og:description and og:image are the saved social card values', S.head.ogTitle === 'Custom OG title e2e' && S.head.ogDescription === 'Custom OG description e2e' && S.head.ogImage === 'https://cdn.test/og.png', `actual og:title=${JSON.stringify(S.head.ogTitle)} og:description=${JSON.stringify(S.head.ogDescription)} og:image=${JSON.stringify(S.head.ogImage)}`);

@@ -8,11 +8,14 @@
  *   - In the editor a hidden section is still drawn, with a badge that says when it is hidden, so it can be edited.
  */
 import { usePage } from './context.js';
-import { RULE_KEYS, RULE_OPS, DEVICES, isVisible } from '../enhance/variants.js';
+import { DEVICES, isVisible } from '../enhance/variants.js';
+import { visibilityOf, TOKEN_KEYS, TOKEN_OPS } from './visibilityRules.js';
+
+export { visibilityOf };
+
+const NEG = { equals: 'does not equal', notEquals: 'equals', exists: 'is empty', notExists: 'is filled in', in: 'is not one of', contains: 'does not contain' };
 
 const yesNo = (label) => ({ type: 'radio', label, options: [{ label: 'Show', value: true }, { label: 'Hide', value: false }] });
-const TOKEN_KEYS = RULE_KEYS.filter((k) => !['device', 'personalLink', 'now'].includes(k));
-const TOKEN_OPS = RULE_OPS.filter((o) => !['before', 'after'].includes(o));
 
 /** The Puck field added to every component. */
 export const showWhenField = () => ({
@@ -30,32 +33,6 @@ export const showWhenField = () => ({
     before: { type: 'text', label: 'Hide from (date)' },
   },
 });
-
-const isoDate = (v) => { const t = Date.parse(String(v || '').trim()); return Number.isFinite(t) ? new Date(t).toISOString() : ''; };
-const NEG = { equals: 'does not equal', notEquals: 'equals', exists: 'is empty', notExists: 'is filled in', in: 'is not one of', contains: 'does not contain' };
-
-/**
- * Plain `showWhen` -> { devices, when } for isVisible, or null when nothing restricts the section.
- * `devices` holds the devices it IS shown on (omitted when all three).
- */
-export function visibilityOf(sw) {
-  if (!sw || typeof sw !== 'object') return null;
-  const devices = DEVICES.filter((d) => sw[d] !== false);
-  const conds = [];
-  if (sw.personal === 'yes') conds.push({ key: 'personalLink', op: 'equals', value: 'true' });
-  if (sw.personal === 'no') conds.push({ key: 'personalLink', op: 'equals', value: 'false' });
-  if (TOKEN_KEYS.includes(sw.key) && TOKEN_OPS.includes(sw.op || 'equals')) {
-    const op = sw.op || 'equals';
-    const raw = String(sw.value ?? '');
-    conds.push({ key: sw.key, op, value: op === 'in' ? raw.split(',').map((x) => x.trim()).filter(Boolean) : raw });
-  }
-  const after = isoDate(sw.after); const before = isoDate(sw.before);
-  if (after) conds.push({ key: 'now', op: 'after', value: after });
-  if (before) conds.push({ key: 'now', op: 'before', value: before });
-  const restricted = devices.length < DEVICES.length;
-  if (!restricted && !conds.length) return null;
-  return { ...(restricted ? { devices } : {}), ...(conds.length === 1 ? { when: conds[0] } : conds.length ? { when: { all: conds } } : {}) };
-}
 
 /** "Hidden when …" for the editor badge. */
 export function hiddenWhen(sw) {

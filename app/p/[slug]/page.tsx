@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import PublicPage from './PublicPage'
 import { getContactTokens, getPublishedPage } from '@/src/lib/landingPages/server/pages.js'
-import { sanitizeConfig, fillTokens } from '@/src/lib/landingPages/templates.js'
+import { sanitizeConfig, fillTokens, tokensFromQuery } from '@/src/lib/landingPages/templates.js'
+import { filterHiddenSections } from '@/src/lib/landingPages/puck/visibilityRules.js'
 import { CONTACT_ID_RE } from '@/src/lib/landingPages/ids.js'
 
 export const dynamic = 'force-dynamic'
@@ -55,6 +56,13 @@ export default async function Page({ params, searchParams }: Props) {
   const raw = typeof sp.c === 'string' ? sp.c : ''
   const contactId = CONTACT_ID_RE.test(raw) ? raw : null
   const tokens = contactId ? await getContactTokens(db, page.id, contactId) : {}
+  // Privacy: sections hidden for this viewer (personal link, company, city, field or date rules) are removed here, before
+  // the data is serialized to the browser, so their text cannot be read from the HTML. Device rules stay CSS-only (nothing
+  // private). The route is force-dynamic, so date windows are decided per request and never frozen into a cached page.
+  // URL tokens (?firstname=) count like on the client; a contact's saved values win.
+  const query = new URLSearchParams()
+  for (const [k, v] of Object.entries(sp)) if (typeof v === 'string') query.set(k, v)
+  const data = filterHiddenSections(cfg.puck, { tokens: { ...tokensFromQuery(query.toString()), ...tokens }, personalLink: !!contactId, now: Date.now() })
   const pub = { id: page.id, title: page.title, video_url: page.video_url, poster_url: page.poster_url ?? null, duration: page.duration ?? null }
-  return <PublicPage page={pub} data={cfg.puck} contactId={contactId} tokens={tokens} />
+  return <PublicPage page={pub} data={data} contactId={contactId} tokens={tokens} />
 }

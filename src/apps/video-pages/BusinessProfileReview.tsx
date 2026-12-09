@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
-import { Check, X, ShieldCheck } from 'lucide-react'
-import { approveProfile, editBusinessField, publishable, RIGHTS } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Check, X, ShieldCheck, ImageOff } from 'lucide-react'
+import { approveProfile, editBusinessField, publishable, setTestimonialPermission, RIGHTS } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { suggestTone, TONE_GUIDE } from '@/src/lib/landingPages/enhance/brand.js'
 import { ui } from './ui'
 
 const FIELDS: { key: string; label: string }[] = [
@@ -33,6 +34,55 @@ function Source({ f }: { f: any }) {
   return <span className="text-[10px] text-white/40">{label}{pct}</span>
 }
 
+/** The page's tone of voice: the owner picks it; a guess from the website is offered as a suggestion, never applied by itself. */
+export function ToneField({ profile, value, onChange }: { profile: any; value: string; onChange: (tone: string) => void }) {
+  const guess = suggestTone(profile) as { tone: string; evidence: number; note: string }
+  return (
+    <div className="grid gap-1 text-xs">
+      <label className="grid gap-1"><span className={ui.label}>Tone of voice</span>
+        <select aria-label="Tone of voice" className={ui.input} value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">Not set</option>
+          {Object.keys(TONE_GUIDE).map((t) => <option key={t} value={t}>{t}</option>)}
+        </select>
+      </label>
+      {value ? <p className="text-[11px] text-white/50">{(TONE_GUIDE as any)[value]}</p> : null}
+      {guess.tone ? (
+        <p data-tone-suggestion className="text-[11px] text-white/50 flex flex-wrap items-center gap-2">
+          <span>Our guess from your website: {guess.tone} (worked out from {guess.evidence} matching words, so it may be wrong).</span>
+          {guess.tone !== value ? <button type="button" className="underline text-white" onClick={() => onChange(guess.tone)}>Use {guess.tone}</button> : <span className="text-primary">You are using it.</span>}
+        </p>
+      ) : <p className="text-[11px] text-white/40">{guess.note}</p>}
+    </div>
+  )
+}
+
+/**
+ * Customer quotes found on the website. A quote can be used only after the owner says they have the customer's
+ * permission; taking permission away un-approves it. Nothing here is ever ticked for them.
+ */
+export function Testimonials({ profile, onChange, as: Wrap = 'div' }: { profile: any; onChange: (next: any) => void; as?: 'div' | 'fieldset' }) {
+  const quotes: any[] = profile?.testimonials || []
+  if (!quotes.length) return null
+  const toggle = (id: string, on: boolean) => onChange(on ? approveProfile(profile, [id]) : withItem(profile, 'testimonials', id, { approved: false }))
+  const inner = (
+    <>
+      {Wrap === 'fieldset' ? <legend className={`${ui.label} px-1`}>Customer quotes</legend> : <div className={ui.label} id="bp-quotes">Customer quotes from your website</div>}
+      <p className="text-[11px] text-white/40 mb-2">A quote is shown only when you confirm you have the customer&apos;s permission and choose to use it.</p>
+      <ul className="grid gap-3">
+        {quotes.map((t) => (
+          <li key={t.id} data-testimonial={t.id} data-usable={t.approved && t.permission === 'granted' ? 'true' : 'false'} className="grid gap-1 min-w-0">
+            <blockquote className="text-xs text-white/80 break-words">&ldquo;{t.quote}&rdquo;{t.by ? <span className="text-white/50"> {t.by}</span> : null}</blockquote>
+            <Source f={t.provenance} />
+            <label className="flex items-start gap-2 text-xs text-white/70"><input type="checkbox" className="mt-0.5" aria-label="I have permission to show this quote" checked={t.permission === 'granted'} onChange={(e) => onChange(setTestimonialPermission(profile, t.id, e.target.checked))} /><span>I have this customer&apos;s permission to show this quote</span></label>
+            <label className="flex items-start gap-2 text-xs text-white/70"><input type="checkbox" className="mt-0.5" aria-label="Use this quote" disabled={t.permission !== 'granted'} checked={!!t.approved && t.permission === 'granted'} onChange={(e) => toggle(t.id, e.target.checked)} /><span>{t.permission === 'granted' ? 'Use this quote' : 'Use this quote (needs permission first)'}</span></label>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+  return Wrap === 'fieldset' ? <fieldset className={`${ui.panel} min-w-0`}>{inner}</fieldset> : <div role="group" aria-labelledby="bp-quotes" className={`${ui.panel} min-w-0`}>{inner}</div>
+}
+
 function Draft({ id, label, value, onCommit, area }: { id: string; label: string; value: string; onCommit: (v: string) => void; area?: boolean }) {
   const [draft, setDraft] = useState<string | null>(null)
   const shown = draft ?? value
@@ -47,6 +97,13 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
   approveLabel?: string
   busy?: boolean
 }) {
+  // A picture that cannot be loaded is marked unusable and un-approved, all at once (several can fail in the same moment).
+  const [failed, setFailed] = useState<string[]>([])
+  useEffect(() => {
+    const todo = failed.filter((id) => (profile?.assets || []).some((a: any) => a.id === id && !a.broken))
+    if (!todo.length) return
+    onChange({ ...profile, assets: profile.assets.map((a: any) => (todo.includes(a.id) ? { ...a, broken: true, approved: false } : a)) })
+  }, [failed, profile]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!profile) return null
   const usable = new Set(publishable(profile).assets.map((a: any) => a.id))
   const approvedText = new Set<string>(profile.approvedFields || [])
@@ -55,20 +112,21 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
   const setRights = (id: string, rights: string) => onChange(withItem(profile, 'assets', id, { rights, rejected: rights === 'rejected', ...(rights === 'rejected' ? { approved: false } : {}) }))
   const reject = (a: any) => onChange(withItem(profile, 'assets', a.id, a.rejected ? { rejected: false, rights: 'unreviewed' } : { rejected: true, approved: false, rights: 'rejected' }))
   const approveAll = () => {
-    const ids = [...FIELDS.filter((f) => profile.business?.[f.key]).map((f) => `business.${f.key}`), ...['products', 'services'].flatMap((c) => (profile[c] || []).map((i: any) => i.id))]
+    const ids = [...FIELDS.filter((f) => profile.business?.[f.key]).map((f) => `business.${f.key}`), ...['products', 'services', 'offers', 'locations'].flatMap((c) => (profile[c] || []).map((i: any) => i.id))]
     onChange(approveProfile(profile, ids))
   }
   const renameItem = (coll: string, id: string, name: string) => onChange({ ...withItem(profile, coll, id, { name: name.trim().slice(0, 120) }), manual: { ...(profile.manual || {}), [`${coll}.${id}`]: true } })
 
-  const list = (coll: 'services' | 'products', title: string) => (profile[coll] || []).length ? (
-    <fieldset className={ui.panel}>
+  const list = (coll: 'services' | 'products' | 'offers' | 'locations', title: string, extra?: (it: any) => ReactNode) => (profile[coll] || []).length ? (
+    <fieldset className={`${ui.panel} min-w-0`}>
       <legend className={`${ui.label} px-1`}>{title}</legend>
       <ul className="grid gap-2">
         {profile[coll].map((it: any) => (
-          <li key={it.id} className="flex items-start gap-3">
+          <li key={it.id} className="flex items-start gap-3 min-w-0">
             <input type="checkbox" aria-label={`Use ${it.name}`} checked={!!it.approved} onChange={(e) => toggleItem(coll, it.id, e.target.checked)} className="mt-2" />
             <div className="flex-1 min-w-0 grid gap-1">
-              <Draft id={`bp-${it.id}`} label={`${title.slice(0, -1)} name`} value={it.name} onCommit={(v) => renameItem(coll, it.id, v)} />
+              <Draft id={`bp-${it.id}`} label={`${title === 'Offers' ? 'Offer' : title === 'Branches' ? 'Branch' : title.slice(0, -1)} name`} value={it.name} onCommit={(v) => renameItem(coll, it.id, v)} />
+              {extra ? extra(it) : null}
               <Source f={it.provenance} />
             </div>
           </li>
@@ -76,7 +134,13 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
       </ul>
     </fieldset>
   ) : null
-
+  const offerFacts = (o: any) => (
+    <p className="text-[11px] text-white/50 break-words">{[o.terms, o.endsAt ? `Ends ${o.endsAt}${Date.parse(o.endsAt) < Date.now() ? ' (already over)' : ''}` : 'No end date was found on the website'].filter(Boolean).join(' · ')}</p>
+  )
+  const branchFacts = (l: any) => {
+    const t = [l.address, l.phone, l.hours].filter(Boolean).join(' · ')
+    return t ? <p className="text-[11px] text-white/50 break-words">{t}</p> : null
+  }
   return (
     <section data-business-profile-review aria-label="Business profile review" className="grid gap-4">
       <div role="note" className={`${ui.panel} flex gap-2 text-xs text-white/70`}>
@@ -85,7 +149,7 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
       </div>
       {profile.warnings?.length ? <ul className="text-xs text-amber-300 grid gap-1">{profile.warnings.map((w: string) => <li key={w}>{w}</li>)}</ul> : null}
 
-      <fieldset className={`${ui.panel} grid gap-3`}>
+      <fieldset className={`${ui.panel} grid gap-3 min-w-0`}>
         <legend className={`${ui.label} px-1`}>About the business</legend>
         {FIELDS.map((f) => {
           const fact = profile.business?.[f.key]
@@ -103,26 +167,31 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
       </fieldset>
       {list('services', 'Services')}
       {list('products', 'Products')}
+      {list('offers', 'Offers', offerFacts)}
+      {list('locations', 'Branches', branchFacts)}
+      <Testimonials profile={profile} onChange={onChange} as="fieldset" />
 
-      <fieldset className={ui.panel}>
+      <fieldset className={`${ui.panel} min-w-0`}>
         <legend className={`${ui.label} px-1`}>Pictures ({(profile.assets || []).length})</legend>
         {!(profile.assets || []).length ? <p className="text-xs text-white/40">No pictures were found.</p> : null}
         <p className="text-[11px] text-white/40 mb-3">A picture can be used only when you approve it and say you own it or have a licence.</p>
-        <ul className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+        <ul className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
           {(profile.assets || []).map((a: any) => (
-            <li key={a.id} data-asset={a.id} data-usable={usable.has(a.id) ? 'true' : 'false'} className={`rounded-lg border p-2 grid gap-2 ${a.rejected ? 'border-red-500/30 opacity-60' : 'border-white/10'}`}>
-              {a.type === 'image' ? <img src={a.previewUrl || a.url} alt={a.alt || ''} loading="lazy" className="h-24 w-full rounded bg-black object-cover" /> : <div className="h-24 w-full rounded bg-black text-[10px] text-white/40 flex items-center justify-center">Video</div>}
+            <li key={a.id} data-asset={a.id} data-usable={usable.has(a.id) ? 'true' : 'false'} data-broken={a.broken ? 'true' : undefined} className={`min-w-0 rounded-lg border p-2 grid gap-2 ${a.rejected || a.broken ? 'border-red-500/30 opacity-60' : 'border-white/10'}`}>
+              {a.type === 'image' && a.broken ? <div className="h-24 w-full rounded bg-black text-[10px] text-red-300 flex items-center justify-center gap-1"><ImageOff size={12} /> Picture unavailable</div> : null}
+              {a.type === 'image' ? <img src={a.previewUrl || a.url} alt={a.alt || ''} loading="lazy" onError={() => setFailed((f) => (f.includes(a.id) ? f : [...f, a.id]))} className={a.broken ? 'hidden' : 'h-24 w-full rounded bg-black object-cover'} />
+                : <div className="h-24 w-full rounded bg-black text-[10px] text-white/40 flex items-center justify-center">Video</div>}
               <div className="text-[10px] text-white/50 truncate">{a.category.replace(/_/g, ' ')}{host(a.provenance?.sourceUrl) ? ` · ${host(a.provenance.sourceUrl)}` : ''}{typeof a.provenance?.confidence === 'number' ? ` · ${Math.round(a.provenance.confidence * 100)}%` : ''}</div>
               <label className="grid gap-1"><span className="sr-only">Rights for this picture</span>
-                <select className={ui.input} value={a.rights} onChange={(e) => setRights(a.id, e.target.value)}>
+                <select className={`${ui.input} min-w-0`} value={a.rights} onChange={(e) => setRights(a.id, e.target.value)}>
                   {RIGHTS.map((r: string) => <option key={r} value={r}>{RIGHTS_LABEL[r] || r}</option>)}
                 </select>
               </label>
-              <div className="flex gap-1">
-                <button type="button" aria-pressed={!!a.approved} disabled={!!a.rejected} className={ui.ghost} onClick={() => toggleItem('assets', a.id, !a.approved)}><Check size={12} /> {a.approved ? 'Approved' : 'Approve'}</button>
+              <div className="flex flex-wrap gap-1">
+                <button type="button" aria-pressed={!!a.approved} disabled={!!a.rejected || !!a.broken} className={ui.ghost} onClick={() => toggleItem('assets', a.id, !a.approved)}><Check size={12} /> {a.approved ? 'Approved' : 'Approve'}</button>
                 <button type="button" aria-pressed={!!a.rejected} className={ui.ghost} onClick={() => reject(a)}><X size={12} /> {a.rejected ? 'Undo' : 'Reject'}</button>
               </div>
-              <div className={`text-[10px] ${usable.has(a.id) ? 'text-emerald-300' : 'text-white/40'}`}>{usable.has(a.id) ? 'Ready to use' : a.approved ? 'Confirm your rights to use it' : 'Not approved'}</div>
+              <div className={`text-[10px] ${usable.has(a.id) ? 'text-emerald-300' : 'text-white/40'}`}>{usable.has(a.id) ? 'Ready to use' : a.broken ? 'Could not load this picture. It will not be used.' : a.approved ? 'Confirm your rights to use it' : 'Not approved'}</div>
             </li>
           ))}
         </ul>

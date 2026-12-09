@@ -313,7 +313,7 @@ const COLLECTIONS = ['products', 'services', 'offers', 'testimonials', 'faqs', '
 export function approveProfile(profile, ids) {
   const want = new Set(toList(ids instanceof Set ? [...ids] : ids));
   const next = JSON.parse(JSON.stringify(profile));
-  COLLECTIONS.forEach((c) => { next[c] = toList(next[c]).map((it) => (want.has(it.id) ? { ...it, approved: true } : it)); });
+  COLLECTIONS.forEach((c) => { next[c] = toList(next[c]).map((it) => (want.has(it.id) && !it.broken && !it.rejected ? { ...it, approved: true } : it)); });
   next.approvedFields = [...new Set([...toList(profile.approvedFields), ...[...want].filter((i) => /^business\./.test(i))])];
   return next;
 }
@@ -326,6 +326,14 @@ export function editBusinessField(profile, field, value) {
   next.manual = { ...rec(next.manual), [`business.${field}`]: true };
   next.approvedFields = [...new Set([...toList(next.approvedFields), `business.${field}`])];
   return next;
+}
+
+/**
+ * The owner's answer to "may we show this customer quote?". Only an explicit `granted` lets a testimonial reach a
+ * page; taking permission away also un-approves it. Anything else is stored as `unconfirmed`.
+ */
+export function setTestimonialPermission(profile, id, granted) {
+  return { ...profile, testimonials: toList(profile.testimonials).map((t) => (t.id !== id ? t : { ...t, permission: granted === true ? 'granted' : 'unconfirmed', ...(granted === true ? {} : { approved: false }) })) };
 }
 
 /** Items the owner has approved and rights-cleared, ready to publish. Testimonials need permission; third-party assets need a rights decision. */
@@ -392,14 +400,69 @@ export function mergeRefresh(prev, next) {
   });
   COLLECTIONS.forEach((c) => {
     const old = new Map(toList(prev[c]).map((i) => [i.id, i]));
-    merged[c] = toList(merged[c]).map((i) => {
-      const o = old.get(i.id);
-      return o ? { ...i, approved: o.approved, ...(o.rights ? { rights: o.rights } : {}), ...(o.permission ? { permission: o.permission } : {}) } : i;
-    });
+    merged[c] = toList(merged[c]).map((i) => (old.has(i.id) ? carryDecisions(i, old.get(i.id), manual, c) : i));
   });
   merged.approvedFields = toList(prev.approvedFields);
   merged.revision = (Number(prev.revision) || 0) + 1;
   return merged;
+}
+
+/** The owner's decisions on one item (approval, rights, permission, rejection, a typed name) laid over a freshly read copy of it. */
+function carryDecisions(fresh, old, manual, coll) {
+  const out = { ...fresh, approved: !!old.approved };
+  if (old.rights) out.rights = old.rights;
+  if (old.permission) out.permission = old.permission;
+  if (old.rejected) out.rejected = true;
+  if (old.broken) out.broken = true;
+  if (manual[`${coll}.${old.id}`] && old.name) out.name = old.name;
+  if (out.broken || out.rejected) out.approved = false;
+  return out;
+}
+
+/**
+ * Lay the owner's decisions made on an earlier (partial) read of the same website over the full result: ticks, rights,
+ * permissions, rejections and typed values are kept for everything that still exists; items that are gone are dropped;
+ * new items arrive unapproved. A ticked business fact stays ticked only while its value is the same (or the owner typed it).
+ */
+export function mergeOwnerDecisions(prev, next) {
+  if (!prev) return next;
+  if (!next) return prev;
+  const merged = JSON.parse(JSON.stringify(next));
+  const manual = { ...rec(next.manual), ...rec(prev.manual) };
+  merged.manual = manual;
+  Object.keys(rec(prev.business)).forEach((k) => { if (manual[`business.${k}`] && prev.business[k]) merged.business[k] = prev.business[k]; });
+  merged.approvedFields = toList(prev.approvedFields).filter((path) => {
+    const k = String(path).replace(/^business\./, '');
+    const now = merged.business?.[k];
+    return !!now && (!!manual[path] || JSON.stringify(brief(now)) === JSON.stringify(brief(prev.business?.[k])));
+  });
+  COLLECTIONS.forEach((c) => {
+    const old = new Map(toList(prev[c]).map((i) => [i.id, i]));
+    merged[c] = toList(merged[c]).map((i) => (old.has(i.id) ? carryDecisions(i, old.get(i.id), manual, c) : i));
+  });
+  return merged;
+}
+
+const ITEM_WORD = { products: 'product', services: 'service', offers: 'offer', testimonials: 'testimonial', faqs: 'question', locations: 'branch', assets: 'picture' };
+const FIELD_WORD = { name: 'business name', tagline: 'tagline', description: 'description', industry: 'industry', phone: 'phone', email: 'email', address: 'address', hours: 'opening hours' };
+const readable = (v) => { const s = String(v ?? ''); try { const u = new URL(s); return u.protocol === 'https:' ? decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || u.hostname) : s; } catch { return s; } };
+
+/**
+ * A change from diffProfiles in plain words: `{verb, what, detail}`. Never exposes an internal id.
+ * "Changed: phone (a to b)", "New: service \"Wine pairing\"", "Gone: picture \"dish.jpg\"", "Kept your edit: tagline".
+ */
+export function describeChange(change) {
+  const [group, ...rest] = String(change?.path || '').split('.');
+  const verb = change.kind === 'added' ? 'New' : change.kind === 'removed' ? 'Gone' : change.kind === 'kept' ? 'Kept your edit' : 'Changed';
+  if (group === 'business') {
+    const key = rest.join('.');
+    const what = FIELD_WORD[key] || key;
+    const detail = change.kind === 'changed' ? `${clip(change.before, 80)} to ${clip(change.after, 80)}` : change.kind === 'added' ? clip(change.after, 80) : '';
+    return { verb, what, detail };
+  }
+  const word = ITEM_WORD[group] || 'item';
+  const name = clip(readable(change.after ?? change.before), 80);
+  return { verb, what: `${word}${name ? ` "${name}"` : ''}`, detail: '' };
 }
 
 /**

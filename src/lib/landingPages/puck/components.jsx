@@ -97,10 +97,12 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     fn?.(kind);
   };
   const pageVideo = isPlayableVideo(page?.video_url) ? page.video_url : '';
-  const src = clips.clip?.url || (isPlayableVideo(slotVideo) ? httpsMedia(slotVideo) : '') || pageVideo;
-  const pageImage = !pageVideo && httpsMedia(page?.video_url) && IMAGE_PATH.test(pathOf(page.video_url)) ? httpsMedia(page.video_url) : '';
-  // A picture can carry a token ({{custom3}}), so every contact's personal link shows their own picture.
+  // A picture or video link can carry a token ({{custom3}}, {{custom2}}), so every contact's personal link shows their own.
+  // The result must still be a playable https video; an empty token or anything else falls back to the page video.
   const fill = useTokens();
+  const slotVideoUrl = fill(slotVideo).trim();
+  const src = clips.clip?.url || (isPlayableVideo(slotVideoUrl) ? httpsMedia(slotVideoUrl) : '') || pageVideo;
+  const pageImage = !pageVideo && httpsMedia(page?.video_url) && IMAGE_PATH.test(pathOf(page.video_url)) ? httpsMedia(page.video_url) : '';
   const userImage = safeImageUrl(fill(slotImage)) || pageImage;
   const designPoster = safeImageUrl(poster) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(poster) ? poster : '');
   const posterUrl = (clips.clip?.poster && safeImageUrl(clips.clip.poster)) || userImage || safeImageUrl(page?.poster_url) || designPoster;
@@ -469,7 +471,8 @@ export function EmailSignup({ placeholder = 'Enter your email', label = 'Subscri
 
 export function NavBar({ brand, logo, links, loginLabel, loginUrl, ctaLabel }) {
   const t = useTokens();
-  const logoUrl = safeImageUrl(logo) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(String(logo || '')) ? logo : '');
+  const filledLogo = t(logo);   // {{companylogo}} is filled from the contact; an empty or unsafe result shows no image
+  const logoUrl = safeImageUrl(filledLogo) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(filledLogo) ? filledLogo : '');
   return (
     <nav className="pk-nav" aria-label="Site">
       <a className="pk-brand" href="#top">{logoUrl ? <img src={logoUrl} alt="" width="34" height="34" /> : null}<span>{t(brand)}</span></a>
@@ -767,8 +770,9 @@ export function ImageScope({ children }) {
   return <ImageRegistry.Provider value={reg.current}>{children}</ImageRegistry.Provider>;
 }
 
-export function PageImage({ src, alt, rounded = 'yes', fit, focusX, focusY, ratio, imgWidth, imgHeight, optimise }) {
+export function PageImage({ src: rawSrc, alt, rounded = 'yes', fit, focusX, focusY, ratio, imgWidth, imgHeight, optimise }) {
   const index = useImageIndex();
+  const src = useTokens()(rawSrc);
   const url = safeImageUrl(src) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(String(src || '')) ? src : '');
   if (!url) return null;
   const look = imageLook({ fit, focusX, focusY, ratio, imgWidth, imgHeight });
@@ -778,8 +782,9 @@ export function PageImage({ src, alt, rounded = 'yes', fit, focusX, focusY, rati
 }
 
 /** Text with a tick list and a button next to a picture (e.g. "See it in action" with a laptop mock-up), or a banner with a photo behind it. */
-export function Showcase({ variant = 'split', title, text, bullets, buttonLabel, buttonUrl, image, imageAlt, background, side = 'right', points, fit, focusX, focusY, ratio }) {
+export function Showcase({ variant = 'split', title, text, bullets, buttonLabel, buttonUrl, image: rawImage, imageAlt, background, side = 'right', points, fit, focusX, focusY, ratio }) {
   const t = useTokens();
+  const image = t(rawImage);
   const index = useImageIndex();
   const look = imageLook({ fit, focusX, focusY, ratio });
   const attrs = index >= 0 ? imageAttrs({ index, ...look.size }) : { loading: 'lazy', ...look.size };

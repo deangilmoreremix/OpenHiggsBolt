@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronRight, RefreshCw, Undo2 } from 'lucide-react'
-import { diffProfiles, mergeRefresh } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { diffProfiles, mergeRefresh, mergeOwnerDecisions, describeChange } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { buildProposals, applyProposals, groupProposals, defaultSelection, manualPathsSince } from '@/src/lib/landingPages/enhance/profilePatch.js'
-import { brandKitFrom, applyBrandKitToRoot, TONE_GUIDE } from '@/src/lib/landingPages/enhance/brand.js'
-import BusinessProfileReview, { approvedView } from './BusinessProfileReview'
+import { brandKitFrom, applyBrandKitToRoot } from '@/src/lib/landingPages/enhance/brand.js'
+import BusinessProfileReview, { approvedView, ToneField, Testimonials } from './BusinessProfileReview'
 import { normalizeWebsite } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { useBusinessDiscovery } from './useBusinessDiscovery'
 import { ui } from './ui'
@@ -16,20 +16,23 @@ export type BusinessProfilePanelProps = {
   profile: any | null
   onProfile: (p: any) => void
   rootBrand?: { accent?: string; headingFont?: string; bodyFont?: string }
+  /** The brand kit saved on the page (config.brandKit) and the way to change it; the page saves it with everything else. */
+  brandKit?: any | null
+  onBrandKit?: (kit: any) => void
   defaultOpen?: boolean
 }
 
 const GROUP_LABEL: Record<string, string> = { brand: 'Brand', copy: 'Words', sections: 'Sections', gallery: 'Pictures', contact: 'Contact' }
 const show = (v: any) => (v == null ? 'nothing' : typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 80)
 
-export default function BusinessProfilePanel({ getData, applyData, profile, onProfile, rootBrand, defaultOpen = false }: BusinessProfilePanelProps) {
+export default function BusinessProfilePanel({ getData, applyData, profile, onProfile, rootBrand, brandKit, onBrandKit, defaultOpen = false }: BusinessProfilePanelProps) {
   const [open, setOpen] = useState(defaultOpen)
   const [proposals, setProposals] = useState<any[]>([])
   const [unplaced, setUnplaced] = useState<{ what: string; why: string }[]>([])
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [last, setLast] = useState<{ previous: any; label: string } | null>(null)
   const [message, setMessage] = useState('')
-  const [tone, setTone] = useState<string>(() => (typeof profile?.brand?.tone === 'string' ? profile.brand.tone : profile?.brand?.tone?.tone || ''))
+  const [tone, setTone] = useState<string>(() => (typeof brandKit?.tone === 'string' ? brandKit.tone : typeof profile?.brand?.tone === 'string' ? profile.brand.tone : profile?.brand?.tone?.tone || ''))
   const baseline = useRef<any>(null)
   const asked = useRef(false)
   const [incoming, setIncoming] = useState<any>(null)
@@ -52,7 +55,8 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
   const [site, setSite] = useState('')
   const [draft, setDraft] = useState<any>(null)
   const [siteError, setSiteError] = useState('')
-  useEffect(() => { if (!profile && discovery.profile) setDraft(discovery.profile) }, [profile, discovery.profile])
+  // A later answer for the same read (the finished job after its partial result) keeps what the owner already ticked.
+  useEffect(() => { if (!profile && discovery.profile) setDraft((d: any) => (d ? mergeOwnerDecisions(d, discovery.profile) : discovery.profile)) }, [profile, discovery.profile])
   if (!profile) {
     // A page with no saved business details yet: read the owner's website, review it, then save it on the page.
     const reading = discovery.status === 'discovering'
@@ -74,7 +78,8 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
             </div>
             {siteError ? <div role="alert" className={ui.error}>{siteError}</div> : null}
             {discovery.status === 'error' ? <div role="alert" className={ui.error}>{discovery.error}</div> : null}
-            {draft ? <BusinessProfileReview profile={draft} onChange={setDraft} busy={reading} approveLabel="Save these details to this page" onApprove={(p: any) => { onProfile(p); setDraft(null) }} /> : null}
+            {reading || discovery.partial ? <div role="status" className="text-xs text-white/70">Reading your website{draft ? ` (${draft.assets.length} pictures so far)` : ''}…</div> : null}
+            {draft ? <BusinessProfileReview profile={draft} onChange={setDraft} busy={reading || discovery.partial} approveLabel="Save these details to this page" onApprove={(p: any) => { onProfile(p); setDraft(null) }} /> : null}
           </div>
         ) : null}
       </section>
@@ -84,7 +89,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
   const kept = changes.filter((c: any) => c.kind === 'kept')
   const toApply = changes.filter((c: any) => c.kind !== 'kept')
 
-  const refresh = () => { setIncoming(null); setMessage(''); asked.current = true; void discovery.refresh() }
+  const refresh = () => { setIncoming(null); setMessage(''); asked.current = true; void discovery.refresh({ website: profile.website, scope: profile.scope }) }
   const acceptRefresh = () => { onProfile(mergeRefresh(profile, incoming)); setIncoming(null); setMessage('Updated. New items wait for your approval.') }
 
   const apply = () => {
@@ -102,11 +107,14 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
     applyData(last.previous); setLast(null); setMessage('Undone.')
     preview()
   }
+  // The brand kit kept with the page holds only what the owner approved (name, tagline, logo) plus the chosen tone.
+  const saveKit = (t: string) => onBrandKit?.(brandKitFrom(approvedView(profile), { tone: t || undefined }))
+  const chooseTone = (t: string) => { setTone(t); saveKit(t) }
   const applyBrand = () => {
     const data = getData()
     const kit = brandKitFrom(profile, { tone: tone || undefined })
     const next = { ...data, root: { ...(data?.root || {}), props: applyBrandKitToRoot(data?.root?.props, kit) } }
-    applyData(next); setLast({ previous: data, label: 'brand kit' }); setMessage('Brand colours and fonts applied.')
+    applyData(next); setLast({ previous: data, label: 'brand kit' }); setMessage('Brand colours and fonts applied.'); saveKit(tone)
     baseline.current = next
   }
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
@@ -125,7 +133,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
         <div className="grid gap-4 mt-4">
           <p className="text-[11px] text-white/50">Saved profile for {profile.website || 'this business'} (version {profile.revision}). Nothing changes on your page until you choose it below. Buttons and links that send people to your offer are never changed automatically.</p>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className={ui.ghost} disabled={discovery.status === 'discovering' || !profile.website} onClick={refresh}><RefreshCw size={12} /> {discovery.status === 'discovering' ? 'Reading website…' : 'Refresh from website'}</button>
+            <button type="button" className={ui.ghost} disabled={discovery.status === 'discovering' || discovery.partial || !profile.website} onClick={refresh}><RefreshCw size={12} /> {discovery.status === 'discovering' || discovery.partial ? 'Reading website…' : 'Refresh from website'}</button>
             {last ? <button type="button" className={ui.ghost} onClick={undo}><Undo2 size={12} /> Undo last apply</button> : null}
           </div>
           {discovery.status === 'error' ? <div role="alert" className={ui.error}>{discovery.error}</div> : null}
@@ -136,8 +144,8 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
               <div className={ui.label}>What changed on your website</div>
               {!changes.length ? <p className="text-xs text-white/50">Nothing is different.</p> : null}
               <ul className="grid gap-1 text-xs text-white/70">
-                {toApply.map((c: any) => <li key={c.path}>{c.kind === 'added' ? 'New' : c.kind === 'removed' ? 'Gone' : 'Changed'}: {c.path.replace(/^[a-z]+\./, '')} ({show(c.before)} to {show(c.after)})</li>)}
-                {kept.map((c: any) => <li key={c.path} className="text-white/40">Kept your edit: {c.path.replace(/^business\./, '')}</li>)}
+                {toApply.map((c: any) => { const d = describeChange(c); return <li key={c.path}>{d.verb}: {d.what}{d.detail ? ` (${d.detail})` : ''}</li> })}
+                {kept.map((c: any) => { const d = describeChange(c); return <li key={c.path} className="text-white/40">{d.verb}: {d.what}</li> })}
               </ul>
               <div className="flex gap-2">
                 {toApply.length ? <button type="button" className={ui.primary} onClick={acceptRefresh}>Update my profile</button> : null}
@@ -145,6 +153,8 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
               </div>
             </div>
           ) : null}
+
+          <Testimonials profile={profile} onChange={onProfile} />
 
           <div className="grid gap-3">
             <div className={ui.label}>Changes to this page</div>
@@ -175,13 +185,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
               {(profile.brand?.colors || []).map((c: string) => <span key={c} className="inline-flex items-center gap-1"><span aria-hidden className="h-3 w-3 rounded-full border border-white/20" style={{ background: c }} />{c}</span>)}
               {accent ? <span>Page accent now: {accent}</span> : null}
             </div>
-            <label className="grid gap-1 text-xs"><span className={ui.label}>Tone of voice</span>
-              <select className={ui.input} value={tone} onChange={(e) => setTone(e.target.value)}>
-                <option value="">Not set</option>
-                {Object.keys(TONE_GUIDE).map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
-            </label>
-            {tone ? <p className="text-[11px] text-white/50">{(TONE_GUIDE as any)[tone]}</p> : null}
+            <ToneField profile={profile} value={tone} onChange={chooseTone} />
             <div><button type="button" className={ui.ghost} onClick={applyBrand}>Apply brand colours and fonts</button></div>
           </div>
         </div>

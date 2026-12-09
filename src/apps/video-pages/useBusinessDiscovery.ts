@@ -59,7 +59,7 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: Discovery
     const cached = cache.get(key)
     if (!force && cached && isFresh(cached) && scopeSatisfies(cached.scope, scope)) {
       abort.current = null
-      setProfile(cached); setError(''); setPartial(false); setStatus('reviewing'); return
+      setProfile({ ...cached }); setError(''); setPartial(false); setStatus('reviewing'); return   // a new object each time, so a screen that watches the profile shows it again
     }
     const ctl = new AbortController(); abort.current = ctl
     const stale = () => isStaleRequest(token, current.current)
@@ -110,7 +110,13 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: Discovery
   }, [pollMs, maxPolls])
 
   const start = useCallback((website: string, scope: DiscoveryScope = 'quick') => run(website, scope, false), [run])
-  const refresh = useCallback(() => { if (last.current) return run(last.current.website, last.current.scope, true); return Promise.resolve() }, [run])
+  /** Read again, skipping the cache. Works from the last read of this session or, after a reload, from a saved profile's own address. */
+  const refresh = useCallback((saved?: { website?: string; scope?: string } | null) => {
+    const site = saved?.website || last.current?.website
+    if (!site) return Promise.resolve()
+    const scope = (['quick', 'deep', 'complete_profile'].includes(saved?.scope || '') ? saved?.scope : last.current?.scope) as DiscoveryScope | undefined
+    return run(site, scope || 'quick', true)
+  }, [run])
   useEffect(() => () => { abort.current?.abort() }, [])
 
   return { status, profile, error, partial, start, cancel, refresh }

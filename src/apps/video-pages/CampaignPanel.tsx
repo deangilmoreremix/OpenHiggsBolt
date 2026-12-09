@@ -131,8 +131,22 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
     void run()
   }
   const cancel = () => update((b) => cancelBatch(b) as Batch)
-  const resume = () => { update((b) => resumeBatch(b) as Batch); void run() }
-  const retry = () => { update((b) => retryFailed(b) as Batch); void run() }
+  // After a reload or closed tab the contacts list on screen can be older than the server (a chunk accepted while the tab
+  // was closed or loading). Refresh it first and let it render, so those contacts count as added instead of being re-sent.
+  // A request cut off by the reload is saved as "failed" even when the server accepted it. Any unfinished item whose
+  // customer is already a contact is therefore counted as added (never failed, never sent again).
+  const reconcile = () => {
+    const present = new Set(resolvedRef.current.filter((r) => r.dupe).map((r) => r.id))
+    update((cur) => (cur.items.filter((i) => i.status !== 'done' && present.has(i.id)).reduce((b, i) => markDone(b, i.id) as Batch, cur)))
+  }
+  const resume = async () => {
+    update((b) => resumeBatch(b) as Batch)
+    setRunning(true)
+    try { await onContactsChanged?.(); await new Promise((r) => setTimeout(r, 50)) } catch { /* keep going with what is shown */ }
+    reconcile()
+    void run()
+  }
+  const retry = () => { reconcile(); update((b) => retryFailed(b) as Batch); void run() }
   const dismiss = () => {
     const st = storageOrNull(); if (st) { try { st.removeItem(batchKey(ownerId, pageId)) } catch { /* ignore */ } }
     batchRef.current = null; setBatch(null)

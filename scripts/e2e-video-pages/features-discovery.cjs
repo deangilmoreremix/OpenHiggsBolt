@@ -21,7 +21,7 @@ const IMG = 'https://img.disc.test/';
 const PROFILE = {
   name: 'Disc Bistro', tagline: 'Handmade pasta, daily', description: 'A family kitchen serving handmade pasta since 1998.', industry: 'restaurant',
   phone: '+1 555 010 2030', email: 'hello@disc-bistro.test', address: '12 Market Street, Austin', hours: 'Tue-Sun 11am-10pm',
-  products: [{ name: 'Pasta box', description: 'Four portions', price: 24, currency: 'USD', image: IMG + 'pasta.jpg' }, { name: 'Sauce jar', description: 'Slow-cooked tomato' }],
+  products: [{ name: 'Pasta box', description: 'Four portions', price: 24, currency: 'USD', image: IMG + 'pasta.jpg' }, { name: 'Sauce jar', description: 'Slow-cooked tomato, made with love for family and community. A friendly welcome, together' }],
   services: [{ name: 'Catering', description: 'Events up to 200 guests', image: IMG + 'catering.jpg' }, { name: 'Private dining', description: 'Rooms for 8 to 30', image: IMG + 'dining.jpg' }],
   offers: [{ name: 'Spring tasting menu', terms: 'Two courses for 30', endsAt: '2020-03-01' }],
   faqs: [{ q: 'Do you take walk-ins?', a: 'Yes, until 9pm.' }],
@@ -453,7 +453,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
       const faqL = p.locator('label:has-text("FAQ (from your website)")'); const offL = p.locator('label:has-text("Offer banner text")'); const quoteL = p.locator('label:has-text("Testimonials")');
       check('VP-020', 'approved published questions and answers are proposed for the existing FAQ section, labelled as from the website', (await faqL.count()) === 1 && (await faqL.locator('input').isChecked()), txt.slice(0, 400));
       check(['VP-021', 'VP-008'], 'an offer that ended in the past is blocked ("This offer ended on 2020-03-01") and cannot be ticked', (await offL.count()) === 1 && /This offer ended on 2020-03-01/.test(await offL.innerText()) && (await offL.locator('input').isDisabled()), (await offL.innerText().catch(() => 'none')));
-      check(['VP-011'], 'a testimonial without confirmed permission is never offered for the page', (await quoteL.count()) === 0 && !/Best pasta/.test(txt), txt.slice(0, 300));
+      check(['VP-011'], 'a testimonial without confirmed permission is never offered for the page', (await quoteL.count()) === 0 && !/Best pasta/.test(await p.locator('[data-business-profile-panel] fieldset').allInnerTexts().then((a) => a.join(' '))), txt.slice(0, 300));   // the quote may be SHOWN for the owner to review (outside the page proposals), but is never a proposal
       check(['VP-011'], 'the owner has a way to confirm permission for a testimonial in the UI', /permission|I have permission|confirm.*quote/i.test(await p.locator('[data-business-profile-panel]').innerText()) && (await p.locator('[data-business-profile-panel] input[aria-label*="permission" i]').count()) > 0, 'A testimonial found on the site is shown nowhere (not in review, not as a blocked proposal) and no control sets its permission to granted, so a discovered testimonial can never be reviewed or used');
       await shot(p, 'discovery-editor-faq-offer-blocked-desktop', true);
       // tick everything not blocked, apply, save
