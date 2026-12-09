@@ -1,32 +1,65 @@
 # Personalization enhancements — verified implementation status
 
-Source of truth for what actually exists in code. The 100-record `FEATURE_MANIFEST.json`
-is aspirational and must not be used as proof of availability. "Worker" = `services/scrapling-worker`;
-"UI" = reachable by a customer in the personalization modal. Nothing here is production verified.
+Audited against `origin/main` @ `15fb19cd2` plus this branch. Source of truth for what exists in code.
+`FEATURE_MANIFEST.json` is aspirational and is **not** proof of availability. Nothing here is production verified.
 
-| # | Feature | Worker | UI | Notes / remaining |
+Legend — **Main**: already shipped before this work. **Branch**: added on this branch (worker = `services/scrapling-worker`).
+**UI**: reachable by a customer in the personalization modal today.
+
+## What already exists on main (do not rebuild)
+
+| Capability | Code | PR |
+|---|---|---|
+| Business contact enrichment with provenance (emails, phones, addresses, socials, contact names, site signals), robots-aware, 4 pages/site, 5 sites/request | `src/server/businessEnrichment/{enrich,extract,robots}.ts`, `app/api/personalization/enrich-business` | #176, #171 |
+| 7-day durable public enrichment cache | `businessEnrichment/durableCache.ts`, `cache.ts` | — |
+| Opening hours from the **OpenStreetMap listing** (parse, open-now, readable text) | `businessEnrichment/openingHours.ts` | #182 |
+| Brand crawl: fonts, tone, personality, about text, offerings (≤12), testimonials (≤4), images (≤40), ≤4 subpages | `src/server/brandKitCrawl.ts` — exposed **only** by `netlify/functions/brand-kit.mts`, used by **Video Outreach** `BrandKitModal`; the personalization modal does not call it | #144 |
+| Research: title, description, logo, brand colours, socials, JSON-LD, page markdown, promo-video signal → client form via no-clobber merge | `research-business` route, `businessContentFromResearch.ts`, `mergeAutoFilledContent` | #144, #176 |
+| Asset discovery jobs (queued/running/complete/error), merge, ad/tracker blocking, JS-shell escalation | `discoverAssets.ts`, `discoveryJobs.ts`, `pageSignals.ts`, `adDomains.ts` | #144, #152 |
+| Category → section auto-placement; client auto-import of best logo + 3 photos per empty Products/Brand card; people never auto-placed | `autoPlacementEngine.ts`, `pickAutoImportAssets` (provider) | — |
+| Copy suggestions in Simple step 3 (from entered name/location/offer) | `copy/copyVariants.ts`, `guided/CopySuggestionsPanel.tsx` | — |
+| Goal suggestion and design recommendations; CTA chips prefer site email/handle and show hours; end card with contact details | `templates/recommendations.ts` (`suggestGoal`, `recommendDesigns`), #182 end card | #182 |
+| Overlay placement recommendation | `preview/placement/engine.ts` | — |
+| Social icons in Business Finder cards and Simple step 1 | `guided/foundSocialLinks.ts` | #171, #212 |
+| Saved projects; saved searches; leads; outreach draft | `app/api/personalization/{project,saved-searches,leads}`, `outreachDraft.ts` | #182 |
+| Spoken-variable / translate / batch-speech panels | `guided/{SpokenPersonalizationPanel,TranslatePanel,BatchSpeechPanel}.tsx` | #297 |
+| Video Outreach app (brand kit, prospects, landing pages) ported in | `apps/video-outreach/` | #300 |
+
+## Per-item status (25)
+
+| # | Feature | Main | Branch (worker / UI) | Remaining |
 |---|---|---|---|---|
-| 01 | Product images | partial | partial | Assets classified by URL/alt keywords only; JSON-LD product images land in the catalog, not the asset list; no image↔product association |
-| 02 | Service images | partial | partial | Same keyword classification; no service association |
-| 03 | Brand identity | partial | none | Logos, `theme-color`, messaging, slogan. No typography or palette extraction |
-| 04 | Team images | partial | partial | Keyword category only; no caption/Person association |
-| 05 | Location images | partial | partial | storefront/office keyword category; not tied to a location ID |
-| 06 | Product catalog | done (JSON-LD) | names only | Names go to `productService`; no catalog picker |
-| 07 | Service catalog | done (JSON-LD) | names only | As above |
-| 08 | Offers | done (provenance kept) | none | Never auto-filled (validity unknown); needs review UI |
-| 09 | CTA discovery | done (intent classified) | none | Never auto-filled; needs review UI |
-| 10 | Testimonials | done (JSON-LD + class-gated blockquote) | none | Needs review UI |
-| 11 | Selling points | missing | none | Schema field exists, nothing populates it |
-| 12 | Brand messaging | partial | description only | meta description → `brandDescription` (no-clobber) |
-| 13 | Multi-location | done (JSON-LD addresses) | none | No branch selector |
-| 14 | Business hours | done (JSON-LD only) | none | No text-based hours, no UI |
-| 15 | Website media | partial | none | Video URLs listed; not importable |
-| 16–22 | Scene matching, headline, CTA, product/background mapping, voiceover vars, intro/outro | missing | none | Needs deterministic ranker + Step 3 / Advanced panels |
-| 23 | Landing-page mapping | missing | none | |
-| 24 | Saved business profiles | partial | none | Existing 7-day public cache only; no user-owned snapshot |
-| 25 | Bulk preparation | missing | none | |
+| 01 | Product images | category by URL/alt keywords; auto-placed to Products card | worker: same keywords; JSON-LD product image in catalog only | association image↔product name; product filter in grid |
+| 02 | Service images | keyword category only | same | service association |
+| 03 | Brand identity | fonts/tone in `brandKitCrawl` (**not wired to modal**); colours + logo via research | worker: logo variants, `theme-color` | wire existing brand crawl into modal; palette/typography review UI; dark/light logo variants |
+| 04 | Team images | `team`/`person` categories; people never auto-placed | worker: keyword category | caption/Person association; consent flow stays manual |
+| 05 | Location images | `storefront`/`office` categories | worker: same | location ID link; background suggestions |
+| 06 | Product catalog | none | worker: JSON-LD Product + price/currency/image/source; UI: names → `productService` | catalog picker, price review |
+| 07 | Service catalog | `offerings` strings (≤12) in brand crawl, not in modal | worker: JSON-LD Service; UI: names → `productService` | picker; reuse `offerings` |
+| 08 | Offers | user-entered `offer` field only | worker: offers with source/method/validity; **never auto-filled** | review UI; expiry filtering |
+| 09 | CTA discovery | site-signals booking flag; CTA chips prefer site email/handle | worker: links classified booking/purchase/contact/quote; never auto-filled | review UI; map to CTA fields |
+| 10 | Testimonials | ≤4 in brand crawl (not in modal) | worker: JSON-LD Review + class-gated blockquote | review UI |
+| 11 | Selling points | none | schema field exists, nothing populates it | extraction + UI |
+| 12 | Brand messaging | description → `brandDescription` (main); about text in brand crawl | worker: meta description, H1, slogan; UI: `brandDescription` (no-clobber) | headline/slogan suggestions UI |
+| 13 | Multi-location | none | worker: JSON-LD addresses → `locations` with IDs | branch selector; per-branch assets |
+| 14 | Business hours | **OSM listing hours only** (#182) | worker: JSON-LD `openingHoursSpecification` | merge website vs OSM hours; conflict review |
+| 15 | Website media | promo-video **signal** only | worker: video URLs listed | importable media; MIME/size checks |
+| 16 | Asset→scene matching | category→section auto-placement + `pickAutoImportAssets` (rank = recommended+scores) | none | ranker using product/service name, aspect, alpha; Step 3 review action |
+| 17 | Headline suggestions | `suggestCopy` from entered fields | none | feed discovered facts (cited) |
+| 18 | CTA suggestions | CTA chips (#182) | none | discovered booking/contact links |
+| 19 | Product replacement | none | none | catalog→slot mapping |
+| 20 | Background replacement | placement engine (overlays) | none | location-asset ranking |
+| 21 | Voiceover variables | spoken-variable panels (#297) | none | business facts as variables |
+| 22 | Intro/outro | end card with site email/handle/hours (#182) | none | logo/CTA/location mapping |
+| 23 | Landing-page mapping | Video Outreach landing pages exist (#300) | none | approved-profile handoff |
+| 24 | Saved business profile | saved projects + 7-day public cache | none | user-owned versioned snapshot; refresh without clobber |
+| 25 | Bulk preparation | Business Finder, saved searches, leads; batch speech | none | queued per-business discovery, resume/retry |
 
-Delivered so far: Deep / Complete-profile selector, cancel, polling through `/status`, result
-normalisation, no-clobber profile autofill, per-hop SSRF validation in the worker, real Scrapling parsing.
-Known limits: DNS rebinding (resolve-then-connect) is not pinned; worker job state is in-memory per container;
-JS rendering is not yet wired through Scrapling's browser fetcher.
+## Delivered on this branch (beyond #318)
+Quick/Deep/Complete selector with cancel; polling through `/status`; result normalisation; no-clobber profile autofill;
+worker: real Scrapling parsing, per-hop SSRF validation, body cap, single-crawl profile, JSON body on cancel.
+
+## Known limits
+DNS rebinding (resolve-then-connect) not pinned; worker job state is per-container memory; Scrapling browser fetcher not wired
+for JS pages; durable checkpoints untested against the real table; the live Beam deployment is not confirmed to run this code.
+Open PRs #282 and #298 also touch the modal and may conflict.
