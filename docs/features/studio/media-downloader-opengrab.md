@@ -4,7 +4,7 @@ area: studio
 status: beta
 added: 2026-11-29
 pr: deangilmoreremix/OpenHiggsBolt#pending
-route: Studio > Smart Downloader, when MEDIA_DOWNLOADER=opengrab
+route: Studio > SmartDownloader, when MEDIA_DOWNLOADER=opengrab
 code:
   - app/api/media-download/[[...path]]/route.ts
   - lib/mediaDownload/adapter.mjs
@@ -21,7 +21,7 @@ code:
 Paste a video or audio link, analyze it, then download the video, the audio as MP3, or just a chosen section as a clip. Progress is real (queued, downloading, converting, saving), downloads keep running if you close the tab, and a finished file can be added to the asset library or saved to the device. Only content the user has permission to use; sources that are private, paid, protected or blocked for cloud servers will not work.
 
 ## Where in the app
-The Smart Downloader tab. It replaces the embedded downloader only when the server has `MEDIA_DOWNLOADER=opengrab`; otherwise the tab is unchanged.
+The SmartDownloader tab. It replaces the embedded downloader only when the server has `MEDIA_DOWNLOADER=opengrab`; otherwise the tab is unchanged.
 
 ## Depends on
 - The shared worker `services/opengrab-worker` in remix-new-editor (OpenGrab behind a gateway, on Beam), called server to server only.

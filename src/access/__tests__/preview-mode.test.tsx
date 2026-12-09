@@ -45,6 +45,7 @@ const PAID_ACCESS: AccessState = {
   hasSmartVideoGo: true,
   hasSmartVideoViral: false,
   hasVideoOutreach: false,
+      hasSmartAgentSdr: false,
   isSuperUser: false,
 }
 
@@ -57,6 +58,7 @@ const UNPAID_ACCESS: AccessState = {
   hasSmartVideoGo: false,
   hasSmartVideoViral: false,
   hasVideoOutreach: false,
+      hasSmartAgentSdr: false,
   isSuperUser: false,
 }
 

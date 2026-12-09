@@ -21,7 +21,7 @@ The landing page header has an "All studios" menu, and the signed-in Studio head
 Landing page header (desktop: a panel of columns; mobile: a full-screen list with an accordion per group). Studio header: one scrolling row of links with step labels, on desktop and mobile.
 
 ## Depends on
-No API. Groups, labels and descriptions come from `components/studioMenuGroups.js`. Deep-dive anchors come from `src/data/studioDeepDives.ts` (`#deep-dive-<id>`; Smart Downloader is `media`, Video Outreach is `outreach`). Vibe Motion and Motion Studio are deliberately left out (`HIDDEN_FROM_MENU`).
+No API. Groups, labels and descriptions come from `components/studioMenuGroups.js`. Deep-dive anchors come from `src/data/studioDeepDives.ts` (`#deep-dive-<id>`; SmartDownloader is `media`, Video Outreach is `outreach`). Vibe Motion and Motion Studio are deliberately left out (`HIDDEN_FROM_MENU`).
 
 ## How to test
 `vitest run tests/studio-menu-groups.vitest.test.ts` checks every studio is in exactly one group. Manually: open `/`, open All studios, click a studio and check the page scrolls to its deep dive.

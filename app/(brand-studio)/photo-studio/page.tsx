@@ -97,7 +97,7 @@ export default function PhotoStudioPage() {
             <p className="text-sm mt-1" style={{ color: semantic.textSecondary }}>Place your product in 30 studio-grade scenes — {PHOTO_CATEGORIES.length} categories × 5 styles</p>
           </div>
           <div className="flex items-center gap-2">
-            <select value={brandId} onChange={(e) => setBrandId(e.target.value)} className="rounded-lg px-3 py-2 outline-none" style={panels.card}>
+            <select data-help="photo brand" value={brandId} onChange={(e) => setBrandId(e.target.value)} className="rounded-lg px-3 py-2 outline-none" style={panels.card}>
               <option value="">No brand</option>
               {brandRows.map((b) => <option key={b.id} value={b.id}>{b.brand_name || b.url}</option>)}
             </select>
@@ -111,7 +111,7 @@ export default function PhotoStudioPage() {
 
         <div className="flex flex-wrap gap-2 mb-4">
           {PHOTO_CATEGORIES.map((c) => (
-            <button key={c.id} data-category={c.id} title={c.description} onClick={() => { setCategoryId(c.id); setStyleId(''); setAspect(''); }} className="px-4 py-2 rounded-lg text-sm font-medium transition" style={optionStyle(categoryId === c.id)}>
+            <button data-help="photo category" key={c.id} data-category={c.id} title={c.description} onClick={() => { setCategoryId(c.id); setStyleId(''); setAspect(''); }} className="px-4 py-2 rounded-lg text-sm font-medium transition" style={optionStyle(categoryId === c.id)}>
               {c.label}
             </button>
           ))}
@@ -120,7 +120,7 @@ export default function PhotoStudioPage() {
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
           {category.styles.map((s) => (
-            <button key={s.id} data-style={s.id} title={s.prompt} onClick={() => { setStyleId(s.id); setAspect(''); }} className="px-3 py-2 rounded-lg text-sm font-medium transition text-left" style={optionStyle(styleId === s.id)}>
+            <button key={s.id} data-style={s.id} data-help-name={s.label} data-help-text={s.prompt} onClick={() => { setStyleId(s.id); setAspect(''); }} className="px-3 py-2 rounded-lg text-sm font-medium transition text-left" style={optionStyle(styleId === s.id)}>
               {s.label}
               <span className="block text-[10px] font-normal opacity-60">{s.aspect}</span>
             </button>

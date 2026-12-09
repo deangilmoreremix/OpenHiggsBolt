@@ -623,7 +623,7 @@ export default function ZackD({
             </p>
             <div className="flex flex-wrap gap-2 justify-center mt-6 px-4">
               {TEMPLATES.map((t) => (
-                <button key={t.id} type="button" className={promptControlClassName({ compact: true })} onClick={() => loadTemplate(t)}>
+                <button key={t.id} data-help-name={t.title} data-help-text={t.kind === 'finished' ? 'Script + keyframes + clips' : 'Script only'} type="button" className={promptControlClassName({ compact: true })} onClick={() => loadTemplate(t)}>
                   <span className={PROMPT_CONTROL_LABEL_CLASS}>{t.kind === 'finished' ? 'Try the demo project' : t.title}</span>
                 </button>
               ))}
@@ -653,7 +653,7 @@ export default function ZackD({
                     )}
                     <div className="p-3 flex flex-col gap-2">
                       <div className="text-sm font-bold text-white">{t.title}</div>
-                      <button type="button" className={promptControlClassName({ compact: true })} onClick={() => loadTemplate(t)}>
+                      <button type="button" data-help-name={t.kind === 'finished' ? 'Use as template' : 'Use script'} data-help-text={t.kind === 'finished' ? 'Load this template\'s script, keyframes and clips as your project. You then render the video from those assets.' : 'Load this script as your project, then generate the visuals yourself.'} className={promptControlClassName({ compact: true })} onClick={() => loadTemplate(t)}>
                         <span className={PROMPT_CONTROL_LABEL_CLASS}>{t.kind === 'finished' ? 'Use as template' : 'Use script'}</span>
                       </button>
                     </div>

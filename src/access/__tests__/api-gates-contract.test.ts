@@ -43,6 +43,8 @@ const PAID_PATHS: string[] = [
   'app/api/outreach/campaigns/route.ts',
   'app/api/outreach/campaigns/[id]/route.ts',
   'app/api/outreach/campaigns/[id]/recipients/route.ts',
+  // SmartAgentSDR (sold as its own product): the sign-in endpoint requires the smart_agent_sdr entitlement.
+  'app/api/smartagentsdr/session/route.ts',
   // vfx/*
   'app/api/vfx/cancel/route.ts',
   'app/api/vfx/generate/route.ts',
@@ -119,6 +121,7 @@ const BUSINESS_ASSET_FINDER_PATHS: string[] = [
   'app/api/personalization/discover-assets/route.ts',
   // poll the discovery job for its result
   'app/api/personalization/discover-assets/status/route.ts',
+  'app/api/personalization/discover-assets/cancel/route.ts',
   // retrieve logos and images (preview + import)
   'app/api/personalization/download-image/route.ts',
   // save the imported assets to the owner-scoped saved project / library
@@ -206,6 +209,7 @@ const ALLOWLIST_PATHS: string[] = [
   'app/api/personalization/discover-assets/route.ts',
   // the discovery-job polling endpoint is part of the same free flow
   'app/api/personalization/discover-assets/status/route.ts',
+  'app/api/personalization/discover-assets/cancel/route.ts',
   'app/api/personalization/project/route.ts',
   // the anonymous demo discovery endpoint is part of the same free flow
   'app/api/demo/discover/route.ts',

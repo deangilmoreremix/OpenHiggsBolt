@@ -26,7 +26,7 @@ describe('studio guides (public /studios pages)', () => {
 
   it('has one guide per knowledge file and per studio in studioKnowledgeBase.json', () => {
     expect(guides.length).toBe(kbFiles.length);
-    // Every studio in the assistant's knowledge base has a guide; studios that are not in it (for example Smart Downloader) may add more.
+    // Every studio in the assistant's knowledge base has a guide; studios that are not in it (for example SmartDownloader) may add more.
     expect(guides.length).toBeGreaterThanOrEqual(studioKb.studios.length);
     const ids = new Set(guides.map((g) => g.studioId));
     for (const s of studioKb.studios) expect(ids.has(s.id), s.id).toBe(true);

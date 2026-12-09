@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
@@ -75,17 +75,20 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('Academy deep links', () => {
-  it('?view=studio-reference&studio=<id> opens that studio on the Create tab with steps and the real studio link', () => {
+  // The studio guides (~690 KB of JSON) load lazily; transform them once so no test waits on that.
+  beforeAll(async () => { await import('@/data/studioKnowledgeBase.json'); }, 60_000);
+  it('?view=studio-reference&studio=<id> opens that studio on the Create tab with steps and the real studio link', async () => {
     render(<AcademyCourse tracks={tracks as never} initial={{ view: 'studio-reference', studio: 'video', tab: 'create' }} />);
-    const guide = screen.getByTestId('studio-create-guide');
+    // The studio guides load when the Studio Reference view opens.
+    const guide = await screen.findByTestId('studio-create-guide');
     expect(guide.textContent).toMatch(/Step by step/);
     const open = screen.getByRole('link', { name: /Open Video Studio/ });
     expect(open.getAttribute('href')).toBe('/studio/video');
     expect(screen.getByRole('link', { name: 'AI Video Ads & UGC' }).getAttribute('href')).toBe('/academy?track=ugc');
   });
-  it('selecting a studio writes the deep link to the address bar; closing keeps the view', () => {
+  it('selecting a studio writes the deep link to the address bar; closing keeps the view', async () => {
     render(<AcademyCourse tracks={tracks as never} initial={{ view: 'studio-reference' }} />);
-    fireEvent.click(screen.getByText('Image Studio'));
+    fireEvent.click(await screen.findByText('Image Studio'));
     expect(window.location.search).toContain('studio=image');
     expect(window.location.search).toContain('tab=create');
     fireEvent.click(screen.getByRole('button', { name: /Overview/ }));
@@ -95,14 +98,15 @@ describe('Academy deep links', () => {
     render(<AcademyCourse tracks={tracks as never} initial={{ track: '02-ai-filmmaking', lesson: '02-y' }} />);
     await waitFor(() => expect((fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.some((c) => String(c[0]).includes('track=02-ai-filmmaking') && String(c[0]).includes('slug=02-y'))).toBe(true));
   });
-  it('ignores unknown studio/track values and falls back safely', () => {
+  it('ignores unknown studio/track values and falls back safely', async () => {
     render(<AcademyCourse tracks={tracks as never} initial={{ view: 'studio-reference', studio: 'does-not-exist', track: 'nope' }} />);
+    await screen.findByPlaceholderText(/Search studios/);
     expect(screen.queryByTestId('studio-create-guide')).toBeNull();
     expect(screen.getAllByText('Studio Reference').length).toBeGreaterThan(0);
   });
-  it('Studio Reference search finds a studio by its label', () => {
+  it('Studio Reference search finds a studio by its label', async () => {
     render(<AcademyCourse tracks={tracks as never} initial={{ view: 'studio-reference' }} />);
-    fireEvent.change(screen.getByPlaceholderText(/Search studios/), { target: { value: 'lip sync' } });
+    fireEvent.change(await screen.findByPlaceholderText(/Search studios/), { target: { value: 'lip sync' } });
     expect(screen.getAllByText(/Lip Sync/).length).toBeGreaterThan(0);
   });
 });

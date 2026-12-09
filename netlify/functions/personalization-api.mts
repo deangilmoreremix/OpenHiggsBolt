@@ -13,6 +13,7 @@
  *   POST          /api/personalization/research-business
  *   GET|POST      /api/personalization/discover-assets
  *   GET           /api/personalization/discover-assets/status
+ *   POST          /api/personalization/discover-assets/cancel
  *   POST          /api/personalization/image-analyze | image-edit | image-smart-edit | download-image
  *   GET|POST|DELETE /api/personalization/project
  *   POST          /api/personalization/record
@@ -47,6 +48,7 @@ import * as leadById from './_personalization/app/api/personalization/leads/[id]
 import * as researchBusiness from './_personalization/app/api/personalization/research-business/route'
 import * as discoverAssets from './_personalization/app/api/personalization/discover-assets/route'
 import * as discoverAssetsStatus from './_personalization/app/api/personalization/discover-assets/status/route'
+import * as discoverAssetsCancel from './_personalization/app/api/personalization/discover-assets/cancel/route'
 import * as imageAnalyze from './_personalization/app/api/personalization/image-analyze/route'
 import * as imageEdit from './_personalization/app/api/personalization/image-edit/route'
 import * as imageSmartEdit from './_personalization/app/api/personalization/image-smart-edit/route'
@@ -84,6 +86,7 @@ const STATIC_ROUTES: Record<string, RouteModule> = {
   '/api/personalization/research-business': researchBusiness as RouteModule,
   '/api/personalization/discover-assets': discoverAssets as RouteModule,
   '/api/personalization/discover-assets/status': discoverAssetsStatus as RouteModule,
+  '/api/personalization/discover-assets/cancel': discoverAssetsCancel as RouteModule,
   '/api/personalization/image-analyze': imageAnalyze as RouteModule,
   '/api/personalization/image-edit': imageEdit as RouteModule,
   '/api/personalization/image-smart-edit': imageSmartEdit as RouteModule,

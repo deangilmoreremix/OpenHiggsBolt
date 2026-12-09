@@ -180,11 +180,11 @@ export const rveImageComparisonSliderTemplate: RemotionDesignTemplate = {
   ],
   media: BRAND_MEDIA,
   animation: {
-    durationInFrames: 90,
+    durationInFrames: 45,
     delayInFrames: 10,
-    easing: 'linear divider sweep 5 % → 95 % (frames 10 → 90)',
+    easing: 'linear divider sweep 5 % → 95 % (frames 10 → 45), then hold on "after" until endFrame',
   },
-  placement: fullScenePlacement(120),
+  placement: fullScenePlacement(150),
   aspectRatios: ALL_RATIOS,
   requiredMedia: [],
   capabilities: {
