@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { colors, semantic } from '@/shared/styles/designTokens';
-import { deepDiveForStudio, type StudioDeepDive } from '@/data/studioDeepDives';
+import { deepDiveForStudio, relatedDeepDivesForStudio, type StudioDeepDive } from '@/data/studioDeepDives';
 import { demoForStudio, formatDemoLength, type StudioDemo } from '@/data/studioDemos';
 
 export interface HelpSource {
@@ -73,7 +73,7 @@ export function citedSources(text: string, sources: HelpSource[] = []): HelpSour
   return uniq.filter((s) => (urls.has(s.url) ? false : (urls.add(s.url), true)));
 }
 
-type Clip = { kind: 'full' | 'demo'; id: string; name: string; tagline: string; seconds: number; videoSrc: string; posterSrc: string };
+type Clip = { kind: 'full' | 'demo' | 'related'; id: string; name: string; tagline: string; seconds: number; videoSrc: string; posterSrc: string };
 
 const clipOf = (kind: Clip['kind'], v: { id: string; name: string; tagline: string; seconds: number; videoSrc: string; posterSrc: string }): Clip => ({
   kind, id: v.id, name: v.name, tagline: v.tagline, seconds: v.seconds, videoSrc: v.videoSrc, posterSrc: v.posterSrc,
@@ -84,13 +84,15 @@ const clipOf = (kind: Clip['kind'], v: { id: string; name: string; tagline: stri
  * is on that studio: the full deep dive, plus the short demo when the studio has one (a switch picks between them).
  * The poster turns into the player when pressed, so nothing downloads until then.
  */
-export function HowToVideo({ dive, demo }: { dive?: StudioDeepDive; demo?: StudioDemo }) {
+export function HowToVideo({ dive, demo, related = [] }: { dive?: StudioDeepDive; demo?: StudioDemo; related?: readonly StudioDeepDive[] }) {
   const clips: Clip[] = [dive && clipOf('full', dive), demo && clipOf('demo', demo)].filter(Boolean) as Clip[];
   const [kind, setKind] = useState<Clip['kind']>(clips[0]?.kind ?? 'full');
+  const [relatedId, setRelatedId] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
-  const clip = clips.find((c) => c.kind === kind) ?? clips[0];
+  const picked = kind === 'related' ? related.find((r) => r.id === relatedId) : undefined;
+  const clip = (picked && clipOf('related', picked)) || clips.find((c) => c.kind === kind) || clips[0] || (related[0] && clipOf('related', related[0]));
   if (!clip) return null;
-  const noun = clip.kind === 'full' ? 'how-to' : 'demo';
+  const noun = clip.kind === 'demo' ? 'demo' : 'how-to';
   return (
     <div className="rounded-xl border p-2.5" style={{ borderColor: 'rgba(168,85,247,0.6)', background: 'rgba(168,85,247,0.08)' }} data-testid="help-howto-video">
       <p className="text-[10px] font-bold uppercase tracking-wide" style={{ color: '#c4b5fd' }}>
@@ -103,7 +105,7 @@ export function HowToVideo({ dive, demo }: { dive?: StudioDeepDive; demo?: Studi
               key={c.kind}
               type="button"
               aria-pressed={c.kind === clip.kind}
-              onClick={() => { setKind(c.kind); setPlaying(false); }}
+              onClick={() => { setKind(c.kind); setRelatedId(null); setPlaying(false); }}
               className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
               style={c.kind === clip.kind ? { background: '#a855f7', color: '#fff' } : { background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.7)' }}
             >
@@ -130,9 +132,29 @@ export function HowToVideo({ dive, demo }: { dive?: StudioDeepDive; demo?: Studi
           </button>
         )}
       </div>
+      {related.length > 0 && (
+        <div className="mt-2" data-testid="help-related-videos">
+          <p className="text-[10px] font-bold uppercase tracking-wide" style={{ color: '#c4b5fd' }}>Related videos</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {related.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                aria-pressed={clip.kind === 'related' && clip.id === r.id}
+                aria-label={`Watch the ${r.name} how-to video`}
+                onClick={() => { setKind('related'); setRelatedId(r.id); setPlaying(true); }}
+                className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                style={clip.kind === 'related' && clip.id === r.id ? { background: '#a855f7', color: '#fff' } : { background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.7)' }}
+              >
+                {r.name} {formatDemoLength(r.seconds)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <p className="mt-2 text-[11px] leading-snug" style={{ color: 'rgba(255,255,255,0.65)' }}>
         {clip.tagline}.{' '}
-        <a href={`/how-to-create#${dive?.id ?? demo?.id}`} className="font-semibold underline" style={{ color: '#c4b5fd' }}>All how-to videos</a>
+        <a href={`/how-to-create#${clip.kind === "demo" ? `demo-${clip.id}` : clip.id}`} className="font-semibold underline" style={{ color: '#c4b5fd' }}>All how-to videos</a>
       </p>
     </div>
   );
@@ -236,6 +258,7 @@ export default function HelpAgent({
   const suggestions = (studioId && STUDIO_SUGGESTIONS[studioId]) || GENERIC;
   const dive = deepDiveForStudio(studioId);
   const demo = demoForStudio(studioId);
+  const related = relatedDeepDivesForStudio(studioId);
 
   return (
     <>
@@ -269,7 +292,7 @@ export default function HelpAgent({
           </header>
 
           <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
-            {(dive || demo) && <HowToVideo dive={dive} demo={demo} />}
+            {(dive || demo || related.length > 0) && <HowToVideo dive={dive} demo={demo} related={related} />}
             {msgs.length === 0 && (
               <div>
                 <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.85)' }}>Ask how to do anything in SmartVideo GO AI. Answers come from our studio guides and courses, and link to the page they came from.</p>

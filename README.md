@@ -702,10 +702,70 @@ MIT
 ## 🙏 Credits
 
 Built with [Muapi.ai](https://muapi.ai?utm_source=github&utm_medium=readme&utm_campaign=smartvideo-go) — the unified API for AI image and video generation models.
-
 ---
 **Deep Dive**: For more details on the "AI Influencer" engine, upcoming "Popcorn" storyboarding features, and the future of this project, read the [full technical overview](https://medium.com/@anilmatcha/).
 
 ---
+
+## 🎯 Personalization System — SmartVideo GO AI
+
+The personalization system turns one source video into business-specific personalized videos. It discovers businesses, extracts their brand assets and information, and lets customers personalize videos with their own logos, products, services, contact details and messaging — all through a shared modal with Simple Mode (4-step wizard) and Advanced Mode.
+
+### Feature Inventory
+
+The complete personalization feature inventory is documented in [`docs/personalization/COMPLETE_FEATURE_INVENTORY.md`](docs/personalization/COMPLETE_FEATURE_INVENTORY.md), with category breakdowns:
+
+- **Intelligent Business Finder** — business discovery by niche and location, contact enrichment, email/phone discovery, social profiles, multi-location identification, business hours, saved searches, deep research, persistent profiles
+- **Advanced Website Asset Finder** — quick/deep website discovery, multi-page crawling, JS-rendered discovery, sitemap traversal, product/service/logo/team image discovery, gallery/video/catalog discovery, context-aware categorization, duplicate detection, quality ranking
+- **Automatic Brand Intelligence** — brand profile creation, color/typography extraction, logo variations, personality/tone-of-voice analysis, messaging/slogan/headline discovery, selling points, offers/pricing, testimonials, differentiators, booking/CTA links, reusable profiles, refresh
+- **Intelligent Video Personalization** — asset-to-scene recommendations, logo matching, product/service/background/spokesperson replacement, headline/CTA suggestions, brand color and contact personalization, offer/product personalization, location-based personalization, voiceover variables, intro/outro personalization, landing-page content, automatic field population, manual editing and approval
+- **Asset Preparation and Editing** — GO Vision analysis, recommended asset selection, browser-based image editing, background removal, transparent logo preparation, video-ready preparation, categorization, drag-and-drop assignment, rejection/restoration, batch preparation, library import, manual uploads, AI-assisted editing
+- **Bulk Personalization and Campaign Automation** — multi-business campaigns, batch research/asset discovery, bulk profile creation, configurable campaign sizes, per-business progress, incremental results, cancellation, checkpoint recovery, resume, retry, cached reuse, duplicate prevention, individual review, one video → multiple businesses
+- **Simple Mode** — 4 steps: Find your business → Choose your video → Personalize → Preview and approve. Automated discovery reduces manual work without adding steps.
+- **Advanced Mode** — discovery controls (Quick/Deep/Complete), asset categories, page limits, refresh, review, cancel/resume, source context per asset
+
+### AI Credits
+
+Website discovery (Quick and Deep) does **not** consume AI generation credits. Discovery is free. Optional AI generation (video/image creation through MuAPI) requires credits and is a separate, explicitly opted-in operation. The customer always sees consent before any paid generation starts.
+
+### Documentation
+
+| Document | Path |
+|----------|------|
+| Complete Feature Inventory | `docs/personalization/COMPLETE_FEATURE_INVENTORY.md` |
+| Feature Matrix | `docs/personalization/FEATURE_MATRIX.md` |
+| Simple Mode Features | `docs/personalization/SIMPLE_MODE_FEATURES.md` |
+| Advanced Mode Features | `docs/personalization/ADVANCED_MODE_FEATURES.md` |
+| Scrapling + Beam Feature Matrix | `docs/personalization/SCRAPLING_BEAM_FEATURE_MATRIX.md` |
+| Customer Benefits | `docs/personalization/CUSTOMER_BENEFITS.md` |
+| Use Cases | `docs/personalization/USE_CASES.md` |
+| Landing Page Content | `docs/marketing/personalization/LANDING_PAGE_CONTENT.md` |
+| Sales Page Content | `docs/marketing/personalization/SALES_PAGE_CONTENT.md` |
+| Feature Cards | `docs/marketing/personalization/FEATURE_CARDS.md` |
+| Product Demonstrations | `docs/marketing/personalization/PRODUCT_DEMONSTRATIONS.md` |
+| ROI and Time Savings | `docs/marketing/personalization/ROI_AND_TIME_SAVINGS.md` |
+| Competitive Capabilities | `docs/marketing/personalization/COMPETITIVE_CAPABILITIES.md` |
+| FAQ | `docs/marketing/personalization/FAQ.md` |
+| Machine-Readable Manifest | `docs/marketing/personalization/FEATURE_MANIFEST.json` |
+
+### Source Code
+
+Primary implementation: `src/shared/personalization/` — `PersonalizationModal.tsx`, `DemoPersonalizeProvider.tsx`, `types.ts`, `guided/`, `advanced/`, `DiscoveredAssetGrid.tsx`, `useBusinessEnrichment.ts`, `businessContentFromResearch.ts`
+
+Server discovery: `src/server/discoverAssets.ts`, `src/server/businessEnrichment/`, `src/server/businessDiscovery/`, `src/server/discoveryJobs.ts`, `src/server/discoveryJobResponse.ts`
+
+API routes: `app/api/personalization/discover-assets/`, `app/api/personalization/research-business/`, `app/api/personalization/enrich-business/`, `netlify/functions/personalization-api.mts`
+
+Scrapling Beam worker: `services/scrapling-worker/` — `app.py`, `crawler.py`, `schemas.py`, `security.py`, `checkpoints.py`
+
+Client Beam integration: `src/server/discoveryBeamClient.ts`
+
+### Screenshots
+
+- `personalization-modal-screenshot.png` — modal overview
+- `personalization-modal-preview.png` — preview state
+
+---
+
 *Looking for a free, open-source AI Video Platform? SmartVideo GO is an open-source AI image and video generation studio — with no content filters that you can self-host, customize, and extend.*
 # Netlify deploy trigger

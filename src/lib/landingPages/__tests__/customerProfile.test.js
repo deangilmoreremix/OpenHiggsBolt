@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeCustomer, mergeCustomer, dedupeCustomers, customerTokens, toContactFields, applyCustomerToPuck, brandForConfig, websiteUrl, httpsUrl, hexColor } from '../customerProfile.js';
+import { normalizeCustomer, mergeCustomer, dedupeCustomers, customerTokens, toContactFields, applyCustomerToPuck, profileForPage, brandForConfig, websiteUrl, httpsUrl, hexColor } from '../customerProfile.js';
 import { PUCK_TEMPLATES } from '../puck/designs.js';
 
 const CLIENT = { id: 'c1', name: 'Dana Whitfield', businessName: 'Riverside Plumbing', industry: 'Plumbing', location: 'Austin, TX', phone: '(512) 555-0142', website: 'riversideplumbing.com', offer: 'Free quote', callToAction: 'Book now', ctaHeadline: 'Fast fixes', email: 'dana@riversideplumbing.com', brandDescription: 'Family plumbers since 1999' };
@@ -199,5 +199,45 @@ describe('personal image ordering', () => {
       row('c2', 'https://cdn.test/b.png', '2026-11-05T00:00:00Z'),
     ]);
     expect(byId.c2).toBe('https://cdn.test/b.png');
+  });
+});
+
+describe('saved Personalization profile -> landing page suggestions (item 23)', () => {
+  const S = 'https://riversideplumbing.com/p';
+  const saved = {
+    savedAt: '2026-12-01T00:00:00Z',
+    profile: {
+      products: [{ name: 'Water heater', price: '$899', image_url: 'https://riversideplumbing.com/wh.jpg', source_url: S }, { name: 'No source', source_url: 'javascript:x' }],
+      offers: [{ text: '10% off', valid_until: '2999-01-01', source_url: S }, { text: 'Old deal', valid_until: '2020-01-01', source_url: S }],
+      ctas: [{ text: 'Book online', url: 'https://riversideplumbing.com/book', intent: 'booking', source_url: S }, { text: 'Bad', url: 'http://insecure.example', intent: 'other', source_url: S }],
+      testimonials: [{ text: 'Great!', author: 'Sam', source_url: S }],
+      brand: { slogan: 'Fixed right', headline: '' },
+    },
+  };
+  it('keeps only sourced, https, unexpired facts and never carries testimonials', () => {
+    const c = normalizeCustomer({ ...CLIENT, savedProfile: saved }, 'client');
+    expect(c.profile.products.map((p) => p.name)).toEqual(['Water heater']);
+    expect(c.profile.offers.map((o) => o.text)).toEqual(['10% off']);
+    expect(c.profile.ctas.map((x) => x.text)).toEqual(['Book online']);
+    expect(JSON.stringify(c.profile)).not.toMatch(/Great!/);
+  });
+  it('offers suggestions only; it does not change the sender call to action or page tokens', () => {
+    const c = normalizeCustomer({ ...CLIENT, savedProfile: saved }, 'client');
+    const sug = profileForPage(c);
+    expect(sug.businessLinks[0].url).toBe('https://riversideplumbing.com/book');
+    expect(sug.headlines).toEqual(['Fixed right']);
+    expect(sug.images[0]).toMatchObject({ label: 'Water heater', source: S });
+    expect(c.business.cta).toBe('Book now');
+    expect(customerTokens(c)).not.toHaveProperty('profile');
+  });
+  it('a client with no saved profile, or an empty one, has profile null', () => {
+    expect(normalizeCustomer(CLIENT, 'client').profile).toBeNull();
+    expect(normalizeCustomer({ ...CLIENT, savedProfile: { profile: {} } }, 'client').profile).toBeNull();
+    expect(profileForPage(normalizeCustomer(CLIENT, 'client'))).toBeNull();
+  });
+  it('survives merging with another record of the same customer', () => {
+    const a = normalizeCustomer(CLIENT, 'client');
+    const b = normalizeCustomer({ ...CLIENT, savedProfile: saved }, 'client');
+    expect(mergeCustomer(a, b).profile.products).toHaveLength(1);
   });
 });

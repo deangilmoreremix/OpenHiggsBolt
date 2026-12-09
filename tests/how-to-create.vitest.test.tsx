@@ -66,3 +66,17 @@ describe('How to create: every demo video is on the page', () => {
     for (const d of STUDIO_DEMOS) expect(screen.getByRole('button', { name: `Play the ${d.name} quick demo video` }), d.id).toBeTruthy();
   });
 });
+
+describe('relatedDeepDivesForStudio', () => {
+  it('maps every deep dive without a studio tab to a host studio and never repeats the studio\'s own video', async () => {
+    const { relatedDeepDivesForStudio, RELATED_DEEP_DIVES } = await import('@/data/studioDeepDives');
+    const covered = new Set(Object.values(RELATED_DEEP_DIVES).flat());
+    for (const id of ['caption', 'skills', 'videopages', 'social']) expect(covered.has(id), id).toBe(true);
+    for (const studio of Object.keys(RELATED_DEEP_DIVES)) {
+      const own = deepDiveForStudio(studio)?.id;
+      expect(relatedDeepDivesForStudio(studio).map((d) => d.id), studio).not.toContain(own);
+    }
+    expect(relatedDeepDivesForStudio('cinema')).toEqual([]);
+    expect(relatedDeepDivesForStudio(null)).toEqual([]);
+  });
+});
