@@ -85,6 +85,11 @@ import ImageEditorModal, {
   type PersonalizationImageEditorAsset,
 } from './image-editor/ImageEditorModal'
 import { makeDiscoveredAssetVideoReady } from './image-editor/batchVideoReady'
+import { BusinessProfilePanel } from './BusinessProfilePanel'
+import { SuggestedReplacementsPanel } from './SuggestedReplacementsPanel'
+import { DiscoveryDepthControl } from './DiscoveryDepthControl'
+import { BulkDiscoveryPanel } from './BulkDiscoveryPanel'
+import { diffProfiles, isProfileStale } from './savedProfile'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
@@ -2200,6 +2205,15 @@ function ConfigurationView(props: any) {
     importDiscoveredAssets,
     cancelDiscovery,
     discoverAssets,
+    discoveryDepth,
+    discoveryCategories,
+    setDiscoveryCategories,
+    setDiscoveryDepth,
+    discoveryPagesCrawled,
+    discoveredProfile,
+    applyProfileFact,
+    savedProfile,
+    updateClient,
     visionStatus,
     visionError,
     analyzeDiscoveredAssets,
@@ -2236,6 +2250,12 @@ function ConfigurationView(props: any) {
     revertDiscoveredAssetEdit,
     autoCutout,
   } = props
+
+  // Item 24: the saved profile's age, and what a fresh run changed compared with it.
+  const savedProfileNote = useMemo(
+    () => (savedProfile ? { savedAt: savedProfile.savedAt, stale: isProfileStale(savedProfile), changes: diffProfiles(savedProfile.profile, discoveredProfile) } : null),
+    [savedProfile, discoveredProfile],
+  )
 
   // ── Access mode ────────────────────────────────────────────────────────────
   // The access mode is chosen by the caller of openPersonalize (the landing page
@@ -3320,6 +3340,9 @@ function ConfigurationView(props: any) {
                       : `Showing all ${orderedResults.length}`}
                   </p>
                 )}
+                {access !== 'anonymous' && (
+                  <BulkDiscoveryPanel results={orderedResults} clients={clients} saveClient={updateClient} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                )}
               </div>
               )}
               {!savedLeadsOpen && (
@@ -3731,6 +3754,9 @@ function ConfigurationView(props: any) {
           <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: 12 }}>
             <div className="col-span-full">
               <Field autoFilled={isAuto('website')} label="Website" value={clientForm.website} placeholder="https://joesroofing.com" onChange={(v) => updateClientForm({ ...clientForm, website: v })} full />
+              {access !== 'anonymous' && (
+                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+              )}
               <button
                 type="button"
                 onClick={() => discoverAssets(clientForm.website)}
@@ -3747,6 +3773,16 @@ function ConfigurationView(props: any) {
               >
                 {discoveryStatus === 'discovering' ? 'Discovering...' : 'Find Business Assets'}
               </button>
+              {discoveryStatus === 'discovering' && discoveryDepth !== 'quick' && access !== 'anonymous' && (
+                <button
+                  type="button"
+                  onClick={cancelDiscovery}
+                  className="mt-2 ml-2 rounded-[10px] text-[11px] font-bold"
+                  style={{ minHeight: 42, padding: '0 14px', border: `1px solid ${C.border}`, background: 'transparent', color: C.muted }}
+                >
+                  Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}
+                </button>
+              )}
               <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
                 {discoveryStatus === 'discovering' && 'Finding business assets'}
                 {discoveryStatus === 'reviewing' && `Discovery complete. ${discoveredAssets.filter((a) => !a.rejected).length} assets found.`}
@@ -3756,6 +3792,19 @@ function ConfigurationView(props: any) {
               <p style={{ marginTop: 6, color: C.muted, fontSize: 10, lineHeight: 1.5 }}>
                 Optional — use your website to find business assets automatically, or add them manually below.
               </p>
+              {access !== 'anonymous' && (
+                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+              )}
+              {access !== 'anonymous' && discoveryStatus === 'reviewing' && (
+                <SuggestedReplacementsPanel
+                  assets={discoveredAssets}
+                  profile={discoveredProfile}
+                  client={clientForm}
+                  onUseAsset={(id, section) => { void importDiscoveredAssets({ ids: [id], section }) }}
+                  onUseText={(field, text) => updateClientForm({ [field]: text })}
+                  colors={{ cyan: C.cyan, muted: C.muted, border: C.border }}
+                />
+              )}
               {discoveryError && (
                 <div style={{ marginTop: 10, padding: 12, border: `1px solid ${C.danger}`, borderRadius: 10, background: 'rgba(239,91,103,.08)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
