@@ -31,6 +31,15 @@ interface DynamicModelFormProps {
   onValuesChange?: (values: Record<string, unknown>) => void;
 }
 
+/** The values the form starts with: every field's schema default. Reset returns to these, so what the form shows is what is sent. */
+function defaultsFor(normalized: NormalizedSchema): FormState {
+  const defaults: FormState = {};
+  for (const field of normalized.fields) {
+    if (field.defaultValue !== undefined) defaults[field.key] = field.defaultValue;
+  }
+  return defaults;
+}
+
 export default function DynamicModelForm({ modelId, onGenerate, onReset, onValuesChange, onEnhanceChange, busy = false }: DynamicModelFormProps) {
   const [schema, setSchema] = useState<NormalizedSchema | null>(null);
   const [, setCapabilities] = useState<ModelMeta['capabilities'] | null>(null);
@@ -73,12 +82,7 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
         setCapabilities(meta.capabilities);
 
         // Set default values
-        const defaults: FormState = {};
-        for (const field of normalized.fields) {
-          if (field.defaultValue !== undefined) {
-            defaults[field.key] = field.defaultValue;
-          }
-        }
+        const defaults = defaultsFor(normalized);
         setValues(defaults);
 
         // Estimate cost
@@ -138,10 +142,10 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
   }, [modelId, values, costEstimate, onGenerate]);
 
   const handleReset = useCallback(() => {
-    setValues({});
+    setValues(schema ? defaultsFor(schema) : {});
     setResetCount(n => n + 1);
     onReset?.();
-  }, [onReset]);
+  }, [onReset, schema]);
 
   // Get example prompts from current model
   const examplePrompts = useMemo(() => {

@@ -11,9 +11,10 @@ import { setActiveClient } from '../svStudio/modelRegistry';
 const json = (body, init = {}) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' }, ...init });
 const LIST = [{ name: 'demo-image', group_of: 'image', category: 'Text to Image', cost: 0.04, endpoint_url: 'demo-image' }];
 const DETAIL = {
-  name: 'demo-image', required_fields: ['prompt'],
+  name: 'demo-image', required_fields: ['prompt', 'mode'],
   input_schema: { schemas: { input_data: { properties: {
     prompt: { type: 'string' },
+    mode: { type: 'string', enum: ['lite', 'pro'], default: 'lite' },
     dialogue: { type: 'array', items: { type: 'object', properties: { text: { type: 'string' } } } },
   } } } },
 };
@@ -132,5 +133,20 @@ describe('which prompt is sent', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Generate' }).at(-1));
     await waitFor(() => expect(calls.includes('/api/v1/demo-image')).toBe(true), { timeout: 5000 });
     expect(submitted().prompt).toBe('a red fox, highly detailed, professional quality, 8k resolution, masterpiece');
+  });
+});
+
+describe('Reset keeps the defaults the form shows', () => {
+  it('still sends a required field\'s default after Reset', async () => {
+    overrides['/api/v1/demo-image'] = () => json({ request_id: 'req-5' });
+    overrides['/api/v1/predictions/req-5/result'] = () => json({ status: 'completed', outputs: ['https://cdn.example.com/e.png'] });
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    fireEvent.click(await screen.findByRole('button', { name: 'Reset' }));
+    fireEvent.change(bar(), { target: { value: 'a boat' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Generate' }).at(-1));
+    await waitFor(() => expect(calls.includes('/api/v1/demo-image')).toBe(true), { timeout: 5000 });
+    const body = JSON.parse(vi.mocked(fetch).mock.calls.find(([u]) => String(u) === '/api/v1/demo-image')[1].body);
+    expect(body).toMatchObject({ prompt: 'a boat', mode: 'lite' });
   });
 });
