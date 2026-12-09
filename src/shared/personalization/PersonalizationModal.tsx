@@ -85,6 +85,7 @@ import ImageEditorModal, {
   type PersonalizationImageEditorAsset,
 } from './image-editor/ImageEditorModal'
 import { makeDiscoveredAssetVideoReady } from './image-editor/batchVideoReady'
+import { BusinessProfilePanel } from './BusinessProfilePanel'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
@@ -2203,6 +2204,8 @@ function ConfigurationView(props: any) {
     discoveryDepth,
     setDiscoveryDepth,
     discoveryPagesCrawled,
+    discoveredProfile,
+    applyProfileFact,
     visionStatus,
     visionError,
     analyzeDiscoveredAssets,
@@ -3798,6 +3801,9 @@ function ConfigurationView(props: any) {
               <p style={{ marginTop: 6, color: C.muted, fontSize: 10, lineHeight: 1.5 }}>
                 Optional — use your website to find business assets automatically, or add them manually below.
               </p>
+              {access !== 'anonymous' && (
+                <BusinessProfilePanel profile={discoveredProfile} onApply={applyProfileFact} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+              )}
               {discoveryError && (
                 <div style={{ marginTop: 10, padding: 12, border: `1px solid ${C.danger}`, borderRadius: 10, background: 'rgba(239,91,103,.08)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>

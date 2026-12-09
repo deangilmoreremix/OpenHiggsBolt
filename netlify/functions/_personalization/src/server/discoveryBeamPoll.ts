@@ -31,9 +31,13 @@ export function normalizeBeamAsset(a: BeamAsset): DiscoveredAsset | null {
     rejected: category === 'irrelevant',
     assignedSection: null,
     autoAssigned: false,
-    // Provenance kept for the review UI (extra fields are ignored by older readers).
-    ...({ sourcePage: a.source_page, altText: a.alt_text, extractionMethod: a.extraction_method, extractedAt: a.extracted_at } as object),
-  } as DiscoveredAsset
+    sourcePage: a.source_page,
+    altText: a.alt_text,
+    extractionMethod: a.extraction_method,
+    extractedAt: a.extracted_at,
+    relatedName: a.related_name,
+    relatedKind: a.related_kind === 'product' || a.related_kind === 'service' || a.related_kind === 'team' ? a.related_kind : undefined,
+  }
 }
 
 export function normalizeBeamResult(result: BeamDiscoveryResponse | undefined | null): Record<string, unknown> | null {

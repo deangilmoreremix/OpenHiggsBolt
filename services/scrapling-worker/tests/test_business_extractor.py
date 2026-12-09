@@ -59,3 +59,54 @@ def test_multi_location_and_offers_ctas_videos():
 def test_empty_page_yields_empty_profile():
     p = extract_business_profile({"https://a.example/": "<html></html>"}, "https://a.example/")
     assert p.products == [] and p.offers == [] and p.brand is None and p.phone is None
+
+
+GRID = """<html><body><div class="grid">
+<div class="card"><a href="/p/1"><img src="/1.jpg" alt="Faucet"></a><h3>Faucet</h3><span>$49.00</span></div>
+<div class="card"><a href="/p/2"><img data-src="/2.jpg" alt="Sink"></a><h3>Sink</h3><span>$120</span></div>
+<div class="card"><a href="/p/3"><img src="/3.jpg" alt="Tap"></a><h3>Tap</h3><span>$9.5</span></div></div>
+<p>Licensed and insured since 1998. 100% satisfaction guarantee.</p>
+<p>Our family has served the neighborhood for decades with honest, careful work on every single job we take on.</p>
+</body></html>"""
+
+
+def test_card_grid_catalog_without_jsonld_has_images_and_prices():
+    p = extract_business_profile({"https://s.example/shop": GRID}, "https://s.example/shop")
+    names = {x.name: x for x in p.products}
+    assert set(names) == {"Faucet", "Sink", "Tap"}
+    assert names["Sink"].price == "$120" and names["Sink"].image_url == "https://s.example/2.jpg"
+    assert names["Faucet"].confidence == 0.6  # heuristic, lower than JSON-LD's 0.9
+
+
+def test_single_price_in_text_is_not_a_catalog():
+    html = "<html><body><div><img src='/a.jpg'><h3>Hello</h3><p>Visit us, only $5 today</p></div></body></html>"
+    assert extract_business_profile({"https://a.example/": html}, "https://a.example/").products == []
+
+
+def test_selling_points_are_cited_and_typed():
+    p = extract_business_profile({"https://s.example/": GRID}, "https://s.example/")
+    kinds = {s.kind for s in p.selling_points}
+    assert {"credential", "guarantee"} <= kinds
+    assert all(s.source_url == "https://s.example/" for s in p.selling_points)
+
+
+def test_content_hash_changes_only_when_facts_change():
+    from business_extractor import is_stale
+    a = extract_business_profile({"https://s.example/": GRID}, "https://s.example/")
+    b = extract_business_profile({"https://s.example/": GRID}, "https://s.example/")
+    assert a.content_hash == b.content_hash and not is_stale(a.content_hash, b)
+    c = extract_business_profile({"https://s.example/": GRID.replace("$120", "$130")}, "https://s.example/")
+    assert is_stale(a.content_hash, c)
+
+
+def test_assets_matching_catalog_images_get_product_names():
+    from business_extractor import associate_assets
+    from schemas import DiscoveredAsset
+    p = extract_business_profile({"https://s.example/shop": GRID}, "https://s.example/shop")
+    assets = [
+        DiscoveredAsset(source_url="https://s.example/2.jpg?w=300", preview_url="https://s.example/2.jpg?w=300", category="brand"),
+        DiscoveredAsset(source_url="https://s.example/banner.jpg", preview_url="https://s.example/banner.jpg", category="brand"),
+    ]
+    assert associate_assets(assets, p) == 1
+    assert (assets[0].related_name, assets[0].related_kind, assets[0].category) == ("Sink", "product", "product")
+    assert assets[1].related_name is None

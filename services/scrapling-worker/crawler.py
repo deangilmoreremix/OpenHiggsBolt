@@ -42,7 +42,9 @@ from security import (
     validate_url,
 )
 from schemas import DiscoveredAsset, BusinessProfile, BrandProfile
-from business_extractor import extract_business_profile
+from business_extractor import associate_assets, extract_business_profile
+from robots import RobotsRules, robots_from_response
+from sitemap import parse_sitemap
 from scrapling.parser import Selector
 from durable_checkpoint import save_checkpoint as _durable_save, load_checkpoint as _durable_load
 
@@ -63,6 +65,8 @@ class CrawlConfig:
     render_js: bool = False  # only when static HTML looks like a JS shell
     checkpoint_dir: str = "/tmp/scrapling_checkpoints"
     job_id: Optional[str] = None  # durable checkpoint key in Supabase
+    include_sections: list[str] = field(default_factory=list)  # path fragments; empty = all
+    exclude_sections: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -91,7 +95,7 @@ class ScraplingCrawler:
         self._cancelled = False
         self._checkpoint_path: Optional[str] = None
         self._start_time = 0.0
-        self._robots_cache: dict[str, tuple[list[str], list[str]]] = {}
+        self._robots_cache: dict[str, RobotsRules] = {}
         self._pages: dict[str, str] = {}
 
 
@@ -207,74 +211,66 @@ class ScraplingCrawler:
 
     # ── robots.txt ──────────────────────────────────────────────────────────
 
-    def _robots_rules(self, origin: str) -> tuple[list[str], list[str]]:
-        """Return (allow_patterns, disallow_patterns) for a given origin.
-
-        Results are cached per origin. Fail-closed: if robots.txt can't be
-        read, everything is disallowed.
-        """
-        if origin in self._robots_cache:
-            return self._robots_cache[origin]
-
-        allow: list[str] = []
-        disallow: list[str] = []
-
-        try:
-            import urllib.request
-            req = urllib.request.Request(
-                origin.rstrip("/") + "/robots.txt",
-                headers={"User-Agent": "OpenHiggsBoltBot/1.0"},
-            )
-            with urllib.request.urlopen(req, timeout=5) as resp:
-                body = resp.read().decode("utf-8", errors="replace")
-        except Exception:
-            self._robots_cache[origin] = (allow, disallow)
-            return allow, disallow
-
-        current_agent = None
-        for line in body.splitlines():
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            if ":" not in line:
-                continue
-            key, _, value = line.partition(":")
-            key = key.strip().lower()
-            value = value.strip()
-
-            if key == "user-agent":
-                current_agent = value.lower()
-            elif key in ("allow", "disallow") and current_agent in ("*", "scrapling", "openhiggsbolbot"):
-                if key == "allow":
-                    allow.append(value)
-                else:
-                    disallow.append(value)
-
-        self._robots_cache[origin] = (allow, disallow)
-        return allow, disallow
+    def _robots(self, origin: str) -> RobotsRules:
+        """Cached rules for an origin. 404 = allow all; unreachable/5xx/401/403 = disallow all."""
+        if origin not in self._robots_cache:
+            status, body = self._http_get(origin.rstrip("/") + "/robots.txt", max_bytes=200_000)
+            self._robots_cache[origin] = robots_from_response(status, body)
+        return self._robots_cache[origin]
 
     def _is_allowed_by_robots(self, url: str) -> bool:
-        """Check whether a URL is allowed by the site's robots.txt."""
         try:
             parsed = urlparse(url)
-            origin = f"{parsed.scheme}://{parsed.hostname}"
+            origin = f"{parsed.scheme}://{parsed.netloc}"
         except Exception:
             return False
-
-        allow, disallow = self._robots_rules(origin)
         path = parsed.path or "/"
+        if parsed.query:
+            path += "?" + parsed.query
+        return self._robots(origin).is_allowed(path)
 
-        # Most-specific match wins; disallow takes precedence over allow.
-        allowed = True
-        for pat in allow:
-            if path.startswith(pat) or pat == "*":
-                allowed = True
-        for pat in disallow:
-            if path.startswith(pat) or pat == "*":
-                allowed = False
-        return allowed
+    def _crawl_delay_s(self, url: str) -> float:
+        parsed = urlparse(url)
+        rules = self._robots(f"{parsed.scheme}://{parsed.netloc}")
+        base = self.config.per_domain_delay_ms / 1000.0
+        return min(max(base, rules.crawl_delay or 0.0), 10.0)
 
-    # ── Core crawl ─────────────────────────────────────────────────────────
+    # ── Sitemaps ────────────────────────────────────────────────────────────
+
+    MAX_SITEMAP_URLS = 500
+
+    def _sitemap_urls(self, website_url: str) -> list[str]:
+        """Same-host page URLs from robots-declared sitemaps or /sitemap.xml (index files followed 1 level)."""
+        parsed = urlparse(website_url)
+        origin = f"{parsed.scheme}://{parsed.netloc}"
+        roots = list(self._robots(origin).sitemaps) or [origin + "/sitemap.xml"]
+        found: list[str] = []
+        seen: set[str] = set()
+        queue = [(u, 0) for u in roots[:3]]
+        fetched = 0
+        while queue and len(found) < self.MAX_SITEMAP_URLS and fetched < 6:
+            sm_url, level = queue.pop(0)
+            if sm_url in seen or urlparse(sm_url).hostname != parsed.hostname:
+                continue
+            seen.add(sm_url)
+            fetched += 1
+            status, body = self._http_get(sm_url, max_bytes=2_000_000)
+            if status != 200:
+                continue
+            for loc in parse_sitemap(body):
+                if loc.endswith(".xml") and level == 0:
+                    queue.append((loc, 1))
+                elif urlparse(loc).hostname == parsed.hostname:
+                    found.append(loc)
+        return found[: self.MAX_SITEMAP_URLS]
+
+    def _section_allowed(self, url: str) -> bool:
+        path = urlparse(url).path.lower()
+        if any(p in path for p in self.config.exclude_sections):
+            return False
+        if self.config.include_sections:
+            return any(p in path for p in self.config.include_sections) or path in ("", "/")
+        return True
 
     async def crawl(
         self, website_url: str, resume_from: Optional[str] = None, job_id: Optional[str] = None
@@ -350,6 +346,13 @@ class ScraplingCrawler:
         elif self.config.depth == "complete_profile":
             max_pages = min(max_pages * 5, 100)
 
+        if self.config.depth in ("deep", "complete_profile"):
+            try:
+                sitemap_links = await asyncio.to_thread(self._sitemap_urls, website_url)
+            except Exception:
+                sitemap_links = []
+            priority_links = self._score_links(list(dict.fromkeys(priority_links + sitemap_links)))
+        priority_links = [l for l in priority_links if self._section_allowed(l)]
         pages_to_crawl = [l for l in priority_links if l not in self._visited][: max_pages - 1]
 
         # Concurrent crawl with per-domain throttling.
@@ -362,7 +365,7 @@ class ScraplingCrawler:
             if not self._is_allowed_by_robots(url):
                 return
             async with semaphore:
-                await asyncio.sleep(self.config.per_domain_delay_ms / 1000.0)
+                await asyncio.sleep(self._crawl_delay_s(url))
                 html = await self._fetch(url)
                 if html is None:
                     return
@@ -397,9 +400,12 @@ class ScraplingCrawler:
 
         # Complete Business Profile: built from the pages already fetched
         # (one coordinated crawl, no second download).
-        if self.config.depth == "complete_profile":
-            result.business_profile = extract_business_profile(self._pages, website_url)
-            self._merge_logos(result)
+        if self.config.depth in ("deep", "complete_profile"):
+            profile = extract_business_profile(self._pages, website_url)
+            associate_assets(result.assets, profile)
+            if self.config.depth == "complete_profile":
+                result.business_profile = profile
+                self._merge_logos(result)
 
         result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
         self._save_checkpoint(result)
@@ -436,32 +442,41 @@ class ScraplingCrawler:
             return None
 
     def _fetch_sync(self, url: str) -> str | None:
-        """GET with every redirect hop validated BEFORE it is requested and a body cap."""
+        status, body = self._http_get(url, html_only=True)
+        return body if status == 200 else None
+
+    def _http_get(self, url: str, max_bytes: int | None = None, html_only: bool = False) -> tuple[int | None, str]:
+        """GET with every redirect hop validated BEFORE it is requested and a body cap.
+        Returns (status, text); status None = refused or network failure."""
+        limit = max_bytes or self.MAX_BODY_BYTES
         current = url
         headers = {"User-Agent": "Mozilla/5.0 (compatible; OpenHiggsBoltBot/1.0)"}
-        with httpx.Client(follow_redirects=False, timeout=10, headers=headers) as client:
-            for _ in range(self.MAX_REDIRECTS + 1):
-                try:
-                    validate_url(current)
-                except SSRFError:
-                    return None
-                with client.stream("GET", current) as resp:
-                    if resp.is_redirect:
-                        nxt = resp.headers.get("location")
-                        if not nxt:
-                            return None
-                        current = urljoin(current, nxt)
-                        continue
-                    ctype = resp.headers.get("content-type", "").lower()
-                    if ctype and "html" not in ctype and "xml" not in ctype and "text" not in ctype:
-                        return None
-                    body = bytearray()
-                    for chunk in resp.iter_bytes():
-                        body.extend(chunk)
-                        if len(body) > self.MAX_BODY_BYTES:
-                            break
-                    return bytes(body[: self.MAX_BODY_BYTES]).decode(resp.encoding or "utf-8", errors="replace")
-        return None
+        try:
+            with httpx.Client(follow_redirects=False, timeout=10, headers=headers) as client:
+                for _ in range(self.MAX_REDIRECTS + 1):
+                    try:
+                        validate_url(current)
+                    except SSRFError:
+                        return None, ""
+                    with client.stream("GET", current) as resp:
+                        if resp.is_redirect:
+                            nxt = resp.headers.get("location")
+                            if not nxt:
+                                return None, ""
+                            current = urljoin(current, nxt)
+                            continue
+                        ctype = resp.headers.get("content-type", "").lower()
+                        if html_only and ctype and "html" not in ctype and "xml" not in ctype and "text" not in ctype:
+                            return None, ""
+                        body = bytearray()
+                        for chunk in resp.iter_bytes():
+                            body.extend(chunk)
+                            if len(body) > limit:
+                                break
+                        return resp.status_code, bytes(body[:limit]).decode(resp.encoding or "utf-8", errors="replace")
+        except Exception:
+            return None, ""
+        return None, ""
 
     def _looks_js_shell(self, html: str) -> bool:
         """Heuristic: empty or script-heavy body suggests JS rendering needed."""

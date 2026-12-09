@@ -265,6 +265,11 @@ export async function POST(req: NextRequest) {
     const depth = rawDepth === 'quick' || rawDepth === 'deep' || rawDepth === 'complete_profile' ? rawDepth : 'quick'
     const rawMaxPages = typeof body?.maxPages === 'number' ? body.maxPages : undefined
     const rawMaxAssets = typeof body?.maxAssets === 'number' ? body.maxAssets : undefined
+    const sectionList = (v: unknown): string[] | undefined => Array.isArray(v)
+      ? v.filter((x): x is string => typeof x === 'string' && /^\/?[a-z0-9_-]{1,40}$/i.test(x)).slice(0, 10)
+      : undefined
+    const rawInclude = sectionList(body?.includeSections)
+    const rawExclude = sectionList(body?.excludeSections)
     const rawCategories = Array.isArray(body?.categories) ? body.categories.filter((c) => typeof c === 'string') : undefined
     const cacheReuse = body?.cacheReuse !== false
     const clientJobId = typeof body?.jobId === 'string' ? body.jobId : undefined
@@ -420,7 +425,10 @@ export async function POST(req: NextRequest) {
         max_assets: rawMaxAssets,
         categories: rawCategories,
         cache_reuse: cacheReuse,
-        job_id: clientJobId,
+        // Always the server-issued job id: a client-chosen id must never address a worker job.
+        job_id: job.id,
+        include_sections: rawInclude,
+        exclude_sections: rawExclude,
       }
       const beamResult = await startBeamDiscovery(beamReq, correlationId)
       if (beamResult.jobId) {

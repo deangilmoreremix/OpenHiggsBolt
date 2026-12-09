@@ -25,6 +25,8 @@ export interface BeamDiscoveryRequest {
   categories?: string[]
   cache_reuse?: boolean
   job_id?: string
+  include_sections?: string[]
+  exclude_sections?: string[]
 }
 
 export interface BeamDiscoveryResponse {
@@ -45,6 +47,8 @@ export interface BeamDiscoveryResponse {
     source_page?: string
     alt_text?: string
     context_text?: string
+    related_name?: string
+    related_kind?: string
     extraction_method: string
     extracted_at: string
   }>

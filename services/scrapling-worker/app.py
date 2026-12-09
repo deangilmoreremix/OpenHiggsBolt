@@ -18,7 +18,10 @@ import time
 import uuid
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+import hmac
+import os
+
+from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel
 from fastapi.responses import JSONResponse
 
@@ -47,12 +50,23 @@ def _new_job_id() -> str:
     return f"job_{uuid.uuid4().hex[:16]}"
 
 
+def _secret() -> str:
+    return os.environ.get("BEAM_DISCOVERY_SECRET") or os.environ.get("INTERNAL_FUNCTION_SECRET") or ""
+
+
+async def require_service_token(x_internal_service_token: str = Header(default="")) -> None:
+    """Server-to-server auth. Fails closed: with no secret configured every call is refused."""
+    expected = _secret()
+    if not expected or not hmac.compare_digest(x_internal_service_token.encode(), expected.encode()):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+
 @app.get("/health")
 async def health():
     return {"status": "ok", "worker": "scrapling_beam", "cpu_only": True}
 
 
-@app.post("/discover")
+@app.post("/discover", dependencies=[Depends(require_service_token)])
 async def discover(req: DiscoverAssetsRequest):
     # Validate URL (SSRF gate).
     try:
@@ -80,6 +94,8 @@ async def discover(req: DiscoverAssetsRequest):
         cache_reuse=req.cache_reuse,
         checkpoint_dir=CHECKPOINT_DIR,
         job_id=job_id,
+        include_sections=[x.lower().strip('/ ') and '/' + x.lower().strip('/ ') for x in req.include_sections],
+        exclude_sections=[x.lower().strip('/ ') and '/' + x.lower().strip('/ ') for x in req.exclude_sections],
     )
     crawler = ScraplingCrawler(config)
     CRAWLERS[job_id] = crawler
@@ -106,7 +122,7 @@ async def discover(req: DiscoverAssetsRequest):
     )
 
 
-@app.get("/discover/status", response_model=JobStatusResponse)
+@app.get("/discover/status", response_model=JobStatusResponse, dependencies=[Depends(require_service_token)])
 async def discover_status(job_id: str):
     job = JOBS.get(job_id)
     if not job:
@@ -128,7 +144,7 @@ class CancelRequest(BaseModel):
     job_id: str
 
 
-@app.post("/discover/cancel")
+@app.post("/discover/cancel", dependencies=[Depends(require_service_token)])
 async def discover_cancel(body: CancelRequest):
     # The Netlify client posts {"job_id": ...} as JSON.
     job_id = body.job_id

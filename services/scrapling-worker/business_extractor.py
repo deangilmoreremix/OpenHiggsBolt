@@ -7,6 +7,7 @@ empty. Parsing uses Scrapling's Selector.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from datetime import datetime, timezone
@@ -17,7 +18,7 @@ from scrapling.parser import Selector
 
 from schemas import (
     BrandProfile, BusinessContact, BusinessHours, BusinessProfile, CallToAction,
-    Offer, ProductCatalogItem, ServiceCatalogItem, Testimonial,
+    Offer, ProductCatalogItem, SellingPoint, ServiceCatalogItem, Testimonial,
 )
 
 _DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
@@ -31,6 +32,14 @@ _CTA_INTENTS = (
     ("contact", re.compile(r"\b(contact|call us|call now|get in touch|email us)\b", re.I)),
 )
 _MAX_ITEMS = 50
+_PRICE_RE = r"[$€£]\s?\d[\d,]*(?:\.\d{1,2})?"
+_SELLING = (
+    ("guarantee", re.compile(r"\b(\d{2,3}\s?% (?:satisfaction )?guarantee|satisfaction guarantee|money[- ]back|warranty)\b", re.I)),
+    ("credential", re.compile(r"\b(licensed|insured|bonded|certified|accredited)\b", re.I)),
+    ("experience", re.compile(r"\b(since (?:19|20)\d\d|\d{1,2}\+? years(?: of)? (?:experience|in business))\b", re.I)),
+    ("ownership", re.compile(r"\b(family[- ](?:owned|run)|locally owned|veteran[- ]owned|woman[- ]owned)\b", re.I)),
+    ("award", re.compile(r"\b(award[- ]winning|best of [a-z]+|voted (?:best|#1))\b", re.I)),
+)
 
 
 def _now() -> str:
@@ -147,6 +156,86 @@ def _is_business(node: dict, kinds: set[str]) -> bool:
     return bool(node.get("name")) and any(node.get(f) for f in ("address", "telephone", "openingHoursSpecification"))
 
 
+
+def _cards_from_page(page: Selector, url: str) -> list[dict]:
+    """Repeated product-card grids on pages without Product JSON-LD.
+
+    Anchors on price text, climbs to the smallest ancestor holding an image, then
+    uses Scrapling's find_similar to collect the sibling cards. Needs >= 2 cards,
+    so a single price in a paragraph is never mistaken for a catalog.
+    """
+    try:
+        priced = page.find_by_regex(_PRICE_RE, first_match=False)
+    except Exception:
+        return []
+    for el in list(priced)[:6]:
+        card = el
+        for _ in range(5):
+            card = card.parent
+            if card is None or len(card.css("img")):
+                break
+        if card is None or not len(card.css("img")):
+            continue
+        try:
+            cards = [card, *list(card.find_similar())]
+        except Exception:
+            continue
+        out: list[dict] = []
+        for c in cards:
+            text = c.get_all_text(strip=True)
+            price = re.search(_PRICE_RE, text)
+            head = c.css("h2, h3, h4, h5")
+            name = head[0].get_all_text(strip=True) if len(head) else ""
+            img = c.css("img")[0].attrib if len(c.css("img")) else {}
+            if not name:
+                name = (img.get("alt") or "").strip()
+            raw = img.get("src") or img.get("data-src") or img.get("data-lazy-src") or ""
+            if not name or not price or not raw or raw.startswith("data:"):
+                continue
+            link = c.css("a::attr(href)").get()
+            out.append({"name": name[:120], "price": price.group(0).replace(" ", ""),
+                        "image": urljoin(url, raw), "link": urljoin(url, link) if link else None})
+        if len(out) >= 2:
+            return out
+    return []
+
+
+def _selling_points(page: Selector, url: str, seen: set[str], into: list[SellingPoint]) -> None:
+    for el in page.css("h1, h2, h3, p, li"):
+        for sentence in re.split(r"(?<=[.!?])\s+", el.get_all_text(strip=True)):
+            sentence = sentence.strip()
+            if not (12 <= len(sentence) <= 180) or sentence in seen:
+                continue
+            for kind, rx in _SELLING:
+                if rx.search(sentence) and len(into) < 20:
+                    seen.add(sentence)
+                    into.append(SellingPoint(text=sentence, kind=kind, source_url=url, method="page-text", confidence=0.5))
+                    break
+
+
+def _about_text(page: Selector) -> str | None:
+    paras = [p.get_all_text(strip=True) for p in page.css("main p, article p, .about p, #about p, p")]
+    good = [p for p in paras if 60 <= len(p) <= 600 and not re.search(r"cookie|©|all rights reserved|privacy policy", p, re.I)]
+    return " ".join(good[:3]) or None
+
+
+def content_hash(profile: BusinessProfile) -> str:
+    """Stable fingerprint of the extracted facts (not timestamps) for change detection."""
+    parts = [
+        profile.name, profile.address, profile.phone.value if profile.phone else None,
+        sorted((p.name, p.price) for p in profile.products),
+        sorted((s.name,) for s in profile.services),
+        sorted(o.text for o in profile.offers),
+        sorted(t.text for t in profile.testimonials),
+        [(h.day, h.open, h.close) for h in profile.opening_hours],
+    ]
+    return hashlib.sha256(json.dumps(parts, default=str, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def is_stale(previous_hash: str | None, profile: BusinessProfile) -> bool:
+    return bool(previous_hash) and previous_hash != content_hash(profile)
+
+
 def extract_business_profile(pages: dict[str, str], website_url: str) -> BusinessProfile:
     """Build one profile from {page_url: html}. The first entry should be the homepage."""
     profile = BusinessProfile(website=website_url, extraction_method="scrapling_static", extracted_at=_now())
@@ -158,6 +247,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
     seen_offer: set[str] = set()
     location_keys: set[str] = set()
     brand = BrandProfile(source_url=website_url, confidence=0.6)
+    seen_sell: set[str] = set()
     brand_touched = False
 
     for url, html in pages.items():
@@ -238,6 +328,17 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
                     profile.videos.append(urljoin(url, v))
 
         # Page-level facts.
+        for card in _cards_from_page(page, url):
+            if card["name"].lower() not in seen_prod and len(profile.products) < _MAX_ITEMS:
+                seen_prod.add(card["name"].lower())
+                profile.products.append(ProductCatalogItem(
+                    name=card["name"], price=card["price"], image_url=card["image"],
+                    source_url=url, confidence=0.6))
+        _selling_points(page, url, seen_sell, profile.selling_points)
+        if profile.about_text is None and re.search(r"about|our-story|who-we-are|team", urlparse(url).path, re.I):
+            about = _about_text(page)
+            if about:
+                profile.about_text, profile.about_source_url = about, url
         for el in page.css("video[src], video source[src]"):
             v = urljoin(url, el.attrib.get("src", ""))
             if urlparse(v).scheme in ("http", "https") and v not in profile.videos:
@@ -280,7 +381,46 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
             if theme and re.fullmatch(r"#[0-9a-fA-F]{3,8}", theme):
                 brand.primary_color, brand_touched = theme, True
 
+    if profile.about_text is None and pages:
+        first = next(iter(pages.values()))
+        try:
+            profile.about_text = _about_text(Selector(first, url=website_url))
+            profile.about_source_url = website_url if profile.about_text else None
+        except Exception:
+            pass
     if brand_touched:
         profile.brand = brand
     profile.multi_location = len(profile.locations) > 1
+    profile.content_hash = content_hash(profile)
     return profile
+
+
+def _norm_img(url: str | None) -> str:
+    if not url:
+        return ""
+    p = urlparse(url)
+    return f"{p.netloc.lower()}{p.path}"  # ignore CDN resize query strings
+
+
+def associate_assets(assets: list, profile: BusinessProfile) -> int:
+    """Tag discovered images that are a catalog entry's image with that product / service.
+
+    Only exact (query-insensitive) URL matches are used, so nothing is guessed.
+    Returns the number of associated assets.
+    """
+    index: dict[str, tuple[str, str]] = {}
+    for p in profile.products:
+        if _norm_img(p.image_url):
+            index.setdefault(_norm_img(p.image_url), (p.name, "product"))
+    for s in profile.services:
+        if _norm_img(s.image_url):
+            index.setdefault(_norm_img(s.image_url), (s.name, "service"))
+    n = 0
+    for a in assets:
+        hit = index.get(_norm_img(a.source_url))
+        if hit:
+            a.related_name, a.related_kind = hit
+            if a.category in ("brand", "irrelevant"):
+                a.category = hit[1]
+            n += 1
+    return n

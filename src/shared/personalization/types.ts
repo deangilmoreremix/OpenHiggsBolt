@@ -594,6 +594,14 @@ export interface DiscoveredAsset {
   showOriginal?: boolean
   visionAnalysis?: PersonalizationVisionAnalysis
   visionValidation?: PersonalizationVisionValidation
+  /** Deep discovery provenance: the page the image was found on, how, and when. */
+  sourcePage?: string
+  altText?: string
+  extractionMethod?: string
+  extractedAt?: string
+  /** The product / service this image belongs to, when the site says so (exact catalog-image match). */
+  relatedName?: string
+  relatedKind?: 'product' | 'service' | 'team'
 }
 
 export interface DiscoveredAssetBgRemoval {

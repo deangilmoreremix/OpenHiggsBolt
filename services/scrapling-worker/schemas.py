@@ -25,7 +25,9 @@ class DiscoverAssetsRequest(BaseModel):
     max_assets: int = Field(default=60, ge=1, le=500)
     categories: list[str] = Field(default_factory=list, description="Optional category filter: logo, product, service, team, storefront, office, brand, person, completed_work, branded_vehicle")
     cache_reuse: bool = Field(default=True, description="Reuse cached results when available")
-    job_id: Optional[str] = Field(default=None, description="Client-supplied idempotency key")
+    job_id: Optional[str] = Field(default=None, description="Server-issued job id (idempotency key)")
+    include_sections: list[str] = Field(default_factory=list, max_length=10, description="Only crawl paths containing one of these fragments")
+    exclude_sections: list[str] = Field(default_factory=list, max_length=10, description="Skip paths containing one of these fragments")
 
 
 # ── Asset ────────────────────────────────────────────────────────────────────
@@ -45,6 +47,8 @@ class DiscoveredAsset(BaseModel):
     extracted_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
     business_id: Optional[str] = None
     location_id: Optional[str] = None
+    related_name: Optional[str] = None  # product / service / person this image belongs to, when the page says so
+    related_kind: Optional[str] = None  # product | service | team
 
 
 # ── Business information ─────────────────────────────────────────────────────
@@ -97,6 +101,14 @@ class Offer(BaseModel):
     confidence: float
 
 
+class SellingPoint(BaseModel):
+    text: str
+    kind: str  # guarantee | credential | experience | ownership | award | other
+    source_url: str
+    method: str  # page-text
+    confidence: float
+
+
 class CallToAction(BaseModel):
     url: str
     text: str
@@ -143,6 +155,10 @@ class BusinessProfile(BaseModel):
     locations: list[dict] = Field(default_factory=list)
     videos: list[str] = Field(default_factory=list)
     offers: list[Offer] = Field(default_factory=list)
+    selling_points: list[SellingPoint] = Field(default_factory=list)
+    about_text: Optional[str] = None
+    about_source_url: Optional[str] = None
+    content_hash: Optional[str] = None  # fingerprint of extracted facts, for change detection
     ctas: list[CallToAction] = Field(default_factory=list)
     extraction_method: str = "scrapling_static"
     extracted_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")

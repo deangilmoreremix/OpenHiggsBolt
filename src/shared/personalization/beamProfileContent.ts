@@ -11,6 +11,16 @@ type Maybe<T> = T | null | undefined
 interface Sourced { value?: Maybe<string> }
 interface NamedItem { name?: Maybe<string> }
 
+/** Every extracted fact says where it came from (page URL), how, and how sure the heuristic is (not a probability). */
+export interface Sourcing { source_url: string; method?: string; confidence?: number }
+export interface ProfileProduct extends NamedItem, Sourcing { description?: Maybe<string>; price?: Maybe<string>; image_url?: Maybe<string> }
+export interface ProfileOffer extends Sourcing { text: string; valid_until?: Maybe<string> }
+export interface ProfileCta extends Sourcing { url: string; text: string; intent: 'booking' | 'purchase' | 'contact' | 'quote' | 'other' }
+export interface ProfileTestimonial extends Sourcing { text: string; author?: Maybe<string> }
+export interface ProfileSellingPoint extends Sourcing { text: string; kind: string }
+export interface ProfileHours extends Sourcing { day: string; open?: Maybe<string>; close?: Maybe<string> }
+export interface ProfileLocation extends Sourcing { location_id: string; name?: Maybe<string>; address?: Maybe<string>; city?: Maybe<string>; phone?: Maybe<string> }
+
 export interface BeamBusinessProfile {
   name?: Maybe<string>
   category?: Maybe<string>
@@ -18,9 +28,19 @@ export interface BeamBusinessProfile {
   phone?: Maybe<Sourced>
   email?: Maybe<Sourced>
   social_profiles?: Maybe<Record<string, string>>
-  products?: Maybe<NamedItem[]>
-  services?: Maybe<NamedItem[]>
-  brand?: Maybe<{ messaging?: Maybe<string> }>
+  products?: Maybe<ProfileProduct[]>
+  services?: Maybe<ProfileProduct[]>
+  offers?: Maybe<ProfileOffer[]>
+  ctas?: Maybe<ProfileCta[]>
+  testimonials?: Maybe<ProfileTestimonial[]>
+  selling_points?: Maybe<ProfileSellingPoint[]>
+  opening_hours?: Maybe<ProfileHours[]>
+  locations?: Maybe<ProfileLocation[]>
+  videos?: Maybe<string[]>
+  about_text?: Maybe<string>
+  about_source_url?: Maybe<string>
+  content_hash?: Maybe<string>
+  brand?: Maybe<{ messaging?: Maybe<string>; headline?: Maybe<string>; slogan?: Maybe<string> }>
 }
 
 const clean = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
@@ -50,4 +70,56 @@ export function businessContentFromBeamProfile(profile: Maybe<BeamBusinessProfil
   const unique = Array.from(new Set(names)).slice(0, 8)
   set('productService', unique.join(', '))
   return out
+}
+
+// ── Review-and-apply ─────────────────────────────────────────────────────────
+// Nothing below runs on its own: each function turns ONE fact the user chose to
+// apply into a client-form patch. Facts keep their wording; nothing is rewritten.
+
+export type ApplicableFact =
+  | { kind: 'offer'; fact: ProfileOffer }
+  | { kind: 'cta'; fact: ProfileCta }
+  | { kind: 'product'; fact: ProfileProduct }
+  | { kind: 'selling_point'; fact: ProfileSellingPoint }
+  | { kind: 'about'; text: string }
+  | { kind: 'slogan'; text: string }
+
+export function isExpired(validUntil: Maybe<string>, now: Date = new Date()): boolean {
+  if (!validUntil) return false
+  const t = Date.parse(validUntil)
+  return Number.isFinite(t) && t < now.getTime()
+}
+
+/** Hours as readable lines, grouped when consecutive days share the same times. Never invents a closed day. */
+export function describeProfileHours(hours: Maybe<ProfileHours[]>): string[] {
+  const order = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+  const rows = (hours ?? []).filter((h) => order.includes(h.day) && h.open && h.close)
+    .sort((a, b) => order.indexOf(a.day) - order.indexOf(b.day))
+  const lines: string[] = []
+  let i = 0
+  while (i < rows.length) {
+    let j = i
+    while (j + 1 < rows.length && rows[j + 1].open === rows[i].open && rows[j + 1].close === rows[i].close
+      && order.indexOf(rows[j + 1].day) === order.indexOf(rows[j].day) + 1) j += 1
+    const cap = (d: string) => d.slice(0, 3).replace(/^./, (c) => c.toUpperCase())
+    lines.push(`${i === j ? cap(rows[i].day) : `${cap(rows[i].day)}–${cap(rows[j].day)}`} ${rows[i].open}–${rows[i].close}`)
+    i = j + 1
+  }
+  return lines
+}
+
+export function clientPatchForFact(item: ApplicableFact, current: { productService?: string } = {}): Record<string, string> {
+  switch (item.kind) {
+    case 'offer': return { offer: clean(item.fact.text) }
+    case 'cta': return isHttp(item.fact.url) ? { callToAction: clean(item.fact.text) } : {}
+    case 'product': {
+      const name = clean(item.fact.name)
+      if (!name) return {}
+      const have = (current.productService ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+      return have.some((x) => x.toLowerCase() === name.toLowerCase()) ? {} : { productService: [...have, name].join(', ') }
+    }
+    case 'selling_point': return { ctaHeadline: clean(item.fact.text) }
+    case 'about': return { brandDescription: clean(item.text) }
+    case 'slogan': return { ctaHeadline: clean(item.text) }
+  }
 }

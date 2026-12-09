@@ -96,7 +96,7 @@ import { runGeneration } from './generationRouter'
 import { fitToModel, optionsForGeneration, resolveModelCapabilities, resolveAssetsForModel } from './modelCapabilityResolver'
 import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord, DiscoveryDepth } from './types'
-import { businessContentFromBeamProfile, type BeamBusinessProfile } from './beamProfileContent'
+import { businessContentFromBeamProfile, clientPatchForFact, type ApplicableFact, type BeamBusinessProfile } from './beamProfileContent'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
@@ -890,6 +890,10 @@ export type DemoPersonalizeContextValue = {
   setDiscoveryDepth: (depth: DiscoveryDepth) => void
   /** Pages crawled so far by an extended discovery, when reported. */
   discoveryPagesCrawled: number
+  /** Reusable profile from Deep / Complete discovery (facts with sources). Review-only until the user applies a fact. */
+  discoveredProfile: BeamBusinessProfile | null
+  /** Apply ONE reviewed fact to the client form (explicit user action; may replace that field). */
+  applyProfileFact: (item: ApplicableFact) => void
   visionStatus: 'idle' | 'analyzing' | 'complete' | 'error'
   visionError: string | null
   analyzeDiscoveredAssets: () => Promise<void>
@@ -1696,6 +1700,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const [discoveryStatus, setDiscoveryStatus] = useState<'idle' | 'discovering' | 'reviewing' | 'importing'>('idle')
   const [discoveryDepth, setDiscoveryDepth] = useState<DiscoveryDepth>('quick')
   const [discoveryPagesCrawled, setDiscoveryPagesCrawled] = useState(0)
+  const [discoveredProfile, setDiscoveredProfile] = useState<BeamBusinessProfile | null>(null)
   const [discoveryError, setDiscoveryError] = useState<string | null>(null)
   const [importConfirmation, setImportConfirmation] = useState<{ count: number; failedCount?: number; clientName?: string } | null>(null)
   const autoCutout = useAutoCutout(discoveredAssets, setDiscoveredAssetsState, { paused: discoveryStatus === 'importing', anonymous: access === 'anonymous' })
@@ -2078,6 +2083,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // replaced, so its late results are dropped instead of filling the next one.
   const endBusinessSession = useCallback(() => {
     businessSessionRef.current += 1
+    setDiscoveredProfile(null)
     autoImportPendingRef.current = false
     autoImportedDiscoveredIdsRef.current = new Set()
     setDiscoveredAssetsState([])
@@ -2847,6 +2853,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     // A Find My Brand run still in flight belongs to the previous business:
     // its results must not be imported into this client's assets.
     businessSessionRef.current += 1
+    setDiscoveredProfile(null)
     autoImportPendingRef.current = false
     // The previous business's auto-placed logo and photos are not this client's.
     removeAutoImportedAssetsRef.current?.()
@@ -2971,6 +2978,18 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       })
       autoFilledRef.current = merged.autoFilled
       return merged.form
+    })
+  }, [])
+
+  const applyProfileFact = useCallback((item: ApplicableFact) => {
+    setClientForm((prev) => {
+      const patch = clientPatchForFact(item, prev)
+      if (Object.keys(patch).length === 0) return prev
+      // An applied fact is the user's choice now, not an auto-fill: stop treating it as replaceable.
+      const nextAuto = { ...autoFilledRef.current }
+      for (const key of Object.keys(patch)) delete (nextAuto as Record<string, string | undefined>)[key]
+      autoFilledRef.current = nextAuto
+      return { ...prev, ...patch }
     })
   }, [])
 
@@ -4427,6 +4446,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const cancelDiscovery = useCallback(() => {
     // Supersede any in-flight request so its late results are dropped.
     discoveryRequestRef.current += 1
+    setDiscoveredProfile(null)
     setDiscoveryPagesCrawled(0)
     setDiscoveredAssetsState([])
     setDiscoveryStatus('idle')
@@ -4715,6 +4735,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   const selectBusiness = useCallback((business: BusinessDiscoveryRecord) => {
     businessSessionRef.current += 1
+    setDiscoveredProfile(null)
     setSelectedBusiness(business)
     setBusinessSearchMode('selected')
     setBusinessResearch({ status: 'idle' })
@@ -5038,6 +5059,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
                   : []
 
                 live(mergeBeamProfileIntoClientForm)(statusData?.result?.businessProfile)
+                live(setDiscoveredProfile)(statusData?.result?.businessProfile ?? null)
                 if (finalAssets.length > 0) {
                   setFoundAssets(finalAssets)
                   setStatus('reviewing')
@@ -6765,6 +6787,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     discoveryDepth,
     setDiscoveryDepth,
     discoveryPagesCrawled,
+    discoveredProfile,
+    applyProfileFact,
     visionStatus,
     visionError,
     analyzeDiscoveredAssets,
