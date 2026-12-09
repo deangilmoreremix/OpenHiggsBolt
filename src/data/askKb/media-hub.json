@@ -72,7 +72,7 @@
   ],
   "howToUse": "Open Smart Downloader at /studio/media-hub, paste a link you have the right to use into the Media link box, click Analyze, then choose Quick Download for the whole file (Type and Quality) or Clip for a section (Start and End). Tick I have permission to download and reuse this content, then click Download or Download clip. Watch the progress in History, and when it shows Completed click Add to Library or Save to device.",
   "howToSteps": [
-    "Open Smart Downloader: choose it in the studio list (the tab may still be labelled Media Hub in the menu), or go to /studio/media-hub.",
+    "Open Smart Downloader: choose it in the studio list, or go to /studio/media-hub.",
     "If you see the Smart Downloader app instead of three tabs named Quick Download, Clip and History, the built-in panel is not switched on for your site; use that app's own screens.",
     "On the Quick Download tab, paste your link into the Media link box, or click Paste to take it from your clipboard (if the clipboard cannot be read you are told to paste with Ctrl+V or Cmd+V).",
     "Click Analyze (or press Enter). The button reads Analyzing… while it works.",
