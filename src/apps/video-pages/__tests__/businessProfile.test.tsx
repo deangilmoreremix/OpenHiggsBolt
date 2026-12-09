@@ -6,6 +6,7 @@ import { act } from 'react'
 
 vi.hoisted(() => { (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true })
 vi.mock('@puckeditor/core', () => ({ Render: () => null, Puck: () => <div data-testid="puck" /> }))
+vi.mock('@clerk/nextjs', () => ({ useUser: () => ({ user: null }) }))
 vi.mock('../useCustomers', () => ({ useCustomers: () => ({ customers: [], activeId: '', loading: false }) }))
 vi.mock('@puckeditor/core/no-external.css', () => ({}))
 vi.mock('@/src/lib/landingPages/puck/designCss.js', () => ({}))

@@ -22,11 +22,14 @@ code:
   - src/lib/landingPages/enhance/publishing.js
   - src/lib/landingPages/enhance/analyticsModel.js
   - src/lib/landingPages/enhance/campaign.js
+  - src/lib/landingPages/enhance/library.js
   - src/lib/landingPages/puck/interactiveLayer.jsx
   - src/apps/video-pages/BusinessProfilePanel.tsx
   - src/apps/video-pages/QualityPanel.tsx
   - src/apps/video-pages/PublishPanel.tsx
   - src/apps/video-pages/CampaignPanel.tsx
+  - src/apps/video-pages/LibraryPanel.tsx
+  - src/apps/video-pages/MyTemplates.tsx
   - src/apps/video-pages/InsightsPanel.tsx
   - scripts/video-pages-features.mjs
 ---
@@ -53,6 +56,12 @@ Supabase tables and RPCs behind `src/lib/landingPages/api.js` (pages, contacts, 
 - **Any Model** (`src/apps/muapi-studio/MuapiStudioPanel.jsx`): the studio is a prebuilt bundle with no "result finished" hook, so a "Recent results" strip under it reads the studio's own saved history (`muapi-studio:history:v1*` in localStorage, refreshed every 3 s) and shows "Add to Video Page" on the newest finished hosted pictures and videos.
 - **Video Studio page** (`src/apps/video-studio/pages/VideoGenerate.tsx`) has the button next to "Post to social".
 - **Phones**: result cards hide their hover buttons below `md` and use the "⋯" menu (`MobileGenerationActions`). That menu now takes a `videoPage` prop and lists "Add to Video Page" for a hosted result, in Image, Video, Cinema, Marketing, Lip Sync, Body Swap, Motion Control, Vibe Motion, AI Clipping and AI Influencer.
+
+## Saved sections, My templates and proposal acceptance (VP-038, VP-039, VP-089)
+- **Design tab → "Saved sections and templates".** Pick a section of the page, name it and save it; "Add to this page" puts a copy at the end (drag it in the Outline). Saving under the same name updates it and raises its version. "Save as template" keeps the whole design.
+- **Picker → "My templates"** appears next to the design tabs once you have a template. Choosing one needs a video first, then opens the editor on a copy with new ids.
+- **Private and bounded.** Kept per signed-in owner in this browser (50 sections, 30 templates). Credential-like settings, tracking ids and addresses that carry a secret are removed on save and again on read. A template leaves out the link name and publish settings, website details, A/B tests, the video, contacts and leads. Words you typed are kept, so read them first.
+- **Proposal acceptance** is a section (Sections → "Proposal acceptance"). The visitor types a name and ticks the box; the lead holds `ACKNOWLEDGED BY`, `ACKNOWLEDGED AT`, `PROPOSAL VERSION`, `PROPOSAL TEXT ID` and a notice that it is not a legally binding signature. Raise the version when you change the text. Nothing is sent from the editor preview.
 
 ## Enhancements VP-001..VP-134
 

@@ -1,6 +1,6 @@
 # Video Pages feature implementation matrix
 
-Generated from `scripts/video-pages-features.mjs`. Counts: implemented 58, existing 12, partial 49, depends 12, not_built 3.
+Generated from `scripts/video-pages-features.mjs`. Counts: implemented 59, existing 12, partial 51, depends 12, not_built 0.
 
 Status: **implemented** (UI + logic + tests), **existing** (shipped before; regression-tested), **partial** (part needs the deferred server wiring), **depends** (needs the shared discovery service; mocked here), **not_built**. "browser" in Verification means exercised in a real browser.
 
@@ -43,8 +43,8 @@ Status: **implemented** (UI + logic + tests), **existing** (shipped before; regr
 | VP-035 | Automatic Draft Saving | Editor | partial | unit+dom | src/apps/video-pages/useAutosave.ts, enhance/drafts.js | autosaveVersions.test.tsx | Drafts are kept on this device. A private server-side draft is not built. |
 | VP-036 | Page Version History | Editor | partial | unit+dom | src/apps/video-pages/VersionHistory.tsx | autosaveVersions.test.tsx | History is kept in this browser (20 versions), not on the server. |
 | VP-037 | Duplicate Sections | Editor | existing | existing | Puck duplicate | existing editor tests |  |
-| VP-038 | Saved Section Library | Editor | not_built | - | - | - | Saved section library is not built. |
-| VP-039 | Reusable Page Templates | Editor | not_built | - | - | - | Saving your own page as a reusable template is not built. |
+| VP-038 | Saved Section Library | Editor | partial | unit+dom+browser | src/lib/landingPages/enhance/library.js, src/apps/video-pages/LibraryPanel.tsx | enhanceLibrary.test.js, LibraryPanel.test.tsx, e2e library.cjs | Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Sections are cleaned of credential-like settings and tracking ids when saved and again when read. |
+| VP-039 | Reusable Page Templates | Editor | partial | unit+dom+browser | enhance/library.js (makeSavedTemplate, templateToDraftConfig), LibraryPanel.tsx, MyTemplates.tsx, LandingPagePickerModal.tsx ("My templates") | enhanceLibrary.test.js, LibraryPanel.test.tsx, LandingPagePickerModal.test.tsx, e2e library.cjs | Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Leaves out publish settings, website details, A/B tests, the video, contacts and leads. The picker tab is covered by component tests only: no signed-in browser session was available. |
 | VP-040 | Section Visibility Controls | Editor | implemented | unit+dom | src/lib/landingPages/puck/visibility.jsx | videoPagesRender.test.jsx | Device rules use CSS; personal-link, token and date rules are evaluated at render. |
 | VP-041 | Advanced Image Positioning | Editor | implemented | unit+dom | puck/components.jsx (imageLook, ImageScope) | videoPagesRender.test.jsx |  |
 | VP-042 | Layout Quality Checker | Editor | implemented | unit+dom+browser | enhance/qualityGate.js, QualityPanel.tsx | enhanceQuality.test.js, qualityPublish.test.tsx |  |
@@ -94,7 +94,7 @@ Status: **implemented** (UI + logic + tests), **existing** (shipped before; regr
 | VP-086 | External Checkout Buttons | Sales | implemented | unit+dom | src/lib/landingPages/enhance/sales.js, puck/salesBlocks.jsx (allow-listed checkout hosts only) | videoPagesRender.test.jsx |  |
 | VP-087 | Product Purchase CTAs | Sales | implemented | unit+dom | src/lib/landingPages/enhance/sales.js, puck/salesBlocks.jsx | videoPagesRender.test.jsx |  |
 | VP-088 | Interactive Savings Calculator | Sales | implemented | unit+dom | src/lib/landingPages/enhance/sales.js, puck/salesBlocks.jsx (CalculatorBlock) | videoPagesRender.test.jsx, enhanceFormsSales.test.js |  |
-| VP-089 | Personalized Proposal Acceptance | Sales | not_built | - | enhance/sales.js (makeAcknowledgment) exists as logic only | enhanceFormsSales.test.js | There is no acceptance screen yet. Not a legally binding signature. |
+| VP-089 | Personalized Proposal Acceptance | Sales | implemented | unit+dom+browser | puck/salesBlocks.jsx (ProposalAcceptance), enhance/sales.js (makeAcknowledgment) | proposalAcceptance.test.jsx, enhanceFormsSales.test.js, e2e library.cjs | Records who accepted, when, which version and a short id of the text shown, as a lead through the existing lead endpoint. It is an acknowledgment, not a legally binding signature. |
 | VP-090 | Conversion Action Rules | Sales | partial | unit+dom | sales.js (sanitizeAfterSubmit) | videoPagesRender.test.jsx | After-submit actions only; no general rules engine. |
 | VP-091 | Advanced Visitor Analytics | Analytics | partial | unit+dom | src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx | InsightsPanel.test.tsx | Per-visitor detail needs the server to record interaction events. Until then the panel shows totals and says so. |
 | VP-092 | Video Watch Analytics | Analytics | partial | unit+dom | src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx | InsightsPanel.test.tsx, enhanceAnalytics.test.js | Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not). |

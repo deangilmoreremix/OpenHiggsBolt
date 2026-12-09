@@ -17,6 +17,9 @@ const cues = JSON.stringify([
 ]);
 const put = (n) => { if (Array.isArray(n)) n.forEach(put); else if (n && typeof n === 'object') { if (n.type === hero && n.props) n.props.viewerCues = cues; Object.values(n).forEach(put); } };
 put(cuePage.config.puck);
-const pages = { CuePage0001: cuePage, SparkPage01: mk('SparkPage01', 'puck-spark'), StartPage01: mk('StartPage01', 'puck-starter'), DraftPage01: mk('DraftPage01', 'puck-starter', false) };
+// A published page with a proposal acceptance block (VP-089).
+const proposalPage = mk('ProposalPg01', 'puck-starter');
+proposalPage.config.puck.content.push({ type: 'ProposalAcceptance', props: { id: 'ProposalAcceptance-e2e', title: 'Your proposal', proposalText: 'Hello {{firstname|there}}.\nWe will produce six personalised videos.', version: 2, consentLabel: 'I have read this proposal and agree to proceed', buttonLabel: 'Accept this proposal', successText: 'Thank you. Your acknowledgment has been recorded.' } });
+const pages = { ProposalPg01: proposalPage, CuePage0001: cuePage, SparkPage01: mk('SparkPage01', 'puck-spark'), StartPage01: mk('StartPage01', 'puck-starter'), DraftPage01: mk('DraftPage01', 'puck-starter', false) };
 fs.writeFileSync(path.join(here, 'seed.json'), JSON.stringify({ pages, contacts: { contactMaya1: { id: 'contactMaya1', page_id: 'StartPage01', fields: { firstname: 'Maya', company: 'Brightline', email: 'maya@x.io' } } }, leads: [], events: [] }));
 console.log('seed written:', Object.keys(pages).join(', '));

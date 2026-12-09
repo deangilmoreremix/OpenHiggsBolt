@@ -20,6 +20,7 @@ import AiRewritePanel from './AiRewritePanel'
 import BusinessProfilePanel from './BusinessProfilePanel'
 import QualityPanel, { qualitySummary, runQuality } from './QualityPanel'
 import PublishPanel from './PublishPanel'
+import LibraryPanel from './LibraryPanel'
 import VersionHistory, { addVersion, localVersionStore } from './VersionHistory'
 import { useAutosave } from './useAutosave'
 import { ui } from './ui'
@@ -167,6 +168,10 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             <details className={ui.panel}>
               <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Version history</summary>
               <VersionHistory versions={versions} onRestore={(v: any) => { applyData(v.puck); if (v.title) setTitle(v.title) }} />
+            </details>
+            <details className={ui.panel}>
+              <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Saved sections and templates</summary>
+              <LibraryPanel ownerId={userId} getData={() => data.current} getConfig={() => ({ ...page.config, puck: data.current, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(profile ? { imports: { ...(page.config?.imports || {}), profile } } : {}) })} applyData={applyData} />
             </details>
             <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh' }}>
               <PageContext.Provider value={{ page, tokens: contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS, handlers: {}, preview: true }}>

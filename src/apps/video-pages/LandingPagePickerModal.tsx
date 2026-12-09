@@ -4,12 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, Copy, ExternalLink, Globe, Search, X } from 'lucide-react'
 import { Puck } from '@puckeditor/core'
+import { useUser } from '@clerk/nextjs'
 import '@puckeditor/core/no-external.css'
 import '@/src/lib/landingPages/puck/designCss.js'
 import '@/src/styles/landing-pages/studio-puck-theme.css'
 import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
 import { PageContext } from '@/src/lib/landingPages/puck/context.js'
-import { TEMPLATES, defaultConfig, sanitizePuck } from '@/src/lib/landingPages/templates.js'
+import { TEMPLATES, defaultConfig, sanitizeConfig, sanitizePuck } from '@/src/lib/landingPages/templates.js'
+import { createLibraryStore, templateToDraftConfig } from '@/src/lib/landingPages/enhance/library.js'
 import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { createPage, updatePage, addContacts } from '@/src/lib/landingPages/api.js'
 import { pageUrl, personalUrl } from '@/src/lib/landingPages/ids.js'
@@ -21,6 +23,7 @@ import { applyCustomerToPuck, brandForConfig, customerTokens, toContactFields } 
 import CustomerPanel, { useCustomerChoice } from './CustomerPanel'
 import { useCustomers } from './useCustomers'
 import DesignPreview from './DesignPreview'
+import MyTemplates from './MyTemplates'
 import MediaChooser from './MediaChooser'
 import BusinessProfileReview, { approvedView } from './BusinessProfileReview'
 import { useBusinessDiscovery } from './useBusinessDiscovery'
@@ -74,6 +77,9 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const [templateId, setTemplateId] = useState('')
   const [q, setQ] = useState('')
   const [chip, setChip] = useState('all')
+  const { user } = useUser()
+  const [myTemplates, setMyTemplates] = useState<any[]>([])
+  useEffect(() => { try { setMyTemplates(user?.id ? createLibraryStore(window.localStorage, user.id).read().templates : []) } catch { setMyTemplates([]) } }, [user?.id])
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [saved, setSaved] = useState<PickedPage | null>(null)
@@ -140,6 +146,15 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     data.current = cfg.puck || t?.puckData
     setSession((prev) => ({ cfg, applied, plain, site, n: (prev?.n || 0) + 1 }))
     setTemplateId(id); setError(''); setView('edit')
+  }
+
+  const chooseMine = (t: any) => {
+    if (!video) { setError('Choose a video or picture first (above the designs).'); return }
+    const cfg = templateToDraftConfig(t, { sanitize: sanitizeConfig })
+    if (!cfg) { setError('That template could not be opened'); return }
+    data.current = cfg.puck
+    setSession((prev) => ({ cfg, applied: [], plain: true, site: null, n: (prev?.n || 0) + 1 }))
+    setTemplateId(cfg.template || 'clean'); setError(''); setView('edit')
   }
 
   const save = async () => {
@@ -215,9 +230,10 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
                 <input className={`${ui.input} pl-9`} placeholder="Search designs" aria-label="Search designs" value={q} onChange={(e) => setQ(e.target.value)} />
               </label>
-              {CHIPS.map((c) => <button key={c.id} type="button" aria-pressed={chip === c.id} className={ui.pill(chip === c.id).replace('flex-1 ', 'px-3 ')} onClick={() => setChip(c.id)}>{c.label}</button>)}
+              {[...CHIPS, ...(myTemplates.length ? [{ id: 'mine', label: 'My templates' }] : [])].map((c) => <button key={c.id} type="button" aria-pressed={chip === c.id} className={ui.pill(chip === c.id).replace('flex-1 ', 'px-3 ')} onClick={() => setChip(c.id)}>{c.label}</button>)}
             </div>
             {video ? <p className="text-xs text-white/40 mb-4">Click a design to see the full page with your video in it, edit every word, then save.</p> : null}
+            {chip === 'mine' ? <MyTemplates templates={myTemplates} disabled={loading} onChoose={chooseMine} /> : (
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {list.map((t: any) => (
                 <button key={t.id} type="button" disabled={loading} onClick={() => choose(t.id)} className={`${ui.card} text-left hover:border-primary/50 transition-colors`}>
@@ -227,7 +243,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                 </button>
               ))}
               {!list.length ? <div className="text-xs text-white/40 col-span-full">No designs match.</div> : null}
-            </div>
+            </div>)}
           </div>
         ) : view === 'site' ? (
           <div data-from-website className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 md:p-6 grid gap-4 content-start max-w-4xl">

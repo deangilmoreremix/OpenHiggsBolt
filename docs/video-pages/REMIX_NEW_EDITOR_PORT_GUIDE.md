@@ -37,7 +37,14 @@ Ship behind no flag; every new key is additive and old pages render unchanged. R
 - A `src/apps/video-pages/CampaignPanel.tsx`
 - M `src/apps/video-pages/ContactsTab.tsx`
 - A `src/apps/video-pages/InsightsPanel.tsx`
-- M `src/apps/video-pages/LandingPagePickerModal.tsx`
+- A `src/apps/video-pages/LibraryPanel.tsx`
+- A `src/apps/video-pages/MyTemplates.tsx`
+- A `src/apps/video-pages/__tests__/LibraryPanel.test.tsx`
+- A `src/lib/landingPages/enhance/library.js`
+- A `src/lib/landingPages/__tests__/enhanceLibrary.test.js`
+- A `src/lib/landingPages/__tests__/proposalAcceptance.test.jsx`
+- A `scripts/e2e-video-pages/library.cjs`, `harness-library.tsx`
+- M `src/apps/video-pages/LandingPagePickerModal.tsx` (adds `useUser` from `@clerk/nextjs` for the "My templates" tab: the port needs Clerk in tests, see its `vi.mock('@clerk/nextjs')`)
 - M `src/apps/video-pages/LeadsTab.tsx`
 - M `src/apps/video-pages/PageEditor.tsx`
 - A `src/apps/video-pages/PublishPanel.tsx`

@@ -50,8 +50,8 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-035 Automatic Draft Saving** (partial; Drafts are kept on this device. A private server-side draft is not built.)
 - **VP-036 Page Version History** (partial; History is kept in this browser (20 versions), not on the server.)
 - **VP-037 Duplicate Sections** (existing)
-- **VP-038 Saved Section Library** (not_built; Saved section library is not built.)
-- **VP-039 Reusable Page Templates** (not_built; Saving your own page as a reusable template is not built.)
+- **VP-038 Saved Section Library** (partial; Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Sections are cleaned of credential-like settings and tracking ids when saved and again when read.)
+- **VP-039 Reusable Page Templates** (partial; Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Leaves out publish settings, website details, A/B tests, the video, contacts and leads. The picker tab is covered by component tests only: no signed-in browser session was available.)
 - **VP-040 Section Visibility Controls** (implemented; Device rules use CSS; personal-link, token and date rules are evaluated at render.)
 - **VP-041 Advanced Image Positioning** (implemented)
 - **VP-042 Layout Quality Checker** (implemented)
@@ -113,7 +113,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-086 External Checkout Buttons** (implemented)
 - **VP-087 Product Purchase CTAs** (implemented)
 - **VP-088 Interactive Savings Calculator** (implemented)
-- **VP-089 Personalized Proposal Acceptance** (not_built; There is no acceptance screen yet. Not a legally binding signature.)
+- **VP-089 Personalized Proposal Acceptance** (implemented; Records who accepted, when, which version and a short id of the text shown, as a lead through the existing lead endpoint. It is an acknowledgment, not a legally binding signature.)
 - **VP-090 Conversion Action Rules** (partial; After-submit actions only; no general rules engine.)
 
 ## Analytics

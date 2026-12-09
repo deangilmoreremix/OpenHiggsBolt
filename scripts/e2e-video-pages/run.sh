@@ -10,7 +10,8 @@ PORT=${PORT:-3111}
 node "$HERE/seed.mjs"
 SEED="$PWD/$HERE/seed.json" node "$HERE/fake-supabase.cjs" & FAKE=$!
 mkdir -p app/harness-e2e && cp "$HERE/harness-page.tsx" app/harness-e2e/page.tsx   # dev-only page that mounts the studio without sign-in
-cleanup() { kill "$FAKE" "${NEXT:-0}" 2>/dev/null || true; rm -rf app/harness-e2e; }
+mkdir -p app/harness-e2e-library && cp "$HERE/harness-library.tsx" app/harness-e2e-library/page.tsx   # dev-only page that mounts the saved-section/template panel with a fixed owner
+cleanup() { kill "$FAKE" "${NEXT:-0}" 2>/dev/null || true; rm -rf app/harness-e2e app/harness-e2e-library; }
 trap cleanup EXIT
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_$(printf 'example.clerk.accounts.dev$' | base64)" CLERK_SECRET_KEY=sk_test_dummy \
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54399 SUPABASE_URL=http://127.0.0.1:54399 NEXT_PUBLIC_SUPABASE_ANON_KEY=fake SUPABASE_SERVICE_ROLE_KEY=fake \
@@ -20,6 +21,8 @@ curl -s -o /dev/null --max-time 170 "http://127.0.0.1:$PORT/p/SparkPage01" || tr
 node "$HERE/public.cjs"
 # new enhancement checks (real browser; BASE defaults to localhost so the dev server serves its own chunks)
 node "$HERE/enhancements.cjs"
+# saved sections, templates and proposal acceptance
+node "$HERE/library.cjs"
 CLIP=""; if command -v ffmpeg >/dev/null; then ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=6:size=320x180:rate=15 -c:v libvpx -b:v 200k "${TMPDIR:-/tmp}/vp-clip.webm" && CLIP="${TMPDIR:-/tmp}/vp-clip.webm"; fi
 CLIP="$CLIP" node "$HERE/interactive.cjs"
 # NOTE: studio.cjs predates the picker moving out of the studio; several of its selectors are stale (see README).

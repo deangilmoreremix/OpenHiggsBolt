@@ -6,7 +6,7 @@ import * as C from './components.jsx';
 import { withImagePickers } from './ImageField.jsx';
 import { withViewerOptions } from './viewerScope.jsx';
 import { withVisibility } from './visibility.jsx';
-import { PackagesCard, CalculatorBlock, Countdown } from './salesBlocks.jsx';
+import { PackagesCard, CalculatorBlock, Countdown, ProposalAcceptance } from './salesBlocks.jsx';
 import { FONT_OPTIONS, fontStack } from './fontChoices.js';
 import { ICON_KEYS } from '../siteIcons.js';
 import { PUCK_TEMPLATES } from './designs.js';
@@ -87,7 +87,7 @@ export const puckConfig = {
     },
   },
   categories: {
-    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage', 'PackagesCard', 'CalculatorBlock', 'Countdown'] },
+    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage', 'PackagesCard', 'CalculatorBlock', 'Countdown', 'ProposalAcceptance'] },
     extras: { title: 'Design extras', components: Object.keys(EXT_COMPONENTS), defaultExpanded: false },
     cards: { title: 'Cards (drop into a Grid)', components: ['LeadMagnetCard', 'TableCard', 'StatsCard', 'ChecklistCard', 'QuoteCard', 'StepsCard', 'FeaturesCard', 'FaqCard', 'KpiCard', 'ScheduleCard', 'ButtonCard'] },
   },
@@ -213,6 +213,15 @@ export const puckConfig = {
       },
       defaultProps: { title: 'What could you save?', text: '', inputs: [{ key: 'calls', label: 'Calls handled per week', unit: 'calls', min: 0, max: 500, step: 5, default: 100 }, { key: 'minutes', label: 'Minutes saved per call', unit: 'min', min: 0, max: 30, step: 1, default: 5 }], resultLabel: 'Hours saved per month', resultUnit: 'h', decimals: 0, expression: '{"op":"div","args":[{"op":"mul","args":[{"in":"calls"},{"in":"minutes"},4]},60]}', assumptions: 'Four weeks in a month.\nThis is an estimate, not a promise.' },
       render: (p) => <CalculatorBlock {...p} />,
+    },
+    ProposalAcceptance: {
+      label: 'Proposal acceptance',
+      fields: {
+        title: T('Heading'), proposalText: A('Proposal text (one paragraph per line)'), version: { type: 'number', label: 'Version (raise it when you change the text)', min: 1, max: 999 },
+        consentLabel: T('Tick-box text'), buttonLabel: T('Button text'), successText: T('Message after accepting'),
+      },
+      defaultProps: { title: 'Your proposal', proposalText: 'What we will do: describe the work.\nWhat it costs and when: add the price and dates.\nHow to say yes: tick the box below.', version: 1, consentLabel: 'I have read this proposal and agree to proceed', buttonLabel: 'Accept this proposal', successText: 'Thank you. Your acknowledgment has been recorded.' },
+      render: (p) => <ProposalAcceptance {...p} />,
     },
     Countdown: {
       label: 'Countdown to a deadline',

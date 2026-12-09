@@ -3,11 +3,11 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 58,
+    "implemented": 59,
     "existing": 12,
-    "partial": 49,
+    "partial": 51,
     "depends": 12,
-    "not_built": 3
+    "not_built": 0
   },
   "features": [
     {
@@ -421,22 +421,22 @@
       "id": "VP-038",
       "title": "Saved Section Library",
       "area": "Editor",
-      "status": "not_built",
-      "source": "",
-      "tests": "",
-      "verification": "-",
-      "limitation": "Saved section library is not built.",
+      "status": "partial",
+      "source": "src/lib/landingPages/enhance/library.js, src/apps/video-pages/LibraryPanel.tsx",
+      "tests": "enhanceLibrary.test.js, LibraryPanel.test.tsx, e2e library.cjs",
+      "verification": "unit+dom+browser",
+      "limitation": "Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Sections are cleaned of credential-like settings and tracking ids when saved and again when read.",
       "advertisable": false
     },
     {
       "id": "VP-039",
       "title": "Reusable Page Templates",
       "area": "Editor",
-      "status": "not_built",
-      "source": "",
-      "tests": "",
-      "verification": "-",
-      "limitation": "Saving your own page as a reusable template is not built.",
+      "status": "partial",
+      "source": "enhance/library.js (makeSavedTemplate, templateToDraftConfig), LibraryPanel.tsx, MyTemplates.tsx, LandingPagePickerModal.tsx (\"My templates\")",
+      "tests": "enhanceLibrary.test.js, LibraryPanel.test.tsx, LandingPagePickerModal.test.tsx, e2e library.cjs",
+      "verification": "unit+dom+browser",
+      "limitation": "Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Leaves out publish settings, website details, A/B tests, the video, contacts and leads. The picker tab is covered by component tests only: no signed-in browser session was available.",
       "advertisable": false
     },
     {
@@ -982,12 +982,12 @@
       "id": "VP-089",
       "title": "Personalized Proposal Acceptance",
       "area": "Sales",
-      "status": "not_built",
-      "source": "enhance/sales.js (makeAcknowledgment) exists as logic only",
-      "tests": "enhanceFormsSales.test.js",
-      "verification": "-",
-      "limitation": "There is no acceptance screen yet. Not a legally binding signature.",
-      "advertisable": false
+      "status": "implemented",
+      "source": "puck/salesBlocks.jsx (ProposalAcceptance), enhance/sales.js (makeAcknowledgment)",
+      "tests": "proposalAcceptance.test.jsx, enhanceFormsSales.test.js, e2e library.cjs",
+      "verification": "unit+dom+browser",
+      "limitation": "Records who accepted, when, which version and a short id of the text shown, as a lead through the existing lead endpoint. It is an acknowledgment, not a legally binding signature.",
+      "advertisable": true
     },
     {
       "id": "VP-090",

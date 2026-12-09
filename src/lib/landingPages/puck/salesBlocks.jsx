@@ -4,7 +4,7 @@
  * a package button is a plain link to a hosted checkout on an allow-listed provider.
  */
 import { useEffect, useId, useMemo, useState } from 'react';
-import { sanitizePackages, formatPrice, sanitizeCalculator, runCalculator, countdownState } from '../enhance/sales.js';
+import { sanitizePackages, formatPrice, sanitizeCalculator, runCalculator, countdownState, makeAcknowledgment, ACK_NOTICE } from '../enhance/sales.js';
 import { useTokens, SafeLink } from './components.jsx';
 import { usePage } from './context.js';
 import { parseJson } from './interactiveLayer.jsx';
@@ -102,6 +102,55 @@ export function CalculatorBlock({ title, text, inputs, resultLabel, resultUnit, 
         {out ? `${fmt(out.value, calc.result.decimals)}${calc.result.unit ? ` ${calc.result.unit}` : ''}` : 'Not enough information to work this out'}
       </div>
       <ul className="pk-calc-notes">{calc.assumptions.map((a, k) => <li key={k}>{t(a)}</li>)}</ul>
+    </section>
+  );
+}
+
+/**
+ * Proposal acceptance (VP-089). The visitor reads the proposal, types their name and ticks one box. The lead stores who,
+ * when, which version and a short id of the exact text shown. It is an acknowledgment, never a signature: the notice says so.
+ */
+export function ProposalAcceptance({ title, proposalText, version, buttonLabel, consentLabel, successText }) {
+  const t = useTokens();
+  const { preview, handlers } = usePage();
+  const uid = useId();
+  const [name, setName] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [state, setState] = useState({ busy: false, done: false, error: '' });
+  const text = lines(proposalText);
+  const shown = text.map((l) => t(l)).join('\n');
+  if (!text.length) return preview ? <section className="pk-proposal"><p>Add the proposal text people should read before they accept.</p></section> : null;
+  const submit = async (e) => {
+    e.preventDefault();
+    if (preview || state.busy || state.done) return;
+    const ack = makeAcknowledgment({ name, consent, proposalText: shown, version: Number(version) || 1 });
+    if (!ack.ok) { setState({ busy: false, done: false, error: ack.error }); return; }
+    setState({ busy: true, done: false, error: '' });
+    const res = await (handlers.onLead?.(ack.answers, { kind: 'lead-form' }) ?? { error: 'This form is not available' });
+    if (res?.error) { setState({ busy: false, done: false, error: String(res.error) }); return; }
+    handlers.onInteraction?.('proposal', { version: Number(version) || 1 });
+    setState({ busy: false, done: true, error: '' });
+  };
+  return (
+    <section className="pk-proposal" aria-label={title ? t(title) : 'Proposal'}>
+      {title ? <h2 className="pk-h2">{t(title)}</h2> : null}
+      <div className="pk-proposal-text" tabIndex={0} role="region" aria-label="Proposal text">{text.map((l, i) => <p key={i}>{t(l)}</p>)}</div>
+      {state.done ? <p className="pk-proposal-done" role="status">{t(successText) || 'Thank you. Your acknowledgment has been recorded.'}</p> : (
+        <form onSubmit={submit} noValidate>
+          <div className="pk-proposal-row">
+            <label htmlFor={`${uid}-n`}>Your full name</label>
+            <input id={`${uid}-n`} value={name} maxLength={80} autoComplete="name" onChange={(e) => setName(e.target.value)} aria-describedby={`${uid}-notice`} />
+          </div>
+          <div className="pk-proposal-row pk-proposal-check">
+            <input id={`${uid}-c`} type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+            <label htmlFor={`${uid}-c`}>{t(consentLabel) || 'I have read this proposal and agree to proceed'}</label>
+          </div>
+          <p id={`${uid}-notice`} className="pk-proposal-notice">{ACK_NOTICE}</p>
+          {state.error ? <p className="pk-proposal-error" role="alert">{state.error}</p> : null}
+          <button type="submit" className="pk-btn pk-btn--primary" disabled={state.busy || preview}>{state.busy ? 'Sending…' : (t(buttonLabel) || 'Accept this proposal')}</button>
+          {preview ? <p className="pk-proposal-notice">Visitors can accept here once the page is published. Nothing is sent from the editor.</p> : null}
+        </form>
+      )}
     </section>
   );
 }

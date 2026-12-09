@@ -9,6 +9,8 @@ const createPage = vi.hoisted(() => vi.fn())
 const addContacts = vi.hoisted(() => vi.fn())
 const customersState = vi.hoisted(() => ({ value: { customers: [] as any[], activeId: '', loading: false } }))
 const puckProps = vi.hoisted(() => ({ last: null as any }))
+const clerk = vi.hoisted(() => ({ user: null as any }))
+vi.mock('@clerk/nextjs', () => ({ useUser: () => ({ user: clerk.user }) }))
 vi.mock('@puckeditor/core', () => ({ Render: () => null, Puck: (p: any) => { puckProps.last = p; return <div data-testid="puck" onClick={() => p.onChange?.(p.data)} /> } }))
 vi.mock('../useCustomers', () => ({ useCustomers: () => customersState.value }))
 vi.mock('@puckeditor/core/no-external.css', () => ({}))
@@ -18,6 +20,7 @@ vi.mock('@/src/lib/landingPages/puck/config.jsx', () => ({ puckConfig: {} }))
 vi.mock('@/src/lib/landingPages/api.js', () => ({ createPage, updatePage: vi.fn(), addContacts }))
 import Modal from '../LandingPagePickerModal'
 import { TEMPLATES } from '@/src/lib/landingPages/templates.js'
+import { createLibraryStore, makeSavedTemplate } from '@/src/lib/landingPages/enhance/library.js'
 
 const video = { url: 'https://cdn.test/a.mp4', posterUrl: null, title: 'Hello', source: { studio: 'video', kind: 'video' } }
 const flush = () => act(async () => { await Promise.resolve() })
@@ -26,7 +29,7 @@ const q = (s: string) => document.body.querySelector(s) as HTMLElement | null
 const click = (el: Element | null) => act(() => { (el as HTMLElement).click() })
 
 describe('LandingPagePickerModal', () => {
-  beforeEach(() => { document.body.innerHTML = ''; createPage.mockReset() })
+  beforeEach(() => { document.body.innerHTML = ''; createPage.mockReset(); clerk.user = null; localStorage.clear() })
 
   it('shows every design as a button and filters by search', () => {
     mount(<Modal video={video} onClose={() => {}} />)
@@ -170,5 +173,49 @@ describe('personalizing for a customer', () => {
     click(document.body.querySelector('[data-customer-image]')); await flush()
     click(design()); await flush()
     expect(JSON.stringify(puckProps.last.data)).not.toContain('personal.png')
+  })
+})
+
+
+describe('LandingPagePickerModal: My templates (VP-039)', () => {
+  const puck = () => JSON.parse(JSON.stringify((TEMPLATES as any[])[0].puckData))
+  const saveOne = (owner: string, name = 'Spring offer') => createLibraryStore(window.localStorage, owner).saveTemplate(makeSavedTemplate({ config: { template: (TEMPLATES as any[])[0].id, puck: puck(), publish: { slug: 'secret-slug' } }, name }).template)
+  const chip = () => Array.from(document.body.querySelectorAll('button')).find((b) => b.textContent === 'My templates') || null
+  beforeEach(() => { document.body.innerHTML = ''; createPage.mockReset(); localStorage.clear(); clerk.user = null })
+
+  it('shows no My templates tab to a signed-out visitor or an owner with none', async () => {
+    saveOne('user_1')
+    mount(<Modal video={video} onClose={() => {}} />); await flush()
+    expect(chip()).toBeNull()
+    document.body.innerHTML = ''; clerk.user = { id: 'user_2' }
+    mount(<Modal video={video} onClose={() => {}} />); await flush()
+    expect(chip()).toBeNull()
+  })
+
+  it("shows the owner's own templates only, and starts a draft from one", async () => {
+    saveOne('user_1'); saveOne('user_2', 'Someone else')
+    clerk.user = { id: 'user_1' }
+    createPage.mockResolvedValue({ id: 'abcd1234', published: false, config: {} })
+    mount(<Modal video={video} onClose={() => {}} />); await flush()
+    click(chip())
+    expect(document.body.textContent).toContain('Spring offer')
+    expect(document.body.textContent).not.toContain('Someone else')
+    click(document.body.querySelector('[data-my-templates] button'))
+    expect(q('[data-testid=puck]')).not.toBeNull()
+    click(Array.from(document.body.querySelectorAll('button')).find((b) => b.textContent === 'Save as my page') || null)
+    await flush()
+    const cfg = createPage.mock.calls[0][0].config
+    expect(createPage.mock.calls[0][0].videoUrl).toBe(video.url)
+    expect(cfg.template).toBe((TEMPLATES as any[])[0].id)
+    expect(cfg.puck.content.length).toBe(puck().content.length)
+    expect(JSON.stringify(cfg)).not.toContain('secret-slug')
+  })
+
+  it('asks for a video first when none is chosen', async () => {
+    saveOne('user_1'); clerk.user = { id: 'user_1' }
+    mount(<Modal video={null} onClose={() => {}} />); await flush()
+    click(chip()); click(document.body.querySelector('[data-my-templates] button'))
+    expect(document.body.textContent).toContain('Choose a video or picture first')
+    expect(q('[data-testid=puck]')).toBeNull()
   })
 })

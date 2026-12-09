@@ -73,3 +73,15 @@
 .pk-step-nav { display: flex; gap: 8px; }
 .pk-step-nav .pk-btn { flex: 1; }
 .pk-field-err { display: block; margin-top: 2px; color: #b91c1c; font-size: 12px; }
+
+.pk-proposal { display: grid; gap: 14px; max-width: 680px; margin: 0 auto; padding: 24px 16px; }
+.pk-proposal-text { max-height: 18em; overflow: auto; padding: 14px 16px; border: 1px solid rgba(127,127,127,.35); border-radius: 12px; }
+.pk-proposal-text p { margin: 0 0 .75em; }
+.pk-proposal-row { display: grid; gap: 4px; margin-bottom: 10px; }
+.pk-proposal-row label { font-weight: 700; }
+.pk-proposal-row input[type="text"], .pk-proposal-row input:not([type]) { padding: 10px 12px; font: inherit; border-radius: 10px; border: 1px solid rgba(127,127,127,.5); }
+.pk-proposal-check { display: flex; align-items: flex-start; gap: 10px; }
+.pk-proposal-check input { margin-top: .3em; width: 18px; height: 18px; }
+.pk-proposal-notice { margin: 0 0 10px; font-size: 12px; opacity: .75; }
+.pk-proposal-error { margin: 0 0 10px; color: #b91c1c; font-weight: 700; }
+.pk-proposal-done { padding: 14px 16px; border-radius: 12px; background: rgba(16,185,129,.14); font-weight: 700; }
