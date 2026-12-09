@@ -179,7 +179,8 @@ function inferSmartFieldType(
   const rawType = schema.type as string | undefined;
 
   if (rawType === 'string' || rawType === 'text') {
-    if (schema.enum && Array.isArray(schema.enum) && schema.enum.length <= 8) return 'select';
+    // A long list (64 effect names, say) is still a pick-list: a plain text box would let users send names MuAPI rejects.
+    if (Array.isArray(schema.enum) && schema.enum.length > 0) return 'select';
     if (normalizedKey === 'prompt' || schema.multiline === true) return 'textarea';
     return 'text';
   }

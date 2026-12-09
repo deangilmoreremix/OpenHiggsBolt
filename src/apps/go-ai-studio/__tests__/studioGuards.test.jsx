@@ -163,6 +163,28 @@ describe('optional and required prompts', () => {
   });
 });
 
+describe('long pick-lists', () => {
+  const NAMES = Array.from({ length: 12 }, (_, i) => `effect-${i + 1}`);
+  const LONG = {
+    name: 'demo-image', required_fields: ['prompt'],
+    input_schema: { schemas: { input_data: { properties: {
+      prompt: { type: 'string' },
+      name: { type: 'string', enum: NAMES },
+    } } } },
+  };
+
+  it('shows every choice of a string enum with more than eight values', async () => {
+    overrides['/api/v1/models/demo-image'] = () => json(LONG);
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    const advanced = screen.queryByRole('button', { name: /Advanced/ });
+    if (advanced) fireEvent.click(advanced);
+    const select = Array.from(document.querySelectorAll('.dynamic-form-fields select')).find((el) => el.querySelector('option[value="effect-1"]'));
+    expect(select).toBeTruthy();
+    expect(Array.from(select.querySelectorAll('option')).map((o) => o.value)).toEqual(['', ...NAMES]);
+  });
+});
+
 describe('Reset keeps the defaults the form shows', () => {
   it('still sends a required field\'s default after Reset', async () => {
     overrides['/api/v1/demo-image'] = () => json({ request_id: 'req-5' });

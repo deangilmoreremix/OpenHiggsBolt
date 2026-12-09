@@ -89,6 +89,16 @@ describe('submitGeneration', () => {
     expect(body.images_list).toEqual(['https://cdn.example.com/up.png']);
   });
 
+  it('keeps the accepted request id and cost when polling breaks after a successful submit', async () => {
+    const { client } = await setup((path) => {
+      if (path === '/api/v1/demo-video-i2v') return json({ request_id: 'req-lost', cost: { amount_usd: 0.3 } });
+      throw new TypeError('network down');
+    });
+    const job = await submitGeneration({ modelId: 'demo-video', values: { prompt: 'p' } }, { client, ...fast });
+    expect(job).toMatchObject({ status: 'failed', pollLost: true, requestId: 'req-lost', id: 'req-lost' });
+    expect(job.error).toMatch(/may still finish/i);
+  });
+
   it('returns a failed job (not a throw) when MuAPI rejects the request, with its message', async () => {
     const { client } = await setup(() => json({ detail: 'Insufficient balance' }, { status: 402 }));
     const job = await submitGeneration({ modelId: 'demo-video', values: { prompt: 'p' } }, { client, ...fast });

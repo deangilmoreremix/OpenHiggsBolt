@@ -26,6 +26,8 @@ export interface GenerationJob {
   error?: string;
   /** Cost in USD when the API reported it. */
   cost?: number;
+  /** The request was accepted but the studio lost contact while waiting: it may still finish on MuAPI. */
+  pollLost?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -112,12 +114,14 @@ export async function submitGeneration(
     updatedAt: now,
   };
 
+  let accepted: { requestId: string; cost?: number } | null = null;
   try {
     // A retry of an older card can reach here before the form ever loaded this model: get its detail so the
     // submit path is MuAPI's endpoint_url, not the model-name fallback.
     if (!meta.endpoint_confirmed || !meta.input_schema) await loadModelSchema(meta.id);
     const payload = await preparePayload(meta.input_schema, params.values, (file) => client.upload(file));
     const { requestId, cost } = await client.submit(meta.endpoint, payload);
+    accepted = { requestId, cost };
     const result = await pollUntilDone(client, requestId, {
       signal: opts.signal, wait: opts.wait, intervalMs: opts.intervalMs, timeoutMs: opts.timeoutMs,
       onUpdate: (r) => opts.onUpdate?.(r, requestId),
@@ -132,6 +136,14 @@ export async function submitGeneration(
     return { ...base, status: 'completed', output: result.outputs[0], outputs: result.outputs };
   } catch (e) {
     if ((e as { name?: string })?.name === 'AbortError') throw e;
+    if (accepted) {
+      // Paid and accepted, only the waiting broke: keep the request so it can still be found in the history.
+      return {
+        ...job, id: accepted.requestId, requestId: accepted.requestId, cost: accepted.cost, status: 'failed', pollLost: true,
+        error: 'Lost contact while waiting for the result. Your request was accepted and may still finish: check your history shortly. Retrying starts a new paid generation.',
+        updatedAt: new Date().toISOString(),
+      };
+    }
     return { ...job, status: 'failed', error: e instanceof Error ? e.message : String(e), updatedAt: new Date().toISOString() };
   }
 }

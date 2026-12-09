@@ -253,12 +253,15 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   // The list: this session's jobs first, then account history that is not already shown or hidden.
   const allJobs = useMemo(() => {
     const seen = new Set<string>();
-    for (const j of jobs) { seen.add(j.id); if (j.requestId) seen.add(j.requestId); }
+    // A card whose polling was lost steps aside once the account history lists that same request.
+    const historyIds = new Set(history.map((h) => h.request_id));
+    const local = jobs.filter((j) => !(j.pollLost && j.requestId && historyIds.has(j.requestId)));
+    for (const j of local) { seen.add(j.id); if (j.requestId) seen.add(j.requestId); }
     const hide = new Set(hidden);
     const fromHistory = history
       .filter((h) => !seen.has(h.request_id) && !hide.has(h.request_id))
       .map(historyToJob);
-    return [...jobs.filter((j) => !hide.has(j.id) && !(j.requestId && hide.has(j.requestId))), ...fromHistory];
+    return [...local.filter((j) => !hide.has(j.id) && !(j.requestId && hide.has(j.requestId))), ...fromHistory];
     // modelsByTab: history rows learn their mode once the catalog is in
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobs, history, hidden, modelsByTab]);
@@ -296,8 +299,9 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
     }
     setJobs(prev => prev.map(j => (j.id === tempId ? job : j)));
     refreshBalance();
+    if (job.pollLost) void loadHistory(false);
     return job;
-  }, [client, refreshBalance]);
+  }, [client, refreshBalance, loadHistory]);
 
   const handleGenerate = useCallback(async (params: { modelId: string; values: Record<string, unknown>; cost?: number }, fromBar = false) => {
     if (!activeModel || params.modelId !== activeModel.id) {
