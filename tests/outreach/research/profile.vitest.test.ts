@@ -97,6 +97,23 @@ describe('worker -> profile', () => {
   })
 })
 
+describe('the app’s job route (camelCase) is read like the worker (snake_case)', () => {
+  it('maps the route’s asset shape, honours a rejected flag and keeps the page count', () => {
+    const route = { pagesCrawled: 4, discoveredAssets: [
+      { id: 'a1', sourceUrl: 'https://acme-plumbing.example/i/logo.png', previewUrl: 'https://acme-plumbing.example/i/logo.png', category: 'logo', qualityScore: 0.8, sourcePage: 'https://acme-plumbing.example/', altText: 'Acme <b>logo</b>', isSiteLogo: true, rejected: false },
+      { id: 'a2', sourceUrl: 'https://acme-plumbing.example/i/x.png', previewUrl: 'https://acme-plumbing.example/i/x.png', category: 'product', rejected: true },
+    ] }
+    const p = normalizeBeam(route, { website: 'https://acme-plumbing.example/' })
+    expect(p.assets).toHaveLength(1)
+    expect(p.assets[0]).toMatchObject({ id: 'a1', category: 'logo', qualityScore: 0.8, sourceUrl: 'https://acme-plumbing.example/', altText: 'Acme logo', isSiteLogo: true })
+    expect(p.coverage.pagesCrawled).toBe(4)
+  })
+  it('keeps empty text and unnamed items out of the profile', () => {
+    const p = normalizeBeam({ ...BEAM_CONTRACT, business_profile: { ...BEAM_CONTRACT.business_profile, products: [{ name: '  ', source_url: 'https://acme-plumbing.example/p' }], testimonials: [{ text: '', source_url: 'https://acme-plumbing.example/r' }], brand: { ...BEAM_CONTRACT.business_profile.brand, slogan: '', headline: '', offers: ['', '  '] } } }, { website: 'https://acme-plumbing.example/' })
+    expect(p.products).toEqual([]); expect(p.testimonials).toEqual([]); expect(p.brand.messaging).toEqual([]); expect(p.offers).toEqual([])
+  })
+})
+
 describe('merging and validating', () => {
   it('a quick read and a deeper read of one business merge without losing or doubling facts', () => {
     const a = normalizeEnrichment(ENRICHMENT as never)

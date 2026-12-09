@@ -121,22 +121,27 @@ const ASSET_CATEGORIES = new Set(['logo', 'product', 'service', 'team', 'storefr
  * profile builder is never called), so coverage is recorded as UNKNOWN, never as complete. Fields appear here as soon as the worker sends them.
  */
 export function normalizeBeam(resp, { website = '', now = new Date().toISOString() } = {}) {
-  const bp = resp?.business_profile || null;
+  // The worker answers in snake_case; the app's job route answers in camelCase. Both are read.
+  const bp = resp?.business_profile || resp?.businessProfile || null;
   const p = emptyProfile(bp?.website || website);
   if (!resp) return p;
   const home = p.website || safeUrl(website);
-  p.assets = keep((resp.discovered_assets || []).map((a) => {
-    const url = safeUrl(a?.preview_url || a?.source_url);
+  const g = (o, snake, camel) => o?.[snake] ?? o?.[camel];
+  const list = resp.discovered_assets || resp.discoveredAssets || [];
+  p.assets = keep(list.map((a) => {
+    if (a?.rejected === true) return null;
+    const url = safeUrl(g(a, 'preview_url', 'previewUrl') || g(a, 'source_url', 'sourceUrl'));
     const category = ASSET_CATEGORIES.has(a?.category) ? a.category : null;
     if (!url || !category) return null; // unsafe, or "irrelevant"/unknown: never offered
+    const quality = g(a, 'quality_score', 'qualityScore'); const relevance = g(a, 'relevance_score', 'relevanceScore');
     return {
-      id: cleanText(a.id, 60), url, sourceUrl: safeUrl(a.source_page) || safeUrl(a.source_url) || home, category,
-      ...(Number.isFinite(a.quality_score) ? { qualityScore: a.quality_score } : {}), ...(Number.isFinite(a.relevance_score) ? { relevanceScore: a.relevance_score } : {}),
-      ...(Number.isFinite(a.confidence) ? { confidence: a.confidence } : {}), altText: cleanText(a.alt_text, 160), method: cleanText(a.extraction_method, 40) || 'unknown',
-      discoveredAt: a.extracted_at || now,
+      id: cleanText(a.id, 60), url, sourceUrl: safeUrl(g(a, 'source_page', 'sourcePage')) || safeUrl(g(a, 'source_url', 'sourceUrl')) || home, category,
+      ...(Number.isFinite(quality) ? { qualityScore: quality } : {}), ...(Number.isFinite(relevance) ? { relevanceScore: relevance } : {}),
+      ...(Number.isFinite(a.confidence) ? { confidence: a.confidence } : {}), altText: cleanText(g(a, 'alt_text', 'altText'), 160), method: cleanText(g(a, 'extraction_method', 'extractionMethod'), 40) || 'unknown',
+      ...(a.isSiteLogo ? { isSiteLogo: true } : {}), discoveredAt: g(a, 'extracted_at', 'extractedAt') || now,
     };
   }));
-  p.coverage = { visited: [], skipped: [], incomplete: true, known: false, pagesCrawled: Number(resp.pages_crawled) || 0 };
+  p.coverage = { visited: [], skipped: [], incomplete: true, known: false, pagesCrawled: Number(resp.pages_crawled ?? resp.pagesCrawled) || 0 };
   if (!bp) return p;
   const at = bp.extracted_at || now;
   const m = (value, src, method = bp.extraction_method || 'unknown', confidence) => sourced(value, { sourceUrl: src || home, method, discoveredAt: at, confidence });
