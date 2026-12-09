@@ -16,8 +16,8 @@ export function createScenesPanel({ getDraft, persist, rerender, ui, prepare, va
   const { el, button, card, field, textInput } = ui;
   const state = { open: false, message: '', name: '' };
   const draft = () => getDraft();
-  const set = (patch) => { const d = draft(); Object.assign(d, patch.page ? { ...patch, page: normalizePage(patch.page) } : patch, patch.scenes ? { scenes: normalizeScenes(patch.scenes) } : {}); d.campaign = null; persist(); rerender(); };
-  const scenes = () => normalizeScenes(draft().scenes); const page = () => normalizePage(draft().page);
+  const set = (patch) => { const d = draft(); Object.assign(d, patch.pageSettings ? { ...patch, pageSettings: normalizePage(patch.pageSettings) } : patch, patch.scenes ? { scenes: normalizeScenes(patch.scenes) } : {}); d.campaign = null; persist(); rerender(); };
+  const scenes = () => normalizeScenes(draft().scenes); const page = () => normalizePage(draft().pageSettings);
   const check = (label, on, fn, attr) => { const l = el('label', 'flex items-center gap-2 text-xs text-white/80'); const b = el('input'); b.type = 'checkbox'; b.checked = !!on; if (attr) b.setAttribute(attr, ''); b.addEventListener('change', () => fn(b.checked)); l.append(b, el('span', '', label)); return l; };
   const number = (label, value, min, max, step, fn, attr) => { const i = el('input', 'w-16 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-xs text-white'); i.type = 'number'; i.min = min; i.max = max; i.step = step; i.value = value; i.setAttribute('aria-label', label); if (attr) i.setAttribute(attr, ''); i.addEventListener('change', () => fn(Number(i.value))); return i; };
   const select = (label, value, options, fn, attr) => { const s = el('select', 'rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-xs text-white'); s.setAttribute('aria-label', label); if (attr) s.setAttribute(attr, ''); for (const [v, t] of options) { const o = el('option', '', t); o.value = v; o.selected = v === value; s.appendChild(o); } s.addEventListener('change', () => fn(s.value)); return s; };
@@ -48,12 +48,12 @@ export function createScenesPanel({ getDraft, persist, rerender, ui, prepare, va
 
     // ---- page
     const pgBox = el('div', 'flex flex-col gap-2'); pgBox.appendChild(el('h4', 'text-sm font-bold', 'On their video page'));
-    pgBox.appendChild(check('Show these on each prospect’s page', pg.on, (on) => set({ page: { ...pg, on } }), 'data-outreach-page-on'));
+    pgBox.appendChild(check('Show these on each prospect’s page', pg.on, (on) => set({ pageSettings: { ...pg, on } }), 'data-outreach-page-on'));
     if (pg.on) {
-      pgBox.appendChild(check('Their brand colour and logo', pg.brand, (brand) => set({ page: { ...pg, brand } }), 'data-outreach-page-brand'));
-      pgBox.appendChild(check('A background picture', pg.background, (background) => set({ page: { ...pg, background } }), 'data-outreach-page-background'));
-      for (const g of GALLERY_KINDS) pgBox.appendChild(check(`${g.label} pictures`, pg.gallery[g.key], (on) => set({ page: { ...pg, gallery: { ...pg.gallery, [g.key]: on } } }), `data-outreach-page-gallery-${g.key}`));
-      const mk = (key, label, hint) => { const i = textInput(pg[key], label); i.setAttribute('aria-label', label); i.setAttribute(`data-outreach-page-${key}`, ''); i.addEventListener('change', () => set({ page: { ...pg, [key]: i.value } })); return field(label, i, hint); };
+      pgBox.appendChild(check('Their brand colour and logo', pg.brand, (brand) => set({ pageSettings: { ...pg, brand } }), 'data-outreach-page-brand'));
+      pgBox.appendChild(check('A background picture', pg.background, (background) => set({ pageSettings: { ...pg, background } }), 'data-outreach-page-background'));
+      for (const g of GALLERY_KINDS) pgBox.appendChild(check(`${g.label} pictures`, pg.gallery[g.key], (on) => set({ pageSettings: { ...pg, gallery: { ...pg.gallery, [g.key]: on } } }), `data-outreach-page-gallery-${g.key}`));
+      const mk = (key, label, hint) => { const i = textInput(pg[key], label); i.setAttribute('aria-label', label); i.setAttribute(`data-outreach-page-${key}`, ''); i.addEventListener('change', () => set({ pageSettings: { ...pg, [key]: i.value } })); return field(label, i, hint); };
       pgBox.appendChild(mk('intro', 'Introduction (you may use {{firstName}}, {{company}} …)', 'A short hello above the video.'));
       pgBox.appendChild(mk('proposal', 'Proposal', 'What you suggest doing together, in your words.'));
       pgBox.appendChild(mk('offer', 'Your offer', 'Your own offer. A prospect’s advertised offer is never shown as yours.'));
@@ -83,7 +83,7 @@ export function createScenesPanel({ getDraft, persist, rerender, ui, prepare, va
     save.addEventListener('click', () => { if (!state.name.trim()) { state.message = 'Give the setup a name first.'; rerender(); return; } const list = saveProfile(d.pageProfiles, state.name, { scenes: sc, page: pg }, normalizeScenes); d.pageProfiles = list; writeSaved(saveProfile(readSaved(), state.name, { scenes: sc, page: pg }, normalizeScenes)); state.message = `Saved “${state.name.trim()}”.`; state.name = ''; persist(); rerender(); });
     prof.append(nameIn, save);
     if (saved.length) {
-      const pick = select('Saved setups', '', [['', 'Use a saved setup…'], ...saved.map((p) => [p.name, p.name])], (name) => { if (!name) return; const got = loadProfile(saved, name, normalizeScenes); if (got) { set({ scenes: got.scenes, page: got.page }); state.message = `Loaded “${name}”. Pictures are still each prospect’s own.`; rerender(); } }, 'data-outreach-profile-load');
+      const pick = select('Saved setups', '', [['', 'Use a saved setup…'], ...saved.map((p) => [p.name, p.name])], (name) => { if (!name) return; const got = loadProfile(saved, name, normalizeScenes); if (got) { set({ scenes: got.scenes, pageSettings: got.page }); state.message = `Loaded “${name}”. Pictures are still each prospect’s own.`; rerender(); } }, 'data-outreach-profile-load');
       const del = button('Delete…', { small: true }); del.setAttribute('data-outreach-profile-delete', '');
       del.addEventListener('click', () => { const name = pick.value; if (!name) { state.message = 'Pick a saved setup first, then Delete.'; rerender(); return; } d.pageProfiles = removeProfile(d.pageProfiles, name); writeSaved(removeProfile(readSaved(), name)); state.message = `Deleted “${name}”.`; persist(); rerender(); });
       prof.append(pick, del);

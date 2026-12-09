@@ -96,7 +96,7 @@ export function defaultDraft() {
     // Prospect research (src/lib/outreach/research/): { [contact id]: record }. The public results live in a separate store, shared across campaigns.
     research: {},
     // Pictures inside the video (opening and closing frames, product / service / location scenes, brand overlay) and what the video page shows (scenes.js, pageProfile.js).
-    scenes: normalizeScenes({}), page: normalizePage({}), pageProfiles: [], brandProfiles: [],
+    scenes: normalizeScenes({}), pageSettings: normalizePage({}), pageProfiles: [], brandProfiles: [],
     email: { ...DEFAULT_EMAIL },
     // The recording script (Script card, AI writer), shown in the recorder's teleprompter.
     script: '',
@@ -142,7 +142,7 @@ export function loadDraft(storage = globalThis.localStorage) {
       siteLogos: saved.siteLogos && typeof saved.siteLogos === 'object' ? saved.siteLogos : {},
       lipsyncCache: saved.lipsyncCache && typeof saved.lipsyncCache === 'object' ? saved.lipsyncCache : {},
       research: saved.research && typeof saved.research === 'object' && !Array.isArray(saved.research) ? saved.research : {},
-      scenes: normalizeScenes(saved.scenes), page: normalizePage(saved.page),
+      scenes: normalizeScenes(saved.scenes), pageSettings: normalizePage(saved.pageSettings),
       pageProfiles: Array.isArray(saved.pageProfiles) ? saved.pageProfiles.filter((p) => p && typeof p.name === 'string').slice(0, 30) : [],
       brandProfiles: Array.isArray(saved.brandProfiles) ? saved.brandProfiles.filter((p) => p && typeof p.name === 'string' && p.values && typeof p.values === 'object').slice(0, 30) : [],
       voiceCache: saved.voiceCache && typeof saved.voiceCache === 'object' ? saved.voiceCache : {},
@@ -755,7 +755,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
     landing: {
       header: String(draft.header || '').trim(),
       message: String(draft.message || '').trim(),
-      ...(pageForProject(draft.page) ? { page: pageForProject(draft.page) } : {}),
+      ...(pageForProject(draft.pageSettings) ? { page: pageForProject(draft.pageSettings) } : {}),
       fallbacks: { ...draft.fallbacks },
       cta: draft.cta?.enabled
         ? { label: String(draft.cta.label).trim(), url: draft.cta.url, ...(draft.cta.embed && calendarEmbedUrl(draft.cta.url) ? { embed: true } : {}), ...(draft.cta.abTest && String(draft.cta.labelB || '').trim() ? { labelB: String(draft.cta.labelB).trim() } : {}) }
@@ -769,7 +769,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
 /** Each contact's link, given the campaign's watch URL and the personalLink helper. */
 export function campaignLinks(draft, watchUrl, personalLink, variants = {}) {
   const website = usesBackground(draft);
-  const tokens = [...new Set(['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : []), ...sceneTokens(draft.scenes), ...pageTokens(draft.page)])];
+  const tokens = [...new Set(['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : []), ...sceneTokens(draft.scenes), ...pageTokens(draft.pageSettings)])];
   return (draft.contacts || []).map((c) => ({
     contactId: c.id,
     name: [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email,

@@ -129,7 +129,7 @@ describe('end to end through the draft: video clips, links and the published pag
   it('adds the scene tracks and the page setting, and the published copy keeps the page setting', () => {
     const d = ready() as Record<string, unknown>
     d.scenes = { opening: { on: true, seconds: 2 }, product: { on: true, start: 5, seconds: 4 }, overlay: { on: true } }
-    d.page = { on: true, brand: true, gallery: { product: true }, intro: 'Hi {{firstName}}', offer: 'Free audit' }
+    d.pageSettings = { on: true, brand: true, gallery: { product: true }, intro: 'Hi {{firstName}}', offer: 'Free audit' }
     const p = buildCampaignProject(d as never, {})
     expect(p.tracks.map((t: { id: string }) => t.id)).toEqual(expect.arrayContaining(['track-scenes', 'track-brand-overlay']))
     expect(p.landing.page.intro).toBe('Hi {{firstName}}')
@@ -138,14 +138,14 @@ describe('end to end through the draft: video clips, links and the published pag
   })
   it('each prospect\'s link carries their own pictures; one without them gets a plain link; the page reads them back safely', () => {
     const d = ready() as Record<string, unknown>
-    d.scenes = { opening: { on: true }, product: { on: true } }; d.page = { on: true, brand: true, gallery: { product: true } }
+    d.scenes = { opening: { on: true }, product: { on: true } }; d.pageSettings = { on: true, brand: true, gallery: { product: true } }
     registerVariableSource((c: { id: string }) => (c.id === 'c1' ? { firstFrameUrl: `${IMG}open.jpg`, productImageUrl: `${IMG}p.jpg`, logoUrl: `${IMG}logo.png`, brandColor: '#0a5cff' } : {}))
     const links = campaignLinks(d as never, 'https://smartvid.app/v/abc', personalLink as never)
     const q1 = new URL(links[0].link).search; const q2 = new URL(links[1].link).search
     const v1 = profileFromQuery(q1)!.variables as Record<string, string>
     expect(v1.firstFrameUrl).toBe(`${IMG}open.jpg`); expect(v1.productImageUrl).toBe(`${IMG}p.jpg`); expect(v1.logoUrl).toBe(`${IMG}logo.png`); expect(v1.brandColor).toBe('#0a5cff')
     expect(q2).not.toMatch(/firstFrameUrl|productImageUrl|logoUrl|brandColor/)
-    const s = buildPageSections(d.page, v1)!; expect(s.accent).toBe('#0a5cff'); expect(s.gallery).toHaveLength(1)
+    const s = buildPageSections(d.pageSettings, v1)!; expect(s.accent).toBe('#0a5cff'); expect(s.gallery).toHaveLength(1)
   })
   it('a faulty picture source cannot break a link', () => {
     registerVariableSource(() => { throw new Error('boom') })

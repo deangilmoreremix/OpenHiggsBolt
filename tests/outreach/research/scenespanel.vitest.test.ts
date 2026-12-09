@@ -80,7 +80,7 @@ describe('pictures for the video and the page', () => {
     click($('[data-outreach-scenes-toggle]')); redraw()
     const on = $('[data-outreach-page-on]') as HTMLInputElement; on.checked = true; on.dispatchEvent(new Event('change')); redraw()
     const intro = $('[data-outreach-page-intro]') as HTMLInputElement; intro.value = 'Hi {{firstName}}<b>'; intro.dispatchEvent(new Event('change')); redraw()
-    const pg = () => draft.page as never as { on: boolean; intro: string }
+    const pg = () => draft.pageSettings as never as { on: boolean; intro: string }
     expect(pg().on).toBe(true); expect(pg().intro).toBe('Hi {{firstName}}') // markup is removed
     const name = $('[data-outreach-profile-name]') as HTMLInputElement; name.value = 'Plumbers'; name.dispatchEvent(new Event('input'))
     click($('[data-outreach-profile-save]')); redraw()
