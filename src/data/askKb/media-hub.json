@@ -1,6 +1,6 @@
 {
   "id": "media-hub",
-  "name": "Media Hub",
+  "name": "Smart Downloader",
   "route": "/studio/media-hub",
   "description": "Bring in video or audio you have the right to use from a link: paste the link, click Analyze, then download the whole thing as MP4 or MP3 or just a clip of it, follow the progress, and add the result to your Library.",
   "keyFeatures": [
@@ -10,10 +10,10 @@
     "History tab that lists your downloads with a live progress bar, speed and time left, and keeps running downloads after you refresh or reopen the tab",
     "After a download finishes: Add to Library, Save to device, a Video Page button for video files, Retry for failed or cancelled downloads, Cancel while running and Delete when not running",
     "A required permission checkbox: I have permission to download and reuse this content",
-    "Two layouts: a built-in downloader panel (Quick Download, Clip, History) when the downloader is switched on for the site, otherwise an embedded Smartvid Downloader app with its own download queue, transcripts, AI summaries, subscriptions and Settings"
+    "Two layouts: a built-in downloader panel (Quick Download, Clip, History) when the downloader is switched on for the site, otherwise an embedded Smart Downloader app with its own download queue, transcripts, AI summaries, subscriptions and Settings"
   ],
   "shortDescription": "Bring in video or audio you have the right to use from a link: paste the link, click Analyze, then download the whole thing as MP4 or MP3 or just a clip of it, follow the progress, and add the result to your Library.",
-  "fullDescription": "Media Hub is the studio for bringing existing video or audio into your workspace from a web link. It is meant for content you own or have permission to reuse; private, paid or protected sources will not work. What you see depends on how the site is set up. When the downloader is switched on, Media Hub shows a built-in panel with three tabs: Quick Download, Clip and History. You paste a link, click Analyze, check the details shown for it, tick the permission box and click Download (or Download clip). The download runs on a server, so it keeps going if you close the tab; the History tab shows its progress through stages such as Queued, Downloading, Processing, Checking the file and Saving. A finished file can be added to your Library, saved to your device, or used on a Video Page. When the downloader is not switched on, the Media Hub tab instead opens an embedded app titled Smartvid Downloader that has its own interface for a download queue, transcripts with speaker labels, AI summaries and chat, RSS subscriptions and Settings. Access to that embedded app is restricted to signed-in users who are allowed on the site. This guide describes the built-in panel in detail because that is what the code of this studio defines; the embedded app is described only in general terms.",
+  "fullDescription": "Smart Downloader is the studio for bringing existing video or audio into your workspace from a web link. It is meant for content you own or have permission to reuse; private, paid or protected sources will not work. What you see depends on how the site is set up. When the downloader is switched on, Smart Downloader shows a built-in panel with three tabs: Quick Download, Clip and History. You paste a link, click Analyze, check the details shown for it, tick the permission box and click Download (or Download clip). The download runs on a server, so it keeps going if you close the tab; the History tab shows its progress through stages such as Queued, Downloading, Processing, Checking the file and Saving. A finished file can be added to your Library, saved to your device, or used on a Video Page. When the downloader is not switched on, the Smart Downloader tab instead opens an embedded app titled Smart Downloader that has its own interface for a download queue, transcripts with speaker labels, AI summaries and chat, RSS subscriptions and Settings. Access to that embedded app is restricted to signed-in users who are allowed on the site. This guide describes the built-in panel in detail because that is what the code of this studio defines; the embedded app is described only in general terms.",
   "whenToUse": [
     "You have a link to a video or audio file you own or may reuse and want it in your Library",
     "You only need the soundtrack and want an MP3",
@@ -63,17 +63,17 @@
       "restrictions": "The download link is private and expires, so the Video Page button first copies the file to your Library. Audio cannot be used on a Video Page. If the Library is unavailable you see a message to try again."
     },
     {
-      "feature": "Embedded Smartvid Downloader",
-      "explanation": "When the built-in panel is not enabled, Media Hub opens the Smartvid Downloader app inside the page. It has its own screens for a download queue, transcripts with speaker labels, AI summaries such as overview and bullet points, an AI chat, RSS subscriptions and Settings, with a Light, Dark or System theme.",
+      "feature": "Embedded Smart Downloader",
+      "explanation": "When the built-in panel is not enabled, Smart Downloader opens a full downloader app inside the page. It has its own screens for a download queue, transcripts with speaker labels, AI summaries such as overview and bullet points, an AI chat, RSS subscriptions and Settings, with a Light, Dark or System theme.",
       "whyToUse": "Use it when your site has not enabled the built-in panel.",
       "inputRequired": "a link or file, depending on the screen",
       "restrictions": "Only signed-in users who are allowed on the site can open it. Some browser-impossible actions are not available, for example exporting a chat response as PDF (export Markdown or use Print, then Save as PDF)."
     }
   ],
-  "howToUse": "Open Media Hub at /studio/media-hub, paste a link you have the right to use into the Media link box, click Analyze, then choose Quick Download for the whole file (Type and Quality) or Clip for a section (Start and End). Tick I have permission to download and reuse this content, then click Download or Download clip. Watch the progress in History, and when it shows Completed click Add to Library or Save to device.",
+  "howToUse": "Open Smart Downloader at /studio/media-hub, paste a link you have the right to use into the Media link box, click Analyze, then choose Quick Download for the whole file (Type and Quality) or Clip for a section (Start and End). Tick I have permission to download and reuse this content, then click Download or Download clip. Watch the progress in History, and when it shows Completed click Add to Library or Save to device.",
   "howToSteps": [
-    "Open Media Hub: choose Media Hub in the studio list, or go to /studio/media-hub.",
-    "If you see the Smartvid Downloader app instead of three tabs named Quick Download, Clip and History, the built-in panel is not switched on for your site; use that app's own screens.",
+    "Open Smart Downloader: choose it in the studio list (the tab may still be labelled Media Hub in the menu), or go to /studio/media-hub.",
+    "If you see the Smart Downloader app instead of three tabs named Quick Download, Clip and History, the built-in panel is not switched on for your site; use that app's own screens.",
     "On the Quick Download tab, paste your link into the Media link box, or click Paste to take it from your clipboard (if the clipboard cannot be read you are told to paste with Ctrl+V or Cmd+V).",
     "Click Analyze (or press Enter). The button reads Analyzing… while it works.",
     "Check the card: title, platform, channel, length and the up to NNNp line. Read any amber warning (playlist, live stream, or longer than allowed).",
@@ -87,7 +87,7 @@
     "If it shows Failed or Cancelled, read the message and click Retry to start again with the same settings, or Delete to remove it."
   ],
   "gettingStarted": [
-    "Open Media Hub at /studio/media-hub.",
+    "Open Smart Downloader at /studio/media-hub.",
     "Paste a link to a short video you own and click Analyze.",
     "Leave Type on Video (MP4) and Quality on Best available, tick the permission box and click Download.",
     "Open History, wait for Completed, then click Add to Library."
@@ -180,7 +180,7 @@
     }
   ],
   "modelCapabilities": "There is no AI model or model picker in the built-in downloader panel. It sends your link to a download service that runs on the server; your browser talks only to this site's own routes, never to the service directly. Analyzing a link is limited to 20 requests per minute per user and starting a download or clip to 10 per minute per user.",
-  "modelExplanations": "No model is used for downloading. The embedded Smartvid Downloader app has AI features (summaries and chat) that use an AI provider configured on the site; which provider and model is not defined in this studio's code.",
+  "modelExplanations": "No model is used for downloading. The embedded Smart Downloader app has AI features (summaries and chat) that use an AI provider configured on the site; which provider and model is not defined in this studio's code.",
   "outputs": [
     "MP4 video file",
     "MP3 audio file",
@@ -321,7 +321,7 @@
     {
       "title": "Download your own video as MP4",
       "steps": [
-        "Open Media Hub and paste the link.",
+        "Open Smart Downloader and paste the link.",
         "Click Analyze and check the title and length.",
         "Keep Type as Video (MP4) and pick 720p.",
         "Tick the permission box and click Download.",
@@ -385,8 +385,8 @@
   ],
   "faqs": [
     {
-      "question": "Where do I open Media Hub?",
-      "answer": "Choose Media Hub in the studio list, or go to /studio/media-hub."
+      "question": "Where do I open Smart Downloader?",
+      "answer": "Choose Smart Downloader in the studio list, or go to /studio/media-hub."
     },
     {
       "question": "What can I download?",
@@ -414,7 +414,7 @@
     },
     {
       "question": "Does the download stop if I close the tab?",
-      "answer": "No. It runs on a server. Reopen Media Hub and your downloads are listed in History and followed again."
+      "answer": "No. It runs on a server. Reopen Smart Downloader and your downloads are listed in History and followed again."
     },
     {
       "question": "How do I keep the file?",
@@ -425,8 +425,8 @@
       "answer": "It confirms you have the right to download and reuse the content. Download buttons stay disabled until it is ticked, and your choice is remembered in this browser."
     },
     {
-      "question": "Why does my Media Hub look different, with a queue, transcripts and subscriptions?",
-      "answer": "When the built-in downloader is not switched on for your site, Media Hub shows the embedded Smartvid Downloader app instead."
+      "question": "Why does my Smart Downloader look different, with a queue, transcripts and subscriptions?",
+      "answer": "When the built-in downloader is not switched on for your site, Smart Downloader shows the embedded downloader app instead."
     }
   ],
   "glossary": {
@@ -464,13 +464,13 @@
       "studio": "AI Clipping",
       "relationship": "Highlights picked for you",
       "whenToMove": "When you want highlights chosen automatically from a long video",
-      "why": "Media Hub clips the exact range you choose; AI Clipping finds the moments."
+      "why": "Smart Downloader clips the exact range you choose; AI Clipping finds the moments."
     },
     {
       "studio": "Video Pages",
       "relationship": "Publish a video on a page",
       "whenToMove": "When a downloaded video should be shared on its own page",
-      "why": "Media Hub has a Video Page button on finished video downloads."
+      "why": "Smart Downloader has a Video Page button on finished video downloads."
     },
     {
       "studio": "Edit Studio",
@@ -502,8 +502,8 @@
   "notConfirmed": [
     "Which sites and link types the download service supports (server side, not in this repo)",
     "The maximum media length, maximum file size, maximum clip length, concurrent downloads per user and maximum resolution; the server returns them and the panel only reads them",
-    "Price, credit cost, or which plans can use Media Hub",
-    "Whether the built-in downloader panel or the embedded Smartvid Downloader app is shown on a given site (depends on a server setting)",
+    "Price, credit cost, or which plans can use Smart Downloader",
+    "Whether the built-in downloader panel or the embedded Smart Downloader app is shown on a given site (depends on a server setting)",
     "Download speed and how long files stay available",
     "Which AI provider and model the embedded app's summaries and chat use",
     "How long a Save to device link stays valid (a test shows 900 seconds, but the real value comes from the server)"
