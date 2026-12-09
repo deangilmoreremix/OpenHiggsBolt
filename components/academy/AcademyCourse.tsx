@@ -142,12 +142,22 @@ interface StudioKnowledgeBase {
 // The studio guides are ~690 KB of JSON that only the Studio Reference tab reads, so they load
 // when that tab opens instead of with every Academy visit. Cached once loaded.
 let studiosCache: Studio[] | null = null;
+let studiosLoading: Promise<Studio[]> | null = null;
 function loadStudios(): Promise<Studio[]> {
   if (studiosCache) return Promise.resolve(studiosCache);
-  return import('@/data/studioKnowledgeBase.json').then((m) => {
-    studiosCache = ((m.default ?? m) as any as StudioKnowledgeBase).studios;
-    return studiosCache;
-  });
+  // One load at a time, even if "Try again" is clicked repeatedly; a failed load may be retried.
+  studiosLoading ??= import('@/data/studioKnowledgeBase.json').then(
+    (m) => {
+      studiosCache = ((m.default ?? m) as unknown as StudioKnowledgeBase).studios;
+      studiosLoading = null;
+      return studiosCache;
+    },
+    (err) => {
+      studiosLoading = null;
+      throw err;
+    },
+  );
+  return studiosLoading;
 }
 
 const STUDIO_TABS: { id: StudioTab; label: string }[] = [

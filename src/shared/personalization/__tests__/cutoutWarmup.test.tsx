@@ -45,4 +45,17 @@ describe('useCutoutWarmup (background-removal model warm-up)', () => {
     h.rerender({ open: true, started: false, auto: true })
     expect(client.prefetch).toHaveBeenCalledTimes(1)
   })
+
+  it('full lifecycle: start, settle, close, then a new open waits for a new search', () => {
+    const h = render({ open: true, started: false, auto: true })
+    h.rerender({ open: true, started: true, auto: true })
+    h.rerender({ open: true, started: false, auto: true })
+    expect(client.prefetch).toHaveBeenCalledTimes(1)
+    h.rerender({ open: false, started: false, auto: true })
+    expect(client.cancel).toHaveBeenCalledTimes(1)
+    h.rerender({ open: true, started: false, auto: true })
+    expect(client.prefetch).toHaveBeenCalledTimes(1)
+    h.rerender({ open: true, started: true, auto: true })
+    expect(client.prefetch).toHaveBeenCalledTimes(2)
+  })
 })

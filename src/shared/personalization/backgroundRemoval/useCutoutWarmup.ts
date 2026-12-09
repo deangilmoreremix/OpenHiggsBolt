@@ -13,6 +13,8 @@ export function useCutoutWarmup(isOpen: boolean, discoveryStarted: boolean, will
   const [wanted, setWanted] = useState(false)
 
   useEffect(() => {
+    // One arm per open window: once the visitor has started finding images the warm-up keeps going,
+    // even if that search settles or is stopped; closing the window cancels it and re-arms the gate.
     if (!isOpen) setWanted(false)
     else if (discoveryStarted) setWanted(true)
   }, [isOpen, discoveryStarted])
