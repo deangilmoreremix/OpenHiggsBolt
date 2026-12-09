@@ -361,7 +361,7 @@ export function renderGuideHtml(g, allCount) {
   const groupRank = (key) => (!key ? -1 : GROUP_ORDER.includes(key) ? GROUP_ORDER.indexOf(key) : GROUP_ORDER.length); // videos without a group lead, with no heading
   vidGroups.sort((a, b) => groupRank(a.key) - groupRank(b.key)); // stable: groups outside the list keep their order
   const vidsHtml = vidGroups.map((grp) => `${grp.key && vidGroups.length > 1 ? `<h3 class="sg-vidgroup" style="margin:${grp === vidGroups[0] ? '0' : '28px'} 0 12px">${esc(GROUP_LABELS[grp.key] || grp.key)}</h3>` : ''}<div class="sg-grid sg-vids">${grp.items.map(vidCard).join('')}</div>`).join('');
-  add('walkthroughs', `Video walkthroughs (${vids.length})`, vids.length && section('walkthroughs', `${g.name} in video`, 'Screen recordings of this feature in the real app. Each clip is captioned on screen, and the written steps are further down this page.', vidsHtml));
+  add('walkthroughs', `Example videos (${vids.length})`, vids.length && section('walkthroughs', `${g.name} in video`, g.videosIntro || 'Screen recordings of this feature in the real app. Each clip is captioned on screen, and the written steps are further down this page.', vidsHtml));
 
   add('overview', 'Overview', section('overview', `What is ${g.name}?`, '', `<div class="sg-overview">
     <p>${esc(g.fullDescription || g.description)}</p>
@@ -432,7 +432,7 @@ export function renderHubHtml(groups, total, notFound = '') {
   <section class="sg-hero" style="grid-template-columns:1fr"><div>
     <span class="sg-eyebrow">Feature guides</span>
     <h1>Every studio in ${esc(SITE_NAME)}, <em>explained</em></h1>
-    <p class="sg-lead">${total} studios and ${featureTotal} features. Each guide covers what the studio does, every feature with a definition and screenshot, how to use it, inputs and outputs, limits, a glossary and FAQs.</p>
+    <p class="sg-lead">${total} studios and ${featureTotal} features. Each guide covers what the studio does, every feature with a definition, how to use it, inputs and outputs, limits, a glossary and FAQs.</p>
     <div class="sg-cta"><a class="sg-btn primary" href="/studio">Open the app</a><a class="sg-btn ghost" href="/sign-up">Get started</a></div>
   </div></section>
   <nav class="sg-toc" aria-label="Categories"><strong>Categories</strong><ul>${groups.map((c) => `<li><a href="#${slugCat(c.id)}">${esc(c.title)} (${c.guides.length})</a></li>`).join('')}</ul></nav>

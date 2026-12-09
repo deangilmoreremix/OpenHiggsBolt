@@ -75,8 +75,8 @@ function uniqueIds(names) {
  * Build the guides.
  * @param {Record<string, object>} kbByStudio knowledge files keyed by studio id (e.g. "image")
  * @param {{ includeUnlisted?: boolean }} [options]
- * @param {Record<string, {video: string, poster: string, image: string, seconds: number, tagline?: string}>} [media]
- *        the studio's deep-dive video, keyed by studio id (see loadGuides.js)
+ * @param {Record<string, {image: string, tagline?: string, videos?: object[], videosIntro?: string}>} [media]
+ *        hero image, tagline and real example videos, keyed by studio id (see loadGuides.js)
  */
 export function buildGuides(kbByStudio, { includeUnlisted = false } = {}, media = {}) {
   const ids = Object.keys(kbByStudio).filter((id) => !id.startsWith('_') && (includeUnlisted || kbByStudio[id]));
@@ -127,8 +127,10 @@ export function buildGuides(kbByStudio, { includeUnlisted = false } = {}, media 
       glossary: glossaryList(kb.glossary),
       relatedRoutes: strs(kb.relatedStudios),
       relatedGuidance: arr(kb.relatedStudioGuidance).filter((x) => x && x.studio),
-      // The studio's full screen-session video; the poster and hero image are frames of it.
-      tour: m && m.video ? { video: m.video, poster: m.poster, seconds: Math.round(m.seconds || 0), captions: '' } : null,
+      // Real, already-generated clips for this studio (none for most studios): {title, src, poster, seconds, description}.
+      videos: (m && m.videos) || [],
+      videosIntro: (m && m.videosIntro) || '',
+      tour: null,
       thumbnail: (m && m.image) || DEFAULT_IMAGE,
       overview: (m && m.image) || DEFAULT_IMAGE,
       tagline: (m && m.tagline) || '',

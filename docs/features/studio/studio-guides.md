@@ -10,6 +10,7 @@ code:
   - app/studios/[slug]/page.js
   - src/studioGuides/studioGuides.core.js
   - src/studioGuides/loadGuides.js
+  - src/studioGuides/realVideos.json
   - src/studioGuides/renderGuide.js
   - src/data/askKb/image.json
   - middleware.js
@@ -26,7 +27,7 @@ Public pages, not in the studio menu: open `/studios`, then pick a studio. Each 
 - `src/data/askKb/<studio-id>.json`: one knowledge file per studio. The guide text comes only from these files.
 - Each file records `sourceFiles` (the code it was checked against), `verification` (what was read and when) and `notConfirmed` (what the code does not settle: prices, server-side limits, plan access). Re-check a file whenever its studio's UI changes.
 - `middleware.js`: the protected-route matcher is `/studio(/.*)?`. The older `/studio(.*)` also matched `/studios` and sent visitors to sign-in.
-- Each guide plays the studio's deep-dive video (`public/deep-dives/<id>.mp4`) and uses a frame of it as its image (`public/studio-guides/` where the poster frame is nearly empty). There are no per-feature screenshots yet.
+- Videos: only real, already-generated media is played, listed in `src/studioGuides/realVideos.json` (clips from the local demo library in `public/media/`, the Body Swap example in `public/media/recast-example/` and the Zack D demo in `public/zackd/`). The studio walkthrough recordings in `public/deep-dives/` and `public/demos/` are NOT used, because their generation is mocked; a test fails if a guide plays one. Studios with no real clip (most of them) show no video. Hero images are frames of the recorded UI (`public/deep-dives/*.jpg`, `public/studio-guides/`); there are no per-feature screenshots yet.
 
 ## How to test
 - `npx vitest run tests/studio-guides.vitest.test.ts`: counts, slugs, SEO limits, rendering, "Open" links, and that every `sourceFiles` path exists.

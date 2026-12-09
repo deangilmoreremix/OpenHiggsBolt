@@ -82,13 +82,25 @@ describe('studio guides (public /studios pages)', () => {
     }
   });
 
-  it('gives every guide its studio video and a real image, both existing in public/', () => {
+  it('uses a real image on every guide, and only real, existing, already-generated videos', () => {
     for (const g of guides) {
-      expect(g.tour, `${g.slug} has no video`).not.toBeNull();
-      for (const f of [g.tour.video, g.tour.poster, g.overview]) expect(fs.existsSync(path.join(process.cwd(), 'public', f)), `${g.slug}: ${f}`).toBe(true);
+      expect(fs.existsSync(path.join(process.cwd(), 'public', g.overview)), `${g.slug}: ${g.overview}`).toBe(true);
       expect(g.overview, g.slug).not.toBe('/banner.png');
-      expect(renderGuideHtml(g, guides.length), g.slug).toContain(g.tour.video);
+      expect(g.tour, `${g.slug}: the mocked walkthrough must not be shown`).toBeNull();
+      const html = renderGuideHtml(g, guides.length);
+      // The studio walkthrough recordings use mocked generation, so no guide may play them.
+      expect(html, g.slug).not.toMatch(/\/(deep-dives|demos)\/[^"']*\.(mp4|webm)/);
+      for (const v of g.videos) {
+        for (const f of [v.src, v.poster]) expect(fs.existsSync(path.join(process.cwd(), 'public', f)), `${g.slug}: ${f}`).toBe(true);
+        expect(v.seconds, `${g.slug}/${v.title}`).toBeGreaterThan(0);
+        expect(html, g.slug).toContain(v.src);
+      }
     }
+  });
+
+  it('has real example videos for the studios that have them', () => {
+    const withVideos = guides.filter((g) => g.videos.length > 0).map((g) => g.studioId).sort();
+    expect(withVideos).toEqual(['ai-influencer', 'cinema', 'marketing', 'recast', 'video', 'zackd']);
   });
 
   it('uses the SmartVideo GO cyan/violet palette', () => {
