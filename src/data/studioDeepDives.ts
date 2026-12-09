@@ -103,3 +103,24 @@ export const deepDivesByFamily = (
     family,
     dives: dives.filter((d) => d.family === family).sort((a, b) => a.index - b.index),
   })).filter((g) => g.dives.length > 0);
+
+/**
+ * Deep dives that cover a feature living inside another studio (Recipes, Video Pages, Social Publishing, Caption
+ * Studio have no tab of their own), so Ask GO AI offers them as "Related videos" in the studios that host them.
+ * Studio id (as the shell and the assistant use it) -> deep dive ids, in the order they are listed.
+ */
+export const RELATED_DEEP_DIVES: Readonly<Record<string, readonly string[]>> = {
+  image: ['skills', 'videopages', 'social'],
+  video: ['caption', 'videopages', 'social'],
+  clipping: ['caption'],
+};
+
+/** Related deep dives for a studio, never including the studio's own video. */
+export const relatedDeepDivesForStudio = (studioId: string | null | undefined): StudioDeepDive[] => {
+  if (!studioId) return [];
+  const own = deepDiveForStudio(studioId)?.id;
+  return (RELATED_DEEP_DIVES[studioId] ?? [])
+    .filter((id) => id !== own)
+    .map((id) => STUDIO_DEEP_DIVES.find((d) => d.id === id))
+    .filter((d): d is StudioDeepDive => !!d);
+};
