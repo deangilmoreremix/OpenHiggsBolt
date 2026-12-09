@@ -39,6 +39,7 @@ export type SmartFieldType =
   | 'output-format'
   | 'voice'
   | 'repeater'
+  | 'json'
   | 'unknown';
 
 export interface SmartField {
@@ -220,12 +221,14 @@ function ImageUploadField({ field, value, onChange }: { field: SmartField; value
 function VideoUploadField({ field, value, onChange }: { field: SmartField; value: unknown; onChange: (val: unknown) => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState<'upload' | 'url'>('upload');
-  const current = value ? String(value) : '';
+  const isMulti = field.schema.type === 'array';
+  const urls = Array.isArray(value) ? value.map(String) : value ? [String(value)] : [];
+  const current = urls[0] || '';
   const [urlInput, setUrlInput] = useState('');
 
   const addUrl = () => {
     if (!urlInput.trim()) return;
-    onChange(urlInput.trim());
+    onChange(isMulti ? [...urls, urlInput.trim()] : urlInput.trim());
     setUrlInput('');
   };
 
@@ -264,9 +267,12 @@ function VideoUploadField({ field, value, onChange }: { field: SmartField; value
             ref={inputRef}
             type="file"
             accept="video/*"
+            multiple={isMulti}
             onChange={e => {
-              if (e.target.files?.[0]) {
-                onChange(URL.createObjectURL(e.target.files[0]));
+              const files = Array.from(e.target.files || []);
+              if (files.length) {
+                const made = files.map(file => URL.createObjectURL(file));
+                onChange(isMulti ? [...urls, ...made] : made[0]);
               }
             }}
             className="hidden"
@@ -292,9 +298,21 @@ function VideoUploadField({ field, value, onChange }: { field: SmartField; value
         </div>
       )}
 
-      {current && (
-        <video src={current} controls className="smart-field-upload-preview-video" />
-      )}
+      {urls.map((url, idx) => (
+        <div key={idx} className="smart-field-upload-item">
+          <video src={url} controls className="smart-field-upload-preview-video" />
+          {isMulti && (
+            <button
+              type="button"
+              onClick={() => onChange(urls.filter((_, i) => i !== idx))}
+              className="smart-field-upload-remove"
+              aria-label={`Remove video ${idx + 1}`}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      ))}
     </div>
   );
 }
@@ -302,12 +320,14 @@ function VideoUploadField({ field, value, onChange }: { field: SmartField; value
 function AudioUploadField({ field, value, onChange }: { field: SmartField; value: unknown; onChange: (val: unknown) => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState<'upload' | 'url'>('upload');
-  const current = value ? String(value) : '';
+  const isMulti = field.schema.type === 'array';
+  const urls = Array.isArray(value) ? value.map(String) : value ? [String(value)] : [];
+  const current = urls[0] || '';
   const [urlInput, setUrlInput] = useState('');
 
   const addUrl = () => {
     if (!urlInput.trim()) return;
-    onChange(urlInput.trim());
+    onChange(isMulti ? [...urls, urlInput.trim()] : urlInput.trim());
     setUrlInput('');
   };
 
@@ -346,9 +366,12 @@ function AudioUploadField({ field, value, onChange }: { field: SmartField; value
             ref={inputRef}
             type="file"
             accept="audio/*"
+            multiple={isMulti}
             onChange={e => {
-              if (e.target.files?.[0]) {
-                onChange(URL.createObjectURL(e.target.files[0]));
+              const files = Array.from(e.target.files || []);
+              if (files.length) {
+                const made = files.map(file => URL.createObjectURL(file));
+                onChange(isMulti ? [...urls, ...made] : made[0]);
               }
             }}
             className="hidden"
@@ -374,9 +397,21 @@ function AudioUploadField({ field, value, onChange }: { field: SmartField; value
         </div>
       )}
 
-      {current && (
-        <audio src={current} controls className="smart-field-upload-preview-audio" />
-      )}
+      {urls.map((url, idx) => (
+        <div key={idx} className="smart-field-upload-item">
+          <audio src={url} controls className="smart-field-upload-preview-audio" />
+          {isMulti && (
+            <button
+              type="button"
+              onClick={() => onChange(urls.filter((_, i) => i !== idx))}
+              className="smart-field-upload-remove"
+              aria-label={`Remove audio ${idx + 1}`}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      ))}
     </div>
   );
 }
@@ -759,6 +794,45 @@ function RepeaterField({ field, value, onChange }: { field: SmartField; value: u
   );
 }
 
+function JsonField({ field, value, onChange }: { field: SmartField; value: unknown; onChange: (val: unknown) => void }) {
+  const initial = value === undefined || value === null ? '' : typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+  const [text, setText] = useState(initial);
+  const [error, setError] = useState('');
+  const wantsArray = field.schema.type === 'array';
+  const items = field.schema.items as { properties?: Record<string, unknown> } | undefined;
+  const itemKeys = items?.properties ? Object.keys(items.properties) : [];
+
+  const commit = (next: string) => {
+    setText(next);
+    if (!next.trim()) { setError(''); onChange(undefined); return; }
+    try {
+      const parsed = JSON.parse(next);
+      if (wantsArray && !Array.isArray(parsed)) throw new Error('This input takes a JSON list, like [ ... ]');
+      setError('');
+      onChange(parsed);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Invalid JSON');
+      onChange(undefined);
+    }
+  };
+
+  return (
+    <div className="smart-field-json">
+      <textarea
+        value={text}
+        onChange={e => commit(e.target.value)}
+        placeholder={wantsArray ? '[ { "text": "Hello" } ]' : '{ }'}
+        className="smart-field-textarea"
+        aria-label={field.label}
+        aria-invalid={!!error}
+        spellCheck={false}
+      />
+      {itemKeys.length > 0 && <p className="smart-field-hint">Each item: {itemKeys.join(', ')}</p>}
+      {error && <p className="smart-field-error" role="alert">{error}</p>}
+    </div>
+  );
+}
+
 function UnknownField({ field, value, onChange }: { field: SmartField; value: unknown; onChange: (val: unknown) => void }) {
   return (
     <div className="smart-field-unknown">
@@ -812,6 +886,7 @@ const FIELD_COMPONENTS: Record<SmartFieldType, React.FC<{
   'output-format': OutputFormatField,
   voice: VoiceField,
   repeater: RepeaterField,
+  json: JsonField,
   unknown: UnknownField,
 };
 

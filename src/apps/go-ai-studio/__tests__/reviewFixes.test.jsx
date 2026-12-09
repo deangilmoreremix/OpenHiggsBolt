@@ -1,0 +1,82 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+
+vi.mock('../../video-pages/LandingPagePicker', () => ({ useLandingPagePicker: () => ({ open: vi.fn(), openMyPages: () => {} }) }));
+import GenerationsPanel from '../GenerationsPanel';
+import SmartFieldRenderer from '../SmartFieldRenderer';
+import { normalizeSchema } from '../svStudio/schemaNormalizer';
+
+afterEach(cleanup);
+
+describe('structured list inputs', () => {
+  const schema = {
+    dialogue: { type: 'array', required: true, items: { type: 'object', properties: { text: { type: 'string' }, voice: { type: 'string' } } } },
+    speakers: { type: 'array', items: { type: 'string' } },
+  };
+
+  it('gets an editable JSON control instead of an empty dropdown', () => {
+    const { fields } = normalizeSchema(schema, {});
+    expect(fields.find((f) => f.rawKey === 'dialogue').type).toBe('json');
+    expect(fields.find((f) => f.rawKey === 'speakers').type).toBe('json');
+  });
+
+  it('passes a real array to onChange, and nothing while the JSON is invalid', () => {
+    const { fields } = normalizeSchema(schema, {});
+    const field = fields.find((f) => f.rawKey === 'dialogue');
+    const onChange = vi.fn();
+    render(<SmartFieldRenderer field={field} value={undefined} onChange={onChange} />);
+    const box = screen.getByLabelText(field.label);
+    fireEvent.change(box, { target: { value: '[{"text":"Hi","voice":"a"}]' } });
+    expect(onChange).toHaveBeenLastCalledWith([{ text: 'Hi', voice: 'a' }]);
+    fireEvent.change(box, { target: { value: '[{"text":' } });
+    expect(onChange).toHaveBeenLastCalledWith(undefined);
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    fireEvent.change(box, { target: { value: '{"text":"x"}' } });
+    expect(onChange).toHaveBeenLastCalledWith(undefined);
+  });
+});
+
+describe('several clips or tracks for one list input', () => {
+  it.each([['video', 'video_urls'], ['audio', 'audios_list']])('adds each %s URL to the list', (_kind, key) => {
+    const { fields } = normalizeSchema({ [key]: { type: 'array', items: { type: 'string' }, media: _kind } }, {});
+    const field = fields[0];
+    const onChange = vi.fn();
+    const { rerender } = render(<SmartFieldRenderer field={field} value={['https://x.example/1']} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'URL' }));
+    fireEvent.change(screen.getByPlaceholderText(/https:\/\/example.com/), { target: { value: 'https://x.example/2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add URL' }));
+    expect(onChange).toHaveBeenLastCalledWith(['https://x.example/1', 'https://x.example/2']);
+    rerender(<SmartFieldRenderer field={field} value={['https://x.example/1', 'https://x.example/2']} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: `Remove ${_kind} 1` }));
+    expect(onChange).toHaveBeenLastCalledWith(['https://x.example/2']);
+  });
+});
+
+describe('several results from one run', () => {
+  const job = {
+    id: 'j', modelId: 'm', modelName: 'Image Model', status: 'completed', input: { prompt: 'A dog' },
+    output: 'https://cdn.example.com/1.png', outputs: ['https://cdn.example.com/1.png', 'https://cdn.example.com/2.png', 'https://cdn.example.com/3.png'],
+    outputType: 'image', createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z',
+  };
+
+  it('steps through every result and opens the one on screen', () => {
+    const { container } = render(<GenerationsPanel jobs={[job]} />);
+    const src = () => container.querySelector('.generation-card-preview img').getAttribute('src');
+    expect(src()).toBe('https://cdn.example.com/1.png');
+    expect(screen.getByText('1 / 3')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next result' }));
+    expect(src()).toBe('https://cdn.example.com/2.png');
+    fireEvent.click(screen.getByRole('button', { name: 'Previous result' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Previous result' }));
+    expect(src()).toBe('https://cdn.example.com/3.png');
+    fireEvent.click(screen.getByRole('button', { name: 'View image' }));
+    expect(screen.getByRole('dialog').querySelector('img').getAttribute('src')).toBe('https://cdn.example.com/3.png');
+  });
+
+  it('shows no stepper for a single result', () => {
+    render(<GenerationsPanel jobs={[{ ...job, outputs: [job.output] }]} />);
+    expect(screen.queryByRole('button', { name: 'Next result' })).toBeNull();
+  });
+});

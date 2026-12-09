@@ -33,6 +33,7 @@ export type SmartFieldType =
   | 'output-format'
   | 'voice'
   | 'repeater'
+  | 'json'
   | 'unknown';
 
 export interface SmartField {
@@ -193,13 +194,15 @@ function inferSmartFieldType(
     if (normalizedKey.includes('video')) return 'video-upload';
     if (normalizedKey.includes('audio')) return 'audio-upload';
     if (schema.enum && Array.isArray(schema.enum) && schema.enum.length <= 8) return 'multi-select';
-    return 'select';
+    // Lists of objects or plain values (dialogue turns, speakers) are edited as JSON.
+    return Array.isArray(schema.enum) ? 'select' : 'json';
   }
 
   if (rawType === 'object') {
     if (normalizedKey.includes('image')) return 'image-upload';
     if (normalizedKey.includes('video')) return 'video-upload';
     if (normalizedKey.includes('audio')) return 'audio-upload';
+    return 'json';
   }
 
   return 'unknown';

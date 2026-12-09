@@ -1693,3 +1693,41 @@
 .go-ai-scope .generation-viewer-bar a {
   text-decoration: none;
 }
+
+/* Several uploaded clips or tracks for one list input */
+.go-ai-scope .smart-field-upload-item {
+  position: relative;
+}
+.go-ai-scope .smart-field-upload-item .smart-field-upload-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+/* JSON editor for list and object inputs */
+.go-ai-scope .smart-field-json .smart-field-textarea {
+  min-height: 96px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+.go-ai-scope .smart-field-hint {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--goai-text-secondary);
+}
+.go-ai-scope .smart-field-error {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #f87171;
+}
+
+/* Previous and next result when one run returns several */
+.go-ai-scope .generation-card-outputs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px 0;
+  font-size: 12px;
+  color: var(--goai-text-secondary);
+}
