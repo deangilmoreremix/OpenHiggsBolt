@@ -13,6 +13,7 @@ What it runs (about 3 minutes, mostly the first Next.js compile):
 | `studio.cjs` | Video Pages studio: page list, new-page flow with 34 designs, editor in the app's dark theme, save, publish, personal links (CSV import, mapping, skipped rows, remove), AI rewrite review/apply/undo (words only, structure unchanged), MailerLite connect and push, analytics |
 | `enhancements.cjs` | Create from website (invalid site rejected, facts shown for review, nothing applied until approved), editor panels (Business profile, Quality check, Publish settings, Version history), reserved link names, four tabs intact; desktop, tablet and phone widths |
 | `interactive.cjs` | A published page with chapters, timed button, hotspot and end screen playing a generated clip in a real `<video>` (needs `ffmpeg`) |
+| `features-profile-persist.cjs` | The reviewed business profile is saved with the page (`config.businessProfile`) through the real data layer, restored after a reload (approvals, picture rights, quote permission, Refresh-from-website baseline) and never present in the public page |
 
 Everything external is faked: a small Supabase REST server (`fake-supabase.cjs`), dummy Clerk keys with signed-out cookies, and the OpenAI and MailerLite routes are mocked in the browser. `harness-page.tsx` is copied to `app/harness-e2e/` while the run lasts and removed afterwards, so nothing extra ships.
 
