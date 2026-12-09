@@ -32,6 +32,7 @@ beforeEach(() => {
     if (path === '/api/v1/models/demo-image') return json(DETAIL);
     if (path.endsWith('/estimate-cost')) return json({ cost: 0.04 });
     if (path === '/api/v1/account/balance') return json({ balance: 5 });
+    if (path.split('?')[0] === '/api/v1/history' && overrides['/api/v1/history']) return overrides['/api/v1/history'](init);
     if (path.startsWith('/api/v1/history')) return json({ items: [], next_cursor: null });
     return json({ error: 'not mocked' }, { status: 404 });
   }));
@@ -84,5 +85,23 @@ describe('Reset', () => {
     expect(screen.getByLabelText(/dialogue/i)).toHaveValue('[{"text":"Hi"}]');
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     expect(screen.getByLabelText(/dialogue/i)).toHaveValue('');
+  });
+});
+
+describe('a slow history reply from the previous key', () => {
+  it('does not bring the old account\'s runs back after the key changed', async () => {
+    let releaseOld;
+    overrides['/api/v1/history'] = (init) => {
+      const key = new Headers(init.headers).get('x-api-key');
+      if (key === 'old') return new Promise((resolve) => { releaseOld = () => resolve(json({ items: [{ request_id: 'old-1', model: 'demo-image', status: 'completed', created_at: '2026-12-01T00:00:00Z', input: { prompt: 'old account prompt' }, output: { outputs: ['https://cdn.example.com/old.png'] } }], next_cursor: null })); });
+      return json({ items: [], next_cursor: null });
+    };
+    const { rerender } = render(<GoAiStudio apiKey="old" />);
+    await settle();
+    rerender(<GoAiStudio apiKey="new" />);
+    await settle();
+    await act(async () => { releaseOld(); await new Promise((r) => setTimeout(r, 30)); });
+    expect(screen.queryByText('old account prompt')).toBeNull();
+    expect(document.querySelector('.generation-card')).toBeNull();
   });
 });

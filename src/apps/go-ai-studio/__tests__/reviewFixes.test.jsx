@@ -80,3 +80,17 @@ describe('several results from one run', () => {
     expect(screen.queryByRole('button', { name: 'Next result' })).toBeNull();
   });
 });
+
+describe('numeric steps', () => {
+  it('keeps the step a model declares, such as sizes in multiples of 64', () => {
+    const { fields } = normalizeSchema({
+      width: { type: 'integer', min: 256, max: 2048, step: 64, default: 1024 },
+      height: { type: 'integer', min: 256, max: 2048, multipleOf: 32 },
+      count: { type: 'integer', min: 1, max: 4 },
+    }, {});
+    const by = (k) => fields.find((f) => f.rawKey === k);
+    expect(by('width').step).toBe(64);
+    expect(by('height').step).toBe(32);
+    expect(by('count').step).toBe(1);
+  });
+});

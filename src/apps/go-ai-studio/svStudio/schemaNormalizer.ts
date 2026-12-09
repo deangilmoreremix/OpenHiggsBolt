@@ -118,6 +118,11 @@ function getSectionPriority(section: string): number {
 }
 
 function inferStep(schema: Record<string, unknown>): number {
+  // A step the model declares wins: some models only accept multiples of it (for example sizes divisible by 64).
+  for (const key of ['step', 'multipleOf'] as const) {
+    const declared = Number(schema[key]);
+    if (Number.isFinite(declared) && declared > 0) return declared;
+  }
   if (schema.type === 'integer') return 1;
   if (typeof schema.min === 'number' && typeof schema.max === 'number') {
     const range = (schema.max as number) - (schema.min as number);

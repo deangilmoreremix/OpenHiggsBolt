@@ -111,6 +111,9 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   const handleValuesChange = useCallback((values: Record<string, unknown>) => { formValuesRef.current = values; }, []);
   const abortRef = useRef<AbortController | null>(null);
   const polling = useRef<Set<string>>(new Set());
+  // The client of the current key, so a history reply that belongs to an earlier key can be dropped.
+  const clientRef = useRef(client);
+  clientRef.current = client;
   // One paid run at a time, whichever Generate button or Retry started it.
   const runningRef = useRef(false);
 
@@ -204,13 +207,15 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
     if (more) setLoadingMore(true);
     try {
       const page = await client.history(more ? historyCursor ?? undefined : undefined);
+      if (clientRef.current !== client) return;
       const items = Array.isArray(page?.items) ? page.items : [];
       setHistory((prev) => (more ? [...prev, ...items] : items));
       setHistoryCursor(page?.next_cursor ?? null);
     } catch {
+      if (clientRef.current !== client) return;
       if (!more) { setHistory([]); setHistoryCursor(null); }
     } finally {
-      if (more) setLoadingMore(false);
+      if (more && clientRef.current === client) setLoadingMore(false);
     }
   }, [client, historyCursor]);
   useEffect(() => {
@@ -218,6 +223,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
     setJobs([]);
     setHistory([]);
     setHistoryCursor(null);
+    setLoadingMore(false);
     void loadHistory(false);
     // Only a new client (key) reloads the first page; paging is driven by the button.
     // eslint-disable-next-line react-hooks/exhaustive-deps
