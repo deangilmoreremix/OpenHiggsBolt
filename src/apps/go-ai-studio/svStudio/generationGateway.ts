@@ -1,0 +1,153 @@
+/**
+ * GO AI Studio: generation gateway
+ *
+ * Submits a generation through the user's own MuAPI key (see muapiClient.ts), waits for it, and returns the
+ * finished job. Local files picked in the form (blob: and data: URLs) are uploaded first so MuAPI can read them.
+ */
+
+import { getActiveClient, getModelById, OUTPUT_TYPE_BY_TAB, type ModelMeta } from './modelRegistry';
+import { pollUntilDone, type MuapiClient, type PollOptions, type PollResult } from './muapiClient';
+
+export interface GenerationJob {
+  id: string;
+  /** MuAPI's request id once the job was accepted; the same as `id` for a finished job. */
+  requestId?: string;
+  modelId: string;
+  modelName: string;
+  status: 'pending' | 'processing' | 'completed' | 'failed';
+  input: Record<string, unknown>;
+  output?: unknown;
+  /** Every output URL (some models return several). */
+  outputs?: string[];
+  /** image | video | audio | 3d, when known from the model's mode. */
+  outputType?: string;
+  /** The studio mode (image, video, audio, avatar, 3d, tools) the model belongs to. */
+  mode?: string;
+  error?: string;
+  /** Cost in USD when the API reported it. */
+  cost?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+const isLocalUrl = (v: unknown): v is string => typeof v === 'string' && (v.startsWith('blob:') || v.startsWith('data:'));
+const hasLocalUrl = (v: unknown): boolean => (Array.isArray(v) ? v.some(hasLocalUrl) : isLocalUrl(v));
+
+/** blob:/data: URLs from the upload fields are local to this tab; upload them so the API can read them. */
+async function hostMedia(value: unknown, upload: (file: File) => Promise<string>): Promise<unknown> {
+  if (Array.isArray(value)) return Promise.all(value.map(v => hostMedia(v, upload)));
+  if (!isLocalUrl(value)) return value;
+  const blob = await (await fetch(value)).blob();
+  const ext = (blob.type.split('/')[1] || 'bin').split(';')[0];
+  return upload(new File([blob], `upload.${ext}`, { type: blob.type || 'application/octet-stream' }));
+}
+
+/**
+ * Drops empty values, uploads browser-local media, and matches each value's shape to the schema:
+ * array fields get an array, single fields get one value, numeric fields get numbers.
+ */
+export async function preparePayload(
+  schema: Record<string, unknown> | undefined,
+  values: Record<string, unknown>,
+  upload: (file: File) => Promise<string>,
+): Promise<Record<string, unknown>> {
+  const fields = (schema || {}) as Record<string, { type?: string } | undefined>;
+  const payload: Record<string, unknown> = {};
+  for (const [key, raw] of Object.entries(values)) {
+    if (raw === undefined || raw === null || raw === '') continue;
+    if (Array.isArray(raw) && raw.length === 0) continue;
+    let value = hasLocalUrl(raw) ? await hostMedia(raw, upload) : raw;
+    const fieldType = fields[key]?.type;
+    if (fieldType === 'array' && !Array.isArray(value)) value = [value];
+    else if (fieldType && fieldType !== 'array' && Array.isArray(value)) value = value[0];
+    if ((fieldType === 'integer' || fieldType === 'number') && typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) {
+      value = Number(value);
+    }
+    payload[key] = value;
+  }
+  return payload;
+}
+
+/** Names the first required input that has no value, so the form can say what is missing. */
+export function missingRequired(schema: Record<string, unknown> | undefined, values: Record<string, unknown>): string | null {
+  for (const [key, def] of Object.entries(schema || {})) {
+    const field = def as { required?: boolean; title?: string } | undefined;
+    if (!field?.required) continue;
+    const v = values[key];
+    if (v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0)) return field.title || key;
+  }
+  return null;
+}
+
+function outputTypeFor(meta: ModelMeta): string | undefined {
+  return OUTPUT_TYPE_BY_TAB[meta.tab];
+}
+
+export interface SubmitOptions extends Pick<PollOptions, 'signal' | 'wait' | 'intervalMs' | 'timeoutMs'> {
+  /** Defaults to the registry's active client. */
+  client?: MuapiClient;
+  /** Called with each poll result while the job runs. */
+  onUpdate?: (r: PollResult, requestId: string) => void;
+}
+
+export async function submitGeneration(
+  params: { modelId: string; values: Record<string, unknown> },
+  opts: SubmitOptions = {},
+): Promise<GenerationJob> {
+  const client = opts.client ?? getActiveClient();
+  const meta = getModelById(params.modelId);
+  if (!meta) throw new Error(`Model "${params.modelId}" not found.`);
+  if (!client.hasKey) throw new Error('Add your MuAPI key to generate. No key is configured yet.');
+
+  const now = new Date().toISOString();
+  const job: GenerationJob = {
+    id: `job_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    modelId: meta.id,
+    modelName: meta.display_name || meta.name,
+    status: 'processing',
+    input: params.values,
+    outputType: outputTypeFor(meta),
+    mode: meta.tab,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  try {
+    const payload = await preparePayload(meta.input_schema, params.values, (file) => client.upload(file));
+    const { requestId, cost } = await client.submit(meta.endpoint, payload);
+    const result = await pollUntilDone(client, requestId, {
+      signal: opts.signal, wait: opts.wait, intervalMs: opts.intervalMs, timeoutMs: opts.timeoutMs,
+      onUpdate: (r) => opts.onUpdate?.(r, requestId),
+    });
+    const base = { ...job, id: requestId, requestId, cost: result.cost ?? cost, updatedAt: new Date().toISOString() };
+    if (result.status !== 'completed') {
+      return { ...base, status: 'failed', error: result.error || 'The generation failed.' };
+    }
+    if (!result.outputs.length) {
+      return { ...base, status: 'failed', error: 'The model finished but returned no output URL.' };
+    }
+    return { ...base, status: 'completed', output: result.outputs[0], outputs: result.outputs };
+  } catch (e) {
+    if ((e as { name?: string })?.name === 'AbortError') throw e;
+    return { ...job, status: 'failed', error: e instanceof Error ? e.message : String(e), updatedAt: new Date().toISOString() };
+  }
+}
+
+export async function estimateGeneration(params: {
+  modelId: string;
+  values: Record<string, unknown>;
+}): Promise<{ estimatedCost: number; modelName: string }> {
+  const meta = getModelById(params.modelId);
+  const fallback = { estimatedCost: meta?.cost ?? 0, modelName: meta?.display_name || meta?.name || params.modelId };
+  if (!meta) return fallback;
+  try {
+    // Local files have no hosted URL yet; leave them out, the price does not depend on them.
+    const values = Object.fromEntries(Object.entries(params.values).filter(([, v]) => !hasLocalUrl(v)));
+    const payload = await preparePayload(meta.input_schema, values, async () => '');
+    const data = await getActiveClient().estimate(meta.model_name, payload);
+    const cost = Number(data?.cost);
+    return { estimatedCost: Number.isFinite(cost) ? cost : fallback.estimatedCost, modelName: fallback.modelName };
+  } catch {
+    return fallback;
+  }
+}

@@ -1,0 +1,153 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { normalizeSchema } from '../svStudio/schemaNormalizer';
+import { MuapiClient } from '../svStudio/muapiClient';
+import {
+  entryToMeta, getModelById, getModelsForTab, loadModelSchema, schemaFromEntry, searchModels, setActiveClient, syncCatalog,
+} from '../svStudio/modelRegistry';
+
+const json = (body: unknown, init: ResponseInit = {}) =>
+  new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' }, ...init });
+
+const DETAIL = {
+  name: 'demo-video', group_of: 'video', category: 'Image to Video', endpoint_url: 'demo-video-i2v',
+  required_fields: ['prompt', 'image_url'],
+  input_schema: { schemas: { input_data: {
+    'x-order-properties': ['prompt', 'image_url', 'duration', 'aspect_ratio', 'seed', 'audio'],
+    properties: {
+      prompt: { type: 'string', title: 'Prompt', examples: ['A dog'] },
+      image_url: { type: 'string', title: 'Image' },
+      duration: { type: 'int', enum: [5, 10], default: 5 },
+      aspect_ratio: { type: 'string', enum: ['16:9', '9:16'], default: '16:9' },
+      seed: { type: 'integer', minValue: 0, maxValue: 100 },
+      audio: { type: 'boolean' },
+      notes: { type: 'string', maxLength: 900 },
+    },
+  } } },
+};
+
+const LIST = [
+  { name: 'demo-image', group_of: 'image', category: 'Text to Image', cost: 0.04, is_enabled: true, endpoint_url: 'demo-image' },
+  { name: 'demo-video', group_of: 'video', category: 'Image to Video', cost: 0.5, sale: { from: 0.3 }, is_enabled: true, endpoint_url: 'demo-video-i2v' },
+  { name: 'old-model', group_of: 'video', category: 'Text to Video', is_enabled: false },
+  { name: 'soon-model', group_of: 'video', category: 'Text to Video', is_coming_soon: true },
+  { name: 'chat-model', group_of: 'text', category: 'Text to Text' },
+  { name: 'bytedance-seedance', group_of: 'avatar', category: 'Audio to Video' },
+  { name: 'tripo3d-x', group_of: '3d', category: 'Image to 3D' },
+  { name: 'ai-background-remover', group_of: 'ai-tools', category: 'Image to Image' },
+  { name: 'suno-song', group_of: 'music', category: 'Text to Audio' },
+];
+
+function setup(handler?: (url: string) => Response) {
+  const fetchImpl = vi.fn(async (url: RequestInfo | URL) => (handler ? handler(String(url)) : String(url).endsWith('/api/v1/models') ? json({ models: LIST }) : json(DETAIL)));
+  const client = new MuapiClient({ apiKey: 'k', fetchImpl: fetchImpl as unknown as typeof fetch });
+  setActiveClient(client);
+  return { client, fetchImpl };
+}
+
+afterEach(() => setActiveClient(null));
+
+describe('catalog', () => {
+  it('lists enabled models under the right mode and hides the rest', async () => {
+    setup();
+    const all = await syncCatalog();
+    expect(all.map((m) => m.id).sort()).toEqual(['ai-background-remover', 'bytedance-seedance', 'demo-image', 'demo-video', 'suno-song', 'tripo3d-x']);
+    expect(getModelsForTab('image').map((m) => m.id)).toEqual(['demo-image']);
+    expect(getModelsForTab('video').map((m) => m.id)).toEqual(['demo-video']);
+    expect(getModelsForTab('audio').map((m) => m.id)).toEqual(['suno-song']);
+    expect(getModelsForTab('avatar').map((m) => m.id)).toEqual(['bytedance-seedance']);
+    expect(getModelsForTab('3d').map((m) => m.id)).toEqual(['tripo3d-x']);
+    expect(getModelsForTab('tools').map((m) => m.id)).toEqual(['ai-background-remover']);
+  });
+
+  it('keeps the category, the submit path, the price (sale first) and a family', async () => {
+    setup();
+    await syncCatalog();
+    expect(getModelById('demo-video')).toMatchObject({ category: 'Image to Video', endpoint: 'demo-video-i2v', cost: 0.3, family: 'Demo' });
+    expect(getModelById('bytedance-seedance')?.family).toBe('ByteDance');
+    expect(getModelById('demo-image')?.endpoint).toBe('demo-image');
+  });
+
+  it('loads the list once even when asked twice at the same time, and searches it', async () => {
+    const { fetchImpl } = setup();
+    await Promise.all([syncCatalog(), syncCatalog()]);
+    await syncCatalog();
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(searchModels('seedance').map((m) => m.id)).toEqual(['bytedance-seedance']);
+    expect(searchModels('').length).toBe(6);
+  });
+
+  it('empties the registry when the key (client) changes', async () => {
+    setup();
+    await syncCatalog();
+    expect(getModelById('demo-image')).toBeDefined();
+    setActiveClient(new MuapiClient({ apiKey: 'another' }));
+    expect(getModelById('demo-image')).toBeUndefined();
+  });
+
+  it('fails to sync without a key and surfaces catalog errors', async () => {
+    setActiveClient(null);
+    await expect(syncCatalog()).rejects.toThrow('Add your MuAPI key');
+    setup(() => json({ error: 'down' }, { status: 502 }));
+    await expect(syncCatalog()).rejects.toMatchObject({ status: 502 });
+  });
+
+  it('skips entries with no usable group or name', () => {
+    expect(entryToMeta({ name: 'x', group_of: 'training' })).toBeNull();
+    expect(entryToMeta({ name: '', group_of: 'video' })).toBeNull();
+  });
+});
+
+describe('schemas', () => {
+  it('fetches the model detail once and caches it', async () => {
+    const { fetchImpl } = setup();
+    await syncCatalog();
+    const a = await loadModelSchema('demo-video');
+    const b = await loadModelSchema('demo-video');
+    expect(a).toBe(b);
+    expect(fetchImpl.mock.calls.filter((c) => String(c[0]).endsWith('/api/v1/models/demo-video'))).toHaveLength(1);
+    expect(getModelById('demo-video')?.endpoint).toBe('demo-video-i2v');
+  });
+
+  it('rejects an unknown model', async () => {
+    setup();
+    await syncCatalog();
+    await expect(loadModelSchema('nope')).rejects.toThrow('not found in registry');
+  });
+
+  it('keeps field order, required flags, defaults, ranges and normalises type names', () => {
+    const schema = schemaFromEntry(DETAIL as never) as Record<string, Record<string, unknown>>;
+    expect(Object.keys(schema)).toEqual(['prompt', 'image_url', 'duration', 'aspect_ratio', 'seed', 'audio', 'notes']);
+    expect(schema.prompt).toMatchObject({ required: true, examples: ['A dog'] });
+    expect(schema.duration).toMatchObject({ type: 'integer', default: 5, enum: [5, 10] });
+    expect(schema.seed).toMatchObject({ min: 0, max: 100 });
+    expect(schema.audio.required).toBeUndefined();
+    expect(schema.image_url).toMatchObject({ required: true, media: 'image' });
+    expect(schema.notes.multiline).toBe(true);
+  });
+
+  it('turns into the right form fields', () => {
+    const schema = schemaFromEntry(DETAIL as never);
+    const { fields } = normalizeSchema(schema, { imageInput: true });
+    const type = (key: string) => fields.find((f) => f.key === key)?.type;
+    expect(type('prompt')).toBe('textarea');
+    expect(type('image_url')).toBe('image-upload');
+    expect(type('duration')).toBe('duration');
+    expect(type('aspect_ratio')).toBe('aspect-ratio');
+    expect(type('audio')).toBe('toggle');
+    expect(type('notes')).toBe('textarea');
+    expect(fields.find((f) => f.key === 'prompt')?.required).toBe(true);
+  });
+
+  it('detects video, audio and list media inputs', () => {
+    const entry = { name: 'm', input_schema: { schemas: { input_data: { properties: {
+      video_url: { type: 'string' }, voice_url: { type: 'string' }, images_list: { type: 'array', items: { type: 'string' } },
+      style: { type: 'string', enum: ['a', 'b'] }, mask_url: { type: 'string' },
+    } } } } };
+    const s = schemaFromEntry(entry as never) as Record<string, Record<string, unknown>>;
+    expect(s.video_url.media).toBe('video');
+    expect(s.voice_url.media).toBe('audio');
+    expect(s.images_list).toMatchObject({ media: 'image', type: 'array' });
+    expect(s.mask_url.media).toBe('image');
+    expect(s.style.media).toBeUndefined();
+  });
+});

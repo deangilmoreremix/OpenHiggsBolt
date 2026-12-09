@@ -1649,8 +1649,7 @@
     },
     "muapi-studio": {
       "files": [
-        "src/apps/muapi-studio/MuapiStudioPanel.jsx",
-        "packages/muapi-studio/index.js"
+        "src/apps/go-ai-studio/GoAiStudio.tsx"
       ],
       "labels": [
         "Connect your MuAPI key"

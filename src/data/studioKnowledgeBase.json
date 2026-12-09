@@ -12772,26 +12772,26 @@
     },
     {
       "id": "muapi-studio",
-      "name": "Studio (Muapi)",
+      "name": "GO AI Studio",
       "route": "/studio/muapi-studio",
-      "description": "A muapi.ai/studio-style studio inside the app: Image, Video, Audio, Avatar, 3D, Tools, Text and More, able to generate with any model in the MuAPI catalog using your own MuAPI key.",
+      "description": "A model-first studio inside the app: Image, Video, Audio, Avatar, 3D and Tools modes, able to generate with any model in the MuAPI catalog using your own MuAPI key.",
       "shortDescription": "Generate with any MuAPI model from one studio, using your own MuAPI key.",
-      "fullDescription": "The Studio tab embeds a prebuilt muapi.ai/studio-style interface. You choose a category, pick a model (with cost estimates and its own options), write a prompt, and the generation runs through this app's /api/v1 proxy with your own MuAPI key. Results, history, balance and uploads are available inside the studio. The studio's media library and file deletion are switched off in this app.",
+      "fullDescription": "GO AI Studio has a mode rail on the left (Image, Video, Audio, Avatar, 3D, Tools), a model picker, a form that adapts to the chosen model, and a prompt bar at the bottom. You pick a model (with its own options and a cost estimate), write a prompt, and the generation runs through this app's /api/v1 proxy with your own MuAPI key. Your account balance is shown in the header, and finished runs appear in a generations list you can filter, search and open full size. Finished pictures and videos can be added to a Video Page. MuAPI's media library is not available here, and removing a generation only hides it from the list.",
       "keyFeatures": [
-        "Any model in the MuAPI catalog, grouped by category tabs (Image, Video, Audio, Avatar, 3D, Tools, Text, More)",
+        "Any model in the MuAPI catalog, grouped by mode (Image, Video, Audio, Avatar, 3D, Tools)",
         "Per-model options and cost estimates before you generate",
-        "History, balance and uploads inside the studio",
+        "Generations list with filters, search and a full-size viewer, plus your balance and file uploads",
         "Uses your own MuAPI key; the app asks for it if none is saved",
-        "One-click apps inside the Image and Video categories"
+        "Add finished pictures and videos to a Video Page"
       ],
-      "howToUse": "Open /studio/muapi-studio, connect your MuAPI key if asked, choose a category and a model, write a prompt, check the cost estimate and generate.",
+      "howToUse": "Open /studio/muapi-studio, connect your MuAPI key if asked, choose a mode and a model, write a prompt, check the cost estimate and generate.",
       "howToSteps": [
-        "Open the Studio tab (/studio/muapi-studio).",
+        "Open GO AI Studio (/studio/muapi-studio).",
         "If it shows Connect your MuAPI key, click it and save your key.",
-        "Choose a category tab such as Image or Video.",
+        "Choose a mode on the left, such as Image or Video.",
         "Pick a model; read its options and cost estimate.",
         "Write your prompt, add any reference files, and click Generate.",
-        "Find the result and earlier runs in the studio's history."
+        "Find the result and earlier runs in the generations list."
       ],
       "gettingStarted": [
         "Save your MuAPI key first.",
@@ -12821,11 +12821,11 @@
         "Model options"
       ],
       "outputs": [
-        "Generated images, videos, audio, avatars and 3D assets, kept in the studio's history"
+        "Generated images, videos, audio, avatars and 3D assets, listed in the generations panel and in your MuAPI account history"
       ],
       "limitations": [
         "Needs your own MuAPI key and balance.",
-        "The studio's media library and deleting generated files are turned off in this app."
+        "MuAPI's media library is not available here, and removing a generation only hides it from the list."
       ],
       "troubleshooting": [
         "If it says Connect your MuAPI key, save a key and reopen the tab.",
@@ -12842,15 +12842,15 @@
         "video"
       ],
       "sourceFiles": [
-        "src/apps/muapi-studio/MuapiStudioPanel.jsx",
-        "packages/muapi-studio/README.md",
+        "src/apps/go-ai-studio/GoAiStudio.tsx",
+        "src/apps/go-ai-studio/svStudio/muapiClient.ts",
         "components/StandaloneShell.js"
       ],
       "verification": {
         "status": "verified",
-        "evidence": "Read MuapiStudioPanel.jsx, packages/muapi-studio/README.md and the tab wiring in StandaloneShell.js on 2026-11-20. Model catalog size and the app list inside Image and Video were not counted here.",
-        "verifiedAt": "2026-11-20",
-        "verifiedBy": "Code review 2026-11-20"
+        "evidence": "Read GoAiStudio.tsx, svStudio/muapiClient.ts and the tab wiring in StandaloneShell.js on 2026-12-09. Not run against MuAPI: no key was available, so generation, balance and history were checked with mocked requests only.",
+        "verifiedAt": "2026-12-09",
+        "verifiedBy": "Code review 2026-12-09"
       },
       "inputDetails": [
         {
@@ -12869,8 +12869,8 @@
       "generationModes": [],
       "modeExplanations": [
         {
-          "mode": "Category tabs",
-          "description": "Image, Video, Audio, Avatar, 3D, Tools, Text and More each list the models for that kind of output."
+          "mode": "Modes",
+          "description": "Image, Video, Audio, Avatar, 3D and Tools each list the models for that kind of output."
         }
       ],
       "modelCapabilities": "",
@@ -12896,8 +12896,8 @@
       "outputDetails": [
         {
           "outputType": "Generated media",
-          "description": "The result of a run, kept in the studio's history.",
-          "postGenerationActions": "Open it from history, or download it."
+          "description": "The result of a run, listed in the generations panel.",
+          "postGenerationActions": "Open it full size, reuse its prompt, or add it to a Video Page."
         }
       ],
       "limitationDetails": [
@@ -12928,10 +12928,10 @@
         {
           "title": "Compare two models",
           "steps": [
-            "Open the Image category.",
+            "Open the Image mode.",
             "Run the same prompt on one model.",
             "Switch to a second model and run it again.",
-            "Compare both results in history."
+            "Compare both results in the generations list."
           ]
         }
       ],
