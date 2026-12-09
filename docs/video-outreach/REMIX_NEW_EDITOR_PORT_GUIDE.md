@@ -5,7 +5,7 @@
 ## Source of truth
 
 - Repository: `deangilmoreremix/OpenHiggsBolt`, branch `feat/video-outreach-scrapling-enhancements`.
-- Canonical code commit: `a4428e195b83` (documentation commits follow it and do not change code).
+- Canonical code commit: `56439483` (documentation commits follow it and do not change code).
 - Port only what [FEATURE_MATRIX.md](FEATURE_MATRIX.md) marks `new`, `enhanced` or `partial`. Do not port unbuilt items.
 
 ## Path mapping (the two apps are laid out differently)
