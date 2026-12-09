@@ -3,7 +3,7 @@ name: Sign-in, sign-up, password reset and signed-out pages look
 area: landing
 status: live
 added: 2026-12-09
-pr: deangilmoreremix/OpenHiggsBolt#TBD
+pr: deangilmoreremix/OpenHiggsBolt#331
 route: /sign-in, /sign-up, /forgot-password, /signed-out
 code:
   - components/auth/AuthShell.tsx
