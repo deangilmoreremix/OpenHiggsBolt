@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 58,
+    "implemented": 56,
     "existing": 12,
-    "partial": 52,
+    "partial": 54,
     "depends": 12,
     "not_built": 0
   },
@@ -487,11 +487,11 @@
       "id": "VP-044",
       "title": "Prepublication Checklist",
       "area": "Editor",
-      "status": "implemented",
+      "status": "partial",
       "source": "QualityPanel.tsx, PageEditor.tsx publish gate",
-      "tests": "qualityPublish.test.tsx",
+      "tests": "qualityPublish.test.tsx, serverPublish.test.js",
       "verification": "unit+dom",
-      "limitation": "",
+      "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
     {
@@ -1160,9 +1160,9 @@
       "area": "Publishing",
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx",
-      "tests": "enhancePublishing.test.js, qualityPublish.test.tsx",
+      "tests": "enhancePublishing.test.js, qualityPublish.test.tsx, serverPublish.test.js",
       "verification": "unit+dom",
-      "limitation": "Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not). Custom links do not resolve until slug claims exist.",
+      "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
     {
@@ -1171,9 +1171,9 @@
       "area": "Publishing",
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx",
-      "tests": "enhancePublishing.test.js",
+      "tests": "enhancePublishing.test.js, serverPublish.test.js",
       "verification": "unit+dom",
-      "limitation": "Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).",
+      "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
     {
@@ -1182,9 +1182,9 @@
       "area": "Publishing",
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx",
-      "tests": "enhancePublishing.test.js",
+      "tests": "enhancePublishing.test.js, serverPublish.test.js",
       "verification": "unit+dom",
-      "limitation": "Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).",
+      "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
     {
@@ -1193,21 +1193,21 @@
       "area": "Publishing",
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx",
-      "tests": "enhancePublishing.test.js",
+      "tests": "enhancePublishing.test.js, serverPublish.test.js",
       "verification": "unit+dom",
-      "limitation": "Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).",
+      "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
     {
       "id": "VP-109",
       "title": "QR Code Sharing",
       "area": "Publishing",
-      "status": "implemented",
+      "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx (qrSvgFor)",
-      "tests": "enhancePublishing.test.js, qualityPublish.test.tsx",
+      "tests": "enhancePublishing.test.js, qualityPublish.test.tsx, serverPublish.test.js",
       "verification": "unit+dom+browser",
-      "limitation": "",
-      "advertisable": true
+      "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
+      "advertisable": false
     },
     {
       "id": "VP-110",
@@ -1215,9 +1215,9 @@
       "area": "Publishing",
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx (embedHtml)",
-      "tests": "enhancePublishing.test.js, qualityPublish.test.tsx",
+      "tests": "enhancePublishing.test.js, qualityPublish.test.tsx, serverPublish.test.js",
       "verification": "unit+dom",
-      "limitation": "Embed code and sizing work; restricting embedding to saved origins (frame-ancestors) needs the deferred server wiring.",
+      "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
     {
@@ -1226,9 +1226,9 @@
       "area": "Publishing",
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx (accessFor)",
-      "tests": "enhancePublishing.test.js",
+      "tests": "enhancePublishing.test.js, serverPublish.test.js",
       "verification": "unit+dom",
-      "limitation": "Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).",
+      "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
     {
@@ -1237,9 +1237,9 @@
       "area": "Publishing",
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx (scheduleState)",
-      "tests": "enhancePublishing.test.js",
+      "tests": "enhancePublishing.test.js, serverPublish.test.js",
       "verification": "unit+dom",
-      "limitation": "Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).",
+      "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
     {
@@ -1248,9 +1248,9 @@
       "area": "Publishing",
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx",
-      "tests": "enhancePublishing.test.js",
+      "tests": "enhancePublishing.test.js, serverPublish.test.js",
       "verification": "unit+dom",
-      "limitation": "Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).",
+      "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
     {
@@ -1479,9 +1479,9 @@
       "area": "Publishing",
       "status": "partial",
       "source": "enhance/qualityGate.js, PageEditor.tsx (blocks critical issues)",
-      "tests": "enhanceQuality.test.js, qualityPublish.test.tsx",
+      "tests": "enhanceQuality.test.js, qualityPublish.test.tsx, serverPublish.test.js",
       "verification": "unit+dom",
-      "limitation": "Blocked in the editor. The server does not re-check yet.",
+      "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     }
   ]

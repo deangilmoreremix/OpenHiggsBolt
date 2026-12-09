@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateSlug, slugify, sanitizePublish, scheduleState, accessFor, buildMetadata, stripPii, embedHtml, allowedFrameAncestors, qrTargetFor, publicPath, slugPath, endBeforeStart, zonedToUtc } from '../enhance/publishing.js';
+import { validateSlug, slugify, sanitizePublish, scheduleState, accessFor, buildMetadata, stripPii, embedHtml, allowedFrameAncestors, qrTargetFor, publicPath, slugPath, claimedSlug, shareKey, publishErrorFor, PUBLISH_ERROR_FALLBACKS, endBeforeStart, zonedToUtc } from '../enhance/publishing.js';
 
 const NOW = Date.parse('2026-12-10T12:00:00Z');
 
@@ -79,12 +79,39 @@ describe('metadata (VP-106..108)', () => {
     expect(m.title).toBe('Joe’s Pizza | Austin'); expect(m.openGraph).toMatchObject({ title: 'Order now', images: ['https://cdn.example/og.png'] });
     expect(stripPii('call 512-555-0100 now')).toBe('call now');
   });
-  it('public path is always the working id link; the saved link name is shown separately', () => {
-    // Changed: this used to assert '/p/joes-pizza', but /p/<slug> returns 404 until custom links are served.
+  it('public path is the id link unless the server claimed the name; a name only saved in the settings is never shared', () => {
+    // Changed: this used to assert '/p/joes-pizza' from the typed name, which 404s unless the server claimed it. Only the claimed `page.slug` counts now.
     expect(publicPath(page)).toBe('/p/abc12345XY');
     expect(publicPath({ id: 'abc12345XY', config: {} })).toBe('/p/abc12345XY');
     expect(slugPath(page)).toBe('/p/joes-pizza');
     expect(slugPath({ id: 'abc12345XY', config: {} })).toBe('');
+  });
+  it('a claimed link name (page.slug from the server) becomes the share link; the typed name alone does not', () => {
+    expect(claimedSlug({ id: 'abc12345XY', slug: 'Joes-Pizza' })).toBe('joes-pizza');
+    expect(claimedSlug({ id: 'abc12345XY', slug: null })).toBe('');
+    expect(claimedSlug({ id: 'abc12345XY', slug: 'x' })).toBe('');
+    expect(claimedSlug({ id: 'abc12345XY', slug: 'studio' })).toBe('');
+    expect(publicPath({ ...page, slug: 'joes-pizza' })).toBe('/p/joes-pizza');
+    expect(shareKey({ ...page, slug: 'joes-pizza' })).toBe('joes-pizza');
+    expect(shareKey(page)).toBe('abc12345XY');
+    expect(qrTargetFor(`https://go.example${publicPath({ ...page, slug: 'joes-pizza' })}`, 'https://go.example')).toBe('https://go.example/p/joes-pizza');
+  });
+  it('publishErrorFor sends each server refusal to the right place with the friendly message', () => {
+    const e = (code, message, extra = {}) => Object.assign(new Error(message), { status: 400, code, ...extra });
+    expect(publishErrorFor(e('SLUG_TAKEN', 'That link name is already taken. Try another one.'))).toEqual({ field: 'slug', message: 'That link name is already taken. Try another one.', issues: [] });
+    expect(publishErrorFor(e('BAD_SLUG', 'Use 3 to 60 characters')).field).toBe('slug');
+    expect(publishErrorFor(e('SLUG_RESERVED', 'That name is reserved')).field).toBe('slug');
+    expect(publishErrorFor(e('BAD_SCHEDULE', 'The end time must be after the time the page goes live.')).field).toBe('schedule');
+    expect(publishErrorFor(e('BAD_EXPIRY_URL', 'The link shown after the page ends must be a secure (https) link.')).field).toBe('expiredUrl');
+    const blocked = publishErrorFor(e('PUBLISH_BLOCKED', 'This page cannot be published yet. No sections.', { issues: [{ severity: 'critical', rule: 'empty-page', message: 'No sections.' }, null, { rule: 'x' }] }));
+    expect(blocked.field).toBe('quality'); expect(blocked.issues).toEqual([{ severity: 'critical', rule: 'empty-page', message: 'No sections.' }]);
+    expect(publishErrorFor(new Error('Page not found'))).toEqual({ field: '', message: 'Page not found', issues: [] });
+    expect(publishErrorFor(e('SLUG_TAKEN', '')).message).toBe(PUBLISH_ERROR_FALLBACKS.SLUG_TAKEN);
+    expect(publishErrorFor(null).message).toBe('Could not save');
+  });
+  it('the fallback wording matches the server messages', async () => {
+    const { SLUG_TAKEN_MESSAGE } = await import('../server/slugs.js');
+    expect(PUBLISH_ERROR_FALLBACKS.SLUG_TAKEN).toBe(SLUG_TAKEN_MESSAGE);
   });
   it('endBeforeStart flags an end that is not after the start', () => {
     expect(endBeforeStart('2026-12-24T09:00:00Z', '2026-12-24T08:00:00Z')).toBe(true);

@@ -560,6 +560,65 @@ async function matrixMismatches(p, src, mime, expectedUrl) {
   } else skip('VP-133', 'ffmpeg is not available, so no playable clip could be generated for the interactive layer; reduced-motion could not be exercised.');
 
   // =========================================================================================================
+  // 6b. What the editor shows for the SERVER's answers (claimed link name, refusals) in the mounted real panels (VP-044, 105, 109, 110, 112, 113, 134)
+  // =========================================================================================================
+  {
+    const ctx = await newCtx(b, 1100, 1000); const p = await ctx.newPage(); const errs = []; quiet(p, errs);
+    await ctx.route('https://smartvid.app/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><html><body>page</body></html>' }));
+    // claimed name: share path, QR and embed all use it, and the "goes live later" note is gone
+    await p.goto(`${BASE}/harness-e2e-publish?mode=panel&claimed=my-claimed-page`, { waitUntil: 'domcontentloaded', timeout: 150000 });
+    await p.waitForSelector('[data-testid=qr] svg', { timeout: 120000 });
+    check('VP-105', 'with a link name the server claimed, the shown share path is /p/<claimed name>', (await p.locator('[data-testid=page-path]').innerText()) === '/p/my-claimed-page');
+    const svgC = await p.locator('[data-testid=qr]').innerHTML(); const mC = await matrixMismatches(p, svgC, 'image/svg+xml', 'https://smartvid.app/p/my-claimed-page');
+    check('VP-109', 'the QR code then encodes https://smartvid.app/p/<claimed name> (module-by-module, 0 differences)', mC.bad === 0, `${mC.bad} modules differ`);
+    const embC = await p.inputValue('textarea[aria-label="Embed code"]');
+    check('VP-110', 'the embed code then points at https://smartvid.app/p/<claimed name>?embed=1', /src="https:\/\/smartvid\.app\/p\/my-claimed-page\?embed=1"/.test(embC), embC.slice(0, 160));
+    check('VP-105', 'the "goes live when custom links are switched on" note is replaced by "This link name is yours"', (await p.locator('[data-testid=slug-pending]').count()) === 0 && /This link name is yours/.test(await p.locator('[data-testid=slug-claimed]').innerText().catch(() => '')));
+    await shot(p, 'harness-publish-claimed-desktop.png', { fullPage: true });
+    // typed a new name, not saved yet: the old link stays the share link and the panel says to save
+    await p.goto(`${BASE}/harness-e2e-publish?mode=panel&claimed=my-claimed-page&dirty=1`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await p.waitForSelector('#pp-slug'); await p.fill('#pp-slug', 'brand-new-name'); await p.waitForTimeout(300);
+    check('VP-105', 'after typing a different name (unsaved) the share path is still the claimed one and the panel says to save the page', (await p.locator('[data-testid=page-path]').innerText()) === '/p/my-claimed-page' && /Save the page to claim this link name/.test(await p.locator('[data-testid=slug-unsaved]').innerText().catch(() => '')));
+    // server refusals next to their own fields
+    const refusals = [
+      ['VP-105', 'slug', '#pp-slug-err', '#pp-slug', 'That link name is already taken. Try another one.', 'a taken link name (SLUG_TAKEN)'],
+      ['VP-105', 'slug', '#pp-slug-err', '#pp-slug', 'That name is reserved', 'a reserved link name (SLUG_RESERVED)'],
+      ['VP-105', 'slug', '#pp-slug-err', '#pp-slug', 'Use only letters, numbers and single hyphens', 'a malformed link name (BAD_SLUG)'],
+      ['VP-112', 'schedule', '#pp-when-err', '#pp-end', 'The end time must be after the time the page goes live.', 'an end before the start (BAD_SCHEDULE)'],
+      ['VP-113', 'expiredUrl', '#pp-expiredUrl-err', '#pp-exu', 'The link shown after the page ends must be a secure (https) link.', 'a non-https expiry link (BAD_EXPIRY_URL)'],
+    ];
+    for (const [vp, key, errSel, inputSel, msg, what] of refusals) {
+      await p.addInitScript((e) => { window.__serverErrors = e; }, { [key]: msg });
+      await p.goto(`${BASE}/harness-e2e-publish?mode=errors`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+      await p.waitForSelector(errSel, { state: 'attached' });
+      const shown = (await p.locator(errSel).innerText()).trim();
+      check(vp, `${what}: the server's own message is shown next to its field`, shown === msg && (await p.locator(inputSel).getAttribute('aria-invalid')) === 'true', shown);
+      check(vp, `${what}: the message appears once, in that field's own alert`, (await p.locator('[role=alert]', { hasText: msg }).count()) === 1);
+      if (key === 'slug') await p.fill(inputSel, 'another-name-here'); else if (key === 'schedule') await p.fill(inputSel, '2099-01-01T09:00'); else { await p.fill(inputSel, 'https://example.com/ok'); }
+      await p.waitForTimeout(250);
+      check(vp, `${what}: editing that field clears the message`, (await p.locator(errSel).innerText()).trim() === '', await p.locator(errSel).innerText());
+    }
+    await shot(p, 'harness-publish-server-errors-desktop.png', { fullPage: true });
+    check(['VP-105', 'VP-112', 'VP-113'], 'showing the server refusals causes no page errors', errs.length === 0, errs.join(' | '));
+    await ctx.close();
+    // PUBLISH_BLOCKED issues in the Quality check, with working "Go to section" links
+    const ctx2 = await newCtx(b, 1100, 1000); const p2 = await ctx2.newPage(); const errs2 = []; quiet(p2, errs2);
+    await p2.addInitScript(() => { window.__page = { id: 'pubQual002', video_url: '', poster_url: null }; window.__puck = { content: [{ type: 'Note', props: { id: 'note-1', text: 'Fine' } }], root: { props: {} } }; window.__serverIssues = [{ severity: 'critical', rule: 'broken-token', message: 'A {{placeholder}} is not filled in (from the server).', componentId: 'note-1' }]; });
+    await p2.goto(`${BASE}/harness-e2e-publish?mode=quality`, { waitUntil: 'domcontentloaded', timeout: 150000 });
+    await p2.waitForSelector('[data-testid=server-blocked]', { timeout: 60000 });
+    const crit = (await p2.locator('[data-severity=critical]').innerText()) || '';
+    check(['VP-044', 'VP-134'], 'when the server refuses to publish (PUBLISH_BLOCKED) its issues appear under "Must fix" in the Quality check and the summary says problems must be fixed', /from the server/.test(crit) && /to fix before publishing/.test(await p2.locator('[data-testid=quality-summary]').innerText()), crit);
+    check(['VP-044', 'VP-134'], 'the panel says the page stays unpublished', /stays unpublished/.test(await p2.locator('[data-testid=server-blocked]').innerText()));
+    await p2.click('button:has-text("Go to section")');
+    check(['VP-044', 'VP-134'], '"Go to section" on a server issue selects that section (componentId reaches onFix)', (await p2.evaluate(() => window.__fixed)) === 'note-1');
+    await shot(p2, 'harness-quality-server-blocked-desktop.png', { fullPage: true });
+    await p2.click('button:has-text("Check again")'); await p2.waitForTimeout(500);
+    check(['VP-044', 'VP-134'], '"Check again" drops the server list and shows the page\'s own results', (await p2.locator('[data-testid=server-blocked]').count()) === 0);
+    check(['VP-044', 'VP-134'], 'showing server issues causes no page errors', errs2.length === 0, errs2.join(' | '));
+    await ctx2.close();
+  }
+
+  // =========================================================================================================
   // 7. PUBLIC PAGE ENFORCEMENT of the saved settings (VP-105..114): intended behaviour, expected to FAIL until the server is wired
   // =========================================================================================================
   const rec = {};

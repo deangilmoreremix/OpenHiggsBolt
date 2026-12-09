@@ -188,17 +188,51 @@ export async function qrSvgFor(pageUrl, origin, { margin = 2 } = {}) {
   return QR.toString(qrTargetFor(pageUrl, origin), { type: 'svg', errorCorrectionLevel: 'M', margin });
 }
 
+/** The link name the SERVER has claimed for this page (`page.slug`, only present when custom links are switched on); '' when none. Never the typed-but-unclaimed `config.publish.slug`.
+ * @param {any} page @returns {string} */
+export const claimedSlug = (page) => { const v = validateSlug(page?.slug); return v.ok ? String(v.slug) : ''; };
+/** What goes after /p/: the claimed link name when there is one, otherwise the page id (which always works).
+ * @param {any} page @returns {string} */
+export const shareKey = (page) => claimedSlug(page) || String(page?.id || '');
 /**
- * The public URL path that works today: always the page id. Custom link names (publish.slug) are validated and saved,
- * but the public route does not resolve them yet, so sharing one would give visitors a "not found". Use `slugPath` only
- * to show the saved name.
+ * The public URL path to share: the claimed link name when the server returned one, otherwise the page id. A name that is only
+ * saved in the settings (not claimed, e.g. custom links not switched on yet) is never shared, because visitors would get "not found".
  */
-export const publicPath = (page) => `/p/${encodeURIComponent(page?.id || '')}`;
-/** The path the saved custom link name will have once custom links are switched on ('' when none is saved). */
+export const publicPath = (page) => `/p/${encodeURIComponent(shareKey(page))}`;
+/** The path of the name typed in the settings ('' when none is saved). Shown as a note; not shared unless it is also claimed. */
 export const slugPath = (page) => { const s = sanitizePublish(page?.config?.publish).slug; return s ? `/p/${encodeURIComponent(s)}` : ''; };
-/** Plain-words status of the custom link name, shown next to the field. */
+/** Plain-words status of a saved link name the server has not claimed (custom links not switched on yet). */
 export const SLUG_PENDING_NOTE = 'Saved. It goes live when custom links are switched on. Until then, share the link shown above.';
+/** The typed name differs from the claimed one and the page has unsaved changes. */
+export const SLUG_UNSAVED_NOTE = 'Save the page to claim this link name. Until then, the link shown above is the one to share.';
 /** Shown instead of a QR code / embed code when the page is not on a secure (https) address. */
 export const NEEDS_HTTPS_NOTE = 'Needs a secure (https) link; available on your live site.';
 /** Why an "end" time was cleared, or '' when both are fine. Mirrors sanitizePublish. */
 export const endBeforeStart = (publishAt, expiresAt) => { const a = Date.parse(publishAt || ''); const b = Date.parse(expiresAt || ''); return Number.isFinite(a) && Number.isFinite(b) && b <= a; };
+
+// ---------------------------------------------------------------------------------------------------------------
+// server refusals (the API answers these codes with a friendly message; the editor shows each next to its own field)
+
+/** Used only when an old or proxied response carries no message of its own. Same wording as the server. */
+export const PUBLISH_ERROR_FALLBACKS = Object.freeze({
+  SLUG_TAKEN: 'That link name is already taken. Try another one.',
+  BAD_SLUG: 'Use only letters, numbers and single hyphens, 3 to 60 characters.',
+  SLUG_RESERVED: 'That name is reserved',
+  BAD_SCHEDULE: 'The end time must be after the time the page goes live.',
+  BAD_EXPIRY_URL: 'The link shown after the page ends must be a secure (https) link.',
+  PUBLISH_BLOCKED: 'This page cannot be published yet. Fix the problems in the Quality check.',
+});
+const FIELD_OF = Object.freeze({ SLUG_TAKEN: 'slug', BAD_SLUG: 'slug', SLUG_RESERVED: 'slug', BAD_SCHEDULE: 'schedule', BAD_EXPIRY_URL: 'expiredUrl', PUBLISH_BLOCKED: 'quality' });
+
+/**
+ * Where a failed save/publish should be shown. field: 'slug' | 'schedule' | 'expiredUrl' (next to that input),
+ * 'quality' (the Quality check, with `issues`), or '' (anything else: a normal message).
+ * @returns {{ field: string, message: string, issues: any[] }}
+ */
+export function publishErrorFor(err) {
+  const code = String(err?.code || '');
+  const field = FIELD_OF[code] || '';
+  const message = String(err?.message || '').trim() || PUBLISH_ERROR_FALLBACKS[code] || 'Could not save';
+  const issues = field === 'quality' && Array.isArray(err?.issues) ? err.issues.filter((i) => i && typeof i.message === 'string') : [];
+  return { field, message, issues };
+}

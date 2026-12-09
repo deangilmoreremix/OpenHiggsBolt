@@ -4,10 +4,12 @@ import { cache } from 'react'
 import { headers } from 'next/headers'
 import PublicPage from './PublicPage'
 import { getContactTokens } from '@/src/lib/landingPages/server/pages.js'
+import { getContactVariant } from '@/src/lib/landingPages/server/contactVariant.js'
+import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
 import { loadPublicPage } from '@/src/lib/landingPages/server/publicAccess.js'
 import { signedInUser } from '@/src/lib/landingPages/server/http'
 import { buildMetadata, scheduleState, sanitizePublish } from '@/src/lib/landingPages/enhance/publishing.js'
-import { sanitizeConfig, tokensFromQuery } from '@/src/lib/landingPages/templates.js'
+import { sanitizeConfig, sanitizePuck, tokensFromQuery } from '@/src/lib/landingPages/templates.js'
 import { filterHiddenSections } from '@/src/lib/landingPages/puck/visibilityRules.js'
 import { CONTACT_ID_RE } from '@/src/lib/landingPages/ids.js'
 
@@ -87,7 +89,17 @@ export default async function Page({ params, searchParams }: Props) {
   // URL tokens (?firstname=) count like on the client; a contact's saved values win.
   const query = new URLSearchParams()
   for (const [k, v] of Object.entries(sp)) if (typeof v === 'string') query.set(k, v)
-  const data = filterHiddenSections(cfg.puck, { tokens: { ...tokensFromQuery(query.toString()), ...tokens }, personalLink: !!contactId, now: Date.now() })
+  // Per-contact variant (approved headline, pictures, products, services, offer, button text) is applied to this contact's
+  // copy BEFORE hiding sections, on the server only, so it is never in the generic page or another contact's HTML. Anything
+  // stale, invalid or oversized falls back to the generic page.
+  let puck = cfg.puck
+  if (contactId) {
+    try {
+      const variant = await getContactVariant(db, page.id, contactId)
+      if (variant) puck = sanitizePuck(applyVariantToPuck(cfg.puck, variant).data) || cfg.puck
+    } catch { puck = cfg.puck }
+  }
+  const data = filterHiddenSections(puck, { tokens: { ...tokensFromQuery(query.toString()), ...tokens }, personalLink: !!contactId, now: Date.now() })
   const pub = { id: page.id, title: page.title, video_url: page.video_url, poster_url: page.poster_url ?? null, duration: page.duration ?? null }
   return <PublicPage page={pub} data={data} contactId={contactId} tokens={tokens} />
 }

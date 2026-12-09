@@ -45,7 +45,7 @@ http.createServer((req, res) => {
       return send(200, rows);
     }
     if (url.pathname === '/rest/v1/landing_page_contacts' && req.method === 'GET') {
-      const r = state.contacts[eq('id')]; if (wantObject) return r ? send(200, r) : send(406, { code: 'PGRST116', message: 'no rows' }); return send(200, r ? [r] : []);
+      let r = state.contacts[eq('id')]; if (r && eq('page_id') && r.page_id !== eq('page_id')) r = undefined; /* like the real eq.page_id filter */ if (wantObject) return r ? send(200, r) : send(406, { code: 'PGRST116', message: 'no rows' }); return send(200, r ? [r] : []);
     }
     if (url.pathname === '/rest/v1/landing_page_leads' && req.method === 'POST') {
       // Plain insert, or upsert with ignore-duplicates on (page_id, submission_id) like the real unique index.

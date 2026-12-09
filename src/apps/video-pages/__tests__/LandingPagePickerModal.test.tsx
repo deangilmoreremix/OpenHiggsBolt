@@ -7,6 +7,7 @@ import { act } from 'react'
 vi.hoisted(() => { (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true })
 const createPage = vi.hoisted(() => vi.fn())
 const addContacts = vi.hoisted(() => vi.fn())
+const updatePageMock = vi.hoisted(() => vi.fn())
 const customersState = vi.hoisted(() => ({ value: { customers: [] as any[], activeId: '', loading: false } }))
 const puckProps = vi.hoisted(() => ({ last: null as any }))
 const clerk = vi.hoisted(() => ({ user: null as any }))
@@ -17,7 +18,7 @@ vi.mock('@puckeditor/core/no-external.css', () => ({}))
 vi.mock('@/src/lib/landingPages/puck/designCss.js', () => ({}))
 vi.mock('@/src/styles/landing-pages/studio-puck-theme.css', () => ({}))
 vi.mock('@/src/lib/landingPages/puck/config.jsx', () => ({ puckConfig: {} }))
-vi.mock('@/src/lib/landingPages/api.js', () => ({ createPage, updatePage: vi.fn(), addContacts }))
+vi.mock('@/src/lib/landingPages/api.js', () => ({ createPage, updatePage: updatePageMock, addContacts }))
 import Modal from '../LandingPagePickerModal'
 import { TEMPLATES } from '@/src/lib/landingPages/templates.js'
 import { DESIGN_CATEGORIES, categorizeTemplate } from '@/src/lib/landingPages/enhance/sales.js'
@@ -30,7 +31,7 @@ const q = (s: string) => document.body.querySelector(s) as HTMLElement | null
 const click = (el: Element | null) => act(() => { (el as HTMLElement).click() })
 
 describe('LandingPagePickerModal', () => {
-  beforeEach(() => { document.body.innerHTML = ''; createPage.mockReset(); clerk.user = null; localStorage.clear() })
+  beforeEach(() => { document.body.innerHTML = ''; createPage.mockReset(); updatePageMock.mockReset(); clerk.user = null; localStorage.clear() })
 
   it('shows every design as a button and filters by search', () => {
     mount(<Modal video={video} onClose={() => {}} />)
@@ -77,6 +78,37 @@ describe('LandingPagePickerModal', () => {
     expect(arg.config.template).toBe((TEMPLATES[1] as any).id)
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'abcd1234', published: false }))
     expect(document.body.textContent).toContain('Saved to Video Pages')
+  })
+
+  it('publishing refused by the server (PUBLISH_BLOCKED) lists the problems and keeps the page a draft', async () => {
+    createPage.mockResolvedValue({ id: 'abcd1234', published: false, config: {} })
+    updatePageMock.mockRejectedValueOnce(Object.assign(new Error('This page cannot be published yet. The page has no sections.'), { status: 422, code: 'PUBLISH_BLOCKED', issues: [{ severity: 'critical', rule: 'empty-page', message: 'The page has no sections.' }] }))
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    mount(<Modal video={video} onClose={() => {}} />)
+    click(Array.from(document.body.querySelectorAll('button')).find((b) => b.textContent?.includes((TEMPLATES[1] as any).name)) || null)
+    click(Array.from(document.body.querySelectorAll('button')).find((b) => b.textContent === 'Save as my page') || null)
+    await flush()
+    click(Array.from(document.body.querySelectorAll('button')).find((b) => b.textContent === 'Publish and copy link') || null)
+    await flush()
+    expect(updatePageMock).toHaveBeenCalledWith('abcd1234', { published: true })
+    expect(q('[data-testid=publish-blocked-issues]')?.textContent).toContain('The page has no sections.')
+    expect(document.body.textContent).toContain('It stays a draft')
+    expect(document.body.textContent).toContain('Saved to Video Pages with your video attached as a draft.')
+    expect(Array.from(document.body.querySelectorAll('button')).some((b) => b.textContent === 'Publish and copy link')).toBe(true)
+  })
+
+  it('a plain publish failure shows the server message as it is', async () => {
+    createPage.mockResolvedValue({ id: 'abcd1234', published: false, config: {} })
+    updatePageMock.mockRejectedValueOnce(Object.assign(new Error('Page not found'), { status: 404, code: 'NOT_FOUND' }))
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    mount(<Modal video={video} onClose={() => {}} />)
+    click(Array.from(document.body.querySelectorAll('button')).find((b) => b.textContent?.includes((TEMPLATES[1] as any).name)) || null)
+    click(Array.from(document.body.querySelectorAll('button')).find((b) => b.textContent === 'Save as my page') || null)
+    await flush()
+    click(Array.from(document.body.querySelectorAll('button')).find((b) => b.textContent === 'Publish and copy link') || null)
+    await flush()
+    expect(q('[role=alert]')?.textContent).toContain('Page not found')
+    expect(q('[data-testid=publish-blocked-issues]')).toBeNull()
   })
 
   it('the design picker has a My pages button that closes it and opens My pages', () => {

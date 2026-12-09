@@ -15,7 +15,7 @@ async function call(path, { method = 'GET', body, keepalive = false } = {}) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = res.status === 401 ? 'Sign in to manage landing pages' : (data?.error || `Request failed (${res.status})`);
-    throw Object.assign(new Error(msg), { status: res.status, code: data?.code });
+    throw Object.assign(new Error(msg), { status: res.status, code: data?.code, ...(Array.isArray(data?.issues) ? { issues: data.issues } : {}) });
   }
   return data;
 }

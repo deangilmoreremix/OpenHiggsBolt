@@ -52,3 +52,19 @@ export function slugKey(key) {
   const v = validateSlug(key);
   return v.ok ? v.slug : '';
 }
+
+/**
+ * The link name the database has CLAIMED for a page the caller owns ('' when none, or when the migration is not applied: the
+ * column is missing and this fails soft, like every other slug read). The owner routes add it to the page they return as `slug`.
+ */
+export async function readClaimedSlug(db, userId, id) {
+  if (slugColumnKnownMissing()) return '';
+  const { data, error } = await db.from('landing_pages').select('slug').eq('id', id).eq('clerk_user_id', userId).maybeSingle();
+  if (error) { if (isMissingSlugColumn(error)) markSlugColumnMissing(); return ''; }
+  markSlugColumnPresent();
+  const v = validateSlug(data?.slug);
+  return v.ok ? v.slug : '';
+}
+
+/** The page row with `slug` set to the claimed name; unchanged (no `slug` key) when nothing is claimed. */
+export const withClaimedSlug = (page, slug) => (slug ? { ...page, slug } : page);

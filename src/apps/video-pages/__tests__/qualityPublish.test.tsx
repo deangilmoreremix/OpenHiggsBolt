@@ -5,7 +5,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { act } from 'react-dom/test-utils'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
-import QualityPanel, { qualitySummary, collectAssets } from '../QualityPanel'
+import QualityPanel, { qualitySummary, collectAssets, mergeServerIssues } from '../QualityPanel'
 import PublishPanel from '../PublishPanel'
 import { TEMPLATES } from '@/src/lib/landingPages/templates.js'
 
@@ -39,6 +39,38 @@ describe('QualityPanel', () => {
     const li = host.querySelector('[data-testid=broken-assets]')
     expect(li?.textContent).toContain('Not a secure (https) link: http://x.test/a.png')
     expect(li?.textContent).toContain('How to fix')
+  })
+})
+
+describe('QualityPanel with the server\'s PUBLISH_BLOCKED issues', () => {
+  beforeEach(() => { document.body.innerHTML = '' })
+  const okData = () => (TEMPLATES[0] as any).puckData
+  it('shows the server issues as Must fix with a working Go to section link, and says the page stays unpublished', async () => {
+    const onFix = vi.fn()
+    const serverIssues: any[] = [{ severity: 'critical', rule: 'broken-token', message: 'A {{placeholder}} is not filled in.', componentId: 'hero-1' }]
+    const { host } = mount(<QualityPanel getData={okData} page={{}} templateId="" serverIssues={serverIssues} onFix={onFix} />)
+    await flush()
+    expect(host.querySelector('[data-testid=server-blocked]')?.textContent).toMatch(/stays unpublished/)
+    expect(host.querySelector('[data-severity=critical]')?.textContent).toContain('A {{placeholder}} is not filled in.')
+    expect(host.querySelector('[data-testid=quality-summary]')?.textContent).toMatch(/1 problem to fix before publishing/)
+    const go = Array.from(host.querySelectorAll('button')).find((b) => b.textContent === 'Go to section') as HTMLElement
+    act(() => { go.click() })
+    expect(onFix).toHaveBeenCalledWith('hero-1')
+  })
+  it('does not list an issue twice when the local check found it too, and Check again tells the parent', async () => {
+    const onRecheck = vi.fn()
+    const empty = { content: [], root: { props: {} } }
+    const { host } = mount(<QualityPanel getData={() => empty} page={{}} templateId="" serverIssues={[{ severity: 'critical', rule: 'empty-page', message: 'This page has no sections.' }]} onRecheck={onRecheck} />)
+    await flush()
+    const local = mergeServerIssues({ issues: [{ severity: 'critical', rule: 'empty-page', message: 'This page has no sections.' }] }, [{ severity: 'critical', rule: 'empty-page', message: 'This page has no sections.' }])
+    expect(local?.issues.length).toBe(1)
+    act(() => { (Array.from(host.querySelectorAll('button')).find((b) => b.textContent?.includes('Check again')) as HTMLElement).click() })
+    expect(onRecheck).toHaveBeenCalled()
+  })
+  it('shows nothing extra when the server sent no issues', async () => {
+    const { host } = mount(<QualityPanel getData={okData} page={{}} templateId="" serverIssues={[]} />)
+    await flush()
+    expect(host.querySelector('[data-testid=server-blocked]')).toBeNull()
   })
 })
 
@@ -100,5 +132,65 @@ describe('PublishPanel', () => {
     act(() => { f.dispatchEvent(new FocusEvent('focusout', { bubbles: true })) })
     expect(f.getAttribute('aria-invalid')).toBeNull()
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ expiredUrl: 'https://example.com/offer' }))
+  })
+})
+
+describe('PublishPanel: claimed link names and server refusals', () => {
+  beforeEach(() => { document.body.innerHTML = '' })
+  const typeInto = (el: HTMLInputElement, v: string) => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!; act(() => { set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })) }) }
+  it('uses the claimed link name for the share path, embed code and QR, and drops the pending note', async () => {
+    const { host } = mount(<PublishPanel page={{ id: 'abc123', title: 'T', slug: 'my-page' }} publish={{ slug: 'my-page' }} onChange={() => {}} origin="https://smartvid.app" />)
+    await flush()
+    expect(host.querySelector('[data-testid=page-path]')?.textContent).toBe('/p/my-page')
+    const embed = (host.querySelector('textarea[aria-label="Embed code"]') as HTMLTextAreaElement).value
+    expect(embed).toContain('https://smartvid.app/p/my-page?embed=1'); expect(embed).not.toContain('abc123')
+    expect(host.querySelector('[data-testid=qr] svg')).not.toBeNull()
+    expect(host.querySelector('[data-testid=slug-claimed]')?.textContent).toContain('/p/my-page')
+    expect(host.querySelector('[data-testid=slug-pending]')).toBeNull()
+    expect(host.textContent).not.toContain('goes live when custom links are switched on')
+    expect(host.querySelector('[data-testid=meta-preview]')?.textContent).toContain('https://smartvid.app/p/my-page')
+  })
+  it('keeps the old claimed link until the new name is saved, and says to save', () => {
+    const { host } = mount(<PublishPanel page={{ id: 'abc123', title: 'T', slug: 'old-name' }} publish={{ slug: 'new-name' }} onChange={() => {}} origin="https://smartvid.app" dirty />)
+    expect(host.querySelector('[data-testid=page-path]')?.textContent).toBe('/p/old-name')
+    expect(host.querySelector('[data-testid=slug-unsaved]')?.textContent).toBe('Save the page to claim this link name. Until then, the link shown above is the one to share.')
+    expect(host.querySelector('[data-testid=slug-claimed]')).toBeNull()
+  })
+  it('without a claimed name (custom links not switched on) it keeps the id link and the pending note', () => {
+    const { host } = mount(<PublishPanel page={{ id: 'abc123', title: 'T' }} publish={{ slug: 'my-page' }} onChange={() => {}} origin="https://smartvid.app" />)
+    expect(host.querySelector('[data-testid=page-path]')?.textContent).toBe('/p/abc123')
+    expect(host.querySelector('[data-testid=slug-pending]')?.textContent).toMatch(/my-page.*goes live when custom links are switched on/)
+  })
+  it('shows SLUG_TAKEN, SLUG_RESERVED and BAD_SLUG messages next to the link name field and clears them on edit', () => {
+    for (const msg of ['That link name is already taken. Try another one.', 'That name is reserved', 'Use only letters, numbers and single hyphens']) {
+      document.body.innerHTML = ''
+      const onClearError = vi.fn()
+      const { host } = mount(<PublishPanel page={{ id: 'abc123', title: 'T' }} publish={{ slug: 'pizza-town' }} onChange={() => {}} origin="https://smartvid.app" serverErrors={{ slug: msg }} onClearError={onClearError} />)
+      const input = host.querySelector('#pp-slug') as HTMLInputElement
+      expect(host.querySelector('#pp-slug-err')?.textContent).toBe(msg)
+      expect(input.getAttribute('aria-invalid')).toBe('true'); expect(input.getAttribute('aria-describedby')).toBe('pp-slug-err')
+      expect(host.querySelector('[data-testid=slug-pending]')).toBeNull(); expect(host.querySelector('[data-testid=slug-claimed]')).toBeNull()
+      typeInto(input, 'pizza-town-2')
+      expect(onClearError).toHaveBeenCalledWith('slug')
+    }
+  })
+  it('shows BAD_SCHEDULE next to the schedule fields and clears it when a time changes', () => {
+    const onClearError = vi.fn()
+    const msg = 'The end time must be after the time the page goes live.'
+    const { host } = mount(<PublishPanel page={{ id: 'abc123', title: 'T' }} publish={{ timeZone: 'UTC' }} onChange={() => {}} origin="https://smartvid.app" serverErrors={{ schedule: msg }} onClearError={onClearError} />)
+    expect(host.querySelector('#pp-when-err')?.textContent).toBe(msg)
+    expect((host.querySelector('#pp-end') as HTMLElement).getAttribute('aria-invalid')).toBe('true')
+    typeInto(host.querySelector('#pp-end') as HTMLInputElement, '2026-12-25T09:00')
+    expect(onClearError).toHaveBeenCalledWith('schedule')
+  })
+  it('shows BAD_EXPIRY_URL next to the redirect link field and clears it when the field changes', () => {
+    const onClearError = vi.fn()
+    const msg = 'The link shown after the page ends must be a secure (https) link.'
+    const { host } = mount(<PublishPanel page={{ id: 'abc123', title: 'T' }} publish={{}} onChange={() => {}} origin="https://smartvid.app" serverErrors={{ expiredUrl: msg }} onClearError={onClearError} />)
+    expect(host.querySelector('#pp-expiredUrl-err')?.textContent).toBe(msg)
+    const f = host.querySelector('#pp-exu') as HTMLInputElement
+    expect(f.getAttribute('aria-invalid')).toBe('true')
+    typeInto(f, 'https://example.com/x')
+    expect(onClearError).toHaveBeenCalledWith('expiredUrl')
   })
 })

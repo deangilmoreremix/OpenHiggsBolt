@@ -13,13 +13,14 @@ import { getTemplate, sanitizePuck } from '@/src/lib/landingPages/templates.js'
 import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { deletePage, updatePage, listContacts } from '@/src/lib/landingPages/api.js'
 import { embedCode, pageUrl } from '@/src/lib/landingPages/ids.js'
+import { claimedSlug, shareKey, publishErrorFor } from '@/src/lib/landingPages/enhance/publishing.js'
 import AnalyticsTab from './AnalyticsTab'
 import ContactsTab from './ContactsTab'
 import LeadsTab from './LeadsTab'
 import AiRewritePanel from './AiRewritePanel'
 import BusinessProfilePanel from './BusinessProfilePanel'
 import QualityPanel, { qualitySummary, runQuality } from './QualityPanel'
-import PublishPanel from './PublishPanel'
+import PublishPanel, { type PublishServerErrors } from './PublishPanel'
 import { PuckSelectBridge, type SelectBlock } from './PuckSelectBridge'
 import LibraryPanel from './LibraryPanel'
 import VersionHistory, { localVersionStore } from './VersionHistory'
@@ -42,6 +43,13 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   const { user } = useUser()
   const userId = user?.id || ''
   const [publish, setPublish] = useState<any>(page.config?.publish || {})
+  // The link name the server claimed (the saved page row's `slug`); share links, QR and embed use it, else the page id.
+  const [claimed, setClaimed] = useState<string>(claimedSlug(page))
+  // What the server refused on the last save/publish, shown where it belongs (Publish settings fields, Quality check).
+  const [serverErrors, setServerErrors] = useState<PublishServerErrors>({})
+  const [serverIssues, setServerIssues] = useState<any[]>([])
+  const [qualityOpen, setQualityOpen] = useState(false)
+  const [publishOpen, setPublishOpen] = useState(false)
   // Qualification rules, form steps and experiments edited in the Leads and Analytics tabs; saved with the page.
   const [extras, setExtras] = useState<any>({ qualification: page.config?.qualification, experiments: page.config?.experiments })
   const [profile, setProfile] = useState<any>(page.config?.imports?.profile || null)
@@ -87,13 +95,21 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
       const puck = sanitizePuck(data.current)
       const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { imports: { ...(page.config?.imports || {}), profile } } : {}), ...(brandKit ? { brandKit } : {}) }, ...patch })
       setPublished(saved.published); setDirty(false)
+      setClaimed(claimedSlug(saved)); setServerErrors({}); setServerIssues([])
       autosave.markSaved()
       if (userId) history.record({ puck, title, label: patch.published !== undefined ? (patch.published ? 'published' : 'unpublished') : 'saved' })
       setNote({ kind: 'ok', text: 'Saved' })
       onChanged(saved)
       return saved
     } catch (err) {
-      setNote({ kind: 'error', text: err instanceof Error ? err.message : 'Could not save' })
+      const e = publishErrorFor(err)
+      if (e.field === 'slug' || e.field === 'schedule' || e.field === 'expiredUrl') {
+        // Shown next to the field, not as a general message. The page was not saved, so it stays as it was (unpublished stays unpublished).
+        setServerErrors((cur) => ({ ...cur, [e.field as keyof PublishServerErrors]: e.message })); setPublishOpen(true); setNote(null)
+      } else if (e.field === 'quality') {
+        setServerIssues(e.issues); setQualityOpen(true)
+        setNote({ kind: 'error', text: `${e.message} Open "Quality check" below to see what to fix.` })
+      } else setNote({ kind: 'error', text: err instanceof Error ? err.message : 'Could not save' })
       return null
     } finally { setBusy(false) }
   }
@@ -114,6 +130,8 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
     try { await deletePage(page.id); onBack() } catch (err) { setNote({ kind: 'error', text: err instanceof Error ? err.message : 'Could not delete' }) }
   }
 
+  const clearServerError = (field: keyof PublishServerErrors) => setServerErrors((cur) => (cur[field] ? { ...cur, [field]: undefined } : cur))
+
   const copy = async (text: string, what: string) => {
     try { await navigator.clipboard.writeText(text); setNote({ kind: 'ok', text: `${what} copied` }) } catch { setNote({ kind: 'error', text: 'Copy failed' }) }
   }
@@ -130,9 +148,9 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
         <div className="flex-1" />
         {published ? (
           <>
-            <button type="button" className={ui.ghost} onClick={() => void copy(pageUrl(page.id, origin), 'Link')}><Copy size={14} /> Copy link</button>
-            <button type="button" className={ui.ghost} onClick={() => void copy(embedCode(page.id, origin), 'Embed code')}>Embed</button>
-            <a className={ui.ghost} href={pageUrl(page.id, '')} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> Open</a>
+            <button type="button" className={ui.ghost} onClick={() => void copy(pageUrl(shareKey({ id: page.id, slug: claimed }), origin), 'Link')}><Copy size={14} /> Copy link</button>
+            <button type="button" className={ui.ghost} onClick={() => void copy(embedCode(shareKey({ id: page.id, slug: claimed }), origin), 'Embed code')}>Embed</button>
+            <a className={ui.ghost} href={pageUrl(shareKey({ id: page.id, slug: claimed }), '')} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> Open</a>
           </>
         ) : null}
         <button type="button" className={ui.ghost} disabled={busy} onClick={() => void togglePublish()}>{published ? 'Unpublish' : 'Publish'}</button>
@@ -163,13 +181,13 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             {autosave.statusText ? <div className="text-[11px] text-white/40" aria-live="polite">{autosave.statusText}</div> : null}
             <AiRewritePanel getData={() => data.current} applyData={applyData} context={`${title} (${page.config?.template || ''})`} />
             <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(p); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} />
-            <details className={ui.panel}>
+            <details className={ui.panel} open={qualityOpen} onToggle={(e) => setQualityOpen((e.currentTarget as HTMLDetailsElement).open)}>
               <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Quality check</summary>
-              <QualityPanel getData={() => data.current} page={page} templateId={page.config?.template || ''} imports={profile?.assets || []} previewDocument={previewDocument} onFix={(id: string) => { selectBlock.current?.(id) }} />
+              <QualityPanel getData={() => data.current} page={page} templateId={page.config?.template || ''} imports={profile?.assets || []} previewDocument={previewDocument} onFix={(id: string) => { selectBlock.current?.(id) }} serverIssues={serverIssues} onRecheck={() => setServerIssues([])} />
             </details>
-            <details className={ui.panel}>
+            <details className={ui.panel} open={publishOpen} onToggle={(e) => setPublishOpen((e.currentTarget as HTMLDetailsElement).open)}>
               <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Publish settings</summary>
-              <PublishPanel page={{ ...page, title, published, config: { ...page.config, publish } }} publish={publish} onChange={(next: any) => { setPublish(next); setDirty(true) }} origin={origin} />
+              <PublishPanel page={{ ...page, title, published, slug: claimed || undefined, config: { ...page.config, publish } }} publish={publish} onChange={(next: any) => { setPublish(next); setDirty(true) }} origin={origin} serverErrors={serverErrors} onClearError={clearServerError} dirty={dirty} />
             </details>
             <details className={ui.panel}>
               <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Version history</summary>

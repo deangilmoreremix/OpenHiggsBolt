@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createPage, updatePage, getPublishedPage, submitLead, getContactTokens, HttpError } from '../server/pages.js';
 import { assertPublishable, assertPublishSettings } from '../server/publishGate.js';
-import { assertSlugAllowed, isMissingSlugColumn, isSlugConflict, slugOfConfig, slugKey, resetSlugColumnState, slugColumnKnownMissing } from '../server/slugs.js';
+import { readClaimedSlug, withClaimedSlug, assertSlugAllowed, isMissingSlugColumn, isSlugConflict, slugOfConfig, slugKey, resetSlugColumnState, slugColumnKnownMissing } from '../server/slugs.js';
 import { loadPublicPage, explainUnavailable, frameAncestorsFor, isPageOwner } from '../server/publicAccess.js';
 import { defaultConfig } from '../templates.js';
 import { RESERVED_SLUGS, validateSlug } from '../enhance/publishing.js';
@@ -175,6 +175,28 @@ describe('custom link names (VP-105)', () => {
     await submitLead(db, 'lead-page', null, { EMAIL: 'a@b.io' });
     expect(db.tables.landing_page_leads[0].page_id).toBe(a.id);
     expect(await getContactTokens(db, 'lead-page', 'abcdef123456')).toEqual({});
+  });
+});
+
+describe('the claimed link name the owner routes return', () => {
+  it('readClaimedSlug returns the name the database claimed, only for the owner, and withClaimedSlug adds it to the row as `slug`', async () => {
+    const db = fakeDb(); const a = await createPage(db, 'u1', input());
+    expect(await readClaimedSlug(db, 'u1', a.id)).toBe('');
+    expect(withClaimedSlug({ id: a.id }, '')).toEqual({ id: a.id });
+    await updatePage(db, 'u1', a.id, { config: withPublish(defaultConfig('puck-starter'), { slug: 'My-Pizza' }) });
+    expect(await readClaimedSlug(db, 'u1', a.id)).toBe('my-pizza');
+    expect(await readClaimedSlug(db, 'u2', a.id)).toBe('');
+    expect(withClaimedSlug({ id: a.id }, 'my-pizza')).toEqual({ id: a.id, slug: 'my-pizza' });
+    await updatePage(db, 'u1', a.id, { config: withPublish(defaultConfig('puck-starter'), { slug: '' }) });
+    expect(await readClaimedSlug(db, 'u1', a.id)).toBe('');
+  });
+  it('fails soft before the migration: no claimed name, no throw, and the missing column is remembered', async () => {
+    const db = fakeDb({ slugColumn: false }); const a = await createPage(db, 'u1', input());
+    expect(await readClaimedSlug(db, 'u1', a.id)).toBe('');
+    expect(slugColumnKnownMissing()).toBe(true);
+    const reads = db.calls.length;
+    expect(await readClaimedSlug(db, 'u1', a.id)).toBe('');
+    expect(db.calls.length).toBe(reads); // remembered: no second failing query
   });
 });
 

@@ -233,12 +233,16 @@ async function section(vps, name, fn) {
       for (const o of [a, m, j, x, unknown, u]) await o.ctx.close();
     });
 
-    await section(['VP-046', 'VP-047', 'VP-048', 'VP-050', 'VP-051', 'VP-052', 'VP-053', 'VP-056'], 'variant overrides are not applied', async () => {
-      // Probe, recorded as evidence for the notTestable reasons: a stored per-contact variant must be ignored by the public route today.
+    await section(['VP-046', 'VP-047', 'VP-048', 'VP-050', 'VP-051', 'VP-052', 'VP-053', 'VP-056'], 'variant overrides are applied to that contact only', async () => {
+      // Variants are now applied on the server (app/p/[slug]/page.tsx -> getContactVariant -> applyVariantToPuck). Full coverage is in features-variants.cjs;
+      // this is the cross-check on the pages seeded here: Maya's stored variant shows on her link and nowhere else.
       const c2 = await newCtx(b, 1500, 900); const p2 = await newPage(c2);
       await p2.goto(`${BASE}/p/editTokens001?c=editTMaya001`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p2.waitForSelector('h1');
       const applied = (await p2.content()).includes('VARIANT-HEADLINE-MAYA');
+      const p3 = await newPage(c2); await p3.goto(`${BASE}/p/editTokens001`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p3.waitForSelector('h1');
+      const generic = !(await p3.content()).includes('VARIANT-HEADLINE-MAYA');
       await c2.close(); global.__variantApplied = applied;
+      check(['VP-046', 'VP-056'], 'a contact\'s stored variant headline is rendered on their own link and absent from the plain page', applied && generic, `ownLink=${applied} plainPageClean=${generic}`);
     });
 
     // =============================================================================================================
@@ -588,16 +592,15 @@ async function section(vps, name, fn) {
 
   // ---------------------------------------------------------------------------------------------------------------
   // what cannot be browser-tested (or only partly), with the concrete reason
-  const probe = global.__variantApplied === undefined ? 'probe did not run' : `browser probe: a per-contact variant stored on a contact (variant.headline) is ${global.__variantApplied ? 'RENDERED' : 'not rendered'} on /p/<id>?c=<contact>`;
-  const wiring = `Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (${probe}). FEATURE_MATRIX lists this as "needs the deferred server wiring".`;
-  skip('VP-046', `${wiring} What exists today (a {{companylogo}} token in the nav-bar logo) IS browser-tested above.`);
-  skip('VP-047', `${wiring} There is no token path for brand colours at all (accent only changes through a variant), so no per-contact colour can be shown; contrast clamping (contrastRatio >= 3) is unit-tested only.`);
-  skip('VP-048', `${wiring} The approved-asset binding is the deferred part; per-contact pictures through {{custom3}} in the hero picture slot are browser-tested above.`);
-  skip('VP-050', `${wiring} Product galleries per contact (variant.products -> first FeaturesCard) have no UI or route.`);
-  skip('VP-051', `${wiring} Service lists per contact (variant.services) have no UI or route.`);
-  skip('VP-052', `${wiring} Offer revision/validity per contact (variant.offer, expired offers suppressed) has no UI or route. A page-wide end date can be set with a date rule, which is browser-tested under VP-054.`);
-  skip('VP-053', `${wiring} Button text through {{tokens}} and link isolation ARE browser-tested above; the variant ctaLabel override is the deferred part.`);
-  skip('VP-056', `${wiring} The campaign panel (readiness, per-contact links, revocation) is browser-tested above; applying contact-specific approved overrides on the public page is not possible.`);
+  const wiring = 'Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: nothing in the studio writes contact.fields.variant yet, so a variant cannot be created from the UI, only stored by an API/seed.';
+  skip('VP-046', `${wiring} A {{companylogo}} token in the nav-bar logo is browser-tested above; the variant logo is unit-tested (applyVariantToPuck).`);
+  skip('VP-047', `${wiring} Rendering a variant accent is browser-tested in features-variants.cjs; creating one from the studio is not possible yet. Contrast clamping (contrastRatio >= 3) is unit-tested.`);
+  skip('VP-048', `${wiring} Hero picture/video from a variant is browser-tested in features-variants.cjs; picking approved assets in the studio is the open part.`);
+  skip('VP-050', `${wiring} Product cards render per contact (features-variants.cjs); no studio control writes them.`);
+  skip('VP-051', `${wiring} Service cards render per contact (features-variants.cjs); no studio control writes them.`);
+  skip('VP-052', `${wiring} An ended offer is suppressed on the public page (features-variants.cjs); a live offer needs a design with a button bar (CtaBar), which none of the seeded pages has, so it is unit-tested only.`);
+  skip('VP-053', `${wiring} Button text through {{tokens}} and link isolation are browser-tested above; the variant ctaLabel needs a CtaBar design (unit-tested only).`);
+  skip('VP-056', `${wiring} The campaign panel (readiness, per-contact links, revocation) is browser-tested above; applying a contact's variant on the public page is browser-tested in features-variants.cjs.`);
   skip('VP-056', 'Page scoping of a personal link (a contact id belonging to page A must not personalise page B) is enforced by .eq("page_id") in getContactTokens; the stand-in Supabase ignores that filter (observed: it personalised page B with page A\'s contact), so it can only be verified against a real database.', { part: 'cross-page isolation' });
   skip('VP-038', 'COVERED ELSEWHERE: browser-tested in scripts/e2e-video-pages/library.cjs (save, reload, add to page, owner isolation, delete); not duplicated here. Needs the signed-in owner id, so it runs in harness-e2e-library.');
   skip('VP-039', 'COVERED ELSEWHERE: browser-tested in scripts/e2e-video-pages/library.cjs (template saved without publish settings, video link or contacts; shown in the picker list); the picker tab inside the real signed-in modal is component-test only.');

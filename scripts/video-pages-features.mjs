@@ -154,6 +154,7 @@ export const TITLES = {
 
 const U = 'unit', D = 'unit+dom';
 const E = (status, area, where, tests, limitation = '', verification = D) => ({ status, area, where, tests, limitation, verification });
+const SRV_ENFORCED = 'Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only';
 const SRV = 'Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).';
 const DISC = 'Live discovery depends on the shared discovery service; verified only against mocked responses here.';
 const DISC_UI = 'src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js';
@@ -211,7 +212,7 @@ export const FEATURES = {
   'VP-041': E('implemented', 'Editor', 'puck/components.jsx (imageLook, ImageScope)', 'videoPagesRender.test.jsx'),
   'VP-042': E('implemented', 'Editor', 'enhance/qualityGate.js, QualityPanel.tsx', 'enhanceQuality.test.js, qualityPublish.test.tsx'),
   'VP-043': E('implemented', 'Editor', 'enhance/qualityGate.js (auditDocument), QualityPanel.tsx', 'enhanceQuality.test.js, qualityPublish.test.tsx', 'Automated checks do not replace a manual accessibility review.'),
-  'VP-044': E('implemented', 'Editor', 'QualityPanel.tsx, PageEditor.tsx publish gate', 'qualityPublish.test.tsx'),
+  'VP-044': E('partial', 'Editor', 'QualityPanel.tsx, PageEditor.tsx publish gate', 'qualityPublish.test.tsx, serverPublish.test.js', SRV_ENFORCED),
   'VP-045': E('existing', 'Personalization', 'templates.js (fillTokens), puck tokens', 'existing token tests', '', 'existing'),
   'VP-046': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js, enhanceCampaign.test.js', SRV),
   'VP-047': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js', SRV),
@@ -272,15 +273,15 @@ export const FEATURES = {
   'VP-102': E('implemented', 'Analytics', AN, 'InsightsPanel.test.tsx', 'Totals funnel today; per-visitor funnel needs events.'),
   'VP-103': E('partial', 'Analytics', AN + ' (abReport, assignVariant)', 'enhanceAnalytics.test.js, InsightsPanel.test.tsx', 'Reporting only. Setting up arms and assigning visitors on the live page is not built.'),
   'VP-104': E('implemented', 'Analytics', AN + ' (recommendations)', 'InsightsPanel.test.tsx', 'Observations with evidence; no promised lift.'),
-  'VP-105': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js, qualityPublish.test.tsx', SRV + ' Custom links do not resolve until slug claims exist.'),
-  'VP-106': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', SRV),
-  'VP-107': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', SRV),
-  'VP-108': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', SRV),
-  'VP-109': E('implemented', 'Publishing', PUB + ' (qrSvgFor)', 'enhancePublishing.test.js, qualityPublish.test.tsx'),
-  'VP-110': E('partial', 'Publishing', PUB + ' (embedHtml)', 'enhancePublishing.test.js, qualityPublish.test.tsx', 'Embed code and sizing work; restricting embedding to saved origins (frame-ancestors) needs the deferred server wiring.'),
-  'VP-111': E('partial', 'Publishing', PUB + ' (accessFor)', 'enhancePublishing.test.js', SRV),
-  'VP-112': E('partial', 'Publishing', PUB + ' (scheduleState)', 'enhancePublishing.test.js', SRV),
-  'VP-113': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', SRV),
+  'VP-105': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js, qualityPublish.test.tsx, serverPublish.test.js', SRV_ENFORCED),
+  'VP-106': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js, serverPublish.test.js', SRV_ENFORCED),
+  'VP-107': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js, serverPublish.test.js', SRV_ENFORCED),
+  'VP-108': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js, serverPublish.test.js', SRV_ENFORCED),
+  'VP-109': E('partial', 'Publishing', PUB + ' (qrSvgFor)', 'enhancePublishing.test.js, qualityPublish.test.tsx, serverPublish.test.js', SRV_ENFORCED),
+  'VP-110': E('partial', 'Publishing', PUB + ' (embedHtml)', 'enhancePublishing.test.js, qualityPublish.test.tsx, serverPublish.test.js', SRV_ENFORCED),
+  'VP-111': E('partial', 'Publishing', PUB + ' (accessFor)', 'enhancePublishing.test.js, serverPublish.test.js', SRV_ENFORCED),
+  'VP-112': E('partial', 'Publishing', PUB + ' (scheduleState)', 'enhancePublishing.test.js, serverPublish.test.js', SRV_ENFORCED),
+  'VP-113': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js, serverPublish.test.js', SRV_ENFORCED),
   'VP-114': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', 'QR and social image settings exist; branded asset generation is not built.'),
   'VP-115': E('partial', 'Campaigns', PRES, 'CampaignPanel.test.tsx', 'Works from your saved customers; no spreadsheet-of-businesses importer.'),
   'VP-116': E('implemented', 'Campaigns', PRES, 'CampaignPanel.test.tsx, enhanceCampaign.test.js'),
@@ -301,7 +302,7 @@ export const FEATURES = {
   'VP-131': E('implemented', 'Performance', 'useAutosave.ts, enhance/drafts.js', 'autosaveVersions.test.tsx'),
   'VP-132': E('implemented', 'Performance', 'enhance/performance.js (probeAll), QualityPanel.tsx', 'qualityPublish.test.tsx, enhanceCampaign.test.js'),
   'VP-133': E('partial', 'Performance', 'interactive.js (prefersReducedMotion), puck-enhance.css', 'videoPagesRender.test.jsx', 'Applied to the new interactive layer; older design animations are unchanged.'),
-  'VP-134': E('partial', 'Publishing', 'enhance/qualityGate.js, PageEditor.tsx (blocks critical issues)', 'enhanceQuality.test.js, qualityPublish.test.tsx', 'Blocked in the editor. The server does not re-check yet.'),
+  'VP-134': E('partial', 'Publishing', 'enhance/qualityGate.js, PageEditor.tsx (blocks critical issues)', 'enhanceQuality.test.js, qualityPublish.test.tsx, serverPublish.test.js', SRV_ENFORCED),
 };
 
 export const STATUSES = ['implemented', 'existing', 'partial', 'depends', 'not_built'];

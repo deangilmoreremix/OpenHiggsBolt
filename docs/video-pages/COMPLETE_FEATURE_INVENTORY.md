@@ -56,7 +56,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-041 Advanced Image Positioning** (implemented)
 - **VP-042 Layout Quality Checker** (implemented)
 - **VP-043 Accessibility Checker** (implemented; Automated checks do not replace a manual accessibility review.)
-- **VP-044 Prepublication Checklist** (implemented)
+- **VP-044 Prepublication Checklist** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
 
 ## Personalization
 
@@ -135,17 +135,17 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 
 ## Publishing
 
-- **VP-105 Custom Page Slugs** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not). Custom links do not resolve until slug claims exist.)
-- **VP-106 SEO Page Titles** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
-- **VP-107 Meta Descriptions** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
-- **VP-108 Social Sharing Previews** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
-- **VP-109 QR Code Sharing** (implemented)
-- **VP-110 Responsive Embed Controls** (partial; Embed code and sizing work; restricting embedding to saved origins (frame-ancestors) needs the deferred server wiring.)
-- **VP-111 Public and Private Pages** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
-- **VP-112 Scheduled Publishing** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
-- **VP-113 Page Expiration** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-105 Custom Page Slugs** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
+- **VP-106 SEO Page Titles** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
+- **VP-107 Meta Descriptions** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
+- **VP-108 Social Sharing Previews** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
+- **VP-109 QR Code Sharing** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
+- **VP-110 Responsive Embed Controls** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
+- **VP-111 Public and Private Pages** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
+- **VP-112 Scheduled Publishing** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
+- **VP-113 Page Expiration** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
 - **VP-114 Branded Sharing Assets** (partial; QR and social image settings exist; branded asset generation is not built.)
-- **VP-134 Publication Quality Gate** (partial; Blocked in the editor. The server does not re-check yet.)
+- **VP-134 Publication Quality Gate** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
 
 ## Campaigns
 

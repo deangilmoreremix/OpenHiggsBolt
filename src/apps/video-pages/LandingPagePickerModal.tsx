@@ -14,6 +14,7 @@ import { TEMPLATES, defaultConfig, sanitizeConfig, sanitizePuck } from '@/src/li
 import { createLibraryStore, templateToDraftConfig } from '@/src/lib/landingPages/enhance/library.js'
 import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { createPage, updatePage, addContacts } from '@/src/lib/landingPages/api.js'
+import { publishErrorFor } from '@/src/lib/landingPages/enhance/publishing.js'
 import { pageUrl, personalUrl } from '@/src/lib/landingPages/ids.js'
 import { exportLinksCsv } from '@/src/lib/landingPages/csv.js'
 import { normalizeWebsite, mergeOwnerDecisions } from '@/src/lib/landingPages/enhance/businessProfile.js'
@@ -86,6 +87,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   useEffect(() => { try { setMyTemplates(user?.id ? createLibraryStore(window.localStorage, user.id).read().templates : []) } catch { setMyTemplates([]) } }, [user?.id])
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [blocked, setBlocked] = useState<{ message: string }[]>([])   // critical problems the server found when it refused to publish
   const [saved, setSaved] = useState<PickedPage | null>(null)
   const [note, setNote] = useState('')
   const data = useRef<any>(null)
@@ -166,7 +168,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
 
   const save = async () => {
     if (!video || !initial) return
-    setBusy('Saving…'); setError('')
+    setBusy('Saving…'); setError(''); setBlocked([])
     try {
       const puck = sanitizePuck(data.current) || initial.puck
       const page = await createPage({ title: video.title, videoUrl: video.url, posterUrl: video.posterUrl, source: video.source, config: { ...initial, puck } })
@@ -186,14 +188,15 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     const tpl: any = template
     const samples = tpl ? sampleSections(saved.page.config?.puck, tpl.puckData, tpl.sampleTypes || []) : []
     if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return
-    setBusy('Publishing…'); setError('')
+    setBusy('Publishing…'); setError(''); setBlocked([])
     try {
       const page = await updatePage(saved.id, { published: true })
       const next = { ...saved, published: !!page.published, page }
       setSaved(next); onPick?.(next)
       try { await navigator.clipboard.writeText(next.url); setNote('Link copied') } catch { setNote('Published') }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not publish')
+      const e = publishErrorFor(err)
+      if (e.field === 'quality') { setBlocked(e.issues); setError('This page cannot be published yet. It stays a draft. Open it in My pages and fix:') } else setError(e.message || 'Could not publish')
     } finally { setBusy('') }
   }
 
@@ -215,7 +218,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
           {view === 'edit' ? <button type="button" className={ui.primary} disabled={!!busy || !video} onClick={() => void save()}>{busy || 'Save as my page'}</button> : null}
           <button type="button" aria-label="Close" className={ui.ghost} onClick={onClose}><X size={14} /></button>
         </div>
-        {error ? <div className="px-4 md:px-6 pt-3"><div className={ui.error}>{error}</div></div> : null}
+        {error ? <div className="px-4 md:px-6 pt-3"><div className={ui.error} role="alert">{error}{blocked.length ? <ul className="mt-1 list-disc pl-5" data-testid="publish-blocked-issues">{blocked.map((i, n) => <li key={n}>{i.message}</li>)}</ul> : null}</div></div> : null}
 
         {view === 'grid' ? (
           <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 md:p-6">

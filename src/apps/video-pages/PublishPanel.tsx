@@ -2,10 +2,18 @@
 'use client'
 import React, { useEffect, useMemo, useState } from 'react'
 import { Copy, Download } from 'lucide-react'
-import { sanitizePublish, validateSlug, slugify, zonedToUtc, buildMetadata, publicPath, slugPath, qrSvgFor, embedHtml, scheduleState, VISIBILITY, NEEDS_HTTPS_NOTE, endBeforeStart } from '@/src/lib/landingPages/enhance/publishing.js'
+import { sanitizePublish, validateSlug, slugify, zonedToUtc, buildMetadata, publicPath, slugPath, claimedSlug, qrSvgFor, embedHtml, scheduleState, VISIBILITY, NEEDS_HTTPS_NOTE, SLUG_UNSAVED_NOTE, endBeforeStart } from '@/src/lib/landingPages/enhance/publishing.js'
 import { ui } from './ui'
 
-type Props = { page: any; publish: any; onChange: (next: any) => void; origin: string }
+/** What the server refused on the last save or publish, shown next to the field it is about. Cleared as soon as the owner edits that field. */
+export type PublishServerErrors = { slug?: string; schedule?: string; expiredUrl?: string }
+type Props = {
+  page: any; publish: any; onChange: (next: any) => void; origin: string
+  serverErrors?: PublishServerErrors
+  onClearError?: (field: keyof PublishServerErrors) => void
+  /** The page has changes that are not saved yet (a typed link name is only claimed on save). */
+  dirty?: boolean
+}
 
 const ZONES = ['UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'America/Sao_Paulo', 'Europe/London', 'Europe/Paris', 'Europe/Berlin', 'Asia/Dubai', 'Asia/Kolkata', 'Asia/Singapore', 'Asia/Tokyo', 'Australia/Sydney']
 const browserZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } catch { return 'UTC' } }
@@ -21,7 +29,7 @@ function utcToLocal(iso: string, zone: string) {
   } catch { return '' }
 }
 
-export default function PublishPanel({ page, publish, onChange, origin }: Props) {
+export default function PublishPanel({ page, publish, onChange, origin, serverErrors = {}, onClearError, dirty = false }: Props) {
   const pub = useMemo(() => sanitizePublish(publish), [publish])
   const zone = pub.timeZone || browserZone()
   const [slugDraft, setSlugDraft] = useState(pub.slug)
@@ -33,10 +41,14 @@ export default function PublishPanel({ page, publish, onChange, origin }: Props)
   const [linkErr, setLinkErr] = useState<{ ogImage?: string; expiredUrl?: string }>({})
 
   const slugCheck = slugDraft ? validateSlug(slugDraft) : { ok: true as const, slug: '' }
-  const update = (patch: any) => onChange({ ...pub, ...patch })
+  const update = (patch: any) => {
+    if ('timeZone' in patch || 'publishAt' in patch || 'expiresAt' in patch) onClearError?.('schedule')
+    onChange({ ...pub, ...patch })
+  }
 
   const commitSlug = (v: string) => {
     setSlugDraft(v)
+    onClearError?.('slug')
     const r = validateSlug(v)
     if (r.ok) update({ slug: r.slug }); else if (!v) update({ slug: '' })
   }
@@ -45,6 +57,8 @@ export default function PublishPanel({ page, publish, onChange, origin }: Props)
   const meta: any = useMemo(() => buildMetadata(pageForMeta, { origin }), [pageForMeta, origin])
   const path = publicPath(pageForMeta)
   const savedSlugPath = slugPath(pageForMeta)
+  const claimed = claimedSlug(page)
+  const slugErr = slugCheck.ok ? (serverErrors.slug || '') : slugCheck.error
   const url = `${origin}${path}`
   const secure = (() => { try { const u = new URL(url); return u.protocol === 'https:' && u.hostname.includes('.') } catch { return false } })()
   const state = scheduleState(pub)
@@ -68,16 +82,16 @@ export default function PublishPanel({ page, publish, onChange, origin }: Props)
     update({ [key]: next, timeZone: zone })
   }
   const whenValue = (key: 'publishAt' | 'expiresAt') => (whenErr?.field === key ? whenErr.draft : utcToLocal(pub[key], zone))
-  const whenProps = (key: 'publishAt' | 'expiresAt') => (whenErr?.field === key ? { 'aria-invalid': true as const, 'aria-describedby': 'pp-when-err' } : {})
+  const whenProps = (key: 'publishAt' | 'expiresAt') => (whenErr?.field === key || (serverErrors.schedule && key === 'expiresAt') ? { 'aria-invalid': true as const, 'aria-describedby': 'pp-when-err' } : {})
   /** Link fields: only https links can be stored. A rejected value stays in the box with a message. */
   const commitLink = (key: 'ogImage' | 'expiredUrl', raw: string, msg: string) => {
     const v = raw.trim()
     const kept = v ? sanitizePublish({ [key]: v })[key] : ''
     if (v && !kept) { setLinkErr((e) => ({ ...e, [key]: msg })); return }
-    setLinkErr((e) => ({ ...e, [key]: undefined })); update({ [key]: kept })
+    setLinkErr((e) => ({ ...e, [key]: undefined })); if (key === 'expiredUrl') onClearError?.('expiredUrl'); update({ [key]: kept })
   }
-  const linkProps = (key: 'ogImage' | 'expiredUrl') => (linkErr[key] ? { 'aria-invalid': true as const, 'aria-describedby': `pp-${key}-err` } : {})
-  const linkMsg = (key: 'ogImage' | 'expiredUrl') => <p id={`pp-${key}-err`} role="alert" className="text-xs text-red-400">{linkErr[key] || ''}</p>
+  const linkProps = (key: 'ogImage' | 'expiredUrl') => (linkErr[key] || (key === 'expiredUrl' && serverErrors.expiredUrl) ? { 'aria-invalid': true as const, 'aria-describedby': `pp-${key}-err` } : {})
+  const linkMsg = (key: 'ogImage' | 'expiredUrl') => <p id={`pp-${key}-err`} role="alert" className="text-xs text-red-400">{linkErr[key] || (key === 'expiredUrl' ? serverErrors.expiredUrl : '') || ''}</p>
   const download = (href: string, name: string) => { const a = document.createElement('a'); a.href = href; a.download = name; a.click() }
   const downloadSvg = () => { if (!qr.svg) return; const u = URL.createObjectURL(new Blob([qr.svg], { type: 'image/svg+xml' })); download(u, `${pub.slug || 'page'}-qr.svg`); URL.revokeObjectURL(u) }
   const downloadPng = () => {
@@ -101,10 +115,14 @@ export default function PublishPanel({ page, publish, onChange, origin }: Props)
       </div>
 
       {field('pp-slug', 'Link name', <>
-        <input id="pp-slug" className={ui.input} value={slugDraft} onChange={(e) => commitSlug(e.target.value)} aria-invalid={!slugCheck.ok} aria-describedby="pp-slug-err" maxLength={60} />
+        <input id="pp-slug" className={ui.input} value={slugDraft} onChange={(e) => commitSlug(e.target.value)} aria-invalid={!!slugErr} aria-describedby="pp-slug-err" maxLength={60} />
         <div className="flex items-center gap-2"><button type="button" className={ui.ghost} onClick={() => commitSlug(slugify(page?.title || ''))}>Suggest from title</button></div>
-        <p id="pp-slug-err" role="alert" className="text-xs text-red-400">{slugCheck.ok ? '' : slugCheck.error}</p>
-        {savedSlugPath && slugCheck.ok && <p className="text-xs text-white/60" data-testid="slug-pending">Saved as <code className="break-all">{savedSlugPath}</code>. It goes live when custom links are switched on. Until then, share the link shown at the top.</p>}
+        <p id="pp-slug-err" role="alert" className="text-xs text-red-400" data-testid="slug-error">{slugErr}</p>
+        {savedSlugPath && slugCheck.ok && !serverErrors.slug && (claimed && claimed === pub.slug
+          ? <p className="text-xs text-emerald-300" data-testid="slug-claimed">This link name is yours: <code className="break-all">{savedSlugPath}</code>. The link, QR code and embed code below use it.</p>
+          : dirty
+            ? <p className="text-xs text-white/60" data-testid="slug-unsaved">{SLUG_UNSAVED_NOTE}</p>
+            : <p className="text-xs text-white/60" data-testid="slug-pending">Saved as <code className="break-all">{savedSlugPath}</code>. It goes live when custom links are switched on. Until then, share the link shown at the top.</p>)}
       </>, 'Letters, numbers and single hyphens, 3 to 60 characters.')}
 
       {field('pp-vis', 'Who can see it', <select id="pp-vis" className={ui.input} value={pub.visibility} onChange={(e) => update({ visibility: e.target.value })}>{VISIBILITY.map((v: string) => <option key={v} value={v}>{VIS_LABEL[v]}</option>)}</select>)}
@@ -135,9 +153,9 @@ export default function PublishPanel({ page, publish, onChange, origin }: Props)
         {field('pp-tz', 'Time zone', <select id="pp-tz" className={ui.input} value={zone} onChange={(e) => update({ timeZone: e.target.value })}>{[...new Set([zone, ...ZONES])].map((z) => <option key={z} value={z}>{z}</option>)}</select>)}
         {field('pp-start', `Go live at (${zone})`, <input id="pp-start" type="datetime-local" className={ui.input} value={whenValue('publishAt')} {...whenProps('publishAt')} onChange={(e) => setWhen('publishAt', e.target.value)} />)}
         {field('pp-end', `Take down at (${zone})`, <input id="pp-end" type="datetime-local" className={ui.input} value={whenValue('expiresAt')} {...whenProps('expiresAt')} onChange={(e) => setWhen('expiresAt', e.target.value)} />, 'Must be after the go-live time.')}
-        <p id="pp-when-err" role="alert" className="text-xs text-red-400" data-testid="when-error">{whenErr?.msg || ''}</p>
+        <p id="pp-when-err" role="alert" className="text-xs text-red-400" data-testid="when-error">{whenErr?.msg || serverErrors.schedule || ''}</p>
         {field('pp-exm', 'Message after it ends', <input id="pp-exm" className={ui.input} value={pub.expiredMessage} maxLength={160} onChange={(e) => update({ expiredMessage: e.target.value })} />)}
-        {field('pp-exu', 'Or send visitors to (https link)', <><input id="pp-exu" className={ui.input} defaultValue={pub.expiredUrl} {...linkProps('expiredUrl')} onChange={() => linkErr.expiredUrl && setLinkErr((e) => ({ ...e, expiredUrl: undefined }))} onBlur={(e) => commitLink('expiredUrl', e.target.value, 'Only https links are allowed, so this was not saved.')} />{linkMsg('expiredUrl')}</>)}
+        {field('pp-exu', 'Or send visitors to (https link)', <><input id="pp-exu" className={ui.input} defaultValue={pub.expiredUrl} {...linkProps('expiredUrl')} onChange={() => { onClearError?.('expiredUrl'); if (linkErr.expiredUrl) setLinkErr((e) => ({ ...e, expiredUrl: undefined })) }} onBlur={(e) => commitLink('expiredUrl', e.target.value, 'Only https links are allowed, so this was not saved.')} />{linkMsg('expiredUrl')}</>)}
       </fieldset>
 
       <fieldset className="space-y-2"><legend className={ui.label}>Embedding</legend>

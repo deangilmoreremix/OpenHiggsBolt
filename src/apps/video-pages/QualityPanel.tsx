@@ -89,10 +89,26 @@ const SEV = {
   info: { label: 'Tips', Icon: Info, cls: 'text-sky-300' },
 } as const
 
-type Props = { getData: () => any; page: any; templateId: string; imports?: any[]; previewDocument?: () => Document | null; onFix?: (componentId: string) => void }
+type Props = { getData: () => any; page: any; templateId: string; imports?: any[]; previewDocument?: () => Document | null; onFix?: (componentId: string) => void
+  /** Critical issues the server found when it refused to publish (PUBLISH_BLOCKED). Shown with the page's own results, with the same fix links. */
+  serverIssues?: QualityIssue[]
+  /** Called when the owner runs the checks again, so the parent can drop the server's list. */
+  onRecheck?: () => void
+}
 
-export default function QualityPanel({ getData, page, templateId, imports, previewDocument, onFix }: Props) {
-  const { report, run, summary } = useQuality({ getData, page, templateId, imports, previewDocument })
+/** The page's own results plus any server-reported issues that the local check did not already list (same rule and message). */
+export function mergeServerIssues(report: QualityReport | null, serverIssues: QualityIssue[] = []): QualityReport | null {
+  if (!serverIssues.length) return report
+  const base = report?.issues || []
+  const seen = new Set(base.map((i) => `${i.rule}|${i.message}`))
+  const extra = serverIssues.filter((i) => !seen.has(`${i.rule}|${i.message}`)).map((i) => ({ ...i, severity: 'critical' as const }))
+  return { ...(report || {}), issues: [...base, ...extra] }
+}
+
+export default function QualityPanel({ getData, page, templateId, imports, previewDocument, onFix, serverIssues, onRecheck }: Props) {
+  const { report: localReport, run } = useQuality({ getData, page, templateId, imports, previewDocument })
+  const report = useMemo(() => mergeServerIssues(localReport, serverIssues), [localReport, serverIssues])
+  const summary = qualitySummary(report)
   const [broken, setBroken] = useState<{ url: string; status: string }[] | null>(null)
   const [probing, setProbing] = useState(false)
   const [opt, setOpt] = useState<any>(null)
@@ -134,8 +150,10 @@ export default function QualityPanel({ getData, page, templateId, imports, previ
           {report ? (summary.blocking ? <XCircle size={16} aria-hidden /> : <CheckCircle2 size={16} aria-hidden />) : null}
           <span data-testid="quality-summary">{report ? summary.text : 'Checking…'}</span>
         </div>
-        <button type="button" className={ui.ghost} onClick={() => void check()} disabled={probing}><RefreshCw size={14} aria-hidden />Check again</button>
+        <button type="button" className={ui.ghost} onClick={() => { onRecheck?.(); void check() }} disabled={probing}><RefreshCw size={14} aria-hidden />Check again</button>
       </div>
+
+      {serverIssues?.length ? <p role="alert" className="text-xs text-red-400" data-testid="server-blocked">Publishing was stopped because of the problems marked "Must fix" below. Fix them, then publish again. The page stays unpublished until then.</p> : null}
 
       {groups.map(({ sev, items }) => {
         const { label, Icon, cls } = SEV[sev]
