@@ -40,13 +40,13 @@ Everything lives inside the existing Video Outreach app (`apps/video-outreach`).
 
 Counts are generated, not typed. See FEATURE_MATRIX.md. At this commit: 8 existing and unchanged, 8 enhanced, 68 new, 20 partial, 0 not implemented (104 total).
 
-Nothing is left unbuilt, but 20 items are partial and the matrix says exactly what is missing for each. The main gaps: the landing-page items (L02 to L04, L06 to L09) are built as settings, per-prospect values and safety checks here, while the page that draws them is the watch page in remix-new-editor; the Find My Brand screen and Brand Kit are not changed (B01 to B03); fonts and testimonials are shown but not applied anywhere (B05, B10); pictures are chosen by you, not labelled product or service by the scan (T04, T05, P07, P08).
+Nothing is left unbuilt, but 8 items are partial and the matrix says exactly what is missing for each. L02 to L09 are built as settings, per-prospect values and safety checks here, while the page that draws them is the watch page in remix-new-editor. B05 (fonts) is partial because only fonts every computer has can be drawn on a thumbnail; a custom font is shown by name but not used.
 
 New in this batch: per-prospect scenes (opening and closing frames, product, service and location showcases, a brand overlay), page settings and reusable saved setups, bulk message and picture preparation, industry scripts, an introduction email, saved brand profiles, a website finder, branch picking, contact details from quick scans, and structured extraction of menu items, jobs, FAQs, listings and credentials in the worker (needs the worker to be redeployed to take effect).
 
 ## Verification at this commit
 
-- Tests for this work: 29 files, 267 tests (`tests/outreach/` plus the discover-assets cancel, mirror and site-shot page tests), all passing, and 11 worker tests (`services/scrapling-worker/tests/test_profile_and_auth.py`), all passing. Three other worker tests in `test_security.py` fail with or without this work.
+- Tests for this work: 29 files, 293 tests (`tests/outreach/` plus the discover-assets cancel, mirror and site-shot page tests), all passing, and 11 worker tests (`services/scrapling-worker/tests/test_profile_and_auth.py`), all passing. Three other worker tests in `test_security.py` fail with or without this work.
 - Full root run: 10,465 passed, 173 failed, 11 skipped (10,649). The same 22 files and 173 tests fail on the unchanged base commit, so there are no regressions from this work.
 - `apps/video-outreach` builds (`vite build`).
 - Repo lint reports errors in many untouched files; the files changed here add none. `apps/video-outreach` builds.
@@ -55,3 +55,15 @@ New in this batch: per-prospect scenes (opening and closing frames, product, ser
 ## Rollback
 
 All of this is on one branch and is additive. To remove it: revert the merge commit or do not merge. The research card is the only new screen; hiding it requires removing the `research` card from `renderContacts` in `OutreachStudio.js`. Saved drafts keep working because `research` is an optional key (`loadDraft` merges over defaults). The cancel route and worker changes are additive.
+
+
+## Last round: the partial items that could be finished (B01, B02, B03, B10, P07, P08, T04, T05, V04, V05, V06, V14)
+- **Brand Kit window:** a Look deeper button runs the same scan as the Research card and fills only empty fields (`lib/brandKitDeep.js`, `components/modals/BrandKitModal.js`). Scan more pages is unchanged. The logos it finds are listed, and the one you pick is kept on save.
+- **Customer quote as text (B10):** usable only after permission is ticked and the quote is chosen; withdrawing permission removes it.
+- **Product and service pictures (P07, P08, T04, T05):** `research/pictures.js` labels pictures by the category the scan gave and lets you choose one for each prospect's thumbnail.
+- **Logo file types (B03):** each logo says what its file type can do (read from the file type, not from the image).
+- **Fonts (B05, still partial):** fonts every computer has can be used on the thumbnail text (`SAFE_FONTS` in `lib/outreach/thumbnail.js`).
+- **Location background (V05):** uses the picked branch's own page picture when the scan found one.
+- **Brand card background (V06):** `lib/outreach/brandCardImage.js` draws it in the browser, the studio uploads it with its own uploader, and `applyBrandCard` sets it. It never replaces a screenshot you uploaded.
+- **Background note (V04, V14):** `backgroundNote()` in `lib/outreach/draft.js` says what each prospect will get, including a failed capture.
+- **Tests:** `tests/outreach/research/finish.vitest.test.ts` (26) and `branddeep.vitest.test.ts` (9). Not run against a live worker, and the brand card has not been looked at in a real browser by eye.

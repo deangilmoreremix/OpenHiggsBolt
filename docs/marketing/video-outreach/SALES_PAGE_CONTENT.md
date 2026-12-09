@@ -13,7 +13,7 @@ Personal videos work because they are specific. Looking up each business by hand
 - **Approve before use.** Only details you approve or type reach your script and message. Offers need a date or your confirmation that they are current.
 - **Ideas with evidence** for what to offer each business, labelled "not checked" when the scan cannot tell.
 - **Scripts, subject lines, closings and call-to-action ideas** built from approved details. The sender's own booking link is never replaced.
-- **Backgrounds and logos from their site.** Use a product, service or location page behind you, and their logo on the thumbnail.
+- **Backgrounds and logos from their site.** Use a product, service or location page behind you, or a brand card with their logo and colours, and their logo or a product or service picture on the thumbnail. A customer quote can go in your text once you have their permission.
 - **Their pictures in your video.** An opening and closing frame, product, service and location pictures and their logo in a corner, each filled per prospect from pictures you approve. A prospect with no picture simply gets no clip.
 - **Saved setups, and previews of every message** before anything is used.
 - **Page links that know the prospect**: name, company, city and industry.

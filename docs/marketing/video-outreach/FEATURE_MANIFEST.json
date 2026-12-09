@@ -5,9 +5,9 @@
   "note": "VO ids are traceability ids for the enhancement spec. Counts here are items by status, not a marketing feature count. Nothing here has been verified on a live deployment.",
   "summary": {
     "existing": 8,
-    "enhanced": 8,
-    "new": 68,
-    "partial": 20,
+    "enhanced": 12,
+    "new": 76,
+    "partial": 8,
     "not_implemented": 0
   },
   "features": [
@@ -15,7 +15,7 @@
       "id": "VO-B01",
       "name": "Deep brand discovery",
       "category": "Brand Intelligence",
-      "status": "partial",
+      "status": "enhanced",
       "evidence": "contract",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
@@ -30,13 +30,13 @@
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "The depth selector lives in the Research card. The existing Find My Brand screen was not changed."
+      "limits": "The existing Brand Kit window gets a Look deeper button that runs the same scan as the Research card and fills only empty fields; Scan more pages is unchanged. Not run against a live worker."
     },
     {
       "id": "VO-B02",
       "name": "Logo discovery",
       "category": "Brand Intelligence",
-      "status": "partial",
+      "status": "enhanced",
       "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
@@ -52,13 +52,13 @@
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "The chosen logo feeds thumbnails. It is not yet offered inside the Brand Kit."
+      "limits": "Logos found by the deeper scan are listed in the Brand Kit window; the one you pick is kept when you save. Not run against a live worker."
     },
     {
       "id": "VO-B03",
       "name": "Alternative logos",
       "category": "Brand Intelligence",
-      "status": "partial",
+      "status": "enhanced",
       "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
@@ -72,7 +72,7 @@
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Variants are listed and selectable; transparency metadata is not kept or shown."
+      "limits": "Each logo says what its file type can do (PNG, SVG, WebP and GIF may have a transparent background; JPG has a solid one). This is read from the file type only, not from the image itself."
     },
     {
       "id": "VO-B04",
@@ -118,7 +118,7 @@
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Observed fonts are shown (names are made safe). Nothing draws text in them; thumbnails and videos keep the studio fonts."
+      "limits": "Fonts every computer has (Arial, Georgia, Verdana and the like) can be used on the thumbnail text for a prospect. A custom font is shown by name but not used, because drawing it needs the font file and its licence."
     },
     {
       "id": "VO-B06",
@@ -206,7 +206,7 @@
       "id": "VO-B10",
       "name": "Testimonials",
       "category": "Brand Intelligence",
-      "status": "partial",
+      "status": "new",
       "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
@@ -223,7 +223,7 @@
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "A quote is unusable until permission is recorded for that exact quote. No text or page uses an approved quote yet."
+      "limits": "A quote reaches a script only after permission is ticked and the quote is chosen; withdrawing permission removes it from the text. It is also offered as the customer-quote script."
     },
     {
       "id": "VO-B11",
@@ -1330,7 +1330,7 @@
       "id": "VO-P07",
       "name": "Product discovery",
       "category": "Prospect Intelligence",
-      "status": "partial",
+      "status": "new",
       "evidence": "contract",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
@@ -1345,13 +1345,13 @@
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Products come from structured data on the pages scanned only. There is no product picker linking a product to its image."
+      "limits": "Each product found is linked to its own picture when the scan labelled one, and you choose it per prospect."
     },
     {
       "id": "VO-P08",
       "name": "Service discovery",
       "category": "Prospect Intelligence",
-      "status": "partial",
+      "status": "new",
       "evidence": "contract",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
@@ -1366,7 +1366,7 @@
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Same limit as products: structured data on scanned pages only."
+      "limits": "Same as products, for services."
     },
     {
       "id": "VO-P09",
@@ -1756,7 +1756,7 @@
       "id": "VO-T04",
       "name": "Product thumbnails",
       "category": "Thumbnails",
-      "status": "partial",
+      "status": "new",
       "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
@@ -1772,13 +1772,13 @@
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "You can put a discovered picture behind the bubble for one prospect. Pictures are not labelled product or service, so you pick them."
+      "limits": "Pick a product picture for one prospect's thumbnail; the button is off, with the reason, when the scan found none."
     },
     {
       "id": "VO-T05",
       "name": "Service thumbnails",
       "category": "Thumbnails",
-      "status": "partial",
+      "status": "new",
       "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
@@ -1794,7 +1794,7 @@
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Same picker as VO-T04; pictures are not labelled product or service."
+      "limits": "Same as products, for service pictures."
     },
     {
       "id": "VO-T06",
@@ -1932,7 +1932,7 @@
       "id": "VO-V04",
       "name": "Offer page background",
       "category": "Backgrounds",
-      "status": "partial",
+      "status": "new",
       "evidence": "unit",
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
@@ -1947,13 +1947,13 @@
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "The warning is shown. Fallback when the capture fails has been tested only at unit level."
+      "limits": "The card says which background each prospect will get, including a failed capture with or without a fallback picture."
     },
     {
       "id": "VO-V05",
       "name": "Location background",
       "category": "Backgrounds",
-      "status": "partial",
+      "status": "new",
       "evidence": "unit",
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
@@ -1966,13 +1966,13 @@
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "There is no branch picker; the first location image is offered."
+      "limits": "When a branch is picked, the location picture comes from that branch's own page if the scan found one; otherwise the first one is used."
     },
     {
       "id": "VO-V06",
       "name": "Branded presentation background",
       "category": "Backgrounds",
-      "status": "partial",
+      "status": "new",
       "evidence": "unit",
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
@@ -1985,7 +1985,7 @@
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Only a brand card specification (colours, logo, message with contrast checks) exists. It is not rendered as a background."
+      "limits": "The brand card (logo on a plate, their colours and name) is drawn in the browser, uploaded with the studio's uploader and set as the prospect's background. It never replaces a screenshot you uploaded. Drawn and tested with a fake canvas; not looked at in a real browser by eye."
     },
     {
       "id": "VO-V07",
@@ -2144,7 +2144,7 @@
       "id": "VO-V14",
       "name": "Background preview",
       "category": "Backgrounds",
-      "status": "partial",
+      "status": "enhanced",
       "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
@@ -2157,7 +2157,7 @@
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Images are previewed before choosing. The existing live preview was not changed to show a failed capture explicitly."
+      "limits": "Images are previewed before choosing, and a note says what background each prospect will get, including a failed capture."
     }
   ]
 }

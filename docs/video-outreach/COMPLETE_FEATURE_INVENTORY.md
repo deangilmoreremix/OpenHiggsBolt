@@ -27,4 +27,4 @@ Recording, the writer, thumbnails and GIFs, per-contact player links, page links
 
 ## Counts
 
-104 items: 8 existing, 8 enhanced, 68 new, 20 partial, 0 not implemented. Deduplicated customer-facing features: 14.
+104 items: 8 existing, 12 enhanced, 76 new, 8 partial, 0 not implemented. Deduplicated customer-facing features: 14.

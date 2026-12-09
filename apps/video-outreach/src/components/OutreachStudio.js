@@ -32,6 +32,7 @@ import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/pref
 import { chosenModel, chooseModel, modelStates, clearSpeechModel } from '../lib/outreach/modelManager.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
+import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
 
 // Caption translation languages (src/lib/editor/ml/modelRegistry.js TRANSLATE_LANGUAGES).
 const TRANSLATE_LANGS = [['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['nl', 'Dutch'], ['pl', 'Polish'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese'], ['vi', 'Vietnamese'], ['id', 'Indonesian'], ['sv', 'Swedish'], ['en', 'English']];
@@ -230,7 +231,11 @@ export function OutreachStudio() {
     backupSoon();
   };
   // Prospect research (Research card on the Prospects step): reads each prospect's own website through the same discovery service as the personalization modal.
-  const research = createResearchPanel({ getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput } });
+  const research = createResearchPanel({
+    getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput },
+    // A brand card is drawn in this browser and uploaded like any other background picture (uploadWithRetry is defined further down, used only when a card is made).
+    makeBrandCard: async (scene) => { const blob = await renderBrandCard(scene); return uploadWithRetry(new File([blob], 'brand-card.jpg', { type: 'image/jpeg' })); },
+  });
   // A second copy of the draft in this browser's IndexedDB (src/lib/outreach/draftBackup.js), local to this device.
   let backupTimer = null;
   let restoreOffer = null;
