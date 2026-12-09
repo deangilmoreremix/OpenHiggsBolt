@@ -89,6 +89,18 @@ describe('Research card', () => {
 describe('after research', () => {
   const researched = async () => { click($('[data-outreach-research-all]')); redraw(); click($('[data-outreach-research-start]')); await flush(); redraw() }
   const openFirst = () => { click($$('[data-outreach-research-row] button').find((b) => b.textContent === 'Details')!); redraw() }
+  it('a logo only reaches the thumbnail once the user picks it, and picking it again clears the choice (VO-T01)', async () => {
+    await researched(); openFirst()
+    const c1 = draft.contacts[0] as never
+    expect(panel.approvedLogoFor(c1)).toBe('') // recommended is only a suggestion
+    expect($$('[data-outreach-research-logos] img').length).toBeGreaterThan(0)
+    const use = $('[data-outreach-research-logos] button'); expect(use.textContent).toBe('Use this logo'); click(use); redraw()
+    expect(panel.approvedLogoFor(c1)).toMatch(/^https:\/\/acme-plumbing\.example\/img\/logo/)
+    expect($('[data-outreach-research-logos] button').textContent).toBe('Chosen')
+    click($('[data-outreach-research-logos] button')); redraw()
+    expect(panel.approvedLogoFor(c1)).toBe('')
+    expect(panel.approvedLogoFor({ id: 'zzz' } as never)).toBe('') // an unresearched contact has no chosen logo
+  })
   it('shows what was found with its page, ideas with their limits, and never presents an offer as current', async () => {
     await researched(); openFirst()
     const d = $('[data-outreach-research-detail]').textContent!

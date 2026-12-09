@@ -9,7 +9,7 @@ import { createRunner } from '../../lib/outreach/research/runner.js';
 import { createResearchStore } from '../../lib/outreach/research/store.js';
 import { summarize, suggestOpportunities } from '../../lib/outreach/research/opportunities.js';
 import { buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES, CLOSINGS, subjectSuggestions, ctaSuggestions } from '../../lib/outreach/research/personalize.js';
-import { rankAssets, backgroundOptions, PITCHES } from '../../lib/outreach/research/recommend.js';
+import { rankAssets, backgroundOptions, logoChoices, PITCHES } from '../../lib/outreach/research/recommend.js';
 import { approve, setOverride, rejectAsset, selectBackground, statusCounts } from '../../lib/outreach/research/state.js';
 import { registerTokenSource } from '../../lib/outreach/draft.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
@@ -148,6 +148,15 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
       const rej = button('Not this', { small: true }); rej.addEventListener('click', () => update((all) => rejectAsset(all, c.id, a.url))); const br = el('div', 'flex gap-1'); br.append(use, rej); cell.appendChild(br); bar.appendChild(cell); }
     if (!ranked.length) bar.appendChild(el('p', 'text-xs text-white/50', 'No usable images were found. The brand card or the homepage can be the background.'));
     imgs.appendChild(bar);
+    // Logo: a recommended logo is only a suggestion; the thumbnail uses it once you pick it ("Use this logo").
+    const logos = logoChoices(p, { selected: r.overrides?.logo || r.approved?.logo || '', rejected: r.rejectedAssets }).slice(0, 6);
+    if (logos.length) {
+      const lrow = el('div', 'flex flex-wrap gap-2'); lrow.setAttribute('data-outreach-research-logos', String(c.id));
+      for (const l of logos) { const cell = el('div', 'flex flex-col gap-1 text-[11px] w-24'); const im = el('img', 'h-12 w-full rounded-lg object-contain border border-white/10 bg-white/90 p-1'); im.src = l.url; im.alt = 'Logo option'; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';
+        const use = button(l.selected ? 'Chosen' : 'Use this logo', { small: true, selected: l.selected }); use.addEventListener('click', () => update((all) => setOverride(all, c.id, 'logo', l.selected ? '' : l.url)));
+        cell.append(im, el('span', 'text-white/60', l.selected ? 'Your choice' : l.recommended ? 'Recommended' : 'Other version'), use); lrow.appendChild(cell); }
+      imgs.appendChild(el('p', 'text-xs text-white/60', 'Logo for this prospect\u2019s thumbnail')); imgs.appendChild(lrow);
+    }
     const bgs = backgroundOptions(p, { pitch: state.pitch, rejected: r.rejectedAssets, manual: r.selectedBackground?.optionId || null, now: now() });
     const bl = el('div', 'flex flex-col gap-1');
     for (const o of bgs) { const row = el('label', 'flex flex-wrap items-center gap-2 text-xs'); const radio = el('input'); radio.type = 'radio'; radio.name = `bg-${c.id}`; radio.checked = o.chosenByUser || (o.recommended && !r.selectedBackground?.optionId);
@@ -234,5 +243,9 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     root.appendChild(list); return root;
   }
 
-  return { render, runner, selected, state, store };
+  /** The logo you chose for this contact (never the merely recommended one): used first by the thumbnail step. */
+  const approvedLogoFor = (c) => { const r = rec(c?.id); return (r?.overrides?.logo || r?.approved?.logo || '') && safeUrl(r.overrides?.logo || r.approved?.logo) || ''; };
+  /** The approved researched values a landing page can read from a contact's link (city, offer, industry). */
+  const landingTokensFor = (c) => { const v = researchValues(rec(c?.id), { now: now() }).values; return { city: v.city || '', offer: v.offer || '', industry: v.industry || '' }; };
+  return { render, runner, selected, state, store, approvedLogoFor, landingTokensFor };
 }
