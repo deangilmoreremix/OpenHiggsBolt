@@ -77,3 +77,8 @@ Ported from OpenHiggsBolt commit `16b01d95` as a patch (`git apply --directory=s
 - **Lint.** remix-new-editor reports `no-control-regex` for `\u0000-\u001f` ranges; use `\p{Cc}` with the `u` flag (done in `research/brand.js` in both repos).
 - **Not ported:** the worker changes (`profile_extract.py`, `schemas.py`). remix-new-editor has no Beam client, so the structured menu, job, FAQ, listing and credential ideas only appear there if a profile that already contains them is supplied.
 - **Not verified live:** no worker, no deployment, no real pictures drawn in a real browser.
+
+## Last round (the 13 partial items): already ported
+Ported to remix-new-editor on branch `claude/adoring-mccarthy-xu8n55` (commit `75220b3eb`, merged with the latest `develop`). Same files, with `apps/video-outreach/src/` becoming `src/`:
+`lib/brandKitDeep.js`, `lib/outreach/brandCardImage.js`, `lib/outreach/research/pictures.js`, and edits to `components/modals/BrandKitModal.js`, `components/outreach/ResearchPanel.js`, `components/OutreachStudio.js` (the `makeBrandCard` wiring), `lib/outreach/draft.js`, `lib/outreach/thumbnail.js` and `research/{apply,personalize,scenes,thumbs}.js`. Tests: `finish` and `branddeep` under `src/lib/outreach/__tests__/research/`. The existing `apply` test was changed because the brand card is now made in the browser instead of "later at generation".
+Watch out when porting by script: `brandDetails(profile, rec)` takes the profile first.
