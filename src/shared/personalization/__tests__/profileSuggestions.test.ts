@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { introOutroData, recommendAssets, suggestText, voiceoverVariables } from '../profileSuggestions'
+import { importedAssetName, introOutroData, recommendAssets, suggestText, voiceoverVariables } from '../profileSuggestions'
 import type { DiscoveredAsset } from '../types'
 
 const asset = (over: Partial<DiscoveredAsset>): DiscoveredAsset => ({
@@ -66,5 +66,14 @@ describe('voiceover variables and intro/outro', () => {
   it('intro/outro picks the best logo and lists only real contact lines', () => {
     const d = introOutroData([asset({ id: 'l', category: 'logo' })], { phone: { value: '555' }, address: '' })
     expect(d).toMatchObject({ logoAssetId: 'l', lines: ['555'] })
+  })
+})
+
+describe('importedAssetName', () => {
+  it('uses the website\'s product name, trimmed and capped, else the fallback', () => {
+    expect(importedAssetName({ relatedName: '  Brass   Faucet ' }, 'x.jpg')).toBe('Brass Faucet')
+    expect(importedAssetName({ relatedName: 'a'.repeat(100) }, 'x.jpg')).toHaveLength(60)
+    expect(importedAssetName({}, 'x.jpg')).toBe('x.jpg')
+    expect(importedAssetName({ relatedName: '   ' }, 'x.jpg')).toBe('x.jpg')
   })
 })

@@ -97,6 +97,7 @@ import { fitToModel, optionsForGeneration, resolveModelCapabilities, resolveAsse
 import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord, DiscoveryDepth } from './types'
 import { businessContentFromBeamProfile, clientPatchForFact, type ApplicableFact, type BeamBusinessProfile } from './beamProfileContent'
+import { importedAssetName } from './profileSuggestions'
 import { restoreProfile, snapshotProfile, type SavedBusinessProfile } from './savedProfile'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
@@ -4289,7 +4290,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const websiteUrl = item.originalPreviewUrl || item.previewUrl
       const shared = {
         isPrimary,
-        name: blob ? `discovered_${Date.now()}` : websiteUrl.split('/').pop() || 'discovered',
+        name: importedAssetName(item, blob ? `discovered_${Date.now()}` : websiteUrl.split('/').pop() || 'discovered'),
         originalUrl: websiteUrl,
         edited: Boolean(item.edited || item.editedDataUrl),
         editedDataUrl: item.editedDataUrl,

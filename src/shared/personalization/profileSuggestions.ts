@@ -168,3 +168,16 @@ export function introOutroData(
   const cta = [...(profile?.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))[0]
   return { logoAssetId: logo?.assetId, lines, callToAction: cta?.text, hours: hoursLine || undefined }
 }
+
+/**
+ * Name for an imported discovered image. A product or service photo keeps the name the website gave it
+ * ("Faucet"), so the existing product/service overlay picker lists something recognisable instead of a
+ * timestamp. Anything else keeps the previous naming.
+ */
+export function importedAssetName(
+  item: Pick<DiscoveredAsset, 'relatedName'>,
+  fallback: string,
+): string {
+  const name = (item.relatedName ?? '').replace(/\s+/g, ' ').trim().slice(0, 60)
+  return name || fallback
+}
