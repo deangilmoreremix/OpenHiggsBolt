@@ -15,7 +15,7 @@ code:
 ---
 
 ## What it does
-A public hub plus 18 marketing pages for SmartWarmupAI: 13 product pages (Warmup, Mailboxes, Campaigns, Inbox, LinkedIn & social, Lead finder, CRM, Automations, Sending engine, Analytics, Deliverability, Integrations, API & webhooks) and 5 use-case pages (Founders, Agencies, Sales teams, Recruiters, Fundraising). Every page shows dark-mode dashboard screenshots and a header row that links to every page and to the SmartWarmupAI studio. The hub also links the Learn articles in the Help site.
+A public hub plus 17 marketing pages for SmartWarmupAI: 12 product pages (Warmup, Mailboxes, Campaigns, Inbox, Lead finder, CRM, Automations, Sending engine, Analytics, Deliverability, Integrations, API & webhooks) and 5 use-case pages (Founders, Agencies, Sales teams, Recruiters, Fundraising). Every page shows dark-mode dashboard screenshots and a header row that links to every page and to the SmartWarmupAI studio. The hub also links the Learn articles in the Help site.
 
 ## Where in the app
 Public URLs `/email-warmup/` and `/email-warmup/<slug>/`. In the studio, the **Features** link at the right end of the Dashboard / Help tab bar opens the hub.
