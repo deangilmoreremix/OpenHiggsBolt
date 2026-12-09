@@ -3,26 +3,67 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Download } from 'lucide-react'
 import { fetchPageStats, getFormSettings, listPageLeads, saveFormSettings, testFormWebhooks } from '@/src/lib/landingPages/api.js'
+import { cell } from '@/src/lib/landingPages/csv.js'
+import { sanitizeAttribution, scoreLead, sourceBucket } from '@/src/lib/landingPages/enhance/formRules.js'
+import QualificationPanel from './QualificationPanel'
 import { ui } from './ui'
 
 type Lead = { id: string; contactId: string | null; who: string; kind?: string; createdAt: string; answers: Record<string, string> }
 export const KIND_LABEL: Record<string, string> = { 'lead-form': 'Lead Generator', 'list-builder': 'List Builder', personalizer: 'Personalizer' }
 type Settings = { webhookEnabled: boolean; webhook: string; webhook2: string; webhook3: string; emailEnabled: boolean; emailAddress: string; emailAddress2: string; emailAddress3: string; espProvider: string; espListId: string }
 
-const csvCell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
-export const leadsCsv = (rows: Lead[]) => {
+// Spreadsheet formulas are neutralised by cell(); every value is then quoted so the file keeps one shape.
+const csvCell = (v: unknown) => { const c = cell(v); return c.startsWith('"') ? c : `"${c}"` }
+
+type Rules = { id?: string; key: string; op: string; value: unknown; points: number; reason?: string }[]
+const BAND_LABEL: Record<string, string> = { high: 'High match', medium: 'Medium match', low: 'Low match' }
+/** Campaign tags and referrer are shown once, in the Source column, as a safe summary. */
+const ATTRIBUTION_KEY = /^(utm_[a-z]+|referrer|referrerHost)$/
+export const SCORE_NOTE = 'The score shows how well a lead matches your own scoring rules. It does not predict whether they will buy.'
+
+/** Where a lead came from, from the campaign tags and referring site stored with its answers (never the full address). */
+export function leadSource(answers: Record<string, string>): string {
+  const a = answers || {}
+  const params = new URLSearchParams()
+  ;(['source', 'medium', 'campaign', 'term', 'content'] as const).forEach((k) => { const v = a[`utm_${k}`] || a[k]; if (v) params.set(`utm_${k}`, String(v)) })
+  const ref = String(a.referrer || a.referrerHost || '')
+  return sourceBucket(sanitizeAttribution({ search: params.toString(), referrer: ref && !/^https?:/i.test(ref) ? `https://${ref}` : ref }))
+}
+/** Score of one lead under the owner's rules, with a readable reasons string. Null when the owner has written no rules. */
+export function leadScore(rules: Rules | undefined, answers: Record<string, string>) {
+  if (!rules?.length) return null
+  const r = scoreLead(rules, answers) as { score: number; max: number; band: string; reasons: { points: number; reason: string }[] }
+  return { ...r, text: r.reasons.length ? r.reasons.map((x) => `${x.points > 0 ? '+' : ''}${x.points} ${x.reason}`).join('; ') : 'No scoring rule matched' }
+}
+
+export const leadsCsv = (rows: Lead[], opts: { rules?: Rules; source?: boolean } = {}) => {
   if (!rows.length) return ''
   const keys = Array.from(new Set(rows.flatMap((r) => Object.keys(r.answers))))
-  const head = ['When', 'Who', 'Type', 'Personal link', ...keys]
-  return [head.map(csvCell).join(','), ...rows.map((r) => [r.createdAt, r.who, KIND_LABEL[r.kind || 'lead-form'] || r.kind || '', r.contactId || '', ...keys.map((k) => r.answers[k] ?? '')].map(csvCell).join(','))].join('\r\n')
+  const hasScore = !!opts.rules?.length
+  const extra = [...(hasScore ? ['Score', 'Band', 'Reasons'] : []), ...(opts.source ? ['Source'] : [])]
+  const head = ['When', 'Who', 'Type', 'Personal link', ...extra, ...keys]
+  const line = (r: Lead) => {
+    const sc = hasScore ? leadScore(opts.rules, r.answers) : null
+    return [r.createdAt, r.who, KIND_LABEL[r.kind || 'lead-form'] || r.kind || '', r.contactId || '', ...(hasScore ? [sc!.score, BAND_LABEL[sc!.band], sc!.text] : []), ...(opts.source ? [leadSource(r.answers)] : []), ...keys.map((k) => r.answers[k] ?? '')].map(csvCell).join(',')
+  }
+  return [head.map(csvCell).join(','), ...rows.map(line)].join('\r\n')
 }
 
 /** Leads from this page, matched to the personal link they came from, plus where each lead is delivered. */
-export default function LeadsTab({ pageId, published }: { pageId: string; published: boolean }) {
+export default function LeadsTab({ pageId, published, config, onConfigChange }: {
+  pageId: string; published: boolean
+  /** The page config; when given, scoring rules are read from `config.qualification.rules`. */
+  config?: any
+  /** Receives the next page config when the form-and-scoring editor changes it. The editor shows only when this is passed with `config`. */
+  onConfigChange?: (next: any) => void
+}) {
   const [leads, setLeads] = useState<Lead[] | null>(null)
   const [views, setViews] = useState(0)
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
+  const [band, setBand] = useState('')
+  const [source, setSource] = useState('')
+  const rules: Rules | undefined = Array.isArray(config?.qualification?.rules) && config.qualification.rules.length ? config.qualification.rules : undefined
   useEffect(() => {
     let live = true
     Promise.all([listPageLeads(pageId), fetchPageStats(pageId).catch(() => null)])
@@ -31,10 +72,12 @@ export default function LeadsTab({ pageId, published }: { pageId: string; publis
     return () => { live = false }
   }, [pageId])
 
-  const shown = useMemo(() => (leads || []).filter((r) => !query.trim() || `${r.who} ${Object.values(r.answers).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase())), [leads, query])
-  const cols = useMemo(() => Array.from(new Set(shown.flatMap((r) => Object.keys(r.answers)))).slice(0, 8), [shown])
+  const enriched = useMemo(() => (leads || []).map((r) => ({ ...r, src: leadSource(r.answers), sc: leadScore(rules, r.answers) })), [leads, rules])
+  const sources = useMemo(() => Array.from(new Set(enriched.map((r) => r.src))).sort(), [enriched])
+  const shown = useMemo(() => enriched.filter((r) => (!query.trim() || `${r.who} ${Object.values(r.answers).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase())) && (!band || r.sc?.band === band) && (!source || r.src === source)), [enriched, query, band, source])
+  const cols = useMemo(() => Array.from(new Set(shown.flatMap((r) => Object.keys(r.answers)))).filter((k) => !ATTRIBUTION_KEY.test(k)).slice(0, 8), [shown])
   const download = () => {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([leadsCsv(leads || [])], { type: 'text/csv' })); a.download = `leads-${pageId}.csv`; a.click()
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([leadsCsv(leads || [], { rules, source: true })], { type: 'text/csv' })); a.download = `leads-${pageId}.csv`; a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 5000)
   }
   if (error) return <div className={ui.error}>{error}</div>
@@ -52,17 +95,35 @@ export default function LeadsTab({ pageId, published }: { pageId: string; publis
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="flex-1 text-sm font-extrabold uppercase tracking-wide text-white">Leads from this page</h3>
           <input className={`${ui.input} max-w-[12rem]`} placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search leads" />
+          {rules ? (
+            <select className={`${ui.input} max-w-[10rem]`} aria-label="Filter by match" value={band} onChange={(e) => setBand(e.target.value)}>
+              <option value="">All matches</option>
+              {Object.entries(BAND_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          ) : null}
+          <select className={`${ui.input} max-w-[12rem]`} aria-label="Filter by source" value={source} onChange={(e) => setSource(e.target.value)}>
+            <option value="">All sources</option>
+            {sources.map((x) => <option key={x} value={x}>{x}</option>)}
+          </select>
           <button type="button" className={ui.ghost} disabled={!leads.length} onClick={download}><Download size={13} /> CSV</button>
         </div>
+        {rules ? <p className="text-[11px] text-white/40">{SCORE_NOTE} Hover a score to see why.</p> : null}
         {!shown.length ? <p className="text-sm text-white/40">{leads.length ? 'No leads match.' : 'No leads yet. Form answers appear here, matched to the personal link they came from.'}</p> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left text-white/80">
-              <thead><tr className="text-[11px] uppercase tracking-wide text-white/40"><th className="px-2 py-1">When</th><th className="px-2 py-1">Who</th><th className="px-2 py-1">Type</th>{cols.map((c) => <th key={c} className="px-2 py-1 whitespace-nowrap">{c}</th>)}</tr></thead>
+              <thead><tr className="text-[11px] uppercase tracking-wide text-white/40"><th className="px-2 py-1">When</th><th className="px-2 py-1">Who</th><th className="px-2 py-1">Type</th>{rules ? <th className="px-2 py-1">Match score</th> : null}<th className="px-2 py-1">Source</th>{cols.map((c) => <th key={c} className="px-2 py-1 whitespace-nowrap">{c}</th>)}</tr></thead>
               <tbody>{shown.map((r) => (
                 <tr key={r.id} className="border-t border-white/5">
                   <td className="px-2 py-1 whitespace-nowrap text-white/40">{new Date(r.createdAt).toLocaleString()}</td>
                   <td className="px-2 py-1 whitespace-nowrap">{r.who}</td>
                   <td className="px-2 py-1 whitespace-nowrap text-white/50">{KIND_LABEL[r.kind || 'lead-form'] || r.kind}</td>
+                  {rules ? (
+                    <td className="px-2 py-1 whitespace-nowrap">
+                      <span title={r.sc ? `${r.sc.text}. ${SCORE_NOTE}` : ''}>{r.sc ? `${r.sc.score} · ${BAND_LABEL[r.sc.band]}` : '–'}</span>
+                      {r.sc ? <span className="sr-only">{r.sc.text}</span> : null}
+                    </td>
+                  ) : null}
+                  <td className="px-2 py-1 whitespace-nowrap text-white/50">{r.src}</td>
                   {cols.map((c) => <td key={c} className="px-2 py-1">{r.answers[c] ?? ''}</td>)}
                 </tr>
               ))}</tbody>
@@ -70,6 +131,7 @@ export default function LeadsTab({ pageId, published }: { pageId: string; publis
           </div>
         )}
       </section>
+      {config && onConfigChange ? <QualificationPanel form={config.qualification || {}} onChange={(next) => onConfigChange({ ...config, qualification: next })} /> : null}
       <DeliveryCard pageId={pageId} />
     </div>
   )

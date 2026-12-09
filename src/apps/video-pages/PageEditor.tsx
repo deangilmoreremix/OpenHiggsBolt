@@ -38,6 +38,8 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   const { user } = useUser()
   const userId = user?.id || ''
   const [publish, setPublish] = useState<any>(page.config?.publish || {})
+  // Qualification rules, form steps and experiments edited in the Leads and Analytics tabs; saved with the page.
+  const [extras, setExtras] = useState<any>({ qualification: page.config?.qualification, experiments: page.config?.experiments })
   const [profile, setProfile] = useState<any>(page.config?.imports?.profile || null)
   const data = useRef<any>(page.config?.puck)
   const autosave = useAutosave({
@@ -76,7 +78,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
     setBusy(true); setNote(null)
     try {
       const puck = sanitizePuck(data.current)
-      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(profile ? { imports: { ...(page.config?.imports || {}), profile } } : {}) }, ...patch })
+      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { imports: { ...(page.config?.imports || {}), profile } } : {}) }, ...patch })
       setPublished(saved.published); setDirty(false)
       autosave.markSaved()
       if (userId) { const next = addVersion(versionStore.load(), { puck, title, label: patch.published !== undefined ? (patch.published ? 'published' : 'unpublished') : 'saved' }); versionStore.save(next); setVersions(next) }
@@ -180,11 +182,11 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             <button type="button" className={`${ui.danger} self-start mt-4`} onClick={() => void remove()}>Delete this page</button>
           </div>
         ) : tab === 'contacts' ? (
-          <ContactsTab pageId={page.id} published={published} />
+          <ContactsTab pageId={page.id} published={published} ownerId={userId || 'local'} />
         ) : tab === 'leads' ? (
-          <LeadsTab pageId={page.id} published={published} />
+          <LeadsTab pageId={page.id} published={published} config={{ ...page.config, ...extras }} onConfigChange={(next: any) => { setExtras((e: any) => ({ ...e, qualification: next.qualification })); setDirty(true) }} />
         ) : (
-          <AnalyticsTab pageId={page.id} published={published} />
+          <AnalyticsTab pageId={page.id} published={published} config={{ ...page.config, ...extras }} />
         )}
       </div>
     </div>

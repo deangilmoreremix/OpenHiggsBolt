@@ -6,6 +6,7 @@ import { addContacts, fetchContactStats, listContacts, removeContact } from '@/s
 import { buildContacts, CONTACT_FIELDS, contactLabel, exportLinksCsv, guessMapping, MAX_CONTACTS_PER_IMPORT, parseCsv } from '@/src/lib/landingPages/csv.js'
 import { personalUrl } from '@/src/lib/landingPages/ids.js'
 import SyncPanel from './SyncPanel'
+import CampaignPanel from './CampaignPanel'
 import { ui } from './ui'
 
 type Contact = { id: string; fields: Record<string, string>; created_at: string }
@@ -14,7 +15,13 @@ type Activity = { contactId: string; views: number; plays: number; maxProgress: 
 const FIELD_LABELS: Record<string, string> = { firstname: 'First name', lastname: 'Last name', company: 'Company', companylogo: 'Company logo (https)', role: 'Role', city: 'City', custom1: 'Custom 1', custom2: 'Custom 2', custom3: 'Custom 3 (or a personal picture link)', email: 'Email' }
 
 /** Personal links: one link per contact (/p/<id>?c=<contact>), CSV import, export and who watched. */
-export default function ContactsTab({ pageId, published }: { pageId: string; published: boolean }) {
+export default function ContactsTab({ pageId, published, ownerId, videos }: {
+  pageId: string; published: boolean
+  /** Signed-in owner id, used to keep campaign batches private per owner (the parent clears them on sign-out). */
+  ownerId?: string
+  /** Optional approved videos for campaign matching: { id, url (https), businessKey, label }. */
+  videos?: { id: string; url: string; businessKey: string; label?: string }[]
+}) {
   const [contacts, setContacts] = useState<Contact[] | null>(null)
   const [activity, setActivity] = useState<Record<string, Activity>>({})
   const [csv, setCsv] = useState<{ headers: string[]; rows: string[][] } | null>(null)
@@ -131,6 +138,8 @@ export default function ContactsTab({ pageId, published }: { pageId: string; pub
           <button type="button" className={`${ui.ghost} mt-2`} disabled={busy || !(one.firstname || one.company || one.email)} onClick={() => void addOne()}>Add contact</button>
         </div>
       </div>
+
+      <CampaignPanel pageId={pageId} ownerId={ownerId} contacts={contacts || []} origin={origin} videos={videos} onContactsChanged={refresh} />
 
       <SyncPanel pageId={pageId} contactsWithEmail={(contacts || []).filter((c) => c.fields.email).length} />
 
