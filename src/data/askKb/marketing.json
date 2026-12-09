@@ -507,5 +507,48 @@
     "Video Format Presets": "The list of ad styles: UGC, Tutorial, Unboxing, Hyper Motion, Product Review, TV Spot.",
     "Saved": "The button that opens your saved uploads and generations."
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Upload slots",
+      "steps": [
+        "Click the first round button, titled \"Upload Product\", and choose your product image. A product image is required.",
+        "Optional: click the second round button, titled \"Upload Avatar\", to use your own image for the presenter.",
+        "Optional: click the avatar button (it shows \"Select Avatar\" at first) and pick a preset from \"Avatar Presets\".",
+        "Optional: click the third round button, titled \"Upload References\", to add up to six images.",
+        "To remove a reference image, hover over its small round thumbnail and click its x.",
+        "Optional: click \"Saved\" to reuse an image you uploaded or generated before; the first pick fills the product slot."
+      ],
+      "tip": "Your script placeholder says to use @image1 for the product and @image2 for the avatar.",
+      "notConfirmed": [
+        "How @image1 and @image2 are numbered when the avatar slot is empty was not traced in the request code."
+      ]
+    },
+    {
+      "feature": "Format presets",
+      "steps": [
+        "Click the format button; at first it shows \"UGC\".",
+        "In the \"Video Format Presets\" list, click UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot.",
+        "Click \"Launch\" to make the ad in the chosen format."
+      ],
+      "tip": "Each preset in the list has a short sample video of that style.",
+      "notConfirmed": [
+        "I did not check whether the sample videos play on hover or all the time."
+      ]
+    },
+    {
+      "feature": "Gallery",
+      "steps": [
+        "Look at the gallery above the prompt box; the newest ad is at the top.",
+        "Click an ad to open it full screen, then click outside it or the close button to return.",
+        "Hover over an ad card to show its buttons in the top-right corner.",
+        "Click the button titled \"Download\" to save the ad as marketing-ad followed by its id, with an .mp4 extension.",
+        "To remove an ad, click the trash button titled \"Delete\" and confirm \"Are you sure you want to delete this generated item?\"."
+      ],
+      "tip": "Download the ads you want to keep, because the gallery is stored in this browser.",
+      "notConfirmed": [
+        "The copy-prompt, \"Post to social\" and AI assist buttons use shared components; I did not check their exact tooltips."
+      ]
+    }
+  ]
 }

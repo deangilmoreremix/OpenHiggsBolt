@@ -193,5 +193,23 @@
   "glossary": {
     "MuAPI key": "Your personal key for muapi.ai, used to run generations."
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Cost estimate",
+      "steps": [
+        "Open the \"Muapi Studio\" tab.",
+        "Choose a model and fill in its inputs, such as the prompt.",
+        "Look at the \"Generate\" button. It shows the estimated price in brackets, for example \"Generate (...)\".",
+        "If you run more than one at a time, the button shows \"×\" with the count and the total for all of them.",
+        "If the price shows a struck-through amount, that is the original price, and the lower figure is the current price.",
+        "Click \"Generate\" when you are happy with the estimate."
+      ],
+      "tip": "The estimate is fetched again when you change the model or its inputs, so check the button after each change.",
+      "notConfirmed": [
+        "Where a batch count control is, and the exact wording before a model is chosen, were not confirmed in the code.",
+        "The studio shows \"Connect your MuAPI key\" when no key is saved, according to a code comment. The message text was not confirmed in the bundle."
+      ]
+    }
+  ]
 }

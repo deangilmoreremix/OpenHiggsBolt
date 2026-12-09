@@ -418,5 +418,60 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Builder tabs Face / Body / Style",
+      "steps": [
+        "Click the \"Face\", \"Body\" or \"Style\" tab at the top of the Builder panel.",
+        "In each group, click one picture tile to choose it. The chosen tile shows a check badge.",
+        "Go through every group on all three tabs, because one tile is always selected in each group.",
+        "Click \"Generate Character\" when your choices are set."
+      ],
+      "tip": "Review every group on all three tabs, because the default option in a group is included even if you did not click it.",
+      "notConfirmed": [
+        "The check badge and the group names (for example Horns, Eye Features, Skin Conditions) come from the knowledge file and were not confirmed in code."
+      ]
+    },
+    {
+      "feature": "Shuffle",
+      "steps": [
+        "Click \"Shuffle\" in the toolbar above the preview.",
+        "Look at the new character in the preview.",
+        "Click \"Shuffle\" again to try another random combination, or change single groups by hand.",
+        "Click \"Generate Character\" to make an image of the look you want."
+      ],
+      "tip": "Shuffle replaces all of your choices, so use \"Reset\" first if you want the default options back.",
+      "notConfirmed": [
+        "The position of \"Shuffle\" (the toolbar above the preview) comes from the knowledge file and was not confirmed in code."
+      ]
+    },
+    {
+      "feature": "Reset",
+      "steps": [
+        "Click \"Reset\" at the top of the Builder panel.",
+        "Check the Face, Body and Style tabs; every group is back on its first option.",
+        "Keep or change your extra details text, which Reset does not clear.",
+        "Click \"Generate Character\" to start again from the defaults."
+      ],
+      "tip": "Use \"Reset\" before starting a new design so every group starts from a known option.",
+      "notConfirmed": [
+        "That Reset keeps the extra details text and the generated history was not confirmed in code."
+      ]
+    },
+    {
+      "feature": "Generated column",
+      "steps": [
+        "Look at the \"Generated\" column on the right; each result is listed with a count such as \"1 characters\".",
+        "Click a thumbnail to show that image again in the preview.",
+        "Hover over a thumbnail to reveal its buttons, such as \"Copy prompt\", \"Copy image\" and a download button.",
+        "Click \"Save\" under the preview to download the image you want to keep (a .webp file)."
+      ],
+      "tip": "Click \"Save\" on any result you want to keep.",
+      "notConfirmed": [
+        "The hover buttons were taken from the shared generation actions component; the desktop hover behaviour was not confirmed.",
+        "That the column is cleared when the page reloads was not confirmed in code."
+      ]
+    }
+  ]
 }

@@ -522,5 +522,46 @@
     "Focal length": "The lens length in millimetres; smaller is wider.",
     "Reference image": "An optional picture the shot builds on."
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Camera settings",
+      "steps": [
+        "In the prompt bar, click the summary button that shows the current camera and settings.",
+        "In the \"Camera settings\" panel, choose a camera, lens, focal length and aperture from the four columns: \"Camera\", \"Lens\", \"Focal length\" and \"Aperture\".",
+        "Click \"Close\" to return to the prompt bar.",
+        "Type your scene in \"Describe your cinema scene...\", then click \"Shoot\"."
+      ],
+      "tip": "The settings apply to the next shot you make with \"Shoot\", so change them before you click it.",
+      "notConfirmed": [
+        "The \"Close\" control's title is \"Close\" in the code; whether it shows as an icon or text was not confirmed."
+      ]
+    },
+    {
+      "feature": "Reference image",
+      "steps": [
+        "In the prompt bar, click the image button at the start of the bar and choose a picture, or drag a picture onto it.",
+        "To use a saved picture instead, click \"Library\" and pick it.",
+        "To remove the picture, click the image button again.",
+        "Type your scene, then click \"Shoot\"."
+      ],
+      "tip": "If an upload fails, nothing is shown, so check that the picture appears before you click \"Shoot\".",
+      "notConfirmed": [
+        "The image button has no visible text label in the code, so it is described by its position in the prompt bar. The \"Library\" label is the default for the shared asset button."
+      ]
+    },
+    {
+      "feature": "Gallery",
+      "steps": [
+        "Find your recent shots shown as cards.",
+        "Click a card to view it full screen.",
+        "Use the card's buttons titled \"Copy prompt\", \"Copy image\", \"Download\" or \"Delete\".",
+        "If you chose \"Delete\", confirm the prompt."
+      ],
+      "tip": "Only the 50 most recent shots are kept, in this browser.",
+      "notConfirmed": [
+        "Whether the card buttons show icons or text was not confirmed; their titles are in the code."
+      ]
+    }
+  ]
 }

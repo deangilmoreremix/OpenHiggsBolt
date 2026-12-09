@@ -502,5 +502,62 @@
     "Seed": "A number that fixes randomness; -1 means random.",
     "High Bitrate": "Option on the 2.5 models for higher encoding fidelity."
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Motion Transfer",
+      "steps": [
+        "Click \"Motion Control\" in the top tab bar.",
+        "At the bottom, click \"Motion Transfer\" in the mode switch. It is selected by default.",
+        "Click the round reference video button and choose your reference video (MP4, WebM or MOV), or drop it on the page.",
+        "Click the round character button and choose one or more character images (PNG, JPEG or WebP). Click the \"+\" button to add more.",
+        "Optional: type extra scene details in the prompt box.",
+        "Click \"Generate Motion\" and wait for the result to appear."
+      ],
+      "tip": "Clicking the round character button again opens the list, where you can remove images.",
+      "notConfirmed": [
+        "The number of character images allowed depends on the model."
+      ]
+    },
+    {
+      "feature": "Objects Swap",
+      "steps": [
+        "Click \"Motion Control\" in the top tab bar.",
+        "At the bottom, click \"Objects Swap\" in the mode switch.",
+        "Click the round reference video button and choose the video. Its scene stays as filmed.",
+        "Click the round character button and add the images of the outfit, character or product you want to swap in.",
+        "Click \"Generate Motion\" and wait for the result to appear."
+      ],
+      "tip": "Use Objects Swap when the scene should stay the same and only the outfit or product should change.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Library",
+      "steps": [
+        "Click \"Motion Control\" in the top tab bar.",
+        "In the bottom bar, click \"Library\".",
+        "Pick a tab: \"Videos\", \"Images\" or \"Results\".",
+        "Click \"Use as Video\" on a video or result, or \"Add as Image\" on an image, to use it in this studio.",
+        "To preview an item, use its \"Enlarge preview\" button. To remove it, use its \"Delete from Library\" button."
+      ],
+      "tip": "For uploads and results from other studios, use the \"Saved\" button next to \"Library\".",
+      "notConfirmed": [
+        "If a tab has no items, the popover shows \"No assets found\"."
+      ]
+    },
+    {
+      "feature": "Use a result as the next reference",
+      "steps": [
+        "Generate a motion video and wait for its card to appear in the results.",
+        "On a computer, hover over the finished card to show its buttons.",
+        "Click the round \"Use as Video\" button (the one with two arrows).",
+        "Check that the reference video circle now shows your result. A toast reads \"Loaded video as reference motion!\".",
+        "Add character images if you need them, then click \"Generate Motion\"."
+      ],
+      "tip": "On a phone the result card only shows \"Download\" and \"Delete\", so open \"Library\" and use the \"Results\" tab instead.",
+      "notConfirmed": [
+        "I did not confirm the phone layout of the result card beyond the Download and Delete actions in the code."
+      ]
+    }
+  ]
 }

@@ -394,5 +394,35 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Agent gallery",
+      "steps": [
+        "Open the Agents tab (/studio/agents); the header reads \"Agents\".",
+        "Click \"Templates\" for ready-made agents, or \"My Agents\" for the ones you created.",
+        "Click an agent card to open its chat page.",
+        "Type in the box that reads \"Message this agent...\", then press Enter or click \"Send\". Press Shift+Enter for a new line.",
+        "To go back, click \"Back to Studio\" at the top left of the full-screen chat page."
+      ],
+      "tip": "If a list fails to load, click \"Retry\".",
+      "notConfirmed": [
+        "The knowledge file says a reply is given up after about 5 minutes; the \"Agent response timed out.\" message is in muapi.js, but I did not confirm the wait length."
+      ]
+    },
+    {
+      "feature": "Conversations",
+      "steps": [
+        "Click the \"My Chats\" tab.",
+        "Read each card: it shows the agent name, the chat title, how long ago it was updated (for example \"5m ago\") and the message count (for example \"4 msgs\").",
+        "Click a conversation card to reopen that chat with its earlier messages.",
+        "If the tab is empty, you see \"No chats yet\"; click \"Browse Templates\" to find an agent.",
+        "Type in the \"Message this agent...\" box to carry on the conversation."
+      ],
+      "tip": "Each card shows how long ago the chat was updated, such as \"5m ago\" or \"2d ago\".",
+      "notConfirmed": [
+        "A conversation card opens the agent's chat page for that conversation; I did not open that page to confirm the earlier messages load."
+      ]
+    }
+  ]
 }

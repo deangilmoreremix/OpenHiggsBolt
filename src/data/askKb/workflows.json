@@ -426,5 +426,51 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Workflow list",
+      "steps": [
+        "Open the Workflows tab (/studio/workflows); the page title reads \"Workflows\".",
+        "Click \"Templates\", \"My Workflows\" or \"Community\" to choose which cards are shown.",
+        "Click a card to open that workflow, or click \"Create Workflow\" to start a new \"Untitled Workflow\".",
+        "On a card under \"My Workflows\", click its three-dot button and choose \"Rename\" (then \"Save Name\") or \"Delete\" (then confirm)."
+      ],
+      "tip": "Only cards under \"My Workflows\" have the three-dot menu with Rename and Delete.",
+      "notConfirmed": [
+        "The knowledge file says a deleted workflow cannot be recovered; the code shows only the confirmation \"Are you sure you want to delete this workflow?\", so I did not confirm this."
+      ]
+    },
+    {
+      "feature": "Playground",
+      "steps": [
+        "Open a workflow card and click the \"Playground\" tab at the top if it is not already open.",
+        "Under \"Configuration\", fill in each box or dropdown; each one is named after the workflow's input.",
+        "For an image or video input, paste a link to the file into the box.",
+        "Click \"Run Workflow\" and wait for \"Running Pipeline\" to finish.",
+        "Read \"Workflow Results\"; a \"COMPLETED\" badge shows when the run is done.",
+        "Hover over a result and click its link button to open the file in a new tab."
+      ],
+      "tip": "If \"Run Workflow\" is disabled, save the workflow first; an unsaved workflow shows \"Save your workflow first to enable execution.\"",
+      "notConfirmed": [
+        "I did not check whether the Playground tab is the one that opens first by default."
+      ]
+    },
+    {
+      "feature": "Full Workflow canvas",
+      "steps": [
+        "Open a workflow you own and click the \"Full Workflow\" tab.",
+        "Click the \"+\" button on the left, or right-click an empty part of the canvas, to open the node menu.",
+        "Type in the \"Search nodes or models\" box, or open a group such as \"Input Models\", \"Text (LLMs)\", \"Generate Image\", \"Generate Video\" or \"Api Node\".",
+        "Drag from a node's handle to connect it to another node, then set that node's fields.",
+        "Click \"Run All\" to save and run the whole workflow.",
+        "Click the workflow name at the top, type a name in \"Enter Workflow Name\" in the \"Save Workflow\" box, and click \"Save\".",
+        "Click \"Publish\" to share the workflow, or \"Unpublish\" to withdraw it."
+      ],
+      "tip": "\"Run All\" saves the workflow before it runs, so you do not need to save first.",
+      "notConfirmed": [
+        "Connecting nodes by dragging from a handle was not traced in the code; the step follows the canvas labels only."
+      ]
+    }
+  ]
 }

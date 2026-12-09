@@ -268,5 +268,63 @@
     "Published": "A page anyone with the link can open.",
     "Embed code": "A snippet that shows the page inside another website."
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "34 landing page designs",
+      "steps": [
+        "Click \"New page\" on the Video Pages screen.",
+        "In the \"Choose a landing page\" dialog, choose a video first: pick \"Choose a video or picture from your library\", or \"Choose a video or picture file\", or paste a link under \"Paste a video or picture link\" and click \"Use link\".",
+        "Type in \"Search designs\" or use the chip filters to find a design.",
+        "Click a design card to open it in the editor.",
+        "Click \"Save as my page\" to keep the page."
+      ],
+      "tip": "Pick a design close to your offer, then replace its sample names, quotes and numbers.",
+      "notConfirmed": [
+        "The knowledge file says 34 designs, but designs.js lists 77, so no number is stated here.",
+        "The knowledge file's \"Create page\" button does not exist in the code; the picker has no Create button.",
+        "When \"Save as my page\", \"Publish and copy link\" and \"Open in Video Pages\" appear in the picker was not confirmed."
+      ]
+    },
+    {
+      "feature": "Visual page editor",
+      "steps": [
+        "Click any text on the page to edit it.",
+        "Use the left panel to add, remove or reorder sections.",
+        "Change images and links in the editor's side panel.",
+        "Click \"Save\" to keep your changes."
+      ],
+      "tip": "Replace the sample names, quotes and numbers before you publish, so the \"Publish anyway?\" prompt does not appear.",
+      "notConfirmed": [
+        "The name of the panel that holds image and link fields was not confirmed in code; the editor hint mentions only the left panel and Save."
+      ]
+    },
+    {
+      "feature": "Image library picker",
+      "steps": [
+        "Click the field for an image on the page, for example a picture field.",
+        "Click \"Choose from my library\" (in a video field, \"Choose a video I made\").",
+        "Pick an image from the list.",
+        "To close the library, click \"Hide library\"."
+      ],
+      "tip": "Only https images appear in the library, so use images you already made in a studio.",
+      "notConfirmed": [
+        "That the library lists images made in any studio, as the knowledge file says, was not confirmed."
+      ]
+    },
+    {
+      "feature": "Publish and share",
+      "steps": [
+        "Click \"Save\" so your latest changes are kept.",
+        "Click \"Publish\". If the page still has sample content, confirm \"Publish anyway?\" or cancel and edit it first.",
+        "Click \"Copy link\" to copy the page address, or \"Embed\" to copy the embed code.",
+        "Click \"Open\" to view the public page.",
+        "Click \"Unpublish\" to take the page offline."
+      ],
+      "tip": "Replace the sample content first, so the publish step does not warn you.",
+      "notConfirmed": [
+        "The exact text copied by \"Copy link\" and \"Embed\" was not run; the address format /p/<page id> was read from ids.js."
+      ]
+    }
+  ]
 }

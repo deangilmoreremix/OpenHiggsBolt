@@ -452,5 +452,61 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Analyze",
+      "steps": [
+        "Open Brand Studio's \"New Brand\" page.",
+        "Type the brand's website address in the box (it shows \"https://your-brand.com\").",
+        "Click \"Analyze\".",
+        "Wait while the progress steps run, such as \"Analyzing brand identity...\".",
+        "When it finishes, you are taken to the brand's page."
+      ],
+      "tip": "If you see \"Payment required to analyze brands\", your account does not have the access needed to analyze brands.",
+      "notConfirmed": [
+        "The upgrade window that opens with that message was not read in the code, so its wording is not confirmed."
+      ]
+    },
+    {
+      "feature": "Brand DNA page",
+      "steps": [
+        "Open a brand from your list to see its brand page.",
+        "Edit the fields, such as \"Value Proposition\", \"Target Audience\", \"Imagery Style\", \"Layout Style\" or \"Logo URL\".",
+        "Under \"Colors\", find \"Primary\" or \"Secondary\", type a six-digit color such as #1a2b3c in the \"Add...\" box, then press Enter or click the plus button.",
+        "To remove a color, click the x next to it.",
+        "Click \"Save\"."
+      ],
+      "tip": "Logos should be PNG, JPG or WebP. SVG logos are shown but skipped when creatives are generated.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Concepts",
+      "steps": [
+        "On the brand page, click \"New Campaign\".",
+        "Click a goal card, such as \"Product launch\", \"Lead generation\" or \"Brand awareness\".",
+        "Optionally type a creative direction in the \"Optional creative direction...\" box.",
+        "Click \"Generate 4 Concepts\".",
+        "On the campaign page, click a card under \"Concepts\" to select it. The selected card shows a check mark."
+      ],
+      "tip": "The concept you select decides which platforms are pre-ticked for asset generation.",
+      "notConfirmed": [
+        "The full goal list was only partly read in the code, so the goal names above are examples."
+      ]
+    },
+    {
+      "feature": "Generated Assets",
+      "steps": [
+        "On the campaign page, under \"Platforms\", click each platform you want.",
+        "Click \"Generate N assets\" (N is the number you selected).",
+        "Wait for each platform to show \"Done\" (or \"Generating...\" while it works).",
+        "Find the results under \"Generated Assets\" and click \"Edit\" on one to change it.",
+        "On the edit page, click \"Save\"."
+      ],
+      "tip": "On the edit page, \"Open\" opens the image in a new tab, and \"Animate\" opens it on the Animate page.",
+      "notConfirmed": [
+        "The knowledge file says asset cards have no download button. The code shows only \"Edit\" on the campaign page; the \"Open\" button is on the edit page."
+      ]
+    }
+  ]
 }

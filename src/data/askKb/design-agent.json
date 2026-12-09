@@ -469,5 +469,51 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Templates picker",
+      "steps": [
+        "Click \"Templates\" above the prompt box to open the Templates picker.",
+        "Type in the search box to narrow the list, or scroll through the cards.",
+        "Click a template card. A chip with the template name appears next to the Templates button.",
+        "Type your request in the prompt box and click Send.",
+        "To remove the template, click the x on its chip."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The search box text and the chip's remove label come from the knowledge file and were not confirmed in code.",
+        "The number of templates (30 in the knowledge file) was not re-counted."
+      ]
+    },
+    {
+      "feature": "Recent Projects",
+      "steps": [
+        "Look under \"Recent Projects\" on the home screen.",
+        "Click \"New Project\" to start a new project.",
+        "Click a project card to open that project again.",
+        "To delete a project, hover over its card and click its delete button.",
+        "Click \"← Back\" at the top-left of the chat to return to the home screen."
+      ],
+      "tip": "Only the 8 most recent projects are listed on the home screen.",
+      "notConfirmed": [
+        "That reopening a project starts with an empty chat, and that the delete button appears only on hover, come from the knowledge file and were not confirmed in code."
+      ]
+    },
+    {
+      "feature": "References counter",
+      "steps": [
+        "Look at the counter beside the prompt box to see how many references you have.",
+        "Click the \"+\" button (Upload reference media) and choose image, video or audio files.",
+        "Wait while the files upload, then check the counter again.",
+        "To remove a reference, click the x on its chip.",
+        "When the counter reaches 14, the \"+\" button is disabled, so remove a reference before you add more."
+      ],
+      "tip": "Remove a reference with its x chip if you added the wrong file.",
+      "notConfirmed": [
+        "The counter wording ('0/14 references') comes from the knowledge file and was not confirmed in code.",
+        "The file size limits (10 MB for images and audio, 50 MB for video in the knowledge file) were not confirmed for this step."
+      ]
+    }
+  ]
 }

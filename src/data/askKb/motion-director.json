@@ -601,5 +601,60 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Storyboard approval",
+      "steps": [
+        "Describe your motion video in the box (it says \"Describe your motion video\") and click \"Generate\".",
+        "Answer the Motion Director's questions in the chat, or say \"looks right\" or \"you decide\".",
+        "When the storyboard card appears, read each scene and its length.",
+        "To change the storyboard, click \"Revise\" and describe the change.",
+        "When you are happy with it, click \"Approve & build film\"."
+      ],
+      "tip": "Nothing is built until you approve the storyboard, so check scenes and lengths first.",
+      "notConfirmed": [
+        "The button reads \"Building…\" while the film is built, as the knowledge file says. The code confirms the label."
+      ]
+    },
+    {
+      "feature": "Site capture",
+      "steps": [
+        "Put your website address in your message, for example in the description box.",
+        "Optionally attach screenshots with the \"Attach media files\" button.",
+        "Send your message. The progress strip shows \"Capturing\" with your address while the site is captured.",
+        "If capture fails, the chat says the film will use sample pages. Send the address again, or attach screenshots, to capture again."
+      ],
+      "tip": "Only public sites can be captured. Pages the storyboard needs are captured again when the film is built.",
+      "notConfirmed": [
+        "The knowledge file says a quick capture takes about 2 to 4 minutes. The code does not show a time, so it is not stated here."
+      ]
+    },
+    {
+      "feature": "Progress strip",
+      "steps": [
+        "After a film starts, look at the strip of seven boxes: Product, Capture, Storyboard, Animate, Beat sync, Frame QA and Deliver.",
+        "Read each box's status: \"Waiting\", \"Working…\", \"Done\", \"Partly done\", \"Skipped\" or \"Problem\".",
+        "If a box shows \"Problem\", read the message in the chat."
+      ],
+      "tip": "\"Partly done\" means that step finished with warnings.",
+      "notConfirmed": [
+        "The knowledge file lists the statuses as Waiting, Working…, Done, Skipped or Problem. The code also has \"Partly done\", which is included here.",
+        "Where the strip sits on the screen was not confirmed."
+      ]
+    },
+    {
+      "feature": "Recent Projects",
+      "steps": [
+        "On the Motion Director start page, find the \"Recent Projects\" section.",
+        "Click \"New Project\" to start a new film. This focuses the description box.",
+        "Click \"Continue editing\" to reopen your current project.",
+        "Click a recent film tile to reopen it. Each tile shows its message count and date."
+      ],
+      "tip": "These tiles are stored in this browser, so they will not show on another computer.",
+      "notConfirmed": [
+        "How to delete a recent project tile was not confirmed on screen."
+      ]
+    }
+  ]
 }

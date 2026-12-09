@@ -458,5 +458,47 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Batch size",
+      "steps": [
+        "In the prompt bar, find the stepper that shows a number with \"/4\" next to it.",
+        "Click \"+\" to raise the count or \"-\" to lower it. The count can be 1 to 4.",
+        "Type your prompt in the box.",
+        "Click \"Generate\" to run the request the chosen number of times."
+      ],
+      "tip": "Use a count of 2 to 4 when you want to compare variations side by side.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Reference images",
+      "steps": [
+        "In the prompt bar, click the upload button labeled \"Reference image\" (or \"Add up to N images\" on models that accept several).",
+        "Click \"Upload new\" (one-image models) or \"Upload files\" (several-image models), then choose a picture. Each file must be 10MB or less.",
+        "Click \"Use Selected\" to attach the chosen picture or pictures.",
+        "Type a prompt describing the result, then click \"Generate\"."
+      ],
+      "tip": "On a model that accepts only one reference image, a newly chosen picture replaces the current one.",
+      "notConfirmed": [
+        "The reference image limit depends on the model; the panel shows it as \"Select up to N images\".",
+        "Whether \"Done\" or \"Use Selected\" appears depends on the panel state, so the exact order was not traced."
+      ]
+    },
+    {
+      "feature": "Gallery actions",
+      "steps": [
+        "Find the result you want in the gallery.",
+        "Hover over the tile to show its action buttons.",
+        "Click the button titled \"Download\" to save the image.",
+        "Click the button titled \"Delete\" to remove it, then confirm the browser prompt.",
+        "Click the tile itself to open the image full screen."
+      ],
+      "tip": "Delete asks you to confirm before it removes the image.",
+      "notConfirmed": [
+        "The copy, publish and other icon buttons have no visible text in the code, so only their function is described.",
+        "On phones the actions appear in a separate menu, which was traced in code but not seen on screen."
+      ]
+    }
+  ]
 }

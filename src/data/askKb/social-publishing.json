@@ -495,5 +495,67 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Write step",
+      "steps": [
+        "After you click \"Post to social\", the \"Publish to social\" window opens on the Write step.",
+        "Type what the post is about in the \"Post topic\" box (\"What is this post about?\"), then click \"Write Post\".",
+        "Type a \"Title\" in the Title field. YouTube needs one, and the counter shows x/100.",
+        "Edit the \"Master\" tab, or a platform tab (YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads or X), to tailor the text.",
+        "Use \"Improve\", \"Tone\", \"Length\" or \"Platform Optimize\" to refine the text. \"Platform Optimize\" works on the tab that is open.",
+        "Click \"Continue\" to go to the next step."
+      ],
+      "tip": "Without an OpenAI key the AI buttons show \"Add your OpenAI key to use AI writing\", and you can always type the text by hand.",
+      "notConfirmed": [
+        "\"Improve\" has Professional, Conversational and Persuasive options that all run the same Improve action, and Length \"Medium\" leaves the text unchanged, so these choices may not change the text as their labels suggest.",
+        "The title length limits (YouTube 100, TikTok 150) come from the knowledge file and were not confirmed in WriteStep.tsx."
+      ]
+    },
+    {
+      "feature": "Thumbnail step",
+      "steps": [
+        "Click \"Continue\" on the Write step to reach the Thumbnail step, or click \"Continue\" again to skip it.",
+        "Choose the \"Recommended\" or \"Explore Ideas\" tab.",
+        "Click \"Auto-fill from Write step\", or type in the prompt box \"Describe the thumbnail you want to create…\".",
+        "Choose an aspect ratio, a model from the model menu, and 1 to 4 variations.",
+        "Click \"Generate\" and wait for the results, then pick the thumbnail you want."
+      ],
+      "tip": "Skip the Thumbnail step with \"Continue\" if you do not need a cover image.",
+      "notConfirmed": [
+        "The model menu lists five options in the code, but the knowledge file names four (GPT Image 2, GPT Image 1, DALL·E 3, DALL·E 2); the full list was not confirmed here.",
+        "\"Build from this video or image\" with its \"Use\" checkbox, \"Generate concepts\", \"Advanced options\" and \"Edit a region\" were not included in the steps, and their placement was not confirmed."
+      ]
+    },
+    {
+      "feature": "Destinations step",
+      "steps": [
+        "Click a platform tile, for example YouTube.",
+        "Click \"Connect YouTube account\" (the label names the platform you chose), finish the sign-in in the new tab, then click \"Refresh\".",
+        "Tick the account to choose it as a destination.",
+        "Optional: click the arrow on the account card to open its settings.",
+        "Click \"Publish Now (N)\" to send the post to the selected accounts."
+      ],
+      "tip": "If an account is connected elsewhere, paste its ID under \"Add account manually (account ID)\" and click \"Add\".",
+      "notConfirmed": [
+        "The per-platform settings (Privacy, Category, Placement, Board ID and similar) come from the knowledge file and were not all confirmed in code.",
+        "The knowledge file places the publish button on the Review step, but \"Publish Now (N)\" is on this step; both were read from code and the exact flow between them was not confirmed."
+      ]
+    },
+    {
+      "feature": "Review & Publish step",
+      "steps": [
+        "Click \"Continue\" to move to \"Review & Publish\".",
+        "Check the cards for media, thumbnail, copy and destinations, and the estimate \"≈ $X.XX MuAPI cost\".",
+        "If a \"Fix this before publishing:\" list appears, click \"Back\" and fix each item.",
+        "Click \"Publish (N)\" (or \"Publish remaining (N)\" after a partial run) and read \"Publish results\". If a destination failed, click \"Retry\" on it.",
+        "When \"Published successfully\" appears, click \"View\" to open the post, or \"Close\"."
+      ],
+      "tip": "Look at the Preview on the right to be sure the right media is selected before you publish.",
+      "notConfirmed": [
+        "The footer \"Publish\" button on the last step is said to run the same action as the step's own buttons; this was not confirmed in a browser."
+      ]
+    }
+  ]
 }

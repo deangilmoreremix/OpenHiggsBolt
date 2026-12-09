@@ -510,5 +510,77 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Layer Decomposition",
+      "steps": [
+        "Open Layers Studio. A sample image is already on the canvas; to use your own, click the thumbnail button on the left (tooltip \"Upload or Change Image\") or the \"+\" button in the prompt bar (tooltip \"Add Image\").",
+        "In the Tools panel on the right, make sure \"Layer Decomposition\" is open; if not, click the back arrow (tooltip \"Back to Tools\") and choose it.",
+        "Under \"Settings\", choose a \"Resolution\" (1K, 1.5K or 2K) and drag the \"Layers\" slider (2 to 16).",
+        "Optional: type in the prompt bar, \"Describe how to edit image or split layers...\".",
+        "Click the button at the bottom of the panel that reads \"Separate layers\" followed by a number.",
+        "Wait for \"Decomposing (x%)...\" to finish, then review the layers in the \"Layer Carousel\".",
+        "Click \"Download All\" to save every layer, or \"Save\" under one layer."
+      ],
+      "tip": "Click the sample card at the top of Layer Decomposition (tooltip \"Click to load this layer decomposition example\") to load a ready-made five-layer example.",
+      "notConfirmed": [
+        "The number after \"Separate layers\" is a fixed display value (8 or 12) that the code derives from the Layers slider; I did not confirm which layer count is sent to the service."
+      ]
+    },
+    {
+      "feature": "Upscale",
+      "steps": [
+        "Open \"Upscale\" from the Tools list (click the back arrow, tooltip \"Back to Tools\", if the list is not showing).",
+        "Click the \"Model\" box and choose Topaz, SeedVR2 or AI Upscaler.",
+        "For Topaz, click an \"Upscale Factor\" button: x1, x2, x4 or x8. For SeedVR2, choose a resolution: 2k, 4k or 8k. AI Upscaler has no extra options.",
+        "Click the button at the bottom of the panel that starts with \"Upscale\".",
+        "Wait for \"Upscaling (x%)...\"; the upscaled image replaces the image on the canvas."
+      ],
+      "tip": "Each result replaces the image on the canvas, so save the current image first if you need it.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Remove background",
+      "steps": [
+        "Open the Tools list and click \"Remove background\".",
+        "Check that the panel shows \"AI Background Remover\".",
+        "Click \"Remove Background 1.0\" at the bottom of the panel.",
+        "Wait for \"Removing background (x%)...\" to finish.",
+        "Check the cut-out on the canvas; it replaces the previous image."
+      ],
+      "tip": "The canvas image is replaced after each run, so check the result before you run the next tool.",
+      "notConfirmed": [
+        "The knowledge file says the cut-out is also added first in the layer list; I did not confirm this."
+      ]
+    },
+    {
+      "feature": "Expand & Outpaint",
+      "steps": [
+        "Open the Tools list and click \"Expand & Outpaint\".",
+        "Look at the \"Canvas Preview\" card, which shows \"Boundary Outpainting\" and four corner labels that read \"Expand\".",
+        "Click \"Expand Image 0.03\" at the bottom of the panel.",
+        "Wait for \"Expanding borders (x%)...\" to finish.",
+        "Review the wider image on the canvas; it replaces the previous image."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The knowledge file mentions four corner arrows; the code shows four corner labels in the preview card. I did not confirm whether they can be clicked or set a direction."
+      ]
+    },
+    {
+      "feature": "Color Grading",
+      "steps": [
+        "Open \"Color Grading\" from the Tools list.",
+        "Open a section (Color Correct, Soften Details, Bloom, Halation, Lens Instructions, Exposure or Film Grain) and move its sliders.",
+        "To reset one section, click its reset button, for example \"Reset Color Correct\"; to reset everything, click the button titled \"Reset All Color Grading\".",
+        "Click \"Download\" to save the graded image as color_graded_image.png.",
+        "Or click \"Post to social\" to share the graded image."
+      ],
+      "tip": "The \"Post to social\" button sends the image with your color grading applied.",
+      "notConfirmed": [
+        "The knowledge file says the drawing overlay is not included in the graded download; I did not confirm this."
+      ]
+    }
+  ]
 }

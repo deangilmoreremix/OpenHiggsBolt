@@ -584,5 +584,61 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Dynamic settings form",
+      "steps": [
+        "In the sidebar, click the \"Select Model\" button under \"Audio Model\" and choose a model.",
+        "Fill in the fields that appear. They can be text boxes, toggles, sliders, dropdowns or upload boxes, depending on the model.",
+        "Type what you want in the \"Enter what you want generated...\" box, or in the \"Lyrics / Prompt\" field if the model uses it.",
+        "Click \"Generate Track\"."
+      ],
+      "tip": "If a required field is empty, the studio names it in a message, so complete that field and generate again.",
+      "notConfirmed": [
+        "The exact fields and their order depend on the selected model; only the generic control types were confirmed.",
+        "The studio hides fields named \"model\", so the Suno version stays at its default (V5)."
+      ]
+    },
+    {
+      "feature": "Built-in audio player",
+      "steps": [
+        "After generation, find the result under \"Now Playing\".",
+        "Click \"Play\" to listen, and \"Pause\" to stop.",
+        "Click \"Mute/Unmute\" to silence or restore the sound.",
+        "Click \"Save\" to download the track as an .mp3 file."
+      ],
+      "tip": "If the download fails, Save opens the audio in a new tab instead.",
+      "notConfirmed": [
+        "The seek bar and volume slider were described in the knowledge file but their on-screen labels were not found in the code."
+      ]
+    },
+    {
+      "feature": "Generation History",
+      "steps": [
+        "Find the section titled \"Generation History (N)\", where N is the number of saved results.",
+        "Click a card to play that result again.",
+        "Use the list to compare takes or return to an earlier one."
+      ],
+      "tip": "History is stored in this browser only, so it will not show on another device.",
+      "notConfirmed": [
+        "The exact position of the history grid on the page was not traced; only its heading and click behavior were confirmed.",
+        "The studio keeps up to 30 results."
+      ]
+    },
+    {
+      "feature": "Audio uploads",
+      "steps": [
+        "Find the upload box labeled \"Upload audio track\" for the field your model needs.",
+        "Click the box and choose an audio file, or drag a file onto it.",
+        "Wait until the box shows \"Ready to generate\". Click \"Clear\" to remove the file if needed.",
+        "Click \"Generate Track\"."
+      ],
+      "tip": "Keep audio files under 10MB, because the studio enforces a 10MB limit even though the box hint says 20MB.",
+      "notConfirmed": [
+        "The box hint says \"MP3, WAV, M4A up to 20MB\", but the upload contract allows mp3, wav and webm files up to 10MB. The enforced limit was used.",
+        "Dropping an audio file onto the studio fills the first audio field, but where on the page a drop is accepted was not traced."
+      ]
+    }
+  ]
 }

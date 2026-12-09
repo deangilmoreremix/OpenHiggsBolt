@@ -497,5 +497,45 @@
     "Library": "The button that opens your saved uploads and generations.",
     "Resolution": "The output size, shown only for models that offer a choice."
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Portrait Image mode",
+      "steps": [
+        "Click the \"Portrait Image\" mode button.",
+        "Click the \"Image\" upload box (\"Upload Image file\") and choose a face picture of 10MB or less.",
+        "Click the \"Audio\" upload box (\"Upload Audio file\") and choose an audio file of 10MB or less.",
+        "Optionally type a note in \"Describe speech style...\", and choose a model and resolution.",
+        "Click \"Sync Lip\"."
+      ],
+      "tip": "If the model offers a resolution, pick it from the Resolution menu; otherwise the model's default is used.",
+      "notConfirmed": [
+        "Whether the speech style text box is required was not traced in the code."
+      ]
+    },
+    {
+      "feature": "Video mode",
+      "steps": [
+        "Click the \"Video\" mode button.",
+        "Click the \"Video\" upload box (\"Upload Video file\") and choose a video of 50MB or less.",
+        "Click the \"Audio\" upload box (\"Upload Audio file\") and choose the new audio, of 10MB or less.",
+        "Click \"Sync Lip\"."
+      ],
+      "tip": "Click a filled upload box, which shows \"click to clear\", to remove its file and choose another.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Results gallery",
+      "steps": [
+        "Find your recent results shown as cards.",
+        "Hover over a card to preview it.",
+        "Click a card to view it full screen.",
+        "Click the button titled \"Download\" to save a result, or \"Delete\" to remove it, then confirm the prompt."
+      ],
+      "tip": "Only the 30 most recent results are kept, and they are kept in this browser.",
+      "notConfirmed": [
+        "The gallery's position above the bottom bar was not traced in the code; the card, hover, full-screen and button behavior were confirmed."
+      ]
+    }
+  ]
 }

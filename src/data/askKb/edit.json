@@ -532,5 +532,212 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "AI Image Generator",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"AI Image Generator\" card.",
+        "If a \"Model\" dropdown appears, pick the model you want.",
+        "Type what you want to see in the \"Prompt\" box. It is required.",
+        "Click \"Generate\" and wait for the image to appear under \"Result\".",
+        "Click \"Download\" to save it."
+      ],
+      "tip": "If Generate shows \"Add your muapi API key to run this tool.\", add your key in Settings first.",
+      "notConfirmed": [
+        "The wording of the prompt placeholder depends on the chosen model."
+      ]
+    },
+    {
+      "feature": "AI Video Generator",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"AI Video Generator\" card.",
+        "If a \"Model\" dropdown appears, pick the model you want.",
+        "Type a description of the clip in the \"Prompt\" box. It is required.",
+        "Change any options under \"Settings\" if they are shown.",
+        "Click \"Generate\" and wait while the \"Generating…\" timer counts up.",
+        "Click \"Download\" to save the clip."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The options under \"Settings\" depend on the chosen model."
+      ]
+    },
+    {
+      "feature": "Image to Video",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Image to Video\" card.",
+        "Pick a model from the \"Model\" dropdown if you want a different one.",
+        "Click \"Upload image\" and choose a photo, or drag one onto the box.",
+        "Optional: describe the motion in the \"Prompt\" box (\"Describe the motion (optional)\").",
+        "Fill any other boxes the model shows, such as \"Reference video\" or \"Audio\".",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "To swap the photo, click \"Replace image\".",
+      "notConfirmed": [
+        "Some models show \"Start frame\" and \"End frame\" boxes instead of a single image box. The boxes shown depend on the model."
+      ]
+    },
+    {
+      "feature": "Image Upscale",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Image Upscale\" card.",
+        "Click \"Upload image\" and choose the picture, or drag it onto the box.",
+        "Click \"Generate\".",
+        "Click \"Download\" to save the larger image."
+      ],
+      "tip": "You can also paste an image link into the box and click \"Add\".",
+      "notConfirmed": [
+        "Upscale options and their names depend on the model. I did not confirm the exact options."
+      ]
+    },
+    {
+      "feature": "Background Remover",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Background Remover\" card.",
+        "Click \"Upload image\" and choose the picture, or drag it onto the box.",
+        "Click \"Generate\".",
+        "Click \"Download\" to save the result."
+      ],
+      "tip": "You can also paste an image link into the box and click \"Add\".",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Watermark Remover",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Watermark Remover\" card.",
+        "Click \"Upload video\" and choose your video, or drag it onto the box.",
+        "Click \"Generate\" and wait for the result.",
+        "Click \"Download\" to save the cleaned video."
+      ],
+      "tip": "",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Face Swap",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Face Swap\" card.",
+        "Pick a model from the \"Model\" dropdown.",
+        "For a video model, click \"Upload video\" under \"Source video\". Then click \"Upload image\" under \"Face image\" and add the face photo.",
+        "For an image model, click \"Upload image\" in the image box, then add the photo that has the face you want to replace.",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "On image models the box label may read \"Reference image\" rather than \"Face image\". Check the label on screen."
+      ]
+    },
+    {
+      "feature": "Product Shot",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Product Shot\" card.",
+        "Pick a model from the \"Model\" dropdown if you want a different one.",
+        "Click \"Upload image\" under \"Product image\" and add your product photo.",
+        "Describe the scene in the \"Prompt\" box. The placeholder reads \"Describe the product scene\".",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "Whether the prompt box is required depends on the model. I confirmed the label for the first model only."
+      ]
+    },
+    {
+      "feature": "Lip Sync",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Lip Sync\" card.",
+        "Pick a model from the \"Model\" dropdown.",
+        "Add the face: click \"Upload video\" under \"Source video\" or \"Upload image\" under \"Portrait image\", depending on the model.",
+        "Click \"Upload audio\" under \"Audio track\" and add the voice or song.",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "If your file is already online, paste its https link into the box and click \"Add\" instead of uploading it.",
+      "notConfirmed": [
+        "Whether a \"Prompt\" box appears (\"Describe the performance (optional)\") depends on the model."
+      ]
+    },
+    {
+      "feature": "AI Image Editor",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"AI Image Editor\" card.",
+        "Click \"Upload image\" and choose the photo you want to change.",
+        "If a \"Mask image\" box appears, it is required: add the mask there.",
+        "Describe the change in the \"Prompt\" box, for example clothes or lighting.",
+        "Click \"Generate\", then \"Download\" the result or \"Use as input\" to keep editing it."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "Which edit models show a \"Mask image\" box or a required prompt depends on the model."
+      ]
+    },
+    {
+      "feature": "AI Video Editor",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"AI Video Editor\" card.",
+        "Pick a model from the \"Model\" dropdown.",
+        "Click \"Upload video\" under \"Source video\" and choose your clip, or paste a video link and click \"Add\".",
+        "If a \"Reference image\" box appears, add an image there. If a \"Prompt\" box appears, describe the edit.",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "Which edit models show a \"Prompt\" box or a \"Reference image\" box depends on the model."
+      ]
+    },
+    {
+      "feature": "Motion Controls",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Motion Controls\" card.",
+        "Click \"Upload video\" under \"Motion reference video\" and choose the clip whose motion you want.",
+        "Click \"Upload image\" under \"Character / asset images\" and add your character image.",
+        "If the \"Mode\" field is shown under \"Settings\", choose the mode you want.",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The \"Mode\" options are stored as motion_transfer and objects_swap. The labels on screen may differ.",
+        "On the video-to-video motion model the boxes may read \"Source video\" and \"Character image\" instead."
+      ]
+    },
+    {
+      "feature": "AI Audio & Music",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"AI Audio & Music\" card.",
+        "Pick a model from the \"Model\" dropdown.",
+        "If a \"Prompt\" box appears, describe the music, voice or sound effect you want.",
+        "If the model asks for source files, add them to the boxes shown, such as \"Source audio\".",
+        "Click \"Generate\", play the result in the audio player, and click \"Download\" to save it."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "Whether a \"Prompt\" box appears depends on the model."
+      ]
+    },
+    {
+      "feature": "Anime Generator",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Anime Generator\" card.",
+        "Pick the model you want from the \"Model\" dropdown.",
+        "For a text model, type your idea in the \"Prompt\" box. For the photo model, click \"Upload image\" and add the photo.",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "On a result, \"Use as input\" loads it back into the image box for another pass when the chosen model has one.",
+      "notConfirmed": [
+        "The model names in the dropdown were not checked against the screen."
+      ]
+    }
+  ]
 }

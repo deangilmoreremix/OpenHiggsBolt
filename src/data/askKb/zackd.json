@@ -515,5 +515,98 @@
     "Look": "The visual style preset: Plasticine clay, Translucent glass or Bright toy studio.",
     "Burned-in captions": "Captions drawn into the video itself (paid), as opposed to the free .srt file."
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Starter script",
+      "steps": [
+        "Click \"Zack D Studio\" in the top tab bar.",
+        "In the \"Topic\" box at the bottom, type one curiosity question, for example \"What happens when you swallow gum?\". It holds up to 200 characters.",
+        "Click \"Write script\". The script appears as beat cards.",
+        "Edit the narration and scene text on any beat card.",
+        "Click \"Approve script\" when you are happy with it."
+      ],
+      "tip": "The starter script has three beats and five shots, so edit the text before you approve it.",
+      "notConfirmed": [
+        "The \"about N s planned\" length is shown only after the script is approved. Before approval the line shows the beat and shot counts only."
+      ]
+    },
+    {
+      "feature": "Templates",
+      "steps": [
+        "Click \"Templates\" in the bottom bar, or click a template button on the first screen.",
+        "Choose \"Swallow gum: finished demo\", \"Swallow gum: script only\" or \"Mosquito bite: script only\".",
+        "If you already have a script, confirm \"Replace the current project with this template?\".",
+        "Read the script. Your chosen look and voice are kept.",
+        "Click the action button at the bottom to continue with the next step."
+      ],
+      "tip": "On the first screen the demo button reads \"Try the demo project\", and the cards read \"Use as template\" (demo) or \"Use script\".",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Character sheets and keyframes",
+      "steps": [
+        "Approve the script. The action button now reads \"Generate N character sheets\".",
+        "Click it and confirm \"Generate N character sheet image(s)?\". Progress shows at the bottom, such as \"Character sheets: 1/2\".",
+        "When the sheets are done, click the button again. It now reads \"Generate N keyframes\".",
+        "Click it and confirm \"Generate N keyframe image(s)?\".",
+        "To redo one image, click the \"Generate\" or \"Redo\" button on its card, or \"Redo keyframe\" on a shot that already has a clip."
+      ],
+      "tip": "The action button stays disabled until you add your MuAPI key in Settings.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Motion clips",
+      "steps": [
+        "Wait until every shot has a keyframe image. Only then does the action button read \"Animate N clips\".",
+        "Click \"Animate N clips\".",
+        "Confirm \"Generate N video clip(s) with Veo 3.1? This is the most expensive step.\".",
+        "Watch the progress at the bottom, such as \"Clips: 2/5\".",
+        "Hover over a clip to play it. To redo one clip, click its \"Generate\" or \"Redo\" button."
+      ],
+      "tip": "Check every keyframe before you start, because clip generation is the most expensive step.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Voice & music",
+      "steps": [
+        "After all clips are done, find the \"Voice and music\" section below the shots.",
+        "Click \"Generate narration\" and confirm \"Generate narration audio?\". It reads the narration from every beat.",
+        "Optional: click \"Generate music (optional)\" and confirm \"Generate a music track?\".",
+        "To change the voice, click the voice button in the bottom bar and pick one under \"Narration voice\".",
+        "To put the narration and music into the final cut, turn on \"Mix in the narration and music I generated\" under \"Advanced\"."
+      ],
+      "tip": "Without the \"Mix in\" option, the final cut keeps only each clip's own sound.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Final cut",
+      "steps": [
+        "Make sure every shot has a clip. The action button then reads \"Render final cut\".",
+        "Optional: open \"Advanced\" and switch options on or off, such as \"Trim each clip to its planned 2-4 s shot length\".",
+        "Click \"Render final cut\". Progress shows as \"Rendering N%\" while it renders in your browser.",
+        "When the \"Final cut\" section appears, play the video and click \"Download video\".",
+        "Optional: click \"Captions (.srt)\" to download a separate caption file."
+      ],
+      "tip": "The cut renders at 720 by 1280 pixels, the vertical 9:16 format.",
+      "notConfirmed": [
+        "The knowledge file says a Cancel button stops a render. The code shows no Cancel button, so no cancel step is given.",
+        "The knowledge file says a render takes a minute or two. I did not confirm the timing in code."
+      ]
+    },
+    {
+      "feature": "Captions",
+      "steps": [
+        "For a free caption file, click \"Captions (.srt)\" under the final cut.",
+        "For burned-in captions, first turn on \"Mix in the narration and music I generated\" under \"Advanced\", then click \"Render final cut\" again.",
+        "In the \"Burn captions into the video\" box, choose a \"Caption language\" and a caption style.",
+        "Click \"Burn captions\" and confirm the price prompt about $0.20 minimum.",
+        "When it finishes, play the captioned video and click \"Open / download captioned video\"."
+      ],
+      "tip": "\"Burn captions\" stays disabled until narration is generated and included in the cut.",
+      "notConfirmed": [
+        "I did not read the full list of caption languages."
+      ]
+    }
+  ]
 }

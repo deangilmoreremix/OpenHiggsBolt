@@ -521,5 +521,62 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Effect catalogue",
+      "steps": [
+        "Click a category tab: \"AI Effects\", \"Motion Controls\" or \"VFX\". Each tab label shows its count.",
+        "Type a name in \"Search effects...\" to filter the cards on the current tab.",
+        "Click an effect card. The panel then shows \"Effect:\" followed by the card name.",
+        "Click another card to change the effect."
+      ],
+      "tip": "If an effect you want does not show up in the search, switch to another category tab.",
+      "notConfirmed": [
+        "That the search filters only the current tab, as the knowledge file says, was not confirmed in code."
+      ]
+    },
+    {
+      "feature": "Image input",
+      "steps": [
+        "Click \"Add image\" and choose a JPEG, PNG or WebP file, or drag a file onto the square.",
+        "Or paste an https image link into the box \"…or paste an image URL (https://)\" and press Enter.",
+        "Wait until the picture shows in the square.",
+        "To change the picture, click the x on its corner (\"Remove image\") and pick another.",
+        "If Generate shows \"Upload an image or paste an image URL first\", add an image before you generate."
+      ],
+      "tip": "Use a clear picture where the subject is easy to see, because the effect is applied to that picture.",
+      "notConfirmed": [
+        "The size limit is unclear: the knowledge file says 10 MB, but the server check in app/api/vfx/_validation.ts sets 20 MB, and the client-side limit was not confirmed.",
+        "The rule that a pasted link must end in .jpg, .jpeg, .png or .webp was not confirmed in code."
+      ]
+    },
+    {
+      "feature": "Settings row",
+      "steps": [
+        "Choose the shape in the Aspect selector (the default is 16:9 Landscape).",
+        "Choose the length in the Duration selector (the default is 5s).",
+        "Choose the resolution in the Size selector (the default is 480p).",
+        "Choose the Quality selector (the default is Medium).",
+        "Click \"Generate ✨\" when the settings are set."
+      ],
+      "tip": "Test an effect with the default settings first, then raise Size and Quality for the final video.",
+      "notConfirmed": [
+        "The option labels inside each selector (for example \"9:16 Portrait\" or \"720p\") come from the knowledge file and were not confirmed in VfxInputBar.tsx."
+      ]
+    },
+    {
+      "feature": "Cancel",
+      "steps": [
+        "Click \"Generate ✨\" to start a video.",
+        "While the video is queued or processing, click \"Cancel\" in the input panel.",
+        "Check the input panel; the \"Generating…\" label should stop showing.",
+        "Click \"Generate ✨\" again if you still want the video, with the same or changed settings."
+      ],
+      "tip": "Cancel is only available while a video is running.",
+      "notConfirmed": [
+        "That the button label returns to \"Generate ✨\" after a cancel, and what the progress window shows, were not confirmed in code."
+      ]
+    }
+  ]
 }

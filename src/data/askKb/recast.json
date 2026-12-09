@@ -486,5 +486,47 @@
     "Saved": "Your saved uploads and generations from all studios.",
     "Source video": "The clip whose motion is kept."
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Source video and character image",
+      "steps": [
+        "Open the \"Body Swap\" tab in the studio tab bar.",
+        "Click the first round button, titled \"Upload video file, or drag and drop\", and choose your video (MP4, WEBM or MOV, under 50MB).",
+        "Click the second round button, titled \"Upload character image file, or drag and drop\", and choose a JPG, PNG or WEBP image under 10MB.",
+        "To remove an upload, click its round button again.",
+        "Click \"Swap Body\" and wait for the button to show \"Swapping...\".",
+        "Find the new video at the top of the gallery."
+      ],
+      "tip": "Click \"Saved\" to reuse a video or image you already uploaded or generated in another studio.",
+      "notConfirmed": [
+        "The 50MB and 10MB limits come from the shared upload contract; I did not trace whether this studio's upload calls enforce them."
+      ]
+    },
+    {
+      "feature": "Model-specific controls",
+      "steps": [
+        "Click the model button, which shows the current model name, and choose \"Kling 3.0 Pro Motion Control\", \"Runway Act Two\" or \"Wan2.2 Animate\" from the \"Model\" list.",
+        "If you chose \"Runway Act Two\", click the aspect ratio button and pick a value from the \"Aspect Ratio\" list.",
+        "If you chose \"Kling 3.0 Pro Motion Control\", click the \"Orientation:\" button and choose \"Image\" or \"Video\" from the \"Orientation\" list.",
+        "Optional: type in the box with the placeholder \"Optional — describe the motion or scene...\". Runway Act Two does not use this note.",
+        "Click \"Swap Body\"."
+      ],
+      "tip": "With Kling, the \"Video\" orientation is labelled for videos up to 30s, while \"Image\" is labelled for videos up to 10s, so choose \"Video\" for longer clips.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Gallery",
+      "steps": [
+        "Look at the gallery under the controls; the newest result is at the top.",
+        "Hover over a result to show its buttons, or click the result to open it full screen.",
+        "Click the button titled \"Download\" to save the result as bodyswap followed by its id, with an .mp4 extension.",
+        "To remove a result, click the button titled \"Delete\" and confirm \"Are you sure you want to delete this generated item?\"."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The knowledge file says the gallery keeps the 30 most recent results; the code has a 30-item limit on a list, but I did not confirm that it is this gallery."
+      ]
+    }
+  ]
 }

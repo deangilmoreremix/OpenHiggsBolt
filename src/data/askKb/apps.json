@@ -453,5 +453,78 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Try Live Demo",
+      "steps": [
+        "Find the app in \"The Application Collection\". Use the search box (\"Search SmartVideo GO AI Apps...\") if needed.",
+        "On the app card, click \"Try Live Demo\".",
+        "The hosted demo opens in a new tab. Use it to see the app working before you decide."
+      ],
+      "tip": "Not every app has a hosted demo. The \"Try Live Demo\" button only appears on cards that have one.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Deployment Guide",
+      "steps": [
+        "On the app card, click \"Deployment Guide\".",
+        "It opens the Reseller Deployment Center for that app.",
+        "Follow the instructions there to set the app up."
+      ],
+      "tip": "You can also open the Reseller Deployment Center from the top of the page with \"Open the Reseller Deployment Center\".",
+      "notConfirmed": [
+        "Whether the guide opens in the same tab or a new one was not confirmed in the code."
+      ]
+    },
+    {
+      "feature": "Source Code",
+      "steps": [
+        "On the app card, click \"Source Code\".",
+        "If the repository is published, it opens the app's GitHub repository in a new tab.",
+        "Download or copy the files from the repository to customize and deploy the app."
+      ],
+      "tip": "If \"Source Code\" is greyed out, its repository is not yet published. Hover over it to see \"Repository not yet published\".",
+      "notConfirmed": [
+        "How to download or copy files from GitHub was not described in the code, so step 3 is general guidance."
+      ]
+    },
+    {
+      "feature": "Deploy on Vercel",
+      "steps": [
+        "On an app card, look for \"Deploy on Vercel\".",
+        "If the button is active, click it to open Vercel's import page for that app's repository in a new tab.",
+        "Finish the import on the Vercel page, using your own Vercel account."
+      ],
+      "tip": "If the button is greyed out, the app is not a deployable template. Use \"Source Code\" or \"Deployment Guide\" instead.",
+      "notConfirmed": [
+        "The import steps on Vercel's site were not checked, so step 3 is general guidance."
+      ]
+    },
+    {
+      "feature": "Learn How to Launch This App",
+      "steps": [
+        "On the app card, click \"Learn How to Launch This App\".",
+        "It opens the Reseller Academy workshop for that app.",
+        "Sign in if asked. Your access is decided on the Academy page."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "Whether sign-in is requested, and what access applies, was not confirmed in the code. The knowledge file says the Academy page decides it."
+      ]
+    },
+    {
+      "feature": "Package cards",
+      "steps": [
+        "Scroll to \"Choose How You Build\".",
+        "Compare \"DIY App Builder\" ($197, one-time, self-guided) with \"Apps + Training\" ($597, one-time, with instructor-led training).",
+        "Click \"Get All Apps\" for DIY App Builder, or \"Get All Apps + Training\" for Apps + Training.",
+        "Stripe Checkout opens in a new tab. Complete payment there."
+      ],
+      "tip": "If you already own DIY App Builder, click \"Upgrade to Apps + Training for $400\" instead of buying again.",
+      "notConfirmed": [
+        "If checkout is not set up, the page shows \"Checkout is not configured yet\" and purchases stay unavailable."
+      ]
+    }
+  ]
 }

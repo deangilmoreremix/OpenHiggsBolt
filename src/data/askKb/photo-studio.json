@@ -415,5 +415,47 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Category buttons",
+      "steps": [
+        "Open Photo Studio.",
+        "Look at the row of category buttons: General, Beauty, Fashion, Food & Beverage, Home & Living, and Tech & Hardware.",
+        "Click the category that fits your product.",
+        "The style buttons under it change to that category's styles."
+      ],
+      "tip": "Hover over a category button to see a short description of it.",
+      "notConfirmed": [
+        "The knowledge file says E-commerce is preselected, but the code preselects \"General\" (the first category). The steps follow the code."
+      ]
+    },
+    {
+      "feature": "Style buttons",
+      "steps": [
+        "Click a category first.",
+        "Under the category, click one of its five style buttons, such as \"Studio white\".",
+        "Add a product photo: type a \"Product image URL\", click \"Upload\", or pick an image from the brand's site.",
+        "Optionally set \"Aspect\", \"Resolution\" and \"Extra direction (optional)\".",
+        "Click \"Generate photoshoot\"."
+      ],
+      "tip": "Pick a brand in the brand dropdown (or \"No brand\") first, since the brand's palette and logo guide the scene.",
+      "notConfirmed": [
+        "\"Generate photoshoot\" stays greyed out until a style and a product image are chosen. If no MuAPI key is saved, the page asks you to add one in Settings."
+      ]
+    },
+    {
+      "feature": "Result and Download",
+      "steps": [
+        "Wait for the generation to finish. The new photo appears with its style name and category.",
+        "Click \"Open\" (it has a download icon) to open the image in a new tab.",
+        "In the new tab, save the image with your browser's save or download option.",
+        "To reuse an earlier photo, find it under \"Recent photoshoots\"."
+      ],
+      "tip": "Click \"Animate\" under a photo to open it on the Animate page.",
+      "notConfirmed": [
+        "The knowledge file calls this button \"Download\", but the code labels it \"Open\". The steps use \"Open\"."
+      ]
+    }
+  ]
 }

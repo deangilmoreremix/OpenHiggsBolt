@@ -480,5 +480,69 @@
     "Timeline Seek Mode": "The results view used with Coordinates Only.",
     "Max Highlights": "The menu with the slider that sets how many highlights to ask for (1 to 60)."
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Source video upload and library",
+      "steps": [
+        "Click \"Upload source video\" and choose a video, or drag a video onto that button. The limit is 100MB per file.",
+        "To reuse a video, click \"Saved\" and pick the video you want from the \"Your library\" panel.",
+        "Wait for the video to load in the \"Original Video Player\".",
+        "To remove it, click \"Clear video\"."
+      ],
+      "tip": "The \"Saved\" button only appears when no video is loaded, so clear the current video first.",
+      "notConfirmed": [
+        "The \"Saved\" button's position in the prompt bar was not seen on screen; the label and its visibility rule were confirmed in code.",
+        "The \"Your library\" panel's \"Loading\" and empty messages were confirmed in code, not on screen."
+      ]
+    },
+    {
+      "feature": "Aspect ratio",
+      "steps": [
+        "Open the \"Aspect Ratio\" control in the prompt bar.",
+        "Choose one option: \"9:16 (TikTok / Reels / Shorts)\", \"16:9 (YouTube / TV)\", \"1:1 (Instagram Square)\", \"4:5 (Instagram Portrait)\", \"4:3 (Classic Video)\" or \"3:4 (Portrait)\".",
+        "Click \"Generate\". The clip cards are shown in the chosen shape."
+      ],
+      "tip": "Pick 9:16 for TikTok, Reels or Shorts, and 16:9 for YouTube.",
+      "notConfirmed": [
+        "The popover title is \"Aspect Ratio\" in the code; the button's visible text was not traced."
+      ]
+    },
+    {
+      "feature": "Max Highlights slider",
+      "steps": [
+        "Open the \"Max Highlights\" control in the prompt bar.",
+        "Drag the \"Limit:\" slider to a value from 1 to 60. It starts at 3.",
+        "Click \"Generate\"."
+      ],
+      "tip": "The service may return fewer highlights than you ask for, so check the count in the results.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Coordinates Only",
+      "steps": [
+        "Upload or choose a source video.",
+        "Click the \"Coordinates Only\" button so that it is turned on.",
+        "Click \"Generate\".",
+        "Review the timings in the \"Highlights Timeline\" beside the \"Original Video Player\"."
+      ],
+      "tip": "Coordinates Only gives you timings to use in your own editor, and it does not make clip files, so there is nothing to download from the timeline.",
+      "notConfirmed": [
+        "The on-screen labels for each timing (start, end, label, score) were not traced in the code."
+      ]
+    },
+    {
+      "feature": "Clipping History Runs",
+      "steps": [
+        "Find the \"Clipping History Runs\" section, which lists your past runs as cards.",
+        "Click a card to reopen that run.",
+        "To remove a run, hover over its card and click the button titled \"Delete from history\"."
+      ],
+      "tip": "History is stored in this browser only, so it will not show on another device.",
+      "notConfirmed": [
+        "The trash button's exact position on the card was not traced; its title \"Delete from history\" was confirmed.",
+        "The studio keeps up to 30 runs."
+      ]
+    }
+  ]
 }

@@ -468,5 +468,48 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Prompt Details window",
+      "steps": [
+        "On a prompt card, click \"View Prompt\" (or click the card).",
+        "Read the preview, the prompt text, and the author name at the top.",
+        "Check Recommended Model, Media Type, Categories, Language, Engagement and Curation.",
+        "Click \"Copy\" next to the prompt text, or \"Copy Prompt\" at the bottom, to copy the prompt.",
+        "Close the window with the close button, or press Escape."
+      ],
+      "tip": "Click \"View on X\" next to the author to open the original post.",
+      "notConfirmed": [
+        "Clicking the card opens the same window in the code; the steps mention it as an alternative to the \"View Prompt\" button."
+      ]
+    },
+    {
+      "feature": "Search and filters",
+      "steps": [
+        "In the left sidebar, type in the \"Search\" box (it reads \"Search prompts, tags...\").",
+        "Under \"Sort By\", click \"Newest first\" or \"Oldest first\".",
+        "Under the category list, click a category, or \"All categories\" to show everything.",
+        "Under \"Recommended Model\", click a model, or \"All models\" to clear it.",
+        "If no prompts match, click \"Clear all filters\"."
+      ],
+      "tip": "On the \"Video Prompts\" tab, the search box reads \"Search video prompts...\" and searches video prompts only.",
+      "notConfirmed": [
+        "The knowledge file's media-type filter is not in the code; no sidebar control for it was found, so it is not included in the steps."
+      ]
+    },
+    {
+      "feature": "Open in...",
+      "steps": [
+        "On a prompt card, click \"Create This Style\", or open a prompt's details and click \"Open in Studio\".",
+        "In the \"Open in...\" window, click the studio you want to send the prompt to.",
+        "To close without sending, click \"Cancel\"."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The studio list depends on the prompt type. Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio. Video prompts offer Video Studio, Cinema Studio, VFX Studio, Clipping Studio, Lip Sync and Recast.",
+        "The knowledge file says the picker needs \"A record\". The code opens it from a prompt card or the details window, so the steps follow the code."
+      ]
+    }
+  ]
 }

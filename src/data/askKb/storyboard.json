@@ -645,5 +645,73 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Brief → scenes",
+      "steps": [
+        "On the Storyboard page, type your story in the box with the placeholder \"Describe the story beat by beat — one line per scene works best.\" under \"CREATIVE BRIEF\".",
+        "Optional: pick the \"CLIP LENGTH\" (5s or 10s) first, because the scenes share that length.",
+        "Click \"Brief → scenes\".",
+        "Check the list under \"2. Scenes\"; each scene shows its length on the right."
+      ],
+      "tip": "Click \"Brief → scenes\" once per brief, because each click adds the scenes again.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Characters",
+      "steps": [
+        "In the Characters section, type a name in the box with the placeholder \"Name (e.g. Mara)\".",
+        "Optional: type traits in the box with the placeholder \"Traits (red coat, scar, 30s)\".",
+        "Optional: paste an image URL into the box with the placeholder \"Reference image (upload or paste URL)\", or click \"Upload\".",
+        "Click \"Add Character\".",
+        "In the Shot Editor, click a character's name on a scene card to tag that character to the scene; a tagged name is highlighted.",
+        "To change a character, click its \"Edit\" button; to delete it, click \"Remove\"."
+      ],
+      "tip": "Define characters once and attach them to scenes for consistency.",
+      "notConfirmed": [
+        "The knowledge file says each tagged scene sends the character's reference image to frame generation; I confirmed only that the storyboard video sends the first character reference image, and did not trace how frames use reference images."
+      ]
+    },
+    {
+      "feature": "Camera settings",
+      "steps": [
+        "In the Shot Editor, click the \"Camera\" button on a scene card to open its camera options.",
+        "Set \"SHOT TYPE\", \"ANGLE\", \"MOVEMENT\", \"CAMERA\", \"LENS\", \"FOCAL\" or \"APERTURE\" as needed.",
+        "Check the \"Prompt preview\" line under the options to see the words added to the scene.",
+        "Click \"Frame\" on the scene to draw its still frame with these settings."
+      ],
+      "tip": "Leave a setting on \"Any\" to keep it out of the scene prompt.",
+      "notConfirmed": [
+        "The choices inside each camera list come from cameraTaxonomy.ts, which I did not open, so the individual options are not listed here."
+      ]
+    },
+    {
+      "feature": "Generate Storyboard",
+      "steps": [
+        "On the Storyboard page, check \"CLIP LENGTH\" (5s or 10s) and \"ASPECT RATIO\" (16:9 or 9:16).",
+        "If the warning appears, click the \"Fit to\" button in it to rescale the scenes to the clip length.",
+        "Under \"3. Generate Storyboard Video\", click \"Generate Storyboard\".",
+        "Wait while the button shows \"Queued…\" or \"Rendering storyboard…\".",
+        "When the video appears under the button, play it with its controls.",
+        "To render it again, click \"Regenerate Storyboard\"."
+      ],
+      "tip": "When the scene total does not match the clip length, the warning says the scenes may be cut short or stretched.",
+      "notConfirmed": [
+        "The page shows \"An active plan is required to generate storyboards.\" without a plan; the check is in the code, but I did not confirm how a plan is granted."
+      ]
+    },
+    {
+      "feature": "Scene Analysis",
+      "steps": [
+        "On the Storyboard page, click \"Analysis\" in the \"2. Scenes\" header.",
+        "Read \"Project Context\", which shows the project name.",
+        "Check the boxes \"Scenes\", \"Total Shot Time\", \"Clip Length\", \"Aspect Ratio\", \"Frames\" and \"Characters\".",
+        "Read \"Scene Breakdown\" and \"Status\", which says whether a storyboard video exists.",
+        "Click the back arrow at the top left to leave the page."
+      ],
+      "tip": "Check the \"Frames\" count before you export; it shows how many scenes have a frame.",
+      "notConfirmed": []
+    }
+  ]
 }

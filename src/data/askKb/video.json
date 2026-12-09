@@ -465,5 +465,52 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Text to video",
+      "steps": [
+        "Click the model button to open the model list, then choose the \"Text to Video\" category.",
+        "Select a model from the list.",
+        "Type your prompt in the box that reads \"Describe the video you want to create\".",
+        "Adjust any settings the model shows, such as \"Aspect Ratio\", \"Duration\" or \"Resolution\".",
+        "Click \"Generate\". The button shows \"Generating...\" while the video is made."
+      ],
+      "tip": "Settings change with the model, so choose the model first and then adjust its options.",
+      "notConfirmed": [
+        "The exact on-screen text of the model button was not confirmed; the dropdown title is \"Model\" in the code.",
+        "Which settings appear depends on the selected model."
+      ]
+    },
+    {
+      "feature": "Image to video",
+      "steps": [
+        "Click the model button to open the model list, then choose the \"Image to Video\" category.",
+        "Select a model from the list.",
+        "Click the upload box and choose a picture of 10MB or less. The box reads \"Upload start frame\" or \"Upload up to N reference images\", depending on the model.",
+        "Type what should move in the box that reads \"Describe the motion\" (or \"Describe the motion (optional)\" on some models).",
+        "Click \"Generate\"."
+      ],
+      "tip": "Describe only the motion you want, since the picture already sets the scene.",
+      "notConfirmed": [
+        "Whether the upload box reads \"Upload start frame\" or \"Upload up to N reference images\" depends on the model; both labels are in the code, but the exact condition was not traced.",
+        "Whether the motion description is required or optional depends on the model."
+      ]
+    },
+    {
+      "feature": "Video tools",
+      "steps": [
+        "Click the model button to open the model list, then choose the \"Video Tools\" category.",
+        "Select a tool. Its mode is shown as \"Edit video\", \"Extend video\" or \"Transfer motion\".",
+        "Click the upload box and choose a video of 50MB or less.",
+        "Type your instruction in the box: \"Describe how to edit the video\", \"Describe how to continue the video\" or \"Describe the motion or effect\", depending on the tool.",
+        "Click \"Generate\"."
+      ],
+      "tip": "To remove a watermark, expand \"Seedance video tools\" in the model list and choose its \"Remove watermark\" group, then upload the video and click \"Generate\".",
+      "notConfirmed": [
+        "Seedance and Veo tools appear inside a collapsed section of the model list; the \"Video Tools\" category filter and tool names were traced, but the exact visual layout was not seen.",
+        "The exact upload box label for a video tool was not confirmed."
+      ]
+    }
+  ]
 }

@@ -609,5 +609,85 @@
     "verifiedAt": "2026-11-11",
     "verifiedBy": "Code review 2026-11-11"
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Template chips",
+      "steps": [
+        "Look under the box labelled \"DESCRIBE YOUR THUMBNAIL\".",
+        "Click a chip: Gaming, Tutorial, Finance, Fitness, Food, Tech, Reaction, Vlog, Music or Education.",
+        "Edit the text that fills the box so it describes your video.",
+        "Click \"Generate Thumbnail\" at the bottom of the page."
+      ],
+      "tip": "Clicking a chip replaces the text already in the box, so click it before you type your own text.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "STYLE buttons",
+      "steps": [
+        "Find the \"STYLE\" row below the description box.",
+        "Click one of the eight styles: Cinematic, Vibrant, Bold Text, Face Focus, Minimal, Neon Glow, Retro or Photorealistic.",
+        "Check which style is selected before you generate.",
+        "Click \"Generate Thumbnail\" to create images in that style."
+      ],
+      "tip": "Cinematic is selected by default, so click another style only when you want a different look.",
+      "notConfirmed": [
+        "How the selected style button is highlighted was not confirmed in code."
+      ]
+    },
+    {
+      "feature": "CANVAS SIZE presets",
+      "steps": [
+        "Find the \"CANVAS SIZE\" row.",
+        "Click a size card: \"16:9 HD\", \"16:9\", \"1:1\", \"9:16\", \"4:3\" or \"2K\".",
+        "Read the platform caption on the card: \"16:9 HD\" is YouTube HD, \"1:1\" is Instagram / square and \"9:16\" is Shorts / TikTok.",
+        "Click \"Generate Thumbnail\" with your chosen size."
+      ],
+      "tip": "Pick \"16:9 HD\" for YouTube and \"9:16\" for Shorts or TikTok.",
+      "notConfirmed": [
+        "The on-screen caption wording was taken from the size presets in types.ts and was not checked in the rendered page."
+      ]
+    },
+    {
+      "feature": "mine tab",
+      "steps": [
+        "Click the \"mine (N)\" tab after you generate; your new thumbnails appear first.",
+        "Hover over a thumbnail to show its buttons: \"Download\", \"Reuse settings\", \"Make private\" or \"Make public\", and \"Delete\".",
+        "Click a thumbnail to enlarge it.",
+        "Click \"Download\" on each image you want to keep."
+      ],
+      "tip": "The mine tab is stored only in this browser and keeps up to 100 images, so download the ones you need.",
+      "notConfirmed": [
+        "Whether these hover buttons appear on touch screens was not confirmed."
+      ]
+    },
+    {
+      "feature": "community tab",
+      "steps": [
+        "Click the \"community\" tab to browse public thumbnails.",
+        "Click a thumbnail to enlarge it.",
+        "Click \"Reuse settings\" on a thumbnail to load its prompt and settings back into the generate tab.",
+        "Click \"Generate Thumbnail\" to make your own version."
+      ],
+      "tip": "Use the community tab for ideas; you cannot delete community images.",
+      "notConfirmed": [
+        "The 'latest 50' limit and the built-in example thumbnails shown when no public images load come from the knowledge file and were not confirmed in code."
+      ]
+    },
+    {
+      "feature": "Edit image mode with mask",
+      "steps": [
+        "Click \"✎ Edit image\" at the top of the studio.",
+        "Drop your picture into the REFERENCE IMAGE box, or click \"Drop an image or click to upload\" and choose a file.",
+        "Optional: click \"Add mask\", then use \"Paint\" over the areas to change (\"Erase\" removes strokes). Adjust the brush size slider.",
+        "Describe the result in the \"DESCRIBE YOUR THUMBNAIL\" box.",
+        "Click \"Generate Thumbnail\"."
+      ],
+      "tip": "Paint only the parts you want changed, because the edit is limited to the painted regions.",
+      "notConfirmed": [
+        "The brush slider range (5 to 80) and the mask help text were read from ImageEditor.tsx and were not checked in the rendered page.",
+        "Whether the Generate button label changes in Edit image mode was not confirmed."
+      ]
+    }
+  ]
 }

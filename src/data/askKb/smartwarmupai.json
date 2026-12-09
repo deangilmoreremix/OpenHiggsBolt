@@ -173,5 +173,23 @@
   "glossary": {
     "Warmup": "Gradually sending and receiving mail so a mailbox builds a good sending reputation."
   },
-  "notConfirmed": []
+  "notConfirmed": [],
+  "featureDirections": [
+    {
+      "feature": "Demo data",
+      "steps": [
+        "Open the SmartWarmupAI tab in the studio.",
+        "The dashboard opens inside the page. Click around to explore it.",
+        "Create, edit, delete, start or pause items as you like. These changes are kept in memory only.",
+        "If a \"Help\" tab is shown at the top, click it to read the Help site. Click \"Dashboard\" to go back.",
+        "Nothing is sent to a real account while you explore."
+      ],
+      "tip": "Links to help pages inside the dashboard open the Help tab in the same page, not a new browser tab.",
+      "notConfirmed": [
+        "The knowledge file says nothing is sent. The code shows that demo mode answers API calls from recorded data, but whether the studio runs in demo mode in production was not checked.",
+        "Whether the demo changes reset on page reload was not checked.",
+        "If the dashboard is not built yet, the page shows \"The SmartWarmupAI dashboard has not been built yet.\""
+      ]
+    }
+  ]
 }
