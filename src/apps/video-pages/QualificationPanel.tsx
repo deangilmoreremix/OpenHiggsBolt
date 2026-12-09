@@ -127,7 +127,7 @@ export default function QualificationPanel({ form, onChange }: { form: Qualifica
                 <div className="flex items-center gap-1">
                   <button type="button" className={ui.ghost} aria-label={`Move field ${i + 1} up`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
                   <button type="button" className={ui.ghost} aria-label={`Move field ${i + 1} down`} disabled={i === fields.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button>
-                  <button type="button" aria-label={`Remove field ${i + 1}`} className="text-red-400 hover:text-red-300 px-1" onClick={() => removeField(i)}><Trash2 size={14} /></button>
+                  <button type="button" aria-label={`Remove field ${i + 1}`} className="text-red-400 hover:text-red-400 px-1" onClick={() => removeField(i)}><Trash2 size={14} /></button>
                 </div>
               </div>
               <label className="flex items-center gap-2 text-xs text-white/70"><input type="checkbox" checked={!!f.required} onChange={(e) => patchField(i, { required: e.target.checked })} /> Required (only while it is shown)</label>
@@ -155,7 +155,7 @@ export default function QualificationPanel({ form, onChange }: { form: Qualifica
                     )}
                   </>
                 ) : null}
-                {i === 0 ? <span className="text-white/30">(the first question is always shown)</span> : null}
+                {i === 0 ? <span className="text-white/50">(the first question is always shown)</span> : null}
               </div>
             </li>
           )
@@ -178,7 +178,7 @@ export default function QualificationPanel({ form, onChange }: { form: Qualifica
             {NO_VALUE_OPS.includes(r.op) ? null : <input className={`${ui.input} max-w-[10rem]`} aria-label={`Rule ${i + 1} value`} placeholder="value" value={valueText(r.value)} onChange={(e) => patchRule(i, { value: toValue(r.op, e.target.value) })} />}
             <input type="number" min={-100} max={100} className={`${ui.input} max-w-[5rem]`} aria-label={`Rule ${i + 1} points`} value={r.points} onChange={(e) => patchRule(i, { points: Math.max(-100, Math.min(100, Number(e.target.value) || 0)) })} />
             <input className={`${ui.input} max-w-[14rem]`} aria-label={`Rule ${i + 1} reason`} placeholder="Reason shown with the score" value={r.reason || ''} onChange={(e) => patchRule(i, { reason: e.target.value })} />
-            <button type="button" aria-label={`Remove rule ${i + 1}`} className="text-red-400 hover:text-red-300 px-1" onClick={() => setRules(rules.filter((_, j) => j !== i))}><Trash2 size={14} /></button>
+            <button type="button" aria-label={`Remove rule ${i + 1}`} className="text-red-400 hover:text-red-400 px-1" onClick={() => setRules(rules.filter((_, j) => j !== i))}><Trash2 size={14} /></button>
           </div>
         ))}
         <div><button type="button" className={ui.ghost} disabled={!fields.length || rules.length >= MAX_RULES} onClick={addRule}><Plus size={12} /> Add a scoring rule</button></div>

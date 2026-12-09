@@ -274,3 +274,36 @@ describe('LandingPagePickerModal: My templates (VP-039)', () => {
     expect(q('[data-testid=puck]')).toBeNull()
   })
 })
+
+describe('LandingPagePickerModal: Use saved profile (no new read)', () => {
+  const seed = async (owner: string) => {
+    const { beamToVideoPages } = await import('@/src/shared/profileBridge/profileBridge')
+    const { saveProfileToClients } = await import('@/src/shared/profileBridge/savedProfileStore')
+    const { approveProfile } = await import('@/src/lib/landingPages/enhance/businessProfile.js')
+    saveProfileToClients(owner, approveProfile(beamToVideoPages({ name: 'Acme Plumbing', products: [{ name: 'Faucet', source_url: 'https://acme.example/' }] }, { website: 'acme.example' }), ['business.name']))
+  }
+  const setUrl = (v: string) => act(() => { const i = q('[data-from-website] input') as HTMLInputElement; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) })
+  beforeEach(() => { document.body.innerHTML = ''; localStorage.clear(); clerk.user = { id: 'user_1' } })
+
+  it('offers the saved profile for the same site, reuses it without fetching, and starts the normal review', async () => {
+    const fetchSpy = vi.fn(); vi.stubGlobal('fetch', fetchSpy)
+    await seed('user_1')
+    mount(<Modal video={video} onClose={() => {}} />); await flush()
+    click(q('[data-from-website-button]')); await flush()
+    expect(q('[data-use-saved-profile]')).toBeNull()
+    setUrl('acme.example')
+    expect(q('[data-use-saved-profile]')).not.toBeNull()
+    click(Array.from(document.body.querySelectorAll('button')).find((b) => b.textContent === 'Use saved profile') || null); await flush()
+    expect(q('[data-reused-profile]')?.textContent).toMatch(/approve/i)
+    expect(Array.from(document.body.querySelectorAll('input')).some((i) => i.value === 'Acme Plumbing')).toBe(true)
+    expect(Array.from(document.body.querySelectorAll('button')).some((b) => b.textContent === 'Approve and see designs')).toBe(true)
+    expect(fetchSpy).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+  it("never offers another user's profile or another site's", async () => {
+    await seed('user_2')
+    mount(<Modal video={video} onClose={() => {}} />); await flush()
+    click(q('[data-from-website-button]')); await flush()
+    setUrl('acme.example'); expect(q('[data-use-saved-profile]')).toBeNull()
+  })
+})

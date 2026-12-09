@@ -6,6 +6,7 @@ import { fetchPageStats, getFormSettings, listPageLeads, saveFormSettings, testF
 import { cell } from '@/src/lib/landingPages/csv.js'
 import { sanitizeAttribution, scoreLead, sourceBucket } from '@/src/lib/landingPages/enhance/formRules.js'
 import QualificationPanel from './QualificationPanel'
+import Disclosure from './Disclosure'
 import { ui } from './ui'
 
 export type Attribution = { source?: string; medium?: string; campaign?: string; term?: string; content?: string; referrerHost?: string; landingPath?: string; variant?: string }
@@ -177,9 +178,8 @@ function DeliveryCard({ pageId }: { pageId: string }) {
     } catch (e) { setStatus((e as Error).message) }
   }
   return (
-    <details className={ui.panel}>
-      <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Where leads go</summary>
-      <div className="flex flex-col gap-3 mt-3">
+    <Disclosure title="Where leads go">
+      <div className="flex flex-col gap-3">
         <p className="text-xs text-white/40">Every lead is saved here first. Webhooks run after it is saved, signed and retried. Addresses are private to you and never appear on the public page.</p>
         {check('webhookEnabled', 'Send each lead to a webhook')}
         {text('webhook', 'Webhook address (https)', 'url', 'https://hooks.example.com/…')}
@@ -190,8 +190,8 @@ function DeliveryCard({ pageId }: { pageId: string }) {
           <button type="button" className={ui.ghost} onClick={() => void test()}>Test webhook</button>
         </div>
         {status ? <p className="text-xs text-white/60" role="status">{status}</p> : null}
-        <p className="text-[11px] text-white/30">E-mail notifications and Kit / MailerLite list delivery are available for pages managed in the timeline editor app; here webhooks are supported.</p>
+        <p className="text-[11px] text-white/50">E-mail notifications and Kit / MailerLite list delivery are available for pages managed in the timeline editor app; here webhooks are supported.</p>
       </div>
-    </details>
+    </Disclosure>
   )
 }

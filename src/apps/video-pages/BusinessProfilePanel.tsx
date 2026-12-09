@@ -8,6 +8,7 @@ import { brandKitFrom, applyBrandKitToRoot } from '@/src/lib/landingPages/enhanc
 import BusinessProfileReview, { approvedView, ToneField, Testimonials } from './BusinessProfileReview'
 import { normalizeWebsite } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { useBusinessDiscovery } from './useBusinessDiscovery'
+import { SavedProfileOffer, SaveToClients } from './SavedProfileBridge'
 import { ui } from './ui'
 
 export type BusinessProfilePanelProps = {
@@ -63,13 +64,13 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
     const go = () => { const w = normalizeWebsite(site); if (!w.ok) { setSiteError(w.error); return } setSiteError(''); setDraft(null); void discovery.start(w.url, 'quick') }
     return (
       <section data-business-profile-panel className={ui.panel}>
-        <button type="button" aria-expanded={open} className="w-full flex items-center gap-2 text-left" onClick={() => setOpen(!open)}>
-          {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-          <span className="text-sm font-bold text-white">Business profile</span>
-          <span className="text-[11px] text-white/40">Not added yet</span>
+        <button type="button" aria-expanded={open} className={`${ui.summary} w-full text-left`} onClick={() => setOpen(!open)}>
+          {open ? <ChevronDown size={14} className="shrink-0 text-white/50" aria-hidden /> : <ChevronRight size={14} className="shrink-0 text-white/50" aria-hidden />}
+          <span>Business profile</span>
+          <span className={ui.hint}>Not added yet</span>
         </button>
         {open ? (
-          <div className="grid gap-3 mt-4">
+          <div className="grid gap-3 mt-3">
             <p className="text-[11px] text-white/50">Enter the business website. We read its public pages and show you what we found. Nothing changes on your page until you approve it.</p>
             <div className="flex flex-wrap gap-2">
               <input aria-label="Business website" className={`${ui.input} max-w-sm`} placeholder="https://example.com" value={site} onChange={(e) => setSite(e.target.value)} />
@@ -77,8 +78,10 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
               {reading ? <button type="button" className={ui.ghost} onClick={() => discovery.cancel()}>Cancel</button> : null}
             </div>
             {siteError ? <div role="alert" className={ui.error}>{siteError}</div> : null}
+            {!reading && !draft ? <SavedProfileOffer website={site} onUse={(p, _k, note) => { setDraft(p); setMessage(note) }} /> : null}
+            {message && !profile ? <div role="status" className="text-xs text-primary font-bold">{message}</div> : null}
             {discovery.status === 'error' ? <div role="alert" className={ui.error}>{discovery.error}</div> : null}
-            {reading || discovery.partial ? <div role="status" className="text-xs text-white/70">Reading your website{draft ? ` (${draft.assets.length} pictures so far)` : ''}…</div> : null}
+            {reading || discovery.partial ? <div role="status" className="text-xs text-white/50">Reading your website{draft ? ` (${draft.assets.length} pictures so far)` : ''}…</div> : null}
             {draft ? <BusinessProfileReview profile={draft} onChange={setDraft} busy={reading || discovery.partial} approveLabel="Save these details to this page" onApprove={(p: any) => { onProfile(p); setDraft(null) }} /> : null}
           </div>
         ) : null}
@@ -124,20 +127,21 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
 
   return (
     <section data-business-profile-panel className={ui.panel}>
-      <button type="button" aria-expanded={open} className="w-full flex items-center gap-2 text-left" onClick={() => setOpen(!open)}>
-        {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-        <span className="text-sm font-bold text-white">Business profile</span>
-        <span className="text-[11px] text-white/40 truncate">{name}</span>
+      <button type="button" aria-expanded={open} className={`${ui.summary} w-full text-left`} onClick={() => setOpen(!open)}>
+        {open ? <ChevronDown size={14} className="shrink-0 text-white/50" aria-hidden /> : <ChevronRight size={14} className="shrink-0 text-white/50" aria-hidden />}
+        <span>Business profile</span>
+        <span className={ui.hint}>{name}</span>
       </button>
       {open ? (
-        <div className="grid gap-4 mt-4">
+        <div className="grid gap-4 mt-3">
           <p className="text-[11px] text-white/50">Saved profile for {profile.website || 'this business'} (version {profile.revision}). Nothing changes on your page until you choose it below. Buttons and links that send people to your offer are never changed automatically.</p>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" className={ui.ghost} disabled={discovery.status === 'discovering' || discovery.partial || !profile.website} onClick={refresh}><RefreshCw size={12} /> {discovery.status === 'discovering' || discovery.partial ? 'Reading website…' : 'Refresh from website'}</button>
             {last ? <button type="button" className={ui.ghost} onClick={undo}><Undo2 size={12} /> Undo last apply</button> : null}
           </div>
+          <SaveToClients profile={profile} />
           {discovery.status === 'error' ? <div role="alert" className={ui.error}>{discovery.error}</div> : null}
-          {message ? <div role="status" className="text-xs text-primary font-bold">{message}</div> : null}
+          {message ? <div role="status" className={ui.ok}>{message}</div> : null}
 
           {incoming ? (
             <div data-refresh-changes className={`${ui.card} grid gap-2`}>
@@ -168,7 +172,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
                     <span className="grid gap-0.5">
                       <span className="font-bold">{p.label}</span>
                       <span className="text-white/40">{show(p.old)} to {show(p.next)}</span>
-                      {p.status === 'blocked' ? <span className="text-red-300">Cannot apply: {p.reason}</span> : null}
+                      {p.status === 'blocked' ? <span className="text-red-400">Cannot apply: {p.reason}</span> : null}
                       {p.warnings.map((w: string) => <span key={w} className="text-amber-300">{w}</span>)}
                     </span>
                   </label>

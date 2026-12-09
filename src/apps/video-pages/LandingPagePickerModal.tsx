@@ -29,6 +29,7 @@ import MyTemplates from './MyTemplates'
 import MediaChooser from './MediaChooser'
 import BusinessProfileReview, { approvedView, ToneField } from './BusinessProfileReview'
 import { useBusinessDiscovery } from './useBusinessDiscovery'
+import { SavedProfileOffer } from './SavedProfileBridge'
 import { ui } from './ui'
 import type { PickedPage } from './LandingPagePicker'
 
@@ -77,6 +78,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const [siteProfile, setSiteProfile] = useState<any>(null)
   const [approvedSite, setApprovedSite] = useState<any>(null)
   const [siteTone, setSiteTone] = useState('')
+  const [reuseNote, setReuseNote] = useState('')   // set when the profile came from the owner's saved clients instead of a new read
   const discovery = useBusinessDiscovery()
   const [templateId, setTemplateId] = useState('')
   const [q, setQ] = useState('')
@@ -118,7 +120,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const startSite = () => {
     const w = normalizeWebsite(siteUrl)
     if (!w.ok) { setError(w.error); return }
-    setError(''); setSiteProfile(null); setApprovedSite(null); setSiteTone(''); setSiteStep('review'); void discovery.start(w.url, 'quick')
+    setError(''); setReuseNote(''); setSiteProfile(null); setApprovedSite(null); setSiteTone(''); setSiteStep('review'); void discovery.start(w.url, 'quick')
   }
   const closeSite = () => { discovery.cancel(); setSiteStep('form'); setView('grid'); setError('') }
   const initial = session?.cfg ?? null
@@ -237,10 +239,10 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
             <CustomerPanel customers={customers} loading={loading} choice={choice} />
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <label className="relative flex-1 min-w-[12rem] max-w-sm">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" />
                 <input className={`${ui.input} pl-9`} placeholder="Search designs" aria-label="Search designs" value={q} onChange={(e) => setQ(e.target.value)} />
               </label>
-              <select className={`${ui.input} w-auto`} aria-label="Page type" value={kind} disabled={chip === 'mine'} onChange={(e) => setKind(e.target.value)}>
+              <select className={`${ui.input.replace('w-full ', '')} w-auto pr-8`} aria-label="Page type" value={kind} disabled={chip === 'mine'} onChange={(e) => setKind(e.target.value)}>
                 <option value="all">All page types</option>
                 {(DESIGN_CATEGORIES as readonly { id: string; label: string }[]).filter((c) => kindCount[c.id]).map((c) => <option key={c.id} value={c.id}>{`${c.label} (${kindCount[c.id]})`}</option>)}
               </select>
@@ -260,7 +262,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
             </div>)}
           </div>
         ) : view === 'site' ? (
-          <div data-from-website className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 md:p-6 grid gap-4 content-start max-w-4xl">
+          <div data-from-website className="flex-1 min-h-0 w-full overflow-y-auto custom-scrollbar p-4 md:p-6 grid gap-4 content-start max-w-4xl mx-auto">
             {siteStep === 'form' ? (
               <form className="grid gap-3 max-w-xl" onSubmit={(e) => { e.preventDefault(); startSite() }}>
                 <p className="text-xs text-white/50">Enter your business website. We read the public pages, show you what we found, and add only what you approve.</p>
@@ -272,6 +274,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                     {OBJECTIVE_KEYS.map((k: string) => <option key={k} value={k}>{OBJECTIVE_LABEL[k] || k}</option>)}
                   </select>
                 </label>
+                <SavedProfileOffer website={siteUrl} onUse={(p, _kit, note) => { discovery.cancel(); setError(''); setApprovedSite(null); setSiteTone(''); setSiteProfile(p); setReuseNote(note); setSiteStep('review') }} />
                 <div><button type="submit" className={ui.primary} disabled={!siteUrl.trim()}>Read my website</button></div>
               </form>
             ) : siteStep === 'review' ? (
@@ -285,6 +288,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                 {discovery.status === 'error' ? (
                   <div className="grid gap-2"><div role="alert" className={ui.error}>{discovery.error}</div><div><button type="button" className={ui.ghost} onClick={() => setSiteStep('form')}>Try another address</button></div></div>
                 ) : null}
+                {reuseNote && discovery.status === 'idle' ? <div role="status" data-reused-profile className="text-xs text-white/70">{reuseNote}</div> : null}
                 {discovery.status === 'reviewing' && discovery.error ? <div role="status" className="text-xs text-amber-300">{discovery.error}</div> : null}
                 {siteProfile && discovery.status !== 'error' ? (
                   <BusinessProfileReview profile={siteProfile} onChange={setSiteProfile} busy={discovery.status === 'discovering' || discovery.partial} approveLabel="Approve and see designs" onApprove={(p) => { setApprovedSite(p); setSiteStep('pick') }} />

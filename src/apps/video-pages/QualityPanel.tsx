@@ -165,7 +165,7 @@ export default function QualityPanel({ getData, page, templateId, imports, previ
                 <li key={`${i.rule}-${n}`} className="text-[13px] text-white/80">
                   <p>{i.message}</p>
                   {FIX_HINTS[i.rule] && <p className="text-white/50 text-xs">How to fix: {FIX_HINTS[i.rule]}</p>}
-                  {i.componentId && onFix && <button type="button" className="text-xs text-[#22d3ee] underline" onClick={() => onFix(i.componentId!)}>Go to section</button>}
+                  {i.componentId && onFix && <button type="button" className="text-xs text-primary underline" onClick={() => onFix(i.componentId!)}>Go to section</button>}
                 </li>
               ))}
             </ul>
@@ -196,7 +196,7 @@ export default function QualityPanel({ getData, page, templateId, imports, previ
           <div className="mt-2 text-xs text-white/80" data-testid="optimise-result">
             {opt.url ? (<>
               <p>{opt.name}: {kb(opt.before)} to {kb(opt.after)} ({opt.width}×{opt.height})</p>
-              <a className="text-[#22d3ee] underline" href={opt.url} download={opt.name.replace(/\.[^.]+$/, '') + (opt.type === 'image/webp' ? '.webp' : opt.type === 'image/png' ? '.png' : '.jpg')}>Download smaller copy</a>
+              <a className="text-primary underline" href={opt.url} download={opt.name.replace(/\.[^.]+$/, '') + (opt.type === 'image/webp' ? '.webp' : opt.type === 'image/png' ? '.png' : '.jpg')}>Download smaller copy</a>
             </>) : <p>{opt.name}: kept as is ({opt.unchanged === 'not-smaller' ? 'it is already small' : opt.unchanged === 'cors' ? 'the browser could not read it' : 'could not be improved here'}).</p>}
           </div>
         )}

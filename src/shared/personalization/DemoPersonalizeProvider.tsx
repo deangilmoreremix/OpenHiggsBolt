@@ -2901,7 +2901,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     try {
       const base = clientForm as Partial<ClientProfile>
       // A newly discovered profile replaces the saved one; with none loaded the saved one is kept as it was.
-      const savedProfile = snapshotProfile(discoveredProfile, discoveryDepth, base.website) ?? base.savedProfile
+      const savedProfile = snapshotProfile(discoveredProfile, discoveryDepth, base.website, undefined, userScopeProp || base.savedProfile?.ownerId) ?? base.savedProfile
       const partial: Partial<ClientProfile> = savedProfile ? { ...base, savedProfile } : base
       let saved: ClientProfile
       if (selectedClientId && clients.some((c) => c.id === selectedClientId)) {
@@ -2916,7 +2916,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     } catch {
       return null
     }
-  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveryDepth])
+  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveryDepth, userScopeProp])
 
   const updateClient = useCallback((client: ClientProfile) => {
     saveClientRecord(client)

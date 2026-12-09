@@ -62,7 +62,7 @@ export default function LibraryPanel({ ownerId, getData, getConfig, applyData }:
   }
 
   return (
-    <div className="grid gap-5 mt-3" data-library-panel>
+    <div className="grid gap-5" data-library-panel>
       {note ? <div role={note.kind === 'error' ? 'alert' : 'status'} className={note.kind === 'error' ? ui.error : ui.ok}>{note.text}</div> : null}
 
       <section aria-labelledby="lib-sec">

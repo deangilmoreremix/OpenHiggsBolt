@@ -180,7 +180,7 @@ export const FEATURES = {
   'VP-009': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
   'VP-010': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
   'VP-011': E('depends', 'Discovery', DISC_UI, T_PROFILE, 'Testimonials stay unapproved until the owner confirms rights. ' + DISC),
-  'VP-012': E('partial', 'Discovery', 'useBusinessDiscovery.ts (session cache), config.imports.profile', T_PROFILE, 'Profiles are cached per browser session and saved on the page. Sharing one profile with the Personalization Modal and Video Outreach is not built.'),
+  'VP-012': E('partial', 'Discovery', 'useBusinessDiscovery.ts (session cache), config.businessProfile, src/shared/profileBridge/, SavedProfileBridge.tsx', T_PROFILE + ', profileBridge.test.ts, SavedProfileBridge.test.tsx', 'A saved profile of the signed-in owner for the same website can be reused in Video Pages without a new read (it goes through the normal review), and a reviewed profile can be saved to the owner\'s clients for Personalization and Video Outreach. Both directions are on this device only; they need a browser check, and Video Outreach\'s campaign editor does not read the saved profile yet.'),
   'VP-013': E('depends', 'Website to page', 'LandingPagePickerModal.tsx, ' + PATCH, T_PROFILE, DISC),
   'VP-014': E('implemented', 'Website to page', BRAND + ' (recommendTheme, rankTemplates)', 'enhanceProfile.test.js'),
   'VP-015': E('implemented', 'Website to page', PATCH, 'enhanceProfile.test.js, businessProfile.test.tsx', 'Applied only to existing text boxes as a reviewable change; nothing is invented.'),

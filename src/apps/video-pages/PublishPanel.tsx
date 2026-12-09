@@ -173,7 +173,7 @@ export default function PublishPanel({ page, publish, onChange, origin, serverEr
       <div className={ui.panel}>
         <p className={ui.label}>QR code</p>
         {!secure ? <p className="text-xs text-white/60 mt-2" data-testid="qr-needs-https">{NEEDS_HTTPS_NOTE}</p> : qr.svg ? <div className="bg-white p-2 w-40 h-40 mt-2" role="img" aria-label="QR code for this page" data-testid="qr" dangerouslySetInnerHTML={{ __html: qr.svg }} /> : <p className="text-xs text-white/50 mt-2">{qr.error || 'Making the QR code…'}</p>}
-        <p className="text-[11px] text-white/50 mt-2">This QR code opens the general page for everyone. Personal links get their own QR code from the Customers tab.</p>
+        <p className="text-[11px] text-white/50 mt-2">This QR code opens the general page for everyone. Personal links get their own QR code from the Personal links tab.</p>
         <div className="flex gap-2 mt-2">
           <button type="button" className={ui.ghost} onClick={downloadSvg} disabled={!qr.svg}><Download size={14} aria-hidden />SVG</button>
           <button type="button" className={ui.ghost} onClick={downloadPng} disabled={!qr.svg}><Download size={14} aria-hidden />PNG</button>

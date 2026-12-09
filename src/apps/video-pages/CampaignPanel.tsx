@@ -255,7 +255,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
         {st !== 'none' ? (
           <span className="flex flex-wrap items-center gap-2">
             <a className="inline-flex items-center gap-1 underline text-white/80" href={personalUrl(pageId, i.contactId, '')} target="_blank" rel="noopener noreferrer" aria-label={`Preview personal page for ${i.label}`}><ExternalLink size={11} /> Preview personal page</a>
-            <button type="button" className="inline-flex items-center gap-1 text-red-300 hover:text-red-200" aria-label={`Remove personal page for ${i.label}`} onClick={() => void removeVariant(i.contactId)}><Trash2 size={11} /> Remove</button>
+            <button type="button" className="inline-flex items-center gap-1 text-red-400 hover:text-red-200" aria-label={`Remove personal page for ${i.label}`} onClick={() => void removeVariant(i.contactId)}><Trash2 size={11} /> Remove</button>
           </span>
         ) : null}
         {i.status === 'ready' && st !== 'approved' ? (
@@ -300,7 +300,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
         ) : (
           <div className="flex flex-col gap-2">
             <div role="progressbar" aria-label="Batch progress" aria-valuemin={0} aria-valuemax={c!.total} aria-valuenow={finished} className="h-2 rounded-full bg-white/10 overflow-hidden">
-              <div className="h-full bg-[#22d3ee]" style={{ width: `${c!.total ? Math.round((finished / c!.total) * 100) : 0}%` }} />
+              <div className="h-full bg-primary" style={{ width: `${c!.total ? Math.round((finished / c!.total) * 100) : 0}%` }} />
             </div>
             <p className="text-xs text-white/70" role="status">
               {c!.done} of {c!.total} added · {c!.failed} failed · {c!.queued + c!.running} waiting{c!.cancelled ? ` · ${c!.cancelled} stopped` : ''}
@@ -314,7 +314,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
             </div>
             {exhausted ? <p className="text-[11px] text-white/50">{exhausted} item{exhausted === 1 ? '' : 's'} failed {MAX_ATTEMPTS} times and will not be retried automatically.</p> : null}
             {batch.items.some((i) => i.status === 'failed') ? (
-              <ul className="text-[11px] text-red-300 list-disc pl-4">
+              <ul className="text-[11px] text-red-400 list-disc pl-4">
                 {batch.items.filter((i) => i.status === 'failed').map((i) => <li key={i.id}>{labelOf(i.id)}: {i.error || 'failed'} (attempt {i.attempts} of {MAX_ATTEMPTS})</li>)}
               </ul>
             ) : null}
@@ -361,7 +361,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
               {vBatch ? (
                 <div className="flex flex-col gap-2">
                   <div role="progressbar" aria-label="Saving personal pages" aria-valuemin={0} aria-valuemax={vc!.total} aria-valuenow={vc!.done + vc!.failed} className="h-2 rounded-full bg-white/10 overflow-hidden">
-                    <div className="h-full bg-[#22d3ee]" style={{ width: `${vc!.total ? Math.round(((vc!.done + vc!.failed) / vc!.total) * 100) : 0}%` }} />
+                    <div className="h-full bg-primary" style={{ width: `${vc!.total ? Math.round(((vc!.done + vc!.failed) / vc!.total) * 100) : 0}%` }} />
                   </div>
                   <p className="text-xs text-white/70" role="status">
                     {vc!.done} of {vc!.total} personal pages saved · {vc!.failed} failed · {vc!.queued + vc!.running} waiting{vc!.cancelled ? ` · ${vc!.cancelled} stopped` : ''}
@@ -374,7 +374,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
                     {!vRunning ? <button type="button" className={ui.ghost} onClick={dismissV}>Dismiss</button> : null}
                   </div>
                   {vBatch.items.some((i) => i.status === 'failed') ? (
-                    <ul className="text-[11px] text-red-300 list-disc pl-4">
+                    <ul className="text-[11px] text-red-400 list-disc pl-4">
                       {vBatch.items.filter((i) => i.status === 'failed').map((i) => <li key={i.id}>{labelOfContact(i.id)}: {i.error || 'failed'} (attempt {i.attempts} of {MAX_ATTEMPTS})</li>)}
                     </ul>
                   ) : null}

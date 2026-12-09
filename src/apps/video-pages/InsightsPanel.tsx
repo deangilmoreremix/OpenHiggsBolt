@@ -49,14 +49,14 @@ function Bars({ title, desc, rows }: { title: string; desc: string; rows: { labe
   const max = Math.max(1, ...rows.map((r) => r.value))
   const h = 26
   return (
-    <svg role="img" aria-labelledby={`${id}t ${id}d`} viewBox={`0 0 480 ${rows.length * h + 6}`} className="w-full max-w-xl">
+    <svg role="img" aria-labelledby={`${id}t ${id}d`} viewBox={`0 0 560 ${rows.length * h + 6}`} className="w-full max-w-xl">
       <title id={`${id}t`}>{title}</title>
       <desc id={`${id}d`}>{desc}</desc>
       {rows.map((r, i) => (
         <g key={r.label} transform={`translate(0 ${i * h + 3})`}>
           <text x="0" y="15" fontSize="11" fill="currentColor" className="text-white/70">{r.label}</text>
-          <rect x="130" y="3" width={Math.max(2, (r.value / max) * 260)} height="16" fill="none" stroke="currentColor" strokeWidth="2" className="text-[#22d3ee]" />
-          <text x={130 + Math.max(2, (r.value / max) * 260) + 6} y="15" fontSize="11" fill="currentColor" className="text-white/80">{r.text}</text>
+          <rect x="130" y="3" width={Math.max(2, (r.value / max) * 240)} height="16" rx="3" fill="currentColor" className="text-primary" />
+          <text x={130 + Math.max(2, (r.value / max) * 240) + 6} y="15" fontSize="11" fill="currentColor" className="text-white/80">{r.text}</text>
         </g>
       ))}
     </svg>
@@ -84,8 +84,8 @@ export function RetentionChart({ points }: { points: { from: number; to: number;
       ))}
       <line x1={L} x2={L} y1={T} y2={H - B} stroke="currentColor" strokeOpacity="0.4" />
       <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="currentColor" strokeOpacity="0.4" />
-      <path d={line} fill="none" stroke="currentColor" strokeWidth="2" className="text-[#22d3ee]" />
-      {points.map((p, i) => <rect key={i} x={x(mid(p)) - 3} y={y(p.percent ?? 0) - 3} width="6" height="6" fill="currentColor" className="text-[#22d3ee]" />)}
+      <path d={line} fill="none" stroke="currentColor" strokeWidth="2" className="text-primary" />
+      {points.map((p, i) => <rect key={i} x={x(mid(p)) - 3} y={y(p.percent ?? 0) - 3} width="6" height="6" fill="currentColor" className="text-primary" />)}
       {points.filter((_, i) => i % Math.max(1, Math.ceil(points.length / 8)) === 0).map((p) => <text key={p.from} x={x(mid(p))} y={H - B + 14} fontSize="10" textAnchor="middle" fill="currentColor" className="text-white/60">{p.from}s</text>)}
       <text x={(L + W - R) / 2} y={H - 6} fontSize="11" textAnchor="middle" fill="currentColor" className="text-white/70">Time in the video (seconds)</text>
       <text x="12" y={(T + H - B) / 2} fontSize="11" textAnchor="middle" fill="currentColor" className="text-white/70" transform={`rotate(-90 12 ${(T + H - B) / 2})`}>Viewers still watching</text>

@@ -8,24 +8,43 @@
  * page. The iframe reads the signed-in Clerk session from this window (see apps/video-outreach/index.html).
  * The API routes enforce the purchase too, so this screen is not the security boundary.
  */
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import VideoOutreachPreview from './VideoOutreachPreview'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
+import { outreachBusinessesFor, outreachContextFor } from '@/src/lib/outreach/profileContext'
 
 export const VIDEO_OUTREACH_APP_URL = '/video-outreach-app/index.html'
 
-function VideoOutreachFrame() {
+function VideoOutreachFrame({ userId }: { userId: string }) {
   // The studio asks the host whether this user may use it (it has no entitlement of its own here).
   useEffect(() => {
     ;(window as unknown as { __ovHasVideoOutreach?: boolean }).__ovHasVideoOutreach = true
     return () => { delete (window as unknown as { __ovHasVideoOutreach?: boolean }).__ovHasVideoOutreach }
   }, [])
+  // The saved business profiles of THIS user (read once, never re-read from the website), for the studio to start a campaign from.
+  // Read-only getters: they return plain data, never a handle to storage, and only for the signed-in user.
+  const businesses = useMemo(() => outreachBusinessesFor(userId), [userId])
+  useEffect(() => {
+    const w = window as unknown as { __ovSavedBusinesses?: () => unknown; __ovSavedBusiness?: (website: string) => unknown }
+    w.__ovSavedBusinesses = () => outreachBusinessesFor(userId)
+    w.__ovSavedBusiness = (website: string) => outreachContextFor(userId, String(website || ''))
+    return () => { delete w.__ovSavedBusinesses; delete w.__ovSavedBusiness }
+  }, [userId])
   return (
-    <div className="h-full w-full bg-[#050505]" data-testid="video-outreach-studio">
+    <div className="flex h-full w-full flex-col bg-[#050505]" data-testid="video-outreach-studio">
+      {businesses.length ? (
+        <div data-testid="outreach-saved-businesses" className="flex flex-wrap items-center gap-2 border-b border-white/5 px-4 py-2 text-xs text-white/60">
+          <span className="font-bold text-white/80">Saved businesses:</span>
+          {businesses.slice(0, 6).map((b) => (
+            <span key={b.host} className="rounded border border-white/10 bg-white/5 px-2 py-0.5" title={b.freshness}>{b.fields.my_company || b.host}{b.stale ? ' (may be out of date)' : ''}</span>
+          ))}
+          <span className="text-white/40">Already read and saved for you, so these websites are not read again.</span>
+        </div>
+      ) : null}
       <iframe
         title="Video Outreach"
         src={VIDEO_OUTREACH_APP_URL}
-        className="h-full w-full border-0"
+        className="min-h-0 w-full flex-1 border-0"
         allow="camera; microphone; display-capture; clipboard-write; autoplay; fullscreen"
       />
     </div>
@@ -33,8 +52,8 @@ function VideoOutreachFrame() {
 }
 
 export default function VideoOutreachStudio() {
-  const { hasVideoOutreach, isSuperUser, isLoading, openUpgradeModal } = useSmartVideoAccess()
+  const { hasVideoOutreach, isSuperUser, isLoading, openUpgradeModal, accessState } = useSmartVideoAccess()
   if (isLoading) return <div className="h-full w-full bg-[#050505]" aria-busy="true" data-testid="video-outreach-loading" />
   if (!hasVideoOutreach && !isSuperUser) return <VideoOutreachPreview onUnlock={() => openUpgradeModal('video-outreach')} />
-  return <VideoOutreachFrame />
+  return <VideoOutreachFrame userId={accessState?.clerkUserId || ''} />
 }

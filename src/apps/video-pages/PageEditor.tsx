@@ -29,6 +29,7 @@ import VersionHistory, { localVersionStore } from './VersionHistory'
 import { useAutosave } from './useAutosave'
 import { useVersions } from './useVersions'
 import { remoteDrafts, remoteVersions } from './draftSync'
+import Disclosure from './Disclosure'
 import { ui } from './ui'
 import type { PageRow } from './VideoPagesStudio'
 
@@ -174,31 +175,29 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             {sampleCount ? <div className="text-xs text-amber-300 font-bold">{sampleCount} section{sampleCount === 1 ? '' : 's'} still use sample content (made-up names, numbers, quotes). Replace before sharing.</div> : null}
             <p className="text-xs text-white/40">Click any text on the page to edit it. Use the left panel to add, remove and reorder sections, then Save.</p>
             {autosave.recovery ? (
-              <div role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200 flex flex-wrap items-center gap-3">
+              <div role="alert" className={`${ui.warn} flex flex-wrap items-center gap-3`}>
                 <span>We found unsaved changes from {autosave.recovery.serverIsNewer ? 'an older session (the saved page is newer)' : 'your last session'}.</span>
                 <button type="button" className={ui.ghost} onClick={() => { const r = autosave.restore(); if (r?.puck) { applyData(r.puck); if (r.title) setTitle(r.title) } }}>Restore them</button>
                 <button type="button" className={ui.ghost} onClick={() => autosave.discard()}>Discard</button>
               </div>
             ) : null}
-            {autosave.statusText ? <div className="text-[11px] text-white/40" aria-live="polite">{autosave.statusText}</div> : null}
+            {autosave.statusText ? <div className="text-xs text-white/40" aria-live="polite">{autosave.statusText}</div> : null}
+            <div className="flex flex-col gap-2">
             <AiRewritePanel getData={() => data.current} applyData={applyData} context={`${title} (${page.config?.template || ''})`} />
             <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(withNextRevision(p, Math.max(Number(profile?.revision) || 0, Number(page.config?.profileRevision) || 0))); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} />
-            <details className={ui.panel} open={qualityOpen} onToggle={(e) => setQualityOpen((e.currentTarget as HTMLDetailsElement).open)}>
-              <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Quality check</summary>
+            <Disclosure title="Quality check" open={qualityOpen} onToggle={setQualityOpen}>
               <QualityPanel getData={() => data.current} page={page} templateId={page.config?.template || ''} imports={profile?.assets || []} previewDocument={previewDocument} onFix={(id: string) => { selectBlock.current?.(id) }} serverIssues={serverIssues} onRecheck={() => setServerIssues([])} />
-            </details>
-            <details className={ui.panel} open={publishOpen} onToggle={(e) => setPublishOpen((e.currentTarget as HTMLDetailsElement).open)}>
-              <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Publish settings</summary>
+            </Disclosure>
+            <Disclosure title="Publish settings" open={publishOpen} onToggle={setPublishOpen}>
               <PublishPanel page={{ ...page, title, published, slug: claimed || undefined, config: { ...page.config, publish } }} publish={publish} onChange={(next: any) => { setPublish(next); setDirty(true) }} origin={origin} serverErrors={serverErrors} onClearError={clearServerError} dirty={dirty} />
-            </details>
-            <details className={ui.panel}>
-              <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Version history</summary>
+            </Disclosure>
+            <Disclosure title="Version history">
               <VersionHistory versions={history.versions} onRestore={(v: any) => { history.resolve(v).then((r) => { applyData(r.puck); if (r.title) setTitle(r.title) }).catch(() => setNote({ kind: 'error', text: 'Could not load that version. Try again.' })) }} />
-            </details>
-            <details className={ui.panel}>
-              <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Saved sections and templates</summary>
+            </Disclosure>
+            <Disclosure title="Saved sections and templates">
               <LibraryPanel ownerId={userId} getData={() => data.current} getConfig={() => ({ ...page.config, puck: data.current, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(profile ? { businessProfile: profile } : {}), ...(brandKit ? { brandKit } : {}) })} applyData={applyData} />
-            </details>
+            </Disclosure>
+            </div>
             <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh' }}>
               <PageContext.Provider value={{ page, tokens: contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS, handlers: {}, preview: true }}>
                 <Puck

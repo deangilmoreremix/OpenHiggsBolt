@@ -178,7 +178,7 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
         <ul className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
           {(profile.assets || []).map((a: any) => (
             <li key={a.id} data-asset={a.id} data-usable={usable.has(a.id) ? 'true' : 'false'} data-broken={a.broken ? 'true' : undefined} className={`min-w-0 rounded-lg border p-2 grid gap-2 ${a.rejected || a.broken ? 'border-red-500/30 opacity-60' : 'border-white/10'}`}>
-              {a.type === 'image' && a.broken ? <div className="h-24 w-full rounded bg-black text-[10px] text-red-300 flex items-center justify-center gap-1"><ImageOff size={12} /> Picture unavailable</div> : null}
+              {a.type === 'image' && a.broken ? <div className="h-24 w-full rounded bg-black text-[10px] text-red-400 flex items-center justify-center gap-1"><ImageOff size={12} /> Picture unavailable</div> : null}
               {a.type === 'image' ? <img src={a.previewUrl || a.url} alt={a.alt || ''} loading="lazy" onError={() => setFailed((f) => (f.includes(a.id) ? f : [...f, a.id]))} className={a.broken ? 'hidden' : 'h-24 w-full rounded bg-black object-cover'} />
                 : <div className="h-24 w-full rounded bg-black text-[10px] text-white/40 flex items-center justify-center">Video</div>}
               <div className="text-[10px] text-white/50 truncate">{a.category.replace(/_/g, ' ')}{host(a.provenance?.sourceUrl) ? ` · ${host(a.provenance.sourceUrl)}` : ''}{typeof a.provenance?.confidence === 'number' ? ` · ${Math.round(a.provenance.confidence * 100)}%` : ''}</div>

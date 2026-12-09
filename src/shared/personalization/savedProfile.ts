@@ -23,6 +23,13 @@ export interface SavedBusinessProfile {
   /** Host the profile was discovered on (no scheme/path), used to refuse restoring onto another business. */
   host: string
   profile: BeamBusinessProfile
+  /**
+   * Who saved it (the signed-in user's id), when the writer knew. Other tools that reuse a saved profile (Video Pages,
+   * Video Outreach) only offer it to this user. Optional: older snapshots carry none and stay device-local.
+   */
+  ownerId?: string
+  /** Set when a Video Pages hand-off wrote it, so the Personalization side can say where it came from. */
+  origin?: 'video-pages'
 }
 
 const SECTIONS = ['products', 'services', 'offers', 'ctas', 'testimonials', 'selling_points', 'opening_hours', 'locations'] as const
@@ -59,12 +66,13 @@ export function snapshotProfile(
   depth: DiscoveryDepth,
   website: string | undefined,
   now: Date = new Date(),
+  ownerId?: string,
 ): SavedBusinessProfile | null {
   const host = hostOf(website)
   const clean = sanitizeProfile(profile)
   // Quick discovery produces no profile, and a profile with no known host can't be matched back safely.
   if (!clean || depth === 'quick' || !host) return null
-  return { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: now.toISOString(), depth, host, profile: clean }
+  return { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: now.toISOString(), depth, host, profile: clean, ...(ownerId ? { ownerId } : {}) }
 }
 
 export function restoreProfile(saved: unknown, website: string | undefined): BeamBusinessProfile | null {
