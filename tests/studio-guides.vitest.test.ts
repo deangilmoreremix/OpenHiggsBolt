@@ -93,8 +93,16 @@ describe('studio guides (public /studios pages)', () => {
     }
   });
 
+  // SmartAgentSDR has no recorded walkthrough or screenshot yet (it is an add-on shown as a locked preview), so its guide has no video.
+  // Remove it from this list once a tour is recorded.
+  const NO_TOUR_YET = new Set(['agentsdr']);
+
   it("plays the studio's own how-to video on every guide, with a real image, all existing in public/", () => {
     for (const g of guides) {
+      if (NO_TOUR_YET.has(g.studioId)) {
+        expect(g.tour, `${g.slug} now has a video: remove it from NO_TOUR_YET`).toBeNull();
+        continue;
+      }
       expect(g.tour, `${g.slug} has no how-to video`).not.toBeNull();
       for (const f of [g.tour.video, g.tour.poster, g.overview]) expect(fs.existsSync(path.join(process.cwd(), 'public', f)), `${g.slug}: ${f}`).toBe(true);
       expect(g.tour.video, g.slug).toMatch(/^\/deep-dives\/.+\.mp4$/);
