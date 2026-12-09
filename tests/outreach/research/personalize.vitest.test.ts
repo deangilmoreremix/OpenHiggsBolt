@@ -93,3 +93,13 @@ describe('readiness is completeness, not intent', () => {
     expect(readinessCounts(contacts, research, SCRIPT_TEMPLATES.product.text, { now: NOW })).toEqual({ total: 4, ready: 1, partial: 1, notStarted: 1, blocked: 1 })
   })
 })
+
+describe('an offer the user typed', () => {
+  it('is used, unless the end date they set has passed', () => {
+    expect(researchValues(rec({ overrides: { offer: 'Free quote' } }), { now: NOW }).values.offer).toBe('Free quote')
+    const ended = rec({ overrides: { offer: 'Free quote' }, approved: { offerExpiresAt: new Date(NOW - hour).toISOString() } })
+    expect(researchValues(ended, { now: NOW }).values.offer).toBeUndefined()
+    expect(researchValues(ended, { now: NOW }).left).toEqual(expect.arrayContaining([{ token: 'offer', reason: 'the offer has ended' }]))
+    expect(researchValues(rec({ overrides: { offer: 'Free quote' }, approved: { offerExpiresAt: new Date(NOW + 5 * hour).toISOString() } }), { now: NOW }).values.offer).toBe('Free quote')
+  })
+})

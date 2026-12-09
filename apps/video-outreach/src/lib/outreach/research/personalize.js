@@ -39,8 +39,11 @@ export function researchValues(rec, { now = Date.now() } = {}) {
   set('industry', pick('industry'), 'no industry chosen');
   const loc = pick('location'); const city = pick('city');
   set('location', loc, 'no approved location'); set('city', city, 'no approved city');
-  const offer = text(o.offer) || (offerUsable(rec, now).ok ? text(a.offer) : '');
-  if (offer) values.offer = offer; else left.push({ token: 'offer', reason: offerUsable(rec, now).reason || 'no offer' });
+  // An offer the user typed is theirs to vouch for, but an end date they set that has passed still removes it. An approved researched offer needs a date or a same-day confirmation.
+  const typed = text(o.offer); const ended = a.offerExpiresAt && Date.parse(a.offerExpiresAt) <= now;
+  if (typed && !ended) values.offer = typed;
+  else if (!typed && offerUsable(rec, now).ok) values.offer = text(a.offer);
+  else left.push({ token: 'offer', reason: ended ? 'the offer has ended' : offerUsable(rec, now).reason || 'no offer' });
   return { values, left };
 }
 
