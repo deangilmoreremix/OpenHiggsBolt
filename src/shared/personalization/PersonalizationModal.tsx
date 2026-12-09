@@ -87,6 +87,7 @@ import ImageEditorModal, {
 import { makeDiscoveredAssetVideoReady } from './image-editor/batchVideoReady'
 import { BusinessProfilePanel } from './BusinessProfilePanel'
 import { SuggestedReplacementsPanel } from './SuggestedReplacementsPanel'
+import { DiscoveryDepthControl } from './DiscoveryDepthControl'
 import { diffProfiles, isProfileStale } from './savedProfile'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
@@ -3747,33 +3748,7 @@ function ConfigurationView(props: any) {
             <div className="col-span-full">
               <Field autoFilled={isAuto('website')} label="Website" value={clientForm.website} placeholder="https://joesroofing.com" onChange={(v) => updateClientForm({ ...clientForm, website: v })} full />
               {access !== 'anonymous' && (
-                <div role="radiogroup" aria-label="Discovery depth" data-testid="discovery-depth" className="mt-2 flex flex-wrap" style={{ gap: 6 }}>
-                  {([
-                    ['quick', 'Quick', 'Fast scan of the main pages'],
-                    ['deep', 'Deep', 'More pages: products, services, team and locations'],
-                    ['complete_profile', 'Complete profile', 'Deep scan plus brand, offers and business details'],
-                  ] as const).map(([value, label, hint]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      role="radio"
-                      aria-checked={discoveryDepth === value}
-                      title={hint}
-                      disabled={discoveryStatus === 'discovering'}
-                      onClick={() => setDiscoveryDepth(value)}
-                      className="rounded-[10px] text-[11px] font-bold disabled:opacity-50"
-                      style={{
-                        minHeight: 32,
-                        padding: '0 12px',
-                        border: `1px solid ${discoveryDepth === value ? C.cyan : C.border}`,
-                        background: discoveryDepth === value ? 'rgba(34,211,238,.12)' : 'transparent',
-                        color: discoveryDepth === value ? C.cyan : C.muted,
-                      }}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
+                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               <button
                 type="button"
