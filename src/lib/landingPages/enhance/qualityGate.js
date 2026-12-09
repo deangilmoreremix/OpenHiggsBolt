@@ -31,6 +31,28 @@ function* strings(value, key = '', depth = 0) {
   if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) yield* strings(v, k, depth + 1);
 }
 
+/**
+ * Of the pictures taken from the owner's website (profile assets, which carry a `url`), only those that are actually ON the page
+ * can hold up publishing or raise a rights warning: a rejected picture the owner simply left out is not a problem. Entries
+ * without a `url` (already tied to a component by `path`) pass through unchanged. Each kept asset gets `path: "<componentId>#<prop>"`.
+ */
+export function importsOnPage(puck, imports) {
+  const list = Array.isArray(imports) ? imports : [];
+  if (!list.some((im) => im && typeof im.url === 'string')) return list;
+  const holders = [...(puck?.root?.props ? [{ props: { ...puck.root.props, id: 'root' } }] : []), ...componentsOf(puck)];
+  const out = [];
+  list.forEach((im) => {
+    if (!im || typeof im.url !== 'string') { out.push(im); return; }
+    const urls = [im.url, im.previewUrl].filter((u) => typeof u === 'string' && u);
+    for (const c of holders) {
+      for (const [key, text] of strings(c.props)) {
+        if (urls.some((u) => text.includes(u))) { out.push({ ...im, path: `${c.props.id}#${key}` }); return; }
+      }
+    }
+  });
+  return out;
+}
+
 const titleOf = (c) => String(c.props?.title || c.props?.headline || c.props?.heading || c.type).replace(/\[\[|\]\]/g, '').slice(0, 50);
 
 /**
@@ -98,7 +120,7 @@ export function checkPage({ puck, page = {}, templateId = '', imports = [] } = {
     const tpl = getTemplate(templateId);
     sampleSections(puck, tpl.puckData, tpl.sampleTypes || []).forEach((s) => issues.push(issue(SEVERITY.warning, 'sample-content', `“${s.title || s.type}” still uses the design’s sample content (made-up names, numbers or quotes).`, { componentId: s.id })));
   }
-  (imports || []).forEach((im) => {
+  importsOnPage(puck, imports).forEach((im) => {
     if (im.rights === 'rejected') issues.push(issue(SEVERITY.critical, 'rejected-asset', 'A picture you rejected is still on the page.', { componentId: im.path?.split('#')[0] }));
     else if (im.rights !== 'owned' && im.rights !== 'licensed') issues.push(issue(SEVERITY.warning, 'unreviewed-rights', 'A picture or quote taken from a website has not been confirmed as yours to use.', { componentId: im.path?.split('#')[0] }));
   });

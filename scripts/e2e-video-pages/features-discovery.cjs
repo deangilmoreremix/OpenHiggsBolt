@@ -177,7 +177,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     check(['VP-013', 'VP-015', 'VP-016'], 'the saved page contains none of the unapproved text (name, tagline, description, phone)', !/Disc Bistro|Handmade pasta|family kitchen|555 010/.test(puck), puck.match(/Disc Bistro|Handmade pasta|family kitchen|555 010/g));
     check('VP-023', 'the unapproved logo is not written to the page', !/logo\.png/.test(puck));
     check('VP-013', 'the page is saved as a draft and not published by the wizard', !(post.published === true) && /as a draft/.test(await p.locator('[role=dialog]').innerText()) && (await p.locator('button:has-text("Publish and copy link")').count()) === 1);
-    const prof = post.config.imports && post.config.imports.profile;
+    const prof = post.config.businessProfile;
     check(['VP-003', 'VP-006'], 'unapproved items stay unapproved in what is saved (assets, services)', prof && prof.assets.every((a) => !a.approved) && prof.services.every((s) => !s.approved), JSON.stringify(prof && prof.assets.map((a) => a.approved)));
     await ctx.close();
   });
@@ -226,7 +226,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     check(['VP-030'], 'saved: the recommended theme keeps the page accessible (accent contrast >= 3:1 on its background)', await (async () => { const { contrastRatio } = await import(path.join(__dirname, '../../src/lib/landingPages/templates.js')); const bg = /^#[0-9a-f]{6}$/i.test(puck.root.props.background || '') ? puck.root.props.background : '#ffffff'; return contrastRatio(puck.root.props.accent, bg) >= 3; })(), JSON.stringify(puck.root.props).slice(0, 300));
     check(['VP-026'], 'saved: the known site font maps to a licensed font; the unknown one is never loaded from the site', (puck.root.props.headingFont === 'playfair' || puck.root.props.bodyFont === 'playfair') && !/Wingdings/.test(JSON.stringify(cfg).replace(/"fonts":\[[^\]]*\]/g, '')), JSON.stringify({ h: puck.root.props.headingFont, b: puck.root.props.bodyFont }));
     check(['VP-026'], 'saved: no external stylesheet or font file reference was taken from the site', !/@import|\.woff|\.ttf|fonts\.googleapis/.test(js));
-    const prof = cfg.imports && cfg.imports.profile;
+    const prof = cfg.businessProfile;
     check(['VP-006', 'VP-027'], 'saved profile records rights per picture (owned / third-party / unreviewed) and approval', prof && prof.assets.find((a) => /logo/.test(a.url)).rights === 'owned' && prof.assets.find((a) => /people/.test(a.url)).rights === 'third_party' && prof.assets.find((a) => /room/.test(a.url)).approved === false && prof.assets.find((a) => /broken/.test(a.url)).rejected === true, JSON.stringify(prof && prof.assets.map((a) => [a.key, a.rights, a.approved, a.rejected])));
     check(['VP-004'], 'saved profile: product without a price has no price (nothing invented)', prof && prof.products.find((x) => x.name === 'Sauce jar').price === null && prof.products.find((x) => x.name === 'Pasta box').price === 24, JSON.stringify(prof && prof.products.map((x) => [x.name, x.price])));
     check(['VP-005'], 'saved profile keeps each service with its own image reference', prof && prof.services.find((x) => x.name === 'Catering').image.endsWith('catering.jpg') && prof.services.find((x) => x.name === 'Private dining').image.endsWith('dining.jpg'), JSON.stringify(prof && prof.services.map((x) => [x.name, x.image])));
@@ -374,7 +374,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     const cards = ofType(puck, 'FeaturesCard');
     check(['VP-017', 'VP-018'], 'saved: services and products are written into existing cards (price only when published)', JSON.stringify(cards.map((c) => c.props.items)).includes('Catering') && /Pasta box[^}]*24/.test(JSON.stringify(cards.map((c) => c.props.items))) && !/Sauce jar[^}]*null|Sauce jar[^}]*undefined|Sauce jar[^}]*\b0\b/.test(JSON.stringify(cards.map((c) => c.props.items))), JSON.stringify(cards.map((c) => c.props.items && c.props.items.map((i) => i.title + ':' + i.text))));
     check(['VP-009', 'VP-022'], 'saved: sender conversion buttons and links were not touched', JSON.stringify(ofType(puck, 'CtaBar').map((c) => c.props.url)) === ctaBefore && JSON.stringify(ofType(puck, 'Hero').map((c) => c.props.buttons)) === heroBtnBefore, ctaBefore);
-    check(['VP-027', 'VP-031'], 'saved: profile (with the approved pictures) is stored on the page config', patch.config.imports && patch.config.imports.profile && patch.config.imports.profile.assets.filter((a) => a.approved).length === 3, JSON.stringify(patch.config.imports && patch.config.imports.profile && patch.config.imports.profile.assets.map((a) => [a.key, a.approved])));
+    check(['VP-027', 'VP-031'], 'saved: profile (with the approved pictures) is stored on the page config', patch.config.businessProfile && patch.config.businessProfile.assets.filter((a) => a.approved).length === 3, JSON.stringify(patch.config.businessProfile && patch.config.businessProfile.assets.map((a) => [a.key, a.approved])));
     // undo
     await scope.locator('button:has-text("Undo last apply")').click(); await p.waitForTimeout(800);
     check(['VP-015', 'VP-016'], 'Undo last apply brings the original words back in the preview', await waitPreview(p, /./, 5000) && !/Pasta made by hand/.test(await previewText(p)) && /Undone/.test(await scope.locator('[role=status]').innerText()), (await previewText(p)).slice(0, 150));
@@ -427,7 +427,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     await shot(p, 'discovery-refresh-diff-desktop', true);
     await p.locator('[data-refresh-changes] button:has-text("Update my profile")').click(); await p.waitForTimeout(500);
     check('VP-032', 'accepting the refresh bumps the version and says new items wait for approval', /version 2/.test(await scope.innerText()) && /New items wait for your approval/.test(await scope.innerText()), (await scope.innerText()).slice(0, 200));
-    const patch = await saveEditor(p, S); const prof = patch.config.imports.profile;
+    const patch = await saveEditor(p, S); const prof = patch.config.businessProfile;
     check('VP-032', 'saved: the owner\'s tagline and approvals survive the refresh; the new service is unapproved; the new phone is taken', prof.business.tagline.value === 'My own tagline' && prof.services.find((s) => s.name === 'Wine pairing') && prof.services.find((s) => s.name === 'Wine pairing').approved === false && prof.services.find((s) => s.name === 'Catering').approved === true && prof.business.phone.value === '+1 555 999 0000' && prof.revision === 2, JSON.stringify({ t: prof.business.tagline.value, r: prof.revision, p: prof.business.phone.value }));
     check('VP-032', 'a refresh never writes to the page itself: the new service is not in any card', !JSON.stringify(patch.config.puck).includes('Wine pairing'));
     await scope.locator('button:has-text("Refresh from website")').click(); await p.waitForSelector('[data-refresh-changes]', { timeout: 20000 });
@@ -447,7 +447,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     };
     // H1: eats design (FAQ, offer bar, testimonials)
     { const { ctx, p, S } = await open(browser, 'desktop', { tall: 2600 });
-      const cfg = await templateConfig('puck-pb-eats', 'Disc seeded eats'); cfg.imports = { profile: mk() };
+      const cfg = await templateConfig('puck-pb-eats', 'Disc seeded eats'); cfg.businessProfile = mk();
       await openEditor(p, S, pageRow('DiscSeed0001', 'Disc seeded eats', cfg)); await openPanel(p);
       const txt = await p.locator('[data-business-profile-panel]').innerText();
       const faqL = p.locator('label:has-text("FAQ (from your website)")'); const offL = p.locator('label:has-text("Offer banner text")'); const quoteL = p.locator('label:has-text("Testimonials")');
@@ -468,7 +468,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
       await ctx.close(); }
     // H2: gallery design
     { const { ctx, p, S } = await open(browser, 'desktop', { tall: 2600 });
-      const cfg = await templateConfig('puck-pc-tub-short', 'Disc seeded gallery'); cfg.imports = { profile: mk() };
+      const cfg = await templateConfig('puck-pc-tub-short', 'Disc seeded gallery'); cfg.businessProfile = mk();
       await openEditor(p, S, pageRow('DiscSeed0002', 'Disc seeded gallery', cfg)); await openPanel(p);
       const txt = await p.locator('[data-business-profile-panel]').innerText();
       check(['VP-019', 'VP-006'], 'gallery: the approved owned picture is proposed for the image slot, the third-party one is not offered at all', /Picture 1/.test(txt) && !/people\.jpg/.test(txt), txt.slice(0, 500));
@@ -481,7 +481,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
       await ctx.close(); }
     // H3: no approved rights at all -> nothing placed
     { const { ctx, p, S } = await open(browser, 'desktop', { tall: 2000 });
-      const cfg = await templateConfig('puck-pc-tub-short', 'Disc seeded unreviewed'); cfg.imports = { profile: mk((x) => ({ ...x, assets: x.assets.map((a) => ({ ...a, rights: 'unreviewed' })) })) };
+      const cfg = await templateConfig('puck-pc-tub-short', 'Disc seeded unreviewed'); cfg.businessProfile = mk((x) => ({ ...x, assets: x.assets.map((a) => ({ ...a, rights: 'unreviewed' })) }));
       await openEditor(p, S, pageRow('DiscSeed0003', 'Disc seeded unreviewed', cfg)); await openPanel(p);
       const txt = await p.locator('[data-business-profile-panel]').innerText();
       check(['VP-019', 'VP-006'], 'pictures whose rights were never confirmed are not proposed for the page', !/Picture 1/.test(txt), txt.slice(0, 300));
@@ -494,7 +494,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     const { ctx, p, S } = await open(browser, 'desktop', { tall: 2000 });
     let prof = lib.normalizeDiscovery({ businessProfile: { name: 'Bare Bones Cafe' }, discoveredAssets: [] }, { websiteUrl: 'https://bare.test', now: new Date().toISOString() });
     prof = lib.approveProfile(prof, ['business.name']);
-    const cfg = await templateConfig('puck-pb-eats', 'Disc suggestion'); cfg.imports = { profile: prof };
+    const cfg = await templateConfig('puck-pb-eats', 'Disc suggestion'); cfg.businessProfile = prof;
     await openEditor(p, S, pageRow('DiscSugg0001', 'Disc suggestion', cfg)); await openPanel(p);
     const l = p.locator('label:has-text("Hero headline (suggestion)")');
     check(['VP-015', 'VP-028'], 'with no tagline on the site the headline is offered as a clearly labelled suggestion with a warning, not ticked by default', (await l.count()) === 1 && /Edit it before publishing/.test(await l.innerText()) && !(await l.locator('input').isChecked()), await l.innerText().catch(() => 'none'));
@@ -506,14 +506,14 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
   await run(['VP-003', 'VP-011', 'VP-006', 'VP-031'], 'J public leak', async () => {
     const lib = await profileLib(); const marker = 'LEAKMARK' + Date.now();
     let prof = lib.normalizeDiscovery({ businessProfile: { name: 'Leak Co', phone: '+1 555 010 9999', email: 'private@leak.test', testimonials: [{ quote: marker + ' quote' }], faqs: [{ q: marker + '?', a: 'a' }] }, discoveredAssets: [{ url: 'https://stock.example/' + marker + '.jpg', category: 'product' }] }, { websiteUrl: 'https://leak.test', now: new Date().toISOString() });
-    const cfg = await templateConfig('puck-starter', 'Disc public'); cfg.imports = { profile: prof };
+    const cfg = await templateConfig('puck-starter', 'Disc public'); cfg.businessProfile = prof;
     const row = { ...pageRow('discleak0001', 'Disc public', cfg), published: true };
     await fetch(`${FAKE}/__seed`, { method: 'POST', body: JSON.stringify({ pages: { discleak0001: row } }) });
     const { ctx, p, S } = await open(browser, 'desktop');
     await p.goto(`${BASE}/p/discleak0001`, { waitUntil: 'domcontentloaded', timeout: 150000 }); await p.waitForTimeout(2500);
     const html = await p.content(); const res = await ctx.request.get(`${BASE}/p/discleak0001`); const raw = await res.text();
     const leaks = ['LEAKMARK', 'private@leak.test', '555 010 9999'].filter((m) => html.includes(m) || raw.includes(m));
-    check(['VP-003', 'VP-011', 'VP-006', 'VP-031'], 'the published page does not send the private discovered profile (unapproved quotes, email, phone, unreviewed pictures) to visitors', leaks.length === 0, `Visible in the public page HTML/flight data: ${leaks.join(', ')}. config.imports.profile is part of the page config that the public route serializes to every visitor, including unapproved and rights-unreviewed items`);
+    check(['VP-003', 'VP-011', 'VP-006', 'VP-031'], 'the published page does not send the private discovered profile (unapproved quotes, email, phone, unreviewed pictures) to visitors', leaks.length === 0, `Visible in the public page HTML/flight data: ${leaks.join(', ')}. config.businessProfile (owner-private) is part of the page config; the public route must never serialize it to a visitor, including unapproved and rights-unreviewed items`);
     await ctx.close();
   });
 
@@ -539,7 +539,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
       const e = await open(browser, tag, { tall: tag === 'mobile' ? 1800 : 1600 }); const cfg = await templateConfig('puck-pb-eats', 'Disc responsive'); const lib = await profileLib();
       let prof = lib.normalizeDiscovery(answer(), { websiteUrl: 'https://disc-bistro.test', now: new Date().toISOString() });
       prof = lib.approveProfile(prof, ['business.name', 'business.tagline', 'business.description', 'business.phone', ...prof.services.map((s) => s.id)]); prof.assets = prof.assets.map((a) => ({ ...a, rights: 'owned', approved: /logo|dish/.test(a.url) }));
-      cfg.imports = { profile: prof };
+      cfg.businessProfile = prof;
       await openEditor(e.p, e.S, pageRow('DiscResp0001', 'Disc responsive', cfg)); await openPanel(e.p);
       await shot(e.p, `discovery-editor-panel-${tag}`, true);
       check(['VP-031', 'VP-015'], `${tag}: editor panel with a saved profile shows proposals and has no horizontal overflow`, /changes to this page/i.test(await e.p.locator('[data-business-profile-panel]').innerText()) && (await overflow(e.p)) <= 0, String(await overflow(e.p)));

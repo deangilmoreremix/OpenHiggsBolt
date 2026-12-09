@@ -15,6 +15,7 @@ import { deletePage, updatePage, listContacts } from '@/src/lib/landingPages/api
 import { embedCode, pageUrl } from '@/src/lib/landingPages/ids.js'
 import { claimedSlug, shareKey, publishErrorFor } from '@/src/lib/landingPages/enhance/publishing.js'
 import { withNextRevision } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { savedProfileOf } from '@/src/lib/landingPages/enhance/savedProfile.js'
 import AnalyticsTab from './AnalyticsTab'
 import ContactsTab from './ContactsTab'
 import LeadsTab from './LeadsTab'
@@ -53,7 +54,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   const [publishOpen, setPublishOpen] = useState(false)
   // Qualification rules, form steps and experiments edited in the Leads and Analytics tabs; saved with the page.
   const [extras, setExtras] = useState<any>({ qualification: page.config?.qualification, experiments: page.config?.experiments })
-  const [profile, setProfile] = useState<any>(page.config?.imports?.profile || null)
+  const [profile, setProfile] = useState<any>(savedProfileOf(page.config))
   const [brandKit, setBrandKit] = useState<any>(page.config?.brandKit || null)   // colours, fonts, logo, tagline and the chosen tone
   const data = useRef<any>(page.config?.puck)
   const selectBlock = useRef<SelectBlock | null>(null)   // filled by PuckSelectBridge from inside <Puck>
@@ -94,7 +95,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
     setBusy(true); setNote(null)
     try {
       const puck = sanitizePuck(data.current)
-      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { imports: { ...(page.config?.imports || {}), profile }, profileRevision: Math.max(Number(profile.revision) || 0, Number(page.config?.profileRevision) || 0) } : {}), ...(brandKit ? { brandKit } : {}) }, ...patch })
+      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { businessProfile: profile, profileRevision: Math.max(Number(profile.revision) || 0, Number(page.config?.profileRevision) || 0) } : {}), ...(brandKit ? { brandKit } : {}) }, ...patch })
       setPublished(saved.published); setDirty(false)
       setClaimed(claimedSlug(saved)); setServerErrors({}); setServerIssues([])
       autosave.markSaved()
@@ -196,7 +197,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             </details>
             <details className={ui.panel}>
               <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Saved sections and templates</summary>
-              <LibraryPanel ownerId={userId} getData={() => data.current} getConfig={() => ({ ...page.config, puck: data.current, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(profile ? { imports: { ...(page.config?.imports || {}), profile } } : {}), ...(brandKit ? { brandKit } : {}) })} applyData={applyData} />
+              <LibraryPanel ownerId={userId} getData={() => data.current} getConfig={() => ({ ...page.config, puck: data.current, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(profile ? { businessProfile: profile } : {}), ...(brandKit ? { brandKit } : {}) })} applyData={applyData} />
             </details>
             <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh' }}>
               <PageContext.Provider value={{ page, tokens: contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS, handlers: {}, preview: true }}>

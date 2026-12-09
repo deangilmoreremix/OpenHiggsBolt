@@ -3,6 +3,8 @@
  * round trip through every save/load while any other unknown key is still dropped.
  *
  *   imports       what was taken from the owner's website, with its rights status (https assets only)
+ *   businessProfile  the owner's reviewed business profile (facts, approvals, picture rights, quote permissions); PRIVATE:
+ *                 never part of what a visitor receives (sanitizeSavedProfile)
  *   publish       slug, SEO, schedule, visibility (sanitizePublish)
  *   experiments   up to 3 A/B tests: id, goal, 2-4 weighted arms
  *   packages      up to 4 priced plans (sanitizePackages)
@@ -19,6 +21,7 @@ import { sanitizePublish } from './publishing.js';
 import { sanitizePackages, sanitizeCalculator, sanitizeAfterSubmit } from './sales.js';
 import { normalizeFields, QUALIFICATION_PRESETS, SHOW_OPS } from './formRules.js';
 import { sanitizeCues, validateBranching, sanitizePlaylist } from './interactive.js';
+import { sanitizeSavedProfile } from './savedProfile.js';
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -112,6 +115,10 @@ const profileRevisionOf = (c) => Math.min(1_000_000, Math.max(0, Math.floor(Numb
 /** Only the additive keys. Merge into the sanitized config; it never reads or returns any other key. */
 export function sanitizeExtras(input) {
   const c = obj(input);
+  // Older pages sent the profile as config.imports.profile (an object, which the asset list below used to drop): still accepted.
+  const rawProfile = 'businessProfile' in c ? c.businessProfile : (!Array.isArray(c.imports) ? obj(c.imports).profile : undefined);
+  const profile = sanitizeSavedProfile(rawProfile);
+  const revision = Math.max(profileRevisionOf(c), profile?.revision || 0);
   return {
     imports: sanitizeImports(c.imports),
     publish: sanitizePublish(c.publish),
@@ -123,6 +130,7 @@ export function sanitizeExtras(input) {
     brandKit: sanitizeBrandKit(c.brandKit),
     interactive: sanitizeInteractive(c.interactive),
     // The saved business-profile revision (goes up with every edit or refresh). Contact variants are approved against it.
-    ...(profileRevisionOf(c) ? { profileRevision: profileRevisionOf(c) } : {}),
+    ...(profile ? { businessProfile: profile } : {}),
+    ...(revision ? { profileRevision: revision } : {}),
   };
 }

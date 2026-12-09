@@ -12,7 +12,7 @@ import { HttpError } from './errors.js';
  * @throws {HttpError} 422 PUBLISH_BLOCKED with `issues` (the critical ones) in the body
  */
 export function assertPublishable({ config, page = {} }) {
-  const report = checkPage({ puck: config?.puck, page, templateId: config?.template || '', imports: config?.imports?.profile?.assets || [] });
+  const report = checkPage({ puck: config?.puck, page, templateId: config?.template || '', imports: config?.businessProfile?.assets || [] });
   const critical = criticalIssues(report.issues);
   if (!critical.length) return report;
   const list = critical.map((i) => i.message).join(' ');

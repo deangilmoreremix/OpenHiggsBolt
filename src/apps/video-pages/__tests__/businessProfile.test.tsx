@@ -18,6 +18,7 @@ import BusinessProfileReview, { approvedView } from '../BusinessProfileReview'
 import BusinessProfilePanel from '../BusinessProfilePanel'
 import Modal from '../LandingPagePickerModal'
 import { createPage } from '@/src/lib/landingPages/api.js'
+import { sanitizeSavedProfile } from '@/src/lib/landingPages/enhance/savedProfile.js'
 import { normalizeDiscovery, approveProfile, publishable, mergeRefresh } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { TEMPLATES } from '@/src/lib/landingPages/templates.js'
 
@@ -347,5 +348,21 @@ describe('Create from website in the picker', () => {
     const cfg = (createPage as any).mock.calls.at(-1)[0].config
     expect(cfg.brandKit).toMatchObject({ version: 1, tone: 'premium', name: 'Acme Plumbing' })
     expect(JSON.stringify(cfg.brandKit)).not.toContain('Fast fixes')
+  })
+
+  it('seeds the new page with the reviewed profile on config.businessProfile (not on config.imports)', async () => {
+    ;(fetch as any).mockResolvedValue(answer(richRaw()))
+    ;(createPage as any).mockResolvedValue({ id: 'p1', published: false, config: {} })
+    mount(<Modal video={video} onClose={() => {}} />)
+    await readSite()
+    act(() => { box('Use business name').click() })
+    act(() => { btn('Approve and see designs').click() })
+    act(() => { (document.querySelector('[data-recommended]') as HTMLElement).click() })
+    await act(async () => { btn('Save as my page').click() }); await flush()
+    const cfg = (createPage as any).mock.calls.at(-1)[0].config
+    expect(cfg.imports?.profile).toBeUndefined()
+    expect(cfg.businessProfile).toMatchObject({ schemaVersion: 1, website: expect.stringMatching(/^https:\/\//) })
+    expect(cfg.businessProfile.business.name).toMatchObject({ value: 'Acme Plumbing' })
+    expect(sanitizeSavedProfile(cfg.businessProfile)).toEqual(sanitizeSavedProfile(sanitizeSavedProfile(cfg.businessProfile)))
   })
 })

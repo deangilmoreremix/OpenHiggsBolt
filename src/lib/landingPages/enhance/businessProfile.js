@@ -24,7 +24,8 @@ const hex = (v) => { const s = clip(v, 9).toLowerCase(); return /^#[0-9a-f]{6}$/
 const toList = (v) => (Array.isArray(v) ? v : []);
 const rec = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 
-const MAX = { products: 40, services: 24, offers: 12, testimonials: 12, faqs: 20, locations: 20, assets: 120, colors: 8, fonts: 6 };
+export const PROFILE_LIMITS = Object.freeze({ products: 40, services: 24, offers: 12, testimonials: 12, faqs: 20, locations: 20, assets: 120, colors: 8, fonts: 6 });
+const MAX = PROFILE_LIMITS;
 
 // ---------------------------------------------------------------------------------------------------------------
 // website identity
@@ -307,7 +308,8 @@ export function normalizeDiscovery(raw, opts = {}) {
 // ---------------------------------------------------------------------------------------------------------------
 // review, approval, manual edits
 
-const COLLECTIONS = ['products', 'services', 'offers', 'testimonials', 'faqs', 'locations', 'assets'];
+export const PROFILE_COLLECTIONS = ['products', 'services', 'offers', 'testimonials', 'faqs', 'locations', 'assets'];
+const COLLECTIONS = PROFILE_COLLECTIONS;
 
 /** Mark items approved by id. `ids` is a Set/array of item ids and business field names ("business.phone"). Never un-approves anything. */
 export function approveProfile(profile, ids) {
@@ -482,3 +484,6 @@ export function withNextRevision(next, knownRevision) {
   const known = Math.max(0, Math.floor(Number(knownRevision)) || 0);
   return (Number(next.revision) || 0) > known ? next : { ...next, revision: known + 1 };
 }
+
+// Small cleaners shared with the saved-profile sanitizer (savedProfile.js), so both agree on what a clean value is.
+export { clip as clipText, httpsUrl as cleanHttpsUrl, hex as cleanHex, phone as cleanPhone, email as cleanEmail, money as cleanMoney, currency as cleanCurrency, isoDate as cleanIsoDate, METHODS as FACT_METHODS };

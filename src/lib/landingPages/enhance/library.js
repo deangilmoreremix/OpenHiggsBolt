@@ -18,7 +18,7 @@ export const LIBRARY_SCHEMA = 1;
 export const LIBRARY_LIMITS = Object.freeze({ sections: 50, templates: 30, itemBytes: 60000, totalBytes: 450000, name: 60, depth: 6, nodes: 400 });
 
 /** Prop names that must never be copied into a reusable block. */
-const PRIVATE_KEY = /(secret|password|passwd|api[_-]?key|authori[sz]ation|bearer|credential|webhook|pixel|tracking|analytics[_-]?id|access[_-]?token|private|signing)/i;
+const PRIVATE_KEY = /(business[_-]?profile|secret|password|passwd|api[_-]?key|authori[sz]ation|bearer|credential|webhook|pixel|tracking|analytics[_-]?id|access[_-]?token|private|signing)/i;
 /** A value whose address carries a secret: ...?token=abc, &key=..., &sig=... */
 const SECRET_IN_URL = /[?&#](token|key|secret|sig|signature|auth|password|apikey|api_key|access_token)=/i;
 
@@ -134,7 +134,7 @@ export function importSection(data, section, { at, knownTypes, idGen = makeId } 
 
 /** What a template keeps from a page's config. Everything else (publish settings, imports, contacts, video) is left out. */
 export const TEMPLATE_KEEPS = Object.freeze(['template', 'theme', 'puck', 'brandKit', 'qualification', 'packages', 'calculator', 'afterSubmit', 'interactive']);
-export const TEMPLATE_LEAVES_OUT = Object.freeze(['publish', 'imports', 'experiments', 'video_url', 'poster_url', 'contacts', 'leads']);
+export const TEMPLATE_LEAVES_OUT = Object.freeze(['publish', 'imports', 'businessProfile', 'experiments', 'video_url', 'poster_url', 'contacts', 'leads']);
 
 /** @param {any} [arg] @returns {any} */
 export function makeSavedTemplate({ config, name, now = Date.now(), idGen = () => `tpl_${randomPart()}${randomPart()}` } = {}) {

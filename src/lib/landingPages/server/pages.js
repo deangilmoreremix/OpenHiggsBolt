@@ -7,6 +7,7 @@
 import { sanitizeConfig, safeImageUrl, PUBLIC_TOKEN_KEYS } from '../templates.js';
 import { PAGE_ID_RE, CONTACT_ID_RE, PAGE_EVENT_KINDS, makeSlug, makeContactId } from '../ids.js';
 import { CONTACT_FIELDS, MAX_CONTACTS_PER_IMPORT } from '../csv.js';
+import { sanitizeSavedProfile } from '../enhance/savedProfile.js';
 import { storableVariant, MAX_STORED_FIELDS_BYTES } from '../enhance/variants.js';
 import { HttpError } from './errors.js';
 import { storeLead } from './leadStore.js';
@@ -68,8 +69,15 @@ export async function updatePage(db, userId, id, patch = {}) {
   if ('config' in patch) {
     row.config = sanitizeConfig(patch.config);
     // The business-profile revision only goes up: variants approved against it can then be told apart from newer profiles.
-    const prior = Number(current.config?.profileRevision) || 0;
+    const prior = Math.max(Number(current.config?.profileRevision) || 0, Number(current.config?.businessProfile?.revision) || 0);
     if (prior > (row.config.profileRevision || 0)) row.config.profileRevision = prior;
+    // The saved business profile (private research, approvals, rights): kept when a save does not mention it (an older tab, another
+    // tool saving the page), removed only by an explicit null, and its revision never goes down.
+    const explicit = !!patch.config && typeof patch.config === 'object' && 'businessProfile' in patch.config;
+    const kept = row.config.businessProfile || (explicit ? null : sanitizeSavedProfile(current.config?.businessProfile));
+    if (kept) row.config.businessProfile = sanitizeSavedProfile(kept, { minRevision: Number(current.config?.businessProfile?.revision) || 0 });
+    else delete row.config.businessProfile;
+    if (row.config.businessProfile && row.config.businessProfile.revision > (row.config.profileRevision || 0)) row.config.profileRevision = row.config.businessProfile.revision;
   }
   if ('posterUrl' in patch) row.poster_url = safeImageUrl(patch.posterUrl) || null;
   if ('published' in patch) row.published = !!patch.published;
@@ -115,7 +123,19 @@ async function readPublished(db, field, value) {
     return field === 'slug' ? null : readPublished(db, field, value);
   }
   if (!missing) markSlugColumnPresent();
-  return data || null;
+  return data ? publicRow(data) : null;
+}
+
+/**
+ * What the public (anonymous) side may hold of a page row: the owner's private research never leaves the owner routes.
+ * The business profile (contact facts, quotes not approved for use, pictures not rights-cleared) and the imported-asset
+ * list are removed here, so nothing downstream of a public read can serialise them by accident.
+ */
+export function publicRow(row) {
+  if (!row || typeof row !== 'object' || !row.config || typeof row.config !== 'object') return row;
+  const { businessProfile: _profile, imports: _imports, ...config } = row.config;
+  void _profile; void _imports;
+  return { ...row, config };
 }
 
 /** A published page for the public route, by page id or by its custom link name (id wins). Never returns the owner id. Callers must use the returned `id`, not the key they were given. */
