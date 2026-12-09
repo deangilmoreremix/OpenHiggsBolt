@@ -555,6 +555,25 @@
   status = 200
   force = true
 
+# The dashboard's own root has the same loop as the Help folder (/smartwarmupai-app/ answers 301 to itself on production).
+[[redirects]]
+  from = "/smartwarmupai-app"
+  to = "/smartwarmupai-app/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-app/"
+  to = "/smartwarmupai-app/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-app/index.html"
+  to = "/smartwarmupai-app/index.html"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/smartwarmupai-app/*"
   to = "/smartwarmupai-app/index.html"
