@@ -15,6 +15,8 @@ import { registerTokenSource } from '../../lib/outreach/draft.js';
 import { followUpTopics } from '../../lib/outreach/research/followup.js';
 import { FACETS, facetOptions, filterContacts } from '../../lib/outreach/research/segment.js';
 import { brandDetails, withPermission } from '../../lib/outreach/research/brand.js';
+import { thumbExtras } from '../../lib/outreach/research/thumbs.js';
+import { recordingNotes } from '../../lib/outreach/research/notes.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
 import { contactFillProposals, applyProposal, undoProposal, applyBackground } from '../../lib/outreach/research/apply.js';
 
@@ -157,7 +159,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
       for (const col of bd.colors.palette.slice(0, 6)) { const chip2 = el('span', 'inline-flex items-center gap-1 text-[11px] text-white/70'); const dot = el('span', 'inline-block h-4 w-4 rounded border border-white/20'); dot.style.background = col.hex; chip2.append(dot, `${col.hex}${col.explicit ? '' : ' (guessed)'}`); sw.appendChild(chip2); }
       brand.appendChild(sw); brand.appendChild(el('p', 'text-[11px] text-white/50', bd.colors.primary ? `Main colour ${bd.colors.primary} (${bd.colors.source === 'you' ? 'your choice' : 'from their website'}); readable text on it is ${bd.colors.text}.` : ''));
     }
-    brand.appendChild(typedField('Main colour (optional, like #0a5cff)', 'color', bd.colors.primary, '#0a5cff'));
+    brand.appendChild(typedField('Main colour for thumbnails (optional, like #0a5cff)', 'color', bd.colors.primary, '#0a5cff'));
     if (bd.fonts.length) brand.appendChild(el('p', 'text-xs text-white/70', `Fonts seen: ${bd.fonts.map((f) => f.name).join(', ')}. Anything not installed falls back to a safe system font.`));
     for (const [label, key, v] of [['Slogan', 'slogan', bd.slogan], ['Headline', 'headline', bd.headline], ['Description', 'description', bd.description]]) {
       if (v?.sourceUrl) { const line = el('p', 'text-xs text-white/70', `${label}: ${v.text} `); line.appendChild(source({ sourceUrl: v.sourceUrl })); brand.appendChild(line); }
@@ -186,7 +188,9 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     for (const a of ranked) { const cell = el('div', 'flex flex-col gap-1 text-[11px]'); const img = el('img', 'h-20 w-full rounded-lg object-cover border border-white/10'); img.src = a.url; img.alt = a.altText || a.category; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
       cell.appendChild(img); cell.appendChild(el('span', 'text-white/70', a.chosenByUser ? 'Your choice' : a.recommended ? 'Recommended' : a.category.replace('_', ' '))); cell.appendChild(el('span', 'text-white/40', a.reasons[a.chosenByUser ? 1 : 0] || ''));
       const use = button('Use', { small: true, selected: a.chosenByUser }); use.addEventListener('click', () => update((all) => selectBackground(all, c.id, { assetId: a.id, url: a.url })));
-      const rej = button('Not this', { small: true }); rej.addEventListener('click', () => update((all) => rejectAsset(all, c.id, a.url))); const br = el('div', 'flex gap-1'); br.append(use, rej); cell.appendChild(br); bar.appendChild(cell); }
+      const onThumb = r.overrides?.thumbImage === a.url; const th = button(onThumb ? 'On thumbnail' : 'Use on thumbnail', { small: true, selected: onThumb }); th.setAttribute('data-outreach-research-thumb-image', a.id);
+      th.addEventListener('click', () => update((all) => setOverride(all, c.id, 'thumbImage', onThumb ? '' : a.url))); th.disabled = !/^https:\/\//.test(a.url);
+      const rej = button('Not this', { small: true }); rej.addEventListener('click', () => update((all) => rejectAsset(all, c.id, a.url))); const br = el('div', 'flex flex-wrap gap-1'); br.append(use, th, rej); cell.appendChild(br); bar.appendChild(cell); }
     if (!ranked.length) bar.appendChild(el('p', 'text-xs text-white/50', 'No usable images were found. The brand card or the homepage can be the background.'));
     imgs.appendChild(bar);
     // Logo: a recommended logo is only a suggestion; the thumbnail uses it once you pick it ("Use this logo").
@@ -304,5 +308,9 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
   const landingTokensFor = (c) => { const v = researchValues(rec(c?.id), { now: now() }).values; return { city: v.city || '', industry: v.industry || '' }; };
   /** Reviewed talking points for a follow-up (never changes the measured score). */
   const followUpTopicsFor = (c) => followUpTopics(rec(c?.id), profileOf(c?.id), { now: now() });
-  return { render, runner, selected, state, store, approvedLogoFor, landingTokensFor, followUpTopicsFor };
+  /** Thumbnail styling you chose for this prospect (a colour and/or a product or service picture). */
+  const thumbExtrasFor = (c, settings) => thumbExtras(rec(c?.id), settings);
+  /** Facts to glance at while recording: for the first selected prospect (or the first researched one). Approved and typed values only. */
+  const recordingNotesFor = () => { const list = draft().contacts || []; const pick = list.find((c) => selected.has(String(c.id)) && rec(c.id)) || list.find((c) => rec(c.id)); return pick ? recordingNotes(rec(pick.id), { now: now() }) : []; };
+  return { render, runner, selected, state, store, approvedLogoFor, landingTokensFor, followUpTopicsFor, thumbExtrasFor, recordingNotesFor };
 }

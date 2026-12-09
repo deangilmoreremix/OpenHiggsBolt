@@ -141,6 +141,20 @@ describe('after research', () => {
     click(box.querySelector('button')!); redraw()
     expect($('[data-outreach-research-changes]')).toBeNull()
   })
+  it('a picture and a colour reach one prospect\'s thumbnail only when chosen (VO-T02, T04, T05)', async () => {
+    await researched(); openFirst()
+    const c1 = draft.contacts[0] as never
+    const settings = { bannerColor: '#000000', textColor: '#ffffff' } as never
+    expect(panel.thumbExtrasFor(c1, settings).styled).toBe(false)
+    const btn = $('[data-outreach-research-thumb-image]') as HTMLButtonElement
+    expect(btn.disabled).toBe(false); click(btn); redraw()
+    const x = panel.thumbExtrasFor(c1, settings)
+    expect(x.image).toMatch(/^https:/); expect(panel.thumbExtrasFor(draft.contacts[3] as never, settings).image).toBe('')
+    const f = $('[data-outreach-research-brand-field="color"]') as HTMLInputElement; f.value = '#0a5cff'; f.dispatchEvent(new Event('change')); redraw()
+    expect(panel.thumbExtrasFor(c1, settings).settings.bannerColor).toBe('#0a5cff')
+    click($('[data-outreach-research-thumb-image]')); redraw()
+    expect(panel.thumbExtrasFor(c1, settings).image).toBe('')
+  })
   it('a logo only reaches the thumbnail once the user picks it, and picking it again clears the choice (VO-T01)', async () => {
     await researched(); openFirst()
     const c1 = draft.contacts[0] as never
