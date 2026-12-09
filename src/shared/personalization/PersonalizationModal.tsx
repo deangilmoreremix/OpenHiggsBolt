@@ -86,6 +86,7 @@ import ImageEditorModal, {
 } from './image-editor/ImageEditorModal'
 import { makeDiscoveredAssetVideoReady } from './image-editor/batchVideoReady'
 import { BusinessProfilePanel } from './BusinessProfilePanel'
+import { SuggestedReplacementsPanel } from './SuggestedReplacementsPanel'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
@@ -3803,6 +3804,16 @@ function ConfigurationView(props: any) {
               </p>
               {access !== 'anonymous' && (
                 <BusinessProfilePanel profile={discoveredProfile} onApply={applyProfileFact} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+              )}
+              {access !== 'anonymous' && discoveryStatus === 'reviewing' && (
+                <SuggestedReplacementsPanel
+                  assets={discoveredAssets}
+                  profile={discoveredProfile}
+                  client={clientForm}
+                  onUseAsset={(id, section) => { void importDiscoveredAssets({ ids: [id], section }) }}
+                  onUseText={(field, text) => updateClientForm({ [field]: text })}
+                  colors={{ cyan: C.cyan, muted: C.muted, border: C.border }}
+                />
               )}
               {discoveryError && (
                 <div style={{ marginTop: 10, padding: 12, border: `1px solid ${C.danger}`, borderRadius: 10, background: 'rgba(239,91,103,.08)' }}>
