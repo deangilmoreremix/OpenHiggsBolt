@@ -31,7 +31,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Optional
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 from security import (
     SSRFError,
@@ -42,6 +42,8 @@ from security import (
     validate_url,
 )
 from schemas import DiscoveredAsset, BusinessProfile, BrandProfile
+from business_extractor import extract_business_profile
+from scrapling.parser import Selector
 from durable_checkpoint import save_checkpoint as _durable_save, load_checkpoint as _durable_load
 
 import httpx
@@ -90,6 +92,7 @@ class ScraplingCrawler:
         self._checkpoint_path: Optional[str] = None
         self._start_time = 0.0
         self._robots_cache: dict[str, tuple[list[str], list[str]]] = {}
+        self._pages: dict[str, str] = {}
 
 
     # ── Lifecycle ──────────────────────────────────────────────────────────
@@ -330,6 +333,7 @@ class ScraplingCrawler:
 
         self._visited.add(website_url)
         result.pages_crawled = 1
+        self._pages = {website_url: homepage_html}
 
         # Extract assets from homepage.
         homepage_assets = self._extract_assets(website_url, homepage_html, website_url)
@@ -366,6 +370,8 @@ class ScraplingCrawler:
                     return
                 self._visited.add(url)
                 result.pages_crawled += 1
+                if len(self._pages) < self.MAX_RETAINED_PAGES:
+                    self._pages[url] = html
                 assets = self._extract_assets(website_url, html, url)
                 result.assets.extend(assets)
                 result.raw_candidates += len(assets)
@@ -389,11 +395,33 @@ class ScraplingCrawler:
         result.assets = deduped[: self.config.max_assets]
         result.raw_candidates = len(deduped)
 
+        # Complete Business Profile: built from the pages already fetched
+        # (one coordinated crawl, no second download).
+        if self.config.depth == "complete_profile":
+            result.business_profile = extract_business_profile(self._pages, website_url)
+            self._merge_logos(result)
+
         result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
         self._save_checkpoint(result)
         return result
 
+    def _merge_logos(self, result: CrawlResult) -> None:
+        profile = result.business_profile
+        if profile is None:
+            return
+        logos = [a.source_url for a in result.assets if a.category == "logo"]
+        if logos:
+            if profile.brand is None:
+                profile.brand = BrandProfile(source_url=result.website_url, confidence=0.5)
+            for u in logos:
+                if u not in profile.brand.logo_variants:
+                    profile.brand.logo_variants.append(u)
+
     # ── Fetching ───────────────────────────────────────────────────────────
+
+    MAX_REDIRECTS = 5
+    MAX_RETAINED_PAGES = 40
+    MAX_BODY_BYTES = 3_000_000
 
     async def _fetch(self, url: str) -> str | None:
         if self._cancelled:
@@ -402,31 +430,38 @@ class ScraplingCrawler:
         if fp in self._fingerprints:
             return None
         self._fingerprints.add(fp)
-
         try:
-            # Fetch with httpx (CPU-only, static HTML).
-            response = await asyncio.to_thread(
-                lambda: httpx.get(
-                    url,
-                    follow_redirects=True,
-                    timeout=10,
-                    headers={"User-Agent": "Mozilla/5.0 (compatible; OpenHiggsBoltBot/1.0)"},
-                )
-            )
-            html = response.text
-
-            # Validate the final URL after httpx follows redirects, to
-            # prevent SSRF via redirect chains to private/internal addresses.
-            final_url = str(response.url)
-            if final_url and final_url != url:
-                try:
-                    validate_url(final_url)
-                except SSRFError:
-                    return None
-
-            return html
+            return await asyncio.to_thread(self._fetch_sync, url)
         except Exception:
             return None
+
+    def _fetch_sync(self, url: str) -> str | None:
+        """GET with every redirect hop validated BEFORE it is requested and a body cap."""
+        current = url
+        headers = {"User-Agent": "Mozilla/5.0 (compatible; OpenHiggsBoltBot/1.0)"}
+        with httpx.Client(follow_redirects=False, timeout=10, headers=headers) as client:
+            for _ in range(self.MAX_REDIRECTS + 1):
+                try:
+                    validate_url(current)
+                except SSRFError:
+                    return None
+                with client.stream("GET", current) as resp:
+                    if resp.is_redirect:
+                        nxt = resp.headers.get("location")
+                        if not nxt:
+                            return None
+                        current = urljoin(current, nxt)
+                        continue
+                    ctype = resp.headers.get("content-type", "").lower()
+                    if ctype and "html" not in ctype and "xml" not in ctype and "text" not in ctype:
+                        return None
+                    body = bytearray()
+                    for chunk in resp.iter_bytes():
+                        body.extend(chunk)
+                        if len(body) > self.MAX_BODY_BYTES:
+                            break
+                    return bytes(body[: self.MAX_BODY_BYTES]).decode(resp.encoding or "utf-8", errors="replace")
+        return None
 
     def _looks_js_shell(self, html: str) -> bool:
         """Heuristic: empty or script-heavy body suggests JS rendering needed."""
@@ -437,31 +472,22 @@ class ScraplingCrawler:
     # ── Extraction ─────────────────────────────────────────────────────────
 
     def _extract_links(self, base_url: str, html: str) -> list[str]:
-        """Extract internal, crawlable page links using Scrapling-compatible parsing."""
-        from bs4 import BeautifulSoup
-        from urllib.parse import urljoin, urlparse
-
+        """Same-site, crawlable page links (Scrapling Selector)."""
         try:
-            soup = BeautifulSoup(html, "html.parser")
+            page = Selector(html, url=base_url)
         except Exception:
             return []
-
         base = urlparse(base_url)
         links: list[str] = []
-        for tag in soup.find_all("a", href=True):
-            href = tag["href"].strip()
+        for href in page.css("a::attr(href)").getall():
             try:
-                absolute = urljoin(base_url, href)
+                absolute = urljoin(base_url, href.strip()).split("#")[0]
             except Exception:
                 continue
             parsed = urlparse(absolute)
-            if parsed.scheme not in ("http", "https"):
+            if parsed.scheme not in ("http", "https") or parsed.hostname != base.hostname:
                 continue
-            if parsed.hostname != base.hostname:
-                continue
-            # Skip non-page assets.
-            path = parsed.path.lower()
-            if any(path.endswith(ext) for ext in (".pdf", ".zip", ".mp4", ".jpg", ".png", ".gif", ".svg", ".css", ".js")):
+            if any(parsed.path.lower().endswith(ext) for ext in (".pdf", ".zip", ".mp4", ".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp", ".css", ".js")):
                 continue
             links.append(absolute)
         return links
@@ -485,11 +511,8 @@ class ScraplingCrawler:
         self, website_url: str, html: str, source_page: str
     ) -> list[DiscoveredAsset]:
         """Extract image assets from HTML using Scrapling's parsing."""
-        from bs4 import BeautifulSoup
-        from urllib.parse import urljoin
-
         try:
-            soup = BeautifulSoup(html, "html.parser")
+            page = Selector(html, url=source_page)
         except Exception:
             return []
 
@@ -526,29 +549,28 @@ class ScraplingCrawler:
                 )
             )
 
-        # img[src]
-        for img in soup.find_all("img", src=True):
-            add_image(img["src"], img.get("alt"))
+        def last_srcset(value: str) -> str | None:
+            entries = [e.strip().split()[0] for e in value.split(",") if e.strip()]
+            return entries[-1] if entries else None
 
-        # srcset
-        for img in soup.find_all("img", srcset=True):
-            entries = [e.strip().split()[0] for e in img["srcset"].split(",") if e.strip()]
-            if entries:
-                add_image(entries[-1], img.get("alt"))
-
-        # picture/source
-        for source in soup.find_all("source", srcset=True):
-            entries = [e.strip().split()[0] for e in source["srcset"].split(",") if e.strip()]
-            if entries:
-                add_image(entries[-1])
-
-        # Open Graph / Twitter images
-        for meta in soup.find_all("meta"):
-            prop = (meta.get("property") or meta.get("name") or "").lower()
-            if prop in ("og:image", "og:image:url", "twitter:image", "twitter:image:src"):
-                content = meta.get("content")
-                if content:
-                    add_image(content, context="opengraph")
+        for img in page.css("img"):
+            attrs = img.attrib
+            alt = attrs.get("alt")
+            # Lazy-loaded images keep the real URL in data-* attributes.
+            raw = attrs.get("src") or attrs.get("data-src") or attrs.get("data-lazy-src")
+            if raw and not raw.startswith("data:"):
+                add_image(raw, alt)
+            srcset = attrs.get("srcset") or attrs.get("data-srcset")
+            if srcset and last_srcset(srcset):
+                add_image(last_srcset(srcset), alt)
+        for source in page.css("source[srcset]"):
+            raw = last_srcset(source.attrib.get("srcset", ""))
+            if raw:
+                add_image(raw)
+        for meta in page.css("meta"):
+            prop = (meta.attrib.get("property") or meta.attrib.get("name") or "").lower()
+            if prop in ("og:image", "og:image:url", "twitter:image", "twitter:image:src") and meta.attrib.get("content"):
+                add_image(meta.attrib["content"], context="opengraph")
 
         return assets[: self.config.max_assets]
 
@@ -574,21 +596,7 @@ class ScraplingCrawler:
     # ── Business profile (combined research) ───────────────────────────────
 
     async def build_business_profile(self, website_url: str) -> BusinessProfile:
-        """Collect an expanded reusable business profile from a single coordinated crawl."""
-        result = await self.crawl(website_url)
-        profile = BusinessProfile(website=website_url)
-
-        # Derive simple facts from discovered assets and crawled pages.
-        for asset in result.assets:
-            if asset.category == "logo":
-                if profile.brand is None:
-                    profile.brand = BrandProfile(source_url=website_url)
-                if asset.source_url not in (profile.brand.logo_variants or []):
-                    profile.brand.logo_variants = list(profile.brand.logo_variants or []) + [asset.source_url]
-            elif asset.category in ("product", "service"):
-                # Product/service catalog entries derived from asset context.
-                pass
-
-        profile.extraction_method = "scrapling_static"
-        profile.extracted_at = datetime.now(timezone.utc).isoformat()
-        return profile
+        """Compatibility wrapper: profile from the pages retained by the last crawl."""
+        if not getattr(self, "_pages", None):
+            await self.crawl(website_url)
+        return extract_business_profile(self._pages, website_url)

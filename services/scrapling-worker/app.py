@@ -19,6 +19,7 @@ import uuid
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 from fastapi.responses import JSONResponse
 
 from schemas import (
@@ -123,8 +124,14 @@ async def discover_status(job_id: str):
     )
 
 
+class CancelRequest(BaseModel):
+    job_id: str
+
+
 @app.post("/discover/cancel")
-async def discover_cancel(job_id: str):
+async def discover_cancel(body: CancelRequest):
+    # The Netlify client posts {"job_id": ...} as JSON.
+    job_id = body.job_id
     crawler = CRAWLERS.get(job_id)
     if crawler is None:
         raise HTTPException(status_code=404, detail="Job not found")

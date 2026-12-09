@@ -89,6 +89,22 @@ class Testimonial(BaseModel):
     confidence: float
 
 
+class Offer(BaseModel):
+    text: str
+    valid_until: Optional[str] = None  # ISO date when the page states one; None = unknown
+    source_url: str
+    method: str  # json-ld | page-text
+    confidence: float
+
+
+class CallToAction(BaseModel):
+    url: str
+    text: str
+    intent: str  # booking | purchase | contact | quote | other
+    source_url: str
+    confidence: float
+
+
 class BrandProfile(BaseModel):
     primary_color: Optional[str] = None
     accent_color: Optional[str] = None
@@ -126,6 +142,8 @@ class BusinessProfile(BaseModel):
     multi_location: bool = False
     locations: list[dict] = Field(default_factory=list)
     videos: list[str] = Field(default_factory=list)
+    offers: list[Offer] = Field(default_factory=list)
+    ctas: list[CallToAction] = Field(default_factory=list)
     extraction_method: str = "scrapling_static"
     extracted_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
 

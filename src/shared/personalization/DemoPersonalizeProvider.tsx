@@ -96,6 +96,7 @@ import { runGeneration } from './generationRouter'
 import { fitToModel, optionsForGeneration, resolveModelCapabilities, resolveAssetsForModel } from './modelCapabilityResolver'
 import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord, DiscoveryDepth } from './types'
+import { businessContentFromBeamProfile, type BeamBusinessProfile } from './beamProfileContent'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
@@ -2959,6 +2960,20 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     })
   }, [])
 
+  // Deep / complete-profile discovery returns a reusable business profile.
+  // Same no-clobber merge as research: typed values always win.
+  const mergeBeamProfileIntoClientForm = useCallback((profile: unknown) => {
+    const incoming = businessContentFromBeamProfile(profile as BeamBusinessProfile | null)
+    if (Object.keys(incoming).length === 0) return
+    setClientForm((prev) => {
+      const merged = mergeAutoFilledContent(prev, incoming, autoFilledRef.current, {
+        placeholderName: placeholderNameRef.current,
+      })
+      autoFilledRef.current = merged.autoFilled
+      return merged.form
+    })
+  }, [])
+
   // The merge records what it filled in a ref (it runs inside a state
   // updater); mirror it into state so the "from website" tags re-render.
   useEffect(() => {
@@ -5022,6 +5037,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
                   ? statusData.result.discoveredAssets
                   : []
 
+                live(mergeBeamProfileIntoClientForm)(statusData?.result?.businessProfile)
                 if (finalAssets.length > 0) {
                   setFoundAssets(finalAssets)
                   setStatus('reviewing')
@@ -5100,7 +5116,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setError(error instanceof Error ? error.message : 'Discovery failed')
       setStatus('idle')
     }
-  }, [access, discoverDemoAssets, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth])
+  }, [access, discoverDemoAssets, mergeBeamProfileIntoClientForm, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth])
 
 
   /**
