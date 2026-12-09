@@ -41,10 +41,13 @@ from security import (
     validate_redirect,
     validate_url,
 )
-from schemas import DiscoveredAsset, BusinessProfile, BrandProfile
+from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, ProductCatalogItem
 from business_extractor import associate_assets, extract_business_profile
 from robots import RobotsRules, robots_from_response
 from sitemap import parse_sitemap
+import brand_style
+import shopify
+from image_filter import is_junk_image
 from scrapling.parser import Selector
 from durable_checkpoint import save_checkpoint as _durable_save, load_checkpoint as _durable_load
 
@@ -97,6 +100,8 @@ class ScraplingCrawler:
         self._start_time = 0.0
         self._robots_cache: dict[str, RobotsRules] = {}
         self._pages: dict[str, str] = {}
+        self._throttle_s = 0.0  # extra delay added after the site answered 429/503
+        self._retry_after: float | None = None
 
 
     # ── Lifecycle ──────────────────────────────────────────────────────────
@@ -233,7 +238,8 @@ class ScraplingCrawler:
         parsed = urlparse(url)
         rules = self._robots(f"{parsed.scheme}://{parsed.netloc}")
         base = self.config.per_domain_delay_ms / 1000.0
-        return min(max(base, rules.crawl_delay or 0.0), 10.0)
+        # Auto-throttle: every 429/503 the site has sent slows the rest of this crawl down.
+        return min(max(base, rules.crawl_delay or 0.0) + self._throttle_s, 10.0)
 
     # ── Sitemaps ────────────────────────────────────────────────────────────
 
@@ -336,6 +342,26 @@ class ScraplingCrawler:
         result.assets.extend(homepage_assets)
         result.raw_candidates += len(homepage_assets)
 
+        # Shopify stores publish their whole catalog; use it for exact products/prices/images (deep and complete only).
+        self._shopify_items = []
+        if self.config.depth in ("deep", "complete_profile") and shopify.looks_like_shopify(homepage_html):
+            try:
+                self._shopify_items = await asyncio.to_thread(self._shopify_products, website_url)
+            except Exception:
+                self._shopify_items = []
+            if self._shopify_items and (not self.config.categories or "product" in self.config.categories):
+                shop_assets = [
+                    DiscoveredAsset(
+                        source_url=it["image_url"], preview_url=it["image_url"], category="product", confidence=0.9,
+                        quality_score=0.8, relevance_score=0.9, source_page=it["source_url"], alt_text=it["name"],
+                        extraction_method="shopify_products_json", related_name=it["name"], related_kind="product",
+                    )
+                    for it in self._shopify_items if it.get("image_url") and not is_junk_image(it["image_url"])
+                ]
+                # First, so the catalog's own named image wins over the same picture found as plain markup.
+                result.assets = shop_assets + result.assets
+                result.raw_candidates += len(shop_assets)
+
         # Discover linked pages.
         links = self._extract_links(website_url, homepage_html)
         priority_links = self._score_links(links)
@@ -402,14 +428,86 @@ class ScraplingCrawler:
         # (one coordinated crawl, no second download).
         if self.config.depth in ("deep", "complete_profile"):
             profile = extract_business_profile(self._pages, website_url)
+            self._merge_shopify_products(profile)
             associate_assets(result.assets, profile)
             if self.config.depth == "complete_profile":
+                try:
+                    css = await asyncio.to_thread(self._site_css, website_url, homepage_html)
+                except Exception:
+                    css = ""
+                self._apply_brand_css(profile, website_url, css)
                 result.business_profile = profile
                 self._merge_logos(result)
 
         result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
         self._save_checkpoint(result)
         return result
+
+    # ── Shopify catalog and brand CSS ────────────────────────────────────────
+
+    def _shopify_products(self, website_url: str) -> list[dict]:
+        url = shopify.products_json_url(website_url)
+        if not self._is_allowed_by_robots(url):
+            return []
+        status, body = self._http_get(url, max_bytes=1_500_000)
+        return shopify.parse_products(body, website_url) if status == 200 else []
+
+    def _merge_shopify_products(self, profile: BusinessProfile) -> None:
+        items = getattr(self, "_shopify_items", [])
+        if not items:
+            return
+        have = {p.name.strip().lower() for p in profile.products}
+        added = [
+            ProductCatalogItem(name=i["name"], price=i["price"], image_url=i["image_url"], source_url=i["source_url"], confidence=0.95)
+            for i in items if i["name"].strip().lower() not in have
+        ]
+        # The store's own catalog is the most exact source, so it leads.
+        profile.products = (added + profile.products)[: shopify.MAX_PRODUCTS]
+
+    MAX_CSS_BYTES = 400_000
+    MAX_STYLESHEETS = 2
+
+    def _site_css(self, website_url: str, homepage_html: str) -> str:
+        """Inline <style> text plus up to two same-site stylesheets (each robots-checked, size-capped, SSRF-validated)."""
+        chunks = re.findall(r"<style[^>]*>(.*?)</style>", homepage_html, flags=re.S | re.I)
+        host = urlparse(website_url).hostname
+        try:
+            page = Selector(homepage_html, url=website_url)
+            hrefs = [h for h in page.css('link[rel~="stylesheet"]::attr(href)').getall() if h]
+        except Exception:
+            hrefs = []
+        fetched = 0
+        for href in hrefs:
+            if fetched >= self.MAX_STYLESHEETS:
+                break
+            sheet = urljoin(website_url, href)
+            if urlparse(sheet).hostname != host or not self._is_allowed_by_robots(sheet):
+                continue
+            status, body = self._http_get(sheet, max_bytes=self.MAX_CSS_BYTES)
+            if status == 200:
+                chunks.append(body)
+                fetched += 1
+        return "\n".join(chunks)
+
+    def _apply_brand_css(self, profile: BusinessProfile, website_url: str, css: str) -> None:
+        if not css:
+            return
+        fonts = brand_style.fonts(css)
+        cols = brand_style.colors(css)
+        if not fonts and not cols["palette"]:
+            return
+        brand = profile.brand or BrandProfile(source_url=website_url, confidence=0.6)
+        if fonts and not brand.typography:
+            brand.typography = ", ".join(fonts)
+        if cols["primary"] and not brand.primary_color:
+            brand.primary_color = cols["primary"]
+        if cols["accent"] and not brand.accent_color:
+            brand.accent_color = cols["accent"]
+        for c in cols["palette"]:
+            if c not in brand.palette:
+                brand.palette.append(c)
+        brand.palette = brand.palette[:5]
+        profile.brand = brand
 
     def _merge_logos(self, result: CrawlResult) -> None:
         profile = result.business_profile
@@ -441,8 +539,17 @@ class ScraplingCrawler:
         except Exception:
             return None
 
+    # Retry-After is honoured up to this long; beyond that the page is skipped rather than stalling the job.
+    MAX_RETRY_AFTER_S = 8.0
+
     def _fetch_sync(self, url: str) -> str | None:
         status, body = self._http_get(url, html_only=True)
+        if status in (429, 503):
+            # The site asked us to slow down: wait what it asked (capped), try once more, and be slower from now on.
+            wait = min(self._retry_after or 2.0, self.MAX_RETRY_AFTER_S)
+            self._throttle_s = min(self._throttle_s + 1.0, 5.0)
+            time.sleep(wait)
+            status, body = self._http_get(url, html_only=True)
         return body if status == 200 else None
 
     def _http_get(self, url: str, max_bytes: int | None = None, html_only: bool = False) -> tuple[int | None, str]:
@@ -468,6 +575,9 @@ class ScraplingCrawler:
                         ctype = resp.headers.get("content-type", "").lower()
                         if html_only and ctype and "html" not in ctype and "xml" not in ctype and "text" not in ctype:
                             return None, ""
+                        if resp.status_code in (429, 503):
+                            ra = resp.headers.get("retry-after", "")
+                            self._retry_after = float(ra) if ra.strip().isdigit() else None
                         body = bytearray()
                         for chunk in resp.iter_bytes():
                             body.extend(chunk)
@@ -534,7 +644,8 @@ class ScraplingCrawler:
         assets: list[DiscoveredAsset] = []
         seen_urls: set[str] = set()
 
-        def add_image(raw_url: str, alt: str | None = None, context: str | None = None) -> None:
+        def add_image(raw_url: str, alt: str | None = None, context: str | None = None,
+                      width: str | None = None, height: str | None = None) -> None:
             if not raw_url or raw_url.startswith("data:"):
                 return
             try:
@@ -542,6 +653,8 @@ class ScraplingCrawler:
             except Exception:
                 return
             if absolute in seen_urls:
+                return
+            if is_junk_image(absolute, width, height):
                 return
             seen_urls.add(absolute)
 
@@ -574,10 +687,10 @@ class ScraplingCrawler:
             # Lazy-loaded images keep the real URL in data-* attributes.
             raw = attrs.get("src") or attrs.get("data-src") or attrs.get("data-lazy-src")
             if raw and not raw.startswith("data:"):
-                add_image(raw, alt)
+                add_image(raw, alt, width=attrs.get("width"), height=attrs.get("height"))
             srcset = attrs.get("srcset") or attrs.get("data-srcset")
             if srcset and last_srcset(srcset):
-                add_image(last_srcset(srcset), alt)
+                add_image(last_srcset(srcset), alt, width=attrs.get("width"), height=attrs.get("height"))
         for source in page.css("source[srcset]"):
             raw = last_srcset(source.attrib.get("srcset", ""))
             if raw:
