@@ -13141,10 +13141,208 @@
       "glossary": {
         "Warmup": "Gradually sending and receiving mail so a mailbox builds a good sending reputation."
       }
+    },
+    {
+      "id": "agentsdr",
+      "name": "SmartAgentSDR",
+      "route": "/studio/agentsdr",
+      "description": "An AI sales development platform embedded as a studio: a lead database, enrichment tables, email and LinkedIn outreach sequences, and an AI CRM that drafts replies for a person to approve. It opens from inside SmartVideo with your SmartVideo account and is sold as its own product.",
+      "shortDescription": "AI sales development: leads, enrichment, email and LinkedIn outreach, and an AI CRM.",
+      "fullDescription": "SmartAgentSDR is built on the open-source AgentSDR platform (MIT) and framed inside the studio. There is no separate sign-in: when you open the tab, SmartVideo checks that you bought SmartAgentSDR and signs you in to your own private workspace. Inside it you manage leads, enrich them, run email and LinkedIn sequences from your own accounts, and review the replies its AI drafts before anything is sent. Until the service address is configured the tab says SmartAgentSDR is not set up yet.",
+      "keyFeatures": [
+        "Lead database and enrichment tables",
+        "Email and LinkedIn outreach sequences",
+        "AI CRM that classifies replies and drafts answers",
+        "A person approves each AI draft before it is sent",
+        "Runs on its own address with its own sign-in"
+      ],
+      "howToUse": "Open the SmartAgentSDR tab (/studio/agentsdr). You are signed in automatically if your account includes SmartAgentSDR.",
+      "howToSteps": [
+        "Open the SmartAgentSDR tab (/studio/agentsdr). You are signed in automatically with your SmartVideo account.",
+        "Connect your email and LinkedIn accounts and any enrichment keys in SmartAgentSDR's Settings.",
+        "Add or import leads, then build an outreach sequence.",
+        "Review the replies SmartAgentSDR's AI drafts and approve each one before it is sent."
+      ],
+      "gettingStarted": [
+        "Make sure SmartAgentSDR is part of your account; the tab offers it if it is not.",
+        "Connect a mailbox in Settings before creating a sequence."
+      ],
+      "tips": [
+        "Start with a small list to check your sequence before scaling up."
+      ],
+      "bestPractices": [
+        "Keep the AI-drafted replies under human review.",
+        "Back up the service's integration encryption key; it protects the keys you save."
+      ],
+      "inputs": [
+        "Leads (typed or imported)",
+        "Connected email and LinkedIn accounts",
+        "Sequence steps and message text"
+      ],
+      "requiredInputs": [
+        "A SmartAgentSDR purchase on your SmartVideo account"
+      ],
+      "optionalInputs": [
+        "Enrichment provider keys",
+        "Imported lead lists"
+      ],
+      "outputs": [
+        "Outreach sequences, a lead and conversation database, and AI-drafted replies awaiting approval"
+      ],
+      "limitations": [
+        "Sold separately from the other SmartVideo products.",
+        "Needs the SmartAgentSDR service deployed and its address configured; otherwise the tab says it is not set up yet.",
+        "Each account has one private workspace; team invitations are not offered.",
+        "Runs as a single instance because its scheduled jobs run inside the app."
+      ],
+      "troubleshooting": [
+        "If the tab says SmartAgentSDR is not in your plan, add it to your account and press Try again.",
+        "If the tab says SmartAgentSDR is not set up yet, the service address (SMARTAGENTSDR_URL) or its sign-in secret has not been configured on this deployment.",
+        "If the frame is blank, check that the service address uses https on the SmartVideo domain."
+      ],
+      "faqs": [
+        {
+          "question": "Do I sign in separately?",
+          "answer": "No. SmartAgentSDR opens with your SmartVideo account, in your own private workspace, as long as your account includes it."
+        },
+        {
+          "question": "Does it send real email and LinkedIn messages?",
+          "answer": "Yes, from the accounts you connect. SmartAgentSDR drafts replies, and a person approves them before they are sent."
+        }
+      ],
+      "relatedStudios": [
+        "video-pages",
+        "marketing"
+      ],
+      "sourceFiles": [
+        "src/apps/agentsdr/AgentSDR.jsx",
+        "app/api/smartagentsdr/session/route.ts",
+        "apps/agentsdr/host/README.md",
+        "docs/AGENTSDR_DEPLOYMENT.md"
+      ],
+      "verification": {
+        "status": "verified",
+        "evidence": "Read src/apps/agentsdr/AgentSDR.jsx, app/api/smartagentsdr/session/route.ts and apps/agentsdr/host/README.md on 2026-12-02. Tested with the session route and tab unit tests and a local production run of the pod; not exercised against a deployed service or a real Stripe purchase.",
+        "verifiedAt": "2026-12-02",
+        "verifiedBy": "Code review 2026-12-02"
+      },
+      "inputDetails": [
+        {
+          "name": "Leads",
+          "description": "People or companies to contact, typed in or imported.",
+          "required": true,
+          "whenToUse": "Before building a sequence"
+        }
+      ],
+      "generationModes": [],
+      "modeExplanations": [
+        {
+          "mode": "SmartAgentSDR",
+          "description": "The framed SmartAgentSDR app, signed in with your SmartVideo account."
+        }
+      ],
+      "modelCapabilities": "",
+      "modelExplanations": "SmartAgentSDR uses AI to classify replies and draft answers; the models are configured inside SmartAgentSDR, not in this studio.",
+      "advancedFeatures": [
+        "Enrichment tables"
+      ],
+      "advancedFeatureExplanations": [
+        {
+          "feature": "Enrichment tables",
+          "explanation": "Fill in missing details on leads from the enrichment providers you connect.",
+          "whyToUse": "Personalize outreach with accurate details."
+        }
+      ],
+      "featureExplanations": [
+        {
+          "feature": "Human approval",
+          "explanation": "AI-drafted replies wait for a person to approve them.",
+          "whyToUse": "Keep control of what is sent."
+        }
+      ],
+      "outputDetails": [
+        {
+          "outputType": "Outreach and drafts",
+          "description": "Sequences, conversations and AI-drafted replies.",
+          "postGenerationActions": "Approve, edit or discard each draft."
+        }
+      ],
+      "limitationDetails": [
+        {
+          "limitation": "Sold separately",
+          "impact": "Without the purchase the tab shows an offer instead of the app.",
+          "workaround": "Add SmartAgentSDR to your account."
+        }
+      ],
+      "troubleshootingSteps": [
+        {
+          "issue": "The tab says SmartAgentSDR is not in your plan",
+          "steps": [
+            "Add SmartAgentSDR to your account.",
+            "Press Try again."
+          ]
+        },
+        {
+          "issue": "The tab says SmartAgentSDR is not set up yet",
+          "steps": [
+            "Set SMARTAGENTSDR_URL and SMARTAGENTSDR_SSO_SECRET on the deployment.",
+            "Redeploy."
+          ]
+        }
+      ],
+      "commonProblems": [
+        {
+          "problem": "The frame stays blank",
+          "whyItHappens": "The service address is not https on the SmartVideo domain, or the service is down.",
+          "howToFix": "Use an https address on the SmartVideo domain and check the service is running."
+        }
+      ],
+      "exampleWorkflows": [
+        {
+          "title": "Run a first outreach sequence",
+          "steps": [
+            "Open SmartAgentSDR and sign in.",
+            "Connect a mailbox.",
+            "Import a few leads.",
+            "Create a sequence and start it.",
+            "Approve the AI-drafted replies as they arrive."
+          ]
+        }
+      ],
+      "useCases": [],
+      "whenToUse": [
+        "Running outbound sales outreach with AI-drafted replies under human review"
+      ],
+      "whenToUseAnother": [
+        "Use Video Outreach to send personalized video, and Marketing Studio for video ads"
+      ],
+      "bestFor": "Teams that want an open-source, self-hosted AI SDR with a human approving each reply.",
+      "targetCustomers": [],
+      "contentTypes": [],
+      "businessValue": "",
+      "competitivePositioning": "",
+      "relatedStudioGuidance": [
+        {
+          "studio": "Video Outreach",
+          "relationship": "Sends personalized video outreach",
+          "whenToMove": "When your outreach should include a video",
+          "why": "SmartAgentSDR does not create video."
+        }
+      ],
+      "academyGuidance": [
+        {
+          "resource": "SmartVideo GO Academy (/academy)",
+          "whatYouLearn": "Lessons on finding and winning clients."
+        }
+      ],
+      "glossary": {
+        "SDR": "Sales development representative: the person or AI that finds and contacts new prospects.",
+        "Enrichment": "Adding missing details, such as a work email or job title, to a lead record."
+      }
     }
   ],
   "meta": {
-    "totalStudios": 27,
+    "totalStudios": 30,
     "generatedAt": "2026-11-11T00:00:00Z",
     "application": "SmartVideo GO",
     "note": "Every entry re-verified against current component code on 2026-11-11 (see docs/studio-guides-refresh.md). UI labels quoted in guides are checked by tests/studio-guide-labels.vitest.test.ts against src/data/studioGuideLabels.json."

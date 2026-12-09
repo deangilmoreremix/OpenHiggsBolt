@@ -62,6 +62,7 @@ const ZackDStudio = dynamic(() => import('../src/apps/zackd/ZackD'), { ssr: fals
 const VideoOutreachStudio = dynamic(() => import('../src/apps/video-outreach/VideoOutreachStudio'), { ssr: false });
 const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/ThumbnailStudio'), { ssr: false });
 const MediaHubStudio = dynamic(() => import('../src/apps/media-hub/MediaHub'), { ssr: false });
+const AgentSDRStudio = dynamic(() => import('../src/apps/agentsdr/AgentSDR'), { ssr: false });
 
 // ── Shared Personalization Modal trigger ─────────────────────────────────────
 //
@@ -159,6 +160,7 @@ const TABS = [
   { id: 'design-agent', label: 'Design Agent' },
   { id: 'vfx-studio', label: 'VFX Studio' },
   { id: 'smartwarmupai', label: 'SmartWarmupAI' },
+  { id: 'agentsdr', label: 'SmartAgentSDR' },
   { id: 'thumbnail-studio', label: 'Thumbnail Studio' },
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
   { id: 'go-ai-viral', label: 'GO-Viral' },
@@ -192,6 +194,7 @@ const SLUG_TO_TAB = {
   workflows: 'workflows', agents: 'agents', 'design-agent': 'design-agent',
   'vfx-studio': 'vfx-studio',
   smartwarmupai: 'smartwarmupai',
+  agentsdr: 'agentsdr',
   'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', 'media-hub': 'media-hub', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
   'muapi-studio': 'muapi-studio',
   'ai-influencer': 'ai-influencer',
@@ -1013,6 +1016,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {activeTab === 'storyboard' && <MemoryRouter initialEntries={['/']}><Storyboard apiKey={apiKey} templateData={templateData} /></MemoryRouter>}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
          {activeTab === 'media-hub' && <MediaHubStudio />}
+         {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}
          {activeTab === 'video-outreach' && <VideoOutreachStudio />}
          {activeTab === 'thumbnail-studio' && <ThumbnailStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} />}
          {activeTab === 'brand-studio' && (

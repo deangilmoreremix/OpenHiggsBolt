@@ -22,6 +22,8 @@ const STUDIO_NAMES: Record<string, string> = {
   [ENTITLEMENTS.GO_VIRAL_AI]: 'GO-Viral',
   'video-outreach': 'Video Outreach',
   [ENTITLEMENTS.VIDEO_OUTREACH]: 'Video Outreach',
+  'agentsdr': 'SmartAgentSDR',
+  [ENTITLEMENTS.SMART_AGENT_SDR]: 'SmartAgentSDR',
   'cinema-studio': 'Cinema Studio',
   'thumbnail-studio': 'Thumbnail Studio',
   'social-publishing': 'Social Publishing',
@@ -40,6 +42,19 @@ const VIDEO_OUTREACH_SOURCES = new Set<string>([
   'video-outreach',
   ENTITLEMENTS.VIDEO_OUTREACH,
 ]);
+
+/** Sources that open the modal for SmartAgentSDR, a separately sold studio. */
+const SMART_AGENT_SDR_SOURCES = new Set<string>([
+  'agentsdr',
+  ENTITLEMENTS.SMART_AGENT_SDR,
+]);
+
+const SMART_AGENT_SDR_FEATURES = [
+  'Lead database and enrichment',
+  'Email and LinkedIn outreach sequences',
+  'AI drafts every reply, you approve it',
+  'Your own private workspace',
+];
 
 const SMARTVIDEO_GO_FEATURES = [
   'AI Video Generation',
@@ -77,8 +92,11 @@ export default function UpgradeModal() {
   const studioName = STUDIO_NAMES[upgradeModal.source] || STUDIO_NAMES[ENTITLEMENTS.SMARTVIDEO_GO];
   const isGoViral = GO_VIRAL_SOURCES.has(upgradeModal.source);
   const isVideoOutreach = VIDEO_OUTREACH_SOURCES.has(upgradeModal.source);
-  const features = isVideoOutreach ? VIDEO_OUTREACH_FEATURES : isGoViral ? GO_VIRAL_FEATURES : SMARTVIDEO_GO_FEATURES;
-  const checkoutUrl = isVideoOutreach
+  const isSmartAgentSdr = SMART_AGENT_SDR_SOURCES.has(upgradeModal.source);
+  const features = isSmartAgentSdr ? SMART_AGENT_SDR_FEATURES : isVideoOutreach ? VIDEO_OUTREACH_FEATURES : isGoViral ? GO_VIRAL_FEATURES : SMARTVIDEO_GO_FEATURES;
+  const checkoutUrl = isSmartAgentSdr
+    ? process.env.NEXT_PUBLIC_SMART_AGENT_SDR_CHECKOUT_URL || '/#pricing'
+    : isVideoOutreach
     ? process.env.NEXT_PUBLIC_VIDEO_OUTREACH_CHECKOUT_URL || '/#pricing'
     : isGoViral
       ? process.env.NEXT_PUBLIC_GO_VIRAL_CHECKOUT_URL || '/#pricing'
