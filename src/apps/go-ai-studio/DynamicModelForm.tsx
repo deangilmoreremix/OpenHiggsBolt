@@ -199,8 +199,9 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
     setShowAdvanced(prev => !prev);
   }, []);
 
+  // Only a prompt the model marks required blocks Generate; an optional one can stay empty.
   const requiresPrompt = useMemo(
-    () => !!schema?.fields.some(f => f.normalizedKey === 'prompt' || f.normalizedKey === 'text'),
+    () => !!schema?.fields.some(f => (f.normalizedKey === 'prompt' || f.normalizedKey === 'text') && f.required),
     [schema],
   );
 

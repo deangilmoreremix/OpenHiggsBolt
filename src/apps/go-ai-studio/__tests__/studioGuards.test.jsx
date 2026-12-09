@@ -136,6 +136,33 @@ describe('which prompt is sent', () => {
   });
 });
 
+describe('optional and required prompts', () => {
+  const OPTIONAL = {
+    name: 'demo-image', required_fields: ['image_url'],
+    input_schema: { schemas: { input_data: { properties: {
+      prompt: { type: 'string', description: 'Optional guidance' },
+      image_url: { type: 'string', format: 'uri' },
+    } } } },
+  };
+  const formGenerate = () => screen.getAllByRole('button', { name: 'Generate' })[0];
+
+  it('leaves the form Generate button enabled when the prompt is optional', async () => {
+    overrides['/api/v1/models/demo-image'] = () => json(OPTIONAL);
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    expect(document.querySelector('.dynamic-form-fields textarea')).not.toBeNull();
+    expect(formGenerate()).not.toBeDisabled();
+  });
+
+  it('still disables it while a required prompt is empty', async () => {
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    expect(formGenerate()).toBeDisabled();
+    fireEvent.change(document.querySelector('.dynamic-form-fields textarea'), { target: { value: 'a fox' } });
+    expect(formGenerate()).not.toBeDisabled();
+  });
+});
+
 describe('Reset keeps the defaults the form shows', () => {
   it('still sends a required field\'s default after Reset', async () => {
     overrides['/api/v1/demo-image'] = () => json({ request_id: 'req-5' });
