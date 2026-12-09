@@ -84,7 +84,9 @@ describe('running research for prospects', () => {
     expect(t.calls.start.sort()).toEqual(['https://shared.example', 'https://solo.example'])
     expect(Object.keys(t.research).sort()).toEqual(['1', '2', '3'])
     expect(t.research['1'].jobId).toBe(t.research['2'].jobId) // shared public crawl
-    expect(t.research['1'].snapshot.profile).toBeDefined()
+    expect(t.research['1'].snapshot.ref).toBe('shared.example')
+    expect(t.runner.profileOf(t.research['1'])).toBeDefined() // the profile is stored once per business and shared by both contacts
+    expect(t.runner.profileOf(t.research['1'])).toBe(t.runner.profileOf(t.research['2']))
     expect(t.research['5']).toBeUndefined() // never queued
     expect(r.skipped).toEqual([{ contactId: '4', reason: 'no website' }])
   })
@@ -102,7 +104,7 @@ describe('running research for prospects', () => {
   it('marks a quick result as partial when a deeper scan was asked for but did not run', async () => {
     const t = setup([contact('1', 'https://a.example')], { follow: () => ({ state: 'complete', body: { providerAttempts: ['legacy'], result: { discoveredAssets: [] } } }) })
     await t.runner.run({ depth: 'deep' })
-    expect(t.research['1']).toMatchObject({ status: 'partial', snapshot: { degraded: expect.stringMatching(/quick scan was used/) } })
+    expect(t.research['1']).toMatchObject({ status: 'partial', snapshot: { degraded: expect.stringMatching(/quick scan was used/), ref: 'a.example' } })
   })
   it('shows a retryable start problem as resumable and a refusal as failed, and one failure never stops the others', async () => {
     const t = setup([contact('1', 'https://busy.example'), contact('2', 'https://bad.example'), contact('3', 'https://fine.example')], { start: (w: string) => (w.includes('busy') ? { ok: false, retryable: true, error: 'the research service is busy' } : w.includes('bad') ? { ok: false, retryable: false, error: 'refused' } : { ok: true, jobId: 'x' }) })

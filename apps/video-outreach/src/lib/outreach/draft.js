@@ -91,6 +91,8 @@ export function defaultDraft() {
     siteErrors: {},
     // Company logos found while capturing websites: { [site home page]: image URL }.
     siteLogos: {},
+    // Prospect research (src/lib/outreach/research/): { [contact id]: record }. The public results live in a separate store, shared across campaigns.
+    research: {},
     email: { ...DEFAULT_EMAIL },
     // The recording script (Script card, AI writer), shown in the recorder's teleprompter.
     script: '',
@@ -135,6 +137,7 @@ export function loadDraft(storage = globalThis.localStorage) {
       profileShots: saved.profileShots && typeof saved.profileShots === 'object' ? saved.profileShots : {},
       siteLogos: saved.siteLogos && typeof saved.siteLogos === 'object' ? saved.siteLogos : {},
       lipsyncCache: saved.lipsyncCache && typeof saved.lipsyncCache === 'object' ? saved.lipsyncCache : {},
+      research: saved.research && typeof saved.research === 'object' && !Array.isArray(saved.research) ? saved.research : {},
       voiceCache: saved.voiceCache && typeof saved.voiceCache === 'object' ? saved.voiceCache : {},
       chapters: Array.isArray(saved.chapters) ? saved.chapters : [],
       email: { ...base.email, ...(saved.email || {}), thumb: { ...base.email.thumb, ...(saved.email?.thumb || {}) } },
@@ -618,8 +621,20 @@ export function contactProfile(c, siteShots = {}, backgroundUrl = '') {
   };
 }
 
+// Researched facts the user has approved reach every {{token}} (greeting, header, message, email, thumbnail) through one registered source, so the
+// text and the spoken voice always agree. With no source registered (or no approved fact) the values are exactly the contact's own fields.
+let tokenSource = null;
+/** Register `(contact) => ({ product: '...', ... })` (keys lower-cased); pass null to remove it. */
+export const registerTokenSource = (fn) => { tokenSource = typeof fn === 'function' ? fn : null; };
+
 /** Values for the studio's {{tokens}} (keys lower-cased, as fillTemplate reads them). */
-export const contactValues = (c = {}) => ({ firstname: c.firstName || '', lastname: c.lastName || '', email: c.email || '', company: c.company || '', jobtitle: c.jobTitle || '', website: c.website || '' });
+export const contactValues = (c = {}) => {
+  const base = { firstname: c.firstName || '', lastname: c.lastName || '', email: c.email || '', company: c.company || '', jobtitle: c.jobTitle || '', website: c.website || '' };
+  let extra = null;
+  try { extra = tokenSource ? tokenSource(c) : null; } catch { extra = null; }
+  // The contact's own fields always win over a researched value of the same name.
+  return extra ? { ...extra, ...Object.fromEntries(Object.entries(base).filter(([, v]) => v)), ...Object.fromEntries(Object.entries(base).filter(([k]) => !(k in extra))) } : base;
+};
 
 // ---------------------------------------------------------------- campaign
 

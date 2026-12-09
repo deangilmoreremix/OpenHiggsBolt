@@ -36,8 +36,8 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
     const mine = ids.filter((id) => getResearch()[id]?.jobId === jobId);
     if (!mine.length) return;
     const hit = cacheLookup(identity, website, depth);
-    const finish = (profile, degraded) => { for (const id of mine) set({ contactId: id, jobId, status: degraded ? 'partial' : 'complete', snapshot: { profile, degraded, fromCache: false, at: new Date(now()).toISOString() } }); };
-    if (hit) { for (const id of mine) set({ contactId: id, jobId, status: 'complete', snapshot: { profile: hit.profile, degraded: hit.degraded || '', fromCache: true, at: hit.fetchedAt } }); return; }
+    const finish = (profile, degraded) => { for (const id of mine) set({ contactId: id, jobId, status: degraded ? 'partial' : 'complete', snapshot: { ref: identity, degraded, fromCache: false, at: new Date(now()).toISOString() } }); };
+    if (hit) { for (const id of mine) set({ contactId: id, jobId, status: 'complete', snapshot: { ref: identity, degraded: hit.degraded || '', fromCache: true, at: hit.fetchedAt } }); return; }
     const controller = new AbortController(); live.set(identity, { controller, jobId });
     try {
       const started = await client.start({ website, depth, jobId, signal: controller.signal });
@@ -88,7 +88,7 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
       for (const r of recs) set({ contactId: r.contactId, jobId, status: 'running' });
       const done = await client.follow(jobId, {});
       for (const r of recs) {
-        if (done.state === 'complete') { const { profile, degraded } = resultToProfile(done.body, { website: c.website, depth: r.depth || depth }); set({ contactId: r.contactId, jobId, status: degraded ? 'partial' : 'complete', snapshot: { profile, degraded, fromCache: false, at: new Date(now()).toISOString() } }); }
+        if (done.state === 'complete') { const { profile, degraded } = resultToProfile(done.body, { website: c.website, depth: r.depth || depth }); remember(r.identity, { website: c.website, depth: r.depth || depth, categories: [], fetchedAt: new Date(now()).toISOString(), profile, degraded }); set({ contactId: r.contactId, jobId, status: degraded ? 'partial' : 'complete', snapshot: { ref: r.identity, degraded, fromCache: false, at: new Date(now()).toISOString() } }); }
         else set({ contactId: r.contactId, jobId, status: done.state === 'cancelled' ? 'cancelled' : done.state === 'resumable' ? 'resumable' : 'failed', error: done.error });
       }
     }
@@ -103,5 +103,8 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
     return { retried: ids };
   }
 
-  return { plan, run, stop, resume, onReload, retryFailed, live };
+  /** The public profile a record points at (kept once per business in the shared store, not copied into every prospect). */
+  const profileOf = (rec) => (rec?.snapshot?.ref ? cache.get(rec.snapshot.ref)?.profile || null : null);
+
+  return { plan, run, stop, resume, onReload, retryFailed, profileOf, live };
 }
