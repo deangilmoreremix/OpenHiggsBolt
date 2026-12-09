@@ -1,7 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Copy, ExternalLink, Save } from 'lucide-react'
+import { useUser } from '@clerk/nextjs'
 import { Puck } from '@puckeditor/core'
 import '@puckeditor/core/no-external.css'
 import '@/src/lib/landingPages/puck/designCss.js'
@@ -16,6 +17,11 @@ import AnalyticsTab from './AnalyticsTab'
 import ContactsTab from './ContactsTab'
 import LeadsTab from './LeadsTab'
 import AiRewritePanel from './AiRewritePanel'
+import BusinessProfilePanel from './BusinessProfilePanel'
+import QualityPanel, { qualitySummary, runQuality } from './QualityPanel'
+import PublishPanel from './PublishPanel'
+import VersionHistory, { addVersion, localVersionStore } from './VersionHistory'
+import { useAutosave } from './useAutosave'
 import { ui } from './ui'
 import type { PageRow } from './VideoPagesStudio'
 
@@ -29,14 +35,26 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+  const { user } = useUser()
+  const userId = user?.id || ''
+  const [publish, setPublish] = useState<any>(page.config?.publish || {})
+  const [profile, setProfile] = useState<any>(page.config?.imports?.profile || null)
   const data = useRef<any>(page.config?.puck)
+  const autosave = useAutosave({
+    userId: userId || 'anonymous', pageId: page.id, getData: () => data.current, getTitle: () => title,
+    baseUpdatedAt: page.updated_at, serverUpdatedAt: page.updated_at, serverPuck: page.config?.puck,
+    storage: userId ? undefined : null,
+  })
+  const versionStore = useMemo(() => localVersionStore(userId || 'anonymous', page.id, userId ? undefined : null), [userId, page.id])
+  const [versions, setVersions] = useState<any[]>([])
+  useEffect(() => { setVersions(versionStore.load()) }, [versionStore])
   // Puck keeps its own copy of the data: when the AI rewrite (or undo) changes it, the editor is remounted on the new data.
   const [initial, setInitial] = useState<any>(page.config?.puck)
   const [rev, setRev] = useState(0)
   const applyData = (next: any) => {
     const clean = sanitizePuck(next)
     if (!clean) return
-    data.current = clean; setInitial(clean); setRev((r) => r + 1); setDirty(true); setSampleCount(countSamples(clean))
+    data.current = clean; setInitial(clean); setRev((r) => r + 1); setDirty(true); autosave.markEdited(); setSampleCount(countSamples(clean))
   }
   const [sampleCount, setSampleCount] = useState(0)
 
@@ -58,8 +76,10 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
     setBusy(true); setNote(null)
     try {
       const puck = sanitizePuck(data.current)
-      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck }, ...patch })
+      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(profile ? { imports: { ...(page.config?.imports || {}), profile } } : {}) }, ...patch })
       setPublished(saved.published); setDirty(false)
+      autosave.markSaved()
+      if (userId) { const next = addVersion(versionStore.load(), { puck, title, label: patch.published !== undefined ? (patch.published ? 'published' : 'unpublished') : 'saved' }); versionStore.save(next); setVersions(next) }
       setNote({ kind: 'ok', text: 'Saved' })
       onChanged(saved)
       return saved
@@ -71,6 +91,9 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
 
   const togglePublish = async () => {
     if (!published) {
+      const report = runQuality({ data: data.current, page, templateId: page.config?.template || '', imports: profile?.assets || [], doc: previewDocument() })
+      const gate = qualitySummary(report)
+      if (gate.blocking) { setNote({ kind: 'error', text: `Fix before publishing: ${gate.text}. Open "Quality check" below.` }); return }
       const samples = sampleSections(data.current, tpl.puckData, tpl.sampleTypes || [])
       if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return
     }
@@ -87,6 +110,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   }
 
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
+  const previewDocument = () => { try { return (document.querySelector('iframe#preview-frame') as HTMLIFrameElement | null)?.contentDocument ?? null } catch { return null } }
 
   return (
     <div className="w-full flex-1 flex flex-col min-h-0">
@@ -120,14 +144,35 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
           <div className="flex flex-col gap-3">
             {sampleCount ? <div className="text-xs text-amber-300 font-bold">{sampleCount} section{sampleCount === 1 ? '' : 's'} still use sample content (made-up names, numbers, quotes). Replace before sharing.</div> : null}
             <p className="text-xs text-white/40">Click any text on the page to edit it. Use the left panel to add, remove and reorder sections, then Save.</p>
+            {autosave.recovery ? (
+              <div role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200 flex flex-wrap items-center gap-3">
+                <span>We found unsaved changes from {autosave.recovery.serverIsNewer ? 'an older session (the saved page is newer)' : 'your last session'}.</span>
+                <button type="button" className={ui.ghost} onClick={() => { const r = autosave.restore(); if (r?.puck) { applyData(r.puck); if (r.title) setTitle(r.title) } }}>Restore them</button>
+                <button type="button" className={ui.ghost} onClick={() => autosave.discard()}>Discard</button>
+              </div>
+            ) : null}
+            {autosave.statusText ? <div className="text-[11px] text-white/40" aria-live="polite">{autosave.statusText}</div> : null}
             <AiRewritePanel getData={() => data.current} applyData={applyData} context={`${title} (${page.config?.template || ''})`} />
+            <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(p); setDirty(true) }} />
+            <details className={ui.panel}>
+              <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Quality check</summary>
+              <QualityPanel getData={() => data.current} page={page} templateId={page.config?.template || ''} imports={profile?.assets || []} previewDocument={previewDocument} />
+            </details>
+            <details className={ui.panel}>
+              <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Publish settings</summary>
+              <PublishPanel page={{ ...page, title, published, config: { ...page.config, publish } }} publish={publish} onChange={(next: any) => { setPublish(next); setDirty(true) }} origin={origin} />
+            </details>
+            <details className={ui.panel}>
+              <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Version history</summary>
+              <VersionHistory versions={versions} onRestore={(v: any) => { applyData(v.puck); if (v.title) setTitle(v.title) }} />
+            </details>
             <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh' }}>
               <PageContext.Provider value={{ page, tokens: contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS, handlers: {}, preview: true }}>
                 <Puck
                   key={rev}
                   config={puckConfig as any}
                   data={initial}
-                  onChange={(d) => { const next = sanitizePuck(d); if (!next) return; data.current = next; setDirty(true); setSampleCount(countSamples(next)) }}
+                  onChange={(d) => { const next = sanitizePuck(d); if (!next) return; data.current = next; setDirty(true); autosave.markEdited(); setSampleCount(countSamples(next)) }}
                   onPublish={() => void save()}
                 />
               </PageContext.Provider>

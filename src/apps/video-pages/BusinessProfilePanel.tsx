@@ -1,0 +1,160 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, ChevronRight, RefreshCw, Undo2 } from 'lucide-react'
+import { diffProfiles, mergeRefresh } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { buildProposals, applyProposals, groupProposals, defaultSelection, manualPathsSince } from '@/src/lib/landingPages/enhance/profilePatch.js'
+import { brandKitFrom, applyBrandKitToRoot, TONE_GUIDE } from '@/src/lib/landingPages/enhance/brand.js'
+import { approvedView } from './BusinessProfileReview'
+import { useBusinessDiscovery } from './useBusinessDiscovery'
+import { ui } from './ui'
+
+export type BusinessProfilePanelProps = {
+  getData: () => any
+  applyData: (next: any) => void
+  profile: any | null
+  onProfile: (p: any) => void
+  rootBrand?: { accent?: string; headingFont?: string; bodyFont?: string }
+  defaultOpen?: boolean
+}
+
+const GROUP_LABEL: Record<string, string> = { brand: 'Brand', copy: 'Words', sections: 'Sections', gallery: 'Pictures', contact: 'Contact' }
+const show = (v: any) => (v == null ? 'nothing' : typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 80)
+
+export default function BusinessProfilePanel({ getData, applyData, profile, onProfile, rootBrand, defaultOpen = false }: BusinessProfilePanelProps) {
+  const [open, setOpen] = useState(defaultOpen)
+  const [proposals, setProposals] = useState<any[]>([])
+  const [unplaced, setUnplaced] = useState<{ what: string; why: string }[]>([])
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [last, setLast] = useState<{ previous: any; label: string } | null>(null)
+  const [message, setMessage] = useState('')
+  const [tone, setTone] = useState<string>(() => (typeof profile?.brand?.tone === 'string' ? profile.brand.tone : profile?.brand?.tone?.tone || ''))
+  const baseline = useRef<any>(null)
+  const asked = useRef(false)
+  const [incoming, setIncoming] = useState<any>(null)
+  const discovery = useBusinessDiscovery()
+
+  const preview = () => {
+    const data = getData()
+    baseline.current = data
+    const r = buildProposals(approvedView(profile), data)
+    setProposals(r.proposals); setUnplaced(r.unplaced); setSelected(new Set(defaultSelection(r.proposals)))
+  }
+  useEffect(() => { if (open && profile) preview() }, [open, profile]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A refresh answer arrives: keep it aside until the owner accepts the changes.
+  useEffect(() => {
+    if (asked.current && discovery.status === 'reviewing' && !discovery.partial && discovery.profile) { asked.current = false; setIncoming(discovery.profile) }
+    if (asked.current && discovery.status === 'error') asked.current = false
+  }, [discovery.status, discovery.partial, discovery.profile])
+
+  if (!profile) return null
+  const changes = incoming ? diffProfiles(profile, incoming) : []
+  const kept = changes.filter((c: any) => c.kind === 'kept')
+  const toApply = changes.filter((c: any) => c.kind !== 'kept')
+
+  const refresh = () => { setIncoming(null); setMessage(''); asked.current = true; void discovery.refresh() }
+  const acceptRefresh = () => { onProfile(mergeRefresh(profile, incoming)); setIncoming(null); setMessage('Updated. New items wait for your approval.') }
+
+  const apply = () => {
+    const current = getData()
+    const manualPaths = manualPathsSince(baseline.current, current, proposals)
+    const r = applyProposals(current, proposals, selected, { manualPaths })
+    if (r.applied.length) { applyData(r.data); setLast({ previous: r.previous, label: `${r.applied.length} change${r.applied.length === 1 ? '' : 's'}` }) }
+    setMessage(`${r.applied.length} applied${r.skipped.length ? `, ${r.skipped.length} kept as they were (${[...new Set(r.skipped.map((s: any) => s.reason))].join('; ')})` : ''}.`)
+    const next = buildProposals(approvedView(profile), r.applied.length ? r.data : current)
+    baseline.current = r.applied.length ? r.data : current
+    setProposals(next.proposals); setUnplaced(next.unplaced); setSelected(new Set(defaultSelection(next.proposals)))
+  }
+  const undo = () => {
+    if (!last) return
+    applyData(last.previous); setLast(null); setMessage('Undone.')
+    preview()
+  }
+  const applyBrand = () => {
+    const data = getData()
+    const kit = brandKitFrom(profile, { tone: tone || undefined })
+    const next = { ...data, root: { ...(data?.root || {}), props: applyBrandKitToRoot(data?.root?.props, kit) } }
+    applyData(next); setLast({ previous: data, label: 'brand kit' }); setMessage('Brand colours and fonts applied.')
+    baseline.current = next
+  }
+  const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  const accent = rootBrand?.accent || getData()?.root?.props?.accent
+  const groups = groupProposals(proposals)
+  const name = profile.business?.name?.value || profile.website
+
+  return (
+    <section data-business-profile-panel className={ui.panel}>
+      <button type="button" aria-expanded={open} className="w-full flex items-center gap-2 text-left" onClick={() => setOpen(!open)}>
+        {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+        <span className="text-sm font-bold text-white">Business profile</span>
+        <span className="text-[11px] text-white/40 truncate">{name}</span>
+      </button>
+      {open ? (
+        <div className="grid gap-4 mt-4">
+          <p className="text-[11px] text-white/50">Saved profile for {profile.website || 'this business'} (version {profile.revision}). Nothing changes on your page until you choose it below. Buttons and links that send people to your offer are never changed automatically.</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className={ui.ghost} disabled={discovery.status === 'discovering' || !profile.website} onClick={refresh}><RefreshCw size={12} /> {discovery.status === 'discovering' ? 'Reading website…' : 'Refresh from website'}</button>
+            {last ? <button type="button" className={ui.ghost} onClick={undo}><Undo2 size={12} /> Undo last apply</button> : null}
+          </div>
+          {discovery.status === 'error' ? <div role="alert" className={ui.error}>{discovery.error}</div> : null}
+          {message ? <div role="status" className="text-xs text-primary font-bold">{message}</div> : null}
+
+          {incoming ? (
+            <div data-refresh-changes className={`${ui.card} grid gap-2`}>
+              <div className={ui.label}>What changed on your website</div>
+              {!changes.length ? <p className="text-xs text-white/50">Nothing is different.</p> : null}
+              <ul className="grid gap-1 text-xs text-white/70">
+                {toApply.map((c: any) => <li key={c.path}>{c.kind === 'added' ? 'New' : c.kind === 'removed' ? 'Gone' : 'Changed'}: {c.path.replace(/^[a-z]+\./, '')} ({show(c.before)} to {show(c.after)})</li>)}
+                {kept.map((c: any) => <li key={c.path} className="text-white/40">Kept your edit: {c.path.replace(/^business\./, '')}</li>)}
+              </ul>
+              <div className="flex gap-2">
+                {toApply.length ? <button type="button" className={ui.primary} onClick={acceptRefresh}>Update my profile</button> : null}
+                <button type="button" className={ui.ghost} onClick={() => setIncoming(null)}>Dismiss</button>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="grid gap-3">
+            <div className={ui.label}>Changes to this page</div>
+            {!proposals.length ? <p className="text-xs text-white/40">No changes to suggest. Approve more of the profile, or the page already matches.</p> : null}
+            {groups.map((g: any) => (
+              <fieldset key={g.group} className="grid gap-2">
+                <legend className="text-xs font-bold text-white/70">{GROUP_LABEL[g.group] || g.group}</legend>
+                {g.items.map((p: any) => (
+                  <label key={p.id} className="flex items-start gap-2 text-xs text-white/80">
+                    <input type="checkbox" className="mt-0.5" checked={selected.has(p.id)} disabled={p.status === 'blocked'} onChange={() => toggle(p.id)} />
+                    <span className="grid gap-0.5">
+                      <span className="font-bold">{p.label}</span>
+                      <span className="text-white/40">{show(p.old)} to {show(p.next)}</span>
+                      {p.status === 'blocked' ? <span className="text-red-300">Cannot apply: {p.reason}</span> : null}
+                      {p.warnings.map((w: string) => <span key={w} className="text-amber-300">{w}</span>)}
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+            {unplaced.map((u) => <p key={u.what} className="text-[11px] text-white/40">{u.what}: {u.why}</p>)}
+            <div><button type="button" className={ui.primary} disabled={!selected.size} onClick={apply}>Apply selected</button></div>
+          </div>
+
+          <div className={`${ui.card} grid gap-2`}>
+            <div className={ui.label}>Brand kit</div>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-white/60">
+              {(profile.brand?.colors || []).map((c: string) => <span key={c} className="inline-flex items-center gap-1"><span aria-hidden className="h-3 w-3 rounded-full border border-white/20" style={{ background: c }} />{c}</span>)}
+              {accent ? <span>Page accent now: {accent}</span> : null}
+            </div>
+            <label className="grid gap-1 text-xs"><span className={ui.label}>Tone of voice</span>
+              <select className={ui.input} value={tone} onChange={(e) => setTone(e.target.value)}>
+                <option value="">Not set</option>
+                {Object.keys(TONE_GUIDE).map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </label>
+            {tone ? <p className="text-[11px] text-white/50">{(TONE_GUIDE as any)[tone]}</p> : null}
+            <div><button type="button" className={ui.ghost} onClick={applyBrand}>Apply brand colours and fonts</button></div>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  )
+}

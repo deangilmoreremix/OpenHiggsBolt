@@ -1,0 +1,117 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  normalizeWebsite, profileCacheKey, scopeSatisfies, isFresh, normalizeDiscovery, makeRequestToken, isStaleRequest,
+} from '@/src/lib/landingPages/enhance/businessProfile.js'
+
+export type DiscoveryStatus = 'idle' | 'discovering' | 'reviewing' | 'error'
+export type DiscoveryScope = 'quick' | 'deep' | 'complete_profile'
+export type DiscoveryOptions = { pollMs?: number; maxPolls?: number }
+
+// One cache per browser session (module scope): the same business is never fetched twice while its profile is fresh.
+const cache = new Map<string, any>()
+/** Test helper: forget every cached profile. */
+export const clearDiscoveryCache = () => cache.clear()
+
+const friendly = (status: number, body: any) => {
+  if (status === 401) return 'Please sign in to read your website.'
+  if (status === 403) return 'Your account does not have access to this yet. Contact your administrator.'
+  return typeof body?.error === 'string' && body.error ? body.error : `We could not read that website (HTTP ${status}).`
+}
+const readJson = async (res: Response) => { try { return await res.json() } catch { return {} } }
+const wait = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, reject) => {
+  if (signal.aborted) { reject(new DOMException('Aborted', 'AbortError')); return }
+  const t = setTimeout(() => { signal.removeEventListener('abort', onAbort); resolve() }, ms)
+  const onAbort = () => { clearTimeout(t); reject(new DOMException('Aborted', 'AbortError')) }
+  signal.addEventListener('abort', onAbort, { once: true })
+})
+
+/**
+ * Read a business website into a reviewable profile. Only the website address is ever sent.
+ * Late answers for an older request (or after cancel) are dropped.
+ */
+export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: DiscoveryOptions = {}) {
+  const [status, setStatus] = useState<DiscoveryStatus>('idle')
+  const [profile, setProfile] = useState<any>(null)
+  const [error, setError] = useState('')
+  const [partial, setPartial] = useState(false)
+  const seq = useRef(0)
+  const current = useRef(makeRequestToken('', 0))
+  const abort = useRef<AbortController | null>(null)
+  const last = useRef<{ website: string; scope: DiscoveryScope } | null>(null)
+
+  const cancel = useCallback(() => {
+    abort.current?.abort(); abort.current = null
+    seq.current += 1; current.current = makeRequestToken('', seq.current)
+    setStatus((s) => (s === 'discovering' ? 'idle' : s)); setPartial(false)
+  }, [])
+
+  const run = useCallback(async (website: string, scope: DiscoveryScope, force: boolean) => {
+    const site = normalizeWebsite(website)
+    if (!site.ok) { setError(site.error); setStatus('error'); return }
+    const key = profileCacheKey({ website: site.url, scope } as any)
+    abort.current?.abort()
+    seq.current += 1
+    const token = makeRequestToken(key, seq.current)
+    current.current = token
+    last.current = { website: site.url, scope }
+    const cached = cache.get(key)
+    if (!force && cached && isFresh(cached) && scopeSatisfies(cached.scope, scope)) {
+      abort.current = null
+      setProfile(cached); setError(''); setPartial(false); setStatus('reviewing'); return
+    }
+    const ctl = new AbortController(); abort.current = ctl
+    const stale = () => isStaleRequest(token, current.current)
+    const previousRevision = cached?.revision || 0
+    const build = (raw: any, extra: any = {}) => normalizeDiscovery(raw, { websiteUrl: site.url, scope, previousRevision, ...extra })
+    setError(''); setStatus('discovering'); setPartial(false)
+    if (force) setProfile(null)
+    try {
+      const res = await fetch('/api/personalization/discover-assets', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ websiteUrl: site.url }), credentials: 'same-origin', signal: ctl.signal,
+      })
+      if (stale()) return
+      if (!res.ok) { const body = await readJson(res); if (stale()) return; throw new Error(friendly(res.status, body)) }
+      const data = await readJson(res)
+      if (stale()) return
+      const jobId = typeof data?.jobId === 'string' ? data.jobId : ''
+      const st = typeof data?.status === 'string' ? data.status : res.status === 202 ? 'processing' : 'complete'
+      const first = build(data, { jobId })
+      if (!jobId || !(st === 'processing' || st === 'pending' || data?.browserQueued)) {
+        cache.set(key, first); setProfile(first); setStatus('reviewing'); return
+      }
+      if (first.assets.length) { setProfile(first); setPartial(true); setStatus('reviewing') }
+      for (let i = 0; i < maxPolls; i += 1) {
+        await wait(pollMs, ctl.signal)
+        if (stale()) return
+        const sres = await fetch(`/api/personalization/discover-assets/status?jobId=${encodeURIComponent(jobId)}`, { credentials: 'same-origin', signal: ctl.signal })
+        if (stale()) return
+        if (!sres.ok) { const body = await readJson(sres); if (stale()) return; throw new Error(friendly(sres.status, body)) }
+        const sdata = await readJson(sres)
+        if (stale()) return
+        const js = typeof sdata?.status === 'string' ? sdata.status : 'unknown'
+        if (js === 'complete') {
+          const done = build(sdata, { jobId }); cache.set(key, done)
+          setProfile(done); setPartial(false); setStatus('reviewing'); return
+        }
+        if (js === 'error') {
+          const salvaged = Array.isArray(sdata?.result?.discoveredAssets) ? sdata.result.discoveredAssets : []
+          if (salvaged.length) { setProfile(build(sdata, { jobId })); setPartial(false); setError('Some pictures could not be checked. The rest are ready to review.'); setStatus('reviewing'); return }
+          throw new Error('We could not read that website. Check the address and try again.')
+        }
+      }
+      throw new Error('Reading the website is taking too long. Try again in a moment.')
+    } catch (err) {
+      if (stale() || (err as any)?.name === 'AbortError') return
+      setError(err instanceof Error ? err.message : 'We could not read that website.')
+      setPartial(false); setStatus('error')
+    }
+  }, [pollMs, maxPolls])
+
+  const start = useCallback((website: string, scope: DiscoveryScope = 'quick') => run(website, scope, false), [run])
+  const refresh = useCallback(() => { if (last.current) return run(last.current.website, last.current.scope, true); return Promise.resolve() }, [run])
+  useEffect(() => () => { abort.current?.abort() }, [])
+
+  return { status, profile, error, partial, start, cancel, refresh }
+}
