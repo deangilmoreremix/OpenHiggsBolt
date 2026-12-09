@@ -364,6 +364,9 @@ function CharacterImagesMediaButton({
                     onRemoveImage(idx);
                   }}
                   title={copy.titles.removeImage}
+                  aria-label={copy.titles.removeImage}
+                  data-help-name={copy.titles.removeImage}
+                  data-help-text={copy.titles.removeImage}
                   className="absolute inset-0 bg-black/75 opacity-0 group-hover:opacity-100 flex items-center justify-center text-red-400 font-bold text-base transition-opacity"
                 >
                   ×
@@ -1346,6 +1349,8 @@ export default function MotionControlStudio({
               <button
                 ref={optionsBtnRef}
                 type="button"
+                data-help-name="Advanced settings"
+                data-help-text="Quality, bitrate and seed options."
                 onClick={(e) => {
                   e.stopPropagation();
                   setOpenDropdown(openDropdown === "options" ? null : "options");
