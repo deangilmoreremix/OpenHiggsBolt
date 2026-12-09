@@ -38,13 +38,13 @@ Everything lives inside the existing Video Outreach app (`apps/video-outreach`).
 
 ## What is and is not done
 
-Counts are generated, not typed. See FEATURE_MATRIX.md. At this commit: 8 existing and unchanged, 8 enhanced, 38 new, 30 partial, 20 not implemented (104 total).
+Counts are generated, not typed. See FEATURE_MATRIX.md. At this commit: 8 existing and unchanged, 8 enhanced, 46 new, 27 partial, 15 not implemented (104 total).
 
 Not implemented: brand personality (B08), multi-scene video, opening and closing frames, product and service showcases and brand overlays (V08 to V13), teleprompter context (S12), brand-colour and product or service image thumbnails (T02, T04, T05), most landing page content blocks (L02 to L04, L06, L08, L11, L13), and two opportunities (O06, O13) that are deliberately not claimed.
 
 ## Verification at this commit
 
-- Tests for this work: 16 files, 159 tests (13 under `tests/outreach/research/`, plus `tests/discover-assets-cancel.vitest.test.ts`, `tests/mirror-discover-assets.vitest.test.ts`, `tests/outreach-site-shot-page.vitest.test.ts`), all passing, and 9 worker tests (`services/scrapling-worker/tests/test_profile_and_auth.py`), all passing.
+- Tests for this work: 22 files, 215 tests (17 under `tests/outreach/research/`, plus `tests/discover-assets-cancel.vitest.test.ts`, `tests/mirror-discover-assets.vitest.test.ts`, `tests/outreach-site-shot-page.vitest.test.ts`), all passing, and 9 worker tests (`services/scrapling-worker/tests/test_profile_and_auth.py`), all passing.
 - Full root run: 10,465 passed, 173 failed, 11 skipped (10,649). The same 22 files and 173 tests fail on the unchanged base commit, so there are no regressions from this work.
 - `apps/video-outreach` builds (`vite build`).
 - Repo lint reports errors in many untouched files. The one `any` cast this work added was removed.

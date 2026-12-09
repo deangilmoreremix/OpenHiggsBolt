@@ -6,9 +6,9 @@
   "summary": {
     "existing": 8,
     "enhanced": 8,
-    "new": 38,
-    "partial": 30,
-    "not_implemented": 20
+    "new": 46,
+    "partial": 27,
+    "not_implemented": 15
   },
   "features": [
     {
@@ -78,96 +78,110 @@
       "id": "VO-B04",
       "name": "Brand colors",
       "category": "Brand Intelligence",
-      "status": "partial",
-      "evidence": "unit",
+      "status": "new",
+      "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "sourceFiles": [
-        "apps/video-outreach/src/lib/outreach/research/recommend.js"
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/lib/outreach/research/recommend.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
       ],
       "tests": [
-        "tests/outreach/research/recommend.vitest.test.ts"
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/recommend.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
       ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Colours are extracted, contrast-checked and overridable in data, but no screen applies them yet."
+      "limits": "Colours show with their source; guesses are labelled; a typed colour wins."
     },
     {
       "id": "VO-B05",
       "name": "Typography",
       "category": "Brand Intelligence",
       "status": "partial",
-      "evidence": "contract",
+      "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "sourceFiles": [
-        "apps/video-outreach/src/lib/outreach/research/profile.js",
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
         "services/scrapling-worker/profile_extract.py"
       ],
       "tests": [
-        "tests/outreach/research/profile.vitest.test.ts",
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts",
         "services/scrapling-worker/tests/test_profile_and_auth.py"
       ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Observed fonts are extracted. Nothing in the studio uses them."
+      "limits": "Observed fonts are shown (names are made safe). Nothing draws text in them; thumbnails and videos keep the studio fonts."
     },
     {
       "id": "VO-B06",
       "name": "Brand messaging",
       "category": "Brand Intelligence",
-      "status": "partial",
-      "evidence": "contract",
+      "status": "new",
+      "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "sourceFiles": [
-        "apps/video-outreach/src/lib/outreach/research/profile.js",
-        "services/scrapling-worker/profile_extract.py"
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
       ],
       "tests": [
-        "tests/outreach/research/profile.vitest.test.ts",
-        "services/scrapling-worker/tests/test_profile_and_auth.py"
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
       ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Slogans and headlines are extracted with their source but not shown for review."
+      "limits": "Each is shown with its page; a typed value replaces it and is marked as yours."
     },
     {
       "id": "VO-B07",
       "name": "Business description",
       "category": "Brand Intelligence",
-      "status": "partial",
-      "evidence": "contract",
+      "status": "new",
+      "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "sourceFiles": [
-        "apps/video-outreach/src/lib/outreach/research/profile.js"
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
       ],
       "tests": [
-        "tests/outreach/research/profile.vitest.test.ts"
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
       ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Description is kept with its source; there is no review or manual-edit screen for it."
+      "limits": "Shown with its source and editable. It is not placed into scripts automatically."
     },
     {
       "id": "VO-B08",
       "name": "Brand personality",
       "category": "Brand Intelligence",
-      "status": "not_implemented",
-      "evidence": null,
+      "status": "new",
+      "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "sourceFiles": [],
-      "tests": [],
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "No tone or style suggestion was built."
+      "limits": "A tone is suggested only when two words on the site agree, labelled as inferred; a typed tone wins. It does not change scripts by itself."
     },
     {
       "id": "VO-B09",
@@ -193,21 +207,23 @@
       "name": "Testimonials",
       "category": "Brand Intelligence",
       "status": "partial",
-      "evidence": "contract",
+      "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "sourceFiles": [
-        "apps/video-outreach/src/lib/outreach/research/profile.js",
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
         "services/scrapling-worker/profile_extract.py"
       ],
       "tests": [
-        "tests/outreach/research/profile.vitest.test.ts",
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts",
         "services/scrapling-worker/tests/test_profile_and_auth.py"
       ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Testimonials are extracted with attribution and source. A usage-permission step is not built, and no text uses them."
+      "limits": "A quote is unusable until permission is recorded for that exact quote. No text or page uses an approved quote yet."
     },
     {
       "id": "VO-B11",
@@ -232,22 +248,26 @@
       "id": "VO-B12",
       "name": "Profile refresh",
       "category": "Brand Intelligence",
-      "status": "partial",
-      "evidence": "unit",
+      "status": "new",
+      "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "sourceFiles": [
-        "apps/video-outreach/src/lib/outreach/research/profile.js",
-        "apps/video-outreach/src/lib/outreach/research/state.js"
+        "apps/video-outreach/src/lib/outreach/research/diff.js",
+        "apps/video-outreach/src/lib/outreach/research/state.js",
+        "apps/video-outreach/src/lib/outreach/research/runner.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
       ],
       "tests": [
-        "tests/outreach/research/profile.vitest.test.ts",
-        "tests/outreach/research/state.vitest.test.ts"
+        "tests/outreach/research/diff.vitest.test.ts",
+        "tests/outreach/research/state.vitest.test.ts",
+        "tests/outreach/research/runner.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
       ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Freshness rules exist and a repeat run replaces the profile while keeping approvals for the same business. There is no refresh-with-preview-of-changes screen."
+      "limits": "Refresh re-reads the site, keeps approvals and typed values, and shows what was added or removed. Changes are not applied to anything automatically."
     },
     {
       "id": "VO-C01",
@@ -1158,22 +1178,26 @@
       "id": "VO-P04",
       "name": "Social media discovery",
       "category": "Prospect Intelligence",
-      "status": "partial",
-      "evidence": "contract",
+      "status": "new",
+      "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "sourceFiles": [
         "apps/video-outreach/src/lib/outreach/research/profile.js",
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
         "services/scrapling-worker/profile_extract.py"
       ],
       "tests": [
         "tests/outreach/research/profile.vitest.test.ts",
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts",
         "services/scrapling-worker/tests/test_profile_and_auth.py"
       ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Social links are extracted and URL-checked but not yet shown or applied in the Research card."
+      "limits": "One safe link per network is shown. Social links are not used in scripts or pages."
     },
     {
       "id": "VO-P05",
@@ -1563,16 +1587,22 @@
       "id": "VO-S12",
       "name": "Research-assisted teleprompter",
       "category": "Scripts",
-      "status": "not_implemented",
-      "evidence": null,
+      "status": "new",
+      "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "sourceFiles": [],
-      "tests": [],
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/notes.js",
+        "apps/video-outreach/src/components/modals/RecorderModal.jsx",
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [
+        "tests/outreach/research/notes.vitest.test.ts"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "The teleprompter was not changed."
+      "limits": "Shows approved and typed facts only (max 8). It is not scrolled into the teleprompter text. Tested with the recorder effects mocked."
     },
     {
       "id": "VO-T01",
@@ -1598,16 +1628,22 @@
       "id": "VO-T02",
       "name": "Brand-color thumbnails",
       "category": "Thumbnails",
-      "status": "not_implemented",
-      "evidence": null,
+      "status": "new",
+      "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "sourceFiles": [],
-      "tests": [],
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/thumbs.js",
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [
+        "tests/outreach/research/thumbs.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "Colours are available as data but the thumbnail drawing was not changed."
+      "limits": "A chosen colour becomes that prospect’s banner with readable text. Others keep the campaign colour. Rendering was tested in jsdom, not by eye."
     },
     {
       "id": "VO-T03",
@@ -1633,31 +1669,45 @@
       "id": "VO-T04",
       "name": "Product thumbnails",
       "category": "Thumbnails",
-      "status": "not_implemented",
-      "evidence": null,
+      "status": "partial",
+      "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "sourceFiles": [],
-      "tests": [],
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/thumbs.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [
+        "tests/outreach/research/thumbs.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "A product image is not drawn on the thumbnail."
+      "limits": "You can put a discovered picture behind the bubble for one prospect. Pictures are not labelled product or service, so you pick them."
     },
     {
       "id": "VO-T05",
       "name": "Service thumbnails",
       "category": "Thumbnails",
-      "status": "not_implemented",
-      "evidence": null,
+      "status": "partial",
+      "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "sourceFiles": [],
-      "tests": [],
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/thumbs.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [
+        "tests/outreach/research/thumbs.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "A service image is not drawn on the thumbnail."
+      "limits": "Same picker as VO-T04; pictures are not labelled product or service."
     },
     {
       "id": "VO-T06",

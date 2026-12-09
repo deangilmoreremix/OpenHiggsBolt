@@ -19,4 +19,4 @@ Look up each prospect's website, review what was found, and use only what you ap
 7. **Stay in control.** Nothing is sent or paid for automatically. Stop, resume or retry a batch. See which prospects are ready. (Features 5, 6, 7)
 
 ## Not yet available (do not advertise)
-Brand colours on thumbnails, product images on thumbnails, changing backgrounds mid-video, opening and closing frames, research notes in the teleprompter, real-estate and credibility ideas.
+Changing backgrounds mid-video, opening and closing frames, showcases, brand overlays, landing-page galleries and automatic landing-page branding, real-estate and credibility ideas. (Brand colours and a chosen picture on a prospect’s thumbnail, brand details, refresh with changes and recorder research notes are built and tested in a simulated browser; not yet verified live.)

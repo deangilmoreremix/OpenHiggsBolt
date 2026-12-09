@@ -445,7 +445,9 @@ Inside the existing Video Outreach studio, the Prospects step has a research car
 
 Built and tested (simulated browser and unit tests, not yet verified on a live deployment): research one or many prospects, review and approve with sources, fill empty contact details, pitch ideas with evidence, readiness counts, stop / resume / retry, shared lookups per business, specific scripts and subject lines, approved details in every message, product / service / location page backgrounds, a chosen logo on the thumbnail, city and industry on the page link, grouping prospects by approved industry, city or service, and follow-up talking points.
 
-**Not built yet:** brand colours on thumbnails, multi-scene backgrounds, teleprompter research notes and several landing-page blocks. A 100-site benchmark and cost figures have not been run.
+**Also built and tested (simulated browser, not live): brand details (colours, fonts seen, slogan, headline, description, social links, suggested tone, testimonials that need your permission), refresh with a list of what changed, a per-prospect thumbnail colour and picture you choose, and research notes in the recorder setup panel.**
+
+**Not built yet:** multi-scene backgrounds, opening and closing frames, product and service showcases, brand overlays, product and service galleries on landing pages, automatic landing-page branding, and real-estate and credibility ideas. A 100-site benchmark and cost figures have not been run.
 
 Status of every one of the 104 requested items: [docs/video-outreach/FEATURE_MATRIX.md](docs/video-outreach/FEATURE_MATRIX.md). Inventory, implementation notes, benchmark status and the port guide are in [docs/video-outreach/](docs/video-outreach/). Marketing copy and the feature manifest are in [docs/marketing/video-outreach/](docs/marketing/video-outreach/).
 
