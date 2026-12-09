@@ -343,7 +343,7 @@ export default function StudioDemosSection({
         </ul>
 
         <p className="mt-8 text-center text-xs text-white/40">
-          Walkthroughs use sample prompts, sample names and data (agents, templates, brands, prompt libraries) and placeholder results. What you get depends on your own prompt, templates and the model you choose.
+          Walkthroughs use sample prompts, sample names and data (agents, templates, brands, prompt libraries) and placeholder results. What you get depends on your own prompt, templates and the model you choose. Narration is an AI-generated voice.
         </p>
       </div>
     </section>
