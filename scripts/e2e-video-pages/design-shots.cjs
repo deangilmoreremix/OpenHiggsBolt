@@ -5,7 +5,7 @@ const BASE = process.env.BASE || 'http://localhost:3111'; const OUT = process.en
 const seed = JSON.parse(fs.readFileSync(__dirname + '/seed.json', 'utf8'));
 const json = (route, obj) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(obj) });
 const LABEL = process.env.LABEL || 'after'; const WIDTHS = [1500, 768, 390]; let W = 1500;
-const shot = async (p, name, opts = {}) => { await p.waitForTimeout(600); await p.screenshot({ path: path.join(OUT, `${name}-${LABEL}-${W}.png`), fullPage: true, ...opts }); console.log('saved', name, W); };
+const shot = async (p, name, opts = {}) => { const H = opts.h || (W < 800 ? 3200 : 1900); delete opts.h; await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(700); await p.screenshot({ path: path.join(OUT, `${name}-${LABEL}-${W}.png`), fullPage: true, ...opts }); console.log('saved', name, W); };
 const now = Date.now(); const iso = (d) => new Date(now - d * 864e5).toISOString();
 (async () => {
   const b = await chromium.launch({ args: ['--no-proxy-server', '--autoplay-policy=no-user-gesture-required'] });
@@ -39,7 +39,7 @@ const now = Date.now(); const iso = (d) => new Date(now - d * 864e5).toISOString
     await p.locator('[data-from-website]').evaluate((el) => { el.style.maxHeight = 'none'; }).catch(() => {});
     await p.screenshot({ path: path.join(OUT, `create-from-website-${LABEL}-${W}.png`) }); console.log('saved create-from-website', W);
     await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.waitForTimeout(600);
-    await p.reload({ waitUntil: 'domcontentloaded' });
+    await p.setViewportSize({ width: W, height: 900 }); await p.reload({ waitUntil: 'domcontentloaded' });
     await p.waitForSelector('text=Spring menu video', { timeout: 90000 }); await p.waitForTimeout(2500);
     await p.click('text=Spring menu video'); await p.waitForSelector('text=Quality check', { timeout: 120000 }); await p.waitForTimeout(3500);
     await p.screenshot({ path: path.join(OUT, `editor-design-${LABEL}-${W}.png`) }); console.log('saved editor-design', W);
@@ -48,7 +48,7 @@ const now = Date.now(); const iso = (d) => new Date(now - d * 864e5).toISOString
     await p.locator('[data-business-profile-panel] input[type=checkbox]').evaluateAll((els) => els.forEach((e) => { if (!e.checked && !e.disabled) e.click(); })).catch(() => {});
     const save = p.locator('button:has-text("Save these details to this page")'); if (await save.count()) { await save.first().click(); await p.waitForTimeout(1500); }
     await p.click('summary:has-text("Quality check")'); await p.click('summary:has-text("Publish settings")'); await p.click('summary:has-text("Version history")'); await p.waitForTimeout(2000);
-    await shot(p, 'editor-panels-open');
+    await shot(p, 'editor-panels-open', { h: W < 800 ? 7000 : 4200 });
     await p.click('button:has-text("Personal links")'); await p.waitForTimeout(2500); await shot(p, 'tab-personal-links');
     await p.click('button:has-text("Leads")'); await p.waitForTimeout(2500); await shot(p, 'tab-leads');
     await p.click('button:has-text("Analytics")'); await p.waitForTimeout(2500); await shot(p, 'tab-analytics');
