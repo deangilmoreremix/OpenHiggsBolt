@@ -1,8 +1,13 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
+import { cache } from 'react'
+import { headers } from 'next/headers'
 import PublicPage from './PublicPage'
-import { getContactTokens, getPublishedPage } from '@/src/lib/landingPages/server/pages.js'
-import { sanitizeConfig, fillTokens, tokensFromQuery } from '@/src/lib/landingPages/templates.js'
+import { getContactTokens } from '@/src/lib/landingPages/server/pages.js'
+import { loadPublicPage } from '@/src/lib/landingPages/server/publicAccess.js'
+import { signedInUser } from '@/src/lib/landingPages/server/http'
+import { buildMetadata, scheduleState, sanitizePublish } from '@/src/lib/landingPages/enhance/publishing.js'
+import { sanitizeConfig, tokensFromQuery } from '@/src/lib/landingPages/templates.js'
 import { filterHiddenSections } from '@/src/lib/landingPages/puck/visibilityRules.js'
 import { CONTACT_ID_RE } from '@/src/lib/landingPages/ids.js'
 
@@ -13,27 +18,41 @@ type Props = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
-async function load(slug: string) {
-  const { createServerClient } = await import('@/lib/supabase')
-  const db = createServerClient()
-  const page = await getPublishedPage(db, slug)
-  return { db, page }
+/** The signed-in viewer (only the owner matters: private pages). Anonymous when Clerk cannot say. */
+async function viewerId() {
+  try { return await signedInUser() } catch { return null }
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+/** One lookup per request, shared by generateMetadata and the page. Resolves a page id or a custom link name. */
+const load = cache(async (key: string) => {
+  const { createServerClient } = await import('@/lib/supabase')
+  const db = createServerClient()
+  const viewer = await viewerId()
+  return { db, ...(await loadPublicPage(db, key, viewer)) }
+})
+
+async function originOf() {
+  const h = await headers()
+  const host = (h.get('x-forwarded-host') || h.get('host') || '').split(',')[0].trim()
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return ''
+  const proto = (h.get('x-forwarded-proto') || (/^(localhost|127\.)/.test(host) ? 'http' : 'https')).split(',')[0].trim()
+  return /^https?$/.test(proto) ? `${proto}://${host}` : ''
+}
+
+const NOT_AVAILABLE: Metadata = { title: 'Page not available', robots: { index: false, follow: false } }
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params
+  const sp = await searchParams
   try {
-    const { page } = await load(slug)
+    const { page, decision } = await load(slug)
     if (!page) return { title: 'Page not found', robots: { index: false } }
-    const cfg = sanitizeConfig(page.config)
-    const title = fillTokens(page.title || 'Video', {}) || 'Video'
-    const description = String(cfg.subhead || '').slice(0, 200) || undefined
-    return {
-      title,
-      description,
-      openGraph: { title, description, type: 'video.other', ...(page.poster_url ? { images: [page.poster_url] } : {}) },
-      twitter: { card: page.poster_url ? 'summary_large_image' : 'summary', title, description },
-    }
+    if (!decision.allowed) return NOT_AVAILABLE
+    const personal = typeof sp.c === 'string' && CONTACT_ID_RE.test(sp.c)
+    const meta = buildMetadata(page, { personal, origin: await originOf() }) as Metadata
+    // The owner can preview a page that is not live (private, scheduled, ended): search engines must never keep it.
+    if (scheduleState(sanitizePublish(page.config?.publish)) !== 'live') meta.robots = { index: false, follow: false }
+    return meta
   } catch {
     return { title: 'Video' }
   }
@@ -49,8 +68,14 @@ export default async function Page({ params, searchParams }: Props) {
   } catch {
     notFound()
   }
-  const { db, page } = loaded
+  const { db, page, decision } = loaded
   if (!page) notFound()
+  if (!decision.allowed) {
+    // Scheduled, ended, or private for this viewer. An ended page may send visitors to the owner's own https link;
+    // otherwise app/p/[slug]/not-found.tsx explains it. Never a 500.
+    if (decision.reason === 'expired' && decision.fallbackUrl) redirect(decision.fallbackUrl)
+    notFound()
+  }
   const cfg = sanitizeConfig(page.config)
   if (!cfg.puck) notFound()
   const raw = typeof sp.c === 'string' ? sp.c : ''

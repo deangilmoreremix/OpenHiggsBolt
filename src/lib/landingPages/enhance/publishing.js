@@ -11,7 +11,16 @@
  */
 import { safeImageUrl } from '../templates.js';
 
-export const RESERVED_SLUGS = Object.freeze(['api', 'admin', 'studio', 'p', 'sign-in', 'sign-up', 'login', 'logout', 'dashboard', 'pricing', 'academy', 'static', 'assets', 'public', 'new', 'edit', 'embed', 'preview', 'www', 'app', 'help', 'support', 'null', 'undefined']);
+// Every top-level route of the app (app/ folders, groups flattened), every top-level folder of public/, and the file routes
+// the app serves. A link name can never shadow any of them (src/lib/landingPages/__tests__/serverPublish.test.js checks this
+// against the real folders, and that supabase/migrations/20261210000000_landing_page_publish.sql carries the same list).
+export const RESERVED_SLUGS = Object.freeze([
+  'api', 'admin', 'studio', 'p', 'sign-in', 'sign-up', 'login', 'logout', 'dashboard', 'pricing', 'academy', 'static', 'assets', 'public', 'new', 'edit', 'embed', 'preview', 'www', 'app', 'help', 'support', 'null', 'undefined',
+  'account', 'actions', 'agents', 'assistant', 'demo', 'env-error', 'forgot-password', 'go-ai-viral', 'how-to-create', 'personalization-demo', 'reseller', 'vfx', 'vidbee', 'workflow',
+  'animate', 'asset', 'brand', 'brand-studio', 'campaign', 'photo-studio',
+  'caption-looks', 'deep-dives', 'demos', 'fonts', 'landing', 'landing-art', 'layers-demo', 'lottie', 'media', 'mediapipe', 'motion-studio', 'thumbnails', 'vfx-effects', 'vfx-thumbs', 'vsl', 'zackd',
+  'sitemap', 'robots', 'favicon', 'manifest',
+]);
 export const VISIBILITY = Object.freeze(['public', 'unlisted', 'private']);
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -129,8 +138,8 @@ export function buildMetadata(page, { personal = false, origin = '' } = {}) {
   const ogDescription = clip(stripPii(pub.ogDescription || description), 200);
   const image = pub.ogImage || safeImageUrl(page?.poster_url);
   const noindex = personal || pub.visibility !== 'public';
-  // The id link is the one that resolves today; a custom link name is saved but not served yet, so never canonicalise to it.
-  const canonical = origin ? `${origin}/p/${encodeURIComponent(page?.id || '')}` : '';
+  // `page.slug` is the CLAIMED link name (landing_pages.slug); the saved-but-unclaimed config.publish.slug is never canonical.
+  const canonical = origin ? `${origin}/p/${encodeURIComponent(page?.slug || page?.id || '')}` : '';
   return {
     title, description: description || undefined,
     robots: noindex ? { index: false, follow: false } : { index: true, follow: true },

@@ -29,6 +29,15 @@ export const setPagePublished = (id, published) => updatePage(id, { published })
 export const deletePage = (id) => call(`/${encodeURIComponent(id)}`, { method: 'DELETE' });
 export const fetchPageStats = async (id) => (await call(`/${encodeURIComponent(id)}/stats`)).stats;
 
+// private drafts and version history (owner). They answer 404/503 until the drafts migration is applied: callers fall back to this device.
+export const fetchDraft = async (pageId) => (await call(`/${encodeURIComponent(pageId)}/draft`)).draft;
+export const saveDraftRemote = async (pageId, { puck, title, baseUpdatedAt }) => (await call(`/${encodeURIComponent(pageId)}/draft`, { method: 'PUT', body: { puck, title, baseUpdatedAt } })).draft;
+export const discardDraftRemote = (pageId) => call(`/${encodeURIComponent(pageId)}/draft`, { method: 'DELETE' });
+export const listVersionsRemote = async (pageId) => (await call(`/${encodeURIComponent(pageId)}/versions`)).versions;
+export const addVersionRemote = (pageId, { puck, title, label }) => call(`/${encodeURIComponent(pageId)}/versions`, { method: 'POST', body: { puck, title, label } });
+export const getVersionRemote = async (pageId, versionId) => (await call(`/${encodeURIComponent(pageId)}/versions/${encodeURIComponent(versionId)}`)).version;
+export const deleteVersionRemote = (pageId, versionId) => call(`/${encodeURIComponent(pageId)}/versions/${encodeURIComponent(versionId)}`, { method: 'DELETE' });
+
 // viewers
 /** @param {string} pageId @param {{ kind: string, contactId?: string | null }} event */
 export async function recordPageEvent(pageId, { kind, contactId = null }) {
@@ -40,7 +49,7 @@ export async function recordPageEvent(pageId, { kind, contactId = null }) {
 }
 /** @param {{ pageId: string, contactId?: string | null, data: Record<string, string> }} lead */
 /** @param {{ pageId: string, contactId?: string | null, data: Record<string, string>, kind?: string, submissionId?: string, attribution?: Record<string, string> | null }} lead */
-export const submitPageLead = ({ pageId, contactId = null, data, kind = 'lead-form', submissionId = '', attribution = null }) => call(`/${encodeURIComponent(pageId)}/lead`, { method: 'POST', body: { contactId, data, kind, ...(submissionId ? { submissionId } : {}), ...(attribution && Object.keys(attribution).length ? { attribution } : {}) } });
+export const submitPageLead = ({ pageId, contactId = null, data, kind = 'lead-form', submissionId = '', attribution = null, session = '' }) => call(`/${encodeURIComponent(pageId)}/lead`, { method: 'POST', body: { contactId, data, kind, ...(submissionId ? { submissionId } : {}), ...(attribution && Object.keys(attribution).length ? { attribution } : {}), ...(session ? { session } : {}) } });
 
 // contacts (owner)
 export const listContacts = async (pageId) => (await call(`/${encodeURIComponent(pageId)}/contacts`)).contacts;
@@ -78,5 +87,31 @@ export async function recordPageHeat(pageId, { session, events, contactId = null
     await call(`/${encodeURIComponent(pageId)}/heat`, { method: 'POST', body: { session, events, contactId }, keepalive: true });
   } catch {
     // tracking never breaks the page
+  }
+}
+
+/**
+ * Anonymous detail events from the public page (batched by the tracker). sendBeacon on unload, keepalive fetch otherwise; a failed
+ * send is dropped and never reaches the page.
+ * @param {string} pageId @param {{ session: string, events: any[], contactId?: string | null }} batch @param {{ beacon?: boolean }} [opts]
+ */
+export function recordPageInteractions(pageId, { session, events, contactId = null }, { beacon = false } = {}) {
+  try {
+    const url = `${BASE}/${encodeURIComponent(pageId)}/events`;
+    const body = JSON.stringify({ session, events, contactId });
+    if (beacon && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function' && navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }))) return;
+    void fetch(url, { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' }, body }).catch(() => {});
+  } catch {
+    // tracking never breaks the page
+  }
+}
+
+/** Owner: the page's anonymous visit events for the Insights panel. Resolves to [] when none or not set up yet (the panel then shows totals only). */
+export async function fetchPageInteractions(id, { days = 30 } = {}) {
+  try {
+    const out = await call(`/${encodeURIComponent(id)}/interactions?days=${days}`);
+    return Array.isArray(out?.rows) ? out.rows : [];
+  } catch {
+    return [];
   }
 }

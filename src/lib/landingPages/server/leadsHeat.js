@@ -165,15 +165,15 @@ export async function pageHeat(db, userId, pageId, { days = 30, viewport = 'all'
 /** The page's leads, newest first, each matched to the personal link it came from. */
 export async function pageLeads(db, userId, pageId) {
   await getOwnedPage(db, userId, pageId);
-  const [{ data, error }, contacts] = await Promise.all([
-    db.from('landing_page_leads').select('id, contact_id, data, kind, created_at').eq('page_id', pageId).order('created_at', { ascending: false }).limit(2000),
-    listContacts(db, userId, pageId),
-  ]);
+  const load = (cols) => db.from('landing_page_leads').select(cols).eq('page_id', pageId).order('created_at', { ascending: false }).limit(2000);
+  const [first, contacts] = await Promise.all([load('id, contact_id, data, kind, created_at, attribution, repeat_count'), listContacts(db, userId, pageId)]);
+  // Before migration 20261210120000 the attribution / repeat columns do not exist: read the lead list the old way.
+  const { data, error } = first.error ? await load('id, contact_id, data, kind, created_at') : first;
   dbFail(error, 'Could not load the leads');
   const byId = new Map(contacts.map((c) => [c.id, c.fields || {}]));
   return (data || []).map((l) => {
     const f = l.contact_id ? byId.get(l.contact_id) : null;
     const who = !l.contact_id ? 'Direct visit' : ([f?.firstname, f?.lastname].filter(Boolean).join(' ') || f?.company || `Link ${String(l.contact_id).slice(0, 6)}`);
-    return { id: l.id, contactId: l.contact_id || null, who, kind: l.kind || 'lead-form', createdAt: l.created_at, answers: l.data || {} };
+    return { id: l.id, contactId: l.contact_id || null, who, kind: l.kind || 'lead-form', createdAt: l.created_at, answers: l.data || {}, attribution: l.attribution && typeof l.attribution === 'object' ? l.attribution : null, repeatCount: Number(l.repeat_count) || 0 };
   });
 }

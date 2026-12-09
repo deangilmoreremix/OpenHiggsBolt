@@ -4,7 +4,7 @@ import React from 'react'
 import { render, screen, cleanup, within } from '@testing-library/react'
 
 vi.hoisted(() => { (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true })
-const api = vi.hoisted(() => ({ fetchPageStats: vi.fn(), fetchPageHeat: vi.fn(), fetchContactStats: vi.fn(), listContacts: vi.fn() }))
+const api = vi.hoisted(() => ({ fetchPageStats: vi.fn(), fetchPageHeat: vi.fn(), fetchContactStats: vi.fn(), listContacts: vi.fn(), fetchPageInteractions: vi.fn() }))
 vi.mock('@/src/lib/landingPages/api.js', () => api)
 import AnalyticsTab from '../AnalyticsTab'
 import InsightsPanel, { totalsFunnel, intervalsBySession } from '../InsightsPanel'
@@ -18,7 +18,7 @@ const ev = (session: string, kind: string, ts: number, extra: Record<string, unk
 const sessions = () => Array.from({ length: 30 }, (_, i) => { const s = `s${i}${'x'.repeat(5)}`; return [ev(s, 'view', 1, { device: i % 2 ? 'mobile' : 'desktop' }), ev(s, 'play', 2), ev(s, 'watch', 3, { from: 0, to: i % 2 ? 30 : 10 })] }).flat()
 
 describe('totals-only funnel', () => {
-  beforeEach(() => { api.fetchPageStats.mockResolvedValue(stats); api.fetchPageHeat.mockResolvedValue({ clicks: [], scroll: [], watch: [], contacts: [] }); api.fetchContactStats.mockResolvedValue([]); api.listContacts.mockResolvedValue([]) })
+  beforeEach(() => { api.fetchPageInteractions.mockResolvedValue([]); api.fetchPageStats.mockResolvedValue(stats); api.fetchPageHeat.mockResolvedValue({ clicks: [], scroll: [], watch: [], contacts: [] }); api.fetchContactStats.mockResolvedValue([]); api.listContacts.mockResolvedValue([]) })
 
   it('words the play observation in views, not visitors, when only totals exist', async () => {
     api.fetchPageStats.mockResolvedValue({ ...stats, views: 200, plays: 20 })

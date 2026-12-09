@@ -8,7 +8,8 @@ import { sanitizeAttribution, scoreLead, sourceBucket } from '@/src/lib/landingP
 import QualificationPanel from './QualificationPanel'
 import { ui } from './ui'
 
-type Lead = { id: string; contactId: string | null; who: string; kind?: string; createdAt: string; answers: Record<string, string> }
+export type Attribution = { source?: string; medium?: string; campaign?: string; term?: string; content?: string; referrerHost?: string; landingPath?: string; variant?: string }
+type Lead = { id: string; contactId: string | null; who: string; kind?: string; createdAt: string; answers: Record<string, string>; /** Stored by the server with the lead (VP-079). */ attribution?: Attribution | null; /** Quick re-submits by the same e-mail merged into this lead. */ repeatCount?: number }
 export const KIND_LABEL: Record<string, string> = { 'lead-form': 'Lead Generator', 'list-builder': 'List Builder', personalizer: 'Personalizer' }
 type Settings = { webhookEnabled: boolean; webhook: string; webhook2: string; webhook3: string; emailEnabled: boolean; emailAddress: string; emailAddress2: string; emailAddress3: string; espProvider: string; espListId: string }
 
@@ -22,7 +23,10 @@ const ATTRIBUTION_KEY = /^(utm_[a-z]+|referrer|referrerHost)$/
 export const SCORE_NOTE = 'The score shows how well a lead matches your own scoring rules. It does not predict whether they will buy.'
 
 /** Where a lead came from, from the campaign tags and referring site stored with its answers (never the full address). */
-export function leadSource(answers: Record<string, string>): string {
+export function leadSource(answers: Record<string, string>, attribution?: Attribution | null): string {
+  if (attribution && (attribution.source || attribution.referrerHost)) {
+    return sourceBucket(sanitizeAttribution({ search: new URLSearchParams(Object.entries({ utm_source: attribution.source, utm_medium: attribution.medium }).filter(([, v]) => v) as [string, string][]).toString(), referrer: attribution.referrerHost ? `https://${attribution.referrerHost}` : '' }))
+  }
   const a = answers || {}
   const params = new URLSearchParams()
   ;(['source', 'medium', 'campaign', 'term', 'content'] as const).forEach((k) => { const v = a[`utm_${k}`] || a[k]; if (v) params.set(`utm_${k}`, String(v)) })
@@ -36,15 +40,22 @@ export function leadScore(rules: Rules | undefined, answers: Record<string, stri
   return { ...r, text: r.reasons.length ? r.reasons.map((x) => `${x.points > 0 ? '+' : ''}${x.points} ${x.reason}`).join('; ') : 'No scoring rule matched' }
 }
 
+/** The stored attribution as label/value pairs for the lead detail and the CSV (only what exists). */
+export const ATTRIBUTION_FIELDS: [keyof Attribution, string][] = [['source', 'Campaign source'], ['medium', 'Medium'], ['campaign', 'Campaign'], ['term', 'Term'], ['content', 'Content'], ['referrerHost', 'Referring site'], ['landingPath', 'Landing page'], ['variant', 'Variant']]
+export const attributionPairs = (a?: Attribution | null): [string, string][] => ATTRIBUTION_FIELDS.filter(([k]) => a && a[k]).map(([k, label]) => [label, String(a![k])])
+
 export const leadsCsv = (rows: Lead[], opts: { rules?: Rules; source?: boolean } = {}) => {
   if (!rows.length) return ''
   const keys = Array.from(new Set(rows.flatMap((r) => Object.keys(r.answers))))
   const hasScore = !!opts.rules?.length
-  const extra = [...(hasScore ? ['Score', 'Band', 'Reasons'] : []), ...(opts.source ? ['Source'] : [])]
+  // Attribution columns appear only when at least one lead has stored attribution, so older exports keep their shape.
+  const attrCols = opts.source && rows.some((r) => attributionPairs(r.attribution).length) ? ATTRIBUTION_FIELDS : []
+  const hasRepeats = !!opts.source && rows.some((r) => (r.repeatCount || 0) > 0)
+  const extra = [...(hasScore ? ['Score', 'Band', 'Reasons'] : []), ...(opts.source ? ['Source'] : []), ...attrCols.map(([, label]) => label), ...(hasRepeats ? ['Repeat submissions'] : [])]
   const head = ['When', 'Who', 'Type', 'Personal link', ...extra, ...keys]
   const line = (r: Lead) => {
     const sc = hasScore ? leadScore(opts.rules, r.answers) : null
-    return [r.createdAt, r.who, KIND_LABEL[r.kind || 'lead-form'] || r.kind || '', r.contactId || '', ...(hasScore ? [sc!.score, BAND_LABEL[sc!.band], sc!.text] : []), ...(opts.source ? [leadSource(r.answers)] : []), ...keys.map((k) => r.answers[k] ?? '')].map(csvCell).join(',')
+    return [r.createdAt, r.who, KIND_LABEL[r.kind || 'lead-form'] || r.kind || '', r.contactId || '', ...(hasScore ? [sc!.score, BAND_LABEL[sc!.band], sc!.text] : []), ...(opts.source ? [leadSource(r.answers, r.attribution)] : []), ...attrCols.map(([k]) => r.attribution?.[k] ?? ''), ...(hasRepeats ? [r.repeatCount || 0] : []), ...keys.map((k) => r.answers[k] ?? '')].map(csvCell).join(',')
   }
   return [head.map(csvCell).join(','), ...rows.map(line)].join('\r\n')
 }
@@ -72,7 +83,7 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
     return () => { live = false }
   }, [pageId])
 
-  const enriched = useMemo(() => (leads || []).map((r) => ({ ...r, src: leadSource(r.answers), sc: leadScore(rules, r.answers) })), [leads, rules])
+  const enriched = useMemo(() => (leads || []).map((r) => ({ ...r, src: leadSource(r.answers, r.attribution), sc: leadScore(rules, r.answers) })), [leads, rules])
   const sources = useMemo(() => Array.from(new Set(enriched.map((r) => r.src))).sort(), [enriched])
   const shown = useMemo(() => enriched.filter((r) => (!query.trim() || `${r.who} ${Object.values(r.answers).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase())) && (!band || r.sc?.band === band) && (!source || r.src === source)), [enriched, query, band, source])
   const cols = useMemo(() => Array.from(new Set(shown.flatMap((r) => Object.keys(r.answers)))).filter((k) => !ATTRIBUTION_KEY.test(k)).slice(0, 8), [shown])
@@ -123,7 +134,17 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
                       {r.sc ? <span className="sr-only">{r.sc.text}</span> : null}
                     </td>
                   ) : null}
-                  <td className="px-2 py-1 whitespace-nowrap text-white/50">{r.src}</td>
+                  <td className="px-2 py-1 whitespace-nowrap text-white/50">
+                    {attributionPairs(r.attribution).length ? (
+                      <details>
+                        <summary className="cursor-pointer">{r.src}</summary>
+                        <dl className="mt-1 text-[11px] text-white/60" aria-label="Where this lead came from">
+                          {attributionPairs(r.attribution).map(([label, value]) => <div key={label} className="flex gap-2"><dt className="text-white/40">{label}</dt><dd>{value}</dd></div>)}
+                        </dl>
+                      </details>
+                    ) : r.src}
+                    {r.repeatCount ? <span className="block text-[11px] text-white/40">Sent again {r.repeatCount} time{r.repeatCount === 1 ? '' : 's'}</span> : null}
+                  </td>
                   {cols.map((c) => <td key={c} className="px-2 py-1">{r.answers[c] ?? ''}</td>)}
                 </tr>
               ))}</tbody>

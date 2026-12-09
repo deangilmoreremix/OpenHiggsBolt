@@ -7,7 +7,8 @@ import '@/src/lib/landingPages/puck/designCss.js'
 import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
 import { PageContext } from '@/src/lib/landingPages/puck/context.js'
 import { tokensFromQuery } from '@/src/lib/landingPages/templates.js'
-import { recordPageEvent, recordPageHeat, submitPageLead } from '@/src/lib/landingPages/api.js'
+import { recordPageEvent, recordPageHeat, recordPageInteractions, submitPageLead } from '@/src/lib/landingPages/api.js'
+import { createTracker, trackingEnabled } from '@/src/lib/landingPages/tracker.js'
 import { createHeatCollector } from '@/src/lib/landingPages/heat.js'
 import { makeSubmissionId, leadMeta } from '@/src/lib/landingPages/puck/leadMeta.js'
 
@@ -25,22 +26,33 @@ type PublicPageProps = {
 export default function PublicPage({ page, data, contactId, tokens: serverTokens }: PublicPageProps) {
   // URL tokens (?firstname=Ann) are read after mount so the server and first client render match.
   const [urlTokens, setUrlTokens] = useState<Record<string, string>>({})
+  const trackerRef = useRef<ReturnType<typeof createTracker> | null>(null)
   useEffect(() => {
     setUrlTokens(tokensFromQuery(window.location.search))
     if (new URLSearchParams(window.location.search).get('embed') === '1') document.documentElement.classList.add('vp-embed')
+    // Do Not Track / Global Privacy Control / opt-out: nothing is collected or sent (the page itself works the same).
+    if (!trackingEnabled(window)) return
     void recordPageEvent(page.id, { kind: 'view', contactId })
+    // Anonymous detail events (scroll, buttons, watched seconds, form start ...) for the Insights panel; failures are silent.
+    const tracker = createTracker({ pageId: page.id, contactId, send: (body: any, opts: any) => recordPageInteractions(page.id, body, opts) })
+    trackerRef.current = tracker
     // Heat samples (clicks, scroll depth, watched seconds) for the owner's heat maps. Embeds are skipped.
-    if (new URLSearchParams(window.location.search).get('embed') === '1') return
+    if (new URLSearchParams(window.location.search).get('embed') === '1') return () => { tracker.stop(); trackerRef.current = null }
     const session = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`.slice(0, 24).padEnd(8, '0')
     const heat = createHeatCollector({ send: (events: unknown[]) => void recordPageHeat(page.id, { session, events, contactId }) })
-    return () => heat.stop()
+    return () => { heat.stop(); tracker.stop(); trackerRef.current = null }
   }, [page.id, contactId])
 
   // One id per distinct submission in this visit, so a double click or a retry after a timeout is stored once.
   const submissionIds = useRef<Map<string, string>>(new Map())
 
   const ctx = useMemo(() => {
-    const track = (kind: string) => void recordPageEvent(page.id, { kind, contactId })
+    const tr = () => trackerRef.current
+    const track = (kind: string, componentId?: string) => {
+      if (!trackingEnabled(window)) return
+      void recordPageEvent(page.id, { kind, contactId })
+      tr()?.track(kind, componentId ? { componentId } : {})
+    }
     return {
       page,
       tokens: { ...urlTokens, ...serverTokens },
@@ -51,15 +63,19 @@ export default function PublicPage({ page, data, contactId, tokens: serverTokens
         onPlay: () => track('play'),
         onProgress: (kind: string) => track(kind),
         onComplete: () => track('complete'),
-        onCta: () => track('cta_click'),
+        onCta: () => track('cta_click', 'video-button'),
         onLike: () => track('like'),
+        // Interactive video (chapters, hotspots, questions, branches, forms): kind + id only, never an answer or value.
+        onInteraction: (kind: string, detail?: Record<string, unknown>) => tr()?.interaction(kind, detail),
         onLead: async (fields: Record<string, string>, meta?: { kind?: string; submissionId?: string; attribution?: Record<string, string> }) => {
           try {
             const sig = JSON.stringify([meta?.kind || '', fields])
             const submissionId = meta?.submissionId || submissionIds.current.get(sig) || makeSubmissionId()
             submissionIds.current.set(sig, submissionId)
-            const attribution = meta?.attribution || leadMeta(meta?.kind || 'lead-form', submissionId).attribution
-            await submitPageLead({ pageId: page.id, contactId, data: fields, kind: meta?.kind, submissionId, attribution })
+            // First-touch source of this visit (campaign tags, referring host, landing path, variant); none when tracking is off.
+            const t = tr()
+            const attribution = t?.enabled ? { ...(meta?.attribution || leadMeta(meta?.kind || 'lead-form', submissionId).attribution || {}), ...t.attribution } : undefined
+            await submitPageLead({ pageId: page.id, contactId, data: fields, kind: meta?.kind, submissionId, attribution, session: t?.enabled ? t.session : '' })
             return { ok: true }
           } catch (err) {
             return { error: err instanceof Error ? err.message : 'Could not send. Please try again.' }

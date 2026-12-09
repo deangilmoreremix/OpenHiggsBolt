@@ -7,6 +7,7 @@ import { act } from 'react-dom/test-utils'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 import { useAutosave } from '../useAutosave'
 import VersionHistory, { addVersion, localVersionStore } from '../VersionHistory'
+import { useVersions } from '../useVersions'
 import { AUTOSAVE_MS, MAX_VERSIONS, saveRecovery } from '@/src/lib/landingPages/enhance/drafts.js'
 
 const memStore = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v) }, removeItem: (k: string) => { m.delete(k) }, m } }
@@ -115,5 +116,100 @@ describe('VersionHistory', () => {
     expect(addVersion(list, { puck: puck(`v${MAX_VERSIONS + 4}`), title: 't', now: 99999 })).toBe(list)
     const s = memStore(); const store = localVersionStore('u', 'p', s); store.save(list)
     expect(store.load().length).toBe(MAX_VERSIONS)
+  })
+})
+
+const flush = async () => { await act(async () => { await Promise.resolve(); await Promise.resolve() }) }
+const err = (status: number) => Object.assign(new Error('x'), { status })
+
+describe('useAutosave with a server draft', () => {
+  beforeEach(() => { vi.useFakeTimers(); document.body.innerHTML = '' })
+  afterEach(() => { vi.useRealTimers() })
+  const base = (over: any = {}) => ({ userId: 'u1', pageId: 'p1', getData: () => puck('x'), getTitle: () => 'T', baseUpdatedAt: '2026-01-01T00:00:00Z', serverUpdatedAt: '2026-01-01T00:00:00Z', serverPuck: puck('old'), storage: memStore(), ...over })
+
+  it('offers a draft saved on another device and restores it', async () => {
+    const loadDraft = vi.fn().mockResolvedValue({ puck: puck('from phone'), title: 'Phone', baseUpdatedAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-02T00:00:00Z' })
+    mount(<Harness {...base({ loadDraft })} />)
+    await flush()
+    expect(api.recovery.puck.content[0].props.text).toBe('from phone')
+    let got: any; act(() => { got = api.restore() })
+    expect(got.title).toBe('Phone')
+    expect(api.recovery).toBeNull()
+  })
+  it('ignores a server draft identical to the live page, and a failing load', async () => {
+    mount(<Harness {...base({ loadDraft: vi.fn().mockResolvedValue({ puck: puck('old'), updatedAt: '2026-01-02T00:00:00Z' }) })} />)
+    await flush(); expect(api.recovery).toBeNull()
+    mount(<Harness {...base({ loadDraft: vi.fn().mockRejectedValue(err(404)) })} />)
+    await flush(); expect(api.recovery).toBeNull()
+  })
+  it('prefers the newer of the local and the server copy', async () => {
+    const props = base({ loadDraft: vi.fn().mockResolvedValue({ puck: puck('server'), updatedAt: '2030-01-01T00:00:00Z' }) })
+    saveRecovery(props.storage, { userId: 'u1', pageId: 'p1', puck: puck('local'), title: 'L', baseUpdatedAt: props.baseUpdatedAt, now: Date.parse('2026-03-01T00:00:00Z') })
+    mount(<Harness {...props} />); await flush()
+    expect(api.recovery.puck.content[0].props.text).toBe('server')
+  })
+  it('discard removes the server draft too; a real save also removes it', async () => {
+    const discardDraft = vi.fn().mockResolvedValue({})
+    mount(<Harness {...base({ discardDraft, loadDraft: vi.fn().mockResolvedValue({ puck: puck('s'), updatedAt: '2026-01-02T00:00:00Z' }) })} />); await flush()
+    act(() => { api.discard() }); await flush()
+    expect(discardDraft).toHaveBeenCalledTimes(1)
+    act(() => { api.markSaved() }); await flush()
+    expect(discardDraft).toHaveBeenCalledTimes(2)
+  })
+  it('a 409 from the server is a conflict, not an error loop', async () => {
+    const saveDraft = vi.fn().mockRejectedValue(err(409))
+    mount(<Harness {...base({ saveDraft })} />)
+    act(() => { api.markEdited() })
+    await act(async () => { vi.advanceTimersByTime(AUTOSAVE_MS) })
+    expect(api.state.status).toBe('conflict')
+    await act(async () => { vi.advanceTimersByTime(60000) })
+    expect(saveDraft).toHaveBeenCalledTimes(1)
+  })
+  it.each([401, 404, 503])('degrades to this device when the draft route answers %i, and stops calling it', async (status) => {
+    const saveDraft = vi.fn().mockRejectedValue(err(status))
+    const props = base({ saveDraft }); mount(<Harness {...props} />)
+    act(() => { api.markEdited() })
+    await act(async () => { vi.advanceTimersByTime(AUTOSAVE_MS) })
+    expect(api.state.status).toBe('saved')
+    expect(api.statusText).toBe('Saved on this device only')
+    expect(props.storage.m.size).toBe(1)
+    act(() => { api.markEdited() })
+    await act(async () => { vi.advanceTimersByTime(AUTOSAVE_MS) })
+    expect(saveDraft).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('useVersions (server history with device fallback)', () => {
+  let v: any
+  const H = (p: any) => { v = useVersions(p); return null }
+  const row = (id: string, at: string) => ({ id, label: 'saved', title: 'T', at })
+  beforeEach(() => { document.body.innerHTML = '' })
+
+  it('shows the server list, loads page data on demand and records to both', async () => {
+    const local = localVersionStore('u', 'p', memStore())
+    const remote = { list: vi.fn().mockResolvedValue([row('a', '2026-01-02T00:00:00Z'), row('b', '2026-01-01T00:00:00Z')]), add: vi.fn().mockResolvedValue({}), get: vi.fn().mockResolvedValue({ puck: puck('srv'), title: 'T' }) }
+    mount(<H local={local} remote={remote} />); await flush()
+    expect(v.source).toBe('server'); expect(v.versions.map((x: any) => x.id)).toEqual(['a', 'b'])
+    expect((await v.resolve(v.versions[0])).puck.content[0].props.text).toBe('srv')
+    expect(remote.get).toHaveBeenCalledWith('a')
+    act(() => { v.record({ puck: puck('n'), title: 'N', label: 'saved' }) }); await flush()
+    expect(remote.add).toHaveBeenCalledTimes(1); expect(local.load().length).toBe(1)
+  })
+  it.each([404, 503, 401])('falls back silently to the device list when the server says %i', async (status) => {
+    const local = localVersionStore('u', 'p', memStore()); local.save(addVersion([], { puck: puck('mine'), title: 'Mine', now: 5 }))
+    const remote = { list: vi.fn().mockRejectedValue(err(status)), add: vi.fn(), get: vi.fn() }
+    mount(<H local={local} remote={remote} />); await flush()
+    expect(v.source).toBe('device'); expect(v.versions.length).toBe(1)
+    act(() => { v.record({ puck: puck('two'), title: 'Two', label: 'saved' }) }); await flush()
+    expect(v.versions.length).toBe(2); expect(remote.add).not.toHaveBeenCalled()
+    expect((await v.resolve(v.versions[0])).puck).toBeTruthy()
+  })
+  it('stays on the device list when signed out (enabled=false) and when offline', async () => {
+    const local = localVersionStore('u', 'p', memStore())
+    const remote = { list: vi.fn().mockResolvedValue([]), add: vi.fn(), get: vi.fn() }
+    mount(<H local={local} remote={remote} enabled={false} />); await flush()
+    expect(remote.list).not.toHaveBeenCalled()
+    mount(<H local={local} remote={{ ...remote, list: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')) }} />); await flush()
+    expect(v.source).toBe('device')
   })
 })

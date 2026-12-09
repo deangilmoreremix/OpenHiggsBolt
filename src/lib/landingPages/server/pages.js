@@ -7,13 +7,16 @@
 import { sanitizeConfig, safeImageUrl, PUBLIC_TOKEN_KEYS } from '../templates.js';
 import { PAGE_ID_RE, CONTACT_ID_RE, PAGE_EVENT_KINDS, makeSlug, makeContactId } from '../ids.js';
 import { CONTACT_FIELDS, MAX_CONTACTS_PER_IMPORT } from '../csv.js';
+import { HttpError } from './errors.js';
+import { storeLead } from './leadStore.js';
+import { sanitizeLeadAttribution } from './attribution.js';
+import { assertPublishable, assertPublishSettings } from './publishGate.js';
+import { assertSlugAllowed, isMissingSlugColumn, isSlugConflict, markSlugColumnMissing, markSlugColumnPresent, slugColumnKnownMissing, slugKey, slugOfConfig, SLUG_TAKEN_MESSAGE } from './slugs.js';
 
 export const OWNER_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at';
 export const PUBLIC_COLUMNS = 'id, title, video_url, poster_url, duration, config, updated_at';
 
-export class HttpError extends Error {
-  constructor(status, code, message) { super(message || code); this.status = status; this.code = code; }
-}
+export { HttpError };
 const bad = (code, message) => new HttpError(400, code, message);
 const notFound = () => new HttpError(404, 'NOT_FOUND', 'Page not found');
 const dbFail = (error, fallback) => { if (error) throw new HttpError(500, 'DB_ERROR', fallback || error.message); };
@@ -58,16 +61,34 @@ export async function createPage(db, userId, input = {}) {
 }
 
 export async function updatePage(db, userId, id, patch = {}) {
-  await getOwnedPage(db, userId, id);
+  const current = await getOwnedPage(db, userId, id);
   const row = {};
   if ('title' in patch) row.title = String(patch.title || 'Untitled page').slice(0, 200);
   if ('config' in patch) row.config = sanitizeConfig(patch.config);
   if ('posterUrl' in patch) row.poster_url = safeImageUrl(patch.posterUrl) || null;
   if ('published' in patch) row.published = !!patch.published;
   if (!Object.keys(row).length) throw bad('NOTHING_TO_UPDATE', 'Nothing to update');
-  const { data, error } = await db.from('landing_pages').update(row).eq('id', id).eq('clerk_user_id', userId).select(OWNER_COLUMNS).single();
-  dbFail(error, 'Could not save the page');
-  return data;
+  // Publish enforcement (VP-044/105/134). Only publishing is gated; drafts and unpublishing always save.
+  const live = 'published' in row ? row.published : !!current.published;
+  let claim; // undefined = leave the slug column alone; '' = release it; otherwise claim this name
+  if ('config' in patch) {
+    const rawPublish = patch.config && typeof patch.config === 'object' ? patch.config.publish : undefined;
+    assertSlugAllowed(rawPublish?.slug);
+    if (live) assertPublishSettings(rawPublish);
+    claim = slugOfConfig(row.config);
+  }
+  if (row.published === true) assertPublishable({ config: row.config ?? current.config, page: { video_url: current.video_url, title: row.title ?? current.title, poster_url: 'poster_url' in row ? row.poster_url : current.poster_url } });
+  const save = (r) => db.from('landing_pages').update(r).eq('id', id).eq('clerk_user_id', userId).select(OWNER_COLUMNS).single();
+  let res;
+  if (claim !== undefined && !slugColumnKnownMissing()) {
+    // The claim and the save are ONE statement, so a taken name saves nothing and the unique index decides races.
+    res = await save({ ...row, slug: claim || null });
+    if (res.error && isMissingSlugColumn(res.error)) { markSlugColumnMissing(); res = await save(row); } // migration not applied yet: the name stays in config only
+    else if (res.error && isSlugConflict(res.error)) throw new HttpError(409, 'SLUG_TAKEN', SLUG_TAKEN_MESSAGE);
+    else if (!res.error) markSlugColumnPresent();
+  } else res = await save(row);
+  dbFail(res.error, 'Could not save the page');
+  return res.data;
 }
 
 export async function deletePage(db, userId, id) {
@@ -78,12 +99,25 @@ export async function deletePage(db, userId, id) {
 
 // ------------------------------------------------------------------ public
 
-/** A published page for the public route. Never returns the owner id. */
-export async function getPublishedPage(db, id) {
-  if (!validPageId(id)) return null;
-  const { data, error } = await db.from('landing_pages').select(PUBLIC_COLUMNS).eq('id', id).eq('published', true).maybeSingle();
-  if (error) return null;
+async function readPublished(db, field, value) {
+  if (field === 'slug' && slugColumnKnownMissing()) return null;
+  const missing = slugColumnKnownMissing();
+  const { data, error } = await db.from('landing_pages').select(missing ? PUBLIC_COLUMNS : `${PUBLIC_COLUMNS}, slug`).eq(field, value).eq('published', true).maybeSingle();
+  if (error) {
+    if (!isMissingSlugColumn(error)) return null;
+    markSlugColumnMissing(); // migration not applied yet: serve by id, never fail the public page
+    return field === 'slug' ? null : readPublished(db, field, value);
+  }
+  if (!missing) markSlugColumnPresent();
   return data || null;
+}
+
+/** A published page for the public route, by page id or by its custom link name (id wins). Never returns the owner id. Callers must use the returned `id`, not the key they were given. */
+export async function getPublishedPage(db, key) {
+  if (typeof key !== 'string') return null;
+  if (validPageId(key)) { const byId = await readPublished(db, 'id', key); if (byId) return byId; }
+  const slug = slugKey(key);
+  return slug ? readPublished(db, 'slug', slug) : null;
 }
 
 /** Only the whitelisted personalisation fields of one contact (never email), for a published page. */
@@ -91,7 +125,7 @@ export async function getContactTokens(db, pageId, contactId) {
   if (!validPageId(pageId) || typeof contactId !== 'string' || !CONTACT_ID_RE.test(contactId)) return {};
   const page = await getPublishedPage(db, pageId);
   if (!page) return {};
-  const { data } = await db.from('landing_page_contacts').select('fields').eq('id', contactId).eq('page_id', pageId).maybeSingle();
+  const { data } = await db.from('landing_page_contacts').select('fields').eq('id', contactId).eq('page_id', page.id).maybeSingle();
   const fields = data?.fields && typeof data.fields === 'object' ? data.fields : {};
   const out = {};
   for (const k of PUBLIC_TOKEN_KEYS) if (typeof fields[k] === 'string' && fields[k]) out[k] = fields[k].slice(0, 200);
@@ -112,7 +146,7 @@ const LEAD_KINDS = ['lead-form', 'list-builder', 'personalizer'];
 export const safeLeadKind = (k) => (LEAD_KINDS.includes(k) ? k : 'lead-form');
 
 /** Lead-form submission for a published page. `kind` is the form type: lead-form | list-builder | personalizer. */
-export async function submitLead(db, pageId, contactId, data, kind = 'lead-form') {
+export async function submitLead(db, pageId, contactId, data, kind = 'lead-form', extra = {}) {
   if (!validPageId(pageId)) throw bad('BAD_PAGE', 'Bad page id');
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw bad('BAD_DATA', 'Send the form fields');
   const clean = {};
@@ -128,12 +162,14 @@ export async function submitLead(db, pageId, contactId, data, kind = 'lead-form'
   if (badMail) throw bad('BAD_EMAIL', 'Enter a valid email');
   const page = await getPublishedPage(db, pageId);
   if (!page) throw notFound();
+  pageId = page.id; // the key may have been a custom link name; rows are always stored under the page id
   const contact = typeof contactId === 'string' && CONTACT_ID_RE.test(contactId) ? contactId : null;
   const leadKind = safeLeadKind(kind);
-  const { error } = await db.from('landing_page_leads').insert({ page_id: pageId, contact_id: contact, data: clean, kind: leadKind });
-  dbFail(error, 'Could not save your details');
-  await recordEvent(db, pageId, 'lead', contact).catch(() => {});
-  return { contactId: contact, data: clean, kind: leadKind };
+  // Idempotent by submission id, repeats by the same e-mail merged, attribution stored (see leadStore.js).
+  const stored = await storeLead(db, { pageId, contact, clean, kind: leadKind, submissionId: extra?.submissionId, attribution: sanitizeLeadAttribution(extra?.attribution) });
+  if (stored.status === 'error') dbFail(stored.error, 'Could not save your details');
+  if (stored.status === 'stored') await recordEvent(db, pageId, 'lead', contact).catch(() => {});
+  return { contactId: contact, data: clean, kind: leadKind, status: stored.status };
 }
 
 // ------------------------------------------------------------------ stats

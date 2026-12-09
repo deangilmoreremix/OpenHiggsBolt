@@ -30,7 +30,7 @@ const base = seed.pages.StartPage01;
 const mkPage = (id, publish = {}, mutate = null) => { const r = clone(base); r.id = id; r.title = 'Pub page ' + id; r.published = true; r.config.publish = publish; r.config.subhead = 'Subhead from the page design'; if (mutate) mutate(r); return r; };
 const imgPage = (id, comps) => mkPage(id, {}, (r) => { r.config.puck = { content: comps, root: { props: clone(base.config.puck.root.props) } }; });
 const SEEDED = {
-  pubSeoPg01: mkPage('pubSeoPg01', { slug: 'pub-seo-slug', seoTitle: 'Custom SEO Title for e2e', metaDescription: 'Custom meta description for e2e', ogTitle: 'Custom OG title e2e', ogDescription: 'Custom OG description e2e', ogImage: 'https://cdn.test/og.png', visibility: 'public' }),
+  pubSeoPg01: mkPage('pubSeoPg01', { slug: 'pub-seo-slug', seoTitle: 'Custom SEO Title for e2e', metaDescription: 'Custom meta description for e2e', ogTitle: 'Custom OG title e2e', ogDescription: 'Custom OG description e2e', ogImage: 'https://cdn.test/og.png', visibility: 'public' }, (r) => { r.slug = 'pub-seo-slug'; }), // the claimed link name lives in the slug column
   pubPrivPg1: mkPage('pubPrivPg1', { visibility: 'private' }),
   pubUnlist1: mkPage('pubUnlist1', { visibility: 'unlisted' }),
   pubFuture1: mkPage('pubFuture1', { publishAt: iso(30), timeZone: 'UTC' }),

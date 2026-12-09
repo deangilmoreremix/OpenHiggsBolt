@@ -22,8 +22,10 @@ import QualityPanel, { qualitySummary, runQuality } from './QualityPanel'
 import PublishPanel from './PublishPanel'
 import { PuckSelectBridge, type SelectBlock } from './PuckSelectBridge'
 import LibraryPanel from './LibraryPanel'
-import VersionHistory, { addVersion, localVersionStore } from './VersionHistory'
+import VersionHistory, { localVersionStore } from './VersionHistory'
 import { useAutosave } from './useAutosave'
+import { useVersions } from './useVersions'
+import { remoteDrafts, remoteVersions } from './draftSync'
 import { ui } from './ui'
 import type { PageRow } from './VideoPagesStudio'
 
@@ -50,10 +52,11 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
     userId: userId || 'anonymous', pageId: page.id, getData: () => data.current, getTitle: () => title,
     baseUpdatedAt: page.updated_at, serverUpdatedAt: page.updated_at, serverPuck: page.config?.puck,
     storage: userId ? undefined : null,
+    ...(userId ? remoteDrafts(page.id) : {}),   // private server draft; this device stays the offline/crash layer
   })
   const versionStore = useMemo(() => localVersionStore(userId || 'anonymous', page.id, userId ? undefined : null), [userId, page.id])
-  const [versions, setVersions] = useState<any[]>([])
-  useEffect(() => { setVersions(versionStore.load()) }, [versionStore])
+  const remoteVer = useMemo(() => remoteVersions(page.id), [page.id])
+  const history = useVersions({ local: versionStore, remote: remoteVer, enabled: !!userId })
   // Puck keeps its own copy of the data: when the AI rewrite (or undo) changes it, the editor is remounted on the new data.
   const [initial, setInitial] = useState<any>(page.config?.puck)
   const [rev, setRev] = useState(0)
@@ -85,7 +88,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
       const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { imports: { ...(page.config?.imports || {}), profile } } : {}), ...(brandKit ? { brandKit } : {}) }, ...patch })
       setPublished(saved.published); setDirty(false)
       autosave.markSaved()
-      if (userId) { const next = addVersion(versionStore.load(), { puck, title, label: patch.published !== undefined ? (patch.published ? 'published' : 'unpublished') : 'saved' }); versionStore.save(next); setVersions(next) }
+      if (userId) history.record({ puck, title, label: patch.published !== undefined ? (patch.published ? 'published' : 'unpublished') : 'saved' })
       setNote({ kind: 'ok', text: 'Saved' })
       onChanged(saved)
       return saved
@@ -170,7 +173,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             </details>
             <details className={ui.panel}>
               <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Version history</summary>
-              <VersionHistory versions={versions} onRestore={(v: any) => { applyData(v.puck); if (v.title) setTitle(v.title) }} />
+              <VersionHistory versions={history.versions} onRestore={(v: any) => { history.resolve(v).then((r) => { applyData(r.puck); if (r.title) setTitle(r.title) }).catch(() => setNote({ kind: 'error', text: 'Could not load that version. Try again.' })) }} />
             </details>
             <details className={ui.panel}>
               <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Saved sections and templates</summary>

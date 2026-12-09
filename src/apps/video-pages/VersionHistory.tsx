@@ -5,7 +5,7 @@ import { History, RotateCcw } from 'lucide-react'
 import { MAX_VERSIONS, isNewVersion, makeVersion, pruneVersions } from '@/src/lib/landingPages/enhance/drafts.js'
 import { ui } from './ui'
 
-export type PageVersion = { title: string; label: string; puck: any; at: string }
+export type PageVersion = { id?: string; title: string; label: string; puck?: any; at: string }
 export type VersionStore = { load: () => PageVersion[]; save: (versions: PageVersion[]) => void }
 
 /** Per-user, per-page localStorage store (there is no server table yet). Bounded by MAX_VERSIONS. */

@@ -1,18 +1,18 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { fetchPageStats } from '@/src/lib/landingPages/api.js'
+import { fetchPageInteractions, fetchPageStats } from '@/src/lib/landingPages/api.js'
 import HeatPanel from './HeatPanel'
 import InsightsPanel, { type InteractionRow } from './InsightsPanel'
 import { ui } from './ui'
 
 type Stats = { views: number; plays: number; completes: number; ctaClicks: number; leads: number; uniqueContacts: number; likes: number }
 
-export default function AnalyticsTab({ pageId, published = true, config, fetchInteractions, videoSeconds }: {
+export default function AnalyticsTab({ pageId, published = true, config, fetchInteractions = fetchPageInteractions, videoSeconds }: {
   pageId: string; published?: boolean
   /** The page config; `config.experiments` switches on the A/B view. */
   config?: any
-  /** Optional loader for detailed visit events. Left out until the server provides them: the tab then shows totals only. */
+  /** Loader for detailed visit events (default: the page's /interactions route). It resolves to [] when none exist or the server has no events table yet: the tab then shows totals only. */
   fetchInteractions?: (pageId: string) => Promise<InteractionRow[]>
   /** Length of the page video in seconds, for the retention chart (defaults to the longest watched time). */
   videoSeconds?: number

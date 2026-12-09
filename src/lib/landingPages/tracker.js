@@ -1,0 +1,211 @@
+/**
+ * Browser tracker for a PUBLISHED landing page: anonymous detail events for the owner's Insights panel.
+ *
+ * What leaves the browser: a random per-visit id (sessionStorage, not a cookie, never tied to a person), an event kind from
+ * the analytics model's list, a device class, a short traffic-source label (campaign tag or referring host), the A/B arm if the
+ * link names one, scroll milestones, which button was clicked (its number on the page, never its text), watched video seconds,
+ * and counts (a form was started, a question was answered). NEVER: form values, keystrokes, typed or visible text, IP addresses,
+ * full URLs or query strings.
+ *
+ * Respects Do Not Track, Global Privacy Control and an explicit opt-out (localStorage `vp-optout` = "1"): then nothing is
+ * collected or sent. Never blocks rendering and fails silently: every listener body is wrapped.
+ */
+import { EVENT_KINDS, trackingAllowed } from './enhance/analyticsModel.js';
+import { sanitizeAttribution, sourceBucket } from './enhance/formRules.js';
+import { viewportClass } from './heat.js';
+
+const FLUSH_MS = 4000;
+const MAX_BATCH = 20;
+const MAX_QUEUE = 200;
+const WATCH_SLICE = 15;          // seconds: a long stretch is reported in slices so a closed tab loses little
+const MAX_FORM_FIELD_EVENTS = 20;
+const BOOKING_HOST = /(^|\.)(calendly\.com|cal\.com|savvycal\.com|tidycal\.com|youcanbook\.me|acuityscheduling\.com|meetings\.hubspot\.com)$/i;
+const ID = /^[A-Za-z0-9_-]{1,40}$/;
+const idOf = (v, max = 40) => String(v ?? '').replace(/[^A-Za-z0-9_-]/g, '-').slice(0, max);
+
+const randomId = (n, win) => {
+  try {
+    const bytes = (win?.crypto || globalThis.crypto).getRandomValues(new Uint8Array(n));
+    return Array.from(bytes, (b) => (b % 36).toString(36)).join('');
+  } catch { return Array.from({ length: n }, () => Math.floor(Math.random() * 36).toString(36)).join(''); }
+};
+
+/** Do Not Track / Global Privacy Control / explicit opt-out. */
+export function trackingEnabled(win = globalThis.window) {
+  try {
+    const nav = win?.navigator || {};
+    const dnt = [nav.doNotTrack, win?.doNotTrack, nav.msDoNotTrack].some((v) => v === '1' || v === 'yes' || v === true) || nav.globalPrivacyControl === true;
+    let optedOut = false;
+    try { optedOut = win?.localStorage?.getItem('vp-optout') === '1'; } catch { /* storage blocked: not opted out */ }
+    return trackingAllowed({ doNotTrack: dnt, optedOut });
+  } catch { return true; }
+}
+
+const store = (win, key, value) => {
+  try {
+    const s = win.sessionStorage;
+    if (value === undefined) return s.getItem(key);
+    s.setItem(key, value);
+  } catch { /* private mode */ }
+  return null;
+};
+
+/**
+ * First-touch attribution of this visit, captured once from the URL on the first view and kept for the lead:
+ * { source, medium, campaign, term, content, referrerHost, landingPath, variant } (only what exists).
+ */
+export function captureAttribution(pageId, win = globalThis.window, doc = globalThis.document) {
+  const key = `vp-a-${pageId}`;
+  try {
+    const saved = store(win, key);
+    if (saved) { const v = JSON.parse(saved); if (v && typeof v === 'object') return v; }
+  } catch { /* recapture */ }
+  let attr = {};
+  try {
+    attr = sanitizeAttribution({ search: win?.location?.search || '', referrer: doc?.referrer || '' });
+    // a visit that arrived from the page itself (reload / in-site) is not a referral
+    if (attr.referrerHost && attr.referrerHost === String(win?.location?.hostname || '').toLowerCase().replace(/^www\./, '')) delete attr.referrerHost;
+    const path = String(win?.location?.pathname || '');
+    if (/^\/[A-Za-z0-9/_.-]{0,119}$/.test(path)) attr.landingPath = path;
+    const variant = new URLSearchParams(win?.location?.search || '').get('variant') || '';
+    if (ID.test(variant)) attr.variant = variant;
+  } catch { /* no attribution */ }
+  store(win, key, JSON.stringify(attr));
+  return attr;
+}
+
+/**
+ * @param {{ pageId: string, contactId?: string|null, send: (body:{session:string,events:object[],contactId:string|null}, opts:{beacon:boolean}) => void,
+ *           win?: any, doc?: any, setTimer?: any, clearTimer?: any, now?: () => number }} o
+ * @returns {{ session: string, attribution: object, track: (kind:string, extra?:object) => void, interaction: (kind:string, detail?:object) => void, flush: () => void, stop: () => void, enabled: boolean }}
+ */
+export function createTracker({ pageId, contactId = null, send, win = globalThis.window, doc = globalThis.document, setTimer = setInterval, clearTimer = clearInterval, now = () => Date.now() } = {}) {
+  const off = { enabled: false, session: '', attribution: {}, track() {}, interaction() {}, flush() {}, stop() {} };
+  if (!win || !doc || typeof send !== 'function' || !pageId || !trackingEnabled(win)) return off;
+
+  let session = String(store(win, `vp-s-${pageId}`) || '');
+  if (!/^[A-Za-z0-9_-]{6,40}$/.test(session)) { session = randomId(20, win); store(win, `vp-s-${pageId}`, session); }
+  const attribution = captureAttribution(pageId, win, doc);
+  const device = viewportClass(win.innerWidth || 1280);
+  const source = (() => { const s = sourceBucket(attribution); return s === 'Direct or unknown' ? '' : s; })();
+  const variant = attribution.variant || '';
+  const experimentId = (() => { try { const x = new URLSearchParams(win.location.search).get('exp') || ''; return ID.test(x) ? x : ''; } catch { return ''; } })();
+
+  let queue = [];
+  let stopped = false;
+  const safe = (fn) => (...a) => { try { return fn(...a); } catch { return undefined; } };
+
+  const flush = safe((beacon = false) => {
+    closeAllWatching();
+    while (queue.length) {
+      const sentAt = now();
+      const batch = queue.splice(0, MAX_BATCH).map(({ at, ...e }) => ({ ...e, ago: Math.max(0, sentAt - at) }));
+      send({ session, events: batch, contactId }, { beacon });
+    }
+  });
+
+  const track = safe((kind, extra = {}) => {
+    if (stopped || !EVENT_KINDS.includes(kind) || queue.length >= MAX_QUEUE) return;
+    const e = { kind, eventId: randomId(14, win), at: now(), device, ...(source ? { source } : {}), ...(variant ? { variant } : {}), ...extra };
+    queue.push(e);
+    if (queue.length >= MAX_BATCH) flush();
+  });
+
+  // ---- video watching: only stretches where the playhead moved like normal playback
+  const watching = new Map();   // video -> { from, last }
+  function closeWatch(v) {
+    const w = watching.get(v); watching.delete(v);
+    if (w && w.last - w.from >= 1) track('watch', { from: Math.round(w.from * 10) / 10, to: Math.round(w.last * 10) / 10 });
+  }
+  function closeAllWatching() { [...watching.keys()].forEach(closeWatch); }
+  const isVideo = (t) => t && t.tagName === 'VIDEO';
+  const onPlaying = safe((e) => { if (isVideo(e.target)) { closeWatch(e.target); const t = e.target.currentTime || 0; watching.set(e.target, { from: t, last: t }); } });
+  const onTime = safe((e) => {
+    const v = e.target; if (!isVideo(v) || v.paused) return;
+    const t = v.currentTime || 0; const w = watching.get(v);
+    if (!w) { watching.set(v, { from: t, last: t }); return; }
+    if (t < w.last || t - w.last > 2.5) { closeWatch(v); watching.set(v, { from: t, last: t }); return; }   // a jump, not watching
+    w.last = t;
+    if (w.last - w.from >= WATCH_SLICE) { closeWatch(v); watching.set(v, { from: t, last: t }); }
+  });
+  const onStop = safe((e) => { if (isVideo(e.target)) closeWatch(e.target); });
+  const seekFrom = new WeakMap();
+  const onSeeking = safe((e) => {
+    const v = e.target; if (!isVideo(v)) return;
+    const w = watching.get(v); closeWatch(v);
+    track('seek', { from: Math.round((w ? w.last : seekFrom.get(v) || 0) * 10) / 10, to: Math.round((v.currentTime || 0) * 10) / 10 });
+  });
+  const onSeeked = safe((e) => { const v = e.target; if (isVideo(v) && !v.paused) watching.set(v, { from: v.currentTime || 0, last: v.currentTime || 0 }); });
+
+  // ---- scroll milestones
+  const done = new Set();
+  const onScroll = safe(() => {
+    const root = doc.documentElement; const h = Math.max(root.scrollHeight || 0, 1);
+    const seen = (win.scrollY || root.scrollTop || 0) + (win.innerHeight || root.clientHeight || 0);
+    const pct = Math.min(100, Math.round((seen / h) * 100));
+    [25, 50, 75, 100].forEach((m) => { if (!done.has(m) && pct >= (m === 100 ? 98 : m)) { done.add(m); track(`scroll_${m}`); } });
+  });
+
+  // ---- buttons (by position on the page, never by text) and booking links
+  const buttonNo = (el) => { const all = [...doc.querySelectorAll('a.pk-btn')].filter((a) => !a.matches('.pk-video-cta, .pk-cuebox-cta')); return all.indexOf(el) + 1; };
+  const onClick = safe((e) => {
+    const a = e.target?.closest?.('a[href]'); if (!a) return;
+    let host = ''; try { host = new URL(a.getAttribute('href'), win.location.href).hostname; } catch { /* relative or bad */ }
+    if (host && BOOKING_HOST.test(host)) { track('booking_click', { componentId: `booking-${Math.max(1, [...doc.querySelectorAll('a[href]')].indexOf(a) + 1)}` }); return; }
+    if (a.matches('a.pk-btn') && !a.matches('.pk-video-cta, .pk-cuebox-cta')) { const n = buttonNo(a); if (n > 0) track('cta_click', { componentId: `button-${n}` }); }
+  });
+
+  // ---- form: started, how far (field number only), never what was typed
+  const formStarts = new WeakMap(); let fieldEvents = 0;
+  const onFocusIn = safe((e) => {
+    const f = e.target?.closest?.('form'); if (!f || !e.target.matches('input, select, textarea') || e.target.type === 'hidden') return;
+    const fields = [...f.querySelectorAll('input, select, textarea')].filter((x) => x.type !== 'hidden');
+    const idx = fields.indexOf(e.target) + 1; const forms = [...doc.querySelectorAll('form')];
+    const comp = `form-${forms.indexOf(f) + 1}`; const reached = formStarts.get(f) || 0;
+    if (idx > reached && fieldEvents < MAX_FORM_FIELD_EVENTS) { formStarts.set(f, idx); fieldEvents += 1; track('form_start', { componentId: comp, value: idx }); }
+  });
+
+  // ---- events the player and form components report (kind + an id, never a value)
+  const interaction = safe((kind, detail = {}) => {
+    const id = idOf(detail?.id || detail?.to);
+    if (kind === 'cue' || kind === 'answer') track('cue_click', { componentId: `${kind === 'answer' ? 'answer' : 'cue'}-${id || 'x'}`.slice(0, 60) });
+    else if (kind === 'form_open') track('form_start', { componentId: `video-form-${id || 'x'}`.slice(0, 60), value: 1 });
+    else if (kind === 'chapter') track('seek', { componentId: `chapter-${id || 'x'}`.slice(0, 60) });
+    else if (kind === 'branch' || kind === 'playlist') track('seek', { clipId: id });
+    else if (kind === 'proposal') track('cue_click', { componentId: `proposal-v${Math.max(1, Math.min(99, Number(detail?.version) || 1))}` });
+  });
+
+  const onHide = safe(() => { if (doc.visibilityState === 'hidden') flush(true); });
+  const onPageHide = safe(() => flush(true));
+  doc.addEventListener('playing', onPlaying, true);
+  doc.addEventListener('timeupdate', onTime, true);
+  doc.addEventListener('pause', onStop, true);
+  doc.addEventListener('ended', onStop, true);
+  doc.addEventListener('seeking', onSeeking, true);
+  doc.addEventListener('seeked', onSeeked, true);
+  doc.addEventListener('click', onClick, true);
+  doc.addEventListener('focusin', onFocusIn, true);
+  doc.addEventListener('visibilitychange', onHide);
+  win.addEventListener('pagehide', onPageHide);
+  win.addEventListener('scroll', onScroll, { passive: true });
+  // the first scroll reading waits until the page has rendered (a short, still-empty page would look fully scrolled)
+  const first = setTimeout(onScroll, 2000);
+  const timer = setTimer(() => flush(false), FLUSH_MS);
+
+  track('view');
+  if (variant) track('ab_exposure', { variant, ...(experimentId ? { experimentId } : {}) });
+
+  return {
+    enabled: true, session, attribution, track, interaction, flush,
+    stop: safe(() => {
+      if (stopped) return;
+      flush(true); stopped = true;
+      clearTimer(timer); clearTimeout(first);
+      doc.removeEventListener('playing', onPlaying, true); doc.removeEventListener('timeupdate', onTime, true);
+      doc.removeEventListener('pause', onStop, true); doc.removeEventListener('ended', onStop, true);
+      doc.removeEventListener('seeking', onSeeking, true); doc.removeEventListener('seeked', onSeeked, true);
+      doc.removeEventListener('click', onClick, true); doc.removeEventListener('focusin', onFocusIn, true);
+      doc.removeEventListener('visibilitychange', onHide); win.removeEventListener('pagehide', onPageHide); win.removeEventListener('scroll', onScroll);
+    }),
+  };
+}
