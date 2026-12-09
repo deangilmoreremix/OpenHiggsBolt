@@ -164,7 +164,8 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
     if crawler is None or job is None:
         return
 
-    job["status"] = "running"
+    if job["status"] != "cancelled":  # a cancel that arrives before startup must stick
+        job["status"] = "running"
     job["progress"] = 0.0
     start = time.monotonic()
 
@@ -185,14 +186,16 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
             error=result.error,
         )
 
-        job["status"] = response.status
+        if job["status"] != "cancelled":  # keep an accepted cancellation; the partial result is still stored
+            job["status"] = response.status
         job["progress"] = 1.0
         job["pages_discovered"] = result.pages_crawled
         job["pages_completed"] = result.pages_crawled
         job["result"] = response.model_dump()
         job["error"] = result.error
     except Exception as exc:  # noqa: BLE001
-        job["status"] = "error"
+        if job["status"] != "cancelled":
+            job["status"] = "error"
         job["error"] = str(exc)
     finally:
         CRAWLERS.pop(job_id, None)

@@ -4,10 +4,10 @@ All fields carry provenance: source URL, extraction method, timestamp.
 """
 
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 from uuid import uuid4
 
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, Field, HttpUrl, field_validator
 
 
 # ── Discovery request ────────────────────────────────────────────────────────
@@ -18,13 +18,24 @@ class DiscoveryDepth(str):
     COMPLETE_PROFILE = "complete_profile"
 
 
+ALLOWED_CATEGORIES = frozenset({"logo", "product", "service", "team", "storefront", "office", "brand", "person", "completed_work", "branded_vehicle"})
+
+
 class DiscoverAssetsRequest(BaseModel):
     website_url: HttpUrl
-    depth: str = Field(default=DiscoveryDepth.QUICK, description="quick | deep | complete_profile")
+    depth: Literal["quick", "deep", "complete_profile"] = Field(default="quick", description="quick | deep | complete_profile")
     max_pages: int = Field(default=8, ge=1, le=50)
     max_assets: int = Field(default=60, ge=1, le=500)
     categories: list[str] = Field(default_factory=list, description="Optional category filter: logo, product, service, team, storefront, office, brand, person, completed_work, branded_vehicle")
     cache_reuse: bool = Field(default=True, description="Reuse cached results when available")
+
+    @field_validator("categories")
+    @classmethod
+    def _known_categories(cls, v: list[str]) -> list[str]:
+        bad = sorted(set(v) - ALLOWED_CATEGORIES)
+        if bad:
+            raise ValueError(f"unknown categories: {', '.join(bad)}")
+        return v
     job_id: Optional[str] = Field(default=None, description="Server-issued job id (idempotency key)")
     include_sections: list[str] = Field(default_factory=list, max_length=10, description="Only crawl paths containing one of these fragments")
     exclude_sections: list[str] = Field(default_factory=list, max_length=10, description="Skip paths containing one of these fragments")

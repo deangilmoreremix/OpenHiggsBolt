@@ -407,11 +407,20 @@ class ScraplingCrawler:
                 # Deeper links only for deep/complete profiles.
                 if self.config.depth in ("deep", "complete_profile"):
                     for link in self._extract_links(url, html):
-                        if link not in self._visited and link not in pages_to_crawl:
+                        if link not in self._visited and link not in pages_to_crawl and self._section_allowed(link):
                             pages_to_crawl.append(link)
                 self._save_checkpoint(result)
 
-        await asyncio.gather(*(crawl_one(u) for u in pages_to_crawl))
+        # Rounds: links found while crawling a round are picked up by the next one, within the page budget
+        # (the old single gather expanded the list up front, so newly found pages were never visited).
+        budget = max_pages - 1
+        attempted: set[str] = set()
+        while not self._cancelled:
+            batch = [u for u in pages_to_crawl if u not in attempted][: max(0, budget - len(attempted))]
+            if not batch:
+                break
+            attempted.update(batch)
+            await asyncio.gather(*(crawl_one(u) for u in batch))
 
         # Deduplicate assets by source URL.
         seen: set[str] = set()

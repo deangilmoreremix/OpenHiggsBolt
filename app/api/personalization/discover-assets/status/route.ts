@@ -6,7 +6,7 @@ import {
 } from '@/server/discoveryJobs'
 import { withDbTimeout, DiscoveryDbTimeoutError, DISCOVERY_BUSY_MESSAGE } from '@/server/dbTimeout'
 import { buildDiscoveryJobResponse } from '@/server/discoveryJobResponse'
-import { getBeamJobStatus, isBeamConfigured } from '@/server/discoveryBeamClient'
+import { getBeamJobStatus, isBeamConfigured, isBeamTransportError } from '@/server/discoveryBeamClient'
 import { normalizeBeamResult } from '@/server/discoveryBeamPoll'
 
 export const dynamic = "force-dynamic";
@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
   const beamJobId = typeof telemetry?.['beamJobId'] === 'string' ? (telemetry['beamJobId'] as string) : null
   if (beamJobId && isBeamConfigured() && (job.status === 'queued' || job.status === 'running')) {
     const beam = await getBeamJobStatus(beamJobId, jobId)
-    if (!('error' in beam)) {
+    if (!isBeamTransportError(beam)) {
       const progress = {
         ...telemetry,
         beamStatus: beam.status,

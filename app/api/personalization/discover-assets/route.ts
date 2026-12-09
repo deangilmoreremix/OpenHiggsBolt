@@ -16,6 +16,7 @@ import { assertSafeUrlString } from '@/lib/networkSafety'
 import {
   startBeamDiscovery,
   getBeamJobStatus,
+  isBeamTransportError,
   isBeamConfigured,
   type BeamDiscoveryRequest,
 } from '@/server/discoveryBeamClient'
@@ -589,7 +590,7 @@ export async function GET(req: NextRequest) {
   const beamJobId = telemetry?.['beamJobId'] as string | undefined
   if (beamJobId && isBeamConfigured()) {
     const beamStatus = await getBeamJobStatus(beamJobId, correlationId)
-    if ('error' in beamStatus) {
+    if (isBeamTransportError(beamStatus)) {
       // Beam unreachable: fall back to the stored job row (may be stale).
       console.error('[discover-assets] Beam status poll failed:', beamStatus.error)
     } else {

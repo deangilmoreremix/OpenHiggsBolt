@@ -104,6 +104,9 @@ def _is_blocked_ipv6(addr: str) -> bool:
         ip = ipaddress.IPv6Address(addr)
     except ValueError:
         return False  # not an IPv6 address
+    # ::ffff:10.0.0.1 and friends are IPv4 addresses in IPv6 clothing: judge the embedded IPv4.
+    if ip.ipv4_mapped is not None:
+        return _is_blocked_ipv4(str(ip.ipv4_mapped))
     return any(ip in net for net in _PRIVATE_IPV6_NETS)
 
 
