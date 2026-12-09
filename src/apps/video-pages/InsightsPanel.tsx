@@ -115,7 +115,7 @@ export default function InsightsPanel({ stats, events, config, duration }: { sta
     if (model) return recommendations({ funnelReport: model.fun, retention: model.retention, forms: model.forms, scroll: model.scroll, devices: model.devices })
     // Totals only: views stand in for visits, so only the play-rate observation can be made.
     const plays = totals[1]
-    return recommendations({ funnelReport: { cohort: stats.views, steps: [{ kind: 'play', sessions: stats.plays, rateOfFirst: plays.perHundredViews ?? 0 }] } } as any)
+    return recommendations({ funnelReport: { cohort: stats.views, steps: [{ kind: 'play', sessions: stats.plays, rateOfFirst: plays.perHundredViews ?? 0 }] }, totalsOnly: true } as any)
   }, [model, totals, stats])
 
   const experiments: any[] = Array.isArray(config?.experiments) ? config.experiments : []
@@ -201,7 +201,7 @@ export default function InsightsPanel({ stats, events, config, duration }: { sta
           <div className={ui.label}>A/B experiments</div>
           {experiments.map((e) => {
             if (!hasEvents) return <p key={e.id} className="text-xs text-white/50">{e.name || e.id}: results need detailed visit events, which are not collected yet.</p>
-            const rep = (abReport as any)(rows, { experimentId: e.id, arms: e.arms, goal: GOAL_KIND[e.goal] || 'lead' }) as { arms: any[]; winner: string | null; note: string }
+            const rep = (abReport as any)(rows, { experimentId: e.id, experiments, arms: e.arms, goal: GOAL_KIND[e.goal] || 'lead' }) as { arms: any[]; winner: string | null; note: string }
             const label = (id: string) => e.arms.find((a: any) => a.id === id)?.label || id
             return (
               <div key={e.id} className="flex flex-col gap-1">

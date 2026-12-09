@@ -20,6 +20,13 @@ const sessions = () => Array.from({ length: 30 }, (_, i) => { const s = `s${i}${
 describe('totals-only funnel', () => {
   beforeEach(() => { api.fetchPageStats.mockResolvedValue(stats); api.fetchPageHeat.mockResolvedValue({ clicks: [], scroll: [], watch: [], contacts: [] }); api.fetchContactStats.mockResolvedValue([]); api.listContacts.mockResolvedValue([]) })
 
+  it('words the play observation in views, not visitors, when only totals exist', async () => {
+    api.fetchPageStats.mockResolvedValue({ ...stats, views: 200, plays: 20 })
+    render(<AnalyticsTab pageId="p1" published={false} />)
+    expect(await screen.findByText(/Only 10 plays per 100 views/)).toBeTruthy()
+    expect(screen.queryByText(/of visitors start the video/)).toBeNull()
+  })
+
   it('builds the funnel from aggregate counts and says plainly they are totals and detail events are missing', async () => {
     render(<AnalyticsTab pageId="p1" published={false} />)
     await screen.findByText('Funnel (totals)')

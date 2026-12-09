@@ -105,6 +105,21 @@ describe('A/B testing (VP-103)', () => {
     expect(abReport([], { experimentId: 'e', arms: [{ id: 'a', weight: 1 }] }).note).toMatch(/two variants/);
     expect(wilson(0, 0)).toEqual({ low: null, high: null }); expect(wilson(50, 100).low).toBeLessThan(50);
   });
+  it('keys the report by experiment: reused arm ids are not pooled, legacy events only when unambiguous', () => {
+    const two = [{ id: 'a', weight: 1 }, { id: 'b', weight: 1 }];
+    const tag = (rows, experimentId) => rows.map((r) => (r.kind === 'ab_exposure' ? { ...r, experimentId } : r));
+    const rows = [...tag(mk('a', 30, 3, 'p'), 'e1'), ...tag(mk('a', 50, 5, 'q'), 'e2'), ...tag(mk('b', 40, 4, 'r'), 'e1')];
+    const e1 = abReport(rows, { experimentId: 'e1', arms: two });
+    expect(e1.arms.find((a) => a.id === 'a').exposures).toBe(30); expect(e1.arms.find((a) => a.id === 'b').exposures).toBe(40);
+    expect(abReport(rows, { experimentId: 'e2', arms: two }).arms.find((a) => a.id === 'a').exposures).toBe(50);
+    const legacy = mk('a', 10, 1, 'l');
+    const shared = [{ id: 'e1', arms: two }, { id: 'e2', arms: two }];
+    expect(abReport(legacy, { experimentId: 'e1', arms: two, experiments: shared }).arms[0].exposures).toBe(0);   // ambiguous: dropped
+    const distinct = [{ id: 'e1', arms: two }, { id: 'e2', arms: [{ id: 'x' }, { id: 'y' }] }];
+    expect(abReport(legacy, { experimentId: 'e1', arms: two, experiments: distinct }).arms[0].exposures).toBe(10);  // unambiguous: attributed
+    expect(abReport(legacy, { experimentId: 'e1', arms: two }).arms[0].exposures).toBe(10);                          // no other experiments known
+    expect(sanitizeEvent({ eventId: 'abcdef12', session: 'sess1234', kind: 'ab_exposure', variant: 'a', experimentId: 'e1' }).experimentId).toBe('e1');
+  });
   it('conversions before the exposure do not count', () => {
     const rows = [ev('s', 'lead', 0), ev('s', 'ab_exposure', 5, { variant: 'a' })];
     expect(abReport(rows, { experimentId: 'e', arms }).arms.find((a) => a.id === 'a').conversions).toBe(0);
@@ -114,6 +129,12 @@ describe('A/B testing (VP-103)', () => {
 describe('recommendations (VP-104) and consent', () => {
   it('says so when there is too little data; never invents a lift', () => {
     expect(recommendations({ funnelReport: { cohort: 5, steps: [] } })[0].id).toBe('sample');
+  });
+  it('words the play observation as plays per 100 views when only totals exist', () => {
+    const f = { cohort: 200, steps: [{ kind: 'play', sessions: 20, rateOfFirst: 10 }] };
+    const t = recommendations({ funnelReport: f, totalsOnly: true }).find((x) => x.id === 'low-play').text;
+    expect(t).toMatch(/Only 10 plays per 100 views/); expect(t).not.toMatch(/visitors/);
+    expect(recommendations({ funnelReport: f }).find((x) => x.id === 'low-play').text).toMatch(/10% of visitors/);
   });
   it('explains observations with their evidence', () => {
     const f = { cohort: 100, steps: [{ kind: 'view', sessions: 100, rateOfFirst: 100 }, { kind: 'play', sessions: 20, rateOfFirst: 20 }] };

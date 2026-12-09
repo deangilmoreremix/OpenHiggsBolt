@@ -35,6 +35,13 @@ describe('campaign preparation (VP-056, 115..120)', () => {
     expect(assignVideos(contacts, videos, { c2: 'v1' }).assigned.c2).toBe('https://c/joe.mp4');     // explicit manual override
     expect(assignVideos(contacts, videos, { c2: 'nope' }).rejected[0].contactId).toBe('c2');
   });
+  it('shows a reason when an auto-matched or chosen video is not https', () => {
+    const insecure = [{ id: 'v1', url: 'http://c/joe.mp4', businessKey: businessKey(contacts[0]) }];
+    const r = assignVideos(contacts, insecure);
+    expect(r.assigned).toEqual({});
+    expect(r.rejected).toEqual([{ contactId: 'c1', videoId: 'v1', reason: 'the video link is not secure (https)' }]);
+    expect(assignVideos(contacts, insecure, { c2: 'v1' }).rejected).toContainEqual({ contactId: 'c2', reason: 'the video link is not secure (https)' });
+  });
 });
 
 describe('durable batch (VP-121..123)', () => {

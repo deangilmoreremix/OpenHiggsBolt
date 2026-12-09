@@ -53,13 +53,15 @@ export function readinessReport(items) {
  * the owner overrides it for that contact.
  * @param {{contactId:string, company?:string}[]} contacts @param {{id:string, url:string, businessKey:string}[]} videos @param {Record<string,string>} overrides contactId -> video id
  */
+const INSECURE = 'the video link is not secure (https)';
 export function assignVideos(contacts, videos, overrides = {}) {
   const byId = new Map((videos || []).map((v) => [v.id, v])); const byKey = new Map((videos || []).map((v) => [v.businessKey, v]));
   const assigned = {}; const rejected = [];
   (contacts || []).forEach((c) => {
     const ov = overrides[c.id];
-    if (ov) { const v = byId.get(ov); if (v && /^https:\/\//i.test(v.url)) assigned[c.id] = v.url; else rejected.push({ contactId: c.id, reason: 'That video is not available' }); return; }
-    const v = byKey.get(businessKey(c)); if (v && /^https:\/\//i.test(v.url)) assigned[c.id] = v.url;
+    if (ov) { const v = byId.get(ov); if (v && /^https:\/\//i.test(v.url)) assigned[c.id] = v.url; else rejected.push({ contactId: c.id, reason: v ? INSECURE : 'That video is not available' }); return; }
+    const v = byKey.get(businessKey(c)); if (!v) return;
+    if (/^https:\/\//i.test(v.url)) assigned[c.id] = v.url; else rejected.push({ contactId: c.id, videoId: v.id, reason: INSECURE });
   });
   (videos || []).forEach((v) => { if (!(contacts || []).some((c) => businessKey(c) === v.businessKey)) rejected.push({ videoId: v.id, reason: 'No contact for this video\'s business' }); });
   return { assigned, rejected };

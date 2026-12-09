@@ -82,6 +82,25 @@ describe('CampaignPanel batch', () => {
     await screen.findByText(/3 of 3 added/)
     expect(JSON.parse(localStorage.getItem(batchKey('o1', 'p1'))!).state).toBe('complete')
   })
+
+  it('resume after the server accepted a chunk counts those contacts as added, never failed, and does not send them again', async () => {
+    const cs = Array.from({ length: 12 }, (_, i) => ({ ...customer(`k${i}`, `Biz ${i}`), email: `p${i}@x.co` }))
+    customersState.value = { customers: cs, activeId: '', loading: false }
+    // The first chunk (k0..k4) was accepted by the server while the tab was closed: they are contacts now, still marked running.
+    const saved = { id: 'b1', pageId: 'p1', ownerId: 'o1', createdAt: 1, state: 'running', items: cs.map((c, i) => ({ id: c.id, status: i < 5 ? 'running' : 'queued', attempts: i < 5 ? 1 : 0, error: '' })) }
+    localStorage.setItem(batchKey('o1', 'p1'), JSON.stringify(saved))
+    const existing = cs.slice(0, 5).map((c, i) => ({ id: `ct${i}`, fields: { firstname: c.label, company: c.label, email: `p${i}@x.co` } }))
+    const asContact = (c: any) => ({ id: `ct-${c.id}`, fields: { firstname: c.label, company: c.label, email: c.email } })
+    render(<CampaignPanel pageId="p1" ownerId="o1" contacts={existing} />)
+    await screen.findByText(/interrupted/)
+    addContacts.mockResolvedValue([])
+    fireEvent.click(screen.getByRole('button', { name: /Resume/ }))
+    await screen.findByText(/12 of 12 added · 0 failed/)
+    expect(screen.queryByText(/no longer available/)).toBeNull()
+    const sent = addContacts.mock.calls.flatMap((c: any[]) => c[1])
+    expect(sent).toHaveLength(7)                                  // only the 7 not yet contacts; none of the first 5 again
+    expect(asContact(cs[0]).fields.email).toBe('p0@x.co')
+  })
 })
 
 describe('CampaignPanel export', () => {

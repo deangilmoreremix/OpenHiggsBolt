@@ -69,15 +69,19 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
     batchRef.current = saved; setBatch(saved)
   }, [ownerId, pageId])
 
-  const candidates = useMemo(() => {
+  // Every customer with usable contact fields, flagged when it is already a contact (matched by email or name + company).
+  const resolved = useMemo(() => {
     const have = new Set(contacts.flatMap((c) => [c.fields.email ? `e:${c.fields.email.toLowerCase()}` : '', `n:${(c.fields.firstname || '').toLowerCase()}|${businessKey(c)}`]).filter(Boolean))
     return (customers || []).map((c: any) => {
       const fields = toContactFields(c) as Record<string, string> | null
       if (!fields) return null
-      const dupe = (c.email && have.has(`e:${String(c.email).toLowerCase()}`)) || have.has(`n:${(fields.firstname || '').toLowerCase()}|${businessKey({ fields })}`)
-      return dupe ? null : { id: String(c.id), label: c.label || fields.company || fields.firstname || 'Customer', fields }
-    }).filter(Boolean) as { id: string; label: string; fields: Record<string, string> }[]
+      const dupe = !!((c.email && have.has(`e:${String(c.email).toLowerCase()}`)) || have.has(`n:${(fields.firstname || '').toLowerCase()}|${businessKey({ fields })}`))
+      return { id: String(c.id), label: c.label || fields.company || fields.firstname || 'Customer', fields, dupe }
+    }).filter(Boolean) as { id: string; label: string; fields: Record<string, string>; dupe: boolean }[]
   }, [customers, contacts])
+  const candidates = useMemo(() => resolved.filter((r) => !r.dupe), [resolved])
+  const resolvedRef = useRef(resolved)
+  resolvedRef.current = resolved
 
   const profilesByKey = useMemo(() => {
     const m: Record<string, object> = {}
@@ -100,10 +104,12 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
         const ids: string[] = nextChunk(b, CHUNK_SIZE)
         if (!ids.length) break
         update((cur) => markRunning(cur, ids))
-        const rows = ids.map((id) => candidates.find((c) => c.id === id))
+        // Reconcile against the stored batch plan, not the shrinking candidate list: a customer that is already a contact
+        // (accepted before a reload) counts as added and is not sent again; only a customer that is gone counts as failed.
+        const rows = ids.map((id) => resolvedRef.current.find((c) => c.id === id))
         try {
           // The owner's own address is not sent unless they add it themselves in the contact form.
-          const payload = rows.filter(Boolean).map((r) => { const fields = { ...(r as any).fields }; delete fields.email; return { fields } })
+          const payload = rows.filter((r) => r && !r.dupe).map((r) => { const fields = { ...(r as any).fields }; delete fields.email; return { fields } })
           if (payload.length) await addContacts(pageId, payload)
           ids.forEach((id, i) => update((cur) => (rows[i] ? markDone(cur, id) : markFailed(cur, id, 'That customer is no longer available'))))
         } catch (err) {
@@ -115,7 +121,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
       runningRef.current = false; setRunning(false)
       void onContactsChanged?.()
     }
-  }, [candidates, pageId, update, onContactsChanged])
+  }, [pageId, update, onContactsChanged])
 
   const start = () => {
     const ids = candidates.map((c) => c.id)
@@ -137,7 +143,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
   const retryable = batch ? batch.items.filter((i) => i.status === 'failed' && i.attempts < MAX_ATTEMPTS).length : 0
   const exhausted = batch ? batch.items.filter((i) => i.status === 'failed' && i.attempts >= MAX_ATTEMPTS).length : 0
   const interrupted = !!batch && !running && (batch.state === 'cancelled' || (batch.state === 'running' && (c?.queued || c?.running)))
-  const labelOf = (id: string) => candidates.find((x) => x.id === id)?.label || (customers || []).find((x: any) => String(x.id) === id)?.label || id
+  const labelOf = (id: string) => resolved.find((x) => x.id === id)?.label || (customers || []).find((x: any) => String(x.id) === id)?.label || id
 
   const exportApproved = () => {
     const ready = items.filter((i: { status: string }) => i.status === 'ready')

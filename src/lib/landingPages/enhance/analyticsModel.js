@@ -33,6 +33,7 @@ export function sanitizeEvent(raw) {
     componentId: /^[A-Za-z0-9_-]{1,60}$/.test(String(e.componentId || '')) ? e.componentId : '',
     clipId: /^[A-Za-z0-9_-]{1,40}$/.test(String(e.clipId || '')) ? e.clipId : '',
     variant: /^[A-Za-z0-9_-]{1,40}$/.test(String(e.variant || '')) ? e.variant : '',
+    experimentId: /^[A-Za-z0-9_-]{1,60}$/.test(String(e.experimentId || '')) ? e.experimentId : '',
     value: Number.isFinite(value) ? Math.max(0, Math.min(86400, Math.round(value * 10) / 10)) : null,
     device: ['mobile', 'tablet', 'desktop'].includes(e.device) ? e.device : '',
     source: clip(e.source, 80),
@@ -199,11 +200,16 @@ export function wilson(successes, n, z = 1.96) {
  * Per-arm exposures, conversions and intervals. A "winner" is named only when BOTH arms have enough exposures and
  * conversions AND the 95% intervals do not overlap; otherwise `winner` is null with the reason. No lift is estimated.
  */
-export function abReport(rowsIn, { experimentId, arms, goal = 'lead', minExposures = 100, minConversions = 10 } = {}) {
+export function abReport(rowsIn, { experimentId, arms, goal = 'lead', minExposures = 100, minConversions = 10, experiments = [] } = {}) {
+  // An exposure belongs to this experiment when it names it. A legacy exposure (no experimentId, only an arm id) is
+  // attributed only when no OTHER experiment uses that arm id; otherwise it is ambiguous and left out rather than pooled.
+  const others = (experiments || []).filter((x) => x && x.id !== experimentId);
+  const ambiguous = (arm) => others.some((x) => (x.arms || []).some((a) => a.id === arm));
+  const mine = (r) => (r.experimentId ? r.experimentId === experimentId : !ambiguous(r.variant));
   const sessions = bySession(dedupeEvents(rowsIn));
   const stats = new Map((arms || []).map((a) => [a.id, { id: a.id, exposures: 0, conversions: 0 }]));
   sessions.forEach((l) => {
-    const exp = l.find((r) => r.kind === 'ab_exposure' && r.variant && stats.has(r.variant));
+    const exp = l.find((r) => r.kind === 'ab_exposure' && r.variant && stats.has(r.variant) && mine(r));
     if (!exp) return;
     const s = stats.get(exp.variant); s.exposures += 1;
     if (l.some((r) => r.kind === goal && r.ts >= exp.ts)) s.conversions += 1;
@@ -224,11 +230,11 @@ export function abReport(rowsIn, { experimentId, arms, goal = 'lead', minExposur
 // recommendations (rule based, with their evidence)
 
 /** Observations the owner can act on. Each one states the numbers behind it and the sample size; none promises a lift. */
-export function recommendations({ funnelReport, retention, forms, scroll, devices }) {
+export function recommendations({ funnelReport, retention, forms, scroll, devices, totalsOnly = false }) {
   const out = []; const n = funnelReport?.cohort || 0;
-  if (n < 30) return [{ id: 'sample', text: `Only ${n} visits so far. Reports become useful around 30 or more.`, evidence: { visits: n } }];
+  if (n < 30) return [{ id: 'sample', text: `Only ${n} ${totalsOnly ? 'views' : 'visits'} so far. Reports become useful around 30 or more.`, evidence: { visits: n } }];
   const step = (k) => funnelReport.steps.find((s) => s.kind === k);
-  if (step('play') && step('play').rateOfFirst < 30) out.push({ id: 'low-play', text: `Only ${step('play').rateOfFirst}% of visitors start the video. Try a clearer picture or a shorter first line above it.`, evidence: { visits: n, started: step('play').sessions } });
+  if (step('play') && step('play').rateOfFirst < 30) out.push({ id: 'low-play', text: `${totalsOnly ? `Only ${step('play').rateOfFirst} plays per 100 views` : `Only ${step('play').rateOfFirst}% of visitors start the video`}. Try a clearer picture or a shorter first line above it.`, evidence: { visits: n, started: step('play').sessions } });
   const drop = biggestDropOff(retention);
   if (drop) out.push({ id: 'drop-off', text: `Most viewers stop around ${Math.round(drop.at)}s (${drop.drop} points fewer than the slot before). Look at what happens there.`, evidence: { at: drop.at, sessions: retention.sessions } });
   if (forms && forms.started >= 10 && forms.abandonmentOfStarted > 50) out.push({ id: 'form-abandon', text: `${forms.abandonmentOfStarted}% of people who start the form do not finish it. Try fewer required boxes.`, evidence: { started: forms.started } });
