@@ -3,15 +3,22 @@ import { test as setup, expect } from '@playwright/test';
 import path from 'path';
 
 import { completeOrgTaskIfPresent, isChooseOrganizationTask } from './helpers/clerk';
-import { resolveDemoBaseURL, resolveDemoAuthStatePath } from '../playwright.shared';
+import { signInProduction } from './helpers/clerk-production';
+import { isLocalDevTarget, resolveDemoBaseURL, resolveDemoAuthStatePath } from '../playwright.shared';
 
 setup.describe.configure({ mode: 'serial' });
 
 const DEMO_BASE_URL = resolveDemoBaseURL();
 const authFile = resolveDemoAuthStatePath();
+const isProduction = !isLocalDevTarget(DEMO_BASE_URL);
 
 setup('configure Clerk', async () => {
-  await clerkSetup();
+  // clerkSetup() fetches a testing token via the Clerk Backend API, which
+  // throws when the secret key belongs to a production instance. Testing
+  // tokens are dev-only; production auth uses clerk.signIn() / signInTokens.
+  if (!isProduction) {
+    await clerkSetup();
+  }
 });
 
 setup('authenticate SmartVideo GO demo user', async ({ page }) => {
@@ -23,10 +30,13 @@ setup('authenticate SmartVideo GO demo user', async ({ page }) => {
 
   await page.goto(`${DEMO_BASE_URL}/`);
 
-  await clerk.signIn({
-    page,
-    emailAddress: email,
-  });
+  if (isProduction) {
+    // Production: createSignInToken via the Clerk Backend API (works on prod).
+    await signInProduction(page, email);
+  } else {
+    // Dev: clerk.signIn() with the testing token from clerkSetup().
+    await clerk.signIn({ page, emailAddress: email });
+  }
 
   // The Clerk organization task, when enabled, is surfaced asynchronously
   // after the first protected navigation as #/tasks/choose-organization.

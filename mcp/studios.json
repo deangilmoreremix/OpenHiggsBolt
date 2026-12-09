@@ -166,6 +166,7 @@
     "apps": "Non-generative UI (hub for other studios).",
     "muapi-studio": "Embeds the vendored muapi.ai studio in the browser with the user's own MuAPI key; the same models are reachable through the generation tools and search_models.",
     "smartwarmupai": "Embedded dashboard and Help site running on recorded demo data; it has no generation to expose.",
+    "agentsdr": "Framed external app (SmartAgentSDR, built on AgentSDR) with its own service, sign-in and data; it generates no media to expose.",
     "media-hub": "Own app (VidBee media hub) with its own host; not exposed yet.",
     "video-outreach": "Campaign and recipient manager (own /api/outreach routes); it generates nothing itself, so nothing to expose."
   }

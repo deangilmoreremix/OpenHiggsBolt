@@ -7,6 +7,8 @@ import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
 import LandingNav from './LandingNav';
 import TrustStrip from './TrustStrip';
+import PersonalizedReelsGallery from './PersonalizedReelsGallery';
+import FreeStylesShowcase from './FreeStylesShowcase';
 import WorkflowStory from './WorkflowStory';
 import StudioFrame from './StudioFrame';
 import FaqAccordion from './FaqAccordion';
@@ -264,6 +266,12 @@ export default function LandingPage({ FullStudio, AuthControls }) {
 
       {/* ── Social proof strip ── */}
       <TrustStrip />
+      <CyberWeekBand id="after-trust" />
+
+      {/* ── Before/after: landing demos personalized for sample businesses ── */}
+      <PersonalizedReelsGallery />
+      <CyberWeekBand id="after-reels" />
+      <FreeStylesShowcase />
 
       {/* ── SmartVideo GO AI video showcase ── */}
       <DemoPersonalizeProvider>
