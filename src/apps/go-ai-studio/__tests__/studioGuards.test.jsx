@@ -1,0 +1,88 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+vi.mock('../../video-pages/LandingPagePicker', () => ({ useLandingPagePicker: () => ({ open: vi.fn(), openMyPages: () => {} }) }));
+
+import GoAiStudio from '../GoAiStudio';
+import { setActiveClient } from '../svStudio/modelRegistry';
+
+const json = (body, init = {}) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' }, ...init });
+const LIST = [{ name: 'demo-image', group_of: 'image', category: 'Text to Image', cost: 0.04, endpoint_url: 'demo-image' }];
+const DETAIL = {
+  name: 'demo-image', required_fields: ['prompt'],
+  input_schema: { schemas: { input_data: { properties: {
+    prompt: { type: 'string' },
+    dialogue: { type: 'array', items: { type: 'object', properties: { text: { type: 'string' } } } },
+  } } } },
+};
+
+let calls;
+let overrides;
+beforeEach(() => {
+  overrides = {};
+  calls = [];
+  localStorage.clear();
+  vi.stubGlobal('fetch', vi.fn(async (url, init = {}) => {
+    const path = String(url);
+    calls.push(path);
+    if (overrides[path]) return overrides[path](init);
+    if (path === '/api/v1/models') return json({ models: LIST });
+    if (path === '/api/v1/models/demo-image') return json(DETAIL);
+    if (path.endsWith('/estimate-cost')) return json({ cost: 0.04 });
+    if (path === '/api/v1/account/balance') return json({ balance: 5 });
+    if (path.startsWith('/api/v1/history')) return json({ items: [], next_cursor: null });
+    return json({ error: 'not mocked' }, { status: 404 });
+  }));
+});
+afterEach(() => { cleanup(); setActiveClient(null); vi.unstubAllGlobals(); });
+
+const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+const bar = () => screen.getByPlaceholderText('Enter your prompt here...');
+
+describe('one paid run at a time', () => {
+  it('locks both Generate buttons while a run from the prompt bar is in flight', async () => {
+    let release;
+    overrides['/api/v1/demo-image'] = () => new Promise((resolve) => { release = () => resolve(json({ request_id: 'req-1' })); });
+    overrides['/api/v1/predictions/req-1/result'] = () => json({ status: 'completed', outputs: ['https://cdn.example.com/a.png'] });
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    fireEvent.change(bar(), { target: { value: 'a dog' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Generate' }).at(-1));
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Generating...' })).toHaveLength(2));
+    for (const b of screen.getAllByRole('button', { name: 'Generating...' })) expect(b).toBeDisabled();
+    expect(calls.filter((p) => p === '/api/v1/demo-image')).toHaveLength(1);
+    release();
+    await waitFor(() => expect(document.querySelector('.generation-card-preview img')).not.toBeNull(), { timeout: 5000 });
+  });
+});
+
+describe('switching the key', () => {
+  it('drops this session\'s runs so Retry cannot resend them on the new account', async () => {
+    overrides['/api/v1/demo-image'] = () => json({ request_id: 'req-2' });
+    overrides['/api/v1/predictions/req-2/result'] = () => json({ status: 'completed', outputs: ['https://cdn.example.com/b.png'] });
+    const { rerender } = render(<GoAiStudio apiKey="k1" />);
+    await settle();
+    fireEvent.change(bar(), { target: { value: 'a cat' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Generate' }).at(-1));
+    await waitFor(() => expect(document.querySelector('.generation-card')).not.toBeNull(), { timeout: 5000 });
+    rerender(<GoAiStudio apiKey="k2" />);
+    await settle();
+    expect(document.querySelector('.generation-card')).toBeNull();
+    expect(screen.queryByTitle('Retry')).toBeNull();
+  });
+});
+
+describe('Reset', () => {
+  it('clears the JSON editor along with the other inputs', async () => {
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    fireEvent.click(await screen.findByRole('button', { name: /Advanced/ }));
+    const box = screen.getByLabelText(/dialogue/i);
+    fireEvent.change(box, { target: { value: '[{"text":"Hi"}]' } });
+    expect(screen.getByLabelText(/dialogue/i)).toHaveValue('[{"text":"Hi"}]');
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByLabelText(/dialogue/i)).toHaveValue('');
+  });
+});

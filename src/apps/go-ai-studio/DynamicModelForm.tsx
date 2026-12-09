@@ -23,16 +23,20 @@ interface DynamicModelFormProps {
   modelId: string;
   onGenerate: (params: { modelId: string; values: Record<string, unknown>; cost: number }) => void;
   onReset?: () => void;
+  /** True while the studio is running a generation from anywhere, so both Generate buttons stay locked. */
+  busy?: boolean;
   /** Reports the current form values (the studio's bottom prompt bar sends them too). */
   onValuesChange?: (values: Record<string, unknown>) => void;
 }
 
-export default function DynamicModelForm({ modelId, onGenerate, onReset, onValuesChange }: DynamicModelFormProps) {
+export default function DynamicModelForm({ modelId, onGenerate, onReset, onValuesChange, busy = false }: DynamicModelFormProps) {
   const [schema, setSchema] = useState<NormalizedSchema | null>(null);
   const [, setCapabilities] = useState<ModelMeta['capabilities'] | null>(null);
   const [values, setValues] = useState<FormState>({});
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  // Bumped on Reset so every field (the JSON editor and upload boxes keep their own text) starts clean.
+  const [resetCount, setResetCount] = useState(0);
   const [costEstimate, setCostEstimate] = useState<{ cost: number; modelName: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [enhancePrompt, setEnhancePrompt] = useState(false);
@@ -133,6 +137,7 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
 
   const handleReset = useCallback(() => {
     setValues({});
+    setResetCount(n => n + 1);
     onReset?.();
   }, [onReset]);
 
@@ -279,7 +284,7 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
             <div className="dynamic-form-fields">
               {fields.map(field => (
                 <SmartFieldRenderer
-                  key={field.key}
+                  key={`${field.key}:${resetCount}`}
                   field={field}
                   value={values[field.key]}
                   onChange={val => handleChange(field.key, val)}
@@ -298,7 +303,7 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
           <div className="dynamic-form-fields">
             {unknownFields.map(field => (
               <SmartFieldRenderer
-                key={field.key}
+                key={`${field.key}:${resetCount}`}
                 field={field}
                 value={values[field.key]}
                 onChange={val => handleChange(field.key, val)}
@@ -340,10 +345,10 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
         <button
           type="button"
           onClick={handleGenerate}
-          disabled={generating || (requiresPrompt && !values['prompt'] && !values['text'])}
+          disabled={generating || busy || (requiresPrompt && !values['prompt'] && !values['text'])}
           className="dynamic-form-generate-btn"
         >
-          {generating ? 'Generating...' : 'Generate'}
+          {generating || busy ? 'Generating...' : 'Generate'}
         </button>
         <div className="dynamic-form-footer-meta">
           {costEstimate && costEstimate.cost > 0 && (

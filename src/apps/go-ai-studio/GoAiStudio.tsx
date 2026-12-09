@@ -111,6 +111,8 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   const handleValuesChange = useCallback((values: Record<string, unknown>) => { formValuesRef.current = values; }, []);
   const abortRef = useRef<AbortController | null>(null);
   const polling = useRef<Set<string>>(new Set());
+  // One paid run at a time, whichever Generate button or Retry started it.
+  const runningRef = useRef(false);
 
   // Stop waiting on running jobs when the studio closes or the key changes. MuAPI keeps them in the account history.
   useEffect(() => {
@@ -212,6 +214,8 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
     }
   }, [client, historyCursor]);
   useEffect(() => {
+    // This session's runs belong to the previous key's account too: drop them, so Retry never resends them on the new key.
+    setJobs([]);
     setHistory([]);
     setHistoryCursor(null);
     void loadHistory(false);
@@ -303,6 +307,8 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       setNotice(`${promptKey && missing === promptKey ? 'Enter a prompt first.' : `${missing} is required.`}`);
       return;
     }
+    if (runningRef.current) return;
+    runningRef.current = true;
     setNotice(null);
     setGenerating(true);
     try {
@@ -314,6 +320,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       console.error('[GoAiStudio] Generation failed', e);
       setNotice(`Generation failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
+      runningRef.current = false;
       setGenerating(false);
     }
   }, [activeModel, activeSchema, promptKey, prompt, runJob]);
@@ -327,10 +334,13 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   }, [activeModel, handleGenerate]);
 
   const handleRetry = useCallback(async (job: GenerationJob) => {
+    if (runningRef.current) return;
+    runningRef.current = true;
     setGenerating(true);
     try {
       await runJob(job.modelId, job.input);
     } catch { /* closed while running */ } finally {
+      runningRef.current = false;
       setGenerating(false);
     }
   }, [runJob]);
@@ -392,6 +402,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
               onGenerate={handleGenerate}
               onReset={handleReset}
               onValuesChange={handleValuesChange}
+              busy={generating}
             />
           ) : (
             <div className="go-ai-no-model">
