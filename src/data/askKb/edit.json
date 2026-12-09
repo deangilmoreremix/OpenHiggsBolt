@@ -851,6 +851,124 @@
       "notConfirmed": [
         "The model names in the dropdown were not checked against the screen."
       ]
+    },
+    {
+      "feature": "Remove Object",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Remove Object\" card.",
+        "Under \"Source image\", click \"Upload image\" and choose the photo, or drag it onto the box.",
+        "Under \"Mask image\" (required), click \"Upload image\" and add a picture that marks the area to remove.",
+        "Click \"Generate\" and wait for the picture to appear under \"Result\".",
+        "Click \"Download\" to save the cleaned picture."
+      ],
+      "tip": "This screen has no painting tool, so make the mask in another image editor first; Generate will not run without it.",
+      "notConfirmed": [
+        "Which colour or shape in the mask marks the area to erase is not defined in this code.",
+        "Result quality depends on the remote AI service."
+      ]
+    },
+    {
+      "feature": "Extend Image",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Extend Image\" card.",
+        "Under \"Reference image\", click \"Upload image\" and choose your photo, or drag it onto the box.",
+        "Click \"Generate\" and wait for the result under \"Result\".",
+        "Click \"Download\" to save the wider picture, or \"Use as input\" to extend it again."
+      ],
+      "tip": "There are no size or direction controls on this screen, so the AI decides how much scene to add around the edges.",
+      "notConfirmed": [
+        "How far the picture is extended and in which directions is decided by the remote AI service."
+      ]
+    },
+    {
+      "feature": "Reframe",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Reframe\" card.",
+        "Under \"Reference image\", click \"Upload image\" and choose your picture.",
+        "Under \"Settings\", set \"Aspect Ratio\" to the new shape: 16:9, 9:16, 1:1, 4:3 or 3:4.",
+        "Optional: set \"Render Speed\" (Turbo, Balanced or Quality) and \"Style\" (Auto, General, Realistic or Design).",
+        "Click \"Generate\", then \"Download\" the result."
+      ],
+      "tip": "Aspect Ratio starts at 1:1, so change it before you click Generate or the result stays square.",
+      "notConfirmed": [
+        "Whether the new frame crops the picture or adds scene to fill it is decided by the remote AI service and was not verified in code."
+      ]
+    },
+    {
+      "feature": "Change Dress",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Change Dress\" card.",
+        "Under \"Model image\", click \"Upload image\" and choose a photo of the person.",
+        "Under \"Garment image\" (required), click \"Upload image\" and choose a picture of the outfit.",
+        "Click \"Generate\", wait for the \"Result\", then click \"Download\"."
+      ],
+      "tip": "Put the person in \"Model image\" and the outfit in \"Garment image\"; the two boxes are not interchangeable, and both are required.",
+      "notConfirmed": [
+        "How closely the outfit fits the person and the output quality are decided by the remote AI service."
+      ]
+    },
+    {
+      "feature": "Enhance Skin",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Enhance Skin\" card.",
+        "Under \"Reference image\", click \"Upload image\" and choose a portrait photo.",
+        "Click \"Generate\" and wait for the result under \"Result\".",
+        "Click \"Download\" to save the retouched photo."
+      ],
+      "tip": "This screen has no strength setting, so compare the result with the original before you use it.",
+      "notConfirmed": [
+        "How strong the retouching is and the output quality are decided by the remote AI service."
+      ]
+    },
+    {
+      "feature": "Colorize",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Colorize\" card.",
+        "Under \"Reference image\", click \"Upload image\" and choose your black-and-white photo.",
+        "Click \"Generate\" and wait for the result under \"Result\".",
+        "Click \"Download\" to save the coloured photo."
+      ],
+      "tip": "Use it on black-and-white photos; this screen has no colour controls, so you cannot choose specific colours.",
+      "notConfirmed": [
+        "The colours chosen and output quality are decided by the remote AI service."
+      ]
+    },
+    {
+      "feature": "Add Watermark",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Add Watermark\" card.",
+        "Under \"Source image\", click \"Upload image\" and choose the picture to brand.",
+        "Under \"Watermark image\" (required), click \"Upload image\" and choose your logo.",
+        "Under \"Settings\", set \"Position\" (starts at bottom-right), \"Opacity\" (starts at 0.7) and \"Scale\" (starts at 0.2, which is 20% of the picture).",
+        "Click \"Generate\", then \"Download\" the result."
+      ],
+      "tip": "The logo is a required upload; the Position, Opacity and Scale settings only change how it is placed.",
+      "notConfirmed": [
+        "How the logo looks on the final picture is decided by the remote AI service."
+      ]
+    },
+    {
+      "feature": "Apps",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Optional: use the \"All\", \"Image\", \"Video\" or \"Audio\" tabs above the cards to narrow the list.",
+        "Click the card of the app you want, such as \"AI Stylist\".",
+        "Upload each box the app shows, for example \"Upload image\" under the photo box.",
+        "If a \"Style\" or \"Preset\" row appears, click one option; if an \"Adjustments\" section appears, move its sliders.",
+        "Optional: type in the \"Extra details\" box, then click \"Generate\" and \"Download\" the result."
+      ],
+      "tip": "Each app uses one fixed model and its own boxes, so read the boxes before you upload; many apps have no Style row.",
+      "notConfirmed": [
+        "The boxes and options of each of the 72 apps were not checked one by one; only the shared screen logic was verified.",
+        "Output quality and generation behaviour depend on the remote AI service."
+      ]
     }
   ],
   "advancedFeatureDirections": [

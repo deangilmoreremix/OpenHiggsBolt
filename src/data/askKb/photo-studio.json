@@ -522,6 +522,37 @@
       "notConfirmed": [
         "\"Generate photoshoot\" stays greyed out until a style and a product image are chosen. If no MuAPI key is saved, the page asks you to add one in Settings."
       ]
+    },
+    {
+      "feature": "Product photo",
+      "steps": [
+        "Open \"Photo Studio\" from the left menu.",
+        "Optional: pick a brand in the drop-down at the top, or keep \"No brand\".",
+        "Under \"Product photo\", either paste a link into the \"Product image URL\" box, or click \"Upload\" and choose a PNG, JPG or WebP file.",
+        "Optional: if the brand has pictures from its site, click one under \"Or pick an image found on the brand's site\".",
+        "Choose a category and a style, then click \"Generate photoshoot\"."
+      ],
+      "tip": "\"Upload\" stays greyed out until a MuAPI key is saved in Settings, and a product image is required before you can generate.",
+      "notConfirmed": [
+        "How site pictures are collected for a brand (not traced).",
+        "The upload size limit (only the file types were checked).",
+        "Where the MuAPI key is entered in Settings (the Settings window was not read)."
+      ]
+    },
+    {
+      "feature": "Result panel",
+      "steps": [
+        "Click \"Generate photoshoot\" and wait until the button stops spinning.",
+        "Find the result under the Generate button, with a heading such as \"Studio white · General\" (style, then category).",
+        "Click \"Open\" to view the full image in a new browser tab.",
+        "To keep the image, save it from that tab using your browser's save option.",
+        "Click \"Animate\" to open the Animate page with this photo already selected."
+      ],
+      "tip": "The result panel has no download button, so save the image from the new tab.",
+      "notConfirmed": [
+        "The Animate page was checked in code only: it reads the photo from the link and selects it, but the page was not run.",
+        "How long the generated image's address stays valid."
+      ]
     }
   ],
   "advancedFeatureDirections": [
