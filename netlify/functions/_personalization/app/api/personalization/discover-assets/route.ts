@@ -16,6 +16,7 @@ import { assertSafeUrlString } from '../../../../src/lib/networkSafety'
 import {
   startBeamDiscovery,
   getBeamJobStatus,
+  cancelBeamJob,
   isBeamConfigured,
   type BeamDiscoveryRequest,
 } from '../../../../src/server/discoveryBeamClient'
@@ -623,4 +624,50 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json(buildDiscoveryJobResponse(job))
+}
+
+/**
+ * Cancel a discovery job (the Scrapling Beam worker and the stored job row). Owner-scoped like GET: a job that is not the caller's is "not found".
+ * A finished job is left exactly as it is: cancelling never rewrites a terminal state, and a job that completes while the cancel is in flight wins.
+ */
+export async function DELETE(req: NextRequest) {
+  const jobId = req.nextUrl.searchParams.get('jobId')
+  if (!jobId) {
+    return NextResponse.json({ error: 'jobId is required' }, { status: 400 })
+  }
+
+  const { userId } = await auth()
+  const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || undefined
+  const jobOwnerId = userId || (clientIp ? `anon-${clientIp}` : 'anon')
+
+  const job = await getDiscoveryJobForUser(jobId, jobOwnerId)
+  if (!job) {
+    return NextResponse.json({ error: 'Job not found' }, { status: 404 })
+  }
+  if (job.status === 'complete' || job.status === 'error' || job.status === 'cancelled') {
+    return NextResponse.json({ ok: true, id: job.id, status: job.status, changed: false })
+  }
+
+  const telemetry = job.telemetry_json && typeof job.telemetry_json === 'object'
+    ? (job.telemetry_json as Record<string, unknown>)
+    : null
+  const beamJobId = telemetry?.['beamJobId'] as string | undefined
+  let workerStopped = false
+  if (beamJobId && isBeamConfigured()) {
+    workerStopped = await cancelBeamJob(beamJobId)
+  }
+
+  // Only move the row if it is still unfinished: a result that arrived in the meantime is kept.
+  const updated = await withDbTimeout(updateDiscoveryJob(job.id, {
+    status: 'cancelled',
+    completedAt: new Date().toISOString(),
+    telemetry: { ...(telemetry || {}), cancelledByUser: true, workerStopped },
+    expectedStatus: job.status as any,
+  })).catch(() => null)
+
+  if (!updated) {
+    const latest = await getDiscoveryJobForUser(jobId, jobOwnerId)
+    return NextResponse.json({ ok: true, id: job.id, status: latest?.status || job.status, changed: false })
+  }
+  return NextResponse.json({ ok: true, id: job.id, status: 'cancelled', changed: true, workerStopped })
 }
