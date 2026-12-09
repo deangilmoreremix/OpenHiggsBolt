@@ -220,6 +220,24 @@
   force = true
 
 [[redirects]]
+  from = "/smartwarmupai-help/guides/buy-mailboxes"
+  to = "/smartwarmupai-help/guides/buy-mailboxes/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/social"
+  to = "/smartwarmupai-help/guides/social/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/companyenrich"
+  to = "/smartwarmupai-help/guides/companyenrich/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/smartwarmupai-help/guides/advisor"
   to = "/smartwarmupai-help/guides/advisor/index.html"
   status = 200
