@@ -10,7 +10,7 @@ import { normalizeSchema, type SmartField, type NormalizedSchema } from './svStu
 import { estimateCost } from './svStudio/costEstimator';
 import SmartFieldRenderer from './SmartFieldRenderer';
 import type { ModelMeta } from './svStudio/modelRegistry';
-import { formatUsd } from './svStudio/format';
+import { formatUsd, enhancePromptText } from './svStudio/format';
 
 const ACTION_PILL_CLASS =
   'flex items-center gap-1.5 md:gap-2.5 px-3 md:px-4 py-2 md:py-2.5 bg-white/5 hover:bg-white/10 rounded-xl md:rounded-2xl transition-all border border-white/5 group whitespace-nowrap';
@@ -23,13 +23,15 @@ interface DynamicModelFormProps {
   modelId: string;
   onGenerate: (params: { modelId: string; values: Record<string, unknown>; cost: number }) => void;
   onReset?: () => void;
+  /** Tells the studio whether Enhance is on, so the prompt it submits (from either Generate button) is the enhanced one. */
+  onEnhanceChange?: (on: boolean) => void;
   /** True while the studio is running a generation from anywhere, so both Generate buttons stay locked. */
   busy?: boolean;
   /** Reports the current form values (the studio's bottom prompt bar sends them too). */
   onValuesChange?: (values: Record<string, unknown>) => void;
 }
 
-export default function DynamicModelForm({ modelId, onGenerate, onReset, onValuesChange, busy = false }: DynamicModelFormProps) {
+export default function DynamicModelForm({ modelId, onGenerate, onReset, onValuesChange, onEnhanceChange, busy = false }: DynamicModelFormProps) {
   const [schema, setSchema] = useState<NormalizedSchema | null>(null);
   const [, setCapabilities] = useState<ModelMeta['capabilities'] | null>(null);
   const [values, setValues] = useState<FormState>({});
@@ -154,8 +156,13 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
     if (!enhancePrompt) return null;
     const promptValue = String(values['prompt'] ?? values['text'] ?? '');
     if (!promptValue.trim()) return null;
-    return `${promptValue}, highly detailed, professional quality, 8k resolution, masterpiece`;
+    return enhancePromptText(promptValue);
   }, [enhancePrompt, values]);
+
+  useEffect(() => {
+    onEnhanceChange?.(enhancePrompt);
+    return () => onEnhanceChange?.(false);
+  }, [enhancePrompt, onEnhanceChange]);
 
   const handleEnhancePrompt = useCallback(() => {
     setEnhancePrompt(prev => !prev);

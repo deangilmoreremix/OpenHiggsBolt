@@ -14,7 +14,7 @@ import ModelSelector from './ModelSelector';
 import DynamicModelForm from './DynamicModelForm';
 import GenerationsPanel from './GenerationsPanel';
 import { submitGeneration, missingRequired, type GenerationJob } from './svStudio/generationGateway';
-import { formatUsd } from './svStudio/format';
+import { formatUsd, enhancePromptText } from './svStudio/format';
 import { detectOutputType } from './svStudio/outputRenderer';
 import './goAiStudio.css';
 
@@ -108,6 +108,8 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const formValuesRef = useRef<Record<string, unknown>>({});
+  const enhanceRef = useRef(false);
+  const handleEnhanceChange = useCallback((on: boolean) => { enhanceRef.current = on; }, []);
   const handleValuesChange = useCallback((values: Record<string, unknown>) => { formValuesRef.current = values; }, []);
   const abortRef = useRef<AbortController | null>(null);
   const polling = useRef<Set<string>>(new Set());
@@ -297,7 +299,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
     return job;
   }, [client, refreshBalance]);
 
-  const handleGenerate = useCallback(async (params: { modelId: string; values: Record<string, unknown>; cost?: number }) => {
+  const handleGenerate = useCallback(async (params: { modelId: string; values: Record<string, unknown>; cost?: number }, fromBar = false) => {
     if (!activeModel || params.modelId !== activeModel.id) {
       setNotice('Pick a model in this mode before generating.');
       return;
@@ -307,7 +309,11 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       return;
     }
     const values = { ...formValuesRef.current, ...params.values };
-    if (promptKey && prompt.trim()) values[promptKey] = prompt.trim();
+    // The bar's text is what the bar's Generate button sends; the form's Generate button sends the form's own prompt.
+    if (fromBar && promptKey && prompt.trim()) values[promptKey] = prompt.trim();
+    if (enhanceRef.current && promptKey && typeof values[promptKey] === 'string' && String(values[promptKey]).trim()) {
+      values[promptKey] = enhancePromptText(String(values[promptKey]).trim());
+    }
     const missing = missingRequired(activeSchema || undefined, values);
     if (missing) {
       setNotice(`${promptKey && missing === promptKey ? 'Enter a prompt first.' : `${missing} is required.`}`);
@@ -336,7 +342,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       setNotice('No models are available in this mode yet. Pick another mode on the left.');
       return;
     }
-    void handleGenerate({ modelId: activeModel.id, values: {}, cost: 0 });
+    void handleGenerate({ modelId: activeModel.id, values: {}, cost: 0 }, true);
   }, [activeModel, handleGenerate]);
 
   const handleRetry = useCallback(async (job: GenerationJob) => {
@@ -408,6 +414,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
               onGenerate={handleGenerate}
               onReset={handleReset}
               onValuesChange={handleValuesChange}
+              onEnhanceChange={handleEnhanceChange}
               busy={generating}
             />
           ) : (

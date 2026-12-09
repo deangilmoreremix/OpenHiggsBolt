@@ -583,6 +583,26 @@ function CameraMotionField({ field, value, onChange }: { field: SmartField; valu
 }
 
 function DurationField({ field, value, onChange }: { field: SmartField; value: unknown; onChange: (val: unknown) => void }) {
+  // A model that lists its durations accepts only those: offer them instead of a free number.
+  const allowed = (field.options ?? (Array.isArray(field.schema.enum) ? field.schema.enum : undefined)) as unknown[] | undefined;
+  if (allowed && allowed.length > 0) {
+    return (
+      <div className="smart-field-duration">
+        <select
+          value={value === undefined || value === null ? '' : String(value)}
+          onChange={e => onChange(e.target.value === '' ? '' : Number(e.target.value))}
+          className="smart-field-select"
+          aria-label={field.label}
+        >
+          <option value="">Select...</option>
+          {allowed.map(opt => (
+            <option key={String(opt)} value={String(opt)}>{String(opt)}</option>
+          ))}
+        </select>
+        <span className="smart-field-unit">sec</span>
+      </div>
+    );
+  }
   return (
     <div className="smart-field-duration">
       <input

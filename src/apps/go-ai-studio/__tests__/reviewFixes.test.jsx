@@ -94,3 +94,23 @@ describe('numeric steps', () => {
     expect(by('count').step).toBe(1);
   });
 });
+
+describe('listed durations', () => {
+  it('offers only the durations the model lists and sends a number', () => {
+    const { fields } = normalizeSchema({ duration: { type: 'integer', enum: [5, 10] } }, {});
+    const field = fields[0];
+    expect(field.type).toBe('duration');
+    const onChange = vi.fn();
+    render(<SmartFieldRenderer field={field} value={undefined} onChange={onChange} />);
+    const select = screen.getByLabelText(field.label);
+    expect([...select.options].map((o) => o.value)).toEqual(['', '5', '10']);
+    fireEvent.change(select, { target: { value: '10' } });
+    expect(onChange).toHaveBeenLastCalledWith(10);
+  });
+
+  it('keeps the free number box when the model lists no durations', () => {
+    const { fields } = normalizeSchema({ duration: { type: 'integer', min: 1, max: 60 } }, {});
+    render(<SmartFieldRenderer field={fields[0]} value={5} onChange={vi.fn()} />);
+    expect(screen.getByRole('spinbutton')).toBeInTheDocument();
+  });
+});

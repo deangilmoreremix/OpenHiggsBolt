@@ -105,3 +105,32 @@ describe('a slow history reply from the previous key', () => {
     expect(document.querySelector('.generation-card')).toBeNull();
   });
 });
+
+describe('which prompt is sent', () => {
+  const submitted = () => JSON.parse(vi.mocked(fetch).mock.calls.find(([u]) => String(u) === '/api/v1/demo-image')[1].body);
+  const formPrompt = () => document.querySelector('.dynamic-form-fields textarea');
+
+  it('the form\'s Generate button sends the form\'s prompt, not stale text in the bar', async () => {
+    overrides['/api/v1/demo-image'] = () => json({ request_id: 'req-3' });
+    overrides['/api/v1/predictions/req-3/result'] = () => json({ status: 'completed', outputs: ['https://cdn.example.com/c.png'] });
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    fireEvent.change(bar(), { target: { value: 'old bar text' } });
+    fireEvent.change(formPrompt(), { target: { value: 'form text' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Generate' })[0]);
+    await waitFor(() => expect(calls.includes('/api/v1/demo-image')).toBe(true), { timeout: 5000 });
+    expect(submitted().prompt).toBe('form text');
+  });
+
+  it('sends the enhanced prompt, from the form and from the bar, when Enhance is on', async () => {
+    overrides['/api/v1/demo-image'] = () => json({ request_id: 'req-4' });
+    overrides['/api/v1/predictions/req-4/result'] = () => json({ status: 'completed', outputs: ['https://cdn.example.com/d.png'] });
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: /Enhance/ }));
+    fireEvent.change(bar(), { target: { value: 'a red fox' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Generate' }).at(-1));
+    await waitFor(() => expect(calls.includes('/api/v1/demo-image')).toBe(true), { timeout: 5000 });
+    expect(submitted().prompt).toBe('a red fox, highly detailed, professional quality, 8k resolution, masterpiece');
+  });
+});

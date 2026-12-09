@@ -6,3 +6,8 @@ export function formatUsd(value: number): string {
   if ((s.split('.')[1]?.length ?? 0) < 2) s = value.toFixed(2);
   return '$' + s;
 }
+
+/** What the Enhance toggle adds to a prompt. The same text is previewed in the form and sent with the generation. */
+export function enhancePromptText(prompt: string): string {
+  return `${prompt}, highly detailed, professional quality, 8k resolution, masterpiece`;
+}
