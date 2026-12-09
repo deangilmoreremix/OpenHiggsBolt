@@ -178,32 +178,8 @@
   force = true
 
 [[redirects]]
-  from = "/smartwarmupai-help/contributing"
-  to = "/smartwarmupai-help/contributing/index.html"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/smartwarmupai-help/contributing/"
-  to = "/smartwarmupai-help/contributing/index.html"
-  status = 200
-  force = true
-
-[[redirects]]
   from = "/smartwarmupai-help/contributing/*"
   to = "/smartwarmupai-help/contributing/:splat/index.html"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/smartwarmupai-help/about"
-  to = "/smartwarmupai-help/about/index.html"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/smartwarmupai-help/about/"
-  to = "/smartwarmupai-help/about/index.html"
   status = 200
   force = true
 
