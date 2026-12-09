@@ -37,7 +37,7 @@ const rows = [
   ['VO-P08', 'Service discovery', 'Prospect Intelligence', 'partial', [`${R}profile.js`, ...WORKER], [...t('profile'), ...WTEST], 'Research card details; service token', 'contract', 'Same limit as products: structured data on scanned pages only.'],
   ['VO-P09', 'Opportunity suggestions', 'Prospect Intelligence', 'new', [`${R}opportunities.js`, PANEL], t('opportunities', 'panel'), 'Research card details > Ideas', 'unit', ''],
   ['VO-P10', 'Research reports', 'Prospect Intelligence', 'new', [`${R}opportunities.js`, PANEL], t('opportunities', 'panel'), 'Research card details (what was found, with its page)', 'component', ''],
-  ['VO-P11', 'Segmentation', 'Prospect Intelligence', 'not_implemented', [], [], '', '', 'No filters or tags for industry, service or location were added.'],
+  ['VO-P11', 'Segmentation', 'Prospect Intelligence', 'new', [`${R}segment.js`, PANEL], t('segment', 'panel'), 'Research card > Show by industry / city / service', 'component', 'Groups only by values you approved or typed, never by a guess. There is no saved tag, and Research all still means every eligible prospect.'],
   ['VO-P12', 'Personalization readiness', 'Prospect Intelligence', 'new', [`${R}personalize.js`, PANEL], t('personalize', 'panel'), 'Research card header counts and per-row status', 'component', ''],
   // ---- Brand
   ['VO-B01', 'Deep brand discovery', 'Brand Intelligence', 'partial', [`${R}client.js`, PANEL], t('runner', 'panel'), 'Research card depth selector (Quick / Deep / Complete)', 'contract', 'The depth selector lives in the Research card. The existing Find My Brand screen was not changed.'],
@@ -115,7 +115,7 @@ const rows = [
   ['VO-C06', 'Bulk message preparation', 'Campaign', 'partial', [`${A}lib/outreach/draft.js`, `${R}personalize.js`], t('personalize', 'panel'), 'Existing email and message text uses approved values automatically', 'component', 'There is no one-click "prepare all drafts" action. Nothing is sent automatically.'],
   ['VO-C07', 'Email subject suggestions', 'Campaign', 'new', [`${R}personalize.js`], t('personalize'), 'Research card details', 'unit', ''],
   ['VO-C08', 'Email introductions', 'Campaign', 'partial', [`${R}personalize.js`], t('personalize'), 'Email text with approved fields', 'unit', 'Missing facts drop the sentence or use generic wording (tested). There is no dedicated introduction template.'],
-  ['VO-C09', 'Follow-up suggestions', 'Campaign', 'not_implemented', [], [], '', '', 'followUp.js was not extended with research topics.'],
+  ['VO-C09', 'Follow-up suggestions', 'Campaign', 'new', [`${R}followup.js`, STUDIO], t('followup'), 'Follow-up list > "Could mention" line', 'unit', 'Talking points use only approved facts and never change the measured score (tested). The line in the studio\u2019s follow-up list has no screen test.'],
   ['VO-C10', 'Readiness dashboard', 'Campaign', 'new', [`${R}state.js`, PANEL], t('state', 'panel'), 'Research card counts', 'component', ''],
   ['VO-C11', 'Progress tracking', 'Campaign', 'new', [`${R}runner.js`, `${R}client.js`], t('runner'), 'Per-row status and progress', 'contract', 'Refresh recovery is tested; polling against a real worker is not.'],
   ['VO-C12', 'Cancellation', 'Campaign', 'new', [`${R}runner.js`, 'app/api/personalization/discover-assets/route.ts', 'services/scrapling-worker/app.py'], [...t('runner', 'state'), 'tests/discover-assets-cancel.vitest.test.ts'], 'Research card > Stop', 'contract', 'A finished job is never overwritten by a cancel (tested).'],

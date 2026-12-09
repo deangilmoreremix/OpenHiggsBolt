@@ -16,3 +16,5 @@ One card per customer-facing feature. Status: built and tested in a simulated br
 | Their site behind you | A product, service or location page as your background. |
 | Their logo | On the thumbnail once you pick it. |
 | Page that knows them | City and industry on your landing page link. |
+| Group your list | Show prospects by the industry, city or service you approved. |
+| Follow-up talking points | See what to mention next to who watched. |

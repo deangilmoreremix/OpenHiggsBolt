@@ -6,9 +6,9 @@
   "summary": {
     "existing": 8,
     "enhanced": 8,
-    "new": 36,
+    "new": 38,
     "partial": 30,
-    "not_implemented": 22
+    "not_implemented": 20
   },
   "features": [
     {
@@ -415,16 +415,21 @@
       "id": "VO-C09",
       "name": "Follow-up suggestions",
       "category": "Campaign",
-      "status": "not_implemented",
-      "evidence": null,
+      "status": "new",
+      "evidence": "unit",
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "sourceFiles": [],
-      "tests": [],
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/followup.js",
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [
+        "tests/outreach/research/followup.vitest.test.ts"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "followUp.js was not extended with research topics."
+      "limits": "Talking points use only approved facts and never change the measured score (tested). The line in the studio’s follow-up list has no screen test."
     },
     {
       "id": "VO-C10",
@@ -1300,16 +1305,22 @@
       "id": "VO-P11",
       "name": "Segmentation",
       "category": "Prospect Intelligence",
-      "status": "not_implemented",
-      "evidence": null,
+      "status": "new",
+      "evidence": "component",
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "sourceFiles": [],
-      "tests": [],
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/segment.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/segment.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "verifiedMetrics": [],
-      "limits": "No filters or tags for industry, service or location were added."
+      "limits": "Groups only by values you approved or typed, never by a guess. There is no saved tag, and Research all still means every eligible prospect."
     },
     {
       "id": "VO-P12",

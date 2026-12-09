@@ -1277,6 +1277,8 @@ export function OutreachStudio() {
       row.append(el('span', 'w-10 shrink-0 text-right text-base font-extrabold tabular-nums', String(r.score)));
       const who = el('div', 'min-w-0 flex-1');
       who.append(el('div', `truncate font-semibold ${r.followedUp ? 'text-white/40 line-through' : ''}`, r.link.name || 'Prospect'), el('div', 'text-xs text-white/50', r.reasons.join(' · ')));
+      const topics = research.followUpTopicsFor(contactOf(r.link));
+      if (topics.length) { const t = el('div', 'text-xs text-white/60'); t.setAttribute('data-follow-up-topics', r.link.contactId); t.textContent = `Could mention: ${topics.map((x) => x.text).join(' · ')}`; who.appendChild(t); }
       const done = button(r.followedUp ? 'Followed up' : 'Mark followed up', { small: true, selected: r.followedUp });
       done.addEventListener('click', () => { const l = draft.campaign.links.find((x) => x.contactId === r.link.contactId); if (l) { l.followedUpAt = l.followedUpAt ? '' : new Date().toISOString(); persist(); render(); } });
       row.append(who, done);

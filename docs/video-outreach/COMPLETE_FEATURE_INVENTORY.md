@@ -1,6 +1,6 @@
 # Video Outreach: feature inventory for the research enhancements
 
-The 104 enhancement items are not 104 features. Many are one capability seen from different screens. This page lists the **12 customer-facing features** that exist and are tested at this commit, and which items each covers. Items that only partly work are listed under "Limits". Items that were not built are not listed as features. Per-item status: [FEATURE_MATRIX.md](FEATURE_MATRIX.md).
+The 104 enhancement items are not 104 features. Many are one capability seen from different screens. This page lists the **14 customer-facing features** that exist and are tested at this commit, and which items each covers. Items that only partly work are listed under "Limits". Items that were not built are not listed as features. Per-item status: [FEATURE_MATRIX.md](FEATURE_MATRIX.md).
 
 Status key: everything below passed unit or simulated-browser tests. None has been verified on a live deployment.
 
@@ -18,6 +18,8 @@ Status key: everything below passed unit or simulated-browser tests. None has be
 | 10 | Website page as the video background | V01 to V05, V07, T06 | Research card > Images and background | Product, service, offer and location options appear only when the scan found such a page or image. |
 | 11 | Their logo on the thumbnail | T01, B02, B03 (partly) | Research card > Logo | Only a logo you pick is used. |
 | 12 | Landing page knows their city and industry | L01 | Page link | Not the prospect's own offer, by design. |
+| 13 | Show prospects by approved industry, city or service | P11 | Research card > Show by | Uses only values you approved or typed. No saved tags. |
+| 14 | Follow-up talking points | C09 | Follow-up list > Could mention | Approved facts only; the measured score is untouched. No screen test for the list line. |
 
 ## Unchanged and still working
 
@@ -25,4 +27,4 @@ Recording, the writer, thumbnails and GIFs, per-contact player links, page links
 
 ## Counts
 
-104 items: 8 existing, 8 enhanced, 36 new, 30 partial, 22 not implemented. Deduplicated customer-facing features: 12.
+104 items: 8 existing, 8 enhanced, 38 new, 30 partial, 20 not implemented. Deduplicated customer-facing features: 14.

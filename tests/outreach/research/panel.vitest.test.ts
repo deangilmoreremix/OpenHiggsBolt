@@ -89,6 +89,21 @@ describe('Research card', () => {
 describe('after research', () => {
   const researched = async () => { click($('[data-outreach-research-all]')); redraw(); click($('[data-outreach-research-start]')); await flush(); redraw() }
   const openFirst = () => { click($$('[data-outreach-research-row] button').find((b) => b.textContent === 'Details')!); redraw() }
+  it('filters the list by an approved city and select-all picks only the shown ones (VO-P11)', async () => {
+    await researched()
+    expect($$('[data-outreach-research-filter]')).toHaveLength(0) // nothing approved yet: nothing to group by
+    const research = draft.research as Record<string, { overrides: Record<string, string> }>
+    research['1'].overrides = { city: 'Tampa' }
+    research['4'].overrides = { city: 'Miami' }
+    redraw()
+    const sel = $('[data-outreach-research-filter="city"]') as HTMLSelectElement
+    expect(sel).not.toBeNull()
+    sel.value = 'Tampa'; sel.dispatchEvent(new Event('change')); redraw()
+    expect($$('[data-outreach-research-row]')).toHaveLength(1)
+    expect(mount.textContent).toMatch(/Showing 1 of 4/)
+    click($('[aria-label="Select every prospect"]')); redraw()
+    expect(panel.selected.size).toBe(1) // not the hidden three
+  })
   it('a logo only reaches the thumbnail once the user picks it, and picking it again clears the choice (VO-T01)', async () => {
     await researched(); openFirst()
     const c1 = draft.contacts[0] as never

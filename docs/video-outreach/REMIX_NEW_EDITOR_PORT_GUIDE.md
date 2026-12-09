@@ -54,7 +54,7 @@ No new table or migration is required by the app code. The cancelled status uses
 
 ## Tests to carry over and run
 
-`tests/outreach/research/*` (11 files), `tests/discover-assets-cancel.vitest.test.ts`, `tests/outreach-site-shot-page.vitest.test.ts`. 151 tests passed at the canonical commit. The target's own pre-existing failures must be recorded before the port so they are not blamed on it.
+`tests/outreach/research/*` (13 files), `tests/discover-assets-cancel.vitest.test.ts`, `tests/outreach-site-shot-page.vitest.test.ts`. 159 tests passed at the canonical commit. The target's own pre-existing failures must be recorded before the port so they are not blamed on it.
 
 ## Marketing and docs to carry over
 

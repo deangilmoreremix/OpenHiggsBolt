@@ -18,6 +18,8 @@ Everything lives inside the existing Video Outreach app (`apps/video-outreach`).
 | Assets | `.../research/recommend.js` | Ranks images for the pitch, logo choices, colour checks. |
 | Apply | `.../research/apply.js` | Fills empty contact fields from research (never overwrites), applies a page, home or location background, with undo. |
 | Screen | `src/components/outreach/ResearchPanel.js` | The research card. Mounted from `OutreachStudio.js`. |
+| Groups | `.../research/segment.js` | Show prospects by approved industry, city or service. |
+| Follow-up | `.../research/followup.js` | "Could mention" talking points from approved facts; never changes the measured score. |
 | Tokens | `src/lib/outreach/draft.js` | `registerTokenSource` lets approved research fill the same `{{tokens}}` as the greeting, email and thumbnail text. Page-aware website capture keys. |
 | Links | `src/lib/outreach/landingPage.js` | Landing links carry approved city and industry. The prospect's own offer is never passed. |
 | Capture | `app/api/outreach/site-shot/route.ts` (+ mirror) | Optionally captures one page of the same site; other hosts are refused. |
@@ -36,13 +38,13 @@ Everything lives inside the existing Video Outreach app (`apps/video-outreach`).
 
 ## What is and is not done
 
-Counts are generated, not typed. See FEATURE_MATRIX.md. At this commit: 8 existing and unchanged, 8 enhanced, 36 new, 30 partial, 22 not implemented (104 total).
+Counts are generated, not typed. See FEATURE_MATRIX.md. At this commit: 8 existing and unchanged, 8 enhanced, 38 new, 30 partial, 20 not implemented (104 total).
 
-Not implemented: segmentation (P11), brand personality (B08), multi-scene video, opening and closing frames, product and service showcases and brand overlays (V08 to V13), teleprompter context (S12), brand-colour and product or service image thumbnails (T02, T04, T05), most landing page content blocks (L02 to L04, L06, L08, L11, L13), follow-up topics (C09), and two opportunities (O06, O13) that are deliberately not claimed.
+Not implemented: brand personality (B08), multi-scene video, opening and closing frames, product and service showcases and brand overlays (V08 to V13), teleprompter context (S12), brand-colour and product or service image thumbnails (T02, T04, T05), most landing page content blocks (L02 to L04, L06, L08, L11, L13), and two opportunities (O06, O13) that are deliberately not claimed.
 
 ## Verification at this commit
 
-- Tests for this work: 14 files, 151 tests (11 under `tests/outreach/research/`, plus `tests/discover-assets-cancel.vitest.test.ts`, `tests/mirror-discover-assets.vitest.test.ts`, `tests/outreach-site-shot-page.vitest.test.ts`), all passing, and 9 worker tests (`services/scrapling-worker/tests/test_profile_and_auth.py`), all passing.
+- Tests for this work: 16 files, 159 tests (13 under `tests/outreach/research/`, plus `tests/discover-assets-cancel.vitest.test.ts`, `tests/mirror-discover-assets.vitest.test.ts`, `tests/outreach-site-shot-page.vitest.test.ts`), all passing, and 9 worker tests (`services/scrapling-worker/tests/test_profile_and_auth.py`), all passing.
 - Full root run: 10,465 passed, 173 failed, 11 skipped (10,649). The same 22 files and 173 tests fail on the unchanged base commit, so there are no regressions from this work.
 - `apps/video-outreach` builds (`vite build`).
 - Repo lint reports errors in many untouched files. The one `any` cast this work added was removed.

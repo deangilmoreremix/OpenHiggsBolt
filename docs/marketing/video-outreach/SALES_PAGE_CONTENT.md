@@ -15,6 +15,7 @@ Personal videos work because they are specific. Looking up each business by hand
 - **Scripts, subject lines, closings and call-to-action ideas** built from approved details. The sender's own booking link is never replaced.
 - **Backgrounds and logos from their site.** Use a product, service or location page behind you, and their logo on the thumbnail.
 - **Page links that know the prospect**: name, company, city and industry.
+- **Group and follow up**: show prospects by approved industry, city or service, with talking points beside the measured follow-up score.
 - **Control**: stop a batch, resume it, retry only what failed, and see who is ready.
 
 ## How it works

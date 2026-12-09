@@ -12,6 +12,8 @@ import { buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES
 import { rankAssets, backgroundOptions, logoChoices, PITCHES } from '../../lib/outreach/research/recommend.js';
 import { approve, setOverride, rejectAsset, selectBackground, statusCounts } from '../../lib/outreach/research/state.js';
 import { registerTokenSource } from '../../lib/outreach/draft.js';
+import { followUpTopics } from '../../lib/outreach/research/followup.js';
+import { FACETS, facetOptions, filterContacts } from '../../lib/outreach/research/segment.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
 import { contactFillProposals, applyProposal, undoProposal, applyBackground } from '../../lib/outreach/research/apply.js';
 
@@ -31,7 +33,7 @@ const STATUS_TEXT = { idle: 'Not researched', queued: 'Waiting', running: 'Readi
 export function createResearchPanel({ getDraft, persist, rerender, ui, client = createResearchClient(), store = createResearchStore(), now = () => Date.now() }) {
   const { el, button, card, field, textInput } = ui;
   const selected = new Set();
-  const state = { depth: 'quick', open: '', pitch: 'brand', template: 'intro', closing: 'simple', plan: null, plannedFor: null, message: '', busy: false };
+  const state = { filter: {}, depth: 'quick', open: '', pitch: 'brand', template: 'intro', closing: 'simple', plan: null, plannedFor: null, message: '', busy: false };
   const draft = () => getDraft();
   let timer = null;
   const soon = () => { if (timer) return; timer = setTimeout(() => { timer = null; rerender(); }, 250); };
@@ -221,11 +223,23 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     const dash = el('p', 'text-xs text-white/60', `${rc.ready} ready · ${rc.partial} missing something · ${rc.notStarted} not researched · ${rc.blocked} failed or blocked (for the “${tpl.label}” script). ${counts.running + counts.queued} reading now.`);
     dash.setAttribute('data-outreach-research-counts', ''); root.appendChild(dash);
 
-    const head = el('label', 'flex items-center gap-2 text-xs text-white/60'); const allBox = el('input'); allBox.type = 'checkbox'; allBox.checked = selected.size === contacts.length; allBox.setAttribute('aria-label', 'Select every prospect');
-    allBox.addEventListener('change', () => { selected.clear(); if (allBox.checked) contacts.forEach((c) => selected.add(String(c.id))); rerender(); }); head.append(allBox, el('span', '', 'Select all'));
+    // Group by what you approved (never by a guess): industry, city, service.
+    const opts = facetOptions(contacts, d.research, { now: now() }); const shown = filterContacts(contacts, d.research, state.filter, { now: now() });
+    const seg = el('div', 'flex flex-wrap items-end gap-2'); seg.setAttribute('data-outreach-research-segment', '');
+    for (const f of FACETS) {
+      const choices = opts[f.key]; if (choices.length < 2 && !state.filter[f.key]) continue;
+      const sel2 = el('select', 'rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white'); sel2.setAttribute('aria-label', `Show by ${f.label}`); sel2.setAttribute('data-outreach-research-filter', f.key);
+      const any = el('option', '', `Any ${f.label.toLowerCase()}`); any.value = ''; sel2.appendChild(any);
+      for (const ch of choices) { const o2 = el('option', '', `${ch.value} (${ch.n})`); o2.value = ch.value; o2.selected = state.filter[f.key] === ch.value; sel2.appendChild(o2); }
+      sel2.addEventListener('change', () => { state.filter = { ...state.filter, [f.key]: sel2.value }; rerender(); });
+      seg.appendChild(sel2);
+    }
+    if (seg.childNodes.length) { if (shown.length !== contacts.length) seg.appendChild(el('span', 'text-xs text-white/60', `Showing ${shown.length} of ${contacts.length}`)); root.appendChild(seg); }
+    const head = el('label', 'flex items-center gap-2 text-xs text-white/60'); const allBox = el('input'); allBox.type = 'checkbox'; allBox.checked = shown.length > 0 && shown.every((c) => selected.has(String(c.id))); allBox.setAttribute('aria-label', 'Select every prospect');
+    allBox.addEventListener('change', () => { for (const c of shown) { if (allBox.checked) selected.add(String(c.id)); else selected.delete(String(c.id)); } rerender(); }); head.append(allBox, el('span', '', shown.length === contacts.length ? 'Select all' : 'Select all shown'));
     root.appendChild(head);
     const list = el('div', 'flex flex-col divide-y divide-white/5 max-h-[380px] overflow-y-auto');
-    for (const c of contacts) {
+    for (const c of shown) {
       const r = rec(c.id); const status = r?.status || 'idle'; const row = el('div', 'flex flex-col gap-2 py-2 text-sm'); row.setAttribute('data-outreach-research-row', String(c.id));
       const line = el('div', 'flex items-center gap-3'); const box = el('input'); box.type = 'checkbox'; box.checked = selected.has(String(c.id)); box.setAttribute('aria-label', `Select ${c.firstName || c.email || c.id}`);
       box.addEventListener('change', () => { if (box.checked) selected.add(String(c.id)); else selected.delete(String(c.id)); rerender(); });
@@ -247,5 +261,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
   const approvedLogoFor = (c) => { const r = rec(c?.id); return (r?.overrides?.logo || r?.approved?.logo || '') && safeUrl(r.overrides?.logo || r.approved?.logo) || ''; };
   /** The approved researched values a landing page can read from a contact's link (city, industry; never the prospect's own offer). */
   const landingTokensFor = (c) => { const v = researchValues(rec(c?.id), { now: now() }).values; return { city: v.city || '', industry: v.industry || '' }; };
-  return { render, runner, selected, state, store, approvedLogoFor, landingTokensFor };
+  /** Reviewed talking points for a follow-up (never changes the measured score). */
+  const followUpTopicsFor = (c) => followUpTopics(rec(c?.id), profileOf(c?.id), { now: now() });
+  return { render, runner, selected, state, store, approvedLogoFor, landingTokensFor, followUpTopicsFor };
 }
