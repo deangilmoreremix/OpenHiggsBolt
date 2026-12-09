@@ -520,5 +520,146 @@
     "Exact cost of voice cloning and speech on your MuAPI key",
     "Delivery or spam-folder behavior of emails you send",
     "Whether watch-progress data is available on every account"
+  ],
+  "featureDirections": [
+    {
+      "feature": "Read-only sample and unlock",
+      "steps": [
+        "Open Video Outreach at /studio/video-outreach.",
+        "Look at the sample campaign \"Spring promo (sample)\" and its three sample recipients, Ann, Ben and Carla.",
+        "Read the banner \"Video Outreach is sold separately\".",
+        "To buy it, click \"Unlock Video Outreach\". Every control on the sample also opens that prompt.",
+        "If you bought with another email, fill in the form under \"Already purchased? Restore your access.\" and click \"Restore Access\"."
+      ],
+      "tip": "Nothing you click on the sample saves data; each control only opens the unlock prompt.",
+      "notConfirmed": [
+        "The fields in the restore form were not read in full.",
+        "The knowledge file mentions an in-studio banner reading \"Upgrade to SmartVideo full access\". That text was not found in the code read."
+      ]
+    },
+    {
+      "feature": "Record and AI intro",
+      "steps": [
+        "Open Video Outreach at /studio/video-outreach and click \"Create Dynamic Video\" on the Videos page. Give it a name and choose a kind (see \"Three kinds of dynamic video\").",
+        "In the recorder, click \"Camera\", \"Screen\" or \"Both\" to record, or click \"Upload\" or \"select a video you made\".",
+        "Click \"Share video\" when the recording is ready. It opens the AI intro step, or the Page step for \"Same audio\".",
+        "Choose \"My cloned voice\" or \"Stock voice\". For your own voice, tick \"This is my own voice.\", then click \"Clone from my recording\" or \"Record a voice sample\". For a stock voice, pick one from the list.",
+        "Type the greeting in the Script box, such as \"Hi {{firstname}}!\", and set \"No first name? Say\" to \"there\" or \"friend\".",
+        "Click \"Make the fallback greeting\", then \"▶ Play\" to listen to it.",
+        "Click \"Continue\" at the bottom to go on to the Page step."
+      ],
+      "tip": "Leave a two-second pause at the start of your recording, because each prospect's greeting plays there.",
+      "notConfirmed": [
+        "The name field and kind choices in the \"Create Dynamic Videos\" window were not read in full.",
+        "Voice cloning and speech run on your own MuAPI key (the code says Settings → API keys). Their cost was not checked."
+      ]
+    },
+    {
+      "feature": "Three kinds of dynamic video",
+      "steps": [
+        "Open Video Outreach at /studio/video-outreach and click \"Create Dynamic Video\" on the Videos page.",
+        "In the \"Create Dynamic Videos\" window, give the video a name and choose one kind: \"Multiple variables\", \"AI greeting\" or \"Same audio\".",
+        "With \"Multiple variables\", the greeting starts as \"Hi {{firstname}}, I made this for {{company}}!\". With \"AI greeting\", it starts as \"Hi {{firstname}}!\".",
+        "With \"Same audio\", there is no spoken greeting. To change the kind later, use the buttons shown in the \"Same audio for everyone\" box."
+      ],
+      "tip": "Pick \"Same audio\" when you do not want an AI voice; everyone hears your recording as it is.",
+      "notConfirmed": [
+        "The exact controls in the kind choice were not read in full. The kind names and greetings come from the code's DYNAMIC_KINDS list."
+      ]
+    },
+    {
+      "feature": "Landing page",
+      "steps": [
+        "Click \"Continue\" at the bottom of the AI intro step to reach the Page step.",
+        "Click \"Choose landing page\" and pick one of the designs.",
+        "Click \"Edit page\" to change its words, pictures and sections. Your recording plays in it.",
+        "Fill in \"Header\" and \"Message\", then fill in \"Button label\" and \"Booking link\" (an https address).",
+        "Optional: turn on \"Test a second button text\" and type the second text. Each viewer sees one at random."
+      ],
+      "tip": "Keep the header to 120 characters, the message to 500 and the button label to 40, because the studio refuses longer text.",
+      "notConfirmed": [
+        "The design list and the page editor controls are shared with Video Pages and were not read.",
+        "How to switch the booking button on or off was not confirmed in the code read.",
+        "The \"Show the calendar\" option only works for certain booking hosts (Calendly, Cal.com, Google Calendar appointment pages, HubSpot, SavvyCal, TidyCal), according to the code's check."
+      ]
+    },
+    {
+      "feature": "Prospects",
+      "steps": [
+        "Open the Prospects step. Its card is titled \"Add contacts\".",
+        "Click \"Upload a .csv\" to import a file. Click \"Download template\" first if you need the correct column layout.",
+        "Or click \"Add from Lead Finder\", \"Add from my contacts\" (only where your phone's contact picker works), or \"Add contact\" to type one person in.",
+        "If the columns are not matched for you, choose the column for each field, then click \"Import\" followed by the row count, such as \"Import 25\".",
+        "Click \"Remove\" followed by the duplicate count if it appears, fix anything the checks flag, and keep the list at 500 contacts or fewer."
+      ],
+      "tip": "Include Company and Website or social page columns so the greeting and the background can use them.",
+      "notConfirmed": [
+        "The column-mapping labels (\"Your column\" and \"Field\") were not confirmed in the code read.",
+        "Lead Finder is a separate studio, and its own steps were not read."
+      ]
+    },
+    {
+      "feature": "Background and fallbacks",
+      "steps": [
+        "On the AI intro step, find the background card and choose \"Website\", \"Profile card\", \"Maps\", \"Image\" or \"None\".",
+        "For \"Website\", type a \"Fallback URL\" for prospects who have no website or whose site cannot be captured.",
+        "For \"Image\" or \"Maps\", add the picture in the field labelled \"Background image (and fallback)\" or \"Fallback image\".",
+        "On the Prospects step, click \"Capture with my browser\" with the number of sites, then \"Start capturing\" with the same number, to capture websites you can see signed in.",
+        "For a prospect whose page cannot be captured, click \"Upload screenshot\" on their row and choose your own picture."
+      ],
+      "tip": "Upload a screenshot for any prospect whose website cannot be captured, so they still get their own background.",
+      "notConfirmed": [
+        "The Chrome or Edge requirement for \"Capture with my browser\" was not confirmed in the code read.",
+        "A code comment says the background card also appears on the Page step for \"Same audio\". That was not checked on screen."
+      ]
+    },
+    {
+      "feature": "Generate and share",
+      "steps": [
+        "Finish the earlier steps. \"Generate campaign\" stays disabled until the Record, AI intro, Page and Prospects steps have no problems.",
+        "Click \"Generate campaign\", or \"Regenerate and republish\" after a change. Click \"Stop\" to cancel while it runs.",
+        "In \"Generated videos\", open a prospect's row menu to use \"Copy link\", \"Copy email\", \"Gmail\", \"Outlook\", \"Email app\", \"LinkedIn\" or \"Download MP4\".",
+        "In the email section, fill in \"Subject\" and \"Message\". Put {{link}} on its own line in the message.",
+        "To use another mail tool, click \"Download mail-merge .csv\", \"Download .csv of links\" or \"Download share pack (.zip)\".",
+        "Click \"Share campaign\" to open the share window for the first prospect's link."
+      ],
+      "tip": "Put {{link}} on its own line in the message, because the thumbnail goes there in the copied email.",
+      "notConfirmed": [
+        "The email section's position within the Generate & share step was read from the code, not checked on screen.",
+        "How long generation takes and any credit or price cost per campaign were not confirmed."
+      ]
+    },
+    {
+      "feature": "Engagement and follow-up",
+      "steps": [
+        "On the Generate & share step, click \"See engagement\" to jump to the prospect list.",
+        "Read \"Recent activity\" to see what prospects did most recently.",
+        "Read \"How far prospects watched\" to see how many reached each part of the video.",
+        "Read \"Who to follow up first\" for the ranking of prospects.",
+        "Optional: in \"Alerts\", switch on \"Send alerts by email or Slack\", fill in \"Email me at\" or \"Slack\", and click \"Save alerts\"."
+      ],
+      "tip": "Alerts always show in the bell at the top of the studio, even if you add no email or Slack.",
+      "notConfirmed": [
+        "The code shows a message that email and Slack alerts may not be switched on for every account yet. Whether they are on for yours was not checked.",
+        "The ranking rules were taken from the code's own description (form, button click, finishing the video, how far watched, plays) and were not verified further.",
+        "The studio's message for accounts where watch progress is unavailable was not confirmed."
+      ]
+    },
+    {
+      "feature": "Talk live",
+      "steps": [
+        "On the Page step, tick \"Let prospects call me live\". A \"Talk live\" button then shows on the plain video page.",
+        "Click \"Regenerate and republish\" so the change reaches each prospect's link.",
+        "Click the \"Available for live calls\" status at the top of the studio to switch availability on. It reads \"Live calls off\" when it is off.",
+        "Keep the studio tab open. When a prospect calls, a call prompt appears in the studio, and you answer it from there.",
+        "Open the \"Live calls\" card on the campaign to see who called, when, and how the call went."
+      ],
+      "tip": "Keep the studio tab open while you are available, because calls come in only while it is open.",
+      "notConfirmed": [
+        "The buttons in the incoming-call prompt were not read (LiveCallPanel.js).",
+        "The knowledge file says a prospect is told to book a time if the call cannot connect. That message was not confirmed in the code read.",
+        "Switching availability on by clicking the status is taken from the code's tooltip text; the exact control was not checked on screen."
+      ]
+    }
   ]
 }

@@ -507,5 +507,92 @@
     "Download speed and how long files stay available",
     "Which AI provider and model the embedded app's summaries and chat use",
     "How long a Save to device link stays valid (a test shows 900 seconds, but the real value comes from the server)"
+  ],
+  "featureDirections": [
+    {
+      "feature": "Analyze a link",
+      "steps": [
+        "Open Smart Downloader at /studio/media-hub. When the built-in downloader is on, you see the tabs \"Quick Download\", \"Clip\" and \"History\".",
+        "Paste your link into the box labelled \"Media link\" (placeholder \"Paste a video or audio link\"), or click \"Paste\" to use your clipboard.",
+        "Click \"Analyze\" or press Enter. The button reads \"Analyzing…\" while it works.",
+        "Check the card: the title, the platform, the channel, the length and the \"up to NNNp\" line.",
+        "Read any amber warning about a playlist, a live stream or a video longer than the allowed length."
+      ],
+      "tip": "Only http and https links work, so copy the full address from the browser's address bar.",
+      "notConfirmed": [
+        "If the clipboard cannot be read, the code tries to show \"Paste with Ctrl+V or Cmd+V\", but MediaHub renders the downloader without a notify handler, so that message may not appear."
+      ]
+    },
+    {
+      "feature": "Quick Download (video or MP3)",
+      "steps": [
+        "Analyze the link first (see \"Analyze a link\"). The Type and Quality boxes appear after the analysis.",
+        "Choose \"Type\": \"Video (MP4)\" or \"Audio only (MP3)\".",
+        "For video, choose \"Quality\": \"Best available\", \"1080p\", \"720p\" or \"480p\". A quality the source does not offer shows \"(not offered)\" and cannot be picked.",
+        "Tick \"I have permission to download and reuse this content.\"",
+        "Click \"Download\". The button reads \"Starting…\" for a moment, then the History tab opens."
+      ],
+      "tip": "Choose \"Audio only (MP3)\" when you only need the sound, because that turns the Quality list off.",
+      "notConfirmed": [
+        "The length, file size and quality limits come from the download service and are not shown in this code, so they were not checked."
+      ]
+    },
+    {
+      "feature": "Clip a section",
+      "steps": [
+        "Click the \"Clip\" tab.",
+        "Paste the link into \"Media link\" and click \"Analyze\".",
+        "Type a \"Start\" and an \"End\" time (for example 1:30 or 01:02:03), or move the \"Clip start slider\" and the \"Clip end slider\". The defaults are 0:00 and 1:00.",
+        "Check the line under the boxes. It reads \"Clip length\" followed by the length, or it tells you to fix the range.",
+        "Optional: choose \"Quality\", or tick \"Audio only (MP3)\" for sound only.",
+        "Tick \"I have permission to download and reuse this content.\", then click \"Download clip\"."
+      ],
+      "tip": "Use the Clip tab for a long video, because a source longer than the allowed length can only be downloaded as a clip.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "History and live progress",
+      "steps": [
+        "Click the \"History\" tab. Its name shows \" •\" while a download is running.",
+        "Read each row: the title, the platform and type, and a status such as \"Queued\", \"Downloading\", \"Processing\", \"Checking the file\", \"Saving\" or \"Completed\". A failed download shows a red message instead.",
+        "Watch the progress bar. The speed and the time left appear when they are known.",
+        "To stop a running download, click \"Cancel\" on its row.",
+        "If you leave the page and come back, your recent downloads load again and any running ones are followed."
+      ],
+      "tip": "Running downloads stay visible above the other tabs, so you can keep working on another tab.",
+      "notConfirmed": [
+        "How long a download takes depends on the download service and was not checked."
+      ]
+    },
+    {
+      "feature": "Finished download actions",
+      "steps": [
+        "When a row shows \"Completed\", click \"Add to Library\" to copy the file into your Library.",
+        "To save a copy to your computer, click \"Save to device\". It opens a private download link in a new tab, and that link expires.",
+        "For a video, click \"Add to Video Page\" to copy it into your Library and open the Video Page picker.",
+        "If a row is \"Cancelled\" or shows a red message, click \"Retry\" to start again with the same link, quality and clip range.",
+        "To remove a row that is not running, click \"Delete\"."
+      ],
+      "tip": "Add a finished file to your Library straight away, because the \"Save to device\" link is private and expires.",
+      "notConfirmed": [
+        "MediaHub renders the downloader without a notify handler, so the \"Added to your Library\" confirmation may not show. Check your Library to confirm the file arrived.",
+        "The knowledge file calls the video button \"Video Page\". The code labels it \"Add to Video Page\" (the default label of VideoPageStep), so that label is used here."
+      ]
+    },
+    {
+      "feature": "Embedded Smart Downloader",
+      "steps": [
+        "Open Smart Downloader at /studio/media-hub.",
+        "If you see the Smart Downloader app instead of the \"Quick Download\", \"Clip\" and \"History\" tabs, the built-in downloader is off for your site, so use the app's own screens.",
+        "Sign in first. The app is open only to signed-in users who are allowed on the site.",
+        "To change the look, choose Light, Dark or System inside the app itself.",
+        "Use the app's own screens for its download queue, transcripts, AI summaries, chat, subscriptions and Settings."
+      ],
+      "tip": "The built-in tabs appear only when the site has the downloader switched on, so the same page can look different on another site.",
+      "notConfirmed": [
+        "The screens inside the embedded app (queue, transcripts, summaries, chat, subscriptions, Settings) come from a vendored app that was not read.",
+        "Which AI provider and model the embedded app's summaries and chat use was not confirmed."
+      ]
+    }
   ]
 }
