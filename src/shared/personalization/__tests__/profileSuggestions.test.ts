@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { importedAssetName, introOutroData, recommendAssets, suggestText, voiceoverVariables } from '../profileSuggestions'
+import { discoveredVariables, importedAssetName, introOutroData, recommendAssets, suggestText, voiceoverVariables } from '../profileSuggestions'
 import type { DiscoveredAsset } from '../types'
 
 const asset = (over: Partial<DiscoveredAsset>): DiscoveredAsset => ({
@@ -76,4 +76,22 @@ describe('importedAssetName', () => {
     expect(importedAssetName({}, 'x.jpg')).toBe('x.jpg')
     expect(importedAssetName({ relatedName: '   ' }, 'x.jpg')).toBe('x.jpg')
   })
+})
+
+describe('discoveredVariables', () => {
+  const src = { source_url: 'https://a.example/' }
+  const prof: any = {
+    services: [{ name: 'Drain cleaning', ...src }],
+    products: [{ name: 'Water heater', ...src }],
+    offers: [{ text: 'Old', valid_until: '2020-01-01', ...src }, { text: '10% off', ...src }],
+    ctas: [{ text: 'Call us', url: 'https://a.example/c', intent: 'contact', ...src }, { text: 'Book online', url: 'https://a.example/b', intent: 'booking', ...src }, { text: 'x', url: 'http://a.example/insecure', intent: 'booking', ...src }],
+  }
+  it('fills gaps with real, unexpired, https values', () => {
+    expect(discoveredVariables(prof, {})).toEqual({ serviceName: 'Drain cleaning', productName: 'Water heater', offer: '10% off', callToAction: 'Book online', bookingUrl: 'https://a.example/b' })
+  })
+  it('never overrides what the user typed', () => {
+    const v = discoveredVariables(prof, { productService: 'Boilers', offer: 'Free quote', callToAction: 'Ring now' })
+    expect(v.productName).toBeUndefined(); expect(v.offer).toBeUndefined(); expect(v.callToAction).toBeUndefined()
+  })
+  it('returns nothing without a profile', () => { expect(discoveredVariables(null, {})).toEqual({}) })
 })

@@ -2,6 +2,7 @@ import { MAX_AUDIO_TRACKS } from '../preview/audioMix'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Mic } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
+import { discoveredVariables } from '../profileSuggestions'
 import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { listVariables, profileFromClient, validateTemplates, PREVIEW_DATA } from '../registry/variableRegistry'
 import { KOKORO_VOICES, VoiceError, type SynthesizeResult } from '../localAI/voice/LocalVoiceEngine'
@@ -31,7 +32,7 @@ export function parsePronunciations(text: string): PronunciationDict {
 let draft: { script: string; voice: string; speed: number; pron: string } | null = null
 
 export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
-  const { clientForm = {}, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
+  const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
   const { engine, state, ensure } = useLocalVoice()
   const [open, setOpen] = useState(defaultOpen)
   const [script, setScript] = useState(draft?.script ?? DEFAULT_SCRIPT)
@@ -47,7 +48,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   const [resultKey, setResultKey] = useState('')
   const scriptRef = useRef<HTMLTextAreaElement>(null)
 
-  const profile = useMemo(() => profileFromClient(clientForm as never), [clientForm])
+  const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never)), [clientForm, discoveredProfile])
   const missing = useMemo(() => validateTemplates([script], profile).filter((i) => i.severity === 'missing'), [script, profile])
   const variables = useMemo(() => listVariables().filter((v) => v.kind === 'text'), [])
   // everything the generated speech was made from; if any of it changes, the audio no longer says what the preview shows

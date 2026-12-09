@@ -181,3 +181,25 @@ export function importedAssetName(
   const name = (item.relatedName ?? '').replace(/\s+/g, ' ').trim().slice(0, 60)
   return name || fallback
 }
+
+/**
+ * Variables the speech/translate/caption panels can use, taken from the discovered business profile.
+ * Keys are the shared registry's own (serviceName, productName, offer, callToAction, bookingUrl). A value the
+ * user has typed on the client always wins, so this only fills gaps, never overwrites. Expired offers are skipped.
+ */
+export function discoveredVariables(
+  profile: BeamBusinessProfile | null | undefined,
+  client: { productService?: string; offer?: string; callToAction?: string } = {},
+  now: Date = new Date(),
+): Record<string, string> {
+  if (!profile) return {}
+  const out: Record<string, string> = {}
+  const put = (k: string, v: string | null | undefined) => { const t = (v ?? '').trim(); if (t) out[k] = t }
+  put('serviceName', profile.services?.[0]?.name)
+  if (!(client.productService ?? '').trim()) put('productName', profile.products?.[0]?.name)
+  if (!(client.offer ?? '').trim()) put('offer', (profile.offers ?? []).find((o) => !isExpired(o.valid_until, now))?.text)
+  const ctas = [...(profile.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))
+  if (!(client.callToAction ?? '').trim()) put('callToAction', ctas[0]?.text)
+  put('bookingUrl', ctas.find((c) => c.intent === 'booking' && /^https:\/\//i.test(c.url))?.url)
+  return out
+}
