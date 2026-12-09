@@ -2,30 +2,31 @@
   "id": "go-ai-viral",
   "name": "GO-Viral",
   "route": "/studio/go-ai-viral",
-  "description": "A browsable feed of AI image and video prompts collected from public X posts, with search, filters, a prompt detail window, and one-click sending of a prompt to another studio.",
+  "description": "A browsable feed of viral AI image and video prompts from public X posts, with search, filters and one-click sending to another studio.",
   "shortDescription": "Browse a feed of viral AI image and video prompts, copy them, or send them straight to another studio.",
-  "fullDescription": "GO-Viral shows a feed of AI image and video prompts discovered from public X (Twitter) posts. Each record keeps its original author, source link, preview and recommended model, and credits ImgLume as the curator. The studio has three views (Feed, Video Prompts, Academy), a left sidebar with search, sort, category, model, view and (for video prompts) availability and language filters, and cards that open a detail window with the full prompt. From a card or the detail window you can copy the prompt, open the original post, or send the prompt to another studio. GO-Viral is sold separately: accounts without it see a locked screen with an 'Unlock GO-Viral' button, and every other studio stays open. Browsing the feed itself does not use your MuAPI key.",
+  "fullDescription": "GO-Viral shows a feed of AI image and video prompts discovered from public X (Twitter) posts. Each record keeps its original author, source link, preview and recommended model, and credits ImgLume as the curator. The studio has three header buttons (Feed, Video Prompts, Academy), a left sidebar with search, sort, category, model, view and (for video prompts) availability and language filters, and cards that open a detail window with the full prompt. From a card or the detail window you can copy the prompt, open the original post, or send the prompt to another studio. GO-Viral is sold separately: accounts without it see a locked screen with an 'Unlock GO-Viral' button, and every other studio stays open. Browsing the feed itself does not use your MuAPI key. The Feed is read from a public prompt dataset hosted online and cached by the app for about five minutes; the Video Prompts view is read from a dataset file that ships with the app.",
   "keyFeatures": [
     "Feed view of image and video prompts with preview media",
     "Video Prompts view with its own filters (Availability, Source Language)",
     "Search box, 'Sort By' (Newest first / Oldest first), 'Categories' and 'Recommended Model' filters",
-    "Grid and list layouts with infinite scroll (30 per page)",
+    "Grid and list layouts (Feed) with infinite scroll, 30 records per page",
     "'Prompt Details' window with full prompt, author, engagement, recommended model, categories and a 'Copy' button",
     "Link back to the original post ('Open Source', 'View on X', 'Open on X')",
     "'Open in Studio' / 'Create This Style' to send a prompt to Image Studio, Thumbnail Studio, AI Influencer Studio, Marketing Studio, Video Studio or Cinema Studio",
-    "'View details' demo page and 'Personalize This Demo' on each card"
+    "'View details' demo page and 'Personalize This Demo' on each card",
+    "A 'Viral' mark on records whose post has 50 or more likes"
   ],
   "howToUse": "Open /studio/go-ai-viral, browse or search the Feed, click 'View Prompt' on a card, then use 'Copy Prompt' or 'Open in Studio'.",
   "howToSteps": [
     "Open GO-Viral (route /studio/go-ai-viral). If your account has not unlocked it, you see a locked screen titled 'GO-Viral is sold separately' with an 'Unlock GO-Viral' button instead of the feed; every other studio stays open.",
-    "At the top of the studio, choose a view with the three buttons: 'Feed' (the default), 'Video Prompts' or 'Academy'. The header also shows how many prompts are in the feed (for example '120 prompts').",
+    "At the top of the studio, choose a view with the three buttons: 'Feed' (the default), 'Video Prompts' or 'Academy'. The header also shows a count next to 'SmartVideo GO AI' (for example '120 prompts'), or a dash while it loads.",
     "To find prompts, use the Search box in the left sidebar (placeholder 'Search prompts, tags...' in Feed, 'Search video prompts...' in Video Prompts). In the Feed view the list updates about half a second after you stop typing.",
-    "Narrow the list with the sidebar groups: 'Sort By' ('Newest first' or 'Oldest first'), 'Categories' (starting with 'All categories') and 'Recommended Model' (starting with 'All models'). In 'Video Prompts' view you also get 'Availability' ('With video + prompt', 'With video only', 'All prompts') and 'Source Language' ('All languages' or one language).",
+    "Narrow the list with the sidebar groups: 'Sort By' ('Newest first' or 'Oldest first'), 'Categories' (starting with 'All categories') and 'Recommended Model' (starting with 'All models'). These three apply to the Feed. In 'Video Prompts' view you also get 'Availability' ('With video + prompt', 'With video only', 'All prompts') and 'Source Language' ('All languages' or one language), which are the filters that view uses along with search.",
     "Under 'View' in the sidebar, switch between the grid (tooltip 'Grid view') and the list ('List view') layouts. Scroll down to load more; the list loads in pages of 30 and ends with '— End of feed —'.",
-    "On a card, click 'View Prompt' (or click the card itself) to open the 'Prompt Details' window. It shows the preview, the full prompt text, the original author, the recommended model, media type, categories and language.",
+    "On a card, click 'View Prompt' (or click the card itself) to open the 'Prompt Details' window. It shows the preview, the full prompt text, the original author, the recommended model, media type, categories and language. Close it with the x button or the Escape key.",
     "In the 'Prompt Details' window click 'Copy' (or 'Copy Prompt') to copy the prompt text; the button briefly shows 'Copied!'. Click 'Open on X' or 'View on X' to see the original post.",
     "To use the prompt in another studio, click 'Open in Studio' in the 'Prompt Details' window or 'Create This Style' on the card. A window titled 'Open in...' lists the studios you can send it to: for image prompts Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio; for video prompts Video Studio and Cinema Studio. Click one (or 'Cancel') and the studio opens with the prompt passed along.",
-    "Optional: click 'View details' in the top-right corner of a card to open that item's own demo page, or click 'Personalize This Demo' to open the personalization window for it.",
+    "Optional: click 'View details' on a card to open that item's own demo page, or click 'Personalize This Demo' to open the personalization window for it.",
     "In 'Video Prompts' view, the cards show a video preview. Click a card to open the 'Video Prompt' window with 'Open in Studio', 'View Details', 'Open Video' and 'Copy Prompt' buttons."
   ],
   "gettingStarted": [
@@ -39,9 +40,9 @@
     "Use the Search box with a topic or a tag (the placeholder says 'Search prompts, tags...').",
     "Use 'Recommended Model' to see prompts written for a particular model; the detail window shows the same value.",
     "Switch to the list layout under 'View' to see more rows at once.",
-    "In 'Video Prompts' view leave 'With video + prompt' selected to see only items that have both a video and a prompt.",
+    "In 'Video Prompts' view 'With video + prompt' is selected by default; it keeps only items that have both a video and a prompt.",
     "Check the 'Original Source' block in the detail window to credit the author when you reuse an idea.",
-    "After 'Open in Studio', check the receiving studio's settings: GO-Viral packages the prompt, title, an aspect ratio and a preview image reference, and each studio uses only what it supports (Thumbnail Studio and AI Influencer Studio, for example, use the prompt text, AI Influencer Studio also the aspect ratio)."
+    "After 'Open in Studio', check the receiving studio's settings: GO-Viral packages the prompt, a title, an aspect ratio (16:9 for a video prompt, 1:1 for an image prompt) and a preview reference, and each studio uses only what it supports."
   ],
   "bestPractices": [
     "Start broad with a category, then add a search term.",
@@ -81,21 +82,21 @@
       "description": "Two buttons: 'Newest first' (default) and 'Oldest first'.",
       "required": false,
       "whenToUse": "To change the order of the Feed",
-      "restrictions": "Shown in both views; only the Feed request uses it."
+      "restrictions": "Shown in both views; only the Feed uses it."
     },
     {
       "name": "Categories",
       "description": "'All categories' plus a button per category with a count.",
       "required": false,
       "whenToUse": "To limit the Feed to one category",
-      "restrictions": "The list comes from the feed data."
+      "restrictions": "Applies to the Feed only. The list comes from the feed data."
     },
     {
       "name": "Recommended Model",
       "description": "'All models' plus a button per model with a count (for example GPT Image, Nano Banana, Seedance).",
       "required": false,
       "whenToUse": "To find prompts for a certain model",
-      "restrictions": "The list comes from the feed data."
+      "restrictions": "Applies to the Feed only. The list comes from the feed data."
     },
     {
       "name": "View",
@@ -135,11 +136,11 @@
     },
     {
       "mode": "Academy",
-      "description": "Third button in the header. In the code of this studio it switches the mode but no separate content is drawn for it."
+      "description": "Third button in the header. This studio draws no Academy content of its own; the content area stays empty or keeps the video prompts loaded earlier."
     }
   ],
   "modelCapabilities": "GO-Viral does not generate anything itself. Records show a 'Recommended Model' label so you can pick a matching studio and model.",
-  "modelExplanations": "The Recommended Model filter and detail field name the model a prompt was written for (for example GPT Image, Nano Banana, Seedance, Kling, Veo). It is information only; the model is chosen in the studio you open the prompt in.",
+  "modelExplanations": "The Recommended Model filter and detail field name the model a prompt was written for (the list comes from the data). It is information only; the model is chosen in the studio you open the prompt in.",
   "advancedFeatures": [
     "Send a prompt to another studio",
     "Demo page via 'View details'",
@@ -169,14 +170,14 @@
   "featureExplanations": [
     {
       "feature": "Prompt Details window",
-      "explanation": "Shows the preview, the full prompt text with a 'Copy' button, the original author with 'View on X', the recommended model, media type, categories, language, engagement and curation credit.",
+      "explanation": "Shows the preview, the full prompt text with a 'Copy' button, the original author with 'View on X', the recommended model, media type, categories, language and the curation credit.",
       "whyToUse": "Read and copy the whole prompt.",
       "inputRequired": "Click a card or 'View Prompt'",
       "restrictions": "Close with the x button or the Escape key."
     },
     {
       "feature": "Search and filters",
-      "explanation": "Sidebar search, sort, category and model filters.",
+      "explanation": "Sidebar search, sort, category and model filters for the Feed; search, availability and language for Video Prompts. If nothing matches, 'No prompts match your current filters.' (or 'No video prompts match your current filters.') and a 'Clear all filters' button appear.",
       "whyToUse": "Find relevant prompts fast.",
       "inputRequired": "None",
       "restrictions": "If nothing matches, 'No prompts match your current filters.' and a 'Clear all filters' button appear."
@@ -209,7 +210,8 @@
     "GO-Viral is sold separately; accounts without it see a locked screen.",
     "Data comes from public X posts, so the number of prompts and the availability of preview media can change.",
     "Browsing creates no images or videos; generation happens in the studio you open the prompt in.",
-    "There is no media-type (image/video) filter button in the sidebar; use the Video Prompts view for videos."
+    "There is no media-type (image/video) filter button in the sidebar; use the Video Prompts view for videos.",
+    "Sort By, Categories and Recommended Model apply to the Feed only; the Video Prompts view is filtered by search, Availability and Source Language."
   ],
   "limitationDetails": [
     {
@@ -232,7 +234,7 @@
     "Locked screen: GO-Viral is sold separately; use 'Unlock GO-Viral'.",
     "Feed does not load: click 'Retry'.",
     "No results: click 'Clear all filters'.",
-    "If generation is blocked, open the API keys settings and check your MuAPI key."
+    "If a studio you opened does not generate, check its own settings and keys; browsing here uses no key."
   ],
   "troubleshootingSteps": [
     {
@@ -267,14 +269,14 @@
       "issue": "A studio I opened did not generate anything",
       "steps": [
         "GO-Viral only passes the prompt; click the generate button in that studio.",
-        "If generation is blocked, open the API keys settings and check your MuAPI key."
+        "If generation is blocked there, check that studio's keys and settings."
       ]
     }
   ],
   "commonProblems": [
     {
       "problem": "Academy button shows an empty area",
-      "whyItHappens": "The Academy mode has no content of its own in this studio.",
+      "whyItHappens": "This studio has no Academy content of its own.",
       "howToFix": "Use the main Academy at /academy for lessons."
     },
     {
@@ -324,7 +326,7 @@
       "description": "Look for prompt styles that are doing well before you make your own.",
       "steps": [
         "Sort by 'Newest first'.",
-        "Check the likes and the 'Viral' tag in list view.",
+        "Look for the 'Viral' mark (50 or more likes) in the cards.",
         "Open the prompts you like."
       ]
     },
@@ -460,15 +462,28 @@
     "src/apps/go-ai-viral/StudioTargetPicker.tsx",
     "src/access/GoViralGate.tsx",
     "src/shared/demo-actions/DemoTemplateActions.tsx",
-    "src/shared/crossStudio.ts"
+    "src/shared/crossStudio.ts",
+    "app/api/go-ai-viral/prompts/route.ts",
+    "app/api/go-ai-viral/seedance/route.ts",
+    "src/access/entitlements.ts",
+    "src/access/SmartVideoAccessProvider.tsx",
+    "src/data/studioGuideLabels.json"
   ],
   "verification": {
-    "status": "verified",
-    "evidence": "Read GoAiViralStudio.tsx, StudioTargetPicker.tsx, GoViralGate.tsx, DemoTemplateActions.tsx and crossStudio.ts on 2026-11-11.",
-    "verifiedAt": "2026-11-11",
-    "verifiedBy": "Code review 2026-11-11"
+    "status": "code-review",
+    "evidence": "Read the studio component, target picker, access gate, demo actions, hand-off builder and both feed API routes. Confirmed the labels, 30 per page, 500 ms search pause, per-media target lists and the sold-separately gate; corrected that Sort By, Categories and Recommended Model apply to the Feed only, added the data sources, the 'Viral' mark and the 16:9 / 1:1 hand-off aspect ratios.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
   },
-  "notConfirmed": [],
+  "notConfirmed": [
+    "Price of GO-Viral and how the Unlock GO-Viral window completes a purchase (opens the upgrade window; not read here)",
+    "Whether the two feed API routes enforce the GO-Viral purchase on the server (no access check was found in them; the lock is a screen in the studio)",
+    "How many prompts the feed holds and the category and model lists (they come from external and bundled data at runtime)",
+    "Freshness of the Feed (cached about five minutes from an externally hosted dataset that this repo does not control)",
+    "How each target studio uses the passed prompt, title and aspect ratio (receiving studios not read)",
+    "What the Personalize This Demo window does after it opens (shared personalization code not read)",
+    "Content of the Academy button (no content found in this studio)"
+  ],
   "featureDirections": [
     {
       "feature": "Prompt Details window",

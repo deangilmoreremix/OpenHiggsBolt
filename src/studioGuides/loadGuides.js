@@ -3,6 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildGuides, groupByCategory } from './studioGuides.core.js';
+import { STUDIO_DEEP_DIVES, deepDiveForStudio } from '../data/studioDeepDives';
+import { demoForStudio } from '../data/studioDemos';
+import SHOTS from './shots.json';
 
 const KB_DIR = path.join(process.cwd(), 'src', 'data', 'askKb');
 
@@ -15,7 +18,46 @@ function load() {
     if (!file.endsWith('.json') || file.startsWith('_')) continue;
     kb[file.slice(0, -'.json'.length)] = JSON.parse(fs.readFileSync(path.join(KB_DIR, file), 'utf8'));
   }
-  const guides = buildGuides(kb);
+  // Studio id -> the videos made for that studio: the narrated full-length how-to (public/deep-dives, the guide's tour) and the
+  // short promo (public/demos, listed under "Example videos"). Both are the product's own recordings of the real app, so the
+  // results shown in them are sample media.
+  const DIVE_ALIAS = { 'caption-studio': 'caption', recipes: 'skills' };
+  const DEMO_ALIAS = { recipes: 'skills' };
+  const promo = (demo) => ({ title: `${demo.name}: quick demo`, src: demo.videoSrc, poster: demo.posterSrc, seconds: Math.round(demo.seconds), description: demo.summary });
+  // Caption Studio has no screen of its own (it opens from a clip), so its videos live on the AI Clipping guide.
+  const CAPTION_ON = new Set(['clipping']);
+  const captionVideos = () => {
+    const dive = STUDIO_DEEP_DIVES.find((d) => d.id === 'caption');
+    const demo = demoForStudio('caption-studio');
+    return [
+      ...(demo ? [promo(demo)] : []),
+      ...(dive ? [{ title: `${dive.name}: full how-to`, src: dive.videoSrc, poster: dive.posterSrc, seconds: Math.round(dive.seconds), description: dive.tagline }] : []),
+    ];
+  };
+  const media = {};
+  for (const id of Object.keys(kb)) {
+    const dive = STUDIO_DEEP_DIVES.find((d) => d.id === DIVE_ALIAS[id]) || deepDiveForStudio(id);
+    if (!dive) continue;
+    // Where the poster frame is nearly empty, a better frame of the same video lives in public/studio-guides/.
+    const frame = `/studio-guides/${dive.id}.jpg`;
+    const image = fs.existsSync(path.join(process.cwd(), 'public', frame)) ? frame : dive.posterSrc;
+    // A screenshot of the studio itself (public/studio-guides/shots/<studio>.jpg) is the hero when one exists.
+    const sh = SHOTS[id] || {};
+    const shot = sh.hero || `/studio-guides/shots/${id}.jpg`;
+    const hero = fs.existsSync(path.join(process.cwd(), 'public', shot)) ? shot : image;
+    const demo = demoForStudio(DEMO_ALIAS[id] || id);
+    media[id] = {
+      video: dive.videoSrc,
+      poster: image,
+      image: hero,
+      featureShots: sh.features || {},
+      seconds: dive.seconds,
+      tagline: dive.tagline,
+      videos: [...(demo ? [promo(demo)] : []), ...(CAPTION_ON.has(id) ? captionVideos() : [])],
+      videosIntro: 'A short promo of the studio in use. Results shown in the recordings are sample media.',
+    };
+  }
+  const guides = buildGuides(kb, {}, media);
   cache = { guides, groups: groupByCategory(guides) };
   return cache;
 }

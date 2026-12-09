@@ -140,7 +140,7 @@ const TABS = [
   { id: 'image',   label: 'Image Studio' },
   { id: 'brand-studio', label: 'Brand Studio' },
   { id: 'video',   label: 'Video Studio' },
-  { id: 'muapi-studio', label: 'Any Model' },
+  { id: 'muapi-studio', label: 'GO AI Studio' },
   { id: 'edit',    label: 'Edit Studio' },
   { id: 'audio',   label: 'Audio Studio' },
   { id: 'clipping', label: 'AI Clipping' },
@@ -162,7 +162,7 @@ const TABS = [
   { id: 'thumbnail-studio', label: 'Thumbnail Studio' },
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
   { id: 'go-ai-viral', label: 'GO-Viral' },
-  { id: 'media-hub', label: 'Media Hub' },
+  { id: 'media-hub', label: 'Smart Downloader' },
   { id: 'video-outreach', label: 'Video Outreach' },
   { id: 'apps', label: 'AI Apps' },
 ];

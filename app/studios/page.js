@@ -1,4 +1,5 @@
 import { GUIDE_CSS, renderHubHtml } from '../../src/studioGuides/renderGuide.js';
+import GuideClient from './GuideClient';
 import { getAllGuides, getGuideGroups } from '../../src/studioGuides/loadGuides.js';
 
 export const metadata = {
@@ -12,6 +13,7 @@ export default function StudiosHubPage() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: GUIDE_CSS }} />
+      <GuideClient />
       <div dangerouslySetInnerHTML={{ __html: renderHubHtml(getGuideGroups(), guides.length) }} />
     </>
   );

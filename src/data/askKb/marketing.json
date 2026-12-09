@@ -74,13 +74,16 @@
     "packages/studio/src/components/AssetLibraryButton.jsx",
     "packages/studio/src/muapi.js",
     "packages/studio/src/uploadContract.js",
-    "components/StandaloneShell.js"
+    "components/StandaloneShell.js",
+    "components/SocialPublishProvider.tsx",
+    "components/VideoPageStep.tsx",
+    "src/data/studioGuideLabels.json"
   ],
   "verification": {
-    "status": "verified",
-    "evidence": "MarketingStudio.jsx, messages/en/marketingStudio.json, AssetLibraryButton.jsx, muapi.js (generateMarketingStudioAd, uploadFile) and uploadContract.js read on 2026-11-11.",
-    "verifiedAt": "2026-11-11",
-    "verifiedBy": "Code review 2026-11-11"
+    "status": "code-review",
+    "evidence": "Read MarketingStudio.jsx in full, the marketingStudio messages file, generateMarketingStudioAd in muapi.js, uploadContract.js and the StandaloneShell mounting. Confirmed slots, six presets, eight avatars, ratio/resolution/duration lists and defaults, six-reference cap, popups and upload limits; added the Video Page and Personalize actions and the clear button.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
   },
   "shortDescription": "Write an ad script, add your product image (and optionally an avatar), pick a format, and launch a short video ad.",
   "fullDescription": "Marketing Studio generates a short video ad. You type an ad script, upload a product image (required), and optionally add an avatar (your own image or one of eight presets) and up to six reference images. You also choose a video format preset (UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot), an aspect ratio, a resolution (720p or 1080p) and a duration between 4 and 15 seconds. Click \"Launch\" and the finished video opens full screen and is added to the gallery on the same page, where you can download it, post it to social or delete it.",
@@ -116,6 +119,13 @@
       "whyToUse": "Preview on hover, open full screen, download, post or delete.",
       "inputRequired": "None",
       "restrictions": "Stored in this browser."
+    },
+    {
+      "feature": "Personalize",
+      "explanation": "When an image is present, the studio shows a personalize action next to the product slot (supplied by the app). It receives the product image (or the first available image), the ad ratio and duration, and your script.",
+      "whyToUse": "Adapt the source image before generating.",
+      "inputRequired": "An uploaded image",
+      "restrictions": "Only the product image (or the first available image) is handed over, not the avatar and references together."
     }
   ],
   "inputDetails": [
@@ -188,14 +198,14 @@
   "howToSteps": [
     "Open Marketing Studio at /studio/marketing (the \"Marketing Studio\" tab in the studio tab bar). The controls are in the bar at the bottom of the page.",
     "Type your ad script in the large text box (placeholder \"Describe your ad script... Use @image1 for product, @image2 for avatar.\"). Use @image1 to refer to the product image and @image2 to refer to the avatar image.",
-    "Upload your product image with the first round button in the row of upload buttons (tooltip \"Upload Product\"). You can click it to choose a file or drag an image onto it. A product image is required.",
+    "Upload your product image with the first round button in the row of upload buttons (tooltip \"Upload Product\"). You can click it to choose a file or drag an image onto it. A product image is required. A small red x on the button clears it.",
     "Optional: add an avatar. Either upload your own image with the second round button (tooltip \"Upload Avatar\"), or click the avatar button (it shows \"Select Avatar\" at first) and pick a preset from \"Avatar Presets\". Hover over a preset and click the magnifier (\"Enlarge preview\") to see it larger, then click \"Select Avatar\".",
     "Optional: add up to six reference images with the third round button (tooltip \"Upload References\"); you can select several files at once. They appear as small round thumbnails above the text box; hover over one and click its x to remove it.",
     "Optional: instead of uploading, click \"Saved\" to reuse images you uploaded or generated before. The first pick fills the product slot, the next the avatar slot, then the references.",
     "Click the format button (it shows \"UGC\" at first) and choose a preset from \"Video Format Presets\": UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot.",
     "Choose the aspect ratio (9:16 at first, \"Aspect Ratio\" list), the resolution (1080p at first, \"Resolution\" list: 720p or 1080p) and the duration (5s at first, \"Duration\" list: 4s to 15s).",
-    "Click \"Launch\". The button shows \"Generating...\" while the ad is made.",
-    "When it is ready the video opens full screen; click outside it or the close button to return to the page. The ad is also added at the top of the gallery, where hover shows the actions: copy prompt, \"Download\", Post to social, an AI assist star and \"Delete\"."
+    "Click \"Launch\". The button shows \"Generating...\" while the ad is made and is disabled until it finishes.",
+    "When it is ready the video opens full screen with a \"Video Page\" button; click outside the video or the close button to return to the page. The ad is also added at the top of the gallery. Click a card to open it full screen; hover over it to see the actions: copy prompt, \"Download\", Post to social, a Video Page button, an AI assist star and \"Delete\" (which asks you to confirm)."
   ],
   "advancedFeatureExplanations": [
     {
@@ -226,6 +236,7 @@
         "Copy prompt",
         "Download",
         "Post to social",
+        "Add to Video Page",
         "AI assist",
         "Delete"
       ]
@@ -323,7 +334,8 @@
       "issue": "Generation fails",
       "steps": [
         "Click \"Launch\" again, or try 720p and a shorter duration.",
-        "If generation is blocked, open the API keys settings and check your MuAPI key."
+        "If generation is blocked, open the API keys settings and check your MuAPI key.",
+        "The error is shown by the studio shell; the studio itself keeps your script and uploads so you can retry."
       ]
     },
     {
@@ -431,7 +443,7 @@
     },
     {
       "question": "Why do I see a message about my MuAPI key?",
-      "answer": "If generation is blocked, open the API keys settings and check your MuAPI key."
+      "answer": "Generation uses your MuAPI key. If generation is blocked or fails, open the API keys settings and check your MuAPI key, then click \"Launch\" again."
     }
   ],
   "targetCustomers": [
@@ -507,7 +519,15 @@
     "Video Format Presets": "The list of ad styles: UGC, Tutorial, Unboxing, Hyper Motion, Product Review, TV Spot.",
     "Saved": "The button that opens your saved uploads and generations."
   },
-  "notConfirmed": [],
+  "notConfirmed": [
+    "Which paid plan unlocks Marketing Studio (no plan check is made in the studio component)",
+    "Credit or price cost of an ad at each resolution and duration",
+    "Typical generation time (the studio polls the service for a long time but the real time depends on the service)",
+    "What the 720p and 1080p backends do differently beyond resolution (they are separate MuAPI endpoints)",
+    "What the preset sample videos contain beyond their names",
+    "What the personalize action next to the product slot looks like and does (it is supplied by the app outside this studio)",
+    "Whether the service always honours @image numbering in the script"
+  ],
   "featureDirections": [
     {
       "feature": "Upload slots",

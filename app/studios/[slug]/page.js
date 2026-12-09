@@ -1,4 +1,5 @@
 import { GUIDE_CSS, renderGuideHtml } from '../../../src/studioGuides/renderGuide.js';
+import GuideClient from "../GuideClient";
 import { getAllGuides, getGuideBySlug } from '../../../src/studioGuides/loadGuides.js';
 
 export const dynamicParams = false;
@@ -26,6 +27,7 @@ export default async function StudioGuidePage({ params }) {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: GUIDE_CSS }} />
+      <GuideClient />
       <div dangerouslySetInnerHTML={{ __html: renderGuideHtml(g, getAllGuides().length) }} />
     </>
   );

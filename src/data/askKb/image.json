@@ -3,15 +3,15 @@
   "name": "Image Studio",
   "route": "/studio/image",
   "shortDescription": "Create images from a text prompt or transform your own pictures. Pick a model, aspect ratio and quality in the prompt bar, click Generate, and your images appear in a gallery above it.",
-  "fullDescription": "Image Studio has a gallery on top and a prompt bar at the bottom. There is no separate text-to-image / image-to-image switch: the studio works in text-to-image mode until you add a reference image, and then switches to an image-to-image version of the same model when one exists. In the prompt bar you can add reference images, type a prompt, open the Model picker (tabs All, Text to Image, Image to Image, provider icons and a search box), set the aspect ratio, resolution (when the model has it), model-specific parameters, an Effect Type (for models that have effects), and a batch size of 1 to 4. A Draw button opens Draw to Edit, Recipes opens the prompt-recipe hub, and the Library button (or Saved) lets you reuse earlier uploads and generations.",
+  "fullDescription": "Image Studio has a gallery on top and a prompt bar at the bottom. There is no separate text-to-image / image-to-image switch: the studio works in text-to-image mode until you add a reference image, and then switches to an image-to-image version of the same model when one exists. In the prompt bar you can add reference images, type a prompt, open the Model picker (tabs All, Text to Image, Image to Image, provider icons and a search box), set the aspect ratio, resolution (when the model has it), model-specific parameters, an Effect Type (for models that have effects), and a batch size of 1 to 4. A Draw button opens Draw to Edit, Recipes opens the prompt-recipe hub, and the Library button lets you reuse earlier uploads and generations. Added reference images show as small thumbnails in the prompt bar with an x to remove each one.",
   "keyFeatures": [
     "Prompt bar with Model picker (tabs All, Text to Image, Image to Image; provider filter; Search models...)",
     "Reference images: add them with the reference button, drag files onto the studio, or pick from Library; the number allowed depends on the model",
-    "Aspect ratio, resolution (shown only for models that have it), model-specific PARAMS, and Effect Type (models with effects)",
+    "Aspect ratio, resolution (shown only for models that have it), model-specific PARAMS (a few models include a Seed field there), and Effect Type (models with effects)",
     "Batch size stepper from 1 to 4 images per click (shown as n/4)",
-    "Swap Face upload for face-swap models",
-    "Draw to Edit modal (Draw button) for sketching on an image and generating from it",
-    "Gallery with Download, Delete, copy, publish and fullscreen preview"
+    "Swap Face upload (labelled Face) for face-swap models",
+    "Draw to Edit modal (Draw button) for sketching on an image and generating from it with Nano Banana Pro or Nano Banana 2",
+    "Gallery tiles with Download, Delete, copy, publish, assistant and fullscreen preview"
   ],
   "howToSteps": [
     "Open Image Studio from the studio tab bar (tab 'Image Studio') or go to /studio/image.",
@@ -21,7 +21,7 @@
     "Click the aspect-ratio button and choose a ratio. If a quality/resolution button is shown, click it and choose a resolution.",
     "Optional: open PARAMS (if shown) for extra settings of the chosen model, open Effect Type (if shown for an image-to-image model), and use the - and + buttons to set how many images to create (1 to 4).",
     "Click Generate. The button shows 'Generating...' until the images arrive.",
-    "Your images appear in the gallery. Click one to open a fullscreen preview; hover it to Download or Delete (confirm prompt), copy the prompt, or publish.",
+    "Your images appear in the gallery. Click one to open a fullscreen preview. On a wider screen, hover a tile to see its buttons: copy, publish, Download and Delete (Delete asks you to confirm); on a small screen the same actions are in a menu on the tile.",
     "To go on from a result, add it again as a reference image (Upload new or Library) and generate again."
   ],
   "gettingStarted": [
@@ -42,7 +42,7 @@
     "Choose the model first, then the aspect ratio, because available ratios and resolutions depend on the model.",
     "For image-to-image, wait for the reference thumbnail to appear before clicking Generate.",
     "Use clear reference images under 10MB.",
-    "Download the images you want to keep; the gallery is stored in your browser (the last 50 images)."
+    "Download the images you want to keep; the gallery is stored in your browser (the newest 50 images)."
   ],
   "inputDetails": [
     {
@@ -54,10 +54,10 @@
     },
     {
       "name": "Reference images",
-      "description": "One or more images added with the reference button, drag and drop or Library.",
+      "description": "One or more images added with the reference button, dragged onto the studio, or picked from Library.",
       "required": false,
       "whenToUse": "To transform or guide with your own pictures",
-      "restrictions": "Max 10MB per file; the maximum number depends on the model ('Add up to N images'); image-to-image without a reference shows 'Please upload a reference image first.'"
+      "restrictions": "Max 10MB per file (alert: 'The following images are too large (max 10MB)'); the maximum number depends on the model ('Add up to N images'); image-to-image without a reference shows 'Please upload a reference image first.' The reference button is hidden when the model has no image-reference version."
     },
     {
       "name": "Swap Face",
@@ -89,7 +89,7 @@
     },
     {
       "name": "PARAMS",
-      "description": "Model-specific extra settings.",
+      "description": "Model-specific extra settings (for example width/height, or a Seed on a few models).",
       "required": false,
       "whenToUse": "When the model has them",
       "restrictions": "Hidden when the model has none"
@@ -131,26 +131,33 @@
     "PARAMS model settings",
     "Draw to Edit",
     "Batch size up to 4",
-    "Recipes and Library"
+    "Recipes and Library",
+    "Hand-off from other studios (Storyboard) and landing-page templates pre-fill the prompt"
   ],
   "advancedFeatureExplanations": [
     {
       "feature": "Draw to Edit",
-      "explanation": "Opens a canvas ('DRAW TO EDIT'): Upload Media or Create blank, draw/type/insert, choose Nano Banana 2 or Nano Banana Pro, write a prompt (placeholder 'Describe what you want to generate…'), pick an aspect ratio and click Generate Image.",
+      "explanation": "Opens a canvas ('DRAW TO EDIT'): click Upload Media or Create blank, draw, type text or insert an image on it, choose Nano Banana 2 or Nano Banana Pro (Nano Banana Pro is selected first), write a prompt (placeholder 'Describe what you want to generate…'), pick an aspect ratio (16:9, 9:16, 4:3, 3:4, 1:1 or Auto) and click Generate Image. Auto sends 1:1. The drawing is flattened and sent as the reference image.",
       "useCase": "Sketch-to-image edits",
-      "restrictions": "Uses one of two fixed models; results are added to the gallery"
+      "restrictions": "Uses one of two fixed models and makes one image per click; the result is added to the gallery with the label 'Draw to Edit with <model>', a 'Generations complete!' alert appears and the window closes"
     },
     {
       "feature": "Recipes",
-      "explanation": "Opens the Skills hub at /studio/skills.",
+      "explanation": "Opens the Skills hub at /studio/skills. Choosing a recipe there and sending it to Image Studio fills in the model, prompt, aspect ratio, resolution and any reference images.",
       "useCase": "Start from a ready-made prompt recipe",
-      "restrictions": "Recipes may prefill model, prompt and references"
+      "restrictions": "Some recipes switch on a Grok Edit mode that shows a request_id box and an optional mask URL box above the prompt bar"
     },
     {
       "feature": "Library",
-      "explanation": "Pick an image you uploaded or generated earlier in any studio.",
+      "explanation": "Pick an image you uploaded or generated earlier in any studio. For models that take one reference image the pick replaces the current one; for multi-image models it is added.",
       "useCase": "Reuse files without uploading again",
       "restrictions": "Appears as the Library button in the prompt bar"
+    },
+    {
+      "feature": "PARAMS",
+      "explanation": "A popover of extra settings listed by the selected model (for example width and height on some models). A few models list a Seed field there.",
+      "useCase": "Fine-tune a specific model",
+      "restrictions": "Only shown when the model has extra settings; the fields differ per model"
     }
   ],
   "featureExplanations": [
@@ -170,7 +177,7 @@
     },
     {
       "feature": "Gallery actions",
-      "explanation": "Hover a tile for copy, publish, Download and Delete; click for fullscreen.",
+      "explanation": "Hover a tile (wider screens) for copy, publish, assistant, Download and Delete; click it for fullscreen. On small screens the actions are in a menu on the tile.",
       "whyToUse": "Review and save results",
       "inputRequired": "None",
       "restrictions": "Delete asks for confirmation"
@@ -197,8 +204,9 @@
   "limitations": [
     "Generation needs your own MuAPI key",
     "Reference images: max 10MB per file; count and aspect ratios depend on the model",
-    "Gallery history kept in this browser: last 50 images",
-    "There is no seed, strength slider or inpainting control in this screen"
+    "Gallery history kept in this browser: newest 50 images",
+    "There is no strength slider or inpainting mask control in this screen; the only seed field is the Seed parameter that a few models list under PARAMS",
+    "A batch of 2 to 4 is sent as separate requests at once; if one of them fails, the error is shown for the whole click and the results of the other requests are not added to the gallery"
   ],
   "limitationDetails": [
     {
@@ -213,8 +221,13 @@
     },
     {
       "limitation": "Browser-stored history",
-      "impact": "History may not follow you to another browser",
+      "impact": "History is saved under your current key in this browser and may not follow you to another browser",
       "workaround": "Download images you need"
+    },
+    {
+      "limitation": "Batch fails as a whole",
+      "impact": "If any image in a batch of 2 to 4 fails, none of that click's images are added to the gallery",
+      "workaround": "Click Generate again, lower the batch size, or choose another model"
     }
   ],
   "troubleshootingSteps": [
@@ -257,6 +270,11 @@
       "problem": "Resolution button missing",
       "whyItHappens": "The selected model has no resolution options",
       "howToFix": "Choose another model"
+    },
+    {
+      "problem": "The reference button is missing",
+      "whyItHappens": "The selected model has no image-reference version, or you already added the maximum number of images",
+      "howToFix": "Choose a model from the Image to Image tab, or remove one reference image with its x"
     }
   ],
   "exampleWorkflows": [
@@ -333,11 +351,11 @@
     },
     {
       "question": "Does it have a seed or strength slider?",
-      "answer": "No. Extra settings, if any, appear under PARAMS for the chosen model."
+      "answer": "There is no strength slider. There is no general seed box either, but a few models list a Seed field under PARAMS. Extra settings appear there for the chosen model."
     },
     {
       "question": "Where are my images saved?",
-      "answer": "In the gallery in this browser (last 50). Click Download to keep a file."
+      "answer": "In the gallery in this browser (the newest 50), kept under your current key. Click Download to keep a file."
     },
     {
       "question": "What is Draw?",
@@ -411,9 +429,13 @@
   "sourceFiles": [
     "packages/studio/src/components/ImageStudio.jsx",
     "packages/studio/src/components/DrawModal.jsx",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/components/ModelParameterControls.jsx",
     "packages/studio/src/messages/en/imageStudio.json",
-    "packages/studio/src/muapi.js",
-    "packages/studio/src/models.js"
+    "packages/studio/src/models.js",
+    "packages/studio/src/modelParameters.js",
+    "src/data/studioGuideLabels.json",
+    "components/StandaloneShell.js"
   ],
   "description": "Create images from a text prompt or transform your own pictures. Pick a model, aspect ratio and quality in the prompt bar, click Generate, and your images appear in a gallery above it.",
   "howToUse": "Open Image Studio from the studio tab bar (tab 'Image Studio') or go to /studio/image. Click the model button in the prompt bar (it shows the current model name) to open the Model list. Use the tabs All, Text to Image or Image to Image, the provider icons (or All Providers) and the Search models... box, then click a model. Type what you want in the prompt box: 'Describe the image you want to create'.",
@@ -453,12 +475,18 @@
     "Image generation failed: Try another model or a simpler prompt."
   ],
   "verification": {
-    "status": "verified",
-    "evidence": "ImageStudio.jsx, messages/en/imageStudio.json, DrawModal.jsx read; handleGenerate validation and upload limits confirmed; no seed/strength/inpaint controls found by grep.",
-    "verifiedAt": "2026-11-11",
-    "verifiedBy": "Code review 2026-11-11"
+    "status": "code-review",
+    "evidence": "Read ImageStudio.jsx (upload limits, generate validation, batch, history and persistence, prompt bar), DrawModal.jsx (models, ratios, flow), AssetLibraryButton.jsx, ModelParameterControls.jsx, imageStudio.json and models.js/modelParameters.js (counted which image models list PARAMS and Seed). Corrected the 'no seed' claim, removed the unfound 'Saved' label, and added Draw to Edit details, the mobile gallery menu, the Grok Edit recipe boxes and the batch-failure behaviour.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
   },
-  "notConfirmed": [],
+  "notConfirmed": [
+    "Credit or price per image and the balance needed (no cost hint in this studio's code)",
+    "Which models exist for your account and their exact options: lists and per-model parameters come from models.js and the MuAPI service at run time",
+    "Typical generation time and server-side limits (rate limits, content filters) enforced only on MuAPI",
+    "Whether a paid plan or access level is required to use the studio (no entitlement check found in the studio component; the shell may gate access)",
+    "Exact error text shown for server-side failures (shown as returned by the service)"
+  ],
   "featureDirections": [
     {
       "feature": "Batch size",

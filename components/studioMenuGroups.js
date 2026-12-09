@@ -114,7 +114,7 @@ export const TAB_LABELS = {
   recast: 'Body Swap',
   lipsync: 'Lip Sync',
   audio: 'Audio Studio',
-  'media-hub': 'Media Hub',
+  'media-hub': 'Smart Downloader',
   clipping: 'AI Clipping',
   edit: 'Edit Studio',
   'thumbnail-studio': 'Thumbnail Studio',
@@ -122,7 +122,7 @@ export const TAB_LABELS = {
   'video-outreach': 'Video Outreach',
   workflows: 'Workflows',
   agents: 'Agents',
-  'muapi-studio': 'Any Model',
+  'muapi-studio': 'GO AI Studio',
   apps: 'AI Apps',
 };
 

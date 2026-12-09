@@ -4,7 +4,7 @@
   "route": "/studio/apps",
   "description": "The Reseller Studio marketplace: browse the collection of ready-made AI apps, open live demos, read deployment guides, get the source code, deploy to Vercel and follow the launch walkthrough. Also shows the two reseller packages.",
   "shortDescription": "Browse the SmartVideo GO AI app collection, try live demos, open deployment guides and source code, and compare the reseller packages.",
-  "fullDescription": "SmartVideo GO AI Apps is the reseller marketplace page (route /studio/apps). Its top section introduces the reseller program and links to the Reseller Deployment Center. Under 'Choose How You Build' it shows two packages: 'DIY App Builder' ($197 one-time) and 'Apps + Training' ($597 one-time), each with a button that opens Stripe Checkout in a new tab, plus an upgrade button for the $400 difference. 'How It Works' explains the three steps (Choose Your App, Customize & Build, Launch Your Business) and links to the 'Reseller Setup Walkthrough'. Below that, 'The Application Collection' lists app cards you can search and filter by category. Each card can offer 'Try Live Demo', 'Deployment Guide', 'Source Code', 'Deploy on Vercel' and 'Learn How to Launch This App'. This studio does not generate media; it is a catalogue and a route to deployment and training.",
+  "fullDescription": "SmartVideo GO AI Apps is the reseller marketplace page, the 'AI Apps' tab of the studios (route /studio/apps). Its top section introduces the reseller program and links to the Reseller Deployment Center. Under 'Choose How You Build' it shows two packages: 'DIY App Builder' ($197 one-time) and 'Apps + Training' ($597 one-time), each with a button that opens Stripe Checkout in a new tab, plus an upgrade button for the $400 difference. 'How It Works' explains the three steps (Choose Your App, Customize & Build, Launch Your Business) and links to the 'Reseller Setup Walkthrough'. Below that, 'The Application Collection' lists app cards you can search and filter by category. Each card can offer 'Try Live Demo', 'Deployment Guide', 'Source Code', 'Deploy on Vercel' and 'Learn How to Launch This App'. This studio does not generate media; it is a catalogue and a route to deployment and training.",
   "keyFeatures": [
     "Searchable and filterable catalogue of apps (categories: Image, Video, Business, Productivity, Audio, Creative, Real Estate, Design, Lifestyle, Marketing)",
     "'Try Live Demo' opens a working demo in a new tab",
@@ -18,20 +18,20 @@
   ],
   "howToUse": "Open /studio/apps, search or filter for an app, then use the buttons on its card: 'Try Live Demo', 'Deployment Guide', 'Source Code', 'Deploy on Vercel' or 'Learn How to Launch This App'. Use 'Reseller Setup Walkthrough' for the full guided course.",
   "howToSteps": [
-    "Open SmartVideo GO AI Apps at /studio/apps (choose 'SmartVideo GO AI Apps' in the studio list). The top of the page shows the 'SMARTVIDEO AI APPS RESELLER PROGRAM' banner with the headline 'Your Apps. Your Brand. Your Business.'. The button 'Open the Reseller Deployment Center' opens the full deployment documentation at /reseller/deployment.",
-    "Read the two package cards under 'Choose How You Build': 'DIY App Builder' ($197, one-time, button 'Get All Apps') and 'Apps + Training' ($597, one-time, marked 'Most complete', button 'Get All Apps + Training'). A package button opens Stripe Checkout in a new tab; the page notes that your purchase is verified server-side before access is granted.",
-    "If you already own 'DIY App Builder' and want the training, click 'Upgrade to Apps + Training for $400' under the cards. The studio then shows 'Redirecting to secure checkout…'. If you already have the training it says 'You already have the Apps + Training package, so there is nothing to upgrade.'; if the upgrade does not apply to your account it explains that it is only for owners of the DIY App Builder package.",
+    "Open SmartVideo GO AI Apps at /studio/apps (choose the 'AI Apps' tab in the studio list). The top of the page shows the 'SMARTVIDEO AI APPS RESELLER PROGRAM' banner with the headline 'Your Apps. Your Brand. Your Business.'. The button 'Open the Reseller Deployment Center' opens the full deployment documentation at /reseller/deployment.",
+    "Read the two package cards under 'Choose How You Build': 'DIY App Builder' ($197, one-time, button 'Get All Apps') and 'Apps + Training' ($597, one-time, marked 'Most complete', button 'Get All Apps + Training'). Each card lists four features. A package button opens Stripe Checkout in a new tab; the page notes that your purchase is verified server-side before access is granted.",
+    "If you already own 'DIY App Builder' and want the training, sign in and click 'Upgrade to Apps + Training for $400' under the cards. The button then shows 'Redirecting to secure checkout…' and takes you to checkout in the same tab. If you already have the training it says 'You already have the Apps + Training package, so there is nothing to upgrade.'; if the upgrade does not apply to your account it explains that it is only for owners of the DIY App Builder package; if checkout is not set up it shows 'Checkout is not configured yet. Purchases stay unavailable until verified Stripe products are linked.'; any other failure (including being signed out) shows 'The upgrade could not be started. Please try again in a moment.'",
     "Scroll to 'How It Works' for the three steps: 'Choose Your App', 'Customize & Build' and 'Launch Your Business'. Under them, click 'Reseller Setup Walkthrough' to open the guided course at /academy/reseller/launch. The course page asks you to sign in and is available to accounts with the Apps + Training package; other accounts see a locked panel.",
-    "To browse the collection, go to 'The Application Collection'. Type in the box 'Search SmartVideo GO AI Apps...' to search app names, descriptions and categories (the list updates after a short pause), and click a category button to filter: All, Image, Video, Business, Productivity, Audio, Creative, Real Estate, Design, Lifestyle or Marketing. A line such as 'Showing 12 of 38 applications' shows how many apps match. If nothing matches you see 'No apps found matching your criteria.'.",
-    "Look at an app card: it shows a preview picture, the category, the name and a short description. Click the preview picture (or 'Try Live Demo') to open the working demo in a new tab. Cards without a hosted demo have no 'Try Live Demo' button.",
+    "To browse the collection, go to 'The Application Collection'. Type in the box 'Search SmartVideo GO AI Apps...' to search app names, descriptions and categories (the list updates after a short pause), and click a category button to filter: All, Image, Video, Business, Productivity, Audio, Creative, Real Estate, Design, Lifestyle or Marketing (a 'Collaboration' button also appears if the site is set up with a Collaboration Suite address). A line in the form 'Showing N of M applications' shows how many apps match out of the whole catalogue. If nothing matches you see 'No apps found matching your criteria.'.",
+    "Look at an app card: it shows a preview picture, the category, the name and a short description. Click the preview picture (or 'Try Live Demo') to open the working demo in a new tab. Cards without a hosted demo have no 'Try Live Demo' button. If a preview picture cannot load, a letter tile is shown instead.",
     "Click 'Deployment Guide' on a card to open that app's instructions in the Reseller Deployment Center (/reseller/deployment, jumping to the app's section).",
     "Click 'Source Code' to open the app's GitHub repository in a new tab. If an app has no published repository the button is greyed out and its tooltip reads 'Repository not yet published'. A small 'GitHub' link at the bottom of the card goes to the same repository.",
     "Click 'Deploy on Vercel' to start importing the app's repository into your own Vercel account in a new tab. Only apps that are published as deployable templates have this button active; on the others it is greyed out and the tooltip reads 'Deploy unavailable — this app's source repository is not published as a deployable template.'",
-    "Click 'Learn How to Launch This App' to open that app's guided launch workshop in the Reseller Academy (/academy/reseller/apps/<app id>). Like the walkthrough, it needs you to be signed in and to have the training access.",
+    "Click 'Learn How to Launch This App' to open that app's guided launch workshop in the Reseller Academy (/academy/reseller/apps/<app id>). Like the walkthrough, it asks you to sign in and needs the Apps + Training package; other accounts see a locked panel.",
     "For a complete beginner-to-launch route, follow 'Reseller Setup Walkthrough' (/academy/reseller/launch) alongside the 'Deployment Guide' of the app you picked."
   ],
   "gettingStarted": [
-    "Open /studio/apps.",
+    "Open /studio/apps (the 'AI Apps' tab).",
     "Search or pick a category to find an app.",
     "Click 'Try Live Demo' to see it working.",
     "Click 'Deployment Guide' for the setup instructions and 'Source Code' for the repository.",
@@ -73,7 +73,7 @@
       "description": "Buttons for All, Image, Video, Business, Productivity, Audio, Creative, Real Estate, Design, Lifestyle and Marketing. The selected button shows a check mark.",
       "required": false,
       "whenToUse": "To show only one category",
-      "restrictions": "One category at a time. A line like 'Showing 12 of 38 applications' reports the match count."
+      "restrictions": "One category at a time. A line like 'Showing N of M applications' reports the match count."
     }
   ],
   "generationModes": [
@@ -87,7 +87,7 @@
     },
     {
       "mode": "Package comparison and checkout links",
-      "description": "Two package cards open Stripe Checkout in a new tab; the upgrade button starts the $400 upgrade for DIY owners."
+      "description": "Two package cards open Stripe Checkout in a new tab; the upgrade button starts the $400 upgrade for DIY owners and goes to checkout in the same tab."
     }
   ],
   "modelCapabilities": "Not applicable: this studio does not generate images, video or audio.",
@@ -121,7 +121,7 @@
       "feature": "Upgrade to Apps + Training for $400",
       "explanation": "Starts a secure checkout for the $400 difference when you own the DIY App Builder package.",
       "useCase": "Adding the training later.",
-      "restrictions": "Only for owners of the DIY App Builder package; other accounts see an explanatory message."
+      "restrictions": "Only for owners of the DIY App Builder package; you must be signed in. Other accounts see an explanatory message. Checkout opens in the same tab."
     }
   ],
   "featureExplanations": [
@@ -165,7 +165,7 @@
       "explanation": "'DIY App Builder' ($197 one-time) and 'Apps + Training' ($597 one-time). Their feature lists are shown on the cards.",
       "whyToUse": "Choose self-guided or guided.",
       "inputRequired": "None",
-      "restrictions": "The buttons open Stripe Checkout in a new tab."
+      "restrictions": "The package buttons open Stripe Checkout in a new tab; the price text shown is what the page displays, and the checkout page sets the actual charge."
     }
   ],
   "outputs": [
@@ -205,15 +205,15 @@
     },
     {
       "limitation": "Training pages are access-controlled",
-      "impact": "Without the training access you see a locked panel on the Academy pages.",
+      "impact": "Without the Apps + Training package you see a locked panel on the Academy pages; signed-out visitors are sent to sign in first.",
       "workaround": "Sign in with the purchasing account, or use the 'Upgrade to Apps + Training for $400' button if you own the DIY App Builder package."
     }
   ],
   "troubleshooting": [
-    "If generation is blocked, open the API keys settings and check your MuAPI key.",
     "Search shows nothing: click 'All' and clear the search box.",
     "'Deploy on Vercel' greyed out: the app is not published as a deployable template.",
-    "Upgrade message says it is not available: it is only for owners of the DIY App Builder package; sign in with the account you bought with."
+    "Upgrade message says it is not available: it is only for owners of the DIY App Builder package; sign in with the account you bought with.",
+    "'The upgrade could not be started': try again in a moment, and make sure you are signed in."
   ],
   "troubleshootingSteps": [
     {
@@ -267,6 +267,11 @@
       "problem": "Preview picture missing",
       "whyItHappens": "Previews load from the web and may fail; a letter tile is shown instead.",
       "howToFix": "Use 'Try Live Demo' or the card text."
+    },
+    {
+      "problem": "A Collaboration card has only a demo link",
+      "whyItHappens": "Collaboration cards are link-only entries that appear only when the site is configured with a Collaboration Suite address; they have no deployment guide, workshop or Vercel button.",
+      "howToFix": "Use 'Try Live Demo'."
     }
   ],
   "exampleWorkflows": [
@@ -411,7 +416,7 @@
       "studio": "Reseller Deployment Center (/reseller/deployment)",
       "relationship": "Full deployment documentation",
       "whenToMove": "When you click 'Deployment Guide' or want the whole setup process",
-      "why": "Every card's 'Deployment Guide' deep-links into it."
+      "why": "Every card's 'Deployment Guide' deep-links into it. The page's description covers buying the packages, downloading source code, setting up one shared customer-owned Supabase project with separate schemas per app, and deploying every app to your own Vercel account."
     },
     {
       "studio": "Reseller Setup Walkthrough (/academy/reseller/launch)",
@@ -445,15 +450,24 @@
     "app/academy/reseller/apps/[appId]/page.tsx",
     "app/reseller/deployment/page.js",
     "app/studio/apps/page.js",
-    "components/StandaloneShell.js"
+    "components/StandaloneShell.js",
+    "src/lib/resellerAccess.ts",
+    "app/api/reseller/upgrade/route.ts"
   ],
   "verification": {
-    "status": "verified",
-    "evidence": "Read AppsStudio.jsx, messages/en/appsStudio.json, resellerDestinations.json, the academy launch and per-app pages, the deployment page and the StandaloneShell tab registration on 2026-11-11.",
-    "verifiedAt": "2026-11-11",
-    "verifiedBy": "Code review 2026-11-11"
+    "status": "code-review",
+    "evidence": "Read AppsStudio.jsx and its message file in full, counted the app list (38 apps, 37 with a hosted demo, 38 with a repository) and the template entries in resellerDestinations.json (13 deployable), and read the upgrade route, the launch and per-app academy pages, the training access rule, the deployment page metadata and the shell tab. Corrected the tab name, the upgrade redirect (same tab), the upgrade error states, the example match count and removed an inapplicable API-key troubleshooting line.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
   },
-  "notConfirmed": [],
+  "notConfirmed": [
+    "Real amounts charged by the two Stripe checkout links and the $400 upgrade (the page shows $197, $597 and $400 as text; the Stripe products were not inspected)",
+    "Whether the live demos, preview pictures and GitHub repositories linked from each card are currently online",
+    "What the Reseller Deployment Center and the Academy walkthrough and workshops contain in detail (only their page files and metadata were read)",
+    "Which apps are deployable to Vercel beyond the list in src/data/resellerDestinations.json",
+    "Whether the 'Collaboration' category appears on the live site (it depends on a site setting that is not visible in this repo)",
+    "Who can reach the training pages in practice (the code requires the Apps + Training entitlement; how entitlements are granted after payment is handled by the Stripe webhook, which was not read)"
+  ],
   "featureDirections": [
     {
       "feature": "Try Live Demo",

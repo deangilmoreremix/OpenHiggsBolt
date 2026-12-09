@@ -22,10 +22,11 @@ const CATEGORY_BY_STUDIO = {
   'vfx-studio': 'Video', 'go-ai-viral': 'Video', 'motion-director': 'Video', 'motion-control': 'Video', zackd: 'Video',
   apps: 'Generate', 'muapi-studio': 'Generate',
   marketing: 'Brand', 'social-publishing': 'Brand', 'brand-studio': 'Brand', 'video-pages': 'Brand',
+  'media-hub': 'Video', 'caption-studio': 'Video', 'video-outreach': 'Brand', recipes: 'Generate',
   agents: 'Agents', 'design-agent': 'Agents', workflows: 'Agents', smartwarmupai: 'Agents',
 };
 
-// Shown for every guide until per-studio screenshots are captured.
+// Used only for a studio with no video poster.
 const DEFAULT_IMAGE = '/banner.png';
 
 export function slugify(s) {
@@ -74,8 +75,10 @@ function uniqueIds(names) {
  * Build the guides.
  * @param {Record<string, object>} kbByStudio knowledge files keyed by studio id (e.g. "image")
  * @param {{ includeUnlisted?: boolean }} [options]
+ * @param {Record<string, {video?: string, poster?: string, seconds?: number, image: string, tagline?: string, videos?: object[], videosIntro?: string}>} [media]
+ *        the studio's tour video, hero image, tagline and extra videos, keyed by studio id (see loadGuides.js)
  */
-export function buildGuides(kbByStudio, { includeUnlisted = false } = {}) {
+export function buildGuides(kbByStudio, { includeUnlisted = false } = {}, media = {}) {
   const ids = Object.keys(kbByStudio).filter((id) => !id.startsWith('_') && (includeUnlisted || kbByStudio[id]));
   const guides = ids.sort().map((studioId) => {
     const kb = kbByStudio[studioId];
@@ -90,11 +93,18 @@ export function buildGuides(kbByStudio, { includeUnlisted = false } = {}) {
       inputRequired: f.inputRequired || '',
       restrictions: f.restrictions || '',
     }));
+    const m = media[studioId];
+    // A live screenshot of the feature itself, when one was captured and matched (src/studioGuides/shots.json).
+    for (const f of features) {
+      const s = m && m.featureShots && m.featureShots[f.name];
+      if (s) { f.screenshot = s.src; f.caption = s.caption || ''; f.hasOwnScreenshot = true; }
+    }
     const keywords = [`${name} guide`, `${name} features`, `how to use ${name}`, ...features.slice(0, 6).map((f) => `${f.name} AI`)];
     return {
       slug: slugify(name),
       studioId,
-      route: kb.route || `/studio/${studioId}`,
+      // Stored without the leading slash: the renderer builds the link as `/${route}`.
+      route: String(kb.route || `/studio/${studioId}`).replace(/^\/+/, ''),
       name,
       category: CATEGORY_BY_STUDIO[studioId] || 'Agents',
       shortDescription: kb.shortDescription || '',
@@ -122,8 +132,14 @@ export function buildGuides(kbByStudio, { includeUnlisted = false } = {}) {
       glossary: glossaryList(kb.glossary),
       relatedRoutes: strs(kb.relatedStudios),
       relatedGuidance: arr(kb.relatedStudioGuidance).filter((x) => x && x.studio),
-      thumbnail: DEFAULT_IMAGE,
-      overview: DEFAULT_IMAGE,
+      // The studio's narrated how-to video (public/deep-dives); the hero image is a frame of it.
+      tour: m && m.video ? { video: m.video, poster: m.poster, seconds: Math.round(m.seconds || 0), captions: '' } : null,
+      // Extra videos for this studio: {title, src, poster, seconds, description}.
+      videos: (m && m.videos) || [],
+      videosIntro: (m && m.videosIntro) || '',
+      thumbnail: (m && m.image) || DEFAULT_IMAGE,
+      overview: (m && m.image) || DEFAULT_IMAGE,
+      tagline: (m && m.tagline) || '',
       seo: {
         title: `${name}: Features, How It Works & Complete Guide | ${SITE_NAME}`,
         description: clip(`${name}: ${kb.description || kb.shortDescription}`, 158),

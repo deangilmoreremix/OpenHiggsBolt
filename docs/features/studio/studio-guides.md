@@ -1,0 +1,36 @@
+---
+name: Public studio guides (/studios)
+area: studio
+status: beta
+added: 2026-12-08
+pr: deangilmoreremix/openhiggsbolt#0
+route: /studios (hub) and /studios/<studio> (one guide per studio); public, no sign-in
+code:
+  - app/studios/page.js
+  - app/studios/[slug]/page.js
+  - src/studioGuides/studioGuides.core.js
+  - src/studioGuides/loadGuides.js
+  - app/sitemap.js
+  - components/landing/LandingPage.js
+  - src/studioGuides/shots.json
+  - src/studioGuides/renderGuide.js
+  - src/data/askKb/image.json
+  - middleware.js
+  - tests/studio-guides.vitest.test.ts
+---
+
+## What it does
+A public guide for each of the 31 studios in the app (Caption Studio is covered inside the AI Clipping guide): what the studio does, every feature with a definition, step-by-step use, inputs and outputs, limits, troubleshooting, FAQs and a glossary. The hub at `/studios` groups them by category and links to each guide. Guides are server-rendered, so search engines read the full text.
+Public pages, not in the studio menu: open `/studios` (linked from the landing page footer and listed in `/sitemap.xml`), then pick a studio. Each guide's "Open" button goes to the studio itself (which needs sign-in).
+## Where in the app
+Public pages, not in the studio menu: open `/studios`, then pick a studio. Each guide's "Open" button goes to the studio itself (which needs sign-in).
+
+## Depends on
+- `src/data/askKb/<studio-id>.json`: one knowledge file per studio. The guide text comes only from these files.
+- Each file records `sourceFiles` (the code it was checked against), `verification` (what was read and when) and `notConfirmed` (what the code does not settle: prices, server-side limits, plan access). Re-check a file whenever its studio's UI changes.
+- `middleware.js`: the protected-route matcher is `/studio(/.*)?`. The older `/studio(.*)` also matched `/studios` and sent visitors to sign-in.
+- Videos: every guide has a "Watch the tour" section with the studio's own narrated walkthrough from `public/deep-dives/` (via `src/data/studioDeepDives.ts`), and an "Example videos" section with the studio's short promo from `public/demos/` (via `src/data/studioDemos.ts`) where one was made. The AI Clipping guide also carries the Caption Studio promo and walkthrough, since captions open from a clip. The recordings use sample media for results, and the page says so. Hero images are frames of these recordings (`public/deep-dives/*.jpg`, `public/studio-guides/`); a studio screenshot in `public/studio-guides/shots/<studio>.jpg` is the hero where one exists (28 of 31 studios; captured from the app, some with sample data). Per-feature screenshots are listed in `src/studioGuides/shots.json` (14 features in 10 studios, files in `public/studio-guides/shots/<studio>/`); features without one show text only.
+
+## How to test
+- `npx vitest run tests/studio-guides.vitest.test.ts`: counts, slugs, SEO limits, rendering, "Open" links, and that every `sourceFiles` path exists.
+- Open `/studios` signed out and follow a guide: it must not redirect to sign-in.

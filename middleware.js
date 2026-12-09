@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import { shouldBypassClerkForE2e } from './lib/e2eAuthBypass.js';
 
 const isProtectedRoute = createRouteMatcher([
-  '/studio(.*)',
+  '/studio(/.*)?',   // not '/studio(.*)': that also gated the public /studios guides
   '/vfx(.*)',
   '/account(.*)',
   '/api/vfx(.*)',
