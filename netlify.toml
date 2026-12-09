@@ -67,6 +67,40 @@
 # SmartWarmupAI studio: Netlify serves these static folders itself, so Next's rewrites (next.config.mjs) never see them.
 # The dashboard's client-side routes (/smartwarmupai-app/app/emails) need the SPA fallback, and Help directory URLs need
 # their index.html (they otherwise redirect to themselves). Non-forced rules: real files always win.
+# SmartWarmupAI feature pages (scripts/build-warmup-pages.mjs writes public/email-warmup/**/index.html). Like the Help folders
+# below, Netlify serves this static folder itself and its directory URLs otherwise redirect to themselves, so Next's rewrites
+# (next.config.mjs) never see them. Forced, because a real directory exists at these paths. The index.html rule comes first so
+# the :slug rule never turns /email-warmup/index.html into /email-warmup/index.html/index.html.
+[[redirects]]
+  from = "/email-warmup/index.html"
+  to = "/email-warmup/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/email-warmup"
+  to = "/email-warmup/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/email-warmup/"
+  to = "/email-warmup/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/email-warmup/:slug"
+  to = "/email-warmup/:slug/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/email-warmup/:slug/"
+  to = "/email-warmup/:slug/index.html"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/smartwarmupai-app/*"
   to = "/smartwarmupai-app/index.html"
