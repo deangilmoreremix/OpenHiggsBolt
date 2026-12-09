@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getAllGuides, getGuideGroups, getGuideBySlug } from '../src/studioGuides/loadGuides.js';
-import { renderGuideHtml, renderHubHtml } from '../src/studioGuides/renderGuide.js';
+import { GUIDE_CSS, renderGuideHtml, renderHubHtml } from '../src/studioGuides/renderGuide.js';
 import { SITE_NAME } from '../src/studioGuides/studioGuides.core.js';
 import studioKb from '../src/data/studioKnowledgeBase.json';
 
@@ -15,7 +15,8 @@ describe('studio guides (public /studios pages)', () => {
 
   it('has one guide per knowledge file and per studio in studioKnowledgeBase.json', () => {
     expect(guides.length).toBe(kbFiles.length);
-    expect(guides.length).toBe(studioKb.studios.length);
+    // Every studio in the assistant's knowledge base has a guide; studios that are not in it (for example Media Hub) may add more.
+    expect(guides.length).toBeGreaterThanOrEqual(studioKb.studios.length);
     const ids = new Set(guides.map((g) => g.studioId));
     for (const s of studioKb.studios) expect(ids.has(s.id), s.id).toBe(true);
   });
@@ -79,5 +80,20 @@ describe('studio guides (public /studios pages)', () => {
       expect(kb.verification?.verifiedAt, f).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(Array.isArray(kb.notConfirmed), f).toBe(true);
     }
+  });
+
+  it('gives every guide its studio video and a real image, both existing in public/', () => {
+    for (const g of guides) {
+      expect(g.tour, `${g.slug} has no video`).not.toBeNull();
+      for (const f of [g.tour.video, g.tour.poster, g.overview]) expect(fs.existsSync(path.join(process.cwd(), 'public', f)), `${g.slug}: ${f}`).toBe(true);
+      expect(g.overview, g.slug).not.toBe('/banner.png');
+      expect(renderGuideHtml(g, guides.length), g.slug).toContain(g.tour.video);
+    }
+  });
+
+  it('uses the SmartVideo GO cyan/violet palette', () => {
+    expect(GUIDE_CSS).toContain('#22d3ee');
+    expect(GUIDE_CSS).toContain('#a855f7');
+    expect(GUIDE_CSS).not.toMatch(/d9ff00|c4e600/i);
   });
 });

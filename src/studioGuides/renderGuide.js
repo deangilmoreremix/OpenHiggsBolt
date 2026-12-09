@@ -12,31 +12,31 @@ const guideHref = (slug) => esc(`/studios/${encodeURIComponent(slug)}/`);
 const studioHref = (route) => esc(`/${route}`);
 
 export const GUIDE_CSS = `
-.sg{--bg:#050505;--panel:#0a0a0a;--panel2:#141414;--line:rgba(255,255,255,.09);--text:#e7e9ee;--mute:#9aa1ae;--accent:#d9ff00;--accent2:#c4e600;
-  background:var(--bg);color:var(--text);min-height:100vh;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+.sg{--bg:#030303;--panel:#0a0a0a;--panel2:#141414;--line:rgba(255,255,255,.09);--text:#e7e9ee;--mute:#9aa1ae;--accent:#22d3ee;--accent2:#06b6d4;--violet:#a855f7;
+  background:radial-gradient(900px 420px at 12% -6%,rgba(34,211,238,.10),transparent 60%),radial-gradient(800px 380px at 92% 4%,rgba(168,85,247,.10),transparent 60%),var(--bg);color:var(--text);min-height:100vh;font-family:var(--font-inter),Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
 .sg *{box-sizing:border-box}
 .sg a{color:inherit}
 .sg-wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 .sg-top{position:sticky;top:0;z-index:20;background:rgba(5,5,5,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .sg-top .sg-wrap{display:flex;align-items:center;gap:16px;height:60px}
 .sg-logo{font-weight:800;text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
-.sg-logo span{color:var(--accent)}
+.sg-logo span{background:linear-gradient(90deg,var(--accent),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sg-top nav{margin-left:auto;display:flex;gap:6px;align-items:center}
 .sg-top nav a{text-decoration:none;color:var(--mute);font-size:14px;padding:6px 10px;border-radius:8px;white-space:nowrap}
 .sg-top nav a:hover{color:var(--text)}
 .sg-btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;border-radius:12px;padding:12px 20px;font-size:15px;border:1px solid transparent;transition:.2s}
-.sg-btn.primary{background:var(--accent);color:#000 !important}
-.sg-btn.primary:hover{background:var(--accent2);box-shadow:0 0 20px rgba(196,230,0,.4)}
-.sg-btn.ghost{border-color:rgba(217,255,0,.45);color:#f4ffcc !important}
-.sg-btn.ghost:hover{background:rgba(217,255,0,.1)}
+.sg-btn.primary{background:linear-gradient(90deg,#22d3ee,#38bdf8);color:#031014 !important}
+.sg-btn.primary:hover{box-shadow:0 0 20px rgba(34,211,238,.4)}
+.sg-btn.ghost{border-color:rgba(34,211,238,.45);color:#d9f9ff !important}
+.sg-btn.ghost:hover{background:rgba(34,211,238,.1)}
 .sg-top .sg-btn{padding:8px 14px;font-size:14px}
 .sg-crumbs{font-size:13px;color:var(--mute);padding:20px 0 0}
 .sg-crumbs a{text-decoration:none;color:var(--mute)}
 .sg-crumbs a:hover{color:var(--accent)}
 .sg-hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:28px 0 48px}
-.sg-eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);border:1px solid rgba(217,255,0,.3);background:rgba(217,255,0,.08);padding:5px 12px;border-radius:999px;margin-bottom:16px}
+.sg-eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.08);padding:5px 12px;border-radius:999px;margin-bottom:16px}
 .sg h1{font-size:clamp(32px,5vw,54px);line-height:1.08;margin:0 0 16px;font-weight:900;letter-spacing:-.02em}
-.sg h1 em{font-style:normal;color:var(--accent)}
+.sg h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sg-tag{font-size:20px;font-weight:600;color:var(--text);margin:0 0 12px}
 .sg-lead{font-size:18px;color:#c7cbd3;margin:0 0 14px}
 .sg-best{font-size:15px;color:var(--mute);margin:0 0 24px}
@@ -54,9 +54,9 @@ export const GUIDE_CSS = `
 .sg h3{font-size:20px;margin:0 0 10px;font-weight:700}
 .sg-tour{position:relative;max-width:960px}
 .sg-tour video{display:block;width:100%;max-width:960px;aspect-ratio:16/10;border-radius:16px;border:1px solid var(--line);background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.sg-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;border:0;background:var(--accent);cursor:pointer;display:grid;place-items:center;box-shadow:0 12px 44px rgba(0,0,0,.65),0 0 0 8px rgba(217,255,0,.18);transition:transform .2s,box-shadow .2s}
+.sg-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;border:0;background:var(--accent);cursor:pointer;display:grid;place-items:center;box-shadow:0 12px 44px rgba(0,0,0,.65),0 0 0 8px rgba(34,211,238,.18);transition:transform .2s,box-shadow .2s}
 .sg-play::before{content:"";width:0;height:0;border-style:solid;border-width:17px 0 17px 28px;border-color:transparent transparent transparent #0a0a0c;margin-left:7px}
-.sg-play:hover,.sg-play:focus-visible{transform:translate(-50%,-50%) scale(1.07);box-shadow:0 12px 44px rgba(0,0,0,.65),0 0 0 10px rgba(217,255,0,.3)}
+.sg-play:hover,.sg-play:focus-visible{transform:translate(-50%,-50%) scale(1.07);box-shadow:0 12px 44px rgba(0,0,0,.65),0 0 0 10px rgba(34,211,238,.3)}
 .sg-play[hidden]{display:none}
 .sg-vids .sg-tour{max-width:none}
 .sg-vids .sg-tour video{aspect-ratio:16/9}
@@ -64,7 +64,7 @@ export const GUIDE_CSS = `
 .sg-vids .sg-play::before{border-width:12px 0 12px 20px;margin-left:5px}
 .sg-vids .sg-card h3{margin:14px 0 6px}
 .sg-vids .sg-card:first-child{grid-column:1/-1}
-.sg-tour-len{position:absolute;left:16px;top:16px;padding:6px 12px;border-radius:999px;background:rgba(10,10,12,.82);border:1px solid rgba(217,255,0,.45);color:#f4ffcc;font-size:13px;font-weight:700;letter-spacing:.04em;pointer-events:none}
+.sg-tour-len{position:absolute;left:16px;top:16px;padding:6px 12px;border-radius:999px;background:rgba(10,10,12,.82);border:1px solid rgba(34,211,238,.45);color:#d9f9ff;font-size:13px;font-weight:700;letter-spacing:.04em;pointer-events:none}
 .sg-play[hidden]~.sg-tour-len{display:none}
 .sg-clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin:0}
 .sg-clip{margin:0;border:1px solid var(--line);background:var(--panel);border-radius:16px;overflow:hidden}
@@ -99,7 +99,7 @@ export const GUIDE_CSS = `
 .sg-dl dt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .sg-dl dd{margin:2px 0 0;font-size:15px;color:#d4d7de}
 .sg-dl .why{border-color:var(--accent2)}
-.sg-dl .need{border-color:var(--accent)}
+.sg-dl .need{border-color:var(--violet)}
 .sg-dl .limit{border-color:#f59e0b}
 .sg-cap{font-size:12px;color:var(--mute);padding:8px 12px;border-top:1px solid var(--line)}
 .sg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
@@ -108,14 +108,14 @@ export const GUIDE_CSS = `
 .sg-card .meta{font-size:13px;color:var(--mute);margin-top:8px}
 .sg-steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:860px}
 .sg-steps li{counter-increment:s;position:relative;padding:14px 16px 14px 56px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.sg-steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:rgba(217,255,0,.15);color:var(--accent);font-weight:800;display:grid;place-items:center;font-size:14px}
+.sg-steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:rgba(34,211,238,.15);color:var(--accent);font-weight:800;display:grid;place-items:center;font-size:14px}
 .sg-small{list-style:decimal;margin:8px 0 0 18px;padding:0;color:#c7cbd3;font-size:14px}
 .sg-ul{margin:0;padding:0 0 0 20px;color:#c7cbd3;display:grid;gap:6px;max-width:860px}
 .sg-table{width:100%;border-collapse:collapse;font-size:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .sg-table th,.sg-table td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 .sg-table th{background:var(--panel2);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .sg-table td{color:#d4d7de}
-.sg-req{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(217,255,0,.15);color:var(--accent);white-space:nowrap}
+.sg-req{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(34,211,238,.15);color:var(--accent);white-space:nowrap}
 .sg-opt{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--mute);white-space:nowrap}
 .sg-scroll{overflow-x:auto}
 .sg-gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:0}
@@ -130,13 +130,13 @@ export const GUIDE_CSS = `
 .sg-faq details p{margin:0;padding:0 18px 16px;color:#c7cbd3}
 .sg-rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .sg-tile{display:block;text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden;transition:.2s}
-.sg-tile:hover{border-color:rgba(217,255,0,.6);transform:translateY(-2px)}
+.sg-tile:hover{border-color:rgba(34,211,238,.6);transform:translateY(-2px)}
 .sg-tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top center;background:var(--panel2)}
 .sg-tile div{padding:14px 16px}
 .sg-tile strong{display:block;margin-bottom:4px}
 .sg-tile p{margin:0;font-size:14px;color:var(--mute)}
 .sg-tile .count{display:inline-block;margin-top:10px;font-size:12px;color:var(--accent);font-weight:700}
-.sg-band{border:1px solid rgba(217,255,0,.3);background:linear-gradient(135deg,rgba(217,255,0,.08),rgba(217,255,0,.06),rgba(255,255,255,.02));border-radius:22px;padding:40px;text-align:center;margin:0 0 56px}
+.sg-band{border:1px solid rgba(34,211,238,.3);background:linear-gradient(135deg,rgba(34,211,238,.10),rgba(168,85,247,.10),rgba(255,255,255,.02));border-radius:22px;padding:40px;text-align:center;margin:0 0 56px}
 .sg-band p{color:#c7cbd3;max-width:640px;margin:8px auto 20px}
 .sg-band .sg-cta{justify-content:center}
 .sg-foot{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color:var(--mute)}
@@ -152,18 +152,18 @@ export const GUIDE_CSS = `
 .sg-appchips{display:flex;flex-wrap:wrap;gap:8px}
 .sg-chip{background:var(--panel2);border:1px solid var(--line);color:#d4d7de;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
 .sg-chip:hover{border-color:var(--accent);color:var(--accent)}
-.sg-chip[aria-pressed="true"]{background:rgba(217,255,0,.15);border-color:var(--accent);color:var(--accent)}
+.sg-chip[aria-pressed="true"]{background:rgba(34,211,238,.15);border-color:var(--accent);color:var(--accent)}
 .sg-appgrp{margin:0 0 32px}
 .sg-appgrp h3{display:flex;align-items:baseline;gap:8px}
 .sg-appgrp h3 span{font-size:13px;font-weight:600;color:var(--mute)}
 .sg-apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .sg-app{position:relative;display:block;text-align:left;width:100%;padding:0;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden;transition:.2s}
-.sg-app:hover,.sg-app:focus-visible{border-color:rgba(217,255,0,.6);transform:translateY(-2px);outline:none}
+.sg-app:hover,.sg-app:focus-visible{border-color:rgba(34,211,238,.6);transform:translateY(-2px);outline:none}
 .sg-app img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--panel2)}
 .sg-app div{padding:10px 12px 12px}
 .sg-app strong{display:block;font-size:14px;margin-bottom:2px}
 .sg-app p{margin:0;font-size:12px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sg-kind{position:absolute;top:8px;left:8px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.7);color:var(--accent);border:1px solid rgba(217,255,0,.35)}
+.sg-kind{position:absolute;top:8px;left:8px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.7);color:var(--accent);border:1px solid rgba(34,211,238,.35)}
 .sg-app[hidden],.sg-appgrp[hidden]{display:none}
 .sg-noapps{color:var(--mute);margin:0}
 .sg-pv{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(0,0,0,.78);padding:16px}
@@ -335,7 +335,7 @@ export function renderGuideHtml(g, allCount) {
   const add = (id, label, html) => { if (html) { toc.push([id, label]); parts.push(html); } };
 
   const mm = g.tour ? `${Math.floor(g.tour.seconds / 60)}:${String(g.tour.seconds % 60).padStart(2, '0')}` : '';
-  add('tour', 'Video tour', g.tour && section('tour', `Watch the ${g.name} tour`, `A ${mm} captioned walkthrough of the studio, with a sample file and prompt.`,
+  add('tour', 'Video tour', g.tour && section('tour', `Watch the ${g.name} tour`, `A ${mm} screen recording that uses every control while explaining it. Generation is mocked in the recording, so the results shown are sample media.`,
     // The poster is the guide's own overview screenshot (a /guides/<slug>/ file); a guide without one has a generic fallback
     // thumbnail elsewhere, so use the tour's own frame instead.
     `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(/^\/guides\//.test(g.overview || '') ? g.overview : g.tour.poster)}" src="${esc(g.tour.video)}" aria-label="${esc(g.name)} tour video"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.name)} tour video, ${mm}"></button><span class="sg-tour-len">VIDEO · ${mm}</span></div>`));
@@ -408,7 +408,7 @@ export function renderGuideHtml(g, allCount) {
   <section class="sg-hero"><div>
     <span class="sg-eyebrow">${esc(categoryTitle(g.category))} · Feature guide</span>
     <h1>${esc(g.name)} <em>Feature Guide</em></h1>
-    ${g.shortDescription ? `<p class="sg-tag">${esc(g.shortDescription)}</p>` : ''}
+    ${(g.tagline || (g.shortDescription !== g.description ? g.shortDescription : '')) ? `<p class="sg-tag">${esc(g.tagline || g.shortDescription)}</p>` : ''}
     <p class="sg-lead">${esc(g.description)}</p>
     ${g.bestFor ? `<p class="sg-best"><strong>Best for:</strong> ${esc(g.bestFor)}</p>` : ''}
     <div class="sg-cta"><a class="sg-btn primary" href="${studioHref(g.openRoute || g.route)}">Open ${esc(g.name)} →</a>${g.tour ? `<a class="sg-btn ghost" href="#tour"><span aria-hidden="true">▶</span> Watch the tour · ${Math.floor(g.tour.seconds / 60)}:${String(g.tour.seconds % 60).padStart(2, '0')}</a>` : ''}<a class="sg-btn ghost" href="#features">See all ${g.features.length} features</a>${g.slug === 'smartwarmupai' ? '<a class="sg-btn ghost" href="/email-warmup/">Feature pages</a>' : ''}</div>

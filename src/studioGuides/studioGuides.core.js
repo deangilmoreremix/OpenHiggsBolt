@@ -22,10 +22,11 @@ const CATEGORY_BY_STUDIO = {
   'vfx-studio': 'Video', 'go-ai-viral': 'Video', 'motion-director': 'Video', 'motion-control': 'Video', zackd: 'Video',
   apps: 'Generate', 'muapi-studio': 'Generate',
   marketing: 'Brand', 'social-publishing': 'Brand', 'brand-studio': 'Brand', 'video-pages': 'Brand',
+  'media-hub': 'Video', 'caption-studio': 'Video', 'video-outreach': 'Brand', recipes: 'Generate',
   agents: 'Agents', 'design-agent': 'Agents', workflows: 'Agents', smartwarmupai: 'Agents',
 };
 
-// Shown for every guide until per-studio screenshots are captured.
+// Used only for a studio with no video poster.
 const DEFAULT_IMAGE = '/banner.png';
 
 export function slugify(s) {
@@ -74,8 +75,10 @@ function uniqueIds(names) {
  * Build the guides.
  * @param {Record<string, object>} kbByStudio knowledge files keyed by studio id (e.g. "image")
  * @param {{ includeUnlisted?: boolean }} [options]
+ * @param {Record<string, {video: string, poster: string, image: string, seconds: number, tagline?: string}>} [media]
+ *        the studio's deep-dive video, keyed by studio id (see loadGuides.js)
  */
-export function buildGuides(kbByStudio, { includeUnlisted = false } = {}) {
+export function buildGuides(kbByStudio, { includeUnlisted = false } = {}, media = {}) {
   const ids = Object.keys(kbByStudio).filter((id) => !id.startsWith('_') && (includeUnlisted || kbByStudio[id]));
   const guides = ids.sort().map((studioId) => {
     const kb = kbByStudio[studioId];
@@ -90,6 +93,7 @@ export function buildGuides(kbByStudio, { includeUnlisted = false } = {}) {
       inputRequired: f.inputRequired || '',
       restrictions: f.restrictions || '',
     }));
+    const m = media[studioId];
     const keywords = [`${name} guide`, `${name} features`, `how to use ${name}`, ...features.slice(0, 6).map((f) => `${f.name} AI`)];
     return {
       slug: slugify(name),
@@ -123,8 +127,11 @@ export function buildGuides(kbByStudio, { includeUnlisted = false } = {}) {
       glossary: glossaryList(kb.glossary),
       relatedRoutes: strs(kb.relatedStudios),
       relatedGuidance: arr(kb.relatedStudioGuidance).filter((x) => x && x.studio),
-      thumbnail: DEFAULT_IMAGE,
-      overview: DEFAULT_IMAGE,
+      // The studio's full screen-session video; the poster and hero image are frames of it.
+      tour: m && m.video ? { video: m.video, poster: m.poster, seconds: Math.round(m.seconds || 0), captions: '' } : null,
+      thumbnail: (m && m.image) || DEFAULT_IMAGE,
+      overview: (m && m.image) || DEFAULT_IMAGE,
+      tagline: (m && m.tagline) || '',
       seo: {
         title: `${name}: Features, How It Works & Complete Guide | ${SITE_NAME}`,
         description: clip(`${name}: ${kb.description || kb.shortDescription}`, 158),
