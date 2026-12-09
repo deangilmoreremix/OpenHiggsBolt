@@ -40,11 +40,14 @@ function load() {
     // Where the poster frame is nearly empty, a better frame of the same video lives in public/studio-guides/.
     const frame = `/studio-guides/${dive.id}.jpg`;
     const image = fs.existsSync(path.join(process.cwd(), 'public', frame)) ? frame : dive.posterSrc;
+    // A screenshot of the studio itself (public/studio-guides/shots/<studio>.jpg) is the hero when one exists.
+    const shot = `/studio-guides/shots/${id}.jpg`;
+    const hero = fs.existsSync(path.join(process.cwd(), 'public', shot)) ? shot : image;
     const demo = demoForStudio(DEMO_ALIAS[id] || id);
     media[id] = {
       video: dive.videoSrc,
       poster: image,
-      image,
+      image: hero,
       seconds: dive.seconds,
       tagline: dive.tagline,
       videos: [...(demo ? [promo(demo)] : []), ...(CAPTION_ON.has(id) ? captionVideos() : [])],

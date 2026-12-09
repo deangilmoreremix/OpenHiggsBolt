@@ -112,4 +112,21 @@ describe('studio guides (public /studios pages)', () => {
     expect(GUIDE_CSS).toContain('#a855f7');
     expect(GUIDE_CSS).not.toMatch(/d9ff00|c4e600/i);
   });
+
+  it('never renders an image with an empty or undefined source', () => {
+    for (const g of guides) {
+      const html = renderGuideHtml(g, guides.length);
+      expect(html, g.slug).not.toMatch(/(?:src|href)="(undefined|null|)"/);
+    }
+  });
+
+  it('uses a studio screenshot as the hero wherever one is on disk', () => {
+    const dir = path.join(process.cwd(), 'public/studio-guides/shots');
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.jpg'))) {
+      const id = f.replace('.jpg', '');
+      const g = guides.find((x) => x.studioId === id);
+      expect(g, `no guide for screenshot ${id}`).toBeTruthy();
+      expect(g.overview).toBe(`/studio-guides/shots/${f}`);
+    }
+  });
 });
