@@ -70,11 +70,14 @@
     "components/SocialPublishProvider.tsx",
     "components/StandaloneShell.js",
     "app/api/v1/[...slug]/route.ts",
-    "src/data/studioGuideLabels.json"
+    "src/data/studioGuideLabels.json",
+    "components/CaptionStudioAction.js",
+    "src/shared/captionStudio/modal.js",
+    "docs/features/studio/caption-studio.md"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read ClippingStudio.jsx, messages/en/clippingStudio.json, muapi.js (runClipping, uploadFile, polling), uploadContract.js, assetStore.js, AssetLibraryButton.jsx and the API proxy route. Confirmed controls, labels, defaults (9:16, 3 highlights, 1 to 60), history limit of 30 and the placeholder timeline. Corrected the upload limit (the shared upload contract caps videos at 50 MB and MP4/WebM/MOV, below the studio's own 100 MB check), the studio names, and the hover actions on clips.",
+    "evidence": "Read ClippingStudio.jsx, messages/en/clippingStudio.json, muapi.js (runClipping, uploadFile, polling), uploadContract.js, assetStore.js, AssetLibraryButton.jsx and the API proxy route. Confirmed controls, labels, defaults (9:16, 3 highlights, 1 to 60), history limit of 30 and the placeholder timeline. Corrected the upload limit (the shared upload contract caps videos at 50 MB and MP4/WebM/MOV, below the studio's own 100 MB check), the studio names, and the hover actions on clips. Caption Studio (opened from each clip) was added from components/CaptionStudioAction.js, ClippingStudio.jsx and the feature doc.",
     "verifiedAt": "2026-12-08",
     "verifiedBy": "Code review (LLM-assisted)"
   },
@@ -126,6 +129,13 @@
       "whyToUse": "Come back to earlier results without re-running.",
       "inputRequired": "none",
       "restrictions": "Stored in this browser only (local storage, separate per saved API key), so it is not shared across browsers or devices. Uploaded source links may stop working after a while, so old runs can lose their preview."
+    },
+    {
+      "feature": "Free captions (Caption Studio)",
+      "explanation": "Each generated clip has a captions button that opens Caption Studio, a caption editor that runs in your browser. It writes captions from the clip's speech with a Whisper speech model, lets you edit the text and timing, choose a caption look or set your own colors and font, export SRT, VTT, TXT or ASS files, and render a copy of the video with the captions burned in.",
+      "whyToUse": "Add on-screen captions to a clip without spending credits or sending the video to a caption service.",
+      "inputRequired": "A generated clip with speech. The first time, you are asked to agree to download the speech model.",
+      "restrictions": "The speech model downloads once from Hugging Face. Speed and browser support depend on your device (it uses WebGPU where available and WebAssembly otherwise). Click the button on the clip tile itself: it does not open the clip fullscreen."
     }
   ],
   "inputDetails": [
@@ -491,6 +501,7 @@
     "Which plan grants the SmartVideo GO access that the API proxy checks for generation requests",
     "How long an uploaded source link stays valid (the code comment says the upload address expires after about an hour), so old history entries may stop playing",
     "Whether a captions button shows on clips in every deployment (it is supplied by the app shell)",
-    "Content of the Academy lessons mentioned in academyGuidance"
+    "Content of the Academy lessons mentioned in academyGuidance",
+    "Caption Studio: the exact model sizes, number of caption looks and fonts, supported browsers (WebGPU, Safari, Firefox), maximum video length and transcription or render times were not confirmed from code; the editor is documented from docs/features/studio/caption-studio.md and the code that opens it."
   ]
 }
