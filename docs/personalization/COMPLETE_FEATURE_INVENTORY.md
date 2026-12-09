@@ -48,7 +48,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Rate-limited per IP; default 30 results per search; radius 5–50 miles.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/businessDiscovery/`, `app/api/personalization/find-businesses/route.ts`, `src/shared/personalization/guided/StepFindBusiness.tsx`
 
@@ -82,7 +82,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None beyond finder rate limits.
 
-**Status:** `production verified`
+**Status:** `planned` — Source files not found: src/shared/personalization/ownershipBadge.tsx
 
 **Source:** `src/server/businessDiscovery/ownershipClassification.ts`, `src/shared/personalization/ownershipBadge.tsx`
 
@@ -116,7 +116,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Rate-limited per IP.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/businessDiscovery/websiteResolver.ts`, `app/api/personalization/resolve-website/route.ts`
 
@@ -150,7 +150,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** 5 businesses per request, 4 pages per site, 7-day public cache.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/businessEnrichment/enrich.ts`, `app/api/personalization/enrich-business/route.ts`, `src/shared/personalization/useBusinessEnrichment.ts`
 
@@ -184,7 +184,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of enrichment; 5 businesses per request.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/businessEnrichment/extract.ts`, `src/server/businessEnrichment/enrich.ts`
 
@@ -218,7 +218,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of enrichment; 5 businesses per request.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/businessEnrichment/extract.ts`
 
@@ -252,7 +252,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of enrichment.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/businessEnrichment/extract.ts`, `src/shared/personalization/SocialIcons.tsx`
 
@@ -286,7 +286,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None beyond finder limits.
 
-**Status:** `implemented`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/types.ts` (`BusinessDiscoveryRecord`), `src/server/businessDiscovery/ownershipClassification.ts`
 
@@ -320,7 +320,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of enrichment; 4 pages per site.
 
-**Status:** `implemented`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/businessEnrichment/openingHours.ts`, `src/shared/personalization/types.ts`
 
@@ -354,7 +354,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Configurable batch targets: 30, 100, 250, 500 (benchmark-gated).
 
-**Status:** `implemented`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/FinderContinuityUi.tsx`, `src/shared/personalization/useFinderContinuity.ts`
 
@@ -388,7 +388,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Per-user, scoped by Clerk identity.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/useFinderContinuity.ts`, `app/api/personalization/saved-searches/route.ts`
 
@@ -422,7 +422,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** 4 pages per site by default; deeper with Beam/Scrapling.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/businessDiscovery/researchProvider.ts`, `app/api/personalization/research-business/route.ts`
 
@@ -456,7 +456,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Per-user, private (RLS enforced).
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/clientProfile.ts`, `src/shared/personalization/clientAssets.ts`
 
@@ -490,7 +490,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** 7-day TTL for public cache; refresh authorized subject to rate limits.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/businessEnrichment/cache.ts`, `src/server/businessEnrichment/durableCache.ts`
 
@@ -526,7 +526,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** 8 pages, 60 images, ~30 second budget.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/discoverAssets.ts`, `netlify/functions/personalization-browser-discovery.cjs`
 
@@ -560,7 +560,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Up to 50 pages (deep) / 100 pages (complete profile); subject to Beam compute budget.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/crawler.py`, `src/server/discoveryBeamClient.ts`, `app/api/personalization/discover-assets/route.ts`
 
@@ -594,7 +594,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Up to 100 pages; one crawl serves all data types.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/crawler.py` (`build_business_profile`), `src/server/businessEnrichment/enrich.ts`
 
@@ -628,7 +628,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Configurable max pages (default 8; deep up to 50; complete profile up to 100).
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/server/discoverAssets.ts`, `services/scrapling-worker/crawler.py`
 
@@ -662,7 +662,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** 4 pages, 60 candidates, 5-second navigation timeout.
 
-**Status:** `production verified`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `netlify/functions/personalization-browser-discovery.cjs`, `src/server/pageSignals.ts` (`looksJsRendered`)
 
@@ -696,7 +696,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** 4 sitemaps, 300 URLs max.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/server/businessEnrichment/sitemap.ts`, `services/scrapling-worker/crawler.py`
 
@@ -730,7 +730,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of asset discovery limits.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/discoveryAssetFilter.ts`, `services/scrapling-worker/crawler.py`
 
@@ -764,7 +764,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of asset discovery limits.
 
-**Status:** `production verified`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `src/server/discoveryAssetFilter.ts`, `services/scrapling-worker/crawler.py`
 
@@ -798,7 +798,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Logo deduplication by normalized URL.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/discoverySiteLogo.ts`, `src/shared/personalization/logoScoring.ts` (`pickBestLogo`)
 
@@ -832,7 +832,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of asset discovery.
 
-**Status:** `implemented`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `services/scrapling-worker/crawler.py`, `src/server/discoverAssets.ts`
 
@@ -866,7 +866,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Likeness use requires authorization (see Phase 8).
 
-**Status:** `production verified`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `src/server/discoveryAssetFilter.ts`, `services/scrapling-worker/crawler.py`
 
@@ -900,7 +900,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of asset discovery.
 
-**Status:** `production verified`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `src/server/discoveryAssetFilter.ts`, `services/scrapling-worker/crawler.py`
 
@@ -934,7 +934,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of asset discovery.
 
-**Status:** `production verified`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `src/server/discoveryAssetFilter.ts`, `services/scrapling-worker/crawler.py`
 
@@ -968,7 +968,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Multi-location businesses only.
 
-**Status:** `implemented`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `services/scrapling-worker/crawler.py`, `src/server/businessDiscovery/ownershipClassification.ts`
 
@@ -1002,7 +1002,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of asset discovery.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/discoveryAssetFilter.ts`, `services/scrapling-worker/crawler.py`
 
@@ -1036,7 +1036,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of asset discovery.
 
-**Status:** `implemented`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `services/scrapling-worker/crawler.py`, `src/shared/personalization/types.ts` (`BusinessDiscoveryRecord.videoOpportunity`)
 
@@ -1070,7 +1070,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of complete business profile; up to 100 pages.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/crawler.py` (`product_extractor`), `src/shared/personalization/businessContentFromResearch.ts`
 
@@ -1104,7 +1104,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of complete business profile.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/crawler.py` (`service_extractor`)
 
@@ -1138,7 +1138,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of asset discovery.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/discoveryAssetFilter.ts`, `services/scrapling-worker/crawler.py`
 
@@ -1172,7 +1172,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/discoveryAssetFilter.ts` (`normalizeAssetUrl`), `src/server/pageSignals.ts` (`propagateSimilarCategories`)
 
@@ -1206,7 +1206,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/DemoPersonalizeProvider.tsx` (`discoveredAssetRank`), `src/server/discoverAssets.ts`
 
@@ -1240,7 +1240,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/types.ts` (`DiscoveredAsset`), `src/server/discoverAssets.ts`
 
@@ -1274,7 +1274,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `implemented`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `app/api/personalization/discover-assets/status/route.ts`, `services/scrapling-worker/checkpoints.py`
 
@@ -1310,7 +1310,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** One profile per business; refreshable.
 
-**Status:** `implemented`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `services/scrapling-worker/crawler.py` (`build_business_profile`), `src/shared/personalization/clientProfile.ts`
 
@@ -1344,7 +1344,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of research; homepage + 4 pages.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/server/pageSignals.ts` (`extractBrandColors`), `src/shared/personalization/researchHelpers.ts`
 
@@ -1378,7 +1378,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of complete business profile.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/crawler.py` (`brand_extractor`)
 
@@ -1412,7 +1412,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of logo discovery.
 
-**Status:** `implemented`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `services/scrapling-worker/crawler.py`, `src/server/discoverAssets.ts`
 
@@ -1446,7 +1446,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Marked as inferred, not extracted fact.
 
-**Status:** `implemented`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `services/scrapling-worker/crawler.py` (`brand_extractor`), `src/shared/personalization/businessContentFromResearch.ts`
 
@@ -1480,7 +1480,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Marked as inferred, not extracted fact.
 
-**Status:** `implemented`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `services/scrapling-worker/crawler.py`, `src/shared/personalization/businessContentFromResearch.ts`
 
@@ -1514,7 +1514,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of research; ≤8000 chars of page markdown.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/server/businessDiscovery/researchProvider.ts`, `src/shared/personalization/businessContentFromResearch.ts`
 
@@ -1548,7 +1548,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of brand profile.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/crawler.py` (`brand_extractor`)
 
@@ -1582,7 +1582,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of brand profile.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/server/pageSignals.ts`, `src/shared/personalization/researchHelpers.ts`
 
@@ -1616,7 +1616,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of complete business profile.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/crawler.py` (`product_extractor`, `service_extractor`)
 
@@ -1650,7 +1650,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of complete business profile.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/crawler.py`
 
@@ -1684,7 +1684,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of product catalog discovery.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/crawler.py` (`product_extractor`)
 
@@ -1718,7 +1718,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of complete business profile; marked with attribution.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/crawler.py`, `src/shared/personalization/types.ts`
 
@@ -1752,7 +1752,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Marked as inferred, not extracted fact.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/crawler.py`, `src/shared/personalization/businessContentFromResearch.ts`
 
@@ -1786,7 +1786,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of business profile.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/server/businessEnrichment/enrich.ts` (siteSignals), `src/shared/personalization/types.ts`
 
@@ -1820,7 +1820,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of business profile.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/server/businessEnrichment/enrich.ts`, `src/shared/personalization/types.ts`
 
@@ -1854,7 +1854,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Per-user, private (RLS).
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/clientProfile.ts`, `src/shared/personalization/clientAssets.ts`
 
@@ -1888,7 +1888,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Authorized refresh subject to rate limits; 7-day cache TTL initially.
 
-**Status:** `implemented`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `services/scrapling-worker/crawler.py`, `src/server/discoveryBeamClient.ts`
 
@@ -1924,7 +1924,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/DemoPersonalizeProvider.tsx` (`pickAutoImportAssets`, `discoveredAssetRank`), `src/server/discoveryAssetFilter.ts`
 
@@ -1958,7 +1958,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/logoScoring.ts` (`pickBestLogo`)
 
@@ -1992,7 +1992,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** User must approve replacements.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/DiscoveredAssetGrid.tsx`, `src/shared/personalization/DemoPersonalizeProvider.tsx`
 
@@ -2026,7 +2026,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** User must approve replacements.
 
-**Status:** `production verified`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `src/shared/personalization/DiscoveredAssetGrid.tsx`
 
@@ -2060,7 +2060,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** User must approve replacements.
 
-**Status:** `production verified`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `src/shared/personalization/DiscoveredAssetGrid.tsx`
 
@@ -2094,7 +2094,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Requires likeness authorization; user must approve.
 
-**Status:** `implemented`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `src/shared/personalization/types.ts` (`AssetRole.presenter_identity`), `src/shared/personalization/DiscoveredAssetGrid.tsx`
 
@@ -2128,7 +2128,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/promptPersonalizer.ts`, `src/shared/personalization/businessContentFromResearch.ts`
 
@@ -2162,7 +2162,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/businessContentFromResearch.ts`, `src/server/businessEnrichment/enrich.ts`
 
@@ -2196,7 +2196,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of brand profile.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/researchHelpers.ts` (`applyResearchedBrandColors`), `src/server/pageSignals.ts`
 
@@ -2230,7 +2230,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of enrichment data.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/useBusinessEnrichment.ts`, `src/server/businessEnrichment/enrich.ts`
 
@@ -2264,7 +2264,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of business profile.
 
-**Status:** `implemented`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/businessContentFromResearch.ts`, `services/scrapling-worker/crawler.py`
 
@@ -2298,7 +2298,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of catalog discovery.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/businessContentFromResearch.ts`, `src/server/discoverAssets.ts`
 
@@ -2332,7 +2332,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Part of business profile.
 
-**Status:** `production verified`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `src/shared/personalization/types.ts` (`ClientProfile`), `src/server/businessDiscovery/`
 
@@ -2366,7 +2366,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Local model download (~93 MB Kokoro) after user consent.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/localAI/voice/LocalVoiceEngine.ts`, `src/shared/personalization/guided/TranscriptVariableEditor.tsx`
 
@@ -2400,7 +2400,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/preview/`, `src/shared/personalization/templates/`
 
@@ -2434,7 +2434,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/preview/`, `src/shared/personalization/templates/`
 
@@ -2468,7 +2468,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/preview/BeforeAfterPreview.tsx`, `src/shared/personalization/templates/`
 
@@ -2502,7 +2502,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/advanced/AdvancedWorkspace.tsx`, `src/shared/personalization/businessContentFromResearch.ts`
 
@@ -2536,7 +2536,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/businessEnrichmentToClient.ts`, `src/shared/personalization/useBusinessEnrichment.ts`
 
@@ -2570,7 +2570,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/guided/StepPreviewApprove.tsx`, `src/shared/personalization/PersonalizationModal.tsx`
 
@@ -2606,7 +2606,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Optional; heuristic classification is free and always available.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/server/discoverAssets.ts` (`classifyImage`), `src/shared/personalization/types.ts` (`PersonalizationVisionAnalysis`)
 
@@ -2640,7 +2640,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** People are never auto-placed; max 3 per card.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/DemoPersonalizeProvider.tsx` (`pickAutoImportAssets`)
 
@@ -2674,7 +2674,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Max 10 reference uploads per session.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/image-editor/ImageEditorModal.tsx`
 
@@ -2708,7 +2708,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Auto queue waits for idle; manual override available.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/backgroundRemoval/useAutoCutout.ts`
 
@@ -2742,7 +2742,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/backgroundRemoval/`, `src/shared/personalization/imageLoadProbe.ts`
 
@@ -2776,7 +2776,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/image-editor/batchVideoReady.ts`
 
@@ -2810,7 +2810,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/types.ts` (`DiscoveredAssetCategory`), `src/server/discoveryAssetFilter.ts`
 
@@ -2844,7 +2844,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Video files cannot be dropped; only image assets.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/PersonalizationModal.tsx` (drag/drop handlers), `src/shared/personalization/DiscoveredAssetGrid.tsx`
 
@@ -2878,7 +2878,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/DiscoveredAssetGrid.tsx`
 
@@ -2912,7 +2912,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/image-editor/batchVideoReady.ts`
 
@@ -2946,7 +2946,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Authenticated users only (import requires an account).
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/DemoPersonalizeProvider.tsx` (`importDiscoveredAssets`)
 
@@ -2980,7 +2980,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Max 10 reference uploads per session.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/PersonalizationModal.tsx` (`UploadZone`), `src/shared/personalization/assetUploadService.ts`
 
@@ -3014,7 +3014,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Consent required before any AI call.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/image-editor/ImageEditorModal.tsx`, `src/shared/personalization/generationRouter.ts`
 
@@ -3050,7 +3050,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Batch targets 30/100/250/500 (benchmark-gated).
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/FinderContinuityUi.tsx`, `services/scrapling-worker/crawler.py`
 
@@ -3084,7 +3084,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** 5 businesses per request; deferred items sent in follow-up.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/server/businessEnrichment/enrich.ts`, `app/api/personalization/enrich-business/route.ts`
 
@@ -3118,7 +3118,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Per-job rate limits; Beam compute budget applies.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `app/api/personalization/discover-assets/route.ts`, `services/scrapling-worker/app.py`
 
@@ -3152,7 +3152,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Subject to batch targets and Beam budget.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/crawler.py` (`build_business_profile`)
 
@@ -3186,7 +3186,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Max targets benchmark-gated before enabling.
 
-**Status:** `implemented` (planned targets; benchmark-gated)
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/FinderContinuityUi.tsx`
 
@@ -3220,7 +3220,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `app/api/personalization/discover-assets/status/route.ts`
 
@@ -3254,7 +3254,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/checkpoints.py`, `app/api/personalization/discover-assets/status/route.ts`
 
@@ -3288,7 +3288,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `services/scrapling-worker/app.py` (`/discover/cancel`)
 
@@ -3322,7 +3322,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Checkpoints stored for the job's TTL period.
 
-**Status:** `implemented`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `services/scrapling-worker/checkpoints.py`
 
@@ -3356,7 +3356,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Within checkpoint retention window.
 
-**Status:** `implemented`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `services/scrapling-worker/crawler.py`, `services/scrapling-worker/checkpoints.py`
 
@@ -3390,7 +3390,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Retry subject to rate limits.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/FinderContinuityUi.tsx`, `app/api/personalization/discover-assets/route.ts`
 
@@ -3424,7 +3424,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** 7-day TTL for public cache.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/server/businessEnrichment/cache.ts`, `src/server/businessEnrichment/durableCache.ts`
 
@@ -3458,7 +3458,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `app/api/personalization/discover-assets/route.ts` (job id + cache key)
 
@@ -3492,7 +3492,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Generation is never automatic.
 
-**Status:** `implemented`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `src/shared/personalization/guided/SimpleModeWizard.tsx`, `src/shared/personalization/PersonalizationModal.tsx`
 
@@ -3526,7 +3526,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/guided/StepPreviewApprove.tsx`
 
@@ -3560,7 +3560,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Source video must be owned or licensed.
 
-**Status:** `production verified`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `src/shared/personalization/PersonalizationModal.tsx`, `src/shared/personalization/generationRouter.ts`
 
@@ -3594,7 +3594,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Finder rate limits apply.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/guided/SimpleModeWizard.tsx`, `src/shared/personalization/guided/StepFindBusiness.tsx`
 
@@ -3626,7 +3626,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/guided/StepChooseVideo.tsx`, `src/shared/personalization/templates/registry.ts`
 
@@ -3658,7 +3658,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Never automatically starts paid generation.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/guided/StepPersonalize.tsx`, `src/shared/personalization/DemoPersonalizeProvider.tsx`
 
@@ -3690,7 +3690,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/guided/StepPreviewApprove.tsx`, `src/shared/personalization/preview/`
 
@@ -3724,7 +3724,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/guided/SimpleModeWizard.tsx`
 
@@ -3758,7 +3758,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Beam compute budget applies for deep/complete.
 
-**Status:** `implemented`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/advanced/AdvancedWorkspace.tsx`
 
@@ -3790,7 +3790,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/advanced/AdvancedWorkspace.tsx`
 
@@ -3822,7 +3822,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — Existing feature already on main; not re-verified in production by this work.
 
 **Source:** `src/shared/personalization/DiscoveredAssetGrid.tsx`, `src/shared/personalization/PersonalizationModal.tsx`
 
@@ -3854,7 +3854,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Benchmark-gated maximums.
 
-**Status:** `implemented`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `app/api/personalization/discover-assets/route.ts`, `services/scrapling-worker/crawler.py`
 
@@ -3886,7 +3886,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** Authorized refresh subject to rate limits.
 
-**Status:** `implemented`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `services/scrapling-worker/crawler.py`, `src/shared/personalization/clientProfile.ts`
 
@@ -3918,7 +3918,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `production verified`
+**Status:** `implemented` — New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.
 
 **Source:** `src/shared/personalization/businessContentFromResearch.ts`, `src/shared/personalization/advanced/`
 
@@ -3950,7 +3950,7 @@ Statuses: `planned` | `implemented` | `tested` | `production verified` | `limite
 
 **Usage limits:** None.
 
-**Status:** `implemented`
+**Status:** `planned` — Not built, or only partly built; do not advertise.
 
 **Source:** `services/scrapling-worker/app.py`, `app/api/personalization/discover-assets/status/route.ts`
 

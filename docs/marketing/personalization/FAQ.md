@@ -1,3 +1,5 @@
+> **DRAFT: do not publish.** Features below are not production verified. See `FEATURE_MANIFEST.json` (`status`, `statusNote`) and `docs/personalization/IMPLEMENTATION_STATUS.md`. Only `implemented` features exist in code, and none has been browser-tested or run on a live Beam worker.
+
 # SmartVideo GO AI — Personalization FAQ
 
 **Important:** Answers are based on the actual implementation. No invented statistics, guarantees, or customer results.

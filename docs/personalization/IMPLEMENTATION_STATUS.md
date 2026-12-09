@@ -75,3 +75,19 @@ Only #298 (Personalize rail / practice studio; touches `DemoPersonalizeProvider.
 Trial merges: this branch + `main` conflicts only in `components/landing/LandingPage.js` (unrelated landing changes carried in #318 — to be removed);
 this branch + #298 conflicts only in `docs/features/README.md` (provider auto-merges). #282, #293, #321, #265, #248, #236, #233 are unrelated.
 No PR, open or merged, contains the worker, Beam client, deep discovery UI or any item marked "none" above.
+
+## Progress update (latest session)
+
+**Built and unit-tested (not deployed, not browser-tested):**
+- Review panel for offers, products, services, testimonials, call-to-action links, hours and locations, each with source and apply buttons (1-15 UI).
+- "Suggested for your video" panel: asset-to-section matching, headline/CTA/offer text labelled extracted vs drafted, intro/outro data (16-22).
+- Saved business profile snapshot, restore, staleness and change diff (24); profile CSV/JSON export (43).
+- Bulk business preparation, 30 max, dedupe, cache reuse, cancel, retry failed (25).
+- Cancel route that stops the paid Beam job; landing-page suggestions from a saved profile (23); discovered values fill speech variables (21).
+- Worker: robots.txt (RFC 9309) and crawl-delay (35), sitemap (27), section include/exclude (28 backend), find_similar catalog cards (29), selling points, Shopify products.json (26), fonts/colours from same-host CSS (3), junk-image filter (41), 429 Retry-After throttle (34).
+
+**Not built / not possible yet:** JS rendering via browser fetcher, DNS-rebinding guard, durable cross-container job state and verified checkpoints (31, 33, 36), streaming (37), Markdown (38), API capture (39), feeds (40), teach-it selectors (42), dry-run preview (44), CLI fixtures (45), per-scene background layer (20), team/location/service image association, website-hours vs OpenStreetMap reconciliation (14).
+
+**Unverified:** live Beam worker (old code; needs redeploy and matching `BEAM_DISCOVERY_SECRET`), scale-to-zero, budget guard, 100-site benchmark, screenshots, Video Outreach (30 items, not started).
+
+Manifest statuses were reset: no feature is marked tested or production verified.
