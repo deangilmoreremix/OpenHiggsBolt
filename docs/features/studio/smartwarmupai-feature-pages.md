@@ -3,7 +3,7 @@ name: SmartWarmupAI feature pages
 area: studio
 status: live
 added: 2026-12-09
-pr: deangilmoreremix/OpenHiggsBolt#TBD
+pr: deangilmoreremix/OpenHiggsBolt#323
 route: /email-warmup (hub), /email-warmup/<feature>; SmartWarmupAI studio > Features
 code:
   - scripts/build-warmup-pages.mjs
