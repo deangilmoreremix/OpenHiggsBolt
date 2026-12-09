@@ -335,7 +335,7 @@ export function renderGuideHtml(g, allCount) {
   const add = (id, label, html) => { if (html) { toc.push([id, label]); parts.push(html); } };
 
   const mm = g.tour ? `${Math.floor(g.tour.seconds / 60)}:${String(g.tour.seconds % 60).padStart(2, '0')}` : '';
-  add('tour', 'Video tour', g.tour && section('tour', `Watch the ${g.name} tour`, `A ${mm} screen recording that uses every control while explaining it. Generation is mocked in the recording, so the results shown are sample media.`,
+  add('tour', 'Video tour', g.tour && section('tour', `Watch the ${g.name} tour`, `A ${mm} narrated screen recording that uses every control while explaining it. Results shown in the recording are sample media.`,
     // The poster is the guide's own overview screenshot (a /guides/<slug>/ file); a guide without one has a generic fallback
     // thumbnail elsewhere, so use the tour's own frame instead.
     `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(/^\/guides\//.test(g.overview || '') ? g.overview : g.tour.poster)}" src="${esc(g.tour.video)}" aria-label="${esc(g.name)} tour video"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.name)} tour video, ${mm}"></button><span class="sg-tour-len">VIDEO · ${mm}</span></div>`));

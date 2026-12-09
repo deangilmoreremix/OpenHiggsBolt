@@ -82,14 +82,14 @@ describe('studio guides (public /studios pages)', () => {
     }
   });
 
-  it('uses a real image on every guide, and only real, existing, already-generated videos', () => {
+  it("plays the studio's own how-to video on every guide, with a real image, all existing in public/", () => {
     for (const g of guides) {
-      expect(fs.existsSync(path.join(process.cwd(), 'public', g.overview)), `${g.slug}: ${g.overview}`).toBe(true);
+      expect(g.tour, `${g.slug} has no how-to video`).not.toBeNull();
+      for (const f of [g.tour.video, g.tour.poster, g.overview]) expect(fs.existsSync(path.join(process.cwd(), 'public', f)), `${g.slug}: ${f}`).toBe(true);
+      expect(g.tour.video, g.slug).toMatch(/^\/deep-dives\/.+\.mp4$/);
       expect(g.overview, g.slug).not.toBe('/banner.png');
-      expect(g.tour, `${g.slug}: the mocked walkthrough must not be shown`).toBeNull();
       const html = renderGuideHtml(g, guides.length);
-      // The studio walkthrough recordings use mocked generation, so no guide may play them.
-      expect(html, g.slug).not.toMatch(/\/(deep-dives|demos)\/[^"']*\.(mp4|webm)/);
+      expect(html, g.slug).toContain(g.tour.video);
       for (const v of g.videos) {
         for (const f of [v.src, v.poster]) expect(fs.existsSync(path.join(process.cwd(), 'public', f)), `${g.slug}: ${f}`).toBe(true);
         expect(v.seconds, `${g.slug}/${v.title}`).toBeGreaterThan(0);
@@ -98,9 +98,13 @@ describe('studio guides (public /studios pages)', () => {
     }
   });
 
-  it('has real example videos for the studios that have them', () => {
-    const withVideos = guides.filter((g) => g.videos.length > 0).map((g) => g.studioId).sort();
-    expect(withVideos).toEqual(['ai-influencer', 'cinema', 'marketing', 'recast', 'video', 'zackd']);
+  it("adds the studio's short promo wherever one was made", () => {
+    const promoFiles = fs.readdirSync(path.join(process.cwd(), 'public/demos')).filter((f) => f.endsWith('.mp4')).map((f) => f.replace('.mp4', ''));
+    for (const id of promoFiles.filter((p) => p !== 'tour' && p !== 'personalization')) {
+      const g = guides.find((x) => x.studioId === id || (id === 'skills' && x.studioId === 'recipes') || (id === 'caption-studio' && x.studioId === 'clipping'));
+      expect(g, `no guide for promo ${id}`).toBeTruthy();
+      expect(g.videos.length, `${id} promo not on its guide`).toBeGreaterThan(0);
+    }
   });
 
   it('uses the SmartVideo GO cyan/violet palette', () => {
