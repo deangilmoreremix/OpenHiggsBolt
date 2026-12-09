@@ -1,10 +1,10 @@
 {
   "id": "muapi-studio",
-  "name": "Any Model",
+  "name": "GO AI Studio",
   "route": "/studio/muapi-studio",
   "description": "Generate with models from the MuAPI catalog (Image, Video, Audio, Avatar, 3D and more) using your own MuAPI key.",
   "shortDescription": "Generate with models from the MuAPI catalog in one studio, using your own MuAPI key.",
-  "fullDescription": "The Any Model tab (under Automate in the studio menu) embeds a prebuilt muapi.ai/studio-style interface with category tabs: Image, Video, Audio, Avatar, 3D, Tools, Text and More. You pick a model (the picker has a 'Search models...' box and a Models / Apps switch), fill in its options, write a prompt and click Generate. Requests go through this app's /api/v1 proxy with your own MuAPI key. The studio shows your account balance, queued and generating runs, cost figures and a history of past runs, and uploads reference files for models that take them. Below the studio a 'Recent results' strip adds an 'Add to Video Page' button to your newest finished pictures and videos. The studio's media library and deleting generated files are switched off in this app.",
+  "fullDescription": "The GO AI Studio tab (under Automate in the studio menu) embeds a prebuilt muapi.ai/studio-style interface with category tabs: Image, Video, Audio, Avatar, 3D, Tools, Text and More. You pick a model (the picker has a 'Search models...' box and a Models / Apps switch), fill in its options, write a prompt and click Generate. Requests go through this app's /api/v1 proxy with your own MuAPI key. The studio shows your account balance, queued and generating runs, cost figures and a history of past runs, and uploads reference files for models that take them. Below the studio a 'Recent results' strip adds an 'Add to Video Page' button to your newest finished pictures and videos. The studio's media library and deleting generated files are switched off in this app.",
   "keyFeatures": [
     "Models from the MuAPI catalog, grouped by category tabs (Image, Video, Audio, Avatar, 3D, Tools, Text, More)",
     "Search models box and a Models / Apps switch in the picker",
@@ -13,9 +13,9 @@
     "Uses your own MuAPI key; the studio shows 'Connect your MuAPI key' with an Add API key button when none is saved",
     "'Recent results' strip with an Add to Video Page button for new pictures and videos"
   ],
-  "howToUse": "Open Any Model (/studio/muapi-studio), add your MuAPI key if asked, choose a category and a model, write a prompt, check the cost and click Generate.",
+  "howToUse": "Open GO AI Studio (/studio/muapi-studio), add your MuAPI key if asked, choose a category and a model, write a prompt, check the cost and click Generate.",
   "howToSteps": [
-    "Open Any Model from the studio menu (/studio/muapi-studio).",
+    "Open GO AI Studio from the studio menu (/studio/muapi-studio).",
     "If it shows 'Connect your MuAPI key', click Add API key and save your key. If it says your key was rejected, check it or add a new one.",
     "Choose a category tab such as Image or Video.",
     "Pick a model (use 'Search models...' to find one) and read its options and cost.",
@@ -73,7 +73,7 @@
     },
     {
       "question": "Where is it in the menu?",
-      "answer": "Under Automate, with the name Any Model."
+      "answer": "Under Automate, with the name GO AI Studio."
     },
     {
       "question": "Can I use the media library or delete files?",
@@ -93,7 +93,7 @@
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read MuapiStudioPanel.jsx, packages/muapi-studio/README.md, the tab and menu wiring in StandaloneShell.js and studioMenuGroups.js, and searched the prebuilt packages/muapi-studio/index.js for its category list, key prompt, history key and button text. Corrected the menu name (Any Model), the key-prompt button (Add API key) and the Recent results strip; model catalog size was not counted.",
+    "evidence": "Read MuapiStudioPanel.jsx, packages/muapi-studio/README.md, the tab and menu wiring in StandaloneShell.js and studioMenuGroups.js, and searched the prebuilt packages/muapi-studio/index.js for its category list, key prompt, history key and button text. Corrected the menu name (GO AI Studio), the key-prompt button (Add API key) and the Recent results strip; model catalog size was not counted.",
     "verifiedAt": "2026-12-08",
     "verifiedBy": "Code review (LLM-assisted)"
   },
@@ -240,7 +240,7 @@
   ],
   "glossary": {
     "MuAPI key": "Your personal key for muapi.ai, used to run generations.",
-    "Any Model": "Menu name of this studio."
+    "GO AI Studio": "Menu name of this studio."
   },
   "notConfirmed": [
     "Number of models and apps in the catalog; the list is loaded from the MuAPI service",

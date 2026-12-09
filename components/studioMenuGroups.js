@@ -122,7 +122,7 @@ export const TAB_LABELS = {
   'video-outreach': 'Video Outreach',
   workflows: 'Workflows',
   agents: 'Agents',
-  'muapi-studio': 'Any Model',
+  'muapi-studio': 'GO AI Studio',
   apps: 'AI Apps',
 };
 

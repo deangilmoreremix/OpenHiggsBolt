@@ -31,7 +31,7 @@ describe('phone actions menu', () => {
   });
 });
 
-describe('Any Model recent results', () => {
+describe('GO AI Studio recent results', () => {
   const store = (rows: Record<string, unknown>) => ({
     length: Object.keys(rows).length,
     key: (i: number) => Object.keys(rows)[i],
