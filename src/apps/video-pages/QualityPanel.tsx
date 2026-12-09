@@ -1,0 +1,199 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+'use client'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AlertTriangle, CheckCircle2, Info, RefreshCw, XCircle, ImageDown, Gauge } from 'lucide-react'
+import { checkPage, auditDocument, mergeReports, criticalIssues } from '@/src/lib/landingPages/enhance/qualityGate.js'
+import { probeAll, optimiseImage, measureDiagnostics } from '@/src/lib/landingPages/enhance/performance.js'
+import { ui } from './ui'
+
+export type QualityIssue = { severity: 'critical' | 'warning' | 'info'; rule: string; message: string; componentId?: string; prop?: string; selector?: string }
+export type QualityReport = { issues: QualityIssue[]; critical?: QualityIssue[]; warnings?: QualityIssue[]; ok?: boolean }
+
+/** Plain-language "what to do" for each rule. */
+export const FIX_HINTS: Record<string, string> = {
+  'empty-page': 'Add at least one section from the Design tab.',
+  'broken-token': 'Open the section and fix or remove the {{ }} placeholder.',
+  'rejected-asset': 'Replace or remove the picture you rejected.',
+  'unreviewed-rights': 'Confirm you own or are licensed to use it, or swap it for your own.',
+  'sample-content': 'Replace the made-up names, numbers or quotes with your own.',
+  'form-consent': 'Add a short privacy line under the form.',
+  'multiple-main-headings': 'Keep a single Hero section.',
+  'horizontal-overflow': 'Shorten long words or shrink wide images so nothing scrolls sideways.',
+  'element-overflow': 'Make that section narrower or let it wrap on small screens.',
+  'img-alt-missing': 'Describe the picture in its alt text.',
+  'multiple-h1': 'Use one main heading and make the others smaller headings.',
+  'heading-skip': 'Use heading levels in order (1, 2, 3).',
+  'text-contrast': 'Pick a darker text or lighter background colour.',
+}
+
+const rank = { critical: 0, warning: 1, info: 2 } as const
+
+/** Pure summary used by the quality panel and by the parent's pre-publish checklist. Only critical issues block. */
+export function qualitySummary(report: QualityReport | null | undefined) {
+  const issues = report?.issues || []
+  const critical = criticalIssues(issues) as QualityIssue[]
+  const warnings = issues.filter((i) => i.severity === 'warning')
+  const info = issues.filter((i) => i.severity === 'info')
+  const blocking = critical.length > 0
+  const text = blocking
+    ? `${critical.length} problem${critical.length === 1 ? '' : 's'} to fix before publishing`
+    : warnings.length ? `Ready to publish, with ${warnings.length} suggestion${warnings.length === 1 ? '' : 's'}` : 'All checks passed'
+  return { total: issues.length, critical, warnings, info, blocking, canPublish: !blocking, text }
+}
+
+/** Run the data checks (and the rendered-page audit when a preview document is available). */
+export function runQuality({ data, page, templateId, imports, doc }: { data: any; page: any; templateId: string; imports?: any[]; doc?: Document | null }): QualityReport {
+  const base = checkPage({ puck: data, page: page || {}, templateId, imports: imports || [] })
+  if (!doc) return base
+  try { return mergeReports(base, auditDocument(doc, doc.defaultView || undefined)) } catch { return base }
+}
+
+/** Hook form for a parent that wants the live report/summary without rendering the panel. */
+export function useQuality(opts: { getData: () => any; page: any; templateId: string; imports?: any[]; previewDocument?: () => Document | null }) {
+  const [report, setReport] = useState<QualityReport | null>(null)
+  const ref = useRef(opts); ref.current = opts
+  const run = useCallback(() => {
+    const o = ref.current
+    const r = runQuality({ data: o.getData(), page: o.page, templateId: o.templateId, imports: o.imports, doc: o.previewDocument?.() })
+    setReport(r); return r
+  }, [])
+  return { report, run, summary: qualitySummary(report) }
+}
+
+const IMG_KEY = /(image|img|photo|picture|poster|logo|avatar|thumb|cover|background|src)/i
+const VID_KEY = /video/i
+/** https picture/video URLs found on the page. */
+export function collectAssets(data: any, page: any = {}) {
+  const found = new Map<string, 'image' | 'video'>()
+  const add = (url: any, type: 'image' | 'video') => { if (typeof url === 'string' && /^https:\/\//i.test(url) && !found.has(url)) found.set(url, type) }
+  add(page?.video_url, 'video'); add(page?.poster_url, 'image')
+  const walk = (v: any, key = '', depth = 0) => {
+    if (depth > 8 || v == null) return
+    if (typeof v === 'string') {
+      if (/\.(mp4|webm|mov)(\?|#|$)/i.test(v) || VID_KEY.test(key)) add(v, 'video')
+      else if (IMG_KEY.test(key) || /\.(png|jpe?g|gif|webp|avif|svg)(\?|#|$)/i.test(v)) add(v, 'image')
+      return
+    }
+    if (Array.isArray(v)) { v.forEach((x) => walk(x, key, depth + 1)); return }
+    if (typeof v === 'object') Object.entries(v).forEach(([k, x]) => walk(x, k, depth + 1))
+  }
+  walk(data)
+  return [...found].map(([url, type]) => ({ url, type }))
+}
+
+const kb = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`)
+const SEV = {
+  critical: { label: 'Must fix', Icon: XCircle, cls: 'text-red-400' },
+  warning: { label: 'Worth fixing', Icon: AlertTriangle, cls: 'text-amber-300' },
+  info: { label: 'Tips', Icon: Info, cls: 'text-sky-300' },
+} as const
+
+type Props = { getData: () => any; page: any; templateId: string; imports?: any[]; previewDocument?: () => Document | null; onFix?: (componentId: string) => void }
+
+export default function QualityPanel({ getData, page, templateId, imports, previewDocument, onFix }: Props) {
+  const { report, run, summary } = useQuality({ getData, page, templateId, imports, previewDocument })
+  const [broken, setBroken] = useState<{ url: string; status: string }[] | null>(null)
+  const [probing, setProbing] = useState(false)
+  const [opt, setOpt] = useState<any>(null)
+  const [diag, setDiag] = useState<any>(null)
+
+  const check = useCallback(async () => {
+    run()
+    const assets = collectAssets(getData(), page)
+    if (!assets.length) { setBroken([]); return }
+    setProbing(true)
+    try {
+      const res = await probeAll(assets, { limit: 4 })
+      setBroken(assets.filter((a) => res[a.url] && !res[a.url].ok).map((a) => ({ url: a.url, status: res[a.url].status })))
+    } finally { setProbing(false) }
+  }, [run, getData, page])
+  useEffect(() => { void check() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pick = async (file?: File | null) => {
+    if (!file) return
+    setOpt({ busy: true, name: file.name })
+    const r = await optimiseImage(file)
+    if (r.changed && r.blob) setOpt({ name: file.name, before: file.size, after: r.blob.size, url: URL.createObjectURL(r.blob), type: r.type, width: r.width, height: r.height })
+    else setOpt({ name: file.name, before: file.size, unchanged: r.reason })
+  }
+  useEffect(() => () => { if (opt?.url) URL.revokeObjectURL(opt.url) }, [opt?.url])
+
+  const groups = useMemo(() => (['critical', 'warning', 'info'] as const).map((sev) => ({ sev, items: (report?.issues || []).filter((i) => i.severity === sev).sort((a, b) => rank[a.severity] - rank[b.severity]) })).filter((g) => g.items.length), [report])
+  const diagRows: [string, string][] = []
+  if (diag?.navigation) diagRows.push(['Page loaded in', `${diag.navigation.load} ms`], ['Server first byte', `${diag.navigation.ttfb} ms`])
+  if (diag?.paint?.['first-contentful-paint'] != null) diagRows.push(['First content shown', `${diag.paint['first-contentful-paint']} ms`])
+  if (diag?.lcp != null) diagRows.push(['Largest content shown', `${diag.lcp} ms`])
+  if (diag?.cls != null) diagRows.push(['Layout shift', String(diag.cls)])
+  if (diag?.resources?.count) diagRows.push(['Files loaded', `${diag.resources.count}${diag.resources.bytes ? ` (${kb(diag.resources.bytes)})` : ''}`])
+
+  return (
+    <section className="space-y-4" aria-label="Page quality">
+      <div className="flex items-center justify-between gap-2">
+        <div role="status" aria-live="polite" className={summary.blocking ? 'flex items-center gap-2 text-sm font-bold text-red-400' : 'flex items-center gap-2 text-sm font-bold text-emerald-300'}>
+          {report ? (summary.blocking ? <XCircle size={16} aria-hidden /> : <CheckCircle2 size={16} aria-hidden />) : null}
+          <span data-testid="quality-summary">{report ? summary.text : 'Checking…'}</span>
+        </div>
+        <button type="button" className={ui.ghost} onClick={() => void check()} disabled={probing}><RefreshCw size={14} aria-hidden />Check again</button>
+      </div>
+
+      {groups.map(({ sev, items }) => {
+        const { label, Icon, cls } = SEV[sev]
+        return (
+          <div key={sev} className={ui.panel} data-severity={sev}>
+            <h3 className={`${ui.label} flex items-center gap-1.5`}><Icon size={13} className={cls} aria-hidden />{label} ({items.length})</h3>
+            <ul className="mt-2 space-y-2">
+              {items.map((i, n) => (
+                <li key={`${i.rule}-${n}`} className="text-[13px] text-white/80">
+                  <p>{i.message}</p>
+                  {FIX_HINTS[i.rule] && <p className="text-white/50 text-xs">How to fix: {FIX_HINTS[i.rule]}</p>}
+                  {i.componentId && onFix && <button type="button" className="text-xs text-[#22d3ee] underline" onClick={() => onFix(i.componentId!)}>Go to section</button>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      })}
+
+      <div className={ui.panel}>
+        <h3 className={ui.label}>Pictures and videos</h3>
+        {probing && <p className="text-xs text-white/50 mt-2">Checking that each file loads…</p>}
+        {!probing && broken && !broken.length && <p className="text-xs text-emerald-300 mt-2">Every picture and video loads.</p>}
+        {!probing && broken && broken.length > 0 && (
+          <ul className="mt-2 space-y-1" data-testid="broken-assets">
+            {broken.map((b) => <li key={b.url} className="text-xs text-red-400 break-all">{b.status === 'blocked' ? 'Not a secure (https) link' : b.status === 'timeout' ? 'Took too long to load' : 'Does not load'}: {b.url}</li>)}
+          </ul>
+        )}
+      </div>
+
+      <div className={ui.panel}>
+        <h3 className={`${ui.label} flex items-center gap-1.5`}><ImageDown size={13} aria-hidden />Make a picture smaller</h3>
+        <p className="text-xs text-white/50 mt-1">Pick a picture from your computer. Nothing changes until you download the smaller copy and upload it yourself.</p>
+        <label className={`${ui.ghost} mt-2 cursor-pointer`}>
+          <span>Optimise image</span>
+          <input type="file" accept="image/*" className="sr-only" aria-label="Optimise image" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = '' }} />
+        </label>
+        {opt?.busy && <p className="text-xs text-white/50 mt-2">Working…</p>}
+        {opt && !opt.busy && (
+          <div className="mt-2 text-xs text-white/80" data-testid="optimise-result">
+            {opt.url ? (<>
+              <p>{opt.name}: {kb(opt.before)} to {kb(opt.after)} ({opt.width}×{opt.height})</p>
+              <a className="text-[#22d3ee] underline" href={opt.url} download={opt.name.replace(/\.[^.]+$/, '') + (opt.type === 'image/webp' ? '.webp' : opt.type === 'image/png' ? '.png' : '.jpg')}>Download smaller copy</a>
+            </>) : <p>{opt.name}: kept as is ({opt.unchanged === 'not-smaller' ? 'it is already small' : opt.unchanged === 'cors' ? 'the browser could not read it' : 'could not be improved here'}).</p>}
+          </div>
+        )}
+      </div>
+
+      <div className={ui.panel}>
+        <h3 className={`${ui.label} flex items-center gap-1.5`}><Gauge size={13} aria-hidden />Speed measured in this browser</h3>
+        <button type="button" className={`${ui.ghost} mt-2`} onClick={() => setDiag(measureDiagnostics())}>Measure</button>
+        {diag && (
+          <div className="mt-2" data-testid="diagnostics">
+            {diagRows.length > 0 && <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-white/80">{diagRows.map(([k, v]) => <React.Fragment key={k}><dt className="text-white/50">{k}</dt><dd>{v}</dd></React.Fragment>)}</dl>}
+            {diag.limitations?.length > 0 && <ul className="mt-2 text-[11px] text-white/40 list-disc pl-4">{diag.limitations.map((l: string) => <li key={l}>{l}</li>)}</ul>}
+            <p className="mt-1 text-[11px] text-white/40">These numbers describe the editor page on your device and connection, not what every visitor will see.</p>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}

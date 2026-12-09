@@ -1,0 +1,136 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+'use client'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Copy, Download } from 'lucide-react'
+import { sanitizePublish, validateSlug, slugify, zonedToUtc, buildMetadata, publicPath, qrSvgFor, embedHtml, scheduleState, VISIBILITY } from '@/src/lib/landingPages/enhance/publishing.js'
+import { ui } from './ui'
+
+type Props = { page: any; publish: any; onChange: (next: any) => void; origin: string }
+
+const ZONES = ['UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'America/Sao_Paulo', 'Europe/London', 'Europe/Paris', 'Europe/Berlin', 'Asia/Dubai', 'Asia/Kolkata', 'Asia/Singapore', 'Asia/Tokyo', 'Australia/Sydney']
+const browserZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } catch { return 'UTC' } }
+const VIS_LABEL: Record<string, string> = { public: 'Public: anyone, and search engines', unlisted: 'Unlisted: anyone with the link, hidden from search', private: 'Private: only you' }
+const CHIP: Record<string, string> = { live: 'Live', scheduled: 'Scheduled', expired: 'Expired' }
+
+/** UTC ISO -> "YYYY-MM-DDTHH:mm" wall clock in `zone`, for datetime-local inputs. */
+function utcToLocal(iso: string, zone: string) {
+  const t = Date.parse(iso || ''); if (!Number.isFinite(t)) return ''
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(t)).map((x) => [x.type, x.value]))
+    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`
+  } catch { return '' }
+}
+
+export default function PublishPanel({ page, publish, onChange, origin }: Props) {
+  const pub = useMemo(() => sanitizePublish(publish), [publish])
+  const zone = pub.timeZone || browserZone()
+  const [slugDraft, setSlugDraft] = useState(pub.slug)
+  const [originDraft, setOriginDraft] = useState('')
+  const [qr, setQr] = useState<{ svg?: string; error?: string }>({})
+  const [copied, setCopied] = useState(false)
+
+  const slugCheck = slugDraft ? validateSlug(slugDraft) : { ok: true as const, slug: '' }
+  const update = (patch: any) => onChange({ ...pub, ...patch })
+
+  const commitSlug = (v: string) => {
+    setSlugDraft(v)
+    const r = validateSlug(v)
+    if (r.ok) update({ slug: r.slug }); else if (!v) update({ slug: '' })
+  }
+
+  const pageForMeta = useMemo(() => ({ ...page, config: { ...(page?.config || {}), publish: pub } }), [page, pub])
+  const meta: any = useMemo(() => buildMetadata(pageForMeta, { origin }), [pageForMeta, origin])
+  const path = publicPath(pageForMeta)
+  const url = `${origin}${path}`
+  const state = scheduleState(pub)
+  const embed = embedHtml(url, { title: meta.title })
+
+  useEffect(() => {
+    let live = true
+    qrSvgFor(url, origin).then((svg: string) => live && setQr({ svg })).catch((e: any) => live && setQr({ error: e?.message || 'Could not make a QR code.' }))
+    return () => { live = false }
+  }, [url, origin])
+
+  const setWhen = (key: 'publishAt' | 'expiresAt', local: string) => update({ [key]: local ? zonedToUtc(local, zone) : '', timeZone: zone })
+  const download = (href: string, name: string) => { const a = document.createElement('a'); a.href = href; a.download = name; a.click() }
+  const downloadSvg = () => { if (!qr.svg) return; const u = URL.createObjectURL(new Blob([qr.svg], { type: 'image/svg+xml' })); download(u, `${pub.slug || 'page'}-qr.svg`); URL.revokeObjectURL(u) }
+  const downloadPng = () => {
+    if (!qr.svg) return
+    const img = new Image(); const u = URL.createObjectURL(new Blob([qr.svg], { type: 'image/svg+xml' }))
+    img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'); if (x) { x.fillStyle = '#fff'; x.fillRect(0, 0, 1024, 1024); x.drawImage(img, 0, 0, 1024, 1024); download(c.toDataURL('image/png'), `${pub.slug || 'page'}-qr.png`) } URL.revokeObjectURL(u) }
+    img.src = u
+  }
+  const copyEmbed = async () => { try { await navigator.clipboard.writeText(embed); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { setCopied(false) } }
+  const addOrigin = () => { const o = sanitizePublish({ embedOrigins: [originDraft.trim()] }).embedOrigins[0]; if (o) { update({ embedOrigins: [...new Set([...pub.embedOrigins, o])], embedAnywhere: false }); setOriginDraft('') } }
+
+  const field = (id: string, label: string, el: React.ReactNode, hint?: string) => (
+    <div className="space-y-1"><label htmlFor={id} className={ui.label}>{label}</label>{el}{hint && <p className="text-[11px] text-white/40" id={`${id}-hint`}>{hint}</p>}</div>
+  )
+
+  return (
+    <section className="space-y-5" aria-label="Publish settings">
+      <div className="flex items-center gap-2">
+        <span className={state === 'live' ? ui.chip : ui.chipMuted} data-testid="schedule-chip" role="status">{CHIP[state]}</span>
+        <code className="text-xs text-white/60 break-all">{path}</code>
+      </div>
+
+      {field('pp-slug', 'Link name', <>
+        <input id="pp-slug" className={ui.input} value={slugDraft} onChange={(e) => commitSlug(e.target.value)} aria-invalid={!slugCheck.ok} aria-describedby="pp-slug-err" maxLength={60} />
+        <div className="flex items-center gap-2"><button type="button" className={ui.ghost} onClick={() => commitSlug(slugify(page?.title || ''))}>Suggest from title</button></div>
+        <p id="pp-slug-err" role="alert" className="text-xs text-red-400">{slugCheck.ok ? '' : slugCheck.error}</p>
+      </>, 'Letters, numbers and single hyphens, 3 to 60 characters.')}
+
+      {field('pp-vis', 'Who can see it', <select id="pp-vis" className={ui.input} value={pub.visibility} onChange={(e) => update({ visibility: e.target.value })}>{VISIBILITY.map((v: string) => <option key={v} value={v}>{VIS_LABEL[v]}</option>)}</select>)}
+
+      <fieldset className="space-y-3"><legend className={ui.label}>Search and sharing</legend>
+        {field('pp-seo', `Search title (${pub.seoTitle.length}/70)`, <input id="pp-seo" className={ui.input} value={pub.seoTitle} maxLength={70} onChange={(e) => update({ seoTitle: e.target.value })} />)}
+        {field('pp-desc', `Search description (${pub.metaDescription.length}/160)`, <textarea id="pp-desc" className={ui.input} rows={2} value={pub.metaDescription} maxLength={160} onChange={(e) => update({ metaDescription: e.target.value })} />)}
+        {field('pp-ogt', 'Social card title', <input id="pp-ogt" className={ui.input} value={pub.ogTitle} maxLength={70} onChange={(e) => update({ ogTitle: e.target.value })} />)}
+        {field('pp-ogd', 'Social card description', <textarea id="pp-ogd" className={ui.input} rows={2} value={pub.ogDescription} maxLength={200} onChange={(e) => update({ ogDescription: e.target.value })} />)}
+        {field('pp-ogi', 'Social card picture (https link)', <input id="pp-ogi" className={ui.input} defaultValue={pub.ogImage} onBlur={(e) => update({ ogImage: e.target.value })} />)}
+      </fieldset>
+
+      <div className={ui.panel} aria-label="Preview of how the page appears" data-testid="meta-preview">
+        <p className={ui.label}>Search result</p>
+        <p className="text-sm text-sky-300 mt-1" data-testid="meta-title">{meta.title}</p>
+        <p className="text-[11px] text-emerald-300 break-all">{url}</p>
+        <p className="text-xs text-white/60">{meta.description || 'No description yet.'}</p>
+        <p className={`${ui.label} mt-3`}>Social card</p>
+        <div className="mt-1 rounded-lg border border-white/10 overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {meta.openGraph.images?.[0] && <img src={meta.openGraph.images[0]} alt="" className="w-full max-h-40 object-cover" />}
+          <div className="p-2"><p className="text-sm font-bold">{meta.openGraph.title}</p><p className="text-xs text-white/60">{meta.openGraph.description || ''}</p></div>
+        </div>
+        {meta.robots.index === false && <p className="text-[11px] text-white/40 mt-2">Search engines are asked to skip this page.</p>}
+      </div>
+
+      <fieldset className="space-y-3"><legend className={ui.label}>Schedule</legend>
+        {field('pp-tz', 'Time zone', <select id="pp-tz" className={ui.input} value={zone} onChange={(e) => update({ timeZone: e.target.value })}>{[...new Set([zone, ...ZONES])].map((z) => <option key={z} value={z}>{z}</option>)}</select>)}
+        {field('pp-start', `Go live at (${zone})`, <input id="pp-start" type="datetime-local" className={ui.input} value={utcToLocal(pub.publishAt, zone)} onChange={(e) => setWhen('publishAt', e.target.value)} />)}
+        {field('pp-end', `Take down at (${zone})`, <input id="pp-end" type="datetime-local" className={ui.input} value={utcToLocal(pub.expiresAt, zone)} onChange={(e) => setWhen('expiresAt', e.target.value)} />, 'Must be after the go-live time.')}
+        {field('pp-exm', 'Message after it ends', <input id="pp-exm" className={ui.input} value={pub.expiredMessage} maxLength={160} onChange={(e) => update({ expiredMessage: e.target.value })} />)}
+        {field('pp-exu', 'Or send visitors to (https link)', <input id="pp-exu" className={ui.input} defaultValue={pub.expiredUrl} onBlur={(e) => update({ expiredUrl: e.target.value })} />)}
+      </fieldset>
+
+      <fieldset className="space-y-2"><legend className={ui.label}>Embedding</legend>
+        <label className="flex items-center gap-2 text-sm text-white/80"><input type="checkbox" checked={pub.embedAnywhere} onChange={(e) => update({ embedAnywhere: e.target.checked })} />Allow embedding on any website</label>
+        {!pub.embedAnywhere && (<>
+          <ul className="space-y-1">{pub.embedOrigins.map((o: string) => <li key={o} className="text-xs flex gap-2">{o}<button type="button" className={ui.danger} aria-label={`Remove ${o}`} onClick={() => update({ embedOrigins: pub.embedOrigins.filter((x: string) => x !== o) })}>Remove</button></li>)}</ul>
+          <div className="flex gap-2"><input aria-label="Allowed website (https://example.com)" className={ui.input} value={originDraft} onChange={(e) => setOriginDraft(e.target.value)} placeholder="https://example.com" /><button type="button" className={ui.ghost} onClick={addOrigin}>Add</button></div>
+        </>)}
+        <textarea readOnly aria-label="Embed code" className={`${ui.input} font-mono text-[11px]`} rows={4} value={embed} />
+        <button type="button" className={ui.ghost} onClick={() => void copyEmbed()}><Copy size={14} aria-hidden />{copied ? 'Copied' : 'Copy embed code'}</button>
+      </fieldset>
+
+      <div className={ui.panel}>
+        <p className={ui.label}>QR code</p>
+        {qr.svg ? <div className="bg-white p-2 w-40 h-40 mt-2" role="img" aria-label="QR code for this page" data-testid="qr" dangerouslySetInnerHTML={{ __html: qr.svg }} /> : <p className="text-xs text-white/50 mt-2">{qr.error || 'Making the QR code…'}</p>}
+        <p className="text-[11px] text-white/50 mt-2">This QR code opens the general page for everyone. Personal links get their own QR code from the Customers tab.</p>
+        <div className="flex gap-2 mt-2">
+          <button type="button" className={ui.ghost} onClick={downloadSvg} disabled={!qr.svg}><Download size={14} aria-hidden />SVG</button>
+          <button type="button" className={ui.ghost} onClick={downloadPng} disabled={!qr.svg}><Download size={14} aria-hidden />PNG</button>
+        </div>
+      </div>
+    </section>
+  )
+}
