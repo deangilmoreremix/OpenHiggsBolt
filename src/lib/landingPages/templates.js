@@ -9,6 +9,7 @@
 
 import { ICON_KEYS } from './siteIcons.js';
 import { PUCK_TEMPLATES } from './puck/designs.js';
+import { sanitizeExtras } from './enhance/configExtras.js';
 
 export const TEMPLATES = Object.freeze([...PUCK_TEMPLATES]);
 
@@ -225,6 +226,7 @@ export function sanitizeConfig(input) {
     footer: { text: clip(footer.text, 160), optOutUrl: safeUrl(footer.optOutUrl) },
     consent: { notice: clip(c.consent?.notice, 300) },
     autoplay: !!c.autoplay,
+    ...sanitizeExtras(c),
     ...(t.puck || c.puck ? { puck: sanitizePuck(c.puck) || (t.puck ? JSON.parse(JSON.stringify(t.puckData)) : null) } : {}),
   };
 }

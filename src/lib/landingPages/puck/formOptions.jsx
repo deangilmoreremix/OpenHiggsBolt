@@ -12,6 +12,8 @@
  */
 import React, { useEffect, useState } from 'react';
 import { personalizerTokens, leadPayload } from './optinForm.jsx';
+import { sanitizeAfterSubmit } from '../enhance/sales.js';
+import { QUALIFICATION_PRESETS } from '../enhance/formRules.js';
 
 export const FORM_KINDS = [
   { label: 'Lead Generator (boxes are optional unless marked required)', value: 'lead-generator' },
@@ -32,7 +34,7 @@ export const FORM_OPTION_DEFAULTS = {
   privacyLink: '', privacyLinkText: 'Privacy policy',
   pointer: false, pointerText: 'Fill out your details to continue', pointerSeconds: 6,
   fbPixelId: '', gaMeasurementId: '', tiktokPixelId: '', gtmId: '',
-  buttonColor: '', boxRadius: '',
+  buttonColor: '', boxRadius: '', qualification: '',
 };
 
 /** The Puck field shown inside the form's own component: "Lead form options". */
@@ -57,6 +59,7 @@ export const formOptionsField = () => ({
     gaMeasurementId: T('Google Analytics 4 id (G-XXXXXXXXXX)'),
     tiktokPixelId: T('TikTok Pixel id'),
     gtmId: T('Google Tag Manager id (GTM-XXXXXXX)'),
+    qualification: { type: 'select', label: 'Add a qualification question (last step)', options: [{ label: 'None', value: '' }, ...Object.values(QUALIFICATION_PRESETS).map((p) => ({ label: p.label, value: p.key }))] },
     buttonColor: T('Button colour override (#hex, empty = the design)'),
     boxRadius: { type: 'number', label: 'Box corner radius override (px, empty = the design)', min: 0, max: 40 },
   },
@@ -79,6 +82,7 @@ export function normalizeOptions(raw) {
     privacyLink: https(o.privacyLink), privacyLinkText: text(o.privacyLinkText, d.privacyLinkText, 40),
     pointer: o.pointer === true, pointerText: text(o.pointerText, d.pointerText, 80), pointerSeconds: Number.isFinite(Number(o.pointerSeconds)) ? Math.max(0, Math.min(30, Number(o.pointerSeconds))) : d.pointerSeconds,
     fbPixelId: text(o.fbPixelId, '', 20), gaMeasurementId: text(o.gaMeasurementId, '', 14), tiktokPixelId: text(o.tiktokPixelId, '', 32), gtmId: text(o.gtmId, '', 12),
+    qualification: Object.prototype.hasOwnProperty.call(QUALIFICATION_PRESETS, o.qualification) ? o.qualification : '',
     buttonColor: HEX.test(String(o.buttonColor || '').trim()) ? String(o.buttonColor).trim() : '',
     boxRadius: o.boxRadius !== '' && o.boxRadius != null && Number.isFinite(radius) ? Math.max(0, Math.min(40, radius)) : null,
   };
@@ -95,6 +99,13 @@ export const afterSubmitPlan = (o, rootForm = { action: 'message', url: '' }) =>
   if (o.afterAction === 'button' && o.afterUrl) return { action: 'button', url: o.afterUrl, text: o.afterButtonText };
   if (o.afterAction === 'redirect' && o.afterUrl) return { action: 'redirect', url: o.afterUrl, text: '' };
   if (rootForm.action === 'redirect' && /^https:/i.test(rootForm.url || '')) return { action: 'redirect', url: rootForm.url, text: '' };
+  // Page-wide extras (checked by sanitizeAfterSubmit): a booking link, a download, or a scroll to a section.
+  if (['calendar', 'download', 'scroll'].includes(rootForm.action)) {
+    const x = sanitizeAfterSubmit({ kind: rootForm.action, url: rootForm.url, value: rootForm.url });
+    if (x.kind === 'calendar') return { action: 'button', url: x.url, text: 'Book a time' };
+    if (x.kind === 'download') return { action: 'button', url: x.url, text: 'Download' };
+    if (x.kind === 'scroll') return { action: 'scroll', url: x.value, text: '' };
+  }
   return { action: 'message', url: '', text: '' };
 };
 

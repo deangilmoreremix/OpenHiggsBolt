@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useId } from 'react';
 
 /** What every Puck component needs from the page it is on: the page row, contact tokens, event handlers. */
 export const PageContext = createContext(/** @type {any} */ ({ page: null, tokens: {}, handlers: {}, preview: true }));
@@ -15,3 +15,13 @@ export const useFormSettings = () => useContext(FormSettingsContext);
 /** Options of the video viewer (start/stop times, subtitles, text and a button on the video...), handed down by the component that holds the video slot. */
 export const ViewerContext = createContext(/** @type {any} */ ({}));
 export const useViewer = () => useContext(ViewerContext);
+
+/** Counts the pictures of one page in render order, so the first is loaded eagerly and the rest lazily (see ImageScope). */
+export const ImageRegistry = createContext(/** @type {Map<string, number>|null} */ (null));
+export function useImageIndex() {
+  const reg = useContext(ImageRegistry);
+  const id = useId();
+  if (!reg) return -1;
+  if (!reg.has(id)) reg.set(id, reg.size);
+  return reg.get(id);
+}

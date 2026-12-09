@@ -39,8 +39,8 @@ export async function recordPageEvent(pageId, { kind, contactId = null }) {
   }
 }
 /** @param {{ pageId: string, contactId?: string | null, data: Record<string, string> }} lead */
-/** @param {{ pageId: string, contactId?: string | null, data: Record<string, string>, kind?: string }} lead */
-export const submitPageLead = ({ pageId, contactId = null, data, kind = 'lead-form' }) => call(`/${encodeURIComponent(pageId)}/lead`, { method: 'POST', body: { contactId, data, kind } });
+/** @param {{ pageId: string, contactId?: string | null, data: Record<string, string>, kind?: string, submissionId?: string, attribution?: Record<string, string> | null }} lead */
+export const submitPageLead = ({ pageId, contactId = null, data, kind = 'lead-form', submissionId = '', attribution = null }) => call(`/${encodeURIComponent(pageId)}/lead`, { method: 'POST', body: { contactId, data, kind, ...(submissionId ? { submissionId } : {}), ...(attribution && Object.keys(attribution).length ? { attribution } : {}) } });
 
 // contacts (owner)
 export const listContacts = async (pageId) => (await call(`/${encodeURIComponent(pageId)}/contacts`)).contacts;

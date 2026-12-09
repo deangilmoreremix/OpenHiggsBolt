@@ -5,6 +5,8 @@
 import * as C from './components.jsx';
 import { withImagePickers } from './ImageField.jsx';
 import { withViewerOptions } from './viewerScope.jsx';
+import { withVisibility } from './visibility.jsx';
+import { PackagesCard, CalculatorBlock, Countdown } from './salesBlocks.jsx';
 import { FONT_OPTIONS, fontStack } from './fontChoices.js';
 import { ICON_KEYS } from '../siteIcons.js';
 import { PUCK_TEMPLATES } from './designs.js';
@@ -33,11 +35,19 @@ const EXT_COMPONENTS = Object.assign({}, ...EXT.map((m) => m.components || {}));
 
 const T = (label) => ({ type: 'text', label });
 const A = (label) => ({ type: 'textarea', label });
+// Words like "picture" or "image" in a text field's label would turn it into a library picker, so the alt prompt avoids them.
+const ALT_LABEL = 'Description for screen readers (required: say what it shows; leave empty only when it is purely decorative)';
+const lookFields = () => ({
+  fit: { type: 'radio', label: 'How it fills its box', options: [{ label: 'Cover (crop to fill)', value: 'cover' }, { label: 'Contain (show all)', value: 'contain' }] },
+  focusX: { type: 'number', label: 'Focal point, from the left (0 to 100 %)', min: 0, max: 100 },
+  focusY: { type: 'number', label: 'Focal point, from the top (0 to 100 %)', min: 0, max: 100 },
+  ratio: { type: 'select', label: 'Shape (aspect ratio)', options: [{ label: 'Natural', value: '' }, ...['16/9', '4/3', '1/1', '3/4', '9/16', '21/9'].map((r) => ({ label: r.replace('/', ':'), value: r }))] },
+});
 const iconField = { type: 'select', label: 'Icon', options: [{ label: 'None', value: '' }, ...ICON_KEYS.map((k) => ({ label: k, value: k }))] };
 const cols = { type: 'select', label: 'Width (grid columns)', options: [1, 2, 3, 4, 5, 6].map((n) => ({ label: `${n}`, value: n })) };
 const buttonArray = { type: 'array', label: 'Buttons', arrayFields: { label: T('Text'), url: T('Link (https, mailto: or tel:)'), style: { type: 'radio', label: 'Style', options: [{ label: 'Primary', value: 'primary' }, { label: 'Secondary', value: 'secondary' }] } }, getItemSummary: (i) => i.label || 'Button', defaultItemProps: { label: 'Button', url: '', style: 'secondary' } };
 const linkArray = (label) => ({ type: 'array', label, arrayFields: { label: T('Text'), url: T('Link (optional)') }, getItemSummary: (i) => i.label || 'Link', defaultItemProps: { label: 'Link', url: '' } });
-const formFieldArray = { type: 'array', label: 'Form fields', arrayFields: { key: T('Field name (a-z)'), label: T('Label / placeholder'), type: { type: 'select', label: 'Type', options: ['text', 'email', 'tel', 'number', 'date', 'textarea', 'select'].map((v) => ({ label: v === 'select' ? 'dropdown' : v === 'tel' ? 'phone' : v, value: v })) }, options: choicesField('Dropdown choices'), placeholder: T('Placeholder (shown before a choice is picked)'), required: { type: 'radio', label: 'Required', options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] } }, getItemSummary: (i) => i.label || 'Field', defaultItemProps: { key: 'name', label: 'Name', type: 'text', required: true } };
+const formFieldArray = { type: 'array', label: 'Form fields', arrayFields: { key: T('Field name (a-z)'), label: T('Label / placeholder'), type: { type: 'select', label: 'Type', options: ['text', 'email', 'tel', 'number', 'date', 'textarea', 'select'].map((v) => ({ label: v === 'select' ? 'dropdown' : v === 'tel' ? 'phone' : v, value: v })) }, options: choicesField('Dropdown choices'), placeholder: T('Placeholder (shown before a choice is picked)'), required: { type: 'radio', label: 'Required', options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] }, step: { type: 'select', label: 'Step (multi-step form; 1 = single step)', options: [1, 2, 3, 4].map((n) => ({ label: `${n}`, value: n })) }, showIf: { type: 'object', label: 'Only show when an earlier box…', objectFields: { key: T('Earlier box name (a-z)'), op: { type: 'select', label: '…', options: [{ label: 'equals', value: 'equals' }, { label: 'does not equal', value: 'notEquals' }, { label: 'is one of (comma separated)', value: 'in' }, { label: 'is filled in', value: 'exists' }, { label: 'is empty', value: 'notExists' }, { label: 'contains', value: 'contains' }] }, value: T('Value') } } }, getItemSummary: (i) => i.label || 'Field', defaultItemProps: { key: 'name', label: 'Name', type: 'text', required: true } };
 
 // Every design's form gets the same controls: the full box list and the List Builder / Lead Generator options.
 for (const c of Object.values(EXT_COMPONENTS)) {
@@ -57,8 +67,8 @@ export const puckConfig = {
       headingFont: { type: 'select', label: 'Heading font', options: FONT_OPTIONS },
       bodyFont: { type: 'select', label: 'Body font', options: FONT_OPTIONS },
       thanks: T('Thank-you message after an email sign-up'),
-      afterSubmit: { type: 'radio', label: 'After a form is sent', options: [{ label: 'Show the thank-you message', value: 'message' }, { label: 'Open another page (https link)', value: 'redirect' }] },
-      afterSubmitUrl: T('Page to open after a form is sent (https link)'),
+      afterSubmit: { type: 'radio', label: 'After a form is sent', options: [{ label: 'Show the thank-you message', value: 'message' }, { label: 'Open another page (https link)', value: 'redirect' }, { label: 'Offer a booking calendar link', value: 'calendar' }, { label: 'Offer a download (https link)', value: 'download' }, { label: 'Scroll to a section (#name)', value: 'scroll' }] },
+      afterSubmitUrl: T('Link or section for the choice above (https link, or #name to scroll to)'),
       greeting: T('Greeting strip shown only on a personal link (e.g. "A personal video for {{firstname|you}}"; empty = none)'),
     },
     defaultProps: { design: 'clean', accent: '#2563eb', background: '#ffffff', text: '#0f172a', surface: '', headingFont: '', bodyFont: '', thanks: 'Thanks! Check your inbox.', greeting: '', afterSubmit: 'message', afterSubmitUrl: '' },
@@ -73,11 +83,11 @@ export const puckConfig = {
       const fh = fontStack(headingFont); const fb = fontStack(bodyFont);
       if (fh) style['--pk-fh'] = fh;
       if (fb) style['--pk-fb'] = fb;
-      return <div className={`pk-page pk-d-${String(design || 'clean').replace(/[^a-z0-9-]/gi, '')}`} style={style} {...(fh ? { 'data-fh': '' } : {})} {...(fb ? { 'data-fb': '' } : {})}><ThanksContext.Provider value={thanks || 'Thanks! Check your inbox.'}><FormSettingsContext.Provider value={{ action: afterSubmit === 'redirect' ? 'redirect' : 'message', url: afterSubmitUrl || '' }}><C.LeadAnchorFallback /><C.PersonalGreeting text={greeting} />{children}</FormSettingsContext.Provider></ThanksContext.Provider></div>;
+      return <div className={`pk-page pk-d-${String(design || 'clean').replace(/[^a-z0-9-]/gi, '')}`} style={style} {...(fh ? { 'data-fh': '' } : {})} {...(fb ? { 'data-fb': '' } : {})}><ThanksContext.Provider value={thanks || 'Thanks! Check your inbox.'}><FormSettingsContext.Provider value={{ action: ['redirect', 'calendar', 'download', 'scroll'].includes(afterSubmit) ? afterSubmit : 'message', url: afterSubmitUrl || '' }}><C.ImageScope><C.LeadAnchorFallback /><C.PersonalGreeting text={greeting} />{children}</C.ImageScope></FormSettingsContext.Provider></ThanksContext.Provider></div>;
     },
   },
   categories: {
-    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage'] },
+    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage', 'PackagesCard', 'CalculatorBlock', 'Countdown'] },
     extras: { title: 'Design extras', components: Object.keys(EXT_COMPONENTS), defaultExpanded: false },
     cards: { title: 'Cards (drop into a Grid)', components: ['LeadMagnetCard', 'TableCard', 'StatsCard', 'ChecklistCard', 'QuoteCard', 'StepsCard', 'FeaturesCard', 'FaqCard', 'KpiCard', 'ScheduleCard', 'ButtonCard'] },
   },
@@ -173,14 +183,43 @@ export const puckConfig = {
         buttonLabel: T('Button text'),
         buttonUrl: T('Button link (https, mailto:, tel: or #video / #lead)'),
         image: T('Picture (https link)'),
-        imageAlt: T('Picture description for screen readers'),
+        imageAlt: T(ALT_LABEL),
+        ...lookFields(),
         background: T('Banner photo (https link)'),
         points: { type: 'array', label: 'Points beside a banner', arrayFields: { text: T('Text') }, getItemSummary: (i) => i.text || 'Point', defaultItemProps: { text: 'New point' } },
       },
-      defaultProps: { variant: 'split', side: 'right', title: 'See it in [[action]]', text: 'Say what the picture shows in a sentence or two.', bullets: [{ text: 'First point' }, { text: 'Second point' }], buttonLabel: 'Watch the demo video', buttonUrl: '#video', image: '', imageAlt: '', background: '', points: [] },
+      defaultProps: { variant: 'split', side: 'right', title: 'See it in [[action]]', text: 'Say what the picture shows in a sentence or two.', bullets: [{ text: 'First point' }, { text: 'Second point' }], buttonLabel: 'Watch the demo video', buttonUrl: '#video', image: '', imageAlt: '', background: '', points: [], fit: 'cover', focusX: 50, focusY: 50, ratio: '' },
       render: (p) => <C.Showcase {...p} />,
     },
-    PageImage: { label: 'Image', fields: { src: T('Image link (https)'), alt: T('Description for screen readers'), rounded: { type: 'radio', label: 'Rounded corners', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] } }, defaultProps: { src: '', alt: '', rounded: 'yes' }, render: (p) => <C.PageImage {...p} /> },
+    PageImage: { label: 'Image', fields: { src: T('Image link (https)'), alt: T(ALT_LABEL), rounded: { type: 'radio', label: 'Rounded corners', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] }, ...lookFields(), imgWidth: { type: 'number', label: 'Original width in pixels (optional, stops the page jumping while it loads)', min: 0 }, imgHeight: { type: 'number', label: 'Original height in pixels (optional)', min: 0 }, optimise: { type: 'radio', label: 'Smaller sizes for phones (only on hosts that support it)', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] } }, defaultProps: { src: '', alt: '', rounded: 'yes', fit: 'cover', focusX: 50, focusY: 50, ratio: '', optimise: 'no' }, render: (p) => <C.PageImage {...p} /> },
+    PackagesCard: {
+      label: 'Packages and prices',
+      fields: {
+        title: T('Heading'), text: A('Text under the heading'), highlightLabel: T('Label on the highlighted plan'),
+        plans: { type: 'array', label: 'Plans (up to 4)', arrayFields: { name: T('Plan name'), price: T('Price (a number; empty = Contact us)'), currency: T('Currency code (e.g. USD)'), interval: { type: 'select', label: 'Billed', options: [{ label: 'Once', value: 'once' }, { label: 'Every month', value: 'month' }, { label: 'Every year', value: 'year' }] }, terms: T('Terms (e.g. 30-day guarantee)'), features: A('What is included (one per line)'), url: T('Checkout link (a hosted checkout such as Stripe, PayPal or Gumroad, https only)'), highlighted: { type: 'radio', label: 'Highlight this plan', options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] } }, getItemSummary: (i) => i.name || 'Plan', defaultItemProps: { name: 'Plan', price: '', currency: 'USD', interval: 'once', terms: '', features: '', url: '', highlighted: false } },
+        offerLabel: T('Offer deadline text (optional, e.g. Offer ends in)'), offerEndsAt: T('Offer deadline (date and time, e.g. 2026-12-31T23:59:00Z; empty = no countdown)'),
+      },
+      defaultProps: { title: 'Choose your plan', text: '', highlightLabel: 'Most popular', plans: [{ name: 'Starter', price: '', currency: 'USD', interval: 'once', terms: '', features: 'One personalised video', url: '', highlighted: false }, { name: 'Pro', price: '', currency: 'USD', interval: 'month', terms: '', features: 'Everything in Starter\nAnalytics', url: '', highlighted: true }], offerLabel: '', offerEndsAt: '' },
+      render: (p) => <PackagesCard {...p} />,
+    },
+    CalculatorBlock: {
+      label: 'Savings calculator',
+      fields: {
+        title: T('Heading'), text: A('Text'),
+        inputs: { type: 'array', label: 'Inputs (up to 6)', arrayFields: { key: T('Name (letters, digits and _)'), label: T('Question'), unit: T('Unit'), min: { type: 'number', label: 'Lowest' }, max: { type: 'number', label: 'Highest' }, step: { type: 'number', label: 'Step' }, default: { type: 'number', label: 'Starting value' } }, getItemSummary: (i) => i.label || 'Input', defaultItemProps: { key: 'amount', label: 'Amount', unit: '', min: 0, max: 100, step: 1, default: 10 } },
+        resultLabel: T('Result label'), resultUnit: T('Result unit (e.g. $)'), decimals: { type: 'number', label: 'Decimals (0 to 2)', min: 0, max: 2 },
+        expression: { type: 'textarea', label: 'Formula (JSON: a number, {"in":"name"}, or {"op":"add|sub|mul|div|min|max","args":[…]})' },
+        assumptions: A('Assumptions shown under the result (one per line, at least one)'),
+      },
+      defaultProps: { title: 'What could you save?', text: '', inputs: [{ key: 'calls', label: 'Calls handled per week', unit: 'calls', min: 0, max: 500, step: 5, default: 100 }, { key: 'minutes', label: 'Minutes saved per call', unit: 'min', min: 0, max: 30, step: 1, default: 5 }], resultLabel: 'Hours saved per month', resultUnit: 'h', decimals: 0, expression: '{"op":"div","args":[{"op":"mul","args":[{"in":"calls"},{"in":"minutes"},4]},60]}', assumptions: 'Four weeks in a month.\nThis is an estimate, not a promise.' },
+      render: (p) => <CalculatorBlock {...p} />,
+    },
+    Countdown: {
+      label: 'Countdown to a deadline',
+      fields: { label: T('Text before the clock'), endsAt: T('Deadline (date and time, e.g. 2026-12-31T23:59:00Z)'), expiredText: T('Text once the deadline has passed') },
+      defaultProps: { label: 'Offer ends in', endsAt: '', expiredText: 'This offer has ended' },
+      render: (p) => <Countdown {...p} />,
+    },
 
     LeadMagnetCard: { label: 'Download / sign-up card', fields: { columns: cols, tag: T('Small label'), title: T('Title'), cover: T('Text on the book cover'), text: A('Text'), placeholder: T('Email box hint'), buttonLabel: T('Button text') }, defaultProps: { columns: 2, tag: 'FREE RESOURCE', title: 'Get the free playbook', cover: 'The Personalized Video Playbook', text: 'A short guide with templates and scripts.', placeholder: 'Enter your email', buttonLabel: 'Send me the playbook' }, render: (p) => <C.LeadMagnetCard {...p} /> },
     TableCard: { label: 'Table (e.g. leads)', fields: { columns: cols, title: T('Title'), windowTitle: T('Window title (shows a product window)'), windowSubtitle: T('Window subtitle'), sidebar: { type: 'array', label: 'Window sidebar', arrayFields: { label: T('Label') }, getItemSummary: (i) => i.label || 'Item', defaultItemProps: { label: 'Item' } }, kpis: { type: 'array', label: 'Numbers above the table', arrayFields: { value: T('Number'), label: T('Label') }, getItemSummary: (i) => i.value || 'KPI', defaultItemProps: { value: '0', label: 'Label' } }, headings: T('Column headings (comma separated)'), rows: { type: 'array', label: 'Rows', arrayFields: { name: T('Name'), col2: T('Column 2'), col3: T('Column 3'), tag: T('Status') }, getItemSummary: (i) => i.name || 'Row', defaultItemProps: { name: 'Name', col2: '', col3: '', tag: '' } } }, defaultProps: { columns: 2, title: 'Lead tracker', windowTitle: '', windowSubtitle: '', sidebar: [], kpis: [], headings: 'Lead, Company, Status', rows: [{ name: 'Sarah Chen', col2: 'Acme Co.', col3: '', tag: 'Hot lead' }, { name: 'James Miller', col2: 'BrightTech', col3: '', tag: 'New' }] }, render: (p) => <C.TableCard {...p} /> },
@@ -199,3 +238,5 @@ export const puckConfig = {
 // Every image-link field also offers "Choose from my library" (images made in any studio).
 withViewerOptions(puckConfig.components);
 withImagePickers(puckConfig.components);
+// Every section can be shown only on some devices, to personal links, or in a date window.
+withVisibility(puckConfig.components);

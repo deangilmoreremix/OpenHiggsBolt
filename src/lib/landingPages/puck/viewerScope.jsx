@@ -1,6 +1,6 @@
 import { ViewerContext } from './context.js';
 
-const VIEWER_KEYS = ['viewerStart', 'viewerEnd', 'viewerPosterAt', 'viewerSubtitles', 'viewerOverlay', 'viewerCtaAt', 'viewerCtaLabel', 'viewerCtaUrl'];
+const VIEWER_KEYS = ['viewerStart', 'viewerEnd', 'viewerPosterAt', 'viewerSubtitles', 'viewerOverlay', 'viewerCtaAt', 'viewerCtaLabel', 'viewerCtaUrl', 'viewerCues', 'viewerBranching', 'viewerPlaylist', 'viewerExtras'];
 
 function ViewerScope({ render, props }) {
   const value = {};
