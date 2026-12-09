@@ -121,7 +121,7 @@ export default function PublishPanel({ page, publish, onChange, origin, serverEr
         {savedSlugPath && slugCheck.ok && !serverErrors.slug && (claimed && claimed === pub.slug
           ? <p className="text-xs text-emerald-300" data-testid="slug-claimed">This link name is yours: <code className="break-all">{savedSlugPath}</code>. The link, QR code and embed code below use it.</p>
           : dirty
-            ? <p className="text-xs text-white/60" data-testid="slug-unsaved">{SLUG_UNSAVED_NOTE}</p>
+            ? <p className="text-xs text-white/60" data-testid="slug-unsaved">Link name <code className="break-all">{savedSlugPath}</code>. {SLUG_UNSAVED_NOTE}</p>
             : <p className="text-xs text-white/60" data-testid="slug-pending">Saved as <code className="break-all">{savedSlugPath}</code>. It goes live when custom links are switched on. Until then, share the link shown at the top.</p>)}
       </>, 'Letters, numbers and single hyphens, 3 to 60 characters.')}
 

@@ -1024,9 +1024,224 @@
       "vp": [
         "VP-105"
       ],
+      "name": "with a link name the server claimed, the shown share path is /p/<claimed name>",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-109"
+      ],
+      "name": "the QR code then encodes https://smartvid.app/p/<claimed name> (module-by-module, 0 differences)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-110"
+      ],
+      "name": "the embed code then points at https://smartvid.app/p/<claimed name>?embed=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "the \"goes live when custom links are switched on\" note is replaced by \"This link name is yours\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "after typing a different name (unsaved) the share path is still the claimed one and the panel says to save the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "a taken link name (SLUG_TAKEN): the server's own message is shown next to its field",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "a taken link name (SLUG_TAKEN): the message appears once, in that field's own alert",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "a taken link name (SLUG_TAKEN): editing that field clears the message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "a reserved link name (SLUG_RESERVED): the server's own message is shown next to its field",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "a reserved link name (SLUG_RESERVED): the message appears once, in that field's own alert",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "a reserved link name (SLUG_RESERVED): editing that field clears the message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "a malformed link name (BAD_SLUG): the server's own message is shown next to its field",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "a malformed link name (BAD_SLUG): the message appears once, in that field's own alert",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
+      "name": "a malformed link name (BAD_SLUG): editing that field clears the message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-112"
+      ],
+      "name": "an end before the start (BAD_SCHEDULE): the server's own message is shown next to its field",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-112"
+      ],
+      "name": "an end before the start (BAD_SCHEDULE): the message appears once, in that field's own alert",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-112"
+      ],
+      "name": "an end before the start (BAD_SCHEDULE): editing that field clears the message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-113"
+      ],
+      "name": "a non-https expiry link (BAD_EXPIRY_URL): the server's own message is shown next to its field",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-113"
+      ],
+      "name": "a non-https expiry link (BAD_EXPIRY_URL): the message appears once, in that field's own alert",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-113"
+      ],
+      "name": "a non-https expiry link (BAD_EXPIRY_URL): editing that field clears the message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105",
+        "VP-112",
+        "VP-113"
+      ],
+      "name": "showing the server refusals causes no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-044",
+        "VP-134"
+      ],
+      "name": "when the server refuses to publish (PUBLISH_BLOCKED) its issues appear under \"Must fix\" in the Quality check and the summary says problems must be fixed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-044",
+        "VP-134"
+      ],
+      "name": "the panel says the page stays unpublished",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-044",
+        "VP-134"
+      ],
+      "name": "\"Go to section\" on a server issue selects that section (componentId reaches onFix)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-044",
+        "VP-134"
+      ],
+      "name": "\"Check again\" drops the server list and shows the page's own results",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-044",
+        "VP-134"
+      ],
+      "name": "showing server issues causes no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-105"
+      ],
       "name": "ENFORCEMENT: the page can be opened at its custom link /p/pub-seo-slug",
-      "ok": false,
-      "detail": "GET /p/pub-seo-slug -> HTTP 404; public route resolves published pages by id only (getPublishedPage), no slug lookup/claims"
+      "ok": true,
+      "detail": ""
     },
     {
       "vp": [
@@ -1049,80 +1264,96 @@
         "VP-106"
       ],
       "name": "ENFORCEMENT: public <title> is the saved search title",
-      "ok": false,
-      "detail": "actual <title>=\"Pub page pubSeoPg01\" (expected \"Custom SEO Title for e2e\")"
+      "ok": true,
+      "detail": ""
     },
     {
       "vp": [
         "VP-107"
       ],
       "name": "ENFORCEMENT: public meta description is the saved search description",
-      "ok": false,
-      "detail": "actual meta description=\"Subhead from the page design\""
+      "ok": true,
+      "detail": ""
     },
     {
       "vp": [
         "VP-108"
       ],
       "name": "ENFORCEMENT: public og:title, og:description and og:image are the saved social card values",
-      "ok": false,
-      "detail": "actual og:title=\"Pub page pubSeoPg01\" og:description=\"Subhead from the page design\" og:image=null"
+      "ok": true,
+      "detail": ""
     },
     {
       "vp": [
         "VP-106"
       ],
       "name": "ENFORCEMENT: public page has a canonical link to the slug URL",
-      "ok": false,
-      "detail": "actual canonical=null"
+      "ok": true,
+      "detail": ""
     },
     {
       "vp": [
         "VP-111"
       ],
       "name": "ENFORCEMENT: a PRIVATE page is not served to an anonymous visitor (404)",
-      "ok": false,
-      "detail": "private page answered HTTP 200; page text starts: \"Skip to content\\nYour brand\\nProduct\\nPricing\\nResources\\nLog In\\n\""
+      "ok": true,
+      "detail": ""
     },
     {
       "vp": [
         "VP-111"
       ],
       "name": "ENFORCEMENT: an UNLISTED page carries robots noindex",
-      "ok": false,
-      "detail": "actual robots meta=null"
+      "ok": true,
+      "detail": ""
     },
     {
       "vp": [
         "VP-111"
       ],
       "name": "ENFORCEMENT: a PRIVATE page carries robots noindex",
-      "ok": false,
-      "detail": "actual robots meta=null"
+      "ok": true,
+      "detail": ""
     },
     {
       "vp": [
         "VP-112"
       ],
       "name": "ENFORCEMENT: a page scheduled for the future (30 days ahead) is not shown yet (404)",
-      "ok": false,
-      "detail": "scheduled page answered HTTP 200"
+      "ok": true,
+      "detail": ""
     },
     {
       "vp": [
         "VP-113"
       ],
       "name": "ENFORCEMENT: a page whose end time has passed is not shown (410/404) and offers the saved message",
-      "ok": false,
-      "detail": "expired page answered HTTP 200; body mentions the message: false"
+      "ok": true,
+      "detail": ""
     },
     {
       "vp": [
         "VP-110"
       ],
       "name": "ENFORCEMENT: embedding is restricted to the saved origins (frame-ancestors lists https://partner.example when ?embed=1)",
-      "ok": false,
-      "detail": "actual content-security-policy=\"default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://cdn.jsdelivr.net http://localhost:8400 https://www.googletagmanager.com https://connect.facebook.net https://analytics.tiktok.com; style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://c"
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-110"
+      ],
+      "name": "ENFORCEMENT: a page that allows embedding anywhere gets no frame-ancestors restriction, and the app's own CSP is kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-110"
+      ],
+      "name": "ENFORCEMENT: the restricted page keeps the app's existing CSP directives next to frame-ancestors",
+      "ok": true,
+      "detail": ""
     }
   ],
   "notTestable": [

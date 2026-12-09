@@ -153,7 +153,7 @@ describe('PublishPanel: claimed link names and server refusals', () => {
   it('keeps the old claimed link until the new name is saved, and says to save', () => {
     const { host } = mount(<PublishPanel page={{ id: 'abc123', title: 'T', slug: 'old-name' }} publish={{ slug: 'new-name' }} onChange={() => {}} origin="https://smartvid.app" dirty />)
     expect(host.querySelector('[data-testid=page-path]')?.textContent).toBe('/p/old-name')
-    expect(host.querySelector('[data-testid=slug-unsaved]')?.textContent).toBe('Save the page to claim this link name. Until then, the link shown above is the one to share.')
+    expect(host.querySelector('[data-testid=slug-unsaved]')?.textContent).toBe('Link name /p/new-name. Save the page to claim this link name. Until then, the link shown above is the one to share.')
     expect(host.querySelector('[data-testid=slug-claimed]')).toBeNull()
   })
   it('without a claimed name (custom links not switched on) it keeps the id link and the pending note', () => {

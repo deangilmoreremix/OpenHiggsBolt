@@ -140,7 +140,8 @@ async function section(vps, name, fn) {
     }, {
       editMaya0001: contact('editMaya0001', 'editVisib001', { firstname: 'Maya', company: 'Brightline', city: 'Austin', email: 'maya-private@example.com', notes: 'SECRET-NOTE-MAYA', variant: { headline: 'VARIANT-HEADLINE-MAYA', accent: '#ff0000' } }),
       editJoe00001: contact('editJoe00001', 'editVisib001', { firstname: 'Joe', company: "Joe's Pizza", city: 'Denver', role: 'CEO', email: 'joe-private@example.com' }),
-      editTMaya001: contact('editTMaya001', 'editTokens001', { firstname: 'Maya', lastname: 'Chen', company: 'Brightline', city: 'Austin', email: 'maya-private@example.com', notes: 'SECRET-NOTE-MAYA', custom2: 'https://cdn.test/maya.mp4', custom3: 'https://img.test/maya-pic.svg', companylogo: 'https://img.test/maya-logo.svg', variant: { headline: 'VARIANT-HEADLINE-MAYA' } }),
+      editTMaya001: contact('editTMaya001', 'editTokens001', { firstname: 'Maya', lastname: 'Chen', company: 'Brightline', city: 'Austin', email: 'maya-private@example.com', notes: 'SECRET-NOTE-MAYA', custom2: 'https://cdn.test/maya.mp4', custom3: 'https://img.test/maya-pic.svg', companylogo: 'https://img.test/maya-logo.svg' }),
+      editTVar00001: contact('editTVar00001', 'editTokens001', { firstname: 'Vera', company: 'Variant Co', variant: { headline: 'VARIANT-HEADLINE-MAYA' } }),
       editTJoe0001: contact('editTJoe0001', 'editTokens001', { firstname: 'Joe', company: "Joe's Pizza", custom2: 'https://cdn.test/joe.mp4', companylogo: 'javascript:alert(1)', email: 'joe-private@example.com' }),
       editTXss0001: contact('editTXss0001', 'editTokens001', { firstname: '<img src=x onerror=window.__xss=1>', company: 'Evil <b>Co</b>', custom2: 'http://insecure.test/a.mp4', custom3: 'http://insecure.test/p.png' }),
       editTUrl0001: contact('editTUrl0001', 'editTokens001', { firstname: 'https://evil.test/steal', company: 'Url Co' }),
@@ -190,7 +191,7 @@ async function section(vps, name, fn) {
       check(['VP-040', 'VP-054'], 'content hidden from Joe (another company, ended and future windows) is NOT in the HTML sent for Joe\'s personal link', leakJoe.length === 0, `still contains: ${leakJoe.join(', ')}`);
       check(['VP-054'], 'rule values compared per contact are not exposed: Maya\'s email, private notes and stored variant are in nobody\'s HTML', !['maya-private@example.com', 'SECRET-NOTE-MAYA', 'VARIANT-HEADLINE-MAYA'].some((s) => hAnon.includes(s) || hJoe.includes(s)), 'private contact data found in HTML');
       const hMaya = await html(`${BASE}/p/editVisib001?c=editMaya0001`);
-      check(['VP-054', 'VP-045'], 'a contact\'s own page never carries their email, notes or variant either', !['maya-private@example.com', 'SECRET-NOTE-MAYA', 'VARIANT-HEADLINE-MAYA'].some((s) => hMaya.includes(s)), 'private field in HTML');
+      check(['VP-054', 'VP-045'], 'a contact\'s own page never carries their email or notes (their approved variant headline is now applied there, and only there: see the check above)', !['maya-private@example.com', 'SECRET-NOTE-MAYA'].some((s) => hMaya.includes(s)) && hMaya.includes('VARIANT-HEADLINE-MAYA'), 'private field in HTML, or variant not applied on her own page');
       console.log('note: device-hidden sections are in the HTML by design (hidden by CSS); contains DESKTOP mark:', hAnon.includes('ONLY-DESKTOP-MARK'));
     });
 
@@ -237,7 +238,7 @@ async function section(vps, name, fn) {
       // Variants are now applied on the server (app/p/[slug]/page.tsx -> getContactVariant -> applyVariantToPuck). Full coverage is in features-variants.cjs;
       // this is the cross-check on the pages seeded here: Maya's stored variant shows on her link and nowhere else.
       const c2 = await newCtx(b, 1500, 900); const p2 = await newPage(c2);
-      await p2.goto(`${BASE}/p/editTokens001?c=editTMaya001`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p2.waitForSelector('h1');
+      await p2.goto(`${BASE}/p/editTokens001?c=editTVar00001`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p2.waitForSelector('h1');
       const applied = (await p2.content()).includes('VARIANT-HEADLINE-MAYA');
       const p3 = await newPage(c2); await p3.goto(`${BASE}/p/editTokens001`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p3.waitForSelector('h1');
       const generic = !(await p3.content()).includes('VARIANT-HEADLINE-MAYA');

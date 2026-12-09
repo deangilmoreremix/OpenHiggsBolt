@@ -1183,7 +1183,7 @@
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx",
       "tests": "enhancePublishing.test.js, serverPublish.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
@@ -1194,7 +1194,7 @@
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx",
       "tests": "enhancePublishing.test.js, serverPublish.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
@@ -1216,7 +1216,7 @@
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx (embedHtml)",
       "tests": "enhancePublishing.test.js, qualityPublish.test.tsx, serverPublish.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
@@ -1227,7 +1227,7 @@
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx (accessFor)",
       "tests": "enhancePublishing.test.js, serverPublish.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
@@ -1238,7 +1238,7 @@
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx (scheduleState)",
       "tests": "enhancePublishing.test.js, serverPublish.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },
@@ -1249,7 +1249,7 @@
       "status": "partial",
       "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx",
       "tests": "enhancePublishing.test.js, serverPublish.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only",
       "advertisable": false
     },

@@ -2,7 +2,7 @@
 
 Real Chromium against the running app at desktop (1500px), tablet (768px) and phone (390px) widths, with a stand-in backend and a fixed signed-out test session. Nothing here ran on production, signed in, or against the live discovery service. Result files: `docs/video-pages/browser-results/`. Regenerate with `node scripts/video-pages-browser-report.mjs`.
 
-Checks: 658 of 669 passed. Features fully browser-tested: 74. Tested in part: 43. Not testable in a browser: 9. Failing: 8. Not covered: 1.
+Checks: 697 of 697 passed. Features fully browser-tested: 80. Tested in part: 45. Not testable in a browser: 9. Failing: 1. Not covered: 1.
 
 "Not testable" means the behaviour lives on the server (not wired yet, by decision), needs a signed-in session or a live third-party service, or is not rendered on Puck pages. Those features are not advertised.
 
@@ -51,7 +51,7 @@ Checks: 658 of 669 passed. Features fully browser-tested: 74. Tested in part: 43
 | VP-041 | Advanced Image Positioning | implemented | browser-tested (6 checks) |  |
 | VP-042 | Layout Quality Checker | implemented | browser-tested (5 checks) |  |
 | VP-043 | Accessibility Checker | implemented | browser-tested (7 checks) |  |
-| VP-044 | Prepublication Checklist | implemented | browser-tested in part (3 checks); rest not testable | The matching server-side refusal of critical issues is not in the code (no API route calls checkPage/criticalIssues) and the owner routes need a signed-in Clerk session, so it cann |
+| VP-044 | Prepublication Checklist | partial | browser-tested in part (8 checks); rest not testable | The matching server-side refusal of critical issues is not in the code (no API route calls checkPage/criticalIssues) and the owner routes need a signed-in Clerk session, so it cann |
 | VP-045 | Personalized Headlines | existing | browser-tested (11 checks) |  |
 | VP-046 | Personalized Business Logos | partial | browser-tested in part (2 checks); rest not testable | Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes  |
 | VP-047 | Personalized Brand Colors | partial | not testable in a browser | Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes  |
@@ -112,15 +112,15 @@ Checks: 658 of 669 passed. Features fully browser-tested: 74. Tested in part: 43
 | VP-102 | Conversion Funnel Reports | implemented | browser-tested (17 checks) |  |
 | VP-103 | A/B Testing | partial | browser-tested in part (6 checks); rest not testable | (part) Setting up arms and assigning visitors on the live page is not built (reporting only), so stable random assignment and ab_exposure recording cannot be exercised in a browser |
 | VP-104 | Page Performance Recommendations | implemented | browser-tested in part (13 checks); rest not testable | (part) Rules are tested from totals and from mocked events; the "evidence" object each rule carries is not rendered, only the numbers inside the sentence. |
-| VP-105 | Custom Page Slugs | partial | FAILED (1) | Slug uniqueness/collision handling needs the deferred landing_page_slugs claim table and a server route; the editor only validates format. Nothing exists to exercise in a browser. |
-| VP-106 | SEO Page Titles | partial | FAILED (2) | Enforcement items for VP-105..114 are reported as FAILED checks above (not "not testable"): the public route was loaded with seeded published pages carrying these settings and the  |
-| VP-107 | Meta Descriptions | partial | FAILED (1) |  |
-| VP-108 | Social Sharing Previews | partial | FAILED (1) |  |
-| VP-109 | QR Code Sharing | implemented | browser-tested (12 checks) |  |
-| VP-110 | Responsive Embed Controls | implemented | FAILED (1) |  |
-| VP-111 | Public and Private Pages | partial | FAILED (3) |  |
-| VP-112 | Scheduled Publishing | partial | FAILED (1) |  |
-| VP-113 | Page Expiration | partial | FAILED (1) |  |
+| VP-105 | Custom Page Slugs | partial | browser-tested in part (30 checks); rest not testable | Slug uniqueness/collision handling needs the deferred landing_page_slugs claim table and a server route; the editor only validates format. Nothing exists to exercise in a browser. |
+| VP-106 | SEO Page Titles | partial | browser-tested in part (12 checks); rest not testable | Enforcement items for VP-105..114 are reported as FAILED checks above (not "not testable"): the public route was loaded with seeded published pages carrying these settings and the  |
+| VP-107 | Meta Descriptions | partial | browser-tested (8 checks) |  |
+| VP-108 | Social Sharing Previews | partial | browser-tested (8 checks) |  |
+| VP-109 | QR Code Sharing | partial | browser-tested (13 checks) |  |
+| VP-110 | Responsive Embed Controls | partial | browser-tested (17 checks) |  |
+| VP-111 | Public and Private Pages | partial | browser-tested (13 checks) |  |
+| VP-112 | Scheduled Publishing | partial | browser-tested (14 checks) |  |
+| VP-113 | Page Expiration | partial | browser-tested (13 checks) |  |
 | VP-114 | Branded Sharing Assets | partial | browser-tested in part (1 checks); rest not testable | Branded sharing assets are not built (matrix: "QR and social image settings exist; branded asset generation is not built"): there is no branded QR/thumbnail composition, export or  |
 | VP-115 | Bulk Business Import | partial | browser-tested in part (3 checks); rest not testable | (part) There is no "spreadsheet of businesses" importer or Business Finder feed in this tab; CSV contacts import and the saved-customers source are tested. Cross-owner isolation is |
 | VP-116 | Bulk Business Profile Reuse | implemented | browser-tested in part (3 checks); rest not testable | (part) Cached public profiles and approved private profiles are not wired into the tab: profiles come only from each saved customer's own record. "Cache scope" cannot be tested; th |
@@ -141,4 +141,4 @@ Checks: 658 of 669 passed. Features fully browser-tested: 74. Tested in part: 43
 | VP-131 | Automatic Draft Recovery | implemented | browser-tested (14 checks) |  |
 | VP-132 | Broken Asset Detection | implemented | browser-tested in part (9 checks); rest not testable | An http:// picture is not reported at all: collectAssets only gathers https URLs, so the "Not a secure (https) link" branch of the panel is unreachable from page data (observed: th |
 | VP-133 | Reduced Motion Support | partial | browser-tested in part (4 checks); rest not testable | Older design animations are not covered by reduced motion (the matrix lists VP-133 as partial: "Applied to the new interactive layer; older design animations are unchanged"); only  |
-| VP-134 | Publication Quality Gate | partial | browser-tested in part (15 checks); rest not testable | The server-side half ("critical validations enforced on server") cannot be browser-tested: PATCH /api/landing-pages/<id> needs a signed-in Clerk owner and the real route; the dummy |
+| VP-134 | Publication Quality Gate | partial | browser-tested in part (20 checks); rest not testable | The server-side half ("critical validations enforced on server") cannot be browser-tested: PATCH /api/landing-pages/<id> needs a signed-in Clerk owner and the real route; the dummy |
