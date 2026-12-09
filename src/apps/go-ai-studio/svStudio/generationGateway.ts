@@ -5,7 +5,7 @@
  * finished job. Local files picked in the form (blob: and data: URLs) are uploaded first so MuAPI can read them.
  */
 
-import { getActiveClient, getModelById, OUTPUT_TYPE_BY_TAB, type ModelMeta } from './modelRegistry';
+import { getActiveClient, getModelById, loadModelSchema, OUTPUT_TYPE_BY_TAB, type ModelMeta } from './modelRegistry';
 import { pollUntilDone, type MuapiClient, type PollOptions, type PollResult } from './muapiClient';
 
 export interface GenerationJob {
@@ -113,6 +113,9 @@ export async function submitGeneration(
   };
 
   try {
+    // A retry of an older card can reach here before the form ever loaded this model: get its detail so the
+    // submit path is MuAPI's endpoint_url, not the model-name fallback.
+    if (!meta.endpoint_confirmed || !meta.input_schema) await loadModelSchema(meta.id);
     const payload = await preparePayload(meta.input_schema, params.values, (file) => client.upload(file));
     const { requestId, cost } = await client.submit(meta.endpoint, payload);
     const result = await pollUntilDone(client, requestId, {

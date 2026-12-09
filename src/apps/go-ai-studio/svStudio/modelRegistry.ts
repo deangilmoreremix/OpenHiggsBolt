@@ -77,6 +77,8 @@ export interface ModelMeta {
   group_of: string[];
   /** The path to submit to (MuAPI's `endpoint_url`). */
   endpoint: string;
+  /** True once `endpoint` came from MuAPI (the catalog entry or the model detail), not the model-name fallback. */
+  endpoint_confirmed?: boolean;
   estimate_endpoint: string;
   cost: number;
   cost_currency: string;
@@ -231,6 +233,7 @@ export function entryToMeta(entry: CatalogEntry, nowIso = new Date().toISOString
     family: familyOf(entry),
     group_of: entry.group_of ? [entry.group_of] : [],
     endpoint: entry.endpoint_url || entry.name,
+    endpoint_confirmed: Boolean(entry.endpoint_url),
     estimate_endpoint: entry.estimate_endpoint || '',
     cost,
     cost_currency: entry.cost_currency || 'USD',
@@ -253,8 +256,9 @@ export async function loadModelSchema(modelId: string): Promise<Record<string, u
     throw new Error(`Model "${modelId}" not found in registry. Run syncCatalog() first.`);
   }
   const cached = schemaCache.get(meta.id);
-  if (cached) return cached;
-  if (meta.input_schema) {
+  if (cached && meta.endpoint_confirmed) return cached;
+  // A catalog entry can carry a schema but no endpoint_url: the detail is then still needed to know where to submit.
+  if (!cached && meta.input_schema && meta.endpoint_confirmed) {
     schemaCache.set(meta.id, meta.input_schema);
     return meta.input_schema;
   }
@@ -265,7 +269,10 @@ export async function loadModelSchema(modelId: string): Promise<Record<string, u
   // Keep the loaded schema and what it implies on the model, so cost, submit and the form agree.
   meta.input_schema = schema;
   meta.capabilities = capabilitiesFor(schema, meta.tab);
-  if (entry.endpoint_url) meta.endpoint = entry.endpoint_url;
+  if (entry.endpoint_url) {
+    meta.endpoint = entry.endpoint_url;
+    meta.endpoint_confirmed = true;
+  }
   return schema;
 }
 

@@ -51,6 +51,28 @@ describe('submitGeneration', () => {
     expect(polls).toBe(2);
   });
 
+  it('loads the model detail first, so a retry of an unopened model posts to its real endpoint_url', async () => {
+    const calls: string[] = [];
+    const fetchImpl = vi.fn(async (url: RequestInfo | URL) => {
+      const path = String(url);
+      calls.push(path);
+      if (path === '/api/v1/models') return json({ models: [{ name: 'demo-video', group_of: 'video', category: 'Image to Video', cost: 0.2 }] });
+      if (path === '/api/v1/models/demo-video') return json(DETAIL);
+      if (path === '/api/v1/demo-video-i2v') return json({ request_id: 'r9' });
+      if (path === '/api/v1/predictions/r9/result') return json({ status: 'completed', outputs: ['https://cdn.example.com/o.mp4'] });
+      return json({}, { status: 404 });
+    });
+    const client = new MuapiClient({ apiKey: 'k', fetchImpl: fetchImpl as unknown as typeof fetch });
+    setActiveClient(client);
+    await syncCatalog();
+    // the form never opened this model, as with Retry on an old history card
+    const job = await submitGeneration({ modelId: 'demo-video', values: { prompt: 'again' } }, { client, ...fast });
+    expect(job.status).toBe('completed');
+    expect(calls).toContain('/api/v1/models/demo-video');
+    expect(calls).toContain('/api/v1/demo-video-i2v');
+    expect(calls).not.toContain('/api/v1/demo-video');
+  });
+
   it('uploads browser-local files first and sends their hosted urls in the shape the schema wants', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(new Blob(['x'], { type: 'image/png' }))));
     const { client, calls } = await setup((path) => {
