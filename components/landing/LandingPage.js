@@ -2,11 +2,20 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import StandaloneShell from '@/components/StandaloneShell';
 import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
+import { FeaturePriceList } from './FeaturePriceList';
+import { CyberWeekUrgency } from './CyberWeekUrgency';
+import { CyberWeekPricing } from './CyberWeekPricing';
+import { CyberWeekBand, CyberWeekBuyNow } from './CyberWeekBand';
+import { CyberWeekStickyBar } from './CyberWeekStickyBar';
+import { CyberWeekCta, CyberWeekBanner, CyberWeekExitPopup, startCheckout, useCyberWeek } from './CyberWeek';
+import { CYBER_WEEK, CYBER_UPGRADES, TOTAL_VALUE, formatPrice } from '@/lib/cyberWeek';
+import Reveal from './Reveal';
 import LandingNav from './LandingNav';
 import TrustStrip from './TrustStrip';
+import PersonalizedReelsGallery from './PersonalizedReelsGallery';
+import FreeStylesShowcase from './FreeStylesShowcase';
 import WorkflowStory from './WorkflowStory';
 import StudioFrame from './StudioFrame';
 import FaqAccordion from './FaqAccordion';
@@ -17,15 +26,12 @@ import Magnetic from './fx/Magnetic';
 import TiltCard from './fx/TiltCard';
 import CountUp from './fx/CountUp';
 import DesktopOnly3D from './fx/DesktopOnly3D';
+import AmbientGlow from './fx/AmbientGlow';
+import NearViewport from './fx/NearViewport';
+import CustomCursor from './fx/CustomCursor';
 import { gsap, MOTION_OK } from './fx/gsap';
-import { DemoPersonalizeProvider } from '@/shared/personalization';
-import Link from 'next/link';
-
-// New sections for the business opportunity narrative
-import BusinessPersonalizationComparison from './BusinessPersonalizationComparison.jsx';
-import PersonalizationCostAdvantage from './PersonalizationCostAdvantage.jsx';
-import BusinessROISection from './BusinessROISection.jsx';
-import CreatorRevenueCalculator from './CreatorRevenueCalculator.jsx';
+// Direct path, not the barrel: the barrel also re-exports the modal itself.
+import { DemoPersonalizeProvider } from '@/shared/personalization/DemoPersonalizeProvider';
 
 const SmartVideoShowcase = dynamic(() => import('./SmartVideoShowcase'), {
   loading: () => (
@@ -37,24 +43,16 @@ const SmartVideoShowcase = dynamic(() => import('./SmartVideoShowcase'), {
   ssr: false,
 });
 
-function PricingBuyButton() {
+function PricingBuyButton({ offer }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const price = offer.active ? formatPrice(CYBER_WEEK.lifetimePrice) : '$299';
 
   const handleClick = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/stripe/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan: 'pro_lifetime' }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.url) {
-        throw new Error(data?.error || 'Checkout failed');
-      }
-      window.location.href = data.url;
+      await startCheckout(offer.active, 'lifetime');
     } catch (err) {
       setError(err?.message || 'Something went wrong. Please try again.');
       setLoading(false);
@@ -76,7 +74,7 @@ function PricingBuyButton() {
           </>
         ) : (
           <>
-            Buy Pro — $299
+            Buy Pro — {price}
             <span className="text-sm font-semibold text-black/70">Lifetime access</span>
           </>
         )}
@@ -90,11 +88,29 @@ function PricingBuyButton() {
   );
 }
 
-function PricingCard({ plan }) {
-  const listRef = useRef(null);
-  const priceMatch = /^(\D*)(\d+)(.*)$/.exec(plan.price);
+/** A checkmark whose stroke draws in when the list gets `.is-drawn`. */
+function FeatureCheck({ delay }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="fx-check mt-0.5 h-4 w-4 shrink-0 text-cyan-300" style={{ '--fx-check-delay': `${delay}ms` }}>
+      <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
-  // Stagger the feature list in as the card scrolls into view.
+function PricingCard({ plan }) {
+  const offer = useCyberWeek();
+  if (offer.active) return null;
+  return <SinglePricingCard plan={plan} />;
+}
+
+function SinglePricingCard({ plan }) {
+  const listRef = useRef(null);
+  const cardRef = useRef(null);
+  const priceMatch = /^(\D*)(\d+)(.*)$/.exec(plan.price);
+  const offer = useCyberWeek();
+
+  // Stagger the feature list in as the card scrolls into view, then draw each
+  // checkmark. Under reduced motion the list and checks simply show.
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
@@ -106,23 +122,51 @@ function PricingCard({ plan }) {
         duration: 0.6,
         ease: 'power3.out',
         stagger: 0.035,
-        scrollTrigger: { trigger: list, start: 'top 88%', once: true },
+        scrollTrigger: {
+          trigger: list,
+          start: 'top 88%',
+          once: true,
+          onEnter: () => list.classList.add('is-drawn'),
+        },
       });
+      return () => list.classList.remove('is-drawn');
     });
     return () => mm.revert();
   }, []);
 
+  // Coloured spotlight under the cursor (mouse only; CSS keeps it off for touch
+  // and reduced motion).
+  const onPointerMove = (e) => {
+    if (e.pointerType !== 'mouse' || !cardRef.current) return;
+    const r = cardRef.current.getBoundingClientRect();
+    cardRef.current.style.setProperty('--fx-x', `${e.clientX - r.left}px`);
+    cardRef.current.style.setProperty('--fx-y', `${e.clientY - r.top}px`);
+  };
+
   return (
     <TiltCard max={4} className="mx-auto mt-12 max-w-2xl">
-    <div className="landing-card fx-holo-border rounded-3xl p-9 text-center">
+    <div ref={cardRef} onPointerMove={onPointerMove} className="fx-price-card landing-card fx-holo-border rounded-3xl p-9 text-center">
       <div className="flex items-center justify-center gap-3">
         <h3 className="text-2xl font-bold text-white">{plan.name}</h3>
         {plan.badge && (
           <span className="rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 px-3 py-1 text-xs font-bold text-black">{plan.badge}</span>
         )}
       </div>
+      {offer.active && (
+        <p data-testid="cyber-week-pricing" className="mt-4 inline-block rounded-full bg-fuchsia-500/15 px-4 py-1 text-sm font-bold text-fuchsia-200">
+          Cyber Week — includes {CYBER_UPGRADES.map((u) => u.name).join(' + ')}
+        </p>
+      )}
+      <CyberWeekUrgency offer={offer} className="mt-5 text-left" />
       <div className="mt-5 text-5xl font-black text-white">
-        {priceMatch ? (
+        {offer.active ? (
+          <>
+            {formatPrice(CYBER_WEEK.lifetimePrice)}{' '}
+            <span className="block text-base font-semibold text-white/50">
+              Total value <s className="text-white/60">{formatPrice(TOTAL_VALUE)}/yr</s>
+            </span>
+          </>
+        ) : priceMatch ? (
           <CountUp prefix={priceMatch[1]} value={Number(priceMatch[2])} suffix={priceMatch[3]} />
         ) : (
           plan.price
@@ -130,11 +174,11 @@ function PricingCard({ plan }) {
       </div>
       <p className="mt-4 text-base leading-7 text-white/55">{plan.description}</p>
       <ul ref={listRef} className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3 text-left text-sm text-white/65 sm:grid-cols-3">
-        {plan.features.map((f) => (
-          <li key={f} className="flex gap-3"><span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-cyan-300" />{f}</li>
+        {plan.features.map((f, i) => (
+          <li key={f} className="flex gap-3"><FeatureCheck delay={250 + Math.min(i, 20) * 45} />{f}</li>
         ))}
       </ul>
-      <PricingBuyButton />
+      <PricingBuyButton offer={offer} />
       <p className="mt-4 text-xs text-white/40">
         One-time payment. No subscriptions. 30-day money-back guarantee.
       </p>
@@ -143,14 +187,33 @@ function PricingCard({ plan }) {
   );
 }
 
+/** Every feature with its price, shown while the Cyber Week offer is live. */
+function CyberWeekFeatureList() {
+  const offer = useCyberWeek();
+  if (!offer.active) return null;
+  return (
+    <div id="cyber-week-features" className="mx-auto mt-14 max-w-5xl scroll-mt-28">
+      <h3 className="text-center text-2xl font-black text-white md:text-3xl">Everything in SmartVideo GO, feature by feature</h3>
+      <p className="mx-auto mt-3 max-w-2xl text-center text-white/55">
+        Every studio and upgrade is included with the Cyber Week plans. Here is what each does and what it is worth on its own.
+      </p>      <div className="mt-8">
+        <FeaturePriceList />
+      </div>
+    </div>
+  );
+}
+
 export default function LandingPage({ FullStudio, AuthControls }) {
   return (
     <SmoothScroll>
     <ScrollFx />
+    <CustomCursor />
     {/* overflow-x-clip (not overflow-hidden) so the sticky header keeps sticking. */}
     <main className="relative min-h-screen overflow-x-clip bg-black text-white">
       <div className="landing-noise" aria-hidden="true" />
       <div className="absolute inset-0 -z-10" style={{background:'radial-gradient(circle at top,rgba(34,211,238,0.12),transparent 28%),radial-gradient(circle at 80% 10%,rgba(168,85,247,0.10),transparent 30%),#050505'}} />
+
+      <CyberWeekBanner />
 
       {/* ── Nav ── */}
       <LandingNav AuthControls={AuthControls} />
@@ -158,112 +221,14 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       {/* ── Hero ── */}
       <HeroSection />
 
-      {/* ── Personalized AI video research highlight ── */}
-      <section className="border-y border-white/10 bg-[#030303] py-16 md:py-20">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-3xl font-black tracking-tight md:text-4xl">
-              Personalized AI Videos Aren&apos;t Just More Relevant — Research Shows They Can Perform Better.
-            </h2>
-            <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/60">
-              A randomized field experiment involving more than 21,000 consumers
-              found that AI-generated personalized video advertisements achieved
-              higher click-through rates than both generic video advertisements
-              and personalized image advertisements.
-            </p>
-            <p className="mt-4 text-sm text-white/60">
-              <strong>Source:</strong> Marketing Science, 2025.{' '}
-              <a
-                href="https://pubsonline.informs.org/doi/abs/10.1287/mksc.2023.0494"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-cyan-400 underline underline-offset-4"
-              >
-                View the study
-              </a>
-            </p>
-            <p className="mt-3 text-xs text-white/40 italic">
-              Independent academic research. Results reflect consumer-level
-              personalization based on purchase history — not simply adding a
-              business logo. Not SmartVideo GO customer results.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Generic versus personalized matched video comparison ── */}
-      <BusinessPersonalizationComparison />
-
-      {/* ── Credit-free supported personalization ── */}
-      <PersonalizationCostAdvantage />
-
-      {/* ── Business ROI and creator revenue ── */}
-      <BusinessROISection />
-
-      {/* ── Interactive creator revenue calculator ── */}
-      <CreatorRevenueCalculator />
-
-      {/* ── GO AI Viral introduction ── */}
-      <section className="border-y border-white/10 bg-[#030303] py-16 md:py-20">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">
-              GO AI Viral
-            </p>
-            <h2 className="mt-4 text-3xl font-black tracking-tight md:text-4xl">
-              What If You Could Turn Viral Content Into Personalized Marketing Campaigns for Businesses?
-            </h2>
-            <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/60">
-              Instead of starting every creative campaign from scratch, discover
-              attention-grabbing video and image concepts and personalize them
-              around a particular business, its products, services, people,
-              branding and offers.
-            </p>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 items-start">
-            <div className="space-y-3 text-sm text-white/65 list-disc pl-5">
-              <li>Discover creative campaign concepts</li>
-              <li>Adapt them to individual businesses</li>
-              <li>Replace generic branding</li>
-              <li>Personalize products and services</li>
-              <li>Create relevant marketing messages</li>
-              <li>Build business-specific creative campaigns</li>
-            </div>
-          </div>
-
-          <p className="mt-10 text-center text-xl font-black tracking-tight text-white md:text-2xl">
-            Take what gets attention and make it relevant to the business you&apos;re promoting.
-          </p>
-          <p className="mt-4 text-sm text-white/50 text-center">
-            Does not promise that a campaign will go viral. Existing GO AI Viral
-            deep-dive video, player, section functionality and CTA links
-            preserved. Upgrade requirements, pricing and entitlements unchanged.
-          </p>
-
-          <div className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Magnetic className="w-full sm:w-auto">
-              <Link
-                href="/studio/go-ai-viral"
-                className="fx-shine w-full rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 px-6 py-3 text-sm font-bold text-black shadow-lg shadow-cyan-500/25 transition hover:shadow-cyan-400/40 sm:w-auto"
-              >
-                Personalize a Business
-              </Link>
-            </Magnetic>
-            <Magnetic className="w-full sm:w-auto">
-              <Link
-                href="/studio/go-ai-viral"
-                className="w-full rounded-full border border-white/10 bg-white/[0.04] px-6 py-3 text-sm font-bold text-white backdrop-blur transition hover:bg-white/[0.08] sm:w-auto"
-              >
-                Explore GO AI Viral
-              </Link>
-            </Magnetic>
-          </div>
-        </div>
-      </section>
-
       {/* ── Social proof strip ── */}
       <TrustStrip />
+      <CyberWeekBand id="after-trust" />
+
+      {/* ── Before/after: landing demos personalized for sample businesses ── */}
+      <PersonalizedReelsGallery />
+      <CyberWeekBand id="after-reels" />
+      <FreeStylesShowcase />
 
       {/* ── SmartVideo GO AI video showcase ── */}
       <DemoPersonalizeProvider>
@@ -279,31 +244,50 @@ export default function LandingPage({ FullStudio, AuthControls }) {
             <p className="mt-5 text-lg leading-8 text-white/60">
               The complete studio — switch between any tool, generate with your key, and explore every function without leaving the landing page.
             </p>
+            <CyberWeekBuyNow className="mt-6 inline-block" />
           </div>
         </div>
-        <StudioFrame>
-          {FullStudio ? <FullStudio embedded initialTab="image" demoMode /> : <StandaloneShell embedded initialTab="image" demoMode />}
-        </StudioFrame>
+        {/* The studio is a whole app: load and start it only when the visitor
+            nears it (or jumps to it), not during the page's first load.
+            FullStudio is a dynamic import (LandingPageClient.js); a static
+            import here used to pull the entire studio into the landing bundle. */}
+        <NearViewport placeholderClassName="min-h-[900px]">
+          {FullStudio && (
+            <StudioFrame>
+              <FullStudio embedded initialTab="image" demoMode />
+            </StudioFrame>
+          )}
+        </NearViewport>
       </section>
+      <CyberWeekBand id="after-studio" />
 
       {/* ── Workflow ── */}
-      <WorkflowStory />
+      {/* Wrapper: ScrollTrigger pins inside it, so siblings added later keep a valid DOM position. */}
+      <div><WorkflowStory /></div>
+      <CyberWeekBand id="after-workflow" />
 
       {/* ── Pricing ── */}
-      <section id="pricing" className="mx-auto max-w-7xl px-6 py-24">
+      <section id="pricing" className="scroll-mt-24 mx-auto max-w-7xl px-6 py-24">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Pricing</p>
-          <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">One plan. Every studio. Yours for life.</h2>
+          <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">Every studio. Every upgrade. Start today.</h2>
         </div>
+        <CyberWeekPricing />
         {PRICING.map((plan) => (
           <PricingCard key={plan.name} plan={plan} />
         ))}
+        <CyberWeekFeatureList />
       </section>
 
       {/* ── Testimonials ── */}
       <section className="mx-auto max-w-7xl px-6 py-24">
-        <TestimonialCarousel testimonials={TESTIMONIALS} />
+        <Reveal>
+          <TestimonialCarousel testimonials={TESTIMONIALS} />
+        </Reveal>
+        <div className="mt-10 text-center"><CyberWeekBuyNow /></div>
       </section>
+
+      <CyberWeekBand id="before-faq" />
 
       {/* ── FAQ ── */}
       <section id="faq" className="mx-auto max-w-4xl px-6 py-24">
@@ -311,31 +295,44 @@ export default function LandingPage({ FullStudio, AuthControls }) {
         <FaqAccordion faqs={FAQS} />
       </section>
 
+      <CyberWeekBand id="after-faq" />
+
       {/* ── Final CTA ── */}
       <section className="relative isolate overflow-hidden border-y border-white/10 bg-white/[0.02]">
         <DesktopOnly3D scene="particles" className="-z-10" />
+        <AmbientGlow variant="cta" className="-z-10" />
         <div className="mx-auto max-w-4xl px-6 py-20 text-center">
           <h2 className="text-4xl font-black tracking-tight md:text-5xl">Make the first demo feel like the full product.</h2>
-          <p className="mt-5 text-lg leading-8 text-white/60">Visitors should understand the platform, try a feature, and know exactly where to go next.</p>
-          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+          <Reveal delay={100}>
+            <p className="mt-5 text-lg leading-8 text-white/60">Visitors should understand the platform, try a feature, and know exactly where to go next.</p>
+          </Reveal>
+          <Reveal delay={200} className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+            <Magnetic>
+              <CyberWeekCta className="w-full sm:w-auto" label={`Claim Cyber Week — ${formatPrice(CYBER_WEEK.lifetimePrice)} lifetime`} />
+            </Magnetic>
             <Magnetic>
               <a href="#studio" className="fx-shine w-full rounded-full bg-white px-6 py-3 text-sm font-bold text-black transition hover:bg-white/90 sm:w-auto">Try the studio</a>
             </Magnetic>
             <Magnetic>
               <a href="#studio" className="w-full rounded-full border border-white/10 bg-transparent px-6 py-3 text-sm font-bold text-white transition hover:bg-white/[0.08] sm:w-auto">Open full studio</a>
             </Magnetic>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ── Footer ── */}
-      <footer className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-10 text-sm text-white/40 md:flex-row md:items-center md:justify-between">
-        <div>{PRODUCT_NAME} — premium AI image, video, and campaign studio. Made with SmartVideo GO AI</div>
-        <div className="flex gap-5">
-          <a href="#studio" className="hover:text-white">Studio</a>
-          <a href="#faq" className="hover:text-white">FAQ</a>
-        </div>
+      <div className="px-6 pb-2 text-center"><CyberWeekBuyNow /></div>
+      <footer className="mx-auto max-w-7xl px-6 py-10 pb-24 text-sm text-white/40">
+        <Reveal rootMargin="0px" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>{PRODUCT_NAME} — premium AI image, video, and campaign studio. Made with SmartVideo GO AI</div>
+          <div className="flex gap-5">
+            <a href="#studio" className="hover:text-white">Studio</a>
+            <a href="#faq" className="hover:text-white">FAQ</a>
+          </div>
+        </Reveal>
       </footer>
+      <CyberWeekExitPopup />
+      <CyberWeekStickyBar />
     </main>
     </SmoothScroll>
   );
