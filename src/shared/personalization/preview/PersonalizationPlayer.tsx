@@ -1,8 +1,12 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Player } from '@remotion/player'
 import type { PlayerRef } from '@remotion/player'
+import { ViewerAdjustPanel, pictureOverrideCss, type ViewState } from './ViewerAdjustPanel'
+import { useViewerMirror } from './viewerMirror'
+import { buildTransform, clampPan, isViewDefault, normalizePicture, normalizeView, pinchZoom, VIEW_DEFAULTS } from '../../../lib/playback/viewAdjust.js'
 import { AlertTriangle, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import { PersonalizationComposition } from './PersonalizationComposition'
 import { totalDurationInFrames } from './presets'
@@ -38,6 +42,8 @@ export interface PersonalizationPlayerProps {
   /** Controlled mute state; uncontrolled internal state when undefined. */
   muted?: boolean
   onMutedChange?: (muted: boolean) => void
+  /** Follower only (inside a ViewerMirrorProvider): show the full player's picture filter and zoom. */
+  mirrorViewer?: boolean
 }
 
 function formatTimecode(frame: number, fps: number): string {
@@ -71,6 +77,7 @@ export function PersonalizationPlayer(
     playbackRate,
     muted,
     onMutedChange,
+    mirrorViewer = false,
   } = props
 
   const settings = inputProps.settings
@@ -87,6 +94,53 @@ export function PersonalizationPlayer(
   const [internalMuted, setInternalMuted] = useState(muted ?? true)
   const [mediaFailure, setMediaFailure] = useState<PreviewMediaFailure | null>(null)
   const didMountRef = useRef(false)
+
+  // Viewing-only picture and zoom (never saved, never exported). Full players only; a follower mirrors the full player.
+  const [picture, setPicture] = useState<Record<string, number>>(() => normalizePicture({}))
+  const [comparing, setComparing] = useState(false)
+  const [view, setView] = useState<ViewState>({ ...VIEW_DEFAULTS })
+  const [adjustOpen, setAdjustOpen] = useState(false)
+  const stageRef = useRef<HTMLDivElement | null>(null)
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const gesture = useRef<{ startZoom: number; startDist: number; panX: number; panY: number; x: number; y: number } | null>(null)
+  const mirror = useViewerMirror()
+  const mirrored = hideTransport && mirrorViewer && mirror ? mirror.value : null
+  const pictureCss = comparing ? undefined : pictureOverrideCss(picture)
+  const zoomed = !hideTransport && view.zoom > 1
+  const viewBox = () => { const r = stageRef.current?.getBoundingClientRect(); return { width: r?.width || 0, height: r?.height || 0 } }
+  const viewTransform = !hideTransport && !isViewDefault(view)
+    ? buildTransform(view, viewBox())
+    : (mirrored?.view && !isViewDefault(mirrored.view) ? buildTransform(mirrored.view, viewBox()) : undefined)
+  const shownFilter = hideTransport ? mirrored?.pictureCss : pictureCss
+  const viewKey = JSON.stringify(view)
+  useEffect(() => {
+    if (hideTransport || !mirror) return
+    mirror.publish({ pictureCss, view })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hideTransport, mirror?.publish, pictureCss, viewKey])
+  const dist = () => { const [a, b] = [...pointers.current.values()]; return Math.hypot(a.x - b.x, a.y - b.y) }
+  const onStageDown = (e: React.PointerEvent) => {
+    if (!zoomed) return
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    gesture.current = { startZoom: view.zoom, startDist: pointers.current.size === 2 ? dist() : 0, panX: view.panX, panY: view.panY, x: e.clientX, y: e.clientY }
+    try { (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId) } catch { /* not capturable here */ }
+  }
+  const onStageMove = (e: React.PointerEvent) => {
+    const g = gesture.current
+    if (!g || !pointers.current.has(e.pointerId)) return
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointers.current.size === 2 && g.startDist > 0) {
+      const zoom = pinchZoom(g.startZoom, g.startDist, dist())
+      setView((v) => normalizeView({ ...v, zoom, ...clampPan(v.panX, v.panY, zoom, viewBox()) }))
+      return
+    }
+    const next = clampPan(g.panX + (e.clientX - g.x), g.panY + (e.clientY - g.y), view.zoom, viewBox())
+    setView((v) => ({ ...v, ...next }))
+  }
+  const onStageUp = (e: React.PointerEvent) => {
+    pointers.current.delete(e.pointerId)
+    if (pointers.current.size === 0) gesture.current = null
+  }
 
   // Latest callbacks without re-subscribing the emitter listeners on every
   // render: inline arrow props from the parent (e.g. the Before/After sync
@@ -242,6 +296,12 @@ export function PersonalizationPlayer(
     </div>
   ) : null
 
+  const adjustPanel = (
+    <div style={{ display: 'flex', flexDirection: 'column', borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(148, 163, 184, 0.25)' }} data-testid="preview-adjust-panel">
+      <ViewerAdjustPanel picture={picture} onPicture={setPicture} onCompare={setComparing} view={view} onView={setView} />
+    </div>
+  )
+
   const transportBar = (
     <div
       style={{
@@ -333,6 +393,22 @@ export function PersonalizationPlayer(
       >
         <RotateCcw size={16} />
       </button>
+      <button
+        type="button"
+        data-testid="preview-adjust-toggle"
+        onClick={() => setAdjustOpen((v) => !v)}
+        aria-pressed={adjustOpen}
+        aria-label={adjustOpen ? 'Hide picture and zoom tools' : 'Show picture and zoom tools'}
+        title="Improve picture, zoom and view (viewing only)"
+        style={{
+          height: 32, padding: '0 10px', borderRadius: 999, fontSize: 11, cursor: 'pointer',
+          border: `1px solid ${adjustOpen ? '#29d3f2' : 'rgba(148, 163, 184, 0.35)'}`,
+          background: adjustOpen ? 'rgba(41, 211, 242, 0.15)' : 'rgba(15, 23, 42, 0.8)',
+          color: adjustOpen ? '#e0f7ff' : '#e2e8f0',
+        }}
+      >
+        Advanced
+      </button>
     </div>
   )
 
@@ -349,7 +425,22 @@ export function PersonalizationPlayer(
         minHeight: 0,
       }}
     >
-      <div style={{ position: 'relative', flex: '1 1 auto', minHeight: 0 }}>
+      <div
+        ref={stageRef}
+        style={{
+          position: 'relative', flex: '1 1 auto', minHeight: 0,
+          ...(viewTransform ? { overflow: 'hidden', ...(zoomed ? { cursor: 'grab', touchAction: 'none' } : null) } : null),
+        }}
+        onPointerDown={onStageDown}
+        onPointerMove={onStageMove}
+        onPointerUp={onStageUp}
+        onPointerCancel={onStageUp}
+        data-view-zoom={zoomed ? String(view.zoom) : undefined}
+      >
+        <div
+          data-testid="player-view-wrapper"
+          style={{ width: '100%', height: '100%', ...(viewTransform ? { transform: viewTransform, transformOrigin: 'center center' } : null), ...(shownFilter ? { filter: shownFilter } : null) }}
+        >
         <Player
           ref={ref}
           component={PreviewComposition}
@@ -360,7 +451,7 @@ export function PersonalizationPlayer(
           fps={fps}
           loop={loop}
           controls={false}
-          clickToPlay
+          clickToPlay={!zoomed}
           numberOfSharedAudioTags={8}
           acknowledgeRemotionLicense
           autoPlay={autoPlay}
@@ -368,6 +459,7 @@ export function PersonalizationPlayer(
           initiallyMuted={muted ?? true}
           playbackRate={clampPlaybackRate(playbackRate)}
         />
+        </div>
         {/* Follower players have no transport bar; keep the error visible as an
             overlay pinned to the bottom of the stage instead. */}
         {hideTransport && mediaFailure ? (
@@ -378,6 +470,7 @@ export function PersonalizationPlayer(
         <>
           {errorBanner}
           {transportBar}
+          {adjustOpen ? (mirror?.panelHost ? createPortal(adjustPanel, mirror.panelHost) : adjustPanel) : null}
         </>
       )}
     </div>

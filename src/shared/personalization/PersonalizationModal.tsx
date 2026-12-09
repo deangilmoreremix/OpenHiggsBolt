@@ -98,6 +98,7 @@ import { OverlayEditor } from './guided/OverlayEditor'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
+import { MediaViewerEmbed } from '../../components/modals/MediaViewerEmbed'
 
 // ── Design tokens (mirror the approved HTML CSS variables) ──────────────────
 
@@ -1985,11 +1986,11 @@ export function ResultView(props: any) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl border border-white/10 overflow-hidden">
               <div className="p-2 border-b border-white/10"><span className="text-xs font-semibold text-white/40">ORIGINAL</span></div>
-              {source.sourceMedia && <video src={source.sourceMedia} controls autoPlay muted playsInline loop className="w-full" style={{ maxHeight: '50vh' }} />}
+              {source.sourceMedia && <MediaViewerEmbed src={source.sourceMedia} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Original video" />}
             </div>
             <div className="rounded-xl border overflow-hidden" style={{ borderColor: C.cyanBorder }}>
               <div className="p-2 border-b" style={{ borderColor: C.cyanBorder }}><span className="text-xs font-semibold" style={{ color: C.cyan }}>PERSONALIZED</span></div>
-              <video src={result.url} controls autoPlay muted playsInline loop className="w-full" style={{ maxHeight: '50vh' }} />
+              <MediaViewerEmbed src={result.url} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Personalized video" />
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -5323,16 +5324,14 @@ function ConfigurationView(props: any) {
               </div>
             )}
             {source.mediaType === 'video' && source.sourceMedia ? (
-              <video
+              <MediaViewerEmbed
                 src={source.sourceMedia}
                 poster={source.poster || undefined}
-                controls
-                autoPlay
-                muted
-                playsInline
+                autoplay
                 loop
-                className="w-full h-full"
-                style={{ maxHeight: '50vh', objectFit: 'contain' }}
+                maxHeight="50vh"
+                className="w-full"
+                ariaLabel="Source video"
               />
             ) : source.mediaType === 'image' && source.sourceMedia ? (
               <img

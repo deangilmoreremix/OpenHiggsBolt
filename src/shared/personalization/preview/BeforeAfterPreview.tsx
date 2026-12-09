@@ -3,6 +3,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import type { PlayerRef } from '@remotion/player'
 import { PersonalizationPlayer } from './PersonalizationPlayer'
+import { ViewerMirrorProvider } from './viewerMirror'
 import type { PreviewInputProps } from './types'
 
 export type BeforeAfterMode = 'toggle' | 'split'
@@ -161,6 +162,7 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
   const { inputProps, defaultMode, initialSide = 'before', beforeVideoUrl } = props
   const [mode, setMode] = useState<BeforeAfterMode>(() => resolveInitialMode(defaultMode))
   const [showingBefore, setShowingBefore] = useState(initialSide === 'before')
+  const [panelHost, setPanelHost] = useState<HTMLDivElement | null>(null)
   const beforeRef = useRef<PlayerRef | null>(null)
   const afterRef = useRef<PlayerRef | null>(null)
   const syncStateRef = useRef<PreviewSyncState>(createPreviewSyncState())
@@ -294,14 +296,17 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
             {showingBefore ? 'Original video' : 'Personalized preview'}
           </span>
         </div>
-        <div style={frameStyle}>
-          {/* Constant key keeps the same player instance across Before/After switches. */}
-          <PersonalizationPlayer
-            key="personalization-before-after"
-            inputProps={showingBefore ? beforeInputProps : inputProps}
-            ariaLabel={showingBefore ? 'Before: original video' : 'After: personalized preview'}
-          />
-        </div>
+        <ViewerMirrorProvider panelHost={panelHost}>
+          <div style={frameStyle}>
+            {/* Constant key keeps the same player instance across Before/After switches. */}
+            <PersonalizationPlayer
+              key="personalization-before-after"
+              inputProps={showingBefore ? beforeInputProps : inputProps}
+              ariaLabel={showingBefore ? 'Before: original video' : 'After: personalized preview'}
+            />
+          </div>
+        </ViewerMirrorProvider>
+        <div ref={setPanelHost} />
       </div>
     )
   }
@@ -309,6 +314,8 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
   return (
     <div style={{ ...stageStyle, display: 'flex', flexDirection: 'column', gap: 12 }}>
       {modeSwitch}
+      {/* Before follows the After's viewing-only picture filter and zoom, so the two panes stay comparable. */}
+      <ViewerMirrorProvider panelHost={panelHost}>
       <div
         style={{
           display: 'grid',
@@ -326,6 +333,7 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
               inputProps={beforeInputProps}
               playerRefOverride={beforeRef}
               hideTransport
+              mirrorViewer
               ariaLabel="Before: original video"
               onFrameChange={handleBeforeFrame}
               onPlayingChange={handleBeforePlaying}
@@ -345,6 +353,8 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
           </div>
         </div>
       </div>
+      <div ref={setPanelHost} />
+      </ViewerMirrorProvider>
     </div>
   )
 }
