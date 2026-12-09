@@ -6,6 +6,8 @@ import {
 } from '../../../../../src/server/discoveryJobs'
 import { withDbTimeout, DiscoveryDbTimeoutError, DISCOVERY_BUSY_MESSAGE } from '../../../../../src/server/dbTimeout'
 import { buildDiscoveryJobResponse } from '../../../../../src/server/discoveryJobResponse'
+import { getBeamJobStatus, isBeamConfigured } from '../../../../../src/server/discoveryBeamClient'
+import { normalizeBeamResult } from '../../../../../src/server/discoveryBeamPoll'
 
 export const dynamic = "force-dynamic";
 
@@ -48,9 +50,48 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Job not found' }, { status: 404 })
   }
 
+  // Deep / complete-profile jobs run on the Scrapling Beam worker. The client
+  // polls this route, so sync the job row from Beam here (owner already checked).
+  const telemetry = job.telemetry_json && typeof job.telemetry_json === 'object'
+    ? (job.telemetry_json as Record<string, unknown>)
+    : null
+  const beamJobId = typeof telemetry?.['beamJobId'] === 'string' ? (telemetry['beamJobId'] as string) : null
+  if (beamJobId && isBeamConfigured() && (job.status === 'queued' || job.status === 'running')) {
+    const beam = await getBeamJobStatus(beamJobId, jobId)
+    if (!('error' in beam)) {
+      const progress = {
+        ...telemetry,
+        beamStatus: beam.status,
+        pagesDiscovered: beam.pages_discovered,
+        pagesCompleted: beam.pages_completed,
+        pagesCrawled: beam.pages_completed,
+      }
+      if (beam.status === 'complete' || beam.status === 'error') {
+        const updated = await updateDiscoveryJob(job.id, {
+          status: beam.status === 'complete' ? 'complete' : 'error',
+          completedAt: new Date().toISOString(),
+          finalResult: normalizeBeamResult(beam.result) ?? undefined,
+          telemetry: progress,
+          errorCode: beam.status === 'error' ? 'BEAM_ERROR' : undefined,
+          errorMessage: beam.status === 'error' ? (beam.error || 'Deep discovery failed') : undefined,
+          expectedStatus: job.status as 'queued' | 'running',
+        })
+        const current = updated ?? (await getDiscoveryJobForUser(job.id, jobOwnerId))
+        if (current) return NextResponse.json(buildDiscoveryJobResponse(current))
+      } else {
+        await updateDiscoveryJob(job.id, { status: 'running', telemetry: progress }).catch(() => undefined)
+        return NextResponse.json({
+          ...buildDiscoveryJobResponse({ ...job, status: 'running', telemetry_json: progress } as typeof job),
+          status: 'running',
+        })
+      }
+    }
+    // Beam unreachable: fall through to the stored row.
+  }
+
   // Stale-job watchdog: recover jobs stuck in `running` that the background
   // worker will never finish.
-  if (job.status === 'running' && job.started_at) {
+  if (!beamJobId && job.status === 'running' && job.started_at) {
     const started = new Date(job.started_at).getTime()
     if (Date.now() - started > STALE_JOB_MS) {
       const updated = await updateDiscoveryJob(job.id, {

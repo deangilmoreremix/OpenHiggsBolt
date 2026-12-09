@@ -2200,6 +2200,9 @@ function ConfigurationView(props: any) {
     importDiscoveredAssets,
     cancelDiscovery,
     discoverAssets,
+    discoveryDepth,
+    setDiscoveryDepth,
+    discoveryPagesCrawled,
     visionStatus,
     visionError,
     analyzeDiscoveredAssets,
@@ -3731,6 +3734,35 @@ function ConfigurationView(props: any) {
           <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: 12 }}>
             <div className="col-span-full">
               <Field autoFilled={isAuto('website')} label="Website" value={clientForm.website} placeholder="https://joesroofing.com" onChange={(v) => updateClientForm({ ...clientForm, website: v })} full />
+              {access !== 'anonymous' && (
+                <div role="radiogroup" aria-label="Discovery depth" data-testid="discovery-depth" className="mt-2 flex flex-wrap" style={{ gap: 6 }}>
+                  {([
+                    ['quick', 'Quick', 'Fast scan of the main pages'],
+                    ['deep', 'Deep', 'More pages: products, services, team and locations'],
+                    ['complete_profile', 'Complete profile', 'Deep scan plus brand, offers and business details'],
+                  ] as const).map(([value, label, hint]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={discoveryDepth === value}
+                      title={hint}
+                      disabled={discoveryStatus === 'discovering'}
+                      onClick={() => setDiscoveryDepth(value)}
+                      className="rounded-[10px] text-[11px] font-bold disabled:opacity-50"
+                      style={{
+                        minHeight: 32,
+                        padding: '0 12px',
+                        border: `1px solid ${discoveryDepth === value ? C.cyan : C.border}`,
+                        background: discoveryDepth === value ? 'rgba(34,211,238,.12)' : 'transparent',
+                        color: discoveryDepth === value ? C.cyan : C.muted,
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => discoverAssets(clientForm.website)}
@@ -3747,6 +3779,16 @@ function ConfigurationView(props: any) {
               >
                 {discoveryStatus === 'discovering' ? 'Discovering...' : 'Find Business Assets'}
               </button>
+              {discoveryStatus === 'discovering' && discoveryDepth !== 'quick' && access !== 'anonymous' && (
+                <button
+                  type="button"
+                  onClick={cancelDiscovery}
+                  className="mt-2 ml-2 rounded-[10px] text-[11px] font-bold"
+                  style={{ minHeight: 42, padding: '0 14px', border: `1px solid ${C.border}`, background: 'transparent', color: C.muted }}
+                >
+                  Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}
+                </button>
+              )}
               <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
                 {discoveryStatus === 'discovering' && 'Finding business assets'}
                 {discoveryStatus === 'reviewing' && `Discovery complete. ${discoveredAssets.filter((a) => !a.rejected).length} assets found.`}

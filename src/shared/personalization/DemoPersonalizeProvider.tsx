@@ -95,7 +95,7 @@ import { personalizePrompt } from './promptPersonalizer'
 import { runGeneration } from './generationRouter'
 import { fitToModel, optionsForGeneration, resolveModelCapabilities, resolveAssetsForModel } from './modelCapabilityResolver'
 import { applyPostProcessing, generateEndCardImage } from './postProcessor'
-import type { BusinessDiscoveryRecord } from './types'
+import type { BusinessDiscoveryRecord, DiscoveryDepth } from './types'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
@@ -884,6 +884,11 @@ export type DemoPersonalizeContextValue = {
   importDiscoveredAssets: (options?: ImportDiscoveredAssetsOptions) => Promise<string[]>
   cancelDiscovery: () => void
   discoverAssets: (websiteUrl: string) => Promise<void>
+  /** Quick = existing engine; deep / complete_profile = native Scrapling on Beam (falls back to quick server-side). */
+  discoveryDepth: DiscoveryDepth
+  setDiscoveryDepth: (depth: DiscoveryDepth) => void
+  /** Pages crawled so far by an extended discovery, when reported. */
+  discoveryPagesCrawled: number
   visionStatus: 'idle' | 'analyzing' | 'complete' | 'error'
   visionError: string | null
   analyzeDiscoveredAssets: () => Promise<void>
@@ -1688,6 +1693,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // Discovered assets (temporary review state — NOT part of permanent AssetLibrary)
   const [discoveredAssets, setDiscoveredAssetsState] = useState<DiscoveredAsset[]>([])
   const [discoveryStatus, setDiscoveryStatus] = useState<'idle' | 'discovering' | 'reviewing' | 'importing'>('idle')
+  const [discoveryDepth, setDiscoveryDepth] = useState<DiscoveryDepth>('quick')
+  const [discoveryPagesCrawled, setDiscoveryPagesCrawled] = useState(0)
   const [discoveryError, setDiscoveryError] = useState<string | null>(null)
   const [importConfirmation, setImportConfirmation] = useState<{ count: number; failedCount?: number; clientName?: string } | null>(null)
   const autoCutout = useAutoCutout(discoveredAssets, setDiscoveredAssetsState, { paused: discoveryStatus === 'importing', anonymous: access === 'anonymous' })
@@ -4403,6 +4410,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [discoveryStatus, discoveredAssets, assets, importDiscoveredAssets, clientForm.website, autoCutout.willAutoCutOut, autoCutout.needsConsent, autoImportWaitTick, access])
 
   const cancelDiscovery = useCallback(() => {
+    // Supersede any in-flight request so its late results are dropped.
+    discoveryRequestRef.current += 1
+    setDiscoveryPagesCrawled(0)
     setDiscoveredAssetsState([])
     setDiscoveryStatus('idle')
     setDiscoveryError(null)
@@ -4939,7 +4949,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const res = await fetch('/api/personalization/discover-assets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ websiteUrl, testMode }),
+        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth } : {}) }),
         credentials: 'same-origin',
       })
 
@@ -4980,7 +4990,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
         // Poll status endpoint until complete
         let pollCount = 0
-        const maxPolls = 60
+        const maxPolls = discoveryDepth === 'quick' ? 60 : 180
         const pollInterval = 2000
 
         const pollStatus = async (): Promise<void> => {
@@ -5005,6 +5015,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
               const statusData = await statusRes.json()
               const jobStatus = typeof statusData?.status === 'string' ? statusData.status : 'unknown'
+              if (typeof statusData?.pagesCrawled === 'number') live(setDiscoveryPagesCrawled)(statusData.pagesCrawled)
 
               if (jobStatus === 'complete') {
                 const finalAssets: DiscoveredAsset[] = Array.isArray(statusData?.result?.discoveredAssets)
@@ -5089,7 +5100,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setError(error instanceof Error ? error.message : 'Discovery failed')
       setStatus('idle')
     }
-  }, [access, discoverDemoAssets, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode])
+  }, [access, discoverDemoAssets, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth])
 
 
   /**
@@ -6735,6 +6746,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     importDiscoveredAssets,
     cancelDiscovery,
     discoverAssets,
+    discoveryDepth,
+    setDiscoveryDepth,
+    discoveryPagesCrawled,
     visionStatus,
     visionError,
     analyzeDiscoveredAssets,

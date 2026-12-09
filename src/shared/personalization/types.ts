@@ -484,6 +484,9 @@ export type SourceType =
   | 'MANUAL_UPLOAD'
   | 'FIRECRAWL'
 
+/** How deep website discovery goes. `quick` is the existing engine and the default. */
+export type DiscoveryDepth = 'quick' | 'deep' | 'complete_profile'
+
 export type DiscoveredAssetCategory =
   | 'person'
   | 'logo'

@@ -19,6 +19,7 @@ import {
   isBeamConfigured,
   type BeamDiscoveryRequest,
 } from '../../../../src/server/discoveryBeamClient'
+import { normalizeBeamResult } from '../../../../src/server/discoveryBeamPoll'
 
 export const dynamic = "force-dynamic";
 
@@ -589,15 +590,16 @@ export async function GET(req: NextRequest) {
         await withDbTimeout(updateDiscoveryJob(job.id, {
           status: beamStatus.status as 'complete' | 'error',
           completedAt: new Date().toISOString(),
-          final_result_json: beamStatus.result,
+          finalResult: normalizeBeamResult(beamStatus.result) ?? undefined,
           telemetry: {
             ...telemetry,
             beamStatus: beamStatus.status,
             pagesCrawled: beamStatus.pages_discovered,
           },
           errorCode: beamStatus.error ? 'BEAM_ERROR' : undefined,
-          errorMessage: beamStatus.error || null,
-        }, { expectedStatus: job.status as any })).catch(() => undefined)
+          errorMessage: beamStatus.error || undefined,
+          expectedStatus: job.status as 'queued' | 'running',
+        })).catch(() => undefined)
       }
 
       return NextResponse.json({
@@ -610,14 +612,14 @@ export async function GET(req: NextRequest) {
         started_at: job.started_at,
         completed_at: beamStatus.status === 'complete' || beamStatus.status === 'error' ? new Date().toISOString() : job.completed_at,
         browserQueued: false,
-        result: beamStatus.result,
+        result: normalizeBeamResult(beamStatus.result),
         telemetry: {
           ...telemetry,
           beamStatus: beamStatus.status,
           provider: 'scrapling_beam',
         },
         errorCode: beamStatus.error ? 'BEAM_ERROR' : undefined,
-        errorMessage: beamStatus.error || null,
+        errorMessage: beamStatus.error || undefined,
       })
     }
   }
