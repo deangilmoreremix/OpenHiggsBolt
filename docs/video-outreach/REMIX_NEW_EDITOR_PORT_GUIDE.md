@@ -5,7 +5,7 @@
 ## Source of truth
 
 - Repository: `deangilmoreremix/OpenHiggsBolt`, branch `feat/video-outreach-scrapling-enhancements`.
-- Canonical code commit: `97a382487d9d` (documentation commits follow it and do not change code).
+- Canonical code commit: `a4428e195b83` (documentation commits follow it and do not change code).
 - Port only what [FEATURE_MATRIX.md](FEATURE_MATRIX.md) marks `new`, `enhanced` or `partial`. Do not port unbuilt items.
 
 ## Path mapping (the two apps are laid out differently)
@@ -26,10 +26,10 @@ In OpenHiggsBolt the Netlify copy is a mirror of the Next route. In the target t
 ## Files to port (research code, in dependency order)
 
 1. `lib/outreach/research/profile.js`, `identity.js`, `state.js`, `store.js`, `client.js`, `runner.js`
-2. `lib/outreach/research/opportunities.js`, `personalize.js`, `recommend.js`, `apply.js`
+2. `lib/outreach/research/opportunities.js`, `personalize.js`, `recommend.js`, `apply.js`, `segment.js`, `followup.js`
 3. `lib/outreach/draft.js`: **merge, do not replace.** The target's `draft.js` may differ. Add `registerTokenSource`, the `research: {}` key in the default draft and in `loadDraft`, `pageKey`, and the page-aware `sitesToCapture` / `backgroundShotFor`. Keep the target's own earlier changes (for example its retry and backup code).
 4. `lib/outreach/landingPage.js`: add `RESEARCH_PAGE_TOKENS` and the extra argument to `landingLink`.
-5. `components/outreach/ResearchPanel.js`, then the small edits in `OutreachStudio.js`: import, create the panel after `persist`, append in the Prospects step, remove its state when a contact is removed, `captureSites` posting the chosen page, `logoFor` preferring a chosen logo, and the two `landingLink` call sites passing `research.landingTokensFor`.
+5. `components/outreach/ResearchPanel.js`, then the small edits in `OutreachStudio.js`: import, create the panel after `persist`, append in the Prospects step, remove its state when a contact is removed, `captureSites` posting the chosen page, `logoFor` preferring a chosen logo, and the two `landingLink` call sites passing `research.landingTokensFor`, and the "Could mention" line in the follow-up list (`research.followUpTopicsFor`).
 6. Routes: the `DELETE` handler and `cancelled` status in `discover-assets`, the optional `page` in `site-shot` (same-site only).
 
 ## API contracts
