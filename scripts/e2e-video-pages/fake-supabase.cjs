@@ -9,6 +9,8 @@ http.createServer((req, res) => {
     const wantObject = (req.headers.accept || '').includes('pgrst.object');
     const eq = (k) => { const v = url.searchParams.get(k); return v && v.startsWith('eq.') ? decodeURIComponent(v.slice(3)) : null; };
     if (url.pathname === '/__state') return send(200, state);
+    // POST /__seed {pages:{id:row}, contacts:{id:row}} adds rows at run time, so a spec can bring its own published pages.
+    if (url.pathname === '/__seed' && req.method === 'POST') { const b = JSON.parse(body || '{}'); Object.assign(state.pages, b.pages || {}); Object.assign(state.contacts, b.contacts || {}); return send(200, { pages: Object.keys(state.pages).length }); }
     if (url.pathname === '/rest/v1/landing_pages' && req.method === 'GET') {
       const id = eq('id'); let rows = Object.values(state.pages).filter((p) => (!id || p.id === id) && (eq('published') !== 'true' || p.published));
       if (wantObject) return rows[0] ? send(200, rows[0]) : send(406, { code: 'PGRST116', message: 'no rows', details: '', hint: '' });
