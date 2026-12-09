@@ -153,8 +153,10 @@ export function mountStudioTooltips() {
   const clearTimers = () => { clearTimeout(timers.show); clearTimeout(timers.expand); clearTimeout(timers.hide); };
   // A copy-bearing wrapper (a tag with one button inside) is not focusable: point aria-describedby at its single focusable child.
   const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-  const describedEl = (el) => {
+  // A group wrapper with several controls describes the one that has keyboard focus (focused), not the wrapper.
+  const describedEl = (el, focused) => {
     if (el.matches(FOCUSABLE)) return el;
+    if (focused && el.contains(focused) && focused.matches?.(FOCUSABLE)) return focused;
     const inside = el.querySelectorAll(FOCUSABLE);
     return inside.length === 1 ? inside[0] : el;
   };
@@ -173,8 +175,8 @@ export function mountStudioTooltips() {
   };
   const hide = () => { clearTimers(); restore(); card?.remove(); card = null; };
 
-  const open = (el, entry) => {
-    if (target?.el === el) return;
+  const open = (el, entry, focused) => {
+    if (target?.el === el && !focused) return;
     clearTimers(); restore(); card?.remove(); card = null;
     const title = el.getAttribute('title');
     if (title != null) { el.dataset.helpTitle = title; el.removeAttribute('title'); } // no second, native bubble
@@ -189,7 +191,7 @@ export function mountStudioTooltips() {
       const pos = place(el.getBoundingClientRect(), r.width, r.height);
       card.style.left = `${pos.left}px`;
       card.style.top = `${pos.top}px`;
-      const node = describedEl(el);
+      const node = describedEl(el, focused);
       const before = node.getAttribute('aria-describedby');
       target.described = { node, before };
       node.setAttribute('aria-describedby', before ? `${before} ${CARD_ID}` : CARD_ID);
@@ -224,7 +226,7 @@ export function mountStudioTooltips() {
     }, true),
     on('focusin', (e) => {
       const hit = findHelp(e.target);
-      if (hit && e.target.matches?.(':focus-visible')) open(hit.el, hit.entry);
+      if (hit && e.target.matches?.(':focus-visible')) open(hit.el, hit.entry, e.target);
     }, true),
     on('focusout', hide, true),
     on('pointerdown', hide, true),

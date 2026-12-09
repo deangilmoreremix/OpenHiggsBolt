@@ -1728,7 +1728,7 @@ export default function LayersStudio({
                       ? "bg-[#84cc16] text-black border-[#84cc16]"
                       : "text-white/70 hover:text-white border-transparent"
                   }`}
-                  title={copy.tools.line} data-help="layers shape"
+                  title={copy.tools.line} aria-label={copy.tools.line} data-help-name={copy.tools.line} data-help-text="Draw straight lines on the image."
                 >
                   <svg
                     width="15"
@@ -1749,7 +1749,7 @@ export default function LayersStudio({
                       ? "bg-[#84cc16] text-black border-[#84cc16]"
                       : "text-white/70 hover:text-white border-transparent"
                   }`}
-                  title={copy.tools.arrow} data-help="layers shape"
+                  title={copy.tools.arrow} aria-label={copy.tools.arrow} data-help-name={copy.tools.arrow} data-help-text="Draw arrows to point at something."
                 >
                   <svg
                     width="15"
@@ -1771,7 +1771,7 @@ export default function LayersStudio({
                       ? "bg-[#84cc16] text-black border-[#84cc16]"
                       : "text-white/70 hover:text-white border-transparent"
                   }`}
-                  title={copy.tools.rectangle} data-help="layers shape"
+                  title={copy.tools.rectangle} aria-label={copy.tools.rectangle} data-help-name={copy.tools.rectangle} data-help-text="Draw rectangles around an area."
                 >
                   <svg
                     width="15"
@@ -1792,7 +1792,7 @@ export default function LayersStudio({
                       ? "bg-[#84cc16] text-black border-[#84cc16]"
                       : "text-white/70 hover:text-white border-transparent"
                   }`}
-                  title={copy.tools.circle} data-help="layers shape"
+                  title={copy.tools.circle} aria-label={copy.tools.circle} data-help-name={copy.tools.circle} data-help-text="Draw circles around an area."
                 >
                   <svg
                     width="15"
@@ -2300,6 +2300,9 @@ export default function LayersStudio({
                 {/* Hero Feature Card with 5 CDN Layers */}
                 <div
                   onClick={handleLoadSampleLayers}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); handleLoadSampleLayers(); } }}
                   data-help-name="Sample layers"
                   data-help-text="Load a sample image that is already split into layers, so you can try the layer tools."
                   className="group w-full bg-[#f4f4f7] hover:bg-white rounded-3xl p-3 shadow-lg overflow-hidden border border-white/20 cursor-pointer transition-all duration-200 hover:scale-[1.01]"

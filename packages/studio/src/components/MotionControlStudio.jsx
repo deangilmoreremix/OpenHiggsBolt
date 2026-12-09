@@ -364,8 +364,9 @@ function CharacterImagesMediaButton({
                     onRemoveImage(idx);
                   }}
                   title={copy.titles.removeImage}
-                  data-help-name="Remove image"
-                  data-help-text="Remove this image from the list."
+                  aria-label={copy.titles.removeImage}
+                  data-help-name={copy.titles.removeImage}
+                  data-help-text={copy.titles.removeImage}
                   className="absolute inset-0 bg-black/75 opacity-0 group-hover:opacity-100 flex items-center justify-center text-red-400 font-bold text-base transition-opacity"
                 >
                   ×

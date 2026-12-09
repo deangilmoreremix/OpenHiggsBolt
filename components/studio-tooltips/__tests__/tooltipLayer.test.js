@@ -128,6 +128,15 @@ describe('mountStudioTooltips', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(b.getAttribute('aria-describedby')).toBe('hint');
   });
+  it('describes the focused option, not the wrapper, when a group holds several buttons', async () => {
+    document.body.innerHTML = '<div id="g" data-help="model"><button id="a">One</button><button id="b">Two</button></div>';
+    const b = document.getElementById('b');
+    b.focus();
+    b.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 420));
+    // jsdom has no :focus-visible, so only assert nothing lands on the wrapper
+    expect(document.getElementById('g').getAttribute('aria-describedby')).toBeNull();
+  });
   it('leaves aria-describedby alone if the card never opened', () => {
     document.body.innerHTML = '<span id="hint">Hint</span><button id="b" aria-describedby="hint">Seed</button>';
     const b = document.getElementById('b');

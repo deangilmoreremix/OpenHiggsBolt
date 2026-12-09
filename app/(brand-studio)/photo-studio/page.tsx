@@ -120,7 +120,7 @@ export default function PhotoStudioPage() {
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
           {category.styles.map((s) => (
-            <button data-help="photo style" key={s.id} data-style={s.id} title={s.prompt} onClick={() => { setStyleId(s.id); setAspect(''); }} className="px-3 py-2 rounded-lg text-sm font-medium transition text-left" style={optionStyle(styleId === s.id)}>
+            <button key={s.id} data-style={s.id} data-help-name={s.label} data-help-text={s.prompt} onClick={() => { setStyleId(s.id); setAspect(''); }} className="px-3 py-2 rounded-lg text-sm font-medium transition text-left" style={optionStyle(styleId === s.id)}>
               {s.label}
               <span className="block text-[10px] font-normal opacity-60">{s.aspect}</span>
             </button>

@@ -175,7 +175,7 @@ export default function StoryboardPlanner() {
           >
             <FileJson size={14} /> JSON
           </button>
-          <button data-help="export pdf"
+          <button data-help-name="Export PDF" data-help-text="Open the storyboard as a print-ready page. Choose Save as PDF in the print window to keep it."
             onClick={() => exportPdf({ id: 'current', ...exportProject })}
             disabled={shots.length === 0}
             className="flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs transition-all disabled:opacity-50"
