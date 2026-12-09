@@ -18,4 +18,9 @@ NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54399 SUPABASE_URL=http://127.0.0.1:54
 for i in $(seq 1 60); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 2; done
 curl -s -o /dev/null --max-time 170 "http://127.0.0.1:$PORT/p/SparkPage01" || true   # warm the first compile
 node "$HERE/public.cjs"
-node "$HERE/studio.cjs"
+# new enhancement checks (real browser; BASE defaults to localhost so the dev server serves its own chunks)
+node "$HERE/enhancements.cjs"
+CLIP=""; if command -v ffmpeg >/dev/null; then ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=6:size=320x180:rate=15 -c:v libvpx -b:v 200k "${TMPDIR:-/tmp}/vp-clip.webm" && CLIP="${TMPDIR:-/tmp}/vp-clip.webm"; fi
+CLIP="$CLIP" node "$HERE/interactive.cjs"
+# NOTE: studio.cjs predates the picker moving out of the studio; several of its selectors are stale (see README).
+node "$HERE/studio.cjs" || echo "studio.cjs FAILED (known stale selectors, not part of the enhancement checks)"

@@ -47,7 +47,7 @@ Status: **implemented** (UI + logic + tests), **existing** (shipped before; regr
 | VP-039 | Reusable Page Templates | Editor | not_built | - | - | - | Saving your own page as a reusable template is not built. |
 | VP-040 | Section Visibility Controls | Editor | implemented | unit+dom | src/lib/landingPages/puck/visibility.jsx | videoPagesRender.test.jsx | Device rules use CSS; personal-link, token and date rules are evaluated at render. |
 | VP-041 | Advanced Image Positioning | Editor | implemented | unit+dom | puck/components.jsx (imageLook, ImageScope) | videoPagesRender.test.jsx |  |
-| VP-042 | Layout Quality Checker | Editor | implemented | unit+dom | enhance/qualityGate.js, QualityPanel.tsx | enhanceQuality.test.js, qualityPublish.test.tsx |  |
+| VP-042 | Layout Quality Checker | Editor | implemented | unit+dom+browser | enhance/qualityGate.js, QualityPanel.tsx | enhanceQuality.test.js, qualityPublish.test.tsx |  |
 | VP-043 | Accessibility Checker | Editor | implemented | unit+dom | enhance/qualityGate.js (auditDocument), QualityPanel.tsx | enhanceQuality.test.js, qualityPublish.test.tsx | Automated checks do not replace a manual accessibility review. |
 | VP-044 | Prepublication Checklist | Editor | implemented | unit+dom | QualityPanel.tsx, PageEditor.tsx publish gate | qualityPublish.test.tsx |  |
 | VP-045 | Personalized Headlines | Personalization | existing | existing | templates.js (fillTokens), puck tokens | existing token tests |  |
@@ -62,13 +62,13 @@ Status: **implemented** (UI + logic + tests), **existing** (shipped before; regr
 | VP-054 | Conditional Page Content | Personalization | implemented | unit+dom | puck/visibility.jsx, enhance/variants.js (evaluateRule) | videoPagesRender.test.jsx, enhanceVariants.test.js |  |
 | VP-055 | Individual Prospect Preview | Personalization | existing | existing | PageEditor.tsx previews the first personal-link contact | existing |  |
 | VP-056 | Bulk Page Personalization | Personalization | partial | unit+dom | src/lib/landingPages/enhance/variants.js, src/lib/landingPages/enhance/campaign.js, src/apps/video-pages/CampaignPanel.tsx | CampaignPanel.test.tsx | Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not). |
-| VP-057 | Multiple Timed CTAs | Interactive video | implemented | unit+dom | src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js | videoPagesRender.test.jsx, enhanceInteractive.test.js |  |
-| VP-058 | Interactive Product Hotspots | Interactive video | implemented | unit+dom | src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js (hotspots with a keyboard list) | videoPagesRender.test.jsx |  |
+| VP-057 | Multiple Timed CTAs | Interactive video | implemented | unit+dom+browser | src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js | videoPagesRender.test.jsx, enhanceInteractive.test.js |  |
+| VP-058 | Interactive Product Hotspots | Interactive video | implemented | unit+dom+browser | src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js (hotspots with a keyboard list) | videoPagesRender.test.jsx |  |
 | VP-059 | Interactive Service Hotspots | Interactive video | implemented | unit+dom | src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js | videoPagesRender.test.jsx |  |
 | VP-060 | Timed Lead Forms | Interactive video | implemented | unit+dom | src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js | videoPagesRender.test.jsx |  |
-| VP-061 | Video Chapters | Interactive video | implemented | unit+dom | src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js | videoPagesRender.test.jsx |  |
+| VP-061 | Video Chapters | Interactive video | implemented | unit+dom+browser | src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js | videoPagesRender.test.jsx |  |
 | VP-062 | Interactive Transcript | Interactive video | existing | existing | existing transcript with click-to-seek | existing tests |  |
-| VP-063 | Video End Screens | Interactive video | implemented | unit+dom | src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js | videoPagesRender.test.jsx |  |
+| VP-063 | Video End Screens | Interactive video | implemented | unit+dom+browser | src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js | videoPagesRender.test.jsx |  |
 | VP-064 | Interactive Questions | Interactive video | implemented | unit+dom | src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js | videoPagesRender.test.jsx | Answers are not stored until the server records interaction events. |
 | VP-065 | Branching Video Experiences | Interactive video | implemented | unit+dom | src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js (validateBranching) | videoPagesRender.test.jsx, enhanceInteractive.test.js |  |
 | VP-066 | Video Playlist Sections | Interactive video | implemented | unit+dom | src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js (sanitizePlaylist) | videoPagesRender.test.jsx |  |

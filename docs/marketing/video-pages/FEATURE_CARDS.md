@@ -9,3 +9,5 @@
 | Lead form | Collect leads and send them to your webhook or email list. |
 | Heat map | See where visitors click. |
 | Publish | Copy the link or embed the page. |
+| Interactive video | Add buttons at the right moment, hotspots viewers can click or tab to, chapters, and an end screen. |
+| Quality check | See what to fix before you publish. |

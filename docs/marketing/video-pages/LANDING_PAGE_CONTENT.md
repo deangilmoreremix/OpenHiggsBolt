@@ -8,4 +8,10 @@
 
 **Shipped capabilities (existing, regression-tested):** 77 designs · visual page editor · personal links with a contact's name and company · lead form with signed webhooks · click heat map · publish, copy link, embed.
 
-**Do not add yet:** website-to-page, brand import, interactive video, qualification scoring, campaign batches, funnel and A/B reports, scheduling, QR codes — until they are marked advertisable.
+**Newly verified in a real browser (may be advertised; see screenshots/):**
+- Several timed buttons on one video, and clickable hotspots that are also reachable by keyboard (VP-057, VP-058).
+- Chapters that jump to a moment, and an end screen with a next step (VP-061, VP-063).
+- A quality check that tells you what to fix before publishing (VP-042).
+Verified on a generated test clip with a stand-in backend, at desktop and phone widths; not yet verified on production or in a signed-in session.
+
+**Do not add yet:** website-to-page, brand import, qualification scoring, campaign batches, funnel and A/B reports, scheduling, QR codes — until they are marked advertisable.

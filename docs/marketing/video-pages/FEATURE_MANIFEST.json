@@ -468,9 +468,9 @@
       "status": "implemented",
       "source": "enhance/qualityGate.js, QualityPanel.tsx",
       "tests": "enhanceQuality.test.js, qualityPublish.test.tsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-043",
@@ -633,9 +633,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js",
       "tests": "videoPagesRender.test.jsx, enhanceInteractive.test.js",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-058",
@@ -644,9 +644,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js (hotspots with a keyboard list)",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-059",
@@ -677,9 +677,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-062",
@@ -699,9 +699,9 @@
       "status": "implemented",
       "source": "src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js",
       "tests": "videoPagesRender.test.jsx",
-      "verification": "unit+dom",
+      "verification": "unit+dom+browser",
       "limitation": "",
-      "advertisable": false
+      "advertisable": true
     },
     {
       "id": "VP-064",

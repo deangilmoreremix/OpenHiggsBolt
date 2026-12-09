@@ -5,7 +5,8 @@ import { ChevronDown, ChevronRight, RefreshCw, Undo2 } from 'lucide-react'
 import { diffProfiles, mergeRefresh } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { buildProposals, applyProposals, groupProposals, defaultSelection, manualPathsSince } from '@/src/lib/landingPages/enhance/profilePatch.js'
 import { brandKitFrom, applyBrandKitToRoot, TONE_GUIDE } from '@/src/lib/landingPages/enhance/brand.js'
-import { approvedView } from './BusinessProfileReview'
+import BusinessProfileReview, { approvedView } from './BusinessProfileReview'
+import { normalizeWebsite } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { useBusinessDiscovery } from './useBusinessDiscovery'
 import { ui } from './ui'
 
@@ -48,7 +49,37 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
     if (asked.current && discovery.status === 'error') asked.current = false
   }, [discovery.status, discovery.partial, discovery.profile])
 
-  if (!profile) return null
+  const [site, setSite] = useState('')
+  const [draft, setDraft] = useState<any>(null)
+  const [siteError, setSiteError] = useState('')
+  useEffect(() => { if (!profile && discovery.profile) setDraft(discovery.profile) }, [profile, discovery.profile])
+  if (!profile) {
+    // A page with no saved business details yet: read the owner's website, review it, then save it on the page.
+    const reading = discovery.status === 'discovering'
+    const go = () => { const w = normalizeWebsite(site); if (!w.ok) { setSiteError(w.error); return } setSiteError(''); setDraft(null); void discovery.start(w.url, 'quick') }
+    return (
+      <section data-business-profile-panel className={ui.panel}>
+        <button type="button" aria-expanded={open} className="w-full flex items-center gap-2 text-left" onClick={() => setOpen(!open)}>
+          {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+          <span className="text-sm font-bold text-white">Business profile</span>
+          <span className="text-[11px] text-white/40">Not added yet</span>
+        </button>
+        {open ? (
+          <div className="grid gap-3 mt-4">
+            <p className="text-[11px] text-white/50">Enter the business website. We read its public pages and show you what we found. Nothing changes on your page until you approve it.</p>
+            <div className="flex flex-wrap gap-2">
+              <input aria-label="Business website" className={`${ui.input} max-w-sm`} placeholder="https://example.com" value={site} onChange={(e) => setSite(e.target.value)} />
+              <button type="button" className={ui.ghost} disabled={reading || !site.trim()} onClick={go}>{reading ? 'Reading…' : 'Read website'}</button>
+              {reading ? <button type="button" className={ui.ghost} onClick={() => discovery.cancel()}>Cancel</button> : null}
+            </div>
+            {siteError ? <div role="alert" className={ui.error}>{siteError}</div> : null}
+            {discovery.status === 'error' ? <div role="alert" className={ui.error}>{discovery.error}</div> : null}
+            {draft ? <BusinessProfileReview profile={draft} onChange={setDraft} busy={reading} approveLabel="Save these details to this page" onApprove={(p: any) => { onProfile(p); setDraft(null) }} /> : null}
+          </div>
+        ) : null}
+      </section>
+    )
+  }
   const changes = incoming ? diffProfiles(profile, incoming) : []
   const kept = changes.filter((c: any) => c.kind === 'kept')
   const toApply = changes.filter((c: any) => c.kind !== 'kept')

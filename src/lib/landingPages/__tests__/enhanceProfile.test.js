@@ -299,3 +299,12 @@ describe('brand intelligence (VP-014, 023..031)', () => {
     expect(dedupeAssets([{ ...a, approved: true }, b])[0]).toMatchObject({ approved: true, alt: 'nice' });
   });
 });
+
+describe('makeFact confidence', () => {
+  it('keeps a missing score as null, not 0%', async () => {
+    const { makeFact } = await import('../enhance/businessProfile.js');
+    expect(makeFact('x', {}).confidence).toBeNull();
+    expect(makeFact('x', { confidence: 0 }).confidence).toBe(0);
+    expect(makeFact('x', { confidence: 0.7 }).confidence).toBe(0.7);
+  });
+});

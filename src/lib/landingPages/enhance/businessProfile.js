@@ -96,7 +96,7 @@ const METHODS = ['structured-data', 'page-text', 'meta-tag', 'image-context', 'c
  * "from your website".
  */
 export function makeFact(value, { sourceUrl = '', method = 'unknown', observedAt = '', confidence = null, kind = 'observed', locationId = '' } = {}) {
-  const c = Number(confidence);
+  const c = confidence === null || confidence === undefined || confidence === '' ? NaN : Number(confidence);   // no score stays "unknown", never 0%
   return {
     value,
     sourceUrl: httpsUrl(sourceUrl),
