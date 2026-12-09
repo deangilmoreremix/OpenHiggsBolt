@@ -94,6 +94,11 @@ const nextConfig = {
       //    files are 622 MB of build cache and have zero runtime value; the
       //    file tracer picks them up only because they sit inside node_modules.
       'node_modules/.cache/**',
+      // 3. The public/ folder (1.2 GB of videos and images). Netlify serves it from its CDN, never from the server
+      //    function. The studio guides loader (src/studioGuides/loadGuides.js) checks public/ files with fs.existsSync on
+      //    a computed path, so the tracer treated every file under public/ as needed and the server handler grew past the
+      //    upload limit ("request body too large", ___netlify-server-handler). The guides are prerendered at build time.
+      'public/**',
       // 2. Next.js' build toolchain. These are dependencies of the `next`
       //    package, so the file tracer pulls them in, but the production
       //    server never requires them: `next/dist/server/**` has no
