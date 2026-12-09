@@ -226,6 +226,14 @@ function VideoUploadField({ field, value, onChange }: { field: SmartField; value
   const current = urls[0] || '';
   const [urlInput, setUrlInput] = useState('');
 
+  const handleFiles = (files: FileList | File[] | null) => {
+    // A drop can carry any file type; keep only video so the field never holds something MuAPI would reject.
+    const picked = Array.from(files || []).filter(file => file.type.startsWith('video/'));
+    if (!picked.length) return;
+    const made = picked.map(file => URL.createObjectURL(file));
+    onChange(isMulti ? [...urls, ...made] : made[0]);
+  };
+
   const addUrl = () => {
     if (!urlInput.trim()) return;
     onChange(isMulti ? [...urls, urlInput.trim()] : urlInput.trim());
@@ -258,6 +266,13 @@ function VideoUploadField({ field, value, onChange }: { field: SmartField; value
       {tab === 'upload' && (
         <div
           className="smart-field-upload-zone"
+          onDragOver={e => { e.preventDefault(); e.stopPropagation(); }}
+          onDrop={e => {
+            // Stop the drop reaching the app shell, which would hand the file to another studio.
+            e.preventDefault();
+            e.stopPropagation();
+            handleFiles(e.dataTransfer.files);
+          }}
           onClick={() => inputRef.current?.click()}
           role="button"
           tabIndex={0}
@@ -268,13 +283,7 @@ function VideoUploadField({ field, value, onChange }: { field: SmartField; value
             type="file"
             accept="video/*"
             multiple={isMulti}
-            onChange={e => {
-              const files = Array.from(e.target.files || []);
-              if (files.length) {
-                const made = files.map(file => URL.createObjectURL(file));
-                onChange(isMulti ? [...urls, ...made] : made[0]);
-              }
-            }}
+            onChange={e => handleFiles(e.target.files)}
             className="hidden"
           />
           <div className="smart-field-upload-icon">🎬</div>
@@ -325,6 +334,14 @@ function AudioUploadField({ field, value, onChange }: { field: SmartField; value
   const current = urls[0] || '';
   const [urlInput, setUrlInput] = useState('');
 
+  const handleFiles = (files: FileList | File[] | null) => {
+    // A drop can carry any file type; keep only audio so the field never holds something MuAPI would reject.
+    const picked = Array.from(files || []).filter(file => file.type.startsWith('audio/'));
+    if (!picked.length) return;
+    const made = picked.map(file => URL.createObjectURL(file));
+    onChange(isMulti ? [...urls, ...made] : made[0]);
+  };
+
   const addUrl = () => {
     if (!urlInput.trim()) return;
     onChange(isMulti ? [...urls, urlInput.trim()] : urlInput.trim());
@@ -357,6 +374,13 @@ function AudioUploadField({ field, value, onChange }: { field: SmartField; value
       {tab === 'upload' && (
         <div
           className="smart-field-upload-zone"
+          onDragOver={e => { e.preventDefault(); e.stopPropagation(); }}
+          onDrop={e => {
+            // Stop the drop reaching the app shell, which would hand the file to another studio.
+            e.preventDefault();
+            e.stopPropagation();
+            handleFiles(e.dataTransfer.files);
+          }}
           onClick={() => inputRef.current?.click()}
           role="button"
           tabIndex={0}
@@ -367,13 +391,7 @@ function AudioUploadField({ field, value, onChange }: { field: SmartField; value
             type="file"
             accept="audio/*"
             multiple={isMulti}
-            onChange={e => {
-              const files = Array.from(e.target.files || []);
-              if (files.length) {
-                const made = files.map(file => URL.createObjectURL(file));
-                onChange(isMulti ? [...urls, ...made] : made[0]);
-              }
-            }}
+            onChange={e => handleFiles(e.target.files)}
             className="hidden"
           />
           <div className="smart-field-upload-icon">🎵</div>

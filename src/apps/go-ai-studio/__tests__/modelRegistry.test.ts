@@ -106,6 +106,16 @@ describe('field types', () => {
     expect(fields.find((f) => f.normalizedKey === 'video_clips')?.type).toBe('json');
     expect(fields.find((f) => f.normalizedKey === 'audio_list')?.type).toBe('audio-upload');
   });
+
+  it('keeps an object array as JSON even for a key that is normally an upload control', () => {
+    const fields = normalizeSchema(
+      { video_input: { type: 'array', items: { type: 'object' } }, audio_input: { type: 'array', items: { type: 'object' } }, first_frame: { type: 'array', items: { type: 'object' } } },
+      {},
+    ).fields;
+    for (const k of ['video_input', 'audio_input', 'first_frame']) {
+      expect(fields.find((f) => f.normalizedKey === k)?.type).toBe('json');
+    }
+  });
 });
 
 describe('long array enums', () => {

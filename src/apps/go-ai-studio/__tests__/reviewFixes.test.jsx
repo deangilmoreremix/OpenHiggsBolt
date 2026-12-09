@@ -137,3 +137,26 @@ describe('results that differ from the model group', () => {
     expect(container.querySelector('.generation-card-preview video')).not.toBeNull();
   });
 });
+
+describe('dropping files on the video and audio zones', () => {
+  const drop = (zone, files) => fireEvent.drop(zone, { dataTransfer: { files } });
+
+  it.each([
+    ['video_url', 'video/mp4', 'Drop video or click to upload'],
+    ['audio_url', 'audio/mpeg', 'Drop audio or click to upload'],
+  ])('%s takes the dropped file and stops the drop at the field', (key, type, text) => {
+    const original = URL.createObjectURL;
+    URL.createObjectURL = vi.fn(() => 'blob:made');
+    const { fields } = normalizeSchema({ [key]: { type: 'string' } }, {});
+    const onChange = vi.fn();
+    const outer = vi.fn();
+    render(<div onDrop={outer}><SmartFieldRenderer field={fields[0]} value={undefined} onChange={onChange} /></div>);
+    const zone = screen.getByText(text).closest('.smart-field-upload-zone');
+    drop(zone, [new File(['x'], 'a.bin', { type: 'text/plain' })]);
+    expect(onChange).not.toHaveBeenCalled();
+    drop(zone, [new File(['x'], 'a.bin', { type })]);
+    expect(onChange).toHaveBeenCalledWith('blob:made');
+    expect(outer).not.toHaveBeenCalled();
+    URL.createObjectURL = original;
+  });
+});

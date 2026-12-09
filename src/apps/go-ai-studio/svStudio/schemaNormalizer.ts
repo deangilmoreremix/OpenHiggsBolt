@@ -165,12 +165,12 @@ function inferSmartFieldType(
     voice: 'voice',
   };
 
+  // An array of objects (video_clips, dialogue turns) is structured data whatever it is called: edit it as JSON.
+  if (schema.type === 'array' && (schema.items as { type?: string } | undefined)?.type === 'object') return 'json';
+
   if (conceptTypeMap[normalizedKey]) {
     return conceptTypeMap[normalizedKey]!;
   }
-
-  // An array of objects (video_clips, dialogue turns) is structured data whatever it is called: edit it as JSON.
-  if (schema.type === 'array' && (schema.items as { type?: string } | undefined)?.type === 'object') return 'json';
 
   // Media inputs named like image_url / images_list / video_url / audio_url.
   const mediaKind = getMediaKind(normalizedKey, schema);
