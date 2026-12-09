@@ -1,0 +1,173 @@
+# Complete Video Pages feature inventory (VP-001..VP-134)
+
+Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends or not_built is not available to customers as described.
+
+## Discovery
+
+- **VP-001 Find My Business** (depends; Live discovery depends on the shared discovery service; verified only against mocked responses here.)
+- **VP-002 Deep Website Discovery** (depends; Deeper scopes need the discovery service upgrade that is not merged on this branch. Live discovery depends on the shared discovery service; verified only against mocked responses here.)
+- **VP-003 Complete Business Profile** (depends; Live discovery depends on the shared discovery service; verified only against mocked responses here.)
+- **VP-004 Product Discovery** (depends; Live discovery depends on the shared discovery service; verified only against mocked responses here.)
+- **VP-005 Service Discovery** (depends; Live discovery depends on the shared discovery service; verified only against mocked responses here.)
+- **VP-006 Business Image Discovery** (depends; Live discovery depends on the shared discovery service; verified only against mocked responses here.)
+- **VP-007 Business Video Discovery** (depends; Live discovery depends on the shared discovery service; verified only against mocked responses here.)
+- **VP-008 Offer Discovery** (depends; Live discovery depends on the shared discovery service; verified only against mocked responses here.)
+- **VP-009 Contact Discovery** (depends; Live discovery depends on the shared discovery service; verified only against mocked responses here.)
+- **VP-010 Location Discovery** (depends; Live discovery depends on the shared discovery service; verified only against mocked responses here.)
+- **VP-011 Testimonial Discovery** (depends; Testimonials stay unapproved until the owner confirms rights. Live discovery depends on the shared discovery service; verified only against mocked responses here.)
+- **VP-012 Shared Business Profiles** (partial; Profiles are cached per browser session and saved on the page. Sharing one profile with the Personalization Modal and Video Outreach is not built.)
+
+## Website to page
+
+- **VP-013 Website-to-Video-Page** (depends; Live discovery depends on the shared discovery service; verified only against mocked responses here.)
+- **VP-014 Automatic Template Matching** (implemented)
+- **VP-015 Automatic Page Headlines** (implemented; Applied only to existing text boxes as a reviewable change; nothing is invented.)
+- **VP-016 Automatic Page Descriptions** (implemented)
+- **VP-017 Automatic Product Sections** (partial; Fills the cards a design already has; it does not add new product sections.)
+- **VP-018 Automatic Service Sections** (partial; Fills the cards a design already has; it does not add new service sections.)
+- **VP-019 Automatic Business Galleries** (partial; Fills existing image slots with approved, rights-cleared pictures.)
+- **VP-020 Automatic FAQ Sections** (partial; Only published questions and answers; fills existing FAQ cards.)
+- **VP-021 Automatic Offer Sections** (partial; Fills existing offer text; never invents a price or deadline.)
+- **VP-022 Automatic Contact Sections** (implemented)
+
+## Brand
+
+- **VP-023 Automatic Logo Import** (implemented)
+- **VP-024 Logo Variations** (implemented)
+- **VP-025 Brand Color Import** (implemented)
+- **VP-026 Brand Typography Import** (implemented)
+- **VP-027 Brand Imagery Library** (partial; Assets live on the page; a library shared across pages is not built.)
+- **VP-028 Brand Messaging** (implemented)
+- **VP-029 Brand Tone Suggestions** (implemented)
+- **VP-030 Automatic Theme Recommendations** (implemented)
+- **VP-031 Reusable Page Brand Kits** (partial; The kit is saved on the page and applied from it; reusing it on a new page is not wired.)
+- **VP-032 Brand Profile Refresh** (implemented; Refresh needs the discovery service for live data.)
+
+## Editor
+
+- **VP-033 Enhanced Responsive Preview** (existing)
+- **VP-034 Undo and Redo** (existing)
+- **VP-035 Automatic Draft Saving** (partial; Drafts are kept on this device. A private server-side draft is not built.)
+- **VP-036 Page Version History** (partial; History is kept in this browser (20 versions), not on the server.)
+- **VP-037 Duplicate Sections** (existing)
+- **VP-038 Saved Section Library** (not_built; Saved section library is not built.)
+- **VP-039 Reusable Page Templates** (not_built; Saving your own page as a reusable template is not built.)
+- **VP-040 Section Visibility Controls** (implemented; Device rules use CSS; personal-link, token and date rules are evaluated at render.)
+- **VP-041 Advanced Image Positioning** (implemented)
+- **VP-042 Layout Quality Checker** (implemented)
+- **VP-043 Accessibility Checker** (implemented; Automated checks do not replace a manual accessibility review.)
+- **VP-044 Prepublication Checklist** (implemented)
+
+## Personalization
+
+- **VP-045 Personalized Headlines** (existing)
+- **VP-046 Personalized Business Logos** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-047 Personalized Brand Colors** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-048 Personalized Hero Images** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-049 Personalized Videos** (existing; Per-contact videos are assigned in the campaign panel; applying them on the page needs server wiring.)
+- **VP-050 Personalized Product Galleries** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-051 Personalized Service Sections** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-052 Personalized Offers** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-053 Personalized CTA Messaging** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-054 Conditional Page Content** (implemented)
+- **VP-055 Individual Prospect Preview** (existing)
+- **VP-056 Bulk Page Personalization** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+
+## Interactive video
+
+- **VP-057 Multiple Timed CTAs** (implemented)
+- **VP-058 Interactive Product Hotspots** (implemented)
+- **VP-059 Interactive Service Hotspots** (implemented)
+- **VP-060 Timed Lead Forms** (implemented)
+- **VP-061 Video Chapters** (implemented)
+- **VP-062 Interactive Transcript** (existing)
+- **VP-063 Video End Screens** (implemented)
+- **VP-064 Interactive Questions** (implemented; Answers are not stored until the server records interaction events.)
+- **VP-065 Branching Video Experiences** (implemented)
+- **VP-066 Video Playlist Sections** (implemented)
+- **VP-067 Picture-in-Picture Playback** (implemented; Shown only where the browser supports it; the jsdom test cannot exercise the real button.)
+- **VP-068 Advanced Playback Controls** (implemented)
+
+## Leads
+
+- **VP-069 Conditional Form Fields** (implemented)
+- **VP-070 Multi-Step Lead Forms** (implemented)
+- **VP-071 Progressive Profiling** (partial; The rule exists; the form does not yet skip fields it already knows.)
+- **VP-072 Lead Qualification Questions** (implemented)
+- **VP-073 Rule-Based Lead Scoring** (implemented; Measures match with your own criteria, not purchase likelihood.)
+- **VP-074 Lead Magnet Delivery** (implemented)
+- **VP-075 Interactive Video Forms** (implemented)
+- **VP-076 Personalized Thank-You Pages** (implemented)
+- **VP-077 Appointment Booking** (existing; Confirmed bookings need a booking integration and server-side confirmation.)
+- **VP-078 Lead Deduplication** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-079 Lead Source Attribution** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-080 Lead Delivery and Sync** (existing)
+
+## Sales
+
+- **VP-081 Video Sales Letter Pages** (partial; Existing designs are categorised; a dedicated picker filter and new designs are not built.)
+- **VP-082 Product Demonstration Pages** (partial; Existing designs are categorised; a dedicated picker filter and new designs are not built.)
+- **VP-083 Service Proposal Pages** (partial; Existing designs are categorised; a dedicated picker filter and new designs are not built.)
+- **VP-084 Interactive Pricing Sections** (implemented)
+- **VP-085 Verified Countdown Offers** (implemented; Counts down to a time you set; it does not enforce the offer.)
+- **VP-086 External Checkout Buttons** (implemented)
+- **VP-087 Product Purchase CTAs** (implemented)
+- **VP-088 Interactive Savings Calculator** (implemented)
+- **VP-089 Personalized Proposal Acceptance** (not_built; There is no acceptance screen yet. Not a legally binding signature.)
+- **VP-090 Conversion Action Rules** (partial; After-submit actions only; no general rules engine.)
+
+## Analytics
+
+- **VP-091 Advanced Visitor Analytics** (partial; Per-visitor detail needs the server to record interaction events. Until then the panel shows totals and says so.)
+- **VP-092 Video Watch Analytics** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-093 Video Drop-Off Reports** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-094 CTA Performance** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-095 Lead Form Conversion** (partial; Totals-level conversion works today; per-form detail needs events.)
+- **VP-096 Form Abandonment** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-097 Enhanced Click Heatmaps** (existing)
+- **VP-098 Scroll Depth Analytics** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-099 Device Analytics** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-100 Traffic Source Analytics** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-101 Individual Prospect Engagement** (existing)
+- **VP-102 Conversion Funnel Reports** (implemented; Totals funnel today; per-visitor funnel needs events.)
+- **VP-103 A/B Testing** (partial; Reporting only. Setting up arms and assigning visitors on the live page is not built.)
+- **VP-104 Page Performance Recommendations** (implemented; Observations with evidence; no promised lift.)
+
+## Publishing
+
+- **VP-105 Custom Page Slugs** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not). Custom links do not resolve until slug claims exist.)
+- **VP-106 SEO Page Titles** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-107 Meta Descriptions** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-108 Social Sharing Previews** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-109 QR Code Sharing** (implemented)
+- **VP-110 Responsive Embed Controls** (implemented)
+- **VP-111 Public and Private Pages** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-112 Scheduled Publishing** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-113 Page Expiration** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-114 Branded Sharing Assets** (partial; QR and social image settings exist; branded asset generation is not built.)
+- **VP-134 Publication Quality Gate** (partial; Blocked in the editor. The server does not re-check yet.)
+
+## Campaigns
+
+- **VP-115 Bulk Business Import** (partial; Works from your saved customers; no spreadsheet-of-businesses importer.)
+- **VP-116 Bulk Business Profile Reuse** (implemented)
+- **VP-117 Bulk Page Preparation** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-118 Bulk Video Assignment** (implemented)
+- **VP-119 Bulk Personalized Links** (implemented)
+- **VP-120 Campaign Readiness Report** (implemented)
+- **VP-121 Batch Progress** (implemented)
+- **VP-122 Cancel and Resume** (implemented; Batches resume from this browser only.)
+- **VP-123 Retry Failed Pages** (implemented)
+- **VP-124 Campaign Export** (implemented)
+
+## Performance
+
+- **VP-125 Automatic Image Optimization** (implemented; On request for a picked picture; never automatic.)
+- **VP-126 Lazy Image Loading** (implemented)
+- **VP-127 Lazy Video Loading** (partial; Helpers exist; the video player keeps its existing metadata preload.)
+- **VP-128 Responsive Images** (partial; Opt-in per image; only for hosts that really resize.)
+- **VP-129 Adaptive Page Layouts** (existing)
+- **VP-130 Page Speed Diagnostics** (implemented; Measures the editor page in your browser; not a lab benchmark.)
+- **VP-131 Automatic Draft Recovery** (implemented)
+- **VP-132 Broken Asset Detection** (implemented)
+- **VP-133 Reduced Motion Support** (partial; Applied to the new interactive layer; older design animations are unchanged.)

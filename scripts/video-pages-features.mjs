@@ -1,0 +1,360 @@
+/**
+ * Single source of truth for the Video Pages enhancement matrix (VP-001..VP-134).
+ * `node scripts/video-pages-features.mjs --write` regenerates docs/marketing/video-pages/FEATURE_MANIFEST.json and
+ * docs/video-pages/FEATURE_MATRIX.md. `--check` fails if an id is missing or a status is not allowed.
+ *
+ * Status meanings (honest, not aspirational):
+ *   implemented  working UI + logic in this repo, covered by unit/jsdom tests. Browser-verified only where "verification" says so.
+ *   existing     already shipped before this work; kept, with regression tests.
+ *   partial      UI and logic exist but part of the effect needs the deferred server wiring (see "limitation").
+ *   depends      UI and mapping exist; live data needs the shared discovery backend, not verified from this environment.
+ *   not_built    not implemented.
+ * "advertisable" is true only when a feature was exercised in a real browser (verification includes "browser").
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const TITLES = {
+  "VP-001": "Find My Business",
+  "VP-002": "Deep Website Discovery",
+  "VP-003": "Complete Business Profile",
+  "VP-004": "Product Discovery",
+  "VP-005": "Service Discovery",
+  "VP-006": "Business Image Discovery",
+  "VP-007": "Business Video Discovery",
+  "VP-008": "Offer Discovery",
+  "VP-009": "Contact Discovery",
+  "VP-010": "Location Discovery",
+  "VP-011": "Testimonial Discovery",
+  "VP-012": "Shared Business Profiles",
+  "VP-013": "Website-to-Video-Page",
+  "VP-014": "Automatic Template Matching",
+  "VP-015": "Automatic Page Headlines",
+  "VP-016": "Automatic Page Descriptions",
+  "VP-017": "Automatic Product Sections",
+  "VP-018": "Automatic Service Sections",
+  "VP-019": "Automatic Business Galleries",
+  "VP-020": "Automatic FAQ Sections",
+  "VP-021": "Automatic Offer Sections",
+  "VP-022": "Automatic Contact Sections",
+  "VP-023": "Automatic Logo Import",
+  "VP-024": "Logo Variations",
+  "VP-025": "Brand Color Import",
+  "VP-026": "Brand Typography Import",
+  "VP-027": "Brand Imagery Library",
+  "VP-028": "Brand Messaging",
+  "VP-029": "Brand Tone Suggestions",
+  "VP-030": "Automatic Theme Recommendations",
+  "VP-031": "Reusable Page Brand Kits",
+  "VP-032": "Brand Profile Refresh",
+  "VP-033": "Enhanced Responsive Preview",
+  "VP-034": "Undo and Redo",
+  "VP-035": "Automatic Draft Saving",
+  "VP-036": "Page Version History",
+  "VP-037": "Duplicate Sections",
+  "VP-038": "Saved Section Library",
+  "VP-039": "Reusable Page Templates",
+  "VP-040": "Section Visibility Controls",
+  "VP-041": "Advanced Image Positioning",
+  "VP-042": "Layout Quality Checker",
+  "VP-043": "Accessibility Checker",
+  "VP-044": "Prepublication Checklist",
+  "VP-045": "Personalized Headlines",
+  "VP-046": "Personalized Business Logos",
+  "VP-047": "Personalized Brand Colors",
+  "VP-048": "Personalized Hero Images",
+  "VP-049": "Personalized Videos",
+  "VP-050": "Personalized Product Galleries",
+  "VP-051": "Personalized Service Sections",
+  "VP-052": "Personalized Offers",
+  "VP-053": "Personalized CTA Messaging",
+  "VP-054": "Conditional Page Content",
+  "VP-055": "Individual Prospect Preview",
+  "VP-056": "Bulk Page Personalization",
+  "VP-057": "Multiple Timed CTAs",
+  "VP-058": "Interactive Product Hotspots",
+  "VP-059": "Interactive Service Hotspots",
+  "VP-060": "Timed Lead Forms",
+  "VP-061": "Video Chapters",
+  "VP-062": "Interactive Transcript",
+  "VP-063": "Video End Screens",
+  "VP-064": "Interactive Questions",
+  "VP-065": "Branching Video Experiences",
+  "VP-066": "Video Playlist Sections",
+  "VP-067": "Picture-in-Picture Playback",
+  "VP-068": "Advanced Playback Controls",
+  "VP-069": "Conditional Form Fields",
+  "VP-070": "Multi-Step Lead Forms",
+  "VP-071": "Progressive Profiling",
+  "VP-072": "Lead Qualification Questions",
+  "VP-073": "Rule-Based Lead Scoring",
+  "VP-074": "Lead Magnet Delivery",
+  "VP-075": "Interactive Video Forms",
+  "VP-076": "Personalized Thank-You Pages",
+  "VP-077": "Appointment Booking",
+  "VP-078": "Lead Deduplication",
+  "VP-079": "Lead Source Attribution",
+  "VP-080": "Lead Delivery and Sync",
+  "VP-081": "Video Sales Letter Pages",
+  "VP-082": "Product Demonstration Pages",
+  "VP-083": "Service Proposal Pages",
+  "VP-084": "Interactive Pricing Sections",
+  "VP-085": "Verified Countdown Offers",
+  "VP-086": "External Checkout Buttons",
+  "VP-087": "Product Purchase CTAs",
+  "VP-088": "Interactive Savings Calculator",
+  "VP-089": "Personalized Proposal Acceptance",
+  "VP-090": "Conversion Action Rules",
+  "VP-091": "Advanced Visitor Analytics",
+  "VP-092": "Video Watch Analytics",
+  "VP-093": "Video Drop-Off Reports",
+  "VP-094": "CTA Performance",
+  "VP-095": "Lead Form Conversion",
+  "VP-096": "Form Abandonment",
+  "VP-097": "Enhanced Click Heatmaps",
+  "VP-098": "Scroll Depth Analytics",
+  "VP-099": "Device Analytics",
+  "VP-100": "Traffic Source Analytics",
+  "VP-101": "Individual Prospect Engagement",
+  "VP-102": "Conversion Funnel Reports",
+  "VP-103": "A/B Testing",
+  "VP-104": "Page Performance Recommendations",
+  "VP-105": "Custom Page Slugs",
+  "VP-106": "SEO Page Titles",
+  "VP-107": "Meta Descriptions",
+  "VP-108": "Social Sharing Previews",
+  "VP-109": "QR Code Sharing",
+  "VP-110": "Responsive Embed Controls",
+  "VP-111": "Public and Private Pages",
+  "VP-112": "Scheduled Publishing",
+  "VP-113": "Page Expiration",
+  "VP-114": "Branded Sharing Assets",
+  "VP-115": "Bulk Business Import",
+  "VP-116": "Bulk Business Profile Reuse",
+  "VP-117": "Bulk Page Preparation",
+  "VP-118": "Bulk Video Assignment",
+  "VP-119": "Bulk Personalized Links",
+  "VP-120": "Campaign Readiness Report",
+  "VP-121": "Batch Progress",
+  "VP-122": "Cancel and Resume",
+  "VP-123": "Retry Failed Pages",
+  "VP-124": "Campaign Export",
+  "VP-125": "Automatic Image Optimization",
+  "VP-126": "Lazy Image Loading",
+  "VP-127": "Lazy Video Loading",
+  "VP-128": "Responsive Images",
+  "VP-129": "Adaptive Page Layouts",
+  "VP-130": "Page Speed Diagnostics",
+  "VP-131": "Automatic Draft Recovery",
+  "VP-132": "Broken Asset Detection",
+  "VP-133": "Reduced Motion Support",
+  "VP-134": "Publication Quality Gate",
+};
+
+const U = 'unit', D = 'unit+dom';
+const E = (status, area, where, tests, limitation = '', verification = D) => ({ status, area, where, tests, limitation, verification });
+const SRV = 'Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).';
+const DISC = 'Live discovery depends on the shared discovery service; verified only against mocked responses here.';
+const DISC_UI = 'src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js';
+const PATCH = 'src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx';
+const BRAND = 'src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx';
+const PRES = 'src/lib/landingPages/enhance/variants.js, src/lib/landingPages/enhance/campaign.js, src/apps/video-pages/CampaignPanel.tsx';
+const PLAYER = 'src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js';
+const FORM = 'src/lib/landingPages/enhance/formRules.js, puck/components.jsx (LeadFormBody)';
+const SALES = 'src/lib/landingPages/enhance/sales.js, puck/salesBlocks.jsx';
+const AN = 'src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx';
+const PUB = 'src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx';
+const T_PROFILE = 'enhanceProfile.test.js, businessProfile.test.tsx';
+
+export const FEATURES = {
+  'VP-001': E('depends', 'Discovery', DISC_UI + ', LandingPagePickerModal.tsx ("Create from website")', T_PROFILE, DISC),
+  'VP-002': E('depends', 'Discovery', DISC_UI, T_PROFILE, 'Deeper scopes need the discovery service upgrade that is not merged on this branch. ' + DISC),
+  'VP-003': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-004': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-005': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-006': E('depends', 'Discovery', DISC_UI + ' (asset grid, rights, approval)', T_PROFILE, DISC),
+  'VP-007': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-008': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-009': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-010': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-011': E('depends', 'Discovery', DISC_UI, T_PROFILE, 'Testimonials stay unapproved until the owner confirms rights. ' + DISC),
+  'VP-012': E('partial', 'Discovery', 'useBusinessDiscovery.ts (session cache), config.imports.profile', T_PROFILE, 'Profiles are cached per browser session and saved on the page. Sharing one profile with the Personalization Modal and Video Outreach is not built.'),
+  'VP-013': E('depends', 'Website to page', 'LandingPagePickerModal.tsx, ' + PATCH, T_PROFILE, DISC),
+  'VP-014': E('implemented', 'Website to page', BRAND + ' (recommendTheme, rankTemplates)', 'enhanceProfile.test.js'),
+  'VP-015': E('implemented', 'Website to page', PATCH, 'enhanceProfile.test.js, businessProfile.test.tsx', 'Applied only to existing text boxes as a reviewable change; nothing is invented.'),
+  'VP-016': E('implemented', 'Website to page', PATCH, 'enhanceProfile.test.js'),
+  'VP-017': E('partial', 'Website to page', PATCH, 'enhanceProfile.test.js', 'Fills the cards a design already has; it does not add new product sections.'),
+  'VP-018': E('partial', 'Website to page', PATCH, 'enhanceProfile.test.js', 'Fills the cards a design already has; it does not add new service sections.'),
+  'VP-019': E('partial', 'Website to page', PATCH, 'enhanceProfile.test.js', 'Fills existing image slots with approved, rights-cleared pictures.'),
+  'VP-020': E('partial', 'Website to page', PATCH, 'enhanceProfile.test.js', 'Only published questions and answers; fills existing FAQ cards.'),
+  'VP-021': E('partial', 'Website to page', PATCH, 'enhanceProfile.test.js', 'Fills existing offer text; never invents a price or deadline.'),
+  'VP-022': E('implemented', 'Website to page', PATCH, 'enhanceProfile.test.js'),
+  'VP-023': E('implemented', 'Brand', BRAND + ', ' + PATCH, 'enhanceProfile.test.js'),
+  'VP-024': E('implemented', 'Brand', BRAND + ' (rankLogoVariants)', 'enhanceProfile.test.js'),
+  'VP-025': E('implemented', 'Brand', BRAND + ' (pickPalette, contrast-checked)', 'enhanceProfile.test.js'),
+  'VP-026': E('implemented', 'Brand', BRAND + ' (mapFonts)', 'enhanceProfile.test.js'),
+  'VP-027': E('partial', 'Brand', 'config.imports.profile.assets, BusinessProfileReview.tsx', 'enhanceProfile.test.js', 'Assets live on the page; a library shared across pages is not built.'),
+  'VP-028': E('implemented', 'Brand', BRAND + ' (brandKitFrom)', 'enhanceProfile.test.js'),
+  'VP-029': E('implemented', 'Brand', BRAND + ' (inferTone, TONE_GUIDE)', 'enhanceProfile.test.js'),
+  'VP-030': E('implemented', 'Brand', BRAND + ' (recommendTheme)', 'enhanceProfile.test.js'),
+  'VP-031': E('partial', 'Brand', BRAND + ', config.brandKit', 'enhanceProfile.test.js', 'The kit is saved on the page and applied from it; reusing it on a new page is not wired.'),
+  'VP-032': E('implemented', 'Brand', 'BusinessProfilePanel.tsx (refresh, diffProfiles, mergeRefresh)', 'businessProfile.test.tsx, enhanceProfile.test.js', 'Refresh needs the discovery service for live data.'),
+  'VP-033': E('existing', 'Editor', 'Puck viewport controls', 'existing editor tests', '', 'existing'),
+  'VP-034': E('existing', 'Editor', 'Puck undo/redo', 'existing editor tests', '', 'existing'),
+  'VP-035': E('partial', 'Editor', 'src/apps/video-pages/useAutosave.ts, enhance/drafts.js', 'autosaveVersions.test.tsx', 'Drafts are kept on this device. A private server-side draft is not built.'),
+  'VP-036': E('partial', 'Editor', 'src/apps/video-pages/VersionHistory.tsx', 'autosaveVersions.test.tsx', 'History is kept in this browser (20 versions), not on the server.'),
+  'VP-037': E('existing', 'Editor', 'Puck duplicate', 'existing editor tests', '', 'existing'),
+  'VP-038': E('not_built', 'Editor', '', '', 'Saved section library is not built.', '-'),
+  'VP-039': E('not_built', 'Editor', '', '', 'Saving your own page as a reusable template is not built.', '-'),
+  'VP-040': E('implemented', 'Editor', 'src/lib/landingPages/puck/visibility.jsx', 'videoPagesRender.test.jsx', 'Device rules use CSS; personal-link, token and date rules are evaluated at render.'),
+  'VP-041': E('implemented', 'Editor', 'puck/components.jsx (imageLook, ImageScope)', 'videoPagesRender.test.jsx'),
+  'VP-042': E('implemented', 'Editor', 'enhance/qualityGate.js, QualityPanel.tsx', 'enhanceQuality.test.js, qualityPublish.test.tsx'),
+  'VP-043': E('implemented', 'Editor', 'enhance/qualityGate.js (auditDocument), QualityPanel.tsx', 'enhanceQuality.test.js, qualityPublish.test.tsx', 'Automated checks do not replace a manual accessibility review.'),
+  'VP-044': E('implemented', 'Editor', 'QualityPanel.tsx, PageEditor.tsx publish gate', 'qualityPublish.test.tsx'),
+  'VP-045': E('existing', 'Personalization', 'templates.js (fillTokens), puck tokens', 'existing token tests', '', 'existing'),
+  'VP-046': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js, enhanceCampaign.test.js', SRV),
+  'VP-047': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js', SRV),
+  'VP-048': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js', SRV),
+  'VP-049': E('existing', 'Personalization', 'slotVideo + {{custom}} tokens', 'existing tests', 'Per-contact videos are assigned in the campaign panel; applying them on the page needs server wiring.', 'existing'),
+  'VP-050': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js', SRV),
+  'VP-051': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js', SRV),
+  'VP-052': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js', SRV),
+  'VP-053': E('partial', 'Personalization', PRES + ' (button text only, never the link)', 'enhanceVariants.test.js', SRV),
+  'VP-054': E('implemented', 'Personalization', 'puck/visibility.jsx, enhance/variants.js (evaluateRule)', 'videoPagesRender.test.jsx, enhanceVariants.test.js'),
+  'VP-055': E('existing', 'Personalization', 'PageEditor.tsx previews the first personal-link contact', 'existing', '', 'existing'),
+  'VP-056': E('partial', 'Personalization', PRES, 'CampaignPanel.test.tsx', SRV),
+  'VP-057': E('implemented', 'Interactive video', PLAYER, 'videoPagesRender.test.jsx, enhanceInteractive.test.js'),
+  'VP-058': E('implemented', 'Interactive video', PLAYER + ' (hotspots with a keyboard list)', 'videoPagesRender.test.jsx'),
+  'VP-059': E('implemented', 'Interactive video', PLAYER, 'videoPagesRender.test.jsx'),
+  'VP-060': E('implemented', 'Interactive video', PLAYER, 'videoPagesRender.test.jsx'),
+  'VP-061': E('implemented', 'Interactive video', PLAYER, 'videoPagesRender.test.jsx'),
+  'VP-062': E('existing', 'Interactive video', 'existing transcript with click-to-seek', 'existing tests', '', 'existing'),
+  'VP-063': E('implemented', 'Interactive video', PLAYER, 'videoPagesRender.test.jsx'),
+  'VP-064': E('implemented', 'Interactive video', PLAYER, 'videoPagesRender.test.jsx', 'Answers are not stored until the server records interaction events.'),
+  'VP-065': E('implemented', 'Interactive video', PLAYER + ' (validateBranching)', 'videoPagesRender.test.jsx, enhanceInteractive.test.js'),
+  'VP-066': E('implemented', 'Interactive video', PLAYER + ' (sanitizePlaylist)', 'videoPagesRender.test.jsx'),
+  'VP-067': E('implemented', 'Interactive video', PLAYER, 'videoPagesRender.test.jsx', 'Shown only where the browser supports it; the jsdom test cannot exercise the real button.'),
+  'VP-068': E('implemented', 'Interactive video', PLAYER, 'videoPagesRender.test.jsx'),
+  'VP-069': E('implemented', 'Leads', FORM, 'videoPagesRender.test.jsx, enhanceFormsSales.test.js'),
+  'VP-070': E('implemented', 'Leads', FORM, 'videoPagesRender.test.jsx, enhanceFormsSales.test.js'),
+  'VP-071': E('partial', 'Leads', 'enhance/formRules.js (profileFields)', 'enhanceFormsSales.test.js', 'The rule exists; the form does not yet skip fields it already knows.'),
+  'VP-072': E('implemented', 'Leads', FORM + ', QualificationPanel.tsx', 'QualificationLeads.test.tsx'),
+  'VP-073': E('implemented', 'Leads', 'formRules.js (scoreLead), LeadsTab.tsx, QualificationPanel.tsx', 'QualificationLeads.test.tsx', 'Measures match with your own criteria, not purchase likelihood.'),
+  'VP-074': E('implemented', 'Leads', 'sales.js (sanitizeAfterSubmit), puck/components.jsx', 'videoPagesRender.test.jsx'),
+  'VP-075': E('implemented', 'Leads', PLAYER, 'videoPagesRender.test.jsx'),
+  'VP-076': E('implemented', 'Leads', 'sales.js (thankYouText)', 'videoPagesRender.test.jsx'),
+  'VP-077': E('existing', 'Leads', 'existing calendar embed', 'existing tests', 'Confirmed bookings need a booking integration and server-side confirmation.', 'existing'),
+  'VP-078': E('partial', 'Leads', 'formRules.js (submissionId), puck/leadMeta.js', 'videoPagesRender.test.jsx', SRV),
+  'VP-079': E('partial', 'Leads', 'formRules.js (sanitizeAttribution), LeadsTab.tsx source column', 'QualificationLeads.test.tsx', SRV),
+  'VP-080': E('existing', 'Leads', 'server/leadDelivery (signed webhooks, retries)', 'existing tests', '', 'existing'),
+  'VP-081': E('partial', 'Sales', 'enhance/sales.js (categorizeTemplate)', 'enhanceFormsSales.test.js', 'Existing designs are categorised; a dedicated picker filter and new designs are not built.'),
+  'VP-082': E('partial', 'Sales', 'enhance/sales.js (categorizeTemplate)', 'enhanceFormsSales.test.js', 'Existing designs are categorised; a dedicated picker filter and new designs are not built.'),
+  'VP-083': E('partial', 'Sales', 'enhance/sales.js (categorizeTemplate)', 'enhanceFormsSales.test.js', 'Existing designs are categorised; a dedicated picker filter and new designs are not built.'),
+  'VP-084': E('implemented', 'Sales', SALES + ' (PackagesCard)', 'videoPagesRender.test.jsx'),
+  'VP-085': E('implemented', 'Sales', SALES + ' (Countdown)', 'videoPagesRender.test.jsx', 'Counts down to a time you set; it does not enforce the offer.'),
+  'VP-086': E('implemented', 'Sales', SALES + ' (allow-listed checkout hosts only)', 'videoPagesRender.test.jsx'),
+  'VP-087': E('implemented', 'Sales', SALES, 'videoPagesRender.test.jsx'),
+  'VP-088': E('implemented', 'Sales', SALES + ' (CalculatorBlock)', 'videoPagesRender.test.jsx, enhanceFormsSales.test.js'),
+  'VP-089': E('not_built', 'Sales', 'enhance/sales.js (makeAcknowledgment) exists as logic only', 'enhanceFormsSales.test.js', 'There is no acceptance screen yet. Not a legally binding signature.', '-'),
+  'VP-090': E('partial', 'Sales', 'sales.js (sanitizeAfterSubmit)', 'videoPagesRender.test.jsx', 'After-submit actions only; no general rules engine.'),
+  'VP-091': E('partial', 'Analytics', AN, 'InsightsPanel.test.tsx', 'Per-visitor detail needs the server to record interaction events. Until then the panel shows totals and says so.'),
+  'VP-092': E('partial', 'Analytics', AN, 'InsightsPanel.test.tsx, enhanceAnalytics.test.js', SRV),
+  'VP-093': E('partial', 'Analytics', AN, 'InsightsPanel.test.tsx, enhanceAnalytics.test.js', SRV),
+  'VP-094': E('partial', 'Analytics', AN, 'enhanceAnalytics.test.js', SRV),
+  'VP-095': E('partial', 'Analytics', AN, 'InsightsPanel.test.tsx', 'Totals-level conversion works today; per-form detail needs events.'),
+  'VP-096': E('partial', 'Analytics', AN, 'enhanceAnalytics.test.js', SRV),
+  'VP-097': E('existing', 'Analytics', 'HeatPanel.tsx', 'leadsHeatPanels.test.ts', '', 'existing'),
+  'VP-098': E('partial', 'Analytics', AN, 'enhanceAnalytics.test.js', SRV),
+  'VP-099': E('partial', 'Analytics', AN, 'enhanceAnalytics.test.js', SRV),
+  'VP-100': E('partial', 'Analytics', AN, 'enhanceAnalytics.test.js', SRV),
+  'VP-101': E('existing', 'Analytics', 'ContactsTab.tsx (per-contact stats)', 'existing tests', '', 'existing'),
+  'VP-102': E('implemented', 'Analytics', AN, 'InsightsPanel.test.tsx', 'Totals funnel today; per-visitor funnel needs events.'),
+  'VP-103': E('partial', 'Analytics', AN + ' (abReport, assignVariant)', 'enhanceAnalytics.test.js, InsightsPanel.test.tsx', 'Reporting only. Setting up arms and assigning visitors on the live page is not built.'),
+  'VP-104': E('implemented', 'Analytics', AN + ' (recommendations)', 'InsightsPanel.test.tsx', 'Observations with evidence; no promised lift.'),
+  'VP-105': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js, qualityPublish.test.tsx', SRV + ' Custom links do not resolve until slug claims exist.'),
+  'VP-106': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', SRV),
+  'VP-107': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', SRV),
+  'VP-108': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', SRV),
+  'VP-109': E('implemented', 'Publishing', PUB + ' (qrSvgFor)', 'enhancePublishing.test.js, qualityPublish.test.tsx'),
+  'VP-110': E('implemented', 'Publishing', PUB + ' (embedHtml)', 'enhancePublishing.test.js, qualityPublish.test.tsx'),
+  'VP-111': E('partial', 'Publishing', PUB + ' (accessFor)', 'enhancePublishing.test.js', SRV),
+  'VP-112': E('partial', 'Publishing', PUB + ' (scheduleState)', 'enhancePublishing.test.js', SRV),
+  'VP-113': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', SRV),
+  'VP-114': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', 'QR and social image settings exist; branded asset generation is not built.'),
+  'VP-115': E('partial', 'Campaigns', PRES, 'CampaignPanel.test.tsx', 'Works from your saved customers; no spreadsheet-of-businesses importer.'),
+  'VP-116': E('implemented', 'Campaigns', PRES, 'CampaignPanel.test.tsx, enhanceCampaign.test.js'),
+  'VP-117': E('partial', 'Campaigns', PRES, 'CampaignPanel.test.tsx', SRV),
+  'VP-118': E('implemented', 'Campaigns', PRES + ' (assignVideos)', 'CampaignPanel.test.tsx, enhanceCampaign.test.js'),
+  'VP-119': E('implemented', 'Campaigns', 'CampaignPanel.tsx (existing addContacts)', 'CampaignPanel.test.tsx'),
+  'VP-120': E('implemented', 'Campaigns', PRES + ' (readinessReport)', 'CampaignPanel.test.tsx, enhanceCampaign.test.js'),
+  'VP-121': E('implemented', 'Campaigns', 'CampaignPanel.tsx, enhance/campaign.js', 'CampaignPanel.test.tsx'),
+  'VP-122': E('implemented', 'Campaigns', 'CampaignPanel.tsx, enhance/campaign.js', 'CampaignPanel.test.tsx, enhanceCampaign.test.js', 'Batches resume from this browser only.'),
+  'VP-123': E('implemented', 'Campaigns', 'CampaignPanel.tsx, enhance/campaign.js', 'CampaignPanel.test.tsx'),
+  'VP-124': E('implemented', 'Campaigns', 'enhance/campaign.js (campaignCsv, formula-safe, email opt-in)', 'CampaignPanel.test.tsx, enhanceCampaign.test.js'),
+  'VP-125': E('implemented', 'Performance', 'enhance/performance.js (optimiseImage), QualityPanel.tsx', 'enhanceCampaign.test.js, qualityPublish.test.tsx', 'On request for a picked picture; never automatic.'),
+  'VP-126': E('implemented', 'Performance', 'puck/components.jsx (imageAttrs)', 'videoPagesRender.test.jsx'),
+  'VP-127': E('partial', 'Performance', 'enhance/performance.js (videoPreload, observeNear)', 'enhanceCampaign.test.js', 'Helpers exist; the video player keeps its existing metadata preload.'),
+  'VP-128': E('partial', 'Performance', 'enhance/performance.js (responsiveImage)', 'enhanceCampaign.test.js', 'Opt-in per image; only for hosts that really resize.'),
+  'VP-129': E('existing', 'Performance', 'existing responsive designs', 'existing tests', '', 'existing'),
+  'VP-130': E('implemented', 'Performance', 'enhance/performance.js (measureDiagnostics), QualityPanel.tsx', 'enhanceCampaign.test.js, qualityPublish.test.tsx', 'Measures the editor page in your browser; not a lab benchmark.'),
+  'VP-131': E('implemented', 'Performance', 'useAutosave.ts, enhance/drafts.js', 'autosaveVersions.test.tsx'),
+  'VP-132': E('implemented', 'Performance', 'enhance/performance.js (probeAll), QualityPanel.tsx', 'qualityPublish.test.tsx, enhanceCampaign.test.js'),
+  'VP-133': E('partial', 'Performance', 'interactive.js (prefersReducedMotion), puck-enhance.css', 'videoPagesRender.test.jsx', 'Applied to the new interactive layer; older design animations are unchanged.'),
+  'VP-134': E('partial', 'Publishing', 'enhance/qualityGate.js, PageEditor.tsx (blocks critical issues)', 'enhanceQuality.test.js, qualityPublish.test.tsx', 'Blocked in the editor. The server does not re-check yet.'),
+};
+
+export const STATUSES = ['implemented', 'existing', 'partial', 'depends', 'not_built'];
+const ids = Array.from({ length: 134 }, (_, i) => `VP-${String(i + 1).padStart(3, '0')}`);
+
+export function problems() {
+  const out = [];
+  ids.forEach((id) => {
+    if (!TITLES[id]) out.push(`${id}: no title`);
+    const f = FEATURES[id];
+    if (!f) { out.push(`${id}: not in the matrix`); return; }
+    if (!STATUSES.includes(f.status)) out.push(`${id}: bad status ${f.status}`);
+    if (f.status !== 'not_built' && !f.where) out.push(`${id}: no source`);
+  });
+  Object.keys(FEATURES).forEach((id) => { if (!ids.includes(id)) out.push(`${id}: unknown id`); });
+  return out;
+}
+
+export function manifest(browserVerified = new Set()) {
+  return {
+    version: 1,
+    generated: 'node scripts/video-pages-features.mjs --write',
+    note: 'advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.',
+    counts: STATUSES.reduce((o, s) => ({ ...o, [s]: ids.filter((id) => FEATURES[id].status === s).length }), {}),
+    features: ids.map((id) => {
+      const f = FEATURES[id];
+      const browser = browserVerified.has(id);
+      return { id, title: TITLES[id], area: f.area, status: f.status, source: f.where, tests: f.tests, verification: browser ? `${f.verification}+browser` : f.verification, limitation: f.limitation, advertisable: browser && (f.status === 'implemented' || f.status === 'existing') };
+    }),
+  };
+}
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const bad = problems();
+  if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
+  const verifiedFile = path.join(root, 'docs/marketing/video-pages/browser-verified.json');
+  const verified = new Set(fs.existsSync(verifiedFile) ? JSON.parse(fs.readFileSync(verifiedFile, 'utf8')) : []);
+  const m = manifest(verified);
+  if (process.argv.includes('--write')) {
+    fs.mkdirSync(path.join(root, 'docs/marketing/video-pages'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'docs/video-pages'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'docs/marketing/video-pages/FEATURE_MANIFEST.json'), JSON.stringify(m, null, 2) + '\n');
+    const rows = m.features.map((f) => `| ${f.id} | ${f.title} | ${f.area} | ${f.status} | ${f.verification} | ${f.source || '-'} | ${f.tests || '-'} | ${f.limitation || ''} |`);
+    fs.writeFileSync(path.join(root, 'docs/video-pages/FEATURE_MATRIX.md'), `# Video Pages feature implementation matrix\n\nGenerated from \`scripts/video-pages-features.mjs\`. Counts: ${Object.entries(m.counts).map(([k, v]) => `${k} ${v}`).join(', ')}.\n\nStatus: **implemented** (UI + logic + tests), **existing** (shipped before; regression-tested), **partial** (part needs the deferred server wiring), **depends** (needs the shared discovery service; mocked here), **not_built**. \"browser\" in Verification means exercised in a real browser.\n\n| ID | Feature | Area | Status | Verification | Source | Tests | Limitation |\n|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`);
+    const areas = [...new Set(m.features.map((f) => f.area))];
+    const inv = areas.map((a) => `## ${a}\n\n${m.features.filter((f) => f.area === a).map((f) => `- **${f.id} ${f.title}** (${f.status}${f.limitation ? `; ${f.limitation}` : ''})`).join('\n')}`).join('\n\n');
+    fs.writeFileSync(path.join(root, 'docs/video-pages/COMPLETE_FEATURE_INVENTORY.md'), `# Complete Video Pages feature inventory (VP-001..VP-134)\n\nStatus words are defined in FEATURE_MATRIX.md. Anything marked partial, depends or not_built is not available to customers as described.\n\n${inv}\n`);
+    console.log('written', JSON.stringify(m.counts));
+  } else {
+    const onDisk = path.join(root, 'docs/marketing/video-pages/FEATURE_MANIFEST.json');
+    if (!fs.existsSync(onDisk) || JSON.stringify(JSON.parse(fs.readFileSync(onDisk, 'utf8'))) !== JSON.stringify(m)) { console.error('FEATURE_MANIFEST.json is out of date: run node scripts/video-pages-features.mjs --write'); process.exit(1); }
+    console.log('manifest ok', JSON.stringify(m.counts));
+  }
+}

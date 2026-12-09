@@ -17,6 +17,18 @@ code:
   - components/StandaloneShell.js
   - components/VideoPageStep.tsx
   - components/__tests__/VideoPageStep.test.tsx
+  - src/lib/landingPages/enhance/businessProfile.js
+  - src/lib/landingPages/enhance/qualityGate.js
+  - src/lib/landingPages/enhance/publishing.js
+  - src/lib/landingPages/enhance/analyticsModel.js
+  - src/lib/landingPages/enhance/campaign.js
+  - src/lib/landingPages/puck/interactiveLayer.jsx
+  - src/apps/video-pages/BusinessProfilePanel.tsx
+  - src/apps/video-pages/QualityPanel.tsx
+  - src/apps/video-pages/PublishPanel.tsx
+  - src/apps/video-pages/CampaignPanel.tsx
+  - src/apps/video-pages/InsightsPanel.tsx
+  - scripts/video-pages-features.mjs
 ---
 
 ## What it does
@@ -41,3 +53,7 @@ Supabase tables and RPCs behind `src/lib/landingPages/api.js` (pages, contacts, 
 - **Any Model** (`src/apps/muapi-studio/MuapiStudioPanel.jsx`): the studio is a prebuilt bundle with no "result finished" hook, so a "Recent results" strip under it reads the studio's own saved history (`muapi-studio:history:v1*` in localStorage, refreshed every 3 s) and shows "Add to Video Page" on the newest finished hosted pictures and videos.
 - **Video Studio page** (`src/apps/video-studio/pages/VideoGenerate.tsx`) has the button next to "Post to social".
 - **Phones**: result cards hide their hover buttons below `md` and use the "⋯" menu (`MobileGenerationActions`). That menu now takes a `videoPage` prop and lists "Add to Video Page" for a hosted result, in Image, Video, Cinema, Marketing, Lip Sync, Body Swap, Motion Control, Vibe Motion, AI Clipping and AI Influencer.
+
+## Enhancements VP-001..VP-134
+
+Full status (implemented / existing / partial / depends / not_built) is in `docs/video-pages/FEATURE_MATRIX.md`, generated from `scripts/video-pages-features.mjs`; check with `npm run check:video-pages-manifest`. New logic is in `src/lib/landingPages/enhance/`, new panels are mounted inside the existing Design, Personal links, Leads and Analytics tabs. Server wiring (publish rules at the public link, server drafts, interaction events, lead de-duplication storage, per-contact variants) is deferred; see `docs/video-pages/IMPLEMENTATION_GUIDE.md`.

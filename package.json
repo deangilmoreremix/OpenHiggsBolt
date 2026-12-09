@@ -40,6 +40,7 @@
     "prestart": "node scripts/validate-env.js",
     "start": "next start",
     "lint": "next lint",
+    "check:video-pages-manifest": "node scripts/video-pages-features.mjs",
     "cutai:frontend": "npm run dev -w @openhiggsbolt/cutai",
     "cutai:backend": "cd apps/cutai/backend && source venv/bin/activate && uvicorn main:app --reload --port 8000",
     "cutai:dev": "concurrently \"npm run cutai:backend\" \"npm run cutai:frontend\"",

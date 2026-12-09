@@ -443,6 +443,22 @@ Every image you upload is saved locally (URL + thumbnail) so you never upload th
 
 The studios below are documented in full. Studios already covered in their own sections (Image, Video, Lip Sync, Cinema, Workflows) are detailed above.
 
+### Video Pages
+
+Turns a video into a branded, editable page with a call to action, lead form, personal links and analytics (Puck editor; picker, editor and "My pages"; tabs Design, Personal links, Leads, Analytics).
+
+**Added in the current enhancement pass** (status per item: [docs/video-pages/FEATURE_MATRIX.md](docs/video-pages/FEATURE_MATRIX.md); machine-readable: [docs/marketing/video-pages/FEATURE_MANIFEST.json](docs/marketing/video-pages/FEATURE_MANIFEST.json); guides in [docs/video-pages](docs/video-pages)). Only items the matrix marks **implemented** work end to end today; **partial** items have their interface but need server work that is not wired yet, and nothing new has been verified in production.
+
+- **Create from a website** (picker): review discovered facts and pictures, approve rights, get three recommended designs, apply approved text and brand colours, refresh and undo in the Design tab. Live data comes from the existing discovery service; verified here only with mocked responses.
+- **Editor**: section visibility by device, personal link, field or date; image focus, fit and ratio; quality and accessibility check that blocks publishing on critical problems; broken-picture detection; on-request image optimisation; page diagnostics; draft recovery and version history (kept in this browser).
+- **Interactive video**: several timed buttons, hotspots with a keyboard list, chapters, end screen, timed form, branching clips, playlists, speed and picture-in-picture.
+- **Leads and sales**: multi-step and conditional forms, qualification questions, rule-based scoring with reasons, pricing packages, checkout buttons on allow-listed hosts, savings calculator, countdown, richer thank-you actions.
+- **Campaigns** (Personal links tab): readiness report, per-business video matching, cancel/resume/retry batches, formula-safe CSV (email only if you opt in).
+- **Publishing**: link name, search and social preview, schedule, expiry, visibility, QR code, embed code (saved with the page; enforcement at the public link is not wired yet).
+- **Analytics**: funnel from totals, plain-language observations, and per-visitor reports once interaction events are collected (not yet).
+
+Run the tests: `npx vitest run src/apps/video-pages src/lib/landingPages`; browser checks: `bash scripts/e2e-video-pages/run.sh`; manifest check: `npm run check:video-pages-manifest`.
+
 ### Audio Studio
 AI music, voice, and sound generation driven by a model-specific dynamic form.
 - **Models:** Suno (create / remix / extend / sounds / add-vocals / mashup / add-instrumental / voice-clone / convert-to-wav), Minimax (voice-clone, speech-2.6 HD & turbo), MMAudio v2 text-to-audio, ElevenLabs text-to-dialogue v3.
