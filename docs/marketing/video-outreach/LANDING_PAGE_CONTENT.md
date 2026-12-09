@@ -10,6 +10,8 @@ Look up each prospect's website, review what was found, and use only what you ap
 
 ## Sections (each maps to a tested feature)
 
+0. **Their pictures, in your video.** Choose an opening frame, closing frame, product, service or location picture for each prospect, plus their logo in a corner. Only pictures you approve are used; a prospect with none simply gets no clip. (Scenes, brand overlay)
+
 1. **Research before you record.** Pick prospects and see what their website says about them, with the page each detail came from. (Features 1, 2)
 2. **Know what to pitch.** Ideas for the video you could offer, each with its evidence, and "not checked" where the scan could not tell. (Feature 4)
 3. **Say something specific.** Scripts, subject lines and closings that use the business name, a service, their city or an approved offer. A line with a missing detail is left out, not guessed. (Features 8, 9)
@@ -19,4 +21,4 @@ Look up each prospect's website, review what was found, and use only what you ap
 7. **Stay in control.** Nothing is sent or paid for automatically. Stop, resume or retry a batch. See which prospects are ready. (Features 5, 6, 7)
 
 ## Not yet available (do not advertise)
-Changing backgrounds mid-video, opening and closing frames, showcases, brand overlays, landing-page galleries and automatic landing-page branding, real-estate and credibility ideas. (Brand colours and a chosen picture on a prospect’s thumbnail, brand details, refresh with changes and recorder research notes are built and tested in a simulated browser; not yet verified live.)
+A prospect's own page drawn with their brand colour, logo, galleries, background and your introduction, proposal and offer (the settings exist here; the page that draws them is in the remix-new-editor app only). Using a business's fonts, quoting testimonials in text, changing the Brand Kit or Find My Brand screen. Do not claim anything works on a live site: nothing has been run against a deployed worker. (Brand colours and chosen pictures on thumbnails, per-prospect opening and closing frames, showcases and brand overlays, saved setups, bulk preparation, industry scripts and the website finder are built and tested in a simulated browser; not yet verified live.)

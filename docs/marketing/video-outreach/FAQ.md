@@ -12,4 +12,4 @@
 
 **Does it cost extra?** No cost per lookup has been measured, so none is stated. Ask before publishing a price.
 
-**Which businesses work best?** Ones with structured, published product, service and location pages. Menus, job postings and FAQ answers are not read yet.
+**Which businesses work best?** Ones with structured, published product, service and location pages. Menu items, job posts, FAQ answers, listings and credentials are read only when the site publishes them in structured data; otherwise they stay "not checked".

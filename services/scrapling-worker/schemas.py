@@ -126,6 +126,12 @@ class BusinessProfile(BaseModel):
     multi_location: bool = False
     locations: list[dict] = Field(default_factory=list)
     videos: list[str] = Field(default_factory=list)
+    # Structured signals read from a page's own schema.org data (nothing is inferred): each item carries the page it came from.
+    faqs: list[dict] = Field(default_factory=list)
+    jobs: list[dict] = Field(default_factory=list)
+    menu_items: list[dict] = Field(default_factory=list)
+    listings: list[dict] = Field(default_factory=list)
+    credentials: list[dict] = Field(default_factory=list)
     extraction_method: str = "scrapling_static"
     extracted_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
 

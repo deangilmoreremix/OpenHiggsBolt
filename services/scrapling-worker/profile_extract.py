@@ -156,7 +156,7 @@ def extract_page(html: str, page_url: str) -> dict:
         pass
     out: dict[str, Any] = {"url": page_url, "name": [], "address": [], "phone": [], "email": [], "social": {}, "products": [], "services": [],
                            "testimonials": [], "locations": [], "videos": [], "offers": [], "colors": [], "fonts": [], "slogan": None, "headline": None,
-                           "description": None}
+                           "description": None, "faqs": [], "jobs": [], "menu_items": [], "listings": [], "credentials": []}
     for raw in p.jsonld:
         try:
             data = json.loads(raw)
@@ -165,6 +165,23 @@ def extract_page(html: str, page_url: str) -> dict:
         for node in _walk(data):
             kinds = _types(node)
             name = _clean(node.get("name"), 160)
+            # Structured signals: only what the page's own schema.org data says. A page without them gives nothing here.
+            if "Question" in kinds and name:
+                ans = node.get("acceptedAnswer")
+                out["faqs"].append((_clean(node.get("name"), 200), _clean(ans.get("text") if isinstance(ans, dict) else "", 400)))
+            if "JobPosting" in kinds and (node.get("title") or name):
+                out["jobs"].append((_clean(node.get("title") or name, 160), _clean(node.get("datePosted"), 40)))
+            if "MenuItem" in kinds and name:
+                out["menu_items"].append((name, _clean(node.get("description"), TEXT_LIMIT), _price(node)))
+            if "RealEstateListing" in kinds and name:
+                out["listings"].append((name, _price(node)))
+            for key, kind in (("award", "award"), ("hasCredential", "credential"), ("memberOf", "membership")):
+                for item in ([node[key]] if isinstance(node.get(key), (str, dict)) else (node.get(key) or [])):
+                    text = _clean(item.get("name") if isinstance(item, dict) else item, 160)
+                    if text: out["credentials"].append((kind, text))
+            rating = node.get("aggregateRating")
+            if isinstance(rating, dict) and rating.get("ratingValue") and (rating.get("reviewCount") or rating.get("ratingCount")):
+                out["credentials"].append(("rating", _clean(f"{rating['ratingValue']} out of {rating.get('bestRating') or 5} from {rating.get('reviewCount') or rating.get('ratingCount')} reviews, as published by the business", 160)))
             # schema.org has hundreds of business subtypes (Plumber, Dentist, ...) and this code cannot know the hierarchy: a node counts as the business
             # when it is a named organisation type, or it carries its own address/phone and is not one of the things that merely HAVE an address.
             is_local = any(k.endswith("Business") for k in kinds) or bool(kinds & _LOCAL) or bool((node.get("address") or node.get("telephone")) and name and not kinds & _NOT_A_BUSINESS)
@@ -283,6 +300,18 @@ def build_profile(website: str, pages: list[dict]) -> BusinessProfile:
             if key and key not in seen:
                 seen.add(key); prof.locations.append(loc)
     prof.multi_location = len(prof.locations) > 1
+    def _uniq(field, make, limit=20):
+        seen, out = set(), []
+        for pg in pages:
+            for row in pg.get(field, []):
+                item = make(row, pg["url"]); key = (item.get("question") or item.get("title") or item.get("name") or item.get("text") or "").lower()
+                if key and key not in seen and len(out) < limit: seen.add(key); out.append(item)
+        return out
+    prof.faqs = _uniq("faqs", lambda r, u: {"question": r[0], "answer": r[1] or None, "source_url": u})
+    prof.jobs = _uniq("jobs", lambda r, u: {"title": r[0], "posted": r[1] or None, "source_url": u})
+    prof.menu_items = _uniq("menu_items", lambda r, u: {"name": r[0], "description": r[1] or None, "price": r[2], "source_url": u}, 40)
+    prof.listings = _uniq("listings", lambda r, u: {"name": r[0], "price": r[1], "source_url": u})
+    prof.credentials = _uniq("credentials", lambda r, u: {"kind": r[0], "text": r[1], "source_url": u})
     prof.videos = list(dict.fromkeys(v for pg in pages for v in pg["videos"]))
     colors = list(dict.fromkeys(c for pg in pages for c in pg["colors"]))
     fonts = list(dict.fromkeys(f for pg in pages for f in pg["fonts"]))

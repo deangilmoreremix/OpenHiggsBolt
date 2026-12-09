@@ -38,16 +38,18 @@ Everything lives inside the existing Video Outreach app (`apps/video-outreach`).
 
 ## What is and is not done
 
-Counts are generated, not typed. See FEATURE_MATRIX.md. At this commit: 8 existing and unchanged, 8 enhanced, 46 new, 27 partial, 15 not implemented (104 total).
+Counts are generated, not typed. See FEATURE_MATRIX.md. At this commit: 8 existing and unchanged, 8 enhanced, 68 new, 20 partial, 0 not implemented (104 total).
 
-Not implemented: brand personality (B08), multi-scene video, opening and closing frames, product and service showcases and brand overlays (V08 to V13), teleprompter context (S12), brand-colour and product or service image thumbnails (T02, T04, T05), most landing page content blocks (L02 to L04, L06, L08, L11, L13), and two opportunities (O06, O13) that are deliberately not claimed.
+Nothing is left unbuilt, but 20 items are partial and the matrix says exactly what is missing for each. The main gaps: the landing-page items (L02 to L04, L06 to L09) are built as settings, per-prospect values and safety checks here, while the page that draws them is the watch page in remix-new-editor; the Find My Brand screen and Brand Kit are not changed (B01 to B03); fonts and testimonials are shown but not applied anywhere (B05, B10); pictures are chosen by you, not labelled product or service by the scan (T04, T05, P07, P08).
+
+New in this batch: per-prospect scenes (opening and closing frames, product, service and location showcases, a brand overlay), page settings and reusable saved setups, bulk message and picture preparation, industry scripts, an introduction email, saved brand profiles, a website finder, branch picking, contact details from quick scans, and structured extraction of menu items, jobs, FAQs, listings and credentials in the worker (needs the worker to be redeployed to take effect).
 
 ## Verification at this commit
 
-- Tests for this work: 22 files, 215 tests (17 under `tests/outreach/research/`, plus `tests/discover-assets-cancel.vitest.test.ts`, `tests/mirror-discover-assets.vitest.test.ts`, `tests/outreach-site-shot-page.vitest.test.ts`), all passing, and 9 worker tests (`services/scrapling-worker/tests/test_profile_and_auth.py`), all passing.
+- Tests for this work: 29 files, 267 tests (`tests/outreach/` plus the discover-assets cancel, mirror and site-shot page tests), all passing, and 11 worker tests (`services/scrapling-worker/tests/test_profile_and_auth.py`), all passing. Three other worker tests in `test_security.py` fail with or without this work.
 - Full root run: 10,465 passed, 173 failed, 11 skipped (10,649). The same 22 files and 173 tests fail on the unchanged base commit, so there are no regressions from this work.
 - `apps/video-outreach` builds (`vite build`).
-- Repo lint reports errors in many untouched files. The one `any` cast this work added was removed.
+- Repo lint reports errors in many untouched files; the files changed here add none. `apps/video-outreach` builds.
 - Not verified: anything against a real deployed worker, real cost, scale-to-zero, a 100-site benchmark, or screenshots/demos from a running app. See BENCHMARK.md.
 
 ## Rollback

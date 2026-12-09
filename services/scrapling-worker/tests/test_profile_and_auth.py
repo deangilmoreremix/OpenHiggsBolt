@@ -109,3 +109,35 @@ def test_cancelling_a_finished_job_never_changes_it():
     r = client.post("/discover/cancel", json={"job_id": "j2"}, headers=H)
     assert r.json() == {"ok": True, "job_id": "j2", "status": "complete", "changed": False}
     assert worker.JOBS["j2"]["status"] == "complete"
+
+
+STRUCTURED = """<html><head><script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Restaurant","name":"Luigi's","address":{"streetAddress":"1 High St","addressLocality":"Leeds"},
+  "award":["Best pizza, Leeds Food Awards 2025"],"memberOf":{"@type":"Organization","name":"Slow Food UK"},
+  "aggregateRating":{"@type":"AggregateRating","ratingValue":"4.7","reviewCount":"212"},
+  "hasMenu":{"@type":"Menu","hasMenuSection":{"@type":"MenuSection","hasMenuItem":[{"@type":"MenuItem","name":"Margherita","description":"Tomato and basil","offers":{"@type":"Offer","price":"9.50","priceCurrency":"GBP"}}]}}},
+ {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do you take bookings?","acceptedAnswer":{"@type":"Answer","text":"Yes, online or by phone."}},{"@type":"Question","name":"Do you take bookings?","acceptedAnswer":{"@type":"Answer","text":"duplicate"}}]},
+ {"@type":"JobPosting","title":"Line cook","datePosted":"2026-11-01"},
+ {"@type":"RealEstateListing","name":"2 bed flat, Headingley","offers":{"@type":"Offer","price":"185000","priceCurrency":"GBP"}}
+]}</script></head><body><h1>Luigi's</h1></body></html>"""
+
+
+def test_structured_signals_come_only_from_the_page_s_own_schema_data():
+    pg = extract_page(STRUCTURED, "https://luigis.example/")
+    prof = build_profile("https://luigis.example/", [pg])
+    assert [f["question"] for f in prof.faqs] == ["Do you take bookings?"]  # the duplicate question is kept once
+    assert prof.faqs[0]["answer"] == "Yes, online or by phone." and prof.faqs[0]["source_url"] == "https://luigis.example/"
+    assert prof.jobs == [{"title": "Line cook", "posted": "2026-11-01", "source_url": "https://luigis.example/"}]
+    assert [m["name"] for m in prof.menu_items] == ["Margherita"] and prof.menu_items[0]["price"]
+    assert [l["name"] for l in prof.listings] == ["2 bed flat, Headingley"]
+    kinds = {c["kind"] for c in prof.credentials}
+    assert kinds == {"award", "membership", "rating"}
+    rating = next(c for c in prof.credentials if c["kind"] == "rating")
+    assert "4.7" in rating["text"] and "212" in rating["text"] and "as published by the business" in rating["text"]
+
+
+def test_a_page_without_structured_data_yields_none_of_them():
+    prof = build_profile(HOME, [extract_page(HOME_HTML, HOME)])
+    assert prof.faqs == [] and prof.jobs == [] and prof.menu_items == [] and prof.listings == [] and prof.credentials == []
+    assert build_profile(HOME, [extract_page("<<<not html", HOME)]).faqs == []

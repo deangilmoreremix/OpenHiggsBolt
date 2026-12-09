@@ -11,6 +11,10 @@ One card per customer-facing feature. Status: built and tested in a simulated br
 | Ready at a glance | See who is ready and who is missing something. |
 | Stop, resume, retry | Keep control of a batch. |
 | No repeat lookups | Contacts at one business share one lookup. |
+| Their pictures in your video | Opening and closing frames, product, service and location pictures and their logo, per prospect, from pictures you approve. |
+| Saved setups | Keep a set of picture and page settings and use it on the next campaign. |
+| Preview before you send | See every prospect's message and what was left out and why, and an introduction email. |
+| Find a missing website | Look one up for a prospect that has none, and use it only when you press Use. |
 | Specific scripts | Business name, service, city or approved offer, in your words. |
 | Details everywhere | Approved details fill the greeting, email and thumbnail text. |
 | Their site behind you | A product, service or location page as your background. |
