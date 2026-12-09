@@ -59,3 +59,11 @@ Both users have `legacy_access: true` and `qa_test_account: true` in Clerk publi
 - Remove anything you saved to the account, such as a placeholder key (`DELETE /api/auth/muapi-key`).
 - Never print sign-in codes or session cookies.
 - If the variables are missing (an environment without them), ask the user. Don't sign in as anyone else.
+
+## Updating a Branch From `main`
+
+PR #313 was squash-merged from a branch whose "Merge main" commit kept only the branch side. It silently reverted 649 files from #309, #310 and #311.
+
+- Update a branch with a normal `git merge origin/main` or a rebase. Never use `-s ours`, `-X ours`, or "accept current" on a whole merge.
+- Before merging, run `git diff --stat origin/main...HEAD`. The files listed must match what the PR says it changes.
+- The `PR scope guard` check fails when a PR deletes or reverts files that its own commits never touched. If it fails, update the branch from `main` properly. Don't bypass it.
