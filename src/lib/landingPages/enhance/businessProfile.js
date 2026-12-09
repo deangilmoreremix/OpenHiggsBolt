@@ -471,3 +471,14 @@ export function describeChange(change) {
  */
 export const makeRequestToken = (key, seq) => ({ key: String(key || ''), seq: Number(seq) || 0 });
 export const isStaleRequest = (token, current) => !token || !current || token.key !== current.key || token.seq !== current.seq;
+
+/**
+ * Keep the revision going up when the owner edits the profile. A refresh already raises it (mergeRefresh); any other change
+ * that comes back with the same revision is bumped past `knownRevision` (the larger of the profile in hand and the number
+ * saved on the page), so approved contact variants made against the older one are noticed as out of date.
+ */
+export function withNextRevision(next, knownRevision) {
+  if (!next || typeof next !== 'object') return next;
+  const known = Math.max(0, Math.floor(Number(knownRevision)) || 0);
+  return (Number(next.revision) || 0) > known ? next : { ...next, revision: known + 1 };
+}

@@ -7,7 +7,7 @@
  */
 import { cell } from '../csv.js';
 import { personalUrl } from '../ids.js';
-import { sanitizeVariant, variantReadiness } from './variants.js';
+import { sanitizeVariant, variantReadiness, variantStale } from './variants.js';
 
 const clip = (v, n = 120) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 export const MAX_BATCH = 200;          // first release: small batches; raise only after benchmarking and owner approval
@@ -39,6 +39,17 @@ export function prepareVariants(contacts, profilesByKey, { videos = {}, needsVid
     const warnings = []; if (!profile) warnings.push('No business profile found for this company'); else if (!pics.length) warnings.push('No approved pictures');
     return { contactId: c.id, label: clip(`${f.firstname || ''} ${f.lastname || ''}`.trim() || f.company || 'Contact'), company: clip(f.company, 80), variant, readiness: ready, status: ready.ready ? 'ready' : 'needs-attention', warnings, profileRevision: profile?.revision || 0 };
   });
+}
+
+/**
+ * Where a contact's saved personal page stands: 'none' (nothing saved), 'approved' (saved and current) or 'stale' (the saved
+ * business details changed after it was approved, so the public link shows the standard page until it is approved again).
+ * @param {Record<string, any>} fields the contact's fields as the owner's list returns them @param {number} pageRevision saved profile revision of the page
+ */
+export function contactVariantState(fields, pageRevision = 0) {
+  const v = fields && typeof fields === 'object' ? fields.variant : null;
+  if (!v || typeof v !== 'object' || Array.isArray(v) || !Object.keys(sanitizeVariant(v)).length) return 'none';
+  return variantStale(v, Math.max(Number(pageRevision) || 0, Number(fields.profileRevision) || 0)) ? 'stale' : 'approved';
 }
 
 /** Completeness only (what is filled in), never a prediction about the recipient. */

@@ -5,8 +5,10 @@ import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 
 vi.hoisted(() => { (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true })
 const addContacts = vi.hoisted(() => vi.fn())
+const setContactVariant = vi.hoisted(() => vi.fn())
+const clearContactVariant = vi.hoisted(() => vi.fn())
 const customersState = vi.hoisted(() => ({ value: { customers: [] as any[], activeId: '', loading: false } }))
-vi.mock('@/src/lib/landingPages/api.js', () => ({ addContacts }))
+vi.mock('@/src/lib/landingPages/api.js', () => ({ addContacts, setContactVariant, clearContactVariant }))
 vi.mock('../useCustomers', () => ({ useCustomers: () => customersState.value }))
 import CampaignPanel from '../CampaignPanel'
 import { batchKey } from '@/src/lib/landingPages/enhance/campaign.js'
@@ -15,7 +17,7 @@ const customer = (id: string, name: string, image = '') => ({ id, label: name, s
 const contact = (id: string, company: string, extra: Record<string, string> = {}) => ({ id, fields: { firstname: 'Ann', company, ...extra } })
 const readBlob = (b: Blob) => new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.readAsText(b) })
 
-beforeEach(() => { addContacts.mockReset(); localStorage.clear(); customersState.value = { customers: [], activeId: '', loading: false } })
+beforeEach(() => { addContacts.mockReset(); setContactVariant.mockReset(); clearContactVariant.mockReset(); localStorage.clear(); customersState.value = { customers: [], activeId: '', loading: false } })
 afterEach(cleanup)
 
 describe('CampaignPanel readiness', () => {
@@ -122,5 +124,121 @@ describe('CampaignPanel export', () => {
     fireEvent.click(exportBtn)
     const withEmail = await readBlob(blobs[1])
     expect(withEmail).toContain('ann@acme.co')
+  })
+})
+
+describe('CampaignPanel personal pages (approve and save)', () => {
+  const two = () => { customersState.value = { customers: [customer('k1', 'Acme', 'https://img.test/acme.png'), customer('k2', 'Beta', 'https://img.test/beta.png'), customer('k3', 'Cee', '')], activeId: '', loading: false } }
+  const contacts3 = () => [contact('c1', 'Acme', { email: 'ann@acme.co' }), contact('c2', 'Beta', { firstname: 'Bea' }), contact('c3', 'Cee', { firstname: 'Cy' })]
+
+  it('offers review and approval only for complete pages, and shows what the page would use', () => {
+    two()
+    render(<CampaignPanel pageId="p1" contacts={contacts3()} />)
+    expect(screen.getByRole('checkbox', { name: 'Approve personal page for Ann' })).toBeTruthy()
+    expect(screen.getAllByRole('checkbox', { name: /Approve personal page for/ })).toHaveLength(2)   // not for Cee (no picture)
+    const acme = screen.getAllByRole('row').find((r) => (r.textContent || '').includes('Acme'))!
+    expect(acme.textContent).toContain('Headline: Ann, a video for Acme')
+    expect(acme.textContent).toContain('Button destinations stay as you set them')
+    expect(screen.getByRole('button', { name: 'Save 0 approved pages' })).toHaveProperty('disabled', true)
+  })
+
+  it('saves only what the owner approved, one contact per request, with no email and no field the owner did not approve', async () => {
+    two(); setContactVariant.mockResolvedValue({})
+    const changed = vi.fn()
+    render(<CampaignPanel pageId="p1" ownerId="o1" contacts={contacts3()} onContactsChanged={changed} />)
+    fireEvent.click(screen.getByRole('checkbox', { name: /Approve personal page for Ann/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save 1 approved page' }))
+    await screen.findByText(/1 of 1 personal pages saved · 0 failed · 0 waiting · finished/)
+    expect(setContactVariant).toHaveBeenCalledTimes(1)
+    const [pageId, contactId, variant] = setContactVariant.mock.calls[0]
+    expect([pageId, contactId]).toEqual(['p1', 'c1'])
+    expect(variant.headline).toBe('Ann, a video for Acme')
+    expect(variant.heroImage).toBe('https://img.test/acme.png')
+    expect(JSON.stringify(variant)).not.toContain('ann@acme.co')
+    expect(changed).toHaveBeenCalled()
+  })
+
+  it('approve all ready saves every complete page and leaves the incomplete one out', async () => {
+    two(); setContactVariant.mockResolvedValue({})
+    render(<CampaignPanel pageId="p1" ownerId="o1" contacts={contacts3()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Approve all ready (2)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save 2 approved pages' }))
+    await screen.findByText(/2 of 2 personal pages saved/)
+    expect(setContactVariant.mock.calls.map((c) => c[1]).sort()).toEqual(['c1', 'c2'])
+  })
+
+  it('retries only the pages that failed, keeping the saved ones', async () => {
+    two()
+    setContactVariant.mockImplementation(async (_p: string, id: string) => { if (id === 'c2' && setContactVariant.mock.calls.filter((c) => c[1] === 'c2').length === 1) throw new Error('Server busy'); return {} })
+    render(<CampaignPanel pageId="p1" ownerId="o1" contacts={contacts3()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Approve all ready (2)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save 2 approved pages' }))
+    await screen.findByText(/1 of 2 personal pages saved · 1 failed/)
+    expect(screen.getByText(/Bea: Server busy \(attempt 1 of 3\)/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Retry failed pages \(1\)/ }))
+    await screen.findByText(/2 of 2 personal pages saved · 0 failed/)
+    expect(setContactVariant.mock.calls.map((c) => c[1])).toEqual(['c1', 'c2', 'c2'])
+  })
+
+  it('cancels between chunks, keeps saved pages and resumes the rest', async () => {
+    customersState.value = { customers: Array.from({ length: 7 }, (_, i) => customer(`k${i}`, `Biz ${i}`, `https://img.test/${i}.png`)), activeId: '', loading: false }
+    let release: () => void = () => {}
+    setContactVariant.mockImplementationOnce(() => new Promise((r) => { release = () => r({}) }))
+    setContactVariant.mockResolvedValue({})
+    render(<CampaignPanel pageId="p1" ownerId="o1" contacts={Array.from({ length: 7 }, (_, i) => contact(`c${i}`, `Biz ${i}`))} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Approve all ready (7)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save 7 approved pages' }))
+    fireEvent.click(await screen.findByRole('button', { name: /Cancel saving/ }))
+    await act(async () => { release() })
+    await screen.findByText(/cancelled \(saved pages are kept\)/)
+    expect(screen.getByText(/5 of 7 personal pages saved/)).toBeTruthy()
+    expect(setContactVariant).toHaveBeenCalledTimes(5)
+    fireEvent.click(screen.getByRole('button', { name: /Resume saving/ }))
+    await screen.findByText(/7 of 7 personal pages saved/)
+    expect(setContactVariant).toHaveBeenCalledTimes(7)
+  })
+
+  it('offers Resume saving for a batch left by a reload, only for the same owner', async () => {
+    two(); setContactVariant.mockResolvedValue({})
+    const saved = { id: 'v1', pageId: 'p1:pages', ownerId: 'o1', createdAt: 1, state: 'running', items: [{ id: 'c1', status: 'done', attempts: 1, error: '' }, { id: 'c2', status: 'running', attempts: 1, error: '' }] }
+    localStorage.setItem(batchKey('o1', 'p1:pages'), JSON.stringify(saved))
+    localStorage.setItem(batchKey('o2', 'p1:pages'), JSON.stringify({ ...saved, ownerId: 'o2' }))
+    render(<CampaignPanel pageId="p1" ownerId="o1" contacts={contacts3()} />)
+    expect(await screen.findByText(/1 of 2 personal pages saved .* interrupted/)).toBeTruthy()
+    expect(setContactVariant).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: /Resume saving/ }))
+    await screen.findByText(/2 of 2 personal pages saved/)
+    expect(setContactVariant.mock.calls.map((c) => c[1])).toEqual(['c2'])
+  })
+
+  it('a saved page shows as approved with a preview link and can be removed', async () => {
+    two(); clearContactVariant.mockResolvedValue({})
+    const changed = vi.fn()
+    const saved = { id: 'c1', fields: { firstname: 'Ann', company: 'Acme', variant: { headline: 'Hi Acme', heroImage: 'https://img.test/a.png', approvedProfileRevision: 2 }, profileRevision: 2 } }
+    render(<CampaignPanel pageId="p1" contacts={[saved, contact('c2', 'Beta', { firstname: 'Bea' })]} profileRevision={2} onContactsChanged={changed} />)
+    expect(screen.getByText('Approved and saved')).toBeTruthy()
+    expect(screen.queryByRole('checkbox', { name: /Approve personal page for Ann/ })).toBeNull()
+    const link = screen.getByRole('link', { name: 'Preview personal page for Ann' })
+    expect(link.getAttribute('href')).toBe('/p/p1?c=c1')
+    expect(screen.getAllByRole('link', { name: /Preview personal page/ })).toHaveLength(1)   // none for the contact without a saved page
+    fireEvent.click(screen.getByRole('button', { name: 'Remove personal page for Ann' }))
+    await screen.findByText(/Removed\. That personal link now shows your standard page/)
+    expect(clearContactVariant).toHaveBeenCalledWith('p1', 'c1')
+    expect(changed).toHaveBeenCalled()
+  })
+
+  it('says out of date when the business details changed after approval, and offers to approve again', () => {
+    two()
+    const old = { id: 'c1', fields: { firstname: 'Ann', company: 'Acme', variant: { headline: 'Hi Acme', heroImage: 'https://img.test/a.png', approvedProfileRevision: 2 }, profileRevision: 2 } }
+    render(<CampaignPanel pageId="p1" contacts={[old]} profileRevision={3} />)
+    expect(screen.getByText(/Out of date: your business details changed after this page was approved/)).toBeTruthy()
+    expect(screen.getByRole('checkbox', { name: /Approve personal page for Ann/ })).toBeTruthy()
+    expect(screen.getByText('Approve again')).toBeTruthy()
+  })
+
+  it('uses plain wording: no AI-credit claims and no tool names', () => {
+    two()
+    const { container } = render(<CampaignPanel pageId="p1" contacts={contacts3()} />)
+    expect(container.textContent).not.toMatch(/credit|\bAI\b|Scrapling|Beam|Python|machine learning/i)
   })
 })

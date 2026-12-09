@@ -7,20 +7,23 @@ import { buildContacts, CONTACT_FIELDS, contactLabel, exportLinksCsv, guessMappi
 import { personalUrl } from '@/src/lib/landingPages/ids.js'
 import SyncPanel from './SyncPanel'
 import CampaignPanel from './CampaignPanel'
+import { contactVariantState } from '@/src/lib/landingPages/enhance/campaign.js'
 import { ui } from './ui'
 
-type Contact = { id: string; fields: Record<string, string>; created_at: string }
+type Contact = { id: string; fields: Record<string, any>; created_at: string }
 type Activity = { contactId: string; views: number; plays: number; maxProgress: number; ctaClicks: number; leads: number; lastSeen: string | null }
 
 const FIELD_LABELS: Record<string, string> = { firstname: 'First name', lastname: 'Last name', company: 'Company', companylogo: 'Company logo (https)', role: 'Role', city: 'City', custom1: 'Custom 1', custom2: 'Custom 2', custom3: 'Custom 3 (or a personal picture link)', email: 'Email' }
 
 /** Personal links: one link per contact (/p/<id>?c=<contact>), CSV import, export and who watched. */
-export default function ContactsTab({ pageId, published, ownerId, videos }: {
+export default function ContactsTab({ pageId, published, ownerId, videos, profileRevision = 0 }: {
   pageId: string; published: boolean
   /** Signed-in owner id, used to keep campaign batches private per owner (the parent clears them on sign-out). */
   ownerId?: string
   /** Optional approved videos for campaign matching: { id, url (https), businessKey, label }. */
   videos?: { id: string; url: string; businessKey: string; label?: string }[]
+  /** Saved business-profile revision of the page; a personal page approved against an older one is shown as out of date. */
+  profileRevision?: number
 }) {
   const [contacts, setContacts] = useState<Contact[] | null>(null)
   const [activity, setActivity] = useState<Record<string, Activity>>({})
@@ -139,7 +142,7 @@ export default function ContactsTab({ pageId, published, ownerId, videos }: {
         </div>
       </div>
 
-      <CampaignPanel pageId={pageId} ownerId={ownerId} contacts={contacts || []} origin={origin} videos={videos} onContactsChanged={refresh} />
+      <CampaignPanel pageId={pageId} ownerId={ownerId} contacts={contacts || []} origin={origin} videos={videos} profileRevision={profileRevision} onContactsChanged={refresh} />
 
       <SyncPanel pageId={pageId} contactsWithEmail={(contacts || []).filter((c) => c.fields.email).length} />
 
@@ -158,6 +161,8 @@ export default function ContactsTab({ pageId, published, ownerId, videos }: {
                 <div className="min-w-0 flex-1">
                   <div className="font-bold text-white truncate">{contactLabel(c)}</div>
                   <div className="text-white/40 truncate">{[c.fields.company, c.fields.email].filter(Boolean).join(' · ')}</div>
+                  {contactVariantState(c.fields, profileRevision) === 'stale' ? <div className="text-amber-300">Personal page out of date</div> : null}
+                  {contactVariantState(c.fields, profileRevision) === 'approved' ? <div className="text-emerald-300">Personal page approved</div> : null}
                 </div>
                 <div className="text-white/50 w-56">
                   {a ? `${a.views} view${a.views === 1 ? '' : 's'} · ${a.maxProgress}% watched${a.ctaClicks ? ` · ${a.ctaClicks} click${a.ctaClicks === 1 ? '' : 's'}` : ''}${a.leads ? ' · lead' : ''}` : 'Not opened yet'}

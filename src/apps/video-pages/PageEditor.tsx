@@ -14,6 +14,7 @@ import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { deletePage, updatePage, listContacts } from '@/src/lib/landingPages/api.js'
 import { embedCode, pageUrl } from '@/src/lib/landingPages/ids.js'
 import { claimedSlug, shareKey, publishErrorFor } from '@/src/lib/landingPages/enhance/publishing.js'
+import { withNextRevision } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import AnalyticsTab from './AnalyticsTab'
 import ContactsTab from './ContactsTab'
 import LeadsTab from './LeadsTab'
@@ -93,7 +94,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
     setBusy(true); setNote(null)
     try {
       const puck = sanitizePuck(data.current)
-      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { imports: { ...(page.config?.imports || {}), profile } } : {}), ...(brandKit ? { brandKit } : {}) }, ...patch })
+      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { imports: { ...(page.config?.imports || {}), profile }, profileRevision: Math.max(Number(profile.revision) || 0, Number(page.config?.profileRevision) || 0) } : {}), ...(brandKit ? { brandKit } : {}) }, ...patch })
       setPublished(saved.published); setDirty(false)
       setClaimed(claimedSlug(saved)); setServerErrors({}); setServerIssues([])
       autosave.markSaved()
@@ -180,7 +181,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             ) : null}
             {autosave.statusText ? <div className="text-[11px] text-white/40" aria-live="polite">{autosave.statusText}</div> : null}
             <AiRewritePanel getData={() => data.current} applyData={applyData} context={`${title} (${page.config?.template || ''})`} />
-            <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(p); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} />
+            <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(withNextRevision(p, Math.max(Number(profile?.revision) || 0, Number(page.config?.profileRevision) || 0))); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} />
             <details className={ui.panel} open={qualityOpen} onToggle={(e) => setQualityOpen((e.currentTarget as HTMLDetailsElement).open)}>
               <summary className="cursor-pointer text-sm font-extrabold uppercase tracking-wide text-white">Quality check</summary>
               <QualityPanel getData={() => data.current} page={page} templateId={page.config?.template || ''} imports={profile?.assets || []} previewDocument={previewDocument} onFix={(id: string) => { selectBlock.current?.(id) }} serverIssues={serverIssues} onRecheck={() => setServerIssues([])} />
@@ -212,7 +213,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             <button type="button" className={`${ui.danger} self-start mt-4`} onClick={() => void remove()}>Delete this page</button>
           </div>
         ) : tab === 'contacts' ? (
-          <ContactsTab pageId={page.id} published={published} ownerId={userId || 'local'} />
+          <ContactsTab pageId={page.id} published={published} ownerId={userId || 'local'} profileRevision={Number(page.config?.profileRevision) || 0} />
         ) : tab === 'leads' ? (
           <LeadsTab pageId={page.id} published={published} config={{ ...page.config, ...extras }} onConfigChange={(next: any) => { setExtras((e: any) => ({ ...e, qualification: next.qualification })); setDirty(true) }} />
         ) : (

@@ -18,7 +18,7 @@ export default function HarnessAnalytics() {
     <div style={{ minHeight: '100vh', background: '#050505', color: '#fff' }}>
       <div data-tab-root className="w-full max-w-7xl mx-auto px-4 md:px-6 pt-8 pb-16">
         {setup.view === 'contacts'
-          ? <ContactsTab pageId={setup.pageId} published={setup.published !== false} ownerId="anaOwner" videos={setup.videos} />
+          ? <ContactsTab pageId={setup.pageId} published={setup.published !== false} ownerId="anaOwner" videos={setup.videos} profileRevision={setup.profileRevision} />
           : <AnalyticsTab pageId={setup.pageId} published={setup.published !== false} config={setup.config} videoSeconds={setup.videoSeconds} fetchInteractions={setup.withInteractions ? loadRows : undefined} />}
       </div>
     </div>

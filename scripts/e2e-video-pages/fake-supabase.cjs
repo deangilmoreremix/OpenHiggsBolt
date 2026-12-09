@@ -45,8 +45,21 @@ http.createServer((req, res) => {
       return send(200, rows);
     }
     if (url.pathname === '/rest/v1/landing_page_contacts' && req.method === 'GET') {
-      let r = state.contacts[eq('id')]; if (r && eq('page_id') && r.page_id !== eq('page_id')) r = undefined; /* like the real eq.page_id filter */ if (wantObject) return r ? send(200, r) : send(406, { code: 'PGRST116', message: 'no rows' }); return send(200, r ? [r] : []);
+      // eq. filters on id / page_id / clerk_user_id, like the real table (a list when `id` is not given).
+      const rows = Object.values(state.contacts).filter((r) => ['id', 'page_id', 'clerk_user_id'].every((k) => eq(k) === null || r[k] === eq(k)));
+      if (wantObject) return rows[0] ? send(200, rows[0]) : send(406, { code: 'PGRST116', message: 'no rows' }); return send(200, rows);
     }
+    // Owner writes (insert and PATCH of `fields`), so the real addContacts / setContactVariant code can run against the stand-in.
+    if (url.pathname === '/rest/v1/landing_page_contacts' && req.method === 'POST') {
+      const made = [].concat(JSON.parse(body || '[]')).map((r) => ({ created_at: new Date().toISOString(), external: {}, ...r })); made.forEach((r) => { state.contacts[r.id] = r; });
+      return (req.headers.prefer || '').includes('return=representation') ? send(201, made) : send(201, []);
+    }
+    if (url.pathname === '/rest/v1/landing_page_contacts' && req.method === 'PATCH') {
+      const hit = Object.values(state.contacts).filter((r) => ['id', 'page_id', 'clerk_user_id'].every((k) => eq(k) === null || r[k] === eq(k))); const patch = JSON.parse(body || '{}');
+      hit.forEach((r) => Object.assign(r, patch));
+      if (wantObject) return hit[0] ? send(200, hit[0]) : send(406, { code: 'PGRST116', message: 'no rows' }); return send(200, hit);
+    }
+    if (url.pathname === '/rest/v1/landing_page_contacts' && req.method === 'DELETE') { Object.values(state.contacts).filter((r) => ['id', 'page_id', 'clerk_user_id'].every((k) => eq(k) === null || r[k] === eq(k))).forEach((r) => { delete state.contacts[r.id]; }); return send(204, {}); }
     if (url.pathname === '/rest/v1/landing_page_leads' && req.method === 'POST') {
       // Plain insert, or upsert with ignore-duplicates on (page_id, submission_id) like the real unique index.
       const row = { id: ++leadId, created_at: new Date().toISOString(), repeat_count: 0, ...JSON.parse(body) };

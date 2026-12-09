@@ -32,8 +32,9 @@ export async function getContactVariant(db, pageId, contactId) {
     const variant = sanitizeVariant(raw);
     if (!Object.keys(variant).length) return null;
     // The profile revision the variant was approved against is stored next to it; a newer profile makes it stale.
-    const current = Number(data.fields.profileRevision);
-    if (Number.isFinite(current) && variantStale(variant, current)) return null;
+    // The page's own saved profile revision counts too: editing or refreshing the profile after approval makes the variant stale.
+    const current = Math.max(Number(data.fields.profileRevision) || 0, Number(page.config?.profileRevision) || 0);
+    if (variantStale(variant, current)) return null;
     return variant;
   } catch {
     return null;

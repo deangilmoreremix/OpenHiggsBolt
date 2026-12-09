@@ -27,6 +27,6 @@ node "$HERE/library.cjs"
 CLIP=""; if command -v ffmpeg >/dev/null; then ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=6:size=320x180:rate=15 -c:v libvpx -b:v 200k "${TMPDIR:-/tmp}/vp-clip.webm" && CLIP="${TMPDIR:-/tmp}/vp-clip.webm"; fi
 CLIP="$CLIP" node "$HERE/interactive.cjs"
 # per-feature specs (results saved to $E2E_OUT; see docs/video-pages/BROWSER_TEST_REPORT.md). A slow dev compile can time out one scenario: re-run it with ONLY=<name>.
-for spec in discovery editor interactive publish analytics drafts; do CLIP="$CLIP" node "$HERE/features-$spec.cjs" || echo "features-$spec.cjs reported failures (publish ones are the deferred server enforcement)"; done
+for spec in discovery editor interactive publish analytics drafts variants variant-authoring; do CLIP="$CLIP" node "$HERE/features-$spec.cjs" || echo "features-$spec.cjs reported failures (publish ones are the deferred server enforcement)"; done
 # NOTE: studio.cjs predates the picker moving out of the studio; several of its selectors are stale (see README).
 node "$HERE/studio.cjs" || echo "studio.cjs FAILED (known stale selectors, not part of the enhancement checks)"

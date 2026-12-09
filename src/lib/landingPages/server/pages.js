@@ -7,6 +7,7 @@
 import { sanitizeConfig, safeImageUrl, PUBLIC_TOKEN_KEYS } from '../templates.js';
 import { PAGE_ID_RE, CONTACT_ID_RE, PAGE_EVENT_KINDS, makeSlug, makeContactId } from '../ids.js';
 import { CONTACT_FIELDS, MAX_CONTACTS_PER_IMPORT } from '../csv.js';
+import { storableVariant, MAX_STORED_FIELDS_BYTES } from '../enhance/variants.js';
 import { HttpError } from './errors.js';
 import { storeLead } from './leadStore.js';
 import { sanitizeLeadAttribution } from './attribution.js';
@@ -64,7 +65,12 @@ export async function updatePage(db, userId, id, patch = {}) {
   const current = await getOwnedPage(db, userId, id);
   const row = {};
   if ('title' in patch) row.title = String(patch.title || 'Untitled page').slice(0, 200);
-  if ('config' in patch) row.config = sanitizeConfig(patch.config);
+  if ('config' in patch) {
+    row.config = sanitizeConfig(patch.config);
+    // The business-profile revision only goes up: variants approved against it can then be told apart from newer profiles.
+    const prior = Number(current.config?.profileRevision) || 0;
+    if (prior > (row.config.profileRevision || 0)) row.config.profileRevision = prior;
+  }
   if ('posterUrl' in patch) row.poster_url = safeImageUrl(patch.posterUrl) || null;
   if ('published' in patch) row.published = !!patch.published;
   if (!Object.keys(row).length) throw bad('NOTHING_TO_UPDATE', 'Nothing to update');
@@ -197,6 +203,23 @@ const cleanFields = (raw) => {
   return out;
 };
 
+const VARIANT_MESSAGES = {
+  BAD_VARIANT: 'That personal page is not in a form that can be saved',
+  VARIANT_EMPTY: 'That personal page has nothing usable to save',
+  VARIANT_TOO_LARGE: 'That personal page has too much content to save',
+};
+/** `{ variant, profileRevision }` ready to merge into a contact's fields, or a 400. */
+export function withStorableVariant(raw, profileRevision) {
+  const r = storableVariant(raw, profileRevision);
+  if (r.error) throw bad(r.error, VARIANT_MESSAGES[r.error]);
+  return { variant: r.variant, ...(r.profileRevision ? { profileRevision: r.profileRevision } : {}) };
+}
+/** A contact's fields must stay under the database's size limit. */
+export function fitFields(fields) {
+  if (JSON.stringify(fields).length > MAX_STORED_FIELDS_BYTES) throw bad('VARIANT_TOO_LARGE', VARIANT_MESSAGES.VARIANT_TOO_LARGE);
+  return fields;
+}
+
 export async function listContacts(db, userId, pageId) {
   await getOwnedPage(db, userId, pageId);
   const { data, error } = await db.from('landing_page_contacts').select(CONTACT_COLUMNS).eq('page_id', pageId).eq('clerk_user_id', userId).order('created_at', { ascending: false }).limit(5000);
@@ -206,13 +229,15 @@ export async function listContacts(db, userId, pageId) {
 
 /** Adds up to MAX_CONTACTS_PER_IMPORT contacts to a page the caller owns; returns the stored rows with their ids. */
 export async function addContacts(db, userId, pageId, contacts) {
-  await getOwnedPage(db, userId, pageId);
+  const page = await getOwnedPage(db, userId, pageId);
   if (!Array.isArray(contacts) || !contacts.length) throw bad('NO_CONTACTS', 'Add at least one contact');
   if (contacts.length > MAX_CONTACTS_PER_IMPORT) throw bad('TOO_MANY', `Import at most ${MAX_CONTACTS_PER_IMPORT} contacts at a time`);
+  const profileRevision = Number(page.config?.profileRevision) || 0;
+  // An optional approved `variant` per contact is validated on its own (never copied through cleanFields): a bad one rejects the batch.
   const rows = contacts
-    .map((c) => cleanFields(c?.fields))
-    .filter((f) => Object.keys(f).length)
-    .map((fields) => ({ id: makeContactId(), page_id: pageId, clerk_user_id: userId, fields }));
+    .map((c) => ({ fields: cleanFields(c?.fields), variant: c && typeof c === 'object' && c.variant !== undefined && c.variant !== null ? withStorableVariant(c.variant, profileRevision) : null }))
+    .filter((c) => Object.keys(c.fields).length)
+    .map(({ fields, variant }) => ({ id: makeContactId(), page_id: pageId, clerk_user_id: userId, fields: variant ? fitFields({ ...fields, ...variant }) : fields }));
   if (!rows.length) throw bad('NO_CONTACTS', 'None of the contacts had usable fields');
   const stored = [];
   for (let i = 0; i < rows.length; i += 200) {

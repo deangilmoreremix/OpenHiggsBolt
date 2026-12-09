@@ -54,6 +54,25 @@ export function variantReadiness(variant, { needsVideo = false } = {}) {
   return { ready: missing.length === 0, missing, score: Math.round((1 - missing.length / (needsVideo ? 3 : 2)) * 100) };
 }
 
+/** A contact row (fields JSON) stays under the database's 8 KB limit; the variant must leave room for the contact's own fields. */
+export const MAX_STORED_FIELDS_BYTES = 7000;
+
+/**
+ * Validate a variant the owner wants to STORE for one contact. Never trusts the browser: the result is sanitizeVariant output
+ * stamped with the saved business-profile revision the server read itself (a revision sent by the browser is ignored).
+ * @returns {{variant:object, profileRevision:number}|{error:'BAD_VARIANT'|'VARIANT_TOO_LARGE'|'VARIANT_EMPTY'}}
+ */
+export function storableVariant(raw, profileRevision = 0) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { error: 'BAD_VARIANT' };
+  let size; try { size = JSON.stringify(raw).length; } catch { return { error: 'BAD_VARIANT' }; }
+  if (size > VARIANT_LIMITS.bytes * 4) return { error: 'VARIANT_TOO_LARGE' };
+  const variant = sanitizeVariant(raw);
+  if (!Object.keys(variant).length) return { error: size > VARIANT_LIMITS.bytes ? 'VARIANT_TOO_LARGE' : 'VARIANT_EMPTY' };
+  const rev = Math.max(0, Math.floor(Number(profileRevision)) || 0);
+  if (rev) variant.approvedProfileRevision = rev; else delete variant.approvedProfileRevision;
+  return { variant, profileRevision: rev };
+}
+
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
 const expired = (endsAt, now) => { const t = Date.parse(endsAt || ''); return Number.isFinite(t) && t <= now; };
 

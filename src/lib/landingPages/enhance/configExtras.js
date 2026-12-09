@@ -107,6 +107,8 @@ function sanitizeInteractive(raw) {
   return { cues: sanitizeCues(r.cues), branching: branching.valid ? branching.graph : null, playlist: sanitizePlaylist(r.playlist) };
 }
 
+const profileRevisionOf = (c) => Math.min(1_000_000, Math.max(0, Math.floor(Number(c.profileRevision)) || 0));
+
 /** Only the additive keys. Merge into the sanitized config; it never reads or returns any other key. */
 export function sanitizeExtras(input) {
   const c = obj(input);
@@ -120,5 +122,7 @@ export function sanitizeExtras(input) {
     qualification: sanitizeQualification(c.qualification),
     brandKit: sanitizeBrandKit(c.brandKit),
     interactive: sanitizeInteractive(c.interactive),
+    // The saved business-profile revision (goes up with every edit or refresh). Contact variants are approved against it.
+    ...(profileRevisionOf(c) ? { profileRevision: profileRevisionOf(c) } : {}),
   };
 }

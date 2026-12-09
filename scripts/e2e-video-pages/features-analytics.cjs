@@ -522,11 +522,11 @@ function buildSmallEvents() {
           const bad = (txt) => parseCsv(txt).flat().filter((c) => /^[=+\-@\t\r]/.test(c));
           assert(!bad(st.export1).length, `dangerous cells: ${JSON.stringify(bad(st.export1))}`);
           const rows = parseCsv(st.export1); const evil = rows.find((r) => /Evil/.test(r[2])); eq([evil[0], evil[1], evil[2]], ["'=cmd|calc", "'@boss", "'=Evil Co"], 'neutralised text');
-          await cp.locator('input[type=checkbox]').check();
+          await cp.getByRole('checkbox', { name: 'Include email addresses in the file (off by default)' }).check();
           const d = await download(p, 'button:has-text("Export 4 approved links")'); const r2 = parseCsv(d.text);
           eq(r2[0], ['firstname', 'lastname', 'company', 'email', 'link', 'status'], 'header with email'); assert(!bad(d.text).length, `dangerous cells with email: ${JSON.stringify(bad(d.text))}`);
           const emails = r2.slice(1).map((r) => r[3]).sort(); eq(emails, ["'+pat@x.com", "'-admin@x.com", 'joe@example.com', 'maya@example.com'], 'emails (formula-looking ones neutralised)');
-          st.export2 = d.text; await cp.locator('input[type=checkbox]').uncheck();
+          st.export2 = d.text; await cp.getByRole('checkbox', { name: 'Include email addresses in the file (off by default)' }).uncheck();
         });
         await check(['VP-119'], 'export is stable and idempotent (same file twice), and every link is the opaque /p/<page>?c=<contactId> of an existing contact, with no name or email in it', async () => {
           const again = await download(p, 'button:has-text("Export 4 approved links")'); assert(again.text === st.export1, 'two exports differ');
