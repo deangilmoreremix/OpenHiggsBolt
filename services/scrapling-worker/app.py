@@ -18,7 +18,10 @@ import time
 import uuid
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+import hmac
+import os
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from schemas import (
@@ -32,6 +35,28 @@ from schemas import (
 from crawler import ScraplingCrawler, CrawlConfig, CrawlResult
 from security import SSRFError, validate_url
 
+# Every request must carry the shared secret the app's server sends as `x-internal-service-token`. The worker FAILS CLOSED: with no secret configured
+# it refuses to serve anything except /health, unless it is explicitly started for local development (ALLOW_UNAUTHENTICATED_DEV=1).
+SECRET_ENV_NAMES = ("BEAM_DISCOVERY_SECRET", "INTERNAL_FUNCTION_SECRET")
+
+
+def _secret() -> str:
+    for name in SECRET_ENV_NAMES:
+        if os.environ.get(name):
+            return os.environ[name]
+    return ""
+
+
+async def require_service_token(x_internal_service_token: Optional[str] = Header(default=None)) -> None:
+    secret = _secret()
+    if not secret:
+        if os.environ.get("ALLOW_UNAUTHENTICATED_DEV") == "1":
+            return
+        raise HTTPException(status_code=503, detail="Worker is not configured with a service secret")
+    if not x_internal_service_token or not hmac.compare_digest(x_internal_service_token.encode(), secret.encode()):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+
 app = FastAPI(title="SmartVideo Personalization Discovery", version="1.0.0")
 
 # In-memory job store (persisted via checkpoints on disk). In production this
@@ -40,6 +65,7 @@ JOBS: dict[str, dict] = {}
 CRAWLERS: dict[str, ScraplingCrawler] = {}
 
 CHECKPOINT_DIR = "/tmp/scrapling_checkpoints"
+TERMINAL = {"complete", "error", "cancelled"}
 
 
 def _new_job_id() -> str:
@@ -51,7 +77,7 @@ async def health():
     return {"status": "ok", "worker": "scrapling_beam", "cpu_only": True}
 
 
-@app.post("/discover")
+@app.post("/discover", dependencies=[Depends(require_service_token)])
 async def discover(req: DiscoverAssetsRequest):
     # Validate URL (SSRF gate).
     try:
@@ -105,7 +131,7 @@ async def discover(req: DiscoverAssetsRequest):
     )
 
 
-@app.get("/discover/status", response_model=JobStatusResponse)
+@app.get("/discover/status", response_model=JobStatusResponse, dependencies=[Depends(require_service_token)])
 async def discover_status(job_id: str):
     job = JOBS.get(job_id)
     if not job:
@@ -123,16 +149,28 @@ async def discover_status(job_id: str):
     )
 
 
-@app.post("/discover/cancel")
-async def discover_cancel(job_id: str):
-    crawler = CRAWLERS.get(job_id)
-    if crawler is None:
-        raise HTTPException(status_code=404, detail="Job not found")
-    crawler.cancel()
+@app.post("/discover/cancel", dependencies=[Depends(require_service_token)])
+async def discover_cancel(request: Request, job_id: Optional[str] = None):
+    """Cancel a job. The id may come as a query parameter or in a JSON body ({"job_id": ...}), which is what the app's server client sends."""
+    if not job_id:
+        try:
+            body = await request.json()
+            job_id = body.get("job_id") if isinstance(body, dict) else None
+        except Exception:
+            job_id = None
+    if not job_id:
+        raise HTTPException(status_code=422, detail="job_id is required")
     job = JOBS.get(job_id)
-    if job:
-        job["status"] = "cancelled"
-    return {"ok": True, "job_id": job_id}
+    if job is None:
+        raise HTTPException(status_code=404, detail="Job not found")
+    # Cancelling a finished job is a no-op: a terminal state is never overwritten.
+    if job["status"] in TERMINAL:
+        return {"ok": True, "job_id": job_id, "status": job["status"], "changed": False}
+    crawler = CRAWLERS.get(job_id)
+    if crawler is not None:
+        crawler.cancel()
+    job["status"] = "cancelled"
+    return {"ok": True, "job_id": job_id, "status": "cancelled", "changed": True}
 
 
 async def _run_crawl(job_id: str, website_url: str) -> None:
@@ -162,6 +200,8 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
             error=result.error,
         )
 
+        if job["status"] == "cancelled":
+            return  # cancelled while the crawl was finishing: the cancelled state stands, and its partial result is kept out
         job["status"] = response.status
         job["progress"] = 1.0
         job["pages_discovered"] = result.pages_crawled
@@ -169,8 +209,9 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
         job["result"] = response.model_dump()
         job["error"] = result.error
     except Exception as exc:  # noqa: BLE001
-        job["status"] = "error"
-        job["error"] = str(exc)
+        if job["status"] != "cancelled":
+            job["status"] = "error"
+            job["error"] = str(exc)
     finally:
         CRAWLERS.pop(job_id, None)
 

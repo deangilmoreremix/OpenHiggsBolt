@@ -42,6 +42,7 @@ from security import (
     validate_url,
 )
 from schemas import DiscoveredAsset, BusinessProfile, BrandProfile
+from profile_extract import extract_page, build_profile
 from durable_checkpoint import save_checkpoint as _durable_save, load_checkpoint as _durable_load
 
 import httpx
@@ -330,6 +331,10 @@ class ScraplingCrawler:
 
         self._visited.add(website_url)
         result.pages_crawled = 1
+        profile_pages: list[dict] = []
+        want_profile = self.config.depth in ("deep", "complete_profile")
+        if want_profile:
+            profile_pages.append(extract_page(homepage_html, website_url))
 
         # Extract assets from homepage.
         homepage_assets = self._extract_assets(website_url, homepage_html, website_url)
@@ -366,6 +371,8 @@ class ScraplingCrawler:
                     return
                 self._visited.add(url)
                 result.pages_crawled += 1
+                if want_profile:
+                    profile_pages.append(extract_page(html, url))
                 assets = self._extract_assets(website_url, html, url)
                 result.assets.extend(assets)
                 result.raw_candidates += len(assets)
@@ -388,6 +395,12 @@ class ScraplingCrawler:
             deduped.append(asset)
         result.assets = deduped[: self.config.max_assets]
         result.raw_candidates = len(deduped)
+
+        if want_profile:
+            # Facts come only from the pages that were read; pages are merged in the order they were fetched (the homepage first).
+            result.business_profile = build_profile(website_url, profile_pages)
+            result.business_profile.extraction_method = "static_html"
+            result.business_profile.extracted_at = datetime.now(timezone.utc).isoformat()
 
         result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
         self._save_checkpoint(result)
