@@ -149,6 +149,8 @@ export interface ClientProfile {
   youtube?: string
   tiktok?: string
   brandDescription: string
+  /** Saved Deep / Complete discovery result for this business (item 24). Optional so older saved clients still load. */
+  savedProfile?: import('./savedProfile').SavedBusinessProfile
   createdAt: string
   updatedAt: string
 }

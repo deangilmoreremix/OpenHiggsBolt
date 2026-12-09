@@ -6,6 +6,7 @@
  * date are marked "validity unknown" so they are confirmed, not assumed.
  */
 import { useMemo, useState } from 'react'
+import type { ProfileDiff } from './savedProfile'
 import {
   describeProfileHours,
   isExpired,
@@ -16,6 +17,8 @@ import {
 
 interface Props {
   profile: BeamBusinessProfile | null
+  /** Item 24: when this profile was saved on the client, and (after a refresh) what changed since. */
+  saved?: { savedAt: string; stale: boolean; changes: ProfileDiff[] } | null
   onApply: (item: ApplicableFact) => void
   /** Colour tokens come from the modal so this panel matches its styling. */
   colors: { cyan: string; muted: string; border: string; text?: string }
@@ -31,7 +34,7 @@ function Source({ s, color }: { s: Sourcing; color: string }) {
   )
 }
 
-export function BusinessProfilePanel({ profile, onApply, colors }: Props) {
+export function BusinessProfilePanel({ profile, saved, onApply, colors }: Props) {
   const [showExpired, setShowExpired] = useState(false)
   const [applied, setApplied] = useState<Set<string>>(new Set())
   const offers = useMemo(() => (profile?.offers ?? []).filter((o) => showExpired || !isExpired(o.valid_until)), [profile, showExpired])
@@ -67,6 +70,12 @@ export function BusinessProfilePanel({ profile, onApply, colors }: Props) {
       <p style={{ margin: '4px 0 0', fontSize: 10, color: colors.muted }}>
         Facts are quoted from the business&apos;s own pages. Check offers, prices and quotes before they appear in a video.
       </p>
+      {saved && (
+        <p data-testid="saved-profile-note" style={{ margin: '4px 0 0', fontSize: 10, color: colors.muted }}>
+          Saved {new Date(saved.savedAt).toLocaleDateString()}{saved.stale ? ' — over a week old, run Deep discovery to refresh before relying on prices and offers.' : '.'}
+          {saved.changes.length > 0 && ` Changed since: ${saved.changes.map((c) => `${c.section.replace('_', ' ')} (+${c.added} −${c.removed})`).join(', ')}. Save the client to keep the new version.`}
+        </p>
+      )}
       <Section title="Products" count={(profile.products ?? []).length}>
         {(profile.products ?? []).slice(0, 12).map((p, i) => (
           <Row key={`p${i}`} id={`p${i}`} label={`${p.name}${p.price ? ` — ${p.price}` : ''}`} src={p}

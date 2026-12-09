@@ -39,4 +39,14 @@ describe('BusinessProfilePanel', () => {
     expect(screen.getByText(/get permission before using/)).toBeTruthy()
     expect(screen.queryByLabelText(/Use: .*Great work/)).toBeNull()
   })
+  it('shows when the profile was saved, warns when stale, and lists what a refresh changed', () => {
+    const { rerender } = render(
+      <BusinessProfilePanel profile={profile} saved={{ savedAt: '2026-12-01T00:00:00Z', stale: true, changes: [{ section: 'products', added: 1, removed: 2 }] }} onApply={vi.fn()} colors={colors} />,
+    )
+    const note = screen.getByTestId('saved-profile-note').textContent ?? ''
+    expect(note).toMatch(/over a week old/)
+    expect(note).toMatch(/products \(\+1 −2\)/)
+    rerender(<BusinessProfilePanel profile={profile} saved={null} onApply={vi.fn()} colors={colors} />)
+    expect(screen.queryByTestId('saved-profile-note')).toBeNull()
+  })
 })

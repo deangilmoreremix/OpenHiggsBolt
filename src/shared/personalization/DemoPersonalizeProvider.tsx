@@ -97,6 +97,7 @@ import { fitToModel, optionsForGeneration, resolveModelCapabilities, resolveAsse
 import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord, DiscoveryDepth } from './types'
 import { businessContentFromBeamProfile, clientPatchForFact, type ApplicableFact, type BeamBusinessProfile } from './beamProfileContent'
+import { restoreProfile, snapshotProfile, type SavedBusinessProfile } from './savedProfile'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
@@ -894,6 +895,8 @@ export type DemoPersonalizeContextValue = {
   discoveredProfile: BeamBusinessProfile | null
   /** Apply ONE reviewed fact to the client form (explicit user action; may replace that field). */
   applyProfileFact: (item: ApplicableFact) => void
+  /** The profile saved on the selected client (item 24), if any. */
+  savedProfile: SavedBusinessProfile | null
   visionStatus: 'idle' | 'analyzing' | 'complete' | 'error'
   visionError: string | null
   analyzeDiscoveredAssets: () => Promise<void>
@@ -2880,6 +2883,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (found) {
       setCurrentClientId(id)
       setClientForm({ ...found })
+      // Item 24: this business's saved profile is restored with no new crawl. Only for the same website.
+      setDiscoveredProfile(restoreProfile(found.savedProfile, found.website))
     }
   }, [clients, selectedClientId])
 
@@ -2889,7 +2894,10 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   const saveClient = useCallback(async (): Promise<ClientProfile | null> => {
     try {
-      const partial = clientForm as Partial<ClientProfile>
+      const base = clientForm as Partial<ClientProfile>
+      // A newly discovered profile replaces the saved one; with none loaded the saved one is kept as it was.
+      const savedProfile = snapshotProfile(discoveredProfile, discoveryDepth, base.website) ?? base.savedProfile
+      const partial: Partial<ClientProfile> = savedProfile ? { ...base, savedProfile } : base
       let saved: ClientProfile
       if (selectedClientId && clients.some((c) => c.id === selectedClientId)) {
         saved = saveClientRecord({ ...partial, id: selectedClientId } as ClientProfile)
@@ -2903,7 +2911,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     } catch {
       return null
     }
-  }, [clientForm, selectedClientId, clients])
+  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveryDepth])
 
   const updateClient = useCallback((client: ClientProfile) => {
     saveClientRecord(client)
@@ -6789,6 +6797,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     discoveryPagesCrawled,
     discoveredProfile,
     applyProfileFact,
+    savedProfile: clients.find((c) => c.id === selectedClientId)?.savedProfile ?? null,
     visionStatus,
     visionError,
     analyzeDiscoveredAssets,

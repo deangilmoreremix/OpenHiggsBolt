@@ -87,6 +87,7 @@ import ImageEditorModal, {
 import { makeDiscoveredAssetVideoReady } from './image-editor/batchVideoReady'
 import { BusinessProfilePanel } from './BusinessProfilePanel'
 import { SuggestedReplacementsPanel } from './SuggestedReplacementsPanel'
+import { diffProfiles, isProfileStale } from './savedProfile'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
@@ -2207,6 +2208,7 @@ function ConfigurationView(props: any) {
     discoveryPagesCrawled,
     discoveredProfile,
     applyProfileFact,
+    savedProfile,
     visionStatus,
     visionError,
     analyzeDiscoveredAssets,
@@ -2243,6 +2245,12 @@ function ConfigurationView(props: any) {
     revertDiscoveredAssetEdit,
     autoCutout,
   } = props
+
+  // Item 24: the saved profile's age, and what a fresh run changed compared with it.
+  const savedProfileNote = useMemo(
+    () => (savedProfile ? { savedAt: savedProfile.savedAt, stale: isProfileStale(savedProfile), changes: diffProfiles(savedProfile.profile, discoveredProfile) } : null),
+    [savedProfile, discoveredProfile],
+  )
 
   // ── Access mode ────────────────────────────────────────────────────────────
   // The access mode is chosen by the caller of openPersonalize (the landing page
@@ -3803,7 +3811,7 @@ function ConfigurationView(props: any) {
                 Optional — use your website to find business assets automatically, or add them manually below.
               </p>
               {access !== 'anonymous' && (
-                <BusinessProfilePanel profile={discoveredProfile} onApply={applyProfileFact} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               {access !== 'anonymous' && discoveryStatus === 'reviewing' && (
                 <SuggestedReplacementsPanel
