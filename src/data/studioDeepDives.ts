@@ -46,7 +46,7 @@ const DRAFTS: readonly Draft[] = [
   { id: 'layers', index: 12, name: 'Layers Studio', family: 'Edit and finish', href: '/studio/layers', tagline: 'Split a picture into layers and edit each one' },
   { id: 'edit', index: 13, name: 'Edit Studio', family: 'Edit and finish', href: '/studio/edit', tagline: 'A shelf of single-purpose editing tools' },
   { id: 'caption', index: 29, name: 'Caption Studio', family: 'Edit and finish', href: '/studio/clipping', tagline: 'Free captions, generated on your own device' },
-  { id: 'media', index: 31, name: 'Media Hub', family: 'Edit and finish', href: '/studio/media-hub', tagline: 'Bring in video you have the right to use from a link' },
+  { id: 'media', index: 31, name: 'Smart Downloader', family: 'Edit and finish', href: '/studio/media-hub', tagline: 'Bring in video you have the right to use from a link' },
   { id: 'storyboard', index: 14, name: 'Storyboard', family: 'Plan and brand', href: '/studio/storyboard', tagline: 'Plan a short video: brief, characters, scenes and shots' },
   { id: 'motion-director', index: 23, name: 'Motion Director', family: 'Plan and brand', href: '/studio/motion-director', tagline: 'Turn a product into an editable cinematic film' },
   { id: 'brand-studio', index: 18, name: 'Brand Studio', family: 'Plan and brand', href: '/brand-studio', tagline: 'Paste a website and get a Brand DNA to build campaigns on' },

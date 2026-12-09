@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
 import { FeaturePriceList } from './FeaturePriceList';
@@ -326,6 +327,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
           <div className="flex gap-5">
             <a href="#studio" className="hover:text-white">Studio</a>
             <a href="#faq" className="hover:text-white">FAQ</a>
+            <Link href="/studios" className="hover:text-white">Studio guides</Link>
           </div>
         </Reveal>
       </footer>

@@ -10,6 +10,8 @@ code:
   - app/studios/[slug]/page.js
   - src/studioGuides/studioGuides.core.js
   - src/studioGuides/loadGuides.js
+  - app/sitemap.js
+  - components/landing/LandingPage.js
   - src/studioGuides/shots.json
   - src/studioGuides/renderGuide.js
   - src/data/askKb/image.json
@@ -19,7 +21,7 @@ code:
 
 ## What it does
 A public guide for each of the 31 studios in the app (Caption Studio is covered inside the AI Clipping guide): what the studio does, every feature with a definition, step-by-step use, inputs and outputs, limits, troubleshooting, FAQs and a glossary. The hub at `/studios` groups them by category and links to each guide. Guides are server-rendered, so search engines read the full text.
-
+Public pages, not in the studio menu: open `/studios` (linked from the landing page footer and listed in `/sitemap.xml`), then pick a studio. Each guide's "Open" button goes to the studio itself (which needs sign-in).
 ## Where in the app
 Public pages, not in the studio menu: open `/studios`, then pick a studio. Each guide's "Open" button goes to the studio itself (which needs sign-in).
 
