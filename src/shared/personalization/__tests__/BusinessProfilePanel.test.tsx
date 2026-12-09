@@ -49,4 +49,18 @@ describe('BusinessProfilePanel', () => {
     rerender(<BusinessProfilePanel profile={profile} saved={null} onApply={vi.fn()} colors={colors} />)
     expect(screen.queryByTestId('saved-profile-note')).toBeNull()
   })
+  it('downloads the profile as CSV with a safe file name', () => {
+    const created: Blob[] = []
+    const names: string[] = []
+    ;(URL as any).createObjectURL = (b: Blob) => { created.push(b); return 'blob:x' }
+    ;(URL as any).revokeObjectURL = () => {}
+    const click = HTMLAnchorElement.prototype.click
+    HTMLAnchorElement.prototype.click = function (this: HTMLAnchorElement) { names.push(this.download) }
+    try {
+      render(<BusinessProfilePanel profile={{ ...profile, name: "Joe's Plumbing" }} onApply={vi.fn()} colors={colors} />)
+      fireEvent.click(screen.getByTestId('profile-export-csv'))
+      expect(names).toEqual(['joe-s-plumbing-profile.csv'])
+      expect(created[0].type).toMatch(/text\/csv/)
+    } finally { HTMLAnchorElement.prototype.click = click }
+  })
 })

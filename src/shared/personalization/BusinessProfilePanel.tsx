@@ -7,6 +7,7 @@
  */
 import { useMemo, useState } from 'react'
 import type { ProfileDiff } from './savedProfile'
+import { exportFileName, profileToCsv, profileToJson } from './profileExport'
 import {
   describeProfileHours,
   isExpired,
@@ -32,6 +33,13 @@ function Source({ s, color }: { s: Sourcing; color: string }) {
       {host(s.source_url)}
     </a>
   )
+}
+
+function download(name: string, mime: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: `${mime};charset=utf-8` }))
+  const a = document.createElement('a')
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 export function BusinessProfilePanel({ profile, saved, onApply, colors }: Props) {
@@ -70,6 +78,15 @@ export function BusinessProfilePanel({ profile, saved, onApply, colors }: Props)
       <p style={{ margin: '4px 0 0', fontSize: 10, color: colors.muted }}>
         Facts are quoted from the business&apos;s own pages. Check offers, prices and quotes before they appear in a video.
       </p>
+      <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+        {(['csv', 'json'] as const).map((ext) => (
+          <button key={ext} type="button" data-testid={`profile-export-${ext}`} aria-label={`Download profile as ${ext.toUpperCase()}`}
+            onClick={() => download(exportFileName(profile.name, ext), ext === 'csv' ? 'text/csv' : 'application/json', ext === 'csv' ? profileToCsv(profile) : profileToJson(profile))}
+            style={{ border: `1px solid ${colors.border}`, borderRadius: 8, padding: '2px 10px', fontSize: 10, background: 'transparent', color: colors.muted }}>
+            Download {ext.toUpperCase()}
+          </button>
+        ))}
+      </div>
       {saved && (
         <p data-testid="saved-profile-note" style={{ margin: '4px 0 0', fontSize: 10, color: colors.muted }}>
           Saved {new Date(saved.savedAt).toLocaleDateString()}{saved.stale ? ' — over a week old, run Deep discovery to refresh before relying on prices and offers.' : '.'}
