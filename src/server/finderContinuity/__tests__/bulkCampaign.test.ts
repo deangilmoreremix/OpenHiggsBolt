@@ -14,7 +14,7 @@ const item = (over: Partial<QueueItem> = {}): QueueItem => ({
 
 interface Calls { rpc: Array<[string, Record<string, unknown>]> }
 function makeDeps(opts: {
-  running?: QueueItem[]; claimed?: QueueItem[]; existing?: unknown[]
+  running?: QueueItem[]; claimed?: QueueItem[]; existing?: unknown[]; savedRows?: unknown[]; upsertFails?: boolean
   beamStatus?: (jobId: string) => unknown; startBeam?: DrainDeps['startBeam']
 } = {}): { deps: DrainDeps; calls: Calls; cancel: ReturnType<typeof vi.fn> } {
   const calls: Calls = { rpc: [] }
@@ -24,9 +24,10 @@ function makeDeps(opts: {
       calls.rpc.push([name, args])
       if (name === 'personalization_bulk_running_items') return opts.running ?? []
       if (name === 'personalization_bulk_claim_items') return opts.claimed ?? []
+      if (name === 'personalization_business_profiles_upsert' && opts.upsertFails) throw new Error('POST rpc/personalization_business_profiles_upsert failed (HTTP 500)')
       return null
     },
-    select: async () => opts.existing ?? [],
+    select: async (path) => (String(path).includes('select=client_id&limit') ? opts.savedRows ?? [] : opts.existing ?? []),
     startBeam: opts.startBeam ?? (async () => ({ jobId: 'job-1' })),
     beamStatus: async (id) => (opts.beamStatus ? opts.beamStatus(id) : { job_id: id, status: 'running', pages_discovered: 0, pages_completed: 0 }) as never,
     cancelBeam: cancel,
@@ -135,6 +136,39 @@ describe('drainTick: running work', () => {
     expect(up.p_saved_profile.host).toBe('acme.example')
     expect(up.p_client_id).toMatch(/^client-\d+-abcdef$/)
     expect(finishArgs(calls)).toMatchObject({ p_status: 'done', p_pages: 5, p_asset_count: 3 })
+  })
+  it('ends an item cleanly when the user already keeps the most saved businesses, instead of leaving it running', async () => {
+    const full = Array.from({ length: 200 }, (_, i) => ({ client_id: `c${i}` }))
+    const { deps, calls } = makeDeps({
+      running: [item({ job_id: 'job-9' })], savedRows: full,
+      beamStatus: (id) => ({ job_id: id, status: 'complete', pages_discovered: 5, pages_completed: 5, result: { pages_crawled: 5, business_profile: profile, discovered_assets: [{}] } }),
+    })
+    const out = await drainTick(deps)
+    expect(out.failed).toBe(1)
+    expect(out.finished).toBe(0)
+    expect(names(calls)).not.toContain('personalization_business_profiles_upsert')
+    expect(finishArgs(calls)).toMatchObject({ p_status: 'failed' })
+    expect(String(finishArgs(calls)?.p_error)).toMatch(/saved businesses are full/i)
+  })
+  it('a business that is already saved can still be refreshed when the list is full', async () => {
+    const full = Array.from({ length: 200 }, (_, i) => ({ client_id: `c${i}` }))
+    const { deps, calls } = makeDeps({
+      running: [item({ job_id: 'job-9' })], savedRows: full, existing: [{ client_id: 'c7', client: { businessName: 'Acme' }, saved_profile: null }],
+      beamStatus: (id) => ({ job_id: id, status: 'complete', pages_discovered: 5, pages_completed: 5, result: { pages_crawled: 5, business_profile: profile, discovered_assets: [] } }),
+    })
+    expect((await drainTick(deps)).finished).toBe(1)
+    expect(names(calls)).toContain('personalization_business_profiles_upsert')
+  })
+  it('a save that throws after a finished crawl frees the slot: retried once, then failed', async () => {
+    const done = (id: string) => ({ job_id: id, status: 'complete', pages_discovered: 5, pages_completed: 5, result: { pages_crawled: 5, business_profile: profile, discovered_assets: [] } })
+    const first = makeDeps({ running: [item({ job_id: 'job-9', attempts: 1 })], upsertFails: true, beamStatus: done })
+    const o1 = await drainTick(first.deps)
+    expect(o1.requeued).toBe(1)
+    expect(names(first.calls)).toContain('personalization_bulk_item_requeue')
+    const last = makeDeps({ running: [item({ job_id: 'job-9', attempts: 2 })], upsertFails: true, beamStatus: done })
+    const o2 = await drainTick(last.deps)
+    expect(o2.failed).toBe(1)
+    expect(finishArgs(last.calls)).toMatchObject({ p_status: 'failed' })
   })
   it('keeps the photos the website published with the saved business, as small references', async () => {
     const photos = [
