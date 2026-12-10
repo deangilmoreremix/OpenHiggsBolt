@@ -260,6 +260,9 @@
   node_bundler = "esbuild"
   external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
 
+[functions."motion-studio-director-background"]
+  node_bundler = "esbuild"
+
 [functions."personalization-browser-discovery"]
   node_bundler = "esbuild"
   external_node_modules = ["@sparticuz/chromium", "playwright-core"]
