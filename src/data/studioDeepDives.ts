@@ -56,7 +56,7 @@ const DRAFTS: readonly Draft[] = [
   { id: 'workflows', index: 20, name: 'Workflows', family: 'Automate', href: '/studio/workflows', tagline: 'A whole production pipeline as one reusable recipe' },
   { id: 'agents', index: 21, name: 'Agents', family: 'Automate', href: '/studio/agents', tagline: 'Build and chat with AI specialists' },
   { id: 'skills', index: 22, name: 'Recipes', family: 'Automate', href: '/studio/skills', tagline: 'Ready-made creative starting points' },
-  { id: 'muapi-studio', index: 25, name: 'Studio (MuAPI)', family: 'Automate', href: '/studio/muapi-studio', tagline: 'A generator for any model in the catalog' },
+  { id: 'muapi-studio', index: 25, name: 'GO AI Studio', family: 'Automate', href: '/studio/muapi-studio', tagline: 'A generator for any model in the catalog' },
   { id: 'apps', index: 26, name: 'SmartVideo GO AI Apps', family: 'Automate', href: '/studio/apps', tagline: 'The reseller program and ready-made AI apps' },
   { id: 'videopages', index: 27, name: 'Video Pages', family: 'Publish and grow', href: '/studio/video-pages', tagline: 'Turn a video into a branded landing page' },
   { id: 'social', index: 28, name: 'Social Publishing', family: 'Publish and grow', href: '/studio/video', tagline: 'Write, pick a thumbnail and post from any result' },

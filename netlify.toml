@@ -12,7 +12,7 @@
   # folder from earlier builds, and its secret scan then finds a real key in
   # packages/Vibe-Workflow/server/.env.example. Delete it before anything else;
   # this is a no-op on a clean checkout.
-  command = "rm -rf packages/Vibe-Workflow && pwd && ls -la && rm -rf node_modules/electron/dist && set -x && pnpm run build:metadata && pnpm run build:packages && pnpm run build"
+  command = "rm -rf packages/Vibe-Workflow && pwd && ls -la && rm -rf node_modules/electron/dist && set -x && pnpm run build:metadata && pnpm run build:packages && pnpm run build && node scripts/report-server-trace.mjs"
   publish = ".next"
   exclude = ["electron/dist/**", "playwright/**", "src/**", "index.html", "vite.svg", "public/vite.svg", "electron/**", "*.md", "!public/**", ".next/cache/**"]
 
