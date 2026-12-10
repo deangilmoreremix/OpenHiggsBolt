@@ -11,7 +11,7 @@ http.createServer((req, res) => {
     const eq = (k) => { const v = url.searchParams.get(k); return v && v.startsWith('eq.') ? decodeURIComponent(v.slice(3)) : null; };
     if (url.pathname === '/__state') return send(200, state);
     // POST /__seed {pages:{id:row}, contacts:{id:row}} adds rows at run time, so a spec can bring its own published pages.
-    if (url.pathname === '/__seed' && req.method === 'POST') { const b = JSON.parse(body || '{}'); Object.assign(state.pages, b.pages || {}); Object.assign(state.contacts, b.contacts || {}); return send(200, { pages: Object.keys(state.pages).length }); }
+    if (url.pathname === '/__seed' && req.method === 'POST') { const b = JSON.parse(body || '{}'); if (b.resetContacts) Object.keys(b.pages || {}).forEach((pid) => { Object.keys(state.contacts).forEach((k) => { if (state.contacts[k].page_id === pid) delete state.contacts[k]; }); }); /* resetContacts: true drops contacts left on those pages by an earlier run (specs that must start from none) */ Object.assign(state.pages, b.pages || {}); Object.assign(state.contacts, b.contacts || {}); return send(200, { pages: Object.keys(state.pages).length }); }
     // landing_page_drafts / landing_page_versions: select, insert, upsert (on_conflict), delete with eq./in. filters, order, limit.
     const tbl = (url.pathname.match(/^\/rest\/v1\/(landing_page_drafts|landing_page_versions)$/) || [])[1];
     if (tbl) {

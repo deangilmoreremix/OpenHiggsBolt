@@ -2,56 +2,6 @@
  "checks": [
   {
    "vp": [
-    "VP-076",
-    "VP-071"
-   ],
-   "name": "a personal link does not ask for the name it already knows",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "vp": [
-    "VP-076",
-    "VP-071"
-   ],
-   "name": "the known name is still sent with the lead",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "vp": [
-    "VP-076"
-   ],
-   "name": "the thank-you uses the contact first name",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "vp": [
-    "VP-076"
-   ],
-   "name": "an anonymous visitor gets a clean sentence with no half-filled name",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "vp": [
-    "VP-076"
-   ],
-   "name": "a hostile name in the link is shown as plain text, never as markup",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "vp": [
-    "VP-076"
-   ],
-   "name": "a failed send shows no thank-you",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "vp": [
     "VP-061"
    ],
    "name": "chapters are listed in time order with a clock and a label",
@@ -1031,11 +981,53 @@
   },
   {
    "vp": [
-    "VP-057"
+    "VP-076",
+    "VP-071"
    ],
-   "name": "scenario thanks ran to the end",
-   "ok": false,
-   "detail": "desktop: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('form.pk-form').first().locator('input[placeholder=\"Name\"]')\u001b[22m\n\n    at scenarioThanks (/home/user/OpenHiggsBolt/scripts/e2e-video-pages/features-interactive.cjs:573:48)\n    at async /home/user/OpenHiggsBolt/scripts/e2e- || tablet: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('form.pk-form').first().locator('input[placeholder=\"Name\"]')\u001b[22m\n\n    at scenarioThanks (/home/user/OpenHiggsBolt/scripts/e2e-video-pages/features-interactive.cjs:573:48)\n    at async /home/user/OpenHiggsBolt/scripts/e2e- || mobile: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting f"
+   "name": "a personal link does not ask for the name it already knows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076",
+    "VP-071"
+   ],
+   "name": "the known name is still sent with the lead",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076"
+   ],
+   "name": "the thank-you uses the contact first name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076"
+   ],
+   "name": "an anonymous visitor gets a clean sentence with no half-filled name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076"
+   ],
+   "name": "a hostile name in the link is shown as plain text, never as markup",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-076"
+   ],
+   "name": "a failed send shows no thank-you",
+   "ok": true,
+   "detail": ""
   },
   {
    "vp": [
@@ -1065,7 +1057,39 @@
    "vp": [
     "VP-071"
    ],
-   "name": "an anonymous visitor is asked everything and nothing is stored to recognise them (no fingerprint, no tracking storage)",
+   "name": "control for the Do Not Track check below: on a plain visit the anonymous view event IS sent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-071"
+   ],
+   "name": "an anonymous visitor is asked everything and nothing PERSONAL is stored to recognise them: no localStorage, no cookie, only the tracker's random visit id and campaign tags in sessionStorage, with no name, email, contact id or query string in them",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-071"
+   ],
+   "name": "with Do Not Track on, nothing is stored (not even the random visit id or campaign tags), nothing is sent to the events routes, and the form still shows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-071"
+   ],
+   "name": "with Global Privacy Control on, nothing is stored (not even the random visit id or campaign tags), nothing is sent to the events routes, and the form still shows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-071"
+   ],
+   "name": "with the opt-out switch on, nothing is stored (not even the random visit id or campaign tags), nothing is sent to the events routes, and the form still shows",
    "ok": true,
    "detail": ""
   },
@@ -1624,59 +1648,17 @@
    "name": "GAP: the design picker offers the sales categories (video sales letter, product demonstration, service proposal) to filter by",
    "ok": true,
    "detail": ""
-  },
-  {
-   "vp": [
-    "VP-076",
-    "VP-071"
-   ],
-   "name": "a personal link does not ask for the name it already knows",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "vp": [
-    "VP-076",
-    "VP-071"
-   ],
-   "name": "the known name is still sent with the lead",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "vp": [
-    "VP-076"
-   ],
-   "name": "the thank-you uses the contact first name",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "vp": [
-    "VP-076"
-   ],
-   "name": "an anonymous visitor gets a clean sentence with no half-filled name",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "vp": [
-    "VP-076"
-   ],
-   "name": "a hostile name in the link is shown as plain text, never as markup",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "vp": [
-    "VP-076"
-   ],
-   "name": "a failed send shows no thank-you",
-   "ok": true,
-   "detail": ""
   }
  ],
  "notTestable": [
+  {
+   "vp": "VP-079",
+   "reason": "The lead route now stores the sanitized attribution (utm tags, referring host, landing path, variant) with the lead; that is verified through the real route in features-events.cjs. This spec mocks the lead route in the browser, so here only the request body is checked."
+  },
+  {
+   "vp": "VP-078",
+   "reason": "Server-side de-duplication (unique page + submission id; a different submission from the same e-mail is kept and flagged when the Leads list is read) exists in server/leadStore.js and is verified through the real route in features-events.cjs. This spec mocks the lead route, so here only the browser half is checked: one request per double click, one stable submission id per retry, a new id for a new visit."
+  },
   {
    "vp": "VP-062",
    "reason": "The interactive transcript lives in the legacy template renderer (config.transcript, parseTranscript). The public route app/p/[slug] renders only config.puck and returns 404 for a page without it, and no Puck component (src/lib/landingPages/puck/*) draws a transcript, so there is no transcript UI a browser can reach. The WebVTT parser (parseVtt) is covered by unit tests only."
@@ -1704,14 +1686,6 @@
   {
    "vp": "VP-090",
    "reason": "A same-page redirect loop guard is implemented in sanitizeAfterSubmit (unit-tested) but the form uses afterSubmitPlan, which accepts any https redirect for the page-wide rule; on the localhost http origin a redirect back to \"the same page\" cannot be expressed as an https address, so that single rule cannot be driven from this browser. Open redirects (http://, javascript:, //host) are browser-tested."
-  },
-  {
-   "vp": "VP-079",
-   "reason": "Reporting by source needs the server to store the attribution that the browser sends (verified above in the request body). The lead route (app/api/landing-pages/[id]/lead) ignores body.attribution and body.submissionId: the row the stand-in database received has keys page_id, contact_id, data, kind and data keys YOUR NAME, YOUR EMAIL, so a Source column cannot be driven by a real submission yet (deferred server wiring, FEATURE_MATRIX VP-079)."
-  },
-  {
-   "vp": "VP-078",
-   "reason": "Server-side lead de-duplication (dropping a repeated submissionId or identical answers inside a time window, scoped to tenant and page) is deferred: submitLead in src/lib/landingPages/server/pages.js ignores submissionId, so the stand-in database stores every request. The browser-side half (one request per double click, one stable submission id per retry, a new id for a new visit) is covered by checks tagged VP-078."
   }
  ]
 }

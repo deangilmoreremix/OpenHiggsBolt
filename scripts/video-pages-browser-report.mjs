@@ -17,7 +17,7 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
     total++; if (c.ok) passed++;
     for (const id of [].concat(c.vp)) c.ok ? slot(id).pass++ : slot(id).fail.push(c.name);
   }
-  for (const n of r.notTestable) for (const id of [].concat(n.vp)) slot(id).notes.push(n.reason);
+  for (const n of r.notTestable || []) for (const id of [].concat(n.vp)) slot(id).notes.push(n.reason);
 }
 const m = JSON.parse(fs.readFileSync(path.join(root, 'docs/marketing/video-pages/FEATURE_MANIFEST.json'), 'utf8'));
 const verified = []; const rows = [];

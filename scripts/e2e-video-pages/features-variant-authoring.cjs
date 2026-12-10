@@ -23,7 +23,7 @@ async function check(vp, name, fn) {
 const json = (route, obj, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(obj) });
 const shot = (p, name, opts = {}) => p.screenshot({ path: path.join(OUT, name + '.png'), ...opts }).catch(() => {});
 const state = async () => (await fetch(SB + '/__state')).json();
-const seedPage = (page) => fetch(SB + '/__seed', { method: 'POST', body: JSON.stringify({ pages: { [page.id]: page } }) });
+const seedPage = (page, resetContacts = false) => fetch(SB + '/__seed', { method: 'POST', body: JSON.stringify({ pages: { [page.id]: page }, resetContacts }) });   // resetContacts only on the first seed: the run starts with no contacts left by an earlier run
 
 const PAGE = 'authPage00001'; const OWNER = 'user_auth';
 const puck = () => {
@@ -47,7 +47,7 @@ async function main() {
 
   const harnessDir = path.join(ROOT, 'app', 'harness-e2e-analytics');
   fs.mkdirSync(harnessDir, { recursive: true }); fs.copyFileSync(path.join(__dirname, 'harness-analytics.tsx'), path.join(harnessDir, 'page.tsx'));
-  await seedPage(pageRow(1));
+  await seedPage(pageRow(1), true);
 
   const log = []; const failOnce = new Set();
   const asStatus = (route, e) => (e && e.status ? json(route, { error: e.message, code: e.code }, e.status) : json(route, { error: 'Something went wrong' }, 500));

@@ -2,7 +2,7 @@
 
 Real Chromium against the running app at desktop (1500px), tablet (768px) and phone (390px) widths, with a stand-in backend and a fixed signed-out test session. Nothing here ran on production, signed in, or against the live discovery service. Result files: `docs/video-pages/browser-results/`. Regenerate with `node scripts/video-pages-browser-report.mjs`.
 
-Checks: 697 of 697 passed. Features fully browser-tested: 80. Tested in part: 45. Not testable in a browser: 9. Failing: 1. Not covered: 1.
+Checks: 856 of 856 passed. Features fully browser-tested: 80. Tested in part: 49. Not testable in a browser: 5. Failing: 1. Not covered: 1.
 
 "Not testable" means the behaviour lives on the server (not wired yet, by decision), needs a signed-in session or a live third-party service, or is not rendered on Puck pages. Those features are not advertised.
 
@@ -53,17 +53,17 @@ Checks: 697 of 697 passed. Features fully browser-tested: 80. Tested in part: 45
 | VP-043 | Accessibility Checker | implemented | browser-tested (7 checks) |  |
 | VP-044 | Prepublication Checklist | partial | browser-tested in part (8 checks); rest not testable | The matching server-side refusal of critical issues is not in the code (no API route calls checkPage/criticalIssues) and the owner routes need a signed-in Clerk session, so it cann |
 | VP-045 | Personalized Headlines | existing | browser-tested (11 checks) |  |
-| VP-046 | Personalized Business Logos | partial | browser-tested in part (2 checks); rest not testable | Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes  |
-| VP-047 | Personalized Brand Colors | partial | not testable in a browser | Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes  |
-| VP-048 | Personalized Hero Images | partial | browser-tested in part (1 checks); rest not testable | Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes  |
-| VP-049 | Personalized Videos | existing | browser-tested (2 checks) |  |
-| VP-050 | Personalized Product Galleries | partial | not testable in a browser | Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes  |
-| VP-051 | Personalized Service Sections | partial | not testable in a browser | Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes  |
-| VP-052 | Personalized Offers | partial | not testable in a browser | Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes  |
-| VP-053 | Personalized CTA Messaging | partial | browser-tested in part (2 checks); rest not testable | Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes  |
-| VP-054 | Conditional Page Content | implemented | browser-tested (9 checks) |  |
+| VP-046 | Personalized Business Logos | partial | browser-tested in part (3 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
+| VP-047 | Personalized Brand Colors | partial | browser-tested in part (18 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
+| VP-048 | Personalized Hero Images | partial | browser-tested in part (4 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
+| VP-049 | Personalized Videos | existing | browser-tested (8 checks) |  |
+| VP-050 | Personalized Product Galleries | partial | browser-tested in part (4 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
+| VP-051 | Personalized Service Sections | partial | browser-tested in part (3 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
+| VP-052 | Personalized Offers | partial | browser-tested in part (3 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
+| VP-053 | Personalized CTA Messaging | partial | browser-tested in part (5 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
+| VP-054 | Conditional Page Content | implemented | browser-tested (12 checks) |  |
 | VP-055 | Individual Prospect Preview | existing | browser-tested (4 checks) |  |
-| VP-056 | Bulk Page Personalization | partial | browser-tested in part (8 checks); rest not testable | Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes  |
+| VP-056 | Bulk Page Personalization | partial | browser-tested in part (71 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
 | VP-057 | Multiple Timed CTAs | implemented | browser-tested (27 checks) |  |
 | VP-058 | Interactive Product Hotspots | implemented | browser-tested (11 checks) |  |
 | VP-059 | Interactive Service Hotspots | implemented | browser-tested (3 checks) |  |
@@ -78,15 +78,15 @@ Checks: 697 of 697 passed. Features fully browser-tested: 80. Tested in part: 45
 | VP-068 | Advanced Playback Controls | implemented | browser-tested (7 checks) |  |
 | VP-069 | Conditional Form Fields | implemented | browser-tested (11 checks) |  |
 | VP-070 | Multi-Step Lead Forms | implemented | browser-tested (14 checks) |  |
-| VP-071 | Progressive Profiling | partial | browser-tested (8 checks) |  |
+| VP-071 | Progressive Profiling | partial | browser-tested (10 checks) |  |
 | VP-072 | Lead Qualification Questions | implemented | browser-tested (13 checks) |  |
 | VP-073 | Rule-Based Lead Scoring | implemented | browser-tested (10 checks) |  |
 | VP-074 | Lead Magnet Delivery | implemented | browser-tested in part (6 checks); rest not testable | The "existing email integration" way of delivering a lead magnet (an email sent after a successful submit) is a server-side step that needs an ESP key; only the download-button rou |
 | VP-075 | Interactive Video Forms | implemented | browser-tested (5 checks) |  |
-| VP-076 | Personalized Thank-You Pages | implemented | browser-tested (14 checks) |  |
+| VP-076 | Personalized Thank-You Pages | implemented | browser-tested (8 checks) |  |
 | VP-077 | Appointment Booking | existing | browser-tested in part (2 checks); rest not testable | A confirmed appointment (as opposed to a click on the booking link) needs a booking integration and server-side confirmation from the calendar provider; the stand-in stack has neit |
-| VP-078 | Lead Deduplication | partial | browser-tested in part (6 checks); rest not testable | Server-side lead de-duplication (dropping a repeated submissionId or identical answers inside a time window, scoped to tenant and page) is deferred: submitLead in src/lib/landingPa |
-| VP-079 | Lead Source Attribution | partial | browser-tested in part (6 checks); rest not testable | Reporting by source needs the server to store the attribution that the browser sends (verified above in the request body). The lead route (app/api/landing-pages/[id]/lead) ignores  |
+| VP-078 | Lead Deduplication | partial | browser-tested in part (6 checks); rest not testable | Server-side de-duplication (unique page + submission id; a different submission from the same e-mail is kept and flagged when the Leads list is read) exists in server/leadStore.js  |
+| VP-079 | Lead Source Attribution | partial | browser-tested in part (6 checks); rest not testable | The lead route now stores the sanitized attribution (utm tags, referring host, landing path, variant) with the lead; that is verified through the real route in features-events.cjs. |
 | VP-080 | Lead Delivery and Sync | existing | not testable in a browser | Lead delivery and sync (signed webhooks, retries, delivery status, tenant isolation) run on the server after the lead is saved (server/leadsHeat.js deliverLead) and are configured  |
 | VP-081 | Video Sales Letter Pages | partial | browser-tested (2 checks) |  |
 | VP-082 | Product Demonstration Pages | partial | browser-tested (2 checks) |  |
@@ -98,16 +98,16 @@ Checks: 697 of 697 passed. Features fully browser-tested: 80. Tested in part: 45
 | VP-088 | Interactive Savings Calculator | implemented | browser-tested (10 checks) |  |
 | VP-089 | Personalized Proposal Acceptance | implemented | browser-tested (4 checks) |  |
 | VP-090 | Conversion Action Rules | partial | browser-tested in part (13 checks); rest not testable | A same-page redirect loop guard is implemented in sanitizeAfterSubmit (unit-tested) but the form uses afterSubmitPlan, which accepts any https redirect for the page-wide rule; on t |
-| VP-091 | Advanced Visitor Analytics | partial | browser-tested in part (15 checks); rest not testable | The server does not record visit sessions: landing_page_record_event stores only a kind and an optional contact (verified above on a real page load). Views vs eligible sessions and |
-| VP-092 | Video Watch Analytics | partial | browser-tested in part (5 checks); rest not testable | (part) Clip ids, session ids and watched intervals are not collected by the server yet, so a real viewing cannot produce them; the real play/progress/complete events are tested abo |
-| VP-093 | Video Drop-Off Reports | partial | browser-tested in part (8 checks); rest not testable | (part) Same reason as VP-092: no watch-interval events exist server-side, only the heat "watch second" samples (tested as the Video watched heat map). The retention chart is tested |
-| VP-094 | CTA Performance | partial | browser-tested in part (3 checks); rest not testable | (part) Stable CTA ids and page revisions are not sent by the public page (it records a bare cta_click), so per-button reports are only testable with mocked rows. |
-| VP-095 | Lead Form Conversion | partial | browser-tested in part (3 checks); rest not testable | (part) Per-form detail needs form events that are not collected; the server-side rule "no lead event without an accepted submission" is tested against the real routes. |
-| VP-096 | Form Abandonment | partial | browser-tested in part (4 checks); rest not testable | form_start events are not collected by the public page and the server has no table for them; only the counts-only report and its privacy note are testable with mocked rows. "Unsubm |
+| VP-091 | Advanced Visitor Analytics | partial | browser-tested in part (15 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
+| VP-092 | Video Watch Analytics | partial | browser-tested in part (5 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
+| VP-093 | Video Drop-Off Reports | partial | browser-tested in part (8 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
+| VP-094 | CTA Performance | partial | browser-tested in part (3 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
+| VP-095 | Lead Form Conversion | partial | browser-tested in part (3 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
+| VP-096 | Form Abandonment | partial | browser-tested in part (4 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-097 | Enhanced Click Heatmaps | existing | browser-tested in part (13 checks); rest not testable | (part) "Version-aware overlay" is not implemented in HeatPanel (no page revision is requested or shown); the 40x40 cells, viewport/range filters, privacy threshold wording and ifra |
-| VP-098 | Scroll Depth Analytics | partial | browser-tested in part (7 checks); rest not testable | (part) scroll_25/50/75/100 analytics events are not sent by the public page; real scroll tracking exists only as heat samples (tested: depth steps of 10, no content). The analytics |
-| VP-099 | Device Analytics | partial | browser-tested in part (5 checks); rest not testable | (part) The public page does not send a device on view events; only the heat samples carry a viewport class (tested for desktop and phone). The device table is tested with mocked ro |
-| VP-100 | Traffic Source Analytics | partial | browser-tested in part (2 checks); rest not testable | No collector sends a traffic source and nothing sanitises attribution on the view event, so allow-listing and private-query-string stripping cannot be observed. Only the display of |
+| VP-098 | Scroll Depth Analytics | partial | browser-tested in part (7 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
+| VP-099 | Device Analytics | partial | browser-tested in part (5 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
+| VP-100 | Traffic Source Analytics | partial | browser-tested in part (2 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-101 | Individual Prospect Engagement | existing | browser-tested in part (3 checks); rest not testable | (part) Consent and retention rules are not part of the product yet and cannot be tested; per-contact activity (Personal links tab, heat table) and refusal to a signed-out browser a |
 | VP-102 | Conversion Funnel Reports | implemented | browser-tested (17 checks) |  |
 | VP-103 | A/B Testing | partial | browser-tested in part (6 checks); rest not testable | (part) Setting up arms and assigning visitors on the live page is not built (reporting only), so stable random assignment and ab_exposure recording cannot be exercised in a browser |
@@ -127,11 +127,11 @@ Checks: 697 of 697 passed. Features fully browser-tested: 80. Tested in part: 45
 | VP-117 | Bulk Page Preparation | partial | browser-tested in part (6 checks); rest not testable | (part) Per-contact page variants are computed in memory only; nothing stores them (no variant is written to the contacts), so preparation can be checked as a readiness report, boun |
 | VP-118 | Bulk Video Assignment | implemented | browser-tested in part (7 checks); rest not testable | (part) PageEditor does not pass `videos` to ContactsTab, so the video section is invisible in the real editor; it is tested only through the component harness. Matches are also not |
 | VP-119 | Bulk Personalized Links | implemented | browser-tested (5 checks) |  |
-| VP-120 | Campaign Readiness Report | implemented | browser-tested (10 checks) |  |
+| VP-120 | Campaign Readiness Report | implemented | browser-tested (14 checks) |  |
 | VP-121 | Batch Progress | implemented | browser-tested (8 checks) |  |
-| VP-122 | Cancel and Resume | implemented | browser-tested in part (7 checks); rest not testable | (part) Scale-to-zero/restart of a server job and ownership of a durable job are not applicable: the checkpoint lives in this browser's localStorage (reload and closed-tab cases are |
-| VP-123 | Retry Failed Pages | implemented | browser-tested (5 checks) |  |
-| VP-124 | Campaign Export | implemented | browser-tested (6 checks) |  |
+| VP-122 | Cancel and Resume | implemented | browser-tested in part (8 checks); rest not testable | (part) Scale-to-zero/restart of a server job and ownership of a durable job are not applicable: the checkpoint lives in this browser's localStorage (reload and closed-tab cases are |
+| VP-123 | Retry Failed Pages | implemented | browser-tested (6 checks) |  |
+| VP-124 | Campaign Export | implemented | browser-tested (7 checks) |  |
 | VP-125 | Automatic Image Optimization | implemented | browser-tested (10 checks) |  |
 | VP-126 | Lazy Image Loading | implemented | browser-tested (4 checks) |  |
 | VP-127 | Lazy Video Loading | partial | browser-tested in part (1 checks); rest not testable | The lazy part (preload "none" and loading a clip only when it scrolls near the viewport, via observeNear/videoPreload) is not wired into the video player: the matrix says "the vide |

@@ -122,7 +122,7 @@
         "VP-054",
         "VP-045"
       ],
-      "name": "a contact's own page never carries their email, notes or variant either",
+      "name": "a contact's own page never carries their email or notes (their approved variant headline is now applied there, and only there: see the check above)",
       "ok": true,
       "detail": ""
     },
@@ -245,6 +245,15 @@
         "VP-045"
       ],
       "name": "mobile: personalized page has no horizontal overflow or page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-046",
+        "VP-056"
+      ],
+      "name": "a contact's stored variant headline is rendered on their own link and absent from the plain page",
       "ok": true,
       "detail": ""
     },
@@ -846,35 +855,35 @@
     },
     {
       "vp": "VP-046",
-      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". What exists today (a {{companylogo}} token in the nav-bar logo) IS browser-tested above."
+      "reason": "Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: nothing in the studio writes contact.fields.variant yet, so a variant cannot be created from the UI, only stored by an API/seed. A {{companylogo}} token in the nav-bar logo is browser-tested above; the variant logo is unit-tested (applyVariantToPuck)."
     },
     {
       "vp": "VP-047",
-      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". There is no token path for brand colours at all (accent only changes through a variant), so no per-contact colour can be shown; contrast clamping (contrastRatio >= 3) is unit-tested only."
+      "reason": "Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: nothing in the studio writes contact.fields.variant yet, so a variant cannot be created from the UI, only stored by an API/seed. Rendering a variant accent is browser-tested in features-variants.cjs; creating one from the studio is not possible yet. Contrast clamping (contrastRatio >= 3) is unit-tested."
     },
     {
       "vp": "VP-048",
-      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". The approved-asset binding is the deferred part; per-contact pictures through {{custom3}} in the hero picture slot are browser-tested above."
+      "reason": "Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: nothing in the studio writes contact.fields.variant yet, so a variant cannot be created from the UI, only stored by an API/seed. Hero picture/video from a variant is browser-tested in features-variants.cjs; picking approved assets in the studio is the open part."
     },
     {
       "vp": "VP-050",
-      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". Product galleries per contact (variant.products -> first FeaturesCard) have no UI or route."
+      "reason": "Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: nothing in the studio writes contact.fields.variant yet, so a variant cannot be created from the UI, only stored by an API/seed. Product cards render per contact (features-variants.cjs); no studio control writes them."
     },
     {
       "vp": "VP-051",
-      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". Service lists per contact (variant.services) have no UI or route."
+      "reason": "Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: nothing in the studio writes contact.fields.variant yet, so a variant cannot be created from the UI, only stored by an API/seed. Service cards render per contact (features-variants.cjs); no studio control writes them."
     },
     {
       "vp": "VP-052",
-      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". Offer revision/validity per contact (variant.offer, expired offers suppressed) has no UI or route. A page-wide end date can be set with a date rule, which is browser-tested under VP-054."
+      "reason": "Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: nothing in the studio writes contact.fields.variant yet, so a variant cannot be created from the UI, only stored by an API/seed. An ended offer is suppressed on the public page (features-variants.cjs); a live offer needs a design with a button bar (CtaBar), which none of the seeded pages has, so it is unit-tested only."
     },
     {
       "vp": "VP-053",
-      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". Button text through {{tokens}} and link isolation ARE browser-tested above; the variant ctaLabel override is the deferred part."
+      "reason": "Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: nothing in the studio writes contact.fields.variant yet, so a variant cannot be created from the UI, only stored by an API/seed. Button text through {{tokens}} and link isolation are browser-tested above; the variant ctaLabel needs a CtaBar design (unit-tested only)."
     },
     {
       "vp": "VP-056",
-      "reason": "Variant overrides (src/lib/landingPages/enhance/variants.js applyVariantToPuck) are not called by app/p/[slug]/page.tsx or any API route, and the editor has no control that writes contact.fields.variant, so there is nothing to drive in a browser (browser probe: a per-contact variant stored on a contact (variant.headline) is not rendered on /p/<id>?c=<contact>). FEATURE_MATRIX lists this as \"needs the deferred server wiring\". The campaign panel (readiness, per-contact links, revocation) is browser-tested above; applying contact-specific approved overrides on the public page is not possible."
+      "reason": "Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: nothing in the studio writes contact.fields.variant yet, so a variant cannot be created from the UI, only stored by an API/seed. The campaign panel (readiness, per-contact links, revocation) is browser-tested above; applying a contact's variant on the public page is browser-tested in features-variants.cjs."
     },
     {
       "vp": "VP-056",

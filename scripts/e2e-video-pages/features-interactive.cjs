@@ -590,8 +590,25 @@ async function scenarioProfile(b, size) {
   await p.context().close();
   p = await mk(b, size); await open(p, 'interProfile01'); f = p.locator('form.pk-form').first(); await f.scrollIntoViewIfNeeded();
   const keys = await p.evaluate(() => ({ ls: Object.keys(localStorage), ss: Object.keys(sessionStorage), cookies: document.cookie }));
-  check(['VP-071'], 'an anonymous visitor is asked everything and nothing is stored to recognise them (no fingerprint, no tracking storage)', (await f.locator('[name=name]').inputValue()) === '' && (await f.locator('input').count()) === 3 && keys.ls.length === 0 && keys.ss.length === 0 && keys.cookies.replace(/__client_uat=0|__clerk_db_jwt=dev|[;\s]/g, '') === '' && !/[^_]*(fp|fingerprint|visitor|track)/i.test(keys.cookies.replace(/__client_uat=0|__clerk_db_jwt=dev/g, '')), J(keys), p.tag);
+  // The tracker (src/lib/landingPages/tracker.js) keeps, by design, a random per-visit id (vp-s-<page>) and first-touch campaign attribution (vp-a-<page>) in sessionStorage.
+  // The check is that NOTHING PERSONAL is stored: no local storage, no cookie, no other session key, and those two values hold no name, email, contact id or query string.
+  check(['VP-071'], 'control for the Do Not Track check below: on a plain visit the anonymous view event IS sent', p.reqs.some((r) => r.method === 'POST' && /\/events\b/.test(r.url)), J(p.reqs.filter((r) => r.method === 'POST').map((r) => r.url)), p.tag);
+  const keyTail = keys.ss.filter((k) => !/^vp-(a|s)-interProfile01$/.test(k));
+  const stored = await p.evaluate(() => Object.fromEntries(Object.keys(sessionStorage).map((k) => [k, sessionStorage.getItem(k)])));
+  const att = (() => { try { return JSON.parse(stored['vp-a-interProfile01'] || '{}'); } catch { return null; } })();
+  const ATTR_KEYS = ['source', 'medium', 'campaign', 'term', 'content', 'referrerHost', 'landingPath', 'variant'];
+  const sess = stored['vp-s-interProfile01'] || '';
+  const blob = JSON.stringify(stored);
+  check(['VP-071'], 'an anonymous visitor is asked everything and nothing PERSONAL is stored to recognise them: no localStorage, no cookie, only the tracker\'s random visit id and campaign tags in sessionStorage, with no name, email, contact id or query string in them', (await f.locator('[name=name]').inputValue()) === '' && (await f.locator('input').count()) === 3 && keys.ls.length === 0 && keyTail.length === 0 && keys.cookies.replace(/__client_uat=0|__clerk_db_jwt=dev|[;\s]/g, '') === '' && !/[^_]*(fp|fingerprint|visitor|track)/i.test(keys.cookies.replace(/__client_uat=0|__clerk_db_jwt=dev/g, '')) && /^[a-z0-9]{20}$/.test(sess) && att && Object.keys(att).every((k) => ATTR_KEYS.includes(k)) && !/[?=&@]|interContact|maya|brightline|\bc=/i.test(blob.replace(/"vp-[as]-interProfile01"/g, '')), J({ keys, stored }), p.tag);
   await p.context().close();
+  // With Do Not Track, Global Privacy Control or the opt-out switch the tracker must store and send nothing at all, and the page still works.
+  for (const [what, init] of [['Do Not Track', () => { Object.defineProperty(Navigator.prototype, 'doNotTrack', { get: () => '1' }); }], ['Global Privacy Control', () => { Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true }); }], ['the opt-out switch', () => { try { localStorage.setItem('vp-optout', '1'); } catch { /* none */ } }]]) {
+    p = await mk(b, size, { init }); await open(p, 'interProfile01', '?utm_source=newsletter'); f = p.locator('form.pk-form').first(); await f.scrollIntoViewIfNeeded(); await p.waitForTimeout(800);
+    const k2 = await p.evaluate(() => ({ ls: Object.keys(localStorage).filter((k) => k !== 'vp-optout'), ss: Object.keys(sessionStorage), cookies: document.cookie }));
+    check(['VP-071'], `with ${what} on, nothing is stored (not even the random visit id or campaign tags), nothing is sent to the events routes, and the form still shows`, k2.ls.length === 0 && k2.ss.length === 0 && !p.reqs.some((r) => /\/(events|interactions|heat)\b|landing-pages\/[^/]+\/(event|interaction|heat)/i.test(r.url) && r.method === 'POST') && (await f.locator('input').count()) === 3, J({ k2, posts: p.reqs.filter((r) => r.method === 'POST').map((r) => r.url) }), p.tag);
+    await p.context().close();
+  }
+
 }
 
 async function scenarioAttr(b, size) {

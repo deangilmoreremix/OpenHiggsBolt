@@ -859,27 +859,27 @@
   "notTestable": [
     {
       "vp": "VP-091",
-      "reason": "The server does not record visit sessions: landing_page_record_event stores only a kind and an optional contact (verified above on a real page load). Views vs eligible sessions and de-duplication are therefore asserted on the real UI with mocked event rows; the live collection path cannot be exercised."
+      "reason": "[Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot observe with mocked rows.] The server does not record visit sessions: landing_page_record_event stores only a kind and an optional contact (verified above on a real page load). Views vs eligible sessions and de-duplication are therefore asserted on the real UI with mocked event rows; the live collection path cannot be exercised."
     },
     {
       "vp": "VP-092",
-      "reason": "(part) Clip ids, session ids and watched intervals are not collected by the server yet, so a real viewing cannot produce them; the real play/progress/complete events are tested above and retention/seek/replay is tested from mocked rows."
+      "reason": "[Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot observe with mocked rows.] (part) Clip ids, session ids and watched intervals are not collected by the server yet, so a real viewing cannot produce them; the real play/progress/complete events are tested above and retention/seek/replay is tested from mocked rows."
     },
     {
       "vp": "VP-093",
-      "reason": "(part) Same reason as VP-092: no watch-interval events exist server-side, only the heat \"watch second\" samples (tested as the Video watched heat map). The retention chart is tested with mocked rows."
+      "reason": "[Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot observe with mocked rows.] (part) Same reason as VP-092: no watch-interval events exist server-side, only the heat \"watch second\" samples (tested as the Video watched heat map). The retention chart is tested with mocked rows."
     },
     {
       "vp": "VP-094",
-      "reason": "(part) Stable CTA ids and page revisions are not sent by the public page (it records a bare cta_click), so per-button reports are only testable with mocked rows."
+      "reason": "[Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot observe with mocked rows.] (part) Stable CTA ids and page revisions are not sent by the public page (it records a bare cta_click), so per-button reports are only testable with mocked rows."
     },
     {
       "vp": "VP-095",
-      "reason": "(part) Per-form detail needs form events that are not collected; the server-side rule \"no lead event without an accepted submission\" is tested against the real routes."
+      "reason": "[Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot observe with mocked rows.] (part) Per-form detail needs form events that are not collected; the server-side rule \"no lead event without an accepted submission\" is tested against the real routes."
     },
     {
       "vp": "VP-096",
-      "reason": "form_start events are not collected by the public page and the server has no table for them; only the counts-only report and its privacy note are testable with mocked rows. \"Unsubmitted values are never logged\" cannot be shown end to end."
+      "reason": "[Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot observe with mocked rows.] form_start events are not collected by the public page and the server has no table for them; only the counts-only report and its privacy note are testable with mocked rows. \"Unsubmitted values are never logged\" cannot be shown end to end."
     },
     {
       "vp": "VP-097",
@@ -887,15 +887,15 @@
     },
     {
       "vp": "VP-098",
-      "reason": "(part) scroll_25/50/75/100 analytics events are not sent by the public page; real scroll tracking exists only as heat samples (tested: depth steps of 10, no content). The analytics scroll table is tested with mocked rows."
+      "reason": "[Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot observe with mocked rows.] (part) scroll_25/50/75/100 analytics events are not sent by the public page; real scroll tracking exists only as heat samples (tested: depth steps of 10, no content). The analytics scroll table is tested with mocked rows."
     },
     {
       "vp": "VP-099",
-      "reason": "(part) The public page does not send a device on view events; only the heat samples carry a viewport class (tested for desktop and phone). The device table is tested with mocked rows."
+      "reason": "[Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot observe with mocked rows.] (part) The public page does not send a device on view events; only the heat samples carry a viewport class (tested for desktop and phone). The device table is tested with mocked rows."
     },
     {
       "vp": "VP-100",
-      "reason": "No collector sends a traffic source and nothing sanitises attribution on the view event, so allow-listing and private-query-string stripping cannot be observed. Only the display of sources, with \"Direct or unknown\", is tested with mocked rows."
+      "reason": "[Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot observe with mocked rows.] No collector sends a traffic source and nothing sanitises attribution on the view event, so allow-listing and private-query-string stripping cannot be observed. Only the display of sources, with \"Direct or unknown\", is tested with mocked rows."
     },
     {
       "vp": "VP-101",

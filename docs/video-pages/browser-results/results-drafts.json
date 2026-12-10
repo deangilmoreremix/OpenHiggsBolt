@@ -1,0 +1,149 @@
+{
+  "checks": [
+    {
+      "name": "A: upsert keeps ONE draft row per page and returns the latest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: a draft based on an older page revision is refused with 409 DRAFT_CONFLICT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: 23 versions are pruned to the newest 20 in the database",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: an identical newest version is not stored twice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: newest first, and getVersion returns the page data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: a second user gets 404 for every draft and version call on this page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: owner can delete a version and discard the draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B1: after ~4s the edit is saved as a private draft on the server and the status says \"Draft saved\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B1: the live page is untouched by autosave",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B2: on a fresh browser (empty local storage) the restore prompt appears from the server draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B2: Restore loads the server draft into the editor; the live page still says the old text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B2: a real Save removes the server draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B3: versions are kept on the server and capped at 20 (\"Versions (20/20)\", 20 rows)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B3: on another device (fresh context) the history comes from the server, not local storage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B3: restoring the oldest kept version loads it as a draft (Version 3) and the live page is unchanged",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B4: a different signed-in user opening the same page id is offered no draft and sees no versions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B4: and the intruder's edit never reaches the owner's data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B5: when the page changed elsewhere the server answers 409 and the status says \"This page changed somewhere else\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B5: no draft was written over it and the editor does not retry in a loop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B5: the edit is still kept on this device",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B6: with the draft routes missing (404) editing works and the status says \"Saved on this device only\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B6: versions fall back to this device (\"Versions (1/20)\") and restore still works",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B6: restoring the device version works",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B6: a reload still offers the local recovery copy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B6: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B7: offline, the typed text is kept in this browser and the status says it will retry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B7: offline, Save still adds a version on this device",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B7: when the connection returns the next retry succeeds",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B7: no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

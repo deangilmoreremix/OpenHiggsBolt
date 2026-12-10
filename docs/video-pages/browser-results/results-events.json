@@ -1,0 +1,358 @@
+{
+ "checks": [
+  {
+   "name": "the stand-in received the batched events (view, play, scroll milestones, button click, form start, watch)",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "events come in batches through the batch shape, not one request per event",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "one random per-visit id, 20 chars, kept in sessionStorage and not in a cookie",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the view carries the device class and a source label (campaign tags, never a path or query)",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "watched seconds are intervals of normal playback within the clip",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the button is identified by its position, never its text",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the form start records the field number only",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no PII on the wire or at the backend: no typed text, button text, address, URL, query string, referrer path or personal-link id",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "every stored event has an event id (so a retry counts once)",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no page error from tracking",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "submitting the form twice quickly stores one lead",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "attribution is stored with the lead: campaign tags, referring host, landing path (no query string)",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "an address-like tag, a long number, other parameters and the referrer path/query are not stored",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the lead has a submission id and the first-touch attribution survives (sessionStorage)",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the server-only lead event is stored once, tied to the visit id, not sent by the browser as an event",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the same e-mail from a new visit is stored as a second lead with its own submission id (nothing merged or dropped)",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "with Do Not Track the page sends no event, no batch and no heat sample, and stores nothing",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "with Do Not Track nothing is stored in the browser either (no visit id)",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the lead form still works with Do Not Track, and no attribution or visit id is attached",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the old single-event shape still answers { ok: true } and reaches the totals function unchanged",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a browser cannot send a server-only kind (lead, booking_confirmed): the batch is refused and nothing is stored",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the stand-in received the batched events (view, play, scroll milestones, button click, form start, watch)",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "events come in batches through the batch shape, not one request per event",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "one random per-visit id, 20 chars, kept in sessionStorage and not in a cookie",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the view carries the device class and a source label (campaign tags, never a path or query)",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "watched seconds are intervals of normal playback within the clip",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the button is identified by its position, never its text",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the form start records the field number only",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no PII on the wire or at the backend: no typed text, button text, address, URL, query string, referrer path or personal-link id",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "every stored event has an event id (so a retry counts once)",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no page error from tracking",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "submitting the form twice quickly stores one lead",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "attribution is stored with the lead: campaign tags, referring host, landing path (no query string)",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "an address-like tag, a long number, other parameters and the referrer path/query are not stored",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the lead has a submission id and the first-touch attribution survives (sessionStorage)",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the server-only lead event is stored once, tied to the visit id, not sent by the browser as an event",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the same e-mail from a new visit is stored as a second lead with its own submission id (nothing merged or dropped)",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "with Do Not Track the page sends no event, no batch and no heat sample, and stores nothing",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "with Do Not Track nothing is stored in the browser either (no visit id)",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the lead form still works with Do Not Track, and no attribution or visit id is attached",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the stand-in received the batched events (view, play, scroll milestones, button click, form start, watch)",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "events come in batches through the batch shape, not one request per event",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "one random per-visit id, 20 chars, kept in sessionStorage and not in a cookie",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the view carries the device class and a source label (campaign tags, never a path or query)",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "watched seconds are intervals of normal playback within the clip",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the button is identified by its position, never its text",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the form start records the field number only",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no PII on the wire or at the backend: no typed text, button text, address, URL, query string, referrer path or personal-link id",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "every stored event has an event id (so a retry counts once)",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no page error from tracking",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "submitting the form twice quickly stores one lead",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "attribution is stored with the lead: campaign tags, referring host, landing path (no query string)",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "an address-like tag, a long number, other parameters and the referrer path/query are not stored",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the lead has a submission id and the first-touch attribution survives (sessionStorage)",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the server-only lead event is stored once, tied to the visit id, not sent by the browser as an event",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the same e-mail from a new visit is stored as a second lead with its own submission id (nothing merged or dropped)",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "with Do Not Track the page sends no event, no batch and no heat sample, and stores nothing",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "with Do Not Track nothing is stored in the browser either (no visit id)",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the lead form still works with Do Not Track, and no attribution or visit id is attached",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

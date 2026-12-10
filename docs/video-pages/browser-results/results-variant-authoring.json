@@ -1,0 +1,145 @@
+{
+  "checks": [
+    {
+      "vp": [
+        "VP-120",
+        "VP-056"
+      ],
+      "name": "only complete pages offer review and approval: Acme and Beta have an Approve box and a Review panel, Gamma (no picture) has neither",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "Save N approved pages counts only what the owner ticked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-122"
+      ],
+      "name": "the variant is stored on that contact only, with the saved profile revision, and the contact's other fields are kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-120"
+      ],
+      "name": "the row now says approved and saved, with a preview link to that contact's own link and a Remove button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-050"
+      ],
+      "name": "Acme's own link shows the approved headline, rendered by the server; Beta's link and the plain link still show the generic page and carry none of it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-123",
+        "VP-056"
+      ],
+      "name": "approve all ready, one save fails: the other is kept, Retry sends only the failed one, and its page then applies on its own link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "after the business profile changes (revision 1 to 2) both saved pages say out of date, the Contacts list says so too, and Approve again is offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "the public link of an out-of-date contact shows the generic page (status 200) and none of the old variant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "approving again stamps revision 2 and the contact's page applies again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "Remove clears the variant and its revision, keeps the contact's other fields, and the link is generic again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-124"
+      ],
+      "name": "the approved-links CSV is untouched: still no email column and no variant text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "customer wording is plain: no credit or AI claims and no tool names in the panel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "another owner cannot set or clear a variant (404) and nothing in the stand-in database changes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "the real route refuses a signed-out browser with 401 for PUT and DELETE, and the contacts list too",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-120"
+      ],
+      "name": "tablet: the personal page column fits (no page-level horizontal overflow, table scrolls inside its box)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-120"
+      ],
+      "name": "mobile: the personal page column fits (no page-level horizontal overflow, table scrolls inside its box)",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notTestable": [
+    {
+      "vp": "VP-056",
+      "reason": "Clerk sign-in and the real Supabase table (including its 8 KB fields check) are not available here: the owner session is replaced by a browser-side router calling the real server functions, and the size limit is covered by the unit test."
+    }
+  ]
+}
