@@ -53,6 +53,21 @@ describe('library animation layers and export pass', () => {
     expect(result).toMatchObject({ ok: true, mimeType: 'video/webm', extension: 'webm' })
   })
 
+  it('keeps the first pass\'s silent-video fallback: passes the audio codec and muted flag to the export', async () => {
+    exportModel.mockResolvedValueOnce(new Blob(['x'], { type: 'video/mp4' }))
+    await addLibraryAnimationsToVideo(new Blob(['v']), { libraryAnimations: [anim], fps: 30 }, { width: 1280, height: 720, durationInFrames: 150 }, { audioCodec: null, muted: true })
+    const options = exportModel.mock.calls.at(-1)![1] as { audioCodec?: string | null; muted?: boolean }
+    expect(options.audioCodec).toBeNull()
+    expect(options.muted).toBe(true)
+  })
+
+  it('does not hand back a finished video when the export was cancelled while it ran', async () => {
+    const controller = new AbortController()
+    exportModel.mockImplementationOnce(async () => { controller.abort(); return new Blob(['x'], { type: 'video/mp4' }) })
+    const result = await addLibraryAnimationsToVideo(new Blob(['v']), { libraryAnimations: [anim], fps: 30 }, { width: 1280, height: 720, durationInFrames: 150 }, { signal: controller.signal })
+    expect(result).toMatchObject({ ok: false, reason: 'cancelled' })
+  })
+
   it('reports a cancelled export as cancelled', async () => {
     const c = new AbortController()
     c.abort()
@@ -99,9 +114,11 @@ describe('intros, outros and the other library catalogs', () => {
     expect(by).toMatchObject({ 'personalized-video': 90, i: 0, o: 120, u: 390 })
   })
 
-  it('previews only the overlays: intros and outros play outside the video', async () => {
-    const model = (await libraryPreviewModel([overlay, intro, outro], { width: 1280, height: 720, fps: 30 })) as { layers: Array<{ id: string }> }
-    expect(model.layers.map((l) => l.id)).toEqual(['o'])
+  it('previews intros and outros on the same timeline as the export: intro, then the video, then the outro', async () => {
+    const model = (await libraryPreviewModel([overlay, intro, outro], { width: 1280, height: 720, fps: 30, durationInFrames: 300 })) as { durationInFrames: number; layers: Array<{ id: string; from: number }> }
+    const by = Object.fromEntries(model.layers.map((l) => [l.id, l.from]))
+    expect(by).toMatchObject({ i: 0, o: 120, u: 390 })
+    expect(model.durationInFrames).toBe(435)
   })
 
   it('finds HyperFrames blocks and Remotion items, and nothing for an unknown id', async () => {
@@ -141,6 +158,6 @@ describe('overlays stay inside the personalized video', () => {
     const model = (await libraryPreviewModel([overlay('a', 0, 30)], { width: 1280, height: 720, fps: 30, durationInFrames: 300 })) as { durationInFrames: number }
     expect(model.durationInFrames).toBe(300)
     const short = (await libraryPreviewModel([overlay('a', 0, 90)], { width: 1280, height: 720, fps: 30, durationInFrames: 30 })) as { durationInFrames: number }
-    expect(short.durationInFrames).toBe(90)
+    expect(short.durationInFrames).toBe(30) // an overlay that runs past the video is cut at its end, as in the export
   })
 })

@@ -217,8 +217,11 @@ export async function libraryAnimationLayers(
  * before and after the video, so they are not laid over it; they appear in the exported file.
  */
 export async function libraryPreviewModel(animations: readonly LibraryAnimation[], size: LibraryModelSize): Promise<Record<string, unknown>> {
-  const layers = await libraryAnimationLayers(animations.filter((a) => placementOf(a) === 'overlay'), size.fps)
-  const last = Math.max(1, size.durationInFrames ?? 0, ...layers.map((l) => Number(l.from) + Number(l.durationInFrames)))
+  // Same timeline as the export: intros, then the personalized video (`size.durationInFrames` long), then outros; overlays are cut at its end.
+  const videoFrames = Math.max(1, size.durationInFrames ?? 0)
+  const plan = planLibraryTimeline(animations, videoFrames)
+  const layers = await libraryAnimationLayers(clipOverlaysToVideo(animations, videoFrames), size.fps, plan.startOf)
+  const last = Math.max(1, plan.totalFrames, ...layers.map((l) => Number(l.from) + Number(l.durationInFrames)))
   return { version: 1, fps: size.fps, width: size.width, height: size.height, durationInFrames: last, background: 'transparent', layers, audio: [], transitions: [], fonts: [] }
 }
 
@@ -227,6 +230,10 @@ export interface LibraryPassOptions {
    *  can only encode VP8/VP9 is not asked for H.264. Defaults to MP4 / H.264. */
   container?: 'mp4' | 'webm' | 'mkv' | 'mov'
   videoCodec?: string
+  /** The audio codec the first pass negotiated (null when none could be encoded) and whether it fell back to a silent video, so the
+   *  second pass keeps that fallback instead of letting the renderer pick an audio codec and reject the export. */
+  audioCodec?: string | null
+  muted?: boolean
   /** Called with 0..1 for this pass only. */
   onProgress?: (progress: number) => void
   signal?: AbortSignal
@@ -257,6 +264,8 @@ export async function addLibraryAnimationsToVideo(
     const { exportModel } = await import('@vo/lib/editor/remotion/exportClient.js')
     const plan = planLibraryTimeline(animations, size.durationInFrames)
     const layers = await libraryAnimationLayers(clipOverlaysToVideo(animations, size.durationInFrames), fps, plan.startOf, true)
+    // The loading above can take a while: a cancel that arrived meanwhile must not start the render.
+    if (options.signal?.aborted) return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
     const model = {
       fps,
       width: size.width,
@@ -274,10 +283,14 @@ export async function addLibraryAnimationsToVideo(
     const blob: Blob = await (exportModel as (m: unknown, o: Record<string, unknown>) => Promise<Blob>)(model, {
       container,
       ...(options.videoCodec ? { videoCodec: options.videoCodec } : {}),
+      ...(options.audioCodec !== undefined ? { audioCodec: options.audioCodec } : {}),
+      ...(options.muted !== undefined ? { muted: options.muted } : {}),
       quality: size.height > 1200 ? '4k' : '1080p',
       onProgress: (p: number) => options.onProgress?.(Math.min(1, Math.max(0, Number(p) || 0))),
       signal: options.signal,
     })
+    // A cancel that arrived too late for the runner to stop must not hand back a finished download.
+    if (options.signal?.aborted) return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
     return { ok: true, blob, mimeType: CONTAINER_MIME[container] ?? 'video/mp4', extension: container }
   } catch (error) {
     if (options.signal?.aborted) return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
