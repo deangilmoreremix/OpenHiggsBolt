@@ -19,7 +19,7 @@ An honest list, written at branch tip `36d0fbc44`. Sources: the `limitation` fie
 | **Real Clerk sign-in** | Every browser run used dummy Clerk keys with signed-out cookies. Owner-only screens and routes were mounted through dev-only harness pages with a fixed owner, or called through the real server functions with a stand-in database. | A signed-in QA-account run on production or a preview has not happened (`AGENTS.md` describes the QA accounts). |
 | **Real database behaviour** | The e2e and unit tests run the real `src/lib/landingPages/server/*.js` code against an in-memory stand-in (`memdb.cjs`, `fake-supabase.cjs`, `helpers/fakeLandingDb.js`). Row-level security, the SQL functions (`record_page_interaction`, the owner RPCs), the unique indexes, check constraints and the prune trigger were not exercised by any automated test. | Migration text was reviewed; applying it to production was done by hand. |
 | **Netlify deploy** | The middleware `frame-policy` self-fetch (`request origin + /api/landing-pages/frame-policy`, 1.5 s, fails open) and `x-pathname` have only run under `next dev`. | Untested on any Netlify deploy or preview. |
-| **Live discovery** ("Create from website", VP-001..013) | Tested against mocked answers only. The shared discovery service was not called live from this work, and no permitted business website was run end to end against it. | Merged `main` contains the deployed discovery integration (see the completion report); live calls are pending. |
+| **Live discovery** ("Create from website", VP-001..013) | Verified live on 2026-12-10 for two public sites through production (`go.smartvid.app`) and the shared Beam worker: python.org returned 10 pictures from 16 pages, example.com completed. The Video Pages screen reached its review step against the live service (10/10 browser checks, `results-discovery-live.json`). NOT yet seen live: business text fields (name, hours, offers), a real small-business site, the complete-profile scope. Sites that block automated access (CAPTCHA) return a generic error by design. | Open for the items above. |
 | **Discovery at scale** | No benchmark across business types, no measured accuracy, coverage, cost or worker time. | Pending. |
 | **Performance** | No measured page-load, layout-shift, bundle-size or interaction numbers. | Pending; no figure is claimed anywhere. |
 | **Demonstration recordings** | None recorded. Screenshots exist (stand-in backend, generated test clip). | Pending the recording task. |
@@ -36,7 +36,7 @@ Unit and component totals: see the completion report (one run of `npx vitest run
 From the matrix source (`status` partial or implemented-but-not-advertised, with the reason given there):
 
 - **Shared profiles and kits:** a profile saved by Personalization or Video Outreach is not reused (VP-012); a brand imagery library shared across pages (VP-027) and reusing a brand kit on a new page (VP-031) are not wired. Profiles live on the page and in a per-browser-session cache.
-- **Discovery depth:** no scope control in the UI; it always runs a quick read (VP-002). Discovered videos are not checked for rights or playability and are not imported (VP-007). Per-service pictures stay in the saved profile (VP-005).
+- **Discovery depth:** no scope control in the UI; it always runs a small deep read (6 pages, VP-002). Discovered videos are not checked for rights or playability and are not imported (VP-007). Per-service pictures stay in the saved profile (VP-005).
 - **Website-to-page fills what exists:** products, services, galleries, FAQs and offers fill the cards a design already has; they do not add new sections (VP-017..021). Logo variations (VP-024) and website-derived tone suggestions (VP-029) exist as logic with no screen.
 - **Libraries are per browser:** saved sections and "My templates" are kept in the signed-in owner's browser, not on the server, and do not follow them to another device (VP-038, VP-039). Their picker tab is covered by component tests only.
 - **Sales designs:** existing designs are categorised; no dedicated picker filter and no new designs for sales letters, demos and proposals (VP-081..083).
@@ -55,7 +55,7 @@ From the matrix source (`status` partial or implemented-but-not-advertised, with
 
 The matrix counts at generation time were: implemented 56, existing 12, partial 54, depends 12, not built 0 (134). By reason:
 
-- **Depends on the live discovery service (12):** VP-001..011 and VP-013. UI verified with mocked answers only.
+- **Discovery (12):** VP-001 and VP-006 are implemented and verified live for public sites; VP-002..005, 007..011 and VP-013 are partial (the live worker's text facts, a real business site and the complete-profile scope are not yet observed).
 - **Partial because the server side was deferred when the matrix was last generated (about 30):** the items listed in section 1. The server pieces now exist in code; the status is unchanged until regenerated with evidence.
 - **Partial because a piece is genuinely not built:** the items in section 4 (VP-012, 017..021, 027, 031, 038, 039, 071, 081..083, 090, 103, 114, 115, 127, 128, 133 and similar).
 - **Implemented or existing but not advertisable (15):** VP-024, 029, 062, 064, 065, 074, 077, 080, 097, 101, 104, 116, 118, 122, 132. They have unit or component tests but a part is not testable in a browser (reasons in `BROWSER_TEST_REPORT.md`) or is not connected to a screen.
@@ -66,3 +66,9 @@ The matrix counts at generation time were: implemented 56, existing 12, partial 
 - A repeat lead from the same e-mail address is stored and flagged, not merged. This is deliberate (no data is dropped) and differs from the wording in a code comment on the lead route.
 - The saved business profile (research, approvals, picture rights, quote permission) is private to the owner; public reads strip it. Third-party pictures and quotes still need the owner's rights confirmation before publishing; the product records the approval, it does not check legal rights.
 - Personalised content is applied on the server for that contact's link only and the route is never publicly cached; this was tested with the stand-in backend, not on production.
+
+
+## Discovery set-up notes (2026-12-10)
+- Video Pages previously sent no `depth`, so the shared route used its quick path, which does not use Beam and cannot launch a browser on the hosting platform (`BROWSER_LAUNCH_FAILED`). It now sends `depth: "deep"` (quick scope limited to 6 pages).
+- The Beam worker keeps jobs in memory and idles after 10 seconds. A status poll slower than that loses the job ("Job not found"). The app polls every 2 seconds. A backgrounded browser tab or a very slow connection could still hit this.
+- `go.smartvid.app` is served by the Netlify project `marvelous-strudel-a6dc23`; `BEAM_DISCOVERY_URL` and `BEAM_DISCOVERY_SECRET` must be set there and match the Beam secret.

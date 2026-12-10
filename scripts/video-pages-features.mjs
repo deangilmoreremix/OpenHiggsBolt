@@ -156,7 +156,8 @@ const U = 'unit', D = 'unit+dom';
 const E = (status, area, where, tests, limitation = '', verification = D) => ({ status, area, where, tests, limitation, verification });
 const SRV_ENFORCED = 'Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only';
 const SRV = 'Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).';
-const DISC = 'Live discovery depends on the shared discovery service; verified only against mocked responses here.';
+const DISC_LIVE = 'Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.';
+const DISC = DISC_LIVE;
 const DISC_UI = 'src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js';
 const PATCH = 'src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx';
 const BRAND = 'src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx';
@@ -169,19 +170,19 @@ const PUB = 'src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/Pu
 const T_PROFILE = 'enhanceProfile.test.js, businessProfile.test.tsx';
 
 export const FEATURES = {
-  'VP-001': E('depends', 'Discovery', DISC_UI + ', LandingPagePickerModal.tsx ("Create from website")', T_PROFILE, DISC),
-  'VP-002': E('depends', 'Discovery', DISC_UI, T_PROFILE, 'Deeper scopes need the discovery service upgrade that is not merged on this branch. ' + DISC),
-  'VP-003': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
-  'VP-004': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
-  'VP-005': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
-  'VP-006': E('depends', 'Discovery', DISC_UI + ' (asset grid, rights, approval)', T_PROFILE, DISC),
-  'VP-007': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
-  'VP-008': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
-  'VP-009': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
-  'VP-010': E('depends', 'Discovery', DISC_UI, T_PROFILE, DISC),
-  'VP-011': E('depends', 'Discovery', DISC_UI, T_PROFILE, 'Testimonials stay unapproved until the owner confirms rights. ' + DISC),
+  'VP-001': E('implemented', 'Discovery', DISC_UI + ', LandingPagePickerModal.tsx ("Create from website")', T_PROFILE, 'Verified live on production for a public site (deep read via the shared worker). Sites that block automated access return an error by design; a real small-business site has not been tried.'),
+  'VP-002': E('partial', 'Discovery', DISC_UI, T_PROFILE, 'The deep scope works live; the complete-profile scope has not been tried. ' + DISC),
+  'VP-003': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-004': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-005': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-006': E('implemented', 'Discovery', DISC_UI + ' (asset grid, rights, approval)', T_PROFILE, DISC),
+  'VP-007': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-008': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-009': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-010': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-011': E('partial', 'Discovery', DISC_UI, T_PROFILE, 'Testimonials stay unapproved until the owner confirms rights. ' + DISC),
   'VP-012': E('partial', 'Discovery', 'useBusinessDiscovery.ts (session cache), config.businessProfile, src/shared/profileBridge/, SavedProfileBridge.tsx', T_PROFILE + ', profileBridge.test.ts, SavedProfileBridge.test.tsx', 'A saved profile of the signed-in owner for the same website can be reused in Video Pages without a new read (it goes through the normal review), and a reviewed profile can be saved to the owner\'s clients for Personalization and Video Outreach. Both directions are on this device only; they need a browser check, and Video Outreach\'s campaign editor does not read the saved profile yet.'),
-  'VP-013': E('depends', 'Website to page', 'LandingPagePickerModal.tsx, ' + PATCH, T_PROFILE, DISC),
+  'VP-013': E('partial', 'Website to page', 'LandingPagePickerModal.tsx, ' + PATCH, T_PROFILE, DISC),
   'VP-014': E('implemented', 'Website to page', BRAND + ' (recommendTheme, rankTemplates)', 'enhanceProfile.test.js'),
   'VP-015': E('implemented', 'Website to page', PATCH, 'enhanceProfile.test.js, businessProfile.test.tsx', 'Applied only to existing text boxes as a reviewable change; nothing is invented.'),
   'VP-016': E('implemented', 'Website to page', PATCH, 'enhanceProfile.test.js'),

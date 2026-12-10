@@ -31,6 +31,16 @@ const wait = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, re
  * Read a business website into a reviewable profile. Only the website address is ever sent.
  * Late answers for an older request (or after cancel) are dropped.
  */
+/**
+ * What the shared discovery route needs to use the Beam worker. Without a depth the route runs its "quick" path,
+ * which does not use Beam and cannot launch a browser on the hosting platform. A quick read here is therefore a
+ * small deep read (6 pages); a complete read asks for the complete profile.
+ */
+export function discoveryRequestBody(websiteUrl: string, scope: DiscoveryScope) {
+  if (scope === 'complete_profile') return { websiteUrl, depth: 'complete_profile' }
+  return scope === 'deep' ? { websiteUrl, depth: 'deep' } : { websiteUrl, depth: 'deep', maxPages: 6 }
+}
+
 export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: DiscoveryOptions = {}) {
   const [status, setStatus] = useState<DiscoveryStatus>('idle')
   const [profile, setProfile] = useState<any>(null)
@@ -69,7 +79,7 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: Discovery
     if (force) setProfile(null)
     try {
       const res = await fetch('/api/personalization/discover-assets', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ websiteUrl: site.url }), credentials: 'same-origin', signal: ctl.signal,
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(discoveryRequestBody(site.url, scope)), credentials: 'same-origin', signal: ctl.signal,
       })
       if (stale()) return
       if (!res.ok) { const body = await readJson(res); if (stale()) return; throw new Error(friendly(res.status, body)) }

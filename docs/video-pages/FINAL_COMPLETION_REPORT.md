@@ -25,7 +25,7 @@ Source: `docs/marketing/video-pages/FEATURE_MANIFEST.json` (matrix: [FEATURE_MAT
 | implemented | 56 | UI, logic and tests exist |
 | existing | 12 | shipped before this work; regression-tested |
 | partial | 54 | part is not built or was waiting on server wiring |
-| depends | 12 | needs the shared discovery service; verified only with mocked answers |
+| depends | 0 | (discovery rows moved after live verification, see KNOWN_LIMITATIONS.md) |
 | not built | 0 | |
 | **advertisable** (in a real browser and implemented/existing) | **53** | the only features marketing may call available |
 
@@ -158,3 +158,7 @@ See [DEPLOYMENT_AND_ROLLBACK.md](DEPLOYMENT_AND_ROLLBACK.md). Short form: roll b
 ## 14. Port to remix-new-editor
 
 Not started, by instruction. [REMIX_NEW_EDITOR_PORT_GUIDE.md](REMIX_NEW_EDITOR_PORT_GUIDE.md) holds the canonical commit, contracts, migration order, the reserved-link-name recomputation the target app needs, tests, Netlify notes and a verification checklist.
+
+
+## Update 2026-12-10: live discovery
+Production discovery (`go.smartvid.app` to the shared Beam worker) was verified: python.org (10 pictures, 16 pages) and example.com completed, and the Video Pages "Create from website" screen reached review against it (10/10 checks, `docs/video-pages/browser-results/results-discovery-live.json`, screenshot `docs/marketing/video-pages/screenshots/full/15-live-create-from-website-python-org.png`). Counts are now implemented 61, existing 12, partial 61, depends 0. Open: business text facts from a real small-business site, the complete-profile scope, and a friendlier message for sites that block crawlers.

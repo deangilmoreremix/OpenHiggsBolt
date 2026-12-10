@@ -134,7 +134,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     await shot(p, 'discovery-invalid-url-desktop');
     await readSite(p, 'disc-bistro.test');
     check('VP-001', 'a bare domain is accepted, https is added, and discovery is called once', S.disc.length === 1, JSON.stringify(S.disc));
-    check('VP-001', 'only the website address is sent to discovery (no page, contact or account data)', S.disc.length === 1 && JSON.stringify(S.disc[0]) === JSON.stringify({ websiteUrl: 'https://disc-bistro.test' }), JSON.stringify(S.disc[0]));
+    check('VP-001', 'only the website address and the read size are sent to discovery (no page, contact or account data)', S.disc.length === 1 && JSON.stringify(S.disc[0]) === JSON.stringify({ websiteUrl: 'https://disc-bistro.test', depth: 'deep', maxPages: 6 }), JSON.stringify(S.disc[0]));
     const review = p.locator('[data-business-profile-review]'); const rtxt = await review.innerText();
     const val = (id) => p.locator(id).inputValue().catch(() => null);
     check(['VP-001', 'VP-003'], 'review shows business facts in editable fields', (await val('#bp-field-name')) === 'Disc Bistro' && (await val('#bp-field-tagline')) === 'Handmade pasta, daily' && (await val('#bp-field-phone')) === '+1 555 010 2030' && (await val('#bp-field-address')) === '12 Market Street, Austin' && (await val('#bp-field-hours')) === 'Tue-Sun 11am-10pm' && (await val('#bp-field-email')) === 'hello@disc-bistro.test' && (await val('#bp-field-industry')) === 'restaurant', rtxt.slice(0, 200));

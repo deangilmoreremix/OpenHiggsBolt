@@ -2,25 +2,25 @@
 
 Real Chromium against the running app at desktop (1500px), tablet (768px) and phone (390px) widths, with a stand-in backend and a fixed signed-out test session. Nothing here ran on production, signed in, or against the live discovery service. Result files: `docs/video-pages/browser-results/`. Regenerate with `node scripts/video-pages-browser-report.mjs`.
 
-Checks: 918 of 918 passed. Features fully browser-tested: 80. Tested in part: 49. Not testable in a browser: 5. Failing: 1. Not covered: 1.
+Checks: 928 of 928 passed. Features fully browser-tested: 80. Tested in part: 49. Not testable in a browser: 5. Failing: 1. Not covered: 1.
 
 "Not testable" means the behaviour lives on the server (not wired yet, by decision), needs a signed-in session or a live third-party service, or is not rendered on Puck pages. Those features are not advertised.
 
 | ID | Feature | Status | Browser result | First reason not testable |
 |---|---|---|---|---|
-| VP-001 | Find My Business | depends | browser-tested in part (24 checks); rest not testable | Live discovery of a real public site needs the shared discovery service and public internet; here only the UI behaviour against stand-in answers is tested (invalid input, request b |
-| VP-002 | Deep Website Discovery | depends | browser-tested in part (6 checks); rest not testable | Deep/authorised scope selection cannot be driven: the UI always runs a quick read and the request body carries only {websiteUrl}; there is no scope control and the deeper service u |
-| VP-003 | Complete Business Profile | depends | browser-tested (17 checks) |  |
-| VP-004 | Product Discovery | depends | browser-tested (3 checks) |  |
-| VP-005 | Service Discovery | depends | browser-tested in part (3 checks); rest not testable | Per-service images on the page: the existing card sections have no image field, so service images stay in the saved profile only; the page-level association cannot be asserted in a |
-| VP-006 | Business Image Discovery | depends | browser-tested (18 checks) |  |
-| VP-007 | Business Video Discovery | depends | browser-tested in part (1 checks); rest not testable | Verifying that a discovered video is public, rights-cleared and playable, and importing it through the library, needs the live service and is not built in the UI (a video shows as  |
-| VP-008 | Offer Discovery | depends | browser-tested (3 checks) |  |
-| VP-009 | Contact Discovery | depends | browser-tested (4 checks) |  |
-| VP-010 | Location Discovery | depends | browser-tested (1 checks) |  |
-| VP-011 | Testimonial Discovery | depends | browser-tested (5 checks) |  |
+| VP-001 | Find My Business | implemented | browser-tested in part (30 checks); rest not testable | Live discovery of a real public site needs the shared discovery service and public internet; here only the UI behaviour against stand-in answers is tested (invalid input, request b |
+| VP-002 | Deep Website Discovery | partial | browser-tested in part (7 checks); rest not testable | Deep/authorised scope selection cannot be driven: the UI always runs a quick read and the request body carries only {websiteUrl}; there is no scope control and the deeper service u |
+| VP-003 | Complete Business Profile | partial | browser-tested (17 checks) |  |
+| VP-004 | Product Discovery | partial | browser-tested (4 checks) |  |
+| VP-005 | Service Discovery | partial | browser-tested in part (4 checks); rest not testable | Per-service images on the page: the existing card sections have no image field, so service images stay in the saved profile only; the page-level association cannot be asserted in a |
+| VP-006 | Business Image Discovery | implemented | browser-tested (18 checks) |  |
+| VP-007 | Business Video Discovery | partial | browser-tested in part (1 checks); rest not testable | Verifying that a discovered video is public, rights-cleared and playable, and importing it through the library, needs the live service and is not built in the UI (a video shows as  |
+| VP-008 | Offer Discovery | partial | browser-tested (3 checks) |  |
+| VP-009 | Contact Discovery | partial | browser-tested (4 checks) |  |
+| VP-010 | Location Discovery | partial | browser-tested (1 checks) |  |
+| VP-011 | Testimonial Discovery | partial | browser-tested (5 checks) |  |
 | VP-012 | Shared Business Profiles | partial | browser-tested in part (3 checks); rest not testable | Reusing a profile saved by Personalization or Video Outreach (shared, private-isolated profiles) is not built, and the server-side no-new-worker-task guarantee needs the live servi |
-| VP-013 | Website-to-Video-Page | depends | browser-tested (8 checks) |  |
+| VP-013 | Website-to-Video-Page | partial | browser-tested (8 checks) |  |
 | VP-014 | Automatic Template Matching | implemented | browser-tested (9 checks) |  |
 | VP-015 | Automatic Page Headlines | implemented | browser-tested (15 checks) |  |
 | VP-016 | Automatic Page Descriptions | implemented | browser-tested (8 checks) |  |
@@ -101,16 +101,16 @@ Checks: 918 of 918 passed. Features fully browser-tested: 80. Tested in part: 49
 | VP-091 | Advanced Visitor Analytics | partial | browser-tested in part (15 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-092 | Video Watch Analytics | partial | browser-tested in part (5 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-093 | Video Drop-Off Reports | partial | browser-tested in part (8 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
-| VP-094 | CTA Performance | partial | browser-tested in part (16 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
+| VP-094 | CTA Performance | implemented | browser-tested in part (16 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-095 | Lead Form Conversion | partial | browser-tested in part (3 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
-| VP-096 | Form Abandonment | partial | browser-tested in part (20 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
+| VP-096 | Form Abandonment | implemented | browser-tested in part (20 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-097 | Enhanced Click Heatmaps | existing | browser-tested in part (13 checks); rest not testable | (part) "Version-aware overlay" is not implemented in HeatPanel (no page revision is requested or shown); the 40x40 cells, viewport/range filters, privacy threshold wording and ifra |
 | VP-098 | Scroll Depth Analytics | partial | browser-tested in part (7 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-099 | Device Analytics | partial | browser-tested in part (5 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-100 | Traffic Source Analytics | partial | browser-tested in part (2 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-101 | Individual Prospect Engagement | existing | browser-tested in part (3 checks); rest not testable | (part) Consent and retention rules are not part of the product yet and cannot be tested; per-contact activity (Personal links tab, heat table) and refusal to a signed-out browser a |
 | VP-102 | Conversion Funnel Reports | implemented | browser-tested (17 checks) |  |
-| VP-103 | A/B Testing | partial | browser-tested in part (39 checks); rest not testable | (part) Setting up arms and assigning visitors on the live page is not built (reporting only), so stable random assignment and ab_exposure recording cannot be exercised in a browser |
+| VP-103 | A/B Testing | implemented | browser-tested in part (39 checks); rest not testable | (part) Setting up arms and assigning visitors on the live page is not built (reporting only), so stable random assignment and ab_exposure recording cannot be exercised in a browser |
 | VP-104 | Page Performance Recommendations | implemented | browser-tested in part (13 checks); rest not testable | (part) Rules are tested from totals and from mocked events; the "evidence" object each rule carries is not rendered, only the numbers inside the sentence. |
 | VP-105 | Custom Page Slugs | partial | browser-tested in part (30 checks); rest not testable | Slug uniqueness/collision handling needs the deferred landing_page_slugs claim table and a server route; the editor only validates format. Nothing exists to exercise in a browser. |
 | VP-106 | SEO Page Titles | partial | browser-tested in part (12 checks); rest not testable | Enforcement items for VP-105..114 are reported as FAILED checks above (not "not testable"): the public route was loaded with seeded published pages carrying these settings and the  |
