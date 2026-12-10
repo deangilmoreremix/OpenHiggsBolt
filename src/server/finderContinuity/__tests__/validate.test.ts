@@ -76,6 +76,12 @@ describe('validateBusinessProfile', () => {
       expect(r.value.savedProfile).toBeNull()
     }
   })
+  it('keeps a saved palette of valid hex colours and drops anything else in it', () => {
+    const r = validateBusinessProfile({ ...base, client: { ...base.client, brandColors: { primary: '#8B272D', accent: 'red; drop table', extra: '#fff' } } })
+    expect(r.ok && r.value.client.brandColors).toEqual({ primary: '#8B272D' })
+    const none = validateBusinessProfile({ ...base, client: { ...base.client, brandColors: { primary: 'not a colour' } } })
+    expect(none.ok && 'brandColors' in none.value.client).toBe(false)
+  })
   it('rejects a bad id, body, or clock', () => {
     expect(validateBusinessProfile(null).ok).toBe(false)
     expect(validateBusinessProfile({ ...base, clientId: '' }).ok).toBe(false)
