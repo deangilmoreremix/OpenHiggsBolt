@@ -6,6 +6,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 vi.mock('../../video-pages/LandingPagePicker', () => ({ useLandingPagePicker: () => ({ open: vi.fn(), openMyPages: () => {} }) }));
 
 import GoAiStudio from '../GoAiStudio';
+import DynamicModelForm from '../DynamicModelForm';
 import { setActiveClient } from '../svStudio/modelRegistry';
 
 const json = (body, init = {}) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' }, ...init });
@@ -435,5 +436,22 @@ describe('readiness of the prompt bar', () => {
     fireEvent.click(screen.getByRole('option', { name: /demo-image/ }));
     await settle();
     await waitFor(() => expect(screen.getAllByRole('button', { name: 'Generate' }).at(-1)).not.toBeDisabled());
+  });
+
+  it('stays ready after its own Generate rejected, since only a failed schema load makes the form unready', async () => {
+    // Let the studio load the registry for this model, then mount the form on its own.
+    const { unmount } = render(<GoAiStudio apiKey="k" />);
+    await settle();
+    unmount();
+    const ready = vi.fn();
+    render(<DynamicModelForm modelId="demo-image" onGenerate={() => Promise.reject(new Error('rejected'))} onReadyChange={ready} />);
+    await settle();
+    expect(ready).toHaveBeenLastCalledWith(true);
+    const formPrompt = screen.getByRole('textbox', { name: /prompt/i });
+    fireEvent.change(formPrompt, { target: { value: 'a cat' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Generate' }));
+    await settle();
+    expect(screen.getByText('rejected')).toBeInTheDocument();
+    expect(ready).toHaveBeenLastCalledWith(true);
   });
 });

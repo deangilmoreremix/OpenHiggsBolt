@@ -52,6 +52,8 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
   // Bumped on Reset so every field (the JSON editor and upload boxes keep their own text) starts clean.
   const [resetCount, setResetCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  // Set only when this model's schema could not be loaded; a failed generation also sets `error` but leaves the form usable.
+  const [loadError, setLoadError] = useState(false);
   const [enhancePrompt, setEnhancePrompt] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
 
@@ -62,6 +64,7 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
     async function load() {
       setLoading(true);
       setError(null);
+      setLoadError(false);
       setValues({});
 
       try {
@@ -74,6 +77,7 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
 
         if (!meta) {
           setError(`Model "${modelId}" not found.`);
+          setLoadError(true);
           setLoading(false);
           return;
         }
@@ -89,6 +93,7 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
       } catch (e) {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : 'Failed to load model schema');
+          setLoadError(true);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -169,8 +174,8 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
 
   // Tell the studio when the schema and the defaults are both in, so its prompt bar never sends a half-built form.
   useEffect(() => {
-    onReadyChange?.(!loading && !error && !!schema);
-  }, [loading, error, schema, onReadyChange]);
+    onReadyChange?.(!loading && !loadError && !!schema);
+  }, [loading, loadError, schema, onReadyChange]);
   useEffect(() => () => onReadyChange?.(false), [onReadyChange]);
 
   const handleEnhancePrompt = useCallback(() => {
