@@ -9,7 +9,7 @@ import { BULK_MAX_BATCH, bulkReadiness, bulkSummary, planBulk, retryFailed, runB
 import { CAMPAIGN_TIERS, campaignActive, campaignSummary, cancelCampaign, createCampaign, finishedCount, getCampaign, listCampaigns, type CampaignItemStatus, type CampaignTier, type CampaignView } from './bulkCampaignClient'
 import { createClient } from './clientProfile'
 import { hostOf, snapshotProfile } from './savedProfile'
-import { plansToCsv, summarizeBusinessPlan, type BusinessPlanSummary } from './bulkPlans'
+import { campaignExceptions, plansToCsv, summarizeBusinessPlan, type BusinessPlanSummary } from './bulkPlans'
 import { deriveVideoRoles, type VideoRole } from './roleSuggestions'
 import type { BeamBusinessProfile } from './beamProfileContent'
 import type { BusinessDiscoveryRecord, ClientProfile, DiscoveryDepth } from './types'
@@ -236,12 +236,26 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
         <details data-testid="bulk-plans" style={{ marginTop: 8 }}>
           <summary style={{ fontSize: 11, cursor: 'pointer', color: colors.cyan }}>Review personalization plans ({plans.length})</summary>
           <p style={{ fontSize: 10, color: colors.muted, margin: '4px 0' }}>
-            One plan per business from its own saved profile, for the video you chose. Nothing is applied and no video is made here. Open a business to pick its photos and approve.
+            One plan per business from its own saved profile, for the video you chose, with the photos that business&apos;s own pages name. Nothing is applied and no video is made here. Open a business to check its photos and approve.
           </p>
+          {campaignExceptions(plans).length > 0 && (
+            <p data-testid="bulk-exceptions" style={{ fontSize: 10, color: colors.muted, margin: '4px 0' }}>
+              {campaignExceptions(plans).length} of {plans.length} businesses need attention before their video is prepared.
+            </p>
+          )}
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 200, overflow: 'auto' }}>
             {plans.map((p) => (
               <li key={p.website} style={{ fontSize: 11, padding: '3px 0', borderTop: `1px solid ${colors.border}` }}>
                 <strong>{p.name}</strong> <span style={{ fontSize: 10, color: colors.muted }} title={p.readiness.missing.length ? `Not found: ${p.readiness.missing.join(', ')}` : undefined}>{p.readiness.found}/{p.readiness.of} details found</span>
+                {p.picks.length > 0 && (
+                  <div data-testid="bulk-picks" style={{ display: 'flex', gap: 4, margin: '3px 0', flexWrap: 'wrap' }}>
+                    {p.picks.map((k, i) => (
+                      // eslint-disable-next-line @next/next/no-img-element -- remote business photo, shown small for review
+                      <img key={`${k.role}${i}`} src={k.url} alt={`${k.label} (${k.role})`} title={`${k.label} — from ${k.sourceUrl}`} loading="lazy" style={{ width: 36, height: 36, objectFit: 'cover', borderRadius: 6, border: `1px solid ${colors.border}` }} />
+                    ))}
+                  </div>
+                )}
+                {p.problems.length > 0 && <div data-testid="bulk-problems" style={{ fontSize: 10, color: colors.muted }}>Needs attention: {p.problems.join(' · ')}</div>}
                 <div style={{ color: colors.muted, overflowWrap: 'anywhere' }}>
                   {[p.headline && `Headline: ${p.headline}`, p.cta && `CTA: ${p.cta}`, p.offer && `Offer: ${p.offer}`, p.phone && `Phone: ${p.phone}`].filter(Boolean).join(' · ') || 'Nothing sourced to propose yet.'}
                 </div>

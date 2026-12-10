@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { plansToCsv, summarizeBusinessPlan } from '../bulkPlans'
+import { campaignExceptions, plansToCsv, summarizeBusinessPlan } from '../bulkPlans'
 import { deriveVideoRoles } from '../roleSuggestions'
 import type { BeamBusinessProfile } from '../beamProfileContent'
 
@@ -34,5 +34,27 @@ describe('summarizeBusinessPlan', () => {
     const csv = plansToCsv([summarizeBusinessPlan({ name: 'Alpha, Tea', website: 'https://alpha.test' }, A, roles)])
     expect(csv.split('\r\n')[1]).toContain('"Alpha, Tea"')
     expect(csv.trim().split('\r\n')).toHaveLength(2)
+  })
+})
+
+describe('photo picks and exceptions', () => {
+  const withLogo: BeamBusinessProfile = { ...A, brand: { logo_variants: ['https://alpha.test/logo.svg', 'http://alpha.test/insecure.png'] } }
+  it('proposes only photos the business’s own profile names, with their source page', () => {
+    const a = summarizeBusinessPlan({ name: 'Alpha Tea', website: 'https://alpha.test' }, withLogo, roles)
+    expect(a.picks.map((p) => [p.role, p.url])).toEqual([['logo', 'https://alpha.test/logo.svg'], ['product', 'https://alpha.test/g.jpg']])
+    expect(a.picks[1].sourceUrl).toBe('https://alpha.test/shop')
+    expect(a.problems).toEqual([])
+  })
+  it('never lends one business’s photos to another', () => {
+    const b = summarizeBusinessPlan({ name: 'Beta Garage', website: 'https://beta.test' }, B, roles)
+    expect(b.picks).toEqual([])
+    expect(JSON.stringify(b)).not.toContain('alpha.test')
+  })
+  it('says what is missing instead of filling it in, and lists only the businesses that need attention', () => {
+    const a = summarizeBusinessPlan({ name: 'Alpha Tea', website: 'https://alpha.test' }, withLogo, roles)
+    const b = summarizeBusinessPlan({ name: 'Beta Garage', website: 'https://beta.test' }, B, roles)
+    expect(b.problems).toEqual(expect.arrayContaining(['No logo found', 'No contact found']))
+    expect(campaignExceptions([a, b]).map((e) => e.name)).toEqual(['Beta Garage'])
+    expect(plansToCsv([a, b])).toMatch(/No logo found/)
   })
 })
