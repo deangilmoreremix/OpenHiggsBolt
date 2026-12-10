@@ -273,16 +273,16 @@
       "feature": "History and balance",
       "steps": [
         "Scroll down to the section titled \"My generations\". It lists your runs for the studio tab you are on, so switch tabs to see runs made in others.",
-        "Use the filter tabs \"All\", \"Approved\", \"Rejected\" or \"Unlabeled\", or type in the box \"Search prompts or models...\", to narrow the list.",
+        "Use the filter tabs \"All\", \"Images\", \"Video\", \"Audio\", \"Avatar\" or \"3d\", or type in the box \"Search generations...\", to narrow the list.",
         "Read a run card. It shows the prompt, the model name, its cost and its status, which reads \"Queued…\" or \"Generating…\" until the run finishes.",
-        "Click \"Reuse\" to load that run's model and settings back into the form, or \"Re-run\" to generate it again with the same settings. A \"Re-run\" that costs more than $0.25 asks you to confirm in a pop-up.",
-        "Click \"Load more history\" at the bottom of the list to load older runs, or click \"Hide\" on a card to remove it from this view only."
+        "Click the \"Reuse prompt\" button (the arrow) on a finished run to put its prompt back in the prompt bar. Click the \"Retry\" button (the circular arrow) on a finished or failed run to generate it again with the same model and settings.",
+        "Click \"Load more history\" at the bottom of the list to load older runs, or click the \"Delete\" button (the bin) on a card and confirm to remove it from this list. It stays in your MuAPI account history."
       ],
       "tip": "Your runs are kept in this browser, so the list may look different on another computer.",
       "notConfirmed": [
-        "The account balance is shown by a \"Balance\" badge in the studio header. SmartVideo turns that header off (showHeader is false in src/apps/muapi-studio/MuapiStudioPanel.jsx), so the badge is not expected to appear here. No balance step is given because it could not be confirmed on the page.",
         "How many past runs the history keeps on the MuAPI service is not confirmed. The studio asks for 30 runs per request, but the service may cap that.",
-        "Whether the run list comes from the MuAPI service, the browser, or both, depends on whether an API key is connected; this was not checked on a live account."
+        "Whether the run list comes from the MuAPI service, the browser, or both, depends on whether an API key is connected; this was not checked on a live account.",
+        "Whether a Balance badge appears in the header was not re-checked on the page; the header shows the account balance when the balance request succeeds."
       ]
     }
   ],
