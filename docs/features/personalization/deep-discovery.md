@@ -28,6 +28,8 @@ For Deep and Complete a checklist of twelve content types narrows the search (Lo
 
 While a deep crawl runs, the assets found so far appear in the review grid. If the worker restarts mid-crawl and a checkpoint exists, the job is posted again once or twice and resumes from the pages already read.
 
+Related pages: [saved profiles](saved-business-profiles.md), [bulk campaigns](bulk-campaigns.md), [For this video](for-this-video.md), [landing page from a profile](landing-page-from-profile.md), [remembered page elements](adaptive-tracking.md).
+
 ## Where in the app
 Advanced editing > Client > Website, above Find Business Assets. Cancel appears while a deep run is going.
 

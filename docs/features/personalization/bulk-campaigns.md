@@ -1,0 +1,34 @@
+---
+name: Bulk discovery campaigns (30 / 100 / 250 / 500)
+area: personalization
+status: beta
+added: 2026-12-10
+pr: deangilmoreremix/OpenHiggsBolt#339
+route: Personalization > Find your business > Bulk discovery
+code:
+  - src/shared/personalization/BulkDiscoveryPanel.tsx
+  - src/shared/personalization/bulkCampaignClient.ts
+  - src/server/finderContinuity/bulkCampaign.ts
+  - app/api/personalization/bulk-campaigns/route.ts
+  - netlify/functions/bulk-campaign-drain.mts
+  - services/scrapling-worker/app.py
+  - supabase/migrations/20261210000200_personalization_bulk_campaigns.sql
+---
+
+## What it does
+Pick a campaign size of 30, 100, 250 or 500 businesses. Up to 30 can run while the page is open. Larger campaigns, or any run with
+"Keep going if I close this page" ticked, are queued on the server and worked through a few at a time. Businesses already found
+recently are reused, not crawled again. The sizes are limits, not measured speeds.
+
+## Where in the app
+Personalization window > Find your business > Bulk discovery. Signed-in users only. A campaign can be cancelled while running.
+
+## Depends on
+- Tables for campaigns and their items, plus claim / finish functions (migration written, not applied).
+- A scheduled Netlify function (`bulk-campaign-drain`, every minute) that needs the Beam worker URL and secret.
+- The worker allows 3 crawls at once (`SCRAPLING_MAX_CONCURRENT_JOBS`) and answers 503 when full; the drainer retries later.
+- Each user may have 3 unfinished campaigns and 500 unfinished items.
+
+## How to test
+Create a 30-business campaign, close the page, reopen it: progress resumes. Cancel it: running crawls stop. Start a second campaign
+for the same sites: finished ones show as reused.
