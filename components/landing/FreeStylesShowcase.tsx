@@ -1,11 +1,13 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import LazyVideo from './LazyVideo';
 import counts from '@/data/freeStyleCounts.json';
 import looks from '@/data/captionLooks.json';
 import designs from '@/data/designLooks.json';
 import designClips from '@/data/designClips.json';
 import libraryDesigns from '@/data/libraryDesigns.json';
+import styleClips from '@/data/styleClips.json';
+import soundClips from '@/data/soundClips.json';
 
 type Look = {
   id: string;
@@ -23,7 +25,8 @@ type Look = {
   /** Comes from the Timeline Editor's animation library. */
   library?: boolean;
 };
-type Tab = 'captions' | 'scene' | 'transition' | 'designs';
+type Tab = 'captions' | 'scene' | 'transition' | 'designs' | 'looks' | 'photo' | 'layout' | 'shape' | 'sounds';
+type Sound = { id: string; name: string; group: string; groupLabel: string; seconds: number; audio: string };
 
 const GROUP_LABELS: Record<string, string> = {
   'animated-headline': 'Headlines',
@@ -62,11 +65,28 @@ const allDesigns: Look[] = [
 ];
 const designGroupIds = Object.keys(GROUP_LABELS).filter((g) => allDesigns.some((d) => d.group === g));
 
+// The modal's colour looks, photo styles, layouts and video shapes, each rendered over the sample clip (public/landing/style-clips).
+const styleItems = (g: string): Look[] => (styleClips as Look[]).filter((c) => c.group === g);
+const STYLE_TABS: Partial<Record<Tab, { items: Look[]; noun: string; kind: string; intro: string }>> = {
+  looks: { items: styleItems('looks'), noun: 'colour looks', kind: 'Colour look', intro: 'The same clip with each look applied, from warm and cinematic to black & white and film stocks.' },
+  photo: { items: styleItems('photo'), noun: 'photo styles', kind: 'Photo style', intro: 'How a product or service photo sits on the video: floating card, polaroid, collage, split screen and more.' },
+  layout: { items: styleItems('layout'), noun: 'layouts', kind: 'Layout', intro: 'Where the name, offer and call to action go: introduction, product, service, offer and branded ending.' },
+  shape: { items: styleItems('shape'), noun: 'video shapes', kind: 'Video shape', intro: 'One personalization, four shapes: 16:9, 9:16, 1:1 and 4:5.' },
+};
+const sounds = soundClips as Sound[];
+const SOUND_GROUPS = Array.from(new Set(sounds.map((s) => s.group)));
+const soundGroupLabel = (g: string) => (g === 'all' ? 'All' : sounds.find((s) => s.group === g)?.groupLabel ?? g);
+
 const TABS: { id: Tab; label: string; count: number }[] = [
   { id: 'captions', label: 'Captions', count: looks.length },
   { id: 'scene', label: 'Scenes', count: scenes.length },
   { id: 'transition', label: 'Transitions', count: transitions.length },
   { id: 'designs', label: 'Animated designs', count: allDesigns.length },
+  { id: 'looks', label: 'Colour looks', count: STYLE_TABS.looks!.items.length },
+  { id: 'photo', label: 'Photo styles', count: STYLE_TABS.photo!.items.length },
+  { id: 'layout', label: 'Layouts', count: STYLE_TABS.layout!.items.length },
+  { id: 'shape', label: 'Video shapes', count: STYLE_TABS.shape!.items.length },
+  { id: 'sounds', label: 'Sound effects', count: sounds.length },
 ];
 /** Count tiles that open a gallery tab (and, for some, a filtered view of it): [tab, group]. */
 const TILE_TAB: Record<string, [Tab, string?]> = {
@@ -76,12 +96,18 @@ const TILE_TAB: Record<string, [Tab, string?]> = {
   designs: ['designs'],
   headlines: ['designs', 'animated-headline'],
   logos: ['designs', 'logo-reveal'],
+  looks: ['looks'],
+  imageStyles: ['photo'],
+  layouts: ['layout'],
+  shapes: ['shape'],
 };
 /** The gallery behind a tile: its number is what the visitor will find when it opens. */
 const galleryCount = (id: string): number | undefined => {
   const target = TILE_TAB[id];
   if (!target || target[0] === 'captions') return undefined;
   const [tab, group] = target;
+  const style = STYLE_TABS[tab];
+  if (style) return style.items.length;
   const list = tab === 'scene' ? scenes : tab === 'transition' ? transitions : allDesigns;
   return group ? list.filter((d) => d.group === group).length : list.length;
 };
@@ -92,10 +118,10 @@ const INITIAL = 12;
 // A filtered group up to this size shows in full; a bigger one (the library's charts, for instance) starts at INITIAL like the rest.
 const GROUP_FULL_MAX = 40;
 
-const kindOf = (look: Look) => (look.group === 'scene' ? 'Scene' : look.group === 'transition' ? 'Transition' : look.group === undefined ? 'Caption look' : 'Design');
+const kindOf = (look: Look, kind?: string) => kind ?? (look.group === 'scene' ? 'Scene' : look.group === 'transition' ? 'Transition' : look.group === undefined ? 'Caption look' : 'Design');
 
-function LookCard({ look }: { look: Look }) {
-  const kind = kindOf(look);
+function LookCard({ look, kind: kindLabel }: { look: Look; kind?: string }) {
+  const kind = kindOf(look, kindLabel);
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]" data-look={look.id}>
       {look.video ? (
@@ -138,11 +164,41 @@ export default function FreeStylesShowcase() {
   const [tab, setTab] = useState<Tab>('captions');
   const [group, setGroup] = useState('all');
   const [showAll, setShowAll] = useState(false);
+  // One sound plays at a time; it stops when the visitor changes tab, group or sound, and when the section unmounts.
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const stopSound = () => {
+    audioRef.current?.pause();
+    audioRef.current = null;
+    setPlayingId(null);
+  };
+  useEffect(() => () => audioRef.current?.pause(), []);
+  const playSound = (sound: Sound) => {
+    if (playingId === sound.id) {
+      stopSound();
+      return;
+    }
+    stopSound();
+    const audio = new Audio(sound.audio);
+    audioRef.current = audio;
+    audio.addEventListener('ended', () => {
+      if (audioRef.current === audio) stopSound();
+    });
+    setPlayingId(sound.id);
+    // A play() rejected because another sound took over must not stop that newer sound.
+    audio.play().catch(() => {
+      if (audioRef.current === audio) stopSound();
+    });
+  };
   const openTab = (t: Tab, g = 'all') => {
+    stopSound();
     setTab(t);
     setGroup(g);
     setShowAll(false);
   };
+  const styleTab = STYLE_TABS[tab];
+  const soundFiltered = group === 'all' ? sounds : sounds.filter((x) => x.group === group);
+  const soundShown = showAll || group !== 'all' ? soundFiltered : soundFiltered.slice(0, INITIAL);
   const designList = tab === 'scene' ? scenes : tab === 'transition' ? transitions : allDesigns;
   const designFiltered = tab === 'designs' && group !== 'all' ? designList.filter((d) => d.group === group) : designList;
   const designShown = showAll || (tab === 'designs' && group !== 'all' && designFiltered.length <= GROUP_FULL_MAX) ? designFiltered : designFiltered.slice(0, INITIAL);
@@ -240,6 +296,78 @@ export default function FreeStylesShowcase() {
                     className="rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-bold text-white transition hover:bg-white/[0.08]"
                   >
                     Show all {filtered.length} caption looks
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : styleTab ? (
+            <div role="tabpanel">
+              <h3 className="mt-8 text-2xl font-black text-white">
+                {styleTab.items.length} {styleTab.noun}
+              </h3>
+              <p className="mt-2 max-w-2xl text-sm text-white/70">{styleTab.intro}</p>
+              <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {styleTab.items.map((l) => (
+                  <LookCard key={l.id} look={l} kind={styleTab.kind} />
+                ))}
+              </div>
+            </div>
+          ) : tab === 'sounds' ? (
+            <div role="tabpanel">
+              <h3 className="mt-8 text-2xl font-black text-white">{sounds.length} sound effects</h3>
+              <p className="mt-2 max-w-2xl text-sm text-white/70">Whooshes, risers and UI sounds you can mix into your video. Press play to hear each one.</p>
+              <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Sound group">
+                {['all', ...SOUND_GROUPS].map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    aria-pressed={group === g}
+                    data-group={g}
+                    onClick={() => {
+                      stopSound();
+                      setGroup(g);
+                      setShowAll(false);
+                    }}
+                    className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
+                      group === g ? 'border-cyan-300 bg-cyan-300/15 text-white' : 'border-white/15 bg-white/[0.04] text-white/70 hover:bg-white/[0.08]'
+                    }`}
+                  >
+                    {soundGroupLabel(g)}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {soundShown.map((x) => (
+                  <article key={x.id} className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.03] p-4" data-look={x.id}>
+                    <div>
+                      <h3 className="text-base font-bold text-white">{x.name}</h3>
+                      <p className="mt-1 text-xs text-white/65">
+                        {x.groupLabel} · {x.seconds.toFixed(1)} s
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`${playingId === x.id ? 'Stop' : 'Play'} ${x.name}`}
+                      aria-pressed={playingId === x.id}
+                      onClick={() => playSound(x)}
+                      className="mt-4 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2 text-sm font-bold text-white transition hover:bg-white/[0.08]"
+                    >
+                      {playingId === x.id ? 'Stop' : 'Play'}
+                    </button>
+                  </article>
+                ))}
+              </div>
+              {soundShown.length < soundFiltered.length && (
+                <div className="mt-10 text-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopSound();
+                      setShowAll(true);
+                    }}
+                    className="rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-bold text-white transition hover:bg-white/[0.08]"
+                  >
+                    Show all {soundFiltered.length} sound effects
                   </button>
                 </div>
               )}

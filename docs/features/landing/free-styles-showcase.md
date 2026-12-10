@@ -1,5 +1,5 @@
 ---
-name: Made free in your browser (style counts, caption looks, scenes and transitions)
+name: Made free in your browser (counts, captions, scenes, transitions, designs, looks, photo styles, layouts, shapes, sound effects)
 area: landing
 status: beta
 added: 2026-12-02
@@ -10,6 +10,8 @@ code:
   - components/landing/__tests__/FreeStylesShowcase.test.tsx
   - src/data/freeStyleCounts.json
   - src/data/captionLooks.json
+  - src/data/styleClips.json
+  - src/data/soundClips.json
   - src/data/designLooks.json
   - src/data/designClips.json
   - src/data/libraryDesigns.json
@@ -57,3 +59,7 @@ Static files only: `public/landing/caption-looks/<id>.mp4` and `.jpg`, plus two 
 ## How to test
 `npx vitest run components/landing/__tests__/FreeStylesShowcase.test.tsx` (counts show, "show all" and group filter work, every
 look has its video and poster, the Scenes and Transitions tabs, tile links, and scene and transition counts equal the tiles). By hand: open the landing page, scroll to "Made free in your browser", filter the groups, hover a card.
+
+## Colour looks, photo styles, layouts, video shapes and sound effects
+
+Every count tile is now a button. Colour looks (17), Photo styles (8), Layouts (5) and Video shapes (4) open galleries of short clips from `src/data/styleClips.json` (media in `public/landing/style-clips/`). Sound effects (39) opens audio cards from `src/data/soundClips.json` (mp3s in `public/sound-effects/`) with Play and Stop; only one sound plays at a time, and switching tab or group stops it. The same 39 sounds and 17 looks are in the Personalization modal (Audio mix and Look presets).

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import React from 'react';
 
@@ -15,6 +16,8 @@ import counts from '@/data/freeStyleCounts.json';
 import designs from '@/data/designLooks.json';
 import designClips from '@/data/designClips.json';
 import library from '@/data/libraryDesigns.json';
+import styleClips from '@/data/styleClips.json';
+import soundClips from '@/data/soundClips.json';
 
 afterEach(cleanup);
 
@@ -105,5 +108,84 @@ describe('FreeStylesShowcase', () => {
       expect(['overlay', 'standalone'], d.id).toContain(d.mode);
       expect(d.group, d.id).toBeTruthy();
     }
+  });
+
+  const styleOf = (g: string) => styleClips.filter((c) => c.group === g);
+  const STYLE_TILES: [string, string, string][] = [
+    ['looks', 'looks', 'Colour looks'],
+    ['imageStyles', 'photo', 'Photo styles'],
+    ['layouts', 'layout', 'Layouts'],
+    ['shapes', 'shape', 'Video shapes'],
+  ];
+
+  it('makes every tile a button, and each style tile opens a gallery of exactly its number of clips', () => {
+    render(<FreeStylesShowcase />);
+    for (const c of counts) {
+      expect(screen.getByText(c.label).closest('button'), c.id).toBeTruthy();
+    }
+    for (const [tileId, group] of STYLE_TILES) {
+      const tile = counts.find((c) => c.id === tileId)!;
+      expect(tile.value, tileId).toBe(styleOf(group).length);
+      fireEvent.click(screen.getByText(tile.label).closest('button')!);
+      expect(screen.getAllByTestId('clip'), tileId).toHaveLength(styleOf(group).length);
+    }
+  });
+
+  it('has a rendered clip and poster for every colour look, photo style, layout and shape, each a different file', () => {
+    const seen = new Map<string, string>();
+    for (const c of styleClips) {
+      expect(existsSync(join(process.cwd(), 'public', c.video)), c.video).toBe(true);
+      expect(existsSync(join(process.cwd(), 'public', c.poster)), c.poster).toBe(true);
+      if (c.group === 'photo') {
+        const hash = createHash('sha256').update(readFileSync(join(process.cwd(), 'public', c.video))).digest('hex');
+        expect(seen.get(hash), `${c.id} is the same clip as ${seen.get(hash)}`).toBeUndefined();
+        seen.set(hash, c.id);
+      }
+    }
+  });
+
+  it('lists the sound effects with a Play button, one sound at a time, filtered by group', () => {
+    const plays: string[] = [];
+    const pauses: string[] = [];
+    class FakeAudio {
+      src: string;
+      constructor(src: string) {
+        this.src = src;
+      }
+      addEventListener() {}
+      play() {
+        plays.push(this.src);
+        return Promise.resolve();
+      }
+      pause() {
+        pauses.push(this.src);
+      }
+    }
+    vi.stubGlobal('Audio', FakeAudio);
+    try {
+      render(<FreeStylesShowcase />);
+      fireEvent.click(screen.getByRole('tab', { name: /Sound effects/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Show all \d+ sound effects/ }));
+      expect(screen.getAllByRole('button', { name: /^Play / })).toHaveLength(soundClips.length);
+      const [first, second] = soundClips;
+      fireEvent.click(screen.getByRole('button', { name: `Play ${first.name}` }));
+      expect(plays).toEqual([first.audio]);
+      // Playing another sound stops the first and turns its button back to Play.
+      fireEvent.click(screen.getByRole('button', { name: `Play ${second.name}` }));
+      expect(pauses).toEqual([first.audio]);
+      expect(screen.getByRole('button', { name: `Play ${first.name}` })).toBeTruthy();
+      expect(screen.getByRole('button', { name: `Stop ${second.name}` })).toBeTruthy();
+      // Changing group stops the playing sound.
+      const group = soundClips.find((x) => x.group !== second.group)!;
+      fireEvent.click(screen.getByRole('button', { name: group.groupLabel }));
+      expect(pauses).toEqual([first.audio, second.audio]);
+      expect(screen.getAllByRole('button', { name: /^Play / })).toHaveLength(soundClips.filter((x) => x.group === group.group).length);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('has an audio file for every sound effect', () => {
+    for (const x of soundClips) expect(existsSync(join(process.cwd(), 'public', x.audio)), x.audio).toBe(true);
   });
 });
