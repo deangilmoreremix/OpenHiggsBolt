@@ -23,4 +23,13 @@ describe('website lookup limits', () => {
     const big = { ok: true, status: 200, text: async () => 'x'.repeat(300 * 1024) };
     await expect(fetchBrandFromUrl('acme.com', { fetchImpl: async () => big })).rejects.toThrow(/could not read/);
   });
+  it('stops reading a streamed body once the cap is crossed', async () => {
+    const chunk = new TextEncoder().encode('x'.repeat(100 * 1024));
+    let reads = 0;
+    const cancel = vi.fn(async () => {});
+    const body = { getReader: () => ({ read: async () => { reads += 1; return reads > 50 ? { done: true } : { done: false, value: chunk }; }, cancel }) };
+    await expect(fetchBrandFromUrl('acme.com', { fetchImpl: async () => ({ ok: true, status: 200, body }) })).rejects.toThrow(/could not read/);
+    expect(reads).toBeLessThan(6);
+    expect(cancel).toHaveBeenCalled();
+  });
 });

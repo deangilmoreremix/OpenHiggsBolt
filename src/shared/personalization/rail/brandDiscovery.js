@@ -13,6 +13,21 @@ import { sanitizeField } from './recipes.js';
 const HEX = /^#[0-9a-f]{6}$/i;
 const GENERIC_TITLES = /^(home|homepage|welcome|index|untitled|official site)$/i;
 
+/** The response text, or null once it passes MAX_BODY_CHARS: a streamed body is dropped as soon as the cap is crossed, so a huge one is never fully buffered. */
+async function readCappedText(res) {
+  const reader = res.body?.getReader?.();
+  if (!reader) { const text = await res.text(); return text.length > MAX_BODY_CHARS ? null : text; }
+  const decoder = new TextDecoder();
+  let text = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    text += decoder.decode(value, { stream: true });
+    if (text.length > MAX_BODY_CHARS) { reader.cancel?.().catch?.(() => {}); return null; }
+  }
+  return text + decoder.decode();
+}
+
 /** "acme.com", "www.acme.com/x" or "https://acme.com" -> "https://acme.com/..." or null. */
 const LOOKUP_TIMEOUT_MS = 20000;
 const MAX_BODY_CHARS = 256 * 1024;
@@ -175,8 +190,8 @@ export async function fetchBrandFromUrl(websiteUrl, { fetchImpl, signal } = {}) 
 
   let data;
   try {
-    const text = await res.text();
-    data = text.length > MAX_BODY_CHARS ? null : JSON.parse(text);
+    const text = await readCappedText(res);
+    data = text === null ? null : JSON.parse(text);
   } catch {
     data = null;
   } finally {
