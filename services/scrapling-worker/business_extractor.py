@@ -11,7 +11,7 @@ import hashlib
 import json
 import re
 from datetime import datetime, timezone
-from typing import Any, Iterable
+from typing import Any, Iterable, Optional
 from urllib.parse import urljoin, urlparse
 
 from scrapling.parser import Selector
@@ -62,7 +62,7 @@ def _flatten(node: Any) -> Iterable[dict]:
             yield from _flatten(n)
     elif isinstance(node, dict):
         yield node
-        for key in ("@graph", "itemListElement", "hasOfferCatalog", "makesOffer", "subOrganization", "department", "review"):
+        for key in ("@graph", "itemListElement", "hasOfferCatalog", "makesOffer", "subOrganization", "department", "review", "hasMenu", "hasMenuSection", "hasMenuItem"):
             if key in node:
                 yield from _flatten(node[key])
         item = node.get("item")
@@ -141,6 +141,36 @@ def _first_offer(offers: Any) -> dict:
         if isinstance(o, dict):
             return o
     return {}
+
+
+_MENU_KINDS = {"menuitem"}
+_VEHICLE_KINDS = {"car", "vehicle", "motorcycle", "bussuvehicle", "motorizedbicycle"}
+_LISTING_KINDS = {"realestatelisting", "house", "apartment", "singlefamilyresidence", "residence", "accommodation"}
+
+
+def _vertical(kinds: set[str]) -> Optional[str]:
+    """Which published catalog shape a JSON-LD node is, when it is not a plain Product."""
+    if kinds & _MENU_KINDS:
+        return "menu"
+    if kinds & _VEHICLE_KINDS:
+        return "vehicle"
+    if kinds & _LISTING_KINDS:
+        return "listing"
+    return None
+
+
+def _brand_name(v: Any) -> Optional[str]:
+    return _s(v.get("name")) if isinstance(v, dict) else _s(v)
+
+
+def _vertical_name(node: dict, vertical: str) -> Optional[str]:
+    """The node's own name; a vehicle without one is named from the make, model and year the page states."""
+    name = _s(node.get("name"))
+    if name or vertical != "vehicle":
+        return name
+    parts = [_s(node.get("vehicleModelDate") or node.get("modelDate")), _brand_name(node.get("brand") or node.get("manufacturer")), _s(node.get("model"))]
+    parts = [p for p in parts if p]
+    return " ".join(parts) if len(parts) >= 2 else None
 
 
 def catalog_detail(node: dict, page_url: str) -> dict:
@@ -578,15 +608,16 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                 if logo and logo not in brand.logo_variants:
                     brand.logo_variants.append(logo)
                     brand_touched = True
-            if "product" in kinds:
-                name = _s(node.get("name"))
+            vertical = _vertical(kinds) if "product" not in kinds else None
+            if "product" in kinds or vertical:
+                name = _vertical_name(node, vertical) if vertical else _s(node.get("name"))
                 if name and name.lower() not in seen_prod and len(profile.products) < _MAX_ITEMS:
                     seen_prod.add(name.lower())
                     det = catalog_detail(node, url)
                     profile.products.append(ProductCatalogItem(
                         name=name, description=_s(node.get("description")), price=_price(node.get("offers")),
                         image_url=_image(node.get("image"), url), source_url=url, confidence=0.9,
-                        amount=det["amount"], currency=det["currency"], availability=det["availability"], category=det["category"],
+                        amount=det["amount"], currency=det["currency"], availability=det["availability"], category=det["category"] or vertical,
                         variants=det["variants"], item_url=det["item_url"], image_urls=det["image_urls"]))
             if "service" in kinds:
                 name = _s(node.get("name"))
