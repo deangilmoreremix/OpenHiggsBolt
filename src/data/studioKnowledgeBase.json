@@ -7642,7 +7642,7 @@
       "howToSteps": [
         "Open /studio/video-pages and click New page.",
         "Choose the video: pick one from your library, upload a file or paste a permanent https link to a video.",
-        "Choose a design and click Create page.",
+        "Choose a design; the page opens in the editor.",
         "Click any text on the page to edit it. Use the left panel to add, remove and reorder sections.",
         "Replace the sample names, quotes and numbers with your own.",
         "Click Save, then Publish, and copy the link or embed code.",
@@ -9290,7 +9290,7 @@
       "fullDescription": "A page in the Brand Studio section, opened from its Photo Studio tab (/photo-studio), not a studio tab in the main menu. Photo Studio makes product photography. You choose one of six categories (E-commerce, Lifestyle, Food & Beverage, Tech & Electronics, Beauty & Fashion, Health & Wellness), then one of five style buttons in that category, optionally paste a product image URL, and click 'Generate'. The studio creates one square (1:1) image, shows it under 'Result' and keeps a history per brand. The brand drop-down at the top right chooses which brand the result is saved under and which brand's history is shown. Photo Studio lives inside the Brand Studio frame, with the same left menu, and needs SmartVideo GO access to generate.",
       "keyFeatures": [
         "Six category buttons with five style buttons each (30 styles in total, counted from the code)",
-        "Optional 'Product image URL (optional)' field",
+        "Optional 'Product image URL' field",
         "Brand drop-down starting on 'No brand'",
         "'Generate' button with result polling (2-second checks, up to 90 tries)",
         "'Result' panel with 'Download'",
@@ -9300,7 +9300,7 @@
       ],
       "howToUse": "Open /photo-studio, choose a category and a style, optionally paste a product image link, then click 'Generate'.",
       "howToSteps": [
-        "Open Photo Studio at /photo-studio (it opens inside the Brand Studio frame; you can also click 'Photo Studio' under 'Tools' in the left menu, or 'Photo Studio' under a brand). The page is titled 'Photo Studio' with the line 'Generate product photography with AI'.",
+        "Open Photo Studio at /photo-studio (it opens inside the Brand Studio frame; you can also click 'Photo Studio' under 'Tools' in the left menu, or 'Photo Studio' under a brand). The page is titled 'Photo Studio' with the subtitle 'Place your product in 30 studio-grade scenes'.",
         "Optional: use the drop-down at the top right (it starts on 'No brand') to pick one of your brands. Picking a brand attaches your result to that brand and shows that brand's earlier photos under 'History'.",
         "Click a category button: E-commerce (selected by default), Lifestyle, Food & Beverage, Tech & Electronics, Beauty & Fashion or Health & Wellness. Each category shows its own five style buttons.",
         "Click one style button. You must choose a style: the 'Generate' button stays disabled until you do, and changing the category clears your style.",
@@ -9706,7 +9706,7 @@
       "route": "/brand-studio",
       "description": "Paste a website address to create a brand profile (Brand DNA) you can edit, then generate four campaign concepts and platform-sized creatives for that brand. Photo Studio is available from the same menu.",
       "shortDescription": "Create a brand profile from a website address, then generate campaign concepts and creatives for eight platforms.",
-      "fullDescription": "Brand Studio is one app with three tools: Brand Studio (brands and campaigns), Photo Studio (product photos) and Animate (turns a still into a short motion clip). Brand Studio is a small workspace with one flow. On the 'New Brand' page you paste a website address and click 'Analyze'; the studio fetches the page and creates a brand entry (it reads the site's title or site name and its description to fill Brand Name and Tagline). On the Brand DNA page you edit and save the brand's identity, voice, colors, fonts and imagery style. From there you click 'New Campaign', choose a goal and click 'Generate 4 Concepts'. On the campaign page you pick a concept and one or more platforms (Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail) and click 'Generate Selected Assets'; the results are shown under 'Generated Assets'. A left menu lists your brands and links to 'Photo Studio'. Creating brands needs SmartVideo GO access.",
+      "fullDescription": "Brand Studio is one app with three tools: Brand Studio (brands and campaigns), Photo Studio (product photos) and Animate (turns a still into a short motion clip). Brand Studio is a small workspace with one flow. On the 'New Brand' page you paste a website address and click 'Analyze'; the studio fetches the page and creates a brand entry (it reads the site's title or site name and its description to fill Brand Name and Tagline). On the Brand DNA page you edit and save the brand's identity, voice, colors, fonts and imagery style. From there you click 'New Campaign', choose a goal and click 'Generate 4 Concepts'. On the campaign page you pick a concept and one or more platforms (Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail) and click 'Generate N assets' (N is the number of platforms you picked); the results are shown under 'Generated Assets'. A left menu lists your brands and links to 'Photo Studio'. Creating brands needs SmartVideo GO access.",
       "keyFeatures": [
         "'New Brand' page: website address box and 'Analyze' button with three progress lines",
         "Editable Brand DNA page: Core Identity, Voice & Personality, Colors, Fonts, Imagery Style, with 'Save'",
@@ -9717,7 +9717,7 @@
         "Left menu with your brands, 'New Campaign' and 'Photo Studio' shortcuts",
         "'Personalize' button on the Brand DNA page when the brand has a screenshot"
       ],
-      "howToUse": "Open /brand-studio, paste a website address and click 'Analyze', edit the Brand DNA and click 'Save', then click 'New Campaign', choose a goal, click 'Generate 4 Concepts', pick a concept and platforms and click 'Generate Selected Assets'.",
+      "howToUse": "Open /brand-studio, paste a website address and click 'Analyze', edit the Brand DNA and click 'Save', then click 'New Campaign', choose a goal, click 'Generate 4 Concepts', pick a concept and platforms and click 'Generate N assets' (N is the number of platforms you picked).",
       "howToSteps": [
         "Open Brand Studio at /brand-studio (choose 'Brand Studio' in the studio list). The page is titled 'New Brand'. A menu on the left (a row of buttons at the top on a phone) has 'New Brand', your 'Brands' and a 'Tools' group with 'Photo Studio'.",
         "Click in the box that shows the placeholder 'https://your-brand.com' and type or paste the full web address of the brand's website.",
@@ -9725,7 +9725,7 @@
         "On the Brand DNA page, review and complete the details. 'Core Identity' has Brand Name, Industry, Tagline, Value Proposition and Target Audience. 'Voice & Personality' has Tone of Voice, Personality and Key Messages. 'Colors' has Primary and Secondary colors. Below are Fonts and Imagery Style.",
         "To add an item to Tone of Voice, Personality, Key Messages or Fonts, type it in the 'Add...' box and press Enter or click the plus button; click the small x on an item to remove it. To add a color, pick one with the color box or type a six-digit hex value such as #1a2b3c, then click the plus button.",
         "Click 'Save' (top right). The button shows 'Saved' for a moment when your changes are stored.",
-        "Click 'New Campaign' (top of the Brand DNA page, or under the brand in the left menu). Choose one goal card: Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership or Direct Sales. Optionally type extra guidance in the 'Optional creative direction...' box.",
+        "Click 'New Campaign' (top of the Brand DNA page, or under the brand in the left menu). Choose one goal card: Product launch, Lead generation, Brand awareness, Engagement, Thought leadership or Direct sales. Optionally type extra guidance in the 'Optional creative direction...' box.",
         "Click 'Generate 4 Concepts' (it stays disabled until you choose a goal). When it finishes you land on the campaign page.",
         "On the campaign page, under 'Concepts', click the concept card you want (the first one is selected by default). Under 'Platforms', click one or more platform buttons: Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail.",
         "Click 'Generate Selected Assets' (it shows how many platforms are selected, for example 'Generate Selected Assets (3)'). Each platform shows 'Queued...', then 'Generating...' and finally 'Done' or a 'Failed:' message; two platforms are worked on at a time.",
@@ -9737,7 +9737,7 @@
         "Paste your website address into the box ('https://your-brand.com') and click 'Analyze'.",
         "On the Brand DNA page, fill in the details and click 'Save'.",
         "Click 'New Campaign', choose a goal and click 'Generate 4 Concepts'.",
-        "Pick a concept and platforms, then click 'Generate Selected Assets'."
+        "Pick a concept and platforms, then click 'Generate N assets' (N is the number of platforms you picked)."
       ],
       "tips": [
         "Use the full address including https://.",
@@ -12261,7 +12261,7 @@
       "route": "/studio/zackd",
       "description": "A step-by-step builder for a vertical (9:16) animated explainer short: start from a topic, edit a starter script, generate character sheets and keyframe images, animate them into clips, add narration and optional music, then render the final video in your browser.",
       "keyFeatures": [
-        "Six-step guided flow with numbered step buttons: Topic, Script, Characters & keyframes, Motion clips, Voice & music, Final cut",
+        "One action button that runs the next step: Write script, Approve script, Generate character sheets, Generate keyframes, Animate clips, Render final cut. Narration, music and captions are optional extras.",
         "Starter script from your topic that you edit by hand (narration and scene text for each beat and shot)",
         "Templates: one finished demo and two script-only templates that need no paid generation to load",
         "Three looks: Plasticine clay, Translucent glass, Bright toy studio",
@@ -12271,7 +12271,7 @@
         "Downloads: video, free .srt captions file; paid burned-in animated captions; post to social",
         "Confirmation prompt before paid steps and a Redo button to retry any item"
       ],
-      "howToUse": "Open Zack D Studio at /studio/zackd. Type a topic and click Write starter script (or load a template), edit the script and click Approve script, then work through the steps: generate character sheets and keyframes, approve keyframes, generate clips, generate narration, and render the video in Final cut.",
+      "howToUse": "Open Zack D Studio at /studio/zackd. Type a topic and click Write script (or load a template). Edit the starter script and click Approve script. Then keep clicking the action button, which names the next step: Generate character sheets, Generate keyframes, Animate clips, and Render final cut. Narration and music are optional and go before the render.",
       "inputs": [
         "topic",
         "script text",
@@ -12315,7 +12315,7 @@
       ],
       "troubleshooting": [
         "Images, clips or audio fail",
-        "Render video fails or says the browser cannot encode video",
+        "Render final cut fails or says the browser cannot encode video",
         "Project is not what I expected after loading a template"
       ],
       "relatedStudios": [
@@ -12339,7 +12339,7 @@
         "verifiedBy": "Code review 2026-11-11"
       },
       "shortDescription": "A step-by-step builder for a vertical (9:16) animated explainer short: start from a topic, edit a starter script, generate character sheets and keyframe images, animate them into clips, add narration and optional music, then render the final video in your browser.",
-      "fullDescription": "Zack D Studio guides you through six numbered steps: Topic, Script, Characters & keyframes, Motion clips, Voice & music and Final cut. You start with one topic (or a template). The studio writes a fixed starter script of three beats that you edit by hand. After you approve the script, you pick a look, generate character sheets and one keyframe image per shot, animate each keyframe into a clip, generate narration (and optionally music), and finally render a 720x1280 video in your browser with transitions between shots. You can download the video or an .srt caption file, post it to social media, or pay to burn animated captions into it. Every paid generation asks for confirmation first, and your project is saved in this browser. The studio is adapted from the open-source Zack D Films project.",
+      "fullDescription": "Zack D Studio guides you through one action button that runs the next step: Write script, Approve script, Generate character sheets, Generate keyframes, Animate clips and Render final cut. You start with one topic (or a template). The studio writes a fixed starter script of three beats that you edit by hand. After you approve the script, you pick a look, generate character sheets and one keyframe image per shot, animate each keyframe into a clip, generate narration (and optionally music), and finally render a 720x1280 video in your browser with transitions between shots. You can download the video or an .srt caption file, post it to social media, or pay to burn animated captions into it. Every paid generation asks for confirmation first, and your project is saved in this browser. The studio is adapted from the open-source Zack D Films project.",
       "whenToUse": [
         "You want a complete vertical animated short built step by step from a topic",
         "You want to review and approve each stage before paying for the next"
@@ -12372,14 +12372,14 @@
           "restrictions": "Each image is a paid call on your MuAPI key; a confirmation asks first for the batch buttons."
         },
         {
-          "feature": "Motion clips",
+          "feature": "Animated clips",
           "explanation": "Animates each keyframe into a clip.",
           "whyToUse": "Turn still images into video.",
           "inputRequired": "all keyframes",
           "restrictions": "The batch button is disabled until every keyframe exists. Most expensive step."
         },
         {
-          "feature": "Voice & music",
+          "feature": "Voice and music",
           "explanation": "Generates narration from all beat narration text, and optional background music.",
           "whyToUse": "Add sound.",
           "inputRequired": "script",
@@ -12390,7 +12390,7 @@
           "explanation": "Renders in your browser at 720x1280: transitions between shots, impact zooms on marked shots, narration with music ducked underneath. Can take a minute or two.",
           "whyToUse": "Get the finished short.",
           "inputRequired": "a clip for every shot",
-          "restrictions": "Needs a browser that can encode video; a Cancel button stops a render in progress."
+          "restrictions": "Needs a browser that can encode video. The render runs in the page and shows Rendering with a percentage."
         },
         {
           "feature": "Captions",
@@ -12406,7 +12406,7 @@
           "description": "Text field labelled TOPIC (placeholder e.g. What happens when you swallow gum?). Four example topic cards under the Templates section fill it in when clicked.",
           "required": true,
           "whenToUse": "To start a new project from your own idea.",
-          "restrictions": "Up to 200 characters. Write starter script is disabled while the field is empty."
+          "restrictions": "Up to 200 characters. Write script is disabled while the field is empty."
         },
         {
           "name": "script text",
@@ -12417,14 +12417,14 @@
         },
         {
           "name": "look",
-          "description": "Three buttons on the Characters & keyframes step: Plasticine clay, Translucent glass and Bright toy studio.",
+          "description": "Three look buttons: Plasticine clay, Translucent glass and Bright toy studio.",
           "required": false,
           "whenToUse": "Before generating character sheets and keyframes, since it changes their prompts.",
           "restrictions": "Default is Plasticine clay."
         },
         {
           "name": "voice",
-          "description": "A dropdown (Voice) on the Voice & music step with twelve preset voice names such as Casual Guy and Wise Woman.",
+          "description": "A Narration voice dropdown with twelve preset voice names such as Casual Guy and Wise Woman.",
           "required": false,
           "whenToUse": "Before generating narration.",
           "restrictions": "Preset voices only; the step notes that cloning from a voice sample is not supported yet. Default is Casual Guy."
@@ -12447,7 +12447,7 @@
       "modeExplanations": [
         {
           "mode": "Start from a topic",
-          "description": "Type a topic and click Write starter script. The studio builds a fixed three-beat script skeleton from your topic; it does not write a custom script, so edit it.",
+          "description": "Type a topic and click Write script. The studio builds a fixed three-beat script skeleton from your topic; it does not write a custom script, so edit it.",
           "acronymExpanded": "N/A",
           "useCase": "Making your own short"
         },
@@ -12462,14 +12462,14 @@
       "howToSteps": [
         "Open Zack D Studio: choose Zack D Studio in the studio list, or go to /studio/zackd. Six step buttons (1. Topic to 6. Final cut) show where you are.",
         "On the Topic step, type a question or idea in the TOPIC field (up to 200 characters), or click one of the example topic cards to fill it in. To start from a template instead, scroll to Templates and click Use as template (finished demo) or Use script.",
-        "Click Write starter script (it reads Rewrite starter script if a script already exists, and Continue current project takes you back to it). This builds a fixed three-beat script from your topic. No paid generation happens yet.",
+        "Click Write script (it reads Rewrite script if a script already exists). This builds a fixed three-beat script from your topic. No paid generation happens yet.",
         "On the Script step, read the beats and edit the narration box of each beat and the scene box of each shot to fit your idea. When it reads right, click Approve script.",
-        "On the Characters & keyframes step, pick a look: Plasticine clay, Translucent glass or Bright toy studio.",
+        "Pick a look before the character sheets are generated: Plasticine clay, Translucent glass or Bright toy studio.",
         "In Character sheets, click Generate all character sheet(s) and confirm the prompt, or use Generate on each card. Then in Keyframes click Generate all keyframe(s) and confirm. These are paid image calls on your MuAPI key. If a card looks wrong, click Redo on it.",
-        "When every keyframe is done, click Approve keyframes to go to Motion clips.",
-        "On Motion clips click Generate all clip(s) and confirm the prompt (the most expensive step; each clip takes a few minutes). Use Redo on any single clip you do not like. When all clips exist, click Continue to audio.",
-        "On Voice & music choose a voice in the Voice dropdown, then click Generate narration (Regenerate narration if you already have one) and confirm. Optionally click Generate music under Background music (optional). Click Continue to final cut.",
-        "On Final cut leave Keep the clips' own sound (Veo audio), quieter under narration on or off as you prefer, then click Render video. Wait while it shows Rendering and a percentage; click Cancel to stop.",
+        "When every keyframe is done, the action button becomes Animate clips. Click it.",
+        "Click Animate clips and confirm the prompt (the most expensive step; each clip takes a few minutes). Use Redo on any single clip you do not like. When every clip exists, the button becomes Render final cut.",
+        "Optional: choose a voice in the Narration voice dropdown and click Generate narration, then confirm. Optional: click Generate music (optional) for background music. Then click Render final cut.",
+        "Leave Keep the clips' own sound (Veo audio), quieter under narration on or off as you prefer, then click Render final cut. Wait while it shows Rendering and a percentage.",
         "When the video appears, click Download video to save it. Optionally click Captions (.srt) for a free caption file, Post to social to publish it, or use Burn captions into the video (pick a Caption language and theme, then click Burn captions; the button reads Burn again once a captioned copy exists) for paid animated captions.",
         "To start over click New project and confirm. Your current project is saved in this browser until you do."
       ],
@@ -12524,17 +12524,17 @@
           "title": "Try it with the finished demo",
           "steps": [
             "On Topic click Use as template under Swallow gum: finished demo.",
-            "On Script click Approve script, then Approve keyframes and Continue to audio.",
-            "On Voice & music click Continue to final cut.",
-            "Click Render video, then Download video."
+            "Click Approve script, then keep clicking the action button until it reads Render final cut.",
+            "Optionally generate narration and music, then click Render final cut.",
+            "Click Render final cut, then Download video."
           ]
         },
         {
           "title": "Make your own short from a topic",
           "steps": [
-            "Type a topic and click Write starter script.",
+            "Type a topic and click Write script.",
             "Edit the narration and scene text, then click Approve script.",
-            "Pick a look, generate character sheets and keyframes, then click Approve keyframes.",
+            "Pick a look, then click Generate character sheets and Generate keyframes. The button becomes Animate clips when the keyframes are done.",
             "Generate clips, generate narration, then render and download."
           ]
         },
@@ -12565,10 +12565,10 @@
         {
           "problem": "Generate all clip(s) is disabled",
           "whyItHappens": "Not every keyframe has been generated yet.",
-          "howToFix": "Go back to Characters & keyframes and generate the missing keyframes."
+          "howToFix": "Click Generate keyframes to create the missing ones."
         },
         {
-          "problem": "Approve keyframes is disabled",
+          "problem": "The action button is disabled",
           "whyItHappens": "At least one keyframe is missing.",
           "howToFix": "Generate all keyframe(s) or click Generate on the missing cards."
         },
@@ -12579,13 +12579,13 @@
         },
         {
           "problem": "A message says shots have no clip yet",
-          "whyItHappens": "Render video was clicked before every shot had a clip.",
-          "howToFix": "Go to Motion clips and generate the missing clips."
+          "whyItHappens": "Render final cut was clicked before every shot had a clip.",
+          "howToFix": "Click Animate clips to make the missing clips."
         },
         {
           "problem": "Burn captions is disabled",
           "whyItHappens": "No narration has been generated, or no video has been rendered.",
-          "howToFix": "Generate narration on Voice & music, render again, then click Burn captions."
+          "howToFix": "Generate narration, click Render again, then click Burn captions."
         },
         {
           "problem": "Post to social reads Post (needs MP4)",
@@ -12603,7 +12603,7 @@
           ]
         },
         {
-          "issue": "Render video fails or says the browser cannot encode video",
+          "issue": "Render final cut fails or says the browser cannot encode video",
           "steps": [
             "Read the red message.",
             "Try again in Chrome or Edge.",
@@ -12637,7 +12637,7 @@
         },
         {
           "limitation": "The rendered video is not saved across page loads",
-          "impact": "After a refresh you must click Render video again.",
+          "impact": "After a refresh you must click Render again.",
           "workaround": "Download it right after rendering."
         },
         {
@@ -12686,7 +12686,7 @@
         },
         {
           "question": "How long does the final video render take?",
-          "answer": "It renders in your browser and can take a minute or two. You can click Cancel to stop."
+          "answer": "It renders in your browser and can take a minute or two."
         },
         {
           "question": "What shape is the video?",
@@ -12729,9 +12729,9 @@
       "gettingStarted": [
         "Open Zack D Studio from the studio list (/studio/zackd).",
         "To try it with no paid generation, click Use as template on Swallow gum: finished demo in the Templates section.",
-        "On the Script step, edit any text and click Approve script, then step through Approve keyframes and Continue to audio (a finished demo already has its keyframes and clips).",
-        "On Final cut click Render video and then Download video.",
-        "To make your own, start from a topic with Write starter script and follow the steps; every paid step asks for confirmation first."
+        "Edit the script and click Approve script, then keep clicking the action button until it reads Render final cut (a finished demo already has its keyframes and clips).",
+        "Click Render final cut, then Download video.",
+        "To make your own, start from a topic with Write script and follow the steps; every paid step asks for confirmation first."
       ],
       "bestPractices": [
         "Finish and approve the script before spending on images.",

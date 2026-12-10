@@ -283,7 +283,6 @@
         "Colors",
         "Concepts",
         "Core Identity",
-        "Direct Sales",
         "Done",
         "Email Header",
         "Engagement",
@@ -292,7 +291,6 @@
         "Fetching website...",
         "Fonts",
         "Generate 4 Concepts",
-        "Generate Selected Assets",
         "Generated Assets",
         "Generating...",
         "Imagery Style",
@@ -331,7 +329,9 @@
         "X / Twitter",
         "YouTube Thumbnail",
         "Your existing brands are in the menu on the left. New brands you create appear there too.",
-        "https://your-brand.com"
+        "https://your-brand.com",
+        "Direct sales",
+        "Generate 4 Concepts"
       ]
     },
     "cinema": {
@@ -1013,7 +1013,6 @@
         "Flat Lay Food",
         "Food & Beverage",
         "Generate",
-        "Generate product photography with AI",
         "Gold Luxury",
         "Golden Hour",
         "Gradient Pop",
@@ -1028,7 +1027,6 @@
         "Pastel Minimal",
         "Personalize",
         "Photo Studio",
-        "Product image URL (optional)",
         "Restaurant Plated",
         "Result",
         "Rustic Table",
@@ -1039,7 +1037,10 @@
         "Sunrise Glow",
         "Tech & Electronics",
         "Tools",
-        "Urban Street"
+        "Urban Street",
+        "Product image URL",
+        "Generate photoshoot",
+        "studio-grade scenes"
       ]
     },
     "recast": {
@@ -1256,21 +1257,20 @@
     "video-pages": {
       "files": [
         "src/apps/video-pages/VideoPagesStudio.tsx",
-        "src/apps/video-pages/NewPageFlow.tsx",
         "src/apps/video-pages/PageEditor.tsx",
-        "src/apps/video-pages/AnalyticsTab.tsx"
+        "src/apps/video-pages/AnalyticsTab.tsx",
+        "src/apps/video-pages/MediaChooser.tsx"
       ],
       "labels": [
         "Analytics",
-        "Choose a video file",
-        "Create page",
         "Delete this page",
         "Design",
         "New page",
         "Publish",
         "Save",
         "Use link",
-        "Video Pages"
+        "Video Pages",
+        "Choose a video or picture file"
       ]
     },
     "thumbnail-studio": {
@@ -1595,22 +1595,15 @@
         "src/apps/zackd/templates.js"
       ],
       "labels": [
-        "Approve keyframes",
         "Approve script",
         "Back",
-        "Background music (optional)",
         "Bright toy studio",
         "Burn again",
         "Burn captions",
         "Burn captions into the video",
-        "Cancel",
         "Caption language",
         "Captions (.srt)",
         "Character sheets",
-        "Characters & keyframes",
-        "Continue current project",
-        "Continue to audio",
-        "Continue to final cut",
         "Download video",
         "English",
         "Final cut",
@@ -1618,10 +1611,9 @@
         "Generate music",
         "Generate narration",
         "Hormozi 1",
-        "Keep the clips' own sound (Veo audio), quieter under narration",
+        "Keep the clips' own sound (Veo audio)",
         "Keyframes",
         "Mosquito bite: script only",
-        "Motion clips",
         "New project",
         "Open / download captioned video",
         "Plasticine clay",
@@ -1629,11 +1621,8 @@
         "Post to social",
         "Re-render",
         "Redo",
-        "Regenerate narration",
-        "Render video",
         "Rendering",
         "Replace the current project with this template?",
-        "Rewrite starter script",
         "Script",
         "Swallow gum: finished demo",
         "Swallow gum: script only",
@@ -1645,12 +1634,22 @@
         "Use as template",
         "Use script",
         "Voice",
-        "Voice & music",
-        "Write starter script",
-        "character sheet(s)",
         "clip(s)",
         "e.g. What happens when you swallow gum?",
-        "keyframe(s)"
+        "Write script",
+        "Approve script",
+        "Render final cut",
+        "Render again",
+        "Generate narration",
+        "Generate music (optional)",
+        "Narration voice",
+        "Voice and music",
+        "Burn captions",
+        "Captions (.srt)",
+        "Download video",
+        "Redo",
+        "Animate",
+        "Rendering"
       ]
     },
     "muapi-studio": {
