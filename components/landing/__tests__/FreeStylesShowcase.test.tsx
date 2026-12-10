@@ -84,12 +84,12 @@ describe('FreeStylesShowcase', () => {
     expect(screen.getByRole('button', { name: 'Headlines', pressed: true })).toBeTruthy();
   });
 
-  it('badges the library items as Timeline Editor ones and never names the engine', () => {
+  it('badges the library items with their category only and never names the engine', () => {
     const { container } = render(<FreeStylesShowcase />);
     fireEvent.click(screen.getByRole('tab', { name: /Animated designs/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Lower thirds' }));
-    expect(container.textContent).toMatch(/Timeline Editor · Lower thirds/);
-    expect(container.textContent).not.toMatch(/HyperFrames|Remotion|Motion graphics/);
+    expect(container.querySelector('p.mt-3.text-cyan-300')?.textContent).toBe('Lower thirds');
+    expect(container.textContent).not.toMatch(/HyperFrames|Remotion|Motion graphics|Timeline Editor/);
   });
 
   it('has a rendered video and poster for every scene, transition, design clip and library item', () => {

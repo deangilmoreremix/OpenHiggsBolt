@@ -45,7 +45,7 @@ const GROUP_LABELS: Record<string, string> = {
 };
 const designGroupLabel = (g: string) => GROUP_LABELS[g] ?? g;
 /** What a library card says it is: where it lives and, for the full-frame ones, that it plays without footage behind it. */
-const libraryBadge = (look: Look) => `Timeline Editor · ${look.groupLabel}${look.mode === 'standalone' ? ' · plays on its own' : ''}`;
+const libraryBadge = (look: Look) => `${look.groupLabel}${look.mode === 'standalone' ? ' · plays on its own' : ''}`;
 
 // The Timeline Editor's own animations (src/data/libraryDesigns.json, generated in remix-new-editor by scripts/generate-library-designs.mjs),
 // listed under the same groups as the registry designs. Each plays as a clip over the sample footage where one was rendered, else it is the
