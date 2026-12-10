@@ -1,6 +1,6 @@
-/** Accepts only a well-formed http(s) address (or a site-relative path) and returns it normalised; anything else is null. */
+/** Accepts only a well-formed https address (or a site-relative path) and returns it normalised; anything else is null. */
 export function sanitizeUrl(url: unknown, options: { allowedProtocols?: string[] } = {}): string | null {
-  const allowed = options.allowedProtocols ?? ['https:', 'http:']
+  const allowed = options.allowedProtocols ?? ['https:']
   if (!url || typeof url !== 'string') return null
   try {
     const parsed = new URL(url)
