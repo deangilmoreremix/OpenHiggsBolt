@@ -55,6 +55,7 @@ import { useBusinessEnrichment, mergeCardContacts } from './useBusinessEnrichmen
 import EmailLinkPanel from './EmailLinkPanel'
 import { tokensInText, tokensWithoutDefault } from './emailMergeLink'
 import { DEFAULT_ADVANCED_SECTIONS, useDemoPersonalize } from './DemoPersonalizeProvider'
+import { StepChooseVideo } from './guided/StepChooseVideo'
 import type { AutoFillKey } from './businessContentFromResearch'
 import type { AdvancedEditingSections, AdvancedEditingTab } from './types'
 import {
@@ -3368,7 +3369,7 @@ function ConfigurationView(props: any) {
                   </p>
                 )}
                 {access !== 'anonymous' && (
-                  <BulkDiscoveryPanel results={orderedResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                  <BulkDiscoveryPanel video={ctxPreviewVideo} results={orderedResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
                 )}
               </div>
               )}
@@ -4910,6 +4911,13 @@ function ConfigurationView(props: any) {
       </AdvancedTabPanel>
 
       <AdvancedTabPanel tab="create" active={advancedTab}>
+      <AdvancedSectionPanel tab="create" section="video" sections={advancedSections}>
+      {/* ── SOURCE VIDEO: the same picker as Simple mode's "Your video" step, over the same shared state, so changing
+          mode keeps the chosen video and choosing here is choosing there. Nothing here is a second video library. */}
+      <section id="pz-source-video" data-testid="pz-advanced-source-video" style={{ padding: '16px 0' }}>
+        <StepChooseVideo />
+      </section>
+      </AdvancedSectionPanel>
       <AdvancedSectionPanel tab="create" section="overlays" sections={advancedSections}>
       {/* ── PREVIEW & ON-VIDEO OVERLAYS (guided preview, shared state) ──
           Free browser-based Remotion preview of the personalized composition

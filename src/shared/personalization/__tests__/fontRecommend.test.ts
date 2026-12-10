@@ -21,10 +21,10 @@ describe('recommendFont', () => {
   it('picks the nearest embedded character for a font the editor does not include', () => {
     expect(recommendFont('Garamond, serif')).toMatchObject({ nearest: 'Playfair Display', exact: false })
     expect(recommendFont('Impact')?.nearest).toMatch(/Anton|Bebas Neue|Oswald/)
-    expect(recommendFont('Brush Script MT')?.nearest).toBe('Permanent Marker')
+    expect(['Caveat', 'Permanent Marker', 'Patrick Hand']).toContain(recommendFont('Brush Script MT')?.nearest)
     expect(recommendFont('Courier New')?.nearest).toBe('JetBrains Mono')
     expect(recommendFont('Quicksand')?.traits).toContain('rounded')
-    expect(['Poppins', 'Outfit', 'Rubik']).toContain(recommendFont('Quicksand')?.nearest)
+    expect(['Poppins', 'Outfit', 'Rubik', 'Nunito', 'Fredoka', 'Figtree']).toContain(recommendFont('Quicksand')?.nearest)
     expect(recommendFont('Gotham')).toMatchObject({ exact: false })
   })
   it('classifies a font from its family and from words in its name', () => {

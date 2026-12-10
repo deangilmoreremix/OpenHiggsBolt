@@ -37,7 +37,37 @@ from crawler import ScraplingCrawler, CrawlConfig, CrawlResult
 from security import SSRFError, validate_url
 import durable_checkpoint
 
-app = FastAPI(title="SmartVideo Personalization Discovery", version="1.0.0")
+# What is deployed. WORKER_VERSION changes when the worker's contract changes; the build id comes from the deploy
+# (`--env WORKER_BUILD_SHA=$(git rev-parse HEAD)`), so a later check can tell which commit is actually running.
+WORKER_VERSION = "2026.12.10"
+# What this worker returns beyond the first version. A client or a deploy check can look for these to know it is current.
+WORKER_FEATURES = ("usage", "faqs", "events", "rating_summary", "asset_subtype", "catalog_detail", "adaptive_elements", "concurrency_gate", "job_time_limit")
+
+
+def _stamp() -> dict:
+    """The build stamp written at deploy time (stamp_build.sh) next to this file, if there is one."""
+    try:
+        import json
+        from pathlib import Path
+        data = json.loads((Path(__file__).parent / "build_info.json").read_text())
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def build_info() -> dict:
+    """Version, build id and features. Contains no secret and nothing about any user."""
+    stamp = _stamp()
+    sha = os.environ.get("WORKER_BUILD_SHA") or stamp.get("sha") or ""
+    return {
+        "version": WORKER_VERSION,
+        "build_sha": str(sha)[:40] or None,
+        "built_at": os.environ.get("WORKER_BUILT_AT") or stamp.get("at") or None,
+        "features": list(WORKER_FEATURES),
+    }
+
+
+app = FastAPI(title="SmartVideo Personalization Discovery", version=WORKER_VERSION)
 
 # In-memory job store (persisted via checkpoints on disk). In production this
 # would be backed by Redis/Supabase; checkpoints survive worker restarts.
@@ -98,7 +128,7 @@ async def require_service_token(x_internal_service_token: str = Header(default="
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "worker": "scrapling_beam", "cpu_only": True, "active_jobs": active_jobs(), "max_concurrent_jobs": max_concurrent_jobs()}
+    return {"status": "ok", "worker": "scrapling_beam", "cpu_only": True, "active_jobs": active_jobs(), "max_concurrent_jobs": max_concurrent_jobs(), **build_info()}
 
 
 @app.get("/usage", dependencies=[Depends(require_service_token)])
