@@ -11,7 +11,8 @@ import { PersonalizationPlanPanel } from '../PersonalizationPlanPanel'
 import { buildPlan, catalogChoices, type PlanItem } from '../personalizationPlan'
 import { classifyTone } from '../brandTone'
 import { applyPlanItems, type LayerKey, type PlanApplyResult } from '../planApply'
-import { deriveVideoRoles, endScreenPlan, suggestForRoles, type EndScreenPlan, type RoleSuggestion } from '../roleSuggestions'
+import { VideoChangeNotice } from './VideoChangeNotice'
+import { deriveVideoRoles, type VideoRoleId, endScreenPlan, suggestForRoles, type EndScreenPlan, type RoleSuggestion } from '../roleSuggestions'
 import { setSpokenScriptDraft } from './SpokenPersonalizationPanel'
 import { researchedPalette } from '../researchHelpers'
 import { usePlanSelection, usePlanTone } from '../planUiStore'
@@ -134,9 +135,23 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
     else if (a.type === 'client') updateClientForm({ ...clientForm, ...a.patch })
   }
 
-  if (discoveredAssets.length === 0 && !discoveredProfile) return null
+  // The roles the person has filled in, so a change of video can say which of their choices it cannot show.
+  const held = useMemo(() => {
+    const h = new Set<VideoRoleId>()
+    if (assets?.primaryLogo) h.add('logo')
+    if ((assets?.products?.length || 0) > 0) h.add('product')
+    if (clientForm.offer?.trim()) h.add('offer')
+    if (clientForm.callToAction?.trim() || clientForm.ctaHeadline?.trim()) h.add('cta')
+    if (clientForm.phone?.trim()) h.add('phone')
+    if (clientForm.website?.trim()) h.add('website')
+    if (assets?.firstFrame || assets?.lastFrame) h.add('closingScene')
+    return h
+  }, [assets?.primaryLogo, assets?.products?.length, assets?.firstFrame, assets?.lastFrame, clientForm.offer, clientForm.callToAction, clientForm.ctaHeadline, clientForm.phone, clientForm.website])
+  const notice = <VideoChangeNotice videoUrl={previewVideo?.url} roles={planRoles} held={held} />
+  if (discoveredAssets.length === 0 && !discoveredProfile) return notice
   return (
     <>
+      {notice}
       <PersonalizationPlanPanel plan={plan} catalog={catalog} selection={planSelection} onSelectionChange={setPlanSelection} assets={discoveredAssets} onApply={applyPlan} onEditAsset={onEditAsset} onUseAsScript={setSpokenScriptDraft} tone={{ guess: toneGuess, active: tone, onChange: setTone, theirWords }} onPermissionChange={(key, granted) => setReviewPermissions((p) => ({ ...p, [key]: granted }))} colors={colors} />
       <VideoRolesPanel rows={roleRows} assets={discoveredAssets} onUse={useRole} endScreen={endScreen} onApplyEndScreen={applyEndScreen} colors={colors} />
     </>
