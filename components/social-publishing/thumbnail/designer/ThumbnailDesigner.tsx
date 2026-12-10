@@ -17,6 +17,13 @@ import LayerPanel from './LayerPanel';
 import Inspector from './Inspector';
 import BackgroundControls from './BackgroundControls';
 import EditRegionPanel from './EditRegionPanel';
+import PersonalizePanel from './PersonalizePanel';
+import QualityPanel from './QualityPanel';
+import ExportPanel from './ExportPanel';
+import SavedDesignsPanel from './SavedDesignsPanel';
+import VideoFramesPanel from './VideoFramesPanel';
+import PlayButtonPanel from './PlayButtonPanel';
+import { compileThumbnail, sameShape, scaleProject, type ThumbData, type ThumbTemplate } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 
 export interface DesignerResult {
@@ -31,6 +38,10 @@ export interface DesignerResult {
 }
 
 export interface ThumbnailDesignerProps {
+  /** Contact/business values (same personalization schema) to start the Personalize tab with; optional. */
+  personalization?: Partial<ThumbData>;
+  /** A video already in the app, so its frames can be picked without choosing a file again. */
+  videoUrl?: string;
   /** A saved design to continue; otherwise a new one is started from the other props. */
   initialProject?: DesignProject | null;
   /** The chosen concept picture, used as the background of a new design. */
@@ -48,11 +59,11 @@ export interface ThumbnailDesignerProps {
   onCancel?: () => void;
 }
 
-type Tab = 'layers' | 'background' | 'checks';
+type Tab = 'layers' | 'personalize' | 'video' | 'background' | 'checks';
 const SHAPES: { shape: ShapeType; label: string }[] = [
   { shape: 'arrow', label: 'Arrow' }, { shape: 'circle', label: 'Circle' }, { shape: 'badge', label: 'Badge' }, { shape: 'rect', label: 'Box' }, { shape: 'divider', label: 'Divider' },
 ];
-const FORMATS: { value: ExportFormat; label: string }[] = [{ value: 'image/png', label: 'PNG' }, { value: 'image/jpeg', label: 'JPEG' }];
+const FORMATS: { value: ExportFormat; label: string }[] = [{ value: 'image/png', label: 'PNG' }, { value: 'image/jpeg', label: 'JPEG' }, { value: 'image/webp', label: 'WebP' }];
 const HISTORY_LIMIT = 60;
 
 const addBtn = 'flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-medium text-white/70 transition-colors hover:bg-white/10';
@@ -90,7 +101,7 @@ function PhonePreview({ project, assets }: { project: DesignProject; assets: Ren
   );
 }
 
-export default function ThumbnailDesigner({ initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, openEditRegion, onDone, onCancel }: ThumbnailDesignerProps) {
+export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, openEditRegion, onDone, onCancel }: ThumbnailDesignerProps) {
   const [project, setProject] = useState<DesignProject>(() => {
     const saved = sanitizeProject(initialProject);
     if (saved) return saved;
@@ -142,6 +153,17 @@ export default function ThumbnailDesigner({ initialProject, backgroundImageUrl, 
   }, []);
 
   const commit = useCallback((next: DesignProject, key?: string) => { pushHistory(key); apply(next); }, [apply, pushHistory]);
+  // The template, contact values and picture sizes of the last applied template: lets a new shape be laid out again properly.
+  const applied = useRef<{ template: ThumbTemplate; data: ThumbData; sizes: Record<string, { w: number; h: number }> } | null>(null);
+  const resizeTo = useCallback((f: { width: number; height: number }) => {
+    const cur = projectRef.current;
+    if (f.width === cur.width && f.height === cur.height) return;
+    if (applied.current && !sameShape(f, cur)) {
+      const a = applied.current;
+      commit(compileThumbnail(a.template, a.data, { width: f.width, height: f.height, measure, assetSizes: a.sizes }).project);
+    } else commit(scaleProject(cur, f.width));
+    setSelectedId(null);
+  }, [commit, measure]);
 
   const undo = useCallback(() => {
     const prev = undoStack.current.pop();
@@ -262,6 +284,24 @@ export default function ThumbnailDesigner({ initialProject, backgroundImageUrl, 
     }
   }, [editBackground, readImageFile]);
 
+  const [gifFrames, setGifFrames] = useState<string[]>([]);
+  const fromVideoFrame = useCallback(async (dataUrl: string, as: 'background' | 'picture') => {
+    try {
+      const img = await loadImage(dataUrl);
+      if (!mounted.current) return;
+      setAssets((prev) => ({ ...prev, [dataUrl]: img }));
+      if (as === 'background') editBackground({ mode: 'image', imageSrc: dataUrl });
+      else { const { w, h } = naturalSize(img); addNew(makeImageLayer(projectRef.current, dataUrl, w, h, 'photo')); }
+    } catch { if (mounted.current) setMessage('That video frame could not be used.'); }
+  }, [addNew, editBackground]);
+  const useFramesForGif = useCallback(async (urls: string[]) => {
+    const loaded = await Promise.all(urls.map(async (u) => [u, await loadImage(u)] as const));
+    if (!mounted.current) return;
+    setAssets((prev) => ({ ...prev, ...Object.fromEntries(loaded) }));
+    setGifFrames(urls);
+    setMessage(`${urls.length} video frames will move behind the design in the GIF (see Export).`);
+  }, []);
+
   const cutOut = useCallback(async () => {
     if (!selected || selected.kind !== 'image') return;
     const img = assets[selected.src];
@@ -316,7 +356,9 @@ export default function ThumbnailDesigner({ initialProject, backgroundImageUrl, 
   }, [assets, loadErrors, format, onDone, neededSources]);
 
   const tabs: { id: Tab; label: string }[] = [
+    { id: 'personalize', label: 'Personalize' },
     { id: 'layers', label: 'Layers' },
+    { id: 'video', label: 'Video frames' },
     { id: 'background', label: 'Background' },
     { id: 'checks', label: warnings.length ? `Checks (${warnings.length})` : 'Checks' },
   ];
@@ -382,8 +424,19 @@ export default function ThumbnailDesigner({ initialProject, backgroundImageUrl, 
             ))}
           </div>
 
+          {tab === 'personalize' && (
+            <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize">
+              <PersonalizePanel width={project.width} height={project.height} measure={measure} initialData={personalization} onApply={(next, info) => { applied.current = { template: info.template, data: info.data, sizes: info.sizes }; commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
+            </div>
+          )}
+          {tab === 'video' && (
+            <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video">
+              <VideoFramesPanel videoUrl={videoUrl} onUseBackground={(u) => void fromVideoFrame(u, 'background')} onUsePicture={(u) => void fromVideoFrame(u, 'picture')} onUseForGif={(u) => void useFramesForGif(u)} />
+            </div>
+          )}
           {tab === 'layers' && (
             <div role="tabpanel" id="designer-panel-layers" aria-labelledby="designer-tab-layers" className="space-y-3">
+              <PlayButtonPanel project={project} brand={applied.current?.data.brandColor} onChange={(n) => commit(n, 'play-button')} />
               <LayerPanel project={project} selectedId={selectedId} onSelect={setSelectedId} onToggle={onToggle} onMove={onMove} onDuplicate={onDuplicate} onDelete={onDelete} />
               {selected && (
                 <div className="pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
@@ -400,6 +453,7 @@ export default function ThumbnailDesigner({ initialProject, backgroundImageUrl, 
           )}
           {tab === 'checks' && (
             <div role="tabpanel" id="designer-panel-checks" aria-labelledby="designer-tab-checks" className="space-y-2" data-testid="designer-checks">
+              <QualityPanel project={project} measure={measure} />
               {warnings.length === 0 && brokenPictures.length === 0 && (
                 <p className="flex items-center gap-2 text-[11px] text-emerald-300"><CheckCircle2 size={13} />Looks good: text fits, is readable and stays inside the safe area.</p>
               )}
@@ -417,6 +471,8 @@ export default function ThumbnailDesigner({ initialProject, backgroundImageUrl, 
       </div>
       </div>
 
+      <SavedDesignsPanel project={project} onOpen={(p) => { applied.current = null; commit(p); }} />
+      <ExportPanel videoFrames={gifFrames} project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={project} assets={assets} />
         <div className="min-w-[200px] flex-1 space-y-2">

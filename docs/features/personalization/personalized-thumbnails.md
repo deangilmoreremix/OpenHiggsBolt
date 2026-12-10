@@ -1,0 +1,27 @@
+---
+name: Personalized thumbnails
+area: personalization
+status: beta
+added: 2026-12-10
+pr: deangilmoreremix/OpenHiggsBolt#TBD
+route: Studio result > Publish > Thumbnail > Design > Personalize; Video Outreach > Thumbnails
+code:
+  - components/social-publishing/thumbnail/designer/personalized
+  - components/social-publishing/thumbnail/designer/PersonalizePanel.tsx
+  - components/social-publishing/thumbnail/designer/ExportPanel.tsx
+  - apps/video-outreach/src/lib/outreach/thumbnail.js
+  - src/lib/outreach/gifEncode.js
+---
+
+## What it does
+Turns one video into a personalized thumbnail per contact, rendered in the browser (Canvas, the existing GIF encoder and a worker). Thirty data-driven templates cover website, greeting, industry, before/after, offer, QR and animated looks. Missing details (logo, screenshot, name) are left off; nothing is invented and no `{{token}}` is ever drawn. A design-quality score (not a click-rate prediction) lists readability, contrast and safe-area problems.
+
+## Where in the app
+- Thumbnail Designer (Publish > Thumbnail > Design): Personalize, Video frames, Play button, Checks and Export tabs, plus Saved designs.
+- Video Outreach: look picker, A/B looks, bulk "make the missing", retry failed, zip download, GIF and still for email.
+
+## Depends on
+No paid service for rendering. Website screenshots, discovery, storage and delivery keep their existing costs. Saved designs and export history are stored in the browser (IndexedDB), not on the server.
+
+## How to test
+Open the designer, pick a template on Personalize, type a name, export a still and a GIF. In Video Outreach, add contacts, choose a video and make thumbnails; the copied email snippet links the still to the contact's landing page.
