@@ -3368,7 +3368,7 @@ function ConfigurationView(props: any) {
                   </p>
                 )}
                 {access !== 'anonymous' && (
-                  <BulkDiscoveryPanel results={orderedResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                  <BulkDiscoveryPanel results={orderedResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
                 )}
               </div>
               )}

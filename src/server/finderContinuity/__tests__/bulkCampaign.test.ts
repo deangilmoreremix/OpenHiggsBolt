@@ -66,7 +66,7 @@ describe('validateBulkCampaign', () => {
 })
 
 describe('canReuse', () => {
-  const saved = (depth: string, ageMs: number) => ({ client_id: 'c', client: {}, saved_profile: { schemaVersion: 1, savedAt: iso(ageMs), depth } })
+  const saved = (depth: string, ageMs: number, assets: unknown = []) => ({ client_id: 'c', client: {}, saved_profile: { schemaVersion: 1, savedAt: iso(ageMs), depth, ...(assets === null ? {} : { assets }) } })
   it('reuses a fresh profile that is deep enough', () => {
     expect(canReuse(saved('deep', 1000), 'deep', NOW)).toBe(true)
     expect(canReuse(saved('complete_profile', 1000), 'deep', NOW)).toBe(true)
@@ -75,6 +75,10 @@ describe('canReuse', () => {
     expect(canReuse(saved('deep', 8 * 86_400_000), 'deep', NOW)).toBe(false)
     expect(canReuse(saved('deep', 1000), 'complete_profile', NOW)).toBe(false)
     expect(canReuse(null, 'deep', NOW)).toBe(false)
+  })
+  it('reads a profile once more when it was saved before photo references existed', () => {
+    expect(canReuse(saved('deep', 1000, null), 'deep', NOW)).toBe(false)
+    expect(canReuse(saved('deep', 1000, []), 'deep', NOW)).toBe(true)
   })
 })
 
@@ -91,7 +95,7 @@ describe('drainTick: starting work', () => {
     const startBeam = vi.fn()
     const { deps, calls } = makeDeps({
       claimed: [item()], startBeam: startBeam as never,
-      existing: [{ client_id: 'c', client: {}, saved_profile: { schemaVersion: 1, savedAt: iso(1000), depth: 'complete_profile' } }],
+      existing: [{ client_id: 'c', client: {}, saved_profile: { schemaVersion: 1, savedAt: iso(1000), depth: 'complete_profile', assets: [] } }],
     })
     const out = await drainTick(deps)
     expect(out.reused).toBe(1)
@@ -131,6 +135,22 @@ describe('drainTick: running work', () => {
     expect(up.p_saved_profile.host).toBe('acme.example')
     expect(up.p_client_id).toMatch(/^client-\d+-abcdef$/)
     expect(finishArgs(calls)).toMatchObject({ p_status: 'done', p_pages: 5, p_asset_count: 3 })
+  })
+  it('keeps the photos the website published with the saved business, as small references', async () => {
+    const photos = [
+      { id: 'a1', category: 'logo', preview_url: 'https://acme.example/logo.svg', source_url: 'https://acme.example/logo.svg', source_page: 'https://acme.example/', quality_score: 0.9, relevance_score: 0.8, subtype: 'primary' },
+      { id: 'a2', category: 'irrelevant', preview_url: 'https://acme.example/ad.png', source_url: 'https://acme.example/ad.png' },
+      { id: 'a3', category: 'product', preview_url: 'http://acme.example/insecure.png', source_url: 'http://acme.example/insecure.png' },
+    ]
+    const { deps, calls } = makeDeps({
+      running: [item({ job_id: 'job-9' })],
+      beamStatus: (id) => ({ job_id: id, status: 'complete', pages_discovered: 5, pages_completed: 5, result: { pages_crawled: 5, business_profile: profile, discovered_assets: photos } }),
+    })
+    await drainTick(deps)
+    const up = calls.rpc.find((c) => c[0] === 'personalization_business_profiles_upsert')![1] as Record<string, any>
+    // Only the usable https photo is kept: the ad is irrelevant and the http one is not allowed.
+    expect(up.p_saved_profile.assets).toHaveLength(1)
+    expect(up.p_saved_profile.assets[0]).toMatchObject({ id: 'a1', category: 'logo', url: 'https://acme.example/logo.svg', sourcePage: 'https://acme.example/' })
   })
   it('updates the user\'s existing saved business for the same website instead of making a second', async () => {
     const { deps, calls } = makeDeps({
