@@ -6,7 +6,7 @@ const shellPath = path.resolve(process.cwd(), 'components/StandaloneShell.js');
 const indexPath = path.resolve(process.cwd(), 'packages/studio/src/index.js');
 const zhRoutePath = path.resolve(process.cwd(), 'app/zh/studio/[[...slug]]/page.js');
 const designAgentPath = path.resolve(process.cwd(), 'src/apps/design-agent/DesignAgent.tsx');
-const syncPath = path.resolve(process.cwd(), '.github/workflows/upstream-sync.yml');
+const syncPath = path.resolve(process.cwd(), 'UPSTREAM_PROTECTED_PATHS.txt');
 
 describe('SmartVideo parity scope', () => {
   it('keeps excluded upstream studios out of the active shell', () => {
