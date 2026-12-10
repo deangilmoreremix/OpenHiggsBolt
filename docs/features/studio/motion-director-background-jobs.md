@@ -3,7 +3,7 @@ name: Motion Director background AI steps
 area: studio
 status: live
 added: 2026-12-10
-pr: deangilmoreremix/OpenHiggsBolt#343
+pr: deangilmoreremix/OpenHiggsBolt#344
 route: Studio > Motion Director (any film made with your OpenAI key)
 code:
   - app/api/motion-studio/director/route.ts
