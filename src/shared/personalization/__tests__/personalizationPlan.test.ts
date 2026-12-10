@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPlan, catalogChoices, planReadiness, rankLogos, type PlanContext } from '../personalizationPlan'
+import { buildPlan, catalogChoices, planReadiness, rankLogos, spokespersonCandidates, type PlanContext } from '../personalizationPlan'
 import { deriveVideoRoles } from '../roleSuggestions'
 import type { BeamBusinessProfile } from '../beamProfileContent'
 import type { DiscoveredAsset } from '../types'
@@ -186,5 +186,27 @@ describe('planReadiness and catalogChoices', () => {
     const c = catalogChoices({ ...profile, products: [...(profile.products ?? []), { name: 'GREEN  tea', source_url: S }] })
     expect(c.products.map((p) => p.name)).toEqual(['Green tea', 'Black tea', 'White tea'])
     expect(c.services.map((p) => p.name)).toEqual(['Tea tasting'])
+  })
+})
+
+describe('spokesperson candidates', () => {
+  const people = [
+    asset({ id: 'p-small', category: 'person', subtype: 'staff', width: 200, height: 200 }),
+    asset({ id: 'p-owner', category: 'person', subtype: 'owner', width: 900, height: 1200 }),
+    asset({ id: 'p-rejected', category: 'person', subtype: 'staff', width: 1000, height: 1000, rejected: true }),
+    asset({ id: 'dish', category: 'product' }),
+  ]
+  it('lists public photos of people best first, never rejected or non-people, and flags quality', () => {
+    const c = spokespersonCandidates(people)
+    expect(c.map((x) => x.assetId)).toEqual(['p-owner', 'p-small'])
+    expect(c.map((x) => x.quality)).toEqual(['good', 'small'])
+  })
+  it('stays an information row: not ticked, no action, no person applied', () => {
+    const spokenRoles = deriveVideoRoles({ layers: [], showEndCard: false, hasSpokesperson: true })
+    const items = buildPlan({ assets: people, profile, client: {}, roles: spokenRoles, slots: { product: 1, service: 1 }, placed: {}, showEndCard: false, selection: { products: [], services: [] } })
+    const row = items.find((i) => i.id === 'script.spokesperson')!
+    expect(row.selectedByDefault).toBe(false)
+    expect(row.action.type).toBe('none')
+    expect(row.alternatives.length).toBe(2)
   })
 })

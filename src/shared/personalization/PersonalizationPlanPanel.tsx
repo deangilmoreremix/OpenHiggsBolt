@@ -119,7 +119,20 @@ export function PersonalizationPlanPanel({ plan, catalog, selection, onSelection
                     {eff.proposed && <div style={{ fontSize: 12, overflowWrap: 'anywhere' }}>{eff.proposed}{eff.sourceUrl && <> <a href={eff.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 10, color: colors.cyan }}>source</a></>}</div>}
                     {it.current && <div style={{ fontSize: 11, color: colors.muted, overflowWrap: 'anywhere' }}>Now: {it.current}</div>}
                     <div style={{ fontSize: 10, color: colors.muted }}>{it.note ? `${it.note} ` : ''}{it.reason}</div>
-                    {it.alternatives.length > 0 && (
+                    {it.id === 'script.spokesperson' && it.alternatives.length > 0 && (
+                      <div data-testid="spokesperson-candidates" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 2 }}>
+                        {it.alternatives.map((o) => {
+                          const pa = o.assetId ? byAsset.get(o.assetId) : undefined
+                          return pa ? (
+                            <a key={o.assetId} href={o.sourceUrl} target="_blank" rel="noopener noreferrer" title={`${o.label} (opens the page it came from)`}>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={pa.editedDataUrl || pa.previewUrl} alt={o.label} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 6 }} />
+                            </a>
+                          ) : null
+                        })}
+                      </div>
+                    )}
+                    {it.id !== 'script.spokesperson' && it.alternatives.length > 0 && (
                       <label style={{ fontSize: 10, color: colors.muted }}>
                         Other options{' '}
                         <select data-testid={`alt-${it.id}`} value={alt[it.id] ?? -1} onChange={(e) => setAlt((p) => ({ ...p, [it.id]: Number(e.target.value) }))} style={{ fontSize: 10, maxWidth: 220 }}>

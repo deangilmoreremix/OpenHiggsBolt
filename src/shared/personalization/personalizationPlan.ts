@@ -321,9 +321,38 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   const names: Record<string, string> = { business_name: 'business name', service: 'product or service', location: 'location', offer: 'offer', phone: 'phone', call_to_action: 'call to action' }
   const varList = Object.entries(vars).map(([k, v]) => `${names[k] ?? k}: ${v?.value ?? ''}`).filter((x) => !x.endsWith(': '))
   if (roleIds.has('voiceover') && varList.length) push({ id: 'script.variables', group: 'script', label: 'Voiceover details', proposed: varList.join(' · '), status: 'info', selectedByDefault: false, reason: 'Available to your script as variables.', action: { type: 'none' } })
-  if (roleIds.has('spokesperson')) push({ id: 'script.spokesperson', group: 'script', label: 'Spokesperson', status: 'info', selectedByDefault: false, reason: 'Choose a saved identity with permission on file. A person from a website is never picked for you.', action: { type: 'none' } })
+  if (roleIds.has('spokesperson')) {
+    const people = spokespersonCandidates(ctx.assets)
+    push({
+      id: 'script.spokesperson', group: 'script', label: 'Spokesperson', status: 'info', selectedByDefault: false,
+      proposed: people.length ? `${people.length} public photo${people.length === 1 ? '' : 's'} found, for you to review` : undefined,
+      reason: people.length
+        ? 'Never chosen for you. Review them in the assets list; use one only if that person has agreed to appear, then pick it in the presenter or face-replacement controls.'
+        : 'Choose a saved identity with permission on file. No public people photos were found.',
+      sourceUrl: people[0]?.sourceUrl,
+      alternatives: people.map((c) => ({ label: c.label, assetId: c.assetId, sourceUrl: c.sourceUrl })),
+      action: { type: 'none' },
+    })
+  }
 
   return items
+}
+
+export interface SpokespersonCandidate { assetId: string; label: string; sourceUrl?: string; quality: string }
+
+/** Public photos of people found on the site, best first, for review only. Nothing here selects or applies a person. */
+export function spokespersonCandidates(assets: readonly DiscoveredAsset[], limit = 6): SpokespersonCandidate[] {
+  const quality = (a: DiscoveredAsset): number => (a.width && a.height ? Math.min(a.width, a.height) : 0)
+  return assets
+    .filter((a) => !a.rejected && a.previewUrl && (a.category === 'person' || ['owner', 'spokesperson', 'staff'].includes(a.subtype ?? '')))
+    .sort((x, y) => quality(y) - quality(x))
+    .slice(0, limit)
+    .map((a) => ({
+      assetId: a.id,
+      label: [a.subtype === 'owner' ? 'Owner' : a.subtype === 'spokesperson' ? 'Spokesperson' : 'Team', a.width && a.height ? `${a.width}×${a.height}` : 'size unknown'].join(' · '),
+      sourceUrl: a.sourceUrl,
+      quality: quality(a) >= 600 ? 'good' : quality(a) >= 300 ? 'ok' : 'small',
+    }))
 }
 
 export const GROUP_LABEL: Record<PlanGroup, string> = {
