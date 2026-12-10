@@ -67,3 +67,4 @@ PR #313 was squash-merged from a branch whose "Merge main" commit kept only the 
 - Update a branch with a normal `git merge origin/main` or a rebase. Never use `-s ours`, `-X ours`, or "accept current" on a whole merge.
 - Before merging, run `node scripts/check-branch-scope.mjs` (after `git fetch origin main`). It fails when merging the branch would change many files the branch's own commits never touched, which is how #313 happened. Also check that `git diff --stat origin/main...HEAD` matches what the PR says it changes.
 - If it fails, update the branch from `main` properly. Don't bypass it or merge anyway.
+- CI runs the same check on every pull request into `main` (`.github/workflows/branch-scope.yml`). A red "Branch scope" check means the same thing: update the branch from `main` properly, never bypass it.

@@ -1,0 +1,43 @@
+name: Branch scope
+
+# Fails a pull request when merging it would change many files that the branch's own commits
+# never touched: the sign of a stale or "ours"-merged branch quietly undoing other work
+# (how #313 and #314 reverted earlier PRs). See AGENTS.md, "Updating a Branch From main".
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-scope-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  branch-scope:
+    name: Branch scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch the base branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git fetch --no-tags origin "$BASE_REF"
+
+      - name: Check what merging would change
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if ! node scripts/check-branch-scope.mjs --base "origin/$BASE_REF" --head HEAD; then
+            echo "::error::Merging this branch would change files its own commits never touched. Update it from $BASE_REF with a normal merge or rebase (AGENTS.md, \"Updating a Branch From main\")."
+            exit 1
+          fi
