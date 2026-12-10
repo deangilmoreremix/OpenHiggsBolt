@@ -35,7 +35,7 @@ slider reveals the same clip personalized for a sample business, then the full p
 video stacks the platform's personalization features on a timeline: an opening title scene or a photo scene built
 from the business's pictures, a brand transition, a logo animation, a lower third, an animated headline with
 captions, the business photo in an image style with a promo/CTA design, a background effect and colour look, and
-the branded end screen (logo, name, phone, website, CTA). Each card lists the features its video uses; across the
+the branded end screen (logo, name, phone, website, CTA). Each card has a closed "What made this video (N features)" dropdown that lists the features its video uses; across the
 set they cover all 8 image styles, 6 looks, 4 lower thirds, 11 logo animations, 13 headline designs, 16
 transitions, 22 opening and photo scenes, 6 promo designs, 10 effects and 18 caption styles.
 

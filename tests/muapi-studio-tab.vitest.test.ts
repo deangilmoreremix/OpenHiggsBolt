@@ -14,7 +14,7 @@ describe('GO AI Studio tab', () => {
 
   it('mounts lazily (no SSR) with the signed-in user key and the app key modal', () => {
     expect(shell).toContain("dynamic(() => import('../src/apps/go-ai-studio/GoAiStudioPanel'), { ssr: false })");
-    expect(shell).toMatch(/activeTab === 'muapi-studio' && <GoAiStudioPanel apiKey=\{apiKey\} onRequestApiKey=\{\(\) => setShowApiKeyPopup\(true\)\} \/>/);
+    expect(shell).toMatch(/activeTab === 'muapi-studio' && <GoAiStudioPanel apiKey=\{apiKey\} onRequestApiKey=\{\(\) => \(apiKey \? setShowSettings\(true\) : setShowApiKeyPopup\(true\)\)\} \/>/);
   });
 
   it('talks to MuAPI only through the same-origin /api/v1 proxy', () => {

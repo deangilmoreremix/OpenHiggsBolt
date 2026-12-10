@@ -1,0 +1,535 @@
+{
+  "id": "recipes",
+  "name": "Recipes",
+  "route": "/studio/skills",
+  "description": "Browse ready-made creative starting points. Pick a Recipe to open it in a studio with the prompt and settings filled in, run a Workflow that chains several steps, or copy a prompt from the Prompt Library.",
+  "shortDescription": "Browse ready-made creative starting points. Pick a Recipe to open it in a studio with the prompt and settings filled in, run a Workflow that chains several steps, or copy a prompt from the Prompt Library.",
+  "fullDescription": "Recipes is the page behind the Recipes button in Image Studio (it goes to /studio/skills). It is not a generator itself. It has two views, Skills and Prompt Library. In Skills, each card is either a Recipe or a Workflow, and you can filter the cards with the category buttons All, Visual, Motion, Social, Edit and Workflow. A Recipe card has an Open in Studio button: it remembers the recipe, then takes you to the studio the card belongs to, where the studio fills in its prompt and settings so you only change the parts in brackets. A Workflow card has a Run workflow button that opens a window where you fill in the inputs, see the steps, read a cost note, and run the steps one after another in order, with a pause for your approval on workflows that have an approval step. The Prompt Library view shows reusable prompts with their model and settings, and an Enhance button that copies the prompt text.",
+  "bestFor": "Anyone who wants a proven starting point instead of a blank prompt: product shots, logos, ads, short videos and social content.",
+  "whenToUse": [
+    "You do not know what to write in a prompt and want a ready-made one",
+    "You want a multi-step result (for example a product image turned into a video) from a few inputs",
+    "You want a prompt to copy and adapt in your own words"
+  ],
+  "whenToUseAnother": [
+    "Use Image Studio, Video Studio or the other studios directly when you already know the prompt and model you want",
+    "Use AI Clipping when you only need highlight clips from a long video (the Recipes page also has a Youtube Shorts workflow that uses it)",
+    "Use Marketing Studio for campaign work; its recipes appear on this page too"
+  ],
+  "keyFeatures": [
+    "Two views at the top of the page: Skills and Prompt Library",
+    "Category buttons in the Skills view: All, Visual, Motion, Social and Edit",
+    "Each card shows a title, a Recipe or Workflow tag, a short description and a category tag",
+    "Recipe cards: Open in Studio sends the recipe to the studio it belongs to",
+    "Workflow cards: Run workflow opens a window with inputs, steps, a cost note and a run button",
+    "Workflows can pause at a Review and approve step with Approve and continue and Stop buttons",
+    "Prompt Library cards with Show Full / Collapse and an Enhance button that copies the prompt text"
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Skills view and category buttons",
+      "explanation": "The default view lists every available card in a grid. The buttons All, Visual, Motion, Social and Edit show only the cards in that category. Each card shows its title, a Recipe or Workflow tag, a two-line description and its category.",
+      "whyToUse": "Find a starting point quickly by the kind of content you want to make.",
+      "inputRequired": "none",
+      "restrictions": "The registry file lists 60 usable cards (45 Recipes and 15 Workflows). Edit currently holds 1 Recipe, so it looks nearly empty; some other cards are hidden and never shown."
+    },
+    {
+      "feature": "Recipe cards and Open in Studio",
+      "explanation": "Click Open in Studio on a Recipe card. The page remembers the recipe in your browser and sends you to /studio/ followed by the studio the card belongs to (image, video, marketing, clipping or ai-influencer in the current list). That studio then reads the remembered recipe and fills in its prompt and settings.",
+      "whyToUse": "Start from a proven prompt and only replace the parts that are specific to you.",
+      "inputRequired": "none on this page; you finish the details in the studio",
+      "restrictions": "Studios that do not read a remembered recipe will open without it. Image Studio fills the prompt, aspect ratio and model when it finds the model in its list. Required inputs without a default appear as a bracketed label such as [Label] that you replace yourself."
+    },
+    {
+      "feature": "Workflow cards and the Run workflow window",
+      "explanation": "Run workflow opens a window titled with the workflow name. It shows one field per input (a required input is marked with *), a numbered list of steps with a status for each (pending, running, done or error), a cost note, a Close button and a Run workflow button. Text inputs may start with a default value. Image and video inputs have a file chooser and a field to paste a URL instead; picked files are uploaded first.",
+      "whyToUse": "Produce a chained result, such as a styled image and then a video from it, without switching studios.",
+      "inputRequired": "every input marked * must be filled before Run workflow is enabled; the button is also disabled while a run is going or a file is uploading",
+      "restrictions": "Running needs your API key in Settings; without it the window shows a message asking you to add the key. Each run can spend credits."
+    },
+    {
+      "feature": "Approval step",
+      "explanation": "Some workflows (UGC Ads Workflow is one) contain a step named Review and approve. The run pauses there, shows the previous output, and waits for you to click Approve and continue or Stop.",
+      "whyToUse": "Check an intermediate image before paying for the video that is made from it.",
+      "inputRequired": "your decision",
+      "restrictions": "Stop ends the run at that point. Closing the window also stops the run."
+    },
+    {
+      "feature": "Cost note",
+      "explanation": "Under the steps, a box says how many images, videos or clip sets the workflow will generate. If you have an API key, the page asks for a live estimate and shows Estimated cost per run; while it asks it shows Estimating cost... If no estimate is available it shows a rough note (about $0.02-0.10 per image, about $0.75 per 5 s video, and clipping is billed by video length). The box turns amber and says Each run spends credits from your account when the workflow makes a video.",
+      "whyToUse": "Know roughly what a run will cost before you start.",
+      "inputRequired": "API key for the live estimate",
+      "restrictions": "The rough note is a fallback from measured runs, not a price guarantee. Clipping workflows never get a live estimate."
+    },
+    {
+      "feature": "Prompt Library",
+      "explanation": "Switch to Prompt Library to see prompt cards filtered by the buttons All, Visual, Motion, Social, Edit and Workflow. Each card shows its title, a category tag, the model name, the prompt text (click it, or press Show Full, to read all of it) and small chips for settings such as resolution and aspect ratio. Enhance copies the prompt text and briefly changes to Copied!.",
+      "whyToUse": "Copy a model-specific prompt formula and paste it into a studio.",
+      "inputRequired": "none",
+      "restrictions": "Enhance only copies text; it does not send the prompt anywhere. Prompts contain placeholders in double curly braces that you replace yourself."
+    }
+  ],
+  "howToUse": "Open a studio such as Image Studio and click Recipes in the prompt bar (or go to /studio/skills). Choose Skills or Prompt Library, narrow the list with the category buttons, then use Open in Studio on a Recipe or Run workflow on a Workflow. For a workflow, fill in the inputs, read the cost note and click Run workflow.",
+  "howToSteps": [
+    "Open the Recipes page: click Recipes in the Image Studio prompt bar, or go to /studio/skills.",
+    "Stay on the Skills view for ready-made recipes and workflows, or click Prompt Library for copyable prompts.",
+    "Click a category button (All, Visual, Motion, Social or Edit) to narrow the cards.",
+    "Read the card: the tag says Recipe or Workflow and the line below the title describes what it makes.",
+    "For a Recipe, click Open in Studio. You are taken to that studio with the prompt and settings filled in.",
+    "In the studio, replace any bracketed placeholders such as [Label] with your own details, then generate as usual.",
+    "For a Workflow, click Run workflow to open its window.",
+    "Fill in each input. Inputs marked * are required. For image or video inputs, choose a file or paste a URL.",
+    "Check the cost note, then click Run workflow. Make sure your API key is added in Settings first.",
+    "Watch each numbered step change from pending to running to done. Preview and download links appear under finished steps (Open / download).",
+    "If a Review and approve step appears, look at the preview and click Approve and continue or Stop.",
+    "Click Close (or press Escape) when finished. Closing during a run stops it."
+  ],
+  "gettingStarted": [
+    "Open Image Studio and click Recipes, or go to /studio/skills.",
+    "Click a category such as Visual to see simple image recipes.",
+    "Choose a Recipe and click Open in Studio.",
+    "Replace the bracketed parts of the prompt and generate.",
+    "When you are comfortable, try a Workflow and check its cost note before running."
+  ],
+  "inputs": [
+    "category button",
+    "recipe card",
+    "workflow inputs (text fields, image or video file or URL)",
+    "API key (from Settings)",
+    "approval decision"
+  ],
+  "requiredInputs": [
+    "Choosing a card",
+    "For workflows: every input marked with *",
+    "For workflows: your API key in Settings"
+  ],
+  "optionalInputs": [
+    "Category button",
+    "Prompt Library view",
+    "Inputs without * in a workflow"
+  ],
+  "inputDetails": [
+    {
+      "name": "Category buttons",
+      "description": "All, Visual, Motion, Social and Edit filter the Skills cards by category; the Prompt Library also has Workflow.",
+      "required": false,
+      "whenToUse": "To narrow a long list.",
+      "restrictions": "Only categories that contain cards show results."
+    },
+    {
+      "name": "Text input",
+      "description": "A single-line text field in the workflow window. Some start with a default value that counts as your answer if you leave it.",
+      "required": false,
+      "whenToUse": "Describe a subject, style or script for the workflow.",
+      "restrictions": "Required ones are marked with * and block the run button until filled."
+    },
+    {
+      "name": "Image or video input",
+      "description": "A file chooser (images or videos only) plus a field with the placeholder paste a URL. A chosen file is uploaded and its link fills the URL field; Uploading... shows while it works.",
+      "required": false,
+      "whenToUse": "Workflows that start from your own logo, product photo, character image or source video.",
+      "restrictions": "If an upload fails the window shows Upload failed with the reason. Upload size and type limits come from the upload service and were not checked on this page."
+    },
+    {
+      "name": "API key",
+      "description": "Taken from your Settings; the page does not ask for it in the window.",
+      "required": true,
+      "whenToUse": "Always, to run a workflow or see a live cost estimate.",
+      "restrictions": "Without it, Run workflow shows a message asking you to add your key in Settings."
+    }
+  ],
+  "generationModes": [
+    "Skills view",
+    "Prompt Library view"
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Skills view",
+      "description": "Default. Shows Recipe and Workflow cards with category buttons.",
+      "acronymExpanded": "N/A",
+      "useCase": "Starting a creation from a proven recipe or running a chained workflow"
+    },
+    {
+      "mode": "Prompt Library view",
+      "description": "Shows copyable prompt cards with their model and settings chips.",
+      "acronymExpanded": "N/A",
+      "useCase": "Borrowing a prompt formula to adapt in any studio"
+    }
+  ],
+  "modelCapabilities": "The Recipes page has no model picker. Each recipe or workflow step names its own model and settings (such as aspect ratio, resolution and duration), and those come from the bundled registry file. Workflow steps call the same image, video and clipping services the studios use; a step shows as Plan, Source file or Review and approve when it does not generate anything.",
+  "outputs": [
+    "A studio opened with a recipe's prompt and settings filled in",
+    "Workflow results: images and videos shown under each finished step with an Open / download link",
+    "A copied prompt from the Prompt Library"
+  ],
+  "limitations": [
+    "Recipes need a studio to generate; the page itself only hands them over",
+    "Running a workflow needs your API key and can spend credits",
+    "Closing the window stops a running workflow",
+    "The Edit category has only one recipe at the moment",
+    "A recipe is remembered only in this browser"
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Running a workflow needs your API key and spends credits",
+      "impact": "Without a key the run does not start; with one, each image or video step is billed.",
+      "workaround": "Add your key in Settings and read the cost note before clicking Run workflow."
+    },
+    {
+      "limitation": "Closing the window ends the run",
+      "impact": "Steps that have not started will not run, and a pending approval counts as Stop.",
+      "workaround": "Keep the window open until every step shows done."
+    },
+    {
+      "limitation": "Recipes are handed over through your browser",
+      "impact": "The remembered recipe is stored in this browser, so it does not follow you to another device.",
+      "workaround": "Click Open in Studio again on the device you are using."
+    },
+    {
+      "limitation": "Prompt Library Enhance only copies",
+      "impact": "It does not improve or rewrite the prompt.",
+      "workaround": "Paste it into a studio and edit the placeholders by hand."
+    },
+    {
+      "limitation": "Hidden cards",
+      "impact": "A few cards in the registry are marked hidden and never appear, so counts you remember may differ.",
+      "workaround": "Use the cards that are shown."
+    }
+  ],
+  "troubleshooting": [
+    "Run workflow is greyed out",
+    "Add your API key message",
+    "Upload failed",
+    "A workflow step shows error",
+    "Open in Studio opened the studio but nothing was filled in"
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Run workflow is greyed out",
+      "steps": [
+        "Look for inputs marked with * and fill each one.",
+        "Wait for any Uploading... message to finish.",
+        "If a run is already going, wait for it to finish (the button reads Running...)."
+      ]
+    },
+    {
+      "issue": "Add your API key message",
+      "steps": [
+        "Open Settings and add your API key.",
+        "Return to the Recipes page and click Run workflow again."
+      ]
+    },
+    {
+      "issue": "Upload failed",
+      "steps": [
+        "Check that the file is an image (or a video for video inputs).",
+        "Try again, or paste a direct URL into the paste a URL field instead."
+      ]
+    },
+    {
+      "issue": "A workflow step shows error",
+      "steps": [
+        "Read the red message under the step.",
+        "Close the window, check your inputs and credits, then run again."
+      ]
+    },
+    {
+      "issue": "Open in Studio opened the studio but nothing was filled in",
+      "steps": [
+        "Go back to /studio/skills and click Open in Studio once more.",
+        "Check that the studio's prompt box is not already holding other text you typed."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "Run workflow cannot be clicked",
+      "whyItHappens": "A required input (marked *) is empty, a file is still uploading, or a run is in progress.",
+      "howToFix": "Fill the required inputs and wait for uploads to finish."
+    },
+    {
+      "problem": "A message asks me to add my API key",
+      "whyItHappens": "No key is set in Settings.",
+      "howToFix": "Add the key in Settings and click Run workflow again."
+    },
+    {
+      "problem": "A workflow stopped at Review and approve",
+      "whyItHappens": "That step waits for your decision before continuing.",
+      "howToFix": "Click Approve and continue to go on or Stop to end the run."
+    },
+    {
+      "problem": "The Edit category looks empty",
+      "whyItHappens": "It holds only a single recipe.",
+      "howToFix": "Use All, Visual or Motion for more choices."
+    },
+    {
+      "problem": "A step shows error",
+      "whyItHappens": "The underlying generation failed; the message under the step gives the reason.",
+      "howToFix": "Check your inputs and credits and run again."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Animate a logo",
+      "steps": [
+        "Open /studio/skills and click Motion.",
+        "Find 3D Logo Animation and click Run workflow.",
+        "Add your logo under Logo image (required) and optionally change Material style (its default is glossy glass and chrome).",
+        "Check the cost note and click Run workflow.",
+        "When both steps show done, open the video with Open / download."
+      ]
+    },
+    {
+      "title": "Reuse a recipe in Image Studio",
+      "steps": [
+        "Click Recipes in Image Studio.",
+        "Click Visual and pick a recipe.",
+        "Click Open in Studio.",
+        "Replace the bracketed placeholders in the prompt and generate."
+      ]
+    },
+    {
+      "title": "Approve before you pay for video",
+      "steps": [
+        "Open UGC Ads Workflow under Social or Marketing cards and click Run workflow.",
+        "Enter the Product name.",
+        "Click Run workflow and wait for the image step.",
+        "At Review and approve, check the preview and click Approve and continue."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Quick product visuals",
+      "description": "Start from a ready-made product recipe instead of writing a prompt.",
+      "steps": [
+        "Open Recipes and click Visual.",
+        "Choose a product recipe and click Open in Studio.",
+        "Fill the placeholders and generate."
+      ],
+      "expectedOutput": "An image prompt prepared in the studio.",
+      "businessImpact": "Less time writing prompts."
+    },
+    {
+      "title": "Short promo video from one image",
+      "description": "Use a Workflow that makes an image and animates it.",
+      "steps": [
+        "Open Recipes and pick a workflow such as Product Video Ad Maker.",
+        "Add the product image and run it."
+      ],
+      "expectedOutput": "An image step and a video step with download links.",
+      "businessImpact": "A video draft without moving between studios."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where do I find Recipes?",
+      "answer": "Click Recipes in the Image Studio prompt bar, or go to /studio/skills. It is not a tab in the main studio list."
+    },
+    {
+      "question": "What is the difference between a Recipe and a Workflow?",
+      "answer": "A Recipe opens in a studio with its prompt filled in. A Workflow runs several steps from this page."
+    },
+    {
+      "question": "What does Open in Studio do?",
+      "answer": "It remembers the recipe in your browser and takes you to the studio the card belongs to."
+    },
+    {
+      "question": "What does Enhance do in the Prompt Library?",
+      "answer": "It copies the prompt text to your clipboard and shows Copied! for a moment."
+    },
+    {
+      "question": "Do workflows cost money?",
+      "answer": "Each run spends credits. The cost note shows an estimate when available; the exact price is decided by the service."
+    },
+    {
+      "question": "Can I stop a workflow?",
+      "answer": "Yes. Click Close, press Escape, or click Stop at an approval step."
+    },
+    {
+      "question": "Can I use my own image or video?",
+      "answer": "Yes, where a workflow has an image or video input: choose a file or paste a URL."
+    },
+    {
+      "question": "Why do I see [Label] in my prompt?",
+      "answer": "A required input has no default, so the recipe shows its name in brackets for you to replace."
+    },
+    {
+      "question": "How many recipes are there?",
+      "answer": "The bundled list has 60 shown cards: 45 Recipes and 15 Workflows."
+    }
+  ],
+  "glossary": {
+    "Recipe": "A card that opens in a studio with its prompt and settings filled in.",
+    "Workflow": "A card that runs several generation steps in order from this page.",
+    "Skills": "The view that lists the Recipe and Workflow cards.",
+    "Prompt Library": "The view with copyable prompts for different models.",
+    "Open in Studio": "The button on a Recipe card that sends it to its studio.",
+    "Review and approve": "A workflow step that pauses for your decision.",
+    "Enhance": "The Prompt Library button that copies a prompt.",
+    "Placeholder": "A word in double curly braces in a prompt that you replace with your own detail."
+  },
+  "tips": [
+    "Start with a Recipe before trying a Workflow.",
+    "Read the cost note before every Workflow run.",
+    "Use the approval step to check images before paying for video.",
+    "Use Show Full to read a whole library prompt before copying it.",
+    "Fill optional inputs for more tailored results."
+  ],
+  "bestPractices": [
+    "Replace every bracketed placeholder before generating.",
+    "Use clear, high-quality images for image inputs.",
+    "Keep the workflow window open until all steps finish.",
+    "Check Settings for your API key before running."
+  ],
+  "relatedStudios": [
+    "image",
+    "video",
+    "marketing",
+    "clipping",
+    "ai-influencer"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Image Studio",
+      "relationship": "Home of the Recipes button and most image recipes",
+      "whenToMove": "When a Recipe sends you there",
+      "why": "It fills the prompt and settings and generates."
+    },
+    {
+      "studio": "Video Studio",
+      "relationship": "Target for video recipes and most workflows",
+      "whenToMove": "When you want to adjust a video recipe by hand",
+      "why": "It offers the full video controls."
+    },
+    {
+      "studio": "Marketing Studio",
+      "relationship": "Home of the marketing cards (recipes and workflows); its recipes may not auto-fill",
+      "whenToMove": "For campaign content",
+      "why": "It handles marketing-focused creation."
+    },
+    {
+      "studio": "AI Clipping",
+      "relationship": "Used by the Youtube Shorts workflow and one clipping recipe",
+      "whenToMove": "For highlight clips from a long video",
+      "why": "It has its own aspect ratio and highlight controls."
+    }
+  ],
+  "sourceFiles": [
+    "packages/studio/src/components/SkillsBrowser.jsx",
+    "packages/studio/src/components/SkillRunner.jsx",
+    "packages/studio/src/components/PromptLibrary.jsx",
+    "packages/studio/src/skills/registry.json",
+    "packages/studio/src/lib/skillStore.js",
+    "packages/studio/src/lib/promptRecipes.js",
+    "packages/studio/src/lib/workflowCost.js",
+    "packages/studio/src/components/ImageStudio.jsx",
+    "packages/studio/src/components/__tests__/recipesFlow.test.jsx",
+    "components/StandaloneShell.js",
+    "components/studio-tooltips/studioHelp.js"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read SkillsBrowser.jsx, SkillRunner.jsx, PromptLibrary.jsx, registry.json (counts), skillStore.js, promptRecipes.js, workflowCost.js, the Recipes button and applyRecipe in ImageStudio.jsx, recipesFlow.test.jsx, StandaloneShell.js (skills route) and studioHelp.js. Confirmed labels, the two views, categories, Recipe/Workflow buttons, approval step, cost note wording and the /studio/skills route.",
+    "verifiedAt": "2026-12-09",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "notConfirmed": [
+    "Actual credit or price cost of any workflow (only a fallback note is in code; live estimates come from a server)",
+    "How long a workflow run takes",
+    "Which plans can run workflows",
+    "Server-side file size and type limits for uploads",
+    "How each model interprets a recipe prompt",
+    "Whether Marketing Studio fills a remembered recipe (the code that reads it was found for Image, Video, Cinema, Clipping and AI Influencer only)"
+  ],
+  "featureDirections": [
+    {
+      "feature": "Skills view and category buttons",
+      "steps": [
+        "Open the Recipes page: click \"Recipes\" in the Image Studio prompt bar, or go to /studio/skills.",
+        "Stay on the \"Skills\" view. Each card shows a \"Recipe\" or \"Workflow\" tag, a title, a short description and a category tag.",
+        "Click a category button to narrow the cards: \"All\", \"Visual\", \"Motion\", \"Social\", \"Edit\" or \"Workflow\".",
+        "Click \"All\" to see every card again."
+      ],
+      "tip": "Cards marked hidden never appear, so the number of cards you see may differ from counts you remember.",
+      "notConfirmed": [
+        "The knowledge file lists five category buttons (All, Visual, Motion, Social, Edit). The code also shows a \"Workflow\" button in the Skills view, which is included here."
+      ]
+    },
+    {
+      "feature": "Recipe cards and Open in Studio",
+      "steps": [
+        "In the \"Skills\" view, find a card tagged \"Recipe\" and read its description.",
+        "Click \"Open in Studio\" on that card. The page remembers the recipe in this browser and opens the studio the card belongs to.",
+        "In that studio, check the prompt box: the recipe's prompt and settings are filled in.",
+        "Replace each bracketed placeholder, such as \"[Label]\", with your own details.",
+        "Generate in the studio as you normally would."
+      ],
+      "tip": "The remembered recipe is stored only in this browser, so click \"Open in Studio\" again on another device.",
+      "notConfirmed": [
+        "The code that reads a remembered recipe was found for Image, Video, Cinema, Clipping and AI Influencer only, so Marketing Studio may not fill in the recipe.",
+        "How each model interprets a recipe prompt was not checked."
+      ]
+    },
+    {
+      "feature": "Workflow cards and the Run workflow window",
+      "steps": [
+        "Add your SmartVideo Go API key in Settings first. Without it, \"Run workflow\" shows a message asking you to add the key.",
+        "In the \"Skills\" view, find a card tagged \"Workflow\" and click \"Run workflow\".",
+        "Fill in each input. Inputs marked with * are required. For an image or video input, choose a file, or paste a link into the field \"…or paste a URL\".",
+        "Wait for \"Uploading…\" to finish before you run.",
+        "Check the cost note, then click \"Run workflow\". The button reads \"Running…\" while the steps run.",
+        "Watch each numbered step change from pending to running to done. Click \"Open / download\" under a finished step to open its result.",
+        "Click \"Close\" when you are finished. Closing during a run stops it."
+      ],
+      "tip": "Read the cost note before every run: when a workflow makes a video, each run spends credits from your account.",
+      "notConfirmed": [
+        "The upload size and file type limits come from the upload service and were not checked here."
+      ]
+    },
+    {
+      "feature": "Approval step",
+      "steps": [
+        "Start the workflow with \"Run workflow\" on its card, and fill in its inputs.",
+        "Wait for the numbered step labelled \"Review and approve\". The run pauses there.",
+        "Look at the preview of the previous step's result, which shows above the buttons.",
+        "Click \"Approve and continue\" to carry on with the remaining steps.",
+        "Or click \"Stop\" to end the run at this point."
+      ],
+      "tip": "Use the approval step to check an image before you pay for the video made from it.",
+      "notConfirmed": [
+        "The status text the approval step shows while it waits was not confirmed in the code.",
+        "Which workflows contain an approval step was not checked in the registry. The knowledge file names UGC Ads Workflow."
+      ]
+    },
+    {
+      "feature": "Cost note",
+      "steps": [
+        "Open a workflow's window with \"Run workflow\".",
+        "Read the box under the steps. It says how many images, videos or clip sets the workflow will generate.",
+        "If an API key is saved in Settings, wait for \"Estimating cost…\", then read \"Estimated cost:\" with the amount and \"per run\".",
+        "If no estimate appears, read the rough note, which gives about $0.02–0.10 per image and about $0.75 per 5 s video.",
+        "If the workflow makes a video, the box turns amber and says \"Each run spends credits from your account.\""
+      ],
+      "tip": "The rough note is a fallback from measured runs, not a price guarantee.",
+      "notConfirmed": [
+        "The live estimate comes from a server endpoint that is not in this repo, so the amounts it returns were not checked."
+      ]
+    },
+    {
+      "feature": "Prompt Library",
+      "steps": [
+        "At the top of the Recipes page, click \"Prompt Library\".",
+        "Click a category button: \"All\", \"Visual\", \"Motion\", \"Social\", \"Edit\" or \"Workflow\".",
+        "Read each card: its title, category tag, model name and the start of the prompt.",
+        "Click \"Show Full\" to read the whole prompt, and \"Collapse\" to shorten it again.",
+        "Click \"Enhance\". It copies the prompt text, and the button reads \"Copied!\" for a moment.",
+        "Paste the prompt into a studio and replace any {{...}} placeholders with your own details."
+      ],
+      "tip": "Enhance only copies the text; it does not rewrite the prompt.",
+      "notConfirmed": [
+        "The {{...}} placeholder format was taken from the knowledge file; the prompt data itself was not checked."
+      ]
+    }
+  ]
+}

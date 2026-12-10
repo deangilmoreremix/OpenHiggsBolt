@@ -1,0 +1,569 @@
+{
+  "id": "go-ai-viral",
+  "name": "GO-Viral",
+  "route": "/studio/go-ai-viral",
+  "description": "A browsable feed of viral AI image and video prompts from public X posts, with search, filters and one-click sending to another studio.",
+  "shortDescription": "Browse a feed of viral AI image and video prompts, copy them, or send them straight to another studio.",
+  "fullDescription": "GO-Viral shows a feed of AI image and video prompts discovered from public X (Twitter) posts. Each record keeps its original author, source link, preview and recommended model, and credits ImgLume as the curator. The studio has three header buttons (Feed, Video Prompts, Academy), a left sidebar with search, sort, category, model, view and (for video prompts) availability and language filters, and cards that open a detail window with the full prompt. From a card or the detail window you can copy the prompt, open the original post, or send the prompt to another studio. GO-Viral is sold separately: accounts without it see a locked screen with an 'Unlock GO-Viral' button, and every other studio stays open. Browsing the feed itself does not use your MuAPI key. The Feed is read from a public prompt dataset hosted online and cached by the app for about five minutes; the Video Prompts view is read from a dataset file that ships with the app.",
+  "keyFeatures": [
+    "Feed view of image and video prompts with preview media",
+    "Video Prompts view with its own filters (Availability, Source Language)",
+    "Search box, 'Sort By' (Newest first / Oldest first), 'Categories' and 'Recommended Model' filters",
+    "Grid and list layouts (Feed) with infinite scroll, 30 records per page",
+    "'Prompt Details' window with full prompt, author, engagement, recommended model, categories and a 'Copy' button",
+    "Link back to the original post ('Open Source', 'View on X', 'Open on X')",
+    "'Open in Studio' / 'Create This Style' to send a prompt to Image Studio, Thumbnail Studio, AI Influencer Studio, Marketing Studio, Video Studio or Cinema Studio",
+    "'View details' demo page and 'Personalize This Demo' on each card",
+    "A 'Viral' mark on records whose post has 50 or more likes"
+  ],
+  "howToUse": "Open /studio/go-ai-viral, browse or search the Feed, click 'View Prompt' on a card, then use 'Copy Prompt' or 'Open in Studio'.",
+  "howToSteps": [
+    "Open GO-Viral (route /studio/go-ai-viral). If your account has not unlocked it, you see a locked screen titled 'GO-Viral is sold separately' with an 'Unlock GO-Viral' button instead of the feed; every other studio stays open.",
+    "At the top of the studio, choose a view with the three buttons: 'Feed' (the default), 'Video Prompts' or 'Academy'. The header also shows a count next to 'SmartVideo GO AI' (for example '120 prompts'), or a dash while it loads.",
+    "To find prompts, use the Search box in the left sidebar (placeholder 'Search prompts, tags...' in Feed, 'Search video prompts...' in Video Prompts). In the Feed view the list updates about half a second after you stop typing.",
+    "Narrow the list with the sidebar groups: 'Sort By' ('Newest first' or 'Oldest first'), 'Categories' (starting with 'All categories') and 'Recommended Model' (starting with 'All models'). These three apply to the Feed. In 'Video Prompts' view you also get 'Availability' ('With video + prompt', 'With video only', 'All prompts') and 'Source Language' ('All languages' or one language), which are the filters that view uses along with search.",
+    "Under 'View' in the sidebar, switch between the grid (tooltip 'Grid view') and the list ('List view') layouts. Scroll down to load more; the list loads in pages of 30 and ends with '— End of feed —'.",
+    "On a card, click 'View Prompt' (or click the card itself) to open the 'Prompt Details' window. It shows the preview, the full prompt text, the original author, the recommended model, media type, categories and language. Close it with the x button or the Escape key.",
+    "In the 'Prompt Details' window click 'Copy' (or 'Copy Prompt') to copy the prompt text; the button briefly shows 'Copied!'. Click 'Open on X' or 'View on X' to see the original post.",
+    "To use the prompt in another studio, click 'Open in Studio' in the 'Prompt Details' window or 'Create This Style' on the card. A window titled 'Open in...' lists the studios you can send it to: for image prompts Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio; for video prompts Video Studio and Cinema Studio. Click one (or 'Cancel') and the studio opens with the prompt passed along.",
+    "Optional: click 'View details' on a card to open that item's own demo page, or click 'Personalize This Demo' to open the personalization window for it.",
+    "In 'Video Prompts' view, the cards show a video preview. Click a card to open the 'Video Prompt' window with 'Open in Studio', 'View Details', 'Open Video' and 'Copy Prompt' buttons."
+  ],
+  "gettingStarted": [
+    "Open /studio/go-ai-viral (unlock GO-Viral first if the locked screen appears).",
+    "Browse the Feed or switch to 'Video Prompts'.",
+    "Use the Search box and the sidebar groups to narrow the list.",
+    "Click 'View Prompt' on a card and use 'Copy Prompt'.",
+    "Or click 'Open in Studio', choose a studio in the 'Open in...' window and continue there."
+  ],
+  "tips": [
+    "Use the Search box with a topic or a tag (the placeholder says 'Search prompts, tags...').",
+    "Use 'Recommended Model' to see prompts written for a particular model; the detail window shows the same value.",
+    "Switch to the list layout under 'View' to see more rows at once.",
+    "In 'Video Prompts' view 'With video + prompt' is selected by default; it keeps only items that have both a video and a prompt.",
+    "Check the 'Original Source' block in the detail window to credit the author when you reuse an idea.",
+    "After 'Open in Studio', check the receiving studio's settings: GO-Viral packages the prompt, a title, an aspect ratio (16:9 for a video prompt, 1:1 for an image prompt) and a preview reference, and each studio uses only what it supports."
+  ],
+  "bestPractices": [
+    "Start broad with a category, then add a search term.",
+    "Read the full prompt in the detail window before sending it to a studio.",
+    "Keep the original source link when you share or publish work inspired by a prompt.",
+    "Pick the target studio that matches the media type: the 'Open in...' window offers image studios for image prompts and video studios for video prompts."
+  ],
+  "inputs": [
+    "Search text",
+    "Sort By",
+    "Category",
+    "Recommended Model",
+    "View (grid or list)",
+    "Availability (Video Prompts view)",
+    "Source Language (Video Prompts view)"
+  ],
+  "requiredInputs": [],
+  "optionalInputs": [
+    "Search text",
+    "Sort By",
+    "Category",
+    "Recommended Model",
+    "View (grid or list)",
+    "Availability (Video Prompts view)",
+    "Source Language (Video Prompts view)"
+  ],
+  "inputDetails": [
+    {
+      "name": "Search text",
+      "description": "Sidebar search box. Placeholder 'Search prompts, tags...' in Feed and 'Search video prompts...' in Video Prompts.",
+      "required": false,
+      "whenToUse": "To find prompts about a topic",
+      "restrictions": "In the Feed view, search is applied after a short pause in typing."
+    },
+    {
+      "name": "Sort By",
+      "description": "Two buttons: 'Newest first' (default) and 'Oldest first'.",
+      "required": false,
+      "whenToUse": "To change the order of the Feed",
+      "restrictions": "Shown in both views; only the Feed uses it."
+    },
+    {
+      "name": "Categories",
+      "description": "'All categories' plus a button per category with a count.",
+      "required": false,
+      "whenToUse": "To limit the Feed to one category",
+      "restrictions": "Applies to the Feed only. The list comes from the feed data."
+    },
+    {
+      "name": "Recommended Model",
+      "description": "'All models' plus a button per model with a count (for example GPT Image, Nano Banana, Seedance).",
+      "required": false,
+      "whenToUse": "To find prompts for a certain model",
+      "restrictions": "Applies to the Feed only. The list comes from the feed data."
+    },
+    {
+      "name": "View",
+      "description": "Two icon buttons with tooltips 'Grid view' and 'List view'.",
+      "required": false,
+      "whenToUse": "Layout preference",
+      "restrictions": "In Video Prompts view cards are always shown as a grid."
+    },
+    {
+      "name": "Availability",
+      "description": "Video Prompts view only: 'With video + prompt' (default), 'With video only', 'All prompts'.",
+      "required": false,
+      "whenToUse": "To include items that lack a video or a prompt",
+      "restrictions": "Only in Video Prompts view."
+    },
+    {
+      "name": "Source Language",
+      "description": "Video Prompts view only: 'All languages' or one language from the data.",
+      "required": false,
+      "whenToUse": "To limit video prompts to one language",
+      "restrictions": "Only in Video Prompts view."
+    }
+  ],
+  "generationModes": [
+    "Prompt browsing (Feed)",
+    "Video prompt browsing (Video Prompts)",
+    "Send a prompt to another studio (Open in Studio)"
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Feed",
+      "description": "Image and video prompt records with search, sort, category and model filters."
+    },
+    {
+      "mode": "Video Prompts",
+      "description": "Video prompt records with a video preview, language filter and availability filter."
+    },
+    {
+      "mode": "Academy",
+      "description": "Third button in the header. This studio draws no Academy content of its own; the content area stays empty or keeps the video prompts loaded earlier."
+    }
+  ],
+  "modelCapabilities": "GO-Viral does not generate anything itself. Records show a 'Recommended Model' label so you can pick a matching studio and model.",
+  "modelExplanations": "The Recommended Model filter and detail field name the model a prompt was written for (the list comes from the data). It is information only; the model is chosen in the studio you open the prompt in.",
+  "advancedFeatures": [
+    "Send a prompt to another studio",
+    "Demo page via 'View details'",
+    "'Personalize This Demo'",
+    "Infinite scroll"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Open in Studio / Create This Style",
+      "explanation": "Opens an 'Open in...' window listing target studios. Choosing one stores a hand-off and switches to that studio, which pre-fills its prompt.",
+      "useCase": "Turning a found prompt into your own generation.",
+      "restrictions": "Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio, Marketing Studio; video prompts offer Video Studio and Cinema Studio."
+    },
+    {
+      "feature": "Personalize This Demo",
+      "explanation": "Opens the shared personalization window for the record's own media.",
+      "useCase": "Making a personalized version of a demo.",
+      "restrictions": "Uses the record's own image or video; details are handled by the personalization window."
+    },
+    {
+      "feature": "View details",
+      "explanation": "Opens the item's own demo page.",
+      "useCase": "Seeing the item on its own page.",
+      "restrictions": "Leaves the studio view."
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Prompt Details window",
+      "explanation": "Shows the preview, the full prompt text with a 'Copy' button, the original author with 'View on X', the recommended model, media type, categories, language and the curation credit.",
+      "whyToUse": "Read and copy the whole prompt.",
+      "inputRequired": "Click a card or 'View Prompt'",
+      "restrictions": "Close with the x button or the Escape key."
+    },
+    {
+      "feature": "Search and filters",
+      "explanation": "Sidebar search, sort, category and model filters for the Feed; search, availability and language for Video Prompts. If nothing matches, 'No prompts match your current filters.' (or 'No video prompts match your current filters.') and a 'Clear all filters' button appear.",
+      "whyToUse": "Find relevant prompts fast.",
+      "inputRequired": "None",
+      "restrictions": "If nothing matches, 'No prompts match your current filters.' and a 'Clear all filters' button appear."
+    },
+    {
+      "feature": "Open in...",
+      "explanation": "A small window listing target studios and a 'Cancel' button.",
+      "whyToUse": "Send the prompt to a studio.",
+      "inputRequired": "A record",
+      "restrictions": "Target list depends on whether the prompt is an image or a video."
+    }
+  ],
+  "outputs": [
+    "Copied prompt text",
+    "A hand-off that pre-fills another studio",
+    "Links to original posts"
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Prompt text and hand-off",
+      "description": "GO-Viral produces no images or videos itself; it gives you prompt text to copy and a way to open the prompt in another studio.",
+      "postGenerationActions": [
+        "Copy Prompt",
+        "Open in Studio",
+        "Open on X"
+      ]
+    }
+  ],
+  "limitations": [
+    "GO-Viral is sold separately; accounts without it see a locked screen.",
+    "Data comes from public X posts, so the number of prompts and the availability of preview media can change.",
+    "Browsing creates no images or videos; generation happens in the studio you open the prompt in.",
+    "There is no media-type (image/video) filter button in the sidebar; use the Video Prompts view for videos.",
+    "Sort By, Categories and Recommended Model apply to the Feed only; the Video Prompts view is filtered by search, Availability and Source Language."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Sold separately",
+      "impact": "Without GO-Viral the studio shows 'GO-Viral is sold separately' and an 'Unlock GO-Viral' button.",
+      "workaround": "Click 'Unlock GO-Viral' to see the options; other studios keep working."
+    },
+    {
+      "limitation": "Feed content changes",
+      "impact": "Items, previews and counts depend on the data available when you open the studio.",
+      "workaround": "Click 'Retry' if loading fails."
+    },
+    {
+      "limitation": "Only the prompt is transferred",
+      "impact": "The receiving studio uses only the hand-off data it supports (for example the prompt text); its other settings keep their defaults.",
+      "workaround": "Review the settings in the target studio."
+    }
+  ],
+  "troubleshooting": [
+    "Locked screen: GO-Viral is sold separately; use 'Unlock GO-Viral'.",
+    "Feed does not load: click 'Retry'.",
+    "No results: click 'Clear all filters'.",
+    "If a studio you opened does not generate, check its own settings and keys; browsing here uses no key."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "I see 'GO-Viral is sold separately'",
+      "steps": [
+        "This screen appears for accounts without GO-Viral.",
+        "Click 'Unlock GO-Viral' to open the unlock options.",
+        "Every other studio stays available."
+      ]
+    },
+    {
+      "issue": "The feed shows an error with a Retry button",
+      "steps": [
+        "Click 'Retry'.",
+        "If it keeps failing, reload the page and try again later."
+      ]
+    },
+    {
+      "issue": "No prompts match",
+      "steps": [
+        "Click 'Clear all filters' (or set Categories to 'All categories' and Recommended Model to 'All models').",
+        "Clear the Search box."
+      ]
+    },
+    {
+      "issue": "Preview picture is missing on a card",
+      "steps": [
+        "Preview images come from outside sources and can be unavailable; open 'View Prompt' to read the text anyway."
+      ]
+    },
+    {
+      "issue": "A studio I opened did not generate anything",
+      "steps": [
+        "GO-Viral only passes the prompt; click the generate button in that studio.",
+        "If generation is blocked there, check that studio's keys and settings."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "Academy button shows an empty area",
+      "whyItHappens": "This studio has no Academy content of its own.",
+      "howToFix": "Use the main Academy at /academy for lessons."
+    },
+    {
+      "problem": "Cannot find an image/video filter",
+      "whyItHappens": "The sidebar has no media-type buttons.",
+      "howToFix": "Use 'Video Prompts' for video items and the 'Feed' for the general list."
+    },
+    {
+      "problem": "Wrong studio list in 'Open in...'",
+      "whyItHappens": "The list depends on the prompt's media type.",
+      "howToFix": "Image prompts list Image, Thumbnail, AI Influencer and Marketing studios; video prompts list Video Studio and Cinema Studio."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Find and copy a prompt",
+      "steps": [
+        "Open /studio/go-ai-viral.",
+        "Type a topic in the Search box.",
+        "Click 'View Prompt' on a card.",
+        "Click 'Copy Prompt'."
+      ]
+    },
+    {
+      "title": "Turn an image prompt into a thumbnail",
+      "steps": [
+        "Filter the Feed to a category.",
+        "Click 'View Prompt' on an image card.",
+        "Click 'Open in Studio'.",
+        "Choose 'Thumbnail Studio' in the 'Open in...' window.",
+        "Review the pre-filled description and click the Generate button."
+      ]
+    },
+    {
+      "title": "Browse video prompts with a video",
+      "steps": [
+        "Click 'Video Prompts' in the header.",
+        "Keep 'With video + prompt' selected under 'Availability'.",
+        "Click a card to open the 'Video Prompt' window.",
+        "Click 'Open in Studio' and pick 'Video Studio' or 'Cinema Studio'."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Idea research",
+      "description": "Look for prompt styles that are doing well before you make your own.",
+      "steps": [
+        "Sort by 'Newest first'.",
+        "Look for the 'Viral' mark (50 or more likes) in the cards.",
+        "Open the prompts you like."
+      ]
+    },
+    {
+      "title": "Fast start in a studio",
+      "description": "Skip writing a prompt from scratch.",
+      "steps": [
+        "Open a prompt.",
+        "Click 'Open in Studio'.",
+        "Choose the studio and generate."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is GO-Viral?",
+      "answer": "A feed of AI image and video prompts collected from public X posts, with the original author and source link, plus buttons to copy or send a prompt to another studio."
+    },
+    {
+      "question": "Do I need an API key to browse?",
+      "answer": "No. Browsing the feed does not use your MuAPI key; generation happens in the studio you open the prompt in."
+    },
+    {
+      "question": "Why do I see 'GO-Viral is sold separately'?",
+      "answer": "GO-Viral is sold separately. Accounts without it see that locked screen with an 'Unlock GO-Viral' button, while every other studio stays open."
+    },
+    {
+      "question": "How do I copy a prompt?",
+      "answer": "Click 'View Prompt' on a card, then 'Copy' or 'Copy Prompt'; the button shows 'Copied!' briefly."
+    },
+    {
+      "question": "How do I send a prompt to another studio?",
+      "answer": "Click 'Open in Studio' in the detail window (or 'Create This Style' on the card) and pick a studio in the 'Open in...' window."
+    },
+    {
+      "question": "Which studios can I send to?",
+      "answer": "Image prompts: Image Studio, Thumbnail Studio, AI Influencer Studio, Marketing Studio. Video prompts: Video Studio and Cinema Studio."
+    },
+    {
+      "question": "Where does a prompt come from?",
+      "answer": "The 'Original Source' block shows the author and a 'View on X' link; the 'Curation' block credits ImgLume with a 'View record' link."
+    },
+    {
+      "question": "What are 'Feed' and 'Video Prompts'?",
+      "answer": "'Feed' lists general prompt records with category and model filters. 'Video Prompts' lists video prompts with a video preview and language and availability filters."
+    },
+    {
+      "question": "How many prompts are there?",
+      "answer": "The header shows the current count next to 'SmartVideo GO AI'; it changes as the feed is updated."
+    },
+    {
+      "question": "How do I change the order?",
+      "answer": "Use 'Sort By' in the sidebar: 'Newest first' or 'Oldest first'."
+    }
+  ],
+  "whenToUse": [
+    "Looking for prompt ideas",
+    "Copying a prompt that worked for others",
+    "Sending a prompt to Image, Thumbnail, AI Influencer, Marketing, Video or Cinema Studio"
+  ],
+  "whenToUseAnother": [
+    "Use Image Studio or Video Studio to generate",
+    "Use Storyboard to plan a multi-scene video"
+  ],
+  "bestFor": "Creators who want proven prompt ideas and a quick route from a prompt to a studio.",
+  "targetCustomers": [
+    "Content creators",
+    "Social media managers",
+    "Marketers",
+    "Agencies"
+  ],
+  "contentTypes": [
+    "Image prompts",
+    "Video prompts"
+  ],
+  "businessValue": "Saves time on prompt research by putting a searchable library of prompts and source links in one place.",
+  "competitivePositioning": "Combines a searchable prompt library with direct hand-off to the studios in the same app.",
+  "relatedStudios": [
+    "image",
+    "thumbnail-studio",
+    "ai-influencer",
+    "marketing",
+    "video",
+    "cinema"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Image Studio",
+      "relationship": "Image generation",
+      "whenToMove": "After choosing an image prompt",
+      "why": "Listed as a target in 'Open in...' for image prompts."
+    },
+    {
+      "studio": "Thumbnail Studio",
+      "relationship": "Thumbnails",
+      "whenToMove": "When the prompt is for a thumbnail",
+      "why": "Listed as a target for image prompts; its description box is pre-filled."
+    },
+    {
+      "studio": "AI Influencer Studio",
+      "relationship": "Characters",
+      "whenToMove": "When the prompt describes a character",
+      "why": "Listed as a target for image prompts."
+    },
+    {
+      "studio": "Video Studio",
+      "relationship": "Video generation",
+      "whenToMove": "After choosing a video prompt",
+      "why": "Listed as a target for video prompts."
+    },
+    {
+      "studio": "Cinema Studio",
+      "relationship": "Cinematic video",
+      "whenToMove": "For cinematic video prompts",
+      "why": "Listed as a target for video prompts."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy (/academy)",
+      "whatYouLearn": "Course tracks and lessons for the SmartVideo GO studios, with example media and templates."
+    }
+  ],
+  "glossary": {
+    "Feed": "The main list of prompt records.",
+    "Video Prompts": "The view that lists video prompts.",
+    "Recommended Model": "The model a prompt was written for.",
+    "Open in Studio": "Sends the prompt to another studio via the 'Open in...' window.",
+    "Hand-off": "The prompt (with title, aspect ratio and a preview image reference) passed to the target studio."
+  },
+  "sourceFiles": [
+    "src/apps/go-ai-viral/GoAiViralStudio.tsx",
+    "src/apps/go-ai-viral/StudioTargetPicker.tsx",
+    "src/access/GoViralGate.tsx",
+    "src/shared/demo-actions/DemoTemplateActions.tsx",
+    "src/shared/crossStudio.ts",
+    "app/api/go-ai-viral/prompts/route.ts",
+    "app/api/go-ai-viral/seedance/route.ts",
+    "src/access/entitlements.ts",
+    "src/access/SmartVideoAccessProvider.tsx",
+    "src/data/studioGuideLabels.json"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read the studio component, target picker, access gate, demo actions, hand-off builder and both feed API routes. Confirmed the labels, 30 per page, 500 ms search pause, per-media target lists and the sold-separately gate; corrected that Sort By, Categories and Recommended Model apply to the Feed only, added the data sources, the 'Viral' mark and the 16:9 / 1:1 hand-off aspect ratios.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "notConfirmed": [
+    "Price of GO-Viral and how the Unlock GO-Viral window completes a purchase (opens the upgrade window; not read here)",
+    "Whether the two feed API routes enforce the GO-Viral purchase on the server (no access check was found in them; the lock is a screen in the studio)",
+    "How many prompts the feed holds and the category and model lists (they come from external and bundled data at runtime)",
+    "Freshness of the Feed (cached about five minutes from an externally hosted dataset that this repo does not control)",
+    "How each target studio uses the passed prompt, title and aspect ratio (receiving studios not read)",
+    "What the Personalize This Demo window does after it opens (shared personalization code not read)",
+    "Content of the Academy button (no content found in this studio)"
+  ],
+  "featureDirections": [
+    {
+      "feature": "Prompt Details window",
+      "steps": [
+        "On a prompt card, click \"View Prompt\" (or click the card).",
+        "Read the preview, the prompt text, and the author name at the top.",
+        "Check Recommended Model, Media Type, Categories, Language, Engagement and Curation.",
+        "Click \"Copy\" next to the prompt text, or \"Copy Prompt\" at the bottom, to copy the prompt.",
+        "Close the window with the close button, or press Escape."
+      ],
+      "tip": "Click \"View on X\" next to the author to open the original post.",
+      "notConfirmed": [
+        "Clicking the card opens the same window in the code; the steps mention it as an alternative to the \"View Prompt\" button."
+      ]
+    },
+    {
+      "feature": "Search and filters",
+      "steps": [
+        "In the left sidebar, type in the \"Search\" box (it reads \"Search prompts, tags...\").",
+        "Under \"Sort By\", click \"Newest first\" or \"Oldest first\".",
+        "Under the category list, click a category, or \"All categories\" to show everything.",
+        "Under \"Recommended Model\", click a model, or \"All models\" to clear it.",
+        "If no prompts match, click \"Clear all filters\"."
+      ],
+      "tip": "On the \"Video Prompts\" tab, the search box reads \"Search video prompts...\" and searches video prompts only.",
+      "notConfirmed": [
+        "The knowledge file's media-type filter is not in the code; no sidebar control for it was found, so it is not included in the steps."
+      ]
+    },
+    {
+      "feature": "Open in...",
+      "steps": [
+        "On a prompt card, click \"Create This Style\", or open a prompt's details and click \"Open in Studio\".",
+        "In the \"Open in...\" window, click the studio you want to send the prompt to.",
+        "To close without sending, click \"Cancel\"."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The studio list depends on the prompt type. Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio. Video prompts offer Video Studio, Cinema Studio, VFX Studio, Clipping Studio, Lip Sync and Recast.",
+        "The knowledge file says the picker needs \"A record\". The code opens it from a prompt card or the details window, so the steps follow the code."
+      ]
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Open in Studio / Create This Style",
+      "steps": [
+        "On a card, click \"Create This Style\" (or \"Open in Studio\" where that button appears).",
+        "In the \"Open in...\" window, click the studio you want.",
+        "The chosen studio opens with the card's prompt ready to use.",
+        "Edit the prompt if you like, then generate.",
+        "To close the window without choosing, click \"Cancel\"."
+      ],
+      "tip": "Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio; video cards offer Video Studio and Cinema Studio.",
+      "notConfirmed": [
+        "The prompt pre-fill was confirmed for Cinema Studio only; the other target studios were not checked.",
+        "The views that show \"Open in Studio\" were not fully traced."
+      ]
+    },
+    {
+      "feature": "Personalize This Demo",
+      "steps": [
+        "On a demo card, click \"Personalize This Demo\".",
+        "The personalization window opens with that demo's own image or video.",
+        "Follow the steps in that window to make your version."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The steps inside the personalization window were not in the files checked."
+      ]
+    },
+    {
+      "feature": "View details",
+      "steps": [
+        "On a card, click \"View details\" in its top-right corner.",
+        "The item's own demo page opens.",
+        "Use your browser's Back button to return."
+      ],
+      "tip": "",
+      "notConfirmed": []
+    }
+  ]
+}

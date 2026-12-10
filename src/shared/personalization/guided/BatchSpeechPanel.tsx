@@ -8,6 +8,8 @@ import { useLocalVoice } from '../localAI/voice/useLocalVoice'
 import { validateTemplates } from '../registry/variableRegistry'
 import { loadClients } from '../clientProfile'
 import { profileFromClient } from '../registry/variableRegistry'
+import { discoveredVariables } from '../profileSuggestions'
+import { restoreProfile } from '../savedProfile'
 
 const STATE_KEY = 'personalization.batch.speech.v1'
 const blobs = idbBlobStore()
@@ -36,7 +38,7 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
 
   const records: BatchRecord[] = useMemo(() => {
     if (!open) return []
-    return loadClients().filter((c) => c?.id).map((c) => ({ id: String(c.id), profile: profileFromClient(c), label: String(c.businessName || c.name || c.id) }))
+    return loadClients().filter((c) => c?.id).map((c) => ({ id: String(c.id), profile: profileFromClient(c, discoveredVariables(restoreProfile(c.savedProfile, c.website), c)), label: String(c.businessName || c.name || c.id) }))
   }, [open])
   const missing = useMemo(() => records.filter((r) => validateTemplates([script], r.profile).some((i) => i.severity === 'missing')).length, [records, script])
   const consent = state?.consent ?? false

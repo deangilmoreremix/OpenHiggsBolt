@@ -44,7 +44,54 @@ const empty = () => ({
   image: '', // the customer's personalized picture (from their saved Personalization projects), https only
   business: { name: '', industry: '', phone: '', website: '', offer: '', cta: '', ctaHeadline: '', description: '', location: '', tagline: '' },
   brand: { accent: '', logoUrl: '' },
+  /** What the Personalization window found on the business's own website (saved profile). Suggestions only; see profileForPage. */
+  profile: null,
 });
+
+const MAX_FACTS = 8;
+const sourced = (it) => { const u = httpsUrl(it?.source_url); return u ? u : ''; };
+const expired = (d) => { const t = Date.parse(d || ''); return Number.isFinite(t) && t < Date.now(); };
+
+/**
+ * The saved Personalization profile (client.savedProfile), cut down to what a landing page can offer as
+ * suggestions. Every fact keeps its source page; a fact with no https source page is dropped. Offers whose end
+ * date has passed are dropped. Quotes (testimonials) are never carried over: they are another person's words.
+ */
+export function profileFromSaved(saved) {
+  const p = saved && typeof saved === 'object' ? saved.profile : null;
+  if (!p || typeof p !== 'object') return null;
+  const list = (v) => (Array.isArray(v) ? v : []);
+  const items = (v, map) => list(v).map((it) => { const source = sourced(it); const m = source ? map(it) : null; return m ? { ...m, source } : null; }).filter(Boolean).slice(0, MAX_FACTS);
+  const out = {
+    savedAt: clip(saved.savedAt, 40),
+    products: items(p.products, (i) => (clip(i.name, 120) ? { name: clip(i.name, 120), price: clip(i.price, 40), image: httpsUrl(i.image_url) } : null)),
+    services: items(p.services, (i) => (clip(i.name, 120) ? { name: clip(i.name, 120), image: httpsUrl(i.image_url) } : null)),
+    offers: items(p.offers, (i) => (clip(i.text, 200) && !expired(i.valid_until) ? { text: clip(i.text, 200), validUntil: clip(i.valid_until, 40) } : null)),
+    ctas: items(p.ctas, (i) => (httpsUrl(i.url) && clip(i.text, 80) ? { text: clip(i.text, 80), url: httpsUrl(i.url), intent: clip(i.intent, 20) } : null)),
+    sellingPoints: items(p.selling_points, (i) => (clip(i.text, 200) ? { text: clip(i.text, 200) } : null)),
+    slogan: clip(p.brand?.slogan, 160),
+    headline: clip(p.brand?.headline, 160),
+  };
+  const any = out.products.length || out.services.length || out.offers.length || out.ctas.length || out.sellingPoints.length || out.slogan || out.headline;
+  return any ? out : null;
+}
+
+/**
+ * Suggestions a page editor can show next to the customer ("From their website"). Nothing here is written into
+ * a page by itself. The business's own booking/shop link is a suggestion for the page's link slot, never a
+ * replacement for the sender's own call to action.
+ */
+export function profileForPage(customer) {
+  const pr = customer?.profile;
+  if (!pr) return null;
+  return {
+    headlines: [pr.headline, pr.slogan].filter(Boolean),
+    offers: pr.offers,
+    businessLinks: pr.ctas,
+    sellingPoints: pr.sellingPoints,
+    images: [...pr.products, ...pr.services].filter((i) => i.image).map((i) => ({ label: i.name, url: i.image, source: i.source })),
+  };
+}
 
 function finish(c, source, rawId) {
   c.source = source;
@@ -79,6 +126,7 @@ export function normalizeCustomer(raw, kind, extra = {}) {
     c.email = emailOk(raw.email);
     c.brand = { accent, logoUrl: logo };
     c.tokens.companylogo = logo;
+    c.profile = profileFromSaved(raw.savedProfile);
     return finish(c, 'client', raw.id);
   }
   if (kind === 'profile') {
@@ -136,6 +184,7 @@ export function mergeCustomer(a, b) {
   ['tokens', 'business', 'brand'].forEach((k) => Object.keys(out[k]).forEach((f) => { if (!out[k][f] && b[k]?.[f]) out[k][f] = b[k][f]; }));
   if (!out.email && b.email) out.email = b.email;
   if (!out.image && b.image) out.image = b.image;
+  if (!out.profile && b.profile) out.profile = b.profile;
   out.label = out.business.name || `${out.tokens.firstname} ${out.tokens.lastname}`.trim() || out.email || out.label;
   return out;
 }

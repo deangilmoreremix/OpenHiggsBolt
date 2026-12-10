@@ -1,0 +1,786 @@
+{
+  "id": "thumbnail-studio",
+  "name": "Thumbnail Studio",
+  "route": "/studio/thumbnail-studio",
+  "description": "Creates YouTube-style thumbnails from a text description. Pick a style, a category template chip, a model, a canvas size and a quality level, then generate 1 to 4 variations (each is a separate request). Every prompt is automatically extended with click-through-rate (CTR) cues. Includes an Edit image mode with an optional mask, a Refine last result step, a personal gallery and a community gallery.",
+  "shortDescription": "Create YouTube-style thumbnails with automatic CTR cues, eight style buttons, ten template chips, size and quality presets, an Edit image mode, a personal gallery and a community gallery.",
+  "fullDescription": "Thumbnail Studio turns a short description into thumbnails for YouTube and other platforms. On the generate tab you write what the thumbnail should show (or click a template chip such as Gaming or Tutorial), choose one of eight styles, a model, a canvas size and a quality level, and click Generate. Behind the scenes the studio appends a block of click-through-rate cues to your text (strong focal point, high contrast, emotional expression, curiosity gap, room for text and similar). You can ask for 1 to 4 variations at once, switch to Edit image mode to start from your own picture with an optional painted mask, and use Refine last result to change the newest image. Finished images land in the mine tab, which is stored in your browser, and can optionally be shared to the community tab.",
+  "keyFeatures": [
+    "Describe your thumbnail in plain text, or start from one of ten template chips (Gaming, Tutorial, Finance, Fitness, Food, Tech, Reaction, Vlog, Music, Education)",
+    "CTR prompt engine: every generation appends click-through-rate cues (focal point, contrast, emotion, text-safe area) to your prompt",
+    "Eight style buttons: Cinematic, Vibrant, Bold Text, Face Focus, Minimal, Neon Glow, Retro, Photorealistic (they label the image and are restored by Reuse settings; they do not change the prompt text)",
+    "Wand button 'AI enhance prompt' that rewrites your description before generating",
+    "MODEL / API dropdown with a 'Search models' box (GPT Image 2, GPT Image 1, DALL·E 3, DALL·E 2)",
+    "Six CANVAS SIZE presets (the aspect ratio is what is sent) and three QUALITY presets (Draft, Standard, Best)",
+    "Advanced options: output format (PNG, JPEG, WebP) with a compression slider, 1 to 4 variations, share-to-community switch",
+    "'✎ Edit image' mode with a reference image upload (image-to-image) and a paint/erase mask tool (the painted mask is not currently sent to the generator)",
+    "'Refine last result' step for follow-up changes to the newest image of this visit",
+    "Personal gallery (mine tab) kept in your browser and a community gallery (community tab)",
+    "Hand-off from GO-Viral ('Open in Studio') that pre-fills the description",
+    "After a first result in this visit: an 'Apply refinement' step plus 'Post to social', 'Add to Video Page' and 'Enhance' buttons; a Personalize button below Generate"
+  ],
+  "howToUse": "Open /studio/thumbnail-studio, type a description (or click a template chip), pick a style, model, canvas size and quality, then click the Generate button at the bottom. Results appear in the mine tab.",
+  "howToSteps": [
+    "Open Thumbnail Studio from the studio list (route /studio/thumbnail-studio). The Generate tab is open by default.",
+    "At the top, choose the mode: '✦ Generate' (text to thumbnail, the default) or '✎ Edit image' (start from a picture you upload). If you choose '✎ Edit image', add your picture in the REFERENCE IMAGE box ('Drop an image or click to upload'; JPG, PNG or WebP up to 10MB are accepted when it is uploaded for generation). The 'Add mask' tool with 'Paint' and 'Erase' is shown, but the painted mask is not currently sent to the generator, so describe the change in the text instead.",
+    "In the DESCRIBE YOUR THUMBNAIL box, type what the thumbnail should show, for example 'A dramatic gaming thumbnail with a shocked face and bold text...'. The Generate button stays disabled until this box has text.",
+    "Optional shortcut: click one of the template chips under the box (Gaming, Tutorial, Finance, Fitness, Food, Tech, Reaction, Vlog, Music, Education). A chip replaces the box content with a ready-made prompt that you can then edit.",
+    "Optional: click the wand button inside the box (tooltip 'AI enhance prompt'). An 'Enhanced:' line appears under the box and is used instead of your raw text when you generate. Editing the box text clears the enhanced version.",
+    "Under STYLE, click one of the eight styles: Cinematic (selected by default), Vibrant, Bold Text, Face Focus, Minimal, Neon Glow, Retro or Photorealistic. The style is saved with each image and restored by 'Reuse settings'.",
+    "Under MODEL / API, check the model shown (GPT Image 2 by default). Click it to open the list, type in 'Search models' if you want, and pick GPT Image 2, GPT Image 1, DALL·E 3 or DALL·E 2.",
+    "Under CANVAS SIZE, pick a size card (16:9 HD / YouTube HD is the first and the default). Under QUALITY, pick Draft, Standard (the default) or Best. Only the aspect ratio of the size card is sent to the generator.",
+    "Optional: click 'Advanced options' to set OUTPUT FORMAT (PNG, JPEG or WebP; JPEG is the default), COMPRESSION (shown for JPEG and WebP only), VARIATIONS (1, 2, 3 or 4) and the 'Share to community' switch (on by default). The format sets the file extension of the downloaded name.",
+    "Click the large Generate button at the bottom. It reads 'Generate Thumbnail', or 'Generate 2 Thumbnails' (and so on) when VARIATIONS is above 1. A progress area shows the steps ('Submitting to MuAPI...', 'Queued...', 'Generating your thumbnail...', 'Finalizing image...') while MuAPI works.",
+    "When the images finish, the studio switches to the 'mine' tab (shown as Mine) and your new thumbnails appear first. Hover over an image to reveal icon buttons: 'Download', 'Reuse settings', 'Make private' / 'Make public' and 'Delete'. Click an image to enlarge it.",
+    "To tweak the newest result, go back to the generate tab (the 'Refine last result' panel appears once you have made an image in this visit), open it, type the change (for example 'Change the background to a dark cityscape...') and click 'Apply refinement'. It makes one new image.",
+    "Use the 'community' tab to browse public thumbnails for ideas and click 'Reuse settings' on one to load its prompt back into the Generate tab."
+  ],
+  "gettingStarted": [
+    "Open /studio/thumbnail-studio and stay on the generate tab.",
+    "Type a description in DESCRIBE YOUR THUMBNAIL, or click a template chip such as Gaming or Tutorial.",
+    "Pick a STYLE, a CANVAS SIZE and a QUALITY level.",
+    "Click the Generate button at the bottom.",
+    "Review the result in the 'mine' tab and use 'Download' to save it."
+  ],
+  "tips": [
+    "Start with a template chip, then edit the pre-filled text to match your video; it is faster than writing from scratch.",
+    "Use VARIATIONS (under 'Advanced options') to get up to 4 versions in one click and compare them side by side.",
+    "Draft, Standard and Best show a speed hint on the cards; check your results before relying on them to change the image quality, because the code does not send the quality level to these four models.",
+    "Pick the 16:9 HD or 16:9 size card for YouTube; 9:16 is labelled 'Shorts / TikTok' and 1:1 is labelled 'Instagram / square'. 16:9 HD, 16:9 and 2K all send the same 16:9 ratio.",
+    "Use the wand button 'AI enhance prompt' when your description is short; check the 'Enhanced:' text before generating.",
+    "Open the community tab for ideas and click 'Reuse settings' on any image to load its prompt and size back into the generate tab.",
+    "Turn off 'Share to community' before generating if you do not want the images to appear in the public gallery.",
+    "Mention important changes in the text (especially in Edit image mode), since the painted mask is not sent."
+  ],
+  "bestPractices": [
+    "Describe one clear subject, an emotion and a background; the studio already adds contrast and focal-point cues for you.",
+    "Keep wording short and concrete; leave room in your description for the title text you will add later.",
+    "Generate several variations and compare them at small size before choosing one.",
+    "Download your favourites right away: the mine tab is stored only in this browser (up to 100 images) and is not a cloud backup.",
+    "Use 'Refine last result' for small changes to the newest image of this visit instead of rewriting the whole prompt; the panel is not shown after a reload."
+  ],
+  "inputs": [
+    "Description text (DESCRIBE YOUR THUMBNAIL)",
+    "Template chip",
+    "Style (STYLE)",
+    "Model (MODEL / API)",
+    "Canvas size (CANVAS SIZE)",
+    "Quality (QUALITY)",
+    "Output format",
+    "Compression",
+    "Variations",
+    "Share to community switch",
+    "Reference image (Edit image mode)",
+    "Mask (optional, Edit image mode)",
+    "Refinement text (Refine last result)"
+  ],
+  "requiredInputs": [
+    "Description text (DESCRIBE YOUR THUMBNAIL)"
+  ],
+  "optionalInputs": [
+    "Template chip",
+    "Style (STYLE)",
+    "Model (MODEL / API)",
+    "Canvas size (CANVAS SIZE)",
+    "Quality (QUALITY)",
+    "Output format",
+    "Compression",
+    "Variations",
+    "Share to community switch",
+    "Reference image (Edit image mode)",
+    "Mask (optional, Edit image mode)",
+    "Refinement text (Refine last result)"
+  ],
+  "inputDetails": [
+    {
+      "name": "Description text (DESCRIBE YOUR THUMBNAIL)",
+      "description": "A three-line text box where you describe the thumbnail. The Generate button is disabled while it is empty.",
+      "required": true,
+      "whenToUse": "Always",
+      "restrictions": "Typing in the box clears any 'Enhanced:' version. No character limit is set in the studio code."
+    },
+    {
+      "name": "Template chip",
+      "description": "Ten small buttons under the description box (Gaming, Tutorial, Finance, Fitness, Food, Tech, Reaction, Vlog, Music, Education). Clicking one replaces the box text with a ready-made prompt.",
+      "required": false,
+      "whenToUse": "When you want a starting prompt for a video category",
+      "restrictions": "Replaces what you typed; edit the text afterwards."
+    },
+    {
+      "name": "Style (STYLE)",
+      "description": "Eight style buttons: Cinematic, Vibrant, Bold Text, Face Focus, Minimal, Neon Glow, Retro, Photorealistic. Cinematic is selected by default.",
+      "required": false,
+      "whenToUse": "To label the image and restore the choice later",
+      "restrictions": "One style at a time. The style button does not add its own wording to the prompt."
+    },
+    {
+      "name": "Model (MODEL / API)",
+      "description": "A dropdown with a 'Search models' box and four entries: GPT Image 2 (marked FEATURED, the default), GPT Image 1, DALL·E 3 and DALL·E 2.",
+      "required": false,
+      "whenToUse": "When you want a different balance of quality, speed and cost",
+      "restrictions": "Only the models in this list can be chosen here. 'Refine last result' ignores this choice."
+    },
+    {
+      "name": "Canvas size (CANVAS SIZE)",
+      "description": "Six size cards: 16:9 HD (YouTube HD), 16:9 (YouTube standard), 1:1 (Instagram / square), 9:16 (Shorts / TikTok), 4:3 (Classic format) and 2K (2K landscape).",
+      "required": false,
+      "whenToUse": "To match the platform you will publish on",
+      "restrictions": "Only the aspect ratio of the card is sent (16:9 HD, 16:9 and 2K all send 16:9; the pixel sizes are labels)."
+    },
+    {
+      "name": "Quality (QUALITY)",
+      "description": "Three cards: Draft (~5s), Standard (~15s, default) and Best (~45s). The times are hints shown on the cards and in the progress area.",
+      "required": false,
+      "whenToUse": "Draft for exploring, Best for final versions",
+      "restrictions": "Times are approximate hints. The quality level is not sent to GPT Image 2, GPT Image 1, DALL·E 3 or DALL·E 2 in this studio's code."
+    },
+    {
+      "name": "Output format",
+      "description": "Under 'Advanced options': PNG (lossless), JPEG (smaller file, default) or WebP (best compression).",
+      "required": false,
+      "whenToUse": "When you need a specific file type",
+      "restrictions": "Used for the file extension and the tag on the image; the code does not send the format to the generator. The COMPRESSION slider (10 to 100, default 85%) is hidden when PNG is selected and is not sent either."
+    },
+    {
+      "name": "Variations",
+      "description": "Under 'Advanced options': buttons 1, 2, 3 and 4 set how many thumbnails are requested in one run.",
+      "required": false,
+      "whenToUse": "For A/B testing several versions",
+      "restrictions": "Maximum 4 per run."
+    },
+    {
+      "name": "Share to community switch",
+      "description": "Under 'Advanced options': 'Share to community' with the hint 'Show in public gallery'. On by default.",
+      "required": false,
+      "whenToUse": "Switch it off if the images should stay private",
+      "restrictions": "You can also toggle individual images later with 'Make private' / 'Make public' in the mine tab."
+    },
+    {
+      "name": "Reference image (Edit image mode)",
+      "description": "Shown after you click '✎ Edit image'. Drop or click to upload an image; it is uploaded to MuAPI when you generate.",
+      "required": false,
+      "whenToUse": "When you want to change an existing picture instead of starting from text only",
+      "restrictions": "Image files; when uploaded for generation they must be JPG, PNG or WebP and up to 10MB. Without an uploaded image the studio runs from your text alone."
+    },
+    {
+      "name": "Mask (optional, Edit image mode)",
+      "description": "After uploading, click 'Add mask' to paint over regions with 'Paint' and remove strokes with 'Erase'; a brush-size slider and a reset button are shown. The help text reads 'Paint over the areas you want to change. The AI will edit only those regions.'",
+      "required": false,
+      "whenToUse": "The tool is shown, but at present the painted mask is not sent to the generator",
+      "restrictions": "Brush slider range is 5 to 80. The mask is only attached for models verified to accept one, and none of the four listed models is."
+    },
+    {
+      "name": "Refinement text (Refine last result)",
+      "description": "A small text box inside 'Refine last result' with the placeholder 'Change the background to a dark cityscape...'. Click 'Apply refinement' to create one new image from your newest result.",
+      "required": false,
+      "whenToUse": "For follow-up edits to the newest image",
+      "restrictions": "Appears only after you have at least one image. It makes one image per click."
+    }
+  ],
+  "generationModes": [
+    "Generate (text to thumbnail)",
+    "Edit image (reference image, optional mask)",
+    "Refine last result (image to image on the newest image)"
+  ],
+  "modeExplanations": [
+    {
+      "mode": "✦ Generate",
+      "description": "Creates thumbnails from your description. The studio sends your text plus the CTR cues to the selected model."
+    },
+    {
+      "mode": "✎ Edit image",
+      "description": "Shows a REFERENCE IMAGE upload box and an optional mask tool. The picture is uploaded to MuAPI and used as the starting point (image-to-image) for the new thumbnail."
+    },
+    {
+      "mode": "Refine last result",
+      "description": "Uses the newest generated image of this visit as the starting point and applies the change you type with the studio's default image model. It creates one image per click."
+    }
+  ],
+  "modelCapabilities": "The MODEL / API dropdown offers GPT Image 2 (default, labelled 'Latest, best quality'), GPT Image 1, DALL·E 3 and DALL·E 2. The chosen model name is sent to MuAPI with your prompt, the aspect ratio and, in Edit image mode with an uploaded picture, the picture. Quality, output format and compression are not sent to these models.",
+  "modelExplanations": "Pick the model under MODEL / API. GPT Image 2 is selected by default and is marked FEATURED. The other three entries are GPT Image 1 ('Balanced quality & speed'), DALL·E 3 ('Classic, prompt-following') and DALL·E 2 ('Fast, lower cost'). 'Refine last result' always uses the studio's built-in default image model rather than the model you picked.",
+  "advancedFeatures": [
+    "CTR prompt engine (automatic)",
+    "AI enhance prompt (wand button)",
+    "Edit image mode (reference image; mask tool)",
+    "Variations (1 to 4)",
+    "Output format and compression",
+    "Refine last result",
+    "Share to community and Make private / Make public",
+    "Hand-off from GO-Viral",
+    "Post to social, Add to Video Page, Enhance and Personalize buttons"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "CTR prompt engine",
+      "explanation": "Before each generation the studio takes your text (or the enhanced version) and appends a fixed block of click-through-rate cues: a single dominant subject, high contrast, emotional expression, a curiosity gap, composition for small previews, a text-safe area, YouTube framing and professional lighting, plus a generic thumbnail style phrase.",
+      "useCase": "Thumbnails that read well at small sizes in a feed.",
+      "restrictions": "Automatic; there is no on/off button."
+    },
+    {
+      "feature": "AI enhance prompt",
+      "explanation": "The wand button in the description box rewrites your description. The result shows as 'Enhanced:' and is used instead of your raw text.",
+      "useCase": "Turning a short idea into a fuller prompt.",
+      "restrictions": "The button is disabled while the box is empty. If enhancement fails, nothing is shown and your own text is used."
+    },
+    {
+      "feature": "GO-Viral hand-off",
+      "explanation": "If you open Thumbnail Studio from GO-Viral (an image prompt's 'Open in...' list), the studio pre-fills the description with the hand-off text. A landing-page template can also pre-fill the description and a matching style.",
+      "useCase": "Turning a viral prompt into a thumbnail.",
+      "restrictions": "Only the description is pre-filled; check the other settings yourself."
+    },
+    {
+      "feature": "Share to community",
+      "explanation": "When on, each generated image is saved to the public gallery table. In the mine tab you can switch an image with 'Make private' or 'Make public'. Images are written to that table either way and are marked public or private.",
+      "useCase": "Contributing to or hiding from the community tab.",
+      "restrictions": "If saving to the community fails, a notice says 'Some thumbnails saved locally but could not be shared to the community.' and your local images are kept."
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Template chips",
+      "explanation": "Ten category chips that fill the description box with a ready-made prompt.",
+      "whyToUse": "Fast start for common video categories.",
+      "inputRequired": "None",
+      "restrictions": "Replaces the text already in the box."
+    },
+    {
+      "feature": "STYLE buttons",
+      "explanation": "Eight style buttons; the chosen style is saved with each image and restored by 'Reuse settings'. It does not add its own wording to the prompt.",
+      "whyToUse": "Keep a record of the look you chose for a series.",
+      "inputRequired": "None (Cinematic is the default)",
+      "restrictions": "One style at a time."
+    },
+    {
+      "feature": "CANVAS SIZE presets",
+      "explanation": "Six size cards from 16:9 HD to 2K.",
+      "whyToUse": "Match the platform you publish on.",
+      "inputRequired": "None (16:9 HD is the default)",
+      "restrictions": "The aspect ratio of the chosen card is used for generation."
+    },
+    {
+      "feature": "mine tab",
+      "explanation": "Your generated thumbnails, stored in this browser. The tab label shows a count, for example mine (3).",
+      "whyToUse": "Review, download, reuse or delete your results.",
+      "inputRequired": "None",
+      "restrictions": "Stored locally, newest first, at most 100 images are kept; clearing browser data removes them. Delete does not ask for confirmation."
+    },
+    {
+      "feature": "community tab",
+      "explanation": "Public thumbnails from other users (latest 50). If none can be loaded, a set of built-in example thumbnails is shown.",
+      "whyToUse": "Inspiration; click 'Reuse settings' to load a prompt into the generate tab.",
+      "inputRequired": "None",
+      "restrictions": "You cannot delete community images."
+    },
+    {
+      "feature": "Edit image mode",
+      "explanation": "Upload a picture and generate a new thumbnail from it; the mask tool can be painted but is not sent.",
+      "whyToUse": "Changing part of an existing picture.",
+      "inputRequired": "A reference image",
+      "restrictions": "The help text says edit mode sends your reference image to MuAPI for image-to-image generation. The painted mask is not currently attached to the request."
+    }
+  ],
+  "outputs": [
+    "Thumbnail images (1 to 4 per run) shown in the mine tab; downloaded files are named thumbnail-<id>.<format>"
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Thumbnail images",
+      "description": "Images created at the aspect ratio of the selected CANVAS SIZE card. They are listed in the mine tab; click one to enlarge it. Hover actions are Download, Reuse settings, Add to Video Page, Make private / Make public and Delete.",
+      "postGenerationActions": [
+        "Download",
+        "Reuse settings",
+        "Add to Video Page",
+        "Make private / Make public",
+        "Delete",
+        "Click an image to enlarge it",
+        "Refine last result",
+        "Post to social",
+        "Enhance",
+        "Personalize"
+      ]
+    }
+  ],
+  "limitations": [
+    "Generation needs your own MuAPI key and SmartVideo GO access (included for signed-in accounts). If access is not active, an upgrade window opens instead of generating.",
+    "The mine tab is stored in your browser only (up to 100 images).",
+    "Only four models are offered in the MODEL / API list of this studio.",
+    "Variations are limited to 4 per run.",
+    "'Refine last result' always uses the studio's default image model, not the model you selected.",
+    "The Generate button is disabled until the description box has text.",
+    "Quality, format, compression and the painted mask are not sent to the generator.",
+    "'Refine last result' is only shown in the visit where an image was just made."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "SmartVideo GO access required to generate",
+      "impact": "Clicking Generate without the required access opens an upgrade window instead of generating.",
+      "workaround": "Sign in with an account that has SmartVideo GO access."
+    },
+    {
+      "limitation": "Local gallery",
+      "impact": "Images in the mine tab live only in this browser and are capped at 100.",
+      "workaround": "Click 'Download' on images you want to keep."
+    },
+    {
+      "limitation": "Four models",
+      "impact": "Only GPT Image 2, GPT Image 1, DALL·E 3 and DALL·E 2 are in the list.",
+      "workaround": "Use Image Studio if you need a wider choice of models."
+    },
+    {
+      "limitation": "Refine uses the default image model",
+      "impact": "The result of 'Apply refinement' may look different from images made with the model you picked.",
+      "workaround": "If a change is large, edit the description and generate again instead."
+    },
+    {
+      "limitation": "Quality, format, compression and mask are not sent to the generator",
+      "impact": "Choosing Draft or Best, a file format, a compression level or painting a mask does not change the request for the four listed models.",
+      "workaround": "Put what you need in the description and download the file as returned."
+    },
+    {
+      "limitation": "Refine is only available in the visit where the image was made",
+      "impact": "The 'Refine last result' panel is not shown after a reload, even though the images stay in the mine tab.",
+      "workaround": "Use Reuse settings and generate again."
+    }
+  ],
+  "troubleshooting": [
+    "If generation is blocked, open the API keys settings and check your MuAPI key.",
+    "Generate button greyed out: type a description first.",
+    "Nothing happens and an upgrade window opens: your account needs SmartVideo GO access.",
+    "Community tab shows example thumbnails only: no public images could be loaded."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Generate is disabled",
+      "steps": [
+        "Type a description in DESCRIBE YOUR THUMBNAIL.",
+        "Wait for any running generation to finish; the button is disabled while it works."
+      ]
+    },
+    {
+      "issue": "Red error message above the Generate button",
+      "steps": [
+        "If generation is blocked, open the API keys settings and check your MuAPI key.",
+        "If the message says 'No MuAPI key found. Please add your key in Settings.', add your key and try again.",
+        "If it says 'No images returned. Please try again.', click Generate again.",
+        "If some variations fail, the ones that finished are still shown; if all fail the first error is shown."
+      ]
+    },
+    {
+      "issue": "An upgrade window opens when you click Generate",
+      "steps": [
+        "Generation is limited to accounts with SmartVideo GO access.",
+        "Sign in with the account that has access, or follow the upgrade window."
+      ]
+    },
+    {
+      "issue": "Edit image mode ignores my picture",
+      "steps": [
+        "Make sure the picture appears in the REFERENCE IMAGE box before you click Generate.",
+        "Without an uploaded picture the studio generates from your text only."
+      ]
+    },
+    {
+      "issue": "Images are missing from the mine tab",
+      "steps": [
+        "The gallery is stored in this browser; clearing site data or using another browser/device shows an empty tab.",
+        "Download images you want to keep."
+      ]
+    },
+    {
+      "issue": "Warning: 'Some thumbnails saved locally but could not be shared to the community.'",
+      "steps": [
+        "Your images are still in the mine tab.",
+        "Click the notice to dismiss it, and try 'Make public' on the image later."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "Generate button is disabled",
+      "whyItHappens": "The description box is empty or a generation is already running.",
+      "howToFix": "Type a description and wait for the current run to finish."
+    },
+    {
+      "problem": "The result does not match my picture in Edit image mode",
+      "whyItHappens": "No reference image was uploaded, so only text was used.",
+      "howToFix": "Upload the image in the REFERENCE IMAGE box, then generate again."
+    },
+    {
+      "problem": "Refine result looks different from my other thumbnails",
+      "whyItHappens": "'Refine last result' uses the studio's default image model, not the model you selected.",
+      "howToFix": "Adjust the description and generate again with your chosen model."
+    },
+    {
+      "problem": "Community tab shows only example images",
+      "whyItHappens": "No public thumbnails could be loaded, so built-in examples are shown.",
+      "howToFix": "Reload the studio later or use the generate tab to add your own."
+    },
+    {
+      "problem": "My mask had no effect",
+      "whyItHappens": "The painted mask is only attached for models verified to accept one, and none of the four listed models is.",
+      "howToFix": "Describe the area and the change in the text, or use 'Refine last result'."
+    },
+    {
+      "problem": "Quality or format changes nothing",
+      "whyItHappens": "These settings are not sent to the generator for the listed models.",
+      "howToFix": "Use the description to ask for what you want; use the download as returned."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Quick YouTube thumbnail",
+      "steps": [
+        "Open /studio/thumbnail-studio.",
+        "Click the Tutorial chip and edit the pre-filled text to describe your video.",
+        "Keep 16:9 HD under CANVAS SIZE and Standard under QUALITY.",
+        "Click the Generate button.",
+        "In the mine tab, hover over the image and click 'Download'."
+      ]
+    },
+    {
+      "title": "Compare four versions",
+      "steps": [
+        "Describe the thumbnail in DESCRIBE YOUR THUMBNAIL.",
+        "Click 'Advanced options' and set VARIATIONS to 4.",
+        "Click the Generate button (it reads 'Generate 4 Thumbnails').",
+        "Compare the four images in the mine tab and download the best one."
+      ]
+    },
+    {
+      "title": "Change one thing about the newest result",
+      "steps": [
+        "Stay on the generate tab after your first result.",
+        "Open 'Refine last result'.",
+        "Type 'Change the background to a dark cityscape...' or your own change.",
+        "Click 'Apply refinement' and check the new image in the mine tab."
+      ]
+    },
+    {
+      "title": "Start from your own picture",
+      "steps": [
+        "Click '✎ Edit image'.",
+        "Drop your picture in the REFERENCE IMAGE box.",
+        "Optionally click 'Add mask' and use 'Paint' on the area to change.",
+        "Describe the result and click the Generate button."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Video thumbnails for a YouTube channel",
+      "description": "Creators who need a fresh, click-friendly thumbnail for each upload.",
+      "steps": [
+        "Pick a template chip close to your category.",
+        "Edit the text for your video.",
+        "Generate 2 to 4 variations and download the best."
+      ]
+    },
+    {
+      "title": "Thumbnails for Shorts or Reels",
+      "description": "Vertical covers for short-form videos.",
+      "steps": [
+        "Choose the 9:16 size card (labelled 'Shorts / TikTok').",
+        "Describe the cover.",
+        "Generate and download."
+      ]
+    },
+    {
+      "title": "Turn a viral prompt into a thumbnail",
+      "description": "Start from a prompt found in GO-Viral.",
+      "steps": [
+        "In GO-Viral open an image prompt and click 'Open in Studio'.",
+        "Choose 'Thumbnail Studio' in the 'Open in...' list.",
+        "Check the pre-filled description and generate."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where do I find Thumbnail Studio?",
+      "answer": "Open /studio/thumbnail-studio, or pick Thumbnail Studio in the studio list."
+    },
+    {
+      "question": "What is the CTR prompt engine?",
+      "answer": "It is an automatic step: every time you generate, the studio adds a fixed block of click-through-rate cues (single focal point, high contrast, emotional expression, curiosity gap, text-safe area) to your description. There is no switch for it."
+    },
+    {
+      "question": "Which models can I use?",
+      "answer": "The MODEL / API list offers GPT Image 2 (default), GPT Image 1, DALL·E 3 and DALL·E 2."
+    },
+    {
+      "question": "How many thumbnails can I create at once?",
+      "answer": "Open 'Advanced options' and choose VARIATIONS 1, 2, 3 or 4."
+    },
+    {
+      "question": "What sizes are available?",
+      "answer": "CANVAS SIZE offers 16:9 HD, 16:9, 1:1, 9:16, 4:3 and 2K. 16:9 HD is the default."
+    },
+    {
+      "question": "Where are my thumbnails saved?",
+      "answer": "In the mine tab, stored in your browser (the newest 100 are kept). Use 'Download' to keep a copy."
+    },
+    {
+      "question": "Will my thumbnails be public?",
+      "answer": "By default yes: 'Share to community' under 'Advanced options' is on, so new images are also saved to the public gallery. Switch it off before generating, or use 'Make private' on an image in the mine tab."
+    },
+    {
+      "question": "Can I edit a picture I already have?",
+      "answer": "Yes. Click '✎ Edit image', upload it in the REFERENCE IMAGE box, then describe the result and generate. A mask can be painted with 'Add mask', but it is not currently sent to the generator."
+    },
+    {
+      "question": "How do I change just one part of my newest result?",
+      "answer": "Open 'Refine last result', type the change and click 'Apply refinement'."
+    },
+    {
+      "question": "Can I post the thumbnail somewhere?",
+      "answer": "After you have a result, a Personalize button appears below the Generate button, and the 'Refine last result' panel contains 'Post to social', 'Add to Video Page' and 'Enhance' buttons."
+    },
+    {
+      "question": "Why does generating open an upgrade window?",
+      "answer": "Generation is limited to accounts with SmartVideo GO access; without it the studio opens the upgrade window instead of generating."
+    },
+    {
+      "question": "Do the style buttons change the prompt?",
+      "answer": "No. The style is saved with the image and restored by 'Reuse settings'; the prompt text gets the same CTR cues whichever style you choose."
+    }
+  ],
+  "whenToUse": [
+    "Creating YouTube or social thumbnails from a text description",
+    "Testing several thumbnail versions with VARIATIONS",
+    "Starting from a template chip for a common video category",
+    "Starting from an existing picture with Edit image",
+    "Looking at public thumbnails in the community tab for ideas"
+  ],
+  "whenToUseAnother": [
+    "Use Image Studio for general images and a wider choice of models",
+    "Use Cinema Studio for cinematic stills",
+    "Use AI Influencer Studio to design a consistent character",
+    "Use Brand Studio for on-brand campaign creatives"
+  ],
+  "bestFor": "Creators and marketers who need click-friendly thumbnails quickly, with a few clicks and no design software.",
+  "targetCustomers": [
+    "YouTubers",
+    "Content creators",
+    "Video marketers",
+    "Social media managers",
+    "Agencies",
+    "Educators and course creators"
+  ],
+  "contentTypes": [
+    "YouTube thumbnails",
+    "Shorts and Reels covers",
+    "Square social images",
+    "Course and webinar covers"
+  ],
+  "businessValue": "Gives creators a fast way to produce and compare several thumbnail options per video, which saves time compared with designing each one by hand.",
+  "competitivePositioning": "Purpose-built for thumbnails: size cards for common platforms, automatic CTR cues, template chips and a community gallery in one screen. For a wider model choice or general image work, use Image Studio.",
+  "relatedStudios": [
+    "image",
+    "storyboard",
+    "go-ai-viral",
+    "ai-influencer",
+    "social-publishing"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Image Studio",
+      "relationship": "General image generation",
+      "whenToMove": "When you need a wider choice of models or non-thumbnail images",
+      "why": "Thumbnail Studio offers four models and thumbnail-focused presets only."
+    },
+    {
+      "studio": "Storyboard",
+      "relationship": "Planning",
+      "whenToMove": "When you plan a video first",
+      "why": "Storyboard lets you plan scenes and frames; its Send to menu does not list Thumbnail Studio, so copy any text you want to reuse."
+    },
+    {
+      "studio": "GO-Viral",
+      "relationship": "Prompt inspiration",
+      "whenToMove": "When you want to start from a viral prompt",
+      "why": "For image prompts, 'Open in Studio' lists Thumbnail Studio as a target."
+    },
+    {
+      "studio": "AI Influencer Studio",
+      "relationship": "Character design",
+      "whenToMove": "When the thumbnail needs a designed character",
+      "why": "AI Influencer Studio builds a character from option cards; GO-Viral can also send prompts to it."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy (/academy)",
+      "whatYouLearn": "Course tracks and lessons for the SmartVideo GO studios, with example media and templates."
+    }
+  ],
+  "glossary": {
+    "CTR": "Click-through rate: how often people click a video after seeing its thumbnail.",
+    "CTR prompt engine": "The automatic step that appends click-through-rate cues to your description before generating.",
+    "STYLE": "One of eight style buttons that label the image (Cinematic, Vibrant, Bold Text, Face Focus, Minimal, Neon Glow, Retro, Photorealistic).",
+    "Template chip": "A small category button (Gaming, Tutorial, ...) that fills the description box with a ready-made prompt.",
+    "mine tab": "Your own generated thumbnails, stored in this browser.",
+    "community tab": "Public thumbnails shared by users.",
+    "Mask": "Painted areas in Edit image mode that are meant to mark what should change (not currently sent to the generator).",
+    "Variations": "How many thumbnails are created in one run (1 to 4)."
+  },
+  "sourceFiles": [
+    "src/apps/thumbnail-studio/ThumbnailStudio.tsx",
+    "src/shared/components/ImageGen/types.ts",
+    "src/shared/components/ImageGen/ctrEngine.ts",
+    "src/shared/components/ImageGen/ImageGallery.tsx",
+    "src/shared/components/ImageGen/ImageEditor.tsx",
+    "src/shared/components/ImageGen/MuapiImageStream.tsx",
+    "src/shared/api/muapiImage.ts",
+    "src/shared/crossStudio.ts",
+    "components/SocialPublishProvider.tsx",
+    "components/StandaloneShell.js",
+    "src/data/studioGuideLabels.json"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read ThumbnailStudio.tsx in full, the ImageGen components (types, ctrEngine, gallery, editor, MuAPI stream), the MuAPI image client and crossStudio.ts. Confirmed labels, sizes, model list, gallery limits and Supabase community query; corrected that the style buttons, quality, format, compression and mask are not sent to the generator, that the Refine panel needs a result from this visit, and that Storyboard's Send to menu does not list Thumbnail Studio.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "notConfirmed": [
+    "Which paid plan grants SmartVideo GO access (the code only checks that entitlement)",
+    "Credit or price cost per thumbnail or per model",
+    "Actual generation time (the Draft/Standard/Best seconds are fixed hints in the screen)",
+    "Whether MuAPI accepts each of the four listed model names as an endpoint and what resolution it returns (only the aspect ratio is sent)",
+    "Whether the community gallery server-side moderates or limits what is shown (only the latest 50 public rows are requested)",
+    "What the Personalize and Enhance actions do after hand-off (supplied by the app outside this studio)",
+    "Whether JPEG/WebP/compression are applied anywhere after generation (they are not sent in the code read)"
+  ],
+  "featureDirections": [
+    {
+      "feature": "Template chips",
+      "steps": [
+        "Look under the box labelled \"DESCRIBE YOUR THUMBNAIL\".",
+        "Click a chip: Gaming, Tutorial, Finance, Fitness, Food, Tech, Reaction, Vlog, Music or Education.",
+        "Edit the text that fills the box so it describes your video.",
+        "Click \"Generate Thumbnail\" at the bottom of the page."
+      ],
+      "tip": "Clicking a chip replaces the text already in the box, so click it before you type your own text.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "STYLE buttons",
+      "steps": [
+        "Find the \"STYLE\" row below the description box.",
+        "Click one of the eight styles: Cinematic, Vibrant, Bold Text, Face Focus, Minimal, Neon Glow, Retro or Photorealistic.",
+        "Check which style is selected before you generate.",
+        "Click \"Generate Thumbnail\" to create images in that style."
+      ],
+      "tip": "Cinematic is selected by default, so click another style only when you want a different look.",
+      "notConfirmed": [
+        "How the selected style button is highlighted was not confirmed in code."
+      ]
+    },
+    {
+      "feature": "CANVAS SIZE presets",
+      "steps": [
+        "Find the \"CANVAS SIZE\" row.",
+        "Click a size card: \"16:9 HD\", \"16:9\", \"1:1\", \"9:16\", \"4:3\" or \"2K\".",
+        "Read the platform caption on the card: \"16:9 HD\" is YouTube HD, \"1:1\" is Instagram / square and \"9:16\" is Shorts / TikTok.",
+        "Click \"Generate Thumbnail\" with your chosen size."
+      ],
+      "tip": "Pick \"16:9 HD\" for YouTube and \"9:16\" for Shorts or TikTok.",
+      "notConfirmed": [
+        "The on-screen caption wording was taken from the size presets in types.ts and was not checked in the rendered page."
+      ]
+    },
+    {
+      "feature": "mine tab",
+      "steps": [
+        "Click the \"mine (N)\" tab after you generate; your new thumbnails appear first.",
+        "Hover over a thumbnail to show its buttons: \"Download\", \"Reuse settings\", \"Make private\" or \"Make public\", and \"Delete\".",
+        "Click a thumbnail to enlarge it.",
+        "Click \"Download\" on each image you want to keep."
+      ],
+      "tip": "The mine tab is stored only in this browser and keeps up to 100 images, so download the ones you need.",
+      "notConfirmed": [
+        "Whether these hover buttons appear on touch screens was not confirmed."
+      ]
+    },
+    {
+      "feature": "community tab",
+      "steps": [
+        "Click the \"community\" tab to browse public thumbnails.",
+        "Click a thumbnail to enlarge it.",
+        "Click \"Reuse settings\" on a thumbnail to load its prompt and settings back into the generate tab.",
+        "Click \"Generate Thumbnail\" to make your own version."
+      ],
+      "tip": "Use the community tab for ideas; you cannot delete community images.",
+      "notConfirmed": [
+        "The 'latest 50' limit and the built-in example thumbnails shown when no public images load come from the knowledge file and were not confirmed in code."
+      ]
+    },
+    {
+      "feature": "Edit image mode",
+      "steps": [
+        "Open Thumbnail Studio and stay on the \"Generate\" tab.",
+        "Click \"✎ Edit image\" above the description box. The other option is \"✦ Generate\".",
+        "Under \"REFERENCE IMAGE\", click the dashed box that says \"Drop an image or click to upload\" and choose a picture, or drop a picture onto it.",
+        "Optional: click \"Add mask\", then \"Paint\" and brush over the part you want to change. Use \"Erase\" to remove strokes.",
+        "In the \"DESCRIBE YOUR THUMBNAIL\" box, type the change you want.",
+        "Click \"Generate Thumbnail\". If you asked for several, the button says \"Generate N Thumbnails\"."
+      ],
+      "tip": "The painted mask is not sent with the request yet, and the Generate button does not check for a reference image, so upload one first.",
+      "notConfirmed": [
+        "Whether an edit without a reference image is blocked or fails (the code sends the request without an image; this was not run).",
+        "Which plan is needed for the Generate button, since it runs a plan check whose plan name was not confirmed.",
+        "The credit cost of each edited image."
+      ]
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "CTR prompt engine",
+      "steps": [
+        "Type your idea in the description box.",
+        "Choose a style from the style buttons.",
+        "Click 'Generate Thumbnail', or 'Generate' with a number if you asked for several.",
+        "There is nothing to switch on. The click-through cues are added to your prompt automatically."
+      ],
+      "tip": "Write a clear description of one main subject, because the studio adds its own thumbnail cues after your text.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "AI enhance prompt",
+      "steps": [
+        "Type a short idea in the description box.",
+        "Click the wand button titled 'AI enhance prompt' at the top right of the box.",
+        "Read the line that starts with 'Enhanced:' under the box.",
+        "To go back to your own wording, edit the description box. Your edit clears the enhanced text."
+      ],
+      "tip": "If enhancing fails, nothing is shown and your own text is used.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "GO-Viral hand-off",
+      "steps": [
+        "Open Thumbnail Studio from a hand-off that sends a prompt to it.",
+        "Check that the description box holds the hand-off text.",
+        "Check the style and size yourself, because only the description is filled in.",
+        "Click 'Generate Thumbnail' when the description is right."
+      ],
+      "tip": "A landing-page template can also fill in the description and a matching style.",
+      "notConfirmed": [
+        "The GO-Viral 'Open in...' menu that starts this hand-off was not found in code. The receiving side is confirmed: the description is filled from the hand-off's combined prompt or project name."
+      ]
+    },
+    {
+      "feature": "Share to community",
+      "steps": [
+        "Turn on the switch labelled 'Share to community' (its note says 'Show in public gallery') before you generate.",
+        "Generate your thumbnails. They appear in the 'mine' tab.",
+        "On an image in the 'mine' tab, click the icon titled 'Make private' or 'Make public' to change it.",
+        "Open the 'community' tab to see public thumbnails from everyone."
+      ],
+      "tip": "Images are saved either way; the switch only decides whether they are public.",
+      "notConfirmed": [
+        "The 'Make private' and 'Make public' icon was confirmed in the gallery component code, but it was not checked in a rendered view."
+      ]
+    }
+  ]
+}

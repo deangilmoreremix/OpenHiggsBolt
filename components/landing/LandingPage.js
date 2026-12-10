@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
 import { FeaturePriceList } from './FeaturePriceList';
@@ -31,7 +32,7 @@ import NearViewport from './fx/NearViewport';
 import CustomCursor from './fx/CustomCursor';
 import { gsap, MOTION_OK } from './fx/gsap';
 // Direct path, not the barrel: the barrel also re-exports the modal itself.
-import { DemoPersonalizeProvider } from '@/shared/personalization/DemoPersonalizeProvider';
+import { LandingDemoProvider } from './LandingDemoProvider';
 
 const SmartVideoShowcase = dynamic(() => import('./SmartVideoShowcase'), {
   loading: () => (
@@ -231,9 +232,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       <FreeStylesShowcase />
 
       {/* ── SmartVideo GO AI video showcase ── */}
-      <DemoPersonalizeProvider>
+      <LandingDemoProvider>
         <SmartVideoShowcase />
-      </DemoPersonalizeProvider>
+      </LandingDemoProvider>
 
       {/* ── Full studio ── */}
       <section id="studio" className="border-y border-white/10 bg-[#030303]">
@@ -328,6 +329,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
           <div className="flex gap-5">
             <a href="#studio" className="hover:text-white">Studio</a>
             <a href="#faq" className="hover:text-white">FAQ</a>
+            <Link href="/studios" className="hover:text-white">Studio guides</Link>
           </div>
         </Reveal>
       </footer>
