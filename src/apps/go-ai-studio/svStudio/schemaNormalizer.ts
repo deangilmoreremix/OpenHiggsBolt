@@ -283,6 +283,14 @@ export function normalizeSchema(
       step: inferStep(schema as Record<string, unknown>),
     };
 
+    // A strength with no declared bounds is a 0-1 fraction on the models that document one, so a 0-100 whole-number slider would hide it.
+    const declaresStep = ['step', 'multipleOf'].some((k) => Number((schema as Record<string, unknown>)[k]) > 0);
+    if (type === 'slider' && normalizedKey === 'strength' && field.min === undefined && field.max === undefined) {
+      field.min = 0;
+      field.max = 1;
+      if (!declaresStep) field.step = 0.01;
+    }
+
     if (type === 'repeater' && (schema as Record<string, unknown>).items && typeof (schema as Record<string, unknown>).items === 'object' && ((schema as Record<string, unknown>).items as Record<string, unknown>).properties) {
       const repeaterLabel = label.replace(/s$/, '').replace(/\[\]$/, '').trim();
       field.repeaterLabel = repeaterLabel || label;

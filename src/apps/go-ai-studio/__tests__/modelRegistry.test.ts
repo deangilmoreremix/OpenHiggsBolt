@@ -118,6 +118,18 @@ describe('field types', () => {
   });
 });
 
+describe('strength without bounds', () => {
+  it('is a 0-1 slider in hundredths, so a fraction like 0.8 can be chosen', () => {
+    const f = normalizeSchema({ strength: { type: 'float', default: 0.8 } }, {}).fields.find((x) => x.normalizedKey === 'strength');
+    expect([f?.type, f?.min, f?.max, f?.step]).toEqual(['slider', 0, 1, 0.01]);
+  });
+
+  it('leaves declared bounds and a declared step alone', () => {
+    const f = normalizeSchema({ strength: { type: 'float', min: 0, max: 2, step: 0.5 } }, {}).fields.find((x) => x.normalizedKey === 'strength');
+    expect([f?.min, f?.max, f?.step]).toEqual([0, 2, 0.5]);
+  });
+});
+
 describe('long array enums', () => {
   it('stay multi-select past eight choices, while a scalar enum stays a select', () => {
     const many = Array.from({ length: 12 }, (_, i) => `c${i}`);
