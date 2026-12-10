@@ -85,6 +85,7 @@ import ImageEditorModal, {
   type PersonalizationImageEditorAsset,
 } from './image-editor/ImageEditorModal'
 import { makeDiscoveredAssetVideoReady } from './image-editor/batchVideoReady'
+import { PrepareFromWebsite } from './guided/PrepareFromWebsite'
 import { BusinessProfilePanel } from './BusinessProfilePanel'
 import { SuggestedReplacementsPanel } from './SuggestedReplacementsPanel'
 import { DiscoveryDepthControl } from './DiscoveryDepthControl'
@@ -3830,6 +3831,9 @@ function ConfigurationView(props: any) {
                   onUseText={(field, text) => updateClientForm({ [field]: text })}
                   colors={{ cyan: C.cyan, muted: C.muted, border: C.border }}
                 />
+              )}
+              {access !== 'anonymous' && (
+                <PrepareFromWebsite onEditAsset={onEditDiscovered ?? undefined} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               {discoveryError && (
                 <div style={{ marginTop: 10, padding: 12, border: `1px solid ${C.danger}`, borderRadius: 10, background: 'rgba(239,91,103,.08)' }}>

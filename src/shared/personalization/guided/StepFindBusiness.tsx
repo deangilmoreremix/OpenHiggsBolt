@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { deriveVideoRoles } from '../roleSuggestions'
 import { cutoutAssetIds } from '../backgroundRemoval/useAutoCutout'
 import { Building2, Globe, MapPin, Search, Star } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -55,6 +56,13 @@ export function StepFindBusiness({
   onEditAsset?: (asset: DiscoveredAsset) => void
 } = {}): React.JSX.Element {
   const ctx = useDemoPersonalize()
+  // The chosen video's roles, so each business in a bulk run gets a plan for this video.
+  const bulkRoles = useMemo(() => ctx.previewSettings ? deriveVideoRoles({
+    layers: ctx.previewSettings.layers,
+    showEndCard: ctx.previewSettings.showEndCard,
+    hasSpokesperson: ctx.previewVideo?.kind === 'recast',
+    hasVoiceover: (ctx.previewSettings.audioTracks ?? []).some((t) => t.kind === 'voiceover'),
+  }) : undefined, [ctx.previewSettings, ctx.previewVideo?.kind])
   const {
     clientForm = {},
     updateClientForm,
@@ -311,7 +319,7 @@ export function StepFindBusiness({
           </div>
         )}
         {!isAnonymous && businessSearchResults.length > 1 && (
-          <BulkDiscoveryPanel results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
+          <BulkDiscoveryPanel roles={bulkRoles} results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
         )}
       </div>
 

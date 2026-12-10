@@ -141,3 +141,15 @@ describe('BulkDiscoveryPanel: background campaigns', () => {
     expect(screen.queryByTestId('campaign-status')).toBeNull()
   })
 })
+
+describe('plans per business', () => {
+  it('lists a sourced plan for a business that has a saved profile', () => {
+    const results = [{ id: 'r1', name: 'Alpha Tea', website: 'https://alpha.test' }, { id: 'r2', name: 'Beta Garage', website: 'https://beta.test' }] as never
+    const clients = [{ id: 'c1', website: 'https://alpha.test', businessName: 'Alpha Tea', savedProfile: { profile: { name: 'Alpha Tea', ctas: [{ text: 'Order online', url: 'https://alpha.test/o', intent: 'purchase', source_url: 'https://alpha.test/' }] } } }] as never
+    render(<BulkDiscoveryPanel results={results} clients={clients} saveClient={() => {}} colors={{ cyan: '#0ff', muted: '#888', border: '#333' }} />)
+    const box = screen.getByTestId('bulk-plans')
+    expect(box.textContent).toContain('Alpha Tea')
+    expect(box.textContent).toContain('CTA: Order online')
+    expect(screen.getByTestId('bulk-plans-csv').getAttribute('href')).toContain('text/csv')
+  })
+})

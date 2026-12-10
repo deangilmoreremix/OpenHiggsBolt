@@ -9,6 +9,8 @@ import { BULK_MAX_BATCH, bulkReadiness, bulkSummary, planBulk, retryFailed, runB
 import { CAMPAIGN_TIERS, campaignActive, campaignSummary, cancelCampaign, createCampaign, finishedCount, getCampaign, listCampaigns, type CampaignItemStatus, type CampaignTier, type CampaignView } from './bulkCampaignClient'
 import { createClient } from './clientProfile'
 import { hostOf, snapshotProfile } from './savedProfile'
+import { plansToCsv, summarizeBusinessPlan, type BusinessPlanSummary } from './bulkPlans'
+import { deriveVideoRoles, type VideoRole } from './roleSuggestions'
 import type { BeamBusinessProfile } from './beamProfileContent'
 import type { BusinessDiscoveryRecord, ClientProfile, DiscoveryDepth } from './types'
 
@@ -23,6 +25,8 @@ interface Props {
   /** Test seams. */
   api?: BulkApi
   campaignApi?: CampaignApi
+  /** The roles of the approved source video; every business plan is built for them. Defaults to a standard layout. */
+  roles?: readonly VideoRole[]
 }
 
 export interface CampaignApi {
@@ -63,8 +67,14 @@ export const browserBulkApi: BulkApi = {
 const SERVER_LABEL: Record<CampaignItemStatus, string> = { queued: 'Waiting', running: 'Reading website…', done: 'Saved', cached: 'Already saved', failed: 'Failed', cancelled: 'Cancelled' }
 const LABEL: Record<BulkItem['status'], string> = { queued: 'Waiting', running: 'Reading website…', done: 'Saved', cached: 'Already saved', failed: 'Failed', cancelled: 'Cancelled', skipped: 'Skipped' }
 
-export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCampaignProgress, api = browserBulkApi, campaignApi = browserCampaignApi }: Props) {
+export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCampaignProgress, api = browserBulkApi, campaignApi = browserCampaignApi, roles }: Props) {
   const withSite = useMemo(() => results.filter((r) => hostOf(r.website)).slice(0, 500), [results])
+  const planRoles = useMemo(() => roles ?? deriveVideoRoles({ layers: [{ kind: 'logo' }, { kind: 'productImage' }, { kind: 'headline' }, { kind: 'offer' }, { kind: 'cta' }], showEndCard: true, hasVoiceover: false }), [roles])
+  // One plan per business that has a saved profile, built from that business's own profile only.
+  const plans = useMemo<BusinessPlanSummary[]>(() => withSite.flatMap((r) => {
+    const c = clients.find((x) => hostOf(x.website) === hostOf(r.website) && x.savedProfile?.profile)
+    return c?.savedProfile ? [summarizeBusinessPlan({ name: r.name, website: r.website }, c.savedProfile.profile, planRoles)] : []
+  }), [withSite, clients, planRoles])
   const [tier, setTier] = useState<CampaignTier>(30)
   // Up to 30 can run in this page (it must stay open); the larger sizes always run in the background.
   const [background, setBackground] = useState(false)
@@ -222,6 +232,25 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
         {!running && items.some((i) => i.status === 'cached') && <button type="button" data-testid="bulk-refresh" onClick={() => begin(true)} style={btn({ color: colors.muted })}>Refresh saved ones</button>}
         {items.length > 0 && <span role="status" style={{ fontSize: 10, color: colors.muted }}>{sum.done} saved · {sum.cached} already saved · {sum.failed} failed · {sum.skipped} skipped{sum.running ? ` · ${sum.running} in progress` : ''}</span>}
       </div>
+      {plans.length > 0 && (
+        <details data-testid="bulk-plans" style={{ marginTop: 8 }}>
+          <summary style={{ fontSize: 11, cursor: 'pointer', color: colors.cyan }}>Review personalization plans ({plans.length})</summary>
+          <p style={{ fontSize: 10, color: colors.muted, margin: '4px 0' }}>
+            One plan per business from its own saved profile, for the video you chose. Nothing is applied and no video is made here. Open a business to pick its photos and approve.
+          </p>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 200, overflow: 'auto' }}>
+            {plans.map((p) => (
+              <li key={p.website} style={{ fontSize: 11, padding: '3px 0', borderTop: `1px solid ${colors.border}` }}>
+                <strong>{p.name}</strong> <span style={{ fontSize: 10, color: colors.muted }} title={p.readiness.missing.length ? `Not found: ${p.readiness.missing.join(', ')}` : undefined}>{p.readiness.found}/{p.readiness.of} details found</span>
+                <div style={{ color: colors.muted, overflowWrap: 'anywhere' }}>
+                  {[p.headline && `Headline: ${p.headline}`, p.cta && `CTA: ${p.cta}`, p.offer && `Offer: ${p.offer}`, p.phone && `Phone: ${p.phone}`].filter(Boolean).join(' · ') || 'Nothing sourced to propose yet.'}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <a data-testid="bulk-plans-csv" download="personalization-plans.csv" href={`data:text/csv;charset=utf-8,${encodeURIComponent(plansToCsv(plans))}`} style={{ fontSize: 11, color: colors.cyan }}>Download plans (CSV)</a>
+        </details>
+      )}
     </details>
   )
 }
