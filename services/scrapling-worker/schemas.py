@@ -141,6 +141,17 @@ class Testimonial(BaseModel):
     author: Optional[str] = None
     source_url: str
     confidence: float
+    # Set only when the page marked it up as a Review with a rating; absent for plain quotes.
+    rating: Optional[float] = None
+    kind: Optional[str] = None  # "review" (structured Review markup) | None (a quote found on the page)
+
+
+class RatingSummary(BaseModel):
+    """The average rating the site itself publishes (AggregateRating). Never computed here."""
+    value: float
+    count: Optional[int] = None
+    best: Optional[float] = None
+    source_url: str
 
 
 class Offer(BaseModel):
@@ -229,6 +240,7 @@ class BusinessProfile(BaseModel):
     about_source_url: Optional[str] = None
     content_hash: Optional[str] = None  # fingerprint of extracted facts, for change detection
     ctas: list[CallToAction] = Field(default_factory=list)
+    rating_summary: Optional[RatingSummary] = None
     faqs: list[FaqItem] = Field(default_factory=list)
     events: list[PublishedEvent] = Field(default_factory=list)
     extraction_method: str = "scrapling_static"

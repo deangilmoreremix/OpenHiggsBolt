@@ -18,7 +18,7 @@ from scrapling.parser import Selector
 
 from schemas import (
     BrandProfile, BusinessContact, BusinessHours, BusinessProfile, CallToAction,
-    FaqItem, Offer, PublishedEvent, ProductCatalogItem, SellingPoint, ServiceCatalogItem, Testimonial,
+    FaqItem, Offer, PublishedEvent, ProductCatalogItem, RatingSummary, SellingPoint, ServiceCatalogItem, Testimonial,
 )
 
 _DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
@@ -62,7 +62,7 @@ def _flatten(node: Any) -> Iterable[dict]:
             yield from _flatten(n)
     elif isinstance(node, dict):
         yield node
-        for key in ("@graph", "itemListElement", "hasOfferCatalog", "makesOffer", "subOrganization", "department"):
+        for key in ("@graph", "itemListElement", "hasOfferCatalog", "makesOffer", "subOrganization", "department", "review"):
             if key in node:
                 yield from _flatten(node[key])
         item = node.get("item")
@@ -81,6 +81,14 @@ def json_ld_nodes(page: Selector) -> list[dict]:
         except (ValueError, TypeError):
             continue
     return out
+
+
+def _num(v: Any) -> float | None:
+    try:
+        f = float(str(v).strip().replace(",", "."))
+    except (TypeError, ValueError):
+        return None
+    return f if f == f and abs(f) != float("inf") else None
 
 
 def _s(v: Any) -> str | None:
@@ -596,7 +604,16 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                 author = _s(author.get("name")) if isinstance(author, dict) else _s(author)
                 if body and body not in seen_quote and len(profile.testimonials) < 20:
                     seen_quote.add(body)
-                    profile.testimonials.append(Testimonial(text=body, author=author, source_url=url, confidence=0.9))
+                    rr = node.get("reviewRating")
+                    rating = _num(rr.get("ratingValue")) if isinstance(rr, dict) else None
+                    profile.testimonials.append(Testimonial(text=body, author=author, source_url=url, confidence=0.9, rating=rating, kind="review"))
+            agg = node.get("aggregateRating")
+            if isinstance(agg, dict) and profile.rating_summary is None:
+                value = _num(agg.get("ratingValue"))
+                count = _num(agg.get("reviewCount") if agg.get("reviewCount") is not None else agg.get("ratingCount"))
+                if value is not None and 0 < value <= 100:
+                    profile.rating_summary = RatingSummary(value=value, count=int(count) if count is not None and count >= 0 else None,
+                                                           best=_num(agg.get("bestRating")), source_url=url)
             if "offer" in kinds and (_s(node.get("description")) or _s(node.get("name"))):
                 text = _s(node.get("description")) or _s(node.get("name"))
                 if text and text not in seen_offer and _OFFER_RE.search(text):
@@ -747,6 +764,8 @@ def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> Busin
     for name in ("products", "services", "testimonials", "offers", "ctas", "videos"):
         if name in wanted:
             setattr(kept, name, getattr(profile, name))
+    if "testimonials" in wanted:
+        kept.rating_summary = profile.rating_summary
     if "locations" in wanted:
         kept.locations, kept.multi_location = profile.locations, profile.multi_location
     if profile.brand is not None and wanted & {"brand", "messaging"}:
