@@ -95,4 +95,20 @@ describe('Use as spoken line', () => {
     fireEvent.click(screen.getByTestId('use-as-script'))
     expect(seen).toEqual(['Hello from Alpha.'])
   })
+
+  it('shows their own words and our reading apart, and tells the parent which tone was chosen', () => {
+    const onChange = vi.fn()
+    const guess = { tone: 'luxury' as const, confidence: 'medium' as const, inferred: true as const, basis: 'wording' as const, evidence: ['exclusive', 'bespoke'], alternatives: [] }
+    render(<PersonalizationPlanPanel plan={plan} catalog={catalog} selection={{ products: [], services: [] }} onSelectionChange={vi.fn()} assets={[]} onApply={vi.fn()} colors={colors}
+      tone={{ guess, active: null, onChange, theirWords: ['Leaves with a story'] }} />)
+    expect(screen.getByTestId('tone-their-words').textContent).toContain('Leaves with a story')
+    expect(screen.getByTestId('tone-guess').textContent).toMatch(/a guess, not something they stated/)
+    expect(screen.getByTestId('tone-guess').textContent).toMatch(/“exclusive”, “bespoke”/)
+    fireEvent.click(screen.getByTestId('tone-use-guess'))
+    expect(onChange).toHaveBeenCalledWith('luxury')
+    fireEvent.change(screen.getByTestId('tone-select'), { target: { value: 'energetic' } })
+    expect(onChange).toHaveBeenLastCalledWith('energetic')
+    fireEvent.change(screen.getByTestId('tone-select'), { target: { value: '' } })
+    expect(onChange).toHaveBeenLastCalledWith(null)
+  })
 })

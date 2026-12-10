@@ -13,6 +13,7 @@ import type { ProfileProduct } from './beamProfileContent'
 import type { DiscoveredAsset } from './types'
 import { brandFontName, loadBrandFont } from './templates/brandFont'
 import { fontStackById } from './preview/presets'
+import { TONES, toneLabel, type ToneGuess, type ToneId } from './brandTone'
 
 export interface PlanSelection { products: string[]; services: string[] }
 
@@ -29,6 +30,8 @@ interface Props {
   onEditAsset?: (asset: DiscoveredAsset) => void
   /** Puts the reviewed script line in the spoken-line box. Text only; speech is generated when the person asks. */
   onUseAsScript?: (text: string) => void
+  /** Brand tone: what the site's wording sounds like (a guess), what the business published in its own words, and the tone a person approved. */
+  tone?: { guess: ToneGuess | null; active: ToneId | null; onChange: (tone: ToneId | null) => void; theirWords?: string[] }
 }
 
 /** The two brand fonts drawn in their own face (the same embedded font the preview and export use), so the choice can be judged before applying. */
@@ -49,7 +52,7 @@ function BrandFontSample({ heading, body, color }: { heading?: string; body?: st
 
 const STATUS: Record<PlanItem['status'], string> = { ready: 'Ready', conflict: 'You already set this', 'nothing-found': 'Nothing found', info: 'For your information' }
 
-export function PersonalizationPlanPanel({ plan, catalog, selection, onSelectionChange, assets, onApply, colors, onEditAsset, onUseAsScript }: Props) {
+export function PersonalizationPlanPanel({ plan, catalog, selection, onSelectionChange, assets, onApply, colors, onEditAsset, onUseAsScript, tone }: Props) {
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
   const [alt, setAlt] = useState<Record<string, number>>({})
   const [busy, setBusy] = useState(false)
@@ -111,6 +114,41 @@ export function PersonalizationPlanPanel({ plan, catalog, selection, onSelection
               </div>
             </fieldset>
           ))}
+        </div>
+      )}
+
+      {tone && (tone.guess || tone.active || (tone.theirWords?.length ?? 0) > 0) && (
+        <div data-testid="tone-box" style={{ marginBottom: 8, padding: 8, border: `1px solid ${colors.border}`, borderRadius: 8 }}>
+          <div style={{ fontSize: 11, fontWeight: 800 }}>Tone of the text</div>
+          {(tone.theirWords?.length ?? 0) > 0 && (
+            <div data-testid="tone-their-words" style={{ fontSize: 10, color: colors.muted, overflowWrap: 'anywhere' }}>
+              Their own words (taken from the website): {tone.theirWords!.slice(0, 3).map((w) => `“${w}”`).join(' · ')}
+            </div>
+          )}
+          {tone.guess && (
+            <div data-testid="tone-guess" style={{ fontSize: 10, color: colors.muted }}>
+              Our reading of their wording (a guess, not something they stated): <strong>{toneLabel(tone.guess.tone)}</strong>, {tone.guess.confidence} confidence
+              {tone.guess.evidence.length > 0 ? ` — from ${tone.guess.evidence.map((e) => `“${e}”`).join(', ')}` : ''}.
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 4 }}>
+            <label style={{ fontSize: 11 }}>
+              Write the suggestions in this tone{' '}
+              <select data-testid="tone-select" value={tone.active ?? ''} onChange={(e) => tone.onChange((e.target.value || null) as ToneId | null)} style={{ fontSize: 11 }}>
+                <option value="">Plain (no tone)</option>
+                {TONES.map((t) => <option key={t.id} value={t.id}>{t.label} — {t.hint}</option>)}
+              </select>
+            </label>
+            {tone.guess && tone.active !== tone.guess.tone && (
+              <button type="button" data-testid="tone-use-guess" onClick={() => tone.onChange(tone.guess!.tone)}
+                style={{ border: `1px solid ${colors.border}`, borderRadius: 8, padding: '1px 8px', fontSize: 10, background: 'transparent', color: colors.cyan }}>
+                Use {toneLabel(tone.guess.tone)}
+              </button>
+            )}
+          </div>
+          <div style={{ fontSize: 10, color: colors.muted }}>
+            Only the wording style changes. No facts are added, and nothing is written until you tick it and apply it.
+          </div>
         </div>
       )}
 

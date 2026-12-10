@@ -9,6 +9,7 @@ import { designPrimarySlotUpdates } from '../preview/designSlots'
 import { VideoRolesPanel } from '../VideoRolesPanel'
 import { PersonalizationPlanPanel, type PlanSelection } from '../PersonalizationPlanPanel'
 import { buildPlan, catalogChoices, type PlanItem } from '../personalizationPlan'
+import { classifyTone, type ToneId } from '../brandTone'
 import { applyPlanItems, type LayerKey, type PlanApplyResult } from '../planApply'
 import { deriveVideoRoles, endScreenPlan, suggestForRoles, type EndScreenPlan, type RoleSuggestion } from '../roleSuggestions'
 import { setSpokenScriptDraft } from './SpokenPersonalizationPanel'
@@ -60,6 +61,13 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
 
   // "Prepare this video": the chosen products and services, and the plan built from them.
   const [planSelection, setPlanSelection] = useState<PlanSelection>({ products: [], services: [] })
+  // Tone: the business's own words (extracted), a guess at their tone (inferred), and the tone a person chose.
+  const [tone, setTone] = useState<ToneId | null>(null)
+  const theirWords = useMemo(() => {
+    const b = discoveredProfile?.brand
+    return [b?.slogan, b?.headline, b?.messaging].map((t) => (t ?? '').replace(/\s+/g, ' ').trim()).filter((t, i, all) => t && all.indexOf(t) === i).map((t) => (t.length > 120 ? `${t.slice(0, 117)}…` : t))
+  }, [discoveredProfile])
+  const toneGuess = useMemo(() => classifyTone({ texts: [...theirWords, discoveredProfile?.brand?.personality, discoveredProfile?.brand?.tone_of_voice], category: discoveredProfile?.category }), [theirWords, discoveredProfile])
   const catalog = useMemo(() => catalogChoices(discoveredProfile), [discoveredProfile])
   const planRoles = useMemo(() => deriveVideoRoles({
     layers: previewSettings.layers,
@@ -81,10 +89,10 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
       slots: { product: count('productImage'), service: count('serviceImage') },
       placed: { logo: Boolean(assets?.primaryLogo), products: (assets?.products?.length || 0) > 0, firstFrame: Boolean(assets?.firstFrame), lastFrame: Boolean(assets?.lastFrame) },
       showEndCard: previewSettings.showEndCard, brandColors: previewSettings.brandColors, discoveredColors, selection: planSelection,
-      brandFonts: previewSettings.brandFonts ?? null,
+      tone, brandFonts: previewSettings.brandFonts ?? null,
       captions: previewSettings.captions ? { enabled: Boolean(previewSettings.captions.enabled), font: previewSettings.captions.style?.fontFamily } : null,
     })
-  }, [previewSettings.brandFonts, previewSettings.captions, discoveredAssets, discoveredProfile, clientForm, planRoles, previewSettings.layers, previewSettings.showEndCard, previewSettings.brandColors, assets?.primaryLogo, assets?.products?.length, assets?.firstFrame, assets?.lastFrame, discoveredColors, planSelection])
+  }, [tone, previewSettings.brandFonts, previewSettings.captions, discoveredAssets, discoveredProfile, clientForm, planRoles, previewSettings.layers, previewSettings.showEndCard, previewSettings.brandColors, assets?.primaryLogo, assets?.products?.length, assets?.firstFrame, assets?.lastFrame, discoveredColors, planSelection])
 
   const applyPlan = (items: PlanItem[]): Promise<PlanApplyResult> => {
     const layerOf = (key: LayerKey) => layers.find((l) => l.kind === key)
@@ -125,7 +133,7 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
   if (discoveredAssets.length === 0 && !discoveredProfile) return null
   return (
     <>
-      <PersonalizationPlanPanel plan={plan} catalog={catalog} selection={planSelection} onSelectionChange={setPlanSelection} assets={discoveredAssets} onApply={applyPlan} onEditAsset={onEditAsset} onUseAsScript={setSpokenScriptDraft} colors={colors} />
+      <PersonalizationPlanPanel plan={plan} catalog={catalog} selection={planSelection} onSelectionChange={setPlanSelection} assets={discoveredAssets} onApply={applyPlan} onEditAsset={onEditAsset} onUseAsScript={setSpokenScriptDraft} tone={{ guess: toneGuess, active: tone, onChange: setTone, theirWords }} colors={colors} />
       <VideoRolesPanel rows={roleRows} assets={discoveredAssets} onUse={useRole} endScreen={endScreen} onApplyEndScreen={applyEndScreen} colors={colors} />
     </>
   )

@@ -20,10 +20,11 @@ import { captionFontByName } from './captions/capiteFonts'
 import type { BeamBusinessProfile, ProfileProduct } from './beamProfileContent'
 import { recommendAssets, suggestText, voiceoverVariables, type SuggestedSection } from './profileSuggestions'
 import { scoreLogoCandidate } from './logoScoring'
+import { toneContent, toneLabel, type ToneId } from './brandTone'
 import type { VideoRole } from './roleSuggestions'
 import type { DiscoveredAsset } from './types'
 
-export type PlanGroup = 'brand' | 'products' | 'services' | 'backgrounds' | 'text' | 'cta' | 'opening' | 'closing' | 'script'
+export type PlanGroup = 'brand' | 'products' | 'services' | 'backgrounds' | 'text' | 'cta' | 'opening' | 'closing' | 'script' | 'landing'
 
 export type PlanField = 'businessName' | 'phone' | 'website' | 'email' | 'location' | 'productService' | 'offer' | 'callToAction' | 'ctaHeadline' | 'brandDescription'
 
@@ -85,6 +86,8 @@ export interface PlanContext {
   brandFonts?: { heading?: string; body?: string } | null
   captions?: { enabled: boolean; font?: string } | null
   selection: { products: readonly string[]; services: readonly string[] }
+  /** The tone a person approved (or chose). Until one is set the plan stays plain and no tone is assumed. */
+  tone?: ToneId | null
   now?: Date
 }
 
@@ -235,7 +238,7 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
     }
   }
   const tone = clean(profile?.brand?.tone_of_voice) || clean(profile?.brand?.personality)
-  if (tone) push({ id: 'brand.tone', group: 'brand', label: 'Tone of voice (inferred)', proposed: tone, status: 'info', selectedByDefault: false, reason: 'Inferred from the wording of the site, not stated by the business. Use it as a hint for your script.', action: { type: 'copy', text: tone } })
+  if (tone) push({ id: 'brand.tone', group: 'brand', label: 'Tone of voice (inferred)', proposed: tone, status: 'info', selectedByDefault: false, reason: 'Inferred from the wording of the site, not stated by the business. Pick a tone in the Tone box above to have the lines below written in it.', action: { type: 'copy', text: tone } })
 
   // ── Products and services: one proposed photo per scene, in the order chosen ─────────
   const sceneRows = (kind: 'product' | 'service', chosen: ProfileProduct[], slots: number) => {
@@ -281,32 +284,43 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   if (itemName) templates.push({ label: isService ? `Learn more about ${itemName}` : `Explore ${itemName}`, text: isService ? `Learn more about ${itemName}` : `Explore ${itemName}`, sourceUrl: first?.source_url })
   if (businessName) templates.push({ label: `Discover ${businessName}`, text: `Discover ${businessName}` })
   const oh = ownText('headline')
+  const offerNow = clean(ctx.client.offer) || ownText('offer')?.text
+  const tc = ctx.tone
+    ? toneContent(ctx.tone, { business: businessName, item: itemName, isService, offer: offerNow, website, location: ctx.client.location })
+    : null
+  const toneWhy = tc ? `Written in the ${toneLabel(tc.tone).toLowerCase()} tone you chose, using only facts from the website. Edit it freely.` : ''
   if (roleIds.has('headline') || roleIds.has('product') || roleIds.has('service')) {
-    const lead = templates[0]
+    const toneLead = tc?.headline[0] ? { label: tc.headline[0], text: tc.headline[0], sourceUrl: first?.source_url } : undefined
+    const lead = toneLead ?? templates[0]
     const proposed = lead?.text ?? oh?.text
     const slogan = clean(profile?.brand?.slogan)
     const sloganAlt: PlanAlternative[] = slogan && slogan !== proposed && slogan !== oh?.text ? [{ label: `Their slogan: ${slogan}`, text: slogan, sourceUrl: profile?.about_source_url ?? undefined }] : []
-    const alts: PlanAlternative[] = [...(oh && oh.text !== proposed ? [{ label: oh.text, text: oh.text, sourceUrl: oh.sourceUrl }] : []), ...sloganAlt, ...templates.filter((t) => t.text !== proposed)]
-    fieldItem('text.headline', 'text', 'Headline', 'ctaHeadline', proposed, lead?.sourceUrl ?? oh?.sourceUrl ?? profile?.about_source_url ?? undefined, lead ? 'A plain line built from the item you chose.' : 'The business’s own wording.', { layer: 'headline', alternatives: alts })
+    const toneAlts: PlanAlternative[] = (tc?.headline ?? []).slice(1).map((t) => ({ label: t, text: t }))
+    const alts: PlanAlternative[] = [...(oh && oh.text !== proposed ? [{ label: oh.text, text: oh.text, sourceUrl: oh.sourceUrl }] : []), ...sloganAlt, ...toneAlts, ...templates.filter((t) => t.text !== proposed)]
+    fieldItem('text.headline', 'text', 'Headline', 'ctaHeadline', proposed, lead?.sourceUrl ?? oh?.sourceUrl ?? profile?.about_source_url ?? undefined, toneLead ? toneWhy : lead ? 'A plain line built from the item you chose.' : 'The business’s own wording.', { layer: 'headline', alternatives: alts.filter((a, i, all) => all.findIndex((b) => b.text === a.text) === i) })
   }
   if (roleIds.has('offer')) {
     const o = ownText('offer')
-    fieldItem('text.offer', 'text', 'Promotional message', 'offer', o?.text, o?.sourceUrl, 'A published offer that has not expired.', { layer: 'offer' })
+    const toned = o?.text && tc?.promo[0] ? tc.promo[0] : undefined
+    fieldItem('text.offer', 'text', 'Promotional message', 'offer', toned ?? o?.text, o?.sourceUrl, toned ? `${toneWhy} The offer itself is the business’s published wording.` : 'A published offer that has not expired.', { layer: 'offer', alternatives: toned && o?.text ? [{ label: `As published: ${o.text}`, text: o.text, sourceUrl: o.sourceUrl }] : undefined })
   }
   if (first && (priceLine(first) || clean(first.description))) {
     const line = [itemName, priceLine(first) ? `from ${priceLine(first)}` : ''].filter(Boolean).join(' ')
     const support = clean(first.description) ? clean(first.description).slice(0, 140) : line
     fieldItem('text.support', 'text', 'Supporting line', 'brandDescription', support, first.source_url, clean(first.description) ? 'The item’s own description.' : 'The item’s published price.', { layer: 'tagline' })
   } else if (!clean(ctx.client.brandDescription) && clean(profile?.brand?.messaging)) {
-    fieldItem('text.support', 'text', 'Supporting line', 'brandDescription', profile?.brand?.messaging ?? '', profile?.about_source_url ?? undefined, 'The business’s own description.', { layer: 'tagline' })
+    fieldItem('text.support', 'text', 'Supporting line', 'brandDescription', profile?.brand?.messaging ?? '', profile?.about_source_url ?? undefined, 'The business’s own description.', { layer: 'tagline', alternatives: (tc?.subheadline ?? []).map((t) => ({ label: t, text: t })) })
+  } else if (tc?.subheadline[0]) {
+    fieldItem('text.support', 'text', 'Supporting line', 'brandDescription', tc.subheadline[0], profile?.about_source_url ?? (website || undefined), toneWhy, { layer: 'tagline', alternatives: tc.subheadline.slice(1).map((t) => ({ label: t, text: t })) })
   }
   if (roleIds.has('cta') || roleIds.has('closingScene')) {
     const c = ownText('callToAction')
     const altCtas: PlanAlternative[] = []
     if (website) altCtas.push({ label: `Visit ${website.replace(/^https?:\/\//, '').replace(/\/$/, '')}`, text: `Visit ${website.replace(/^https?:\/\//, '').replace(/\/$/, '')}` })
     if (businessName) altCtas.push({ label: `Contact ${businessName}`, text: `Contact ${businessName}` })
-    const proposed = c?.text ?? altCtas[0]?.text
-    fieldItem('cta.text', 'cta', 'Call to action', 'callToAction', proposed, c?.sourceUrl, c ? 'The business’s own booking, shop or contact link text.' : 'A plain line from the website address.', { layer: 'cta', alternatives: altCtas.filter((a) => a.text !== proposed) })
+    const toneCtas: PlanAlternative[] = (tc?.cta ?? []).map((t) => ({ label: t, text: t }))
+    const proposed = c?.text ?? toneCtas[0]?.text ?? altCtas[0]?.text
+    fieldItem('cta.text', 'cta', 'Call to action', 'callToAction', proposed, c?.sourceUrl ?? (toneCtas[0] ? website || profile?.about_source_url || undefined : undefined), c ? 'The business’s own booking, shop or contact link text.' : toneCtas[0] ? toneWhy : 'A plain line from the website address.', { layer: 'cta', alternatives: [...toneCtas, ...altCtas].filter((a, i, all) => a.text !== proposed && all.findIndex((b) => b.text === a.text) === i) })
   }
   if (roleIds.has('phone')) {
     const found2 = clean(profile?.phone?.value)
@@ -351,8 +365,15 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   if (businessName && where) lines.push(`Find ${businessName} in ${where}.`)
   const callTo = website ? `Visit ${website.replace(/^https?:\/\//, '').replace(/\/$/, '')}` : ''
   if (callTo) lines.push(callTo + '.')
-  if (lines.length > 0) {
-    push({ id: 'script.lines', group: 'script', label: 'Script and caption lines', proposed: lines.join(' '), status: 'info', selectedByDefault: false, reason: 'Built only from facts above. Edit it, then paste it into your script or captions. Creating speech or dubbing it uses credits and is never started from here.', action: { type: 'copy', text: lines.join(' ') } })
+  const scriptText = tc?.script || lines.join(' ')
+  if (scriptText) {
+    push({ id: 'script.lines', group: 'script', label: 'Script and caption lines', proposed: scriptText, status: 'info', selectedByDefault: false, reason: `${tc ? `${toneWhy} ` : ''}Built only from facts above. Edit it, then paste it into your script or captions. Creating speech or dubbing it uses credits and is never started from here.`, action: { type: 'copy', text: scriptText } })
+  }
+  if (tc) {
+    if (tc.openingTitle) push({ id: 'opening.title', group: 'opening', label: 'Opening title', proposed: tc.openingTitle, status: 'info', selectedByDefault: false, reason: `${toneWhy} Text to review; paste it into the opening scene or headline.`, alternatives: tc.headline.slice(1, 3).map((t) => ({ label: t, text: t })), action: { type: 'copy', text: tc.openingTitle } })
+    if (tc.closingMessage) push({ id: 'closing.message', group: 'closing', label: 'Closing message', proposed: tc.closingMessage, status: 'info', selectedByDefault: false, reason: `${toneWhy} Text to review; paste it into the closing scene or end screen.`, alternatives: tc.closing.slice(1, 3).map((t) => ({ label: t, text: t })), action: { type: 'copy', text: tc.closingMessage } })
+    if (tc.caption.length) push({ id: 'script.captions', group: 'script', label: 'Caption suggestions', proposed: tc.caption.join(' · '), status: 'info', selectedByDefault: false, reason: `${toneWhy} Short lines for captions or text overlays.`, action: { type: 'copy', text: tc.caption.join('\n') } })
+    if (tc.landing.headline) push({ id: 'landing.copy', group: 'landing', label: 'Landing-page messaging', proposed: [tc.landing.headline, tc.landing.subheadline].filter(Boolean).join(' — '), status: 'info', selectedByDefault: false, reason: `${toneWhy} Starting text for the landing page you create after the video is ready.`, action: { type: 'copy', text: [tc.landing.headline, tc.landing.subheadline].filter(Boolean).join('\n') } })
   }
   const names: Record<string, string> = { business_name: 'business name', service: 'product or service', location: 'location', offer: 'offer', phone: 'phone', call_to_action: 'call to action' }
   const varList = Object.entries(vars).map(([k, v]) => `${names[k] ?? k}: ${v?.value ?? ''}`).filter((x) => !x.endsWith(': '))
@@ -393,9 +414,9 @@ export function spokespersonCandidates(assets: readonly DiscoveredAsset[], limit
 
 export const GROUP_LABEL: Record<PlanGroup, string> = {
   brand: 'Brand', products: 'Products', services: 'Services', backgrounds: 'Backgrounds', text: 'Headline and text', cta: 'Call to action and contact',
-  opening: 'Opening scene', closing: 'Closing scene', script: 'Script and voiceover',
+  opening: 'Opening scene', closing: 'Closing scene', script: 'Script and voiceover', landing: 'Landing page',
 }
-export const GROUP_ORDER: PlanGroup[] = ['brand', 'products', 'services', 'backgrounds', 'opening', 'text', 'cta', 'closing', 'script']
+export const GROUP_ORDER: PlanGroup[] = ['brand', 'products', 'services', 'backgrounds', 'opening', 'text', 'cta', 'closing', 'script', 'landing']
 
 /** How ready the video is, from what the plan could fill. About available information, never about buying. */
 export function planReadiness(items: readonly PlanItem[]): { score: number; ready: number; missing: string[]; conflicts: number } {

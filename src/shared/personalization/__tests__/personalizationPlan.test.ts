@@ -251,3 +251,38 @@ describe('brand fonts row', () => {
     expect(byId(buildPlan(ctx({ profile: withFonts({ typography: null, heading_font: null, body_font: null }) })), 'brand.fonts')).toBeUndefined()
   })
 })
+
+describe('buildPlan: brand tone', () => {
+  it('stays plain until a tone is chosen, then writes the headline, call to action, promo, script, captions and landing copy in it', () => {
+    const plain = buildPlan(ctx({ client: { website: 'https://tea.example', location: 'Tampa, FL' } }))
+    const luxury = buildPlan(ctx({ client: { website: 'https://tea.example', location: 'Tampa, FL' }, tone: 'luxury' }))
+    const energetic = buildPlan(ctx({ client: { website: 'https://tea.example', location: 'Tampa, FL' }, tone: 'energetic' }))
+    expect(byId(plain, 'landing.copy')).toBeUndefined()
+    expect(byId(plain, 'opening.title')).toBeUndefined()
+    expect(byId(luxury, 'text.headline')!.proposed).toBe('Experience Green tea')
+    expect(byId(energetic, 'text.headline')!.proposed).toBe('Get ready for Green tea!')
+    expect(byId(luxury, 'text.headline')!.proposed).not.toBe(byId(plain, 'text.headline')!.proposed)
+    // The business's own call to action ("Order online") stays the suggestion; the tone changes the wording offered beside it.
+    expect(byId(luxury, 'cta.text')!.proposed).toBe('Order online')
+    expect(byId(luxury, 'cta.text')!.alternatives[0].text).toBe('Discover more at tea.example')
+    expect(byId(energetic, 'cta.text')!.alternatives[0].text).toBe('Get started at tea.example')
+    expect(byId(luxury, 'text.offer')!.proposed).toBe('An invitation: 10% off first order')
+    expect(byId(luxury, 'text.offer')!.alternatives[0].text).toBe('10% off first order')
+    expect(byId(luxury, 'script.lines')!.proposed).not.toBe(byId(energetic, 'script.lines')!.proposed)
+    for (const id of ['opening.title', 'closing.message', 'script.captions', 'landing.copy']) {
+      expect(byId(luxury, id)).toMatchObject({ status: 'info', selectedByDefault: false, action: { type: 'copy' } })
+    }
+    expect(byId(luxury, 'text.headline')!.reason).toMatch(/luxury tone you chose/)
+  })
+  it('never makes a tone line without the facts it needs, and keeps the business’s own words available', () => {
+    const plan = buildPlan(ctx({ tone: 'professional', selection: { products: [], services: [] }, client: {} }))
+    const h = byId(plan, 'text.headline')!
+    expect(`${h.proposed} ${h.alternatives.map((a) => a.text).join(' ')}`).not.toMatch(/[{}]|undefined/)
+    expect(h.alternatives.some((a) => a.text === 'Leaves with a story')).toBe(true)
+  })
+  it('keeps tone suggestions editable: they are ordinary client-field items', () => {
+    const h = byId(buildPlan(ctx({ tone: 'friendly' })), 'text.headline')!
+    expect(h.action).toMatchObject({ type: 'client', layer: 'headline' })
+    expect(h.selectedByDefault).toBe(true)
+  })
+})
