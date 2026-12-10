@@ -16,7 +16,13 @@ const GENERIC_TITLES = /^(home|homepage|welcome|index|untitled|official site)$/i
 /** The response text, or null once it passes MAX_BODY_CHARS: a streamed body is dropped as soon as the cap is crossed, so a huge one is never fully buffered. */
 async function readCappedText(res) {
   const reader = res.body?.getReader?.();
-  if (!reader) { const text = await res.text(); return text.length > MAX_BODY_CHARS ? null : text; }
+  if (!reader) {
+    // No streaming reader: trust a declared length to refuse a huge body before buffering it.
+    const declared = Number(res.headers?.get?.('content-length'));
+    if (Number.isFinite(declared) && declared > MAX_BODY_CHARS) { res.body?.cancel?.().catch?.(() => {}); return null; }
+    const text = await res.text();
+    return text.length > MAX_BODY_CHARS ? null : text;
+  }
   const decoder = new TextDecoder();
   let text = '';
   for (;;) {

@@ -32,4 +32,10 @@ describe('website lookup limits', () => {
     expect(reads).toBeLessThan(6);
     expect(cancel).toHaveBeenCalled();
   });
+  it('refuses a declared-oversized body without reading it when there is no stream', async () => {
+    const text = vi.fn(async () => '{}');
+    const res = { ok: true, status: 200, headers: { get: () => String(300 * 1024) }, text };
+    await expect(fetchBrandFromUrl('acme.com', { fetchImpl: async () => res })).rejects.toThrow(/could not read/);
+    expect(text).not.toHaveBeenCalled();
+  });
 });
