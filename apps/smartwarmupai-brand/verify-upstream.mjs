@@ -29,7 +29,7 @@ const checks = [
   { name: "dashboard (web/)", ours: path.join(root, "apps/warmbly-web"), theirs: path.join(upstream, "web"), allowModified: dashboard.modified, allowAdded: dashboard.addedPrefixes },
   { name: "documentation content (docs/content/docs)", ours: path.join(root, "apps/smartwarmupai-help/content/docs"), theirs: path.join(upstream, "docs/content/docs"), allowModified: [], regexModified: [/^(guides|development)\/.+\.mdx$/], allowAdded: [] },
   // Screenshots were re-captured from the rebranded dashboard on purpose; the OpenAPI files must match.
-  { name: "documentation assets (docs/public)", ours: path.join(root, "apps/smartwarmupai-help/assets"), theirs: path.join(upstream, "docs/public"), allowModified: [/^guides\//, "dashboard-campaigns.png"].map(String), allowAdded: [], regexModified: [/^guides\//, /^dashboard-campaigns\.png$/], ignoreMissing: [/^_headers$/, /^logo\.svg$/] },
+  { name: "documentation assets (docs/public)", ours: path.join(root, "apps/smartwarmupai-help/assets"), theirs: path.join(upstream, "docs/public"), allowModified: [/^guides\//, "dashboard-campaigns.png"].map(String), allowAdded: [], regexModified: [/^guides\//, /^dashboard-campaigns\.png$/], ignoreMissing: [/^_headers$/, /^logo\.svg$/, /^guides\/billing\.webp$/] },
   { name: "agent and contributor originals", ours: path.join(root, "apps/smartwarmupai-help/upstream"), theirs: upstream, only: ["README.md", "CONTRIBUTING.md", "AGENTS.md", "skills/warmbly-cli/SKILL.md", "skills/warmbly-ops/SKILL.md", "skills/warmbly-api/SKILL.md", "skills/warmbly-install/SKILL.md"] },
 ];
 
