@@ -707,7 +707,7 @@ The complete personalization feature inventory is documented in [`docs/personali
 
 ### Status (read this first)
 
-The items above are built in code and covered by unit tests (worker: pytest; modal: component and plan tests). They have **not** been run against a deployed Beam worker or checked in a browser, the four Supabase migrations are not yet applied, and the repo-wide type-check and build are confirmed only by the Netlify preview. Treat everything here as "built, not yet verified live" until `docs/personalization/` records a live run. Brand fonts map to the nearest font the editor already embeds (the site's own font files are never used), and an approved tone changes the suggested headline, call to action, script, caption and landing lines. Published reviews are used only after a permission tick. A business overview, spoken lines with a fit check, recommended demo videos and per-business photo choices in bulk campaigns are built as well. Dubbing and lip-sync are not connected, bulk approvals are stored in the browser only, and spokesperson photos are listed for review and never chosen for you. Nothing here starts a paid generation.
+The items above are built in code and covered by unit tests (worker: pytest; modal: component and plan tests). They have **not** been run against an updated Beam worker or checked in a browser. The four 2026-12-10 Supabase migrations are applied to the project; the bulk-approvals migration of 2026-12-11 is not. The worker that is deployed today is the older build, so the newest discovery fields are not live until it is redeployed. The repo-wide type-check and build are confirmed only by the Netlify preview. Treat everything here as "built, not yet verified live" until `docs/personalization/` records a live run. Brand fonts map to the nearest font the editor already embeds (the site's own font files are never used), and an approved tone changes the suggested headline, call to action, script, caption and landing lines. Published reviews are used only after a permission tick. A business overview, spoken lines with a fit check, recommended demo videos and per-business photo choices in bulk campaigns are built as well. A previewed spoken line can be lip-synced on your MuAPI account (it uses credits, shows a cost note first and only starts when you press Start); dubbing into other languages is not offered. Bulk approvals are saved to your account with conflict handling once the migration is applied. Changing the video tells you which of your choices it cannot show. Spokesperson photos are listed for review and never chosen for you. Nothing here starts a paid generation on its own.
 
 ### AI Credits
 
@@ -738,6 +738,9 @@ Website discovery (Quick and Deep) does **not** consume AI generation credits. D
 | Spoken lines from the website | `docs/features/personalization/spoken-lines-from-website.md` |
 | Recommended videos for a business | `docs/features/personalization/recommended-videos-for-business.md` |
 | Per-business photo choices in bulk | `docs/features/personalization/bulk-photo-preparation.md` |
+| Match lips to the spoken line | `docs/features/personalization/lip-sync-from-modal.md` |
+| Changing the video keeps your choices | `docs/features/personalization/video-change-notice.md` |
+| Bulk approvals that follow your account | `docs/features/personalization/bulk-approvals-sync.md` |
 | Machine-Readable Manifest | `docs/marketing/personalization/FEATURE_MANIFEST.json` |
 
 ### Source Code
