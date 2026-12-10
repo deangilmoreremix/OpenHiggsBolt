@@ -51,8 +51,8 @@ export function applicableInfo({ profile, client = {} }: Pick<OverviewInput, 'pr
   }
   add('name', 'Business name', profile.name ?? '', 'businessName', client.businessName, profile.about_source_url ?? undefined)
   add('about', 'Description', profile.about_text ?? '', 'brandDescription', client.brandDescription, profile.about_source_url ?? undefined)
-  add('phone', 'Phone', profile.phone?.value ?? '', 'phone', client.phone, profile.phone?.source_url, (a, b) => digits(a) === digits(b))
-  add('email', 'Email', profile.email?.value ?? '', 'email', client.email, profile.email?.source_url)
+  add('phone', 'Phone', profile.phone?.value ?? '', 'phone', client.phone, profile.phone?.source_url ?? undefined, (a, b) => digits(a) === digits(b))
+  add('email', 'Email', profile.email?.value ?? '', 'email', client.email, profile.email?.source_url ?? undefined)
   const first = (profile.locations ?? []).find((l) => clean(l.address)) ?? null
   add('location', 'Address', clean(profile.address) || clean(first?.address), 'location', client.location, first?.source_url ?? profile.about_source_url ?? undefined)
   return out
@@ -97,8 +97,8 @@ export function businessOverview({ profile, assets, client = {}, now = new Date(
   const locs = (profile.locations ?? []).filter((l) => clean(l.address) || clean(l.name))
   for (const l of locs.slice(0, 4)) where.push({ label: locs.length > 1 ? 'Branch' : 'Address', value: [clean(l.name), clean(l.address)].filter(Boolean).join(' — '), sourceUrl: l.source_url })
   if (!locs.length && clean(profile.address)) where.push({ label: 'Address', value: clean(profile.address), sourceUrl: src })
-  if (profile.phone?.value) where.push({ label: 'Phone', value: profile.phone.value, sourceUrl: profile.phone.source_url })
-  if (profile.email?.value) where.push({ label: 'Email', value: profile.email.value, sourceUrl: profile.email.source_url })
+  if (profile.phone?.value) where.push({ label: 'Phone', value: profile.phone.value, sourceUrl: profile.phone.source_url ?? undefined })
+  if (profile.email?.value) where.push({ label: 'Email', value: profile.email.value, sourceUrl: profile.email.source_url ?? undefined })
   const hours = describeProfileHours(profile.opening_hours)
   if (hours.length) where.push({ label: 'Opening hours (confirm they are current)', value: hours.join(' · '), sourceUrl: profile.opening_hours?.[0]?.source_url })
   for (const c of (profile.ctas ?? []).filter((x) => ['booking', 'contact', 'quote'].includes(x.intent)).slice(0, 3)) where.push({ label: `${c.intent[0].toUpperCase()}${c.intent.slice(1)} link`, value: `${clean(c.text)} → ${host(c.url)}`, sourceUrl: c.source_url })

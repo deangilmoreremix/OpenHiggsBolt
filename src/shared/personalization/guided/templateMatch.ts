@@ -90,8 +90,8 @@ const TONE_WORDS: Partial<Record<ToneId, RegExp>> = {
   inspirational: /\b(inspire|inspirational|motivation|journey|dream)/i,
   promotional: /\b(promo|sale|offer|deal|launch|discount)/i,
   minimalist: /\b(minimal|minimalist|clean|simple)/i,
-  'community-focused': /\b(community|local|neighbou?r|together)/i,
-  'family-friendly': /\b(family|kids|children|friendly)/i,
+  community: /\b(community|local|neighbou?r|together)/i,
+  family: /\b(family|kids|children|friendly)/i,
 }
 
 const PRODUCT_WORDS = /\b(product|products|showcase|menu|dish|dishes|collection|catalog|unbox|unboxing|item|items|packaging|inventory|vehicle|car)\b/i

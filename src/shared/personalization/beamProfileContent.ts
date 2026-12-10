@@ -8,7 +8,7 @@
 import type { AutoFilledValues } from './businessContentFromResearch'
 
 type Maybe<T> = T | null | undefined
-interface Sourced { value?: Maybe<string> }
+interface Sourced { value?: Maybe<string>; source_url?: Maybe<string> }
 interface NamedItem { name?: Maybe<string> }
 
 /** Every extracted fact says where it came from (page URL), how, and how sure the heuristic is (not a probability). */

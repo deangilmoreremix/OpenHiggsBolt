@@ -170,14 +170,14 @@ export function prepareBusiness(input: PrepareInput): BusinessPrep {
   const wantsProduct = has('product') && (input.strategy === 'best_product' || input.strategy === 'offer')
   if (wantsProduct) {
     const productPhotos = assets.filter((a) => a.category === 'product')
-    const names = products.slice(0, 3).map((p) => p.name)
+    const names = products.slice(0, 3).map((p) => p.name ?? undefined)
     // One scene per product, each ranked for THAT product's name, so a photo of one product never fills another's scene.
     for (let i = 0; i < Math.max(1, names.length); i += 1) {
       add(`product-${i + 1}` as SlotKey, rank(productPhotos, 'products', names[i]), i === 0, names[i] ? `For “${names[i]}”` : undefined)
     }
   }
   if (has('service') && input.strategy === 'selected_service') {
-    const name = services[0]?.name
+    const name = services[0]?.name ?? undefined
     add('service', rank(assets.filter((a) => a.category === 'service'), 'products', name), true, name ? `For “${name}”` : undefined)
   }
   if (has('background')) add('background', rank(assets, 'brand'), false)

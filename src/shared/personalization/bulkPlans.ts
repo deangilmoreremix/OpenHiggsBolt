@@ -57,11 +57,11 @@ function choosePhotos(profile: BeamBusinessProfile | null | undefined, products:
   if (logo) picks.push({ role: 'logo', label: 'Logo', url: logo, sourceUrl: profile?.about_source_url || logo })
   for (const p of products.slice(0, 3)) {
     const url = photoOf(p)
-    if (url) picks.push({ role: 'product', label: p.name, url, sourceUrl: p.source_url })
+    if (url) picks.push({ role: 'product', label: p.name ?? '', url, sourceUrl: p.source_url ?? url })
   }
   if (service) {
     const url = photoOf(service)
-    if (url) picks.push({ role: 'service', label: service.name, url, sourceUrl: service.source_url })
+    if (url) picks.push({ role: 'service', label: service.name ?? '', url, sourceUrl: service.source_url ?? url })
   }
   return picks
 }
@@ -105,8 +105,8 @@ export function summarizeBusinessPlan(
   prep?: BusinessPrep,
 ): BusinessPlanSummary {
   const { products, services } = catalogChoices(profile)
-  const product = products[0]?.name
-  const service = !product ? services[0]?.name : undefined
+  const product = products[0]?.name ?? undefined
+  const service = !product ? services[0]?.name ?? undefined : undefined
   const items = buildPlan({
     assets: [], profile, client: { businessName: target.name }, roles,
     slots: { product: Math.max(1, Math.min(3, products.length)), service: 1 }, placed: {}, showEndCard: false,
