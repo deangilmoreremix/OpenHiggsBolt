@@ -3840,7 +3840,7 @@
         "src/shared/personalization/lipSyncJob.ts",
         "src/shared/personalization/guided/LipSyncPanel.tsx"
       ],
-      "statusNote": "Built and unit-tested with a stand-in provider. Not run against the real MuAPI models or in a browser; the price is set by the provider and not shown. Uses MuAPI credits. Dubbing into other languages is not offered."
+      "statusNote": "Built and unit-tested with a stand-in provider. Not run against the real MuAPI models or in a browser; the price is set by the provider and not shown. Uses MuAPI credits. Dubbing is a separate step (dub-video-in-modal)."
     },
     {
       "useCases": [],
@@ -3893,17 +3893,68 @@
         "src/shared/personalization/bulkApprovalsSync.ts"
       ],
       "statusNote": "Built and unit-tested; the SQL passes 26 assertions on a local Postgres. The migration is applied to the live database; it has not been run with two real signed-in sessions."
+    },
+    {
+      "useCases": [],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "id": "dub-video-in-modal",
+      "category": "Automatic Video Personalization Enhancements",
+      "name": "Dub the video into another language",
+      "headline": "One video, many languages",
+      "description": "Send the chosen hosted video to the premium translate model on the person's MuAPI account (178 languages): the speech is translated, the voice cloned and the lips matched. The result returns to the preview with an undo. Shows the provider's own price estimate when it has one; starts only after a cost note and a tick-box.",
+      "customerBenefit": "Reaches customers in their own language without leaving the personalization window or re-recording the video.",
+      "aiCreditsRequired": true,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/guided/DubPanel.tsx"
+      ],
+      "statusNote": "Built and unit-tested with a stand-in provider (12 tests); the language list and request shape were checked against the repo's provider definitions. Not run against the real MuAPI model or in a browser, so the real result and price are unverified. Uses MuAPI credits. Videos over 120 seconds are refused."
+    },
+    {
+      "useCases": [],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "id": "worker-compute-budget",
+      "category": "Scrapling and Beam Cloud Backend Enhancements",
+      "name": "Worker compute budget and usage",
+      "headline": "A cap on runaway crawling",
+      "description": "The discovery worker counts the time it has been busy, refuses new crawls once a configured budget is used, and reports busy time, budget left and limits at /usage. A cost estimate appears only when the deployment sets a rate.",
+      "customerBenefit": "Keeps website discovery from running up an unexpected compute bill.",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/app.py"
+      ],
+      "statusNote": "Built and covered by 7 unit tests. Not yet run on a deployed worker. The total is per worker process and resets when it scales to zero; it is a guard, not a billing record."
     }
   ],
   "summary": {
-    "totalFeatures": 133,
-    "implemented": 111,
+    "totalFeatures": 135,
+    "implemented": 113,
     "productionVerified": 64,
-    "aiCreditsRequired": 4,
-    "serverProcessingRequired": 84,
-    "simpleMode": 37,
-    "advancedMode": 42,
-    "bothModes": 21
+    "aiCreditsRequired": 5,
+    "serverProcessingRequired": 86,
+    "simpleMode": 39,
+    "advancedMode": 44,
+    "bothModes": 23
   },
   "statusPolicy": "Nothing here is marked tested or production verified: no browser test, live Beam run or benchmark has been done. 'implemented' means code exists; see statusNote."
 }
