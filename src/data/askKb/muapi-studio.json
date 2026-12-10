@@ -4,12 +4,12 @@
   "route": "/studio/muapi-studio",
   "description": "Generate with models from the MuAPI catalog (Image, Video, Audio, Avatar, 3D and more) using your own MuAPI key.",
   "shortDescription": "Generate with models from the MuAPI catalog in one studio, using your own MuAPI key.",
-  "fullDescription": "The GO AI Studio tab (under Automate in the studio menu) embeds a prebuilt muapi.ai/studio-style interface with category tabs: Image, Video, Audio, Avatar, 3D, Tools, Text and More. You pick a model (the picker has a 'Search models...' box and a Models / Apps switch), fill in its options, write a prompt and click Generate. Requests go through this app's /api/v1 proxy with your own MuAPI key. The studio shows your account balance, queued and generating runs, cost figures and a history of past runs, and uploads reference files for models that take them. Below the studio a 'Recent results' strip adds an 'Add to Video Page' button to your newest finished pictures and videos. The studio's media library and deleting generated files are switched off in this app.",
+  "fullDescription": "The GO AI Studio tab (under Automate in the studio menu) embeds a prebuilt muapi.ai/studio-style interface with category tabs: Image, Video, Audio, Avatar, 3D, Tools, Text and More. You pick a model (the picker has a 'Search models...' box and a Models / Apps switch), fill in its options, write a prompt and click Generate. Requests go through this app's /api/v1 proxy with your own MuAPI key. The studio shows queued and generating runs, cost figures and a history of past runs, and uploads reference files for models that take them. Below the studio a 'Recent results' strip adds an 'Add to Video Page' button to your newest finished pictures and videos. The studio's media library and deleting generated files are switched off in this app.",
   "keyFeatures": [
     "Models from the MuAPI catalog, grouped by category tabs (Image, Video, Audio, Avatar, 3D, Tools, Text, More)",
     "Search models box and a Models / Apps switch in the picker",
     "Per-model options and cost figures",
-    "Balance badge, run history and file uploads inside the studio",
+    "Run history and file uploads inside the studio",
     "Uses your own MuAPI key; the studio shows 'Connect your MuAPI key' with an Add API key button when none is saved",
     "'Recent results' strip with an Add to Video Page button for new pictures and videos"
   ],
@@ -34,7 +34,7 @@
     "Switch the picker from Models to Apps for ready-made one-click apps."
   ],
   "bestPractices": [
-    "Keep your MuAPI balance topped up before long runs; it is shown in the studio header badge.",
+    "Keep your MuAPI balance topped up before long runs. This app does not show the balance in the studio, so check it in your MuAPI account.",
     "Use Image Studio or Video Studio when you want this app's own presets and editors."
   ],
   "inputs": [
@@ -155,8 +155,8 @@
     },
     {
       "feature": "History and balance",
-      "explanation": "The studio keeps your runs (queued, generating and finished) and shows an account balance badge in its header.",
-      "whyToUse": "Reopen earlier results and watch your balance."
+      "explanation": "The studio keeps your runs (queued, generating and finished). This app hides the studio header, so no balance badge is shown.",
+      "whyToUse": "Reopen earlier results."
     }
   ],
   "outputDetails": [
