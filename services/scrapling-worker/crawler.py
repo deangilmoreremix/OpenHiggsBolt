@@ -43,6 +43,7 @@ from security import (
 )
 from typing import Callable
 from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, ProductCatalogItem
+from adaptive_store import flush_store, load_store
 from business_extractor import associate_assets, extract_business_profile, restrict_profile
 from robots import RobotsRules, robots_from_response
 from sitemap import parse_sitemap
@@ -447,7 +448,9 @@ class ScraplingCrawler:
         # Complete Business Profile: built from the pages already fetched
         # (one coordinated crawl, no second download).
         if self.config.depth in ("deep", "complete_profile"):
-            profile = extract_business_profile(self._pages, website_url)
+            store = await load_store(website_url)
+            profile = extract_business_profile(self._pages, website_url, store)
+            flush_store(store)
             if previous_profile is not None:
                 profile = self._backfill_profile(profile, previous_profile)
             self._merge_shopify_products(profile)
@@ -803,4 +806,7 @@ class ScraplingCrawler:
         """Compatibility wrapper: profile from the pages retained by the last crawl."""
         if not getattr(self, "_pages", None):
             await self.crawl(website_url)
-        return extract_business_profile(self._pages, website_url)
+        store = await load_store(website_url)
+        profile = extract_business_profile(self._pages, website_url, store)
+        flush_store(store)
+        return profile

@@ -186,9 +186,29 @@ def hours_from_text(text: str, url: str, confidence: float) -> list[BusinessHour
     return [out[d] for d in sorted(out)]
 
 
-def _hours_html(page: Selector, url: str) -> list[BusinessHours]:
-    """Hours blocks: elements whose class or id says 'hours' / 'opening'. Lower confidence than structured data."""
-    for el in page.css("[class*='hours' i], [id*='hours' i], [class*='opening' i], [id*='opening' i], footer"):
+_HOURS_SEL = "[class*='hours' i], [id*='hours' i], [class*='opening' i], [id*='opening' i]"
+
+
+def _hours_html(page: Selector, url: str, store: Any = None) -> list[BusinessHours]:
+    """Hours blocks: elements whose class or id says 'hours' / 'opening'. Lower confidence than structured data.
+
+    With an adaptive store, a block that read as real opening hours is remembered, and when a redesign leaves the
+    selector matching nothing the remembered block is looked for again on the new page (Scrapling relocation).
+    Only a block that parses as hours is ever remembered or accepted, so a wrong relocation yields nothing."""
+    try:
+        els = page.css(_HOURS_SEL, identifier="hours-block", adaptive=True, percentage=60) if store is not None else page.css(_HOURS_SEL)
+    except Exception:
+        els = page.css(_HOURS_SEL)
+    for el in els:
+        found = hours_from_text(el.get_all_text(separator=" ", strip=True)[:1500], url, 0.55)
+        if found:
+            if store is not None:
+                try:
+                    page.save(el._root, "hours-block")
+                except Exception:
+                    pass
+            return found
+    for el in page.css("footer"):
         found = hours_from_text(el.get_all_text(separator=" ", strip=True)[:1500], url, 0.55)
         if found:
             return found
@@ -257,6 +277,25 @@ def _is_business(node: dict, kinds: set[str]) -> bool:
 
 
 
+def _card_rows(cards: Iterable, url: str) -> list[dict]:
+    out: list[dict] = []
+    for c in cards:
+        text = c.get_all_text(strip=True)
+        price = re.search(_PRICE_RE, text)
+        head = c.css("h2, h3, h4, h5")
+        name = head[0].get_all_text(strip=True) if len(head) else ""
+        img = c.css("img")[0].attrib if len(c.css("img")) else {}
+        if not name:
+            name = (img.get("alt") or "").strip()
+        raw = img.get("src") or img.get("data-src") or img.get("data-lazy-src") or ""
+        if not name or not price or not raw or raw.startswith("data:"):
+            continue
+        link = c.css("a::attr(href)").get()
+        out.append({"name": name[:120], "price": price.group(0).replace(" ", ""),
+                    "image": urljoin(url, raw), "link": urljoin(url, link) if link else None})
+    return out
+
+
 def _cards_from_page(page: Selector, url: str) -> list[dict]:
     """Repeated product-card grids on pages without Product JSON-LD.
 
@@ -267,7 +306,7 @@ def _cards_from_page(page: Selector, url: str) -> list[dict]:
     try:
         priced = page.find_by_regex(_PRICE_RE, first_match=False)
     except Exception:
-        return []
+        priced = []
     for el in list(priced)[:6]:
         card = el
         for _ in range(5):
@@ -280,21 +319,7 @@ def _cards_from_page(page: Selector, url: str) -> list[dict]:
             cards = [card, *list(card.find_similar())]
         except Exception:
             continue
-        out: list[dict] = []
-        for c in cards:
-            text = c.get_all_text(strip=True)
-            price = re.search(_PRICE_RE, text)
-            head = c.css("h2, h3, h4, h5")
-            name = head[0].get_all_text(strip=True) if len(head) else ""
-            img = c.css("img")[0].attrib if len(c.css("img")) else {}
-            if not name:
-                name = (img.get("alt") or "").strip()
-            raw = img.get("src") or img.get("data-src") or img.get("data-lazy-src") or ""
-            if not name or not price or not raw or raw.startswith("data:"):
-                continue
-            link = c.css("a::attr(href)").get()
-            out.append({"name": name[:120], "price": price.group(0).replace(" ", ""),
-                        "image": urljoin(url, raw), "link": urljoin(url, link) if link else None})
+        out = _card_rows(cards, url)
         if len(out) >= 2:
             return out
     return []
@@ -336,8 +361,11 @@ def is_stale(previous_hash: str | None, profile: BusinessProfile) -> bool:
     return bool(previous_hash) and previous_hash != content_hash(profile)
 
 
-def extract_business_profile(pages: dict[str, str], website_url: str) -> BusinessProfile:
-    """Build one profile from {page_url: html}. The first entry should be the homepage."""
+def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_store: Any = None) -> BusinessProfile:
+    """Build one profile from {page_url: html}. The first entry should be the homepage.
+
+    `adaptive_store` (adaptive_store.SupabaseAdaptiveStorage) lets the opening-hours block be found again after a site
+    redesign. It is read and written in memory only; loading and flushing it is the caller's job."""
     profile = BusinessProfile(website=website_url, extraction_method="scrapling_static", extracted_at=_now())
     host = (urlparse(website_url).hostname or "").lower()
     seen_prod: set[str] = set()
@@ -354,7 +382,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
         if not html:
             continue
         try:
-            page = Selector(html, url=url)
+            page = Selector(html, url=url, adaptive=adaptive_store is not None, _storage=adaptive_store)
         except Exception:
             continue
 
@@ -450,7 +478,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
             if _VIDEO_EMBED_RE.match(v) and v not in profile.videos and len(profile.videos) < 30:
                 profile.videos.append(v.split("?")[0])
         if not profile.opening_hours:
-            profile.opening_hours = _hours_html(page, url)
+            profile.opening_hours = _hours_html(page, url, adaptive_store)
         for el in page.css("address"):
             text = re.sub(r"\s+", " ", el.get_all_text(separator=" ", strip=True))
             key = text.lower()
