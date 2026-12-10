@@ -26,10 +26,17 @@ export interface OutreachDraw {
   brandColor?: string
 }
 
-export const outreachTemplates = () => TEMPLATES.map((t) => ({ id: t.id, number: t.number, name: t.name, category: t.category, description: t.description }))
+/**
+ * The styles offered in Video Outreach. A style that needs a QR code of the contact's own landing link is left out,
+ * because this designer works before any landing page exists and would otherwise draw the card with its QR missing.
+ * (Those styles are in the Social Publishing designer and the bulk flow, where the landing link is known.)
+ */
+export const outreachTemplates = () => TEMPLATES.filter((t) => !t.needs.includes('qr')).map((t) => ({ id: t.id, number: t.number, name: t.name, category: t.category, description: t.description }))
 
 const KEYS = { frame: 'outreach:frame', site: 'outreach:site', logo: 'outreach:logo' } as const
-const sizeOf = (i: DrawableImage) => ({ w: (i.naturalWidth ?? i.width ?? 0) as number, h: (i.naturalHeight ?? i.height ?? 0) as number })
+// An image has naturalWidth, a playing video has videoWidth (its width attribute is 0), a canvas has width.
+const dim = (i: DrawableImage, a: 'Width' | 'Height'): number => { const o = i as unknown as Record<string, number | undefined>; return o[`natural${a}`] ?? o[`video${a}`] ?? o[a.toLowerCase()] ?? 0 }
+export const sizeOf = (i: DrawableImage) => ({ w: dim(i, 'Width'), h: dim(i, 'Height') })
 
 /** Thumbnail data from the contact and the pictures the outreach designer holds. Only what really exists is filled in. */
 export function outreachData(i: OutreachDraw): ThumbData {
