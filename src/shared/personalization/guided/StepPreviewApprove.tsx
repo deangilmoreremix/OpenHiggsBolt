@@ -221,7 +221,7 @@ export function StepPreviewApprove(): React.JSX.Element {
             </button>
           ))}
         </div>
-        <AddDesignsPanel suggestion={suggestGoal({ hasOffer: Boolean(clientForm.offer?.trim()), hasProductImages: (assets?.products?.length || 0) > 0, booking: ctx.foundSignals?.booking, published: publishedSignals(ctx.discoveredProfile) })} />
+        <AddDesignsPanel suggestion={suggestGoal({ hasOffer: Boolean(clientForm.offer?.trim()), hasProductImages: (assets?.products?.length || 0) > 0, booking: ctx.foundSignals?.booking, published: publishedSignals(ctx.discoveredProfile) })} business={{ category: ctx.discoveredProfile?.category, tone: ctx.discoveredProfile?.brand?.tone_of_voice }} />
         {remotionDesignTemplates.length > 0 ? (
           <div data-testid="scene-designs" style={{ marginTop: 14 }}>
             <div style={{ ...labelStyle, marginBottom: 6 }}>Opening and closing scenes <span style={{ color: C.muted, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></div>

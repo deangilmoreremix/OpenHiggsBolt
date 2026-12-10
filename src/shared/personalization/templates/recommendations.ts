@@ -27,6 +27,43 @@ export const DESIGN_GOALS: readonly DesignGoal[] = Object.freeze([
   { id: 'stand-out', label: 'Stand out', description: 'Bold motion and effects.', categories: ['visual-effect', 'full-scene', 'animated-headline'] },
 ])
 
+/** Words in a design's name or description that suit a kind of business or a tone. Plain keyword match, nothing learned. */
+const CATEGORY_WORDS: Array<[RegExp, string[]]> = [
+  [/restaurant|cafe|café|bakery|bar|pizza|food|catering|dining/i, ['menu', 'food', 'dish', 'dining', 'recipe', 'price']],
+  [/real estate|realtor|property|homes?\b|listing/i, ['property', 'listing', 'home', 'house', 'tour']],
+  [/auto|car|dealer|vehicle|motor/i, ['car', 'vehicle', 'speed', 'drive', 'showcase']],
+  [/gym|fitness|yoga|sport|trainer/i, ['fitness', 'energy', 'bold', 'workout', 'sport']],
+  [/salon|beauty|spa|barber|cosmetic/i, ['beauty', 'elegant', 'glow', 'style']],
+  [/shop|store|retail|boutique|e-?commerce/i, ['shop', 'product', 'sale', 'price', 'offer']],
+]
+const TONE_WORDS: Array<[RegExp, string[]]> = [
+  [/bold|energetic|confident|exciting/i, ['bold', 'energy', 'dynamic', 'impact']],
+  [/elegant|luxur|refined|premium/i, ['elegant', 'minimal', 'luxury', 'clean']],
+  [/friendly|warm|playful|fun/i, ['playful', 'friendly', 'fun', 'warm']],
+  [/professional|trust|reliable|expert/i, ['clean', 'corporate', 'professional', 'minimal']],
+]
+
+export interface BusinessHint { category?: string | null; tone?: string | null }
+
+/** Why a design suits the business: the words of the category or tone found in the design's own name or description. */
+export function businessAffinity(design: Pick<RemotionDesignTemplate, 'name' | 'description'>, hint?: BusinessHint | null): string | null {
+  if (!hint) return null
+  const text = `${design.name} ${design.description}`.toLowerCase()
+  const find = (table: Array<[RegExp, string[]]>, value?: string | null) => {
+    if (!value) return null
+    for (const [re, words] of table) {
+      if (!re.test(value)) continue
+      const hit = words.find((w) => text.includes(w))
+      if (hit) return hit
+    }
+    return null
+  }
+  const cat = find(CATEGORY_WORDS, hint.category)
+  if (cat) return `suits ${hint.category}`
+  const tone = find(TONE_WORDS, hint.tone)
+  return tone ? `matches a ${hint.tone} tone` : null
+}
+
 export interface RecommendInput {
   designs: readonly RemotionDesignTemplate[]
   aspectRatio: PreviewAspectRatio
@@ -36,6 +73,8 @@ export interface RecommendInput {
   /** Designs the aspect ratio rules out, already filtered by the caller's support check. */
   isSupported?: (design: RemotionDesignTemplate) => boolean
   limit?: number
+  /** The business's own category and tone, when known: a small nudge among designs that already fit the goal. */
+  business?: BusinessHint | null
 }
 
 export interface DesignRecommendation { design: RemotionDesignTemplate; score: number; reason: string }
@@ -57,7 +96,9 @@ export function recommendDesigns(input: RecommendInput): DesignRecommendation[] 
     if (design.category === 'full-scene' && goal !== 'stand-out') score -= 30
     // using the customer's own pictures/logo is a plus
     if ((design.media ?? []).some((m) => available[m.role])) score += 5
-    scored.push({ design, score, reason: goalDef.label })
+    const fit = businessAffinity(design, input.business)
+    if (fit) score += 8
+    scored.push({ design, score, reason: fit ? `${goalDef.label} · ${fit}` : goalDef.label })
   }
   // deterministic: score desc, then name, then id
   scored.sort((a, b) => b.score - a.score || a.design.name.localeCompare(b.design.name) || a.design.id.localeCompare(b.design.id))
