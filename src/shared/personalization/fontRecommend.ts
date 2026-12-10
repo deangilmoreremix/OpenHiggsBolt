@@ -35,6 +35,23 @@ export const EMBEDDED_FONT_TRAITS: Readonly<Record<string, readonly FontTrait[]>
   'Playfair Display': ['serif', 'elegant', 'traditional'],
   Cinzel: ['serif', 'elegant', 'traditional', 'display'],
   'JetBrains Mono': ['monospace', 'modern'],
+  Lora: ['serif', 'traditional', 'elegant'],
+  Manrope: ['sans-serif', 'modern'],
+  Figtree: ['sans-serif', 'modern', 'rounded'],
+  Fraunces: ['serif', 'elegant', 'display'],
+  Lexend: ['sans-serif', 'modern'],
+  Nunito: ['sans-serif', 'rounded'],
+  Onest: ['sans-serif', 'modern'],
+  'DM Sans': ['sans-serif', 'modern'],
+  Newsreader: ['serif', 'traditional'],
+  'Work Sans': ['sans-serif', 'modern'],
+  Caveat: ['handwritten', 'playful'],
+  Fredoka: ['sans-serif', 'rounded', 'playful'],
+  'Baloo 2': ['sans-serif', 'rounded', 'playful', 'bold'],
+  'Be Vietnam Pro': ['sans-serif', 'modern'],
+  'Cormorant Garamond': ['serif', 'elegant', 'traditional'],
+  'DM Serif Display': ['serif', 'display', 'elegant'],
+  'Patrick Hand': ['handwritten', 'playful'],
 })
 
 /** The embedded fonts a recommendation can name. */
