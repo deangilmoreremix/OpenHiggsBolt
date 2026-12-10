@@ -38,4 +38,13 @@ describe('website lookup limits', () => {
     await expect(fetchBrandFromUrl('acme.com', { fetchImpl: async () => res })).rejects.toThrow(/could not read/);
     expect(text).not.toHaveBeenCalled();
   });
+  it('reports an abort that happens while the body is being read', async () => {
+    const body = { getReader: () => ({ read: async () => { throw Object.assign(new Error('aborted'), { name: 'AbortError' }); }, cancel: async () => {} }) };
+    const err = await fetchBrandFromUrl('acme.com', { fetchImpl: async () => ({ ok: true, status: 200, body }) }).catch((e) => e);
+    expect(err.message).toMatch(/took too long/);
+    const ctl = new AbortController();
+    ctl.abort();
+    const err2 = await fetchBrandFromUrl('acme.com', { signal: ctl.signal, fetchImpl: async () => ({ ok: true, status: 200, body }) }).catch((e) => e);
+    expect(err2.name).toBe('AbortError');
+  });
 });

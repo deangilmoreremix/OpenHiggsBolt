@@ -269,7 +269,7 @@ export default function LazyVideo({
   return (
     <div
       {...(personalizable
-        ? { 'data-pz-frame': '', 'data-pz-slug': slug ?? (src.split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, '') }
+        ? { 'data-pz-frame': '', 'data-pz-slug': slug ?? (src.split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, ''), 'data-pz-src': src }
         : { 'data-no-personalize': '' })}
       className={`relative overflow-hidden bg-black/40 ${className}`}
       onMouseEnter={hoverPlay ? () => setHovered(true) : undefined}

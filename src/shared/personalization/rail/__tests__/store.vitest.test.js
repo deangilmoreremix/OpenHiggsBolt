@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createPersonalizeStore } from '../personalizeStore.js';
 
-const fresh = () => createPersonalizeStore({ load: () => ({ inputs: { firstName: 'Alex', company: 'Acme Co', title: 'Founder', painPoint: 'Cut your editing time in half' }, brand: {}, website: '', enabled: null, view: 'after', splitPos: 50, approved: false, approvedSnapshot: '' }), save: () => {} });
+const fresh = () => createPersonalizeStore({ load: () => ({ inputs: { firstName: 'Alex', company: 'Acme Co', title: 'Founder', painPoint: 'Cut your editing time in half' }, sample: true, brand: {}, website: '', enabled: null, view: 'after', splitPos: 50, approved: false, approvedSnapshot: '' }), save: () => {} });
 
 describe('first real input', () => {
   it('starts from a blank form instead of mixing with the sample data', () => {
@@ -29,3 +29,25 @@ describe('first real input', () => {
     expect(s.get().inputs.company).toBe('Acme Co');
   });
 });
+
+describe('sample provenance and lookups', () => {
+  it('keeps details the visitor typed even when they equal the sample values', () => {
+    const s = fresh();
+    for (const [k, v] of Object.entries({ firstName: 'Alex', company: 'Acme Co', title: 'Founder', painPoint: 'Cut your editing time in half' })) s.setInput(k, v);
+    s.setInput('company', 'Acme Co 2');
+    expect(s.get().inputs).toMatchObject({ firstName: 'Alex', title: 'Founder', painPoint: 'Cut your editing time in half', company: 'Acme Co 2' });
+  });
+  it('only the newest lookup is current, and Clear or sample data cancel a pending one', () => {
+    const s = fresh();
+    const a = s.beginLookup();
+    const b = s.beginLookup();
+    expect(s.isCurrentLookup(a)).toBe(false);
+    expect(s.isCurrentLookup(b)).toBe(true);
+    s.clear();
+    expect(s.isCurrentLookup(b)).toBe(false);
+    const c = s.beginLookup();
+    s.useSample();
+    expect(s.isCurrentLookup(c)).toBe(false);
+  });
+});
+

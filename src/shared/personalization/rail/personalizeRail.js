@@ -246,15 +246,27 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     }
     if (document.activeElement !== siteInput && siteInput.value !== website) siteInput.value = website;
   }
+  let swatchKey = '';
   function renderSwatches() {
     const { brand } = store.get();
     const palette = brand?.palette || [];
+    // Only the chosen colour changed: restyle the buttons in place so a keyboard user keeps focus on the one they pressed.
+    if (swatchKey === palette.join(',') && swatchRow.querySelector('button')) {
+      for (const b of swatchRow.querySelectorAll('button')) {
+        const on = b.dataset.hex === brand.accent;
+        b.setAttribute('aria-pressed', String(on));
+        b.style.border = on ? '2px solid #fff' : '1px solid rgba(255,255,255,.3)';
+      }
+      return;
+    }
+    swatchKey = palette.join(',');
     swatchRow.replaceChildren();
     swatchRow.style.display = palette.length > 1 ? 'flex' : 'none';
     if (palette.length < 2) return;
     swatchRow.appendChild(el('span', { fontSize: '9px', letterSpacing: '.12em', textTransform: 'uppercase', color: C.muted }, { textContent: 'Brand colour' }));
     for (const hex of palette) {
       const b = el('button', { width: '18px', height: '18px', borderRadius: '50%', background: hex, cursor: 'pointer', padding: '0', border: hex === brand.accent ? '2px solid #fff' : '1px solid rgba(255,255,255,.3)' }, { type: 'button' });
+      b.dataset.hex = hex;
       b.setAttribute('aria-label', `Use brand colour ${hex}`);
       b.setAttribute('aria-pressed', String(hex === brand.accent));
       b.addEventListener('click', () => store.setAccent(hex));
@@ -291,7 +303,11 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     status.style.color = C.muted;
     status.textContent = 'Looking…';
     try {
-      store.applyBrand(await fetchBrandFromUrl(website, { signal: abort.signal }));
+      const token = store.beginLookup?.();
+      const brand = await fetchBrandFromUrl(website, { signal: abort.signal });
+      // Clear, sample data or a newer lookup (from any card) happened meanwhile: this result is out of date.
+      if (token !== undefined && store.isCurrentLookup && !store.isCurrentLookup(token)) { status.textContent = ''; return; }
+      store.applyBrand(brand);
       status.style.color = NEON;
       status.textContent = 'Pulled your brand';
     } catch (err) {

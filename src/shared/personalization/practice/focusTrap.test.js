@@ -26,3 +26,19 @@ describe('practice studio focus trap', () => {
     expect(document.activeElement).toBe(opener);
   });
 });
+
+describe('focus trap: dialog root focused', () => {
+  it('Shift+Tab from the root goes to the last control and Tab to the first, never outside', () => {
+    document.body.innerHTML = '<button id="before">Before</button><div id="dlg"><button id="a">A</button><button id="c">C</button></div>';
+    const dlg = document.getElementById('dlg');
+    const release = trapFocus(dlg);
+    dlg.focus();
+    expect(document.activeElement).toBe(dlg);
+    tab(true);
+    expect(document.activeElement.id).toBe('c');
+    dlg.focus();
+    tab();
+    expect(document.activeElement.id).toBe('a');
+    release();
+  });
+});

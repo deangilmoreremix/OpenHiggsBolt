@@ -2118,7 +2118,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         initialIntentRef.current = null
         if (again.client) setClientForm(again.client)
         if (again.brandColors) setPreviewSettings((prev) => ({ ...prev, brandColors: { ...prev.brandColors, ...again.brandColors } }))
-        if (again.step) setGuidedStepState(again.step)
+        if (again.step) { setGuidedStepState(again.step); setViewMode('simple') }
       }
       return
     }
@@ -2162,7 +2162,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       initialIntentRef.current = null
       if (intent.client) setClientForm(intent.client)
       if (intent.brandColors) setPreviewSettings((prev) => ({ ...prev, brandColors: { ...prev.brandColors, ...intent.brandColors } }))
-      if (intent.step) setGuidedStepState(intent.step)
+      if (intent.step) { setGuidedStepState(intent.step); setViewMode('simple') }
     }
   }, [source?.id, source, endBusinessSession])
 

@@ -198,7 +198,12 @@ export async function fetchBrandFromUrl(websiteUrl, { fetchImpl, signal } = {}) 
   try {
     const text = await readCappedText(res);
     data = text === null ? null : JSON.parse(text);
-  } catch {
+  } catch (err) {
+    // The timeout or the caller can abort the stream after the headers arrived: report that, not "could not read".
+    if (err && err.name === 'AbortError') {
+      if (signal && signal.aborted) throw err;
+      throw new Error('That website took too long. Type your details instead, or try again.');
+    }
     data = null;
   } finally {
     if (timer) clearTimeout(timer);

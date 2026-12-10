@@ -8,8 +8,8 @@ import { SAMPLE_INPUTS, sanitizeField } from './recipes.js';
 import { EMPTY_BRAND, readDraft, writeDraft } from './personalizeDraft.js';
 
 export const VIEWS = ['before', 'after', 'split'];
-/** Still the untouched sample data (nothing the visitor typed). */
-const isSample = (inputs) => Object.keys(SAMPLE_INPUTS).every((k) => (inputs?.[k] ?? '') === SAMPLE_INPUTS[k]);
+/** Still the untouched sample data: tracked explicitly, so a visitor who types the sample values themselves keeps them. */
+const isSample = (state) => state.sample === true;
 
 const snapshotOf = (s) => JSON.stringify([s.inputs, s.brand?.accent || '', s.brand?.logo || '']);
 /** True when the visitor approved, then changed something. */
@@ -48,8 +48,12 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
   };
   const act = (fn) => (...args) => { stopDemo(); return fn(...args); };
 
+  // Website lookups are numbered: only the newest one may apply its result, and Clear / sample data cancel the rest.
+  let lookupSeq = 0;
   const api = {
     get: () => state,
+    beginLookup: () => { lookupSeq += 1; return lookupSeq; },
+    isCurrentLookup: (token) => token === lookupSeq,
     subscribe(fn) {
       subs.add(fn);
       return () => subs.delete(fn);
@@ -57,8 +61,8 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
     /** Typing a value turns the preview on. */
     setInput(key, value) {
       // Until the visitor has typed, the fields hold sample data. Their first real input starts from a blank form.
-      const base = isSample(state.inputs) ? BLANK : state.inputs;
-      commit({ ...state, enabled: true, inputs: { ...base, [key]: sanitizeField(value) } });
+      const base = isSample(state) ? BLANK : state.inputs;
+      commit({ ...state, enabled: true, sample: false, inputs: { ...base, [key]: sanitizeField(value) } });
     },
     setWebsite(website) {
       commit({ ...state, website: String(website ?? '').slice(0, 120) });
@@ -68,7 +72,8 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
       commit({
         ...state,
         enabled: true,
-        inputs: { ...(isSample(state.inputs) ? BLANK : state.inputs), company: company || (isSample(state.inputs) ? '' : state.inputs.company) },
+        sample: false,
+        inputs: { ...(isSample(state) ? BLANK : state.inputs), company: company || (isSample(state) ? '' : state.inputs.company) },
         brand: { logo: logo || '', accent: accent || '', palette: Array.isArray(palette) ? palette : [] },
       });
     },
@@ -78,11 +83,13 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
       commit({ ...state, enabled: true, brand: { ...state.brand, accent: hex.toLowerCase() } });
     },
     useSample() {
-      commit({ ...state, enabled: true, inputs: { ...SAMPLE_INPUTS }, brand: { ...EMPTY_BRAND } });
+      lookupSeq += 1; // a lookup still running belongs to the details this replaces
+      commit({ ...state, enabled: true, sample: true, inputs: { ...SAMPLE_INPUTS }, brand: { ...EMPTY_BRAND } });
     },
     /** Empties the fields and removes the overlays. */
     clear() {
-      commit({ ...state, enabled: false, inputs: { ...BLANK }, brand: { ...EMPTY_BRAND }, view: 'after', approved: false, approvedSnapshot: '' });
+      lookupSeq += 1;
+      commit({ ...state, enabled: false, sample: false, inputs: { ...BLANK }, brand: { ...EMPTY_BRAND }, view: 'after', approved: false, approvedSnapshot: '' });
     },
     /** Before = the clip as is, After = with the personalization, Split = draggable divider. */
     setView(view) {
