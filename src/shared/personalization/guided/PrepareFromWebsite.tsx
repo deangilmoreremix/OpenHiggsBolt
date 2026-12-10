@@ -9,12 +9,12 @@ import { designPrimarySlotUpdates } from '../preview/designSlots'
 import { VideoRolesPanel } from '../VideoRolesPanel'
 import { PersonalizationPlanPanel } from '../PersonalizationPlanPanel'
 import { buildPlan, catalogChoices, type PlanItem } from '../personalizationPlan'
-import { classifyTone, type ToneId } from '../brandTone'
+import { classifyTone } from '../brandTone'
 import { applyPlanItems, type LayerKey, type PlanApplyResult } from '../planApply'
 import { deriveVideoRoles, endScreenPlan, suggestForRoles, type EndScreenPlan, type RoleSuggestion } from '../roleSuggestions'
 import { setSpokenScriptDraft } from './SpokenPersonalizationPanel'
 import { researchedPalette } from '../researchHelpers'
-import { usePlanSelection } from '../planUiStore'
+import { usePlanSelection, usePlanTone } from '../planUiStore'
 import type { DiscoveredAsset } from '../types'
 import type { PreviewLayerKind } from '../preview/types'
 
@@ -64,7 +64,7 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
   // Shared with the Business Overview, so a pick made there is the pick used here.
   const [planSelection, setPlanSelection] = usePlanSelection()
   // Tone: the business's own words (extracted), a guess at their tone (inferred), and the tone a person chose.
-  const [tone, setTone] = useState<ToneId | null>(null)
+  const [tone, setTone] = usePlanTone()
   // Permission to use a customer's words, per review. Never assumed, never remembered across a new run of the website.
   const [reviewPermissions, setReviewPermissions] = useState<Record<string, boolean>>({})
   const theirWords = useMemo(() => {

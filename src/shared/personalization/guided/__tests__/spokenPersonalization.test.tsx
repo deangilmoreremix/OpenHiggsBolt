@@ -11,11 +11,12 @@ const h = vi.hoisted(() => ({
   synthesize: vi.fn(),
   tracks: [] as Array<{ id: string; name: string }>,
   client: { name: 'Ada Lovelace', businessName: 'Analytical Engines' } as Record<string, string>,
+  video: null as null | { url: string },
 }))
 
 vi.mock('../../DemoPersonalizeProvider', () => ({
   useDemoPersonalize: () => ({
-    clientForm: h.client, source: { id: 's1', sourceMedia: 'https://cdn.test/v.mp4' }, previewVideo: null,
+    clientForm: h.client, source: { id: 's1', sourceMedia: 'https://cdn.test/v.mp4' }, previewVideo: h.video,
     addAudioTrack: h.addAudioTrack, updatePreviewComposition: h.updatePreviewComposition,
     previewSettings: { audioTracks: h.tracks }, removeAudioTrack: vi.fn(),
   }),
@@ -43,7 +44,7 @@ let view: ReturnType<typeof render>
 const open = () => { view = render(<SpokenPersonalizationPanel />); fireEvent.click(screen.getByTestId('spoken-toggle')) }
 
 beforeEach(() => {
-  h.tracks = []; h.consent = false; h.client = { name: 'Ada Lovelace', businessName: 'Analytical Engines' }
+  h.video = null; h.tracks = []; h.consent = false; h.client = { name: 'Ada Lovelace', businessName: 'Analytical Engines' }
   vi.clearAllMocks()
   h.synthesize.mockImplementation(async (r: { script: string; preview?: boolean }) => spoken(r.script.replace('{{first_name}}', 'Ada').replace('{{business_name}}', 'Analytical Engines'), r.preview))
   window.confirm = vi.fn(() => true)
@@ -182,5 +183,46 @@ describe('Transcript editor in this app (sourceMedia is a URL string)', () => {
     await waitFor(() => expect(screen.getByTestId('transcript-error').textContent).toMatch(/audio mix is full/))
     expect(h.addAudioTrack).not.toHaveBeenCalled()
     expect(h.updatePreviewComposition).not.toHaveBeenCalled()
+  })
+
+  it('offers lines from the business details to edit, and replaces its own default but not what the person wrote', () => {
+    h.client = { name: 'Ada Lovelace', businessName: 'Analytical Engines', website: 'https://engines.example', location: 'London, UK' }
+    open()
+    fireEvent.change(screen.getByTestId('spoken-script'), { target: { value: 'Hi {{first_name}}, I made this video for {{business_name}}.' } }) // the panel's own default
+    expect(screen.getByTestId('spoken-suggestions').textContent).toMatch(/neutral wording/)
+    fireEvent.click(screen.getByTestId('spoken-line-intro'))
+    expect((screen.getByTestId('spoken-script') as HTMLTextAreaElement).value).toBe('This is Analytical Engines.')
+    fireEvent.change(screen.getByTestId('spoken-script'), { target: { value: 'My own words.' } })
+    fireEvent.click(screen.getByTestId('spoken-line-closing'))
+    expect((screen.getByTestId('spoken-script') as HTMLTextAreaElement).value).toBe('My own words. To learn more, visit engines.example.')
+  })
+
+  it('says what this uses: no credits for the local voice, and that dubbing and lip-sync are separate', () => {
+    open()
+    expect(screen.getByTestId('spoken-cost').textContent).toMatch(/no credits[\s\S]*Dubbing[\s\S]*lips[\s\S]*Neither is started from here/)
+  })
+
+  it('warns when the speech is longer than the video, offers the speed that fits, and asks before adding it anyway', async () => {
+    const real = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src')
+    Object.defineProperty(HTMLMediaElement.prototype, 'src', { configurable: true, get() { return '' }, set() { const el = this as HTMLMediaElement; setTimeout(() => el.dispatchEvent(new Event('loadedmetadata')), 0) } })
+    const dur = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'duration')
+    Object.defineProperty(HTMLMediaElement.prototype, 'duration', { configurable: true, get() { return 10 } })
+    try {
+      h.consent = true; h.video = { url: 'https://cdn.test/v.mp4' }
+      h.synthesize.mockImplementation(async (r: { script: string }) => ({ ...spoken(r.script.replace('{{first_name}}', 'Ada').replace('{{business_name}}', 'Analytical Engines')), durationSec: 12 }))
+      open()
+      fireEvent.change(screen.getByTestId('spoken-speed'), { target: { value: '1' } })
+      fireEvent.click(screen.getByTestId('spoken-preview-btn'))
+      await waitFor(() => expect(screen.getByTestId('spoken-overrun').textContent).toMatch(/12\.0s, 2s longer than the video \(10\.0s\)/))
+      window.confirm = vi.fn(() => false)
+      fireEvent.click(screen.getByTestId('spoken-add-btn'))
+      await waitFor(() => expect(window.confirm).toHaveBeenCalledWith(expect.stringMatching(/end will be cut off/)))
+      expect(h.addAudioTrack).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByTestId('spoken-fit-speed'))
+      expect((screen.getByTestId('spoken-speed') as HTMLInputElement).value).toBe('1.2')
+    } finally {
+      if (real) Object.defineProperty(HTMLMediaElement.prototype, 'src', real); else delete (HTMLMediaElement.prototype as unknown as Record<string, unknown>).src
+      if (dur) Object.defineProperty(HTMLMediaElement.prototype, 'duration', dur)
+    }
   })
 })

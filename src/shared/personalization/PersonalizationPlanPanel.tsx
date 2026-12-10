@@ -229,8 +229,8 @@ export function PersonalizationPlanPanel({ plan, catalog, selection, onSelection
                         {copied === it.id ? 'Copied' : 'Copy'}
                       </button>
                     )}
-                    {it.id === 'script.lines' && it.action.type === 'copy' && onUseAsScript && (
-                      <button type="button" data-testid="use-as-script" onClick={() => { if (it.action.type === 'copy') onUseAsScript(it.action.text) }}
+                    {(it.id === 'script.lines' || it.id === 'closing.message') && it.action.type === 'copy' && onUseAsScript && (
+                      <button type="button" data-testid={it.id === 'script.lines' ? 'use-as-script' : `use-as-script-${it.id}`} onClick={() => { if (it.action.type === 'copy') onUseAsScript(it.action.text) }}
                         style={{ marginTop: 2, marginLeft: 6, border: `1px solid ${colors.border}`, borderRadius: 8, padding: '1px 8px', fontSize: 10, background: 'transparent', color: colors.cyan }}>
                         Use as spoken line
                       </button>

@@ -4,6 +4,7 @@
  * modal. It holds names only, never facts.
  */
 import { useSyncExternalStore } from 'react'
+import type { ToneId } from './brandTone'
 
 export interface PlanSelectionState { products: string[]; services: string[] }
 
@@ -17,7 +18,20 @@ export function setPlanSelection(next: PlanSelectionState): void {
   state = { products: [...next.products], services: [...next.services] }
   emit()
 }
-export const resetPlanSelection = (): void => setPlanSelection({ products: [], services: [] })
+export const resetPlanSelection = (): void => { setPlanSelection({ products: [], services: [] }); setPlanTone(null) }
+
+/** The tone a person chose for the suggested wording (null = none chosen). Shared so the spoken-line panel writes in the same tone. */
+let tone: ToneId | null = null
+export const getPlanTone = (): ToneId | null => tone
+export function setPlanTone(next: ToneId | null): void {
+  if (next === tone) return
+  tone = next
+  emit()
+}
+export function usePlanTone(): [ToneId | null, (next: ToneId | null) => void] {
+  const snap = useSyncExternalStore((cb) => { listeners.add(cb); return () => { listeners.delete(cb) } }, getPlanTone, getPlanTone)
+  return [snap, setPlanTone]
+}
 
 export function usePlanSelection(): [PlanSelectionState, (next: PlanSelectionState) => void] {
   const snap = useSyncExternalStore((cb) => { listeners.add(cb); return () => { listeners.delete(cb) } }, getPlanSelection, getPlanSelection)
