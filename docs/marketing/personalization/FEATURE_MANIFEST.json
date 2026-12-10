@@ -56,10 +56,12 @@
       ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "planned",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/businessDiscovery/ownershipClassification.ts",
-        "src/shared/personalization/ownershipBadge.tsx"
+        "src/shared/personalization/ownershipBadge.ts",
+        "src/server/businessDiscovery/__tests__/ownershipClassification.test.ts",
+        "app/api/personalization/find-businesses/route.ts"
       ],
       "screenshots": [
         "personalization-modal-screenshot.png"
@@ -68,7 +70,7 @@
       "landingPageCopy": "Find independent businesses \u2014 not franchises.",
       "salesPageCopy": "Target the businesses where the owner makes decisions. Ownership classification filters out chains so you only see independents.",
       "verifiedMetrics": [],
-      "statusNote": "Not built. Its source files do not exist. This is a Business Finder ownership label (independent or chain), not part of the website-discovery work."
+      "statusNote": "Built. Name patterns, a curated national-chain list and repeats within the same search classify each business; each verdict keeps its evidence, and a business with no brand evidence is classified independent rather than dropped. National big-box chains are left out of results by default. The badge shows in the Simple and Advanced search results. Offline rules only (no live data), so a label is a best guess. Not run against a live search in this environment."
     },
     {
       "id": "business-website-discovery-verification",

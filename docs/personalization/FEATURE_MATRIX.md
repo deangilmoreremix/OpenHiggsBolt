@@ -16,7 +16,7 @@ Matrix of all personalization features, their modes, AI credit requirements, pro
 | ID | Feature | Modes | AI Credits | Processing | Status | Source |
 |----|---------|-------|------------|------------|--------|--------|
 | business-discovery-niche-location | Business Discovery by Niche and Location | both | No | Server | implemented | src/server/businessDiscovery/ |
-| independent-business-identification | Independent Business Identification | both | No | Server | planned | src/server/businessDiscovery/ownershipClassification.ts |
+| independent-business-identification | Independent Business Identification | both | No | Server | implemented | src/server/businessDiscovery/ownershipClassification.ts |
 | business-website-discovery-verification | Business Website Discovery and Verification | both | No | Server | implemented | src/server/businessDiscovery/websiteResolver.ts |
 | business-contact-enrichment | Business Contact Enrichment | both | No | Server | implemented | src/server/businessEnrichment/enrich.ts |
 | business-email-discovery | Business Email Discovery | both | No | Server | implemented | src/server/businessEnrichment/extract.ts |
