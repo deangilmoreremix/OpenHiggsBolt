@@ -71,3 +71,18 @@ describe('PersonalizationPlanPanel', () => {
     expect(container.firstChild).toBeNull()
   })
 })
+
+describe('Edit image link', () => {
+  it('opens the existing editor on that photo and is absent without an opener', () => {
+    const item = { id: 'brand.logo', group: 'brand', label: 'Logo', proposed: 'Logo', status: 'ready', selectedByDefault: true, reason: 'r', alternatives: [], action: { type: 'asset', assetId: 'a1', section: 'logo' }, assetId: 'a1', sourceUrl: 'https://x.test' } as never
+    const asset = { id: 'a1', previewUrl: 'https://x.test/a.png', sourceUrl: 'https://x.test/a.png' } as never
+    const base = { plan: [item], catalog: { products: [], services: [] }, selection: { products: [], services: [] }, onSelectionChange: () => {}, assets: [asset], onApply: async () => ({ applied: [], failed: [], undo: async () => {} }) as never, colors: { cyan: '#0ff', muted: '#888', border: '#333' } }
+    const seen: string[] = []
+    const { unmount } = render(<PersonalizationPlanPanel {...base} onEditAsset={(a) => seen.push(a.id)} />)
+    fireEvent.click(screen.getByTestId('edit-brand.logo'))
+    expect(seen).toEqual(['a1'])
+    unmount()
+    render(<PersonalizationPlanPanel {...base} />)
+    expect(screen.queryByTestId('edit-brand.logo')).toBeNull()
+  })
+})

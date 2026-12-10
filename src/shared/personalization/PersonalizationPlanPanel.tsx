@@ -23,11 +23,13 @@ interface Props {
   /** Applies the chosen items. The caller wires the real personalization controls. */
   onApply: (items: PlanItem[]) => Promise<PlanApplyResult>
   colors: { cyan: string; muted: string; border: string }
+  /** Opens the existing image editor (background removal, crop, edit with AI) on a discovered photo. */
+  onEditAsset?: (asset: DiscoveredAsset) => void
 }
 
 const STATUS: Record<PlanItem['status'], string> = { ready: 'Ready', conflict: 'You already set this', 'nothing-found': 'Nothing found', info: 'For your information' }
 
-export function PersonalizationPlanPanel({ plan, catalog, selection, onSelectionChange, assets, onApply, colors }: Props) {
+export function PersonalizationPlanPanel({ plan, catalog, selection, onSelectionChange, assets, onApply, colors, onEditAsset }: Props) {
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
   const [alt, setAlt] = useState<Record<string, number>>({})
   const [busy, setBusy] = useState(false)
@@ -145,6 +147,12 @@ export function PersonalizationPlanPanel({ plan, catalog, selection, onSelection
                           {it.alternatives.map((o, i) => <option key={i} value={i}>{o.label}</option>)}
                         </select>
                       </label>
+                    )}
+                    {a && onEditAsset && it.status !== 'nothing-found' && (
+                      <button type="button" data-testid={`edit-${it.id}`} onClick={() => onEditAsset(a)}
+                        style={{ marginTop: 2, marginRight: 6, border: `1px solid ${colors.border}`, borderRadius: 8, padding: '1px 8px', fontSize: 10, background: 'transparent', color: colors.cyan }}>
+                        Edit image
+                      </button>
                     )}
                     {it.action.type === 'copy' && (
                       <button type="button" data-testid={`copy-${it.id}`} onClick={() => { void navigator.clipboard?.writeText(it.action.type === 'copy' ? it.action.text : ''); setCopied(it.id) }}

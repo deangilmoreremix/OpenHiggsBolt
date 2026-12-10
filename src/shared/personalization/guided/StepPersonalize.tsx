@@ -2,7 +2,7 @@
 
 import { AssetUsagePanel } from './AssetUsagePanel'
 import { CopySuggestionsPanel } from './CopySuggestionsPanel'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LayoutTemplate, Palette } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { PREVIEW_LAYOUTS } from '../preview/presets'
@@ -14,14 +14,10 @@ import { ColorField } from './editor/ColorField'
 import { LayoutThumbnails } from './LayoutThumbnails'
 import { CaptionsPanel } from './CaptionsPanel'
 import { PersonalizationOptions } from './PersonalizationOptions'
-import { VideoRolesPanel } from '../VideoRolesPanel'
-import { PersonalizationPlanPanel, type PlanSelection } from '../PersonalizationPlanPanel'
-import { buildPlan, catalogChoices, type PlanItem } from '../personalizationPlan'
-import { applyPlanItems, type LayerKey, type PlanApplyResult } from '../planApply'
-import { deriveVideoRoles, endScreenPlan, suggestForRoles, type EndScreenPlan, type RoleSuggestion } from '../roleSuggestions'
+import { PrepareFromWebsite } from './PrepareFromWebsite'
 import { buildPreviewInput } from './buildPreviewInput'
 import { researchedPalette } from '../researchHelpers'
-import type { ClientProfile } from '../types'
+import type { ClientProfile, DiscoveredAsset } from '../types'
 import type { PreviewLayerKind, PreviewLayoutId } from '../preview/types'
 
 const LAYER_LABELS: Record<PreviewLayerKind, string> = {
@@ -67,6 +63,8 @@ export interface StepPersonalizeProps {
    * survives leaving and returning to step 3 (whose component unmounts).
    */
   layoutChosenByUser?: boolean
+  /** Opens the existing image editor on a discovered photo (hidden when not signed in). */
+  onEditAsset?: (asset: DiscoveredAsset) => void
   /** Called when the visitor picks a layout chip, so the wizard can remember it. */
   onChooseLayout?: () => void
 }
@@ -74,6 +72,7 @@ export interface StepPersonalizeProps {
 export function StepPersonalize({
   layoutChosenByUser: chosenByWizard,
   onChooseLayout,
+  onEditAsset,
 }: StepPersonalizeProps = {}): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
@@ -90,10 +89,6 @@ export function StepPersonalize({
     updatePreviewBrandColors,
     updatePreviewComposition,
     setGuidedStep,
-    discoveredAssets = [],
-    discoveredProfile = null,
-    importDiscoveredAssets,
-    deleteLibraryAsset,
   } = ctx
 
   // LOCAL-only marker: once the visitor picks a layout chip, the auto-apply
@@ -108,88 +103,6 @@ export function StepPersonalize({
 
   const layers = previewSettings.layers
 
-  // "For this video": the video's own roles matched to what the business's website offers. Suggestions only.
-  const roleRows = useMemo(() => {
-    if (discoveredAssets.length === 0 && !discoveredProfile) return []
-    const roles = deriveVideoRoles({
-      layers: previewSettings.layers,
-      showEndCard: previewSettings.showEndCard,
-      hasSpokesperson: previewVideo?.kind === 'recast',
-      hasVoiceover: (previewSettings.audioTracks ?? []).some((t) => t.kind === 'voiceover'),
-    })
-    return suggestForRoles(roles, {
-      assets: discoveredAssets, profile: discoveredProfile, client: clientForm,
-      placed: { logo: Boolean(assets?.primaryLogo), products: (assets?.products?.length || 0) > 0 },
-      brandColors: previewSettings.brandColors,
-    })
-  }, [discoveredAssets, discoveredProfile, previewSettings.layers, previewSettings.showEndCard, previewSettings.audioTracks, previewSettings.brandColors, previewVideo?.kind, clientForm, assets?.primaryLogo, assets?.products?.length])
-
-  const endScreen = useMemo(() => {
-    if (discoveredAssets.length === 0 && !discoveredProfile) return null
-    return endScreenPlan({
-      assets: discoveredAssets, profile: discoveredProfile, client: clientForm,
-      showEndCard: previewSettings.showEndCard, logoPlaced: Boolean(assets?.primaryLogo),
-    })
-  }, [discoveredAssets, discoveredProfile, clientForm, previewSettings.showEndCard, assets?.primaryLogo])
-
-  const applyEndScreen = (plan: EndScreenPlan) => {
-    if (plan.turnOn) updatePreviewComposition({ showEndCard: true })
-    if (plan.logoAssetId) void importDiscoveredAssets?.({ ids: [plan.logoAssetId], section: 'logo' })
-    if (Object.keys(plan.patch).length > 0) updateClientForm({ ...clientForm, ...plan.patch })
-  }
-
-  // "Prepare this video": the chosen products and services, and the plan built from them.
-  const [planSelection, setPlanSelection] = useState<PlanSelection>({ products: [], services: [] })
-  const catalog = useMemo(() => catalogChoices(discoveredProfile), [discoveredProfile])
-  const planRoles = useMemo(() => deriveVideoRoles({
-    layers: previewSettings.layers,
-    showEndCard: previewSettings.showEndCard,
-    hasSpokesperson: previewVideo?.kind === 'recast',
-    hasVoiceover: (previewSettings.audioTracks ?? []).some((t) => t.kind === 'voiceover'),
-  }), [previewSettings.layers, previewSettings.showEndCard, previewSettings.audioTracks, previewVideo?.kind])
-  const discoveredColors = useMemo(() => {
-    const b = discoveredProfile?.brand
-    if (b?.primary_color || b?.accent_color) return { primary: b.primary_color ?? undefined, accent: b.accent_color ?? undefined }
-    const pal = researchedPalette(ctx.businessResearch?.result?.brandColors)
-    return pal.length ? { primary: pal[0], accent: pal[1] } : null
-  }, [discoveredProfile, ctx.businessResearch?.result?.brandColors])
-  const plan = useMemo(() => {
-    if (discoveredAssets.length === 0 && !discoveredProfile) return []
-    const count = (kind: PreviewLayerKind) => previewSettings.layers.filter((l) => l.kind === kind && l.visible !== false).length
-    return buildPlan({
-      assets: discoveredAssets, profile: discoveredProfile, client: clientForm, roles: planRoles,
-      slots: { product: count('productImage'), service: count('serviceImage') },
-      placed: { logo: Boolean(assets?.primaryLogo), products: (assets?.products?.length || 0) > 0, firstFrame: Boolean(assets?.firstFrame), lastFrame: Boolean(assets?.lastFrame) },
-      showEndCard: previewSettings.showEndCard, brandColors: previewSettings.brandColors, discoveredColors, selection: planSelection,
-    })
-  }, [discoveredAssets, discoveredProfile, clientForm, planRoles, previewSettings.layers, previewSettings.showEndCard, previewSettings.brandColors, assets?.primaryLogo, assets?.products?.length, assets?.firstFrame, assets?.lastFrame, discoveredColors, planSelection])
-
-  const applyPlan = (items: PlanItem[]): Promise<PlanApplyResult> => {
-    const layerOf = (key: LayerKey) => layers.find((l) => l.kind === key)
-    return applyPlanItems(items, {
-      client: clientForm,
-      updateClientForm: (patch) => updateClientForm(patch),
-      getLayerText: (key) => layerOf(key)?.text,
-      setLayerText: (key, text) => {
-        const layer = layerOf(key)
-        if (layer) updatePreviewLayer(layer.id, { text })
-        for (const u of designPrimarySlotUpdates(layers, remotionDesignTemplates, key, text)) updatePreviewLayer(u.layerId, { text: u.text })
-      },
-      importAsset: async (assetId, section) => (await importDiscoveredAssets?.({ ids: [assetId], section })) ?? [],
-      removeLibraryAsset: (id) => deleteLibraryAsset?.(id),
-      brandColors: previewSettings.brandColors,
-      setBrandColors: (patch) => updatePreviewBrandColors(patch),
-      showEndCard: previewSettings.showEndCard,
-      setShowEndCard: (on) => updatePreviewComposition({ showEndCard: on }),
-    })
-  }
-
-  const useRole = (row: RoleSuggestion) => {
-    const a = row.action
-    if (a.type === 'asset') void importDiscoveredAssets?.({ ids: [a.assetId], section: a.section })
-    else if (a.type === 'text') updateClientForm({ ...clientForm, [a.field]: a.text })
-    else if (a.type === 'client') updateClientForm({ ...clientForm, ...a.patch })
-  }
   const logoAvailable = Boolean(assets?.primaryLogo)
   const productAvailable = (assets?.products?.length || 0) > 0
   const taglineLayer = layers.find((item) => item.kind === 'tagline')
@@ -268,8 +181,7 @@ export function StepPersonalize({
         </p>
       </div>
 
-      <PersonalizationPlanPanel plan={plan} catalog={catalog} selection={planSelection} onSelectionChange={setPlanSelection} assets={discoveredAssets} onApply={applyPlan} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
-      <VideoRolesPanel rows={roleRows} assets={discoveredAssets} onUse={useRole} endScreen={endScreen} onApplyEndScreen={applyEndScreen} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
+      <PrepareFromWebsite onEditAsset={onEditAsset} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
       <AssetUsagePanel />
 
       {/* ── Editable content ────────────────────────────────────────────── */}
