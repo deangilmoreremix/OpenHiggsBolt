@@ -408,4 +408,32 @@ describe('readiness of the prompt bar', () => {
     await waitFor(() => expect(barGenerate()).not.toBeDisabled());
     expect(screen.queryByText(/Could not load/)).toBeNull();
   });
+
+  it('does not send a paid run on Enter while the form has not loaded its inputs', async () => {
+    let n = 0;
+    // The form asks first and its reply fails; the studio's own load works, so the bar has a prompt field but the form is not ready.
+    overrides['/api/v1/models/demo-image'] = () => { n += 1; return n === 1 ? json({ message: 'down' }) : json(DETAIL); };
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    fireEvent.change(bar(), { target: { value: 'a cat' } });
+    fireEvent.keyDown(bar(), { key: 'Enter' });
+    await settle();
+    expect(calls.filter((p) => p === '/api/v1/demo-image')).toHaveLength(0);
+    expect(screen.getByRole('status')).toHaveTextContent(/still loading/);
+  });
+
+  it('retries the form when only the form\'s own schema request failed', async () => {
+    let n = 0;
+    // The studio and the form each ask for the detail; the form asks first (child effects run before the studio's), and only that reply fails.
+    overrides['/api/v1/models/demo-image'] = () => { n += 1; return n === 1 ? json({ message: 'down' }) : json(DETAIL); };
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    fireEvent.change(bar(), { target: { value: 'a cat' } });
+    expect(screen.getAllByRole('button', { name: 'Generate' }).at(-1)).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: /demo-image/ }));
+    await settle();
+    fireEvent.click(screen.getByRole('option', { name: /demo-image/ }));
+    await settle();
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Generate' }).at(-1)).not.toBeDisabled());
+  });
 });

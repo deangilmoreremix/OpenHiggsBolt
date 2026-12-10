@@ -229,12 +229,13 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       return { ...prev, [activeTab]: list.some(m => m.id === model.id) ? list : [...list, model] };
     });
     // Picking the same model again after its inputs failed to load tries the load again.
-    if (selectedModel?.id === model.id && loadedSchema?.id === model.id && loadedSchema.schema === null) {
+    // The form loads the schema on its own, so a failed form load needs the same retry even when the studio's load worked.
+    if (selectedModel?.id === model.id && ((loadedSchema?.id === model.id && loadedSchema.schema === null) || !formReady)) {
       setSchemaAttempt((n) => n + 1);
       setNotice(null);
     }
     setSelectedModel(model);
-  }, [activeTab, selectedModel, loadedSchema]);
+  }, [activeTab, selectedModel, loadedSchema, formReady]);
 
   // Balance
   const refreshBalance = useCallback(() => {
@@ -396,8 +397,13 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       setNotice('No models are available in this mode yet. Pick another mode on the left.');
       return;
     }
+    // Enter reaches here without going through the disabled button, so the form must be ready here too.
+    if (!schemaReady) {
+      setNotice('The model form is still loading. Try again in a moment.');
+      return;
+    }
     void handleGenerate({ modelId: activeModel.id, values: {}, cost: 0 }, true);
-  }, [activeModel, handleGenerate]);
+  }, [activeModel, handleGenerate, schemaReady]);
 
   const handleRetry = useCallback(async (job: GenerationJob) => {
     if (runningRef.current) return;
