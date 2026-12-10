@@ -486,6 +486,9 @@ export async function exportPersonalizedVideo(
     if (withLibrary) {
       // The animations run in the studio's sandboxed export page: render them over the finished video (and around it, for intros and outros).
       const second = await addLibraryAnimationsToVideo(blob, settings, { width, height, durationInFrames }, {
+        // Same container and codec as the first pass, so a browser without H.264 still works.
+        container: plan.profile.container as 'mp4' | 'webm' | 'mkv' | 'mov',
+        videoCodec: plan.profile.videoCodec,
         signal: controller.signal,
         onProgress: (p) => onProgress?.(clampProgress(0.7 + p * 0.3)),
       })

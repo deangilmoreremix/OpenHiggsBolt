@@ -44,6 +44,15 @@ describe('library animation layers and export pass', () => {
     expect(model.layers).toHaveLength(2)
   })
 
+  it('exports with the container and codec it is given, so a browser without H.264 still works', async () => {
+    exportModel.mockResolvedValueOnce(new Blob(['x'], { type: 'video/webm' }))
+    const result = await addLibraryAnimationsToVideo(new Blob(['v']), { libraryAnimations: [anim], fps: 30 }, { width: 1280, height: 720, durationInFrames: 150 }, { container: 'webm', videoCodec: 'vp9' })
+    const options = exportModel.mock.calls.at(-1)![1] as { container: string; videoCodec?: string }
+    expect(options.container).toBe('webm')
+    expect(options.videoCodec).toBe('vp9')
+    expect(result).toMatchObject({ ok: true, mimeType: 'video/webm', extension: 'webm' })
+  })
+
   it('reports a cancelled export as cancelled', async () => {
     const c = new AbortController()
     c.abort()

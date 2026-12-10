@@ -207,13 +207,19 @@ export async function libraryPreviewModel(animations: readonly LibraryAnimation[
 }
 
 export interface LibraryPassOptions {
+  /** The container and video codec the first pass was encoded with. The second pass uses the same ones, so a browser that
+   *  can only encode VP8/VP9 is not asked for H.264. Defaults to MP4 / H.264. */
+  container?: 'mp4' | 'webm' | 'mkv' | 'mov'
+  videoCodec?: string
   /** Called with 0..1 for this pass only. */
   onProgress?: (progress: number) => void
   signal?: AbortSignal
 }
 
+const CONTAINER_MIME: Record<string, string> = { mp4: 'video/mp4', webm: 'video/webm', mkv: 'video/x-matroska', mov: 'video/quicktime' }
+
 export type LibraryPassResult =
-  | { ok: true; blob: Blob; mimeType: 'video/mp4'; extension: 'mp4' }
+  | { ok: true; blob: Blob; mimeType: string; extension: string }
   | { ok: false; reason: 'cancelled' | 'render-failed'; error: string }
 
 /**
@@ -228,6 +234,7 @@ export async function addLibraryAnimationsToVideo(
 ): Promise<LibraryPassResult> {
   const animations = settings.libraryAnimations ?? []
   const fps = settings.fps > 0 ? settings.fps : 30
+  const container = options.container ?? 'mp4'
   if (options.signal?.aborted) return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
   const url = URL.createObjectURL(video)
   try {
@@ -249,12 +256,13 @@ export async function addLibraryAnimationsToVideo(
       fonts: [],
     }
     const blob: Blob = await (exportModel as (m: unknown, o: Record<string, unknown>) => Promise<Blob>)(model, {
-      container: 'mp4',
+      container,
+      ...(options.videoCodec ? { videoCodec: options.videoCodec } : {}),
       quality: size.height > 1200 ? '4k' : '1080p',
       onProgress: (p: number) => options.onProgress?.(Math.min(1, Math.max(0, Number(p) || 0))),
       signal: options.signal,
     })
-    return { ok: true, blob, mimeType: 'video/mp4', extension: 'mp4' }
+    return { ok: true, blob, mimeType: CONTAINER_MIME[container] ?? 'video/mp4', extension: container }
   } catch (error) {
     if (options.signal?.aborted) return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
     const message = error instanceof Error ? error.message : String(error)
