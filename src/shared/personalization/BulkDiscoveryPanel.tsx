@@ -10,7 +10,10 @@ import { CAMPAIGN_TIERS, campaignActive, campaignSummary, cancelCampaign, create
 import { createClient } from './clientProfile'
 import { hostOf, refsFromAssets, restoreAssetRefs, snapshotProfile, type SavedAssetRef } from './savedProfile'
 import { approvePrep, chooseForSlot, matchesFilter, prepareBusiness, STATUS_LABEL, STRATEGIES, type BusinessPrep, type BusinessReview, type CampaignStrategy, type PhotoView, type PrepareInput, type PrepFilter, type SlotKey } from './bulkPrep'
-import { loadReviews, reviewKey, saveReviews } from './bulkReviewStore'
+import { reviewKey } from './bulkReviewStore'
+import { planSnapshot, sourceVideoRef, type ApprovalsApi } from './bulkApprovalsSync'
+import { useBulkApprovals } from './useBulkApprovals'
+import { ApprovalSyncStatus } from './ApprovalSyncStatus'
 import { campaignExceptions, plansToCsv, summarizeBusinessPlan, type BusinessPlanSummary } from './bulkPlans'
 import { deriveVideoRoles, type VideoRole } from './roleSuggestions'
 import type { BeamBusinessProfile } from './beamProfileContent'
@@ -27,8 +30,11 @@ interface Props {
   /** Test seams. */
   api?: BulkApi
   campaignApi?: CampaignApi
+  approvalsApi?: ApprovalsApi
   /** The roles of the approved source video; every business plan is built for them. Defaults to a standard layout. */
   roles?: readonly VideoRole[]
+  /** The approved source video (its address and title), so each saved approval says which video it was made for. */
+  video?: { url?: string | null; title?: string | null } | null
   /** Open one saved business in the normal flow, with its own photos loaded and the ones you chose preferred. */
   onOpenBusiness?: (clientId: string, opts: { preferred: string[] }) => void
 }
@@ -74,22 +80,26 @@ export const browserBulkApi: BulkApi = {
 const SERVER_LABEL: Record<CampaignItemStatus, string> = { queued: 'Waiting', running: 'Reading website…', done: 'Saved', cached: 'Already saved', failed: 'Failed', cancelled: 'Cancelled' }
 const LABEL: Record<BulkItem['status'], string> = { queued: 'Waiting', running: 'Reading website…', done: 'Saved', cached: 'Already saved', failed: 'Failed', cancelled: 'Cancelled', skipped: 'Skipped' }
 
-export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCampaignProgress, api = browserBulkApi, campaignApi = browserCampaignApi, roles, onOpenBusiness }: Props) {
+export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCampaignProgress, api = browserBulkApi, campaignApi = browserCampaignApi, approvalsApi, roles, video, onOpenBusiness }: Props) {
   const withSite = useMemo(() => results.filter((r) => hostOf(r.website)).slice(0, 500), [results])
   const planRoles = useMemo(() => roles ?? deriveVideoRoles({ layers: [{ kind: 'logo' }, { kind: 'productImage' }, { kind: 'headline' }, { kind: 'offer' }, { kind: 'cta' }], showEndCard: true, hasVoiceover: false }), [roles])
   const [tier, setTier] = useState<CampaignTier>(30)
   // How the photos are chosen for every business, how the list is filtered, and what a person decided (kept in this browser).
   const [strategy, setStrategy] = useState<CampaignStrategy>('best_product')
   const [filter, setFilter] = useState<PrepFilter>('all')
-  const [reviews, setReviews] = useState<Record<string, BusinessReview>>({})
   const [toApprove, setToApprove] = useState<Set<string>>(new Set())
-  useEffect(() => { setReviews(loadReviews()) }, [])
-  const changeReview = (host: string, next: BusinessReview) => setReviews((all) => { const out = { ...all, [host]: next }; saveReviews(out); return out })
   // Up to 30 can run in this page (it must stay open); the larger sizes always run in the background.
   const [background, setBackground] = useState(false)
   const useServer = tier > BULK_MAX_BATCH || background
   const [campaign, setCampaign] = useState<CampaignView | null>(null)
   const [campaignNote, setCampaignNote] = useState<string | null>(null)
+  // Decisions are kept in this browser and, when signed in, on the account: they follow you to another device or tab.
+  // A write made from an out-of-date copy is refused and shown as a conflict; it is never sent again on its own.
+  const plansRef = useRef<Record<string, Record<string, unknown> | null>>({})
+  const sourceVideo = useMemo(() => sourceVideoRef(video, planRoles), [video, planRoles])
+  const approvals = useBulkApprovals({ campaignId: campaign?.id ?? '', sourceVideo, plansRef, api: approvalsApi })
+  const reviews = approvals.reviews
+  const changeReview = approvals.change
   const lastFinished = useRef(0)
   const progressRef = useRef(onCampaignProgress)
   progressRef.current = onCampaignProgress
@@ -144,6 +154,8 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
     return [{ r, host, client, prep, plan }]
   })
   const plans = rows.flatMap((x) => (x.plan ? [x.plan] : []))
+  // What each approval is kept with, so another device can read the approved plan back without re-running discovery.
+  plansRef.current = Object.fromEntries(rows.map((x) => [x.host, planSnapshot(x.prep, x.plan, x.client?.savedProfile?.profile)]))
   const shownRows = rows.filter((x) => matchesFilter(x.prep, filter))
   const counts = {
     ready: rows.filter((x) => x.prep.status === 'ready_for_review').length,
@@ -291,11 +303,12 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
             </label>
             <span data-testid="bulk-counts" role="status" style={{ fontSize: 10, color: colors.muted }}>{counts.ready} ready for review · {counts.approved} approved · {counts.attention} need attention</span>
             <button type="button" data-testid="bulk-approve-selected" disabled={toApprove.size === 0} onClick={() => {
-              const next = { ...reviews }
-              for (const x of rows) if (toApprove.has(x.host)) next[x.host] = approvePrep(next[x.host], x.prep)
-              setReviews(next); saveReviews(next); setToApprove(new Set())
+              // One call for the whole campaign: each business is still checked on its own against the revision this device last saw.
+              approvals.changeMany(rows.filter((x) => toApprove.has(x.host)).map((x) => [x.host, approvePrep(reviews[x.host], x.prep)] as const))
+              setToApprove(new Set())
             }} style={btn()}>Approve selected plans{toApprove.size ? ` (${toApprove.size})` : ''}</button>
           </div>
+          <ApprovalSyncStatus approvals={approvals} nameOf={(host) => rows.find((x) => x.host === host)?.r.name ?? host} colors={colors} />
           {campaignExceptions(plans).length > 0 && (
             <p data-testid="bulk-exceptions" style={{ fontSize: 10, color: colors.muted, margin: '4px 0' }}>
               {campaignExceptions(plans).length} of {plans.length} businesses need attention before their video is prepared.
