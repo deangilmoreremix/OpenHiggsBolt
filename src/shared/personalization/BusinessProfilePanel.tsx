@@ -8,6 +8,8 @@
 import { isSeasonalOffer, videoIdeas } from './videoIdeas'
 import { useMemo, useState } from 'react'
 import type { ProfileDiff } from './savedProfile'
+import { COMPLETENESS_LABEL, evaluateCompleteness } from './discoveryCompleteness'
+import type { DiscoveredAsset } from './types'
 import { exportFileName, profileToCsv, profileToJson } from './profileExport'
 import {
   describeProfileHours,
@@ -22,6 +24,8 @@ interface Props {
   /** Item 24: when this profile was saved on the client, and (after a refresh) what changed since. */
   saved?: { savedAt: string; stale: boolean; changes: ProfileDiff[] } | null
   onApply: (item: ApplicableFact) => void
+  /** When given, the panel also says what was found per kind of content and why anything is missing. */
+  assets?: readonly DiscoveredAsset[]
   /** Colour tokens come from the modal so this panel matches its styling. */
   colors: { cyan: string; muted: string; border: string; text?: string }
 }
@@ -43,10 +47,11 @@ function download(name: string, mime: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function BusinessProfilePanel({ profile, saved, onApply, colors }: Props) {
+export function BusinessProfilePanel({ profile, saved, onApply, assets, colors }: Props) {
   const [showExpired, setShowExpired] = useState(false)
   const [applied, setApplied] = useState<Set<string>>(new Set())
   const offers = useMemo(() => (profile?.offers ?? []).filter((o) => showExpired || !isExpired(o.valid_until)), [profile, showExpired])
+  const completeness = useMemo(() => (assets && profile ? evaluateCompleteness({ profile, assets }) : []), [assets, profile])
   if (!profile) return null
 
   const hidden = (profile.offers ?? []).length - offers.length
@@ -93,6 +98,18 @@ export function BusinessProfilePanel({ profile, saved, onApply, colors }: Props)
           Saved {new Date(saved.savedAt).toLocaleDateString()}{saved.stale ? ' — over a week old, run Deep discovery to refresh before relying on prices and offers.' : '.'}
           {saved.changes.length > 0 && ` Changed since: ${saved.changes.map((c) => `${c.section.replace('_', ' ')} (+${c.added} −${c.removed})`).join(', ')}. Save the client to keep the new version.`}
         </p>
+      )}
+      {completeness.length > 0 && (
+        <section data-testid="discovery-completeness" style={{ marginTop: 10 }}>
+          <h4 style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: colors.muted }}>What was found</h4>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {completeness.map((c) => (
+              <li key={c.id} style={{ fontSize: 11, padding: '2px 0' }} title={c.note}>
+                <strong>{c.label}</strong>: {COMPLETENESS_LABEL[c.status]}{c.count > 0 ? ` (${c.count})` : ''} <span style={{ color: colors.muted, fontSize: 10 }}>{c.note}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {videoIdeas(profile).length > 0 && (
         <section data-testid="video-ideas" style={{ marginTop: 10 }}>

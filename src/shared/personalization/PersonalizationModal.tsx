@@ -3820,7 +3820,7 @@ function ConfigurationView(props: any) {
                 Optional — use your website to find business assets automatically, or add them manually below.
               </p>
               {access !== 'anonymous' && (
-                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               {access !== 'anonymous' && discoveryStatus === 'reviewing' && (
                 <SuggestedReplacementsPanel

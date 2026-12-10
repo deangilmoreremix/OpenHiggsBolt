@@ -64,3 +64,13 @@ describe('BusinessProfilePanel', () => {
     } finally { HTMLAnchorElement.prototype.click = click }
   })
 })
+
+describe('BusinessProfilePanel completeness', () => {
+  afterEach(cleanup)
+  it('lists what was found per kind of content only when assets are given', () => {
+    const { rerender } = render(<BusinessProfilePanel profile={profile as never} onApply={() => {}} colors={colors} />)
+    expect(screen.queryByTestId('discovery-completeness')).toBeNull()
+    rerender(<BusinessProfilePanel profile={profile as never} assets={[]} onApply={() => {}} colors={colors} />)
+    expect(screen.getByTestId('discovery-completeness').textContent).toMatch(/Products/)
+  })
+})

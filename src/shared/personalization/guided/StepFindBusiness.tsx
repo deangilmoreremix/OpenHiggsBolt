@@ -634,6 +634,7 @@ export function StepFindBusiness({
                 profile={discoveredProfile}
                 saved={savedProfile ? { savedAt: savedProfile.savedAt, stale: isProfileStale(savedProfile), changes: diffProfiles(savedProfile.profile, discoveredProfile) } : null}
                 onApply={applyProfileFact}
+                assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined}
                 colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }}
               />
               {discoveryStatus === 'reviewing' && (
