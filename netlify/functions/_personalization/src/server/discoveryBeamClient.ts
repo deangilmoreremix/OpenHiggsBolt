@@ -52,6 +52,13 @@ export interface BeamDiscoveryResponse {
     alt_text?: string
     context_text?: string
     related_name?: string
+    subtype?: string | null
+    width?: number | null
+    height?: number | null
+    aspect_ratio?: number | null
+    orientation?: string | null
+    transparency_hint?: string | null
+    reason?: string | null
     related_kind?: string
     extraction_method: string
     extracted_at: string

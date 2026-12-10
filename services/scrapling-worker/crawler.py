@@ -43,6 +43,7 @@ from security import (
 )
 from typing import Callable
 from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, ProductCatalogItem
+from asset_intel import describe_asset
 from adaptive_store import flush_store, load_store
 from business_extractor import associate_assets, extract_business_profile, restrict_profile
 from robots import RobotsRules, robots_from_response
@@ -753,6 +754,7 @@ class ScraplingCrawler:
                     alt_text=alt,
                     context_text=context,
                     extraction_method="scrapling_static",
+                    **describe_asset(absolute, alt, context, category, width, height),
                 )
             )
 
@@ -783,13 +785,15 @@ class ScraplingCrawler:
 
     def _classify_by_url(self, url: str, alt: str, context: str) -> str:
         """Heuristic URL-based category classification (deterministic, credit-free)."""
-        text = f"{url} {alt} {context}".lower()
+        # Whole words only: "front" must not match "frontend", "van" must not match "advantage".
+        words = re.findall(r"[a-z0-9\u00e7]+", f"{url} {alt} {context}".lower())
+        text = set(words) | {w[:-1] for w in words if w.endswith("s") and len(w) > 3}
         rules = [
             (("logo", "brand", "icon"), "logo"),
             (("team", "staff", "people", "crew"), "team"),
             (("product", "products", "shop", "menu", "catalog", "item"), "product"),
             (("service", "services", "what-we-do"), "service"),
-            (("storefront", "exterior", "front", "façade", "facade"), "storefront"),
+            (("storefront", "exterior", "front", "facade", "fa\u00e7ade"), "storefront"),
             (("office", "interior", "showroom"), "office"),
             (("vehicle", "truck", "van", "fleet"), "branded_vehicle"),
             (("project", "gallery", "portfolio", "completed", "before", "after"), "completed_work"),

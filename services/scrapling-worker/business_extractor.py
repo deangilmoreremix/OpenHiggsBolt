@@ -122,6 +122,48 @@ def _price(offers: Any) -> str | None:
     return None
 
 
+_AVAILABILITY = {
+    "instock": "in_stock", "onlineonly": "in_stock", "instoreonly": "in_stock", "outofstock": "out_of_stock", "soldout": "out_of_stock",
+    "discontinued": "out_of_stock", "preorder": "preorder", "presale": "preorder", "backorder": "preorder", "limitedavailability": "limited",
+}
+
+
+def _first_offer(offers: Any) -> dict:
+    for o in _as_list(offers):
+        if isinstance(o, dict):
+            return o
+    return {}
+
+
+def catalog_detail(node: dict, page_url: str) -> dict:
+    """The publishable detail of a Product or Service JSON-LD node. A field is present only when the page states it."""
+    offer = _first_offer(node.get("offers"))
+    price = offer.get("price") if offer.get("price") is not None else offer.get("lowPrice")
+    amount = str(price).strip() if price is not None and str(price).strip() else None
+    cur = _s(offer.get("priceCurrency"))
+    avail_raw = str(offer.get("availability") or "").rsplit("/", 1)[-1].lower()
+    cat = node.get("category")
+    cat = _s(cat if not isinstance(cat, list) else (cat[0] if cat else None))
+    variants: list[str] = []
+    for v in _as_list(node.get("hasVariant")) + _as_list(node.get("isVariantOf")):
+        name = _s(v.get("name")) if isinstance(v, dict) else _s(v)
+        if name and name not in variants:
+            variants.append(name)
+    item_url = _s(node.get("url"))
+    imgs: list[str] = []
+    for i in _as_list(node.get("image")):
+        u = _image(i, page_url)
+        if u and u not in imgs:
+            imgs.append(u)
+    area = node.get("areaServed")
+    area = _s(area.get("name") if isinstance(area, dict) else (area[0] if isinstance(area, list) and area and isinstance(area[0], str) else area))
+    return {
+        "amount": amount, "currency": cur.upper() if cur else None, "availability": _AVAILABILITY.get(avail_raw),
+        "category": cat, "variants": variants[:12], "item_url": urljoin(page_url, item_url) if item_url else None,
+        "image_urls": imgs[1:6], "area_served": area,
+    }
+
+
 def _hours(node: dict, url: str) -> list[BusinessHours]:
     out: list[BusinessHours] = []
     for spec in _as_list(node.get("openingHoursSpecification")):
@@ -292,7 +334,9 @@ def _card_rows(cards: Iterable, url: str) -> list[dict]:
             continue
         link = c.css("a::attr(href)").get()
         out.append({"name": name[:120], "price": price.group(0).replace(" ", ""),
-                    "image": urljoin(url, raw), "link": urljoin(url, link) if link else None})
+                    "image": urljoin(url, raw), "link": urljoin(url, link) if link else None,
+                    # Only when the card itself says so.
+                    "featured": True if re.search(r"\b(featured|best[\s-]?seller|most popular)\b", text, re.I) else None})
     return out
 
 
@@ -427,16 +471,22 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                 name = _s(node.get("name"))
                 if name and name.lower() not in seen_prod and len(profile.products) < _MAX_ITEMS:
                     seen_prod.add(name.lower())
+                    det = catalog_detail(node, url)
                     profile.products.append(ProductCatalogItem(
                         name=name, description=_s(node.get("description")), price=_price(node.get("offers")),
-                        image_url=_image(node.get("image"), url), source_url=url, confidence=0.9))
+                        image_url=_image(node.get("image"), url), source_url=url, confidence=0.9,
+                        amount=det["amount"], currency=det["currency"], availability=det["availability"], category=det["category"],
+                        variants=det["variants"], item_url=det["item_url"], image_urls=det["image_urls"]))
             if "service" in kinds:
                 name = _s(node.get("name"))
                 if name and name.lower() not in seen_svc and len(profile.services) < _MAX_ITEMS:
                     seen_svc.add(name.lower())
+                    det = catalog_detail(node, url)
                     profile.services.append(ServiceCatalogItem(
                         name=name, description=_s(node.get("description")), price=_price(node.get("offers")),
-                        image_url=_image(node.get("image"), url), source_url=url, confidence=0.9))
+                        image_url=_image(node.get("image"), url), source_url=url, confidence=0.9,
+                        amount=det["amount"], currency=det["currency"], category=det["category"] or _s(node.get("serviceType")),
+                        area_served=det["area_served"], item_url=det["item_url"], image_urls=det["image_urls"]))
             if "review" in kinds:
                 body = _s(node.get("reviewBody"))
                 author = node.get("author")
@@ -459,9 +509,11 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
         for card in _cards_from_page(page, url):
             if card["name"].lower() not in seen_prod and len(profile.products) < _MAX_ITEMS:
                 seen_prod.add(card["name"].lower())
+                num = re.search(r"\d[\d,]*(?:\.\d+)?", card["price"])
                 profile.products.append(ProductCatalogItem(
                     name=card["name"], price=card["price"], image_url=card["image"],
-                    source_url=url, confidence=0.6))
+                    source_url=url, confidence=0.6, amount=num.group(0).replace(",", "") if num else None,
+                    item_url=card.get("link"), featured=card.get("featured")))
         _selling_points(page, url, seen_sell, profile.selling_points)
         if profile.about_text is None and re.search(r"about|our-story|who-we-are|team", urlparse(url).path, re.I):
             about = _about_text(page)

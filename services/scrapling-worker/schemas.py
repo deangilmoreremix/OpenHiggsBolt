@@ -76,6 +76,14 @@ class DiscoveredAsset(BaseModel):
     location_id: Optional[str] = None
     related_name: Optional[str] = None  # product / service / person this image belongs to, when the page says so
     related_kind: Optional[str] = None  # product | service | team
+    # Detail from asset_intel.py (deterministic, from the URL, alt text, nearby text and declared size)
+    subtype: Optional[str] = None  # e.g. logo: icon | horizontal | light_on_dark ...; product: packaging | lifestyle | detail ...
+    width: Optional[int] = None
+    height: Optional[int] = None
+    aspect_ratio: Optional[float] = None
+    orientation: Optional[str] = None  # landscape | portrait | square
+    transparency_hint: Optional[str] = None  # likely | possible | unlikely (from file type and name, not pixels)
+    reason: Optional[str] = None  # one readable line on why it was classified this way
 
 
 # ── Business information ─────────────────────────────────────────────────────
@@ -98,10 +106,19 @@ class BusinessHours(BaseModel):
 class ProductCatalogItem(BaseModel):
     name: str
     description: Optional[str] = None
-    price: Optional[str] = None
+    price: Optional[str] = None  # as shown, e.g. "USD 12.00"
     image_url: Optional[str] = None
     source_url: str
     confidence: float
+    # Only what the page publishes; absent means "not published", never a guess.
+    amount: Optional[str] = None  # the number alone, e.g. "12.00"
+    currency: Optional[str] = None  # ISO code when the page gives one
+    availability: Optional[str] = None  # in_stock | out_of_stock | preorder | limited
+    category: Optional[str] = None
+    variants: list[str] = Field(default_factory=list)
+    item_url: Optional[str] = None  # the item's own page
+    featured: Optional[bool] = None
+    image_urls: list[str] = Field(default_factory=list)  # more photos of the same item
 
 
 class ServiceCatalogItem(BaseModel):
@@ -111,6 +128,12 @@ class ServiceCatalogItem(BaseModel):
     image_url: Optional[str] = None
     source_url: str
     confidence: float
+    amount: Optional[str] = None
+    currency: Optional[str] = None
+    category: Optional[str] = None
+    area_served: Optional[str] = None
+    item_url: Optional[str] = None  # the service's own page
+    image_urls: list[str] = Field(default_factory=list)
 
 
 class Testimonial(BaseModel):

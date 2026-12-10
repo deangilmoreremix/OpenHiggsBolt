@@ -604,6 +604,17 @@ export interface DiscoveredAsset {
   /** The product / service this image belongs to, when the site says so (exact catalog-image match). */
   relatedName?: string
   relatedKind?: 'product' | 'service' | 'team'
+  /** Finer kind from the worker: e.g. a logo that is `icon` / `horizontal` / `light_on_dark`, a product photo that is `packaging`. */
+  subtype?: string
+  /** Size the page declared (not measured), its ratio and shape. */
+  width?: number
+  height?: number
+  aspectRatio?: number
+  orientation?: 'landscape' | 'portrait' | 'square'
+  /** A guess from the file type and name that the image has a see-through background. Not a pixel check. */
+  transparencyHint?: 'likely' | 'possible' | 'unlikely'
+  /** One readable line on why it was classified this way. */
+  reason?: string
 }
 
 export interface DiscoveredAssetBgRemoval {

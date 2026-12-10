@@ -19,6 +19,23 @@ describe('normalizeBeamResult', () => {
     expect(a).toMatchObject({ id: 'a1', previewUrl: 'https://x.example/a.jpg', sourceType: 'WEBSITE', category: 'product', selected: false, rejected: false, sourcePage: 'https://x.example/shop' })
     expect(out.pagesCrawled).toBe(7)
   })
+  it('keeps the asset detail the worker found, and drops values that are not plausible', () => {
+    const out = normalizeBeamResult({
+      ...base,
+      discovered_assets: [{
+        id: 'a2', source_url: 'https://x.example/p', preview_url: 'https://x.example/logo.svg', category: 'logo', extraction_method: 'm', extracted_at: 't',
+        subtype: 'light_on_dark', width: 400, height: 100, aspect_ratio: 4, orientation: 'landscape', transparency_hint: 'likely', reason: 'words in its address or text: logo',
+      }, {
+        id: 'a3', source_url: 'https://x.example/p', preview_url: 'https://x.example/b.png', category: 'logo', extraction_method: 'm', extracted_at: 't',
+        width: -5, height: 10, orientation: 'sideways', transparency_hint: 'maybe',
+      }],
+    })!
+    const [a, b] = out.discoveredAssets as any[]
+    expect(a).toMatchObject({ subtype: 'light_on_dark', width: 400, height: 100, aspectRatio: 4, orientation: 'landscape', transparencyHint: 'likely' })
+    expect(b.width).toBeUndefined()
+    expect(b.orientation).toBeUndefined()
+    expect(b.transparencyHint).toBeUndefined()
+  })
   it('drops non-http previews and demotes unknown categories', () => {
     const out = normalizeBeamResult({
       ...base,
