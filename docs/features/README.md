@@ -52,6 +52,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Saved business profiles on the server | personalization | beta | Personalization > Client > Saved businesses | 2026-12-10 | [page](personalization/saved-business-profiles.md) |
 | Spoken lines from the website's facts | personalization | beta | Personalization window > Personalize > Speech | 2026-12-10 | [page](personalization/spoken-lines-from-website.md) |
 | Video ideas, FAQs and events in the business profile | personalization | beta | Personalization window > Find business > Found on the website | 2026-12-10 | [page](personalization/video-ideas-and-faq.md) |
+| What we found, in tabs | personalization | beta | Personalization window > Simple mode > Find your business | 2026-12-10 | [page](personalization/found-content-tabs.md) |
 | Worker compute budget and usage | personalization | beta | Behind the scenes: the discovery worker's /usage route and its crawl limits | 2026-12-11 | [page](personalization/worker-compute-budget.md) |
 | Ask GO AI (help assistant) with studio how-to videos | studio | beta | every studio (floating "Ask GO AI" button, bottom right), Brand Studio, Photo Studio and the Academy | 2026-12-03 | [page](studio/ask-go-ai.md) |
 | Caption Studio | studio | live | Clipping Studio > clip > Captions; Personalization > Captions > Studio | 2026-11-20 | [page](studio/caption-studio.md) |

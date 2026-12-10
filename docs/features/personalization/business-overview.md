@@ -12,7 +12,7 @@ code:
 ---
 
 ## What it does
-Adds to the existing "Found on the website — review before using" list instead of replacing it. Same look as the rest of that list: a small heading, then one row per fact with the page it came from. It adds the business itself, its brand (colors, fonts, headline, tone as a guess), its photos and what is ready for a video. Each business detail (description, phone, email, address) has a Use button, plus "Use all that do not replace anything". Products and services keep their own rows and gain a "Feature in video" button that shares the pick with "Prepare this video". Refresh and Save sit next to the Download buttons. Nothing is applied until a person presses a button. Products, services, offers, quotes and places are not repeated.
+In Advanced Editing, adds to the existing "Found on the website — review before using" list instead of replacing it. (Simple mode shows the same facts as tabs; see "What we found, in tabs".) Same look as the rest of that list: a small heading, then one row per fact with the page it came from. It adds the business itself, its brand (colors, fonts, headline, tone as a guess), its photos and what is ready for a video. Each business detail (description, phone, email, address) has a Use button, plus "Use all that do not replace anything". Products and services keep their own rows and gain a "Feature in video" button that shares the pick with "Prepare this video". Refresh and Save sit next to the Download buttons. Nothing is applied until a person presses a button. Products, services, offers, quotes and places are not repeated.
 
 ## Depends on
 A discovered profile. Uses the existing saved-business sync. No AI credits.

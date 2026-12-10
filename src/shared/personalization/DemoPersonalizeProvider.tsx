@@ -113,7 +113,7 @@ import { createProjectPersistence, durableAssetUrls, loadProject, resolveRestore
 import { imageLoadsInBrowser } from './imageLoadProbe'
 import { useCutoutWarmup } from './backgroundRemoval/useCutoutWarmup'
 import { findAlreadyImported } from './backgroundRemoval/importDedupe'
-import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
+import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, SIMPLE_AUTO_CATEGORIES, type AutoCategoriesRef, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { reorderLayers } from './preview/layerOrder'
 import { normalizeAngle } from './preview/rotation'
@@ -1736,7 +1736,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const [discoveredProfile, setDiscoveredProfile] = useState<BeamBusinessProfile | null>(null)
   const [discoveryError, setDiscoveryError] = useState<string | null>(null)
   const [importConfirmation, setImportConfirmation] = useState<{ count: number; failedCount?: number; clientName?: string } | null>(null)
-  const autoCutout = useAutoCutout(discoveredAssets, setDiscoveredAssetsState, { paused: discoveryStatus === 'importing', anonymous: access === 'anonymous' })
+  // Guided (Simple) view cuts out only people, logos and products on its own; Advanced Editing keeps every photo eligible.
+  const autoCategoriesRef = useRef<AutoCategoriesRef['current']>(SIMPLE_AUTO_CATEGORIES)
+  const autoCutout = useAutoCutout(discoveredAssets, setDiscoveredAssetsState, { paused: discoveryStatus === 'importing', anonymous: access === 'anonymous', autoCategoriesRef })
   // Warm the model up once the visitor starts finding images, never on opening the modal alone.
   useCutoutWarmup(isOpen, discoveryStatus !== 'idle' || discoveredAssets.length > 0, autoCutout.willAutoCutOut)
   const [visionStatus, setVisionStatus] = useState<'idle' | 'analyzing' | 'complete' | 'error'>('idle')
@@ -1827,6 +1829,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   // Guided Simple Mode + free Remotion preview
   const [viewMode, setViewMode] = useState<PersonalizationViewMode>('simple')
+  autoCategoriesRef.current = viewMode === 'simple' ? SIMPLE_AUTO_CATEGORIES : null
   const [advancedTab, setAdvancedTab] = useState<AdvancedEditingTab>('client')
   const [advancedSections, setAdvancedSections] = useState<AdvancedEditingSections>(DEFAULT_ADVANCED_SECTIONS)
   const setAdvancedSection = useCallback((tab: AdvancedEditingTab, section: string) => {
@@ -4470,7 +4473,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (picks.length > 0 && access !== 'anonymous' && (autoCutout.willAutoCutOut || autoCutout.needsConsent)) {
       if (autoImportHoldSinceRef.current === null) autoImportHoldSinceRef.current = Date.now()
       const waited = Date.now() - autoImportHoldSinceRef.current
-      if (shouldHoldAutoImport(picks.map((asset) => asset.id), discoveredAssets, { willAutoCutOut: true, waitedMs: waited })) {
+      if (shouldHoldAutoImport(picks.map((asset) => asset.id), discoveredAssets, { willAutoCutOut: true, waitedMs: waited, categories: autoCategoriesRef.current })) {
         const timer = setTimeout(() => setAutoImportWaitTick((n) => n + 1), Math.max(0, AUTO_IMPORT_CUTOUT_WAIT_MS - waited))
         return () => clearTimeout(timer)
       }
