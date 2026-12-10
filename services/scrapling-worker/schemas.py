@@ -202,6 +202,8 @@ class BrandProfile(BaseModel):
     accent_color: Optional[str] = None
     palette: list[str] = Field(default_factory=list)
     typography: Optional[str] = None
+    heading_font: Optional[str] = None
+    body_font: Optional[str] = None
     logo_variants: list[str] = Field(default_factory=list)
     slogan: Optional[str] = None
     headline: Optional[str] = None

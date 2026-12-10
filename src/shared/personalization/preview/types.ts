@@ -176,6 +176,8 @@ export interface PersonalizationPreviewSettings {
   fps: number
   durationInFrames: number
   showEndCard: boolean
+  /** The brand's heading and body fonts (embedded fonts only). A layer with its own font keeps it. */
+  brandFonts?: { heading?: string; body?: string }
   /** Composition width in px. */
   width: number
   /** Composition height in px. */

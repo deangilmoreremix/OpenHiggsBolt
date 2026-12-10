@@ -138,10 +138,11 @@ describe('buildPlan: brand, frames and script', () => {
     expect(logos[logos.length - 1]).toBe('logo-fav')
     expect(byId(buildPlan(ctx()), 'brand.logo')!.alternatives.length).toBeGreaterThan(0)
   })
-  it('fonts and tone are information only, labelled as such', () => {
+  it('fonts are an applicable row that names embedded fonts', () => {
     const f = byId(buildPlan(ctx()), 'brand.fonts')!
-    expect(f).toMatchObject({ status: 'info', selectedByDefault: false })
-    expect(f.reason).toMatch(/not applied/)
+    expect(f).toMatchObject({ status: 'ready', selectedByDefault: true })
+    expect(f.action.type).toBe('brandFont')
+    expect(f.reason).toMatch(/website's own font files are not used/)
   })
   it('proposes backgrounds, opening and closing scenes from the business’s own photos, and the end screen', () => {
     const plan = buildPlan(ctx())
@@ -222,11 +223,31 @@ describe('brand slogan as a headline option', () => {
 
 
 describe('brand fonts row', () => {
-  it('names the closest bundled font without applying anything', () => {
-    const p = { ...profile, brand: { ...profile.brand, typography: 'Garamond, serif / Gotham' } }
-    const row = byId(buildPlan(ctx({ profile: p })), 'brand.fonts')
-    expect(row?.status).toBe('info')
-    expect(row?.reason).toMatch(/Lora and Inter/)
-    expect(row?.selectedByDefault).toBe(false)
+  const withFonts = (brand: Record<string, unknown>) => ({ ...profile, brand: { ...profile.brand, ...brand } })
+  it('matches each website font to the nearest embedded font and proposes applying both', () => {
+    const row = byId(buildPlan(ctx({ profile: withFonts({ typography: 'Garamond, serif / Gotham' }) })), 'brand.fonts')!
+    expect(row.action).toMatchObject({ type: 'brandFont', heading: 'brand:Playfair Display' })
+    expect(row.proposed).toMatch(/closest to Garamond/)
+    expect(row.selectedByDefault).toBe(true)
+  })
+  it('uses the heading and body fonts the crawler read from the CSS', () => {
+    const row = byId(buildPlan(ctx({ profile: withFonts({ typography: 'Lato, Oswald', heading_font: 'Oswald', body_font: 'Lato' }) })), 'brand.fonts')!
+    expect(row.action).toMatchObject({ heading: 'brand:Oswald', body: 'brand:Lato' })
+  })
+  it('does not propose what the video already has, and asks before replacing other brand fonts', () => {
+    const p = withFonts({ heading_font: 'Oswald', body_font: 'Lato' })
+    expect(byId(buildPlan(ctx({ profile: p, brandFonts: { heading: 'brand:Oswald', body: 'brand:Lato' } })), 'brand.fonts')).toBeUndefined()
+    const row = byId(buildPlan(ctx({ profile: p, brandFonts: { heading: 'brand:Inter' } })), 'brand.fonts')!
+    expect(row).toMatchObject({ status: 'conflict', selectedByDefault: false })
+  })
+  it('also proposes the body font for captions when captions are on and it is a caption font', () => {
+    const p = withFonts({ heading_font: 'Oswald', body_font: 'Poppins' })
+    const on = byId(buildPlan(ctx({ profile: p, captions: { enabled: true } })), 'brand.fonts')!
+    expect(on.action).toMatchObject({ caption: 'Poppins' })
+    const off = byId(buildPlan(ctx({ profile: p, captions: { enabled: false } })), 'brand.fonts')!
+    expect((off.action as { caption?: string }).caption).toBeUndefined()
+  })
+  it('says nothing when the site names no font', () => {
+    expect(byId(buildPlan(ctx({ profile: withFonts({ typography: null, heading_font: null, body_font: null }) })), 'brand.fonts')).toBeUndefined()
   })
 })

@@ -34,6 +34,35 @@ def fonts(css: str, limit: int = 3) -> list[str]:
     return [n for n, _ in sorted(counts.items(), key=lambda kv: (-kv[1], first_seen[kv[0]]))][:limit]
 
 
+_RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
+_HEADING_SEL = re.compile(r"(?:^|[\s,>+~])h[1-3](?![\w-])|\.[\w-]*(?:heading|title|headline|display)[\w-]*", re.I)
+_BODY_SEL = re.compile(r"(?:^|[\s,>+~])(?:body|html|p)(?![\w-])", re.I)
+
+
+def _first_family(decl: str) -> str | None:
+    for raw in decl.split(","):
+        name = raw.strip().strip("'\"").strip()
+        if name and name.lower() not in _GENERIC and not name.startswith("var(") and len(name) <= 40:
+            return name
+    return None
+
+
+def roles(css: str) -> dict:
+    """{'heading', 'body'}: the family the CSS gives h1-h3 / heading classes, and the one it gives body / html / p. A role the CSS
+    does not name stays None; nothing is guessed from how often a font appears."""
+    counts: dict[str, dict[str, int]] = {"heading": {}, "body": {}}
+    for sel, block in _RULE.findall(css or ""):
+        decl = _FONT_DECL.search(block)
+        family = _first_family(decl.group(1)) if decl else None
+        if not family:
+            continue
+        for role, pattern in (("heading", _HEADING_SEL), ("body", _BODY_SEL)):
+            if pattern.search(sel.strip()):
+                counts[role][family] = counts[role].get(family, 0) + 1
+    pick = lambda c: max(c.items(), key=lambda kv: (kv[1], kv[0]))[0] if c else None  # noqa: E731
+    return {"heading": pick(counts["heading"]), "body": pick(counts["body"])}
+
+
 def _is_neutral(h: str) -> bool:
     r, g, b = (int(h[i:i + 2], 16) for i in (1, 3, 5))
     return max(r, g, b) - min(r, g, b) < 18  # greys, white, black

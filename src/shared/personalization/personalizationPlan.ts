@@ -15,6 +15,8 @@
  *  - Script, caption and voiceover lines are text to review and copy. Nothing here starts a paid generation.
  */
 import { recommendFonts } from './fontRecommend'
+import { brandFontId, brandFontName } from './templates/brandFont'
+import { captionFontByName } from './captions/capiteFonts'
 import type { BeamBusinessProfile, ProfileProduct } from './beamProfileContent'
 import { recommendAssets, suggestText, voiceoverVariables, type SuggestedSection } from './profileSuggestions'
 import { scoreLogoCandidate } from './logoScoring'
@@ -30,6 +32,8 @@ export type PlanAction =
   | { type: 'client'; patch: Partial<Record<PlanField, string>>; layer?: 'headline' | 'offer' | 'cta' | 'tagline' }
   | { type: 'brandColors'; primary?: string; accent?: string }
   | { type: 'endCard' }
+  /** Heading and body fonts (embedded `brand:` ids) and, when captions are on and the body font can be a caption font, that font's name. */
+  | { type: 'brandFont'; heading?: string; body?: string; caption?: string }
   /** Reviewable text only: copied, never applied or spoken. */
   | { type: 'copy'; text: string }
   | { type: 'none' }
@@ -77,6 +81,9 @@ export interface PlanContext {
   /** The colours on the video now, and the ones found on the website. */
   brandColors?: { primary?: string; accent?: string } | null
   discoveredColors?: { primary?: string; accent?: string } | null
+  /** The brand fonts already on the video, and whether captions are on (and their font). */
+  brandFonts?: { heading?: string; body?: string } | null
+  captions?: { enabled: boolean; font?: string } | null
   selection: { products: readonly string[]; services: readonly string[] }
   now?: Date
 }
@@ -200,11 +207,32 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   }
   if (!clean(ctx.client.businessName) && clean(profile?.name)) fieldItem('brand.name', 'brand', 'Business name', 'businessName', profile?.name ?? '', profile?.about_source_url ?? undefined, 'Name published on the website.')
   const fonts = clean(profile?.brand?.typography)
-  if (fonts) {
-    const rec = recommendFonts(fonts)
-    const nearest = [rec.heading, rec.body].filter((r): r is NonNullable<typeof r> => Boolean(r))
-    const hint = nearest.length ? ` Closest fonts the editor already has: ${[...new Set(nearest.map((r) => r.nearest))].join(' and ')}.` : ''
-    push({ id: 'brand.fonts', group: 'brand', label: 'Brand fonts', proposed: fonts, status: 'info', selectedByDefault: false, reason: `Fonts named in the website’s styling. The editor offers only its own bundled fonts so exports look the same everywhere, so these are shown for reference and not applied.${hint}`, action: { type: 'copy', text: fonts } })
+  const headingFont = clean(profile?.brand?.heading_font)
+  const bodyFont = clean(profile?.brand?.body_font)
+  if (fonts || headingFont || bodyFont) {
+    const rec = recommendFonts(fonts, { heading: headingFont, body: bodyFont })
+    const hId = brandFontId(rec.heading?.nearest)
+    const bId = brandFontId(rec.body?.nearest ?? rec.heading?.nearest)
+    if (hId || bId) {
+      const now = ctx.brandFonts
+      const proposed = [
+        rec.heading ? `Headings: ${rec.heading.nearest}${rec.heading.exact ? '' : ` (closest to ${rec.heading.found})`}` : '',
+        rec.body ? `Text: ${rec.body.nearest}${rec.body.exact ? '' : ` (closest to ${rec.body.found})`}` : '',
+      ].filter(Boolean).join(' · ')
+      const already = Boolean(now?.heading || now?.body)
+      const unchanged = now?.heading === hId && now?.body === bId
+      const caption = ctx.captions?.enabled && captionFontByName(brandFontName(bId))?.name
+      if (!unchanged) {
+        push({
+          id: 'brand.fonts', group: 'brand', label: 'Brand fonts', proposed, sourceUrl: website || undefined,
+          status: already ? 'conflict' : 'ready', selectedByDefault: !already,
+          current: already ? [now?.heading && brandFontName(now.heading), now?.body && brandFontName(now.body)].filter(Boolean).join(' / ') || undefined : undefined,
+          reason: `Read from the website's styling${fonts ? ` (${fonts})` : ''}. The editor can only draw fonts it embeds, so each is matched to the nearest embedded font (${[...new Set([rec.heading?.nearest, rec.body?.nearest].filter(Boolean))].join(', ')}); the website's own font files are not used. The same font is drawn in the preview and the exported video.${caption ? ` Captions will use ${caption}.` : ''}`,
+          ...(already ? { note: 'The video already has brand fonts. Tick to replace them.' } : {}),
+          action: { type: 'brandFont', heading: hId ?? undefined, body: bId ?? undefined, ...(caption ? { caption } : {}) },
+        })
+      }
+    }
   }
   const tone = clean(profile?.brand?.tone_of_voice) || clean(profile?.brand?.personality)
   if (tone) push({ id: 'brand.tone', group: 'brand', label: 'Tone of voice (inferred)', proposed: tone, status: 'info', selectedByDefault: false, reason: 'Inferred from the wording of the site, not stated by the business. Use it as a hint for your script.', action: { type: 'copy', text: tone } })

@@ -55,7 +55,7 @@ export interface BeamBusinessProfile {
   content_hash?: Maybe<string>
   brand?: Maybe<{
     messaging?: Maybe<string>; headline?: Maybe<string>; slogan?: Maybe<string>
-    primary_color?: Maybe<string>; accent_color?: Maybe<string>; palette?: Maybe<string[]>; typography?: Maybe<string>
+    primary_color?: Maybe<string>; accent_color?: Maybe<string>; palette?: Maybe<string[]>; typography?: Maybe<string>; heading_font?: Maybe<string>; body_font?: Maybe<string>
     logo_variants?: Maybe<string[]>; tone_of_voice?: Maybe<string>; personality?: Maybe<string>; differentiators?: Maybe<string[]>
   }>
 }

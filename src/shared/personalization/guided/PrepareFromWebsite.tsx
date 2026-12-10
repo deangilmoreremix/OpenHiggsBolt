@@ -81,8 +81,10 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
       slots: { product: count('productImage'), service: count('serviceImage') },
       placed: { logo: Boolean(assets?.primaryLogo), products: (assets?.products?.length || 0) > 0, firstFrame: Boolean(assets?.firstFrame), lastFrame: Boolean(assets?.lastFrame) },
       showEndCard: previewSettings.showEndCard, brandColors: previewSettings.brandColors, discoveredColors, selection: planSelection,
+      brandFonts: previewSettings.brandFonts ?? null,
+      captions: previewSettings.captions ? { enabled: Boolean(previewSettings.captions.enabled), font: previewSettings.captions.style?.fontFamily } : null,
     })
-  }, [discoveredAssets, discoveredProfile, clientForm, planRoles, previewSettings.layers, previewSettings.showEndCard, previewSettings.brandColors, assets?.primaryLogo, assets?.products?.length, assets?.firstFrame, assets?.lastFrame, discoveredColors, planSelection])
+  }, [previewSettings.brandFonts, previewSettings.captions, discoveredAssets, discoveredProfile, clientForm, planRoles, previewSettings.layers, previewSettings.showEndCard, previewSettings.brandColors, assets?.primaryLogo, assets?.products?.length, assets?.firstFrame, assets?.lastFrame, discoveredColors, planSelection])
 
   const applyPlan = (items: PlanItem[]): Promise<PlanApplyResult> => {
     const layerOf = (key: LayerKey) => layers.find((l) => l.kind === key)
@@ -101,6 +103,15 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
       setBrandColors: (patch) => updatePreviewBrandColors(patch),
       showEndCard: previewSettings.showEndCard,
       setShowEndCard: (on) => updatePreviewComposition({ showEndCard: on }),
+      brandFonts: previewSettings.brandFonts ?? null,
+      setBrandFonts: (next) => updatePreviewComposition({ brandFonts: next }),
+      captionFont: previewSettings.captions
+        ? {
+            enabled: Boolean(previewSettings.captions.enabled),
+            current: previewSettings.captions.style?.fontFamily,
+            set: (name) => updatePreviewComposition({ captions: { ...previewSettings.captions!, style: { ...previewSettings.captions!.style, fontFamily: name } } }),
+          }
+        : undefined,
     })
   }
 

@@ -11,6 +11,8 @@ import { GROUP_LABEL, GROUP_ORDER, planReadiness, type PlanItem } from './person
 import { withAlternative, type PlanApplyResult } from './planApply'
 import type { ProfileProduct } from './beamProfileContent'
 import type { DiscoveredAsset } from './types'
+import { brandFontName, loadBrandFont } from './templates/brandFont'
+import { fontStackById } from './preview/presets'
 
 export interface PlanSelection { products: string[]; services: string[] }
 
@@ -27,6 +29,22 @@ interface Props {
   onEditAsset?: (asset: DiscoveredAsset) => void
   /** Puts the reviewed script line in the spoken-line box. Text only; speech is generated when the person asks. */
   onUseAsScript?: (text: string) => void
+}
+
+/** The two brand fonts drawn in their own face (the same embedded font the preview and export use), so the choice can be judged before applying. */
+function BrandFontSample({ heading, body, color }: { heading?: string; body?: string; color: string }) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    let alive = true
+    void Promise.all([loadBrandFont(heading), loadBrandFont(body)]).then(() => { if (alive) setReady(true) })
+    return () => { alive = false }
+  }, [heading, body])
+  return (
+    <div data-testid="brand-font-sample" data-ready={ready ? 'true' : 'false'} style={{ marginTop: 2, color }}>
+      {heading && <div style={{ fontFamily: fontStackById(heading), fontSize: 20, fontWeight: 800, lineHeight: 1.15 }}>Your headline here <span style={{ fontSize: 10, fontWeight: 400 }}>({brandFontName(heading)})</span></div>}
+      {body && <div style={{ fontFamily: fontStackById(body), fontSize: 13, lineHeight: 1.3 }}>Supporting text reads like this. Open daily, call to book. <span style={{ fontSize: 10 }}>({brandFontName(body)})</span></div>}
+    </div>
+  )
 }
 
 const STATUS: Record<PlanItem['status'], string> = { ready: 'Ready', conflict: 'You already set this', 'nothing-found': 'Nothing found', info: 'For your information' }
@@ -125,6 +143,9 @@ export function PersonalizationPlanPanel({ plan, catalog, selection, onSelection
                       <div data-testid="brand-swatches" style={{ display: 'flex', gap: 4, alignItems: 'center', marginTop: 2 }}>
                         {[it.action.primary, it.action.accent].filter(Boolean).map((c) => <span key={c} title={c} style={{ width: 18, height: 18, borderRadius: 4, background: c, border: `1px solid ${colors.border}` }} />)}
                       </div>
+                    )}
+                    {it.id === 'brand.fonts' && it.action.type === 'brandFont' && (
+                      <BrandFontSample heading={it.action.heading} body={it.action.body} color={colors.cyan} />
                     )}
                     {it.current && <div style={{ fontSize: 11, color: colors.muted, overflowWrap: 'anywhere' }}>Now: {it.current}</div>}
                     <div style={{ fontSize: 10, color: colors.muted }}>{it.note ? `${it.note} ` : ''}{it.reason}</div>
