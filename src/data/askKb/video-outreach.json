@@ -5,12 +5,7 @@
   "description": "Record one video, then send it to a list of people with a greeting, landing page, thumbnail and personal link made for each person, and see who opened and watched, from your own mailbox.",
   "shortDescription": "One video, personalized per person, from your own mailbox.",
   "fullDescription": "Video Outreach is a studio for sending one video to many people so that each person gets their own version. You record or choose a video, set up an AI intro (a greeting spoken in your own cloned voice or a stock voice, using each person's name), pick a landing page, add your prospects, and then generate a personal link for every one of them. The messages go out from your own mailbox: the studio gives you Copy email, Gmail, Outlook, a mail-merge .csv and a share pack rather than sending anything itself. After the links are out, the studio shows who opened their link, how far they watched and which buttons they clicked. Video Outreach is sold separately. Everyone can open it and see a read-only sample campaign (name, video slot, subject, message, merge tags, three sample recipients); every button on the sample opens the Unlock Video Outreach prompt. People with the purchase (and the super user) get the working studio, which runs in a frame inside the page.",
-  "bestFor": [
-    "Sales and outreach people who want each prospect to get a video that says their name",
-    "Agencies and freelancers pitching local businesses with a personal video and landing page",
-    "Anyone who wants to send from their own email address instead of a bulk-mail tool",
-    "Teams who want to see who actually watched before they follow up"
-  ],
+  "bestFor": "Sales and outreach people who want each prospect to get a video that says their name; Agencies and freelancers pitching local businesses with a personal video and landing page; Anyone who wants to send from their own email address instead of a bulk-mail tool; Teams who want to see who actually watched before they follow up.",
   "whenToUse": [
     "You have one video and a list of people (a .csv, your contacts or saved leads) and want each person to get their own greeting, page and link",
     "You want the message to go out from your own Gmail, Outlook or mail-merge tool",
@@ -659,6 +654,63 @@
         "The buttons in the incoming-call prompt were not read (LiveCallPanel.js).",
         "The knowledge file says a prospect is told to book a time if the call cannot connect. That message was not confirmed in the code read.",
         "Switching availability on by clicking the status is taken from the code's tooltip text; the exact control was not checked on screen."
+      ]
+    }
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Bulk export for other tools",
+      "explanation": "Download the mail-merge .csv, the .csv of links and the share pack (.zip) to use the links and emails in other tools.",
+      "useCase": "Send many personalized emails through a mail-merge tool.",
+      "restrictions": "SmartVideo does not send the emails. You send them from your own mailbox or tool."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "Lessons on finding prospects, closing clients and pitching a personalized video to agencies and realtors."
+    }
+  ],
+  "modelExplanations": "Video Outreach has no model picker. Its AI intro and thumbnails use AI services set up on the site, and which model runs is not shown in this studio.",
+  "outputDetails": [
+    {
+      "outputType": "personal links and landing pages",
+      "description": "One link and landing page per prospect.",
+      "postGenerationActions": [
+        "Copy link",
+        "Download .csv of links"
+      ]
+    },
+    {
+      "outputType": "thumbnails and GIFs",
+      "description": "A personalized thumbnail per prospect, as an animated GIF or a still.",
+      "postGenerationActions": [
+        "Copy GIF",
+        "Download GIF"
+      ]
+    },
+    {
+      "outputType": "email drafts",
+      "description": "An email draft per prospect, with its thumbnail.",
+      "postGenerationActions": [
+        "Copy email",
+        "Open in Gmail",
+        "Open in Outlook"
+      ]
+    },
+    {
+      "outputType": "share pack",
+      "description": "A mail-merge .csv, a .csv of links and a share pack (.zip).",
+      "postGenerationActions": [
+        "Download mail-merge .csv",
+        "Download share pack (.zip)"
+      ]
+    },
+    {
+      "outputType": "engagement data",
+      "description": "How each prospect opened, how far they watched and which buttons they clicked.",
+      "postGenerationActions": [
+        "Engagement and follow-up"
       ]
     }
   ]
