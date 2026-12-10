@@ -98,3 +98,13 @@ describe('runBulk', () => {
     expect(second.map((i) => i.status)).toEqual(['done', 'done'])
   })
 })
+
+describe('bulkReadiness', () => {
+  it('counts only what each business published and names what is missing', async () => {
+    const { bulkReadiness } = await import('../bulkDiscovery')
+    const a = bulkReadiness({ name: 'A', brand: { logo_variants: ['https://a/l.png'] }, products: [{ name: 'x', source_url: 'https://a' }] })
+    expect(a).toMatchObject({ found: 3, of: 7 })
+    expect(a.missing).toContain('a published offer')
+    expect(bulkReadiness(null).found).toBe(0)
+  })
+})

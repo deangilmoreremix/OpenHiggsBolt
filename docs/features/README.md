@@ -37,6 +37,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Free local personalization tools | personalization | beta | Personalization window > editor step (Advanced editing) > "What to personalize" | 2026-12-02 | [page](personalization/local-personalization-tools.md) |
 | Landing page from a business profile | personalization | beta | Personalization > Preview and approve > Create landing page | 2026-12-10 | [page](personalization/landing-page-from-profile.md) |
 | Opening and closing scenes (Personalization Step 4) | personalization | live | Personalize a video > Step 4 (Preview and approve) > Opening and closing scenes | 2026-11-20 | [page](personalization/opening-and-closing-scenes.md) |
+| Prepare this video from the business's website | personalization | beta | Personalization > Personalize > Prepare this video from the business's website | 2026-12-10 | [page](personalization/prepare-video-from-website.md) |
 | Remembered page elements (adaptive tracking) | personalization | beta | Runs inside Deep and Complete discovery (no screen of its own) | 2026-12-10 | [page](personalization/adaptive-tracking.md) |
 | Saved business profiles on the server | personalization | beta | Personalization > Client > Saved businesses | 2026-12-10 | [page](personalization/saved-business-profiles.md) |
 | Ask GO AI (help assistant) with studio how-to videos | studio | beta | every studio (floating "Ask GO AI" button, bottom right), Brand Studio, Photo Studio and the Academy | 2026-12-03 | [page](studio/ask-go-ai.md) |

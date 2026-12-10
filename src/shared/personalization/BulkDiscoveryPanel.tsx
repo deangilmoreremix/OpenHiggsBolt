@@ -5,7 +5,7 @@
  * opens each saved business afterwards, reviews it, and personalizes it through the normal flow.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BULK_MAX_BATCH, bulkSummary, planBulk, retryFailed, runBulk, type BulkApi, type BulkItem, type BulkTarget } from './bulkDiscovery'
+import { BULK_MAX_BATCH, bulkReadiness, bulkSummary, planBulk, retryFailed, runBulk, type BulkApi, type BulkItem, type BulkTarget } from './bulkDiscovery'
 import { CAMPAIGN_TIERS, campaignActive, campaignSummary, cancelCampaign, createCampaign, finishedCount, getCampaign, listCampaigns, type CampaignItemStatus, type CampaignTier, type CampaignView } from './bulkCampaignClient'
 import { createClient } from './clientProfile'
 import { hostOf, snapshotProfile } from './savedProfile'
@@ -198,6 +198,7 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
               </label>
               {sv && !it && <span data-status={sv.status} style={{ fontSize: 10, color: sv.status === 'failed' ? colors.danger || '#f87171' : colors.muted }} title={sv.error ?? undefined}>{SERVER_LABEL[sv.status]}{sv.pages ? ` · ${sv.pages} pages` : ''}{sv.error && sv.status !== 'done' ? ` — ${sv.error}` : ''}</span>}
               {it && <span data-status={it.status} style={{ fontSize: 10, color: it.status === 'failed' ? colors.danger || '#f87171' : colors.muted }} title={it.error}>{LABEL[it.status]}{it.pages ? ` · ${it.pages} pages` : ''}{it.error && it.status !== 'done' ? ` — ${it.error}` : ''}</span>}
+              {it?.profile && (() => { const rd = bulkReadiness(it.profile); return <span data-testid={`ready-${it.target.id}`} title={rd.missing.length ? `Not found on the website: ${rd.missing.join(', ')}` : 'Everything checked was found'} style={{ fontSize: 10, color: colors.muted }}>{rd.found}/{rd.of} details found</span> })()}
             </li>
           )
         })}

@@ -145,3 +145,23 @@ export const bulkSummary = (items: BulkItem[]) => ({
   skipped: items.filter((i) => i.status === 'skipped').length,
   running: items.filter((i) => i.status === 'running' || i.status === 'queued').length,
 })
+
+export interface BulkReadiness { found: number; of: number; missing: string[] }
+
+/**
+ * How much of what a personalized video needs this business's website published: a count of available details,
+ * not a prediction of anything about the business. Pure and credit-free; each business is judged on its own profile only.
+ */
+export function bulkReadiness(profile: BeamBusinessProfile | null | undefined): BulkReadiness {
+  const p = profile
+  const checks: Array<[string, boolean]> = [
+    ['business name', !!p?.name],
+    ['logo', !!(p?.brand?.logo_variants && p.brand.logo_variants.length)],
+    ['brand colors', !!(p?.brand?.primary_color || (p?.brand?.palette && p.brand.palette.length))],
+    ['a product or service', !!((p?.products && p.products.length) || (p?.services && p.services.length))],
+    ['a call to action', !!(p?.ctas && p.ctas.length)],
+    ['contact details', !!(p?.phone || p?.email)],
+    ['a published offer', !!(p?.offers && p.offers.length)],
+  ]
+  return { found: checks.filter(([, ok]) => ok).length, of: checks.length, missing: checks.filter(([, ok]) => !ok).map(([n]) => n) }
+}
