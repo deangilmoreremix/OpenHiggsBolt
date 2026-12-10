@@ -191,6 +191,8 @@ const BRAND_SOUNDS: Record<string, ReadonlyArray<Cue>> = {
 const typingCues = (chars: number): Cue[] =>
   Array.from({ length: Math.min(14, Math.max(0, chars)) }, (_, i) => [i % 2 ? 'text/typewriter-hit-hard' : 'text/typewriter-hit-soft', 6 + i * 3, 220, Math.max(0.2, 0.45 - i * 0.015), 'Key'] as const);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+/** CSS px of a 1920-wide page that a 16:10 inset shows. */
+const INSET_PAGE_H = 1200;
 
 /** Screen time an attached video gets as its own scene: its length, kept between 2 and 8 seconds. */
 export const videoSceneSec = (v: { durationSec?: number }): number => clamp(v.durationSec ?? 4, 2, 8);
@@ -334,8 +336,6 @@ export function planToProject(
   const durations = snapToBeats(seconds, opts.music?.beats ?? [], 0.35, 1.2, { downbeats: opts.music?.downbeats, kicks: opts.music?.kicks });
   const screens = opts.capture?.screens ?? [];
   const crops = opts.capture?.crops ?? [];
-  /** CSS px of a 1920-wide page that a 16:10 inset shows. */
-const INSET_PAGE_H = 1200;
 /** Pictures of the user's site for the shots that cannot draw captured pages themselves. */
   const insetPool = [...crops, ...screens];
 
@@ -346,6 +346,10 @@ const INSET_PAGE_H = 1200;
   const sfx: ClipData[] = [];
   let at = 0;
   let featureZooms = 0;
+  // Every feature zoom looks at its own part of the page (sections in one row, or fewer sections than zooms, never repeat a spot).
+  const zoomSpots = zoomFocuses(opts.capture?.sections ?? [], opts.capture?.pageH ?? 0, scenes.filter((s) => s.kind === 'shot' && s.recipeId === 'brand/feature-zoom').length);
+  // The corner insets of sample-UI shots likewise show a different section each.
+  const insetSpots = zoomFocuses(opts.capture?.sections ?? [], opts.capture?.pageH ?? 0, scenes.length);
   const videos = opts.videos ?? [];
   const lastIndex = scenes.length - 1;
   /**
@@ -407,11 +411,11 @@ const INSET_PAGE_H = 1200;
         const k = featureZooms++;
         const ys = opts.capture?.sections ?? [];
         const pageH = opts.capture?.pageH ?? 0;
-        const bySection = Boolean(screens[0] && pageH > INSET_PAGE_H && ys.length >= 2);
-        const focusY = bySection ? Math.round(Math.min(1, Math.max(0, (ys[k % ys.length] - 60) / (pageH - INSET_PAGE_H))) * 100) : 0;
+        const bySection = Boolean(screens[0] && pageH > INSET_PAGE_H && ys.length >= 1);
+        const focusY = bySection ? (zoomSpots[k] ?? 0) : 0;
         const own = opts.capture?.scenes?.[i];
         // The page of this scene's feature when one was matched; else a section of the home page.
-        props = own?.screens[0] && own.screens[0] !== screens[0] ? { ...look, file: own.screens[0], focusY: 0, label: '', text: title } : { ...look, file: bySection ? screens[0] : (insetPool[k % Math.max(1, insetPool.length)] ?? page), focusY, label: (bySection ? opts.capture?.sectionNames?.[k % ys.length] : '') || '', text: title };
+        props = own?.screens[0] && own.screens[0] !== screens[0] ? { ...look, file: own.screens[0], focusY: 0, label: '', text: title } : { ...look, file: bySection ? screens[0] : (insetPool[k % Math.max(1, insetPool.length)] ?? page), focusY, label: (bySection ? opts.capture?.sectionNames?.[k % Math.max(1, opts.capture?.sectionNames?.length ?? 1)] : '') || '', text: title };
       } else if (scene.recipeId === 'brand/people-gallery') {
         const assets = opts.capture?.assets ?? [];
         const chosen = opts.capture?.scenes?.[i]?.crops ?? [];
@@ -461,9 +465,9 @@ const INSET_PAGE_H = 1200;
         // One section of the page per scene when the page is tall enough to have them: hero, features, pricing…
         const ys = opts.capture?.sections ?? [];
         const pageH = opts.capture?.pageH ?? 0;
-        const bySection = Boolean(screens[0] && pageH > INSET_PAGE_H && ys.length >= 2);
-        const focusY = bySection ? Math.round(Math.min(1, Math.max(0, (ys[k % ys.length] - 60) / (pageH - INSET_PAGE_H))) * 100) : 0;
-        const label = (bySection ? opts.capture?.sectionNames?.[k % ys.length] : '') || opts.capture?.title || '';
+        const bySection = Boolean(screens[0] && pageH > INSET_PAGE_H && ys.length >= 1);
+        const focusY = bySection ? (insetSpots[k] ?? 0) : 0;
+        const label = (bySection ? opts.capture?.sectionNames?.[k % Math.max(1, opts.capture?.sectionNames?.length ?? 1)] : '') || opts.capture?.title || '';
         insets.push(
           clip('site-inset', at, frames, { file: opts.capture?.scenes?.[i]?.crops[0] ?? (bySection ? screens[0] : insetPool[k % insetPool.length]), side: k % 2 === 0 ? 'right' : 'left', accent: palette.accent, label: label.slice(0, 40), focusY }, { label: 'Site' }),
         );
@@ -562,4 +566,31 @@ export function galleryCaptions(pictures: readonly string[], assets: ReadonlyArr
     const own = a ? readable(a) : '';
     return own || sections[next++ % Math.max(1, sections.length)] || '';
   });
+}
+
+/**
+ * Where each feature-zoom scene of a film looks on the home page (focusY, 0–100 % of the scrollable height). Distinct
+ * sections come first, top to bottom; headings in one row (three testimonial names at the same height) count once.
+ * When there are more zooms than distinct sections, evenly spaced spots fill in, each at least 15 points from the ones
+ * already used, so no two zooms show the same part of the page.
+ */
+export function zoomFocuses(sectionYs: readonly number[], pageH: number, count: number): number[] {
+  if (count <= 0) return [];
+  const range = pageH - INSET_PAGE_H;
+  if (range <= 0) return Array.from({ length: count }, () => 0);
+  const toFocus = (y: number) => Math.round(Math.min(1, Math.max(0, (y - 60) / range)) * 100);
+  const spots: number[] = [];
+  for (const y of [...sectionYs].filter((v) => Number.isFinite(v)).sort((a, b) => a - b)) {
+    const f = toFocus(y);
+    if (spots.every((s) => Math.abs(s - f) >= 15)) spots.push(f);
+  }
+  for (let n = 2; spots.length < count && n <= 40; n++) {
+    for (let i = 0; i < n && spots.length < count; i++) {
+      const f = Math.round((i / (n - 1)) * 100);
+      if (spots.every((s) => Math.abs(s - f) >= 15)) spots.push(f);
+    }
+  }
+  // Very many zooms on a short page: spots may come closer, never the same.
+  for (let f = 0; spots.length < count && f <= 100; f++) if (!spots.includes(f)) spots.push(f);
+  return spots.slice(0, count);
 }
