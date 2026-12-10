@@ -73,7 +73,7 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
   // One plan per business that has a saved profile, built from that business's own profile only.
   const plans = useMemo<BusinessPlanSummary[]>(() => withSite.flatMap((r) => {
     const c = clients.find((x) => hostOf(x.website) === hostOf(r.website) && x.savedProfile?.profile)
-    return c?.savedProfile ? [summarizeBusinessPlan({ name: r.name, website: r.website }, c.savedProfile.profile, planRoles)] : []
+    return c?.savedProfile ? [summarizeBusinessPlan({ name: r.name, website: r.website ?? '' }, c.savedProfile.profile, planRoles)] : []
   }), [withSite, clients, planRoles])
   const [tier, setTier] = useState<CampaignTier>(30)
   // Up to 30 can run in this page (it must stay open); the larger sizes always run in the background.

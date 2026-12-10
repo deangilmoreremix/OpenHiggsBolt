@@ -67,7 +67,7 @@ export async function listCampaigns(): Promise<CampaignView[]> {
   } catch { return [] }
 }
 
-export async function cancelCampaign(id: string): Promise<Outcome<Record<string, never>>> {
+export async function cancelCampaign(id: string): Promise<Outcome<unknown>> {
   try {
     const res = await fetch(`${ENDPOINT}?id=${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'same-origin' })
     return res.ok ? { ok: true } : { ok: false, error: await errorOf(res, 'Could not cancel') }
