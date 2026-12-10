@@ -13,7 +13,13 @@ interface NamedItem { name?: Maybe<string> }
 
 /** Every extracted fact says where it came from (page URL), how, and how sure the heuristic is (not a probability). */
 export interface Sourcing { source_url: string; method?: string; confidence?: number }
-export interface ProfileProduct extends NamedItem, Sourcing { description?: Maybe<string>; price?: Maybe<string>; image_url?: Maybe<string> }
+export interface ProfileProduct extends NamedItem, Sourcing {
+  description?: Maybe<string>; price?: Maybe<string>; image_url?: Maybe<string>
+  /** Only what the page published; absent means not published. */
+  amount?: Maybe<string>; currency?: Maybe<string>; availability?: Maybe<'in_stock' | 'out_of_stock' | 'preorder' | 'limited'>
+  category?: Maybe<string>; variants?: Maybe<string[]>; item_url?: Maybe<string>; featured?: Maybe<boolean>; image_urls?: Maybe<string[]>
+  area_served?: Maybe<string>
+}
 export interface ProfileOffer extends Sourcing { text: string; valid_until?: Maybe<string> }
 export interface ProfileCta extends Sourcing { url: string; text: string; intent: 'booking' | 'purchase' | 'contact' | 'quote' | 'other' }
 export interface ProfileTestimonial extends Sourcing { text: string; author?: Maybe<string> }
@@ -40,7 +46,11 @@ export interface BeamBusinessProfile {
   about_text?: Maybe<string>
   about_source_url?: Maybe<string>
   content_hash?: Maybe<string>
-  brand?: Maybe<{ messaging?: Maybe<string>; headline?: Maybe<string>; slogan?: Maybe<string> }>
+  brand?: Maybe<{
+    messaging?: Maybe<string>; headline?: Maybe<string>; slogan?: Maybe<string>
+    primary_color?: Maybe<string>; accent_color?: Maybe<string>; palette?: Maybe<string[]>; typography?: Maybe<string>
+    logo_variants?: Maybe<string[]>; tone_of_voice?: Maybe<string>; personality?: Maybe<string>; differentiators?: Maybe<string[]>
+  }>
 }
 
 const clean = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
