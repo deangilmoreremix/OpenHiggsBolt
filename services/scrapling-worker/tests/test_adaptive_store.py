@@ -51,7 +51,7 @@ def test_store_keeps_at_most_a_few_elements_per_host():
     page = Selector("<html><body><p id='x'>hi</p></body></html>", url=URL)
     el = page.css("#x")[0]._root
     s = store()
-    for i in range(10):
+    for i in range(30):
         s.save(el, f"id{i}")
     assert len(s.dirty_rows()) == ad.MAX_IDENTIFIERS_PER_HOST
 

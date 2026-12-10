@@ -29,7 +29,7 @@ from scrapling.core.storage import StorageSystemMixin, _StorageTools
 
 TABLE = "scrapling_adaptive_elements"
 MAX_AGE_DAYS = 90
-MAX_IDENTIFIERS_PER_HOST = 4
+MAX_IDENTIFIERS_PER_HOST = 12
 MAX_ELEMENT_BYTES = 20_000
 
 _WRITER = ThreadPoolExecutor(max_workers=1, thread_name_prefix="adaptive")

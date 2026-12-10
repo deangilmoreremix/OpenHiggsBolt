@@ -419,6 +419,68 @@ def _event_items(nodes: list[dict], url: str, into: list) -> None:
                                    location=place, url=_s(node.get("url")), source_url=url, method="json-ld", confidence=0.85))
 
 
+def _tracked(page: Selector, selector: str, identifier: str, store: Any, accept: Any) -> Any:
+    """The first element for `selector` that `accept` approves. With an adaptive store the approved element is
+    remembered, and when a redesign leaves the selector matching nothing, the remembered one is looked for again
+    (Scrapling relocation). An element is only remembered or returned when `accept` approves its content, so a
+    wrong relocation yields nothing. Without a store this is a plain selector lookup."""
+    try:
+        els = page.css(selector, identifier=identifier, adaptive=True, percentage=60) if store is not None else page.css(selector)
+    except Exception:
+        els = page.css(selector)
+    for el in els:
+        if accept(el):
+            if store is not None:
+                try:
+                    page.save(el._root, identifier)
+                except Exception:
+                    pass
+            return el
+    return None
+
+
+_PHONE_SEL = ".phone, .tel, .telephone, .contact-phone, .call-us, [class*='phone']"
+_ADDRESS_SEL = ".address, .location-address, .store-address, [class*='address']"
+_HEADLINE_SEL = ".hero-title, .headline, .hero h1, .hero h2, .banner-title"
+_LOGO_SEL = ".logo img, .site-logo img, a.brand img, img.logo, img.site-logo"
+_OFFER_EL_SEL = ".promo, .offer, .special, .deal, [class*='promo']"
+
+
+def _tracked_facts(page: Selector, url: str, store: Any, profile: BusinessProfile, brand: BrandProfile,
+                   location_keys: set[str], seen_offer: set[str], first_page: bool) -> bool:
+    """Facts read from class-named elements, remembered so they survive a redesign: phone, address, headline,
+    logo, offer. Each only fills a gap the structured and text passes left. Returns True when the
+    brand profile changed."""
+    touched = False
+    text_of = lambda el: re.sub(r"\s+", " ", el.get_all_text(separator=" ", strip=True))  # noqa: E731
+    if True:  # always look, so a found element is remembered; it only fills a gap below
+        el = _tracked(page, _PHONE_SEL, "phone-el", store, lambda e: 7 <= len(re.sub(r"\D", "", text_of(e))) <= 15 and len(text_of(e)) <= 40)
+        if el is not None and profile.phone is None:
+            profile.phone = BusinessContact(value=text_of(el), source_url=url, method="tracked-element", confidence=0.55)
+    if True:  # always look, so a found element is remembered; it only fills a gap below
+        el = _tracked(page, _ADDRESS_SEL, "address-el", store, lambda e: 8 <= len(text_of(e)) <= 200 and re.search(r"\d", text_of(e)) and re.search(r"[A-Za-z]{3}", text_of(e)))
+        if el is not None and not profile.locations:
+            text = text_of(el)
+            location_keys.add(text.lower())
+            profile.locations.append({"location_id": f"loc_{len(location_keys)}", "name": None, "address": text, "city": None,
+                                      "phone": None, "source_url": url, "method": "tracked-element", "confidence": 0.5})
+    if first_page:
+        el = _tracked(page, _HEADLINE_SEL, "headline-el", store, lambda e: 8 <= len(text_of(e)) <= 120)
+        if el is not None and not brand.headline:
+            brand.headline, touched = text_of(el), True
+    if True:  # always look, so a found element is remembered; it only fills a gap below
+        el = _tracked(page, _LOGO_SEL, "logo-el", store, lambda e: bool((e.attrib.get("src") or "").strip()))
+        if el is not None and not brand.logo_variants:
+            brand.logo_variants.append(urljoin(url, el.attrib["src"].strip()))
+            touched = True
+    if True:  # always look, so a found element is remembered; it only fills a gap below
+        el = _tracked(page, _OFFER_EL_SEL, "offer-el", store, lambda e: 8 <= len(text_of(e)) <= 140 and bool(_OFFER_RE.search(text_of(e))))
+        if el is not None and not profile.offers and text_of(el) not in seen_offer:
+            seen_offer.add(text_of(el))
+            profile.offers.append(Offer(text=text_of(el), source_url=url, method="tracked-element", confidence=0.5))
+    return touched
+
+
 def _about_text(page: Selector) -> str | None:
     paras = [p.get_all_text(strip=True) for p in page.css("main p, article p, .about p, #about p, p")]
     good = [p for p in paras if 60 <= len(p) <= 600 and not re.search(r"cookie|©|all rights reserved|privacy policy", p, re.I)]
@@ -605,6 +667,9 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                 seen_cta.add(href)
                 profile.ctas.append(CallToAction(url=href, text=text, intent=intent, source_url=url,
                                                  confidence=0.7 if (urlparse(href).hostname or "").lower() == host else 0.5))
+
+        if _tracked_facts(page, url, adaptive_store, profile, brand, location_keys, seen_offer, url == next(iter(pages))):
+            brand_touched = True
 
         # Brand messaging from the homepage only (first page).
         if url == next(iter(pages)):
