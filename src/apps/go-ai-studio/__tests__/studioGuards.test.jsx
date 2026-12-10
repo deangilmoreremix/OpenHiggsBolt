@@ -373,3 +373,39 @@ describe('the model form after a key change', () => {
     expect(document.body.textContent).not.toContain('From the old key');
   });
 });
+
+describe('readiness of the prompt bar', () => {
+  const barGenerate = () => screen.getAllByRole('button', { name: 'Generate' }).at(-1);
+
+  it('stays off while a model whose catalog entry has inputs but no endpoint is still loading its detail', async () => {
+    let release;
+    const pending = new Promise((resolve) => { release = () => resolve(); });
+    overrides['/api/v1/models'] = () => json({ models: [{ name: 'demo-image', group_of: 'image', category: 'Text to Image', input_schema: { schemas: { input_data: { properties: { prompt: { type: 'string' } } } } } }] });
+    // The studio and the form both ask for the detail: every request waits for the same release.
+    overrides['/api/v1/models/demo-image'] = async () => { await pending; return json({ ...DETAIL, endpoint_url: 'demo-image' }); };
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    fireEvent.change(bar(), { target: { value: 'a cat' } });
+    expect(barGenerate()).toBeDisabled();
+    release();
+    await settle();
+    await waitFor(() => expect(barGenerate()).not.toBeDisabled());
+  });
+
+  it('tries the load again when the same model is picked after its inputs failed to load', async () => {
+    let broken = true;
+    overrides['/api/v1/models/demo-image'] = () => (broken ? json({ message: 'down' }) : json(DETAIL));
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    expect(screen.getByRole('status')).toHaveTextContent(/Could not load/);
+    fireEvent.change(bar(), { target: { value: 'a cat' } });
+    expect(barGenerate()).toBeDisabled();
+    broken = false;
+    fireEvent.click(screen.getByRole('button', { name: /demo-image/ }));
+    await settle();
+    fireEvent.click(screen.getByRole('option', { name: /demo-image/ }));
+    await settle();
+    await waitFor(() => expect(barGenerate()).not.toBeDisabled());
+    expect(screen.queryByText(/Could not load/)).toBeNull();
+  });
+});

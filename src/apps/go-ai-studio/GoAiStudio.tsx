@@ -27,6 +27,12 @@ export interface GoAiStudioProps {
   onRequestApiKey?: () => void;
 }
 
+/** The catalog's own schema for a model, only when the catalog entry is complete (it also confirmed the endpoint). */
+function completeCatalogSchema(modelId: string): Record<string, unknown> | null {
+  const meta = getModelById(modelId);
+  return meta && meta.endpoint_confirmed && meta.input_schema ? meta.input_schema : null;
+}
+
 /** A short, non-reversible tag for the key, so hidden-job ids are remembered per account without storing the key. */
 export function scopeOfKey(key: string): string {
   if (!key) return '';
@@ -167,6 +173,10 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   // Only a model that belongs to the active tab can be generated with.
   const activeModel = selectedModel && tabModels.some(m => m.id === selectedModel.id) ? selectedModel : null;
   // The schema the form actually loaded (inline, or fetched into the registry cache for remote models).
+  // Bumped when the user picks a model again after its schema failed to load, so the load is tried afresh.
+  const [schemaAttempt, setSchemaAttempt] = useState(0);
+  // The form for the active model has its schema and defaults in.
+  const [formReady, setFormReady] = useState(false);
   const [loadedSchema, setLoadedSchema] = useState<{ id: string; client: MuapiClient; schema: Record<string, unknown> | null } | null>(null);
   useEffect(() => {
     if (!activeModel) return undefined;
@@ -181,12 +191,13 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
         }
       });
     return () => { stale = true; };
-  }, [activeModel?.id, client]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeModel?.id, client, schemaAttempt]); // eslint-disable-line react-hooks/exhaustive-deps
   // A schema counts only for the key that loaded it; the same model id under another key loads its own.
   const activeSchema = activeModel
-    ? (loadedSchema && loadedSchema.id === activeModel.id && loadedSchema.client === client ? loadedSchema.schema : (getModelById(activeModel.id)?.input_schema || null))
+    ? (loadedSchema && loadedSchema.id === activeModel.id && loadedSchema.client === client ? loadedSchema.schema : completeCatalogSchema(activeModel.id))
     : null;
-  const schemaReady = !!activeModel && !!activeSchema;
+  // A catalog schema alone is not enough: the detail may still add the endpoint and the real inputs.
+  const schemaReady = !!activeModel && !!activeSchema && formReady;
   // Which key the bottom prompt bar fills: undefined until the schema is known, null for models with no prompt.
   const promptKey: string | null | undefined = !activeModel || !activeSchema ? (activeModel ? undefined : null)
     : 'prompt' in activeSchema ? 'prompt' : 'text' in activeSchema ? 'text' : null;
@@ -217,8 +228,13 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       const list = fresh.length ? fresh : (prev[activeTab] || []);
       return { ...prev, [activeTab]: list.some(m => m.id === model.id) ? list : [...list, model] };
     });
+    // Picking the same model again after its inputs failed to load tries the load again.
+    if (selectedModel?.id === model.id && loadedSchema?.id === model.id && loadedSchema.schema === null) {
+      setSchemaAttempt((n) => n + 1);
+      setNotice(null);
+    }
     setSelectedModel(model);
-  }, [activeTab]);
+  }, [activeTab, selectedModel, loadedSchema]);
 
   // Balance
   const refreshBalance = useCallback(() => {
@@ -447,12 +463,13 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
             <div className="go-ai-no-model" role="alert"><p>{catalogError}</p></div>
           ) : activeModel ? (
             <DynamicModelForm
-              key={`${scope}:${activeModel.id}`}
+              key={`${scope}:${activeModel.id}:${schemaAttempt}`}
               modelId={activeModel.id}
               onGenerate={handleGenerate}
               onReset={handleReset}
               onValuesChange={handleValuesChange}
               onEnhanceChange={handleEnhanceChange}
+              onReadyChange={setFormReady}
               busy={generating}
             />
           ) : (

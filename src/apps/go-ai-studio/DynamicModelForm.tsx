@@ -26,6 +26,8 @@ interface DynamicModelFormProps {
   onReset?: () => void;
   /** Tells the studio whether Enhance is on, so the prompt it submits (from either Generate button) is the enhanced one. */
   onEnhanceChange?: (on: boolean) => void;
+  /** True once this model's own schema has loaded and its defaults are in the values; false while loading, on a failed load, and when the form goes away. */
+  onReadyChange?: (ready: boolean) => void;
   /** True while the studio is running a generation from anywhere, so both Generate buttons stay locked. */
   busy?: boolean;
   /** Reports the current form values (the studio's bottom prompt bar sends them too). */
@@ -41,7 +43,7 @@ function defaultsFor(normalized: NormalizedSchema): FormState {
   return defaults;
 }
 
-export default function DynamicModelForm({ modelId, onGenerate, onReset, onValuesChange, onEnhanceChange, busy = false }: DynamicModelFormProps) {
+export default function DynamicModelForm({ modelId, onGenerate, onReset, onValuesChange, onEnhanceChange, onReadyChange, busy = false }: DynamicModelFormProps) {
   const [schema, setSchema] = useState<NormalizedSchema | null>(null);
   const [, setCapabilities] = useState<ModelMeta['capabilities'] | null>(null);
   const [values, setValues] = useState<FormState>({});
@@ -164,6 +166,12 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
     onEnhanceChange?.(enhancePrompt);
     return () => onEnhanceChange?.(false);
   }, [enhancePrompt, onEnhanceChange]);
+
+  // Tell the studio when the schema and the defaults are both in, so its prompt bar never sends a half-built form.
+  useEffect(() => {
+    onReadyChange?.(!loading && !error && !!schema);
+  }, [loading, error, schema, onReadyChange]);
+  useEffect(() => () => onReadyChange?.(false), [onReadyChange]);
 
   const handleEnhancePrompt = useCallback(() => {
     setEnhancePrompt(prev => !prev);

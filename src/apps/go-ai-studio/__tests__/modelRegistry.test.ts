@@ -179,6 +179,12 @@ describe('schemas', () => {
     expect(Object.keys(await loadModelSchema('demo-video'))).toContain('prompt');
   });
 
+  it('rejects a detail whose properties is a list, not a map', async () => {
+    setup((url) => (url.endsWith('/api/v1/models') ? json({ models: LIST }) : json({ ...DETAIL, input_schema: { schemas: { input_data: { properties: [] } } } })));
+    await syncCatalog();
+    await expect(loadModelSchema('demo-video')).rejects.toThrow(/Could not load the inputs/);
+  });
+
   it('accepts a detail whose properties map is explicitly empty (a model with no inputs)', async () => {
     setup((url) => (url.endsWith('/api/v1/models') ? json({ models: LIST }) : json({ ...DETAIL, input_schema: { schemas: { input_data: { properties: {} } } } })));
     await syncCatalog();
