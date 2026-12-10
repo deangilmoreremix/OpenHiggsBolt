@@ -17,13 +17,20 @@ describe('discover-assets mirror', () => {
     const beam = resolve('netlify/functions/_personalization/src/server/discoveryBeamClient.ts')
     expect(relImports(beam).filter((s) => !resolves(beam, s))).toEqual([])
   })
-  it('exposes the same HTTP methods as the app route (GET, POST, DELETE)', () => {
+  it('exposes the same HTTP methods as the app route (GET, POST: cancel is its own route)', () => {
     const methods = (f: string) => [...readFileSync(f, 'utf8').matchAll(/export async function (GET|POST|DELETE|PUT|PATCH)\b/g)].map((m) => m[1]).sort()
     expect(methods(MIRROR)).toEqual(methods(APP))
-    expect(methods(APP)).toEqual(['DELETE', 'GET', 'POST'])
+    expect(methods(APP)).toEqual(['GET', 'POST'])
   })
-  it('keeps the cancel handler identical apart from import paths', () => {
-    const tail = (f: string) => readFileSync(f, 'utf8').slice(readFileSync(f, 'utf8').indexOf('export async function DELETE'))
-    expect(tail(MIRROR)).toBe(tail(APP))
+  it('cancels with POST in its own route, the same in the app and in the mirror', () => {
+    const cancel = (root: string) => resolve(root, 'cancel/route.ts')
+    const appCancel = cancel(dirname(APP)); const mirrorCancel = cancel(dirname(MIRROR))
+    expect(existsSync(appCancel) && existsSync(mirrorCancel)).toBe(true)
+    const methods = (f: string) => [...readFileSync(f, 'utf8').matchAll(/export async function (GET|POST|DELETE|PUT|PATCH)\b/g)].map((m) => m[1]).sort()
+    expect(methods(appCancel)).toEqual(['POST'])
+    expect(methods(mirrorCancel)).toEqual(['POST'])
+    // The two files are the same apart from where their imports point.
+    const body = (f: string) => readFileSync(f, 'utf8').replace(/from '[^']+'/g, "from ''")
+    expect(body(mirrorCancel)).toBe(body(appCancel))
   })
 })

@@ -1,11 +1,11 @@
 # Port guide: Video Outreach research enhancements to remix-new-editor
 
-**Nothing in remix-new-editor was changed.** This is a guide for a later, separately approved port. Verify every path below against the target before you start; I read only its directory layout.
+This guide was written before the port and has since been followed: the work is in remix-new-editor (`deangilmoreremix/remix-new-editor`, pull request 476, merged into `develop`). Review fixes made afterwards in this repository are ported the same way. Verify every path below against the target before you start.
 
 ## Source of truth
 
 - Repository: `deangilmoreremix/OpenHiggsBolt`, branch `feat/video-outreach-scrapling-enhancements`.
-- Canonical code commit: `56439483` (documentation commits follow it and do not change code).
+- Canonical code: the head of this branch. Code kept changing after `56439483` (the scenes, the brand card, Brand Kit Look deeper, page settings and the review fixes), so port from the head, not from that commit; check `git log -- apps/video-outreach/src` for what changed.
 - Port only what [FEATURE_MATRIX.md](FEATURE_MATRIX.md) marks `new`, `enhanced` or `partial`. Do not port unbuilt items.
 
 ## Path mapping (the two apps are laid out differently)
@@ -29,7 +29,7 @@ In OpenHiggsBolt the Netlify copy is a mirror of the Next route. In the target t
 2. `lib/outreach/research/opportunities.js`, `personalize.js`, `recommend.js`, `apply.js`, `segment.js`, `followup.js`
 3. `lib/outreach/draft.js`: **merge, do not replace.** The target's `draft.js` may differ. Add `registerTokenSource`, the `research: {}` key in the default draft and in `loadDraft`, `pageKey`, and the page-aware `sitesToCapture` / `backgroundShotFor`. Keep the target's own earlier changes (for example its retry and backup code).
 4. `lib/outreach/landingPage.js`: add `RESEARCH_PAGE_TOKENS` and the extra argument to `landingLink`.
-5. `components/outreach/ResearchPanel.js`, then the small edits in `OutreachStudio.js`: import, create the panel after `persist`, append in the Prospects step, remove its state when a contact is removed, `captureSites` posting the chosen page, `logoFor` preferring a chosen logo, and the two `landingLink` call sites passing `research.landingTokensFor`, and the "Could mention" line in the follow-up list (`research.followUpTopicsFor`).
+5. `components/outreach/ResearchPanel.js` (it also imports `lib/outreach/research/messages.js`, `notes.js`, `pictures.js`, `scenes.js`, `thumbs.js`, `components/outreach/ScenesPanel.js`, `lib/outreach/scenes.js`, `lib/outreach/pageProfile.js` and `lib/outreach/brandCardImage.js`: copy any the target does not have), then the small edits in `OutreachStudio.js`: import, create the panel after `persist`, append in the Prospects step, remove its state when a contact is removed, `captureSites` posting the chosen page, `logoFor` preferring a chosen logo, and the two `landingLink` call sites passing `research.landingTokensFor`, and the "Could mention" line in the follow-up list (`research.followUpTopicsFor`).
 6. Routes: `main` already has the discovery cancel route (`POST /api/personalization/discover-assets/cancel`); the client calls it. The optional `page` in `site-shot` (same-site only) is the only route change of this work.
 
 ## API contracts

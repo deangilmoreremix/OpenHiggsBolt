@@ -67,7 +67,11 @@ def page_facts(html: str, page_url: str) -> dict[str, list]:
             if "RealEstateListing" in kinds and name:
                 out["listings"].append({"name": name, "price": _price(node), "source_url": page_url})
             for key, kind in (("award", "award"), ("hasCredential", "credential"), ("memberOf", "membership")):
-                for item in ([node[key]] if isinstance(node.get(key), (str, dict)) else (node.get(key) or [])):
+                raw = node.get(key)
+                # A page can publish anything here (a number, true, null): only a string, an object or a list of them is read; the rest is skipped, never an error.
+                for item in ([raw] if isinstance(raw, (str, dict)) else raw if isinstance(raw, list) else []):
+                    if not isinstance(item, (str, dict)):
+                        continue  # a number or true inside the list is not a name
                     text = _clean(item.get("name") if isinstance(item, dict) else item, 160)
                     if text:
                         out["credentials"].append({"kind": kind, "text": text, "source_url": page_url})

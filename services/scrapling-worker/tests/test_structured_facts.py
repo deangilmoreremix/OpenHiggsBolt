@@ -51,3 +51,17 @@ def test_the_business_profile_carries_the_fields_and_defaults_to_empty():
     assert prof.faqs == [] and prof.jobs == [] and prof.menu_items == [] and prof.listings == [] and prof.credentials == []
     prof.faqs = structured_facts({HOME: STRUCTURED})["faqs"]
     assert BusinessProfile(**prof.model_dump()).faqs[0]["question"] == "Do you take bookings?"
+
+
+def test_a_page_with_odd_credential_values_is_read_not_an_error():
+    """A page can publish a number, true or null where a name is expected: those are skipped and the rest of the page is still read."""
+    html = (
+        '<script type="application/ld+json">'
+        '{"@type":"Restaurant","name":"Luigi\'s","award":1,"memberOf":true,"hasCredential":null}'
+        "</script>"
+        '<script type="application/ld+json">'
+        '{"@type":"Restaurant","name":"Luigi\'s","award":["Best pizza 2024",7,{"name":"Gold plate"}],"memberOf":{"name":"Chamber of Commerce"}}'
+        "</script>"
+    )
+    facts = page_facts(html, HOME)
+    assert [c["text"] for c in facts["credentials"]] == ["Best pizza 2024", "Gold plate", "Chamber of Commerce"]
