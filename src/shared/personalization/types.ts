@@ -138,6 +138,8 @@ export interface ClientProfile {
   callToAction: string
   phone: string
   website: string
+  /** The saved palette, kept with the business so another device gets the same colours. */
+  brandColors?: { primary?: string; accent?: string }
   /**
    * Contact details found on the business's OWN website by the finder's enrichment (never invented, never
    * verified). Optional so older saved projects and every existing consumer keep working.
