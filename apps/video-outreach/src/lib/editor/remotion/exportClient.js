@@ -5,7 +5,10 @@
 
 import { localMediaBlob } from './localMedia.js';
 
-export const RUNNER_URL = '/export-runner.html';
+// The sandboxed pages are built with the studio (apps/video-outreach, base `/video-outreach-app/`). `import.meta.env` only exists under
+// Vite; the personalization modal (Next.js) imports this file too, so fall back to the same folder.
+const PAGES_BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '/video-outreach-app/';
+export const RUNNER_URL = `${PAGES_BASE}export-runner.html`;
 
 let runner = null; // { iframe, ready: Promise }
 

@@ -9,6 +9,8 @@ import { useViewerMirror } from './viewerMirror'
 import { buildTransform, clampPan, isViewDefault, normalizePicture, normalizeView, pinchZoom, VIEW_DEFAULTS } from '../../../lib/playback/viewAdjust.js'
 import { AlertTriangle, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import { PersonalizationComposition } from './PersonalizationComposition'
+import { LibraryAnimationsLayer } from './LibraryAnimationsLayer'
+import { hasLibraryAnimations } from './libraryAnimations'
 import { totalDurationInFrames } from './presets'
 import { previewPlayerRef } from './PreviewControls'
 import {
@@ -459,6 +461,9 @@ export function PersonalizationPlayer(
           initiallyMuted={muted ?? true}
           playbackRate={clampPlaybackRate(playbackRate)}
         />
+        {hasLibraryAnimations(settings) ? (
+          <LibraryAnimationsLayer animations={settings.libraryAnimations ?? []} width={compositionWidth} height={compositionHeight} fps={fps} frame={frame} />
+        ) : null}
         </div>
         {/* Follower players have no transport bar; keep the error visible as an
             overlay pinned to the bottom of the stage instead. */}

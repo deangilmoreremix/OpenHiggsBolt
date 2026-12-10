@@ -8,6 +8,7 @@ import { getRemotionDesignTemplate } from '../templates/registry'
 import { getRemotionDesignFixedSvgIdWarning } from '../templates/catalog'
 import type { GoalSuggestion } from '../templates/recommendations'
 import { DesignRecommendations } from './DesignRecommendations'
+import { LibraryAnimationsPanel } from './LibraryAnimationsPanel'
 import { C, hintStyle, labelStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 
 /**
@@ -91,6 +92,7 @@ export function AddDesignsPanel({ suggestion }: { suggestion?: GoalSuggestion } 
         suggestion={suggestion}
         addCheck={(design) => canAddDesign(previewSettings, design, available)}
       />
+      <LibraryAnimationsPanel />
       {fixedSvgIdWarning ? <p role="note" style={{ ...hintStyle, marginTop: 8 }}>{fixedSvgIdWarning}</p> : null}
     </div>
   )

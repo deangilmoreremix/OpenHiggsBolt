@@ -2,20 +2,20 @@
 // (library pick -> overlay on the lane -> sandboxed preview -> export), and OFF unless the feature flag is on.
 // Only verified, pinned catalog items (src/lib/hyperframes/catalog.enabled.json) can be added.
 import type { OverlayClip } from '@cinegen/types/workspace';
-// @ts-expect-error plain JSON from the main app's lib
+// @ts-ignore plain JSON from the main app's lib
 import enabledJson from '../../../lib/hyperframes/catalog.enabled.json';
-// @ts-expect-error plain JSON from the main app's lib
+// @ts-ignore plain JSON from the main app's lib
 import disabledJson from '../../../lib/hyperframes/catalog.disabled.json';
-// @ts-expect-error plain JSON from the main app's lib
+// @ts-ignore plain JSON from the main app's lib
 import tplJson from '../../../lib/templates/catalog.json';
-// @ts-expect-error plain JSON from the main app's lib
+// @ts-ignore plain JSON from the main app's lib
 import labelsJson from '../../../lib/hyperframes/labels.json';
-// @ts-expect-error plain JS placement helpers
+// @ts-ignore plain JS placement helpers
 import { defaultFitFor, isReactItem } from '../../../lib/hyperframes/placement.js';
-// @ts-expect-error plain JS flag module
+// @ts-ignore plain JS flag module
 import { isHyperframesRuntimeDisabled } from '../../../lib/hyperframes/featureFlag.js';
 
-// @ts-expect-error plain JSON from the main app's lib
+// @ts-ignore plain JSON from the main app's lib
 import ruiJson from '../../../lib/remotionui/catalog.json';
 
 export interface HfEditable {
