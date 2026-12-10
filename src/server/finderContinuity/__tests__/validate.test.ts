@@ -93,6 +93,16 @@ describe('validateBusinessProfile', () => {
     expect(r.ok).toBe(true)
     if (r.ok) expect((r.value.savedProfile!.profile as { offers: unknown[] }).offers).toHaveLength(1)
   })
+  it('keeps only safe photo references with a saved profile, and an empty list when that is what was sent', () => {
+    const good = { id: 'a', category: 'logo', url: 'https://acme.example/l.svg', sourcePage: 'https://acme.example/' }
+    const saved = { schemaVersion: 1, savedAt: stamp, depth: 'deep', host: 'acme.example', profile: { name: 'Acme' }, assets: [good, { ...good, id: 'b', url: 'http://acme.example/x.png' }, { ...good, id: 'c', category: 'nope' }] }
+    const r = validateBusinessProfile({ ...base, savedProfile: saved })
+    expect(r.ok && (r.value.savedProfile!.assets as unknown[]).length).toBe(1)
+    const empty = validateBusinessProfile({ ...base, savedProfile: { ...saved, assets: [] } })
+    expect(empty.ok && empty.value.savedProfile!.assets).toEqual([])
+    const none = validateBusinessProfile({ ...base, savedProfile: { ...saved, assets: undefined } })
+    expect(none.ok && 'assets' in none.value.savedProfile!).toBe(false)
+  })
   it('refuses a saved profile for another site, another version, or a quick depth', () => {
     const saved = { schemaVersion: 1, savedAt: stamp, depth: 'deep', host: 'acme.example', profile: { name: 'Acme' } }
     expect(validateBusinessProfile({ ...base, savedProfile: { ...saved, host: 'other.example' } }).ok).toBe(false)

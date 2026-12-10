@@ -707,7 +707,7 @@ The complete personalization feature inventory is documented in [`docs/personali
 
 ### Status (read this first)
 
-The items above are built in code and covered by unit tests (worker: pytest; modal: component and plan tests). They have **not** been run against a deployed Beam worker or checked in a browser, the four Supabase migrations are not yet applied, and the repo-wide type-check and build are confirmed only by the Netlify preview. Treat everything here as "built, not yet verified live" until `docs/personalization/` records a live run. Fonts and tone are shown for reference and not applied, spokesperson photos are listed for review and never chosen for you, and nothing here starts a paid generation.
+The items above are built in code and covered by unit tests (worker: pytest; modal: component and plan tests). They have **not** been run against a deployed Beam worker or checked in a browser, the four Supabase migrations are not yet applied, and the repo-wide type-check and build are confirmed only by the Netlify preview. Treat everything here as "built, not yet verified live" until `docs/personalization/` records a live run. Brand fonts map to the nearest font the editor already embeds (the site's own font files are never used), and an approved tone changes the suggested headline, call to action, script, caption and landing lines. Published reviews are used only after a permission tick. A business overview, spoken lines with a fit check, recommended demo videos and per-business photo choices in bulk campaigns are built as well. Dubbing and lip-sync are not connected, bulk approvals are stored in the browser only, and spokesperson photos are listed for review and never chosen for you. Nothing here starts a paid generation.
 
 ### AI Credits
 
@@ -732,6 +732,12 @@ Website discovery (Quick and Deep) does **not** consume AI generation credits. D
 | Competitive Capabilities | `docs/marketing/personalization/COMPETITIVE_CAPABILITIES.md` |
 | FAQ | `docs/marketing/personalization/FAQ.md` |
 | Prepare this video from the website | `docs/features/personalization/prepare-video-from-website.md` |
+| Brand fonts and tone | `docs/features/personalization/brand-fonts-and-tone.md` |
+| Published reviews | `docs/features/personalization/published-reviews.md` |
+| Business overview | `docs/features/personalization/business-overview.md` |
+| Spoken lines from the website | `docs/features/personalization/spoken-lines-from-website.md` |
+| Recommended videos for a business | `docs/features/personalization/recommended-videos-for-business.md` |
+| Per-business photo choices in bulk | `docs/features/personalization/bulk-photo-preparation.md` |
 | Machine-Readable Manifest | `docs/marketing/personalization/FEATURE_MANIFEST.json` |
 
 ### Source Code

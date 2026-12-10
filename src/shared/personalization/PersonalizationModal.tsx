@@ -3368,7 +3368,7 @@ function ConfigurationView(props: any) {
                   </p>
                 )}
                 {access !== 'anonymous' && (
-                  <BulkDiscoveryPanel results={orderedResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                  <BulkDiscoveryPanel results={orderedResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
                 )}
               </div>
               )}
@@ -3820,7 +3820,7 @@ function ConfigurationView(props: any) {
                 Optional — use your website to find business assets automatically, or add them manually below.
               </p>
               {access !== 'anonymous' && (
-                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined} client={clientForm} onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })} onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined} onSave={() => saveClient()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               {access !== 'anonymous' && discoveryStatus === 'reviewing' && (
                 <SuggestedReplacementsPanel

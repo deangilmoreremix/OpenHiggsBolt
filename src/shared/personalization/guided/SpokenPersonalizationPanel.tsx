@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Mic } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { discoveredVariables } from '../profileSuggestions'
+import { fitSpeech, suggestSpeechScripts } from '../speechScripts'
+import { usePlanTone } from '../planUiStore'
 import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { listVariables, profileFromClient, validateTemplates, PREVIEW_DATA } from '../registry/variableRegistry'
 import { KOKORO_VOICES, VoiceError, type SynthesizeResult } from '../localAI/voice/LocalVoiceEngine'
@@ -37,6 +39,22 @@ export function setSpokenScriptDraft(text: string): void {
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('spoken-script-draft', { detail: text }))
 }
 
+/** The video's length in seconds, read from its metadata in the browser. Null until known (or when it cannot be read). */
+function useVideoSeconds(url: string | undefined): number | null {
+  const [sec, setSec] = useState<number | null>(null)
+  useEffect(() => {
+    setSec(null)
+    if (!url || typeof document === 'undefined') return
+    const v = document.createElement('video')
+    v.preload = 'metadata'
+    const done = () => { if (Number.isFinite(v.duration) && v.duration > 0) setSec(v.duration) }
+    v.addEventListener('loadedmetadata', done)
+    v.src = url
+    return () => { v.removeEventListener('loadedmetadata', done); v.removeAttribute('src'); v.load?.() }
+  }, [url])
+  return sec
+}
+
 export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
   const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
   const { engine, state, ensure } = useLocalVoice()
@@ -59,16 +77,33 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
     return () => window.removeEventListener('spoken-script-draft', on)
   }, [])
 
-  const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never)), [clientForm, discoveredProfile])
+  const [tone] = usePlanTone()
+  const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never, new Date(), tone)), [clientForm, discoveredProfile, tone])
+  const videoSec = useVideoSeconds(previewVideo?.url)
+  // Reviewable lines from the website's own facts, in the tone a person chose. Plain text: nothing is spoken until Preview speech.
+  const suggested = useMemo(() => {
+    const c = clientForm as { businessName?: string; productService?: string; offer?: string; website?: string; location?: string; phone?: string }
+    return suggestSpeechScripts({
+      business: c.businessName || discoveredProfile?.name || undefined,
+      item: c.productService?.split(',')[0]?.trim() || discoveredProfile?.services?.[0]?.name || discoveredProfile?.products?.[0]?.name || undefined,
+      offer: c.offer || (discoveredProfile?.offers ?? []).find((o) => !o.valid_until || Date.parse(o.valid_until) >= Date.now())?.text || undefined,
+      website: c.website, location: c.location, phone: c.phone, slogan: discoveredProfile?.brand?.slogan ?? undefined, tone,
+    })
+  }, [clientForm, discoveredProfile, tone])
   const missing = useMemo(() => validateTemplates([script], profile).filter((i) => i.severity === 'missing'), [script, profile])
   const variables = useMemo(() => listVariables().filter((v) => v.kind === 'text'), [])
   // everything the generated speech was made from; if any of it changes, the audio no longer says what the preview shows
   useEffect(() => { draft = { script, voice, speed, pron } }, [script, voice, speed, pron])
   const inputKey = JSON.stringify([script, profile, voice, speed, pron, useSample])
   const stale = !!result && resultKey !== inputKey
+  const fit = result && !result.preview ? fitSpeech(result.durationSec, videoSec, speed) : null
   const consent = state?.consent ?? false
   const downloading = state?.status === 'downloading'
 
+  const useLine = (text: string) => {
+    const mine = script.trim() !== '' && script !== DEFAULT_SCRIPT && !suggested.scripts.some((x) => x.text === script.trim())
+    setScript(mine ? `${script.trim()} ${text}` : text)
+  }
   const insert = (key: string) => {
     const el = scriptRef.current, token = `{{${key}}}`
     if (!el) { setScript((s) => `${s} ${token}`); return }
@@ -93,6 +128,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   const addToVideo = () => run('add', async () => {
     if (!result || !engine || stale) return
     if ((previewSettings?.audioTracks?.length ?? 0) + (previewVideo?.audioUrl && !previewSettings?.audioTracks?.length ? 1 : 0) >= MAX_AUDIO_TRACKS) throw new Error(`The audio mix is full (${MAX_AUDIO_TRACKS} tracks). Remove one in the Audio mix first.`)
+    if (fit && !fit.fits && !globalThis.confirm?.(`This speech is ${result.durationSec.toFixed(1)}s but the video is ${videoSec?.toFixed(1)}s, so the end will be cut off. Add it anyway? (You can speed it up or shorten the line instead.)`)) return
     if (!globalThis.confirm?.('Adding this speech to the video saves a copy of the audio to this project\'s storage. Continue?')) return
     // a Recast's own soundtrack lives outside the audio mix and stops playing once any mix track exists, so bring it into the mix first
     const existing = previewSettings?.audioTracks ?? []
@@ -125,6 +161,16 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
           {downloading && <div role="status" data-testid="spoken-progress" style={hintStyle}>{state?.message} {Math.round((state?.progress ?? 0) * 100)}%</div>}
           <label style={labelStyle} htmlFor="spoken-script">Script</label>
           <textarea ref={scriptRef} id="spoken-script" data-testid="spoken-script" value={script} onChange={(e) => setScript(e.target.value)} rows={3} style={{ ...inputStyle, padding: 8, resize: 'vertical' }} />
+          {suggested.scripts.length > 0 && (
+            <div data-testid="spoken-suggestions" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={hintStyle}>Lines from their website, in {suggested.wording}. Pick one to edit; nothing is spoken until you press Preview speech.</div>
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                {suggested.scripts.map((x) => (
+                  <button key={x.id} type="button" data-testid={`spoken-line-${x.id}`} title={x.text} onClick={() => useLine(x.text)} style={{ ...chipStyle(script.trim() === x.text), minHeight: 24, fontSize: 10 }}>{x.label}</button>
+                ))}
+              </div>
+            </div>
+          )}
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
             <select data-testid="spoken-insert" aria-label="Insert a variable" value="" onChange={(e) => { if (e.target.value) insert(e.target.value) }} style={{ ...inputStyle, minHeight: 26, width: 'auto', fontSize: 11 }}>
               <option value="">Insert variable…</option>{variables.map((v) => <option key={v.key} value={v.key}>{v.label}</option>)}
@@ -152,10 +198,21 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
             <div data-testid="spoken-result" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <audio data-testid="spoken-audio" controls src={url} style={{ width: '100%' }} />
               <div style={hintStyle}>“{result.spokenText}” · {result.durationSec.toFixed(1)}s{result.fromCache ? ' · from cache' : ''}{result.preview ? ' · sample data' : ''}{added ? ' · added to the audio mix' : ''}</div>
+              {fit && !fit.fits && (
+                <div role="alert" data-testid="spoken-overrun" style={{ color: '#fcd34d', fontSize: 11 }}>
+                  This speech is {result.durationSec.toFixed(1)}s, {fit.overBySec}s longer than the video ({videoSec?.toFixed(1)}s), so the end would be cut off.{' '}
+                  {fit.speed
+                    ? <button type="button" data-testid="spoken-fit-speed" onClick={() => setSpeed(fit.speed!)} style={{ ...chipStyle(false), minHeight: 22, fontSize: 10 }}>Speed up to {fit.speed}× then preview again</button>
+                    : <>Even the fastest speed is too slow, so shorten the line (the “Closing” or “Introduction” lines above are shorter).</>}
+                </div>
+              )}
               {stale && <div role="status" data-testid="spoken-stale" style={{ color: '#fcd34d', fontSize: 11 }}>The script or business details changed. Preview the speech again before adding it.</div>}
             </div>
           )}
           {error && <div role="alert" data-testid="spoken-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
+          <p data-testid="spoken-cost" style={{ ...hintStyle, margin: 0 }}>
+            What this uses: the Kokoro voice runs in your browser, so it costs no credits and starts only when you press Preview speech. Dubbing a video into another language, or matching a person&apos;s lips to new audio, are separate tools that use credits; their cost is shown before you start them. Neither is started from here.
+          </p>
           <p style={{ ...hintStyle, margin: 0 }}>Synthetic voice: the audio is AI generated and sounds like the chosen voice, not the person in your video. Voice cloning is not available yet.</p>
           <TranscriptVariableEditor profile={profile} />
         </div>

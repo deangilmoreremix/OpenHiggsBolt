@@ -100,7 +100,7 @@ import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord, DiscoveryDepth } from './types'
 import { businessContentFromBeamProfile, clientPatchForFact, type ApplicableFact, type BeamBusinessProfile } from './beamProfileContent'
 import { importedAssetName } from './profileSuggestions'
-import { restoreProfile, snapshotProfile, type SavedBusinessProfile } from './savedProfile'
+import { assetsFromRefs, hostOf, refsFromAssets, restoreAssetRefs, restoreProfile, snapshotProfile, type SavedBusinessProfile } from './savedProfile'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
@@ -802,7 +802,8 @@ export type DemoPersonalizeContextValue = {
   clients: ClientProfile[]
   selectedClientId: string
   clientForm: Partial<ClientProfile>
-  selectClient: (id: string) => void
+  /** `withPhotos` also loads that business's own saved photos for review, with `preferred` ones (by reference id) ranked first. */
+  selectClient: (id: string, opts?: { withPhotos?: boolean; preferred?: readonly string[] }) => void
   createClient: (partial: Partial<ClientProfile>) => ClientProfile
   saveClient: () => Promise<ClientProfile | null>
   updateClient: (client: ClientProfile) => void
@@ -2868,7 +2869,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   // ── Client actions ─────────────────────────────────────────────────────────
 
-  const selectClient = useCallback((id: string) => {
+  const selectClient = useCallback((id: string, opts?: { withPhotos?: boolean; preferred?: readonly string[] }) => {
     // A saved client's fields are the user's own, not website auto-fill.
     autoFilledRef.current = {}
     placeholderNameRef.current = ''
@@ -2905,6 +2906,13 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setClientForm({ ...found })
       // Item 24: this business's saved profile is restored with no new crawl. Only for the same website.
       setDiscoveredProfile(restoreProfile(found.savedProfile, found.website))
+      // Opened from a bulk review: its own photos come back for review, the ones chosen there ranked first. Never another business's.
+      if (opts?.withPhotos) {
+        const host = hostOf(found.website)
+        const preferred = new Set(opts.preferred ?? [])
+        const photos = assetsFromRefs(restoreAssetRefs(found.savedProfile, found.website), host).map((a) => (preferred.has(a.id.slice(host.length + 1)) ? { ...a, recommended: true } : a))
+        if (photos.length > 0) { setDiscoveredAssetsState(photos); setDiscoveryStatus('reviewing') }
+      }
     }
   }, [clients, selectedClientId])
 
@@ -2940,7 +2948,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     try {
       const base = clientForm as Partial<ClientProfile>
       // A newly discovered profile replaces the saved one; with none loaded the saved one is kept as it was.
-      const savedProfile = snapshotProfile(discoveredProfile, discoveryDepth, base.website) ?? base.savedProfile
+      // Photo references come from this run's photos; with none loaded (a profile reopened from storage) the saved ones are kept.
+      const photoRefs = discoveredAssets.length > 0 ? refsFromAssets(discoveredAssets) : (base.savedProfile?.assets ?? null)
+      const savedProfile = snapshotProfile(discoveredProfile, discoveryDepth, base.website, new Date(), photoRefs) ?? base.savedProfile
       const partial: Partial<ClientProfile> = savedProfile ? { ...base, savedProfile } : base
       let saved: ClientProfile
       if (selectedClientId && clients.some((c) => c.id === selectedClientId)) {
@@ -2957,7 +2967,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     } catch {
       return null
     }
-  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveryDepth, access])
+  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveredAssets, discoveryDepth, access])
 
   const updateClient = useCallback((client: ClientProfile) => {
     const saved = saveClientRecord(client)
