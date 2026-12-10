@@ -35,6 +35,7 @@ from schemas import (
 )
 from crawler import ScraplingCrawler, CrawlConfig, CrawlResult
 from security import SSRFError, validate_url
+import durable_checkpoint
 
 app = FastAPI(title="SmartVideo Personalization Discovery", version="1.0.0")
 
@@ -126,6 +127,18 @@ async def discover(req: DiscoverAssetsRequest):
 async def discover_status(job_id: str):
     job = JOBS.get(job_id)
     if not job:
+        # A restart (scale to zero, redeploy) empties JOBS. If a checkpoint was saved, say so: posting the same
+        # job id to /discover again resumes from it instead of starting over.
+        checkpoint = await asyncio.to_thread(durable_checkpoint.load_checkpoint, job_id)
+        if checkpoint is not None:
+            return JobStatusResponse(
+                job_id=job_id,
+                status="interrupted",
+                pages_discovered=int(checkpoint.get("pages_crawled", 0)),
+                pages_completed=int(checkpoint.get("pages_crawled", 0)),
+                partial_results=True,
+                checkpoint_available=True,
+            )
         raise HTTPException(status_code=404, detail="Job not found")
     return JobStatusResponse(
         job_id=job_id,
@@ -164,10 +177,34 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
     if crawler is None or job is None:
         return
 
+    start = time.monotonic()
+
+    def on_progress(partial: CrawlResult, pages_known: int) -> None:
+        """Keep what is found so far where the status poll can read it (shown before the crawl ends)."""
+        if job["status"] in ("complete", "error"):
+            return
+        budget = max(1, crawler.config.max_pages)
+        job["pages_discovered"] = max(pages_known, partial.pages_crawled)
+        job["pages_completed"] = partial.pages_crawled
+        job["progress"] = round(min(0.95, partial.pages_crawled / max(budget, job["pages_discovered"])), 3)
+        job["partial_results"] = True
+        job["checkpoint_available"] = durable_checkpoint.is_configured()
+        job["result"] = DiscoveryResponse(
+            job_id=job_id,
+            status="running",
+            depth=crawler.config.depth,
+            pages_crawled=partial.pages_crawled,
+            raw_candidates=partial.raw_candidates,
+            discovered_assets=list(partial.assets)[: crawler.config.max_assets],
+            business_profile=None,
+            duration_ms=int((time.monotonic() - start) * 1000),
+        ).model_dump()
+
+    crawler.on_progress = on_progress
+
     if job["status"] != "cancelled":  # a cancel that arrives before startup must stick
         job["status"] = "running"
     job["progress"] = 0.0
-    start = time.monotonic()
 
     try:
         result = await crawler.crawl(website_url, job_id=job_id)
@@ -191,6 +228,7 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
         job["progress"] = 1.0
         job["pages_discovered"] = result.pages_crawled
         job["pages_completed"] = result.pages_crawled
+        job["partial_results"] = False
         job["result"] = response.model_dump()
         job["error"] = result.error
     except Exception as exc:  # noqa: BLE001

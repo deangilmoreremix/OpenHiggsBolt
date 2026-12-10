@@ -41,6 +41,7 @@ from security import (
     validate_redirect,
     validate_url,
 )
+from typing import Callable
 from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, ProductCatalogItem
 from business_extractor import associate_assets, extract_business_profile
 from robots import RobotsRules, robots_from_response
@@ -65,7 +66,8 @@ class CrawlConfig:
     per_domain_delay_ms: int = 500
     max_concurrent: int = 4
     navigation_timeout_ms: int = 10_000
-    render_js: bool = False  # only when static HTML looks like a JS shell
+    render_js: bool = field(default_factory=lambda: os.environ.get("SCRAPLING_RENDER_JS", "").lower() in ("1", "true", "yes"))
+    # render_js: when on, a page whose static HTML looks like a JS shell is fetched once more in a headless browser.
     checkpoint_dir: str = "/tmp/scrapling_checkpoints"
     job_id: Optional[str] = None  # durable checkpoint key in Supabase
     include_sections: list[str] = field(default_factory=list)  # path fragments; empty = all
@@ -102,6 +104,9 @@ class ScraplingCrawler:
         self._pages: dict[str, str] = {}
         self._throttle_s = 0.0  # extra delay added after the site answered 429/503
         self._retry_after: float | None = None
+        # Called after the homepage and after every page, with the result so far (partial results while running).
+        self.on_progress: Optional[Callable[[CrawlResult, int], None]] = None
+        self._rendered_pages = 0
 
 
     # ── Lifecycle ──────────────────────────────────────────────────────────
@@ -299,24 +304,25 @@ class ScraplingCrawler:
             await self.stop()
 
     async def _continue_crawl(self, base: CrawlResult) -> CrawlResult:
-        """Resume an interrupted crawl from its checkpoint state."""
+        """Resume an interrupted crawl: pages the checkpoint already visited are skipped, its assets and counts are kept."""
         await self.start()
         try:
-            result = base
-            self._visited = set()
-            self._fingerprints = set()
-            # Re-derive visited set from crawled pages if available; otherwise
-            # start fresh but keep already-collected assets.
-            return await self._crawl_once(result.website_url, initial_assets=result.assets)
+            # The homepage is fetched again for its links, so its fingerprint must not block that fetch.
+            self._fingerprints.discard(self._fingerprint(base.website_url))
+            return await self._crawl_once(base.website_url, base=base)
         finally:
             await self.stop()
 
-    async def _crawl_once(
-        self, website_url: str, initial_assets: list[DiscoveredAsset] | None = None
-    ) -> CrawlResult:
+    async def _crawl_once(self, website_url: str, base: CrawlResult | None = None) -> CrawlResult:
         result = CrawlResult(website_url=website_url)
-        if initial_assets:
-            result.assets = list(initial_assets)
+        previous_profile: Optional[BusinessProfile] = None
+        already_visited = 0
+        if base is not None:
+            result.assets = list(base.assets)
+            result.pages_crawled = base.pages_crawled
+            result.raw_candidates = base.raw_candidates
+            previous_profile = base.business_profile
+            already_visited = len(self._visited - {website_url})
 
         validate_url(website_url)  # raises SSRFError on unsafe input
 
@@ -333,8 +339,9 @@ class ScraplingCrawler:
             result.error = "Site blocks automated access (CAPTCHA / auth wall)"
             return result
 
+        if website_url not in self._visited:
+            result.pages_crawled += 1
         self._visited.add(website_url)
-        result.pages_crawled = 1
         self._pages = {website_url: homepage_html}
 
         # Extract assets from homepage.
@@ -380,6 +387,7 @@ class ScraplingCrawler:
             priority_links = self._score_links(list(dict.fromkeys(priority_links + sitemap_links)))
         priority_links = [l for l in priority_links if self._section_allowed(l)]
         pages_to_crawl = [l for l in priority_links if l not in self._visited][: max_pages - 1]
+        self._notify(result, len(pages_to_crawl) + 1)
 
         # Concurrent crawl with per-domain throttling.
         semaphore = asyncio.Semaphore(self.config.max_concurrent)
@@ -410,10 +418,11 @@ class ScraplingCrawler:
                         if link not in self._visited and link not in pages_to_crawl and self._section_allowed(link):
                             pages_to_crawl.append(link)
                 self._save_checkpoint(result)
+                self._notify(result, len(pages_to_crawl) + 1)
 
         # Rounds: links found while crawling a round are picked up by the next one, within the page budget
         # (the old single gather expanded the list up front, so newly found pages were never visited).
-        budget = max_pages - 1
+        budget = max(0, max_pages - 1 - already_visited)
         attempted: set[str] = set()
         while not self._cancelled:
             batch = [u for u in pages_to_crawl if u not in attempted][: max(0, budget - len(attempted))]
@@ -437,6 +446,8 @@ class ScraplingCrawler:
         # (one coordinated crawl, no second download).
         if self.config.depth in ("deep", "complete_profile"):
             profile = extract_business_profile(self._pages, website_url)
+            if previous_profile is not None:
+                profile = self._backfill_profile(profile, previous_profile)
             self._merge_shopify_products(profile)
             associate_assets(result.assets, profile)
             if self.config.depth == "complete_profile":
@@ -445,12 +456,32 @@ class ScraplingCrawler:
                 except Exception:
                     css = ""
                 self._apply_brand_css(profile, website_url, css)
-                result.business_profile = profile
+            result.business_profile = profile
+            if self.config.depth == "complete_profile":
                 self._merge_logos(result)
 
         result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
         self._save_checkpoint(result)
         return result
+
+    def _notify(self, result: CrawlResult, pages_known: int) -> None:
+        """Tell the job store how far the crawl is. Never lets a reporting failure break the crawl."""
+        if self.on_progress is None:
+            return
+        try:
+            self.on_progress(result, pages_known)
+        except Exception:
+            pass
+
+    @staticmethod
+    def _backfill_profile(new: BusinessProfile, old: BusinessProfile) -> BusinessProfile:
+        """A resumed crawl only re-reads some pages, so facts from the earlier run fill whatever this run found nothing for."""
+        for name in BusinessProfile.model_fields:
+            if name in ("extracted_at", "content_hash", "extraction_method"):
+                continue
+            if not getattr(new, name) and getattr(old, name):
+                setattr(new, name, getattr(old, name))
+        return new
 
     # ── Shopify catalog and brand CSS ────────────────────────────────────────
 
@@ -559,7 +590,37 @@ class ScraplingCrawler:
             self._throttle_s = min(self._throttle_s + 1.0, 5.0)
             time.sleep(wait)
             status, body = self._http_get(url, html_only=True)
-        return body if status == 200 else None
+        if status != 200:
+            return None
+        if self.config.render_js and self._looks_js_shell(body):
+            rendered = self._render_sync(url)
+            if rendered:
+                return rendered
+        return body
+
+    # A browser is slow and heavy, so only a few pages per crawl are rendered.
+    MAX_RENDERED_PAGES = 6
+    RENDER_TIMEOUT_MS = 20_000
+
+    def _render_sync(self, url: str) -> str | None:
+        """Scrapling's StealthyFetcher (headless Chromium) for pages that are empty without JavaScript.
+        The address was checked before the request; the final address is checked again after, because a browser
+        follows redirects on its own. Any failure returns None so the static HTML is used instead."""
+        if self._rendered_pages >= self.MAX_RENDERED_PAGES:
+            return None
+        self._rendered_pages += 1
+        try:
+            from scrapling.fetchers import StealthyFetcher
+
+            page = StealthyFetcher.fetch(url, headless=True, network_idle=True, timeout=self.RENDER_TIMEOUT_MS)
+            final_url = str(getattr(page, "url", "") or url)
+            validate_url(final_url)  # raises SSRFError, caught below: an unsafe final address is dropped
+            if getattr(page, "status", 200) != 200:
+                return None
+            html = getattr(page, "html_content", None) or ""
+            return html[: self.MAX_BODY_BYTES] if html and not is_captcha_or_block(html) else None
+        except Exception:
+            return None
 
     def _http_get(self, url: str, max_bytes: int | None = None, html_only: bool = False) -> tuple[int | None, str]:
         """GET with every redirect hop validated BEFORE it is requested and a body cap.

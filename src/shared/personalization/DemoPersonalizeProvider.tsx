@@ -5077,6 +5077,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
               const jobStatus = typeof statusData?.status === 'string' ? statusData.status : 'unknown'
               if (typeof statusData?.pagesCrawled === 'number') live(setDiscoveryPagesCrawled)(statusData.pagesCrawled)
 
+              // Assets found so far arrive while a deep crawl is still running; show them as they come.
+              if (jobStatus !== 'complete' && Array.isArray(statusData?.partialAssets) && statusData.partialAssets.length > 0) {
+                setFoundAssets(statusData.partialAssets as DiscoveredAsset[])
+                setStatus('reviewing')
+              }
+
               if (jobStatus === 'complete') {
                 const finalAssets: DiscoveredAsset[] = Array.isArray(statusData?.result?.discoveredAssets)
                   ? statusData.result.discoveredAssets
