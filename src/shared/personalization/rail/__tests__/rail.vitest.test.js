@@ -145,6 +145,16 @@ describe('Preview and approve hand-off', () => {
     expect(clientFromDetails(fn.mock.calls[0][0]).name).toBe('Dana');
   });
 
+  it('says so when no full-editor handler is registered for the card', async () => {
+    const { registerPreviewApprove } = await import('../handoff.js');
+    registerPreviewApprove('x', () => false); // a handler that declines, as when none applies to this card
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    [...document.querySelectorAll('[data-pz-rail] button')].find((b) => b.textContent.startsWith('Preview and approve')).click();
+    await tick(10);
+    expect(document.querySelector('[data-pz-rail]').textContent).toMatch(/not available for this video/);
+  });
+
   it('carries the discovered logo and accent colour into the editor hand-off', async () => {
     const { assetsFromDetails, brandColorsFromDetails } = await import('../handoff.js');
     const state = { brand: { logo: 'https://acme.test/logo.png', accent: '#ff8800' } };

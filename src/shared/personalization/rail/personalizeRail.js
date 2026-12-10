@@ -279,7 +279,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   clearBtn.addEventListener('click', () => store.clear());
   approveBtn.addEventListener('click', () => store.approve());
   practiceBtn.addEventListener('click', () => { setOpen(false); Promise.resolve(onPractice?.(frame, store)).catch(() => { status.style.color = C.danger; status.textContent = 'Could not start the real preview. Try again.'; }); });
-  fullBtn.addEventListener('click', () => { Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).catch(() => { status.style.color = C.danger; status.textContent = 'Could not open the full preview. Try again.'; }); });
+  fullBtn.addEventListener('click', () => { Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).then((opened) => { if (opened === false) { status.style.color = C.danger; status.textContent = 'The full preview is not available for this video.'; } }).catch(() => { status.style.color = C.danger; status.textContent = 'Could not open the full preview. Try again.'; }); });
 
   fillBtn.addEventListener('click', async () => {
     const website = siteInput.value;

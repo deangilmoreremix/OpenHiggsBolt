@@ -375,5 +375,5 @@ async function openPracticeNow(frame, store) {
   const root = createRoot(host)
   const watch = setInterval(() => { if (!frame.isConnected) closePractice(frame) }, 500)
   live.set(frame, { root, host, watch })
-  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={() => import('../rail/handoff.js').then((m) => m.defaultPreviewApprove(frame, store.get(), null))} />)
+  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={() => { closePractice(frame); return import('../rail/handoff.js').then((m) => m.defaultPreviewApprove(frame, store.get(), null)) }} />)
 }
