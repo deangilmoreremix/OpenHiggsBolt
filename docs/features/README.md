@@ -38,8 +38,9 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Caption Studio | studio | live | Clipping Studio > clip > Captions; Personalization > Captions > Studio | 2026-11-20 | [page](studio/caption-studio.md) |
 | First-login API key pop-up | studio | live | Any studio, on first visit after sign-up | 2026-11-28 | [page](studio/first-login-key-popup.md) |
 | Grouped studio menu | studio | live | Landing page header > All studios; Studio header > links in workflow order (Plan, Images, Video & Audio, Finish, Automate) | 2026-12-03 | [page](studio/studio-menu.md) |
-| Media downloader (OpenGrab) | studio | beta | Studio > Smartvid Downloader (Media Hub tab), when MEDIA_DOWNLOADER=opengrab | 2026-11-29 | [page](studio/media-downloader-opengrab.md) |
+| Media downloader (OpenGrab) | studio | beta | Studio > SmartDownloader, when MEDIA_DOWNLOADER=opengrab | 2026-11-29 | [page](studio/media-downloader-opengrab.md) |
 | Motion Studio and Vibe Motion removed | studio | live | /studio (tab row) | 2026-12-03 | [page](studio/motion-studio-vibe-motion-removed.md) |
+| Public studio guides (/studios) | studio | beta | /studios (hub) and /studios/<studio> (one guide per studio); public, no sign-in | 2026-12-08 | [page](studio/studio-guides.md) |
 | Saved assets library | studio | live | Any image or video studio > Library / Saved button in the prompt bar | 2026-11-07 | [page](studio/saved-assets-library.md) |
 | SmartAgentSDR | studio | live | Studio tab bar > SmartAgentSDR (frames https://agentsdr.smartvid.app) | 2026-12-07 | [page](studio/smartagentsdr.md) |
 | SmartWarmupAI feature pages | studio | live | /email-warmup (hub), /email-warmup/<feature>; SmartWarmupAI studio > Features | 2026-12-09 | [page](studio/smartwarmupai-feature-pages.md) |
@@ -47,5 +48,6 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Storyboard — Send to lock and exact Fit | studio | beta | Studio > Storyboard > planner | 2026-11-30 | [page](studio/storyboard-generation-lock-and-fit.md) |
 | Studio demo videos | studio | beta | Internal tooling (no in-app route). Output lands in video/studio-demos/out/ | 2026-11-29 | [page](studio/studio-demo-videos.md) |
 | Video Outreach | studio | live | Studio tab bar > Video Outreach (/studio/video-outreach) | 2026-12-02 | [page](studio/video-outreach.md) |
+| Video Outreach prospect research | studio | beta | Video Outreach > Prospects > Research | 2026-12-09 | [page](studio/video-outreach-research.md) |
 | Video Pages | studio | live | any studio's result > Add to Video Page; Video Pages window > My pages | 2026-11-25 | [page](studio/video-pages.md) |
 | Zack D Studio | studio | live | Studio > Zack D Studio | 2026-11-11 | [page](studio/zack-d-studio.md) |

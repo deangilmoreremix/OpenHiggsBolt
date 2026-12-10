@@ -439,6 +439,20 @@ Every image you upload is saved locally (URL + thumbnail) so you never upload th
 - Remove individual images from history with the ✕ button
 - History persists across browser sessions (stored in `localStorage`)
 
+## Video Outreach: research a prospect before you record
+
+Inside the existing Video Outreach studio, the Prospects step has a research card. It reads a prospect's website, shows each detail with the page it came from, and lets you approve what is used in your script, message, thumbnail and landing-page link. Nothing is sent or generated for a fee automatically.
+
+Built and tested (simulated browser and unit tests, not yet verified on a live deployment): research one or many prospects, review and approve with sources, fill empty contact details, pitch ideas with evidence, readiness counts, stop / resume / retry, shared lookups per business, specific scripts and subject lines, approved details in every message, product / service / location page backgrounds, a chosen logo on the thumbnail, city and industry on the page link, grouping prospects by approved industry, city or service, and follow-up talking points.
+
+**Also built and tested (simulated browser, not live): brand details (colours, fonts seen, slogan, headline, description, social links, suggested tone, testimonials that need your permission), refresh with a list of what changed, a per-prospect thumbnail colour and picture you choose, research notes in the recorder setup panel, and per-prospect pictures in the video itself: an opening and closing frame, product, service and location showcases and a brand overlay, each filled from the pictures you approve for that prospect. Also: page settings and reusable saved setups, bulk message and picture preparation with a preview of what was left out, industry-specific starting scripts, an introduction email, saved brand profiles, a website finder, a branch picker for multi-location businesses, contact details from quick scans, and menu, job, FAQ, listing and credential ideas when the site publishes them in structured data.**
+
+**Also built and tested (simulated browser, not live): a Look deeper button in the Brand Kit window, a brand card (logo and colours) as a background, a customer quote as text once you have permission, product and service pictures for the thumbnail, a note on which background each prospect will get, and fonts every computer has on the thumbnail text.
+
+**Partly built:** the video page for each prospect (brand colour, logo, galleries, background, introduction, proposal and offer) is set up and checked here, but it is drawn by the watch page in remix-new-editor; a business's own custom fonts are shown by name but not used. Nothing has been run against a live worker, and a 100-site benchmark and cost figures have not been run. The worker needs redeploying for the structured menu, job, FAQ, listing and credential fields.
+
+Status of every one of the 104 requested items: [docs/video-outreach/FEATURE_MATRIX.md](docs/video-outreach/FEATURE_MATRIX.md). Inventory, implementation notes, benchmark status and the port guide are in [docs/video-outreach/](docs/video-outreach/). Marketing copy and the feature manifest are in [docs/marketing/video-outreach/](docs/marketing/video-outreach/).
+
 ## Studio Deep Dives
 
 The studios below are documented in full. Studios already covered in their own sections (Image, Video, Lip Sync, Cinema, Workflows) are detailed above.

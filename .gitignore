@@ -112,5 +112,6 @@ playwright/demo-media/
 /public/video-outreach-app/
 /apps/video-outreach/node_modules/
 
+# Python bytecode
 __pycache__/
 *.pyc

@@ -31,6 +31,8 @@ import { analyzeAudio, soundCheckFor } from '../lib/outreach/audioQuality.js';
 import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/preflight.js';
 import { chosenModel, chooseModel, modelStates, clearSpeechModel } from '../lib/outreach/modelManager.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
+import { createResearchPanel } from './outreach/ResearchPanel.js';
+import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
 
 // Caption translation languages (src/lib/editor/ml/modelRegistry.js TRANSLATE_LANGUAGES).
 const TRANSLATE_LANGS = [['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['nl', 'Dutch'], ['pl', 'Polish'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese'], ['vi', 'Vietnamese'], ['id', 'Indonesian'], ['sv', 'Swedish'], ['en', 'English']];
@@ -228,6 +230,17 @@ export function OutreachStudio() {
     guard.saved();
     backupSoon();
   };
+  // Prospect research (Research card on the Prospects step): reads each prospect's own website through the same discovery service as the personalization modal.
+  const research = createResearchPanel({
+    getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput },
+    // A brand card is drawn in this browser and uploaded like any other background picture (uploadWithRetry is defined further down, used only when a card is made).
+    makeBrandCard: async (scene) => {
+      // The retry notice uses the studio's busy line; put it back as it was so Continue and Save stay usable afterwards.
+      const before = busy;
+      try { const blob = await renderBrandCard(scene); return await uploadWithRetry(new File([blob], 'brand-card.jpg', { type: 'image/jpeg' })); }
+      finally { busy = before; render(); }
+    },
+  });
   // A second copy of the draft in this browser's IndexedDB (src/lib/outreach/draftBackup.js), local to this device.
   let backupTimer = null;
   let restoreOffer = null;
@@ -341,6 +354,7 @@ export function OutreachStudio() {
       // The Script card's script shows in the recorder's teleprompter; edits there come back.
       script: draft.script || '',
       onScriptChange: (script) => { draft.script = script; persist(); },
+      notes: research.recordingNotesFor(),
       onComplete: (result) => {
         if (result?.type === 'audio') return voiceSampleFrom(result.blob);
         addVideo(result.blob, { duration: result.duration, hasAudio: result.hasAudio, type: result.type });
@@ -1274,6 +1288,8 @@ export function OutreachStudio() {
       row.append(el('span', 'w-10 shrink-0 text-right text-base font-extrabold tabular-nums', String(r.score)));
       const who = el('div', 'min-w-0 flex-1');
       who.append(el('div', `truncate font-semibold ${r.followedUp ? 'text-white/40 line-through' : ''}`, r.link.name || 'Prospect'), el('div', 'text-xs text-white/50', r.reasons.join(' · ')));
+      const topics = research.followUpTopicsFor(contactOf(r.link));
+      if (topics.length) { const t = el('div', 'text-xs text-white/60'); t.setAttribute('data-follow-up-topics', r.link.contactId); t.textContent = `Could mention: ${topics.map((x) => x.text).join(' · ')}`; who.appendChild(t); }
       const done = button(r.followedUp ? 'Followed up' : 'Mark followed up', { small: true, selected: r.followedUp });
       done.addEventListener('click', () => { const l = draft.campaign.links.find((x) => x.contactId === r.link.contactId); if (l) { l.followedUpAt = l.followedUpAt ? '' : new Date().toISOString(); persist(); render(); } });
       row.append(who, done);
@@ -2434,7 +2450,7 @@ export function OutreachStudio() {
         el('div', 'truncate text-xs text-white/50', [c.email, c.company].filter(Boolean).join(' · ')));
       if (draft.background.mode === 'website') who.appendChild(siteBadge(c));
       const rm = button('Remove', { small: true });
-      rm.addEventListener('click', () => { draft.contacts = draft.contacts.filter((x) => x.id !== c.id); draft.campaign = null; persist(); render(); });
+      rm.addEventListener('click', () => { draft.contacts = draft.contacts.filter((x) => x.id !== c.id); if (draft.research) delete draft.research[String(c.id)]; research.selected.delete(String(c.id)); draft.campaign = null; persist(); render(); });
       if (draft.background.mode === 'website') { row.appendChild(shotPreview(c)); who.appendChild(uploadShotButton(c)); }
       row.append(who, rm);
       list.appendChild(row);
@@ -2456,7 +2472,7 @@ export function OutreachStudio() {
         downloadText(`${(draft.name || 'contacts').replace(/[^\w-]+/g, '_')}-contacts.csv`, [CONTACT_FIELDS.map(([f]) => f).join(','), ...draft.contacts.map((c) => CONTACT_FIELDS.map(([f]) => csvCell(c[f])).join(','))].join('\n'));
       });
       const clear = button('Remove all', { small: true });
-      clear.addEventListener('click', () => { if (window.confirm('Remove every contact from this campaign?')) { draft.contacts = []; draft.campaign = null; persist(); render(); } });
+      clear.addEventListener('click', () => { if (window.confirm('Remove every contact from this campaign?')) { draft.contacts = []; draft.research = {}; research.selected.clear(); draft.campaign = null; persist(); render(); } });
       foot.append(more, dl, clear);
       side.appendChild(foot);
     }
@@ -2464,6 +2480,7 @@ export function OutreachStudio() {
     const page = el('div', 'flex flex-col gap-5');
     page.appendChild(grid);
     if (draft.contacts.length) page.appendChild(renderContactQa());
+    if (draft.contacts.length) page.appendChild(research.render());
     return page;
   }
 
@@ -2487,10 +2504,15 @@ export function OutreachStudio() {
     for (let i = 0; i < todo.length; i++) {
       if (abort?.signal.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
       onProgress(i / todo.length);
-      setBusy(`Capturing websites: ${i + 1} of ${todo.length} (${todo[i].replace(/^https?:\/\//, '').replace(/\/$/, '')})…`);
+      setBusy(`Capturing websites: ${i + 1} of ${todo.length} (${todo[i].replace(/^page:/, '').replace(/^https?:\/\//, '').replace(/\/$/, '')})…`);
       try {
+        // A "page:" key is a page of the prospect's own site chosen from research: the server captures it only if it is on that same site.
+        const pageUrl = todo[i].startsWith('page:') ? todo[i].slice(5) : '';
+        // The site is the prospect's own website, so the server can refuse a page that is on another host.
+        const pageSite = pageUrl ? ((draft.contacts || []).find((c) => c.backgroundPage === pageUrl && c.website)?.website || '') : '';
+        if (pageUrl && !pageSite) throw Object.assign(new Error('That page has no website to check it against'), { code: 'PAGE_NOT_ON_SITE' });
         const res = await fetch('/api/outreach/site-shot', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: todo[i] }), signal: abort?.signal,
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pageUrl ? { url: pageSite, page: pageUrl } : { url: todo[i] }), signal: abort?.signal,
         });
         const body = await res.json().catch(() => ({}));
         if (!res.ok || !body.imageUrl) throw Object.assign(new Error(body.error || `HTTP ${res.status}`), { code: body.code });
@@ -2674,7 +2696,7 @@ export function OutreachStudio() {
         ...l,
         ...(lipsync?.clips?.[l.contactId] ? { lipsynced: true } : {}),
         ...(lipsync?.errors?.[l.contactId] ? { lipsyncError: lipsync.errors[l.contactId] } : {}),
-        ...(page ? { pageLink: landingLink(page.url, l.link, draft.contacts.find((c) => c.id === l.contactId) || {}) } : {}),
+        ...(page ? { pageLink: (() => { const ct = draft.contacts.find((c) => c.id === l.contactId) || {}; return landingLink(page.url, l.link, ct, research.landingTokensFor(ct)); })() } : {}),
       }));
       draft.campaign = {
         id, url, publishedAt: new Date().toISOString(), ...(page ? { page } : {}),
@@ -3088,7 +3110,7 @@ export function OutreachStudio() {
       draft.campaign = {
         ...draft.campaign,
         page: { id: row.id, url },
-        links: draft.campaign.links.map((l) => ({ ...l, pageLink: landingLink(url, l.link, contactOf(l)) })),
+        links: draft.campaign.links.map((l) => ({ ...l, pageLink: landingLink(url, l.link, contactOf(l), research.landingTokensFor(contactOf(l))) })),
       };
       persist();
       if (!quiet) { busy = ''; notice = 'Updated: every prospect’s link shows the new page.'; render(); }
@@ -3133,7 +3155,7 @@ export function OutreachStudio() {
   const siteShotFor = (c) => (usesBackground(draft) ? backgroundShotFor(draft, c) || fallbackShotFor(draft) : '');
 
   // The prospect's own logo, found on their website (the thumbnail's logo setting decides whether it is used).
-  const logoFor = (c) => draft.siteLogos?.[siteKey(c.website)] || '';
+  const logoFor = (c) => research.approvedLogoFor(c) || draft.siteLogos?.[siteKey(c.website)] || '';
 
   async function makeThumbnails({ onProgress = () => {} } = {}) {
     const T = await import('../lib/outreach/thumbnail.js');
@@ -3155,13 +3177,14 @@ export function OutreachStudio() {
         onProgress(0.15 + (0.85 * i) / links.length);
         const c = contactOf(links[i]);
         const text = T.thumbnailText(draft.email.thumbText, c, draft.fallbacks);
-        const site = T.thumbBackground(settings, siteShotFor(c));
+        const extras = research.thumbExtrasFor(c, settings); // a colour and/or product or service picture you chose for this prospect
+        const site = extras.image || T.thumbBackground(settings, siteShotFor(c));
         const logo = T.thumbLogo(settings, logoFor(c));
-        const key = T.thumbnailKey(text, site, logo);
+        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}|${extras.settings.fontFamily || ''}`;
         if (!made.has(key)) {
           setBusy(`Making ${still ? 'thumbnails' : 'GIF thumbnails'} ${i + 1} of ${links.length}…`);
           // A GIF also gets its first frame as a still, for Outlook on Windows (which shows only that frame).
-          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings, seconds: duration, signal });
+          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: extras.settings, seconds: duration, signal });
           const stamp = `${Date.now()}-${made.size}`;
           const mainUrl = await uploadWithRetry(new File([set.main], `thumb-${stamp}.${still ? 'jpg' : 'gif'}`, { type: set.main.type }));
           const stillUrl = set.still ? await uploadWithRetry(new File([set.still], `thumb-${stamp}-still.jpg`, { type: 'image/jpeg' })) : mainUrl;
@@ -3218,7 +3241,7 @@ export function OutreachStudio() {
       draft,
       save: persist,
       websiteFor: (c) => siteShotFor(c),
-      logoFor: (c) => draft.siteLogos?.[siteKey(c.website)] || '',
+      logoFor: (c) => logoFor(c),
       // One logo for everyone: the logo found on a website you name (the same capture as website backgrounds).
       findLogo: async (site) => {
         const url = /^https?:\/\//i.test(site) ? site : `https://${site}`;

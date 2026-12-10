@@ -1,0 +1,690 @@
+{
+  "id": "brand-studio",
+  "name": "Brand Studio",
+  "route": "/brand-studio",
+  "description": "Paste a website address to create a brand profile (Brand DNA) you can edit, then generate four campaign concepts, platform-sized creatives you can edit and animate, and product photos.",
+  "shortDescription": "Create a brand profile from a website address, then generate campaign concepts and creatives for eight platforms.",
+  "fullDescription": "Brand Studio is one workspace with a single flow, opened from the 'Brand Studio' tab (route /brand-studio). On the 'New Brand' page you paste a website address and click 'Analyze'. The result is a brand entry that opens on its Brand DNA page, where you edit and save the identity, voice, colors, fonts, imagery style, layout style and logo. From there you click 'New Campaign', choose one of six goals and click 'Generate 4 Concepts'. On the campaign page you click a concept, tick the platforms you want (the concept's recommended platforms are pre-ticked) and click the generate button, which reads 'Generate N asset(s)'. Each result is a card under 'Generated Assets' that opens an editor where you can restyle the text, swap or upload the image and send it to 'Animate'. A left menu lists your brands and, under 'Tools', links to 'Photo Studio' and 'Animate'. Generating needs a MuAPI key saved in the app's Settings, and you must be signed in. Without a key, 'Analyze' and 'Generate 4 Concepts' fall back to an older path that fills far fewer details, and creating assets is disabled.",
+  "keyFeatures": [
+    "'New Brand' page: website address box and 'Analyze' button with three progress lines",
+    "Editable Brand DNA page: Core Identity, Voice & Personality, Colors, Fonts, Imagery Style, Layout Style and Logo URL, with 'Save'",
+    "Six campaign goals and an optional creative-direction box",
+    "'Generate 4 Concepts' creates four concept cards (title, theme, key message, hook, visual direction, call to action)",
+    "Eight platform buttons; recommended ones for the chosen concept are pre-ticked",
+    "'Generated Assets' cards with image, headline, body and call to action, each opening an asset editor",
+    "Asset editor: edit headline, body and CTA text, position, size, alignment, colors and font; 'Swap image', 'Clean background', 'Upload', 'Animate', 'Open' and 'Save'",
+    "'Animate' page that turns an asset, a photoshoot or an uploaded image into a short clip",
+    "Left menu with your brands, 'New Campaign', 'Photo Studio' and 'Animate' shortcuts",
+    "'Personalize' button on the Brand DNA page when the brand has a screenshot",
+    "'Past Campaigns' list on the Brand DNA page"
+  ],
+  "howToUse": "Open the Brand Studio tab (/brand-studio), paste a website address and click 'Analyze', edit the Brand DNA and click 'Save', then click 'New Campaign', choose a goal, click 'Generate 4 Concepts', pick a concept and platforms and click 'Generate N asset(s)'.",
+  "howToSteps": [
+    "Open the 'Brand Studio' tab (route /brand-studio). The page is titled 'New Brand'. A menu on the left (a row of buttons at the top on a phone) has 'New Brand', your 'Brands' and a 'Tools' group with 'Photo Studio' and 'Animate'. The top-right button 'SmartVideo GO' returns to the main studios.",
+    "Add your MuAPI key in the app's Settings first. Generation reads the key from your browser; without it the studio shows 'Add your MuAPI key in Settings to generate.' or uses the older, reduced path described under limitations.",
+    "Click in the box that shows the placeholder 'https://your-brand.com' and type or paste the full web address of the brand's website. The box expects an address that starts with http:// or https://.",
+    "Click 'Analyze'. Three progress lines appear in turn: 'Fetching website...', 'Analyzing brand identity...' and 'Saving brand DNA...'. When it finishes you are taken to the brand's Brand DNA page. If you are not signed in or your access is not active, the studio shows 'Payment required to analyze brands' and opens the upgrade window.",
+    "On the Brand DNA page, review and complete the details. 'Core Identity' has Brand Name, Industry, Tagline, Value Proposition and Target Audience. 'Voice & Personality' has Tone of Voice, Personality and Key Messages. 'Colors' has Primary and Secondary colors. Below are Fonts, Imagery Style, Layout Style and Logo URL.",
+    "To add an item to Tone of Voice, Personality, Key Messages or Fonts, type it in the 'Add...' box and press Enter or click the plus button; click the small x on an item to remove it. To add a color, pick one with the color box or type a six-digit hex value such as #1a2b3c, then press Enter or click the plus button. Click a color swatch to change it and the x to remove it.",
+    "Click 'Save' (top right). The button shows 'Saved' for about two seconds when your changes are stored.",
+    "Click 'New Campaign' (top of the Brand DNA page, or under the brand in the left menu). Choose one goal card: Product launch, Lead generation, Brand awareness, Engagement, Thought leadership or Direct sales. Optionally type extra guidance in the 'Optional creative direction...' box.",
+    "Click 'Generate 4 Concepts' (it stays disabled until you choose a goal). When it finishes you land on the campaign page. If it fails, a pop-up shows the error.",
+    "On the campaign page, under 'Concepts', click the concept card you want (the first one is selected by default). Under 'Platforms', the formats the concept recommends are already ticked; click a platform button to add or remove it: Instagram — Feed (1:1), Instagram — Story (9:16), LinkedIn — Feed (1:1), Facebook — Feed Ad (1:1), X / Twitter — Post (16:9), Web — Hero Banner (16:9), Email — Header (16:9) and YouTube — Thumbnail (16:9).",
+    "Click the generate button, which reads 'Generate N asset(s)' with the number of ticked platforms. Each ticked platform shows a line such as 'Instagram — Feed (1:1): Queued...', then 'Generating...' and finally 'Done' or 'Failed: <reason>'. Two platforms are worked on at a time.",
+    "When the run ends, your results appear under 'Generated Assets' as cards with the image, the platform name, a headline, body text and a call to action. Click a card to open the asset editor.",
+    "In the asset editor, use the 'Headline', 'Body' and 'CTA' tabs to change the text, 'Position' (nine places), 'Size' (small, medium, large, huge), 'Align', 'Text colour', 'Background' and 'Font'. Use 'Swap image' for a new picture, 'Clean background' for a version without text, 'Upload' to use your own PNG, JPEG or WebP image, 'Animate' to open the Animate page, 'Open' to open the image in a new tab and 'Save' to keep your layout.",
+    "To make product photos for the brand, click 'Photo Studio' under the brand in the left menu or at the top of the Brand DNA page; the brand is pre-selected there (see the Photo Studio guide)."
+  ],
+  "gettingStarted": [
+    "Add your MuAPI key in Settings and sign in.",
+    "Open the Brand Studio tab (/brand-studio).",
+    "Paste your website address into the box ('https://your-brand.com') and click 'Analyze'.",
+    "On the Brand DNA page, fill in the details and click 'Save'.",
+    "Click 'New Campaign', choose a goal and click 'Generate 4 Concepts'.",
+    "Pick a concept and platforms, then click 'Generate N asset(s)'."
+  ],
+  "tips": [
+    "Use the full address including https://.",
+    "After 'Analyze', check every Brand DNA field (Industry, Value Proposition, Colors and so on), fix what is wrong and click 'Save': the campaign steps use the brand details you provide.",
+    "Colors must be written as six-digit hex values such as #1a2b3c.",
+    "Add a logo address in 'Logo URL': PNG, JPG or WebP logos are used as a reference when creatives are generated; SVG logos are shown but skipped.",
+    "Give a creative direction in the optional box when you have a specific angle in mind.",
+    "Start with the pre-ticked platforms; each ticked platform is a separate generation.",
+    "Pictures are made without text by default; the headline, body and call to action are laid over the image in the asset editor."
+  ],
+  "bestPractices": [
+    "Review and save the Brand DNA before creating a campaign.",
+    "Choose a goal that matches the real objective (for example Lead generation vs Brand awareness).",
+    "Start with one or two platforms to check the look before generating all eight.",
+    "Use a publicly reachable website address.",
+    "Click 'Save' in the asset editor after changing text or layout."
+  ],
+  "inputs": [
+    "Website address",
+    "Brand DNA fields",
+    "Campaign goal",
+    "Optional creative direction",
+    "Selected concept",
+    "Selected platforms",
+    "Asset text and layout (editor)"
+  ],
+  "requiredInputs": [
+    "Website address (New Brand)",
+    "Campaign goal (New Campaign)",
+    "At least one platform (assets)",
+    "MuAPI key saved in Settings (to generate assets)"
+  ],
+  "optionalInputs": [
+    "Brand DNA edits",
+    "Optional creative direction",
+    "Logo URL",
+    "Uploaded replacement image in the asset editor"
+  ],
+  "inputDetails": [
+    {
+      "name": "Website address",
+      "description": "A URL field on the 'New Brand' page with the placeholder 'https://your-brand.com'. The 'Analyze' button is disabled while it is empty.",
+      "required": true,
+      "whenToUse": "To create a brand",
+      "restrictions": "Must be a valid web address. Private or internal addresses are rejected by the server."
+    },
+    {
+      "name": "Brand DNA fields",
+      "description": "Text fields (Brand Name, Industry, Tagline, Imagery Style, Layout Style, Logo URL), text areas (Value Proposition, Target Audience), chip lists (Tone of Voice, Personality, Key Messages, Fonts) and color lists (Primary, Secondary).",
+      "required": false,
+      "whenToUse": "After creating a brand",
+      "restrictions": "Colors accept six-digit hex codes only. Click 'Save' to store changes."
+    },
+    {
+      "name": "Campaign goal",
+      "description": "Six cards: Product launch, Lead generation, Brand awareness, Engagement, Thought leadership, Direct sales, each with a one-line description.",
+      "required": true,
+      "whenToUse": "On the 'New Campaign' page",
+      "restrictions": "One goal. 'Generate 4 Concepts' stays disabled until one is chosen."
+    },
+    {
+      "name": "Optional creative direction",
+      "description": "A text area with the placeholder 'Optional creative direction...'.",
+      "required": false,
+      "whenToUse": "To steer the concepts",
+      "restrictions": "None shown."
+    },
+    {
+      "name": "Selected platforms",
+      "description": "Eight toggle buttons on the campaign page: Instagram — Feed (1:1), Instagram — Story (9:16), LinkedIn — Feed (1:1), Facebook — Feed Ad (1:1), X / Twitter — Post (16:9), Web — Hero Banner (16:9), Email — Header (16:9) and YouTube — Thumbnail (16:9). Recommended formats for the chosen concept are pre-ticked.",
+      "required": true,
+      "whenToUse": "Before generating assets",
+      "restrictions": "At least one must be ticked; the first concept is selected by default. Generating also needs a MuAPI key and a loaded brand."
+    },
+    {
+      "name": "Asset text and layout",
+      "description": "In the asset editor: a text box per block (Headline, Body, CTA), nine positions, four sizes, left/center/right alignment, a text color, an optional background color and a font name.",
+      "required": false,
+      "whenToUse": "To adjust a generated creative",
+      "restrictions": "'Swap image', 'Clean background' and 'Upload' need a MuAPI key. Uploads accept PNG, JPEG or WebP."
+    }
+  ],
+  "generationModes": [
+    "Brand creation from a website address",
+    "Campaign concept generation (4 concepts)",
+    "Platform asset generation",
+    "Asset editing (swap image, clean background, upload)"
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Brand creation",
+      "description": "'Analyze' reads the website and creates a brand. With a MuAPI key it reads the page (title, description, text, colors, fonts, images, logo candidates and a screenshot) and has a text and vision model fill the brand details, including colors, tone, key messages and imagery style. Without a key, an older path only reads the page's site name or title and its description to fill Brand Name and Tagline."
+    },
+    {
+      "mode": "Campaign concepts",
+      "description": "'Generate 4 Concepts' creates up to four concepts for the chosen goal and creative direction; each has a title, theme, key message, hook, call to action, visual direction and recommended platforms."
+    },
+    {
+      "mode": "Platform assets",
+      "description": "The generate button creates, for each ticked platform, headline, body and call-to-action text (trimmed to a word limit per platform) and a picture sized to that platform's shape."
+    },
+    {
+      "mode": "Asset editing",
+      "description": "'Swap image' makes a new picture, 'Clean background' makes one with no text, 'Upload' replaces it with your own image."
+    }
+  ],
+  "modelCapabilities": "With a MuAPI key, text and screenshot analysis use the gpt-5-nano model, pictures use nano-banana (or nano-banana-edit when a PNG, JPG or WebP logo can be used as a reference), and Animate uses seedance-lite-i2v. These are named in the code; what each model can do beyond that is decided by MuAPI.",
+  "modelExplanations": "Brand Studio has no model selector. In the code, text and vision steps run on gpt-5-nano through MuAPI, images on nano-banana or nano-banana-edit, and the older no-key path uses the gpt-4o text model with your saved OpenAI key. Each platform has its own picture shape and size: Instagram Feed 1080x1080, Instagram Story 1080x1920, LinkedIn 1200x1200, Facebook 1200x1200, X / Twitter 1200x675, Web hero banner 1920x1080, Email header 1200x675, YouTube thumbnail 1280x720.",
+  "advancedFeatures": [
+    "Per-platform progress",
+    "Recommended platforms pre-ticked",
+    "Asset editor",
+    "Animate page",
+    "Brand menu with shortcuts",
+    "Personalize button on the Brand DNA page",
+    "Photo Studio shortcut with the brand pre-selected"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Per-platform progress",
+      "explanation": "While assets are created each ticked platform shows 'Queued...', 'Generating...', 'Done' or a 'Failed:' message; two platforms run at a time.",
+      "useCase": "Knowing which platform failed.",
+      "restrictions": "The page lists generated assets after the run ends."
+    },
+    {
+      "feature": "Asset editor",
+      "explanation": "Click an asset card to edit its headline, body and call to action, place each block in one of nine positions, set size, alignment, colors and font, and swap, clean or upload the image. 'Save' stores your changes.",
+      "useCase": "Polishing a creative before use.",
+      "restrictions": "'Swap image', 'Clean background' and 'Upload' need a MuAPI key. The editor shows a preview; use 'Open' to open the image itself in a new tab."
+    },
+    {
+      "feature": "Animate",
+      "explanation": "The 'Animate' page (menu entry under 'Tools', or the 'Animate' button in the asset editor) turns a campaign asset, a photoshoot or an uploaded or linked image into a short clip.",
+      "useCase": "Motion versions of a creative.",
+      "restrictions": "Clip length is 3 to 12 seconds (5 by default) and resolution 480p (default), 720p or 1080p. It needs a MuAPI key."
+    },
+    {
+      "feature": "Photo Studio shortcut",
+      "explanation": "The 'Photo Studio' link under a brand opens Photo Studio with that brand selected.",
+      "useCase": "Product photos tied to a brand.",
+      "restrictions": "Photo Studio is a separate page and guide."
+    },
+    {
+      "feature": "Personalize",
+      "explanation": "A 'Personalize' button on the Brand DNA page opens the shared personalization window using the brand's screenshot.",
+      "useCase": "Personalizing from the brand image.",
+      "restrictions": "Shown only when the brand has a screenshot."
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Analyze",
+      "explanation": "Reads the website and creates the brand.",
+      "whyToUse": "Starting point for everything else.",
+      "inputRequired": "Website address",
+      "restrictions": "Needs sign-in and SmartVideo GO access; if access is not active the studio shows 'Payment required to analyze brands' and opens the upgrade window."
+    },
+    {
+      "feature": "Brand DNA page",
+      "explanation": "Editable brand profile with 'Save'.",
+      "whyToUse": "Keep campaigns on-brand.",
+      "inputRequired": "None",
+      "restrictions": "Colors must be six-digit hex values."
+    },
+    {
+      "feature": "Concepts",
+      "explanation": "Up to four concept cards per campaign.",
+      "whyToUse": "Choose a creative direction.",
+      "inputRequired": "A goal",
+      "restrictions": "Click a card to select it."
+    },
+    {
+      "feature": "Generated Assets",
+      "explanation": "Grid of created creatives; each card shows the platform, headline, body and call to action and has an 'Edit' marker.",
+      "whyToUse": "See, edit and reuse results.",
+      "inputRequired": "A concept and at least one platform",
+      "restrictions": "Cards open the asset editor; there is no download button on the cards. Use 'Open' in the editor."
+    },
+    {
+      "feature": "Past Campaigns",
+      "explanation": "A list on the Brand DNA page showing each campaign's goal, how many concepts it has and its date.",
+      "whyToUse": "Return to an earlier campaign.",
+      "inputRequired": "At least one campaign",
+      "restrictions": "Shown only when the brand has campaigns."
+    }
+  ],
+  "outputs": [
+    "Brand profile",
+    "Up to four campaign concepts",
+    "Platform creatives (image, headline, body, call to action)",
+    "Edited creatives with saved layout",
+    "Short animated clips (via Animate)"
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Campaign assets",
+      "description": "One card per generated platform asset with image, platform name, headline, body text and call to action. The image is generated without text; the text sits on top in the editor.",
+      "postGenerationActions": [
+        "Click the card to open the asset editor",
+        "Edit text and layout, then 'Save'",
+        "'Swap image', 'Clean background' or 'Upload'",
+        "'Animate'",
+        "'Open' the image in a new tab to save it",
+        "Generate more platforms from the same campaign page"
+      ]
+    }
+  ],
+  "limitations": [
+    "Creating a brand and generating need you to be signed in with SmartVideo GO access.",
+    "Full analysis, concept generation and asset generation need your MuAPI key saved in Settings; without it the generate button for assets is disabled and Animate, Swap image, Clean background and Upload cannot be used.",
+    "Without a key, 'Analyze' only fills Brand Name and Tagline (from the site name or title and the description); other Brand DNA fields start empty for you to fill in.",
+    "Campaign concepts are limited to four per campaign.",
+    "Two platforms are generated at a time.",
+    "Brand entries created on the older path are held in the app server's memory and can disappear after a restart.",
+    "The left menu loads brands through a paged list whose default page size is 20.",
+    "Asset cards on the campaign page have no download button; open the asset editor and use 'Open'."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Needs sign-in and SmartVideo GO access",
+      "impact": "Without access, Analyze shows 'Payment required to analyze brands' and opens the upgrade window; server calls answer 401 or 403.",
+      "workaround": "Sign in with an account that has access."
+    },
+    {
+      "limitation": "Needs a MuAPI key to generate",
+      "impact": "The studio shows 'Add your MuAPI key in Settings to generate assets.' on the campaign page and the generate button stays disabled.",
+      "workaround": "Save your MuAPI key in Settings and reload the page."
+    },
+    {
+      "limitation": "Reduced analysis without a key",
+      "impact": "Only Brand Name and Tagline come from the website's title and description.",
+      "workaround": "Fill in the other fields on the Brand DNA page and click 'Save', or add a MuAPI key and analyze again."
+    },
+    {
+      "limitation": "Brand list may not persist on the older path",
+      "impact": "Brands saved by the older path live in server memory and can be lost when the service restarts.",
+      "workaround": "Note down your brand details; re-run 'Analyze' if a brand is gone."
+    },
+    {
+      "limitation": "Some sites cannot be read",
+      "impact": "Sites that block automated readers, or that are private or internal addresses, give little or no information; internal addresses are rejected with an error.",
+      "workaround": "Use a public address, or edit the details by hand on the Brand DNA page."
+    }
+  ],
+  "troubleshooting": [
+    "If generation is blocked or you see 'Add your MuAPI key in Settings to generate.', save your MuAPI key in Settings.",
+    "'Analyze' button greyed out: enter a website address.",
+    "'Generate 4 Concepts' greyed out: choose a goal card.",
+    "Generate button greyed out on the campaign page: tick at least one platform, make sure your MuAPI key is saved and wait for the brand to load.",
+    "A 'Failed:' line next to a platform shows the reason for that platform."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "'Payment required to analyze brands'",
+      "steps": [
+        "Your account does not have SmartVideo GO access, or you are signed out.",
+        "Sign in, or follow the upgrade window that opens."
+      ]
+    },
+    {
+      "issue": "Analyze shows an error",
+      "steps": [
+        "Check the address is a complete, public https:// URL.",
+        "Try again; if the site blocks automated reads, create the brand with another address and edit the details on the Brand DNA page."
+      ]
+    },
+    {
+      "issue": "Campaign concepts or assets fail",
+      "steps": [
+        "Check your MuAPI key in Settings.",
+        "Read the message shown (a pop-up for concepts, a 'Failed:' line for assets).",
+        "Try again with one platform."
+      ]
+    },
+    {
+      "issue": "Brand DNA page says 'Brand not found' or my brand is missing from the menu",
+      "steps": [
+        "Brands saved on the older path are kept in server memory and can be reset; create the brand again with 'Analyze'.",
+        "Reload the page and check you are signed in with the same account."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "Brand DNA fields are mostly empty after Analyze",
+      "whyItHappens": "Without a MuAPI key, Analyze only reads the site title/name and description.",
+      "howToFix": "Fill in the fields and click 'Save', or save a MuAPI key and analyze again."
+    },
+    {
+      "problem": "Cannot add a color",
+      "whyItHappens": "Colors must match the six-digit hex format.",
+      "howToFix": "Use a value like #1a2b3c."
+    },
+    {
+      "problem": "Cannot find a download button for assets",
+      "whyItHappens": "The campaign page cards open the asset editor instead.",
+      "howToFix": "Open the card, click 'Open' to view the image in a new tab and save it from your browser."
+    },
+    {
+      "problem": "My logo is ignored when creatives are made",
+      "whyItHappens": "Only PNG, JPG or WebP logos are used as a reference; SVG, ICO and similar formats are skipped.",
+      "howToFix": "Use a PNG, JPG or WebP address in 'Logo URL'."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "From website to first campaign",
+      "steps": [
+        "Open the Brand Studio tab and paste the website address.",
+        "Click 'Analyze'.",
+        "Check Industry, Value Proposition and colors, then click 'Save'.",
+        "Click 'New Campaign', choose Product launch and click 'Generate 4 Concepts'."
+      ]
+    },
+    {
+      "title": "Create social creatives",
+      "steps": [
+        "Open the campaign page.",
+        "Click a concept card.",
+        "Keep the pre-ticked platforms or click Instagram — Feed (1:1) and Instagram — Story (9:16).",
+        "Click 'Generate N asset(s)' and wait for 'Done'.",
+        "Click a card under 'Generated Assets' to edit it."
+      ]
+    },
+    {
+      "title": "Polish and animate a creative",
+      "steps": [
+        "Open an asset card.",
+        "Change the Headline, Position and Size and click 'Save'.",
+        "Click 'Animate' to open the Animate page with the asset selected.",
+        "Click 'Animate' to make the clip."
+      ]
+    },
+    {
+      "title": "Brand-aware product photos",
+      "steps": [
+        "Click your brand in the left menu.",
+        "Click 'Photo Studio' under it.",
+        "Choose a category and style, add a product image and click 'Generate photoshoot' (see the Photo Studio guide)."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Agency onboarding a client",
+      "description": "Create a brand profile quickly and test campaign ideas.",
+      "steps": [
+        "Analyze the client's website.",
+        "Complete the Brand DNA.",
+        "Generate concepts for a goal."
+      ]
+    },
+    {
+      "title": "Small business social set",
+      "description": "Create matching posts for several platforms.",
+      "steps": [
+        "Choose a concept.",
+        "Tick platforms.",
+        "Generate, edit and review."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does Analyze do?",
+      "answer": "It reads the website and creates a brand. With a MuAPI key it fills most Brand DNA fields (colors, tone, key messages, imagery style and more); without one it only fills Brand Name and Tagline from the site's title or name and description."
+    },
+    {
+      "question": "How many concepts do I get?",
+      "answer": "'Generate 4 Concepts' creates up to four."
+    },
+    {
+      "question": "Which platforms are available?",
+      "answer": "Instagram — Feed (1:1), Instagram — Story (9:16), LinkedIn — Feed (1:1), Facebook — Feed Ad (1:1), X / Twitter — Post (16:9), Web — Hero Banner (16:9), Email — Header (16:9) and YouTube — Thumbnail (16:9)."
+    },
+    {
+      "question": "Which goals can I choose?",
+      "answer": "Product launch, Lead generation, Brand awareness, Engagement, Thought leadership and Direct sales."
+    },
+    {
+      "question": "Where are my brands listed?",
+      "answer": "In the left menu under 'Brands' (a row of buttons at the top on a phone)."
+    },
+    {
+      "question": "How do I save my edits to the Brand DNA?",
+      "answer": "Click 'Save' at the top right of the Brand DNA page; it shows 'Saved' when done."
+    },
+    {
+      "question": "Why does Analyze say 'Payment required to analyze brands'?",
+      "answer": "Your account does not have SmartVideo GO access, or you are signed out. An upgrade window opens."
+    },
+    {
+      "question": "Can I make product photos here?",
+      "answer": "Yes: use 'Photo Studio' in the left menu or on the Brand DNA page. It is a separate page at /photo-studio."
+    },
+    {
+      "question": "Can I turn a creative into a video clip?",
+      "answer": "Yes: use 'Animate' in the asset editor or in the left menu under 'Tools'. Clips are 3 to 12 seconds."
+    },
+    {
+      "question": "Can I go back to the main studios?",
+      "answer": "Yes: click 'SmartVideo GO' at the top right of Brand Studio."
+    },
+    {
+      "question": "Which key do campaigns use?",
+      "answer": "Your MuAPI key, saved in the app's Settings. It is sent with each generation request."
+    }
+  ],
+  "whenToUse": [
+    "Turning a website into a brand profile",
+    "Generating campaign concepts for a goal",
+    "Creating creatives sized for social and web platforms"
+  ],
+  "whenToUseAnother": [
+    "Use Photo Studio for product photography",
+    "Use Image Studio for free-form images",
+    "Use Thumbnail Studio for YouTube thumbnails"
+  ],
+  "bestFor": "Agencies and small businesses that want on-brand campaign concepts and creatives from a website address.",
+  "targetCustomers": [
+    "Agencies",
+    "Small businesses",
+    "Marketers",
+    "Brand managers"
+  ],
+  "contentTypes": [
+    "Campaign concepts",
+    "Social creatives",
+    "Web banners",
+    "Email headers"
+  ],
+  "businessValue": "Moves from a website address to campaign ideas and platform creatives in one workspace.",
+  "competitivePositioning": "One workspace for brand profile, campaign concepts, creatives and product photos.",
+  "relatedStudios": [
+    "photo-studio",
+    "image",
+    "thumbnail-studio",
+    "marketing"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Photo Studio",
+      "relationship": "Product photography",
+      "whenToMove": "When you need product photos",
+      "why": "It is in the same menu and can start with your brand pre-selected."
+    },
+    {
+      "studio": "Image Studio",
+      "relationship": "General images",
+      "whenToMove": "When you want free-form images",
+      "why": "Brand Studio's creatives follow a fixed flow."
+    },
+    {
+      "studio": "Thumbnail Studio",
+      "relationship": "YouTube thumbnails",
+      "whenToMove": "When you want more control over thumbnails",
+      "why": "It has size, style and variation controls."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy (/academy)",
+      "whatYouLearn": "Course tracks and lessons for the SmartVideo GO studios, with example media and templates."
+    }
+  ],
+  "glossary": {
+    "Brand DNA": "The editable brand profile: identity, voice, colors, fonts and imagery style.",
+    "Concept": "A campaign idea with a title, tagline and visual theme.",
+    "Asset": "A generated creative for one platform.",
+    "Analyze": "The button that fetches a website and creates a brand."
+  },
+  "sourceFiles": [
+    "app/(brand-studio)/layout.tsx",
+    "app/(brand-studio)/brand-studio/page.tsx",
+    "app/(brand-studio)/brand/[id]/page.tsx",
+    "app/(brand-studio)/brand/[id]/campaigns/new/page.tsx",
+    "app/(brand-studio)/campaign/[id]/page.tsx",
+    "app/(brand-studio)/asset/[id]/edit/page.tsx",
+    "app/(brand-studio)/animate/page.tsx",
+    "src/shared/brandStore.ts",
+    "src/lib/brandStudio/client.ts",
+    "src/lib/brandStudio/goals.ts",
+    "src/lib/brandStudio/platforms.ts",
+    "src/lib/brandStudio/layout.ts",
+    "src/lib/brandStudio/animate.ts",
+    "src/lib/brandStudio/pipeline.ts",
+    "src/lib/brandStudio/muapiServer.ts",
+    "src/lib/campaignGenerator.ts",
+    "app/api/brand-studio/route.ts",
+    "app/api/brand-studio/store/route.ts",
+    "app/api/brands/route.ts",
+    "app/api/brand/route.ts",
+    "src/data/studioGuideLabels.json"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read the Brand Studio layout, New Brand, Brand DNA, New Campaign, campaign, asset editor and Animate pages, the client, goals, platforms, layout, animate, pipeline and MuAPI helper files, and the brand-studio, brand-studio/store, brands and brand API routes. Corrected the generate button label, platform and goal labels, the two analysis paths (with and without a MuAPI key), the model names and the missing asset editor and Animate steps.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "notConfirmed": [
+    "Credit or money cost of Analyze, concept and asset generation (not shown in this repo's UI; MuAPI bills it)",
+    "How long generation takes; the code only shows a site-reading budget of about 25 seconds and a 60 second server limit",
+    "Whether a brand created with a MuAPI key (saved to the database store) opens on the Brand DNA page and appears in the left menu, which read the in-memory brand list instead",
+    "Whether the older no-key concept generation works for brands that exist only in server memory",
+    "What MuAPI itself limits (rate limits, image size, model availability) for gpt-5-nano, nano-banana and seedance-lite-i2v",
+    "How long generated image and clip addresses stay valid",
+    "How the MuAPI key is entered in Settings (the Settings window source was not read)"
+  ],
+  "featureDirections": [
+    {
+      "feature": "Analyze",
+      "steps": [
+        "Open Brand Studio's \"New Brand\" page.",
+        "Type the brand's website address in the box (it shows \"https://your-brand.com\").",
+        "Click \"Analyze\".",
+        "Wait while the progress steps run, such as \"Analyzing brand identity...\".",
+        "When it finishes, you are taken to the brand's page."
+      ],
+      "tip": "If you see \"Payment required to analyze brands\", your account does not have the access needed to analyze brands.",
+      "notConfirmed": [
+        "The upgrade window that opens with that message was not read in the code, so its wording is not confirmed."
+      ]
+    },
+    {
+      "feature": "Brand DNA page",
+      "steps": [
+        "Open a brand from your list to see its brand page.",
+        "Edit the fields, such as \"Value Proposition\", \"Target Audience\", \"Imagery Style\", \"Layout Style\" or \"Logo URL\".",
+        "Under \"Colors\", find \"Primary\" or \"Secondary\", type a six-digit color such as #1a2b3c in the \"Add...\" box, then press Enter or click the plus button.",
+        "To remove a color, click the x next to it.",
+        "Click \"Save\"."
+      ],
+      "tip": "Logos should be PNG, JPG or WebP. SVG logos are shown but skipped when creatives are generated.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Concepts",
+      "steps": [
+        "On the brand page, click \"New Campaign\".",
+        "Click a goal card, such as \"Product launch\", \"Lead generation\" or \"Brand awareness\".",
+        "Optionally type a creative direction in the \"Optional creative direction...\" box.",
+        "Click \"Generate 4 Concepts\".",
+        "On the campaign page, click a card under \"Concepts\" to select it. The selected card shows a check mark."
+      ],
+      "tip": "The concept you select decides which platforms are pre-ticked for asset generation.",
+      "notConfirmed": [
+        "The full goal list was only partly read in the code, so the goal names above are examples."
+      ]
+    },
+    {
+      "feature": "Generated Assets",
+      "steps": [
+        "On the campaign page, under \"Platforms\", click each platform you want.",
+        "Click \"Generate N assets\" (N is the number you selected).",
+        "Wait for each platform to show \"Done\" (or \"Generating...\" while it works).",
+        "Find the results under \"Generated Assets\" and click \"Edit\" on one to change it.",
+        "On the edit page, click \"Save\"."
+      ],
+      "tip": "On the edit page, \"Open\" opens the image in a new tab, and \"Animate\" opens it on the Animate page.",
+      "notConfirmed": [
+        "The knowledge file says asset cards have no download button. The code shows only \"Edit\" on the campaign page; the \"Open\" button is on the edit page."
+      ]
+    },
+    {
+      "feature": "Past Campaigns",
+      "steps": [
+        "In the left menu, under \"Brands\", click the brand's name to open its Brand DNA page.",
+        "Scroll to the bottom of the page to the \"Past Campaigns\" section.",
+        "Read each card: it shows the campaign's goal, how many concepts it has, and its date.",
+        "Click a card to open that campaign.",
+        "On the campaign page, review the \"Concepts\" and \"Generated Assets\" sections."
+      ],
+      "tip": "The \"Past Campaigns\" section only appears once the brand has at least one campaign; use \"New Campaign\" on the brand page to create one.",
+      "notConfirmed": [
+        "Whether campaigns made for a brand before the saved store was in use also appear in this list.",
+        "The order in which the cards are listed (newest first or not) was not checked."
+      ]
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Per-platform progress",
+      "steps": [
+        "On a campaign page, tick the platforms you want to make assets for.",
+        "Make sure a MuAPI key is set. The 'Generate' button stays disabled without one.",
+        "Click the 'Generate' button, which shows the count, such as 'Generate 3 assets'.",
+        "Read each ticked platform's line. It shows 'Queued...', 'Generating...', 'Done' or 'Failed:' followed by the error.",
+        "When the run ends, look at the assets listed on the page. To retry failed platforms, tick only those and generate again."
+      ],
+      "tip": "Two platforms are generated at a time, so the others show 'Queued...' until a slot is free.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Asset editor",
+      "steps": [
+        "On a campaign page, click an asset card to open the asset editor.",
+        "Pick 'Headline', 'Body' or 'CTA' in the tabs, then edit its text in the 'Text' box.",
+        "Under 'Position', click one of the nine position buttons to place that text.",
+        "Set 'Size', 'Align', 'Text colour', 'Background' and 'Font' as you like.",
+        "To change the image, use 'Swap image', 'Clean background' or 'Upload'. These need a MuAPI key; add one in Settings first.",
+        "Click 'Save' to keep your changes. The button shows 'Saved' for a moment."
+      ],
+      "tip": "Click 'Open' to view the image itself in a new tab.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Animate",
+      "steps": [
+        "Open 'Animate' from the 'Tools' menu, or click 'Animate' in the asset editor.",
+        "Pick a source: 'Campaign asset', 'Photoshoot' or 'Upload / URL'. Then choose an image, paste an 'Image URL', or click 'Upload'.",
+        "Set 'Duration' with the slider. It goes from 3 to 12 seconds and starts at 5.",
+        "Pick a resolution: '480p' (the default), '720p' or '1080p'.",
+        "Click 'Animate' and wait for the clip to appear on the page. Animating needs a MuAPI key."
+      ],
+      "tip": "The 'Motion prompt' box is filled in for each source type. Edit it to describe the motion you want.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Photo Studio shortcut",
+      "steps": [
+        "Open the brand's page in Brand Studio.",
+        "Click 'Photo Studio' on the brand page.",
+        "Photo Studio opens with this brand already selected.",
+        "Make your product photos in Photo Studio."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "Photo Studio's own steps are outside this entry and were not checked."
+      ]
+    },
+    {
+      "feature": "Personalize",
+      "steps": [
+        "Open the brand's Brand DNA page.",
+        "Click 'Personalize' in the page's button row.",
+        "The shared personalization window opens with the brand's screenshot.",
+        "Make your changes in that window."
+      ],
+      "tip": "If you do not see 'Personalize', the brand has no screenshot yet.",
+      "notConfirmed": [
+        "How a brand gets its screenshot was not traced in this studio's code."
+      ]
+    }
+  ]
+}

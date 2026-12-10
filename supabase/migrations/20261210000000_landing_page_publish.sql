@@ -39,7 +39,7 @@ alter table public.landing_pages add constraint landing_pages_slug_not_reserved
     'account', 'actions', 'agents', 'assistant', 'demo', 'env-error', 'forgot-password', 'go-ai-viral', 'how-to-create', 'personalization-demo', 'reseller', 'vfx', 'vidbee', 'workflow',
     'animate', 'asset', 'brand', 'brand-studio', 'campaign', 'photo-studio',
     'caption-looks', 'deep-dives', 'demos', 'fonts', 'landing', 'landing-art', 'layers-demo', 'lottie', 'media', 'mediapipe', 'motion-studio', 'thumbnails', 'vfx-effects', 'vfx-thumbs', 'vsl', 'zackd',
-    'signed-out', 'email-warmup', 'sitemap', 'robots', 'favicon', 'manifest'
+    'signed-out', 'email-warmup', 'sitemap', 'robots', 'favicon', 'manifest', 'studios', 'studio-guides'
   ]));
 
 -- Backfill BEFORE the unique index so a duplicate request cannot make the migration fail: only names asked for by exactly one page.
@@ -64,7 +64,7 @@ update public.landing_pages p
     'account', 'actions', 'agents', 'assistant', 'demo', 'env-error', 'forgot-password', 'go-ai-viral', 'how-to-create', 'personalization-demo', 'reseller', 'vfx', 'vidbee', 'workflow',
     'animate', 'asset', 'brand', 'brand-studio', 'campaign', 'photo-studio',
     'caption-looks', 'deep-dives', 'demos', 'fonts', 'landing', 'landing-art', 'layers-demo', 'lottie', 'media', 'mediapipe', 'motion-studio', 'thumbnails', 'vfx-effects', 'vfx-thumbs', 'vsl', 'zackd',
-    'signed-out', 'email-warmup', 'sitemap', 'robots', 'favicon', 'manifest'
+    'signed-out', 'email-warmup', 'sitemap', 'robots', 'favicon', 'manifest', 'studios', 'studio-guides'
    ]);
 
 create unique index if not exists landing_pages_slug_lower_uniq on public.landing_pages (lower(slug)) where slug is not null;

@@ -43,6 +43,7 @@ from security import (
 )
 from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, ProductCatalogItem
 from business_extractor import associate_assets, extract_business_profile
+from structured_facts import structured_facts
 from robots import RobotsRules, robots_from_response
 from sitemap import parse_sitemap
 import brand_style
@@ -437,6 +438,8 @@ class ScraplingCrawler:
         # (one coordinated crawl, no second download).
         if self.config.depth in ("deep", "complete_profile"):
             profile = extract_business_profile(self._pages, website_url)
+            for _field, _rows in structured_facts(self._pages).items():
+                setattr(profile, _field, _rows)
             self._merge_shopify_products(profile)
             associate_assets(result.assets, profile)
             if self.config.depth == "complete_profile":
