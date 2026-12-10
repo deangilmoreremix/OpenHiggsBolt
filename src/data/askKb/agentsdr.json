@@ -1,0 +1,365 @@
+{
+  "id": "agentsdr",
+  "name": "SmartAgentSDR",
+  "route": "/studio/agentsdr",
+  "description": "SmartAgentSDR is an AI sales development studio: a lead database, enrichment tables, email, LinkedIn and WhatsApp outreach, and an AI CRM that drafts replies for a person to approve. It opens inside SmartVideo with your SmartVideo account and is sold as its own add-on.",
+  "shortDescription": "AI sales development: leads, enrichment, email, LinkedIn and WhatsApp outreach, and an AI CRM with human approval.",
+  "fullDescription": "SmartAgentSDR is built on the open-source AgentSDR platform (MIT) and shown inside the studio. There is no separate sign-in page: when you open the tab, SmartVideo checks that your account includes SmartAgentSDR and that your email is verified, then signs you in to your own private workspace. Without the add-on you see a locked preview of the real app with sample data, and any click opens the unlock offer. Inside the app you manage leads, enrich them, run outreach from your own accounts, and review the replies its AI drafts before anything is sent.",
+  "keyFeatures": [
+    "Leads: CSV or XLSX import and a Do Not Contact list",
+    "Tables that enrich leads from up to 17 data providers (you supply the keys)",
+    "Email outreach through your own Google Workspace account",
+    "LinkedIn and WhatsApp outreach through Unipile",
+    "AI CRM with an Action required queue: replies are classified and drafted, and a person approves each one",
+    "Funnel and sequences with follow-ups, plus analytics",
+    "A knowledge base the AI draws on, and an MCP server and public API",
+    "Locked preview of the real app, with sample data, before you buy"
+  ],
+  "howToUse": "Open the SmartAgentSDR tab (/studio/agentsdr). You are signed in automatically if your account includes SmartAgentSDR.",
+  "howToSteps": [
+    "Open the SmartAgentSDR tab (/studio/agentsdr). If your account includes it and your email is verified, you are signed in automatically; otherwise you see the locked preview and an unlock offer.",
+    "In Settings, connect your sending accounts: a Google Workspace mailbox for email, and Unipile for LinkedIn and WhatsApp.",
+    "Add the keys you want to use: an OpenRouter key for the AI, and keys for any enrichment providers.",
+    "Add leads under CRM, Leads (type them in or import a CSV or XLSX file), and mark anyone who must not be contacted.",
+    "Build a sequence under CRM, Sequences, with its steps and follow-ups, and start it on a small list first.",
+    "Open CRM, Action required to review the replies the AI drafted. Edit, approve or discard each one; nothing is sent until you approve."
+  ],
+  "gettingStarted": [
+    "Make sure SmartAgentSDR is part of your account and your SmartVideo email is verified.",
+    "Connect a mailbox in Settings before you create a sequence.",
+    "Try a locked preview first if you are not sure: the menu and sample data are the real app's."
+  ],
+  "tips": [
+    "Start with a small list to check a sequence before scaling up.",
+    "Mark Do Not Contact before importing a large list.",
+    "If LinkedIn or WhatsApp opens in a new tab, that is expected inside the frame; finish connecting there and come back."
+  ],
+  "bestPractices": [
+    "Keep every AI-drafted reply under human review.",
+    "Back up the service's integration encryption key; it protects the keys you save.",
+    "Use your own mailbox and LinkedIn account, and follow each service's sending rules."
+  ],
+  "inputs": [
+    "Leads (typed or imported from CSV or XLSX)",
+    "Connected Google Workspace mailbox",
+    "Unipile account for LinkedIn and WhatsApp",
+    "OpenRouter key for the AI",
+    "Enrichment provider keys",
+    "Sequence steps and message text"
+  ],
+  "requiredInputs": [
+    "SmartAgentSDR on your SmartVideo account",
+    "A verified SmartVideo email"
+  ],
+  "optionalInputs": [
+    "Enrichment provider keys",
+    "Imported lead lists",
+    "Knowledge-base documents for the AI"
+  ],
+  "outputs": [
+    "Outreach sequences, a lead and conversation database, enriched tables, and AI-drafted replies awaiting approval"
+  ],
+  "limitations": [
+    "Sold separately from the other SmartVideo products.",
+    "Needs the SmartAgentSDR service deployed and its address configured; otherwise the tab says it is not set up yet.",
+    "Each account has one private workspace; team invitations are not offered.",
+    "The AI needs your own OpenRouter key and enrichment needs your own provider keys.",
+    "Voice and call features need a separate call worker that is not deployed by default.",
+    "LinkedIn and WhatsApp open in a new tab when the app is framed.",
+    "It does not create video; use Video Outreach for that."
+  ],
+  "troubleshooting": [
+    "If you see the locked preview, SmartAgentSDR is not part of your account yet; add it and press Try again.",
+    "If the tab says \"Verify your email first\", verify your SmartVideo email and try again.",
+    "If the tab says SmartAgentSDR is not set up yet, the service address or its sign-in secret has not been configured on this deployment.",
+    "If the tab says \"Could not open SmartAgentSDR\", press Try again; if it keeps failing the service may be down.",
+    "If it says \"Could not keep you signed in\", the session was refreshed too many times in a minute; reload the page."
+  ],
+  "faqs": [
+    {
+      "question": "Do I sign in separately?",
+      "answer": "No. SmartAgentSDR opens with your SmartVideo account, in your own private workspace, as long as your account includes it and your email is verified."
+    },
+    {
+      "question": "Can I try it before buying?",
+      "answer": "You can open the tab to see a locked preview of the real app with sample data. Clicking anything inside it opens the unlock offer."
+    },
+    {
+      "question": "Does it send real email, LinkedIn and WhatsApp messages?",
+      "answer": "Yes, from the accounts you connect. The AI drafts replies and a person approves them before they are sent."
+    },
+    {
+      "question": "Whose keys does it use?",
+      "answer": "Yours. The AI uses your OpenRouter key and enrichment uses the provider keys you add; email goes through your own Google Workspace account."
+    },
+    {
+      "question": "Can my team share one workspace?",
+      "answer": "Not today. Each customer gets one private workspace and invitations are not offered."
+    }
+  ],
+  "relatedStudios": [
+    "video-pages",
+    "marketing"
+  ],
+  "sourceFiles": [
+    "src/apps/agentsdr/AgentSDR.jsx",
+    "app/api/smartagentsdr/session/route.ts",
+    "apps/agentsdr/host/README.md",
+    "docs/AGENTSDR_DEPLOYMENT.md",
+    "docs/SMARTAGENTSDR_FEATURES.md"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read src/apps/agentsdr/AgentSDR.jsx (locked preview, sign-in and error states), app/api/smartagentsdr/session/route.ts (entitlement, verified email and 60-second token), docs/SMARTAGENTSDR_FEATURES.md and the studio's entry in studioKnowledgeBase.json. Not exercised against a deployed service, live mailboxes or a real purchase.",
+    "verifiedAt": "2026-12-09",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "inputDetails": [
+    {
+      "name": "Leads",
+      "description": "People or companies to contact, typed in or imported from CSV or XLSX.",
+      "required": true,
+      "whenToUse": "Before building a sequence"
+    },
+    {
+      "name": "Connected accounts",
+      "description": "A Google Workspace mailbox for email, and Unipile for LinkedIn and WhatsApp.",
+      "required": true,
+      "whenToUse": "Before a sequence can send"
+    },
+    {
+      "name": "OpenRouter key",
+      "description": "Lets the AI CRM classify replies and draft answers.",
+      "required": false,
+      "whenToUse": "When you want AI-drafted replies"
+    },
+    {
+      "name": "Enrichment provider keys",
+      "description": "Keys for the data providers a Table pulls from.",
+      "required": false,
+      "whenToUse": "When leads are missing details"
+    }
+  ],
+  "generationModes": [],
+  "modeExplanations": [
+    {
+      "mode": "SmartAgentSDR",
+      "description": "The framed SmartAgentSDR app, signed in with your SmartVideo account, or a locked preview if you do not have it."
+    }
+  ],
+  "modelCapabilities": "",
+  "modelExplanations": "SmartAgentSDR uses AI to classify replies and draft answers; the models are configured inside SmartAgentSDR, not in this studio.",
+  "advancedFeatures": [
+    "Enrichment tables",
+    "AI CRM",
+    "MCP server and public API"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Enrichment tables",
+      "explanation": "Fill in missing details on leads from the providers you connect; supported providers are listed inside the app.",
+      "whyToUse": "Personalize outreach with accurate details."
+    },
+    {
+      "feature": "AI CRM",
+      "explanation": "Classifies replies and drafts answers into the Action required queue. It needs your OpenRouter key.",
+      "whyToUse": "Answer faster while keeping a person in charge of what is sent."
+    },
+    {
+      "feature": "MCP server and public API",
+      "explanation": "Lets your own tools read and act on your workspace; found under Developers in the app.",
+      "whyToUse": "Connect SmartAgentSDR to other systems you use."
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Leads",
+      "explanation": "A lead database under CRM. Add people by hand or import a CSV or XLSX file, and keep a Do Not Contact list.",
+      "whyToUse": "Keep every prospect in one place before you contact anyone."
+    },
+    {
+      "feature": "Sequences and Funnel",
+      "explanation": "Build multi-step outreach with follow-ups under CRM, Sequences, and see where each lead is in the Funnel.",
+      "whyToUse": "Follow up consistently without sending each message by hand."
+    },
+    {
+      "feature": "Email, LinkedIn and WhatsApp outreach",
+      "explanation": "Send from the accounts you connect: a Google Workspace mailbox for email, and Unipile for LinkedIn and WhatsApp.",
+      "whyToUse": "Reach prospects on the channel they use, from your own identity.",
+      "restrictions": "LinkedIn and WhatsApp open in a new tab when the app is framed."
+    },
+    {
+      "feature": "Tables and Prospecting",
+      "explanation": "Under Data, Tables enrich leads from the providers you connect, and Prospecting helps find new ones.",
+      "whyToUse": "Fill in missing details so outreach can be personal.",
+      "inputRequired": "Your own provider keys."
+    },
+    {
+      "feature": "Analytics",
+      "explanation": "A dashboard of how your outreach is performing.",
+      "whyToUse": "See what is working before you scale a sequence."
+    },
+    {
+      "feature": "Human approval",
+      "explanation": "AI-drafted replies wait in Action required until a person approves them.",
+      "whyToUse": "Keep control of what is sent in your name."
+    },
+    {
+      "feature": "Do Not Contact",
+      "explanation": "Mark people so sequences skip them.",
+      "whyToUse": "Stay within your consent and compliance rules."
+    },
+    {
+      "feature": "Locked preview",
+      "explanation": "Without the add-on, the tab shows the real app's menu with sample data; clicking opens the unlock offer.",
+      "whyToUse": "See what you would get before buying."
+    }
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Outreach and drafts",
+      "description": "Sequences, conversations and AI-drafted replies.",
+      "postGenerationActions": "Approve, edit or discard each draft."
+    }
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Sold separately",
+      "impact": "Without the purchase the tab shows a locked preview and an offer instead of your workspace.",
+      "workaround": "Add SmartAgentSDR to your account."
+    },
+    {
+      "limitation": "Bring your own keys",
+      "impact": "The AI and enrichment do nothing until you add your own keys.",
+      "workaround": "Add an OpenRouter key and any enrichment keys in Settings."
+    },
+    {
+      "limitation": "Calls are not included by default",
+      "impact": "Voice and call features need a separate call worker.",
+      "workaround": "Use email, LinkedIn and WhatsApp, or ask your administrator whether the call worker is deployed."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "You only see the locked preview",
+      "steps": [
+        "Check that SmartAgentSDR is part of your account.",
+        "Add it if not, then press Try again."
+      ]
+    },
+    {
+      "issue": "The tab says SmartAgentSDR is not set up yet",
+      "steps": [
+        "An administrator sets SMARTAGENTSDR_URL and SMARTAGENTSDR_SSO_SECRET on the deployment.",
+        "Redeploy, then press Try again."
+      ]
+    },
+    {
+      "issue": "The tab says Verify your email first",
+      "steps": [
+        "Verify the email on your SmartVideo account.",
+        "Reopen the tab."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "The frame stays blank",
+      "whyItHappens": "The service address is not https on the SmartVideo domain, or the service is down.",
+      "howToFix": "Use an https address on the SmartVideo domain and check the service is running."
+    },
+    {
+      "problem": "LinkedIn or WhatsApp does not open inside the frame",
+      "whyItHappens": "Unipile opens in a new tab when the app is framed.",
+      "howToFix": "Finish connecting in the new tab, then return to the studio."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Run a first outreach sequence",
+      "steps": [
+        "Open SmartAgentSDR; you are signed in with your SmartVideo account.",
+        "Connect a mailbox and add your OpenRouter key in Settings.",
+        "Import a few leads and mark anyone who must not be contacted.",
+        "Create a sequence and start it on that small list.",
+        "Approve the AI-drafted replies as they arrive in Action required."
+      ]
+    }
+  ],
+  "useCases": [
+    "Outbound prospecting by email, LinkedIn and WhatsApp",
+    "Enriching a lead list before contacting it",
+    "Answering prospect replies faster with a person approving each one"
+  ],
+  "whenToUse": [
+    "Running outbound sales outreach with AI-drafted replies under human review"
+  ],
+  "whenToUseAnother": [
+    "Use Video Outreach to send personalized video, and Marketing Studio for video ads"
+  ],
+  "bestFor": "Teams that want an AI sales development tool with a person approving each reply.",
+  "targetCustomers": [],
+  "contentTypes": [],
+  "businessValue": "",
+  "competitivePositioning": "",
+  "relatedStudioGuidance": [
+    {
+      "studio": "Video Outreach",
+      "relationship": "Sends personalized video outreach",
+      "whenToMove": "When your outreach should include a video",
+      "why": "SmartAgentSDR does not create video."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy (/academy)",
+      "whatYouLearn": "Lessons on finding and winning clients."
+    }
+  ],
+  "glossary": {
+    "SDR": "Sales development representative: the person or AI that finds and contacts new prospects.",
+    "Enrichment": "Adding missing details, such as a work email or job title, to a lead record.",
+    "Action required": "The CRM queue of AI-drafted replies waiting for a person to approve them.",
+    "Do Not Contact": "A list of people sequences must skip."
+  },
+  "notConfirmed": [
+    "Price and which plans include SmartAgentSDR; the code only checks for the smart_agent_sdr entitlement.",
+    "Whether every supported enrichment provider, mailbox and Unipile channel works end to end; this was not tested against live accounts.",
+    "Sending limits set by Google, LinkedIn and WhatsApp.",
+    "Whether the call worker is deployed on a given site."
+  ],
+  "featureDirections": [
+    {
+      "feature": "Human approval",
+      "steps": [
+        "Open CRM, Action required.",
+        "Read the AI's drafted reply.",
+        "Edit it, then approve it, or discard it."
+      ],
+      "tip": "Nothing is sent until you approve.",
+      "notConfirmed": ""
+    },
+    {
+      "feature": "Leads",
+      "steps": [
+        "Open CRM, Leads.",
+        "Add a lead or import a CSV or XLSX file.",
+        "Mark anyone who must not be contacted."
+      ],
+      "tip": "Start with a small list.",
+      "notConfirmed": "Exact column mapping for imports."
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Enrichment tables",
+      "steps": [
+        "Open Data, Tables.",
+        "Pick the details to fill in and the provider.",
+        "Run it on a few rows first."
+      ],
+      "tip": "You need your own provider key.",
+      "notConfirmed": "Which providers your deployment has enabled."
+    }
+  ]
+}
