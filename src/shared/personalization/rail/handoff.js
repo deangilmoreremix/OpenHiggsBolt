@@ -5,6 +5,7 @@
 // modal context), and the vanilla sidebar looks it up by the frame's slug.
 
 import { sanitizeInputs } from './recipes.js';
+import { emptyAssets } from '../practice/practiceInput.js';
 
 const handlers = new Map();
 
@@ -24,6 +25,16 @@ export function clientFromDetails({ inputs = {}, website = '' } = {}) {
   if (v.painPoint) { client.callToAction = v.painPoint; client.offer = v.painPoint; }
   if (website) client.website = website;
   return client;
+}
+
+/** The discovered logo, as the editor's starting asset library (undefined when there is none). */
+export function assetsFromDetails({ brand = null } = {}) {
+  return brand?.logo ? emptyAssets(brand.logo) : undefined;
+}
+
+/** The colour picked in the sidebar becomes the editor's brand colour, so step 4 matches what the visitor saw. */
+export function brandColorsFromDetails({ brand = null } = {}) {
+  return /^#[0-9a-f]{6}$/i.test(brand?.accent || '') ? { primary: brand.accent } : undefined;
 }
 
 export function defaultPreviewApprove(frame, state, trigger) {

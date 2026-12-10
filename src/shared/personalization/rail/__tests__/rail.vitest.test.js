@@ -133,4 +133,13 @@ describe('Preview and approve hand-off', () => {
     expect(fn).toHaveBeenCalledTimes(1);
     expect(clientFromDetails(fn.mock.calls[0][0]).name).toBe('Dana');
   });
+
+  it('carries the discovered logo and accent colour into the editor hand-off', async () => {
+    const { assetsFromDetails, brandColorsFromDetails } = await import('../handoff.js');
+    const state = { brand: { logo: 'https://acme.test/logo.png', accent: '#ff8800' } };
+    expect(brandColorsFromDetails(state)).toEqual({ primary: '#ff8800' });
+    expect(assetsFromDetails(state)).toBeTruthy();
+    expect(brandColorsFromDetails({ brand: { accent: 'red' } })).toBeUndefined();
+    expect(assetsFromDetails({ brand: { logo: '' } })).toBeUndefined();
+  });
 });

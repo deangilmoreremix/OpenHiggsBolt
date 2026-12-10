@@ -674,6 +674,8 @@ type OpenPersonalizeOptions = {
    */
   initialGuidedStep?: 1 | 2 | 3 | 4
   initialClient?: Partial<ClientProfile>
+  /** Brand colour carried over from the demo-card sidebar (the accent the visitor picked). */
+  initialBrandColors?: { primary?: string }
   /**
    * Called once, with the finished outputs, when the run produces a final
    * result. Cleared when the modal closes, so it never leaks into the next
@@ -2104,7 +2106,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // in-progress project, so the reset only runs when the id actually changes.
   const resetSourceIdRef = useRef<string | null | undefined>(undefined)
   // Set by openPersonalize for a hand-off from the demo-card sidebar; consumed by the reset effect below.
-  const initialIntentRef = useRef<{ step?: 1 | 2 | 3 | 4; client?: Partial<ClientProfile> } | null>(null)
+  const initialIntentRef = useRef<{ step?: 1 | 2 | 3 | 4; client?: Partial<ClientProfile>; brandColors?: { primary?: string } } | null>(null)
 
   useEffect(() => {
     if (!source) return
@@ -2115,6 +2117,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       if (again) {
         initialIntentRef.current = null
         if (again.client) setClientForm(again.client)
+        if (again.brandColors) setPreviewSettings((prev) => ({ ...prev, brandColors: { ...prev.brandColors, ...again.brandColors } }))
         if (again.step) setGuidedStepState(again.step)
       }
       return
@@ -2158,6 +2161,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (intent) {
       initialIntentRef.current = null
       if (intent.client) setClientForm(intent.client)
+      if (intent.brandColors) setPreviewSettings((prev) => ({ ...prev, brandColors: { ...prev.brandColors, ...intent.brandColors } }))
       if (intent.step) setGuidedStepState(intent.step)
     }
   }, [source?.id, source, endBusinessSession])
@@ -2816,8 +2820,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       returnToRef.current = opts.returnTo || null
       returnPayloadRef.current = opts.returnPayload || null
       onCompleteFiredRef.current = false
-      initialIntentRef.current = opts.initialGuidedStep || opts.initialClient
-        ? { step: opts.initialGuidedStep, client: opts.initialClient }
+      initialIntentRef.current = opts.initialGuidedStep || opts.initialClient || opts.initialBrandColors
+        ? { step: opts.initialGuidedStep, client: opts.initialClient, brandColors: opts.initialBrandColors }
         : null
       if (opts.initialAssets) {
         // Applied eagerly as well as in the reset effect below: re-opening the

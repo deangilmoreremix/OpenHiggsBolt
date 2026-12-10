@@ -2,7 +2,8 @@
 import { useEffect } from 'react'
 import { isComparisonDemo } from './eligibility'
 import { usePersonalizeRails } from './usePersonalizeRails'
-import { clientFromDetails, registerPreviewApprove } from './handoff.js'
+import type { AssetLibrary } from '../types'
+import { assetsFromDetails, brandColorsFromDetails, clientFromDetails, registerPreviewApprove } from './handoff.js'
 
 type OpenPersonalize = (opts: {
   source: unknown
@@ -10,6 +11,8 @@ type OpenPersonalize = (opts: {
   access?: 'anonymous' | 'authenticated'
   initialGuidedStep?: 1 | 2 | 3 | 4
   initialClient?: Record<string, unknown>
+  initialBrandColors?: { primary?: string }
+  initialAssets?: AssetLibrary
 }) => void
 
 /**
@@ -25,8 +28,8 @@ export function usePersonalizableDemo(
   usePersonalizeRails(personalizable)
   useEffect(() => {
     if (!personalizable) return undefined
-    return registerPreviewApprove(demo.slug, (state: Parameters<typeof clientFromDetails>[0], trigger?: HTMLElement | null) => {
-      openPersonalize({ source: demo, trigger: trigger ?? null, access: 'anonymous', initialGuidedStep: 4, initialClient: clientFromDetails(state) as unknown as Record<string, unknown> })
+    return registerPreviewApprove(demo.slug, (state: Record<string, any>, trigger?: HTMLElement | null) => {
+      openPersonalize({ source: demo, trigger: trigger ?? null, access: 'anonymous', initialGuidedStep: 4, initialClient: clientFromDetails(state) as unknown as Record<string, unknown>, initialBrandColors: brandColorsFromDetails(state), initialAssets: assetsFromDetails(state) as AssetLibrary | undefined })
       return true
     })
   }, [personalizable, demo, openPersonalize])
