@@ -142,24 +142,6 @@
   force = true
 
 [[redirects]]
-  from = "/smartwarmupai-help/development"
-  to = "/smartwarmupai-help/development/index.html"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/smartwarmupai-help/development/"
-  to = "/smartwarmupai-help/development/index.html"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/smartwarmupai-help/development/*"
-  to = "/smartwarmupai-help/development/:splat/index.html"
-  status = 200
-  force = true
-
-[[redirects]]
   from = "/smartwarmupai-help/learn"
   to = "/smartwarmupai-help/learn/index.html"
   status = 200
@@ -486,12 +468,6 @@
 [[redirects]]
   from = "/smartwarmupai-help/guides/unsubscribe"
   to = "/smartwarmupai-help/guides/unsubscribe/index.html"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/smartwarmupai-help/guides/warmbly-cloud"
-  to = "/smartwarmupai-help/guides/warmbly-cloud/index.html"
   status = 200
   force = true
 
