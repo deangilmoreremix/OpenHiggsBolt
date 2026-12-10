@@ -83,7 +83,7 @@ export async function exportGif(c: Compiled, assets: RenderAssets, deps: ExportD
 /** Browser implementations: draw with the same renderer as the editor, encode with the app's worker-backed GIF encoder. */
 export async function browserDeps(): Promise<ExportDeps> {
   const { renderProject } = await import('../render')
-    const { encodeGif } = await import('../../../../../../../lib/outreach/thumbnail.js')
+    const { encodeGif } = await import('../../../../../src/lib/outreach/gifClient.js')
   const draw = (p: DesignProject, assets: RenderAssets, w: number, h: number) => {
     const canvas = document.createElement('canvas')
     canvas.width = w
@@ -97,6 +97,6 @@ export async function browserDeps(): Promise<ExportDeps> {
   return {
     renderRgba: (p, assets, w, h) => { const { ctx } = draw(p, assets, w, h); ctx.setTransform(1, 0, 0, 1, 0, 0); return ctx.getImageData(0, 0, w, h).data },
     renderJpeg: (p, assets, w, h) => new Promise((resolve, reject) => draw(p, assets, w, h).canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('The still picture could not be made.'))), 'image/jpeg', 0.88)),
-    encode: (frames, w, h, fps, o) => encodeGif(frames, w, h, fps, { maxBytes: o.maxBytes, colors: o.colors, signal: o.signal }),
+    encode: (frames, w, h, fps, o) => encodeGif(frames, w, h, fps, { maxBytes: o.maxBytes, colors: o.colors, signal: o.signal } as { maxBytes?: number; colors?: number }),
   }
 }

@@ -51,11 +51,11 @@ export async function openFrameSource(src: File | Blob | string): Promise<FrameS
 /** Finds a face detector without sending anything anywhere: the browser's own, else the app's local MediaPipe model (asks before downloading it). */
 async function faceFinder(): Promise<{ detect: (c: HTMLCanvasElement) => Promise<Box[]>; close: () => void; note: string | null } | null> {
   try {
-    const { nativeFaceDetectorAvailable, detectFaceBoxes } = await import('@ohb/shared/personalization/intelligence/faceZones')
+    const { nativeFaceDetectorAvailable, detectFaceBoxes } = await import('./faceZones')
     if (nativeFaceDetectorAvailable()) return { detect: (c) => detectFaceBoxes(c, c.width, c.height), close: () => {}, note: null }
   } catch { /* fall through */ }
   try {
-    const { createMediaPipeDetector, boxOf } = await import('@ohb/shared/personalization/localAI/face/FaceTrackingEngine')
+    const { createMediaPipeDetector, boxOf } = await import('../../../../../src/shared/personalization/localAI/face/FaceTrackingEngine')
     const d = await createMediaPipeDetector()
     return { detect: async (c) => (await d.detect(c)).map((lm: unknown) => boxOf(lm as never) as unknown as Box).map((b: Box) => ({ x: b.x, y: b.y, w: b.w, h: b.h })), close: () => d.close(), note: null }
   } catch (e) {
