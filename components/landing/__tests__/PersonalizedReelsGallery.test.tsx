@@ -28,6 +28,18 @@ describe('PersonalizedReelsGallery', () => {
     expect(srcs()).toHaveLength(business.length);
   });
 
+  it('puts the feature chips in a closed dropdown on every card', () => {
+    const { container } = render(<PersonalizedReelsGallery />);
+    const dropdowns = [...container.querySelectorAll('details[data-reel-features]')] as HTMLDetailsElement[];
+    expect(dropdowns).toHaveLength(9);
+    for (const d of dropdowns) {
+      expect(d.open).toBe(false);
+      const count = d.querySelectorAll('ul li').length;
+      expect(count).toBeGreaterThan(0);
+      expect(d.querySelector('summary')?.textContent).toContain(`${count} features`);
+    }
+  });
+
   it('switches every card to the chosen shape', () => {
     render(<PersonalizedReelsGallery />);
     fireEvent.click(screen.getByRole('button', { name: /9:16/ }));
