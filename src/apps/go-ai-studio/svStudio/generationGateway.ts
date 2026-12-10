@@ -32,8 +32,9 @@ export interface GenerationJob {
   updatedAt: string;
 }
 
-// A real local file is a blob: URL (no spaces) or a data URL with a media type, so a prompt that merely starts with "data:" stays text.
-const LOCAL_URL = /^(?:blob:\S+|data:[\w.+-]+\/[\w.+-]+[;,][\s\S]*)$/;
+// A real local file is a blob: URL (no spaces) or a base64 data URL of an image, video or audio type, so a prompt that
+// merely starts with "data:" (even "data:text/plain,...") stays text.
+const LOCAL_URL = /^(?:blob:\S+|data:(?:image|video|audio)\/[\w.+-]+(?:;[\w=.+-]+)*;base64,[\s\S]*)$/;
 const isLocalUrl = (v: unknown): v is string => typeof v === 'string' && LOCAL_URL.test(v);
 const hasLocalUrl = (v: unknown): boolean => (Array.isArray(v) ? v.some(hasLocalUrl) : isLocalUrl(v));
 

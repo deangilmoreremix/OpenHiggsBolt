@@ -165,7 +165,9 @@ describe('helpers', () => {
     const fetchMock = vi.fn(async () => new Response(new Blob(['x'], { type: 'image/png' })));
     vi.stubGlobal('fetch', fetchMock);
     const out = await preparePayload({ prompt: { type: 'string' }, image_url: { type: 'string' } }, { prompt: 'data: describe this table', image_url: 'blob:http://x/abc' }, upload);
+    const textual = await preparePayload({ prompt: { type: 'string' } }, { prompt: 'data:text/plain,describe this table' }, upload);
     vi.unstubAllGlobals();
+    expect(textual).toEqual({ prompt: 'data:text/plain,describe this table' });
     expect(out).toEqual({ prompt: 'data: describe this table', image_url: 'https://h/x' });
     expect(upload).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(1);
