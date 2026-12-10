@@ -21,8 +21,8 @@ import { C, labelStyle as modalLabel, hintStyle as modalHint, inputStyle as moda
 
 const NEON = C.cyan;
 const TAB_W = 26;
-const PANEL_W = 200;
-const SHEET_BELOW = 280; // frames narrower than this get a bottom sheet, not a side panel
+const PANEL_W = 300;
+const SHEET_BELOW = 520; // frames narrower than this get a bottom sheet, not a side panel
 
 const FIELDS = [
   { key: 'firstName', label: 'First name', placeholder: 'Alex' },
@@ -65,7 +65,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // ---- panel (expanded state) ----------------------------------------------
   const panel = el('div', {
     pointerEvents: 'auto', overflowY: 'auto', background: C.panel, color: C.text,
-    fontFamily: 'inherit', fontSize: '12px', lineHeight: '1.4', padding: '9px 10px', boxSizing: 'border-box',
+    fontFamily: 'inherit', fontSize: '13px', lineHeight: '1.45', padding: '12px 16px', boxSizing: 'border-box',
     borderRight: `1px solid ${C.borderStrong}`, display: 'none',
   }, { id });
   panel.setAttribute('role', 'group');
@@ -82,14 +82,14 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   closeBtn.setAttribute('aria-label', 'Close personalize sidebar');
   header.append(tile, titleWrap, closeBtn);
 
-  const inputStyle = { ...modalInput, minHeight: 34, boxSizing: 'border-box', marginTop: 2 };
-  const labelStyle = { ...modalLabel, fontSize: 9 };
+  const inputStyle = { ...modalInput, minHeight: 38, boxSizing: 'border-box', marginTop: 3, padding: '0 11px', fontSize: 14, borderRadius: 9 };
+  const labelStyle = { ...modalLabel, fontSize: 11 };
   const miniBtn = { ...primaryButtonStyle, minHeight: 34, padding: '0 10px', fontSize: 11, borderRadius: 8 };
   const softBtn = { ...secondaryButtonStyle, minHeight: 34, padding: '0 10px', fontSize: 11, borderRadius: 8 };
   const inputs = new Map();
 
   const field = (key, label, placeholder, extra = {}) => {
-    const wrap = el('div', { marginBottom: '5px', ...(extra.wrap || {}) });
+    const wrap = el('div', { marginBottom: '10px', ...(extra.wrap || {}) });
     const lab = el('label', labelStyle, { textContent: label, htmlFor: `${id}-${key}` });
     const input = el('input', inputStyle, { id: `${id}-${key}`, type: 'text', placeholder, autocomplete: 'off', maxLength: MAX_FIELD_LENGTH });
     wrap.append(lab, input);
@@ -125,8 +125,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   panel.append(moreBtn, moreWrap);
 
   const footer = el('div', { display: 'flex', gap: '10px', paddingTop: '2px' });
-  const sampleBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '10px', padding: '0' }, { type: 'button', textContent: 'Use sample data' });
-  const clearBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '10px', padding: '0' }, { type: 'button', textContent: 'Clear' });
+  const sampleBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '12px', padding: '0' }, { type: 'button', textContent: 'Use sample data' });
+  const clearBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '12px', padding: '0' }, { type: 'button', textContent: 'Clear' });
   footer.append(sampleBtn, clearBtn);
   panel.appendChild(footer);
 
@@ -144,6 +144,12 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   practiceBtn.style.display = onPractice ? 'block' : 'none';
   approveRow.append(approveBtn, approveNote, practiceBtn, fullBtn);
   panel.appendChild(approveRow);
+
+  // On small cards the sheet covers most of the video, so offer the full-screen studio (what is typed carries over).
+  const bigLink = el('button', { display: 'none', background: 'none', border: '0', padding: '0', cursor: 'pointer', color: C.cyan, font: 'inherit', fontSize: '11px', fontWeight: '700', textAlign: 'left' }, { type: 'button', textContent: 'Type in a bigger window ↗' });
+  bigLink.setAttribute('aria-label', 'Open the full-screen studio to type and see your details on the video');
+  bigLink.addEventListener('click', () => practiceBtn.click());
+  titleWrap.append(bigLink);
 
   root.append(tab, panel);
 
@@ -182,23 +188,26 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // ---- layout ---------------------------------------------------------------
   function layout() {
     sheet = frame.clientWidth > 0 && frame.clientWidth < SHEET_BELOW;
+    bigLink.style.display = open && sheet && onPractice ? 'block' : 'none';
+    // In the sheet the header (with the bigger-window link) stays pinned while the fields scroll.
+    Object.assign(header.style, sheet ? { position: 'sticky', top: '-12px', zIndex: '2', background: C.panel, padding: '12px 0 6px', margin: '-12px 0 4px' } : { position: 'static', top: '', zIndex: '', background: '', padding: '', margin: '0 0 10px' });
     // Collapsed: a slim tab on the left edge. Expanded: a column slides out from the left edge (a short sheet from
     // the bottom on phones) and the rest of the video stays visible beside it, so the visitor watches while typing.
     if (open) {
       if (sheet) {
-        Object.assign(root.style, { top: 'auto', bottom: '0', left: '0', right: '0', width: '', maxWidth: '', height: '55%', flexDirection: 'column', alignItems: 'stretch' });
-        Object.assign(panel.style, { width: '100%', height: '100%', borderRight: '0', borderTop: `1px solid ${C.borderStrong}`, padding: '8px 10px' });
+        Object.assign(root.style, { top: 'auto', bottom: '0', left: '0', right: '0', width: '', maxWidth: '', height: '66%', flexDirection: 'column', alignItems: 'stretch' });
+        Object.assign(panel.style, { width: '100%', height: '100%', borderRight: '0', borderTop: `1px solid ${C.borderStrong}`, padding: '12px 14px' });
       } else {
-        Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: `${PANEL_W}px`, maxWidth: '52%', height: '', flexDirection: 'row', alignItems: 'stretch' });
+        Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: `${PANEL_W}px`, maxWidth: '58%', height: '', flexDirection: 'row', alignItems: 'stretch' });
         // The card draws its category badge above the frame's top-left: leave that strip clear.
-        Object.assign(panel.style, { width: '100%', height: '100%', borderTop: '0', borderRight: `1px solid ${C.borderStrong}`, padding: '40px 12px 12px' });
+        Object.assign(panel.style, { width: '100%', height: '100%', borderTop: '0', borderRight: `1px solid ${C.borderStrong}`, padding: '48px 16px 16px' });
       }
     } else {
       Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: '', maxWidth: '', height: '', flexDirection: 'row', alignItems: 'stretch' });
       Object.assign(tab.style, { width: `${TAB_W}px`, height: '100%', writingMode: 'vertical-rl', padding: '0', borderRadius: '0', borderTop: '0' });
     }
     // With the panel open, park the Before / After / Split bar just right of it so it stays on the visible video.
-    if (open && !sheet) Object.assign(bar.style, { left: `${PANEL_W + 8}px`, transform: 'none' });
+    if (open && !sheet) Object.assign(bar.style, { left: `${(root.offsetWidth || PANEL_W) + 8}px`, transform: 'none' });
     else Object.assign(bar.style, { left: '50%', transform: 'translateX(-50%)' });
   }
 

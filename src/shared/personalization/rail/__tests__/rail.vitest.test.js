@@ -61,10 +61,29 @@ describe('sidebar on OpenHiggsBolt demo cards', () => {
     await tick();
     document.querySelector('[data-pz-rail] button').click();
     const root = document.querySelector('[data-pz-rail]');
-    expect(root.style.width).toBe('200px'); // a bounded column, not the whole frame
-    expect(root.style.maxWidth).toBe('52%');
+    expect(root.style.width).toBe('300px'); // a bounded column, not the whole frame
+    expect(root.style.maxWidth).toBe('58%');
     expect(root.style.right).toBe('auto');
     expect(document.querySelector('[data-pz-viewbar]').style.display).toBe('flex');
+  });
+
+  it('narrow cards use a bottom sheet with a link to the bigger window; wide cards use the side column', async () => {
+    document.body.innerHTML = CARD();
+    const onPractice = vi.fn();
+    startPersonalizeRails({ store, onPractice });
+    await tick();
+    const frame = document.querySelector('[data-pz-rail]').parentElement;
+    const link = () => [...document.querySelectorAll('[data-pz-rail] button')].find((b) => b.textContent.startsWith('Type in a bigger'));
+    Object.defineProperty(frame, 'clientWidth', { configurable: true, value: 400 });
+    document.querySelector('[data-pz-rail] button').click();
+    expect(document.querySelector('[data-pz-rail]').style.height).toBe('66%');
+    expect(link().style.display).toBe('block');
+    link().click();
+    expect(onPractice).toHaveBeenCalledTimes(1);
+    Object.defineProperty(frame, 'clientWidth', { configurable: true, value: 640 });
+    document.querySelector('[data-pz-rail] button').click();
+    expect(document.querySelector('[data-pz-rail]').style.width).toBe('300px');
+    expect(link().style.display).toBe('none');
   });
 
   it('expands on click, shows overlays for typed details, and stops clicks reaching the card', async () => {
