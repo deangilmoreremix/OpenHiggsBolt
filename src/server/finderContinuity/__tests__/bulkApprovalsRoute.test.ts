@@ -53,6 +53,14 @@ describe('PUT', () => {
     expect(body.conflicts).toBe(1)
     expect(body.results[0].current).toMatchObject({ revision: 5, review: { approvedSig: 'theirs' } })
   })
+  it('answers 502 when the database result is missing items, so nothing is reported as saved', async () => {
+    rpc.mockResolvedValue({ data: [], error: null })
+    const res = await put({ items: [{ host: 'bella.com', review: { approvedSig: 's' }, expectedRevision: 0 }] })
+    expect(res.status).toBe(502)
+    expect((await res.json()).code).toBe('BAD_RPC_RESULT')
+    rpc.mockResolvedValue({ data: 'not a list', error: null })
+    expect((await put({ items: [{ host: 'bella.com', review: {}, expectedRevision: 0 }] })).status).toBe(502)
+  })
   it('refuses bad input before touching the database', async () => {
     for (const bad of ['{not json', {}, { items: [] }, { items: [{ host: 'a b' }] }, { items: [{ host: 'a.com', expectedRevision: -3 }] }]) {
       const res = await put(bad as never)

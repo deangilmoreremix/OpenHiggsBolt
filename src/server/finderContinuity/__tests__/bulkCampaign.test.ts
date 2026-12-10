@@ -187,6 +187,17 @@ describe('drainTick: running work', () => {
     expect(cancel).toHaveBeenCalledWith('j')
     expect(finishArgs(calls)).toMatchObject({ p_status: 'failed', p_error: 'Took too long' })
   })
+  it('does not stall the pass when the worker never answers a status call', async () => {
+    vi.useFakeTimers()
+    try {
+      const { deps, calls } = makeDeps({ running: [item({ job_id: 'job-1' })], beamStatus: () => new Promise(() => {}) })
+      const pending = drainTick(deps)
+      await vi.advanceTimersByTimeAsync(25_000)
+      const out = await pending
+      expect(out.stillRunning).toBe(1)
+      expect(names(calls)).not.toContain('personalization_bulk_item_finish')
+    } finally { vi.useRealTimers() }
+  })
   it('retries a worker error once, then fails it', async () => {
     const err = () => ({ job_id: 'j', status: 'error', error: 'boom', pages_discovered: 0, pages_completed: 0 })
     const once = makeDeps({ running: [item({ job_id: 'j', attempts: 1 })], beamStatus: err })
