@@ -26,6 +26,8 @@ Discovery uses no AI credits; hosting is separate. Anonymous visitors keep the r
 
 For Deep and Complete a checklist of twelve content types narrows the search (Logos & branding, Product images, Service images, People & team, Locations & interiors, Website videos, Offers & promotions, Testimonials, Business information, Contact & social links, Headlines & messaging, Calls to action). Nothing chosen means everything. Choosing only facts (for example offers and hours) returns no images. The same checklist shows in Simple and Advanced mode.
 
+In Advanced mode a **Pages to read** field sets the most pages a Deep or Complete crawl may read. It is kept within the depth's limit (24 or 40, and the worker never reads more than 50), and leaving it empty uses the default. It is a limit, not a promise: a small site has fewer pages.
+
 While a deep crawl runs, the assets found so far appear in the review grid. If the worker restarts mid-crawl and a checkpoint exists, the job is posted again once or twice and resumes from the pages already read.
 
 Related pages: [saved profiles](saved-business-profiles.md), [bulk campaigns](bulk-campaigns.md), [For this video](for-this-video.md), [landing page from a profile](landing-page-from-profile.md), [remembered page elements](adaptive-tracking.md).
