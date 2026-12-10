@@ -2091,6 +2091,8 @@ function findCutoutRects(limits: { maxY: number; maxCards: number }): {
     .filter(visible)
     .map(toRect)
     .filter(inBand)
+    // Headings side by side in one row (testimonial names, card titles) are one section of the page, not several.
+    .filter((r, i, all) => all.findIndex((o) => Math.abs(o.y - r.y) < 80) === i)
     .slice(0, 12)
 
   return { nav: navEl ? toRect(navEl) : null, cards, search, button: buttonEl ? toRect(buttonEl) : null, sections }
