@@ -3639,11 +3639,187 @@
       "salesPageCopy": "",
       "verifiedMetrics": [],
       "statusNote": "Fixture-tested only. Does not guarantee any redesigned site stays discoverable. Not run on a live worker."
+    },
+    {
+      "id": "brand-font-recommendation",
+      "category": "Automatic Brand Intelligence",
+      "name": "Brand font recommendation",
+      "headline": "The nearest embedded font to the site's own",
+      "description": "Maps the site's heading and body fonts to the nearest font the editor embeds, with the reason. The site's font files are never reused.",
+      "customerBenefit": "Typography close to the brand without licence risk.",
+      "useCases": [],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/fontRecommend.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+    },
+    {
+      "id": "tone-aware-personalization-text",
+      "category": "Automatic Video Personalization",
+      "name": "Tone-aware lines",
+      "headline": "Lines in the tone a person approves",
+      "description": "An inferred, labelled tone (changes nothing until approved) shapes headline, call to action, offer, script, captions, opening and closing text from published facts only.",
+      "customerBenefit": "Copy that sounds like the business, with nothing invented.",
+      "useCases": [],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/brandTone.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+    },
+    {
+      "id": "published-review-intelligence",
+      "category": "Marketing and Sales Intelligence",
+      "name": "Published reviews with permission",
+      "headline": "Reviews used only with permission and attribution",
+      "description": "Reviews, quotes and success stories the site published, with author, date, subject and source, and the site's own rating as stated. Used only after a permission tick.",
+      "customerBenefit": "Real customer proof without misquoting.",
+      "useCases": [],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/reviewIntel.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+    },
+    {
+      "id": "business-overview-panel",
+      "category": "Persistent Business Intelligence",
+      "name": "Business overview",
+      "headline": "One organised view of the business",
+      "description": "Identity, brand, products, services, locations, marketing proof, assets and readiness, each with its source, plus tick-to-apply, product and service picks, refresh and save.",
+      "customerBenefit": "Understand the business without reading dozens of facts.",
+      "useCases": [],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/businessOverview.ts",
+        "src/shared/personalization/BusinessOverview.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+    },
+    {
+      "id": "spoken-lines-from-website",
+      "category": "Automatic Video Personalization",
+      "name": "Spoken lines from the website",
+      "headline": "Reviewable speech lines and a fit check",
+      "description": "Lines built from published facts in the approved tone, new spoken variables, and a check that speech fits the video. Nothing is spoken until Preview speech is pressed; dubbing and lip-sync are not connected.",
+      "customerBenefit": "Skip retyping business details into the speech tool.",
+      "useCases": [],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/speechScripts.ts",
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+    },
+    {
+      "id": "recommended-videos-for-business",
+      "category": "Automatic Video Personalization",
+      "name": "Recommended videos for this business",
+      "headline": "Existing demo videos ranked for this business",
+      "description": "Ranks existing demo videos with reasons, what each can carry and what is missing; a suited-only filter; never changes the chosen video.",
+      "customerBenefit": "Start from a video that fits the business.",
+      "useCases": [],
+      "modes": [
+        "simple"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+    },
+    {
+      "id": "bulk-photo-preparation",
+      "category": "Bulk Personalization and Campaign Automation",
+      "name": "Per-business photo choices",
+      "headline": "Each business gets its own ranked photos",
+      "description": "Ranked photo picks per slot, readiness status, strategy, exceptions filter, swap, approve and open-with-photos. No photo is shared between businesses; presenters are never picked.",
+      "customerBenefit": "Review exceptions instead of opening every business.",
+      "useCases": [],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/bulkPrep.ts",
+        "src/shared/personalization/bulkReviewStore.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
     }
   ],
   "summary": {
-    "totalFeatures": 100,
-    "implemented": 94,
+    "totalFeatures": 130,
+    "implemented": 108,
     "productionVerified": 64,
     "aiCreditsRequired": 3,
     "serverProcessingRequired": 84,
