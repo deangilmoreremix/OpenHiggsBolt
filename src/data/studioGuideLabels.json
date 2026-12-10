@@ -266,7 +266,10 @@
         "app/(brand-studio)/brand-studio/page.tsx",
         "app/(brand-studio)/brand/[id]/page.tsx",
         "app/(brand-studio)/brand/[id]/campaigns/new/page.tsx",
-        "app/(brand-studio)/campaign/[id]/page.tsx"
+        "app/(brand-studio)/campaign/[id]/page.tsx",
+        "src/types/brand.ts",
+        "src/lib/assetGenerator.ts",
+        "src/lib/brandStudio"
       ],
       "labels": [
         "Add...",
@@ -984,7 +987,10 @@
     "photo-studio": {
       "files": [
         "app/(brand-studio)/photo-studio/page.tsx",
-        "app/(brand-studio)/layout.tsx"
+        "app/(brand-studio)/layout.tsx",
+        "src/lib/brandStudio/photoPresets.ts",
+        "src/types/brand.ts",
+        "supabase/functions/photo-studio/index.ts"
       ],
       "labels": [
         "Active Sports",
@@ -1671,6 +1677,30 @@
       ],
       "labels": [
         "SmartAgentSDR is not set up yet"
+      ]
+    },
+    "media-hub": {
+      "files": [
+        "src/apps/media-hub"
+      ],
+      "labels": [
+        "Quick Download",
+        "Analyze",
+        "Quality",
+        "Download",
+        "Paste"
+      ]
+    },
+    "video-outreach": {
+      "files": [
+        "apps/video-outreach/src/components/OutreachStudio.js",
+        "src/apps/video-outreach"
+      ],
+      "labels": [
+        "New campaign",
+        "Import CSV",
+        "Campaign name",
+        "Generate campaign"
       ]
     }
   }

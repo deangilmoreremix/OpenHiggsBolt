@@ -13953,6 +13953,9 @@
           "resource": "SmartVideo GO Academy",
           "whatYouLearn": "Lessons on putting downloaded clips into a production pipeline, assembling them, and choosing the right video model for your source clips."
         }
+      ],
+      "advancedFeatures": [
+        "AI summary and chat (embedded app)"
       ]
     },
     {
@@ -14670,6 +14673,9 @@
             "Engagement and follow-up"
           ]
         }
+      ],
+      "advancedFeatures": [
+        "Bulk export for other tools"
       ]
     }
   ],
