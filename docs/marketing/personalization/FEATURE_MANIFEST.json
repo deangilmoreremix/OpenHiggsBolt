@@ -3897,9 +3897,9 @@
   ],
   "summary": {
     "totalFeatures": 133,
-    "implemented": 108,
+    "implemented": 111,
     "productionVerified": 64,
-    "aiCreditsRequired": 3,
+    "aiCreditsRequired": 4,
     "serverProcessingRequired": 84,
     "simpleMode": 37,
     "advancedMode": 42,
