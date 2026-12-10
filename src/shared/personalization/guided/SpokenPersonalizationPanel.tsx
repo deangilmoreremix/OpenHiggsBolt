@@ -11,6 +11,7 @@ import { KOKORO_VOICES, VoiceError, type SynthesizeResult } from '../localAI/voi
 import { useLocalVoice } from '../localAI/voice/useLocalVoice'
 import type { PronunciationDict } from '../localAI/voice/pronunciation'
 import { TranscriptVariableEditor } from './TranscriptVariableEditor'
+import { LipSyncPanel } from './LipSyncPanel'
 
 const DEFAULT_SCRIPT = 'Hi {{first_name}}, I made this video for {{business_name}}.'
 const MODEL_MB = 93
@@ -97,6 +98,8 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   const inputKey = JSON.stringify([script, profile, voice, speed, pron, useSample])
   const stale = !!result && resultKey !== inputKey
   const fit = result && !result.preview ? fitSpeech(result.durationSec, videoSec, speed) : null
+  // the same audio that would be added to the video, for the optional lip-sync step
+  const speechBlob = useMemo(() => (result && engine ? engine.toWav(result) : null), [result, engine])
   const consent = state?.consent ?? false
   const downloading = state?.status === 'downloading'
 
@@ -211,9 +214,10 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
           )}
           {error && <div role="alert" data-testid="spoken-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
           <p data-testid="spoken-cost" style={{ ...hintStyle, margin: 0 }}>
-            What this uses: the Kokoro voice runs in your browser, so it costs no credits and starts only when you press Preview speech. Dubbing a video into another language, or matching a person&apos;s lips to new audio, are separate tools that use credits; their cost is shown before you start them. Neither is started from here.
+            What this uses: the Kokoro voice runs in your browser, so it costs no credits and starts only when you press Preview speech. Matching the lips to this speech is a separate step below that uses credits on your MuAPI account; its cost is shown first and it only starts when you press Start. Dubbing into another language is not offered yet (the local voices are English only).
           </p>
           <p style={{ ...hintStyle, margin: 0 }}>Synthetic voice: the audio is AI generated and sounds like the chosen voice, not the person in your video. Voice cloning is not available yet.</p>
+          {result && !result.preview && <LipSyncPanel audio={speechBlob} sampleAudio={!!result.preview} stale={stale} speechSec={result.durationSec} videoSec={videoSec} />}
           <TranscriptVariableEditor profile={profile} />
         </div>
       )}

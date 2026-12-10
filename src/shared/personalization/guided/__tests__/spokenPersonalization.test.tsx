@@ -199,7 +199,7 @@ describe('Transcript editor in this app (sourceMedia is a URL string)', () => {
 
   it('says what this uses: no credits for the local voice, and that dubbing and lip-sync are separate', () => {
     open()
-    expect(screen.getByTestId('spoken-cost').textContent).toMatch(/no credits[\s\S]*Dubbing[\s\S]*lips[\s\S]*Neither is started from here/)
+    expect(screen.getByTestId('spoken-cost').textContent).toMatch(/no credits[\s\S]*lips[\s\S]*only starts when you press Start[\s\S]*Dubbing into another language is not offered yet/)
   })
 
   it('warns when the speech is longer than the video, offers the speed that fits, and asks before adding it anyway', async () => {
