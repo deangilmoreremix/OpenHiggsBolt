@@ -8,6 +8,7 @@ import Reveal from './Reveal';
 import LandingNav from './LandingNav';
 import TrustStrip from './TrustStrip';
 import PersonalizedReelsGallery from './PersonalizedReelsGallery';
+import PersonalizedStatsSection from './PersonalizedStatsSection';
 import WorkflowStory from './WorkflowStory';
 import StudioFrame from './StudioFrame';
 import FaqAccordion from './FaqAccordion';
@@ -188,6 +189,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
 
       {/* ── Before/after: landing demos personalized for sample businesses ── */}
       <PersonalizedReelsGallery />
+
+      {/* ── Sourced personalized video stats, one clip per figure ── */}
+      <PersonalizedStatsSection />
 
       {/* ── SmartVideo GO AI video showcase ── */}
       <DemoPersonalizeProvider>
