@@ -86,3 +86,13 @@ describe('Edit image link', () => {
     expect(screen.queryByTestId('edit-brand.logo')).toBeNull()
   })
 })
+
+describe('Use as spoken line', () => {
+  it('hands the reviewed line over as text and nothing else', () => {
+    const item = { id: 'script.lines', group: 'script', label: 'Script', proposed: 'Hello', status: 'info', selectedByDefault: false, reason: 'r', alternatives: [], action: { type: 'copy', text: 'Hello from Alpha.' } } as never
+    const seen: string[] = []
+    render(<PersonalizationPlanPanel plan={[item]} catalog={{ products: [], services: [] }} selection={{ products: [], services: [] }} onSelectionChange={() => {}} assets={[]} onApply={async () => ({}) as never} colors={{ cyan: '#0ff', muted: '#888', border: '#333' }} onUseAsScript={(t) => seen.push(t)} />)
+    fireEvent.click(screen.getByTestId('use-as-script'))
+    expect(seen).toEqual(['Hello from Alpha.'])
+  })
+})

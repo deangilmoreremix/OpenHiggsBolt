@@ -11,6 +11,7 @@ import { PersonalizationPlanPanel, type PlanSelection } from '../Personalization
 import { buildPlan, catalogChoices, type PlanItem } from '../personalizationPlan'
 import { applyPlanItems, type LayerKey, type PlanApplyResult } from '../planApply'
 import { deriveVideoRoles, endScreenPlan, suggestForRoles, type EndScreenPlan, type RoleSuggestion } from '../roleSuggestions'
+import { setSpokenScriptDraft } from './SpokenPersonalizationPanel'
 import { researchedPalette } from '../researchHelpers'
 import type { DiscoveredAsset } from '../types'
 import type { PreviewLayerKind } from '../preview/types'
@@ -113,7 +114,7 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
   if (discoveredAssets.length === 0 && !discoveredProfile) return null
   return (
     <>
-      <PersonalizationPlanPanel plan={plan} catalog={catalog} selection={planSelection} onSelectionChange={setPlanSelection} assets={discoveredAssets} onApply={applyPlan} onEditAsset={onEditAsset} colors={colors} />
+      <PersonalizationPlanPanel plan={plan} catalog={catalog} selection={planSelection} onSelectionChange={setPlanSelection} assets={discoveredAssets} onApply={applyPlan} onEditAsset={onEditAsset} onUseAsScript={setSpokenScriptDraft} colors={colors} />
       <VideoRolesPanel rows={roleRows} assets={discoveredAssets} onUse={useRole} endScreen={endScreen} onApplyEndScreen={applyEndScreen} colors={colors} />
     </>
   )

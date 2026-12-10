@@ -25,11 +25,13 @@ interface Props {
   colors: { cyan: string; muted: string; border: string }
   /** Opens the existing image editor (background removal, crop, edit with AI) on a discovered photo. */
   onEditAsset?: (asset: DiscoveredAsset) => void
+  /** Puts the reviewed script line in the spoken-line box. Text only; speech is generated when the person asks. */
+  onUseAsScript?: (text: string) => void
 }
 
 const STATUS: Record<PlanItem['status'], string> = { ready: 'Ready', conflict: 'You already set this', 'nothing-found': 'Nothing found', info: 'For your information' }
 
-export function PersonalizationPlanPanel({ plan, catalog, selection, onSelectionChange, assets, onApply, colors, onEditAsset }: Props) {
+export function PersonalizationPlanPanel({ plan, catalog, selection, onSelectionChange, assets, onApply, colors, onEditAsset, onUseAsScript }: Props) {
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
   const [alt, setAlt] = useState<Record<string, number>>({})
   const [busy, setBusy] = useState(false)
@@ -158,6 +160,12 @@ export function PersonalizationPlanPanel({ plan, catalog, selection, onSelection
                       <button type="button" data-testid={`copy-${it.id}`} onClick={() => { void navigator.clipboard?.writeText(it.action.type === 'copy' ? it.action.text : ''); setCopied(it.id) }}
                         style={{ marginTop: 2, border: `1px solid ${colors.border}`, borderRadius: 8, padding: '1px 8px', fontSize: 10, background: 'transparent', color: colors.cyan }}>
                         {copied === it.id ? 'Copied' : 'Copy'}
+                      </button>
+                    )}
+                    {it.id === 'script.lines' && it.action.type === 'copy' && onUseAsScript && (
+                      <button type="button" data-testid="use-as-script" onClick={() => { if (it.action.type === 'copy') onUseAsScript(it.action.text) }}
+                        style={{ marginTop: 2, marginLeft: 6, border: `1px solid ${colors.border}`, borderRadius: 8, padding: '1px 8px', fontSize: 10, background: 'transparent', color: colors.cyan }}>
+                        Use as spoken line
                       </button>
                     )}
                   </div>

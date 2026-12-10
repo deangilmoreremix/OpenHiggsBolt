@@ -31,6 +31,12 @@ export function parsePronunciations(text: string): PronunciationDict {
 // What the visitor typed survives going to the next step and back (the panel unmounts when the step changes).
 let draft: { script: string; voice: string; speed: number; pron: string } | null = null
 
+/** Puts a reviewed line into the spoken-line box (open or not). Text only: nothing is spoken or generated until the person presses Generate. */
+export function setSpokenScriptDraft(text: string): void {
+  draft = { script: text, voice: draft?.voice ?? KOKORO_VOICES[0].id, speed: draft?.speed ?? 1, pron: draft?.pron ?? '' }
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('spoken-script-draft', { detail: text }))
+}
+
 export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
   const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
   const { engine, state, ensure } = useLocalVoice()
@@ -47,6 +53,11 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   const [added, setAdded] = useState(false)
   const [resultKey, setResultKey] = useState('')
   const scriptRef = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    const on = (e: Event) => { const t = (e as CustomEvent<string>).detail; if (typeof t === 'string') { setScript(t); setOpen(true) } }
+    window.addEventListener('spoken-script-draft', on)
+    return () => window.removeEventListener('spoken-script-draft', on)
+  }, [])
 
   const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never)), [clientForm, discoveredProfile])
   const missing = useMemo(() => validateTemplates([script], profile).filter((i) => i.severity === 'missing'), [script, profile])
