@@ -85,6 +85,11 @@ import ImageEditorModal, {
   type PersonalizationImageEditorAsset,
 } from './image-editor/ImageEditorModal'
 import { makeDiscoveredAssetVideoReady } from './image-editor/batchVideoReady'
+import { BusinessProfilePanel } from './BusinessProfilePanel'
+import { SuggestedReplacementsPanel } from './SuggestedReplacementsPanel'
+import { DiscoveryDepthControl } from './DiscoveryDepthControl'
+import { BulkDiscoveryPanel } from './BulkDiscoveryPanel'
+import { diffProfiles, isProfileStale } from './savedProfile'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
@@ -93,6 +98,8 @@ import { OverlayEditor } from './guided/OverlayEditor'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
+import { MediaViewerEmbed } from '../../components/modals/MediaViewerEmbed'
+import { StockMediaPicker } from './StockMediaPicker'
 
 // ── Design tokens (mirror the approved HTML CSS variables) ──────────────────
 
@@ -297,6 +304,7 @@ function UploadZone({
   onUrl,
   collapsed = false,
   addLabel = '+ Add more',
+  stock = true,
 }: {
   primary: string
   secondary?: string
@@ -310,6 +318,8 @@ function UploadZone({
   /** The card already has images: show one compact row until it is opened. */
   collapsed?: boolean
   addLabel?: string
+  /** Offer free stock (Pexels) under the drop zone. */
+  stock?: boolean
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [isDragOver, setIsDragOver] = useState(false)
@@ -352,10 +362,15 @@ function UploadZone({
     }
   }, [handleUrlSubmit])
 
+  const stockPicker = stock && onUrl ? (
+    <StockMediaPicker videos={accept.includes('video')} disabled={disabled} onUrl={onUrl} onFiles={onFiles} />
+  ) : null
+
   if (collapsed && !expanded) {
     // Filled card: the URL box and big dropzone fold into one row (files can
     // still be dropped on it).
     return (
+      <div>
       <button
         type="button"
         data-testid="pz-upload-collapsed"
@@ -376,6 +391,8 @@ function UploadZone({
       >
         {disabled ? 'Limit reached — remove one to add another' : isDragOver ? 'Drop to add' : addLabel}
       </button>
+      {stockPicker}
+      </div>
     )
   }
 
@@ -456,6 +473,7 @@ function UploadZone({
           {secondary && <div className="text-[10px] text-[rgba(255,255,255,.36)] mt-0.5">{secondary}</div>}
         </div>
       </div>
+      {stockPicker}
     </div>
   )
 }
@@ -1458,8 +1476,20 @@ export default function PersonalizationModal() {
     : '✦ Generate Everything'
 
   // What is still missing, shown before the click (checklist, step bar, footer).
-  const projectRequirements = validateProjectRequirements(ctx)
+  // A signed-out visitor only sees the business name; the other requirements belong to controls they never get.
+  const allProjectRequirements = validateProjectRequirements(ctx)
+  const projectRequirements = isAnonymous ? allProjectRequirements.filter((r) => r.field === 'client.businessName') : allProjectRequirements
   const blockingRequirement = projectRequirements.find((r) => r.severity === 'error' && requirementLocation(r.field))
+  // The free Find My Brand tool has no create step, so it keeps the plain view without the bar.
+  const showCreateBar = !(isAnonymous && source?.sourceMetadata?.freeDiscovery === true)
+  /** Signed-out visitors can preview for free; creating the final result needs an account. */
+  const signInToCreate = () => {
+    closePersonalize()
+    try {
+      const back = `${window.location.pathname}${window.location.search}`
+      window.location.assign(`/sign-in?redirect_url=${encodeURIComponent(back)}`)
+    } catch { /* no window */ }
+  }
   const fixRequirement = (field: string) => {
     const location = requirementLocation(field)
     if (!location) return
@@ -1786,9 +1816,9 @@ export default function PersonalizationModal() {
         </main>
 
         {/* ── STICKY FOOTER ────────────────────────────────────────── */}
-        {/* Anonymous sessions never generate: no footer action is offered. */}
+        {/* Signed-out visitors get the same bar; its main button asks them to sign in (nothing is generated without an account). */}
         {/* Simple Mode replaces the footer with the wizard's own step navigation. */}
-        {!isAnonymous && !personalizationInProgress && !simpleModeActive && generation.status !== 'complete' && generation.status !== 'error' && (
+        {showCreateBar && !personalizationInProgress && !simpleModeActive && generation.status !== 'complete' && generation.status !== 'error' && (
           <footer
             className="flex flex-wrap items-center justify-end gap-2.5 flex-shrink-0"
             style={{
@@ -1825,8 +1855,8 @@ export default function PersonalizationModal() {
             <button
               // Videos go through createFinalVideo, so the on-video layers from
               // Create › Overlays end up in the file (not only in the preview).
-              onClick={outputType === 'prompt' ? handlePersonalize : outputType === 'image' || !isVideo ? generate : () => { void ctx.createFinalVideo({ approveNow: true }) }}
-              disabled={!Boolean((clientForm.businessName || clientForm.name) && (outputType === 'prompt' || mode || creationMethod === 'browser')) || Boolean(blockingRequirement) || personalizationInProgress}
+              onClick={isAnonymous ? signInToCreate : outputType === 'prompt' ? handlePersonalize : outputType === 'image' || !isVideo ? generate : () => { void ctx.createFinalVideo({ approveNow: true }) }}
+              disabled={(isAnonymous ? !(clientForm.businessName || clientForm.name) : !Boolean((clientForm.businessName || clientForm.name) && (outputType === 'prompt' || mode || creationMethod === 'browser'))) || Boolean(blockingRequirement) || personalizationInProgress}
               title={blockingRequirement ? blockingRequirement.message : undefined}
               className="rounded-[10px] text-[11px] font-extrabold uppercase tracking-wide disabled:opacity-50"
               style={{
@@ -1839,7 +1869,7 @@ export default function PersonalizationModal() {
                 boxShadow: '0 8px 26px rgba(41,211,242,.18)',
               }}
             >
-              {generateLabel}
+              {isAnonymous ? '✦ Sign in to create' : generateLabel}
             </button>
           </footer>
         )}
@@ -1980,11 +2010,11 @@ export function ResultView(props: any) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl border border-white/10 overflow-hidden">
               <div className="p-2 border-b border-white/10"><span className="text-xs font-semibold text-white/40">ORIGINAL</span></div>
-              {source.sourceMedia && <video src={source.sourceMedia} controls autoPlay muted playsInline loop className="w-full" style={{ maxHeight: '50vh' }} />}
+              {source.sourceMedia && <MediaViewerEmbed src={source.sourceMedia} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Original video" />}
             </div>
             <div className="rounded-xl border overflow-hidden" style={{ borderColor: C.cyanBorder }}>
               <div className="p-2 border-b" style={{ borderColor: C.cyanBorder }}><span className="text-xs font-semibold" style={{ color: C.cyan }}>PERSONALIZED</span></div>
-              <video src={result.url} controls autoPlay muted playsInline loop className="w-full" style={{ maxHeight: '50vh' }} />
+              <MediaViewerEmbed src={result.url} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Personalized video" />
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -2200,6 +2230,15 @@ function ConfigurationView(props: any) {
     importDiscoveredAssets,
     cancelDiscovery,
     discoverAssets,
+    discoveryDepth,
+    discoveryCategories,
+    setDiscoveryCategories,
+    setDiscoveryDepth,
+    discoveryPagesCrawled,
+    discoveredProfile,
+    applyProfileFact,
+    savedProfile,
+    updateClient,
     visionStatus,
     visionError,
     analyzeDiscoveredAssets,
@@ -2236,6 +2275,12 @@ function ConfigurationView(props: any) {
     revertDiscoveredAssetEdit,
     autoCutout,
   } = props
+
+  // Item 24: the saved profile's age, and what a fresh run changed compared with it.
+  const savedProfileNote = useMemo(
+    () => (savedProfile ? { savedAt: savedProfile.savedAt, stale: isProfileStale(savedProfile), changes: diffProfiles(savedProfile.profile, discoveredProfile) } : null),
+    [savedProfile, discoveredProfile],
+  )
 
   // ── Access mode ────────────────────────────────────────────────────────────
   // The access mode is chosen by the caller of openPersonalize (the landing page
@@ -3320,6 +3365,9 @@ function ConfigurationView(props: any) {
                       : `Showing all ${orderedResults.length}`}
                   </p>
                 )}
+                {access !== 'anonymous' && (
+                  <BulkDiscoveryPanel results={orderedResults} clients={clients} saveClient={updateClient} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                )}
               </div>
               )}
               {!savedLeadsOpen && (
@@ -3731,6 +3779,9 @@ function ConfigurationView(props: any) {
           <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: 12 }}>
             <div className="col-span-full">
               <Field autoFilled={isAuto('website')} label="Website" value={clientForm.website} placeholder="https://joesroofing.com" onChange={(v) => updateClientForm({ ...clientForm, website: v })} full />
+              {access !== 'anonymous' && (
+                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+              )}
               <button
                 type="button"
                 onClick={() => discoverAssets(clientForm.website)}
@@ -3747,6 +3798,16 @@ function ConfigurationView(props: any) {
               >
                 {discoveryStatus === 'discovering' ? 'Discovering...' : 'Find Business Assets'}
               </button>
+              {discoveryStatus === 'discovering' && discoveryDepth !== 'quick' && access !== 'anonymous' && (
+                <button
+                  type="button"
+                  onClick={cancelDiscovery}
+                  className="mt-2 ml-2 rounded-[10px] text-[11px] font-bold"
+                  style={{ minHeight: 42, padding: '0 14px', border: `1px solid ${C.border}`, background: 'transparent', color: C.muted }}
+                >
+                  Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}
+                </button>
+              )}
               <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
                 {discoveryStatus === 'discovering' && 'Finding business assets'}
                 {discoveryStatus === 'reviewing' && `Discovery complete. ${discoveredAssets.filter((a) => !a.rejected).length} assets found.`}
@@ -3756,6 +3817,19 @@ function ConfigurationView(props: any) {
               <p style={{ marginTop: 6, color: C.muted, fontSize: 10, lineHeight: 1.5 }}>
                 Optional — use your website to find business assets automatically, or add them manually below.
               </p>
+              {access !== 'anonymous' && (
+                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+              )}
+              {access !== 'anonymous' && discoveryStatus === 'reviewing' && (
+                <SuggestedReplacementsPanel
+                  assets={discoveredAssets}
+                  profile={discoveredProfile}
+                  client={clientForm}
+                  onUseAsset={(id, section) => { void importDiscoveredAssets({ ids: [id], section }) }}
+                  onUseText={(field, text) => updateClientForm({ [field]: text })}
+                  colors={{ cyan: C.cyan, muted: C.muted, border: C.border }}
+                />
+              )}
               {discoveryError && (
                 <div style={{ marginTop: 10, padding: 12, border: `1px solid ${C.danger}`, borderRadius: 10, background: 'rgba(239,91,103,.08)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
@@ -5274,16 +5348,14 @@ function ConfigurationView(props: any) {
               </div>
             )}
             {source.mediaType === 'video' && source.sourceMedia ? (
-              <video
+              <MediaViewerEmbed
                 src={source.sourceMedia}
                 poster={source.poster || undefined}
-                controls
-                autoPlay
-                muted
-                playsInline
+                autoplay
                 loop
-                className="w-full h-full"
-                style={{ maxHeight: '50vh', objectFit: 'contain' }}
+                maxHeight="50vh"
+                className="w-full"
+                ariaLabel="Source video"
               />
             ) : source.mediaType === 'image' && source.sourceMedia ? (
               <img

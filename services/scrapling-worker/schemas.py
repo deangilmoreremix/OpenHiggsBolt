@@ -4,10 +4,10 @@ All fields carry provenance: source URL, extraction method, timestamp.
 """
 
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 from uuid import uuid4
 
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, Field, HttpUrl, field_validator
 
 
 # ── Discovery request ────────────────────────────────────────────────────────
@@ -18,14 +18,27 @@ class DiscoveryDepth(str):
     COMPLETE_PROFILE = "complete_profile"
 
 
+ALLOWED_CATEGORIES = frozenset({"logo", "product", "service", "team", "storefront", "office", "brand", "person", "completed_work", "branded_vehicle"})
+
+
 class DiscoverAssetsRequest(BaseModel):
     website_url: HttpUrl
-    depth: str = Field(default=DiscoveryDepth.QUICK, description="quick | deep | complete_profile")
+    depth: Literal["quick", "deep", "complete_profile"] = Field(default="quick", description="quick | deep | complete_profile")
     max_pages: int = Field(default=8, ge=1, le=50)
     max_assets: int = Field(default=60, ge=1, le=500)
     categories: list[str] = Field(default_factory=list, description="Optional category filter: logo, product, service, team, storefront, office, brand, person, completed_work, branded_vehicle")
     cache_reuse: bool = Field(default=True, description="Reuse cached results when available")
-    job_id: Optional[str] = Field(default=None, description="Client-supplied idempotency key")
+
+    @field_validator("categories")
+    @classmethod
+    def _known_categories(cls, v: list[str]) -> list[str]:
+        bad = sorted(set(v) - ALLOWED_CATEGORIES)
+        if bad:
+            raise ValueError(f"unknown categories: {', '.join(bad)}")
+        return v
+    job_id: Optional[str] = Field(default=None, description="Server-issued job id (idempotency key)")
+    include_sections: list[str] = Field(default_factory=list, max_length=10, description="Only crawl paths containing one of these fragments")
+    exclude_sections: list[str] = Field(default_factory=list, max_length=10, description="Skip paths containing one of these fragments")
 
 
 # ── Asset ────────────────────────────────────────────────────────────────────
@@ -45,6 +58,8 @@ class DiscoveredAsset(BaseModel):
     extracted_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
     business_id: Optional[str] = None
     location_id: Optional[str] = None
+    related_name: Optional[str] = None  # product / service / person this image belongs to, when the page says so
+    related_kind: Optional[str] = None  # product | service | team
 
 
 # ── Business information ─────────────────────────────────────────────────────
@@ -89,6 +104,30 @@ class Testimonial(BaseModel):
     confidence: float
 
 
+class Offer(BaseModel):
+    text: str
+    valid_until: Optional[str] = None  # ISO date when the page states one; None = unknown
+    source_url: str
+    method: str  # json-ld | page-text
+    confidence: float
+
+
+class SellingPoint(BaseModel):
+    text: str
+    kind: str  # guarantee | credential | experience | ownership | award | other
+    source_url: str
+    method: str  # page-text
+    confidence: float
+
+
+class CallToAction(BaseModel):
+    url: str
+    text: str
+    intent: str  # booking | purchase | contact | quote | other
+    source_url: str
+    confidence: float
+
+
 class BrandProfile(BaseModel):
     primary_color: Optional[str] = None
     accent_color: Optional[str] = None
@@ -126,12 +165,18 @@ class BusinessProfile(BaseModel):
     multi_location: bool = False
     locations: list[dict] = Field(default_factory=list)
     videos: list[str] = Field(default_factory=list)
-    # Structured signals read from a page's own schema.org data (nothing is inferred): each item carries the page it came from.
+    # Structured signals from a page's own schema.org data (structured_facts.py); empty when a page has none.
     faqs: list[dict] = Field(default_factory=list)
     jobs: list[dict] = Field(default_factory=list)
     menu_items: list[dict] = Field(default_factory=list)
     listings: list[dict] = Field(default_factory=list)
     credentials: list[dict] = Field(default_factory=list)
+    offers: list[Offer] = Field(default_factory=list)
+    selling_points: list[SellingPoint] = Field(default_factory=list)
+    about_text: Optional[str] = None
+    about_source_url: Optional[str] = None
+    content_hash: Optional[str] = None  # fingerprint of extracted facts, for change detection
+    ctas: list[CallToAction] = Field(default_factory=list)
     extraction_method: str = "scrapling_static"
     extracted_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
 

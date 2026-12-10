@@ -25,6 +25,8 @@ export interface BeamDiscoveryRequest {
   categories?: string[]
   cache_reuse?: boolean
   job_id?: string
+  include_sections?: string[]
+  exclude_sections?: string[]
 }
 
 export interface BeamDiscoveryResponse {
@@ -45,6 +47,8 @@ export interface BeamDiscoveryResponse {
     source_page?: string
     alt_text?: string
     context_text?: string
+    related_name?: string
+    related_kind?: string
     extraction_method: string
     extracted_at: string
   }>
@@ -64,6 +68,15 @@ export interface BeamJobStatus {
   error?: string
 }
 
+/**
+ * True when a status call failed in transit. The worker's status JSON always carries an `error` key
+ * (null for healthy jobs, a message for failed ones), so the key's presence says nothing: only a
+ * response with no `job_id` is a transport failure.
+ */
+export function isBeamTransportError(b: BeamJobStatus | { error: string }): b is { error: string } {
+  return !('job_id' in b)
+}
+
 /** True when the Beam worker is configured and reachable for configuration. */
 export function isBeamConfigured(): boolean {
   return Boolean(BEAM_URL && INTERNAL_SECRET)
@@ -80,7 +93,6 @@ async function beamFetch(path: string, body: unknown, signal?: AbortSignal): Pro
     headers,
     body: JSON.stringify(body),
     signal,
-    ...(REQUEST_TIMEOUT_MS ? { timeout: REQUEST_TIMEOUT_MS } : {}),
   } as RequestInit)
 }
 

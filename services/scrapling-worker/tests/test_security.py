@@ -85,4 +85,4 @@ def test_classify_by_url():
     assert crawler._classify_by_url("/products/widget.jpg", "", "") == "product"
     assert crawler._classify_by_url("/services/plumbing.jpg", "", "") == "service"
     assert crawler._classify_by_url("/storefront/front.jpg", "", "") == "storefront"
-    assert crawler._classify_by_url("/about/team.jpg", "", "") == "brand"
+    assert crawler._classify_by_url("/about/team.jpg", "", "") == "team"

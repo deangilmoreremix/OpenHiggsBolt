@@ -19,7 +19,7 @@ Reads each prospect's website and shows what was found with the page it came fro
 Video Outreach > Prospects step > Research card.
 
 ## Depends on
-`POST/GET/DELETE /api/personalization/discover-assets` (shared discovery), `POST /api/outreach/site-shot` (page capture), env names `BEAM_DISCOVERY_URL`, `BEAM_DISCOVERY_SECRET`.
+`POST/GET /api/personalization/discover-assets` and `POST /api/personalization/discover-assets/cancel` (shared discovery), `POST /api/outreach/site-shot` (page capture), env names `BEAM_DISCOVERY_URL`, `BEAM_DISCOVERY_SECRET`.
 
 ## How to test
 `npx vitest run tests/outreach/research` (this work's test files, see docs/video-outreach/IMPLEMENTATION.md). Live deployment and the 100-site benchmark are not yet verified: see docs/video-outreach/BENCHMARK.md.

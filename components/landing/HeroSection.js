@@ -1,12 +1,19 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import AnimatedHeadline from './AnimatedHeadline';
 import AnimatedLine from './AnimatedLine';
+import Magnetic from './fx/Magnetic';
+import { CyberWeekCta } from './CyberWeek';
+import VslPlayer from './VslPlayer';
+import { STUDIO_DEEP_DIVES } from '@/data/studioDeepDives';
+import { formatDemoLength } from '@/data/studioDemos';
 import DesktopOnly3D from './fx/DesktopOnly3D';
+import AmbientGlow from './fx/AmbientGlow';
+import useHeroVideoReady from './useHeroVideoReady';
 import { gsap, SplitText, MOTION_OK, DESKTOP_MOTION } from './fx/gsap';
-import PersonalizationResearch from './PersonalizationResearch.jsx';
 import {
   HERO_ANIMATED_CREATION_TYPES,
   HERO_AUDIENCE_PHRASES,
@@ -22,22 +29,47 @@ import {
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : () => {};
 
 /**
- * Hero. Enhanced opening sequence for the SmartVideo GO AI business opportunity:
- * - New announcement pill: THE NEXT BIG BUSINESS OPPORTUNITY IN AI
- * - New main headline focused on AI personalization as the commercial opportunity
- * - New supporting explanation of the business problem
- * - Existing animated creation types (9 original + 6 new)
- * - Enhanced animated audience/business statement
- * - Compact personalization research strip
- * - Existing hero-converge business transformation video (preserved)
- * - Enhanced business transformation introduction text
- * - Enhanced workflow with commercial explanations
+ * Hero. Same copy and links as before, enhanced with:
+ * - GSAP SplitText: the headline lines settle into place (visible from the first paint).
+ * - GSAP timeline: the supporting copy, offer card and workflow chips stagger in.
+ * - GSAP ScrollTrigger (desktop): the content drifts up and fades as you scroll on.
+ * - React Three Fiber + Drei (desktop): holographic demo panes behind the copy.
+ * - Motion: magnetic, springy CTAs.
+ * - A cinematic AI-generated background loop (after load; poster only under reduced motion).
  *
- * All existing GSAP SplitText, entrance animations, 3D effects, orbs and
- * responsive behavior are preserved.
+ * Content (except the headline) is hidden by the `hero-pending` class until the
+ * entrance starts; a CSS fallback reveals it after 2.5s if JavaScript never runs.
+ * The headline is never hidden, so it counts as the page's main content at once.
  */
+const VIRAL_DEEP_DIVE = STUDIO_DEEP_DIVES.find((d) => d.id === 'go-ai-viral');
+
 export default function HeroSection() {
   const rootRef = useRef(null);
+  const heroVideoRef = useRef(null);
+  const heroVideoReady = useHeroVideoReady();
+
+  // Once ready, the <source> is added: load it and start playing (muted, so autoplay is allowed).
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!heroVideoReady || !video) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    video.load();
+    video.play?.()?.catch?.(() => {});
+  }, [heroVideoReady]);
+
+  // Turning on reduced motion mid-visit pauses the loop on its current frame.
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return;
+    const onChange = () => {
+      const video = heroVideoRef.current;
+      if (!video) return;
+      if (mq.matches) video.pause();
+      else if (heroVideoReady) video.play?.()?.catch?.(() => {});
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [heroVideoReady]);
   const contentRef = useRef(null);
   const headlineRef = useRef(null);
 
@@ -47,12 +79,15 @@ export default function HeroSection() {
     const mm = gsap.matchMedia();
 
     mm.add(MOTION_OK, () => {
+      // Drop the pre-hydration hide first so gsap.from() reads the real
+      // resting styles as its end values. This all runs before paint.
       root.classList.remove('hero-pending');
       const headline = headlineRef.current;
+      // Give each split line its own gradient: transforms on children of a
+      // background-clip:text element would otherwise render them invisible.
       headline.classList.remove('landing-gradient-text');
       const split = SplitText.create(headline, {
         type: 'lines',
-        mask: 'lines',
         linesClass: 'landing-gradient-text',
       });
 
@@ -64,8 +99,9 @@ export default function HeroSection() {
         },
       });
       tl.from(root.querySelector('[data-hero-pill]'), { y: 16, opacity: 0, duration: 0.9 })
-        .from(split.lines, { yPercent: 115, duration: 1.3, stagger: 0.12 }, '<0.1')
-        .from(root.querySelector('[data-hero-rotator]'), { yPercent: 40, opacity: 0, filter: 'blur(10px)', duration: 1.2 }, '<0.35')
+        // No opacity and no mask: the lines are on screen from the first paint and only settle.
+        .from(split.lines, { y: 18, filter: 'blur(6px)', duration: 0.9, stagger: 0.08 }, '<0.1')
+        .from(root.querySelector('[data-hero-rotator]'), { yPercent: 30, filter: 'blur(8px)', duration: 1 }, '<0.2')
         .from(root.querySelectorAll('[data-hero-reveal]'), { y: 26, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out' }, '<0.25')
         .from(root.querySelectorAll('[data-hero-step]'), { y: 12, opacity: 0, scale: 0.9, duration: 0.6, stagger: 0.05, ease: 'back.out(2)' }, '<0.3');
 
@@ -98,50 +134,59 @@ export default function HeroSection() {
     <section ref={rootRef} className="hero-pending relative isolate mx-auto max-w-7xl px-6 pb-20 pt-20 md:pb-32 md:pt-28">
       <div className="landing-orb" style={{ left: '-6rem', top: '6rem', height: '18rem', width: '18rem', background: '#22d3ee' }} aria-hidden="true" />
       <div className="landing-orb" style={{ right: 0, top: '10rem', height: '24rem', width: '24rem', background: '#a855f7' }} aria-hidden="true" />
+      {/* Background video wall: 16 of our own personalized business videos (public/landing/
+          personalized) drifting in columns, so the first screen shows what personalization looks
+          like. The poster paints first; the loop (1.35 MB, 490 KB on phones) is added after load.
+          A dark wash keeps the headline's contrast, and the bottom fades into the page. */}
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 -z-20 h-[100svh] max-h-[1000px] min-h-[640px] w-screen -translate-x-1/2 overflow-hidden">
+        <video
+          ref={heroVideoRef}
+          className="h-full w-full object-cover opacity-55"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="none"
+          poster="/landing/hero-bg-poster.jpg"
+          tabIndex={-1}
+        >
+          {heroVideoReady && <source src="/landing/hero-bg-sm.mp4" type="video/mp4" media="(max-width: 767px)" />}
+          {heroVideoReady && <source src="/landing/hero-bg.mp4" type="video/mp4" />}
+        </video>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_65%_60%_at_50%_42%,rgba(0,0,0,0.82),rgba(0,0,0,0.45)_75%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-b from-transparent to-black" />
+      </div>
       <DesktopOnly3D scene="hero" fullBleed className="-z-10 opacity-90 [mask-image:radial-gradient(ellipse_40%_50%_at_50%_42%,rgba(0,0,0,0.15)_30%,black_85%)]" />
+      {/* Phones and tablets, where the 3D scene above never renders. */}
+      <AmbientGlow variant="hero" className="-z-10" />
 
       <div ref={contentRef} className="relative mx-auto max-w-4xl text-center">
-        {/* Enhanced announcement pill */}
         <p data-hero-pill className="mb-5 inline-flex rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-cyan-200">
-          THE NEXT BIG BUSINESS OPPORTUNITY IN AI
+          Every output is personalized to your brand and style
         </p>
 
-        {/* New main headline focused on AI personalization */}
         <h1 className="mx-auto max-w-4xl text-5xl font-black tracking-tight md:text-7xl lg:text-8xl">
-          <span ref={headlineRef} className="landing-gradient-text" style={{ textWrap: 'balance' }}>
-            Creating AI Content Is No Longer the Biggest Challenge.
-            <br />
-            <span className="block text-cyan-200">Personalizing It for Businesses</span>
-            <span className="block text-purple-300">Is Where the Real Opportunity Is.</span>
-          </span>
+          <span ref={headlineRef} className="landing-gradient-text" style={{ textWrap: 'balance' }}>Turn Any Local Business Into</span>
           <br className="hidden sm:inline" />
-          <span data-hero-rotator className="mt-2 inline-block">
+          <span data-hero-rotator className="mt-2 block sm:inline-block">
             <AnimatedHeadline
               phrases={HERO_ANIMATED_CREATION_TYPES}
               interval={HERO_CREATION_PHRASE_INTERVAL_MS}
               transition={HERO_PHRASE_TRANSITION_MS}
-              className="text-5xl md:text-7xl lg:text-8xl"
+              className="text-[2rem] sm:text-5xl md:text-7xl lg:text-8xl"
             />
           </span>
         </h1>
 
-        {/* New supporting explanation of the business problem */}
         <p data-hero-reveal className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-white/65 md:text-xl" style={{ textWrap: 'balance' }}>
-          Businesses don&apos;t need another generic AI video. They need videos,
-          images, advertisements and marketing campaigns featuring their own
-          products, services, people, branding and offers — content designed to
-          attract customers, generate leads and drive sales.
-          <br />
-          SmartVideo GO makes it possible to turn AI-generated content into
-          personalized marketing campaigns built specifically for individual
-          businesses.
+          Find the business. Find their photos. Fix their assets. Personalize viral campaigns. Create content built specifically for them.
         </p>
 
-        {/* Enhanced animated audience and business statement */}
-        {/* min-height reserves two lines so the rotating words don't shift the page */}
-        <div data-hero-reveal className="mt-4 min-h-[3.5rem]">
+        {/* min-height reserves the most lines any phrase pair needs, so the rotating
+            words never shift the page: 5 below 360px, 4 on phones, 2 from sm up. */}
+        <div data-hero-reveal className="mt-4 min-h-[8.75rem] min-[360px]:min-h-[7rem] sm:min-h-[3.5rem]">
           <AnimatedLine
-            text="SmartVideo GO gives [ANIMATED] an entire AI-powered content production system to create and deliver personalized marketing campaigns for [ANIMATED]."
+            text="SmartVideo GO gives [ANIMATED] an entire AI content production system for serving [ANIMATED]."
             words={[
               { phrases: HERO_AUDIENCE_PHRASES, interval: HERO_AUDIENCE_PHRASE_INTERVAL_MS },
               { phrases: HERO_BUSINESS_TYPE_PHRASES, interval: HERO_BUSINESS_TYPE_PHRASE_INTERVAL_MS },
@@ -151,55 +196,30 @@ export default function HeroSection() {
             className="text-lg font-semibold text-white md:text-xl"
           />
         </div>
+      </div>
 
-        {/* Closing statement below the animated audience/business line */}
-        <div data-hero-reveal className="mt-4 max-w-2xl mx-auto text-center">
-          <p className="text-base leading-7 text-white/60 md:text-lg">
-            Create content businesses can actually use. Deliver measurable
-            marketing value. Build recurring business opportunities.
-          </p>
-        </div>
-
-        {/* Compact personalization research strip */}
-        <PersonalizationResearch />
+      {/* Main overview video (play-arrow overlay); the looping animation sits directly under it */}
+      <div data-hero-reveal className="relative mx-auto mt-10 max-w-6xl">
+        <VslPlayer />
       </div>
 
       {/* Breaks out of the text column so the video's labels read at full size */}
-      <div data-hero-reveal className="relative mx-auto mt-10 max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl shadow-purple-500/10">
-        <video
-          className="block aspect-video w-full motion-reduce:hidden"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/landing/hero-converge-poster.jpg"
-          aria-label="SmartVideo GO pulls a business's branding, photos, products, services, people and offers into personalized videos, ads, graphics, viral campaigns and 20+ AI Studios"
-        >
-          <source src="/landing/hero-converge.mp4" type="video/mp4" />
-        </video>
+      <div data-hero-reveal className="landing-frame relative mx-auto mt-8 max-w-6xl bg-black">
+        {/* A still now (the animated version, hero-converge.mp4, is kept in /public);
+            the moving picture is the cinematic loop behind the headline. */}
         <Image
-          className="hidden aspect-video w-full motion-reduce:block"
+          className="block aspect-video w-full"
           src="/landing/hero-converge-poster.jpg"
           width={1600}
           height={900}
-          alt="SmartVideo GO turns a business's assets into personalized videos, ads, graphics, viral campaigns and 20+ AI Studios"
+          sizes="(min-width: 1152px) 1152px, 100vw"
+          alt="SmartVideo GO pulls a business's branding, photos, products, services, people and offers into personalized videos, ads, graphics, viral campaigns and 20+ AI Studios"
         />
       </div>
 
       <div className="mx-auto max-w-4xl text-center">
-        {/* Enhanced business transformation introduction */}
-        <div data-hero-reveal className="mx-auto mt-6 max-w-2xl space-y-3 text-center text-base leading-7 text-white/60">
-          <h3 className="text-lg font-bold text-white md:text-xl">From Any Business Website to an Entire Personalized Marketing Campaign</h3>
-          <p>
-            Enter a business website or discover a business. SmartVideo GO helps
-            you find its available branding, photos, products, services, people
-            and offers — and turn those assets into personalized creative
-            content.
-          </p>
-        </div>
 
-        <div data-hero-reveal className="mx-auto mt-8 max-w-2xl space-y-3 text-center text-base leading-7 text-white/60">
+        <div data-hero-reveal className="mx-auto mt-6 max-w-2xl space-y-3 text-center text-base leading-7 text-white/60">
           <p>Enter a website — or discover a business.</p>
           <p>
             SmartVideo GO can find the business&apos;s:{' '}
@@ -220,7 +240,54 @@ export default function HeroSection() {
           <p>Clean up their assets, personalize their content, and turn everything into videos, ads, graphics and social media content using 20+ AI Studios.</p>
         </div>
 
-        {/* Enhanced workflow with commercial explanations */}
+        <div data-hero-reveal className="hero-offer mx-auto mt-8 max-w-2xl rounded-3xl border border-cyan-500/20 bg-cyan-500/[0.04] p-6 text-center backdrop-blur-sm">
+          <p className="text-lg font-semibold text-white md:text-xl">
+            Plus, with GO AI Viral, you can take viral video and image campaign concepts and personalize them for a specific business, product, service or niche.
+          </p>
+          <p className="mt-2 text-white/60">
+            Turn what&apos;s already getting attention into branded campaigns built around the actual business you&apos;re promoting.
+          </p>
+          <figure className="mt-5">
+            <div className="landing-frame bg-black">
+              {/* Nothing downloads until play (preload="none"); the poster shows first. */}
+              <video
+                className="block aspect-video w-full bg-black"
+                controls
+                playsInline
+                preload="none"
+                poster={VIRAL_DEEP_DIVE.posterSrc}
+                aria-label="GO AI Viral deep dive video"
+              >
+                <source src={VIRAL_DEEP_DIVE.videoSrc} type="video/mp4" />
+              </video>
+            </div>
+            <figcaption className="mt-2 text-xs text-white/40">
+              GO AI Viral deep dive{VIRAL_DEEP_DIVE.seconds > 0 ? ` · ${formatDemoLength(VIRAL_DEEP_DIVE.seconds)}` : ''}: personalize a viral concept for a business, start to finish. Results shown are sample content.
+            </figcaption>
+          </figure>
+          <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+            <Magnetic className="w-full sm:w-auto">
+              <CyberWeekCta className="w-full sm:w-auto" />
+            </Magnetic>
+            <Magnetic className="w-full sm:w-auto">
+              <Link
+                href="/studio/go-ai-viral"
+                className="fx-shine w-full rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 px-6 py-3 text-sm font-bold text-black shadow-lg shadow-cyan-500/25 transition hover:shadow-cyan-400/40 sm:w-auto"
+              >
+                Personalize a Business
+              </Link>
+            </Magnetic>
+            <Magnetic className="w-full sm:w-auto">
+              <Link
+                href="/studio/go-ai-viral"
+                className="w-full rounded-full border border-white/10 bg-white/[0.04] px-6 py-3 text-sm font-bold text-white backdrop-blur transition hover:bg-white/[0.08] sm:w-auto"
+              >
+                Explore GO AI Viral
+              </Link>
+            </Magnetic>
+          </div>
+        </div>
+
         <div data-hero-reveal className="mx-auto mt-10 max-w-4xl">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-white/35">Workflow</p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-semibold text-white/75">
@@ -235,10 +302,6 @@ export default function HeroSection() {
               </span>
             ))}
           </div>
-          <p className="mt-6 text-xl font-black tracking-tight text-white md:text-2xl">
-            Find the business. Discover its assets. Personalize its content.
-            Create its next marketing campaign.
-          </p>
         </div>
       </div>
     </section>

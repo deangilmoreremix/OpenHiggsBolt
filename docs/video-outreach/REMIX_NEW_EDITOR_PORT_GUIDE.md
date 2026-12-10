@@ -30,11 +30,11 @@ In OpenHiggsBolt the Netlify copy is a mirror of the Next route. In the target t
 3. `lib/outreach/draft.js`: **merge, do not replace.** The target's `draft.js` may differ. Add `registerTokenSource`, the `research: {}` key in the default draft and in `loadDraft`, `pageKey`, and the page-aware `sitesToCapture` / `backgroundShotFor`. Keep the target's own earlier changes (for example its retry and backup code).
 4. `lib/outreach/landingPage.js`: add `RESEARCH_PAGE_TOKENS` and the extra argument to `landingLink`.
 5. `components/outreach/ResearchPanel.js`, then the small edits in `OutreachStudio.js`: import, create the panel after `persist`, append in the Prospects step, remove its state when a contact is removed, `captureSites` posting the chosen page, `logoFor` preferring a chosen logo, and the two `landingLink` call sites passing `research.landingTokensFor`, and the "Could mention" line in the follow-up list (`research.followUpTopicsFor`).
-6. Routes: the `DELETE` handler and `cancelled` status in `discover-assets`, the optional `page` in `site-shot` (same-site only).
+6. Routes: `main` already has the discovery cancel route (`POST /api/personalization/discover-assets/cancel`); the client calls it. The optional `page` in `site-shot` (same-site only) is the only route change of this work.
 
 ## API contracts
 
-- `POST/GET/DELETE /api/personalization/discover-assets` as in [SCRAPLING_BEAM_ENHANCEMENTS.md](SCRAPLING_BEAM_ENHANCEMENTS.md). The DELETE needs the user to own the job.
+- `POST/GET /api/personalization/discover-assets` and `POST /api/personalization/discover-assets/cancel` as in [SCRAPLING_BEAM_ENHANCEMENTS.md](SCRAPLING_BEAM_ENHANCEMENTS.md). Cancel needs the user to own the job.
 - `POST /api/outreach/site-shot` body `{ url, page? }`; `page` must be on the same site or the request is refused.
 - The profile shape is documented at the top of `research/profile.js`.
 
@@ -75,7 +75,7 @@ Ported from OpenHiggsBolt commit `16b01d95` as a patch (`git apply --directory=s
 - **The page is drawn by the watch page.** OpenHiggsBolt has no watch page, so L02 to L09 are marked partial there. In remix-new-editor, `src/pages/WatchPage.jsx` calls `buildPageSections` with the visitor's own link values and draws the colour, logo, gallery, background and three texts; `styles/watch.css` has the matching styles. The background picture is set from script so an address can never break out of the style. A test covers a normal link, a hostile link and settings switched off.
 - **Token schema.** Three new image tokens (`productImageUrl`, `serviceImageUrl`, `locationImageUrl`) were added next to `lastFrameUrl` in each copy (three in OpenHiggsBolt, one in remix-new-editor).
 - **Lint.** remix-new-editor reports `no-control-regex` for `\u0000-\u001f` ranges; use `\p{Cc}` with the `u` flag (done in `research/brand.js` in both repos).
-- **Not ported:** the worker changes (`profile_extract.py`, `schemas.py`). remix-new-editor has no Beam client, so the structured menu, job, FAQ, listing and credential ideas only appear there if a profile that already contains them is supplied.
+- **Not ported:** the worker change (`structured_facts.py`, plus the five fields in `schemas.py`). remix-new-editor has no Beam client, so the structured menu, job, FAQ, listing and credential ideas only appear there if a profile that already contains them is supplied.
 - **Not verified live:** no worker, no deployment, no real pictures drawn in a real browser.
 
 ## Last round (the 13 partial items): already ported

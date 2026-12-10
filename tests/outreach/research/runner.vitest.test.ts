@@ -47,9 +47,11 @@ describe('the discovery client', () => {
   it('stops when aborted, and cancel reports whether the service accepted', async () => {
     const ac = new AbortController(); ac.abort()
     expect((await mk(async () => resp(200, { status: 'running' })).client.follow('j', { signal: ac.signal })).state).toBe('cancelled')
-    let method = ''
-    const { client } = mk(async (_u, init) => { method = String(init?.method); return resp(200, {}) })
-    expect(await client.cancel('j')).toEqual({ ok: true, status: 200 }); expect(method).toBe('DELETE')
+    let call = { url: '', method: '', body: '' }
+    const { client } = mk(async (u, init) => { call = { url: String(u), method: String(init?.method), body: String(init?.body) }; return resp(200, {}) })
+    expect(await client.cancel('j')).toEqual({ ok: true, status: 200 })
+    // the service's own cancel route (POST /discover-assets/cancel with the job id), the one that actually stops the Beam worker
+    expect(call.method).toBe('POST'); expect(call.url).toMatch(/\/discover-assets\/cancel$/); expect(JSON.parse(call.body)).toEqual({ jobId: 'j' })
     expect(await mk(async () => { throw new Error('x') }).client.cancel('j')).toEqual({ ok: false, status: 0 })
   })
   it('maps service statuses', () => { expect(STATUS_MAP).toMatchObject({ pending: 'queued', running: 'running', complete: 'complete', error: 'failed' }) })

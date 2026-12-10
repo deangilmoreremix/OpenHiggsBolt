@@ -16,10 +16,11 @@ import { assertSafeUrlString } from '../../../../src/lib/networkSafety'
 import {
   startBeamDiscovery,
   getBeamJobStatus,
-  cancelBeamJob,
+  isBeamTransportError,
   isBeamConfigured,
   type BeamDiscoveryRequest,
 } from '../../../../src/server/discoveryBeamClient'
+import { normalizeBeamResult } from '../../../../src/server/discoveryBeamPoll'
 
 export const dynamic = "force-dynamic";
 
@@ -265,6 +266,11 @@ export async function POST(req: NextRequest) {
     const depth = rawDepth === 'quick' || rawDepth === 'deep' || rawDepth === 'complete_profile' ? rawDepth : 'quick'
     const rawMaxPages = typeof body?.maxPages === 'number' ? body.maxPages : undefined
     const rawMaxAssets = typeof body?.maxAssets === 'number' ? body.maxAssets : undefined
+    const sectionList = (v: unknown): string[] | undefined => Array.isArray(v)
+      ? v.filter((x): x is string => typeof x === 'string' && /^\/?[a-z0-9_-]{1,40}$/i.test(x)).slice(0, 10)
+      : undefined
+    const rawInclude = sectionList(body?.includeSections)
+    const rawExclude = sectionList(body?.excludeSections)
     const rawCategories = Array.isArray(body?.categories) ? body.categories.filter((c) => typeof c === 'string') : undefined
     const cacheReuse = body?.cacheReuse !== false
     const clientJobId = typeof body?.jobId === 'string' ? body.jobId : undefined
@@ -420,7 +426,10 @@ export async function POST(req: NextRequest) {
         max_assets: rawMaxAssets,
         categories: rawCategories,
         cache_reuse: cacheReuse,
-        job_id: clientJobId,
+        // Always the server-issued job id: a client-chosen id must never address a worker job.
+        job_id: job.id,
+        include_sections: rawInclude,
+        exclude_sections: rawExclude,
       }
       const beamResult = await startBeamDiscovery(beamReq, correlationId)
       if (beamResult.jobId) {
@@ -581,7 +590,7 @@ export async function GET(req: NextRequest) {
   const beamJobId = telemetry?.['beamJobId'] as string | undefined
   if (beamJobId && isBeamConfigured()) {
     const beamStatus = await getBeamJobStatus(beamJobId, correlationId)
-    if ('error' in beamStatus) {
+    if (isBeamTransportError(beamStatus)) {
       // Beam unreachable: fall back to the stored job row (may be stale).
       console.error('[discover-assets] Beam status poll failed:', beamStatus.error)
     } else {
@@ -590,15 +599,16 @@ export async function GET(req: NextRequest) {
         await withDbTimeout(updateDiscoveryJob(job.id, {
           status: beamStatus.status as 'complete' | 'error',
           completedAt: new Date().toISOString(),
-          final_result_json: beamStatus.result,
+          finalResult: normalizeBeamResult(beamStatus.result) ?? undefined,
           telemetry: {
             ...telemetry,
             beamStatus: beamStatus.status,
             pagesCrawled: beamStatus.pages_discovered,
           },
           errorCode: beamStatus.error ? 'BEAM_ERROR' : undefined,
-          errorMessage: beamStatus.error || null,
-        }, { expectedStatus: job.status as any })).catch(() => undefined)
+          errorMessage: beamStatus.error || undefined,
+          expectedStatus: job.status as 'queued' | 'running',
+        })).catch(() => undefined)
       }
 
       return NextResponse.json({
@@ -611,63 +621,17 @@ export async function GET(req: NextRequest) {
         started_at: job.started_at,
         completed_at: beamStatus.status === 'complete' || beamStatus.status === 'error' ? new Date().toISOString() : job.completed_at,
         browserQueued: false,
-        result: beamStatus.result,
+        result: normalizeBeamResult(beamStatus.result),
         telemetry: {
           ...telemetry,
           beamStatus: beamStatus.status,
           provider: 'scrapling_beam',
         },
         errorCode: beamStatus.error ? 'BEAM_ERROR' : undefined,
-        errorMessage: beamStatus.error || null,
+        errorMessage: beamStatus.error || undefined,
       })
     }
   }
 
   return NextResponse.json(buildDiscoveryJobResponse(job))
-}
-
-/**
- * Cancel a discovery job (the Scrapling Beam worker and the stored job row). Owner-scoped like GET: a job that is not the caller's is "not found".
- * A finished job is left exactly as it is: cancelling never rewrites a terminal state, and a job that completes while the cancel is in flight wins.
- */
-export async function DELETE(req: NextRequest) {
-  const jobId = req.nextUrl.searchParams.get('jobId')
-  if (!jobId) {
-    return NextResponse.json({ error: 'jobId is required' }, { status: 400 })
-  }
-
-  const { userId } = await auth()
-  const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || undefined
-  const jobOwnerId = userId || (clientIp ? `anon-${clientIp}` : 'anon')
-
-  const job = await getDiscoveryJobForUser(jobId, jobOwnerId)
-  if (!job) {
-    return NextResponse.json({ error: 'Job not found' }, { status: 404 })
-  }
-  if (job.status === 'complete' || job.status === 'error' || job.status === 'cancelled') {
-    return NextResponse.json({ ok: true, id: job.id, status: job.status, changed: false })
-  }
-
-  const telemetry = job.telemetry_json && typeof job.telemetry_json === 'object'
-    ? (job.telemetry_json as Record<string, unknown>)
-    : null
-  const beamJobId = telemetry?.['beamJobId'] as string | undefined
-  let workerStopped = false
-  if (beamJobId && isBeamConfigured()) {
-    workerStopped = await cancelBeamJob(beamJobId)
-  }
-
-  // Only move the row if it is still unfinished: a result that arrived in the meantime is kept.
-  const updated = await withDbTimeout(updateDiscoveryJob(job.id, {
-    status: 'cancelled',
-    completedAt: new Date().toISOString(),
-    telemetry: { ...(telemetry || {}), cancelledByUser: true, workerStopped },
-    expectedStatus: job.status,
-  })).catch(() => null)
-
-  if (!updated) {
-    const latest = await getDiscoveryJobForUser(jobId, jobOwnerId)
-    return NextResponse.json({ ok: true, id: job.id, status: latest?.status || job.status, changed: false })
-  }
-  return NextResponse.json({ ok: true, id: job.id, status: 'cancelled', changed: true, workerStopped })
 }

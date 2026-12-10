@@ -13,65 +13,93 @@
       "headline": "Find any local business by niche and location",
       "description": "Discover local businesses by niche and location with ownership classification and scoring.",
       "customerBenefit": "Build targeted prospect lists in seconds instead of hours.",
-      "useCases": ["local agency outreach", "sales prospecting", "market research"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "local agency outreach",
+        "sales prospecting",
+        "market research"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/businessDiscovery/",
         "app/api/personalization/find-businesses/route.ts",
         "src/shared/personalization/guided/StepFindBusiness.tsx"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "Find any local business by niche and location — in seconds.",
+      "landingPageCopy": "Find any local business by niche and location \u2014 in seconds.",
       "salesPageCopy": "Stop building prospect lists by hand. Search by niche and location and get a ranked list of local businesses with contact scores, ready for personalized video outreach.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "independent-business-identification",
       "category": "Business Finder",
       "name": "Independent Business Identification",
-      "headline": "Find independent businesses — not franchises",
+      "headline": "Find independent businesses \u2014 not franchises",
       "description": "Classifies each discovered business as independent, multi-location, franchise, national, or unknown.",
       "customerBenefit": "Target businesses where the owner makes decisions.",
-      "useCases": ["agency outreach to independents", "franchise filtering"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "agency outreach to independents",
+        "franchise filtering"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "planned",
       "sourceFiles": [
         "src/server/businessDiscovery/ownershipClassification.ts",
         "src/shared/personalization/ownershipBadge.tsx"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "Find independent businesses — not franchises.",
+      "landingPageCopy": "Find independent businesses \u2014 not franchises.",
       "salesPageCopy": "Target the businesses where the owner makes decisions. Ownership classification filters out chains so you only see independents.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Source files not found: src/shared/personalization/ownershipBadge.tsx"
     },
     {
       "id": "business-website-discovery-verification",
       "category": "Business Finder",
       "name": "Business Website Discovery and Verification",
-      "headline": "Find a business's real website — even when the directory only lists social pages",
+      "headline": "Find a business's real website \u2014 even when the directory only lists social pages",
       "description": "Resolves a business's own website from directory listings that only show social profiles.",
       "customerBenefit": "Unlocks discovery for businesses that only list social pages in directories.",
-      "useCases": ["directory-based prospecting", "social-only business discovery"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "directory-based prospecting",
+        "social-only business discovery"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/businessDiscovery/websiteResolver.ts",
         "app/api/personalization/resolve-website/route.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "Find a business's real website — even when the directory only lists social pages.",
+      "landingPageCopy": "Find a business's real website \u2014 even when the directory only lists social pages.",
       "salesPageCopy": "Directory listings hide websites behind social profiles. Resolve the real site automatically so you can discover its assets and build a personalized video.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "business-contact-enrichment",
@@ -80,21 +108,30 @@
       "headline": "Get real phone numbers and emails from any business website",
       "description": "Crawls business websites to extract emails, phones, addresses, and social profiles with source attribution and confidence.",
       "customerBenefit": "Complete contact info means personalized videos can include real phone numbers and CTAs.",
-      "useCases": ["contact data for outreach", "CTA phone numbers in video"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "contact data for outreach",
+        "CTA phone numbers in video"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/businessEnrichment/enrich.ts",
         "app/api/personalization/enrich-business/route.ts",
         "src/shared/personalization/useBusinessEnrichment.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Get real phone numbers and emails from any business website.",
-      "salesPageCopy": "Personalized videos need real contact details. Enrichment pulls emails, phones and addresses straight from the business's own site — no manual copying.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Personalized videos need real contact details. Enrichment pulls emails, phones and addresses straight from the business's own site \u2014 no manual copying.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "business-email-discovery",
@@ -103,17 +140,29 @@
       "headline": "Discover business emails automatically",
       "description": "Extracts emails from mailto links, JSON-LD, microdata, visible text, and obfuscated patterns.",
       "customerBenefit": "Email addresses enable direct follow-up after sending a personalized video.",
-      "useCases": ["email follow-up after video", "contact database building"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "email follow-up after video",
+        "contact database building"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
-      "sourceFiles": ["src/server/businessEnrichment/extract.ts", "src/server/businessEnrichment/enrich.ts"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/server/businessEnrichment/extract.ts",
+        "src/server/businessEnrichment/enrich.ts"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Discover business emails automatically.",
       "salesPageCopy": "Don't hunt for contact emails. They're extracted from the business's own site with source and confidence, ready to use in your outreach.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "business-phone-discovery",
@@ -122,17 +171,28 @@
       "headline": "Find business phone numbers without searching",
       "description": "Extracts phone numbers from tel links, JSON-LD, microdata, and visible text, normalized and deduplicated.",
       "customerBenefit": "Phone CTAs in personalized videos drive immediate inbound calls.",
-      "useCases": ["click-to-call CTA in video", "phone-based follow-up"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "click-to-call CTA in video",
+        "phone-based follow-up"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
-      "sourceFiles": ["src/server/businessEnrichment/extract.ts"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/server/businessEnrichment/extract.ts"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Find business phone numbers without searching.",
       "salesPageCopy": "Phone numbers are pulled from the business's own website and ready to use as click-to-call CTAs in your personalized videos.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "social-media-profile-discovery",
@@ -141,27 +201,44 @@
       "headline": "Discover a business's social profiles in one pass",
       "description": "Extracts Facebook, Instagram, LinkedIn, YouTube, TikTok, and X profiles from the business website.",
       "customerBenefit": "Social proof in personalized videos builds trust; profiles can be linked from the video.",
-      "useCases": ["social proof in video", "cross-platform outreach"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "social proof in video",
+        "cross-platform outreach"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
-      "sourceFiles": ["src/server/businessEnrichment/extract.ts", "src/shared/personalization/SocialIcons.tsx"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/server/businessEnrichment/extract.ts",
+        "src/shared/personalization/SocialIcons.tsx"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Discover a business's social profiles in one pass.",
-      "salesPageCopy": "Facebook, Instagram, LinkedIn and more — all found on the business's own site, ready to link from your personalized video.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Facebook, Instagram, LinkedIn and more \u2014 all found on the business's own site, ready to link from your personalized video.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "multi-location-business-identification",
       "category": "Business Finder",
       "name": "Multi-Location Business Identification",
-      "headline": "One business, many locations — discover them all",
+      "headline": "One business, many locations \u2014 discover them all",
       "description": "Detects chains and multi-location operators, clusters locations by address.",
       "customerBenefit": "One discovery run serves all locations of a franchise or multi-location business.",
-      "useCases": ["franchise video campaigns", "multi-location personalization"],
-      "modes": ["advanced"],
+      "useCases": [
+        "franchise video campaigns",
+        "multi-location personalization"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -169,21 +246,30 @@
         "src/shared/personalization/types.ts",
         "src/server/businessDiscovery/ownershipClassification.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "One business, many locations — discover them all.",
+      "landingPageCopy": "One business, many locations \u2014 discover them all.",
       "salesPageCopy": "Multi-location businesses need a video for every location. Discover every address in one search and personalize at scale.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "business-hours-discovery",
       "category": "Business Finder",
       "name": "Business Hours Discovery",
-      "headline": "Know when a business is open — automatically",
+      "headline": "Know when a business is open \u2014 automatically",
       "description": "Extracts opening-hours data from the business website and normalizes it by day of week.",
       "customerBenefit": "Timely, location-specific messaging increases response rates.",
-      "useCases": ["time-sensitive offers", "local messaging"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "time-sensitive offers",
+        "local messaging"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -191,11 +277,14 @@
         "src/server/businessEnrichment/openingHours.ts",
         "src/shared/personalization/types.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "Know when a business is open — automatically.",
+      "landingPageCopy": "Know when a business is open \u2014 automatically.",
       "salesPageCopy": "Personalized videos that reference real opening hours feel local and timely, not templated.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "bulk-business-selection",
@@ -204,8 +293,13 @@
       "headline": "Select many businesses. Personalize for all of them.",
       "description": "Select multiple businesses from finder results for batch discovery and personalization.",
       "customerBenefit": "Agencies can prepare personalized videos for an entire prospect list in one campaign.",
-      "useCases": ["agency batch campaigns", "regional outreach"],
-      "modes": ["advanced"],
+      "useCases": [
+        "agency batch campaigns",
+        "regional outreach"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -213,11 +307,14 @@
         "src/shared/personalization/FinderContinuityUi.tsx",
         "src/shared/personalization/useFinderContinuity.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Select many businesses. Personalize for all of them.",
       "salesPageCopy": "One campaign, dozens of businesses. Bulk selection turns a prospect list into personalized videos without one-by-one setup.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "saved-business-searches",
@@ -226,42 +323,60 @@
       "headline": "Save your best searches. Reuse them anytime.",
       "description": "Persists niche/location/radius queries as saved searches accessible across sessions.",
       "customerBenefit": "Recurring campaigns against the same areas are faster to set up.",
-      "useCases": ["recurring local campaigns", "saved prospect lists"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "recurring local campaigns",
+        "saved prospect lists"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/useFinderContinuity.ts",
         "app/api/personalization/saved-searches/route.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Save your best searches. Reuse them anytime.",
-      "salesPageCopy": "Saved searches mean your best prospect lists are one click away — no re-typing niches and locations.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Saved searches mean your best prospect lists are one click away \u2014 no re-typing niches and locations.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "deep-business-research",
       "category": "Business Finder",
       "name": "Deep Business Research",
-      "headline": "Deep research on any business website — one click",
+      "headline": "Deep research on any business website \u2014 one click",
       "description": "Crawls the website deeply, extracts structured data, contact info, brand colors, and page markdown.",
       "customerBenefit": "Deep research produces a complete brand kit for personalization without manual work.",
-      "useCases": ["complete brand kit", "deep website analysis"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "complete brand kit",
+        "deep website analysis"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/businessDiscovery/researchProvider.ts",
         "app/api/personalization/research-business/route.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "Deep research on any business website — one click.",
+      "landingPageCopy": "Deep research on any business website \u2014 one click.",
       "salesPageCopy": "Instead of browsing a site page by page, deep research extracts the brand facts, colors and messaging your video needs.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "persistent-business-profiles",
@@ -269,21 +384,30 @@
       "name": "Persistent Business Profiles",
       "headline": "Save business profiles. Reuse them forever.",
       "description": "Stores client profiles in Supabase with user ownership (RLS), available across sessions.",
-      "customerBenefit": "Repeat campaigns against the same business are instant — the profile is already complete.",
-      "useCases": ["repeat client campaigns", "brand profile library"],
-      "modes": ["simple", "advanced"],
+      "customerBenefit": "Repeat campaigns against the same business are instant \u2014 the profile is already complete.",
+      "useCases": [
+        "repeat client campaigns",
+        "brand profile library"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/clientProfile.ts",
         "src/shared/personalization/clientAssets.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Save business profiles. Reuse them forever.",
       "salesPageCopy": "A business you've researched once stays researched. Profiles persist, so repeat campaigns start with complete data.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "cached-business-information",
@@ -291,21 +415,30 @@
       "name": "Cached Business Information",
       "headline": "Discovered once, cached for seven days",
       "description": "Discovery and enrichment results are cached for 7 days (public) and 30 days (user-owned).",
-      "customerBenefit": "Cache hits are free and instant — no compute cost for repeat discovery.",
-      "useCases": ["repeat discovery", "cache-first workflows"],
-      "modes": ["simple", "advanced"],
+      "customerBenefit": "Cache hits are free and instant \u2014 no compute cost for repeat discovery.",
+      "useCases": [
+        "repeat discovery",
+        "cache-first workflows"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/businessEnrichment/cache.ts",
         "src/server/businessEnrichment/durableCache.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Discovered once, cached for seven days.",
-      "salesPageCopy": "Repeat discovery is free and instant — cached results mean no waiting and no compute cost.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Repeat discovery is free and instant \u2014 cached results mean no waiting and no compute cost.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "quick-website-discovery",
@@ -314,30 +447,45 @@
       "headline": "See a business's assets in seconds",
       "description": "Fast discovery of a business website's logo and top assets using the existing TypeScript engine.",
       "customerBenefit": "Fast discovery means the customer sees assets during the same session.",
-      "useCases": ["fast asset discovery", "same-session personalization"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "fast asset discovery",
+        "same-session personalization"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/discoverAssets.ts",
         "netlify/functions/personalization-browser-discovery.cjs"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "See a business's assets in seconds.",
       "salesPageCopy": "Quick discovery brings back a business's logo, photos and brand images fast enough to personalize during the call.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "deep-website-discovery",
       "category": "Asset Discovery",
       "name": "Deep Website Discovery",
       "headline": "Deep discovery finds more assets across more pages",
-      "description": "Native Scrapling on Beam Cloud — crawls up to 3× more pages, handles JS-rendered sites, extracts richer business information.",
+      "description": "Native Scrapling on Beam Cloud \u2014 crawls up to 3\u00d7 more pages, handles JS-rendered sites, extracts richer business information.",
       "customerBenefit": "More assets discovered means more personalization options per business.",
-      "useCases": ["richer personalization", "deep website analysis"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "richer personalization",
+        "deep website analysis"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -349,8 +497,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Deep discovery finds more assets across more pages.",
-      "salesPageCopy": "Deep discovery crawls more pages and finds more usable images, products and brand details than a quick pass — for richer personalization.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Deep discovery crawls more pages and finds more usable images, products and brand details than a quick pass \u2014 for richer personalization.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "complete-business-profile-discovery",
@@ -359,8 +508,13 @@
       "headline": "One crawl, one complete business profile",
       "description": "Combines brand, business enrichment, and asset data into one coordinated crawl.",
       "customerBenefit": "A complete profile is a ready-to-use brand kit for any number of personalized videos.",
-      "useCases": ["complete brand kit", "one-crawl discovery"],
-      "modes": ["advanced"],
+      "useCases": [
+        "complete brand kit",
+        "one-crawl discovery"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -372,7 +526,8 @@
       "demoVideos": [],
       "landingPageCopy": "One crawl, one complete business profile.",
       "salesPageCopy": "Instead of three separate crawls, complete profile discovery gathers contacts, brand assets, products and offers in a single pass.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "multi-page-website-crawling",
@@ -381,17 +536,29 @@
       "headline": "Search more than the homepage",
       "description": "Extracts internal links from the homepage and crawls priority pages in parallel.",
       "customerBenefit": "Product images, team photos, and storefront shots often live on inner pages.",
-      "useCases": ["inner-page asset discovery", "comprehensive crawling"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "inner-page asset discovery",
+        "comprehensive crawling"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
-      "sourceFiles": ["src/server/discoverAssets.ts", "services/scrapling-worker/crawler.py"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/server/discoverAssets.ts",
+        "services/scrapling-worker/crawler.py"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Search more than the homepage.",
       "salesPageCopy": "The best photos are often on inner pages. Multi-page crawling finds them automatically.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "javascript-rendered-website-discovery",
@@ -400,20 +567,29 @@
       "headline": "Works on modern JavaScript websites too",
       "description": "Detects empty JS shells and escalates to Playwright-based browser rendering.",
       "customerBenefit": "Modern business websites (Wix, Squarespace, Shopify, custom builds) are fully supported.",
-      "useCases": ["JS-rendered site discovery", "modern website support"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "JS-rendered site discovery",
+        "modern website support"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "planned",
       "sourceFiles": [
         "netlify/functions/personalization-browser-discovery.cjs",
         "src/server/pageSignals.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Works on modern JavaScript websites too.",
-      "salesPageCopy": "React, Next.js, Wix and Squarespace sites are fully supported — images load and are discovered just like static sites.",
-      "verifiedMetrics": []
+      "salesPageCopy": "React, Next.js, Wix and Squarespace sites are fully supported \u2014 images load and are discovered just like static sites.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "sitemap-discovery",
@@ -422,17 +598,29 @@
       "headline": "Sitemaps reveal every page worth crawling",
       "description": "Parses sitemap indexes and URL sets to find pages worth crawling.",
       "customerBenefit": "Sitemaps reveal product pages, service pages, and location pages that link discovery might miss.",
-      "useCases": ["comprehensive page discovery", "sitemap-based crawling"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "comprehensive page discovery",
+        "sitemap-based crawling"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
-      "sourceFiles": ["src/server/businessEnrichment/sitemap.ts", "services/scrapling-worker/crawler.py"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/server/businessEnrichment/sitemap.ts",
+        "services/scrapling-worker/crawler.py"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Sitemaps reveal every page worth crawling.",
       "salesPageCopy": "Sitemap discovery finds product, service and location pages that homepage links never surface.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "product-image-discovery",
@@ -440,21 +628,30 @@
       "name": "Product Image Discovery",
       "headline": "Product images found automatically",
       "description": "Classifies images as products based on URL, alt text, and page context.",
-      "customerBenefit": "Product images make personalized videos concrete — the prospect sees their own products.",
-      "useCases": ["product showcase videos", "e-commerce personalization"],
-      "modes": ["simple", "advanced"],
+      "customerBenefit": "Product images make personalized videos concrete \u2014 the prospect sees their own products.",
+      "useCases": [
+        "product showcase videos",
+        "e-commerce personalization"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/discoveryAssetFilter.ts",
         "services/scrapling-worker/crawler.py"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Product images found automatically.",
-      "salesPageCopy": "Your prospect's own products — discovered and ready to drop into your personalized video.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Your prospect's own products \u2014 discovered and ready to drop into your personalized video.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "service-image-discovery",
@@ -462,21 +659,30 @@
       "name": "Service Image Discovery",
       "headline": "Service photos found on the business's own site",
       "description": "Classifies images on service pages or with service-related keywords as service category.",
-      "customerBenefit": "Service businesses need photos of actual work — discovery finds them.",
-      "useCases": ["service business videos", "work-in-progress imagery"],
-      "modes": ["simple", "advanced"],
+      "customerBenefit": "Service businesses need photos of actual work \u2014 discovery finds them.",
+      "useCases": [
+        "service business videos",
+        "work-in-progress imagery"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "planned",
       "sourceFiles": [
         "src/server/discoveryAssetFilter.ts",
         "services/scrapling-worker/crawler.py"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Service photos found on the business's own site.",
       "salesPageCopy": "A photo of real work beats a stock image. Service discovery finds photos of the business actually doing the job.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "company-logo-discovery",
@@ -485,20 +691,29 @@
       "headline": "The right logo, found automatically",
       "description": "Identifies the site logo plus additional logo candidates from URL patterns.",
       "customerBenefit": "The right logo makes the video instantly recognizable as the business's brand.",
-      "useCases": ["brand video", "logo overlays"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "brand video",
+        "logo overlays"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/discoverySiteLogo.ts",
         "src/shared/personalization/logoScoring.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "The right logo, found automatically.",
-      "salesPageCopy": "Logo discovery finds the business's actual brand mark — not a favicon, not a social icon — and puts it in your video.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Logo discovery finds the business's actual brand mark \u2014 not a favicon, not a social icon \u2014 and puts it in your video.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "alternative-logo-discovery",
@@ -506,21 +721,30 @@
       "name": "Alternative Logo Discovery",
       "headline": "Logo variants for every layout",
       "description": "Returns multiple logo candidates (horizontal, stacked, icon-only) with confidence scores.",
-      "customerBenefit": "Different video layouts need different logo shapes — variants give the customer choices.",
-      "useCases": ["multiple logo formats", "layout-specific logos"],
-      "modes": ["simple", "advanced"],
+      "customerBenefit": "Different video layouts need different logo shapes \u2014 variants give the customer choices.",
+      "useCases": [
+        "multiple logo formats",
+        "layout-specific logos"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "implemented",
+      "status": "planned",
       "sourceFiles": [
         "services/scrapling-worker/crawler.py",
         "src/server/discoverAssets.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Logo variants for every layout.",
-      "salesPageCopy": "Horizontal, stacked or icon — discover the logo variants that fit each spot in your video.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Horizontal, stacked or icon \u2014 discover the logo variants that fit each spot in your video.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "team-image-discovery",
@@ -529,20 +753,29 @@
       "headline": "Real team photos, not stock models",
       "description": "Classifies images on team/staff pages or with person-related keywords.",
       "customerBenefit": "A real person in the video builds trust faster than a stock model.",
-      "useCases": ["presenter identity", "trust-building video"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "presenter identity",
+        "trust-building video"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "planned",
       "sourceFiles": [
         "src/server/discoveryAssetFilter.ts",
         "services/scrapling-worker/crawler.py"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Real team photos, not stock models.",
-      "salesPageCopy": "The business's actual team — discovered from their own site — appears in your personalized video.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The business's actual team \u2014 discovered from their own site \u2014 appears in your personalized video.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "storefront-image-discovery",
@@ -551,20 +784,29 @@
       "headline": "The business's storefront, found automatically",
       "description": "Classifies images on location/contact pages or with storefront-related keywords.",
       "customerBenefit": "A recognizable storefront makes the video feel local and personal.",
-      "useCases": ["local video", "background imagery"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "local video",
+        "background imagery"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "planned",
       "sourceFiles": [
         "src/server/discoveryAssetFilter.ts",
         "services/scrapling-worker/crawler.py"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "The business's storefront, found automatically.",
-      "salesPageCopy": "Show the prospect's own storefront in the video — instant recognition, instant trust.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Show the prospect's own storefront in the video \u2014 instant recognition, instant trust.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "interior-exterior-image-discovery",
@@ -573,20 +815,29 @@
       "headline": "Interior and exterior photos, classified automatically",
       "description": "Separate classification for office (interior/showroom) and storefront (exterior) categories.",
       "customerBenefit": "Location imagery grounds the video in the business's real physical presence.",
-      "useCases": ["location-based video", "interior/exterior imagery"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "location-based video",
+        "interior/exterior imagery"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "planned",
       "sourceFiles": [
         "src/server/discoveryAssetFilter.ts",
         "services/scrapling-worker/crawler.py"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Interior and exterior photos, classified automatically.",
-      "salesPageCopy": "Show the inside and outside of the business — discovered, categorized and ready to use.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Show the inside and outside of the business \u2014 discovered, categorized and ready to use.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "business-location-imagery",
@@ -595,11 +846,16 @@
       "headline": "Location-specific imagery for every branch",
       "description": "Associates images with location pages for multi-location businesses.",
       "customerBenefit": "Each location gets its own personalized video with the right imagery.",
-      "useCases": ["multi-location campaigns", "branch-specific video"],
-      "modes": ["advanced"],
+      "useCases": [
+        "multi-location campaigns",
+        "branch-specific video"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "implemented",
+      "status": "planned",
       "sourceFiles": [
         "services/scrapling-worker/crawler.py",
         "src/server/businessDiscovery/ownershipClassification.ts"
@@ -607,8 +863,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Location-specific imagery for every branch.",
-      "salesPageCopy": "Every location gets its own photos — not a generic image reused across all branches.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Every location gets its own photos \u2014 not a generic image reused across all branches.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "website-gallery-discovery",
@@ -617,20 +874,29 @@
       "headline": "Gallery and portfolio images found automatically",
       "description": "Finds images on gallery/portfolio/projects pages and classifies them as completed_work or brand.",
       "customerBenefit": "Completed work is the strongest proof a service business can show in a video.",
-      "useCases": ["before/after video", "proof-of-work video"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "before/after video",
+        "proof-of-work video"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/discoveryAssetFilter.ts",
         "services/scrapling-worker/crawler.py"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Gallery and portfolio images found automatically.",
-      "salesPageCopy": "Before/after and completed-work photos — the strongest proof in a service business's video — discovered without browsing.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Before/after and completed-work photos \u2014 the strongest proof in a service business's video \u2014 discovered without browsing.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "website-video-discovery",
@@ -639,8 +905,14 @@
       "headline": "Business videos found on their own site",
       "description": "Finds video elements and links (YouTube, Vimeo, self-hosted) on business pages.",
       "customerBenefit": "Existing business videos can be repurposed or used as style references.",
-      "useCases": ["video reference discovery", "content repurposing"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "video reference discovery",
+        "content repurposing"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -651,8 +923,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Business videos found on their own site.",
-      "salesPageCopy": "The business already has videos — discover them and use them as references or sources.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The business already has videos \u2014 discover them and use them as references or sources.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "product-catalog-discovery",
@@ -661,8 +934,13 @@
       "headline": "The full product catalog, extracted",
       "description": "Extracts product names, descriptions, prices, and image URLs from product pages.",
       "customerBenefit": "A product catalog lets the video showcase specific offerings with real prices.",
-      "useCases": ["e-commerce video", "catalog showcase"],
-      "modes": ["advanced"],
+      "useCases": [
+        "e-commerce video",
+        "catalog showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -673,8 +951,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "The full product catalog, extracted.",
-      "salesPageCopy": "Product names, prices and images — pulled from the business's site and ready for your video.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Product names, prices and images \u2014 pulled from the business's site and ready for your video.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "service-catalog-discovery",
@@ -683,17 +962,25 @@
       "headline": "The business's service menu, extracted",
       "description": "Extracts service names, descriptions, and prices from services pages.",
       "customerBenefit": "Service businesses can have their full menu in the personalized video.",
-      "useCases": ["service menu video", "offering showcase"],
-      "modes": ["advanced"],
+      "useCases": [
+        "service menu video",
+        "offering showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
-      "sourceFiles": ["services/scrapling-worker/crawler.py"],
+      "sourceFiles": [
+        "services/scrapling-worker/crawler.py"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "The business's service menu, extracted.",
-      "salesPageCopy": "Every service the business offers — with descriptions and prices — ready to feature in the video.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Every service the business offers \u2014 with descriptions and prices \u2014 ready to feature in the video.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "context-aware-asset-categorization",
@@ -702,20 +989,29 @@
       "headline": "Assets categorized by context, not just filename",
       "description": "Combines URL keywords, alt text, heading context, section names, and nearby text to determine category.",
       "customerBenefit": "Accurate categorization means the right assets are suggested for the right video slots.",
-      "useCases": ["accurate categorization", "context-aware sorting"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "accurate categorization",
+        "context-aware sorting"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/discoveryAssetFilter.ts",
         "services/scrapling-worker/crawler.py"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Assets categorized by context, not just filename.",
-      "salesPageCopy": "A photo's context — the heading and section it appears in — determines its category, so the right images are suggested for the right slots.",
-      "verifiedMetrics": []
+      "salesPageCopy": "A photo's context \u2014 the heading and section it appears in \u2014 determines its category, so the right images are suggested for the right slots.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "duplicate-asset-detection",
@@ -724,42 +1020,60 @@
       "headline": "No duplicate images in your asset grid",
       "description": "Normalizes image URLs and deduplicates by normalized key; find_similar propagation groups repeated-list images.",
       "customerBenefit": "A clean asset grid means faster review and selection.",
-      "useCases": ["clean asset grid", "deduplication"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "clean asset grid",
+        "deduplication"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/discoveryAssetFilter.ts",
         "src/server/pageSignals.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "No duplicate images in your asset grid.",
-      "salesPageCopy": "One image served at ten sizes still shows up as one asset — not ten duplicates.",
-      "verifiedMetrics": []
+      "salesPageCopy": "One image served at ten sizes still shows up as one asset \u2014 not ten duplicates.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "asset-quality-ranking",
       "category": "Asset Discovery",
       "name": "Asset Quality Ranking",
-      "headline": "Best assets first — ranked by quality and relevance",
+      "headline": "Best assets first \u2014 ranked by quality and relevance",
       "description": "Assigns confidence, quality score, and relevance score to each asset; recommended assets are auto-selected.",
       "customerBenefit": "The best assets surface first, so the customer doesn't wade through junk.",
-      "useCases": ["ranked asset grid", "quality-based sorting"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "ranked asset grid",
+        "quality-based sorting"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/DemoPersonalizeProvider.tsx",
         "src/server/discoverAssets.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "Best assets first — ranked by quality and relevance.",
+      "landingPageCopy": "Best assets first \u2014 ranked by quality and relevance.",
       "salesPageCopy": "The most usable images rise to the top. No scrolling through junk to find the good ones.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "source-aware-asset-recommendations",
@@ -768,42 +1082,60 @@
       "headline": "Know where every image came from",
       "description": "Each asset carries sourcePage, altText, contextText, and extractionMethod.",
       "customerBenefit": "Transparency builds confidence in using discovered assets in client-facing videos.",
-      "useCases": ["source verification", "asset provenance"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "source verification",
+        "asset provenance"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/types.ts",
         "src/server/discoverAssets.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Know where every image came from.",
-      "salesPageCopy": "Every asset shows its source page — so you can verify it's right for the client before using it.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Every asset shows its source page \u2014 so you can verify it's right for the client before using it.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "incremental-discovery-results",
       "category": "Asset Discovery",
       "name": "Incremental Discovery Results",
-      "headline": "See results as they're discovered — not when the crawl ends",
+      "headline": "See results as they're discovered \u2014 not when the crawl ends",
       "description": "The job status endpoint returns pages completed and partial results; the UI updates incrementally.",
       "customerBenefit": "The customer can start reviewing and selecting assets while the crawl continues.",
-      "useCases": ["progressive results", "faster time-to-asset"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "progressive results",
+        "faster time-to-asset"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "implemented",
+      "status": "planned",
       "sourceFiles": [
         "app/api/personalization/discover-assets/status/route.ts",
         "services/scrapling-worker/checkpoints.py"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "See results as they're discovered — not when the crawl ends.",
+      "landingPageCopy": "See results as they're discovered \u2014 not when the crawl ends.",
       "salesPageCopy": "Assets appear one page at a time. Start selecting the best ones before the crawl even finishes.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "automatic-brand-profile-creation",
@@ -812,8 +1144,14 @@
       "headline": "A brand profile builds itself from the website",
       "description": "Combines colors, typography, logos, messaging, and contact info into a reusable brand profile.",
       "customerBenefit": "A complete brand profile makes every video for that business instantly on-brand.",
-      "useCases": ["brand kit creation", "on-brand video"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "brand kit creation",
+        "on-brand video"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -824,8 +1162,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "A brand profile builds itself from the website.",
-      "salesPageCopy": "Colors, fonts, logos and messaging — extracted from the site and saved as a reusable brand profile.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Colors, fonts, logos and messaging \u2014 extracted from the site and saved as a reusable brand profile.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "brand-color-extraction",
@@ -834,20 +1173,29 @@
       "headline": "Brand colors extracted from the website",
       "description": "Reads CSS custom properties, OpenGraph theme colors, and dominant colors from the logo.",
       "customerBenefit": "On-brand colors make the video feel like it was made by the business itself.",
-      "useCases": ["branded video", "color theme"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "branded video",
+        "color theme"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/pageSignals.ts",
         "src/shared/personalization/researchHelpers.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Brand colors extracted from the website.",
-      "salesPageCopy": "The video uses the business's real colors — extracted from their site, not guessed.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The video uses the business's real colors \u2014 extracted from their site, not guessed.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "brand-typography-extraction",
@@ -856,17 +1204,25 @@
       "headline": "The business's fonts, discovered",
       "description": "Reads font-family declarations from CSS and inline styles to identify heading and body fonts.",
       "customerBenefit": "Matching fonts make on-video text look native to the brand.",
-      "useCases": ["typography matching", "brand-consistent text"],
-      "modes": ["advanced"],
+      "useCases": [
+        "typography matching",
+        "brand-consistent text"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
-      "sourceFiles": ["services/scrapling-worker/crawler.py"],
+      "sourceFiles": [
+        "services/scrapling-worker/crawler.py"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "The business's fonts, discovered.",
-      "salesPageCopy": "Headline and body fonts pulled from the website — your video's text looks like it belongs to the brand.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Headline and body fonts pulled from the website \u2014 your video's text looks like it belongs to the brand.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "brand-logo-variations",
@@ -874,21 +1230,30 @@
       "name": "Brand Logo Variations",
       "headline": "Every logo variant, discovered",
       "description": "Returns horizontal, stacked, icon, and color variants discovered during the crawl.",
-      "customerBenefit": "Different placements need different logo shapes — variants are ready to use.",
-      "useCases": ["multiple logo formats", "layout-specific logos"],
-      "modes": ["simple", "advanced"],
+      "customerBenefit": "Different placements need different logo shapes \u2014 variants are ready to use.",
+      "useCases": [
+        "multiple logo formats",
+        "layout-specific logos"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "implemented",
+      "status": "planned",
       "sourceFiles": [
         "services/scrapling-worker/crawler.py",
         "src/server/discoverAssets.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Every logo variant, discovered.",
-      "salesPageCopy": "Horizontal, stacked or icon — every logo variant found on the site, ready for any video slot.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Horizontal, stacked or icon \u2014 every logo variant found on the site, ready for any video slot.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "brand-personality-analysis",
@@ -897,8 +1262,13 @@
       "headline": "Brand personality inferred from the website",
       "description": "Analyzes website language, colors, and imagery to suggest personality traits (marked as inferred).",
       "customerBenefit": "Personality-matched messaging resonates better with the business's actual customers.",
-      "useCases": ["messaging tone", "brand voice"],
-      "modes": ["advanced"],
+      "useCases": [
+        "messaging tone",
+        "brand voice"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -909,18 +1279,24 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Brand personality inferred from the website.",
-      "salesPageCopy": "The website's tone suggests the business's personality — friendly, professional, bold — so your messaging matches.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The website's tone suggests the business's personality \u2014 friendly, professional, bold \u2014 so your messaging matches.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "tone-of-voice-analysis",
       "category": "Brand Intelligence",
       "name": "Tone-of-Voice Analysis",
       "headline": "Tone of voice analyzed from website copy",
-      "description": "Reads website copy to detect tone (formal, casual, urgent, helpful, etc.) — marked as inferred.",
+      "description": "Reads website copy to detect tone (formal, casual, urgent, helpful, etc.) \u2014 marked as inferred.",
       "customerBenefit": "Voiceover and script tone that matches the business's own voice feels authentic.",
-      "useCases": ["voiceover tone", "script writing"],
-      "modes": ["advanced"],
+      "useCases": [
+        "voiceover tone",
+        "script writing"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -931,8 +1307,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Tone of voice analyzed from website copy.",
-      "salesPageCopy": "Your video speaks in the same tone as the business's website — formal, friendly or urgent, as appropriate.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Your video speaks in the same tone as the business's website \u2014 formal, friendly or urgent, as appropriate.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "brand-messaging-discovery",
@@ -941,20 +1318,29 @@
       "headline": "Brand messaging from the website's own words",
       "description": "Extracts value propositions, mission statements, and key messages from hero sections and About pages.",
       "customerBenefit": "The video uses the business's own words, not generic copy.",
-      "useCases": ["brand messaging", "value proposition video"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "brand messaging",
+        "value proposition video"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/businessDiscovery/researchProvider.ts",
         "src/shared/personalization/businessContentFromResearch.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Brand messaging from the website's own words.",
-      "salesPageCopy": "The business's own value proposition — pulled from their site — becomes the core of your video message.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The business's own value proposition \u2014 pulled from their site \u2014 becomes the core of your video message.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "company-slogan-discovery",
@@ -962,28 +1348,43 @@
       "name": "Company Slogan Discovery",
       "headline": "The company slogan, found automatically",
       "description": "Extracts prominent short text from the homepage header/hero that reads like a slogan.",
-      "customerBenefit": "The slogan is the business's most memorable line — using it in the video creates instant recognition.",
-      "useCases": ["slogan in video", "tagline discovery"],
-      "modes": ["simple", "advanced"],
+      "customerBenefit": "The slogan is the business's most memorable line \u2014 using it in the video creates instant recognition.",
+      "useCases": [
+        "slogan in video",
+        "tagline discovery"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
-      "sourceFiles": ["services/scrapling-worker/crawler.py"],
+      "sourceFiles": [
+        "services/scrapling-worker/crawler.py"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "The company slogan, found automatically.",
-      "salesPageCopy": "The slogan that's already on the homepage — now in your video, word for word.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The slogan that's already on the homepage \u2014 now in your video, word for word.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "business-headline-discovery",
       "category": "Brand Intelligence",
       "name": "Business Headline Discovery",
-      "headline": "The business's own headline — for your video",
+      "headline": "The business's own headline \u2014 for your video",
       "description": "Extracts the H1/hero headline from the business website.",
       "customerBenefit": "The business's own headline is proven to resonate with their customers.",
-      "useCases": ["video headline", "hero text"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "video headline",
+        "hero text"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -991,11 +1392,14 @@
         "src/server/pageSignals.ts",
         "src/shared/personalization/researchHelpers.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "The business's own headline — for your video.",
+      "landingPageCopy": "The business's own headline \u2014 for your video.",
       "salesPageCopy": "The headline already on their homepage is the best starting point for your personalized video.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "product-service-selling-points",
@@ -1004,8 +1408,13 @@
       "headline": "Real selling points from the business's site",
       "description": "Reads feature lists, benefit statements, and why-us sections from product/service pages.",
       "customerBenefit": "Real selling points make product/service claims in the video credible.",
-      "useCases": ["selling point video", "feature showcase"],
-      "modes": ["advanced"],
+      "useCases": [
+        "selling point video",
+        "feature showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -1016,8 +1425,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Real selling points from the business's site.",
-      "salesPageCopy": "Feature lists and benefit statements — pulled from the business's own pages — back up every claim in your video.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Feature lists and benefit statements \u2014 pulled from the business's own pages \u2014 back up every claim in your video.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "published-offers-promotions",
@@ -1026,17 +1436,25 @@
       "headline": "Current offers and promotions discovered",
       "description": "Finds sale announcements, discount codes, limited-time offers, and promotion pages.",
       "customerBenefit": "A time-limited offer in the video drives urgency and response.",
-      "useCases": ["offer-based video", "promotion CTA"],
-      "modes": ["advanced"],
+      "useCases": [
+        "offer-based video",
+        "promotion CTA"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
-      "sourceFiles": ["services/scrapling-worker/crawler.py"],
+      "sourceFiles": [
+        "services/scrapling-worker/crawler.py"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Current offers and promotions discovered.",
-      "salesPageCopy": "A real, published offer — 20% off this month — makes the video's CTA urgent and credible.",
-      "verifiedMetrics": []
+      "salesPageCopy": "A real, published offer \u2014 20% off this month \u2014 makes the video's CTA urgent and credible.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "published-product-pricing",
@@ -1045,17 +1463,25 @@
       "headline": "Real prices, pulled from product pages",
       "description": "Reads price elements from product pages and catalog listings.",
       "customerBenefit": "Real pricing in the video helps prospects evaluate immediately.",
-      "useCases": ["pricing video", "e-commerce showcase"],
-      "modes": ["advanced"],
+      "useCases": [
+        "pricing video",
+        "e-commerce showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
-      "sourceFiles": ["services/scrapling-worker/crawler.py"],
+      "sourceFiles": [
+        "services/scrapling-worker/crawler.py"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Real prices, pulled from product pages.",
-      "salesPageCopy": "Published prices — not estimates — appear alongside products in your personalized video.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Published prices \u2014 not estimates \u2014 appear alongside products in your personalized video.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "customer-testimonial-discovery",
@@ -1064,8 +1490,13 @@
       "headline": "Real testimonials, with attribution",
       "description": "Finds testimonial/review sections on the website, extracting text, author name, and source page.",
       "customerBenefit": "Real customer quotes in the video build trust faster than any claim.",
-      "useCases": ["testimonial video", "social proof"],
-      "modes": ["advanced"],
+      "useCases": [
+        "testimonial video",
+        "social proof"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -1076,18 +1507,24 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Real testimonials, with attribution.",
-      "salesPageCopy": "A customer's own words about the business — found on their site — is the most credible part of your video.",
-      "verifiedMetrics": []
+      "salesPageCopy": "A customer's own words about the business \u2014 found on their site \u2014 is the most credible part of your video.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "business-differentiator-discovery",
       "category": "Brand Intelligence",
       "name": "Business Differentiator Discovery",
-      "headline": "What makes this business different — discovered",
+      "headline": "What makes this business different \u2014 discovered",
       "description": "Extracts what-makes-us-different statements, guarantees, and unique value propositions.",
-      "customerBenefit": "The differentiator is why a customer chooses this business — it should be in the video.",
-      "useCases": ["differentiator video", "unique value proposition"],
-      "modes": ["advanced"],
+      "customerBenefit": "The differentiator is why a customer chooses this business \u2014 it should be in the video.",
+      "useCases": [
+        "differentiator video",
+        "unique value proposition"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -1097,9 +1534,10 @@
       ],
       "screenshots": [],
       "demoVideos": [],
-      "landingPageCopy": "What makes this business different — discovered.",
-      "salesPageCopy": "The business's own differentiators — from their website — become the core message of your video.",
-      "verifiedMetrics": []
+      "landingPageCopy": "What makes this business different \u2014 discovered.",
+      "salesPageCopy": "The business's own differentiators \u2014 from their website \u2014 become the core message of your video.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "booking-reservation-link-discovery",
@@ -1108,20 +1546,29 @@
       "headline": "Booking links found on the business site",
       "description": "Finds booking links (Calendly, OpenTable, reservation systems) and shopping CTAs on the website.",
       "customerBenefit": "A direct booking CTA in the video converts viewers into appointments.",
-      "useCases": ["booking CTA", "appointment setting"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "booking CTA",
+        "appointment setting"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/businessEnrichment/enrich.ts",
         "src/shared/personalization/types.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Booking links found on the business site.",
-      "salesPageCopy": "A Book now link from the business's own site — clickable from your personalized video — drives appointments.",
-      "verifiedMetrics": []
+      "salesPageCopy": "A Book now link from the business's own site \u2014 clickable from your personalized video \u2014 drives appointments.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "business-cta-discovery",
@@ -1130,20 +1577,29 @@
       "headline": "The business's own CTAs, ready for your video",
       "description": "Finds CTA buttons and links (Contact us, Get a quote, Order online, Call now) with their URLs.",
       "customerBenefit": "The video's CTA matches what the business already asks visitors to do.",
-      "useCases": ["CTA video", "conversion-focused video"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "CTA video",
+        "conversion-focused video"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/businessEnrichment/enrich.ts",
         "src/shared/personalization/types.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "The business's own CTAs, ready for your video.",
-      "salesPageCopy": "Get a quote, Call now, Order online — the business's real CTAs become your video's CTA.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Get a quote, Call now, Order online \u2014 the business's real CTAs become your video's CTA.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "reusable-brand-profiles",
@@ -1152,20 +1608,29 @@
       "headline": "Save a brand profile once. Use it forever.",
       "description": "Brand profiles persist with the client and can be applied to any new personalization project.",
       "customerBenefit": "Repeat campaigns for the same business are brand-consistent with zero setup.",
-      "useCases": ["repeat campaigns", "brand consistency"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "repeat campaigns",
+        "brand consistency"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/clientProfile.ts",
         "src/shared/personalization/clientAssets.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Save a brand profile once. Use it forever.",
       "salesPageCopy": "A brand profile built from one website discovery serves every future video for that business.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "brand-profile-refresh",
@@ -1174,11 +1639,16 @@
       "headline": "Refresh a brand profile when the site changes",
       "description": "Re-runs discovery on the business website and updates the saved profile.",
       "customerBenefit": "Keeping profiles current means videos stay on-brand as the business evolves.",
-      "useCases": ["profile updates", "current brand data"],
-      "modes": ["advanced"],
+      "useCases": [
+        "profile updates",
+        "current brand data"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "implemented",
+      "status": "planned",
       "sourceFiles": [
         "services/scrapling-worker/crawler.py",
         "src/server/discoveryBeamClient.ts"
@@ -1187,7 +1657,8 @@
       "demoVideos": [],
       "landingPageCopy": "Refresh a brand profile when the site changes.",
       "salesPageCopy": "Websites change. One click refreshes the brand profile so your next video is still on-brand.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "automatic-asset-to-scene-recommendations",
@@ -1196,39 +1667,59 @@
       "headline": "Assets matched to scenes automatically",
       "description": "Matches assets to scene roles using category, name match, dimensions, aspect ratio, transparency, brand relevance, and source page relevance.",
       "customerBenefit": "Faster personalization means more videos per hour.",
-      "useCases": ["automated personalization", "scene-to-asset mapping"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "automated personalization",
+        "scene-to-asset mapping"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/DemoPersonalizeProvider.tsx",
         "src/server/discoveryAssetFilter.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Assets matched to scenes automatically.",
-      "salesPageCopy": "The system recommends which logo, product photo or background belongs in each video slot — one click to apply.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The system recommends which logo, product photo or background belongs in each video slot \u2014 one click to apply.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "automatic-logo-matching",
       "category": "Video Personalization",
       "name": "Automatic Logo Matching",
-      "headline": "The right logo for the logo slot — automatically",
+      "headline": "The right logo for the logo slot \u2014 automatically",
       "description": "pickBestLogo() scores logo candidates by size, position, and clarity; the best is auto-imported.",
       "customerBenefit": "A correctly matched logo makes the video instantly on-brand.",
-      "useCases": ["logo slot filling", "brand match"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "logo slot filling",
+        "brand match"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
-      "sourceFiles": ["src/shared/personalization/logoScoring.ts"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/logoScoring.ts"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "The right logo for the logo slot — automatically.",
+      "landingPageCopy": "The right logo for the logo slot \u2014 automatically.",
       "salesPageCopy": "Logo matching picks the business's actual brand mark, not a random image, for the video's logo slot.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "product-replacement-recommendations",
@@ -1237,20 +1728,29 @@
       "headline": "Product recommendations ready to apply",
       "description": "Matches product-category assets to product_reference scene roles; suggests replacement with one-click apply.",
       "customerBenefit": "The prospect's own products in the video make it feel custom-made.",
-      "useCases": ["product replacement", "custom video"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "product replacement",
+        "custom video"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/DiscoveredAssetGrid.tsx",
         "src/shared/personalization/DemoPersonalizeProvider.tsx"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Product recommendations ready to apply.",
-      "salesPageCopy": "Replace placeholder products with the business's real products — one click per recommendation.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Replace placeholder products with the business's real products \u2014 one click per recommendation.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "service-replacement-recommendations",
@@ -1259,17 +1759,28 @@
       "headline": "Service images recommended for replacement",
       "description": "Matches service-category assets to service scene roles.",
       "customerBenefit": "Service businesses show real work, not stock images.",
-      "useCases": ["service replacement", "real work imagery"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "service replacement",
+        "real work imagery"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
-      "sourceFiles": ["src/shared/personalization/DiscoveredAssetGrid.tsx"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "planned",
+      "sourceFiles": [
+        "src/shared/personalization/DiscoveredAssetGrid.tsx"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Service images recommended for replacement.",
-      "salesPageCopy": "Photos of the business actually doing the work — recommended and one-click to apply.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Photos of the business actually doing the work \u2014 recommended and one-click to apply.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "background-replacement-recommendations",
@@ -1278,39 +1789,56 @@
       "headline": "Real background images recommended",
       "description": "Matches storefront/exterior/office assets to background_reference scene roles.",
       "customerBenefit": "A real storefront background grounds the video in the business's location.",
-      "useCases": ["background replacement", "local video"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "background replacement",
+        "local video"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
-      "sourceFiles": ["src/shared/personalization/DiscoveredAssetGrid.tsx"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "planned",
+      "sourceFiles": [
+        "src/shared/personalization/DiscoveredAssetGrid.tsx"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Real background images recommended.",
-      "salesPageCopy": "The business's own storefront or interior as the video background — discovered and ready.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The business's own storefront or interior as the video background \u2014 discovered and ready.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "authorized-spokesperson-replacement-recommendations",
       "category": "Video Personalization",
       "name": "Authorized Spokesperson Replacement Recommendations",
-      "headline": "Real spokespersons — with their permission",
+      "headline": "Real spokespersons \u2014 with their permission",
       "description": "Matches person-category assets to presenter_identity role; requires explicit rights authorization before use.",
-      "customerBenefit": "A real person from the business — with permission — is the most trustworthy presenter.",
-      "useCases": ["presenter replacement", "trust-building"],
-      "modes": ["advanced"],
+      "customerBenefit": "A real person from the business \u2014 with permission \u2014 is the most trustworthy presenter.",
+      "useCases": [
+        "presenter replacement",
+        "trust-building"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "implemented",
+      "status": "planned",
       "sourceFiles": [
         "src/shared/personalization/types.ts",
         "src/shared/personalization/DiscoveredAssetGrid.tsx"
       ],
       "screenshots": [],
       "demoVideos": [],
-      "landingPageCopy": "Real spokespersons — with their permission.",
-      "salesPageCopy": "A team member's photo — used only with explicit consent — becomes the video's presenter.",
-      "verifiedMetrics": []
+      "landingPageCopy": "Real spokespersons \u2014 with their permission.",
+      "salesPageCopy": "A team member's photo \u2014 used only with explicit consent \u2014 becomes the video's presenter.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "business-specific-headline-suggestions",
@@ -1319,8 +1847,14 @@
       "headline": "Headline suggestions from the business's site",
       "description": "Combines the business headline, slogan, and selling points into headline suggestions for the video.",
       "customerBenefit": "Headlines using the business's own messaging convert better.",
-      "useCases": ["video headline", "messaging"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "video headline",
+        "messaging"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
       "status": "implemented",
@@ -1328,11 +1862,14 @@
         "src/shared/personalization/promptPersonalizer.ts",
         "src/shared/personalization/businessContentFromResearch.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Headline suggestions from the business's site.",
-      "salesPageCopy": "Headlines built from the business's own words — not generic templates.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Headlines built from the business's own words \u2014 not generic templates.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "business-specific-cta-suggestions",
@@ -1341,20 +1878,29 @@
       "headline": "CTA suggestions from the business's site",
       "description": "Converts discovered CTAs (Book now, Call today, Order online) into video CTA suggestions.",
       "customerBenefit": "A CTA that matches what the business already asks for gets more clicks.",
-      "useCases": ["CTA suggestion", "conversion"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "CTA suggestion",
+        "conversion"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/businessContentFromResearch.ts",
         "src/server/businessEnrichment/enrich.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "CTA suggestions from the business's site.",
-      "salesPageCopy": "Book now, Call today, Order online — the business's real CTAs become your video's call to action.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Book now, Call today, Order online \u2014 the business's real CTAs become your video's call to action.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "brand-color-personalization",
@@ -1363,20 +1909,29 @@
       "headline": "Video themed in the business's colors",
       "description": "Brand colors from research are applied as swatches in Step 3 and themed through the preview.",
       "customerBenefit": "Brand-colored videos look like they were made in-house.",
-      "useCases": ["branded video", "color theme"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "branded video",
+        "color theme"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/researchHelpers.ts",
         "src/server/pageSignals.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Video themed in the business's colors.",
-      "salesPageCopy": "The video uses the business's real brand colors — not a generic palette.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The video uses the business's real brand colors \u2014 not a generic palette.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "business-contact-information-personalization",
@@ -1385,30 +1940,44 @@
       "headline": "Real phone and email in your video",
       "description": "Phone, email, and address from enrichment populate contact fields in the client profile and video overlays.",
       "customerBenefit": "Real contact info makes the video actionable immediately.",
-      "useCases": ["contact in video", "CTA phone/email"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "contact in video",
+        "CTA phone/email"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/useBusinessEnrichment.ts",
         "src/server/businessEnrichment/enrich.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Real phone and email in your video.",
-      "salesPageCopy": "The business's actual phone number and email — discovered from their site — appear in the video.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The business's actual phone number and email \u2014 discovered from their site \u2014 appear in the video.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "business-offer-personalization",
       "category": "Video Personalization",
       "name": "Business Offer Personalization",
-      "headline": "The business's real offer — in your video",
+      "headline": "The business's real offer \u2014 in your video",
       "description": "Published offers from the business website are suggested as the video's main offer or CTA.",
       "customerBenefit": "A real, time-limited offer drives urgency and response.",
-      "useCases": ["offer video", "promotion CTA"],
-      "modes": ["advanced"],
+      "useCases": [
+        "offer video",
+        "promotion CTA"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
       "status": "implemented",
@@ -1418,31 +1987,41 @@
       ],
       "screenshots": [],
       "demoVideos": [],
-      "landingPageCopy": "The business's real offer — in your video.",
-      "salesPageCopy": "20% off this month — a published offer becomes the video's headline offer.",
-      "verifiedMetrics": []
+      "landingPageCopy": "The business's real offer \u2014 in your video.",
+      "salesPageCopy": "20% off this month \u2014 a published offer becomes the video's headline offer.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "product-service-personalization",
       "category": "Video Personalization",
       "name": "Product and Service Personalization",
-      "headline": "The business's own products and services — personalized",
+      "headline": "The business's own products and services \u2014 personalized",
       "description": "Product and service catalog items (names, prices, images) are suggested for the video's product/service sections.",
-      "customerBenefit": "The prospect sees their own offerings — not generic examples.",
-      "useCases": ["product video", "service showcase"],
-      "modes": ["simple", "advanced"],
+      "customerBenefit": "The prospect sees their own offerings \u2014 not generic examples.",
+      "useCases": [
+        "product video",
+        "service showcase"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/businessContentFromResearch.ts",
         "src/server/discoverAssets.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "The business's own products and services — personalized.",
-      "salesPageCopy": "The video features the business's actual products and services — with real names and prices.",
-      "verifiedMetrics": []
+      "landingPageCopy": "The business's own products and services \u2014 personalized.",
+      "salesPageCopy": "The video features the business's actual products and services \u2014 with real names and prices.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "location-based-personalization",
@@ -1451,20 +2030,29 @@
       "headline": "Local references, automatically added",
       "description": "Address, city, and hours from discovery are used in video text overlays and messaging.",
       "customerBenefit": "Local references make the video feel local.",
-      "useCases": ["local video", "location-based messaging"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "local video",
+        "location-based messaging"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "planned",
       "sourceFiles": [
         "src/shared/personalization/types.ts",
         "src/server/businessDiscovery/"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Local references, automatically added.",
-      "salesPageCopy": "The business's address and hours — discovered from their site — personalize the video for that location.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The business's address and hours \u2014 discovered from their site \u2014 personalize the video for that location.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "personalized-voiceover-variables",
@@ -1472,21 +2060,30 @@
       "name": "Personalized Voiceover Variables",
       "headline": "Voiceovers that say each business's name",
       "description": "Inserts business-specific variables into voiceover scripts (business_name, location, offer, phone).",
-      "customerBenefit": "Each prospect hears their own name and location — at scale.",
-      "useCases": ["personalized voiceover", "variable-based audio"],
-      "modes": ["simple", "advanced"],
+      "customerBenefit": "Each prospect hears their own name and location \u2014 at scale.",
+      "useCases": [
+        "personalized voiceover",
+        "variable-based audio"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/localAI/voice/LocalVoiceEngine.ts",
         "src/shared/personalization/guided/TranscriptVariableEditor.tsx"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Voiceovers that say each business's name.",
-      "salesPageCopy": "Hi [Business Name], this is for you — voiceover variables make every video feel one-to-one.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Hi [Business Name], this is for you \u2014 voiceover variables make every video feel one-to-one.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "personalized-opening-scenes",
@@ -1495,20 +2092,29 @@
       "headline": "Opening scenes branded for each business",
       "description": "Intro scenes combine the business logo, colors, and headline into an opening sequence.",
       "customerBenefit": "A branded opening makes the video look custom-made for the business.",
-      "useCases": ["branded intro", "opening sequence"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "branded intro",
+        "opening sequence"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/preview/",
         "src/shared/personalization/templates/"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Opening scenes branded for each business.",
-      "salesPageCopy": "The video opens with the business's logo and colors — not a generic intro.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The video opens with the business's logo and colors \u2014 not a generic intro.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "personalized-closing-scenes",
@@ -1517,20 +2123,29 @@
       "headline": "Closing scenes that drive action",
       "description": "Outro scenes combine CTA graphics, contact details, and branding into a closing sequence.",
       "customerBenefit": "A strong CTA close drives the next action (call, book, visit).",
-      "useCases": ["branded outro", "CTA close"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "branded outro",
+        "CTA close"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/preview/",
         "src/shared/personalization/templates/"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Closing scenes that drive action.",
-      "salesPageCopy": "The video ends with the business's CTA, phone, and booking link — ready to convert.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The video ends with the business's CTA, phone, and booking link \u2014 ready to convert.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "personalized-intros-and-outros",
@@ -1539,20 +2154,29 @@
       "headline": "Intros and outros personalized per business",
       "description": "Combines opening and closing scenes into complete intro/outro sequences for the video.",
       "customerBenefit": "Complete bookending makes every video feel professionally produced for that business.",
-      "useCases": ["full video branding", "intro/outro"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "full video branding",
+        "intro/outro"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/preview/BeforeAfterPreview.tsx",
         "src/shared/personalization/templates/"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Intros and outros personalized per business.",
-      "salesPageCopy": "Every video starts and ends with the business's brand — logo, colors, CTA, contact.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Every video starts and ends with the business's brand \u2014 logo, colors, CTA, contact.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "personalized-landing-page-content-mapping",
@@ -1560,9 +2184,14 @@
       "name": "Personalized Landing-Page Content Mapping",
       "headline": "Website content mapped to video elements",
       "description": "Connects website text, images, and offers to specific video slots (headline, subhead, CTA, product showcase).",
-      "customerBenefit": "The video uses the business's actual content — not placeholder text.",
-      "useCases": ["content mapping", "landing page video"],
-      "modes": ["advanced"],
+      "customerBenefit": "The video uses the business's actual content \u2014 not placeholder text.",
+      "useCases": [
+        "content mapping",
+        "landing page video"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
       "status": "implemented",
@@ -1574,7 +2203,8 @@
       "demoVideos": [],
       "landingPageCopy": "Website content mapped to video elements.",
       "salesPageCopy": "The business's own headlines, offers and images land in the right video slots automatically.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "automatic-personalization-field-population",
@@ -1583,20 +2213,29 @@
       "headline": "Forms fill themselves from the website",
       "description": "Business name, website, phone, email, address, offer, brand description are pre-filled from research/enrichment.",
       "customerBenefit": "Forms complete in seconds instead of minutes.",
-      "useCases": ["auto-fill form", "fast setup"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "auto-fill form",
+        "fast setup"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/businessEnrichmentToClient.ts",
         "src/shared/personalization/useBusinessEnrichment.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Forms fill themselves from the website.",
-      "salesPageCopy": "Business name, phone, website and offer — pre-filled from discovery. Edit or accept.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Business name, phone, website and offer \u2014 pre-filled from discovery. Edit or accept.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "manual-editing-and-approval",
@@ -1605,20 +2244,29 @@
       "headline": "You approve everything before anything is generated",
       "description": "All discovered data and recommendations are suggestions only; nothing is applied without explicit customer action.",
       "customerBenefit": "The customer stays in control; no unwanted videos or charges.",
-      "useCases": ["quality control", "approval workflow"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "quality control",
+        "approval workflow"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/guided/StepPreviewApprove.tsx",
         "src/shared/personalization/PersonalizationModal.tsx"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "You approve everything before anything is generated.",
-      "salesPageCopy": "No automatic generation. Every suggestion is yours to accept, edit, or reject — and you approve before any video is created.",
-      "verifiedMetrics": []
+      "salesPageCopy": "No automatic generation. Every suggestion is yours to accept, edit, or reject \u2014 and you approve before any video is created.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "go-vision-analysis",
@@ -1627,20 +2275,29 @@
       "headline": "Images analyzed and categorized automatically",
       "description": "AI-powered image analysis for asset categorization and quality scoring.",
       "customerBenefit": "Accurate categorization means the right assets reach the right video slots.",
-      "useCases": ["image classification", "quality scoring"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "image classification",
+        "quality scoring"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": true,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/discoverAssets.ts",
         "src/shared/personalization/types.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Images analyzed and categorized automatically.",
-      "salesPageCopy": "Every discovered image gets a category and confidence score — so you know what it is before using it.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Every discovered image gets a category and confidence score \u2014 so you know what it is before using it.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "recommended-asset-selection",
@@ -1649,36 +2306,58 @@
       "headline": "Best assets pre-selected for import",
       "description": "Automatically selects the best logo and up to 3 photos each for Products and Brand cards when those cards are empty.",
       "customerBenefit": "Faster setup means more videos per session.",
-      "useCases": ["auto-import", "fast setup"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "auto-import",
+        "fast setup"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
-      "sourceFiles": ["src/shared/personalization/DemoPersonalizeProvider.tsx"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/DemoPersonalizeProvider.tsx"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Best assets pre-selected for import.",
-      "salesPageCopy": "The best logo and top photos are pre-selected — import them all in one click.",
-      "verifiedMetrics": []
+      "salesPageCopy": "The best logo and top photos are pre-selected \u2014 import them all in one click.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "browser-based-image-editing",
       "category": "Asset Preparation and Editing",
       "name": "Browser-Based Image Editing",
-      "headline": "Edit images in the browser — no external tools",
+      "headline": "Edit images in the browser \u2014 no external tools",
       "description": "Image Editor Modal provides cropping, adjustments, and AI-assisted edits on asset thumbnails.",
       "customerBenefit": "Assets are ready for video without leaving the app.",
-      "useCases": ["image editing", "asset prep"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "image editing",
+        "asset prep"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": true,
       "serverProcessingRequired": false,
-      "status": "production verified",
-      "sourceFiles": ["src/shared/personalization/image-editor/ImageEditorModal.tsx"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/image-editor/ImageEditorModal.tsx"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "Edit images in the browser — no external tools.",
+      "landingPageCopy": "Edit images in the browser \u2014 no external tools.",
       "salesPageCopy": "Crop, adjust and enhance assets right in the personalization modal. No Photoshop needed.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "background-removal",
@@ -1687,39 +2366,59 @@
       "headline": "Transparent backgrounds, automatically",
       "description": "Auto cutout queue removes backgrounds from discovered and uploaded images, producing transparent PNGs.",
       "customerBenefit": "Transparent assets look professional in video overlays.",
-      "useCases": ["transparent assets", "clean overlays"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "transparent assets",
+        "clean overlays"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
-      "sourceFiles": ["src/shared/personalization/backgroundRemoval/useAutoCutout.ts"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/backgroundRemoval/useAutoCutout.ts"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Transparent backgrounds, automatically.",
-      "salesPageCopy": "Backgrounds removed on-device — your logos and products look clean in any video slot.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Backgrounds removed on-device \u2014 your logos and products look clean in any video slot.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "transparent-logo-preparation",
       "category": "Asset Preparation and Editing",
       "name": "Transparent Logo Preparation",
-      "headline": "Logos ready for overlay — transparent by default",
+      "headline": "Logos ready for overlay \u2014 transparent by default",
       "description": "Logo assets go through background removal and trim analysis; transparent PNGs are saved for overlay use.",
       "customerBenefit": "Transparent logos overlay cleanly on any video background.",
-      "useCases": ["logo overlay", "transparent branding"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "logo overlay",
+        "transparent branding"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/backgroundRemoval/",
         "src/shared/personalization/imageLoadProbe.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "Logos ready for overlay — transparent by default.",
+      "landingPageCopy": "Logos ready for overlay \u2014 transparent by default.",
       "salesPageCopy": "Every discovered logo gets background removal and trim analysis so it overlays cleanly on video.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "video-ready-asset-preparation",
@@ -1728,17 +2427,28 @@
       "headline": "Assets made video-ready automatically",
       "description": "Converts assets to video-ready formats with appropriate compression and dimensions.",
       "customerBenefit": "Assets are ready to render without additional prep.",
-      "useCases": ["video-ready assets", "format conversion"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "video-ready assets",
+        "format conversion"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
-      "sourceFiles": ["src/shared/personalization/image-editor/batchVideoReady.ts"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/image-editor/batchVideoReady.ts"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Assets made video-ready automatically.",
       "salesPageCopy": "Every asset is checked for format, size and compression so it renders correctly in video.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "asset-categorization",
@@ -1747,20 +2457,29 @@
       "headline": "Assets sorted by category automatically",
       "description": "Each asset is assigned a category with confidence; the customer can re-categorize any asset.",
       "customerBenefit": "Categorized assets are easier to find and assign to the right scenes.",
-      "useCases": ["asset sorting", "category browsing"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "asset sorting",
+        "category browsing"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/types.ts",
         "src/server/discoveryAssetFilter.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Assets sorted by category automatically.",
-      "salesPageCopy": "Logos, products, services, team photos — each in its own category, easy to find.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Logos, products, services, team photos \u2014 each in its own category, easy to find.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "drag-and-drop-asset-assignment",
@@ -1769,20 +2488,29 @@
       "headline": "Drag assets into place",
       "description": "Drag-and-drop from the asset grid to any section slot (Person, Logo, Products, Brand, First Frame, Last Frame, CTA).",
       "customerBenefit": "Visual, fast assignment speeds up personalization.",
-      "useCases": ["drag-and-drop", "fast assignment"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "drag-and-drop",
+        "fast assignment"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/PersonalizationModal.tsx",
         "src/shared/personalization/DiscoveredAssetGrid.tsx"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Drag assets into place.",
-      "salesPageCopy": "Drag a logo, product photo or background image straight into the video slot — no menus, no clicking.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Drag a logo, product photo or background image straight into the video slot \u2014 no menus, no clicking.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "asset-rejection-and-restoration",
@@ -1791,17 +2519,28 @@
       "headline": "Reject what you don't need. Restore if you change your mind.",
       "description": "Reject removes an asset from recommendations; restore brings it back. Rejected assets are never auto-imported.",
       "customerBenefit": "A clean grid means only relevant assets are considered.",
-      "useCases": ["filtering", "clean asset grid"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "filtering",
+        "clean asset grid"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
-      "sourceFiles": ["src/shared/personalization/DiscoveredAssetGrid.tsx"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/DiscoveredAssetGrid.tsx"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Reject what you don't need. Restore if you change your mind.",
-      "salesPageCopy": "Junk assets gone with one click — and restorable just as easily.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Junk assets gone with one click \u2014 and restorable just as easily.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "batch-asset-preparation",
@@ -1810,17 +2549,27 @@
       "headline": "Prepare many assets at once",
       "description": "Batch operations run across selected assets in the asset grid (background removal, video-ready conversion).",
       "customerBenefit": "Bulk prep means larger campaigns are feasible.",
-      "useCases": ["batch prep", "bulk operations"],
-      "modes": ["advanced"],
+      "useCases": [
+        "batch prep",
+        "bulk operations"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
-      "sourceFiles": ["src/shared/personalization/image-editor/batchVideoReady.ts"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/image-editor/batchVideoReady.ts"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Prepare many assets at once.",
-      "salesPageCopy": "Background removal and video-ready conversion — run on all selected assets together.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Background removal and video-ready conversion \u2014 run on all selected assets together.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "asset-library-import",
@@ -1829,17 +2578,28 @@
       "headline": "Import discovered assets to your library",
       "description": "Moves selected discovered assets into the client's permanent asset library.",
       "customerBenefit": "Imported assets are reusable across all future videos for that client.",
-      "useCases": ["asset library", "reuse"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "asset library",
+        "reuse"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
-      "sourceFiles": ["src/shared/personalization/DemoPersonalizeProvider.tsx"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/DemoPersonalizeProvider.tsx"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Import discovered assets to your library.",
-      "salesPageCopy": "Approved assets are saved to the client library — ready for the next video, and the next.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Approved assets are saved to the client library \u2014 ready for the next video, and the next.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "manual-image-uploads",
@@ -1848,42 +2608,60 @@
       "headline": "Upload your own images too",
       "description": "Upload zones accept image files (and URLs) for any section slot.",
       "customerBenefit": "Customers can mix discovered assets with their own brand files.",
-      "useCases": ["custom assets", "own uploads"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "custom assets",
+        "own uploads"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/PersonalizationModal.tsx",
         "src/shared/personalization/assetUploadService.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Upload your own images too.",
-      "salesPageCopy": "Discovered assets plus your own files — mix and match for the perfect video.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Discovered assets plus your own files \u2014 mix and match for the perfect video.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "existing-ai-assisted-editing-options",
       "category": "Asset Preparation and Editing",
       "name": "Existing AI-Assisted Editing Options",
-      "headline": "Optional AI editing — with your keys, your consent",
+      "headline": "Optional AI editing \u2014 with your keys, your consent",
       "description": "The Image Editor offers AI operations using the customer's own API keys.",
       "customerBenefit": "AI edits refine assets without external tools.",
-      "useCases": ["AI editing", "asset refinement"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "AI editing",
+        "asset refinement"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": true,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/image-editor/ImageEditorModal.tsx",
         "src/shared/personalization/generationRouter.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "Optional AI editing — with your keys, your consent.",
+      "landingPageCopy": "Optional AI editing \u2014 with your keys, your consent.",
       "salesPageCopy": "AI-assisted edits are available, but only with your own API key and explicit consent. Never automatic.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "multi-business-discovery-campaigns",
@@ -1892,8 +2670,13 @@
       "headline": "Discover many businesses in one campaign",
       "description": "Creates discovery jobs for each selected business, tracks progress per business, and surfaces results incrementally.",
       "customerBenefit": "Agencies can prepare personalized videos for an entire prospect list in one campaign.",
-      "useCases": ["agency campaigns", "regional outreach"],
-      "modes": ["advanced"],
+      "useCases": [
+        "agency campaigns",
+        "regional outreach"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -1904,8 +2687,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Discover many businesses in one campaign.",
-      "salesPageCopy": "One campaign, dozens of businesses. Discovery runs across the whole list — not one by one.",
-      "verifiedMetrics": []
+      "salesPageCopy": "One campaign, dozens of businesses. Discovery runs across the whole list \u2014 not one by one.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "batch-business-research",
@@ -1914,11 +2698,16 @@
       "headline": "Research many businesses at once",
       "description": "Sends multiple website URLs to enrichment/research in parallel batches (max 5 per request).",
       "customerBenefit": "Complete contact and brand data for an entire list in one batch.",
-      "useCases": ["batch research", "contact data at scale"],
-      "modes": ["advanced"],
+      "useCases": [
+        "batch research",
+        "contact data at scale"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/businessEnrichment/enrich.ts",
         "app/api/personalization/enrich-business/route.ts"
@@ -1926,8 +2715,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Research many businesses at once.",
-      "salesPageCopy": "Contact details and brand data for a whole list — one batch request instead of dozens of individual lookups.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Contact details and brand data for a whole list \u2014 one batch request instead of dozens of individual lookups.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "batch-website-asset-discovery",
@@ -1936,8 +2726,13 @@
       "headline": "Asset discovery for a whole list",
       "description": "Launches discovery jobs for each business's website; results stream in per business.",
       "customerBenefit": "An entire prospect list gets assets without manual per-site setup.",
-      "useCases": ["batch discovery", "assets at scale"],
-      "modes": ["advanced"],
+      "useCases": [
+        "batch discovery",
+        "assets at scale"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -1948,8 +2743,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Asset discovery for a whole list.",
-      "salesPageCopy": "Every business in the campaign gets its logo, products and brand assets discovered — automatically.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Every business in the campaign gets its logo, products and brand assets discovered \u2014 automatically.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "bulk-business-profile-creation",
@@ -1958,17 +2754,25 @@
       "headline": "Complete profiles for a whole campaign",
       "description": "Combines discovery + enrichment into complete profiles for each business in a campaign.",
       "customerBenefit": "A full list of brand-ready businesses means videos can be made for all of them.",
-      "useCases": ["bulk profiles", "brand-ready list"],
-      "modes": ["advanced"],
+      "useCases": [
+        "bulk profiles",
+        "brand-ready list"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
-      "sourceFiles": ["services/scrapling-worker/crawler.py"],
+      "sourceFiles": [
+        "services/scrapling-worker/crawler.py"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Complete profiles for a whole campaign.",
-      "salesPageCopy": "Every business gets a full brand profile — contacts, colors, logo, products — ready for video.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Every business gets a full brand profile \u2014 contacts, colors, logo, products \u2014 ready for video.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "configurable-campaign-sizes",
@@ -1977,17 +2781,25 @@
       "headline": "Campaigns of 30, 100, 250 or 500 businesses",
       "description": "Set the number of businesses per campaign with estimated workload shown before starting.",
       "customerBenefit": "Right-sized campaigns match the customer's capacity and budget.",
-      "useCases": ["right-sized campaigns", "budget planning"],
-      "modes": ["advanced"],
+      "useCases": [
+        "right-sized campaigns",
+        "budget planning"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
-      "sourceFiles": ["src/shared/personalization/FinderContinuityUi.tsx"],
+      "sourceFiles": [
+        "src/shared/personalization/FinderContinuityUi.tsx"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Campaigns of 30, 100, 250 or 500 businesses.",
       "salesPageCopy": "Pick your campaign size. See the estimated workload and cost before you start.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "per-business-processing-progress",
@@ -1996,17 +2808,25 @@
       "headline": "Progress per business, not just overall",
       "description": "Per-business status (pending, running, complete, error) with pages crawled and assets found.",
       "customerBenefit": "The customer knows exactly where the campaign stands.",
-      "useCases": ["progress tracking", "campaign dashboard"],
-      "modes": ["advanced"],
+      "useCases": [
+        "progress tracking",
+        "campaign dashboard"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
-      "sourceFiles": ["app/api/personalization/discover-assets/status/route.ts"],
+      "sourceFiles": [
+        "app/api/personalization/discover-assets/status/route.ts"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Progress per business, not just overall.",
       "salesPageCopy": "See exactly which businesses are done, which are crawling, and which need a retry.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "incremental-campaign-results",
@@ -2015,8 +2835,13 @@
       "headline": "Use early results while the rest keep crawling",
       "description": "Assets become available per-business as discovery finishes.",
       "customerBenefit": "Time to first video is much shorter.",
-      "useCases": ["fast start", "progressive results"],
-      "modes": ["advanced"],
+      "useCases": [
+        "fast start",
+        "progressive results"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -2028,7 +2853,8 @@
       "demoVideos": [],
       "landingPageCopy": "Use early results while the rest keep crawling.",
       "salesPageCopy": "Don't wait for the whole campaign. Start personalizing the first finished businesses immediately.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "campaign-cancellation",
@@ -2036,37 +2862,53 @@
       "name": "Campaign Cancellation",
       "headline": "Cancel a campaign anytime",
       "description": "Stops all in-flight discovery jobs and cancels pending ones.",
-      "customerBenefit": "Stop a campaign that's no longer needed — saves compute.",
-      "useCases": ["cancel campaign", "compute savings"],
-      "modes": ["advanced"],
+      "customerBenefit": "Stop a campaign that's no longer needed \u2014 saves compute.",
+      "useCases": [
+        "cancel campaign",
+        "compute savings"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
-      "sourceFiles": ["services/scrapling-worker/app.py"],
+      "sourceFiles": [
+        "services/scrapling-worker/app.py"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Cancel a campaign anytime.",
       "salesPageCopy": "Changed your mind? Cancel the campaign and stop all running jobs instantly.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "checkpoint-recovery",
       "category": "Bulk Campaigns",
       "name": "Checkpoint Recovery",
-      "headline": "Interrupted crawls resume — not restart",
+      "headline": "Interrupted crawls resume \u2014 not restart",
       "description": "Checkpoints save crawl state; if a worker restarts or a job is interrupted, it resumes from the last checkpoint.",
       "customerBenefit": "Long campaigns survive worker restarts without data loss.",
-      "useCases": ["fault tolerance", "resume"],
-      "modes": ["advanced"],
+      "useCases": [
+        "fault tolerance",
+        "resume"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "implemented",
-      "sourceFiles": ["services/scrapling-worker/checkpoints.py"],
+      "status": "planned",
+      "sourceFiles": [
+        "services/scrapling-worker/checkpoints.py"
+      ],
       "screenshots": [],
       "demoVideos": [],
-      "landingPageCopy": "Interrupted crawls resume — not restart.",
+      "landingPageCopy": "Interrupted crawls resume \u2014 not restart.",
       "salesPageCopy": "A worker restart doesn't lose progress. Checkpoints mean discovery resumes where it left off.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "resume-interrupted-discovery",
@@ -2075,11 +2917,16 @@
       "headline": "Resume, don't restart",
       "description": "A paused or stopped job can be resumed from its checkpoint rather than starting over.",
       "customerBenefit": "Saves time and compute on long campaigns.",
-      "useCases": ["resume job", "interrupted recovery"],
-      "modes": ["advanced"],
+      "useCases": [
+        "resume job",
+        "interrupted recovery"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "implemented",
+      "status": "planned",
       "sourceFiles": [
         "services/scrapling-worker/crawler.py",
         "services/scrapling-worker/checkpoints.py"
@@ -2087,8 +2934,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Resume, don't restart.",
-      "salesPageCopy": "A paused discovery job picks up exactly where it stopped — no duplicate crawling.",
-      "verifiedMetrics": []
+      "salesPageCopy": "A paused discovery job picks up exactly where it stopped \u2014 no duplicate crawling.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "retry-failed-businesses",
@@ -2097,8 +2945,13 @@
       "headline": "Retry only what failed",
       "description": "Failed businesses are isolated; the customer can retry just those without re-running successful ones.",
       "customerBenefit": "Failed sites (temporary outages) get a second chance without redoing successes.",
-      "useCases": ["retry", "failure recovery"],
-      "modes": ["advanced"],
+      "useCases": [
+        "retry",
+        "failure recovery"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
@@ -2109,8 +2962,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Retry only what failed.",
-      "salesPageCopy": "A few sites didn't respond? Retry just those — the successful ones stay done.",
-      "verifiedMetrics": []
+      "salesPageCopy": "A few sites didn't respond? Retry just those \u2014 the successful ones stay done.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "cached-business-profile-reuse",
@@ -2119,20 +2973,29 @@
       "headline": "Already discovered? Use the cached profile",
       "description": "Cached profiles (7-day public, 30-day user-owned) are offered instead of re-discovering.",
       "customerBenefit": "Cache hits are instant and free.",
-      "useCases": ["cache reuse", "repeat discovery"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "cache reuse",
+        "repeat discovery"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/server/businessEnrichment/cache.ts",
         "src/server/businessEnrichment/durableCache.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Already discovered? Use the cached profile.",
-      "salesPageCopy": "A business discovered last week is still in cache — no need to crawl again.",
-      "verifiedMetrics": []
+      "salesPageCopy": "A business discovered last week is still in cache \u2014 no need to crawl again.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "duplicate-discovery-prevention",
@@ -2141,17 +3004,26 @@
       "headline": "Never discover the same business twice",
       "description": "Job dedup by website URL + depth; repeated requests for the same site return the existing job.",
       "customerBenefit": "No wasted compute on duplicate crawls.",
-      "useCases": ["dedup", "compute savings"],
-      "modes": ["simple", "advanced"],
+      "useCases": [
+        "dedup",
+        "compute savings"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
-      "sourceFiles": ["app/api/personalization/discover-assets/route.ts"],
+      "status": "implemented",
+      "sourceFiles": [
+        "app/api/personalization/discover-assets/route.ts"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Never discover the same business twice.",
-      "salesPageCopy": "Duplicate discovery is blocked — the same website returns the existing job, not a new crawl.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Duplicate discovery is blocked \u2014 the same website returns the existing job, not a new crawl.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "bulk-personalization-preparation",
@@ -2159,12 +3031,17 @@
       "name": "Bulk Personalization Preparation",
       "headline": "Prepare many, generate what you choose",
       "description": "Discovery + asset collection for a batch, stopping before any paid generation. Review happens before generation.",
-      "customerBenefit": "Discovery and generation are decoupled — the customer controls spending.",
-      "useCases": ["prep without pay", "controlled spending"],
-      "modes": ["advanced"],
+      "customerBenefit": "Discovery and generation are decoupled \u2014 the customer controls spending.",
+      "useCases": [
+        "prep without pay",
+        "controlled spending"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "implemented",
+      "status": "planned",
       "sourceFiles": [
         "src/shared/personalization/guided/SimpleModeWizard.tsx",
         "src/shared/personalization/PersonalizationModal.tsx"
@@ -2172,8 +3049,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Prepare many, generate what you choose.",
-      "salesPageCopy": "Bulk discovery prepares the assets. You decide which businesses get videos — and pay only for those.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Bulk discovery prepares the assets. You decide which businesses get videos \u2014 and pay only for those.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "individual-business-review-before-generation",
@@ -2181,18 +3059,28 @@
       "name": "Individual Business Review Before Generation",
       "headline": "Review every business before generating",
       "description": "Each business in a campaign gets a review step (fields, assets, preview) before generation is offered.",
-      "customerBenefit": "Quality control — no unwanted videos or charges.",
-      "useCases": ["review workflow", "quality control"],
-      "modes": ["advanced"],
+      "customerBenefit": "Quality control \u2014 no unwanted videos or charges.",
+      "useCases": [
+        "review workflow",
+        "quality control"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
-      "sourceFiles": ["src/shared/personalization/guided/StepPreviewApprove.tsx"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/guided/StepPreviewApprove.tsx"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Review every business before generating.",
-      "salesPageCopy": "No video is created until you've reviewed and approved it — per business, per campaign.",
-      "verifiedMetrics": []
+      "salesPageCopy": "No video is created until you've reviewed and approved it \u2014 per business, per campaign.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "one-source-video-multiple-businesses",
@@ -2200,128 +3088,177 @@
       "name": "One Source Video Personalized for Multiple Businesses",
       "headline": "One video. Many personalized versions.",
       "description": "The same source video is reused with different assets, colors, text, and CTAs per business.",
-      "customerBenefit": "One filmed video = dozens of personalized versions — massive production savings.",
-      "useCases": ["scale personalization", "one video many clients"],
-      "modes": ["simple", "advanced"],
+      "customerBenefit": "One filmed video = dozens of personalized versions \u2014 massive production savings.",
+      "useCases": [
+        "scale personalization",
+        "one video many clients"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "planned",
       "sourceFiles": [
         "src/shared/personalization/PersonalizationModal.tsx",
         "src/shared/personalization/generationRouter.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "One video. Many personalized versions.",
       "salesPageCopy": "Film once, personalize for dozens of businesses. The same source video becomes many client-specific videos.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "simple-mode-step-1",
       "category": "Simple Mode",
-      "name": "Simple Mode Step 1 — Find Your Business",
+      "name": "Simple Mode Step 1 \u2014 Find Your Business",
       "headline": "Step 1: Find your business",
       "description": "Find the customer's business via search, website URL, or saved profile.",
       "customerBenefit": "Your business is found in seconds.",
-      "useCases": ["business discovery"],
-      "modes": ["simple"],
+      "useCases": [
+        "business discovery"
+      ],
+      "modes": [
+        "simple"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/guided/SimpleModeWizard.tsx",
         "src/shared/personalization/guided/StepFindBusiness.tsx"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Step 1: Find your business.",
-      "salesPageCopy": "Search by niche and location, or paste your website — your business is found in seconds.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Search by niche and location, or paste your website \u2014 your business is found in seconds.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "simple-mode-step-2",
       "category": "Simple Mode",
-      "name": "Simple Mode Step 2 — Choose Your Video",
+      "name": "Simple Mode Step 2 \u2014 Choose Your Video",
       "headline": "Step 2: Choose your video",
       "description": "Select the source video to personalize. Motion templates applied automatically.",
-      "customerBenefit": "Pick a video — a smart layout is applied for you automatically.",
-      "useCases": ["video selection"],
-      "modes": ["simple"],
+      "customerBenefit": "Pick a video \u2014 a smart layout is applied for you automatically.",
+      "useCases": [
+        "video selection"
+      ],
+      "modes": [
+        "simple"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/guided/StepChooseVideo.tsx",
         "src/shared/personalization/templates/registry.ts"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Step 2: Choose your video.",
-      "salesPageCopy": "Pick a video — a smart layout is applied for you automatically.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Pick a video \u2014 a smart layout is applied for you automatically.",
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "simple-mode-step-3",
       "category": "Simple Mode",
-      "name": "Simple Mode Step 3 — Personalize",
-      "headline": "Step 3: Personalize — fields filled, assets recommended",
+      "name": "Simple Mode Step 3 \u2014 Personalize",
+      "headline": "Step 3: Personalize \u2014 fields filled, assets recommended",
       "description": "Recommended logos, products, services and brand assets are shown; suggested personalization fields are pre-filled.",
       "customerBenefit": "Your business's details are already in the form. Its logo and products are recommended.",
-      "useCases": ["personalization", "auto-fill"],
-      "modes": ["simple"],
+      "useCases": [
+        "personalization",
+        "auto-fill"
+      ],
+      "modes": [
+        "simple"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/guided/StepPersonalize.tsx",
         "src/shared/personalization/DemoPersonalizeProvider.tsx"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "Step 3: Personalize — fields filled, assets recommended.",
+      "landingPageCopy": "Step 3: Personalize \u2014 fields filled, assets recommended.",
       "salesPageCopy": "Your business's details are already in the form. Its logo and products are recommended. Just review and approve.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "simple-mode-step-4",
       "category": "Simple Mode",
-      "name": "Simple Mode Step 4 — Preview and Approve",
+      "name": "Simple Mode Step 4 \u2014 Preview and Approve",
       "headline": "Step 4: Preview and approve",
       "description": "Live Remotion preview with applied overlays, colors, and branding. Approve to generate or return to editing.",
       "customerBenefit": "See your personalized video before it's created.",
-      "useCases": ["preview", "approval"],
-      "modes": ["simple"],
+      "useCases": [
+        "preview",
+        "approval"
+      ],
+      "modes": [
+        "simple"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/guided/StepPreviewApprove.tsx",
         "src/shared/personalization/preview/"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Step 4: Preview and approve.",
       "salesPageCopy": "See your personalized video before it's created. Approve only when it's exactly right.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "simple-mode-automated-discovery",
       "category": "Simple Mode",
       "name": "Automated Discovery Reduces Manual Work",
-      "headline": "Same four steps — less manual work",
+      "headline": "Same four steps \u2014 less manual work",
       "description": "Steps 1-4 remain unchanged; discovery and recommendations happen within the existing steps.",
       "customerBenefit": "Faster personalization within the familiar workflow.",
-      "useCases": ["simple mode", "automated discovery"],
-      "modes": ["simple"],
+      "useCases": [
+        "simple mode",
+        "automated discovery"
+      ],
+      "modes": [
+        "simple"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
-      "sourceFiles": ["src/shared/personalization/guided/SimpleModeWizard.tsx"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/guided/SimpleModeWizard.tsx"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
-      "landingPageCopy": "Same four steps — less manual work.",
+      "landingPageCopy": "Same four steps \u2014 less manual work.",
       "salesPageCopy": "The wizard is still four steps. The difference: discovery and recommendations happen inside them, automatically.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "advanced-mode-discovery-controls",
@@ -2330,17 +3267,25 @@
       "headline": "Choose your discovery depth",
       "description": "Quick Discovery, Deep Discovery, Complete Business Profile toggles with page limits and category filters.",
       "customerBenefit": "Pick how thoroughly each business is researched.",
-      "useCases": ["discovery depth", "advanced controls"],
-      "modes": ["advanced"],
+      "useCases": [
+        "discovery depth",
+        "advanced controls"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
       "status": "implemented",
-      "sourceFiles": ["src/shared/personalization/advanced/AdvancedWorkspace.tsx"],
+      "sourceFiles": [
+        "src/shared/personalization/advanced/AdvancedWorkspace.tsx"
+      ],
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Choose your discovery depth.",
-      "salesPageCopy": "Quick, Deep or Complete — pick how thoroughly each business is researched.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Quick, Deep or Complete \u2014 pick how thoroughly each business is researched.",
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "advanced-mode-personalization-controls",
@@ -2349,17 +3294,27 @@
       "headline": "Full control in Advanced Mode",
       "description": "Full control over which assets go in which slots, editing operations, output options, and generation settings.",
       "customerBenefit": "Advanced Mode puts every asset, overlay and setting under your control.",
-      "useCases": ["full control", "advanced personalization"],
-      "modes": ["advanced"],
+      "useCases": [
+        "full control",
+        "advanced personalization"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
-      "sourceFiles": ["src/shared/personalization/advanced/AdvancedWorkspace.tsx"],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/advanced/AdvancedWorkspace.tsx"
+      ],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Full control in Advanced Mode.",
       "salesPageCopy": "Advanced Mode puts every asset, overlay and setting under your control.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "advanced-mode-asset-assignment-options",
@@ -2368,20 +3323,28 @@
       "headline": "Assign any asset to any slot",
       "description": "Assign discovered assets to any section (logo, product, service, presenter, background, frames, CTA).",
       "customerBenefit": "Drag a product photo into the product slot. Drag a storefront into the background slot.",
-      "useCases": ["asset assignment", "slot mapping"],
-      "modes": ["advanced"],
+      "useCases": [
+        "asset assignment",
+        "slot mapping"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/DiscoveredAssetGrid.tsx",
         "src/shared/personalization/PersonalizationModal.tsx"
       ],
-      "screenshots": ["personalization-modal-screenshot.png"],
+      "screenshots": [
+        "personalization-modal-screenshot.png"
+      ],
       "demoVideos": [],
       "landingPageCopy": "Assign any asset to any slot.",
       "salesPageCopy": "Drag a product photo into the product slot. Drag a storefront into the background slot. It's that simple.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Existing feature already on main; not re-verified in production by this work."
     },
     {
       "id": "advanced-mode-website-page-limits",
@@ -2390,11 +3353,16 @@
       "headline": "Control how many pages are crawled",
       "description": "Max pages setting in discovery controls (default 8; deep up to 50; complete profile up to 100).",
       "customerBenefit": "Set a page limit that matches your budget.",
-      "useCases": ["page limit", "crawl budget"],
-      "modes": ["advanced"],
+      "useCases": [
+        "page limit",
+        "crawl budget"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "implemented",
+      "status": "planned",
       "sourceFiles": [
         "app/api/personalization/discover-assets/route.ts",
         "services/scrapling-worker/crawler.py"
@@ -2402,8 +3370,9 @@
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "Control how many pages are crawled.",
-      "salesPageCopy": "Set a page limit that matches your budget — from a quick 8-page scan to a complete 100-page profile.",
-      "verifiedMetrics": []
+      "salesPageCopy": "Set a page limit that matches your budget \u2014 from a quick 8-page scan to a complete 100-page profile.",
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "advanced-mode-refresh-cached-profile",
@@ -2412,11 +3381,16 @@
       "headline": "Refresh a profile when the site changes",
       "description": "Re-runs discovery on the business website and updates the saved profile.",
       "customerBenefit": "Your next video is still current as the business evolves.",
-      "useCases": ["profile refresh", "current data"],
-      "modes": ["advanced"],
+      "useCases": [
+        "profile refresh",
+        "current data"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "implemented",
+      "status": "planned",
       "sourceFiles": [
         "services/scrapling-worker/crawler.py",
         "src/shared/personalization/clientProfile.ts"
@@ -2425,7 +3399,8 @@
       "demoVideos": [],
       "landingPageCopy": "Refresh a profile when the site changes.",
       "salesPageCopy": "Websites evolve. Refresh the profile and your next video is still current.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     },
     {
       "id": "advanced-mode-review-extracted-information",
@@ -2434,11 +3409,16 @@
       "headline": "Review everything before using it",
       "description": "A review panel shows contacts, brand info, products, services, offers, and testimonials with source attribution.",
       "customerBenefit": "Every extracted fact shows its source. Edit or remove anything that's wrong.",
-      "useCases": ["review", "verification"],
-      "modes": ["advanced"],
+      "useCases": [
+        "review",
+        "verification"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
-      "status": "production verified",
+      "status": "implemented",
       "sourceFiles": [
         "src/shared/personalization/businessContentFromResearch.ts",
         "src/shared/personalization/advanced/"
@@ -2447,7 +3427,8 @@
       "demoVideos": [],
       "landingPageCopy": "Review everything before using it.",
       "salesPageCopy": "Every extracted fact shows its source. Edit or remove anything that's wrong.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
     },
     {
       "id": "advanced-mode-cancel-resume-discovery",
@@ -2456,11 +3437,16 @@
       "headline": "Cancel or resume discovery at any time",
       "description": "Campaign dashboard shows per-job cancel and resume controls.",
       "customerBenefit": "Stop a campaign that's no longer needed. Resume an interrupted one without losing progress.",
-      "useCases": ["cancel", "resume"],
-      "modes": ["advanced"],
+      "useCases": [
+        "cancel",
+        "resume"
+      ],
+      "modes": [
+        "advanced"
+      ],
       "aiCreditsRequired": false,
       "serverProcessingRequired": true,
-      "status": "implemented",
+      "status": "planned",
       "sourceFiles": [
         "services/scrapling-worker/app.py",
         "app/api/personalization/discover-assets/status/route.ts"
@@ -2469,7 +3455,8 @@
       "demoVideos": [],
       "landingPageCopy": "Cancel or resume discovery at any time.",
       "salesPageCopy": "Stop a campaign that's no longer needed. Resume an interrupted one without losing progress.",
-      "verifiedMetrics": []
+      "verifiedMetrics": [],
+      "statusNote": "Not built, or only partly built; do not advertise."
     }
   ],
   "summary": {
@@ -2481,5 +3468,6 @@
     "simpleMode": 37,
     "advancedMode": 42,
     "bothModes": 21
-  }
+  },
+  "statusPolicy": "Nothing here is marked tested or production verified: no browser test, live Beam run or benchmark has been done. 'implemented' means code exists; see statusNote."
 }

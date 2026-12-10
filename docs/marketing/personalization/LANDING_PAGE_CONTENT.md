@@ -1,3 +1,5 @@
+> **DRAFT: do not publish.** Features below are not production verified. See `FEATURE_MANIFEST.json` (`status`, `statusNote`) and `docs/personalization/IMPLEMENTATION_STATUS.md`. Only `implemented` features exist in code, and none has been browser-tested or run on a live Beam worker.
+
 # SmartVideo GO AI — Personalization Landing Page Content
 
 Customer-facing landing page sections for the personalization system.

@@ -21,8 +21,8 @@ const PANEL = `${A}components/outreach/ResearchPanel.js`;
 const STUDIO = `${A}components/OutreachStudio.js`;
 const T = 'tests/outreach/research/';
 const t = (...n) => n.map((x) => `${T}${x}.vitest.test.ts`);
-const WORKER = ['services/scrapling-worker/profile_extract.py'];
-const WTEST = ['services/scrapling-worker/tests/test_profile_and_auth.py'];
+const WORKER = ['services/scrapling-worker/business_extractor.py', 'services/scrapling-worker/structured_facts.py'];
+const WTEST = ['services/scrapling-worker/tests/test_business_extractor.py', 'services/scrapling-worker/tests/test_structured_facts.py'];
 
 // id, name, category, status, impl[], tests[], ui, verified, gap
 const rows = [

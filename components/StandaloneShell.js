@@ -141,7 +141,7 @@ const TABS = [
   { id: 'image',   label: 'Image Studio' },
   { id: 'brand-studio', label: 'Brand Studio' },
   { id: 'video',   label: 'Video Studio' },
-  { id: 'muapi-studio', label: 'Any Model' },
+  { id: 'muapi-studio', label: 'GO AI Studio' },
   { id: 'edit',    label: 'Edit Studio' },
   { id: 'audio',   label: 'Audio Studio' },
   { id: 'clipping', label: 'AI Clipping' },
@@ -164,7 +164,7 @@ const TABS = [
   { id: 'thumbnail-studio', label: 'Thumbnail Studio' },
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
   { id: 'go-ai-viral', label: 'GO-Viral' },
-  { id: 'media-hub', label: 'Media Hub' },
+  { id: 'media-hub', label: 'SmartDownloader' },
   { id: 'video-outreach', label: 'Video Outreach' },
   { id: 'apps', label: 'AI Apps' },
 ];
@@ -173,7 +173,7 @@ function SignOutButton() {
   const { signOut } = useClerk();
   return (
     <button
-      onClick={() => signOut({ redirectUrl: '/' })}
+      onClick={() => signOut({ redirectUrl: '/signed-out' })}
       title="Sign out of your account"
       aria-label="Sign out"
       className="flex items-center gap-2 px-2 md:px-3 py-1.5 rounded-md border border-white/10 bg-white/5 text-[13px] font-bold text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors"

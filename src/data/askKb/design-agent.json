@@ -1,0 +1,579 @@
+{
+  "id": "design-agent",
+  "name": "Design Agent AI",
+  "route": "/studio/design-agent",
+  "description": "A chat-based design assistant called Go-AI: describe what you want or pick a template, approve its plan, and get images, videos, audio or text assets back, with optional reference media and a Brand Kit.",
+  "shortDescription": "Chat with Go-AI, optionally pick a template and attach references, approve the plan, and download the generated assets.",
+  "fullDescription": "Design Agent AI is the 'Design Agent' tab of the studios (route /studio/design-agent). It opens on a home screen headed 'Design is easier with Go-AI'. A prompt box takes your request; beneath it are a '+' button to upload reference media, a Templates pill, a reference counter (0/14 references) and a Send button. Above it are the mode pills (agent, generate, edit) and a Brand Kit button; a key icon opens the API key window. Under the prompt, Recent Projects lists a New Project tile and your saved projects. Sending a message creates a project (if none is open) and starts a chat. Go-AI may first show an execution plan card with its steps and credit estimate; you press 'Approve & Generate' or 'Reject / Revise'. Results appear in the chat as asset thumbnails; click one to open a viewer with Download, 'Add to Video Page', a post-to-social button and, for images, Edit with Go-AI, Upscale, Remove BG, Vectorize and Enhance. You must be signed in with SmartVideo GO access (included for signed-in accounts) and a MuAPI key must be set; otherwise the API key window or an upgrade prompt appears.",
+  "keyFeatures": [
+    "Chat with Go-AI from a prompt box with typing placeholder suggestions",
+    "Templates picker with 30 built-in templates and a search box",
+    "Mode pills: agent, generate, edit",
+    "Brand Kit (logo, colors, fonts, tone, style) that is added to your messages when 'Use Brand Kit' is on",
+    "Upload reference media with '+' (up to 14 references at a time; images, video or audio)",
+    "Execution plan card with 'Approve & Generate' and 'Reject / Revise'",
+    "Asset viewer with Download, Add to Video Page, Post to social, Edit with Go-AI, Upscale, Remove BG, Vectorize and Enhance",
+    "Recent Projects with New Project tile and delete on hover"
+  ],
+  "howToUse": "Open Design Agent AI, type what you want (or choose a template with Templates), optionally attach references and turn on Brand Kit, press Send, approve the plan if one appears, then click a result to download it or run an image action.",
+  "howToSteps": [
+    "Open the Design Agent tab (route /studio/design-agent). If no MuAPI key is set, sending, uploading or creating a project opens the API key window instead; the key icon at the top right opens the same window.",
+    "You land on the home screen 'Design is easier with Go-AI'. Optionally click one of the mode pills at the top (agent, generate, edit); agent is selected at first.",
+    "Optional: click the Brand Kit button, tick 'Use Brand Kit', fill the logo, colors, fonts, tone and style boxes, then click 'Save Brand Kit'. The Brand Kit button turns green while it is on.",
+    "Optional: click Templates, search with 'Search templates...' and click a template card. A chip showing the template id (for example logo-design) appears next to the Templates button; click its x ('Clear template') to remove it.",
+    "Optional: click the '+' button ('Upload reference media') and choose image, video or audio files. A counter shows how many of 14 references you used; 'Uploading reference…' appears while files upload, and each file shows as a chip you can remove.",
+    "Type your request in the prompt box (Enter sends, Shift+Enter adds a new line). You can also send with only a template or only attachments selected.",
+    "Click Send (the arrow button, 'Send message'). A project named 'Project 1', 'Project 2' and so on is created automatically if none is open, and 'Go-AI is planning' appears in the activity lines above the prompt box.",
+    "If a plan card titled 'GO-AI EXECUTION PLAN' appears, read its steps and the credit total, then click 'Approve & Generate' to run it, or 'Reject / Revise' to cancel it (the prompt box is pre-filled with 'Revise the plan: ' for you to explain what to change).",
+    "Wait while 'Go-AI is working...' is shown. Generated assets appear under Go-AI's reply.",
+    "Click an asset to open the viewer. Click Download to save it. For images you can also click Edit with Go-AI, Upscale, Remove BG, Vectorize or Enhance. Edit with Go-AI, Upscale, Remove BG and Vectorize close the viewer, switch to edit mode, replace your current attachments with that image and prefill the prompt; you then press Send. Images and videos also have an 'Add to Video Page' button and a post-to-social button ('Post to social').",
+    "Click '← Back' at the top-left of the chat to return to the home screen; your project is listed under Recent Projects."
+  ],
+  "gettingStarted": [
+    "Open the Design Agent tab (route /studio/design-agent).",
+    "Make sure you are signed in and a MuAPI key is set (the key icon opens the key window). SmartVideo GO access is included with signed-in accounts; if it is not active, sending shows an upgrade prompt.",
+    "Type a simple request such as the one suggested by the typing placeholder (for example 'Ask Go-AI to create a thumbnail...').",
+    "Press Send and wait for the plan or the result.",
+    "Click 'Approve & Generate' if a plan card shows.",
+    "Click a result and press Download."
+  ],
+  "tips": [
+    "Use Templates to start from a ready-made recipe; you can still add your own text.",
+    "Turn on Brand Kit before generating so your colors, fonts, tone and style are sent with each message.",
+    "Attach reference images with the '+' button; they are listed as chips and sent with your message.",
+    "After an image is generated, use Upscale, Remove BG or Vectorize from the viewer instead of retyping a prompt.",
+    "The placeholder text cycles through ideas such as 'Ask Go-AI to design a brand kit...' to show what you can ask.",
+    "In an open project the Send button is disabled while a plan is waiting; approve or reject the plan first."
+  ],
+  "bestPractices": [
+    "Read the credit total on the plan card before pressing 'Approve & Generate'.",
+    "Use 'Reject / Revise' and explain changes rather than starting over.",
+    "Keep references to files that pass the upload check (see limits).",
+    "Download results you want to keep; chat messages are not restored when you reopen a project.",
+    "Fill all Brand Kit fields you care about; empty ones are sent as 'not set'."
+  ],
+  "inputs": [
+    "Prompt text",
+    "Mode pill (agent, generate, edit)",
+    "Template selection",
+    "Reference media (images, video, audio)",
+    "Brand Kit fields (logo, colors, fonts, tone, style)",
+    "Image actions (Edit with Go-AI, Upscale, Remove BG, Vectorize)"
+  ],
+  "requiredInputs": [
+    "Prompt text, or a selected template, or at least one attachment (any one of these enables Send)"
+  ],
+  "optionalInputs": [
+    "Mode",
+    "Template",
+    "Reference media",
+    "Brand Kit"
+  ],
+  "inputDetails": [
+    {
+      "name": "Prompt",
+      "description": "Text box on the home screen and in the chat. Enter sends, Shift+Enter adds a line.",
+      "required": false,
+      "whenToUse": "Every request",
+      "restrictions": "Send is enabled when there is text, a selected template or an attachment; with only attachments the message becomes 'Use the attached references.'"
+    },
+    {
+      "name": "Mode pills (agent, generate, edit)",
+      "description": "Three pills next to the Brand Kit button; agent is selected first. The selected mode is added to your message as '[Mode: <mode>]'.",
+      "required": false,
+      "whenToUse": "To tell Go-AI whether you want the agent to decide, to generate, or to edit",
+      "restrictions": "None"
+    },
+    {
+      "name": "Templates",
+      "description": "Button opening a picker titled Templates with a search box and 30 cards; picking one shows a chip and sends the request as that template ('skill').",
+      "required": false,
+      "whenToUse": "Starting from a recipe",
+      "restrictions": "One template at a time; Esc or Dismiss closes the picker"
+    },
+    {
+      "name": "Upload reference media",
+      "description": "The '+' button; opens a file picker for images, video and audio, several files at once.",
+      "required": false,
+      "whenToUse": "Giving Go-AI references",
+      "restrictions": "Maximum 14 references; a file over its size limit shows an error such as '<name> exceeds the 10MB upload limit' and stops the rest of that batch; unsupported types are skipped silently. Uploading starts a project if none is open."
+    },
+    {
+      "name": "Brand Kit",
+      "description": "Dialog with 'Use Brand Kit' checkbox and five text boxes (logo, colors, fonts, tone, style); 'Save Brand Kit' closes it.",
+      "required": false,
+      "whenToUse": "Keeping brand context on every generation",
+      "restrictions": "Stored in this browser; only sent while 'Use Brand Kit' is ticked"
+    }
+  ],
+  "generationModes": [
+    "agent",
+    "generate",
+    "edit",
+    "template run",
+    "image actions from the asset viewer"
+  ],
+  "modeExplanations": [
+    {
+      "mode": "agent",
+      "description": "Default mode pill; your request is sent with '[Mode: agent]'.",
+      "useCase": "General requests"
+    },
+    {
+      "mode": "generate",
+      "description": "Sends '[Mode: generate]' with your request.",
+      "useCase": "Creating new assets"
+    },
+    {
+      "mode": "edit",
+      "description": "Sends '[Mode: edit]'; also selected automatically by the image actions.",
+      "useCase": "Changing an existing image"
+    },
+    {
+      "mode": "template run",
+      "description": "After choosing a template, Send runs that template by name instead of a normal chat message.",
+      "useCase": "Recipe-style outputs"
+    }
+  ],
+  "modelCapabilities": "The studio does not show a model picker. Go-AI (the assistant behind the chat) decides which tools to use and lists them in the plan card with an estimated credit cost per step.",
+  "modelExplanations": "You do not choose models here. The plan card shows each step's tool name and credit estimate, for example '<tool> · 5 cr'. Templates available: 3d Logo Animation, Action Figure Generator, Ad Creative, Amazon Product Listing, Animal Video Generator, Blog Header, Brand Kit, Brochures, Cartoon Dance Animation, Character Story Video, Cinematic B-Roll, Coloring Book Page, Comic Strip, Corporate Headshot, Explainer Video, Fashion Lookbook, Food Photography, Infographic, LinkedIn Banner, Logo Design, Meme Generator, Movie Poster, Music Video Clips, Pattern Design, Product Mockup, Real Estate Staging, Social Media Pack, Thumbnail Generator, Travel Postcard, Wedding Invitation.",
+  "advancedFeatures": [
+    "Brand Kit",
+    "Plan approval / rejection",
+    "Image actions (Edit with Go-AI, Upscale, Remove BG, Vectorize, Enhance)",
+    "Post to social from the asset viewer for images and videos",
+    "Recent Projects"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Plan approval",
+      "explanation": "Go-AI can propose a plan before spending credits. The 'GO-AI EXECUTION PLAN' card lists steps with tool names, credits and dependencies, and shows 'N steps · M credits'.",
+      "useCase": "Controlling cost",
+      "restrictions": "Approve & Generate and Reject / Revise are disabled while busy"
+    },
+    {
+      "feature": "Brand Kit",
+      "explanation": "When 'Use Brand Kit' is ticked, logo, colors, fonts, tone and style are appended to each message; unset fields are sent as 'not set'.",
+      "useCase": "Consistent branding",
+      "restrictions": "Stored in this browser"
+    },
+    {
+      "feature": "Image actions",
+      "explanation": "In the viewer for an image: Edit with Go-AI, Upscale, Remove BG and Vectorize close the viewer, attach only that image, switch to edit mode and prefill a prompt; Enhance opens the assistant enhance step.",
+      "useCase": "Post-processing results",
+      "restrictions": "Image assets only"
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Templates picker",
+      "explanation": "A dialog titled Templates with the text 'Pick a starting point — specialized workflows for common tasks.', a 'Search templates...' box, 30 template cards and a Dismiss button.",
+      "whyToUse": "Start from a ready-made recipe.",
+      "inputRequired": "None",
+      "restrictions": "Choose one"
+    },
+    {
+      "feature": "Recent Projects",
+      "explanation": "Home screen grid with a New Project tile and up to 8 of your latest projects; hover a project to delete it.",
+      "whyToUse": "Return to your projects.",
+      "inputRequired": "None",
+      "restrictions": "The list is saved in this browser only; reopening a project starts with an empty chat"
+    },
+    {
+      "feature": "References counter",
+      "explanation": "Text like '0/14 references' beside the prompt buttons.",
+      "whyToUse": "Shows how many references you can still add.",
+      "inputRequired": "None",
+      "restrictions": "The '+' button is disabled while uploading or at 14"
+    }
+  ],
+  "outputs": [
+    "Generated assets (images, videos, audio, text) shown in the chat",
+    "Downloaded files via Download",
+    "Chat replies from Go-AI"
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Generated assets",
+      "description": "Thumbnails under Go-AI's reply: images, videos with controls, audio names or text. Click to open the viewer; a hover download icon is on each thumbnail.",
+      "postGenerationActions": [
+        "Download",
+        "Edit with Go-AI",
+        "Upscale",
+        "Remove BG",
+        "Vectorize",
+        "Enhance",
+        "Add to Video Page (images and videos)",
+        "Post to social (images and videos)"
+      ]
+    }
+  ],
+  "limitations": [
+    "Needs sign-in with SmartVideo GO access (included for signed-in accounts). If it is not active, an upgrade prompt opens and messages like 'Payment required to use Design Agent' appear in the activity lines.",
+    "Needs a MuAPI key; without one the API key window opens.",
+    "Up to 14 reference files at a time.",
+    "Reference upload limits: images 10 MB, video 50 MB, audio 10 MB; accepted types are jpg/png/webp images, mp4/webm/mov video and mp3/wav/webm audio. Unsupported types are skipped without a message.",
+    "Projects and the Brand Kit are saved in this browser only, and chat messages are not restored when you reopen a project.",
+    "Only the 8 most recent projects are shown on the home screen.",
+    "Polling for a job stops after 120 checks (about 4 minutes) and then shows whatever result or failure was received."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "SmartVideo GO access",
+      "impact": "Sending, uploading and plan actions are blocked and an upgrade prompt opens when access is not active (for example when signed out).",
+      "workaround": "Sign in again; if the prompt keeps appearing, contact support so your access can be checked."
+    },
+    {
+      "limitation": "Reference limit",
+      "impact": "The '+' button is disabled at 14 references.",
+      "workaround": "Remove a reference chip with its x button."
+    },
+    {
+      "limitation": "Local project data",
+      "impact": "Projects and Brand Kit exist only in this browser; messages are not reloaded.",
+      "workaround": "Download assets you want to keep."
+    },
+    {
+      "limitation": "Upload size",
+      "impact": "A file over its limit stops the upload and shows '<name> exceeds the <N>MB upload limit'.",
+      "workaround": "Use a smaller or compressed file."
+    }
+  ],
+  "troubleshooting": [
+    "If the API key window opens when you press Send, set your MuAPI key first.",
+    "If an upgrade prompt appears, your account's SmartVideo GO access is not active or you are signed out. Sign in again or contact support.",
+    "'Error: ... Please check your API key.' appears in the chat when a request fails.",
+    "'Reference upload failed' or a size error means the file was refused.",
+    "If no assets appear, read the activity lines above the prompt box for the error."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Nothing happens when I press Send",
+      "steps": [
+        "If the API key window opens, set your MuAPI key and press Send again.",
+        "Make sure the prompt box has text, a template chip or an attachment.",
+        "If an upgrade prompt opens, sign in again; if it persists, contact support."
+      ]
+    },
+    {
+      "issue": "Upload fails",
+      "steps": [
+        "Check the file is an image (jpg/png/webp), video (mp4/webm/mov) or audio (mp3/wav/webm).",
+        "Check size: image 10 MB, video 50 MB, audio 10 MB.",
+        "Try again with the '+' button."
+      ]
+    },
+    {
+      "issue": "Plan card is stuck",
+      "steps": [
+        "Click 'Approve & Generate' to continue or 'Reject / Revise' to change it.",
+        "Wait for 'Go-AI is working...' to finish."
+      ]
+    },
+    {
+      "issue": "My project chat is empty after reopening",
+      "steps": [
+        "This is expected: only the project list is saved in the browser.",
+        "Start a new request, and download assets you want to keep."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "Upgrade prompt appears",
+      "whyItHappens": "The studio requires SmartVideo GO access.",
+      "howToFix": "Activate access, then retry."
+    },
+    {
+      "problem": "Image action did not generate anything",
+      "whyItHappens": "The action only attaches the image and fills the prompt.",
+      "howToFix": "Press Send; the action also replaces any other attachments with that image."
+    },
+    {
+      "problem": "Brand Kit seems ignored",
+      "whyItHappens": "'Use Brand Kit' is not ticked or fields are empty.",
+      "howToFix": "Tick it and fill the fields."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Logo from a template",
+      "steps": [
+        "Click Templates and pick Logo Design.",
+        "Describe your brand in the prompt box.",
+        "Click Send.",
+        "Approve the plan with 'Approve & Generate' if it appears.",
+        "Open the result and click Download."
+      ]
+    },
+    {
+      "title": "Branded thumbnail",
+      "steps": [
+        "Click Brand Kit, tick 'Use Brand Kit', fill logo, colors, fonts, tone and style, then 'Save Brand Kit'.",
+        "Pick Thumbnail Generator in Templates.",
+        "Add a reference image with '+'.",
+        "Send, approve, and download."
+      ]
+    },
+    {
+      "title": "Clean up an image",
+      "steps": [
+        "Open a generated image.",
+        "Click Remove BG (or Upscale or Vectorize).",
+        "Press Send with the prefilled prompt.",
+        "Download the new result."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Marketing visuals",
+      "description": "Make ads, banners or social packs from a template.",
+      "steps": [
+        "Pick a template such as Ad Creative or Social Media Pack.",
+        "Describe the product.",
+        "Send and approve.",
+        "Download."
+      ]
+    },
+    {
+      "title": "Brand-consistent assets",
+      "description": "Keep colors and tone consistent.",
+      "steps": [
+        "Set up Brand Kit.",
+        "Generate several assets in the same project.",
+        "Download each one."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where do I open Design Agent AI?",
+      "answer": "The Design Agent tab, route /studio/design-agent."
+    },
+    {
+      "question": "How many templates are there?",
+      "answer": "The picker currently lists 30 templates (counted in DesignAgent.tsx) and has a search box."
+    },
+    {
+      "question": "What are the mode pills?",
+      "answer": "agent, generate and edit; agent is selected first and the choice is sent with your message."
+    },
+    {
+      "question": "What is the Brand Kit?",
+      "answer": "A dialog with logo, colors, fonts, tone and style boxes. When 'Use Brand Kit' is ticked these are sent with your messages."
+    },
+    {
+      "question": "How many references can I attach?",
+      "answer": "Up to 14. The counter reads '<n>/14 references'."
+    },
+    {
+      "question": "What files can I attach?",
+      "answer": "jpg/png/webp images up to 10 MB, mp4/webm/mov video up to 50 MB, mp3/wav/webm audio up to 10 MB. Picking a file that is not in a supported type skips it without a message."
+    },
+    {
+      "question": "What does Approve & Generate do?",
+      "answer": "It approves Go-AI's execution plan so it starts generating; 'Reject / Revise' cancels it and prefills 'Revise the plan: '."
+    },
+    {
+      "question": "Are my projects saved?",
+      "answer": "The list of projects and your Brand Kit are saved in this browser. Reopening a project shows an empty chat."
+    },
+    {
+      "question": "Can I edit generated images?",
+      "answer": "Yes, open an image and use Edit with Go-AI, Upscale, Remove BG, Vectorize or Enhance."
+    },
+    {
+      "question": "Do I need to buy anything to use Design Agent?",
+      "answer": "No extra purchase is needed: base SmartVideo GO access is included for every signed-in account. Sending and uploading check that access, and an upgrade prompt opens only if it is not active."
+    },
+    {
+      "question": "Generation does nothing, what do I check?",
+      "answer": "Check that a MuAPI key is set (the key icon opens the key window) and that you are signed in."
+    }
+  ],
+  "whenToUse": [
+    "You want design assets from a conversation",
+    "You want a template recipe such as a logo, thumbnail or ad",
+    "You want brand context included automatically"
+  ],
+  "whenToUseAnother": [
+    "Use Agents for general chat assistants",
+    "Use Workflows for repeatable node pipelines",
+    "Use Image Studio or Video Studio for direct model control"
+  ],
+  "bestFor": "Non-designers who want brand and marketing assets from a chat with templates.",
+  "targetCustomers": [
+    "Small businesses",
+    "Marketers",
+    "Social media managers",
+    "Creators"
+  ],
+  "contentTypes": [
+    "Logos",
+    "Ads",
+    "Thumbnails",
+    "Mockups",
+    "Social packs",
+    "Short videos and audio"
+  ],
+  "businessValue": "Turns a short brief plus references into brand-ready assets with cost shown before running.",
+  "competitivePositioning": "A single chat with templates, plan approval and image touch-ups.",
+  "relatedStudios": [
+    "agents",
+    "workflows",
+    "image",
+    "video",
+    "social-publishing"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Agents",
+      "relationship": "General assistants",
+      "whenToMove": "When you want a non-design chat agent",
+      "why": "Agents hosts template and custom agents"
+    },
+    {
+      "studio": "Workflows",
+      "relationship": "Repeatable pipelines",
+      "whenToMove": "When you want to re-run the same steps",
+      "why": "Workflows saves node pipelines"
+    },
+    {
+      "studio": "Social Publishing",
+      "relationship": "Posting finished assets",
+      "whenToMove": "When you are ready to post",
+      "why": "It handles publishing"
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "Academy",
+      "whatYouLearn": "Guides on briefs, templates and brand setup for design generation."
+    }
+  ],
+  "glossary": {
+    "Go-AI": "The assistant behind Design Agent AI.",
+    "Brand Kit": "Dialog storing logo, colors, fonts, tone and style.",
+    "Execution plan": "Card listing the steps and credits Go-AI proposes, with Approve & Generate and Reject / Revise.",
+    "Template": "A named recipe chosen from the Templates picker.",
+    "Reference": "An uploaded image, video or audio file attached to a request."
+  },
+  "sourceFiles": [
+    "src/apps/design-agent/DesignAgent.tsx",
+    "src/apps/design-agent/ui.tsx",
+    "components/StandaloneShell.js",
+    "components/SocialPublishProvider.tsx",
+    "components/VideoPageStep.tsx",
+    "src/access/SmartVideoAccessProvider.tsx",
+    "src/access/entitlements.ts",
+    "src/lib/uploadConfig.ts",
+    "packages/studio/src/uploadContract.js",
+    "app/api/design-agent/chat/route.ts",
+    "app/api/design-agent/lib/auth.ts",
+    "src/data/studioGuideLabels.json"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read DesignAgent.tsx and ui.tsx in full, the shell tab registration, the access provider and entitlement helpers, the upload contract and the design-agent chat and auth routes. Confirmed the 30 templates, labels, 14-reference and upload limits, plan card flow and local storage of projects; corrected the wording on paid access (SmartVideo GO access is true for signed-in accounts), the tab name, the viewer's extra buttons and how image actions replace attachments.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "notConfirmed": [
+    "Credit cost of each step or of a whole plan (the plan card shows figures returned by the MuAPI creative-agent service; this repo has no price table)",
+    "Which tools and models Go-AI chooses for a request; that is decided by the MuAPI creative-agent service",
+    "What the 'Enhance' step does in detail (its component lives in the shared assistant provider, which was not read)",
+    "Typical generation times; the code only polls every 2 seconds for up to 120 checks",
+    "How long uploaded references and generated assets stay available",
+    "Where the MuAPI key is entered and stored (the key window in the shell was not read in detail)",
+    "How the 'Add to Video Page' and 'Post to social' flows behave after the button is clicked"
+  ],
+  "featureDirections": [
+    {
+      "feature": "Templates picker",
+      "steps": [
+        "Click \"Templates\" above the prompt box to open the Templates picker.",
+        "Type in the search box to narrow the list, or scroll through the cards.",
+        "Click a template card. A chip with the template name appears next to the Templates button.",
+        "Type your request in the prompt box and click Send.",
+        "To remove the template, click the x on its chip."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The search box text and the chip's remove label come from the knowledge file and were not confirmed in code.",
+        "The number of templates (30 in the knowledge file) was not re-counted."
+      ]
+    },
+    {
+      "feature": "Recent Projects",
+      "steps": [
+        "Look under \"Recent Projects\" on the home screen.",
+        "Click \"New Project\" to start a new project.",
+        "Click a project card to open that project again.",
+        "To delete a project, hover over its card and click its delete button.",
+        "Click \"← Back\" at the top-left of the chat to return to the home screen."
+      ],
+      "tip": "Only the 8 most recent projects are listed on the home screen.",
+      "notConfirmed": [
+        "That reopening a project starts with an empty chat, and that the delete button appears only on hover, come from the knowledge file and were not confirmed in code."
+      ]
+    },
+    {
+      "feature": "References counter",
+      "steps": [
+        "Look at the counter beside the prompt box to see how many references you have.",
+        "Click the \"+\" button (Upload reference media) and choose image, video or audio files.",
+        "Wait while the files upload, then check the counter again.",
+        "To remove a reference, click the x on its chip.",
+        "When the counter reaches 14, the \"+\" button is disabled, so remove a reference before you add more."
+      ],
+      "tip": "Remove a reference with its x chip if you added the wrong file.",
+      "notConfirmed": [
+        "The counter wording ('0/14 references') comes from the knowledge file and was not confirmed in code.",
+        "The file size limits (10 MB for images and audio, 50 MB for video in the knowledge file) were not confirmed for this step."
+      ]
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Plan approval",
+      "steps": [
+        "Send your request to Go-AI in the message box.",
+        "When a plan is ready, read the card titled \"GO-AI EXECUTION PLAN\", including its steps and the line that reads \"N steps · M credits\".",
+        "Click \"Approve & Generate\" to run the plan.",
+        "Or click \"Reject / Revise\" to change the request instead.",
+        "Wait for the buttons to become active again; they are disabled while Go-AI is busy."
+      ],
+      "tip": "Compare the credit total on the plan card with what you expect before you approve.",
+      "notConfirmed": [
+        "That no credits are spent before approval was not confirmed in the code; only the approve and reject requests were checked."
+      ]
+    },
+    {
+      "feature": "Brand Kit",
+      "steps": [
+        "Click the \"Brand Kit\" button in the mode row.",
+        "Tick \"Use Brand Kit\".",
+        "Fill in \"logo\", \"colors\", \"fonts\", \"tone\" and \"style\"; the logo field takes a URL or an asset label.",
+        "Click \"Save Brand Kit\".",
+        "Send your message as usual; the brand details are added to each message."
+      ],
+      "tip": "Fields you leave empty are sent as \"not set\".",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Image actions",
+      "steps": [
+        "Click an image result to open it in the viewer.",
+        "Click \"Edit with Go-AI\", \"Upscale\", \"Remove BG\" or \"Vectorize\".",
+        "The viewer closes, the image is attached, and the mode switches to edit with a prompt already filled in.",
+        "For \"Edit with Go-AI\", type your change after the prefilled text \"Edit this image:\", then send it.",
+        "To enhance the image instead, click \"Enhance\" and follow the step it opens."
+      ],
+      "tip": "These buttons appear only for image results, not for video or audio.",
+      "notConfirmed": [
+        "What the \"Enhance\" step asks for was not confirmed, because the assistant step component was not checked."
+      ]
+    }
+  ]
+}

@@ -12,6 +12,8 @@ import { useLocalVoice } from '../localAI/voice/useLocalVoice'
 import { validateTemplates } from '../registry/variableRegistry'
 import { loadClients } from '../clientProfile'
 import { profileFromClient } from '../registry/variableRegistry'
+import { discoveredVariables } from '../profileSuggestions'
+import { restoreProfile } from '../savedProfile'
 
 const MAX_SIDE = 720
 const blobs = idbBlobStore('personalization-batch-video:')
@@ -60,7 +62,7 @@ export function BatchTalkingPhotoPanel({ defaultOpen = false }: { defaultOpen?: 
     void q.restore().then((ok) => { if (ok && !queue.current) { queue.current = q; q.subscribe(() => tick((n) => n + 1)); tick((n) => n + 1) } })
   }, [])
 
-  const records = (): BatchRecord[] => loadClients().filter((c) => c?.id).map((c) => ({ id: String(c.id), profile: profileFromClient(c), label: String(c.businessName || c.name || c.id) }))
+  const records = (): BatchRecord[] => loadClients().filter((c) => c?.id).map((c) => ({ id: String(c.id), profile: profileFromClient(c, discoveredVariables(restoreProfile(c.savedProfile, c.website), c)), label: String(c.businessName || c.name || c.id) }))
 
   const onPhoto = async (file: File | undefined) => {
     if (!file) return

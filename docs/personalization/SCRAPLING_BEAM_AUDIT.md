@@ -12,24 +12,24 @@ This document records the audit of the existing personalization architecture bef
 
 | Feature | Location | Status |
 |---------|----------|--------|
-| Persistent 7-day public business enrichment cache | src/server/businessEnrichment/cache.ts, durableCache.ts | production verified |
-| In-memory enrichment cache | src/server/businessEnrichment/cache.ts | production verified |
-| Business Finder and website resolution | src/server/businessDiscovery/, app/api/personalization/find-businesses/ | production verified |
-| Business contact enrichment | src/server/businessEnrichment/enrich.ts, app/api/personalization/enrich-business/route.ts | production verified |
-| Brand profile crawling | src/server/businessDiscovery/researchProvider.ts | production verified |
-| Asset discovery background jobs | src/server/discoveryJobs.ts, netlify/functions/personalization-browser-discovery.cjs | production verified |
-| Existing browser rendering | netlify/functions/personalization-browser-discovery.cjs | production verified |
-| Adaptive selector similarity | src/server/pageSignals.ts (propagateSimilarCategories) | production verified |
-| Asset categorization and recommendation | src/server/discoveryAssetFilter.ts, src/shared/personalization/DemoPersonalizeProvider.tsx | production verified |
-| GO Vision | src/server/discoverAssets.ts (classifyImage) | production verified |
-| Background removal | src/shared/personalization/backgroundRemoval/ | production verified |
-| Image editing | src/shared/personalization/image-editor/ | production verified |
-| Video-ready asset preparation | src/shared/personalization/image-editor/batchVideoReady.ts | production verified |
-| Automatic business content filling | src/shared/personalization/businessContentFromResearch.ts | production verified |
-| Asset-to-section assignment | src/shared/personalization/DiscoveredAssetGrid.tsx | production verified |
-| Saved personalization projects | src/shared/personalization/supabaseProjectPersistence.ts | production verified |
-| Simple and Advanced Mode | src/shared/personalization/guided/SimpleModeWizard.tsx, advanced/AdvancedWorkspace.tsx | production verified |
-| Existing Beam endpoint registration patterns | netlify/functions/personalization-api.mts | production verified |
+| Persistent 7-day public business enrichment cache | src/server/businessEnrichment/cache.ts, durableCache.ts | existing on main (not re-verified here) |
+| In-memory enrichment cache | src/server/businessEnrichment/cache.ts | existing on main (not re-verified here) |
+| Business Finder and website resolution | src/server/businessDiscovery/, app/api/personalization/find-businesses/ | existing on main (not re-verified here) |
+| Business contact enrichment | src/server/businessEnrichment/enrich.ts, app/api/personalization/enrich-business/route.ts | existing on main (not re-verified here) |
+| Brand profile crawling | src/server/businessDiscovery/researchProvider.ts | existing on main (not re-verified here) |
+| Asset discovery background jobs | src/server/discoveryJobs.ts, netlify/functions/personalization-browser-discovery.cjs | existing on main (not re-verified here) |
+| Existing browser rendering | netlify/functions/personalization-browser-discovery.cjs | existing on main (not re-verified here) |
+| Adaptive selector similarity | src/server/pageSignals.ts (propagateSimilarCategories) | existing on main (not re-verified here) |
+| Asset categorization and recommendation | src/server/discoveryAssetFilter.ts, src/shared/personalization/DemoPersonalizeProvider.tsx | existing on main (not re-verified here) |
+| GO Vision | src/server/discoverAssets.ts (classifyImage) | existing on main (not re-verified here) |
+| Background removal | src/shared/personalization/backgroundRemoval/ | existing on main (not re-verified here) |
+| Image editing | src/shared/personalization/image-editor/ | existing on main (not re-verified here) |
+| Video-ready asset preparation | src/shared/personalization/image-editor/batchVideoReady.ts | existing on main (not re-verified here) |
+| Automatic business content filling | src/shared/personalization/businessContentFromResearch.ts | existing on main (not re-verified here) |
+| Asset-to-section assignment | src/shared/personalization/DiscoveredAssetGrid.tsx | existing on main (not re-verified here) |
+| Saved personalization projects | src/shared/personalization/supabaseProjectPersistence.ts | existing on main (not re-verified here) |
+| Simple and Advanced Mode | src/shared/personalization/guided/SimpleModeWizard.tsx, advanced/AdvancedWorkspace.tsx | existing on main (not re-verified here) |
+| Existing Beam endpoint registration patterns | netlify/functions/personalization-api.mts | existing on main (not re-verified here) |
 
 ## Enhancement Classification
 

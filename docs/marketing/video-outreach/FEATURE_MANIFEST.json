@@ -108,12 +108,14 @@
       "sourceFiles": [
         "apps/video-outreach/src/lib/outreach/research/brand.js",
         "apps/video-outreach/src/components/outreach/ResearchPanel.js",
-        "services/scrapling-worker/profile_extract.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
       ],
       "tests": [
         "tests/outreach/research/brand.vitest.test.ts",
         "tests/outreach/research/panel.vitest.test.ts",
-        "services/scrapling-worker/tests/test_profile_and_auth.py"
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
       ],
       "screenshots": [],
       "demoVideos": [],
@@ -213,12 +215,14 @@
       "sourceFiles": [
         "apps/video-outreach/src/lib/outreach/research/brand.js",
         "apps/video-outreach/src/components/outreach/ResearchPanel.js",
-        "services/scrapling-worker/profile_extract.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
       ],
       "tests": [
         "tests/outreach/research/brand.vitest.test.ts",
         "tests/outreach/research/panel.vitest.test.ts",
-        "services/scrapling-worker/tests/test_profile_and_auth.py"
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
       ],
       "screenshots": [],
       "demoVideos": [],
@@ -1013,11 +1017,13 @@
       "sourceFiles": [
         "apps/video-outreach/src/lib/outreach/research/opportunities.js",
         "apps/video-outreach/src/lib/outreach/research/profile.js",
-        "services/scrapling-worker/profile_extract.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
       ],
       "tests": [
         "tests/outreach/research/structured.vitest.test.ts",
-        "services/scrapling-worker/tests/test_profile_and_auth.py"
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
       ],
       "screenshots": [],
       "demoVideos": [],
@@ -1035,12 +1041,14 @@
       "sourceFiles": [
         "apps/video-outreach/src/lib/outreach/research/opportunities.js",
         "apps/video-outreach/src/lib/outreach/research/profile.js",
-        "services/scrapling-worker/profile_extract.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
       ],
       "tests": [
         "tests/outreach/research/structured.vitest.test.ts",
         "tests/outreach/research/opportunities.vitest.test.ts",
-        "services/scrapling-worker/tests/test_profile_and_auth.py"
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
       ],
       "screenshots": [],
       "demoVideos": [],
@@ -1115,12 +1123,14 @@
       "sourceFiles": [
         "apps/video-outreach/src/lib/outreach/research/opportunities.js",
         "apps/video-outreach/src/lib/outreach/research/profile.js",
-        "services/scrapling-worker/profile_extract.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
       ],
       "tests": [
         "tests/outreach/research/structured.vitest.test.ts",
         "tests/outreach/research/opportunities.vitest.test.ts",
-        "services/scrapling-worker/tests/test_profile_and_auth.py"
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
       ],
       "screenshots": [],
       "demoVideos": [],
@@ -1138,12 +1148,14 @@
       "sourceFiles": [
         "apps/video-outreach/src/lib/outreach/research/opportunities.js",
         "apps/video-outreach/src/lib/outreach/research/profile.js",
-        "services/scrapling-worker/profile_extract.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
       ],
       "tests": [
         "tests/outreach/research/structured.vitest.test.ts",
         "tests/outreach/research/opportunities.vitest.test.ts",
-        "services/scrapling-worker/tests/test_profile_and_auth.py"
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
       ],
       "screenshots": [],
       "demoVideos": [],
@@ -1161,11 +1173,13 @@
       "sourceFiles": [
         "apps/video-outreach/src/lib/outreach/research/opportunities.js",
         "apps/video-outreach/src/lib/outreach/research/profile.js",
-        "services/scrapling-worker/profile_extract.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
       ],
       "tests": [
         "tests/outreach/research/structured.vitest.test.ts",
-        "services/scrapling-worker/tests/test_profile_and_auth.py"
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
       ],
       "screenshots": [],
       "demoVideos": [],
@@ -1270,13 +1284,15 @@
         "apps/video-outreach/src/lib/outreach/research/profile.js",
         "apps/video-outreach/src/lib/outreach/research/brand.js",
         "apps/video-outreach/src/components/outreach/ResearchPanel.js",
-        "services/scrapling-worker/profile_extract.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
       ],
       "tests": [
         "tests/outreach/research/profile.vitest.test.ts",
         "tests/outreach/research/brand.vitest.test.ts",
         "tests/outreach/research/panel.vitest.test.ts",
-        "services/scrapling-worker/tests/test_profile_and_auth.py"
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
       ],
       "screenshots": [],
       "demoVideos": [],
@@ -1336,11 +1352,13 @@
       "serverProcessingRequired": true,
       "sourceFiles": [
         "apps/video-outreach/src/lib/outreach/research/profile.js",
-        "services/scrapling-worker/profile_extract.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
       ],
       "tests": [
         "tests/outreach/research/profile.vitest.test.ts",
-        "services/scrapling-worker/tests/test_profile_and_auth.py"
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
       ],
       "screenshots": [],
       "demoVideos": [],
@@ -1357,11 +1375,13 @@
       "serverProcessingRequired": true,
       "sourceFiles": [
         "apps/video-outreach/src/lib/outreach/research/profile.js",
-        "services/scrapling-worker/profile_extract.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
       ],
       "tests": [
         "tests/outreach/research/profile.vitest.test.ts",
-        "services/scrapling-worker/tests/test_profile_and_auth.py"
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
       ],
       "screenshots": [],
       "demoVideos": [],

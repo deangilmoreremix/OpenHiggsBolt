@@ -106,3 +106,24 @@ beam deploy \
 - No new login or custom domain
 - No continuously running Beam workers
 - No GitHub Actions for deployment
+
+
+## Deploy steps (run by the owner; not yet run)
+
+`services/scrapling-worker/beam_app.py` defines the Pod: 2 shared CPUs, 4 GiB, no GPU, `keep_warm_seconds=10`, one container. It has not been validated against a signed-in Beam account (building a Pod needs a login), so expect to fix small signature differences on the first run.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate && python -m pip install --upgrade beam-client
+beam login
+beam whoami
+beam secret create BEAM_DISCOVERY_SECRET <same value as BEAM_DISCOVERY_SECRET in Netlify>
+beam deploy services/scrapling-worker/beam_app.py:pod --name smartvideo-personalization-discovery
+```
+
+Then:
+1. Put the printed `https://<id>.app.beam.cloud` address in the service registry (the pattern in `lib/mediaDownload/endpoint.mjs`) or in the env var the client reads.
+2. `curl <url>/health` should answer `{"status":"ok",...}`; the same call to `/discover` without the `x-internal-service-token` header must be refused.
+3. About a minute after the last request, `beam container list` must show no running containers (that is the scale-to-zero check).
+4. For checkpoints that survive restarts, create `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` secrets and add them to `SECRETS` in `beam_app.py`; until then they live on the container's disk and are lost when it stops.
+
+Budget: unchanged, the $10 test limit. Nothing in this repo enforces it yet; watch usage in the Beam dashboard.

@@ -8,14 +8,14 @@ Video Outreach does not have its own crawler. It calls the same discovery route 
 |---|---|
 | `POST /api/personalization/discover-assets` body `{ websiteUrl, depth: quick\|deep\|complete_profile, maxPages, categories, jobId }` | Start. Returns `202 { jobId, status: 'pending' }`. The same `jobId` starts the job once (idempotent). |
 | `GET /api/personalization/discover-assets?jobId=` | Status and result. |
-| `DELETE /api/personalization/discover-assets?jobId=` | **New.** Cancel. Authenticated. Only moves a job that is still unfinished, so a result that arrived first is kept. |
-| Worker `POST /discover`, `GET /discover/status?job_id=`, `POST /discover/cancel` | The worker side. Cancel is new. |
+| `POST /api/personalization/discover-assets/cancel` body `{ jobId }` | Cancel (already on `main`). Owner-scoped; a job that already finished is returned unchanged. |
+| Worker `POST /discover`, `GET /discover/status?job_id=`, `POST /discover/cancel` | The worker side, as on `main`. |
 
 The app route falls back to the older quick worker when the deep worker is not configured. The client reports that as `degraded` rather than pretending a deep scan ran.
 
 ## Deep results
 
-`profile_extract.py` reads structured data (organisation, local business, product, service, review, offer, event) and page text. `profile.js` normalises both snake_case and camelCase and drops anything rejected or empty. Every fact keeps `sourceUrl`, `method` and `discoveredAt`.
+The worker on `main` builds the business profile (organisation, products, services, testimonials, offers, brand). `structured_facts.py` adds FAQs, job postings, menu items, listings and credentials from each page's own schema.org data; a page without it gives nothing. `profile.js` normalises both snake_case and camelCase and drops anything rejected or empty. Every fact keeps `sourceUrl`, `method` and `discoveredAt`.
 
 ## Not connected
 

@@ -42,7 +42,7 @@ The following permanent feature IDs are shared across both applications. The rem
 | cached-business-information | Cached Business Information |
 | duplicate-discovery-prevention | Duplicate Discovery Prevention |
 
-(Full list of 100 feature IDs in `docs/marketing/personalization/FEATURE_MANIFEST.json`)
+(Full list of 116 feature IDs (status and statusNote per record) in `docs/marketing/personalization/FEATURE_MANIFEST.json`)
 
 ## Changed-File Inventory
 

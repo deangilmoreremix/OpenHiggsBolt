@@ -23,8 +23,8 @@ Everything lives inside the existing Video Outreach app (`apps/video-outreach`).
 | Tokens | `src/lib/outreach/draft.js` | `registerTokenSource` lets approved research fill the same `{{tokens}}` as the greeting, email and thumbnail text. Page-aware website capture keys. |
 | Links | `src/lib/outreach/landingPage.js` | Landing links carry approved city and industry. The prospect's own offer is never passed. |
 | Capture | `app/api/outreach/site-shot/route.ts` (+ mirror) | Optionally captures one page of the same site; other hosts are refused. |
-| Discovery | `app/api/personalization/discover-assets/route.ts` (+ mirror) | Adds `DELETE ?jobId` to cancel. A finished job is never overwritten. |
-| Worker | `services/scrapling-worker/*` | Authentication, cancel, and `profile_extract.py` (structured data and page extraction). |
+| Discovery | `app/api/personalization/discover-assets/*` (unchanged here) | Uses the shared route as it is on `main`, including its own `POST .../cancel`. This work adds no route of its own for discovery. |
+| Worker | `services/scrapling-worker/structured_facts.py`, `schemas.py`, `crawler.py` | Adds FAQs, job postings, menu items, listings and credentials from a page's own schema.org data, on top of the worker already on `main` (authentication, cancel, business profile). Needs the worker redeployed. |
 
 ## Rules the code enforces (each has a test)
 
@@ -46,7 +46,7 @@ New in this batch: per-prospect scenes (opening and closing frames, product, ser
 
 ## Verification at this commit
 
-- Tests for this work: 29 files, 293 tests (`tests/outreach/` plus the discover-assets cancel, mirror and site-shot page tests), all passing, and 11 worker tests (`services/scrapling-worker/tests/test_profile_and_auth.py`), all passing. Three other worker tests in `test_security.py` fail with or without this work.
+- Tests for this work: 30 files, 298 tests (`tests/outreach/` plus the discover-assets cancel, mirror and site-shot page tests), all passing, and 4 worker tests for `structured_facts.py` (`services/scrapling-worker/tests/test_structured_facts.py`), all passing. In the worker suite as a whole 42 pass and 2 fail: `test_validate_url_allows_public_https` and `test_validate_redirect_blocks_private_target` in `test_security.py` need real DNS lookups, which this environment blocks.
 - Full root run: 10,465 passed, 173 failed, 11 skipped (10,649). The same 22 files and 173 tests fail on the unchanged base commit, so there are no regressions from this work.
 - `apps/video-outreach` builds (`vite build`).
 - Repo lint reports errors in many untouched files; the files changed here add none. `apps/video-outreach` builds.
