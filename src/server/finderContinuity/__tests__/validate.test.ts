@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FEEDBACK_REASONS, mapRpcError, validateBusinessId, validateFeedback, validateReason, validateSavedSearch, validateUuid } from '../validate'
+import { FEEDBACK_REASONS, businessProfileFromRow, validateBusinessProfile, mapRpcError, validateBusinessId, validateFeedback, validateReason, validateSavedSearch, validateUuid } from '../validate'
 
 const good = { name: 'Tampa pizza', niche: 'restaurants-food', location: 'Tampa, FL', radiusMiles: 25, includeChains: false }
 
@@ -60,5 +60,47 @@ describe('mapRpcError', () => {
     expect(other.status).toBe(502)
     expect(other.message).not.toContain('secret')
     expect(mapRpcError(null).status).toBe(502)
+  })
+})
+
+describe('validateBusinessProfile', () => {
+  const stamp = '2026-12-05T00:00:00.000Z'
+  const src = { source_url: 'https://acme.example/p' }
+  const base = { clientId: 'client-1-abc', client: { businessName: 'Acme', website: 'https://www.acme.example', audience: 'client', evil: 'x' }, clientUpdatedAt: stamp }
+  it('keeps only known client fields and derives the host', () => {
+    const r = validateBusinessProfile(base)
+    expect(r.ok).toBe(true)
+    if (r.ok) {
+      expect(r.value.host).toBe('acme.example')
+      expect(r.value.client).toEqual({ businessName: 'Acme', website: 'https://www.acme.example', audience: 'client' })
+      expect(r.value.savedProfile).toBeNull()
+    }
+  })
+  it('rejects a bad id, body, or clock', () => {
+    expect(validateBusinessProfile(null).ok).toBe(false)
+    expect(validateBusinessProfile({ ...base, clientId: '' }).ok).toBe(false)
+    expect(validateBusinessProfile({ ...base, clientId: 'a\nb' }).ok).toBe(false)
+    expect(validateBusinessProfile({ ...base, clientUpdatedAt: 'nope' }).ok).toBe(false)
+    expect(validateBusinessProfile({ ...base, client: 'x' }).ok).toBe(false)
+  })
+  it('clamps a clock set in the future so it cannot win every later save', () => {
+    const r = validateBusinessProfile({ ...base, clientUpdatedAt: '2099-01-01T00:00:00.000Z' })
+    expect(r.ok && Date.parse(r.value.clientUpdatedAt) <= Date.now()).toBe(true)
+  })
+  it('accepts a saved profile for the same site and drops unsourced facts', () => {
+    const saved = { schemaVersion: 1, savedAt: stamp, depth: 'deep', host: 'acme.example', profile: { name: 'Acme', offers: [{ text: '20% off', ...src }, { text: 'no source' }] } }
+    const r = validateBusinessProfile({ ...base, savedProfile: saved })
+    expect(r.ok).toBe(true)
+    if (r.ok) expect((r.value.savedProfile!.profile as { offers: unknown[] }).offers).toHaveLength(1)
+  })
+  it('refuses a saved profile for another site, another version, or a quick depth', () => {
+    const saved = { schemaVersion: 1, savedAt: stamp, depth: 'deep', host: 'acme.example', profile: { name: 'Acme' } }
+    expect(validateBusinessProfile({ ...base, savedProfile: { ...saved, host: 'other.example' } }).ok).toBe(false)
+    expect(validateBusinessProfile({ ...base, savedProfile: { ...saved, schemaVersion: 9 } }).ok).toBe(false)
+    expect(validateBusinessProfile({ ...base, savedProfile: { ...saved, depth: 'quick' } }).ok).toBe(false)
+  })
+  it('maps a stored row to the browser shape', () => {
+    const out = businessProfileFromRow({ client_id: 'c1', host: 'acme.example', client: { a: 1 }, saved_profile: null, client_updated_at: stamp })
+    expect(out).toEqual({ clientId: 'c1', host: 'acme.example', client: { a: 1 }, savedProfile: null, clientUpdatedAt: stamp })
   })
 })

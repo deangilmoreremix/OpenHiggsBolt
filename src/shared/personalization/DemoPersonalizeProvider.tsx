@@ -75,7 +75,9 @@ import {
   deleteClient as deleteClientRecord,
   getCurrentClientId,
   setCurrentClientId,
+  importClients,
 } from './clientProfile'
+import { deleteServerClient, pushClient, syncBusinessProfiles } from './businessProfilesApi'
 import {
   loadClientAssets,
   saveClientAssets,
@@ -2904,6 +2906,22 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
   }, [clients, selectedClientId])
 
+  // Signed-in users: one sync per mount merges the browser's saved businesses with the server's (last write wins),
+  // pushes what is newer here and brings other devices' businesses in. A failed read leaves the browser copy untouched.
+  const clientSyncStartedRef = useRef(false)
+  useEffect(() => {
+    if (access !== 'authenticated' || testMode || clientSyncStartedRef.current) return
+    clientSyncStartedRef.current = true
+    let cancelled = false
+    void (async () => {
+      const merged = await syncBusinessProfiles(loadClients())
+      if (cancelled || !merged) { if (!merged) clientSyncStartedRef.current = false; return }
+      importClients(merged)
+      setClients(loadClients())
+    })()
+    return () => { cancelled = true; clientSyncStartedRef.current = false }
+  }, [access, testMode])
+
   const createClientRecord = useCallback((partial: Partial<ClientProfile>): ClientProfile => {
     return createClient(partial)
   }, [])
@@ -2923,26 +2941,30 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setClients(loadClients())
       setSelectedClientId(saved.id)
       setCurrentClientId(saved.id)
+      // Signed-in users also keep this business on the server; a failure never blocks the local save.
+      if (access === 'authenticated') void pushClient(saved)
       return saved
     } catch {
       return null
     }
-  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveryDepth])
+  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveryDepth, access])
 
   const updateClient = useCallback((client: ClientProfile) => {
-    saveClientRecord(client)
+    const saved = saveClientRecord(client)
     setClients(loadClients())
-  }, [])
+    if (access === 'authenticated') void pushClient(saved)
+  }, [access])
 
   const deleteClient = useCallback((id: string) => {
     deleteClientRecord(id)
     setClients(loadClients())
+    if (access === 'authenticated') void deleteServerClient(id)
     if (selectedClientId === id) {
       setSelectedClientId('')
       setCurrentClientId(null)
       setClientForm({})
     }
-  }, [selectedClientId])
+  }, [selectedClientId, access])
 
   const updateClientForm = useCallback((patch: Partial<ClientProfile>) => {
     setClientForm((prev) => ({ ...prev, ...patch }))
