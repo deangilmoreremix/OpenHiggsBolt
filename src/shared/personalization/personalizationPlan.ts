@@ -199,7 +199,7 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   }
   if (!clean(ctx.client.businessName) && clean(profile?.name)) fieldItem('brand.name', 'brand', 'Business name', 'businessName', profile?.name ?? '', profile?.about_source_url ?? undefined, 'Name published on the website.')
   const fonts = clean(profile?.brand?.typography)
-  if (fonts) push({ id: 'brand.fonts', group: 'brand', label: 'Brand fonts', proposed: fonts, status: 'info', selectedByDefault: false, reason: 'Fonts named in the website’s styling. Pick matching ones in Style; they are not applied automatically.', action: { type: 'copy', text: fonts } })
+  if (fonts) push({ id: 'brand.fonts', group: 'brand', label: 'Brand fonts', proposed: fonts, status: 'info', selectedByDefault: false, reason: 'Fonts named in the website’s styling. The editor offers only its own bundled font so exports look the same everywhere, so these are shown for reference and not applied.', action: { type: 'copy', text: fonts } })
   const tone = clean(profile?.brand?.tone_of_voice) || clean(profile?.brand?.personality)
   if (tone) push({ id: 'brand.tone', group: 'brand', label: 'Tone of voice (inferred)', proposed: tone, status: 'info', selectedByDefault: false, reason: 'Inferred from the wording of the site, not stated by the business. Use it as a hint for your script.', action: { type: 'copy', text: tone } })
 
@@ -250,7 +250,9 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   if (roleIds.has('headline') || roleIds.has('product') || roleIds.has('service')) {
     const lead = templates[0]
     const proposed = lead?.text ?? oh?.text
-    const alts: PlanAlternative[] = [...(oh && oh.text !== proposed ? [{ label: oh.text, text: oh.text, sourceUrl: oh.sourceUrl }] : []), ...templates.filter((t) => t.text !== proposed)]
+    const slogan = clean(profile?.brand?.slogan)
+    const sloganAlt: PlanAlternative[] = slogan && slogan !== proposed && slogan !== oh?.text ? [{ label: `Their slogan: ${slogan}`, text: slogan, sourceUrl: profile?.about_source_url ?? undefined }] : []
+    const alts: PlanAlternative[] = [...(oh && oh.text !== proposed ? [{ label: oh.text, text: oh.text, sourceUrl: oh.sourceUrl }] : []), ...sloganAlt, ...templates.filter((t) => t.text !== proposed)]
     fieldItem('text.headline', 'text', 'Headline', 'ctaHeadline', proposed, lead?.sourceUrl ?? oh?.sourceUrl ?? profile?.about_source_url ?? undefined, lead ? 'A plain line built from the item you chose.' : 'The business’s own wording.', { layer: 'headline', alternatives: alts })
   }
   if (roleIds.has('offer')) {

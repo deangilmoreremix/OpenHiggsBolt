@@ -117,6 +117,11 @@ export function PersonalizationPlanPanel({ plan, catalog, selection, onSelection
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 12 }}><strong>{it.label}</strong> <span style={{ fontSize: 10, color: colors.muted }}>{STATUS[it.status]}</span></div>
                     {eff.proposed && <div style={{ fontSize: 12, overflowWrap: 'anywhere' }}>{eff.proposed}{eff.sourceUrl && <> <a href={eff.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 10, color: colors.cyan }}>source</a></>}</div>}
+                    {it.id === 'brand.colors' && it.action.type === 'brandColors' && (
+                      <div data-testid="brand-swatches" style={{ display: 'flex', gap: 4, alignItems: 'center', marginTop: 2 }}>
+                        {[it.action.primary, it.action.accent].filter(Boolean).map((c) => <span key={c} title={c} style={{ width: 18, height: 18, borderRadius: 4, background: c, border: `1px solid ${colors.border}` }} />)}
+                      </div>
+                    )}
                     {it.current && <div style={{ fontSize: 11, color: colors.muted, overflowWrap: 'anywhere' }}>Now: {it.current}</div>}
                     <div style={{ fontSize: 10, color: colors.muted }}>{it.note ? `${it.note} ` : ''}{it.reason}</div>
                     {it.id === 'script.spokesperson' && it.alternatives.length > 0 && (

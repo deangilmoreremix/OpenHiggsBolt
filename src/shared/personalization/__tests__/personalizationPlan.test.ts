@@ -141,7 +141,7 @@ describe('buildPlan: brand, frames and script', () => {
   it('fonts and tone are information only, labelled as such', () => {
     const f = byId(buildPlan(ctx()), 'brand.fonts')!
     expect(f).toMatchObject({ status: 'info', selectedByDefault: false })
-    expect(f.reason).toMatch(/not applied automatically/)
+    expect(f.reason).toMatch(/not applied/)
   })
   it('proposes backgrounds, opening and closing scenes from the business’s own photos, and the end screen', () => {
     const plan = buildPlan(ctx())
@@ -208,5 +208,14 @@ describe('spokesperson candidates', () => {
     expect(row.selectedByDefault).toBe(false)
     expect(row.action.type).toBe('none')
     expect(row.alternatives.length).toBe(2)
+  })
+})
+
+describe('brand slogan as a headline option', () => {
+  it('offers the business slogan as an alternative headline, sourced and never applied by default', () => {
+    const items = buildPlan({ assets, profile, client: {}, roles, slots: { product: 2, service: 1 }, placed: {}, showEndCard: false, selection: { products: ['Green tea'], services: [] } })
+    const h = items.find((i) => i.id === 'text.headline')!
+    expect(h.alternatives.some((a) => a.text === 'Leaves with a story')).toBe(true)
+    expect(h.proposed).not.toBe('Leaves with a story')
   })
 })
