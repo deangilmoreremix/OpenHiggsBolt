@@ -22,7 +22,17 @@ export interface ProfileProduct extends NamedItem, Sourcing {
 }
 export interface ProfileOffer extends Sourcing { text: string; valid_until?: Maybe<string> }
 export interface ProfileCta extends Sourcing { url: string; text: string; intent: 'booking' | 'purchase' | 'contact' | 'quote' | 'other' }
-export interface ProfileTestimonial extends Sourcing { text: string; author?: Maybe<string>; /** Only when the page marked it up as a rated Review. */ rating?: Maybe<number>; kind?: Maybe<'review'> }
+export interface ProfileTestimonial extends Sourcing {
+  text: string; author?: Maybe<string>
+  /** Only when the page marked it up as a rated Review. */
+  rating?: Maybe<number>
+  /** 'review': structured Review markup. 'success_story': a case-study block. Absent: a quote found on the page. */
+  kind?: Maybe<'review' | 'success_story'>
+  /** When it was published, as the page wrote it. */
+  date?: Maybe<string>
+  /** The product or service it is about (or a success story's heading), when the page said. */
+  about?: Maybe<string>
+}
 /** The average the site itself publishes. Copied, never computed here. */
 export interface ProfileRatingSummary extends Sourcing { value: number; count?: Maybe<number>; best?: Maybe<number> }
 export interface ProfileSellingPoint extends Sourcing { text: string; kind: string }

@@ -286,3 +286,54 @@ describe('buildPlan: brand tone', () => {
     expect(h.selectedByDefault).toBe(true)
   })
 })
+
+describe('buildPlan: published reviews', () => {
+  const withReviews: BeamBusinessProfile = {
+    ...profile,
+    testimonials: [
+      { text: 'Fresh and grassy, I buy it every month.', author: 'Ana', rating: 5, kind: 'review', about: 'Green tea', source_url: S },
+      { text: 'Smooth and mellow.', author: 'Cy', source_url: S },
+      { text: 'Unsigned praise.', source_url: S },
+    ],
+    rating_summary: { value: 4.6, count: 12, best: 5, source_url: S },
+  }
+  const reviewRows = (plan: ReturnType<typeof buildPlan>) => plan.filter((i) => i.id.startsWith('proof.review.'))
+
+  it('offers an attributed review, the one about the chosen product first, but applies nothing until permission is confirmed', () => {
+    const rows = reviewRows(buildPlan(ctx({ profile: withReviews })))
+    expect(rows.map((r) => r.proposed)).toEqual(['“Fresh and grassy, I buy it every month.” — Ana (rated 5)', '“Smooth and mellow.” — Cy'])
+    for (const r of rows) {
+      expect(r).toMatchObject({ status: 'info', selectedByDefault: false, action: { type: 'none' }, permission: { granted: false } })
+      expect(r.permission!.label).toMatch(/permission to quote/)
+    }
+  })
+  it('becomes applicable to the supporting line only after that review’s permission is given, never ticked by default', () => {
+    const first = reviewRows(buildPlan(ctx({ profile: withReviews })))[0]
+    const plan = buildPlan(ctx({ profile: withReviews, reviewPermissions: { [first.permission!.key]: true } }))
+    const rows = reviewRows(plan)
+    expect(rows[0]).toMatchObject({ status: 'ready', selectedByDefault: false, action: { type: 'client', patch: { brandDescription: first.proposed }, layer: 'tagline' } })
+    expect(rows[1].action.type).toBe('none')
+  })
+  it('treats a different supporting line already on the video as a conflict', () => {
+    const first = reviewRows(buildPlan(ctx({ profile: withReviews })))[0]
+    const rows = reviewRows(buildPlan(ctx({ profile: withReviews, client: { brandDescription: 'My own line' }, reviewPermissions: { [first.permission!.key]: true } })))
+    expect(rows[0]).toMatchObject({ status: 'conflict', current: 'My own line', selectedByDefault: false })
+  })
+  it('never offers a quote that names nobody, and says why', () => {
+    const only = { ...withReviews, testimonials: [{ text: 'Unsigned praise.', source_url: S }] }
+    const plan = buildPlan(ctx({ profile: only }))
+    expect(reviewRows(plan)).toEqual([])
+    expect(byId(plan, 'proof.unnamed')).toMatchObject({ status: 'info', action: { type: 'none' } })
+  })
+  it('offers the site’s own published average as the site states it, unticked', () => {
+    expect(byId(buildPlan(ctx({ profile: withReviews })), 'proof.rating')).toMatchObject({
+      proposed: 'Rated 4.6 out of 5 from 12 reviews, as published on tea.example', selectedByDefault: false, status: 'ready',
+      action: { type: 'client', layer: 'tagline' },
+    })
+    expect(byId(buildPlan(ctx({ profile: { ...withReviews, rating_summary: null } })), 'proof.rating')).toBeUndefined()
+  })
+  it('shows nothing about reviews when none were published', () => {
+    const plan = buildPlan(ctx({ profile: { ...profile, testimonials: [], rating_summary: null } }))
+    expect(plan.some((i) => i.group === 'proof')).toBe(false)
+  })
+})

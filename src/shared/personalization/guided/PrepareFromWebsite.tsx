@@ -63,6 +63,8 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
   const [planSelection, setPlanSelection] = useState<PlanSelection>({ products: [], services: [] })
   // Tone: the business's own words (extracted), a guess at their tone (inferred), and the tone a person chose.
   const [tone, setTone] = useState<ToneId | null>(null)
+  // Permission to use a customer's words, per review. Never assumed, never remembered across a new run of the website.
+  const [reviewPermissions, setReviewPermissions] = useState<Record<string, boolean>>({})
   const theirWords = useMemo(() => {
     const b = discoveredProfile?.brand
     return [b?.slogan, b?.headline, b?.messaging].map((t) => (t ?? '').replace(/\s+/g, ' ').trim()).filter((t, i, all) => t && all.indexOf(t) === i).map((t) => (t.length > 120 ? `${t.slice(0, 117)}…` : t))
@@ -89,10 +91,10 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
       slots: { product: count('productImage'), service: count('serviceImage') },
       placed: { logo: Boolean(assets?.primaryLogo), products: (assets?.products?.length || 0) > 0, firstFrame: Boolean(assets?.firstFrame), lastFrame: Boolean(assets?.lastFrame) },
       showEndCard: previewSettings.showEndCard, brandColors: previewSettings.brandColors, discoveredColors, selection: planSelection,
-      tone, brandFonts: previewSettings.brandFonts ?? null,
+      tone, reviewPermissions, brandFonts: previewSettings.brandFonts ?? null,
       captions: previewSettings.captions ? { enabled: Boolean(previewSettings.captions.enabled), font: previewSettings.captions.style?.fontFamily } : null,
     })
-  }, [tone, previewSettings.brandFonts, previewSettings.captions, discoveredAssets, discoveredProfile, clientForm, planRoles, previewSettings.layers, previewSettings.showEndCard, previewSettings.brandColors, assets?.primaryLogo, assets?.products?.length, assets?.firstFrame, assets?.lastFrame, discoveredColors, planSelection])
+  }, [tone, reviewPermissions, previewSettings.brandFonts, previewSettings.captions, discoveredAssets, discoveredProfile, clientForm, planRoles, previewSettings.layers, previewSettings.showEndCard, previewSettings.brandColors, assets?.primaryLogo, assets?.products?.length, assets?.firstFrame, assets?.lastFrame, discoveredColors, planSelection])
 
   const applyPlan = (items: PlanItem[]): Promise<PlanApplyResult> => {
     const layerOf = (key: LayerKey) => layers.find((l) => l.kind === key)
@@ -133,7 +135,7 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
   if (discoveredAssets.length === 0 && !discoveredProfile) return null
   return (
     <>
-      <PersonalizationPlanPanel plan={plan} catalog={catalog} selection={planSelection} onSelectionChange={setPlanSelection} assets={discoveredAssets} onApply={applyPlan} onEditAsset={onEditAsset} onUseAsScript={setSpokenScriptDraft} tone={{ guess: toneGuess, active: tone, onChange: setTone, theirWords }} colors={colors} />
+      <PersonalizationPlanPanel plan={plan} catalog={catalog} selection={planSelection} onSelectionChange={setPlanSelection} assets={discoveredAssets} onApply={applyPlan} onEditAsset={onEditAsset} onUseAsScript={setSpokenScriptDraft} tone={{ guess: toneGuess, active: tone, onChange: setTone, theirWords }} onPermissionChange={(key, granted) => setReviewPermissions((p) => ({ ...p, [key]: granted }))} colors={colors} />
       <VideoRolesPanel rows={roleRows} assets={discoveredAssets} onUse={useRole} endScreen={endScreen} onApplyEndScreen={applyEndScreen} colors={colors} />
     </>
   )

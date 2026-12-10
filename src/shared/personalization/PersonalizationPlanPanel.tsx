@@ -32,6 +32,8 @@ interface Props {
   onUseAsScript?: (text: string) => void
   /** Brand tone: what the site's wording sounds like (a guess), what the business published in its own words, and the tone a person approved. */
   tone?: { guess: ToneGuess | null; active: ToneId | null; onChange: (tone: ToneId | null) => void; theirWords?: string[] }
+  /** A person confirms (or withdraws) permission to use a customer's words. */
+  onPermissionChange?: (key: string, granted: boolean) => void
 }
 
 /** The two brand fonts drawn in their own face (the same embedded font the preview and export use), so the choice can be judged before applying. */
@@ -52,7 +54,7 @@ function BrandFontSample({ heading, body, color }: { heading?: string; body?: st
 
 const STATUS: Record<PlanItem['status'], string> = { ready: 'Ready', conflict: 'You already set this', 'nothing-found': 'Nothing found', info: 'For your information' }
 
-export function PersonalizationPlanPanel({ plan, catalog, selection, onSelectionChange, assets, onApply, colors, onEditAsset, onUseAsScript, tone }: Props) {
+export function PersonalizationPlanPanel({ plan, catalog, selection, onSelectionChange, assets, onApply, colors, onEditAsset, onUseAsScript, tone, onPermissionChange }: Props) {
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
   const [alt, setAlt] = useState<Record<string, number>>({})
   const [busy, setBusy] = useState(false)
@@ -186,6 +188,12 @@ export function PersonalizationPlanPanel({ plan, catalog, selection, onSelection
                       <BrandFontSample heading={it.action.heading} body={it.action.body} color={colors.cyan} />
                     )}
                     {it.current && <div style={{ fontSize: 11, color: colors.muted, overflowWrap: 'anywhere' }}>Now: {it.current}</div>}
+                    {it.permission && (
+                      <label style={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 11, marginTop: 2 }}>
+                        <input type="checkbox" data-testid={`permission-${it.id}`} checked={it.permission.granted} onChange={(e) => onPermissionChange?.(it.permission!.key, e.target.checked)} />
+                        {it.permission.label}
+                      </label>
+                    )}
                     <div style={{ fontSize: 10, color: colors.muted }}>{it.note ? `${it.note} ` : ''}{it.reason}</div>
                     {it.id === 'script.spokesperson' && it.alternatives.length > 0 && (
                       <div data-testid="spokesperson-candidates" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 2 }}>

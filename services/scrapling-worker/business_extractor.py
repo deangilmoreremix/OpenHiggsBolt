@@ -64,7 +64,11 @@ def _flatten(node: Any) -> Iterable[dict]:
         yield node
         for key in ("@graph", "itemListElement", "hasOfferCatalog", "makesOffer", "subOrganization", "department", "review", "hasMenu", "hasMenuSection", "hasMenuItem"):
             if key in node:
-                yield from _flatten(node[key])
+                for child in _flatten(node[key]):
+                    # A review nested inside a product or service remembers which one it is about.
+                    if key == "review" and isinstance(child, dict) and "reviewBody" in child and "_about" not in child and isinstance(node.get("name"), str):
+                        child = {**child, "_about": node["name"]}
+                    yield child
         item = node.get("item")
         if isinstance(item, (dict, list)):
             yield from _flatten(item)
@@ -637,7 +641,10 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                     seen_quote.add(body)
                     rr = node.get("reviewRating")
                     rating = _num(rr.get("ratingValue")) if isinstance(rr, dict) else None
-                    profile.testimonials.append(Testimonial(text=body, author=author, source_url=url, confidence=0.9, rating=rating, kind="review"))
+                    reviewed = node.get("itemReviewed")
+                    about = _s(node.get("_about")) or (_s(reviewed.get("name")) if isinstance(reviewed, dict) else _s(reviewed))
+                    profile.testimonials.append(Testimonial(text=body, author=author, source_url=url, confidence=0.9, rating=rating, kind="review",
+                                                            date=_s(node.get("datePublished")), about=about))
             agg = node.get("aggregateRating")
             if isinstance(agg, dict) and profile.rating_summary is None:
                 value = _num(agg.get("ratingValue"))
@@ -700,6 +707,14 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                     text = text[: -len(author)].strip(" \n\t-–—~")  # the quote without the attribution line that follows it
                 seen_quote.add(text)
                 profile.testimonials.append(Testimonial(text=text, author=author, source_url=url, confidence=0.6 if author else 0.5))
+        for el in page.css("[class*='case-study' i], [class*='success-story' i], [class*='customer-story' i]"):
+            heading = el.css("h1, h2, h3, h4")
+            para = el.css("p")
+            title = heading[0].get_all_text(strip=True)[:120] if len(heading) else None
+            body = para[0].get_all_text(strip=True)[:400] if len(para) else ""
+            if len(body) >= 40 and body not in seen_quote and len(profile.testimonials) < 20:
+                seen_quote.add(body)
+                profile.testimonials.append(Testimonial(text=body, source_url=url, confidence=0.4, kind="success_story", about=title))
         for el in page.css("h1, h2, h3, p, li"):
             text = el.get_all_text(strip=True)
             if 8 <= len(text) <= 140 and _OFFER_RE.search(text) and text not in seen_offer and len(profile.offers) < 20:

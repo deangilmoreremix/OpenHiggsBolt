@@ -21,10 +21,11 @@ import type { BeamBusinessProfile, ProfileProduct } from './beamProfileContent'
 import { recommendAssets, suggestText, voiceoverVariables, type SuggestedSection } from './profileSuggestions'
 import { scoreLogoCandidate } from './logoScoring'
 import { toneContent, toneLabel, type ToneId } from './brandTone'
+import { permissionLabel, ratingLine, reviewLine, reviewRecords, reviewsAbout } from './reviewIntel'
 import type { VideoRole } from './roleSuggestions'
 import type { DiscoveredAsset } from './types'
 
-export type PlanGroup = 'brand' | 'products' | 'services' | 'backgrounds' | 'text' | 'cta' | 'opening' | 'closing' | 'script' | 'landing'
+export type PlanGroup = 'brand' | 'products' | 'services' | 'backgrounds' | 'text' | 'cta' | 'opening' | 'closing' | 'script' | 'landing' | 'proof'
 
 export type PlanField = 'businessName' | 'phone' | 'website' | 'email' | 'location' | 'productService' | 'offer' | 'callToAction' | 'ctaHeadline' | 'brandDescription'
 
@@ -63,6 +64,8 @@ export interface PlanItem {
   scene?: number
   /** Why nothing is proposed, or a limit the user should know. */
   note?: string
+  /** A customer's words need a person's confirmation before they can be applied. */
+  permission?: { key: string; label: string; granted: boolean }
 }
 
 export interface PlanClient {
@@ -88,6 +91,8 @@ export interface PlanContext {
   selection: { products: readonly string[]; services: readonly string[] }
   /** The tone a person approved (or chose). Until one is set the plan stays plain and no tone is assumed. */
   tone?: ToneId | null
+  /** Reviews a person confirmed they may quote, by review id. A customer's words are never applied without one. */
+  reviewPermissions?: Readonly<Record<string, boolean>>
   now?: Date
 }
 
@@ -354,6 +359,43 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   frameItem('lastFrame', 'closing', 'Closing scene', 'Suits a closing scene')
   if (roleIds.has('closingScene') && !ctx.showEndCard) push({ id: 'closing.endcard', group: 'closing', label: 'End screen', proposed: 'Turn on', current: 'Off', status: 'ready', selectedByDefault: true, reason: 'Shows the logo, name, call to action, phone and website at the end.', action: { type: 'endCard' } })
 
+  // ── Customer proof: published reviews, quotes and success stories, only with permission and credit ──────
+  const records = reviewRecords(profile)
+  if (records.length > 0) {
+    const aboutChosen = reviewsAbout(records, [...chosenProducts, ...chosenServices].map((p) => p.name ?? ''))
+    const pool = [...aboutChosen, ...records.filter((r) => !aboutChosen.includes(r))].filter((r) => r.attributed)
+    const unnamed = records.length - records.filter((r) => r.attributed).length
+    for (const r of pool.slice(0, 3)) {
+      const line = reviewLine(r)
+      if (!line) continue
+      const granted = Boolean(ctx.reviewPermissions?.[r.id])
+      const current = clean(ctx.client.brandDescription)
+      const conflict = granted && Boolean(current) && !same(current, line)
+      push({
+        id: `proof.review.${r.id}`, group: 'proof', label: r.kind === 'success_story' ? 'Customer story' : 'Customer review',
+        proposed: line, sourceUrl: r.sourceUrl, current: conflict ? current : undefined,
+        status: granted ? (conflict ? 'conflict' : 'ready') : 'info', selectedByDefault: false,
+        reason: `${r.about ? `About ${r.about}. ` : ''}${r.date ? `Published ${r.date}. ` : ''}Their words, credited to ${r.author ?? 'the page they came from'}${typeof r.rating === 'number' ? `, with the rating the page showed (${r.rating})` : ''}. ${granted ? 'Permission confirmed; tick to put it on the video.' : 'Confirm permission to use it, then tick it.'}`,
+        permission: { key: r.id, label: permissionLabel(r), granted },
+        action: granted ? { type: 'client', patch: { brandDescription: line }, layer: 'tagline' } : { type: 'none' },
+        ...(conflict ? { note: 'The video already has a supporting line. Tick to replace it.' } : {}),
+      })
+    }
+    if (pool.length === 0 && unnamed > 0) push({ id: 'proof.unnamed', group: 'proof', label: 'Customer quotes', status: 'info', selectedByDefault: false, reason: `${unnamed} quote${unnamed === 1 ? ' was' : 's were'} found, but none says who said it, so they are not offered. A quote with no name is not used.`, action: { type: 'none' } })
+  }
+  const rating = ratingLine(profile)
+  if (rating && profile?.rating_summary) {
+    const current = clean(ctx.client.brandDescription)
+    const conflict = Boolean(current) && !same(current, rating)
+    push({
+      id: 'proof.rating', group: 'proof', label: 'Published rating', proposed: rating, sourceUrl: profile.rating_summary.source_url, current: conflict ? current : undefined,
+      status: conflict ? 'conflict' : 'ready', selectedByDefault: false,
+      reason: 'The average the website itself publishes, worded as it states it. Not calculated or rounded here.',
+      action: { type: 'client', patch: { brandDescription: rating }, layer: 'tagline' },
+      ...(conflict ? { note: 'The video already has a supporting line. Tick to replace it.' } : {}),
+    })
+  }
+
   // ── Script, voiceover and captions: text to review and copy. Nothing is spoken or generated here. ────────
   const vars = voiceoverVariables(profile, { ...ctx.client, productService: chosenNames.join(', ') || ctx.client.productService }, now)
   const lines: string[] = []
@@ -414,9 +456,9 @@ export function spokespersonCandidates(assets: readonly DiscoveredAsset[], limit
 
 export const GROUP_LABEL: Record<PlanGroup, string> = {
   brand: 'Brand', products: 'Products', services: 'Services', backgrounds: 'Backgrounds', text: 'Headline and text', cta: 'Call to action and contact',
-  opening: 'Opening scene', closing: 'Closing scene', script: 'Script and voiceover', landing: 'Landing page',
+  opening: 'Opening scene', closing: 'Closing scene', script: 'Script and voiceover', landing: 'Landing page', proof: 'Customer proof',
 }
-export const GROUP_ORDER: PlanGroup[] = ['brand', 'products', 'services', 'backgrounds', 'opening', 'text', 'cta', 'closing', 'script', 'landing']
+export const GROUP_ORDER: PlanGroup[] = ['brand', 'products', 'services', 'backgrounds', 'opening', 'text', 'cta', 'closing', 'proof', 'script', 'landing']
 
 /** How ready the video is, from what the plan could fill. About available information, never about buying. */
 export function planReadiness(items: readonly PlanItem[]): { score: number; ready: number; missing: string[]; conflicts: number } {

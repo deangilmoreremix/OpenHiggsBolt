@@ -143,7 +143,12 @@ class Testimonial(BaseModel):
     confidence: float
     # Set only when the page marked it up as a Review with a rating; absent for plain quotes.
     rating: Optional[float] = None
-    kind: Optional[str] = None  # "review" (structured Review markup) | None (a quote found on the page)
+    kind: Optional[str] = None  # "review" (structured Review markup) | "success_story" (a case-study block) | None (a quote found on the page)
+    # When it was published, as the page wrote it (Review.datePublished). Never guessed.
+    date: Optional[str] = None
+    # What it is about, when the page says: a product or service name (Review.itemReviewed, or the item it was nested in),
+    # or a success story's own heading. Used only to match a review to the product or service it is about.
+    about: Optional[str] = None
 
 
 class RatingSummary(BaseModel):

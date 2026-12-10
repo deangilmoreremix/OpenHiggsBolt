@@ -111,4 +111,13 @@ describe('Use as spoken line', () => {
     fireEvent.change(screen.getByTestId('tone-select'), { target: { value: '' } })
     expect(onChange).toHaveBeenLastCalledWith(null)
   })
+
+  it('asks for permission before a customer’s words can be applied, and reports the confirmation', () => {
+    const onPerm = vi.fn()
+    const proof = item({ id: 'proof.review.rv_1', group: 'proof', label: 'Customer review', proposed: '“Great.” — Ana', status: 'info', selectedByDefault: false, action: { type: 'none' }, permission: { key: 'rv_1', label: 'I have permission to quote this', granted: false } })
+    render(<PersonalizationPlanPanel plan={[proof]} catalog={catalog} selection={{ products: [], services: [] }} onSelectionChange={vi.fn()} assets={[]} onApply={vi.fn()} colors={colors} onPermissionChange={onPerm} />)
+    expect((screen.getByTestId('tick-proof.review.rv_1') as HTMLInputElement).disabled).toBe(true)
+    fireEvent.click(screen.getByTestId('permission-proof.review.rv_1'))
+    expect(onPerm).toHaveBeenCalledWith('rv_1', true)
+  })
 })
