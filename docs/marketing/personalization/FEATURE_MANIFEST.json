@@ -3892,7 +3892,7 @@
         "supabase/migrations/20261211000000_personalization_bulk_approvals.sql",
         "src/shared/personalization/bulkApprovalsSync.ts"
       ],
-      "statusNote": "Built and unit-tested; the SQL passes 26 assertions on a local Postgres. The migration is not applied to the live database and it has not been run with two real signed-in sessions."
+      "statusNote": "Built and unit-tested; the SQL passes 26 assertions on a local Postgres. The migration is applied to the live database; it has not been run with two real signed-in sessions."
     }
   ],
   "summary": {
