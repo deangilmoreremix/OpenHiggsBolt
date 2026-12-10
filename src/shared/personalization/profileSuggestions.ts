@@ -196,10 +196,20 @@ export function discoveredVariables(
   const out: Record<string, string> = {}
   const put = (k: string, v: string | null | undefined) => { const t = (v ?? '').trim(); if (t) out[k] = t }
   put('serviceName', profile.services?.[0]?.name)
+  put('location', profile.locations?.[0]?.city || profile.locations?.[0]?.name)
   if (!(client.productService ?? '').trim()) put('productName', profile.products?.[0]?.name)
   if (!(client.offer ?? '').trim()) put('offer', (profile.offers ?? []).find((o) => !isExpired(o.valid_until, now))?.text)
   const ctas = [...(profile.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))
   if (!(client.callToAction ?? '').trim()) put('callToAction', ctas[0]?.text)
   put('bookingUrl', ctas.find((c) => c.intent === 'booking' && /^https:\/\//i.test(c.url))?.url)
   return out
+}
+
+/** What the website publishes that should steer which design is suggested. A published offer counts only while it is current. */
+export function publishedSignals(profile: BeamBusinessProfile | null | undefined, now: Date = new Date()): { offer: boolean; event: boolean; products: boolean } {
+  return {
+    offer: (profile?.offers ?? []).some((o) => !isExpired(o.valid_until, now)),
+    event: (profile?.events ?? []).some((e) => !isExpired(e.end_date ?? e.start_date, now)),
+    products: (profile?.products ?? []).length > 0,
+  }
 }

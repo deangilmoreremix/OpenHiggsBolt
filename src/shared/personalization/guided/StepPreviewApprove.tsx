@@ -3,6 +3,7 @@
 import { ShapeExportPanel } from './ShapeExportPanel'
 import { ExtraFormatsExport } from './ExtraFormatsExport'
 import { suggestGoal } from '../templates/recommendations'
+import { publishedSignals } from '../profileSuggestions'
 import { AddDesignsPanel } from './AddDesignsPanel'
 import { useEffect, useState } from 'react'
 import { useAuthConfig } from '@/lib/authConfig'
@@ -220,7 +221,7 @@ export function StepPreviewApprove(): React.JSX.Element {
             </button>
           ))}
         </div>
-        <AddDesignsPanel suggestion={suggestGoal({ hasOffer: Boolean(clientForm.offer?.trim()), hasProductImages: (assets?.products?.length || 0) > 0, booking: ctx.foundSignals?.booking })} />
+        <AddDesignsPanel suggestion={suggestGoal({ hasOffer: Boolean(clientForm.offer?.trim()), hasProductImages: (assets?.products?.length || 0) > 0, booking: ctx.foundSignals?.booking, published: publishedSignals(ctx.discoveredProfile) })} />
         {remotionDesignTemplates.length > 0 ? (
           <div data-testid="scene-designs" style={{ marginTop: 14 }}>
             <div style={{ ...labelStyle, marginBottom: 6 }}>Opening and closing scenes <span style={{ color: C.muted, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></div>

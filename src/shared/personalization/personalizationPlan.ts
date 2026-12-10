@@ -14,6 +14,7 @@
  *  - Expired offers are not proposed. Prices, stock and variants appear only when the page published them.
  *  - Script, caption and voiceover lines are text to review and copy. Nothing here starts a paid generation.
  */
+import { recommendFonts } from './fontRecommend'
 import type { BeamBusinessProfile, ProfileProduct } from './beamProfileContent'
 import { recommendAssets, suggestText, voiceoverVariables, type SuggestedSection } from './profileSuggestions'
 import { scoreLogoCandidate } from './logoScoring'
@@ -199,7 +200,12 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   }
   if (!clean(ctx.client.businessName) && clean(profile?.name)) fieldItem('brand.name', 'brand', 'Business name', 'businessName', profile?.name ?? '', profile?.about_source_url ?? undefined, 'Name published on the website.')
   const fonts = clean(profile?.brand?.typography)
-  if (fonts) push({ id: 'brand.fonts', group: 'brand', label: 'Brand fonts', proposed: fonts, status: 'info', selectedByDefault: false, reason: 'Fonts named in the website’s styling. The editor offers only its own bundled font so exports look the same everywhere, so these are shown for reference and not applied.', action: { type: 'copy', text: fonts } })
+  if (fonts) {
+    const rec = recommendFonts(fonts)
+    const nearest = [rec.heading, rec.body].filter((r): r is NonNullable<typeof r> => Boolean(r))
+    const hint = nearest.length ? ` Closest fonts the editor already has: ${[...new Set(nearest.map((r) => r.nearest))].join(' and ')}.` : ''
+    push({ id: 'brand.fonts', group: 'brand', label: 'Brand fonts', proposed: fonts, status: 'info', selectedByDefault: false, reason: `Fonts named in the website’s styling. The editor offers only its own bundled fonts so exports look the same everywhere, so these are shown for reference and not applied.${hint}`, action: { type: 'copy', text: fonts } })
+  }
   const tone = clean(profile?.brand?.tone_of_voice) || clean(profile?.brand?.personality)
   if (tone) push({ id: 'brand.tone', group: 'brand', label: 'Tone of voice (inferred)', proposed: tone, status: 'info', selectedByDefault: false, reason: 'Inferred from the wording of the site, not stated by the business. Use it as a hint for your script.', action: { type: 'copy', text: tone } })
 

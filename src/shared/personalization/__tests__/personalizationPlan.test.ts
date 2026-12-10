@@ -219,3 +219,14 @@ describe('brand slogan as a headline option', () => {
     expect(h.proposed).not.toBe('Leaves with a story')
   })
 })
+
+
+describe('brand fonts row', () => {
+  it('names the closest bundled font without applying anything', () => {
+    const p = { ...profile, brand: { ...profile.brand, typography: 'Garamond, serif / Gotham' } }
+    const row = byId(buildPlan(ctx({ profile: p })), 'brand.fonts')
+    expect(row?.status).toBe('info')
+    expect(row?.reason).toMatch(/Lora and Inter/)
+    expect(row?.selectedByDefault).toBe(false)
+  })
+})
