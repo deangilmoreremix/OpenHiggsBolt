@@ -160,6 +160,17 @@ describe('helpers', () => {
     expect(upload).not.toHaveBeenCalled();
   });
 
+  it('preparePayload keeps a prompt that merely starts with data: as text, and still hosts real local files', async () => {
+    const upload = vi.fn(async () => 'https://h/x');
+    const fetchMock = vi.fn(async () => new Response(new Blob(['x'], { type: 'image/png' })));
+    vi.stubGlobal('fetch', fetchMock);
+    const out = await preparePayload({ prompt: { type: 'string' }, image_url: { type: 'string' } }, { prompt: 'data: describe this table', image_url: 'blob:http://x/abc' }, upload);
+    vi.unstubAllGlobals();
+    expect(out).toEqual({ prompt: 'data: describe this table', image_url: 'https://h/x' });
+    expect(upload).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('missingRequired names the first empty required input', () => {
     const schema = { prompt: { required: true, title: 'Prompt' }, image_url: { required: true, title: 'Image' }, seed: {} };
     expect(missingRequired(schema, { prompt: 'x' })).toBe('Image');

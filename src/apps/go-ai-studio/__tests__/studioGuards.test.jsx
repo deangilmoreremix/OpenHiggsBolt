@@ -356,3 +356,20 @@ describe('the balance after a key change', () => {
     expect(document.querySelector('.go-ai-balance-value')?.textContent).not.toContain('111');
   });
 });
+
+describe('the model form after a key change', () => {
+  it('loads the new key\'s own schema for the same model id, and drops the old key\'s fields', async () => {
+    const detailFor = (title) => ({
+      name: 'demo-image', required_fields: ['prompt'],
+      input_schema: { schemas: { input_data: { properties: { prompt: { type: 'string' }, resolution: { type: 'string', title } } } } },
+    });
+    overrides['/api/v1/models/demo-image'] = (init) => json(detailFor(new Headers(init.headers).get('x-api-key') === 'old' ? 'From the old key' : 'From the new key'));
+    const { rerender } = render(<GoAiStudio apiKey="old" />);
+    await settle();
+    await waitFor(() => expect(document.body.textContent).toContain('From the old key'));
+    rerender(<GoAiStudio apiKey="new" />);
+    await settle();
+    await waitFor(() => expect(document.body.textContent).toContain('From the new key'));
+    expect(document.body.textContent).not.toContain('From the old key');
+  });
+});

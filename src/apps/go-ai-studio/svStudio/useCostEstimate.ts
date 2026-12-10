@@ -6,9 +6,9 @@ export interface CostEstimate { cost: number; modelName: string }
 /**
  * The price of one exact submission. Pass null for `values` when there is nothing to price. Each run takes a ticket,
  * so an estimate that was already in flight cannot overwrite a newer one, and the old price is cleared as soon as the
- * model or values change.
+ * model, values or key change.
  */
-export function useCostEstimate(modelId: string | null, values: Record<string, unknown> | null, delayMs = 500): CostEstimate | null {
+export function useCostEstimate(modelId: string | null, values: Record<string, unknown> | null, delayMs = 500, scope = ''): CostEstimate | null {
   const [estimate, setEstimate] = useState<CostEstimate | null>(null);
   const ticket = useRef(0);
 
@@ -25,7 +25,7 @@ export function useCostEstimate(modelId: string | null, values: Record<string, u
       }
     }, delayMs);
     return () => clearTimeout(timer);
-  }, [modelId, values, delayMs]);
+  }, [modelId, values, delayMs, scope]);
 
   return estimate;
 }

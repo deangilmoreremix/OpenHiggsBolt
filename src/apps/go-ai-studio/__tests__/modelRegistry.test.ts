@@ -170,6 +170,21 @@ describe('schemas', () => {
     expect(Object.keys(getModelById('demo-video')?.input_schema || {})).toEqual(['from_b']);
   });
 
+  it('does not cache a detail with no schema, so opening the model again retries', async () => {
+    let broken = true;
+    setup((url) => (url.endsWith('/api/v1/models') ? json({ models: LIST }) : broken ? json({ message: 'Service unavailable' }) : json(DETAIL)));
+    await syncCatalog();
+    await expect(loadModelSchema('demo-video')).rejects.toThrow(/Could not load the inputs/);
+    broken = false;
+    expect(Object.keys(await loadModelSchema('demo-video'))).toContain('prompt');
+  });
+
+  it('accepts a detail whose properties map is explicitly empty (a model with no inputs)', async () => {
+    setup((url) => (url.endsWith('/api/v1/models') ? json({ models: LIST }) : json({ ...DETAIL, input_schema: { schemas: { input_data: { properties: {} } } } })));
+    await syncCatalog();
+    expect(await loadModelSchema('demo-video')).toEqual({});
+  });
+
   it('rejects an unknown model', async () => {
     setup();
     await syncCatalog();

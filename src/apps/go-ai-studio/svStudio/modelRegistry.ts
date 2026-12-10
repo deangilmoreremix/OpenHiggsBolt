@@ -267,6 +267,12 @@ export async function loadModelSchema(modelId: string): Promise<Record<string, u
   const entry = await requestClient.model(meta.model_name);
   // The key or the model list changed while this was loading: this detail belongs to the old registry.
   if (client !== requestClient || registry.get(modelId) !== meta) return loadModelSchema(modelId);
+  // A detail with no schema structure (an HTML page or an error body the proxy wrapped) is a failed load: keep it
+  // out of the cache so opening the model again retries. An explicitly empty properties map is a model with no inputs.
+  const inputData = (entry as { input_schema?: { schemas?: { input_data?: { properties?: unknown } } } })?.input_schema?.schemas?.input_data;
+  if (!inputData || typeof inputData.properties !== 'object' || inputData.properties === null) {
+    throw new Error(`Could not load the inputs for "${meta.display_name || meta.name || modelId}".`);
+  }
   const schema = schemaFromEntry(entry);
   schemaCache.set(meta.id, schema);
   // Keep the loaded schema and what it implies on the model, so cost, submit and the form agree.

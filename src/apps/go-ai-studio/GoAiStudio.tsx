@@ -139,6 +139,9 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
     let cancelled = false;
     setLoading(true);
     setCatalogError(null);
+    // The models of the previous key are gone from the registry: show none until this key's catalog has loaded, so a
+    // form is never mounted against a registry that does not know its model.
+    setModelsByTab({});
     (async () => {
       try {
         const all = await syncCatalog();
@@ -147,7 +150,8 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
         const byTab: Record<string, ModelMeta[]> = {};
         for (const tab of STUDIO_TABS) byTab[tab.id] = getModelsForTab(tab.id).filter(m => m.enabled);
         setModelsByTab(byTab);
-        setSelectedModel((prev: ModelMeta | null) => prev ?? byTab[activeTab]?.[0] ?? null);
+        // Keep the user's pick by id, taking this key's own entry for it.
+        setSelectedModel((prev: ModelMeta | null) => (prev ? Object.values(byTab).flat().find(m => m.id === prev.id) : null) ?? byTab[activeTab]?.[0] ?? null);
       } catch (e) {
         console.error('[GoAiStudio] Catalog load failed', e);
         if (!cancelled) setCatalogError(`The model catalog failed to load${e instanceof Error && e.message ? `: ${e.message}` : ''}. Reload the page to try again.`);
@@ -163,17 +167,24 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   // Only a model that belongs to the active tab can be generated with.
   const activeModel = selectedModel && tabModels.some(m => m.id === selectedModel.id) ? selectedModel : null;
   // The schema the form actually loaded (inline, or fetched into the registry cache for remote models).
-  const [loadedSchema, setLoadedSchema] = useState<{ id: string; schema: Record<string, unknown> } | null>(null);
+  const [loadedSchema, setLoadedSchema] = useState<{ id: string; client: MuapiClient; schema: Record<string, unknown> | null } | null>(null);
   useEffect(() => {
     if (!activeModel) return undefined;
     let stale = false;
     loadModelSchema(activeModel.id)
-      .then((schema) => { if (!stale) setLoadedSchema({ id: activeModel.id, schema: schema || {} }); })
-      .catch(() => { if (!stale) setLoadedSchema({ id: activeModel.id, schema: {} }); });
+      .then((schema) => { if (!stale) setLoadedSchema({ id: activeModel.id, client, schema: schema || {} }); })
+      .catch(() => {
+        // A failed load is not an empty schema: keep the prompt bar off and let the next pick of the model retry.
+        if (!stale) {
+          setLoadedSchema({ id: activeModel.id, client, schema: null });
+          setNotice('Could not load this model\'s inputs. Pick it again to retry.');
+        }
+      });
     return () => { stale = true; };
-  }, [activeModel?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeModel?.id, client]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A schema counts only for the key that loaded it; the same model id under another key loads its own.
   const activeSchema = activeModel
-    ? (loadedSchema && loadedSchema.id === activeModel.id ? loadedSchema.schema : (getModelById(activeModel.id)?.input_schema || activeModel.input_schema || null))
+    ? (loadedSchema && loadedSchema.id === activeModel.id && loadedSchema.client === client ? loadedSchema.schema : (getModelById(activeModel.id)?.input_schema || null))
     : null;
   const schemaReady = !!activeModel && !!activeSchema;
   // Which key the bottom prompt bar fills: undefined until the schema is known, null for models with no prompt.
@@ -187,7 +198,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
     if (!activeModel || !promptKey || !text) return null;
     return { ...withoutInvalidInput(formValues), [promptKey]: enhanceOn ? enhancePromptText(text) : text };
   }, [activeModel, promptKey, prompt, formValues, enhanceOn]);
-  const barCost = useCostEstimate(activeModel?.id ?? null, barValues);
+  const barCost = useCostEstimate(activeModel?.id ?? null, barValues, undefined, scope);
 
   useEffect(() => {
     if (tabModels.length > 0) {
@@ -436,7 +447,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
             <div className="go-ai-no-model" role="alert"><p>{catalogError}</p></div>
           ) : activeModel ? (
             <DynamicModelForm
-              key={activeModel.id}
+              key={`${scope}:${activeModel.id}`}
               modelId={activeModel.id}
               onGenerate={handleGenerate}
               onReset={handleReset}
@@ -475,7 +486,8 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
             className="go-ai-prompt-input"
             aria-label="Prompt"
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
+              // Enter that confirms an IME candidate (Japanese, Chinese, Korean) is not a submit.
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 if (!generating) submitFromBar();
               }

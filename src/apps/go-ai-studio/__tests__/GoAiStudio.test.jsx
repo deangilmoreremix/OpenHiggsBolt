@@ -89,6 +89,19 @@ describe('GO AI Studio', () => {
     expect(screen.getByText(/No models are available in this category yet/)).toBeInTheDocument();
   });
 
+  it('does not submit when Enter confirms an IME candidate, but does on a plain Enter', async () => {
+    overrides['/api/v1/demo-image'] = () => json({ request_id: 'req-ime' });
+    render(<GoAiStudio apiKey="k" />);
+    await settle();
+    fireEvent.change(bar(), { target: { value: 'a cat' } });
+    fireEvent.keyDown(bar(), { key: 'Enter', isComposing: true });
+    await settle();
+    expect(calls.some((c) => c.path === '/api/v1/demo-image')).toBe(false);
+    fireEvent.keyDown(bar(), { key: 'Enter' });
+    await settle();
+    expect(calls.some((c) => c.path === '/api/v1/demo-image')).toBe(true);
+  });
+
   it('asks for a prompt when the bar is empty, and does not submit', async () => {
     render(<GoAiStudio apiKey="k" />);
     await settle();
