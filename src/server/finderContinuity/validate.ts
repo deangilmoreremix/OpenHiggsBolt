@@ -84,7 +84,7 @@ const CLIENT_TEXT_FIELDS = [
   'name', 'businessName', 'industry', 'location', 'productService', 'offer', 'ctaHeadline', 'callToAction',
   'phone', 'website', 'email', 'facebook', 'instagram', 'linkedin', 'youtube', 'tiktok', 'brandDescription',
 ] as const
-const AUDIENCES = ['me', 'client'] as const
+const AUDIENCES = ['me', 'my-business', 'customer'] as const
 
 export interface BusinessProfileInput {
   clientId: string

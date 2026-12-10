@@ -4,8 +4,9 @@
  * and save every one as a reusable client profile. It stops there. No video is made and no AI credit is used; the user
  * opens each saved business afterwards, reviews it, and personalizes it through the normal flow.
  */
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { BULK_MAX_BATCH, bulkSummary, planBulk, retryFailed, runBulk, type BulkApi, type BulkItem, type BulkTarget } from './bulkDiscovery'
+import { CAMPAIGN_TIERS, campaignActive, campaignSummary, cancelCampaign, createCampaign, finishedCount, getCampaign, listCampaigns, type CampaignItemStatus, type CampaignTier, type CampaignView } from './bulkCampaignClient'
 import { createClient } from './clientProfile'
 import { hostOf, snapshotProfile } from './savedProfile'
 import type { BeamBusinessProfile } from './beamProfileContent'
@@ -17,9 +18,21 @@ interface Props {
   /** Saves/updates a client and refreshes the saved-business list (the provider's own updateClient). */
   saveClient: (client: ClientProfile) => void
   colors: { cyan: string; muted: string; border: string; danger?: string }
-  /** Test seam. */
+  /** Called when businesses finish in a background campaign, so the saved-business list can refresh. */
+  onCampaignProgress?: () => void
+  /** Test seams. */
   api?: BulkApi
+  campaignApi?: CampaignApi
 }
+
+export interface CampaignApi {
+  create: typeof createCampaign
+  get: typeof getCampaign
+  list: typeof listCampaigns
+  cancel: typeof cancelCampaign
+}
+const browserCampaignApi: CampaignApi = { create: createCampaign, get: getCampaign, list: listCampaigns, cancel: cancelCampaign }
+const CAMPAIGN_POLL_MS = 4000
 
 const json = async (res: Response): Promise<Record<string, any>> => { try { return await res.json() } catch { return {} } }
 
@@ -47,15 +60,54 @@ export const browserBulkApi: BulkApi = {
   },
 }
 
+const SERVER_LABEL: Record<CampaignItemStatus, string> = { queued: 'Waiting', running: 'Reading website…', done: 'Saved', cached: 'Already saved', failed: 'Failed', cancelled: 'Cancelled' }
 const LABEL: Record<BulkItem['status'], string> = { queued: 'Waiting', running: 'Reading website…', done: 'Saved', cached: 'Already saved', failed: 'Failed', cancelled: 'Cancelled', skipped: 'Skipped' }
 
-export function BulkDiscoveryPanel({ results, clients, saveClient, colors, api = browserBulkApi }: Props) {
-  const withSite = useMemo(() => results.filter((r) => hostOf(r.website)).slice(0, 60), [results])
+export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCampaignProgress, api = browserBulkApi, campaignApi = browserCampaignApi }: Props) {
+  const withSite = useMemo(() => results.filter((r) => hostOf(r.website)).slice(0, 500), [results])
+  const [tier, setTier] = useState<CampaignTier>(30)
+  // Up to 30 can run in this page (it must stay open); the larger sizes always run in the background.
+  const [background, setBackground] = useState(false)
+  const useServer = tier > BULK_MAX_BATCH || background
+  const [campaign, setCampaign] = useState<CampaignView | null>(null)
+  const [campaignNote, setCampaignNote] = useState<string | null>(null)
+  const lastFinished = useRef(0)
+  const progressRef = useRef(onCampaignProgress)
+  progressRef.current = onCampaignProgress
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [depth, setDepth] = useState<Exclude<DiscoveryDepth, 'quick'>>('deep')
   const [items, setItems] = useState<BulkItem[]>([])
   const [running, setRunning] = useState(false)
   const signal = useRef({ cancelled: false })
+
+  // A campaign keeps running without this page. Reopening it picks the newest unfinished one back up.
+  useEffect(() => {
+    let alive = true
+    void campaignApi.list().then(async (list) => {
+      const open = list.find((c) => campaignActive(c))
+      if (!open || !alive) return
+      const full = await campaignApi.get(open.id)
+      if (alive && full.ok) setCampaign(full.campaign)
+    })
+    return () => { alive = false }
+  }, [campaignApi])
+
+  const campaignId = campaign?.id
+  const keepPolling = campaign ? campaignActive(campaign) : false
+  useEffect(() => {
+    if (!campaignId || !keepPolling) return
+    let alive = true
+    const timer = setInterval(() => {
+      void campaignApi.get(campaignId).then((r) => {
+        if (!alive || !r.ok) return
+        setCampaign(r.campaign)
+        const done = finishedCount(r.campaign)
+        if (done !== lastFinished.current) { lastFinished.current = done; progressRef.current?.() }
+      })
+    }, CAMPAIGN_POLL_MS)
+    return () => { alive = false; clearInterval(timer) }
+  }, [campaignId, keepPolling, campaignApi])
+
   if (withSite.length < 2) return null
 
   const targets = (): BulkTarget[] => withSite.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, name: r.name, website: r.website || '', category: r.category, location: [r.address, r.city].filter(Boolean).join(', '), phone: r.phone }))
@@ -78,20 +130,43 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, api =
     } finally { setRunning(false) }
   }
 
+  const startCampaign = async () => {
+    setCampaignNote(null)
+    const r = await campaignApi.create({ tier, depth, businesses: targets() })
+    if (!r.ok) { setCampaignNote(r.error); return }
+    lastFinished.current = 0
+    const full = await campaignApi.get(r.campaignId)
+    if (full.ok) setCampaign(full.campaign)
+    setCampaignNote(r.skipped ? `${r.queued} queued, ${r.skipped} skipped (no website, or the same site twice).` : `${r.queued} queued.`)
+  }
+
+  const stopCampaign = async () => {
+    if (!campaign) return
+    const r = await campaignApi.cancel(campaign.id)
+    if (!r.ok) { setCampaignNote(r.error); return }
+    const full = await campaignApi.get(campaign.id)
+    if (full.ok) setCampaign(full.campaign)
+    progressRef.current?.()
+  }
+
   const begin = (refresh: boolean) => {
+    if (useServer) { void startCampaign(); return }
     const { items: planned } = planBulk(targets(), clients, { refresh })
     setItems(planned)
     void run(planned)
   }
 
   const sum = bulkSummary(items)
+  const serverItems = new Map((campaign?.items ?? []).map((i) => [i.host, i]))
+  const csum = campaign ? campaignSummary(campaign) : null
   const btn = (extra: object = {}) => ({ border: `1px solid ${colors.border}`, borderRadius: 8, padding: '4px 12px', fontSize: 11, background: 'transparent', color: colors.cyan, ...extra })
 
   return (
     <details data-testid="bulk-panel" style={{ marginTop: 12, border: `1px solid ${colors.border}`, borderRadius: 10, padding: 10 }}>
       <summary style={{ fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>Prepare many businesses</summary>
       <p style={{ margin: '6px 0', fontSize: 10, color: colors.muted }}>
-        Reads each website and saves it as a business you can open later. Up to {BULK_MAX_BATCH} at a time. This only gathers information: no videos are made and no AI credits are used.
+        Reads each website and saves it as a business you can open later. This only gathers information: no videos are made and no AI credits are used.
+        {' '}Sizes are the most a run may hold, not a promise of speed.
       </p>
       <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
         <label style={{ fontSize: 11 }}>Depth{' '}
@@ -99,25 +174,46 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, api =
             <option value="deep">Deep</option><option value="complete_profile">Complete profile</option>
           </select>
         </label>
-        <button type="button" data-testid="bulk-select-all" disabled={running} onClick={() => setPicked(new Set(withSite.slice(0, BULK_MAX_BATCH).map((r) => r.id)))} style={btn({ color: colors.muted })}>Select first {Math.min(BULK_MAX_BATCH, withSite.length)}</button>
+        <label style={{ fontSize: 11 }}>Size{' '}
+          <select aria-label="Bulk size" data-testid="bulk-tier" value={tier} disabled={running || keepPolling} onChange={(e) => { setTier(Number(e.target.value) as CampaignTier); setPicked(new Set()) }} style={{ fontSize: 11 }}>
+            {CAMPAIGN_TIERS.map((t) => <option key={t} value={t}>Up to {t}</option>)}
+          </select>
+        </label>
+        <label style={{ fontSize: 11, display: 'inline-flex', gap: 4, alignItems: 'center' }} title={tier > BULK_MAX_BATCH ? 'Larger sizes always run in the background' : undefined}>
+          <input type="checkbox" data-testid="bulk-background" checked={useServer} disabled={running || keepPolling || tier > BULK_MAX_BATCH} onChange={(e) => setBackground(e.target.checked)} />
+          Keep going if I close this page
+        </label>
+        <button type="button" data-testid="bulk-select-all" disabled={running || keepPolling} onClick={() => setPicked(new Set(withSite.slice(0, tier).map((r) => r.id)))} style={btn({ color: colors.muted })}>Select first {Math.min(tier, withSite.length)}</button>
         <button type="button" disabled={running || picked.size === 0} onClick={() => setPicked(new Set())} style={btn({ color: colors.muted })}>Clear</button>
       </div>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 160, overflowY: 'auto' }}>
         {withSite.map((r) => {
           const it = items.find((i) => i.target.id === r.id)
+          const sv = serverItems.get(hostOf(r.website))
           return (
             <li key={r.id} style={{ display: 'flex', gap: 8, fontSize: 12, padding: '2px 0', alignItems: 'baseline' }}>
               <label style={{ display: 'flex', gap: 6, flex: 1, minWidth: 0 }}>
-                <input type="checkbox" aria-label={`Select ${r.name}`} checked={picked.has(r.id)} disabled={running} onChange={() => setPicked((p) => { const n = new Set(p); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); return n })} />
+                <input type="checkbox" aria-label={`Select ${r.name}`} checked={picked.has(r.id)} disabled={running || keepPolling || (!picked.has(r.id) && picked.size >= tier)} onChange={() => setPicked((p) => { const n = new Set(p); if (n.has(r.id)) n.delete(r.id); else if (n.size < tier) n.add(r.id); return n })} />
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
               </label>
+              {sv && !it && <span data-status={sv.status} style={{ fontSize: 10, color: sv.status === 'failed' ? colors.danger || '#f87171' : colors.muted }} title={sv.error ?? undefined}>{SERVER_LABEL[sv.status]}{sv.pages ? ` · ${sv.pages} pages` : ''}{sv.error && sv.status !== 'done' ? ` — ${sv.error}` : ''}</span>}
               {it && <span data-status={it.status} style={{ fontSize: 10, color: it.status === 'failed' ? colors.danger || '#f87171' : colors.muted }} title={it.error}>{LABEL[it.status]}{it.pages ? ` · ${it.pages} pages` : ''}{it.error && it.status !== 'done' ? ` — ${it.error}` : ''}</span>}
             </li>
           )
         })}
       </ul>
       <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button type="button" data-testid="bulk-start" disabled={running || picked.size === 0} onClick={() => begin(false)} style={btn()}>Prepare {picked.size || ''} selected</button>
+        <button type="button" data-testid="bulk-start" disabled={running || keepPolling || picked.size === 0} onClick={() => begin(false)} style={btn()}>Prepare {picked.size || ''} selected</button>
+        {csum && campaign && (
+          <>
+            <span role="status" data-testid="campaign-status" style={{ fontSize: 10, color: colors.muted }}>
+              {campaign.cancelled ? 'Cancelled · ' : keepPolling ? 'Running in the background · ' : 'Finished · '}
+              {csum.saved} saved · {csum.alreadySaved} already saved · {csum.failed} failed · {csum.waiting + csum.running} waiting · {csum.percent}%
+            </span>
+            {keepPolling && <button type="button" data-testid="campaign-cancel" onClick={() => void stopCampaign()} style={btn({ color: colors.muted })}>Cancel campaign</button>}
+          </>
+        )}
+        {campaignNote && <span role="status" data-testid="campaign-note" style={{ fontSize: 10, color: colors.muted }}>{campaignNote}</span>}
         {running && <button type="button" data-testid="bulk-cancel" onClick={() => { signal.current.cancelled = true }} style={btn({ color: colors.muted })}>Cancel</button>}
         {!running && sum.failed + items.filter((i) => i.status === 'cancelled').length > 0 && (
           <button type="button" data-testid="bulk-retry" onClick={() => { const next = retryFailed(items); setItems(next); void run(next) }} style={btn()}>Retry failed</button>

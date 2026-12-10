@@ -87,6 +87,8 @@ begin
     raise exception 'personalization_business_profiles_upsert: clerk_user_id is required' using errcode = '28000';
   end if;
   perform set_config('app.clerk_user_id', p_clerk_user_id, true);
+  -- A JSON null (what a client sends for "no profile yet") is stored as no profile, not as the value 'null'.
+  if p_saved_profile = 'null'::jsonb then p_saved_profile := null; end if;
   -- Only a NEW client id counts against the cap.
   if not exists (select 1 from public.personalization_business_profiles
                  where clerk_user_id = p_clerk_user_id and client_id = p_client_id) then

@@ -66,13 +66,13 @@ describe('mapRpcError', () => {
 describe('validateBusinessProfile', () => {
   const stamp = '2026-12-05T00:00:00.000Z'
   const src = { source_url: 'https://acme.example/p' }
-  const base = { clientId: 'client-1-abc', client: { businessName: 'Acme', website: 'https://www.acme.example', audience: 'client', evil: 'x' }, clientUpdatedAt: stamp }
+  const base = { clientId: 'client-1-abc', client: { businessName: 'Acme', website: 'https://www.acme.example', audience: 'customer', evil: 'x' }, clientUpdatedAt: stamp }
   it('keeps only known client fields and derives the host', () => {
     const r = validateBusinessProfile(base)
     expect(r.ok).toBe(true)
     if (r.ok) {
       expect(r.value.host).toBe('acme.example')
-      expect(r.value.client).toEqual({ businessName: 'Acme', website: 'https://www.acme.example', audience: 'client' })
+      expect(r.value.client).toEqual({ businessName: 'Acme', website: 'https://www.acme.example', audience: 'customer' })
       expect(r.value.savedProfile).toBeNull()
     }
   })

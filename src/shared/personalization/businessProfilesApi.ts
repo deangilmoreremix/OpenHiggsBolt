@@ -42,7 +42,7 @@ export function clientToPayload(client: ClientProfile): BusinessProfilePayload {
 export function serverToClient(row: ServerBusinessProfile): ClientProfile {
   const c = row.client ?? {}
   const text = (v: unknown) => (typeof v === 'string' ? v : '')
-  const audience = c.audience === 'client' ? 'client' : 'me'
+  const audience = c.audience === 'customer' || c.audience === 'my-business' ? c.audience : 'me'
   const base: ClientProfile = {
     id: row.clientId,
     audience,

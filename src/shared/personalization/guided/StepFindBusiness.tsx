@@ -60,6 +60,7 @@ export function StepFindBusiness({
     updateClientForm,
     clients = [],
     updateClient,
+    refreshClients,
     selectedClientId,
     selectClient,
     saveClient,
@@ -310,7 +311,7 @@ export function StepFindBusiness({
           </div>
         )}
         {!isAnonymous && businessSearchResults.length > 1 && (
-          <BulkDiscoveryPanel results={businessSearchResults} clients={clients} saveClient={updateClient} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
+          <BulkDiscoveryPanel results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
         )}
       </div>
 

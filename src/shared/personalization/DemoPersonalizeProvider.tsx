@@ -806,6 +806,8 @@ export type DemoPersonalizeContextValue = {
   createClient: (partial: Partial<ClientProfile>) => ClientProfile
   saveClient: () => Promise<ClientProfile | null>
   updateClient: (client: ClientProfile) => void
+  /** Pulls the signed-in user's saved businesses from the server (e.g. after a bulk campaign finished some). */
+  refreshClients: () => Promise<void>
   deleteClient: (id: string) => void
   updateClientForm: (patch: Partial<ClientProfile>) => void
 
@@ -2921,6 +2923,14 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     })()
     return () => { cancelled = true; clientSyncStartedRef.current = false }
   }, [access, testMode])
+
+  const refreshClients = useCallback(async () => {
+    if (access !== 'authenticated') return
+    const merged = await syncBusinessProfiles(loadClients())
+    if (!merged) return
+    importClients(merged)
+    setClients(loadClients())
+  }, [access])
 
   const createClientRecord = useCallback((partial: Partial<ClientProfile>): ClientProfile => {
     return createClient(partial)
@@ -6782,6 +6792,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     createClient: createClientRecord,
     saveClient,
     updateClient,
+    refreshClients,
     deleteClient,
     updateClientForm,
 

@@ -46,6 +46,23 @@ CRAWLERS: dict[str, ScraplingCrawler] = {}
 
 CHECKPOINT_DIR = "/tmp/scrapling_checkpoints"
 
+# How many crawls may run at once on this worker. Past it a new job is refused with 503 + Retry-After instead of
+# slowing every crawl down; the caller (the Netlify routes and the bulk drainer) already retries. Each crawl is
+# CPU-light but holds a browser page when JS rendering is on, so keep it modest. Not benchmarked: tune on real runs.
+DEFAULT_MAX_CONCURRENT_JOBS = 3
+RETRY_AFTER_SECONDS = 15
+
+
+def max_concurrent_jobs() -> int:
+    try:
+        return max(1, int(os.environ.get("SCRAPLING_MAX_CONCURRENT_JOBS", DEFAULT_MAX_CONCURRENT_JOBS)))
+    except ValueError:
+        return DEFAULT_MAX_CONCURRENT_JOBS
+
+
+def active_jobs() -> int:
+    return sum(1 for j in JOBS.values() if j.get("status") in ("pending", "running"))
+
 
 def _new_job_id() -> str:
     return f"job_{uuid.uuid4().hex[:16]}"
@@ -64,7 +81,7 @@ async def require_service_token(x_internal_service_token: str = Header(default="
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "worker": "scrapling_beam", "cpu_only": True}
+    return {"status": "ok", "worker": "scrapling_beam", "cpu_only": True, "active_jobs": active_jobs(), "max_concurrent_jobs": max_concurrent_jobs()}
 
 
 @app.post("/discover", dependencies=[Depends(require_service_token)])
@@ -85,6 +102,13 @@ async def discover(req: DiscoverAssetsRequest):
             status=existing["status"],
             result=existing.get("result"),
             error=existing.get("error"),
+        )
+
+    if active_jobs() >= max_concurrent_jobs():
+        raise HTTPException(
+            status_code=503,
+            detail="Busy: too many website reads are running. Try again shortly.",
+            headers={"Retry-After": str(RETRY_AFTER_SECONDS)},
         )
 
     config = CrawlConfig(

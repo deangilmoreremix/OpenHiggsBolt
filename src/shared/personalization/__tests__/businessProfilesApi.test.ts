@@ -34,6 +34,14 @@ describe('payload shape', () => {
   })
 })
 
+describe('audience', () => {
+  it('keeps customer and my-business, and falls back to me for anything else', () => {
+    expect(serverToClient(row('c1', '2026-12-05T00:00:00.000Z', { audience: 'customer' })).audience).toBe('customer')
+    expect(serverToClient(row('c1', '2026-12-05T00:00:00.000Z', { audience: 'my-business' })).audience).toBe('my-business')
+    expect(serverToClient(row('c1', '2026-12-05T00:00:00.000Z', { audience: 'bogus' as never })).audience).toBe('me')
+  })
+})
+
 describe('mergeClients (last write wins)', () => {
   it('takes a server copy that is newer', () => {
     const r = mergeClients([mk('c1', '2026-12-01T00:00:00.000Z')], [row('c1', '2026-12-09T00:00:00.000Z')])

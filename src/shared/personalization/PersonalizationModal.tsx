@@ -2239,6 +2239,7 @@ function ConfigurationView(props: any) {
     applyProfileFact,
     savedProfile,
     updateClient,
+    refreshClients,
     visionStatus,
     visionError,
     analyzeDiscoveredAssets,
@@ -3366,7 +3367,7 @@ function ConfigurationView(props: any) {
                   </p>
                 )}
                 {access !== 'anonymous' && (
-                  <BulkDiscoveryPanel results={orderedResults} clients={clients} saveClient={updateClient} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                  <BulkDiscoveryPanel results={orderedResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
                 )}
               </div>
               )}
