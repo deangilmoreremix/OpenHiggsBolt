@@ -9,8 +9,10 @@ const KEY = 'smartvideo.pz.fullscreen'
 type Listener = () => void
 const listeners = new Set<Listener>()
 
-const read = (): string | null => { try { return sessionStorage.getItem(KEY) } catch { return null } }
-const write = (v: string): void => { try { sessionStorage.setItem(KEY, v) } catch { /* private mode */ } }
+// Kept in memory too, so the choice holds for the page even where session storage is blocked (private mode).
+let memo: string | null = null
+const read = (): string | null => { try { return sessionStorage.getItem(KEY) ?? memo } catch { return memo } }
+const write = (v: string): void => { memo = v; try { sessionStorage.setItem(KEY, v) } catch { /* private mode */ } }
 
 const isWideScreen = (): boolean => typeof window !== 'undefined' && window.innerWidth >= 900
 
@@ -33,4 +35,4 @@ export function useFullscreenRequest(onRequest: () => void): void {
 }
 
 /** Test helper. */
-export function resetFullscreenAsk(): void { try { sessionStorage.removeItem(KEY) } catch { /* ignore */ } }
+export function resetFullscreenAsk(): void { memo = null; try { sessionStorage.removeItem(KEY) } catch { /* ignore */ } }
