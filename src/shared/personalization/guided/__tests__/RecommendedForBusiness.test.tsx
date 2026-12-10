@@ -8,7 +8,7 @@ import type { TemplateMatch } from '../templateMatch'
 const match = (id: string, over: Partial<TemplateMatch> = {}): TemplateMatch => ({
   id, demo: { title: `Clip ${id}` } as VideoDemo, score: 60, reasons: ['Made for Restaurants & Food'],
   supports: ['Your name, headline and call to action as text'], missing: [], limitations: [], ...over,
-})
+} as TemplateMatch)
 const props = { businessName: 'Bella', selectedUrl: '/v/a.mp4', videoSrcFor: (id: string) => `/v/${id}.mp4`, posterFor: () => '', onPick: vi.fn() }
 
 afterEach(cleanup)
