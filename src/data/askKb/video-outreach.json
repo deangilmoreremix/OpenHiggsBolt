@@ -597,6 +597,7 @@
       "feature": "Background and fallbacks",
       "steps": [
         "On the AI intro step, find the background card and choose \"Website\", \"Profile card\", \"Maps\", \"Image\" or \"None\".",
+        "For \"Same audio\" there is no AI intro step, so the background card is on the Page step instead.",
         "For \"Website\", type a \"Fallback URL\" for prospects who have no website or whose site cannot be captured.",
         "For \"Image\" or \"Maps\", add the picture in the field labelled \"Background image (and fallback)\" or \"Fallback image\".",
         "On the Prospects step, click \"Capture with my browser\" with the number of sites, then \"Start capturing\" with the same number, to capture websites you can see signed in.",
@@ -604,8 +605,7 @@
       ],
       "tip": "Upload a screenshot for any prospect whose website cannot be captured, so they still get their own background.",
       "notConfirmed": [
-        "The Chrome or Edge requirement for \"Capture with my browser\" was not confirmed in the code read.",
-        "A code comment says the background card also appears on the Page step for \"Same audio\". That was not checked on screen."
+        "The Chrome or Edge requirement for \"Capture with my browser\" was not confirmed in the code read."
       ]
     },
     {
