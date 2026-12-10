@@ -39,3 +39,9 @@ Advanced editing > Client > Website, above Find Business Assets. Cancel appears 
 ## How to test
 `npx vitest run tests/beam-result-normalizer.vitest.test.ts src/shared/personalization/__tests__/beamProfileContent.test.ts`;
 `cd services/scrapling-worker && python -m pytest tests`. Live Beam run: not yet verified. `cd services/scrapling-worker && python -m pytest tests` (two security tests need DNS and fail offline).
+
+## Added later (built, not live-verified)
+- **Reviews:** published customer reviews are kept with their rating and author. A rating the site itself publishes (average, count) is shown separately with its source. Nothing is averaged or invented.
+- **Menus, vehicles and property listings:** restaurant menu items, vehicle inventory and real-estate listings found in the page's structured data become catalog items with only the price, image and availability the page states. A vehicle with no name is named from its stated year, make and model only when all three exist.
+- **Job limits:** a crawl that runs past `SCRAPLING_MAX_JOB_SECONDS` (default 300) is stopped and keeps what it found. `GET /usage` (token-protected) reports jobs, pages and busy seconds since the worker started. It resets when the worker scales to zero, so the Beam dashboard stays the source of truth for cost.
+- **Design ranking:** designs whose name or description matches the business's category or tone rank slightly higher, and the reason is shown. It is a keyword match, not a learned model.

@@ -21,3 +21,8 @@ A saved or discovered business profile. No new service and no AI credits.
 
 ## How to test
 Run a bulk read on two or more businesses, open "Review personalization plans": each row shows only that business's own facts.
+
+## Landing page preparation per business
+Each business row also says what a landing page could start with: the offer, products or services, call to action, phone and logo the site published. It is ready only when there is something to promote and a way to contact the business; template headlines do not count. Customer quotes and opening hours are listed as held back, because each needs a person to confirm it (permission for a quote, "still current" for hours). The CSV has a `landing_page` column. Nothing is created from here: pages are made one at a time through "Create landing page".
+
+Status: built and unit-tested, not live-verified.
