@@ -13,6 +13,8 @@ import FreeStylesShowcase from '../FreeStylesShowcase';
 import looks from '@/data/captionLooks.json';
 import counts from '@/data/freeStyleCounts.json';
 import designs from '@/data/designLooks.json';
+import designClips from '@/data/designClips.json';
+import library from '@/data/libraryDesigns.json';
 
 afterEach(cleanup);
 
@@ -48,29 +50,60 @@ describe('FreeStylesShowcase', () => {
     }
   });
 
+  const withClip = (list: { video?: string }[]) => list.filter((d) => d.video).length;
+  const scenes = [...designs.filter((d) => d.group === 'scene'), ...library.filter((d) => d.group === 'scene')];
+  const transitions = [...designs.filter((d) => d.group === 'transition'), ...library.filter((d) => d.group === 'transition')];
+
   it('switches to the scenes and transitions galleries, and the count tiles open them', () => {
     render(<FreeStylesShowcase />);
-    const scenes = designs.filter((d) => d.group === 'scene');
-    const transitions = designs.filter((d) => d.group === 'transition');
     fireEvent.click(screen.getByRole('tab', { name: /Scenes/ }));
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`Show all ${scenes.length} scenes`) }));
-    expect(screen.getAllByTestId('clip')).toHaveLength(scenes.length);
+    expect(screen.getAllByTestId('clip')).toHaveLength(withClip(scenes));
     fireEvent.click(screen.getByRole('tab', { name: /Captions/ }));
     const tile = screen.getByText(counts.find((c) => c.id === 'transitions')!.label).closest('button')!;
     fireEvent.click(tile);
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`Show all ${transitions.length} transitions`) }));
-    expect(screen.getAllByTestId('clip')).toHaveLength(transitions.length);
+    expect(screen.getAllByTestId('clip')).toHaveLength(withClip(transitions));
   });
 
-  it('keeps the scene and transition counts equal to what the gallery shows', () => {
-    expect(designs.filter((d) => d.group === 'scene')).toHaveLength(counts.find((c) => c.id === 'scenes')!.value);
-    expect(designs.filter((d) => d.group === 'transition')).toHaveLength(counts.find((c) => c.id === 'transitions')!.value);
+  it('keeps every tile number equal to what its gallery shows', () => {
+    render(<FreeStylesShowcase />);
+    const tileNumber = (id: string) => Number(screen.getByText(counts.find((c) => c.id === id)!.label).closest('button')!.querySelector('p')!.textContent);
+    expect(tileNumber('scenes')).toBe(scenes.length);
+    expect(tileNumber('transitions')).toBe(transitions.length);
+    expect(tileNumber('designs')).toBe(designClips.length + library.length - library.filter((d) => d.group === 'scene' || d.group === 'transition').length + scenes.length + transitions.length);
+    expect(tileNumber('headlines')).toBe(designClips.filter((d) => d.category === 'animated-headline').length + library.filter((d) => d.group === 'animated-headline').length);
+    expect(tileNumber('logos')).toBe(designClips.filter((d) => d.category === 'logo-reveal').length + library.filter((d) => d.group === 'logo-reveal').length);
   });
 
-  it('has a rendered video and poster for every scene and transition', () => {
-    for (const d of designs) {
-      expect(existsSync(join(process.cwd(), 'public', d.video)), d.video).toBe(true);
-      expect(existsSync(join(process.cwd(), 'public', d.poster)), d.poster).toBe(true);
+  it('opens the animated designs gallery filtered, from the headline and logo tiles', () => {
+    render(<FreeStylesShowcase />);
+    fireEvent.click(screen.getByText(counts.find((c) => c.id === 'headlines')!.label).closest('button')!);
+    const headlines = [...designClips.filter((d) => d.category === 'animated-headline'), ...library.filter((d) => d.group === 'animated-headline')];
+    expect(screen.getByRole('heading', { name: new RegExp(`^${headlines.length} animated designs`) })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Headlines', pressed: true })).toBeTruthy();
+  });
+
+  it('badges the library items as Timeline Editor ones and never names the engine', () => {
+    const { container } = render(<FreeStylesShowcase />);
+    fireEvent.click(screen.getByRole('tab', { name: /Animated designs/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lower thirds' }));
+    expect(container.textContent).toMatch(/Timeline Editor · Lower thirds/);
+    expect(container.textContent).not.toMatch(/HyperFrames|Remotion|Motion graphics/);
+  });
+
+  it('has a rendered video and poster for every scene, transition, design clip and library item', () => {
+    const root = join(process.cwd(), 'public');
+    for (const d of [...designs, ...designClips, ...library] as { video?: string; poster: string }[]) {
+      if (d.video) expect(existsSync(join(root, d.video)), d.video).toBe(true);
+      expect(existsSync(join(root, d.poster)), d.poster).toBe(true);
+    }
+  });
+
+  it('gives every library item a known group and mode', () => {
+    for (const d of library) {
+      expect(['overlay', 'standalone'], d.id).toContain(d.mode);
+      expect(d.group, d.id).toBeTruthy();
     }
   });
 });

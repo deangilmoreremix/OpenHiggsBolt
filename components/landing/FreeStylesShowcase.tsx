@@ -4,42 +4,121 @@ import LazyVideo from './LazyVideo';
 import counts from '@/data/freeStyleCounts.json';
 import looks from '@/data/captionLooks.json';
 import designs from '@/data/designLooks.json';
+import designClips from '@/data/designClips.json';
+import libraryDesigns from '@/data/libraryDesigns.json';
 
-type Look = { id: string; name: string; description?: string; groupLabel: string; video: string; poster: string; bestFor?: string; font?: string };
-type Tab = 'captions' | 'scene' | 'transition';
+type Look = {
+  id: string;
+  name: string;
+  description?: string;
+  group?: string;
+  groupLabel: string;
+  /** Missing for the library items that have no clip: they show their still poster. */
+  video?: string;
+  poster: string;
+  bestFor?: string;
+  font?: string;
+  /** `standalone` items are full-frame: their clip plays on its own, without footage behind it. */
+  mode?: string;
+  /** Comes from the Timeline Editor's animation library. */
+  library?: boolean;
+};
+type Tab = 'captions' | 'scene' | 'transition' | 'designs';
 
-const scenes = designs.filter((d) => d.group === 'scene');
-const transitions = designs.filter((d) => d.group === 'transition');
+const GROUP_LABELS: Record<string, string> = {
+  'animated-headline': 'Headlines',
+  'logo-reveal': 'Logo reveals',
+  'lower-third': 'Lower thirds',
+  callout: 'Callouts & highlights',
+  social: 'Social pop-ups',
+  'talking-head': 'Talking-head overlays',
+  'promo-cta': 'Promo & CTA',
+  'visual-effect': 'Effects',
+  'data-visualization': 'Charts',
+  'motion-preset': 'Motion presets',
+  background: 'Backgrounds',
+  code: 'Code',
+  'ui-mockup': 'App & UI',
+  other: 'More',
+  scene: 'Scenes',
+  transition: 'Transitions',
+};
+const designGroupLabel = (g: string) => GROUP_LABELS[g] ?? g;
+/** What a library card says it is: where it lives and, for the full-frame ones, that it plays without footage behind it. */
+const libraryBadge = (look: Look) => `Timeline Editor · ${look.groupLabel}${look.mode === 'standalone' ? ' · plays on its own' : ''}`;
+
+// The Timeline Editor's own animations (src/data/libraryDesigns.json, generated in remix-new-editor by scripts/generate-library-designs.mjs),
+// listed under the same groups as the registry designs. Each plays as a clip over the sample footage where one was rendered, else it is the
+// library's still poster.
+const libraryItems: Look[] = libraryDesigns.map((d) => ({ ...d, groupLabel: designGroupLabel(d.group), library: true }) as Look);
+const scenes: Look[] = [...designs.filter((d) => d.group === 'scene'), ...libraryItems.filter((l) => l.group === 'scene')] as Look[];
+const transitions: Look[] = [...designs.filter((d) => d.group === 'transition'), ...libraryItems.filter((l) => l.group === 'transition')] as Look[];
+// Every animated design in one gallery: the registry's categories, then the library's, then the scenes and transitions.
+const allDesigns: Look[] = [
+  ...designClips.map((c) => ({ ...c, group: c.category, groupLabel: designGroupLabel(c.category) }) as Look),
+  ...libraryItems.filter((l) => l.group !== 'scene' && l.group !== 'transition'),
+  ...scenes,
+  ...transitions,
+];
+const designGroupIds = Object.keys(GROUP_LABELS).filter((g) => allDesigns.some((d) => d.group === g));
+
 const TABS: { id: Tab; label: string; count: number }[] = [
   { id: 'captions', label: 'Captions', count: looks.length },
   { id: 'scene', label: 'Scenes', count: scenes.length },
   { id: 'transition', label: 'Transitions', count: transitions.length },
+  { id: 'designs', label: 'Animated designs', count: allDesigns.length },
 ];
-/** Count tiles that open a gallery tab. */
-const TILE_TAB: Record<string, Tab> = { captions: 'captions', scenes: 'scene', transitions: 'transition' };
+/** Count tiles that open a gallery tab (and, for some, a filtered view of it): [tab, group]. */
+const TILE_TAB: Record<string, [Tab, string?]> = {
+  captions: ['captions'],
+  scenes: ['scene'],
+  transitions: ['transition'],
+  designs: ['designs'],
+  headlines: ['designs', 'animated-headline'],
+  logos: ['designs', 'logo-reveal'],
+};
+/** The gallery behind a tile: its number is what the visitor will find when it opens. */
+const galleryCount = (id: string): number | undefined => {
+  const target = TILE_TAB[id];
+  if (!target || target[0] === 'captions') return undefined;
+  const [tab, group] = target;
+  const list = tab === 'scene' ? scenes : tab === 'transition' ? transitions : allDesigns;
+  return group ? list.filter((d) => d.group === group).length : list.length;
+};
 
-const GROUPS = ['all', ...Array.from(new Set(looks.map((l) => l.group)))] as string[];
-const groupLabel = (g: string) => (g === 'all' ? 'All' : looks.find((l) => l.group === g)?.groupLabel ?? g);
+const CAPTION_GROUPS = ['all', ...Array.from(new Set(looks.map((l) => l.group)))] as string[];
+const groupLabel = (g: string) => (g === 'all' ? 'All' : looks.find((l) => l.group === g)?.groupLabel ?? designGroupLabel(g));
 const INITIAL = 12;
+// A filtered group up to this size shows in full; a bigger one (the library's charts, for instance) starts at INITIAL like the rest.
+const GROUP_FULL_MAX = 40;
+
+const kindOf = (look: Look) => (look.group === 'scene' ? 'Scene' : look.group === 'transition' ? 'Transition' : look.group === undefined ? 'Caption look' : 'Design');
 
 function LookCard({ look }: { look: Look }) {
+  const kind = kindOf(look);
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
-      <LazyVideo
-        src={look.video}
-        poster={look.poster}
-        label={`${look.groupLabel === 'Scenes' ? 'Scene' : look.groupLabel === 'Transitions' ? 'Transition' : 'Caption look'} "${look.name}" over a sample clip`}
-        className="aspect-video w-full"
-        hoverPlay
-        toggleOnClick
-        keyboardToggle
-      />
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]" data-look={look.id}>
+      {look.video ? (
+        <LazyVideo
+          src={look.video}
+          poster={look.poster}
+          label={`${kind} "${look.name}" ${look.mode === 'standalone' ? 'on its own' : 'over a sample clip'}`}
+          className="aspect-video w-full"
+          hoverPlay
+          toggleOnClick
+          keyboardToggle
+        />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={look.poster} alt={`${kind} "${look.name}"`} loading="lazy" decoding="async" className="aspect-video w-full bg-black object-contain" />
+      )}
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="text-base font-bold text-white">{look.name}</h3>
           <span className="shrink-0 text-xs text-white/65">{look.groupLabel}</span>
         </div>
         {look.description ? <p className="mt-1 text-sm text-white/75">{look.description}</p> : null}
+        {look.library ? <p className="mt-3 text-xs font-semibold text-cyan-300">{libraryBadge(look)}</p> : null}
         {look.bestFor ? (
           <p className="mt-3 text-xs text-white/65">
             Best for {look.bestFor.toLowerCase()} · {look.font}
@@ -59,13 +138,14 @@ export default function FreeStylesShowcase() {
   const [tab, setTab] = useState<Tab>('captions');
   const [group, setGroup] = useState('all');
   const [showAll, setShowAll] = useState(false);
-  const openTab = (t: Tab) => {
+  const openTab = (t: Tab, g = 'all') => {
     setTab(t);
-    setGroup('all');
+    setGroup(g);
     setShowAll(false);
   };
-  const designList = tab === 'scene' ? scenes : transitions;
-  const designShown = showAll ? designList : designList.slice(0, INITIAL);
+  const designList = tab === 'scene' ? scenes : tab === 'transition' ? transitions : allDesigns;
+  const designFiltered = tab === 'designs' && group !== 'all' ? designList.filter((d) => d.group === group) : designList;
+  const designShown = showAll || (tab === 'designs' && group !== 'all' && designFiltered.length <= GROUP_FULL_MAX) ? designFiltered : designFiltered.slice(0, INITIAL);
   const filtered = group === 'all' ? looks : looks.filter((l) => l.group === group);
   const shown = showAll || group !== 'all' ? filtered : filtered.slice(0, INITIAL);
   return (
@@ -85,7 +165,7 @@ export default function FreeStylesShowcase() {
             const target = TILE_TAB[c.id];
             const body = (
               <>
-                <p className="text-4xl font-black text-white">{c.value}</p>
+                <p className="text-4xl font-black text-white">{galleryCount(c.id) ?? c.value}</p>
                 <p className="mt-1 text-sm font-bold text-white/90">{c.label}</p>
                 <p className="mt-1 text-xs leading-5 text-white/65">{c.note}</p>
               </>
@@ -93,7 +173,7 @@ export default function FreeStylesShowcase() {
             return (
               <li key={c.id} className="rounded-2xl border border-white/10 bg-white/[0.03]">
                 {target ? (
-                  <button type="button" onClick={() => openTab(target)} className="block h-full w-full p-5 text-left transition hover:bg-white/[0.06]">
+                  <button type="button" onClick={() => openTab(target[0], target[1])} className="block h-full w-full p-5 text-left transition hover:bg-white/[0.06]">
                     {body}
                   </button>
                 ) : (
@@ -130,7 +210,7 @@ export default function FreeStylesShowcase() {
                 business&apos;s own colours; here they show a sample brand.
               </p>
               <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Caption group">
-                {GROUPS.map((g) => (
+                {CAPTION_GROUPS.map((g) => (
                   <button
                     key={g}
                     type="button"
@@ -167,26 +247,49 @@ export default function FreeStylesShowcase() {
           ) : (
             <div role="tabpanel">
               <h3 className="mt-8 text-2xl font-black text-white">
-                {designList.length} {tab === 'scene' ? 'full-screen scenes' : 'transitions'}
+                {designFiltered.length} {tab === 'scene' ? 'full-screen scenes' : tab === 'transition' ? 'transitions' : 'animated designs'}
               </h3>
               <p className="mt-2 max-w-2xl text-sm text-white/70">
                 {tab === 'scene'
                   ? 'Each opens a video as an animated scene built from a sample brand\u2019s name, logo and colours, then cuts to the clip.'
-                  : 'Each plays over the same sample clip, so you can compare how they cut in.'}
+                  : tab === 'transition'
+                    ? 'Each plays over the same sample clip, so you can compare how they cut in.'
+                    : 'Headlines, logo reveals, lower thirds, effects, charts, scenes and transitions. Most play over the same sample clip, so you can compare them; items marked \u201cplays on its own\u201d show the animation by itself.'}
               </p>
+              {tab === 'designs' && (
+                <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Design group">
+                  {['all', ...designGroupIds].map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      aria-pressed={group === g}
+                      data-group={g}
+                      onClick={() => {
+                        setGroup(g);
+                        setShowAll(false);
+                      }}
+                      className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
+                        group === g ? 'border-cyan-300 bg-cyan-300/15 text-white' : 'border-white/15 bg-white/[0.04] text-white/70 hover:bg-white/[0.08]'
+                      }`}
+                    >
+                      {groupLabel(g)}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {designShown.map((d) => (
                   <LookCard key={d.id} look={d} />
                 ))}
               </div>
-              {!showAll && designList.length > INITIAL && (
+              {designShown.length < designFiltered.length && (
                 <div className="mt-10 text-center">
                   <button
                     type="button"
                     onClick={() => setShowAll(true)}
                     className="rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-bold text-white transition hover:bg-white/[0.08]"
                   >
-                    Show all {designList.length} {tab === 'scene' ? 'scenes' : 'transitions'}
+                    Show all {designFiltered.length} {tab === 'scene' ? 'scenes' : tab === 'transition' ? 'transitions' : 'designs'}
                   </button>
                 </div>
               )}
