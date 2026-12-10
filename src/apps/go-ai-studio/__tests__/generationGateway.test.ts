@@ -166,11 +166,14 @@ describe('helpers', () => {
     vi.stubGlobal('fetch', fetchMock);
     const out = await preparePayload({ prompt: { type: 'string' }, image_url: { type: 'string' } }, { prompt: 'data: describe this table', image_url: 'blob:http://x/abc' }, upload);
     const textual = await preparePayload({ prompt: { type: 'string' } }, { prompt: 'data:text/plain,describe this table' }, upload);
+    // Even text that is shaped like a real data URL stays text outside an upload field.
+    const lookalike = await preparePayload({ prompt: { type: 'string' }, image_url: { type: 'string' } }, { prompt: 'data:image/png;base64,SGVsbG8=', image_url: 'data:image/png;base64,SGVsbG8=' }, upload);
     vi.unstubAllGlobals();
     expect(textual).toEqual({ prompt: 'data:text/plain,describe this table' });
+    expect(lookalike).toEqual({ prompt: 'data:image/png;base64,SGVsbG8=', image_url: 'https://h/x' });
     expect(out).toEqual({ prompt: 'data: describe this table', image_url: 'https://h/x' });
-    expect(upload).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(upload).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('missingRequired names the first empty required input', () => {

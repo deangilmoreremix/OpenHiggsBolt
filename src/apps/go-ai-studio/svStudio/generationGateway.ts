@@ -5,6 +5,7 @@
  * finished job. Local files picked in the form (blob: and data: URLs) are uploaded first so MuAPI can read them.
  */
 
+import { normalizeSchema, type SmartFieldType } from './schemaNormalizer';
 import { getActiveClient, getModelById, loadModelSchema, OUTPUT_TYPE_BY_TAB, type ModelMeta } from './modelRegistry';
 import { pollUntilDone, type MuapiClient, type PollOptions, type PollResult } from './muapiClient';
 
@@ -35,6 +36,21 @@ export interface GenerationJob {
 // A real local file is a blob: URL (no spaces) or a base64 data URL of an image, video or audio type, so a prompt that
 // merely starts with "data:" (even "data:text/plain,...") stays text.
 const LOCAL_URL = /^(?:blob:\S+|data:(?:image|video|audio)\/[\w.+-]+(?:;[\w=.+-]+)*;base64,[\s\S]*)$/;
+/** Field kinds that take a file the user picked. Only these can carry a browser-local URL that has to be hosted. */
+const UPLOAD_TYPES: ReadonlySet<SmartFieldType> = new Set<SmartFieldType>([
+  'image-upload', 'multi-image-upload', 'video-upload', 'audio-upload', 'reference-image', 'first-frame', 'last-frame', 'mask-picker',
+]);
+
+/** The keys of the schema's upload fields, so a prompt or any other text field is never taken for a file. */
+function uploadKeysOf(schema: Record<string, unknown> | undefined): Set<string> {
+  const keys = new Set<string>();
+  if (!schema) return keys;
+  for (const f of normalizeSchema(schema, {}).fields) {
+    if (UPLOAD_TYPES.has(f.type)) { keys.add(f.rawKey); keys.add(f.key); }
+  }
+  return keys;
+}
+
 const isLocalUrl = (v: unknown): v is string => typeof v === 'string' && LOCAL_URL.test(v);
 const hasLocalUrl = (v: unknown): boolean => (Array.isArray(v) ? v.some(hasLocalUrl) : isLocalUrl(v));
 
@@ -57,11 +73,12 @@ export async function preparePayload(
   upload: (file: File) => Promise<string>,
 ): Promise<Record<string, unknown>> {
   const fields = (schema || {}) as Record<string, { type?: string } | undefined>;
+  const uploadKeys = uploadKeysOf(schema);
   const payload: Record<string, unknown> = {};
   for (const [key, raw] of Object.entries(values)) {
     if (raw === undefined || raw === null || raw === '') continue;
     if (Array.isArray(raw) && raw.length === 0) continue;
-    let value = hasLocalUrl(raw) ? await hostMedia(raw, upload) : raw;
+    let value = uploadKeys.has(key) && hasLocalUrl(raw) ? await hostMedia(raw, upload) : raw;
     const fieldType = fields[key]?.type;
     if (fieldType === 'array' && !Array.isArray(value)) value = [value];
     else if (fieldType && fieldType !== 'array' && Array.isArray(value)) value = value[0];
@@ -162,7 +179,8 @@ export async function estimateGeneration(params: {
   if (!meta) return fallback;
   try {
     // Local files have no hosted URL yet; leave them out, the price does not depend on them.
-    const values = Object.fromEntries(Object.entries(params.values).filter(([, v]) => !hasLocalUrl(v)));
+    const uploadKeys = uploadKeysOf(meta.input_schema);
+    const values = Object.fromEntries(Object.entries(params.values).filter(([k, v]) => !(uploadKeys.has(k) && hasLocalUrl(v))));
     const payload = await preparePayload(meta.input_schema, values, async () => '');
     const data = await getActiveClient().estimate(meta.model_name, payload);
     const cost = Number(data?.cost);
