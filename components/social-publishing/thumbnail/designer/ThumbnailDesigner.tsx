@@ -412,7 +412,8 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
 
       <div hidden={editing && canEditRegion}>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 space-y-2">
+        {/* Sticky so the picture stays in view while the long Personalize / Checks panels scroll. */}
+        <div className="min-w-0 space-y-2 lg:sticky lg:top-2 lg:self-start">
           <DesignerStage project={project} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={apply} onDelete={onDelete} onUndo={undo} onRedo={redo} />
           <p className="text-center text-[10px] text-white/30">Drag to move, use the squares to resize and the round knob to turn. Arrow keys nudge, Delete removes. Hold Shift to keep proportions or snap the angle.</p>
         </div>
@@ -424,16 +425,12 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
             ))}
           </div>
 
-          {tab === 'personalize' && (
-            <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize">
+          <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize" hidden={tab !== 'personalize'}>
               <PersonalizePanel width={project.width} height={project.height} measure={measure} initialData={personalization} onApply={(next, info) => { applied.current = { template: info.template, data: info.data, sizes: info.sizes }; commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
             </div>
-          )}
-          {tab === 'video' && (
-            <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video">
+          <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video" hidden={tab !== 'video'}>
               <VideoFramesPanel videoUrl={videoUrl} onUseBackground={(u) => void fromVideoFrame(u, 'background')} onUsePicture={(u) => void fromVideoFrame(u, 'picture')} onUseForGif={(u) => void useFramesForGif(u)} />
             </div>
-          )}
           {tab === 'layers' && (
             <div role="tabpanel" id="designer-panel-layers" aria-labelledby="designer-tab-layers" className="space-y-3">
               <PlayButtonPanel project={project} brand={applied.current?.data.brandColor} onChange={(n) => commit(n, 'play-button')} />
