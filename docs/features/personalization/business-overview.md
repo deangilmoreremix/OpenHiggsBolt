@@ -12,7 +12,7 @@ code:
 ---
 
 ## What it does
-One organised view of what the site told us: identity, brand, products, services, locations, marketing proof, assets and readiness, each value with its source page. It lists what could be applied to the form, lets a person tick which details to apply, pick products and services, refresh, and save to the saved-business profile. Nothing is applied automatically.
+Adds to the existing "Found on the website — review before using" list instead of replacing it. Same look as the rest of that list: a small heading, then one row per fact with the page it came from. It adds the business itself, its brand (colors, fonts, headline, tone as a guess), its photos and what is ready for a video. Each business detail (description, phone, email, address) has a Use button, plus "Use all that do not replace anything". Products and services keep their own rows and gain a "Feature in video" button that shares the pick with "Prepare this video". Refresh and Save sit next to the Download buttons. Nothing is applied until a person presses a button. Products, services, offers, quotes and places are not repeated.
 
 ## Depends on
 A discovered profile. Uses the existing saved-business sync. No AI credits.
