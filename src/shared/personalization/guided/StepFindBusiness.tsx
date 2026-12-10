@@ -635,6 +635,10 @@ export function StepFindBusiness({
                 saved={savedProfile ? { savedAt: savedProfile.savedAt, stale: isProfileStale(savedProfile), changes: diffProfiles(savedProfile.profile, discoveredProfile) } : null}
                 onApply={applyProfileFact}
                 assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined}
+                client={clientForm}
+                onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })}
+                onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined}
+                onSave={() => saveClient()}
                 colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }}
               />
               {discoveryStatus === 'reviewing' && (
