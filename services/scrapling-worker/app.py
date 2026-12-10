@@ -60,6 +60,23 @@ def max_concurrent_jobs() -> int:
         return DEFAULT_MAX_CONCURRENT_JOBS
 
 
+# Longest a single crawl may run. Past it the crawl is stopped and whatever was found so far is kept. A cost guard,
+# not a measured limit: tune it on real runs.
+DEFAULT_MAX_JOB_SECONDS = 300
+
+
+def max_job_seconds() -> float:
+    try:
+        return max(5.0, float(os.environ.get("SCRAPLING_MAX_JOB_SECONDS", DEFAULT_MAX_JOB_SECONDS)))
+    except ValueError:
+        return float(DEFAULT_MAX_JOB_SECONDS)
+
+
+# What this worker process has spent since it started (it scales to zero, so this resets). The app's own billing and
+# the Beam dashboard are the source of truth for money; this only shows the work done and the time held.
+USAGE: dict[str, float] = {"jobs_started": 0, "jobs_finished": 0, "jobs_timed_out": 0, "pages_crawled": 0, "busy_seconds": 0.0}
+
+
 def active_jobs() -> int:
     return sum(1 for j in JOBS.values() if j.get("status") in ("pending", "running"))
 
@@ -82,6 +99,11 @@ async def require_service_token(x_internal_service_token: str = Header(default="
 @app.get("/health")
 async def health():
     return {"status": "ok", "worker": "scrapling_beam", "cpu_only": True, "active_jobs": active_jobs(), "max_concurrent_jobs": max_concurrent_jobs()}
+
+
+@app.get("/usage", dependencies=[Depends(require_service_token)])
+async def usage():
+    return {**USAGE, "active_jobs": active_jobs(), "max_concurrent_jobs": max_concurrent_jobs(), "max_job_seconds": max_job_seconds()}
 
 
 @app.post("/discover", dependencies=[Depends(require_service_token)])
@@ -232,8 +254,21 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
         job["status"] = "running"
     job["progress"] = 0.0
 
+    USAGE["jobs_started"] += 1
     try:
-        result = await crawler.crawl(website_url, job_id=job_id)
+        try:
+            result = await asyncio.wait_for(crawler.crawl(website_url, job_id=job_id), timeout=max_job_seconds())
+        except asyncio.TimeoutError:
+            crawler.cancel()
+            USAGE["jobs_timed_out"] += 1
+            kept = job.get("result") or {}
+            kept = {**kept, "status": "error", "error": "Stopped at the time limit; the pages read so far are kept."}
+            if job["status"] != "cancelled":
+                job["status"] = "error"
+            job["partial_results"] = True
+            job["result"] = kept
+            job["error"] = kept["error"]
+            return
 
         elapsed_ms = int((time.monotonic() - start) * 1000)
         response = DiscoveryResponse(
@@ -262,6 +297,9 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
             job["status"] = "error"
         job["error"] = str(exc)
     finally:
+        USAGE["jobs_finished"] += 1
+        USAGE["busy_seconds"] = round(USAGE["busy_seconds"] + (time.monotonic() - start), 1)
+        USAGE["pages_crawled"] += int(job.get("pages_completed") or 0)
         CRAWLERS.pop(job_id, None)
 
 
