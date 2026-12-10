@@ -86,6 +86,17 @@ describe('sidebar on OpenHiggsBolt demo cards', () => {
     expect(link().style.display).toBe('none');
   });
 
+  it('disconnects the auto-demo observers when the rails stop', async () => {
+    const made = [];
+    globalThis.IntersectionObserver = class { constructor() { this.disconnect = vi.fn(); made.push(this); } observe() {} unobserve() {} };
+    document.body.innerHTML = CARD() + CARD();
+    startPersonalizeRails({ store });
+    await tick();
+    expect(made.length).toBeGreaterThan(0);
+    stopPersonalizeRails();
+    for (const io of made) expect(io.disconnect).toHaveBeenCalled();
+  });
+
   it('expands on click, shows overlays for typed details, and stops clicks reaching the card', async () => {
     document.body.innerHTML = CARD();
     const onCard = vi.fn();

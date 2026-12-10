@@ -14,6 +14,9 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const GENERIC_TITLES = /^(home|homepage|welcome|index|untitled|official site)$/i;
 
 /** "acme.com", "www.acme.com/x" or "https://acme.com" -> "https://acme.com/..." or null. */
+const LOOKUP_TIMEOUT_MS = 20000;
+const MAX_BODY_CHARS = 256 * 1024;
+
 export function normalizeWebsiteUrl(input) {
   const raw = String(input ?? '').trim();
   if (!raw || /\s/.test(raw)) return null;
@@ -141,6 +144,14 @@ export async function fetchBrandFromUrl(websiteUrl, { fetchImpl, signal } = {}) 
   const doFetch = fetchImpl || (typeof fetch === 'function' ? fetch : null);
   if (!doFetch) throw new Error('Website lookup is not available here.');
 
+  // A slow lookup chain must not leave Auto-fill spinning: the caller's signal and a 20s timeout both cancel it.
+  const timeout = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = timeout ? setTimeout(() => timeout.abort(), LOOKUP_TIMEOUT_MS) : null;
+  if (timeout && signal) {
+    if (signal.aborted) timeout.abort();
+    else signal.addEventListener('abort', () => timeout.abort(), { once: true });
+  }
+  const effectiveSignal = timeout ? timeout.signal : signal;
   let res;
   try {
     res = await doFetch('/api/demo/discover', {
@@ -148,10 +159,14 @@ export async function fetchBrandFromUrl(websiteUrl, { fetchImpl, signal } = {}) 
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ websiteUrl: url }),
       credentials: 'same-origin',
-      signal,
+      signal: effectiveSignal,
     });
   } catch (err) {
-    if (err && err.name === 'AbortError') throw err;
+    if (timer) clearTimeout(timer);
+    if (err && err.name === 'AbortError') {
+      if (signal && signal.aborted) throw err; // the caller cancelled
+      throw new Error('That website took too long. Type your details instead, or try again.');
+    }
     throw new Error('Could not reach that website. Try again.');
   }
   if (res.status === 503) throw new Error('Website lookup is busy. Type your details instead, or try again soon.');
@@ -160,9 +175,12 @@ export async function fetchBrandFromUrl(websiteUrl, { fetchImpl, signal } = {}) 
 
   let data;
   try {
-    data = await res.json();
+    const text = await res.text();
+    data = text.length > MAX_BODY_CHARS ? null : JSON.parse(text);
   } catch {
     data = null;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
   try {
     return parseBrandPayload(data, url);

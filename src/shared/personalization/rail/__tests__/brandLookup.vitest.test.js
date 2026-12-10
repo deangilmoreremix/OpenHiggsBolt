@@ -1,0 +1,26 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { fetchBrandFromUrl } from '../brandDiscovery.js';
+
+afterEach(() => { vi.useRealTimers(); });
+
+describe('website lookup limits', () => {
+  it('gives up after the timeout with a plain message', async () => {
+    vi.useFakeTimers();
+    const hang = (_u, { signal }) => new Promise((_r, rej) => signal.addEventListener('abort', () => rej(Object.assign(new Error('x'), { name: 'AbortError' }))));
+    const p = fetchBrandFromUrl('acme.com', { fetchImpl: hang });
+    const caught = p.catch((e) => e);
+    await vi.advanceTimersByTimeAsync(20001);
+    expect((await caught).message).toMatch(/took too long/);
+  });
+  it('still lets the caller cancel with an AbortError', async () => {
+    const ctl = new AbortController();
+    const hang = (_u, { signal }) => new Promise((_r, rej) => signal.addEventListener('abort', () => rej(Object.assign(new Error('x'), { name: 'AbortError' }))));
+    const caught = fetchBrandFromUrl('acme.com', { fetchImpl: hang, signal: ctl.signal }).catch((e) => e);
+    ctl.abort();
+    expect((await caught).name).toBe('AbortError');
+  });
+  it('ignores an oversized body instead of parsing it', async () => {
+    const big = { ok: true, status: 200, text: async () => 'x'.repeat(300 * 1024) };
+    await expect(fetchBrandFromUrl('acme.com', { fetchImpl: async () => big })).rejects.toThrow(/could not read/);
+  });
+});

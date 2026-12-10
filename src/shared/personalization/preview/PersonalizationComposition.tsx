@@ -376,8 +376,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       // It draws pixels only, so the source's own sound is kept with an audio-only element.
       return (
         <>
-          <CutoutBackdrop videoUrl={videoUrl} cutout={settings.cutout} width={compW} height={compH} filter={lookCss} />
-          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={sourceGain} />
+          <CutoutBackdrop videoUrl={videoUrl} cutout={settings.cutout} width={compW} height={compH} filter={lookCss} trimStart={trimBeforeFrames(settings) / (settings.fps > 0 ? settings.fps : 30)} rate={videoPlaybackRate(settings)} />
+          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={sourceGain} trimBefore={trimBeforeFrames(settings) || undefined} playbackRate={videoPlaybackRate(settings)} />
         </>
       )
     }
