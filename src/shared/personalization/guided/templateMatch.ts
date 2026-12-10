@@ -22,6 +22,14 @@ import {
   getDemoSubcategoryIds,
   scoreBusinessText,
 } from './demoCategories'
+import {
+  GENERAL_PURPOSE_WORDS,
+  TRADE_CONTEXT,
+  mentionsGroup,
+  mentionsIndustry,
+  resolveIndustry,
+  type MatchLevel,
+} from './businessIndustries'
 
 export interface TemplateSignal {
   businessName: string
@@ -51,6 +59,8 @@ export interface TemplateMatch {
   missing: string[]
   /** Honest limits of this clip. */
   limitations: string[]
+  /** How close the clip is to the business: its exact kind, a related niche, its parent group, its broader category, or general-purpose. */
+  level: MatchLevel | 'niche'
 }
 
 export interface TemplateCandidate {
@@ -166,6 +176,8 @@ export function recommendTemplates(
   const subs = primary ? businessSubcategoryIds(signal.text, primary) : []
   const itemWords = new Set([...signal.productNames, ...signal.serviceNames].flatMap(words))
   const hasOffer = signal.offerTexts.length > 0
+  const industry = resolveIndustry(signal.text)
+  const promoting = hasOffer || signal.serviceNames.length > 0
 
   const out: TemplateMatch[] = []
   for (const { id, demo } of candidates) {
@@ -175,8 +187,11 @@ export function recommendTemplates(
     let relevance = 0
 
     const demoNiches = demoCategories(demo)
+    // Once the kind of business is known, the loose keyword niche only counts when it agrees with it; otherwise a catch-all
+    // niche (hundreds of technology clips) would be offered to a plumber for sharing one word.
+    const nicheAgrees = !industry || primary === (industry.industry.niche ?? industry.group.categoryNiche)
     // `general-business` is a catch-all, so being "made for" it says nothing: it earns no credit on its own.
-    if (primary && primary !== 'general-business') {
+    if (primary && primary !== 'general-business' && nicheAgrees) {
       if (demoNiches[0] === primary) {
         relevance += 50
         reasons.push(`Made for ${nicheLabel(primary)}`)
@@ -192,6 +207,52 @@ export function recommendTemplates(
         const demoSubs = getDemoSubcategoryIds(demo, primary)
         if (subs.some((s) => demoSubs.includes(s))) relevance += 10
       }
+    }
+
+    // Where the business sits in the hierarchy (plumber → plumbing → home services → local services → any business video).
+    // The closest tier a clip reaches counts; tiers never add up, so a general clip cannot outrank a made-for clip.
+    let level: TemplateMatch['level'] = relevance > 0 ? 'niche' : 'general'
+    if (industry) {
+      const { industry: ind, group } = industry
+      const primaryOfDemo = demoNiches[0]
+      let tier = 0
+      let tierReason = ''
+      let tierLevel: MatchLevel = 'general'
+      const named = mentionsIndustry(text, ind)
+      if (named && TRADE_CONTEXT.test(text)) {
+        tier = 50; tierLevel = 'exact'; tierReason = `Made for ${ind.label.toLowerCase()}`
+      } else if (ind.related?.includes(primaryOfDemo) || (ind.niche && ind.niche === primaryOfDemo && ind.niche !== 'general-business')) {
+        tier = 44; tierLevel = 'related'; tierReason = `A related kind of business: ${nicheLabel(primaryOfDemo)}`
+      } else {
+        const sibling = mentionsGroup(text, group.id, ind.id)
+        if (sibling && TRADE_CONTEXT.test(text)) {
+          tier = 42; tierLevel = 'parent'; tierReason = `Made for ${sibling.label.toLowerCase()}, the same kind of work (${group.label.toLowerCase()})`
+        } else if (group.categoryNiche !== 'general-business' && primaryOfDemo === group.categoryNiche) {
+          tier = 41; tierLevel = 'category'; tierReason = `Suits ${group.category.label.toLowerCase()}: ${nicheLabel(primaryOfDemo)}`
+        }
+      }
+      // A general-purpose business video: made for any business, not for another trade.
+      if (tier === 0 && primaryOfDemo === 'general-business' && GENERAL_PURPOSE_WORDS.test(text)) {
+        tier = 25; tierLevel = 'general'
+        tierReason = `A general-purpose business video (no ${ind.label.toLowerCase()}-specific clip)`
+        // The marketing objective makes it a closer fit: a service promotion or a business introduction.
+        if ((promoting && SERVICE_WORDS.test(text)) || (hasOffer && OFFER_WORDS.test(text))) {
+          tier += 15; tierReason += hasOffer ? ', suits a promotion' : ', suits a service promotion'
+        } else if (/\b(intro|introduc|welcome|about us|meet)\b/i.test(text)) {
+          tier += 15; tierReason += ', suits a business introduction'
+        }
+      }
+      if (tier > relevance) {
+        relevance = tier
+        reasons.length = 0
+        reasons.push(tierReason)
+        level = tierLevel
+      }
+    } else if (relevance === 0 && primary === 'general-business' && demoNiches[0] === 'general-business' && GENERAL_PURPOSE_WORDS.test(text)) {
+      // No kind of business recognised, but the business has described itself: a general-purpose clip is still honest.
+      relevance = 25
+      level = 'general'
+      reasons.push('A general-purpose business video')
     }
 
     // Their own product and service names, found in the clip's own wording.
@@ -257,7 +318,8 @@ export function recommendTemplates(
 
     if (signal.wantedAspect && demo.aspectRatio) score += demo.aspectRatio === signal.wantedAspect ? 5 : -5
 
-    out.push({ id, demo, score, reasons, supports, missing, limitations })
+    if (level === 'general') limitations.push('Not made for this kind of business: it only carries your name, logo, text and photos')
+    out.push({ id, demo, score, reasons, supports, missing, limitations, level })
   }
 
   out.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
