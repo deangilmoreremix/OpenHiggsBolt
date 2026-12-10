@@ -89,6 +89,8 @@ export function StepFindBusiness({
     importConfirmation,
     discoveryDepth = 'quick',
     setDiscoveryDepth,
+    discoveryCategories = [],
+    setDiscoveryCategories,
     discoveryPagesCrawled = 0,
     discoveredProfile = null,
     applyProfileFact,
@@ -363,7 +365,7 @@ export function StepFindBusiness({
         </div>
         {!isAnonymous && setDiscoveryDepth && (
           <>
-            <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} disabled={busy || discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+            <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} disabled={busy || discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
             {discoveryStatus === 'discovering' && discoveryDepth !== 'quick' && cancelDiscovery && (
               <button type="button" onClick={cancelDiscovery} style={{ ...secondaryButtonStyle, marginTop: 8 }}>
                 Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}

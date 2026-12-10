@@ -4,11 +4,13 @@ area: personalization
 status: beta
 added: 2026-12-09
 pr: deangilmoreremix/OpenHiggsBolt#318
-route: Personalization > Advanced > Client > Website > Quick / Deep / Complete profile
+route: Personalization > Advanced or Simple > Client > Website > Quick / Deep / Complete profile
 code:
   - src/shared/personalization/PersonalizationModal.tsx
   - src/shared/personalization/DemoPersonalizeProvider.tsx
   - src/shared/personalization/beamProfileContent.ts
+  - src/shared/personalization/discoveryContent.ts
+  - src/shared/personalization/DiscoveryDepthControl.tsx
   - src/server/discoveryBeamClient.ts
   - src/server/discoveryBeamPoll.ts
   - app/api/personalization/discover-assets/status/route.ts
@@ -22,6 +24,10 @@ facts) before Find Business Assets. Deep and Complete run on the Scrapling worke
 a description fill the client form only where the user has not typed. Offers and calls to action are found but not auto-filled.
 Discovery uses no AI credits; hosting is separate. Anonymous visitors keep the restricted demo and never see the selector.
 
+For Deep and Complete a checklist of twelve content types narrows the search (Logos & branding, Product images, Service images, People & team, Locations & interiors, Website videos, Offers & promotions, Testimonials, Business information, Contact & social links, Headlines & messaging, Calls to action). Nothing chosen means everything. Choosing only facts (for example offers and hours) returns no images. The same checklist shows in Simple and Advanced mode.
+
+While a deep crawl runs, the assets found so far appear in the review grid. If the worker restarts mid-crawl and a checkpoint exists, the job is posted again once or twice and resumes from the pages already read.
+
 ## Where in the app
 Advanced editing > Client > Website, above Find Business Assets. Cancel appears while a deep run is going.
 
@@ -30,4 +36,4 @@ Advanced editing > Client > Website, above Find Business Assets. Cancel appears 
 
 ## How to test
 `npx vitest run tests/beam-result-normalizer.vitest.test.ts src/shared/personalization/__tests__/beamProfileContent.test.ts`;
-`cd services/scrapling-worker && python -m pytest tests`. Live Beam run: not yet verified.
+`cd services/scrapling-worker && python -m pytest tests`. Live Beam run: not yet verified. `cd services/scrapling-worker && python -m pytest tests` (two security tests need DNS and fail offline).

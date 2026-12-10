@@ -21,6 +21,12 @@ class DiscoveryDepth(str):
 ALLOWED_CATEGORIES = frozenset({"logo", "product", "service", "team", "storefront", "office", "brand", "person", "completed_work", "branded_vehicle"})
 
 
+# Parts of the business profile a request can ask for. Empty = everything.
+ALLOWED_PROFILE_SECTIONS = frozenset({
+    "brand", "messaging", "products", "services", "locations", "videos", "offers", "testimonials", "ctas", "info", "contact",
+})
+
+
 class DiscoverAssetsRequest(BaseModel):
     website_url: HttpUrl
     depth: Literal["quick", "deep", "complete_profile"] = Field(default="quick", description="quick | deep | complete_profile")
@@ -28,6 +34,16 @@ class DiscoverAssetsRequest(BaseModel):
     max_assets: int = Field(default=60, ge=1, le=500)
     categories: list[str] = Field(default_factory=list, description="Optional category filter: logo, product, service, team, storefront, office, brand, person, completed_work, branded_vehicle")
     cache_reuse: bool = Field(default=True, description="Reuse cached results when available")
+    profile_sections: list[str] = Field(default_factory=list, description="Optional: only these parts of the business profile (empty = all)")
+    include_assets: bool = Field(default=True, description="False when only profile facts were asked for (no images returned)")
+
+    @field_validator("profile_sections")
+    @classmethod
+    def _known_sections(cls, v: list[str]) -> list[str]:
+        bad = sorted(set(v) - ALLOWED_PROFILE_SECTIONS)
+        if bad:
+            raise ValueError(f"unknown profile sections: {', '.join(bad)}")
+        return v
 
     @field_validator("categories")
     @classmethod

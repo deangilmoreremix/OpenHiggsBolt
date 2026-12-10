@@ -23,6 +23,10 @@ export interface BeamDiscoveryRequest {
   max_pages?: number
   max_assets?: number
   categories?: string[]
+  /** Only these parts of the business profile (empty or missing = all). */
+  profile_sections?: string[]
+  /** False when only profile facts were asked for. */
+  include_assets?: boolean
   cache_reuse?: boolean
   job_id?: string
   include_sections?: string[]

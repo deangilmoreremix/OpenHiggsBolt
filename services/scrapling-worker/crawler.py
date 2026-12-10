@@ -43,7 +43,7 @@ from security import (
 )
 from typing import Callable
 from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, ProductCatalogItem
-from business_extractor import associate_assets, extract_business_profile
+from business_extractor import associate_assets, extract_business_profile, restrict_profile
 from robots import RobotsRules, robots_from_response
 from sitemap import parse_sitemap
 import brand_style
@@ -62,6 +62,8 @@ class CrawlConfig:
     max_assets: int = 60
     depth: str = "quick"  # quick | deep | complete_profile
     categories: list[str] = field(default_factory=list)
+    profile_sections: list[str] = field(default_factory=list)  # empty = the whole profile
+    include_assets: bool = True
     cache_reuse: bool = True
     per_domain_delay_ms: int = 500
     max_concurrent: int = 4
@@ -459,6 +461,10 @@ class ScraplingCrawler:
             result.business_profile = profile
             if self.config.depth == "complete_profile":
                 self._merge_logos(result)
+            if self.config.profile_sections:
+                result.business_profile = restrict_profile(profile, self.config.profile_sections)
+        if not self.config.include_assets:
+            result.assets = []
 
         result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
         self._save_checkpoint(result)

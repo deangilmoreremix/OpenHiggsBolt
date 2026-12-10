@@ -135,6 +135,106 @@ def _hours(node: dict, url: str) -> list[BusinessHours]:
     return out
 
 
+# ── Hours, testimonial authors, video embeds, address blocks ────────────────
+
+_DAY_ABBR = {"mo": 0, "tu": 1, "we": 2, "th": 3, "fr": 4, "sa": 5, "su": 6,
+             "mon": 0, "tue": 1, "tues": 1, "wed": 2, "thu": 3, "thur": 3, "thurs": 3, "fri": 4, "sat": 5, "sun": 6}
+_DAY_WORD = "|".join(sorted((*_DAYS, *[k for k in _DAY_ABBR if len(k) > 2]), key=len, reverse=True))
+_TIME = r"\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)?"
+_HOURS_LINE_RE = re.compile(
+    rf"\b({_DAY_WORD})\b\.?\s*(?:(?:-|–|—|to|through|thru)\s*\b({_DAY_WORD})\b\.?)?\s*[:,]?\s*({_TIME})\s*(?:-|–|—|to)\s*({_TIME})",
+    re.I,
+)
+_VIDEO_EMBED_RE = re.compile(r"^https?://(?:www\.)?(?:youtube\.com/embed/|youtube-nocookie\.com/embed/|player\.vimeo\.com/video/)[\w-]+", re.I)
+
+
+def _day_index(word: str) -> int | None:
+    w = word.lower().rstrip(".")
+    if w in _DAYS:
+        return _DAYS.index(w)
+    return _DAY_ABBR.get(w)
+
+
+def _clock(t: str) -> str | None:
+    """'9am' / '9:30 PM' / '17:00' -> 'HH:MM' (24 hour). None when it is not a time."""
+    m = re.fullmatch(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?", t.strip().lower())
+    if not m:
+        return None
+    h, minute, suffix = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or "").replace(".", "")
+    if suffix == "pm" and h < 12:
+        h += 12
+    if suffix == "am" and h == 12:
+        h = 0
+    if h > 24 or minute > 59:
+        return None
+    return f"{h:02d}:{minute:02d}"
+
+
+def hours_from_text(text: str, url: str, confidence: float) -> list[BusinessHours]:
+    """Opening hours written as text ('Mon-Fri 9am-5pm', 'Saturday: 10:00 - 14:00', 'Mo-Fr 09:00-17:00').
+    A day is only reported when both times are clear; the first mention of a day wins."""
+    out: dict[int, BusinessHours] = {}
+    for m in _HOURS_LINE_RE.finditer(text or ""):
+        first = _day_index(m.group(1))
+        last = _day_index(m.group(2)) if m.group(2) else first
+        opens, closes = _clock(m.group(3)), _clock(m.group(4))
+        if first is None or last is None or not opens or not closes:
+            continue
+        span = range(first, last + 1) if first <= last else [*range(first, 7), *range(0, last + 1)]
+        for d in span:
+            out.setdefault(d, BusinessHours(day=_DAYS[d], open=opens, close=closes, source_url=url, confidence=confidence))
+    return [out[d] for d in sorted(out)]
+
+
+def _hours_html(page: Selector, url: str) -> list[BusinessHours]:
+    """Hours blocks: elements whose class or id says 'hours' / 'opening'. Lower confidence than structured data."""
+    for el in page.css("[class*='hours' i], [id*='hours' i], [class*='opening' i], [id*='opening' i], footer"):
+        found = hours_from_text(el.get_all_text(separator=" ", strip=True)[:1500], url, 0.55)
+        if found:
+            return found
+    return []
+
+
+_OPEN_SPEC_RE = re.compile(
+    r"^\s*(mo|tu|we|th|fr|sa|su)(?:\s*-\s*(mo|tu|we|th|fr|sa|su))?\s+(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*$", re.I)
+
+
+def _hours_open_spec(node: dict, url: str) -> list[BusinessHours]:
+    """schema.org `openingHours` strings such as 'Mo-Fr 09:00-17:00' (two-letter day codes, 24 hour times)."""
+    out: dict[int, BusinessHours] = {}
+    for line in _as_list(node.get("openingHours")):
+        m = _OPEN_SPEC_RE.match(line) if isinstance(line, str) else None
+        if not m:
+            continue
+        first, last = _DAY_ABBR[m.group(1).lower()], _DAY_ABBR[(m.group(2) or m.group(1)).lower()]
+        opens, closes = _clock(m.group(3)), _clock(m.group(4))
+        if not opens or not closes:
+            continue
+        span = range(first, last + 1) if first <= last else [*range(first, 7), *range(0, last + 1)]
+        for d in span:
+            out.setdefault(d, BusinessHours(day=_DAYS[d], open=opens, close=closes, source_url=url, confidence=0.85))
+    return [out[d] for d in sorted(out)]
+
+
+def _testimonial_author(el: Any) -> str | None:
+    """Who said it: a <cite>, a <footer> or <figcaption> inside the quote, or the figure's caption around it."""
+    for sel in ("cite", "footer", "figcaption", "[class*='author' i]", "[class*='name' i]"):
+        found = el.css(sel)
+        if len(found):
+            name = found[0].get_all_text(strip=True)
+            name = re.sub(r"^[\s\-–—~]+", "", name)[:80]
+            if 2 <= len(name) <= 80:
+                return name
+    parent = el.parent
+    if parent is not None:
+        cap = parent.css("figcaption")
+        if len(cap):
+            name = re.sub(r"^[\s\-–—~]+", "", cap[0].get_all_text(strip=True))[:80]
+            if 2 <= len(name) <= 80:
+                return name
+    return None
+
+
 def _cta_intent(text: str, href: str) -> str | None:
     hay = f"{text} {urlparse(href).path}"
     for intent, rx in _CTA_INTENTS:
@@ -278,7 +378,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
                         if key and key not in profile.social_profiles:
                             profile.social_profiles[key] = link
                 if not profile.opening_hours:
-                    profile.opening_hours = _hours(node, url)
+                    profile.opening_hours = _hours(node, url) or _hours_open_spec(node, url)
                 if addr:
                     lk = addr.lower()
                     if lk not in location_keys:
@@ -343,12 +443,32 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
             v = urljoin(url, el.attrib.get("src", ""))
             if urlparse(v).scheme in ("http", "https") and v not in profile.videos:
                 profile.videos.append(v)
+        for el in page.css("iframe[src], iframe[data-src]"):
+            v = (el.attrib.get("src") or el.attrib.get("data-src") or "").strip()
+            if v.startswith("//"):
+                v = "https:" + v
+            if _VIDEO_EMBED_RE.match(v) and v not in profile.videos and len(profile.videos) < 30:
+                profile.videos.append(v.split("?")[0])
+        if not profile.opening_hours:
+            profile.opening_hours = _hours_html(page, url)
+        for el in page.css("address"):
+            text = re.sub(r"\s+", " ", el.get_all_text(separator=" ", strip=True))
+            key = text.lower()
+            if 8 <= len(text) <= 200 and re.search(r"\d", text) and key not in location_keys and len(profile.locations) < 20:
+                location_keys.add(key)
+                profile.locations.append({
+                    "location_id": f"loc_{len(location_keys)}", "name": None, "address": text, "city": None,
+                    "phone": None, "source_url": url, "method": "html-address", "confidence": 0.5,
+                })
         for el in page.css("blockquote"):
             cls = (el.attrib.get("class", "") + " " + (el.parent.attrib.get("class", "") if el.parent else "")).lower()
             text = el.get_all_text(strip=True)
             if ("testimonial" in cls or "review" in cls) and text and text not in seen_quote and len(profile.testimonials) < 20:
+                author = _testimonial_author(el)
+                if author and text.endswith(author):
+                    text = text[: -len(author)].strip(" \n\t-–—~")  # the quote without the attribution line that follows it
                 seen_quote.add(text)
-                profile.testimonials.append(Testimonial(text=text, author=None, source_url=url, confidence=0.5))
+                profile.testimonials.append(Testimonial(text=text, author=author, source_url=url, confidence=0.6 if author else 0.5))
         for el in page.css("h1, h2, h3, p, li"):
             text = el.get_all_text(strip=True)
             if 8 <= len(text) <= 140 and _OFFER_RE.search(text) and text not in seen_offer and len(profile.offers) < 20:
@@ -424,3 +544,34 @@ def associate_assets(assets: list, profile: BusinessProfile) -> int:
                 a.category = hit[1]
             n += 1
     return n
+
+
+def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> BusinessProfile:
+    """Keep only the requested parts of a profile; everything else is emptied, so a request for offers never returns
+    contact details. Empty `sections` keeps everything. Source and method on the kept facts are untouched."""
+    wanted = set(sections)
+    if not wanted:
+        return profile
+    kept = BusinessProfile(website=profile.website, extraction_method=profile.extraction_method, extracted_at=profile.extracted_at)
+    if "info" in wanted:
+        for f in ("name", "category", "address", "city", "opening_hours", "selling_points", "about_text", "about_source_url"):
+            setattr(kept, f, getattr(profile, f))
+    if "contact" in wanted:
+        kept.phone, kept.email, kept.social_profiles = profile.phone, profile.email, profile.social_profiles
+    for name in ("products", "services", "testimonials", "offers", "ctas", "videos"):
+        if name in wanted:
+            setattr(kept, name, getattr(profile, name))
+    if "locations" in wanted:
+        kept.locations, kept.multi_location = profile.locations, profile.multi_location
+    if profile.brand is not None and wanted & {"brand", "messaging"}:
+        brand = profile.brand.model_copy(deep=True)
+        # Offers, links and selling points have their own sections (and are only ever sent when asked for).
+        brand.offers, brand.cta_links, brand.booking_links, brand.selling_points, brand.differentiators = [], [], [], [], []
+        if "messaging" not in wanted:
+            brand.headline = brand.messaging = brand.slogan = brand.personality = brand.tone_of_voice = None
+        if "brand" not in wanted:
+            brand.primary_color = brand.accent_color = brand.typography = None
+            brand.palette, brand.logo_variants = [], []
+        kept.brand = brand
+    kept.content_hash = content_hash(kept)
+    return kept

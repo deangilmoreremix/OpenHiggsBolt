@@ -4,9 +4,7 @@
 `parser.py`, `spiders/*`, `engines/*`) against what OpenHiggsBolt can do on its **existing** stack
 (Next.js route handlers on Netlify, Cheerio, Crawlee, Playwright/Chromium, Supabase). 
 
-**What this is not.** OpenHiggsBolt does **not** run or call the Scrapling library. Everything below marked
-*Implemented* is a TypeScript reimplementation of the **technique**, inspired by Scrapling. No Python hosting, Docker,
-GitHub Actions, new backend or separate scraping service was added.
+**What this is.** The Netlify discovery engine (quick) re-implements Scrapling's ideas in TypeScript and does not call the library. Deep and Complete profile discovery run the real Scrapling library (v0.5.1) in `services/scrapling-worker/` on Beam, where it is used as the HTML parser (`Selector`) and, when `SCRAPLING_RENDER_JS=1`, as the browser fetcher (`StealthyFetcher`) for pages that are empty without JavaScript. Pages are otherwise fetched with `httpx`. Everything below marked as TypeScript is the quick engine.
 
 ## Status table
 

@@ -145,6 +145,7 @@ import type { RemotionDesignTemplate } from './templates/types'
 import { RECAST_MODEL, clampRecastDuration, loadRecastVideos, recastOwnerKey, saveRecastVideos, type RecastJob, type StartRecastInput } from './recast/recastJob'
 import { useRecastJob } from './recast/useRecastJob'
 import { registerGeneratedVideo } from './supabaseGeneratedVideos'
+import { resolveContentSelection } from './discoveryContent'
 import {
   autoFilledKeysOf,
   businessContentFromResearch,
@@ -212,6 +213,16 @@ interface GenerateOverrides {
  * one) must not wipe what the browser added meanwhile: finished cutouts, removal status,
  * opt-outs and the original/cutout choice. Server fields win; the client fields are carried over.
  */
+/** The part of the discovery request that says which content to look for (nothing added when the choice is "everything"). */
+function contentSelectionBody(ids: string[]): Record<string, unknown> {
+  const sel = resolveContentSelection(ids)
+  return {
+    ...(sel.categories.length ? { categories: sel.categories } : {}),
+    ...(sel.profileSections.length ? { profileSections: sel.profileSections } : {}),
+    ...(sel.includeAssets ? {} : { includeAssets: false }),
+  }
+}
+
 export function mergeDiscoveredAssets(prev: DiscoveredAsset[], next: DiscoveredAsset[]): DiscoveredAsset[] {
   if (prev.length === 0) return next
   const before = new Map(prev.map((asset) => [asset.id, asset]))
@@ -5008,7 +5019,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const res = await fetch('/api/personalization/discover-assets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth, ...(discoveryCategories.length ? { categories: discoveryCategories } : {}) } : {}) }),
+        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth, ...contentSelectionBody(discoveryCategories) } : {}) }),
         credentials: 'same-origin',
       })
 

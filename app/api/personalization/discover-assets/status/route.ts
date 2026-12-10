@@ -91,6 +91,8 @@ export async function GET(req: NextRequest) {
             max_pages: typeof telemetry?.['maxPages'] === 'number' ? (telemetry['maxPages'] as number) : undefined,
             max_assets: typeof telemetry?.['maxAssets'] === 'number' ? (telemetry['maxAssets'] as number) : undefined,
             categories: Array.isArray(telemetry?.['categories']) ? (telemetry['categories'] as string[]) : undefined,
+            profile_sections: Array.isArray(telemetry?.['profileSections']) ? (telemetry['profileSections'] as string[]) : undefined,
+            include_assets: telemetry?.['includeAssets'] === false ? false : undefined,
             cache_reuse: true,
             job_id: beamJobId,
           }, jobId)

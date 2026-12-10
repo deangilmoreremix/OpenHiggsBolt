@@ -1,6 +1,7 @@
 'use client'
 /** Quick / Deep / Complete profile choice, shared by the Advanced Client section and Simple Mode step 1. */
 import type { DiscoveryDepth } from './types'
+import { CONTENT_CATEGORIES, selectionSummary } from './discoveryContent'
 
 const OPTIONS = [
   ['quick', 'Quick', 'Fast scan of the main pages'],
@@ -18,14 +19,8 @@ export function depthScopeHint(depth: DiscoveryDepth): string {
     : `Reads up to ${n} pages of this website, fewer if it has fewer. No AI credits are used for discovery.`
 }
 
-/** Asset categories the worker can filter on. Empty selection = all. */
-export const DISCOVERY_CATEGORIES = [
-  ['logo', 'Logos'], ['product', 'Products'], ['service', 'Services'], ['team', 'People & team'],
-  ['storefront', 'Storefront'], ['office', 'Interiors'], ['brand', 'Brand'], ['completed_work', 'Completed work'],
-] as const
-
 interface Props {
-  /** Optional category filter (Advanced only); shown for deep / complete depth. */
+  /** Chosen content types (ids from CONTENT_CATEGORIES); shown for deep / complete depth. Empty = everything. */
   categories?: string[]
   onCategoriesChange?: (c: string[]) => void
   value: DiscoveryDepth
@@ -62,8 +57,8 @@ export function DiscoveryDepthControl({ value, onChange, disabled, colors, categ
     </div>
     <p data-testid="discovery-scope-hint" className="mt-1 text-[11px]" style={{ color: colors.muted }}>{depthScopeHint(value)}</p>
     {onCategoriesChange && value !== 'quick' && (
-      <div role="group" aria-label="Asset categories" data-testid="discovery-categories" className="mt-2 flex flex-wrap" style={{ gap: 6 }}>
-        {DISCOVERY_CATEGORIES.map(([id, label]) => {
+      <div role="group" aria-label="Content to discover" data-testid="discovery-categories" className="mt-2 flex flex-wrap" style={{ gap: 6 }}>
+        {CONTENT_CATEGORIES.map(({ id, label }) => {
           const on = (categories ?? []).includes(id)
           return (
             <button
@@ -79,7 +74,16 @@ export function DiscoveryDepthControl({ value, onChange, disabled, colors, categ
             </button>
           )
         })}
-        <span className="text-[11px]" style={{ color: colors.muted, alignSelf: 'center' }}>{(categories ?? []).length ? 'Only the selected asset types' : 'All asset types'}</span>
+        <button
+          type="button"
+          disabled={disabled || (categories ?? []).length === 0}
+          onClick={() => onCategoriesChange([])}
+          className="text-[11px] underline disabled:opacity-40"
+          style={{ color: colors.muted, background: 'transparent' }}
+        >
+          Clear all
+        </button>
+        <span data-testid="discovery-selection-summary" className="text-[11px]" style={{ color: colors.muted, alignSelf: 'center' }}>{selectionSummary(categories ?? [])}</span>
       </div>
     )}
     </>

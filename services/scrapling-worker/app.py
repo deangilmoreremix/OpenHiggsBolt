@@ -92,6 +92,8 @@ async def discover(req: DiscoverAssetsRequest):
         max_assets=req.max_assets,
         depth=req.depth,
         categories=req.categories,
+        profile_sections=req.profile_sections,
+        include_assets=req.include_assets,
         cache_reuse=req.cache_reuse,
         checkpoint_dir=CHECKPOINT_DIR,
         job_id=job_id,
