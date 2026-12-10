@@ -187,11 +187,11 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       {/* ── Social proof strip ── */}
       <TrustStrip />
 
-      {/* ── Before/after: landing demos personalized for sample businesses ── */}
-      <PersonalizedReelsGallery />
-
       {/* ── Sourced personalized video stats, one clip per figure ── */}
       <PersonalizedStatsSection />
+
+      {/* ── Before/after: landing demos personalized for sample businesses ── */}
+      <PersonalizedReelsGallery />
 
       {/* ── SmartVideo GO AI video showcase ── */}
       <DemoPersonalizeProvider>
