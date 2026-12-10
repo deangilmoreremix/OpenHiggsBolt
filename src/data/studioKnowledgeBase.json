@@ -7624,7 +7624,7 @@
       "route": "/studio/video-pages",
       "description": "Turns any video into a shareable landing page with a call to action, a lead form and analytics. Choose a video from your library, upload one or paste a link, pick one of 34 designs, then edit every word, image, link and section.",
       "shortDescription": "Turn a video into an editable, shareable landing page with a lead form, personal links and view analytics.",
-      "fullDescription": "Video Pages builds a public landing page around one of your videos. You pick the video (from your library, an upload or a link) and a design, and the page opens in a visual editor where you click any text to change it, swap images, edit links and add, remove or reorder sections. Publishing gives you a link at /p/<page id> that anyone can open without signing in; viewers can play the video, press the call-to-action buttons and fill in the lead form, and you see views, plays, completions, button clicks and leads on the Analytics tab. Names, quotes and figures in the designs are sample content you replace before sharing.",
+      "fullDescription": "Opened from the Video Pages button, as a window on top of the studio you are in, not as a studio tab. Video Pages builds a public landing page around one of your videos. You pick the video (from your library, an upload or a link) and a design, and the page opens in a visual editor where you click any text to change it, swap images, edit links and add, remove or reorder sections. Publishing gives you a link at /p/<page id> that anyone can open without signing in; viewers can play the video, press the call-to-action buttons and fill in the lead form, and you see views, plays, completions, button clicks and leads on the Analytics tab. Names, quotes and figures in the designs are sample content you replace before sharing.",
       "keyFeatures": [
         "34 responsive landing page designs, each fully editable",
         "Pick the video from your library, upload a file or paste an https link",
@@ -7887,7 +7887,8 @@
         "Draft": "A page that is saved but not public.",
         "Published": "A page anyone with the link can open.",
         "Embed code": "A snippet that shows the page inside another website."
-      }
+      },
+      "kind": "window"
     },
     {
       "id": "ai-influencer",
@@ -8806,7 +8807,8 @@
         "evidence": "Rewritten after the 2026-11-11 Social Publishing fixes: components/SocialPublishModal.tsx, components/social-publishing/steps/*, src/shared/api/socialPayloads.ts, publishOrchestrator.ts. Platform fields follow muapi.ai/docs/social-publishing and the muapi.ai/playground/<platform>-publish pages; the five partially documented platforms send only the documented basics.",
         "verifiedAt": "2026-11-11",
         "verifiedBy": "Code review 2026-11-11"
-      }
+      },
+      "kind": "window"
     },
     {
       "id": "go-ai-viral",
@@ -9285,7 +9287,7 @@
       "route": "/photo-studio",
       "description": "Generates a square product photo from a category and a style preset, optionally starting from a product image link and optionally saved under one of your brands.",
       "shortDescription": "Pick a category and a style, optionally add a product image link, and generate a square product photo.",
-      "fullDescription": "Photo Studio makes product photography. You choose one of six categories (E-commerce, Lifestyle, Food & Beverage, Tech & Electronics, Beauty & Fashion, Health & Wellness), then one of five style buttons in that category, optionally paste a product image URL, and click 'Generate'. The studio creates one square (1:1) image, shows it under 'Result' and keeps a history per brand. The brand drop-down at the top right chooses which brand the result is saved under and which brand's history is shown. Photo Studio lives inside the Brand Studio frame, with the same left menu, and needs SmartVideo GO access to generate.",
+      "fullDescription": "A page in the Brand Studio section, opened from its Photo Studio tab (/photo-studio), not a studio tab in the main menu. Photo Studio makes product photography. You choose one of six categories (E-commerce, Lifestyle, Food & Beverage, Tech & Electronics, Beauty & Fashion, Health & Wellness), then one of five style buttons in that category, optionally paste a product image URL, and click 'Generate'. The studio creates one square (1:1) image, shows it under 'Result' and keeps a history per brand. The brand drop-down at the top right chooses which brand the result is saved under and which brand's history is shown. Photo Studio lives inside the Brand Studio frame, with the same left menu, and needs SmartVideo GO access to generate.",
       "keyFeatures": [
         "Six category buttons with five style buttons each (30 styles in total, counted from the code)",
         "Optional 'Product image URL (optional)' field",
@@ -9695,7 +9697,8 @@
         "evidence": "Read app/(brand-studio)/photo-studio/page.tsx, layout.tsx and app/api/photo-studio/route.ts on 2026-11-11.",
         "verifiedAt": "2026-11-11",
         "verifiedBy": "Code review 2026-11-11"
-      }
+      },
+      "kind": "page"
     },
     {
       "id": "brand-studio",
