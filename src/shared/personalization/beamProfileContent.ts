@@ -24,6 +24,8 @@ export interface ProfileOffer extends Sourcing { text: string; valid_until?: May
 export interface ProfileCta extends Sourcing { url: string; text: string; intent: 'booking' | 'purchase' | 'contact' | 'quote' | 'other' }
 export interface ProfileTestimonial extends Sourcing { text: string; author?: Maybe<string> }
 export interface ProfileSellingPoint extends Sourcing { text: string; kind: string }
+export interface ProfileFaq extends Sourcing { question: string; answer: string }
+export interface ProfileEvent extends Sourcing { name: string; start_date?: Maybe<string>; end_date?: Maybe<string>; location?: Maybe<string>; url?: Maybe<string> }
 export interface ProfileHours extends Sourcing { day: string; open?: Maybe<string>; close?: Maybe<string> }
 export interface ProfileLocation extends Sourcing { location_id: string; name?: Maybe<string>; address?: Maybe<string>; city?: Maybe<string>; phone?: Maybe<string> }
 
@@ -40,6 +42,8 @@ export interface BeamBusinessProfile {
   ctas?: Maybe<ProfileCta[]>
   testimonials?: Maybe<ProfileTestimonial[]>
   selling_points?: Maybe<ProfileSellingPoint[]>
+  faqs?: Maybe<ProfileFaq[]>
+  events?: Maybe<ProfileEvent[]>
   opening_hours?: Maybe<ProfileHours[]>
   locations?: Maybe<ProfileLocation[]>
   videos?: Maybe<string[]>

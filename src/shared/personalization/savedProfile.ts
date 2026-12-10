@@ -25,7 +25,7 @@ export interface SavedBusinessProfile {
   profile: BeamBusinessProfile
 }
 
-const SECTIONS = ['products', 'services', 'offers', 'ctas', 'testimonials', 'selling_points', 'opening_hours', 'locations'] as const
+const SECTIONS = ['products', 'services', 'offers', 'ctas', 'testimonials', 'selling_points', 'faqs', 'events', 'opening_hours', 'locations'] as const
 type Section = (typeof SECTIONS)[number]
 /** localStorage is small; the worker already caps these, this is the backstop. */
 const MAX_PER_SECTION = 60

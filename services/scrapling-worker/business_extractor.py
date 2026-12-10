@@ -18,7 +18,7 @@ from scrapling.parser import Selector
 
 from schemas import (
     BrandProfile, BusinessContact, BusinessHours, BusinessProfile, CallToAction,
-    Offer, ProductCatalogItem, SellingPoint, ServiceCatalogItem, Testimonial,
+    FaqItem, Offer, PublishedEvent, ProductCatalogItem, SellingPoint, ServiceCatalogItem, Testimonial,
 )
 
 _DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
@@ -382,6 +382,43 @@ def _selling_points(page: Selector, url: str, seen: set[str], into: list[Selling
                     break
 
 
+def _faq_items(page: Selector, nodes: list[dict], url: str, into: list, seen: set[str]) -> None:
+    """Questions and answers the page publishes: FAQPage JSON-LD, else <details><summary> pairs. Nothing is written."""
+    def add(q: str | None, a: str | None, method: str, conf: float) -> None:
+        q, a = (q or "").strip(), re.sub(r"\s+", " ", a or "").strip()
+        if not (8 <= len(q) <= 200) or not (10 <= len(a) <= 800) or q.lower() in seen or len(into) >= 30:
+            return
+        seen.add(q.lower())
+        into.append(FaqItem(question=q, answer=a, source_url=url, method=method, confidence=conf))
+
+    for node in nodes:
+        if "faqpage" in {k.lower() for k in _types(node)}:
+            for q in _as_list(node.get("mainEntity")):
+                if isinstance(q, dict):
+                    ans = q.get("acceptedAnswer")
+                    add(_s(q.get("name")), _s(ans.get("text")) if isinstance(ans, dict) else None, "json-ld", 0.9)
+    for d in page.css("details"):
+        summary = d.css("summary")
+        if not summary:
+            continue
+        q = summary[0].get_all_text(strip=True)
+        if q.endswith("?"):
+            add(q, d.get_all_text(strip=True).removeprefix(q).strip(), "page-markup", 0.6)
+
+
+def _event_items(nodes: list[dict], url: str, into: list) -> None:
+    for node in nodes:
+        if not any(k.lower().endswith("event") for k in _types(node)):
+            continue
+        name = _s(node.get("name"))
+        if not name or any(e.name == name for e in into) or len(into) >= 20:
+            continue
+        loc = node.get("location")
+        place = _s(loc.get("name")) if isinstance(loc, dict) else _s(loc)
+        into.append(PublishedEvent(name=name, start_date=_s(node.get("startDate")), end_date=_s(node.get("endDate")),
+                                   location=place, url=_s(node.get("url")), source_url=url, method="json-ld", confidence=0.85))
+
+
 def _about_text(page: Selector) -> str | None:
     paras = [p.get_all_text(strip=True) for p in page.css("main p, article p, .about p, #about p, p")]
     good = [p for p in paras if 60 <= len(p) <= 600 and not re.search(r"cookie|©|all rights reserved|privacy policy", p, re.I)]
@@ -420,6 +457,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     location_keys: set[str] = set()
     brand = BrandProfile(source_url=website_url, confidence=0.6)
     seen_sell: set[str] = set()
+    seen_faq: set[str] = set()
     brand_touched = False
 
     for url, html in pages.items():
@@ -430,7 +468,10 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
         except Exception:
             continue
 
-        for node in json_ld_nodes(page):
+        nodes = json_ld_nodes(page)
+        _faq_items(page, nodes, url, profile.faqs, seen_faq)
+        _event_items(nodes, url, profile.events)
+        for node in nodes:
             kinds = _types(node)
             if _is_business(node, kinds):
                 addr, city = _address(node.get("address"))
@@ -634,7 +675,7 @@ def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> Busin
         return profile
     kept = BusinessProfile(website=profile.website, extraction_method=profile.extraction_method, extracted_at=profile.extracted_at)
     if "info" in wanted:
-        for f in ("name", "category", "address", "city", "opening_hours", "selling_points", "about_text", "about_source_url"):
+        for f in ("name", "category", "address", "city", "opening_hours", "selling_points", "about_text", "about_source_url", "faqs", "events"):
             setattr(kept, f, getattr(profile, f))
     if "contact" in wanted:
         kept.phone, kept.email, kept.social_profiles = profile.phone, profile.email, profile.social_profiles

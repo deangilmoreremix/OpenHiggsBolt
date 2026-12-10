@@ -159,6 +159,25 @@ class SellingPoint(BaseModel):
     confidence: float
 
 
+class FaqItem(BaseModel):
+    question: str
+    answer: str
+    source_url: str
+    method: str  # json-ld | page-markup
+    confidence: float
+
+
+class PublishedEvent(BaseModel):
+    name: str
+    start_date: Optional[str] = None  # as the page published it; None = not stated
+    end_date: Optional[str] = None
+    location: Optional[str] = None
+    url: Optional[str] = None
+    source_url: str
+    method: str  # json-ld
+    confidence: float
+
+
 class CallToAction(BaseModel):
     url: str
     text: str
@@ -210,6 +229,8 @@ class BusinessProfile(BaseModel):
     about_source_url: Optional[str] = None
     content_hash: Optional[str] = None  # fingerprint of extracted facts, for change detection
     ctas: list[CallToAction] = Field(default_factory=list)
+    faqs: list[FaqItem] = Field(default_factory=list)
+    events: list[PublishedEvent] = Field(default_factory=list)
     extraction_method: str = "scrapling_static"
     extracted_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
 

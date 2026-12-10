@@ -120,6 +120,16 @@ export function BusinessProfilePanel({ profile, saved, onApply, colors }: Props)
           <Row key={`w${i}`} id={`w${i}`} label={p.text} src={p} item={{ kind: 'selling_point', fact: p }} note={`${p.kind}; stated by the business`} />
         ))}
       </Section>
+      <Section title="Questions they answer" count={(profile.faqs ?? []).length}>
+        {(profile.faqs ?? []).slice(0, 6).map((f, i) => (
+          <Row key={`q${i}`} id={`q${i}`} label={f.question} src={f} note={f.answer.length > 120 ? `${f.answer.slice(0, 120)}…` : f.answer} />
+        ))}
+      </Section>
+      <Section title="Published events" count={(profile.events ?? []).length}>
+        {(profile.events ?? []).slice(0, 6).map((e, i) => (
+          <Row key={`e${i}`} id={`e${i}`} label={e.name} src={e} note={[e.start_date, e.location].filter(Boolean).join(' · ') || 'date not stated'} />
+        ))}
+      </Section>
       <Section title="Calls to action" count={(profile.ctas ?? []).length}>
         {(profile.ctas ?? []).slice(0, 8).map((c, i) => (
           <Row key={`c${i}`} id={`c${i}`} label={`${c.text} → ${host(c.url)}`} src={c} item={{ kind: 'cta', fact: c }} note={c.intent} />
