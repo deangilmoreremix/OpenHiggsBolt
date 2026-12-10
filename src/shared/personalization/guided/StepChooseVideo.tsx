@@ -150,7 +150,8 @@ function brandingBackground(branding: 'none' | 'logo' | 'unreviewed' | undefined
   return branding === 'none' ? 'rgba(16,120,70,.88)' : branding === 'logo' ? 'rgba(150,95,10,.92)' : 'rgba(82,82,91,.92)'
 }
 
-export function StepChooseVideo(): React.JSX.Element {
+/** `hideRecast`: Advanced mode has its own Full Body Recast tab, so its copy of this picker leaves the recast option out (a second one would be a duplicate). */
+export function StepChooseVideo({ hideRecast = false }: { hideRecast?: boolean } = {}): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const { source, previewVideo, setPreviewVideo, previewSettings, updatePreviewComposition, sharedMediaEntries = [] } = ctx
   // What we know about the business, for "Recommended for this business". Older or partial contexts may lack these.
@@ -911,7 +912,7 @@ export function StepChooseVideo(): React.JSX.Element {
       )}
 
       {/* Optional AI recast: skipping keeps the original video (the default). */}
-      {Boolean(selectedUrl) && source?.mediaType === 'video' && <RecastOption />}
+      {!hideRecast && Boolean(selectedUrl) && source?.mediaType === 'video' && <RecastOption />}
     </div>
   )
 }

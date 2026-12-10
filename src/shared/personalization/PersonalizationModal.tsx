@@ -4915,7 +4915,7 @@ function ConfigurationView(props: any) {
       {/* ── SOURCE VIDEO: the same picker as Simple mode's "Your video" step, over the same shared state, so changing
           mode keeps the chosen video and choosing here is choosing there. Nothing here is a second video library. */}
       <section id="pz-source-video" data-testid="pz-advanced-source-video" style={{ padding: '16px 0' }}>
-        <StepChooseVideo />
+        <StepChooseVideo hideRecast />
       </section>
       </AdvancedSectionPanel>
       <AdvancedSectionPanel tab="create" section="overlays" sections={advancedSections}>
