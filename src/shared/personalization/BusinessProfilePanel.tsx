@@ -5,6 +5,7 @@
  * Offers that have expired are hidden by default; facts without a stated end
  * date are marked "validity unknown" so they are confirmed, not assumed.
  */
+import { isSeasonalOffer, videoIdeas } from './videoIdeas'
 import { useMemo, useState } from 'react'
 import type { ProfileDiff } from './savedProfile'
 import { exportFileName, profileToCsv, profileToJson } from './profileExport'
@@ -93,6 +94,14 @@ export function BusinessProfilePanel({ profile, saved, onApply, colors }: Props)
           {saved.changes.length > 0 && ` Changed since: ${saved.changes.map((c) => `${c.section.replace('_', ' ')} (+${c.added} −${c.removed})`).join(', ')}. Save the client to keep the new version.`}
         </p>
       )}
+      {videoIdeas(profile).length > 0 && (
+        <section data-testid="video-ideas" style={{ marginTop: 10 }}>
+          <h4 style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: colors.muted }}>Video ideas (suggestions)</h4>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {videoIdeas(profile).map((v) => <li key={v.id} style={{ fontSize: 12, padding: '2px 0' }}><strong>{v.title}</strong> <span style={{ fontSize: 10, color: colors.muted }}>{v.because}</span></li>)}
+          </ul>
+        </section>
+      )}
       <Section title="Products" count={(profile.products ?? []).length}>
         {(profile.products ?? []).slice(0, 12).map((p, i) => (
           <Row key={`p${i}`} id={`p${i}`} label={`${p.name}${p.price ? ` — ${p.price}` : ''}`} src={p}
@@ -107,7 +116,7 @@ export function BusinessProfilePanel({ profile, saved, onApply, colors }: Props)
       <Section title="Offers" count={offers.length}>
         {offers.slice(0, 8).map((o, i) => (
           <Row key={`o${i}`} id={`o${i}`} label={o.text} src={o} item={{ kind: 'offer', fact: o }}
-            note={o.valid_until ? (isExpired(o.valid_until) ? `expired ${o.valid_until}` : `until ${o.valid_until}`) : 'validity unknown — confirm'} />
+            note={`${isSeasonalOffer(o.text) ? 'seasonal; ' : ''}${o.valid_until ? (isExpired(o.valid_until) ? `expired ${o.valid_until}` : `until ${o.valid_until}`) : 'validity unknown — confirm'}`} />
         ))}
         {hidden > 0 && (
           <li><button type="button" onClick={() => setShowExpired((v) => !v)} style={{ fontSize: 10, color: colors.cyan, background: 'none', border: 0 }}>
