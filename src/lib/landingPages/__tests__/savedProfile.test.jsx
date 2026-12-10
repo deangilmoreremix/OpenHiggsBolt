@@ -336,7 +336,21 @@ describe('the profile is never public', () => {
     const html = renderToString(el);
     expect(props.length).toBeGreaterThan(100); expect(html.length).toBeGreaterThan(100);
     MARKS.forEach((m) => { expect(props).not.toContain(m); expect(html).not.toContain(m); });
-    expect(Object.keys(el.props).sort()).toEqual(['contactId', 'data', 'page', 'tokens']);
+    expect(Object.keys(el.props).sort()).toEqual(['ab', 'contactId', 'data', 'page', 'tokens']);   // ab: arm ids and weights of a running test, null here
+  });
+  it('a running A/B test: the HTML holds only the original page, the browser gets arm ids and weights, a personal link gets no test, a draft test is not served', async () => {
+    const db = fakeDb();
+    const page = await createPage(db, 'user_a', input({ ...defaultConfig('puck-starter'), experiments: [{ id: 'e1', name: 'SECRET-TEST-NAME', goal: 'lead', status: 'running', arms: [{ id: 'a', label: 'SECRET-ORIGINAL-LABEL', weight: 50 }, { id: 'b', label: 'SECRET-LABEL-B', weight: 50, changes: { headline: 'ARM-B-HEADLINE-TEXT', ctaLabel: 'ARM-B-BUTTON' } }] }] }));
+    const row = db.tables.landing_pages.find((r) => r.id === page.id); row.published = true; dbHolder.db = db;
+    const mod = await import('../../../../app/p/[slug]/page.tsx');
+    const el = await mod.default({ params: Promise.resolve({ slug: page.id }), searchParams: Promise.resolve({}) });
+    expect(el.props.ab).toEqual({ id: 'e1', arms: [{ id: 'a', weight: 50 }, { id: 'b', weight: 50 }] });
+    const everything = JSON.stringify(el.props) + renderToString(el);
+    ['ARM-B-HEADLINE-TEXT', 'ARM-B-BUTTON', 'SECRET-LABEL-B', 'SECRET-TEST-NAME', 'SECRET-ORIGINAL-LABEL'].forEach((m) => expect(everything).not.toContain(m));
+    const personal = await mod.default({ params: Promise.resolve({ slug: page.id }), searchParams: Promise.resolve({ c: 'contactABC1' }) });
+    expect(personal.props.ab).toBeNull();
+    row.config = { ...row.config, experiments: [{ ...row.config.experiments[0], status: 'draft' }] };
+    expect((await mod.default({ params: Promise.resolve({ slug: page.id }), searchParams: Promise.resolve({}) })).props.ab).toBeNull();
   });
 });
 

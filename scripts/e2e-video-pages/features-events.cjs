@@ -1,5 +1,5 @@
 // Real-browser checks for detail events, lead de-duplication and attribution (VP-078, VP-079, VP-091..VP-104 collection side).
-//   E2E_OUT=<dir> CLIP=<webm> node scripts/e2e-video-pages/features-events.cjs        (ONLY=events,lead,dnt,plain runs a subset)
+//   E2E_OUT=<dir> CLIP=<webm> node scripts/e2e-video-pages/features-events.cjs        (ONLY=events,lead,dnt,cues,fields,plain runs a subset)
 // Needs the dev server (BASE, default http://localhost:3111) and the stand-in Supabase (http://127.0.0.1:54399) from run.sh.
 // Goes through the REAL routes (/api/landing-pages/<id>/events and /lead) into the stand-in, which records exactly what the
 // database functions would receive, so "no PII" is checked on what reached the backend, not on what the browser meant to send.
@@ -17,14 +17,17 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const state = async () => (await fetch(`${DB}/__state`)).json();
 const J = JSON.stringify;
 const results = []; const run = (n) => !ONLY.length || ONLY.includes(n);
-function check(name, ok, detail = '', tag = '') { results.push({ name, tag, ok: !!ok, detail: ok ? '' : String(detail).slice(0, 400) }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${tag ? tag + ' ' : ''}${name}${!ok && detail ? '  [' + String(detail).slice(0, 240) + ']' : ''}`); }
+function check(name, ok, detail = '', tag = '', vp = undefined) { results.push({ ...(vp ? { vp } : {}), name, tag, ok: !!ok, detail: ok ? '' : String(detail).slice(0, 400) }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${tag ? tag + ' ' : ''}${name}${!ok && detail ? '  [' + String(detail).slice(0, 240) + ']' : ''}`); }
 
 // ---------------------------------------------------------------------------------------------------- seeding
 const baseCfg = seedJson.pages.StartPage01.config;
 const HERO = { variant: 'copy-video-form', eyebrow: '', headline: 'Events demo page', subhead: 'Watch the video.', bullets: [], chip: '', photo: '', slotImage: '', slotVideo: '', bakedPlay: 'no', viewerStart: 0, viewerEnd: 0, viewerPosterAt: 0, viewerSubtitles: '', viewerOverlay: '', viewerCtaAt: 0, viewerCtaLabel: '', viewerCtaUrl: '', viewerCues: '', viewerBranching: '', viewerPlaylist: '', viewerExtras: 'no', showForm: 'yes', formTitle: 'Talk to us', formSubtitle: '', formFields: [{ key: 'name', label: 'Your Name', type: 'text', required: true }, { key: 'email', label: 'Your Email', type: 'email', required: true }], submitLabel: 'Send', privacy: '', buttons: [{ label: 'Secret button words', url: 'https://example.com/learn', style: 'primary' }] };
 const filler = Array.from({ length: 6 }, (_, i) => ({ type: 'TextBlock', props: { id: `TextBlock-e${i}`, eyebrow: '', title: `Section ${i + 1}`, text: 'Lorem ipsum dolor sit amet. '.repeat(120), align: 'center' } }));
 const row = (id, root = {}) => ({ id, clerk_user_id: 'user_x', title: `Events ${id}`, video_url: 'https://cdn.test/clip.webm', poster_url: null, duration: 6, source: {}, config: { ...JSON.parse(JSON.stringify(baseCfg)), puck: { content: [{ type: 'Hero', props: { id: 'hero-e1', ...HERO } }, ...filler], root: { props: { design: 'clean', accent: '#2563eb', background: '#ffffff', text: '#0f172a', surface: '', ...root } }, zones: {} } }, published: true, view_count: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
-const PAGES = ['evtMain00001', 'evtDnt000001', 'evtPlain0001', 'evtLead00001'];
+const CUES = [{ id: 'b1', type: 'cta', start: 0.3, label: 'Cue words to hide', action: { kind: 'link', value: 'https://example.com/book' } }, { id: 'h1', type: 'hotspot', start: 0.3, end: 5, x: 0.4, y: 0.4, label: 'Hotspot words to hide', action: { kind: 'link', value: 'https://example.com/pricing' } }];
+const THREE = [{ key: 'name', label: 'Your Name', type: 'text', required: true }, { key: 'email', label: 'Your Email', type: 'email', required: true }, { key: 'company', label: 'Company', type: 'text', required: false }];
+const withHero = (r, props) => { r.config.puck.content[0].props = { ...r.config.puck.content[0].props, ...props }; return r; };
+const PAGES = ['evtMain00001', 'evtDnt000001', 'evtPlain0001', 'evtLead00001', 'evtCues00001', 'evtForm00001'];
 let ip = 0; const RUN = Date.now().toString(36);   // fresh e-mail addresses per run: the stand-in keeps leads for as long as it runs
 
 async function mk(b, [w, h, tag], { init, dnt = false } = {}) {
@@ -141,6 +144,57 @@ async function scenarioDnt(b, size) {
   await p.context().close();
 }
 
+async function scenarioCues(b, size) {
+  const id = 'evtCues00001'; const tag = size[2]; const p = await mk(b, size);
+  await open(p, id);
+  const play = async () => { await p.evaluate(() => { const v = document.querySelector('video'); v.muted = true; return v.play(); }); await p.waitForFunction(() => document.querySelector('video').currentTime > 0.6, null, { timeout: 20000 }); };
+  await play(); await p.waitForSelector('.pk-cuebox-cta', { timeout: 15000 }); await p.waitForSelector('.pk-hotspot', { timeout: 15000 });
+  await p.evaluate(() => document.querySelector('video').pause()); await wait(500);
+  await p.locator('.pk-cuebox-cta').first().evaluate((a) => { a.addEventListener('click', (e) => e.preventDefault(), { once: true }); a.click(); });
+  await wait(300); await p.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  const sid = await p.evaluate((pid) => sessionStorage.getItem(`vp-s-${pid}`), id);
+  const mine = async () => (await forPage(id)).interactions.filter((x) => x.session_id === sid);
+  const rows = await waitFor(async () => { const r = await mine(); return ['cue_shown', 'cue_click'].every((k) => r.some((x) => x.kind === k)) ? r : null; }) || await mine();
+  const shown = rows.filter((r) => r.kind === 'cue_shown').map((r) => r.detail.componentId).sort();
+  check('cue_shown is sent for the timed button and the hotspot when they appear, by id (cue-b1, cue-h1)', J(shown) === J(['cue-b1', 'cue-h1']), J(shown), tag, ['VP-094']);
+  check('using the timed button sends cue_click with the same id', rows.some((r) => r.kind === 'cue_click' && r.detail.componentId === 'cue-b1') && !rows.some((r) => r.kind === 'cue_click' && r.detail.componentId === 'cue-h1'), J(rows.filter((r) => r.kind === 'cue_click').map((r) => r.detail)), tag, ['VP-094']);
+  // the visit goes on: a reload plays the same cues again, but they were already counted for this visit
+  await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('video', { timeout: 60000 }); await wait(1200);
+  await play(); await p.waitForSelector('.pk-cuebox-cta', { timeout: 15000 }); await p.evaluate(() => document.querySelector('video').pause()); await wait(400);
+  await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await wait(1500);
+  const again = (await mine()).filter((r) => r.kind === 'cue_shown');
+  check('a cue counts once per visit: playing it again after a reload sends no second cue_shown', again.length === 2, String(again.length), tag, ['VP-094']);
+  const wire = J((await mine()).map((r) => r.raw));
+  check('only ids are sent for cues: none of the cue words reach the backend', !/Cue words|Hotspot words|book|pricing/i.test(wire), wire.slice(0, 200), tag, ['VP-094']);
+  await p.context().close();
+}
+
+async function scenarioFields(b, size) {
+  const id = 'evtForm00001'; const tag = size[2];
+  const visit = async (n, upTo, send) => {
+    const p = await mk(b, size); await open(p, id); const f = p.locator('form.pk-form').first(); await f.scrollIntoViewIfNeeded();
+    const names = ['name', 'email', 'company']; const email = `fields.${tag}.${n}.${RUN}@example.org`;
+    for (let i = 0; i < upTo; i += 1) { const el = f.locator(`[name=${names[i]}]`); await el.click(); await el.fill(i === 1 ? email : 'Typed words'); }
+    if (send) await f.locator('button[type=submit]').first().click();
+    await wait(800); await p.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    const sid = await p.evaluate((pid) => sessionStorage.getItem(`vp-s-${pid}`), id); await wait(1500); await p.context().close(); return sid;
+  };
+  const stopped1 = await visit(1, 1, false); const stopped2 = await visit(2, 2, false); const stopped3 = await visit(3, 2, false); const sent = await visit(4, 3, true);
+  await wait(1500);
+  const all = (await forPage(id)).interactions;
+  const furthest = (sid) => Math.max(0, ...all.filter((r) => r.session_id === sid && r.kind === 'form_start').map((r) => Number(r.detail.value) || 0));
+  check('field progress is recorded as the box number reached: stopped at box 1, 2, 2 and finished at 3', J([stopped1, stopped2, stopped3, sent].map(furthest)) === J([1, 2, 2, 3]), J([stopped1, stopped2, stopped3, sent].map(furthest)), tag, ['VP-096']);
+  check('each box number is recorded once per visit, in order', [stopped1, stopped2, stopped3, sent].every((sid) => { const v = all.filter((r) => r.session_id === sid && r.kind === 'form_start').map((r) => Number(r.detail.value)); return J(v) === J([...v].sort((a, b) => a - b)) && new Set(v).size === v.length; }), '', tag, ['VP-096']);
+  check('the finished visit has its server-side lead row; the others have none', all.some((r) => r.kind === 'lead' && r.session_id === sent) && ![stopped1, stopped2, stopped3].some((sid) => all.some((r) => r.kind === 'lead' && r.session_id === sid)), '', tag, ['VP-096']);
+  const wire = J(all.filter((r) => [stopped1, stopped2, stopped3, sent].includes(r.session_id)).map((r) => r.raw));
+  check('no typed value reaches the backend with the field progress', !/Typed words|fields\.|@example/.test(wire), wire.slice(0, 200), tag, ['VP-096']);
+  // the model reads the stored rows exactly as the Insights panel does: where visitors stopped
+  const { formFieldReport } = await import('../../src/lib/landingPages/enhance/analyticsModel.js');
+  const rowsFor = all.filter((r) => [stopped1, stopped2, stopped3, sent].includes(r.session_id)).map((r) => ({ eventId: r.event_id, session: r.session_id, kind: r.kind, ts: Date.parse(r.ts), componentId: (r.detail || {}).componentId || '', value: (r.detail || {}).value ?? null }));
+  const rep = formFieldReport(rowsFor).forms[0];
+  check('the report built from the stored rows: 4 started, 1 sent, 3 stopped; stops at boxes 1 and 2 only', !!rep && rep.started === 4 && rep.sent === 1 && J(rep.fields.map((f) => [f.field, f.reached, f.stoppedHere])) === J([[1, 4, 1], [2, 3, 2], [3, 1, 0]]), J(rep), tag, ['VP-096']);
+}
+
 async function scenarioPlain(b, size) {
   // The old single-event shape keeps working exactly as before, through the real route.
   const id = 'evtPlain0001'; const r = await fetch(`${BASE}/api/landing-pages/${id}/events`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': `10.99.1.${ip++ % 250}` }, body: J({ kind: 'play', contactId: null }) });
@@ -151,12 +205,16 @@ async function scenarioPlain(b, size) {
 }
 
 (async () => {
-  await fetch(`${DB}/__seed`, { method: 'POST', body: J({ pages: Object.fromEntries(PAGES.map((id) => [id, row(id)])) }) });
+  const pagesToSeed = Object.fromEntries(PAGES.map((id) => [id, row(id)]));
+  withHero(pagesToSeed.evtCues00001, { viewerExtras: 'yes', viewerCues: J(CUES), showForm: 'no' }); withHero(pagesToSeed.evtForm00001, { formFields: THREE });
+  await fetch(`${DB}/__seed`, { method: 'POST', body: J({ pages: pagesToSeed }) });
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   for (const size of SIZES) {
     if (run('events')) await scenarioEvents(b, size).catch((e) => check('events scenario ran', false, e.message, size[2]));
     if (run('lead')) await scenarioLead(b, size).catch((e) => check('lead scenario ran', false, e.message, size[2]));
     if (run('dnt')) await scenarioDnt(b, size).catch((e) => check('dnt scenario ran', false, e.message, size[2]));
+    if (run('cues')) await scenarioCues(b, size).catch((e) => check('cues scenario ran', false, e.message, size[2]));
+    if (run('fields')) await scenarioFields(b, size).catch((e) => check('fields scenario ran', false, e.message, size[2]));
     if (run('plain') && size[2] === 'desktop') await scenarioPlain(b, size).catch((e) => check('plain scenario ran', false, e.message, size[2]));
   }
   await b.close();

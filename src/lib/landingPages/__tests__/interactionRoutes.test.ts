@@ -18,6 +18,7 @@ vi.mock('@/lib/rateLimit', () => {
 
 import { POST as eventsPost } from '../../../../app/api/landing-pages/[id]/events/route'
 import { POST as leadPost } from '../../../../app/api/landing-pages/[id]/lead/route'
+import { GET as armGet } from '../../../../app/api/landing-pages/[id]/arm/route'
 import { GET as interactionsGet } from '../../../../app/api/landing-pages/[id]/interactions/route'
 
 const PAGE = { id: 'Page12345A', clerk_user_id: 'user_a', published: true, title: 'T', video_url: 'https://x.io/v.mp4', poster_url: null, duration: null, source: {}, config: {}, view_count: 0 }
@@ -115,5 +116,19 @@ describe('GET /interactions (owner only)', () => {
     h.user = 'user_a'
     const res = await interactionsGet(get(), ctx())
     expect(res.status).toBe(200); expect(await res.json()).toEqual({ available: false, rows: [] })
+  })
+})
+
+describe('GET /arm: the words of one arm of a running test', () => {
+  const exp = (status = 'running') => [{ id: 'e1', name: 'T', goal: 'lead', status, arms: [{ id: 'a', label: 'Original', weight: 50 }, { id: 'b', label: 'B', weight: 50, changes: { headline: 'Book in 2 minutes' } }] }]
+  const get = (q: string) => armGet(new Request(`http://localhost/x?${q}`, { headers: { 'x-forwarded-for': `10.9.${Math.floor(n / 250)}.${(n++ % 250) + 1}` } }) as any, ctx())
+  it('returns only that arm\'s changes; null for the original, unknown arms, a stopped test, bad ids and an unpublished page', async () => {
+    h.db = fakeDb({ pages: [{ ...PAGE, config: { experiments: exp() } }] })
+    expect(await (await get('exp=e1&arm=b')).json()).toEqual({ changes: { headline: 'Book in 2 minutes' } })
+    for (const q of ['exp=e1&arm=a', 'exp=e1&arm=zzz', 'exp=nope&arm=b', 'exp=e1', 'exp=e1&arm=b%20x']) expect(await (await get(q)).json()).toEqual({ changes: null })
+    h.db = fakeDb({ pages: [{ ...PAGE, config: { experiments: exp('stopped') } }] })
+    expect(await (await get('exp=e1&arm=b')).json()).toEqual({ changes: null })
+    h.db = fakeDb({ pages: [{ ...PAGE, published: false, config: { experiments: exp() } }] })
+    expect(await (await get('exp=e1&arm=b')).json()).toEqual({ changes: null })
   })
 })

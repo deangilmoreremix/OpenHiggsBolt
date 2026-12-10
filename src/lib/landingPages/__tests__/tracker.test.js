@@ -142,3 +142,61 @@ describe('what the page does', () => {
     expect(rest.map((e) => [e.kind, e.componentId || e.clipId || ''])).toEqual([['cue_click', 'cue-c1'], ['cue_click', 'answer-q1'], ['form_start', 'video-form-f1'], ['seek', 'chapter-ch-2'], ['seek', 'clip-b'], ['seek', 'clip-c'], ['cue_click', 'proposal-v2']]);
   });
 });
+
+describe('live A/B test: arm assignment and exposure', () => {
+  const exp = { id: 'headline1', arms: [{ id: 'a', weight: 50 }, { id: 'b', weight: 50 }] };
+  it('gives the same arm for the same visit (a reload), records the exposure once per visit, with the experiment and arm only', () => {
+    const tr = mk(); const arm = tr.assign(exp);
+    expect(['a', 'b']).toContain(arm);
+    tr.exposure(exp.id, arm); tr.flush();
+    expect(all().filter((e) => e.kind === 'ab_exposure')).toEqual([expect.objectContaining({ variant: arm, experimentId: 'headline1' })]);
+    expect(tr.arm).toBe(arm);
+    const first = all().filter((e) => e.kind === 'ab_exposure').length;
+    const again = mk();                                      // a reload in the same visit
+    expect(again.assign(exp)).toBe(arm);
+    again.exposure(exp.id, arm); again.flush();
+    expect(first).toBe(1);
+    expect(all().filter((e) => e.kind === 'ab_exposure')).toEqual([]);   // nothing new was sent on the reload
+    expect(all().find((e) => e.kind === 'view')).toMatchObject({ variant: arm });
+    expect(JSON.parse(sessionStorage.getItem('vp-a-Page12345A')).variant).toBe(arm);
+  });
+  it('splits fresh visits by the weights', () => {
+    const counts = { a: 0, b: 0 };
+    for (let i = 0; i < 400; i += 1) { sessionStorage.clear(); const tr = mk(); counts[tr.assign({ id: 'x1', arms: [{ id: 'a', weight: 75 }, { id: 'b', weight: 25 }] })] += 1; tr.stop(); }
+    expect(counts.a / 400).toBeGreaterThan(0.65); expect(counts.a / 400).toBeLessThan(0.85);
+  });
+  it('assigns nothing and sends nothing with Do Not Track, and nothing when the link names its own arm', () => {
+    Object.defineProperty(navigator, 'doNotTrack', { value: '1', configurable: true });
+    const off = mk(); expect(off.assign(exp)).toBe(''); off.exposure('headline1', 'b'); off.flush(); expect(sent).toEqual([]);
+    Object.defineProperty(navigator, 'doNotTrack', { value: null, configurable: true });
+    setUrl('/p/Page12345A?variant=b&exp=old1');
+    expect(mk().assign(exp)).toBe('');
+  });
+  it('rejects bad ids', () => { const tr = mk(); tr.exposure('bad id!', 'b'); tr.flush(); expect(all().filter((e) => e.kind === 'ab_exposure')).toEqual([]); });
+});
+
+describe('cue shown', () => {
+  it('records cue_shown once per cue per visit (also after a reload) with ids only, and the click uses the same id', () => {
+    const tr = mk();
+    tr.interaction('cue_shown', { id: 'c1' }); tr.interaction('cue_shown', { id: 'c1' }); tr.interaction('cue_shown', { id: 'c2', label: 'Secret text' }); tr.interaction('cue_shown', { component: 'video-button' });
+    tr.interaction('cue', { id: 'c1' }); tr.flush();
+    expect(all().filter((e) => e.kind === 'cue_shown').map((e) => e.componentId)).toEqual(['cue-c1', 'cue-c2', 'video-button']);
+    expect(all().find((e) => e.kind === 'cue_click').componentId).toBe('cue-c1');
+    const shownBefore = JSON.stringify(sent);
+    const again = mk(); again.interaction('cue_shown', { id: 'c1' }); again.flush();
+    expect(all().filter((e) => e.kind === 'cue_shown')).toEqual([]);
+    expect(shownBefore).not.toMatch(/Secret/);
+  });
+});
+
+describe('form progress in steps', () => {
+  it('counts boxes already used, so a later step that shows fewer boxes still reports how far the visitor got', () => {
+    document.body.innerHTML = '<form><input name="a"><input name="b"></form>';
+    const tr = mk(); const form = document.querySelector('form');
+    const focus = (el) => el.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    focus(form.querySelector('[name=a]')); focus(form.querySelector('[name=b]'));
+    form.innerHTML = '<input name="c">';            // step 2 renders only its own box
+    focus(form.querySelector('[name=c]')); tr.flush();
+    expect(all().filter((e) => e.kind === 'form_start').map((e) => e.value)).toEqual([1, 2, 3]);
+  });
+});

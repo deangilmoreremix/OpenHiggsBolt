@@ -109,6 +109,18 @@ export function recordPageInteractions(pageId, { session, events, contactId = nu
   }
 }
 
+/** Viewer: the words of one arm of a running A/B test, or null (original page, unknown arm, not running, any failure). */
+export async function fetchExperimentArm(pageId, experimentId, armId) {
+  try {
+    const res = await fetch(`${BASE}/${encodeURIComponent(pageId)}/arm?exp=${encodeURIComponent(experimentId)}&arm=${encodeURIComponent(armId)}`, { credentials: 'same-origin', cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => ({}));
+    return data && data.changes && typeof data.changes === 'object' ? data.changes : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Owner: the page's anonymous visit events for the Insights panel. Resolves to [] when none or not set up yet (the panel then shows totals only). */
 export async function fetchPageInteractions(id, { days = 30 } = {}) {
   try {

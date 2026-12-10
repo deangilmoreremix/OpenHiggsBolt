@@ -47,6 +47,9 @@ export function dedupeEvents(rows) {
 }
 
 const bySession = (rows) => { const m = new Map(); rows.forEach((r) => { if (!m.has(r.session)) m.set(r.session, []); m.get(r.session).push(r); }); m.forEach((l) => l.sort((a, b) => a.ts - b.ts)); return m; };
+// Events are dated by the server minus how long they waited in the browser, so a form start and a lead sent within a moment of
+// each other can arrive out of order by a fraction of a second; a lead this close BEFORE the first form start still finishes that form.
+const SKEW_MS = 2000;
 const rate = (n, d) => (d > 0 ? Math.round((n / d) * 1000) / 10 : null);   // percent with one decimal; null when there is nothing to divide by
 
 /**
@@ -139,7 +142,10 @@ export function biggestDropOff(curve, { minSessions = 20 } = {}) {
 // ---------------------------------------------------------------------------------------------------------------
 // buttons, forms, scrolling, devices, sources
 
-/** Clicks per button id and page revision. Impressions are counted only when the cue-shown event exists. */
+/**
+ * Clicks per button id and page revision. `clickRate` ("click rate when shown") is the share of the visits that were SHOWN
+ * the button (cue_shown) and also clicked it; it is null while no visit was recorded as shown, never a guess.
+ */
 export function ctaPerformance(rowsIn) {
   const rows = dedupeEvents(rowsIn);
   const map = new Map();
@@ -149,7 +155,10 @@ export function ctaPerformance(rowsIn) {
     if (r.kind === 'cue_shown') e.shown.add(r.session); else { e.clicks += 1; e.sessions.add(r.session); }
     map.set(key, e);
   });
-  return [...map.values()].map((e) => ({ componentId: e.componentId, revision: e.revision, clicks: e.clicks, uniqueSessions: e.sessions.size, shownSessions: e.shown.size, clickRate: rate(e.sessions.size, e.shown.size) })).sort((a, b) => b.clicks - a.clicks);
+  return [...map.values()].map((e) => {
+    const clickedWhenShown = [...e.sessions].filter((s) => e.shown.has(s)).length;
+    return { componentId: e.componentId, revision: e.revision, clicks: e.clicks, uniqueSessions: e.sessions.size, shownSessions: e.shown.size, clickRate: rate(clickedWhenShown, e.shown.size) };
+  }).sort((a, b) => b.clicks - a.clicks || b.shownSessions - a.shownSessions);
 }
 
 /** Starts, server-accepted submissions and abandonment. Counts only; never any answer text. */
@@ -158,11 +167,42 @@ export function formReport(rowsIn) {
   let started = 0; let completed = 0;
   sessions.forEach((l) => {
     const s = l.find((r) => r.kind === 'form_start'); const ok = l.find((r) => r.kind === 'lead');
-    if (s) started += 1; if (ok && (!s || ok.ts >= s.ts)) completed += 1;
+    if (s) started += 1; if (ok && (!s || ok.ts + SKEW_MS >= s.ts)) completed += 1;
   });
   const viewers = [...sessions.values()].filter((l) => l.some((r) => r.kind === 'view')).length;
   const startedAndDone = [...sessions.values()].filter((l) => l.some((r) => r.kind === 'form_start') && l.some((r) => r.kind === 'lead')).length;
   return { viewers, started, completed, abandoned: Math.max(0, started - startedAndDone), conversionOfViewers: rate(completed, viewers), completionOfStarted: rate(startedAndDone, started), abandonmentOfStarted: rate(Math.max(0, started - startedAndDone), started) };
+}
+
+/**
+ * Where visitors stop in each form. The browser records only how far a visitor got (the number of the box they reached, with
+ * form_start rows), never what they typed. For every form: how many visits started it, how many reached each box, and how
+ * many stopped at that box without sending (a `lead` after the first box means they finished).
+ * @returns {{ forms: { componentId: string, started: number, sent: number, stopped: number, fields: { field: number, reached: number, reachedRate: number|null, stoppedHere: number }[] }[] }}
+ */
+export function formFieldReport(rowsIn) {
+  const sessions = bySession(dedupeEvents(rowsIn));
+  const forms = new Map();   // componentId -> [{ furthest, sent }]
+  sessions.forEach((l) => {
+    const sent = l.find((r) => r.kind === 'lead');
+    const per = new Map();
+    l.filter((r) => r.kind === 'form_start' && /^form-\d+$/.test(r.componentId || '')).forEach((r) => {
+      const v = Math.max(1, Math.floor(Number(r.value)) || 1);
+      const cur = per.get(r.componentId) || { furthest: 0, first: r.ts };
+      cur.furthest = Math.max(cur.furthest, v); cur.first = Math.min(cur.first, r.ts); per.set(r.componentId, cur);
+    });
+    per.forEach((p, comp) => { if (!forms.has(comp)) forms.set(comp, []); forms.get(comp).push({ furthest: p.furthest, sent: !!sent && sent.ts + SKEW_MS >= p.first }); });
+  });
+  return {
+    forms: [...forms.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([componentId, list]) => {
+      const max = Math.max(...list.map((x) => x.furthest));
+      const fields = Array.from({ length: max }, (_, i) => {
+        const field = i + 1;
+        return { field, reached: list.filter((x) => x.furthest >= field).length, reachedRate: rate(list.filter((x) => x.furthest >= field).length, list.length), stoppedHere: list.filter((x) => x.furthest === field && !x.sent).length };
+      });
+      return { componentId, started: list.length, sent: list.filter((x) => x.sent).length, stopped: list.filter((x) => !x.sent).length, fields };
+    }),
+  };
 }
 
 export function scrollDepth(rowsIn) {

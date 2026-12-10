@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 56,
+    "implemented": 59,
     "existing": 12,
-    "partial": 54,
+    "partial": 51,
     "depends": 12,
     "not_built": 0
   },
@@ -1037,11 +1037,11 @@
       "id": "VP-094",
       "title": "CTA Performance",
       "area": "Analytics",
-      "status": "partial",
-      "source": "src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx",
-      "tests": "enhanceAnalytics.test.js",
+      "status": "implemented",
+      "source": "src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx, puck/components.jsx (cue_shown), tracker.js",
+      "tests": "enhanceAnalytics.test.js, tracker.test.js, InsightsPanel.test.tsx",
       "verification": "unit+dom",
-      "limitation": "Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).",
+      "limitation": "Click rate when shown is measured for timed buttons, hotspots and the in-video button (shown once per cue per visit; ids only). Page buttons are always on the page, so they show clicks only. Reads the visit-events table and shows totals only until it exists.",
       "advertisable": false
     },
     {
@@ -1059,11 +1059,11 @@
       "id": "VP-096",
       "title": "Form Abandonment",
       "area": "Analytics",
-      "status": "partial",
-      "source": "src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx",
-      "tests": "enhanceAnalytics.test.js",
+      "status": "implemented",
+      "source": "src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx, tracker.js (field number reached)",
+      "tests": "enhanceAnalytics.test.js, tracker.test.js, InsightsPanel.test.tsx",
       "verification": "unit+dom",
-      "limitation": "Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).",
+      "limitation": "Shows how far visitors got in each page form and where they stopped (the number of the box reached, never what was typed). The in-video form is counted as started or sent only. Reads the visit-events table and shows totals only until it exists.",
       "advertisable": false
     },
     {
@@ -1136,11 +1136,11 @@
       "id": "VP-103",
       "title": "A/B Testing",
       "area": "Analytics",
-      "status": "partial",
-      "source": "src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx (abReport, assignVariant)",
-      "tests": "enhanceAnalytics.test.js, InsightsPanel.test.tsx",
+      "status": "implemented",
+      "source": "src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx (abReport, assignVariant), enhance/experiments.js, ExperimentsPanel.tsx, app/p/[slug]/PublicPage.tsx, app/api/landing-pages/[id]/arm",
+      "tests": "enhanceAnalytics.test.js, experiments.test.js, tracker.test.js, ExperimentsPanel.test.tsx, InsightsPanel.test.tsx, savedProfile.test.jsx, interactionRoutes.test.ts",
       "verification": "unit+dom",
-      "limitation": "Reporting only. Setting up arms and assigning visitors on the live page is not built.",
+      "limitation": "A running test gives each visit a sticky version (headline, sub headline, button text or video of up to 3 other versions) and records one exposure per visit; Do Not Track, Global Privacy Control, opt-out and personal links always get the original. Results name a winner only with enough data. Reads the visit-events table.",
       "advertisable": false
     },
     {

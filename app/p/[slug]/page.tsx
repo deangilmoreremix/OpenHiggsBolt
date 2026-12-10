@@ -6,6 +6,7 @@ import PublicPage from './PublicPage'
 import { getContactTokens } from '@/src/lib/landingPages/server/pages.js'
 import { getContactVariant } from '@/src/lib/landingPages/server/contactVariant.js'
 import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
+import { publicExperiment, runningExperiment } from '@/src/lib/landingPages/enhance/experiments.js'
 import { loadPublicPage } from '@/src/lib/landingPages/server/publicAccess.js'
 import { signedInUser } from '@/src/lib/landingPages/server/http'
 import { buildMetadata, scheduleState, sanitizePublish } from '@/src/lib/landingPages/enhance/publishing.js'
@@ -100,6 +101,9 @@ export default async function Page({ params, searchParams }: Props) {
     } catch { puck = cfg.puck }
   }
   const data = filterHiddenSections(puck, { tokens: { ...tokensFromQuery(query.toString()), ...tokens }, personalLink: !!contactId, now: Date.now() })
+  // A running A/B test: the HTML holds only the original page. The browser gets arm ids and weights (never the words), picks its
+  // arm and fetches that one arm's changes. Personal links are never part of a test.
+  const ab = contactId || scheduleState(sanitizePublish(page.config?.publish)) !== 'live' ? null : publicExperiment(runningExperiment(cfg.experiments))
   const pub = { id: page.id, title: page.title, video_url: page.video_url, poster_url: page.poster_url ?? null, duration: page.duration ?? null }
-  return <PublicPage page={pub} data={data} contactId={contactId} tokens={tokens} />
+  return <PublicPage page={pub} data={data} contactId={contactId} tokens={tokens} ab={ab} />
 }

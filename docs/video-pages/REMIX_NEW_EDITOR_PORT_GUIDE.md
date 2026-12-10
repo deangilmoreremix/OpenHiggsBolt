@@ -318,6 +318,14 @@ No sign-in. Two body shapes on the same route:
   - Response `{ ok: true }` (also when the table is missing, in which case the events are dropped silently). `400 BAD_BODY`, `400 BAD_EVENTS` ("Send a session id and up to 20 events"), `400 BAD_PAGE`, `429`.
   - The database RPC `record_page_interaction` only stores events for **published** pages and stops a single session at 2,000 rows.
 
+### 3.5a Public: A/B arm (`.../[id]/arm/route.ts`, new)
+
+`GET ?exp=<test id>&arm=<arm id>`, no sign-in, 60 per minute per client IP, `Cache-Control: no-store`. Returns `{ changes: { headline?, subhead?, ctaLabel?, video? } }` for one non-first arm of a RUNNING test on a live published page, otherwise `{ changes: null }` (original, unknown arm, stopped or draft test, unpublished page, bad ids). Never returns another arm, labels or results.
+
+How a live test works: `config.experiments` (see `enhance/configExtras.js`, `enhance/experiments.js`); the first arm is the page as it is, the others carry `changes`. `app/p/[slug]/page.tsx` renders only the original and passes `ab = { id, arms: [{ id, weight }] }` (null for personal links and pages that are not live). `PublicPage.tsx` keeps the page hidden, calls `tracker.assign()` (`assignVariant` on the per-visit id), fetches the arm's changes, applies them with `applyVariantToPuck`, then `tracker.exposure()` records one `ab_exposure` per visit (`variant` = arm, `experimentId` = test). Do Not Track, Global Privacy Control, opt-out and personal links get the original and record nothing. Conversions are attributed by visit id (`abReport`). The editor for tests is `ExperimentsPanel.tsx` in the Analytics tab; tests save with the page (`extras.experiments`).
+
+Related events: `cue_shown` (once per cue per visit, `componentId` `cue-<id>` or `video-button`) feeds "click rate when shown"; `form_start` rows carry the box number reached (`value`, `componentId` `form-<n>`), read by `formFieldReport`.
+
 ### 3.6 Public: lead (`.../[id]/lead/route.ts`, changed)
 
 Body max 20,000 characters, 12 per 10 minutes per client IP. Existing keys `{ contactId?, data, kind? }` (`kind`: `lead-form | list-builder | personalizer`). New optional keys:

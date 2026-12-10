@@ -115,6 +115,87 @@
    "detail": ""
   },
   {
+   "vp": [
+    "VP-094"
+   ],
+   "name": "cue_shown is sent for the timed button and the hotspot when they appear, by id (cue-b1, cue-h1)",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-094"
+   ],
+   "name": "using the timed button sends cue_click with the same id",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-094"
+   ],
+   "name": "a cue counts once per visit: playing it again after a reload sends no second cue_shown",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-094"
+   ],
+   "name": "only ids are sent for cues: none of the cue words reach the backend",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "field progress is recorded as the box number reached: stopped at box 1, 2, 2 and finished at 3",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "each box number is recorded once per visit, in order",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "the finished visit has its server-side lead row; the others have none",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "no typed value reaches the backend with the field progress",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "the report built from the stored rows: 4 started, 1 sent, 3 stopped; stops at boxes 1 and 2 only",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "the old single-event shape still answers { ok: true } and reaches the totals function unchanged",
    "tag": "desktop",
    "ok": true,
@@ -241,6 +322,87 @@
    "detail": ""
   },
   {
+   "vp": [
+    "VP-094"
+   ],
+   "name": "cue_shown is sent for the timed button and the hotspot when they appear, by id (cue-b1, cue-h1)",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-094"
+   ],
+   "name": "using the timed button sends cue_click with the same id",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-094"
+   ],
+   "name": "a cue counts once per visit: playing it again after a reload sends no second cue_shown",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-094"
+   ],
+   "name": "only ids are sent for cues: none of the cue words reach the backend",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "field progress is recorded as the box number reached: stopped at box 1, 2, 2 and finished at 3",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "each box number is recorded once per visit, in order",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "the finished visit has its server-side lead row; the others have none",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "no typed value reaches the backend with the field progress",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "the report built from the stored rows: 4 started, 1 sent, 3 stopped; stops at boxes 1 and 2 only",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "the stand-in received the batched events (view, play, scroll milestones, button click, form start, watch)",
    "tag": "phone",
    "ok": true,
@@ -350,6 +512,87 @@
   },
   {
    "name": "the lead form still works with Do Not Track, and no attribution or visit id is attached",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-094"
+   ],
+   "name": "cue_shown is sent for the timed button and the hotspot when they appear, by id (cue-b1, cue-h1)",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-094"
+   ],
+   "name": "using the timed button sends cue_click with the same id",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-094"
+   ],
+   "name": "a cue counts once per visit: playing it again after a reload sends no second cue_shown",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-094"
+   ],
+   "name": "only ids are sent for cues: none of the cue words reach the backend",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "field progress is recorded as the box number reached: stopped at box 1, 2, 2 and finished at 3",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "each box number is recorded once per visit, in order",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "the finished visit has its server-side lead row; the others have none",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "no typed value reaches the backend with the field progress",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "the report built from the stored rows: 4 started, 1 sent, 3 stopped; stops at boxes 1 and 2 only",
    "tag": "phone",
    "ok": true,
    "detail": ""

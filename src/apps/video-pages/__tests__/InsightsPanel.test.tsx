@@ -84,3 +84,33 @@ describe('detail model', () => {
     expect(screen.getByText('Short headline')).toBeTruthy()
   })
 })
+
+describe('cue click rate and where visitors stop in the form', () => {
+  const rows = () => {
+    const out: any[] = []
+    for (let i = 0; i < 4; i += 1) { const s = `v${i}${'y'.repeat(5)}`; out.push(ev(s, 'view', 1), ev(s, 'cue_shown', 2, { componentId: 'cue-c1' })); if (i < 1) out.push(ev(s, 'cue_click', 3, { componentId: 'cue-c1' })) }
+    ;['f1', 'f2', 'f3', 'f4'].forEach((id, i) => { const s = `${id}${'z'.repeat(5)}`; out.push(ev(s, 'view', 1), ev(s, 'form_start', 2, { componentId: 'form-1', value: 1 })); if (i > 0) out.push(ev(s, 'form_start', 3, { componentId: 'form-1', value: 2 })); if (i > 2) out.push(ev(s, 'lead', 9)) })
+    return out
+  }
+  it('shows the click rate when shown from cue_shown and cue_click', () => {
+    render(<InsightsPanel stats={stats} events={rows()} />)
+    const table = screen.getByRole('table', { name: 'Button performance' })
+    const row = within(table).getByText('cue-c1').closest('tr') as HTMLElement
+    expect(within(row).getByText('25%')).toBeTruthy()
+    expect(within(table).queryByText('not tracked')).toBeNull()
+  })
+  it('draws how far visitors got in the form, per box, in plain words, with a table of where they stopped', () => {
+    render(<InsightsPanel stats={stats} events={rows()} />)
+    expect(screen.getByText(/4 visits started it, 1 sent it, 3 stopped part way/)).toBeTruthy()
+    expect(screen.getByRole('img', { name: /How far visitors got in form 1/ })).toBeTruthy()
+    const table = screen.getByRole('table', { name: 'Where visitors stopped in form 1' })
+    const rowsText = within(table).getAllByRole('row').map((r) => r.textContent)
+    expect(rowsText.some((t) => /Box 1.*4.*1/.test(t || ''))).toBe(true)
+    expect(rowsText.some((t) => /Box 2.*3.*2/.test(t || ''))).toBe(true)
+    expect(screen.getByText(/never what was typed/)).toBeTruthy()
+  })
+  it('says nothing was recorded yet when no form was started', () => {
+    render(<InsightsPanel stats={stats} events={sessions()} />)
+    expect(screen.getByText(/No form progress recorded yet/)).toBeTruthy()
+  })
+})

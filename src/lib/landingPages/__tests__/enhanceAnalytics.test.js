@@ -148,3 +148,39 @@ describe('recommendations (VP-104) and consent', () => {
   });
 });
 const rows0 = 'e-dup-click';
+
+describe('cue click rate when shown and field-level form drop-off', () => {
+  let k = 0;
+  const e = (session, kind, ts, extra = {}) => ({ eventId: `z${(k += 1)}`, session, kind, ts, ...extra });
+  it('divides the visits that clicked a shown cue by the visits it was shown to; null when it was never recorded as shown', async () => {
+    const { ctaPerformance } = await import('../enhance/analyticsModel.js');
+    const rows = [
+      e('s1aaaaaa', 'cue_shown', 1, { componentId: 'cue-c1' }), e('s2aaaaaa', 'cue_shown', 1, { componentId: 'cue-c1' }), e('s3aaaaaa', 'cue_shown', 1, { componentId: 'cue-c1' }), e('s4aaaaaa', 'cue_shown', 1, { componentId: 'cue-c1' }),
+      e('s1aaaaaa', 'cue_click', 2, { componentId: 'cue-c1' }), e('s1aaaaaa', 'cue_click', 3, { componentId: 'cue-c1' }), e('s2aaaaaa', 'cue_click', 2, { componentId: 'cue-c1' }),
+      e('s9aaaaaa', 'cta_click', 2, { componentId: 'button-1' }),
+    ];
+    const out = ctaPerformance(rows);
+    expect(out.find((x) => x.componentId === 'cue-c1')).toMatchObject({ clicks: 3, uniqueSessions: 2, shownSessions: 4, clickRate: 50 });
+    expect(out.find((x) => x.componentId === 'button-1')).toMatchObject({ shownSessions: 0, clickRate: null });
+    expect(ctaPerformance([e('s1aaaaaa', 'cue_shown', 1, { componentId: 'cue-z' })])[0]).toMatchObject({ clicks: 0, shownSessions: 1, clickRate: 0 });
+  });
+  it('reports how far visitors got in each form and where they stopped, counting a sent form as finished', async () => {
+    const { formFieldReport } = await import('../enhance/analyticsModel.js');
+    const fs = (s, v, ts = 1) => e(s, 'form_start', ts, { componentId: 'form-1', value: v });
+    const rows = [
+      fs('a1aaaaaa', 1), fs('a2aaaaaa', 1), fs('a2aaaaaa', 2, 2), fs('a3aaaaaa', 1), fs('a3aaaaaa', 2, 2), fs('a3aaaaaa', 3, 3), e('a3aaaaaa', 'lead', 9),
+      fs('a4aaaaaa', 1), fs('a4aaaaaa', 2, 2), fs('a4aaaaaa', 3, 3),
+      e('b1aaaaaa', 'form_start', 1, { componentId: 'video-form-x', value: 1 }),   // not a page form: left out
+    ];
+    const r = formFieldReport(rows);
+    expect(r.forms).toHaveLength(1);
+    expect(r.forms[0]).toMatchObject({ componentId: 'form-1', started: 4, sent: 1, stopped: 3 });
+    expect(r.forms[0].fields.map((f) => [f.field, f.reached, f.stoppedHere])).toEqual([[1, 4, 1], [2, 3, 1], [3, 2, 1]]);
+    expect(r.forms[0].fields[0].reachedRate).toBe(100);
+    // a lead dated a fraction of a second before the first form start (arrival skew) still finishes the form
+    const skew = formFieldReport([e('c1aaaaaa', 'form_start', 1000, { componentId: 'form-1', value: 1 }), e('c1aaaaaa', 'lead', 400)]);
+    expect(skew.forms[0]).toMatchObject({ sent: 1, stopped: 0 });
+    expect(formFieldReport([e('c2aaaaaa', 'form_start', 9000, { componentId: 'form-1', value: 1 }), e('c2aaaaaa', 'lead', 1000)]).forms[0]).toMatchObject({ sent: 0, stopped: 1 });
+    expect(formFieldReport([]).forms).toEqual([]);
+  });
+});

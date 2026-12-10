@@ -163,6 +163,11 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const formCue = layer && !preview && started && !ended ? activeCues(cues, time).find((c) => c.type === 'form' && !dismissed.includes(c.id)) : null;
   const formPreview = layer && preview ? cues.find((c) => c.type === 'form') : null;
   useEffect(() => { if (formCue && formId.current !== formCue.id) { formId.current = formCue.id; ref.current?.pause?.(); fire('form_open', { id: formCue.id }); } }, [formCue?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // A cue counts as shown once per visit when it appears (ids only; the tracker keeps the once-per-visit list). Powers "click rate when shown".
+  const shownIds = [...live.map((c) => c.id), ...(formCue ? [formCue.id] : [])].join('|');
+  useEffect(() => { if (shownIds) shownIds.split('|').forEach((id) => fire('cue_shown', { id })); }, [shownIds]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const timedButtonShown = ctaOn && !layer && ctaShown;
+  useEffect(() => { if (timedButtonShown) fire('cue_shown', { component: 'video-button' }); }, [timedButtonShown]);   // eslint-disable-line react-hooks/exhaustive-deps
   const closeForm = (id) => { setDismissed((d) => [...d, id]); void ref.current?.play?.(); };
   const submitFormCue = async (cue, fields) => {
     const meta = leadMeta('lead-generator', cueSubmission(cue.id));

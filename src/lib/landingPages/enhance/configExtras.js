@@ -6,7 +6,7 @@
  *   businessProfile  the owner's reviewed business profile (facts, approvals, picture rights, quote permissions); PRIVATE:
  *                 never part of what a visitor receives (sanitizeSavedProfile)
  *   publish       slug, SEO, schedule, visibility (sanitizePublish)
- *   experiments   up to 3 A/B tests: id, goal, 2-4 weighted arms
+ *   experiments   up to 3 A/B tests: id, goal, 2-4 weighted arms (the first is the page as it is; the others may change words)
  *   packages      up to 4 priced plans (sanitizePackages)
  *   calculator    the savings calculator (sanitizeCalculator), or null
  *   afterSubmit   what happens after a form is sent (sanitizeAfterSubmit)
@@ -22,6 +22,7 @@ import { sanitizePackages, sanitizeCalculator, sanitizeAfterSubmit } from './sal
 import { normalizeFields, QUALIFICATION_PRESETS, SHOW_OPS } from './formRules.js';
 import { sanitizeCues, validateBranching, sanitizePlaylist } from './interactive.js';
 import { sanitizeSavedProfile } from './savedProfile.js';
+import { sanitizeArmChanges } from './experiments.js';
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -67,7 +68,9 @@ function sanitizeExperiments(raw) {
     const arms = list(r.arms).slice(0, 8).map((a, j) => {
       const aid = clip(a?.id, 30).replace(/[^A-Za-z0-9_-]/g, '') || `arm${j + 1}`;
       const weight = Math.max(1, Math.min(100, Math.round(Number(a?.weight)) || 50));
-      return { id: aid, label: clip(a?.label, 60), weight };
+      // The first arm is the page as it is; the others may carry the words they change (headline, sub headline, button text, video).
+      const changes = j === 0 ? {} : sanitizeArmChanges(a?.changes);
+      return { id: aid, label: clip(a?.label, 60), weight, ...(Object.keys(changes).length ? { changes } : {}) };
     }).filter((a) => !armSeen.has(a.id) && armSeen.add(a.id)).slice(0, 4);
     if (arms.length < 2 || seen.has(id)) return null;
     seen.add(id);

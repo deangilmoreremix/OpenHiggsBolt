@@ -360,6 +360,22 @@
     },
     {
       "vp": [
+        "VP-096"
+      ],
+      "name": "where visitors stop in the form: bars and a table by box (reached 10, 7, 4; stopped 3, 3, 2), in plain words, with no typed text anywhere",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-094"
+      ],
+      "name": "click rate when shown comes from cue_shown and cue_click (2 of 8 visits = 25%)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
         "VP-097"
       ],
       "name": "heat map first loads with the default range and all devices (days=30, viewport=all)",

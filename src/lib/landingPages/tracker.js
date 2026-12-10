@@ -2,15 +2,15 @@
  * Browser tracker for a PUBLISHED landing page: anonymous detail events for the owner's Insights panel.
  *
  * What leaves the browser: a random per-visit id (sessionStorage, not a cookie, never tied to a person), an event kind from
- * the analytics model's list, a device class, a short traffic-source label (campaign tag or referring host), the A/B arm if the
- * link names one, scroll milestones, which button was clicked (its number on the page, never its text), watched video seconds,
+ * the analytics model's list, a device class, a short traffic-source label (campaign tag or referring host), the A/B arm (from
+ * the link, or the arm this visit was given in a live test), scroll milestones, which button was clicked (its number on the page, never its text), watched video seconds,
  * and counts (a form was started, a question was answered). NEVER: form values, keystrokes, typed or visible text, IP addresses,
  * full URLs or query strings.
  *
  * Respects Do Not Track, Global Privacy Control and an explicit opt-out (localStorage `vp-optout` = "1"): then nothing is
  * collected or sent. Never blocks rendering and fails silently: every listener body is wrapped.
  */
-import { EVENT_KINDS, trackingAllowed } from './enhance/analyticsModel.js';
+import { EVENT_KINDS, assignVariant, trackingAllowed } from './enhance/analyticsModel.js';
 import { sanitizeAttribution, sourceBucket } from './enhance/formRules.js';
 import { viewportClass } from './heat.js';
 
@@ -77,10 +77,11 @@ export function captureAttribution(pageId, win = globalThis.window, doc = global
 /**
  * @param {{ pageId: string, contactId?: string|null, send: (body:{session:string,events:object[],contactId:string|null}, opts:{beacon:boolean}) => void,
  *           win?: any, doc?: any, setTimer?: any, clearTimer?: any, now?: () => number }} o
- * @returns {{ session: string, attribution: object, track: (kind:string, extra?:object) => void, interaction: (kind:string, detail?:object) => void, flush: () => void, stop: () => void, enabled: boolean }}
+ * @returns {{ session: string, attribution: object, track: (kind:string, extra?:object) => void, interaction: (kind:string, detail?:object) => void, flush: () => void, stop: () => void, enabled: boolean,
+ *           assign: (experiment:{id:string,arms:{id:string,weight:number}[]}) => string, exposure: (experimentId:string, arm:string) => void, arm: string }}
  */
 export function createTracker({ pageId, contactId = null, send, win = globalThis.window, doc = globalThis.document, setTimer = setInterval, clearTimer = clearInterval, now = () => Date.now() } = {}) {
-  const off = { enabled: false, session: '', attribution: {}, track() {}, interaction() {}, flush() {}, stop() {} };
+  const off = { enabled: false, session: '', attribution: {}, arm: '', track() {}, interaction() {}, assign: () => '', exposure() {}, flush() {}, stop() {} };
   if (!win || !doc || typeof send !== 'function' || !pageId || !trackingEnabled(win)) return off;
 
   let session = String(store(win, `vp-s-${pageId}`) || '');
@@ -88,11 +89,14 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
   const attribution = captureAttribution(pageId, win, doc);
   const device = viewportClass(win.innerWidth || 1280);
   const source = (() => { const s = sourceBucket(attribution); return s === 'Direct or unknown' ? '' : s; })();
-  const variant = attribution.variant || '';
+  let variant = attribution.variant || '';
+  // an arm named by the link itself (the manual path); an arm the page gave this visit is kept in `attribution.variant` too, but is not this
+  const linkVariant = (() => { try { const v = new URLSearchParams(win.location.search).get('variant') || ''; return ID.test(v) ? v : ''; } catch { return ''; } })();
   const experimentId = (() => { try { const x = new URLSearchParams(win.location.search).get('exp') || ''; return ID.test(x) ? x : ''; } catch { return ''; } })();
 
   let queue = [];
   let stopped = false;
+  let armId = '';
   const safe = (fn) => (...a) => { try { return fn(...a); } catch { return undefined; } };
 
   const flush = safe((beacon = false) => {
@@ -155,12 +159,14 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
     if (a.matches('a.pk-btn') && !a.matches('.pk-video-cta, .pk-cuebox-cta')) { const n = buttonNo(a); if (n > 0) track('cta_click', { componentId: `button-${n}` }); }
   });
 
-  // ---- form: started, how far (field number only), never what was typed
-  const formStarts = new WeakMap(); let fieldEvents = 0;
+  // ---- form: started, how far (field number only), never what was typed. Steps show only their own boxes, so the number
+  // reached is the larger of the box's place in the form on screen and how many different boxes this visitor has used.
+  const formStarts = new WeakMap(); const formSeen = new WeakMap(); let fieldEvents = 0;
   const onFocusIn = safe((e) => {
     const f = e.target?.closest?.('form'); if (!f || !e.target.matches('input, select, textarea') || e.target.type === 'hidden') return;
     const fields = [...f.querySelectorAll('input, select, textarea')].filter((x) => x.type !== 'hidden');
-    const idx = fields.indexOf(e.target) + 1; const forms = [...doc.querySelectorAll('form')];
+    const seen = formSeen.get(f) || new Set(); seen.add(e.target.name || e.target.id || `#${fields.indexOf(e.target)}`); formSeen.set(f, seen);
+    const idx = Math.max(fields.indexOf(e.target) + 1, seen.size); const forms = [...doc.querySelectorAll('form')];
     const comp = `form-${forms.indexOf(f) + 1}`; const reached = formStarts.get(f) || 0;
     if (idx > reached && fieldEvents < MAX_FORM_FIELD_EVENTS) { formStarts.set(f, idx); fieldEvents += 1; track('form_start', { componentId: comp, value: idx }); }
   });
@@ -168,7 +174,15 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
   // ---- events the player and form components report (kind + an id, never a value)
   const interaction = safe((kind, detail = {}) => {
     const id = idOf(detail?.id || detail?.to);
-    if (kind === 'cue' || kind === 'answer') track('cue_click', { componentId: `${kind === 'answer' ? 'answer' : 'cue'}-${id || 'x'}`.slice(0, 60) });
+    if (kind === 'cue_shown') {
+      // Once per cue per visit (kept in sessionStorage with the visit id): ids only, never the cue's text.
+      const comp = detail?.component ? idOf(detail.component, 60) : `cue-${id || 'x'}`.slice(0, 60);
+      const key = `vp-c-${pageId}`; let shown = []; try { shown = JSON.parse(store(win, key) || '[]'); } catch { shown = []; }
+      if (!Array.isArray(shown) || shown.includes(comp) || shown.length >= 60) return;
+      shown.push(comp); store(win, key, JSON.stringify(shown));
+      track('cue_shown', { componentId: comp });
+    }
+    else if (kind === 'cue' || kind === 'answer') track('cue_click', { componentId: `${kind === 'answer' ? 'answer' : 'cue'}-${id || 'x'}`.slice(0, 60) });
     else if (kind === 'form_open') track('form_start', { componentId: `video-form-${id || 'x'}`.slice(0, 60), value: 1 });
     else if (kind === 'chapter') track('seek', { componentId: `chapter-${id || 'x'}`.slice(0, 60) });
     else if (kind === 'branch' || kind === 'playlist') track('seek', { clipId: id });
@@ -193,10 +207,29 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
   const timer = setTimer(() => flush(false), FLUSH_MS);
 
   track('view');
-  if (variant) track('ab_exposure', { variant, ...(experimentId ? { experimentId } : {}) });
+  if (linkVariant) track('ab_exposure', { variant: linkVariant, ...(experimentId ? { experimentId } : {}) });
+
+  /**
+   * Live A/B test: the arm this visit belongs to (the same visit id always gives the same arm, split by the arms' weights).
+   * The page asks for it, applies the arm, THEN calls exposure(), which records `ab_exposure` once per visit. A reload in the
+   * same visit keeps the arm and does not record a second exposure. Returns '' when the visit is not eligible.
+   */
+  const assign = safe((exp) => {
+    if (!exp || !ID.test(String(exp.id || '')) || !Array.isArray(exp.arms) || linkVariant) return '';   // a link that names its own arm is the old, manual path
+    return assignVariant(session, exp.id, exp.arms.filter((a) => a && ID.test(String(a.id || '')))) || '';
+  });
+  const exposure = safe((expId, arm) => {
+    if (!ID.test(String(expId || '')) || !ID.test(String(arm || ''))) return;
+    armId = arm; variant = arm;
+    try { attribution.variant = arm; store(win, `vp-a-${pageId}`, JSON.stringify(attribution)); } catch { /* keep going */ }
+    const key = `vp-x-${pageId}-${expId}`;
+    if (store(win, key) === arm) return;
+    store(win, key, arm);
+    track('ab_exposure', { variant: arm, experimentId: expId });
+  });
 
   return {
-    enabled: true, session, attribution, track, interaction, flush,
+    enabled: true, session, attribution, track, interaction, flush, assign, exposure, get arm() { return armId; },
     stop: safe(() => {
       if (stopped) return;
       flush(true); stopped = true;

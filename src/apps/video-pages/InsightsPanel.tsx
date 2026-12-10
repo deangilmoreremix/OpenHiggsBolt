@@ -2,7 +2,7 @@
 
 import { useId, useMemo } from 'react'
 import {
-  abReport, biggestDropOff, ctaPerformance, deviceReport, formReport, funnel, mergeIntervals, recommendations, retentionCurve, scrollDepth, sourceReport,
+  abReport, biggestDropOff, ctaPerformance, deviceReport, formFieldReport, formReport, funnel, mergeIntervals, recommendations, retentionCurve, scrollDepth, sourceReport,
 } from '@/src/lib/landingPages/enhance/analyticsModel.js'
 import { ui } from './ui'
 
@@ -109,8 +109,8 @@ export default function InsightsPanel({ stats, events, config, duration }: { sta
     const sessionsWatch = intervalsBySession(rows)
     const len = duration && duration > 0 ? duration : Math.ceil(Math.max(0, ...sessionsWatch.flat().map((i) => i.to)))
     const retention = len > 0 ? retentionCurve(sessionsWatch, len, len > 120 ? 10 : 5) : { sessions: 0, points: [] }
-    const forms = formReport(rows); const scroll = scrollDepth(rows); const devices = deviceReport(rows)
-    return { fun, retention, drop: biggestDropOff(retention), forms, scroll, devices, sources: sourceReport(rows), cta: ctaPerformance(rows) }
+    const forms = formReport(rows); const formFields = formFieldReport(rows); const scroll = scrollDepth(rows); const devices = deviceReport(rows)
+    return { fun, retention, drop: biggestDropOff(retention), forms, formFields, scroll, devices, sources: sourceReport(rows), cta: ctaPerformance(rows) }
   }, [hasEvents, rows, duration])
 
   const tips = useMemo(() => {
@@ -177,6 +177,17 @@ export default function InsightsPanel({ stats, events, config, duration }: { sta
             <div className={ui.label}>Form</div>
             <DataTable caption="Form completion" head={['Measure', 'Value']} rows={[['Started the form', model.forms.started], ['Sent the form', model.forms.completed], ['Started but did not send', model.forms.abandoned], ['Abandonment of those who started', pct(model.forms.abandonmentOfStarted)], ['Visitors who sent it', pct(model.forms.conversionOfViewers)]]} />
             <p className="text-[11px] text-white/40">Counts only. What people typed is never part of this report.</p>
+            <div className="flex flex-col gap-2" aria-label="Where visitors stop in the form">
+              <div className={ui.label}>Where visitors stop in the form</div>
+              {model.formFields.forms.length ? model.formFields.forms.map((f: any, n: number) => (
+                <div key={f.componentId} className="flex flex-col gap-2">
+                  <p className="text-xs text-white/70">{`${model.formFields.forms.length > 1 ? `Form ${n + 1}: ` : ''}${f.started} visit${f.started === 1 ? '' : 's'} started it, ${f.sent} sent it, ${f.stopped} stopped part way.`}</p>
+                  <Bars title={`How far visitors got in form ${n + 1}`} desc="Number of visits that reached each box of the form, in order." rows={f.fields.map((x: any) => ({ label: `Box ${x.field}`, value: x.reached, text: `${x.reached} (${pct(x.reachedRate)})` }))} />
+                  <DataTable caption={`Where visitors stopped in form ${n + 1}`} head={['Box', 'Visits that reached it', 'Stopped here without sending']} rows={f.fields.map((x: any) => [`Box ${x.field}`, x.reached, x.stoppedHere])} />
+                </div>
+              )) : <p className="text-xs text-white/40">No form progress recorded yet. It shows once visitors start filling in the form.</p>}
+              <p className="text-[11px] text-white/40">A box is counted when a visitor clicks or taps into it. Only the box number is kept, never what was typed.</p>
+            </div>
           </div>
 
           <div className="flex flex-col gap-2">

@@ -217,7 +217,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
         ) : tab === 'leads' ? (
           <LeadsTab pageId={page.id} published={published} config={{ ...page.config, ...extras }} onConfigChange={(next: any) => { setExtras((e: any) => ({ ...e, qualification: next.qualification })); setDirty(true) }} />
         ) : (
-          <AnalyticsTab pageId={page.id} published={published} config={{ ...page.config, ...extras }} />
+          <AnalyticsTab pageId={page.id} published={published} config={{ ...page.config, ...extras }} onExperimentsChange={(next: any[]) => { setExtras((e: any) => ({ ...e, experiments: next })); setDirty(true) }} />
         )}
       </div>
     </div>

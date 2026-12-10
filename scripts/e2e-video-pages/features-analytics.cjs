@@ -192,6 +192,16 @@ function buildSmallEvents() {
   return rows;
 }
 
+function buildFormEvents() {
+  // 10 visitors start the page form: 10 reach box 1, 7 reach box 2, 4 reach box 3; 2 of those 4 send it. Plus a cue shown to 8 visits, clicked by 2.
+  const rows = []; let seq = 0; const T0 = 1700000000000; const add = (session, kind, ts, x = {}) => rows.push({ eventId: `fm${String(++seq).padStart(6, '0')}`, session, kind, ts: T0 + ts, ...x });
+  const f = (n) => `f${String(n).padStart(6, '0')}`; const reach = [1, 1, 1, 2, 2, 2, 3, 3, 3, 3];
+  reach.forEach((r, i) => { const n = i + 1; add(f(n), 'view', n * 1000); for (let k = 1; k <= r; k += 1) add(f(n), 'form_start', n * 1000 + 100 * k, { componentId: 'form-1', value: k, typed: 'secret@words.test' }); if (i >= 8) add(f(n), 'lead', n * 1000 + 900); });
+  for (let n = 1; n <= 8; n += 1) add(f(n), 'cue_shown', n * 1000 + 50, { componentId: 'cue-b1' });
+  add(f(1), 'cue_click', 1700, { componentId: 'cue-b1' }); add(f(2), 'cue_click', 2700, { componentId: 'cue-b1' });
+  return rows;
+}
+
 // ================================================================================================ main
 (async () => {
   const harnessDir = path.join(__dirname, '..', '..', 'app', 'harness-e2e-analytics');
@@ -391,6 +401,19 @@ function buildSmallEvents() {
       });
       await check(['VP-096'], 'form report with no form starts shows zero counts and dashes (no division by zero)', async () => {
         const rows = await tableRows(tableBy(si, 'Form completion')); eq(rows.map((r) => r[1]), ['0', '0', '0', '–', '0%'], 'form'); assert(!/NaN|Infinity/.test(await si.innerText()), 'NaN text');
+      });
+      const fm = await openHarness(ctx, { view: 'analytics', pageId: 'anaForm00001', withInteractions: true, videoSeconds: 20, config: {} }, buildFormEvents(), { ...ZERO, views: 10 });
+      await fm.waitForSelector('text=Based on 10 visits', { timeout: 120000 }); await fm.waitForTimeout(500);
+      const fi = fm.locator('section[aria-label="Insights"]');
+      await check(['VP-096'], 'where visitors stop in the form: bars and a table by box (reached 10, 7, 4; stopped 3, 3, 2), in plain words, with no typed text anywhere', async () => {
+        const blk = fi.locator('[aria-label="Where visitors stop in the form"]');
+        assert(/10 visits started it, 2 sent it, 8 stopped part way/.test(await blk.innerText()), await blk.innerText());
+        eq(await tableRows(tableBy(blk, 'Where visitors stopped')), [['Box 1', '10', '3'], ['Box 2', '7', '3'], ['Box 3', '4', '2']], 'stops');
+        assert((await blk.locator('svg[role=img] rect').count()) === 3, 'three bars'); assert(!/secret@words/.test(await fm.locator('body').innerText()), 'typed text shown');
+        await shot(fm, 'ana-form-stops-desktop', { fullPage: true });
+      });
+      await check(['VP-094'], 'click rate when shown comes from cue_shown and cue_click (2 of 8 visits = 25%)', async () => {
+        eq(await tableRows(tableBy(fi, 'Button performance')), [['cue-b1', '0', '2', '2', '25%']], 'cue row');
       });
       await shot(q, 'ana-analytics-small-sample-desktop', { fullPage: true });
       await q.close(); await ctx.close();
