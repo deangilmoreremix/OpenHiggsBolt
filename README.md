@@ -705,6 +705,10 @@ The complete personalization feature inventory is documented in [`docs/personali
 - **Simple Mode** — 4 steps: Find your business → Choose your video → Personalize → Preview and approve. Automated discovery reduces manual work without adding steps.
 - **Advanced Mode** — discovery controls (Quick/Deep/Complete), asset categories, page limits, refresh, review, cancel/resume, source context per asset
 
+### Status (read this first)
+
+The items above are built in code and covered by unit tests (worker: pytest; modal: component and plan tests). They have **not** been run against a deployed Beam worker or checked in a browser, the four Supabase migrations are not yet applied, and the repo-wide type-check and build are confirmed only by the Netlify preview. Treat everything here as "built, not yet verified live" until `docs/personalization/` records a live run. Fonts and tone are shown for reference and not applied, spokesperson photos are listed for review and never chosen for you, and nothing here starts a paid generation.
+
 ### AI Credits
 
 Website discovery (Quick and Deep) does **not** consume AI generation credits. Discovery is free. Optional AI generation (video/image creation through MuAPI) requires credits and is a separate, explicitly opted-in operation. The customer always sees consent before any paid generation starts.
@@ -727,6 +731,7 @@ Website discovery (Quick and Deep) does **not** consume AI generation credits. D
 | ROI and Time Savings | `docs/marketing/personalization/ROI_AND_TIME_SAVINGS.md` |
 | Competitive Capabilities | `docs/marketing/personalization/COMPETITIVE_CAPABILITIES.md` |
 | FAQ | `docs/marketing/personalization/FAQ.md` |
+| Prepare this video from the website | `docs/features/personalization/prepare-video-from-website.md` |
 | Machine-Readable Manifest | `docs/marketing/personalization/FEATURE_MANIFEST.json` |
 
 ### Source Code

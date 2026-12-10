@@ -3457,6 +3457,188 @@
       "salesPageCopy": "Stop a campaign that's no longer needed. Resume an interrupted one without losing progress.",
       "verifiedMetrics": [],
       "statusNote": "Not built, or only partly built; do not advertise."
+    },
+    {
+      "id": "prepare-video-from-website",
+      "category": "Intelligent Video Personalization",
+      "name": "Prepare this video from the business's website",
+      "headline": "Tick what to use, apply it in one click",
+      "description": "Pick products or services and the panel proposes per-scene photos, names, headline, supporting line, call to action, phone, logo, brand colors, opening and closing scenes and script lines, each with its source. Apply selected, then Undo.",
+      "customerBenefit": "Fewer fields to fill by hand; nothing applies until ticked; your own values are never replaced by default.",
+      "useCases": [],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/PersonalizationPlanPanel.tsx",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+    },
+    {
+      "id": "asset-detail-classification",
+      "category": "Advanced Asset Finder",
+      "name": "Asset detail and classification",
+      "headline": "Logo type, size, ratio and why it was chosen",
+      "description": "Discovered images carry a subtype (primary or icon logo, favicon, packaging, interior, owner, team and more), size, aspect ratio, transparency hint and a readable reason, from file names, alt text and surrounding text.",
+      "customerBenefit": "Better logo and photo choices without guessing.",
+      "useCases": [],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/asset_intel.py",
+        "services/scrapling-worker/crawler.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+    },
+    {
+      "id": "faq-and-events-discovery",
+      "category": "Marketing Intelligence",
+      "name": "FAQ and published event discovery",
+      "headline": "Questions and events the site publishes",
+      "description": "FAQ items (FAQPage markup or question-and-answer details blocks) and events (Event markup) are extracted with source pages and shown in the business profile.",
+      "customerBenefit": "Real answers and dates for scripts and announcements.",
+      "useCases": [],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/business_extractor.py",
+        "src/shared/personalization/BusinessProfilePanel.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+    },
+    {
+      "id": "spokesperson-candidates",
+      "category": "Intelligent Video Personalization",
+      "name": "Spokesperson candidates for review",
+      "headline": "Public people photos, listed never chosen",
+      "description": "Public photos of owners and staff are listed with size and source for review. None is ever selected or applied; using a person requires their agreement and a manual choice in the presenter controls.",
+      "customerBenefit": "See what exists without risking someone's likeness.",
+      "useCases": [],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/PersonalizationPlanPanel.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+    },
+    {
+      "id": "bulk-business-plans",
+      "category": "Bulk Personalization and Campaign Automation",
+      "name": "A plan per business for the chosen video",
+      "headline": "One plan per business, from its own profile",
+      "description": "After a bulk run, each business gets a sourced headline, call to action, offer and contact line for the chosen video, a details-found count, and a CSV export. Nothing is applied or generated.",
+      "customerBenefit": "Review hundreds of prospects before opening any.",
+      "useCases": [],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/bulkPlans.ts",
+        "src/shared/personalization/BulkDiscoveryPanel.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+    },
+    {
+      "id": "video-ideas-from-profile",
+      "category": "Marketing Intelligence",
+      "name": "Video ideas from published facts",
+      "headline": "Suggestions that name their evidence",
+      "description": "Promotion, seasonal promotion, product showcase, service introduction, per-branch, event, customer story and booking ideas appear only when the site published the facts behind them.",
+      "customerBenefit": "Know which video fits this business.",
+      "useCases": [],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/videoIdeas.ts",
+        "src/shared/personalization/BusinessProfilePanel.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+    },
+    {
+      "id": "adaptive-element-tracking",
+      "category": "Scrapling and Beam Backend",
+      "name": "Adaptive tracking of phone, address, headline, logo, offer and hours",
+      "headline": "Found again after a redesign",
+      "description": "These blocks are remembered and looked up again when a redesign renames their classes or wraps them differently. Proven by before and after fixtures; a wrong match is never accepted.",
+      "customerBenefit": "Fewer lost facts when a site changes.",
+      "useCases": [],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/adaptive_store.py",
+        "services/scrapling-worker/tests/test_adaptive_elements.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "",
+      "salesPageCopy": "",
+      "verifiedMetrics": [],
+      "statusNote": "Fixture-tested only. Does not guarantee any redesigned site stays discoverable. Not run on a live worker."
     }
   ],
   "summary": {
