@@ -83,7 +83,7 @@
     "Click Download. The button reads Starting… for a moment and you are taken to the History tab.",
     "To take only a section, open the Clip tab instead, analyze the link, type Start and End or move the two sliders, check the Clip length line, optionally tick Audio only (MP3), tick the permission box and click Download clip.",
     "Watch the History tab. The status moves through stages such as Queued, Downloading, Processing, Checking the file and Saving, then Completed. Click Cancel to stop a running download.",
-    "When it shows Completed, click Add to Library (you see Added to your Library) or Save to device, or use the Video Page button for a video.",
+    "When it shows Completed, click Add to Library or Save to device, or use the Video Page button for a video.",
     "If it shows Failed or Cancelled, read the message and click Retry to start again with the same settings, or Delete to remove it."
   ],
   "gettingStarted": [
