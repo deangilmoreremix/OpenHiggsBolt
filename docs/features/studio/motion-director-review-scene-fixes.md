@@ -3,7 +3,7 @@ name: Motion Director review loop swaps scenes
 area: studio
 status: live
 added: 2026-12-11
-pr: deangilmoreremix/OpenHiggsBolt#PRNUM
+pr: deangilmoreremix/OpenHiggsBolt#353
 route: Studio > Motion Director (films made with AI, after the independent review)
 code:
   - src/apps/motion-director/lib/sceneFixes.ts
