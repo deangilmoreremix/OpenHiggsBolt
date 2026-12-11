@@ -4,9 +4,10 @@ area: personalization
 status: beta
 added: 2026-12-10
 pr: deangilmoreremix/OpenHiggsBolt#TBD
-route: Studio result > Publish > Thumbnail > Design > Personalize; Video Outreach > Thumbnails
+route: Thumbnail Studio > Design free; Studio result > Publish > Thumbnail > Design > Personalize; Video Outreach > Thumbnails
 code:
   - components/social-publishing/thumbnail/designer/personalized
+  - src/apps/thumbnail-studio/ThumbnailStudio.tsx
   - components/social-publishing/thumbnail/designer/PersonalizePanel.tsx
   - components/social-publishing/thumbnail/designer/ExportPanel.tsx
   - apps/video-outreach/src/lib/outreach/thumbnail.js
@@ -18,6 +19,7 @@ Turns one video into a personalized thumbnail per contact, rendered in the brows
 
 ## Where in the app
 - Thumbnail Designer (Publish > Thumbnail > Design): Personalize, Video frames, Play button, Checks and Export tabs, plus Saved designs.
+- Thumbnail Studio: a **Design free** tab opens the same designer. A finished design is added to Mine as a private picture (model shown as `free-designer`); nothing is sent to the community gallery and no AI model is called. If the browser's storage is full the picture stays for the session instead of failing the save.
 - Video Outreach: look picker, A/B looks, bulk "make the missing", retry failed, zip download, GIF and still for email.
 
 ## Depends on
