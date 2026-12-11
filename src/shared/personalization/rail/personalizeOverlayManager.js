@@ -15,8 +15,12 @@
 // or vertical clip never gets text on the black bars.
 
 import { resolveRecipe, RECIPES } from './recipes.js';
+import { SITE_CYAN } from './railColors.js';
 
 // Frames are marked by DemoMediaCard (components/landing/DemoMediaCard.tsx); comparison demos are never marked.
+/** The pop-out stage's own video frame (built by the rail, mounted on <body>): it shows the same clip full size, with the same overlays. */
+export const STAGE_SELECTOR = '[data-pz-stage]';
+
 export const CARD_FRAME_SELECTOR = '[data-pz-frame]:not([data-no-personalize])';
 
 /** Demo frames under `root`: not inside an opted-out card, and the OUTERMOST when frames nest (a card wrapping a LazyVideo). */
@@ -66,7 +70,7 @@ function boxElement(box, accent) {
     boxShadow: '0 2px 10px rgba(0,0,0,.35)',
     whiteSpace: box.kind === 'badge' ? 'nowrap' : 'normal',
     overflowWrap: 'anywhere',
-    background: tinted ? accent : box.kind === 'cta' ? '#29d3f2' : 'rgba(0,0,0,.72)',
+    background: tinted ? accent : box.kind === 'cta' ? SITE_CYAN : 'rgba(0,0,0,.72)',
     // Brand-colour edge on the lower-third once a website colour is known.
     borderLeft: accent && HEX.test(accent) && box.kind === 'lower-third' ? `0.25em solid ${accent}` : '0',
     color: tinted || box.kind === 'cta' ? '#0b0b0b' : '#fff',
@@ -204,6 +208,7 @@ export function createOverlayManager({ root = document, onSplit = null } = {}) {
 
   function scan() {
     eligibleFrames(root).forEach(track);
+    (root.ownerDocument || root).querySelectorAll(STAGE_SELECTOR).forEach(track);
     for (const f of [...frames]) if (!f.isConnected) { frames.delete(f); intersectionObs?.unobserve(f); resizeObs?.unobserve(f); }
   }
 

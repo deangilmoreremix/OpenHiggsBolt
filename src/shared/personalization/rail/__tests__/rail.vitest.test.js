@@ -55,35 +55,46 @@ describe('sidebar on OpenHiggsBolt demo cards', () => {
     expect(document.querySelector('[data-pz-rail]').style.left).toBe('0px');
   });
 
-  it('slides out as a column beside the video instead of covering it, and keeps the Before/After bar', async () => {
+  it('opens a pop-out stage with the form beside the same clip, and never puts the form over the card video', async () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    await tick();
+    const frame = document.querySelector('[data-pz-frame]');
+    document.querySelector('[data-pz-rail] button').click();
+    const stage = document.querySelector('[data-pz-stage-root]');
+    expect(stage).toBeTruthy();
+    expect(stage.querySelector('[role=dialog]').getAttribute('aria-modal')).toBe('true');
+    expect(stage.querySelector('input[placeholder="Alex"]')).toBeTruthy(); // the form lives in the stage
+    expect(frame.querySelector('input')).toBeNull(); // and not inside the card's video frame
+    expect(stage.querySelector('[data-pz-stage]')).toBeTruthy();
+    expect(document.querySelectorAll('[data-pz-stage] [data-pz-rail]')).toHaveLength(0); // the stage never gets its own rail
+    expect(stage.querySelector('[data-pz-viewbar]')).toBeTruthy(); // Before / After / Split sits on the stage video
+  });
+
+  it('closes on Escape and on the backdrop, returns the form to the card and restores page scroll', async () => {
+    document.body.innerHTML = CARD();
+    document.body.style.overflow = 'auto';
+    startPersonalizeRails({ store });
+    await tick();
+    const tab = document.querySelector('[data-pz-rail] button');
+    tab.click();
+    expect(document.body.style.overflow).toBe('hidden');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.querySelector('[data-pz-stage-root]')).toBeNull();
+    expect(document.body.style.overflow).toBe('auto');
+    tab.click();
+    document.querySelector('[data-pz-stage-root]').dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    expect(document.querySelector('[data-pz-stage-root]')).toBeNull();
+  });
+
+  it('wears the site palette (#22d3ee), not the modal cyan', async () => {
     document.body.innerHTML = CARD();
     startPersonalizeRails({ store });
     await tick();
     document.querySelector('[data-pz-rail] button').click();
-    const root = document.querySelector('[data-pz-rail]');
-    expect(root.style.width).toBe('300px'); // a bounded column, not the whole frame
-    expect(root.style.maxWidth).toBe('58%');
-    expect(root.style.right).toBe('auto');
-    expect(document.querySelector('[data-pz-viewbar]').style.display).toBe('flex');
-  });
-
-  it('narrow cards use a bottom sheet with a link to the bigger window; wide cards use the side column', async () => {
-    document.body.innerHTML = CARD();
-    const onPractice = vi.fn();
-    startPersonalizeRails({ store, onPractice });
-    await tick();
-    const frame = document.querySelector('[data-pz-rail]').parentElement;
-    const link = () => [...document.querySelectorAll('[data-pz-rail] button')].find((b) => b.textContent.startsWith('Type in a bigger'));
-    Object.defineProperty(frame, 'clientWidth', { configurable: true, value: 400 });
-    document.querySelector('[data-pz-rail] button').click();
-    expect(document.querySelector('[data-pz-rail]').style.height).toBe('66%');
-    expect(link().style.display).toBe('block');
-    link().click();
-    expect(onPractice).toHaveBeenCalledTimes(1);
-    Object.defineProperty(frame, 'clientWidth', { configurable: true, value: 640 });
-    document.querySelector('[data-pz-rail] button').click();
-    expect(document.querySelector('[data-pz-rail]').style.width).toBe('300px');
-    expect(link().style.display).toBe('none');
+    const html = document.querySelector('[data-pz-stage-root]').outerHTML.toLowerCase();
+    expect(html).toContain('rgb(34, 211, 238)');
+    expect(html).not.toContain('rgb(41, 211, 242)');
   });
 
   it('disconnects the auto-demo observers when the rails stop', async () => {
@@ -104,7 +115,7 @@ describe('sidebar on OpenHiggsBolt demo cards', () => {
     startPersonalizeRails({ store });
     document.querySelector('[data-pz-rail] button').click();
     expect(onCard).not.toHaveBeenCalled();
-    const first = document.querySelector('[data-pz-rail] input[placeholder="Alex"]');
+    const first = document.querySelector('[data-pz-stage-root] input[placeholder="Alex"]');
     first.value = 'Dana'; first.dispatchEvent(new Event('input', { bubbles: true }));
     await tick(300);
     expect(document.querySelector('[data-pz-overlay]').textContent).toContain('Hi Dana');

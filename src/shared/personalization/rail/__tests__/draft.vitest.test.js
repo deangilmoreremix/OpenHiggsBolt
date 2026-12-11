@@ -16,4 +16,8 @@ describe('draft round trip', () => {
     expect(back.splitPos).toBe(95);
     expect(back.approved).toBe(false);
   });
+  it('keeps website photos but drops unsafe or oversized ones', () => {
+    writeDraft({ ...defaultDraft(), brand: { logo: '', accent: '', palette: [], photos: [{ url: 'https://a.test/1.jpg', kind: 'photo' }, { url: 'http://a.test/2.jpg', kind: 'photo' }, { url: `https://a.test/${'x'.repeat(700)}`, kind: 'photo' }] } });
+    expect(readDraft().brand.photos).toEqual([{ url: 'https://a.test/1.jpg', kind: 'photo' }]);
+  });
 });

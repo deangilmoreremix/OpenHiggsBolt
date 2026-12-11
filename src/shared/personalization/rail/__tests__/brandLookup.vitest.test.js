@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { fetchBrandFromUrl } from '../brandDiscovery.js';
+import { fetchBrandFromUrl, pickSitePhotos, MAX_SITE_PHOTOS } from '../brandDiscovery.js';
 
 afterEach(() => { vi.useRealTimers(); });
 
@@ -46,5 +46,21 @@ describe('website lookup limits', () => {
     ctl.abort();
     const err2 = await fetchBrandFromUrl('acme.com', { signal: ctl.signal, fetchImpl: async () => ({ ok: true, status: 200, body }) }).catch((e) => e);
     expect(err2.name).toBe('AbortError');
+  });
+});
+
+describe('website photos', () => {
+  it('keeps https photo, product and brand images, not the logo, http, long or repeated urls', () => {
+    const logo = 'https://acme.test/logo.png';
+    const photos = pickSitePhotos({ logo, assets: [
+      { kind: 'photo', url: 'https://acme.test/a.jpg' }, { kind: 'photo', url: 'https://acme.test/a.jpg' }, { kind: 'product', url: 'https://acme.test/b.jpg' },
+      { kind: 'logo', url: 'https://acme.test/l.png' }, { kind: 'photo', url: logo }, { kind: 'photo', url: 'http://acme.test/c.jpg' },
+      { kind: 'photo', url: `https://acme.test/${'x'.repeat(700)}.jpg` }, null,
+    ] });
+    expect(photos).toEqual([{ url: 'https://acme.test/a.jpg', kind: 'photo' }, { url: 'https://acme.test/b.jpg', kind: 'product' }]);
+  });
+  it('caps the list', () => {
+    const assets = Array.from({ length: 30 }, (_, i) => ({ kind: 'photo', url: `https://acme.test/${i}.jpg` }));
+    expect(pickSitePhotos({ assets })).toHaveLength(MAX_SITE_PHOTOS);
   });
 });
