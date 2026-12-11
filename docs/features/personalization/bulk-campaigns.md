@@ -32,3 +32,6 @@ Personalization window > Find your business > Bulk discovery. Signed-in users on
 ## How to test
 Create a 30-business campaign, close the page, reopen it: progress resumes. Cancel it: running crawls stop. Start a second campaign
 for the same sites: finished ones show as reused.
+
+## When the discovery route says "too many requests"
+A business whose start is turned away with a rate limit is not marked failed. The run waits as long as the route asked (at most about a minute) and tries the same business again, up to five times. Any other error still fails that business on its own, and the rest of the run carries on.

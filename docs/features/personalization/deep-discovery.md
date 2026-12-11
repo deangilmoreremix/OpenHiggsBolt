@@ -51,3 +51,6 @@ Advanced editing > Client > Website, above Find Business Assets. Cancel appears 
 
 ## Sites that redirect between example.com and www.example.com
 Links, sitemap entries and stylesheets on the other name count as the same site, so Deep and Complete discovery no longer stop at the homepage when a site publishes its links on the www (or bare) name. Redirects to a different domain are still not followed as the same site.
+
+## Every request connects to the address that was checked
+The worker looks a website's name up once per request, checks the answer is a public address, and connects to that very address (the real name is still sent as the Host header and for the TLS certificate check). A second lookup that returns a private address, as in a DNS rebinding attack, is never used. Each redirect hop is looked up and pinned on its own, and connections are not kept alive between hops. This covers the worker's own page, sitemap, stylesheet and robots.txt requests. Pages the worker has to open in a headless browser are guarded by the existing per-request check, which is a different mechanism and is not pinned the same way.
