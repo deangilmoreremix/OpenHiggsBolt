@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later — OpenChatCut (src/editor/projectTypes.ts), vendored.
+// @ts-ignore this vendored file points at a module the studio build does not ship (a type only; the host app type-checks it too)
 import type { CURRENT_PROJECT_VERSION } from '../../shared/project-version.js';
 import type { DesignStyle } from './designTypes.js';
 import type { MediaAsset, MediaFolder } from './mediaTypes.js';

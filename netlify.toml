@@ -60,6 +60,41 @@
     # pages blank.
     Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com; worker-src 'self' blob:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://clerk.go.smartvid.app https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com; font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com;"
 
+# Personalization modal, Animation library: the studio build (apps/video-outreach) also emits two sandboxed pages that draw and export the
+# library animations (export-runner.html: final MP4; code-preview.html: live preview). They load in iframes with sandbox="allow-scripts"
+# (opaque origin) and carry their own, stricter CSP in a <meta>; the site-wide CSP above has no blob: script source, so it must not
+# apply to them. These rules are listed after it so the page-specific value is the one served (check on a deploy preview).
+[[headers]]
+  for = "/video-outreach-app/export-runner.html"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https: data: blob:; worker-src blob: 'self';"
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/video-outreach-app/code-preview.html"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https: data: blob:; worker-src blob: 'self';"
+    Access-Control-Allow-Origin = "*"
+
+# The pages' module chunks are fetched from the opaque origin, so they need CORS too.
+[[headers]]
+  for = "/video-outreach-app/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
+# Vendored HyperFrames blocks and the motion-graphics packs are fetched by those sandboxed pages (opaque origin): CORS is required.
+[[headers]]
+  for = "/hyperframes/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/occ-templates/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=3600"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
@@ -260,6 +295,16 @@
   node_bundler = "esbuild"
   external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
 
+[functions."motion-studio-director-background"]
+  node_bundler = "esbuild"
+
 [functions."personalization-browser-discovery"]
   node_bundler = "esbuild"
   external_node_modules = ["@sparticuz/chromium", "playwright-core"]
+
+# Motion Director's own static files (sound library, sample textures, recipe sources): a film downloaded
+# as a Remotion project loads them from this site while it plays or renders, so other origins may read them.
+[[headers]]
+  for = "/motion-studio/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"

@@ -83,17 +83,6 @@ describe('catalog-driven studios send what the MCP would send (every model)', ()
 });
 
 describe('fixed-route studios', () => {
-  test('vibe motion: generate and edit', async () => {
-    await app.runMotionGraphics(KEY, { prompt: 'logo reveal' });
-    expect(sent().endpoint).toBe(catalog.buildRequest('motion-graphics', { prompt: 'logo reveal' }).endpoint.slice(1));
-    fetchMock.mockClear();
-    const inputs = { request_id: 'r1', edit_prompt: 'bluer' };
-    await app.runMotionGraphicsEdit(KEY, inputs);
-    const got = sent();
-    const mcp = catalog.buildRequest('motion-graphics-edit', inputs);
-    expect(got.endpoint).toBe(mcp.endpoint.slice(1));
-    expect(got.params).toMatchObject(mcp.payload);
-  });
   test('ai clipping', async () => {
     const inputs = { video_url: VID, num_highlights: 5 };
     const mcp = catalog.buildRequest('ai-clipping', inputs);

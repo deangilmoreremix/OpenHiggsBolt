@@ -6,9 +6,8 @@
 // but always sit at the end of their group.
 
 // Studios that are still in the shell's TABS (so old links and the MCP/help data keep working)
-// but are deliberately not in the menu: Vibe Motion duplicates Motion Control, and
-// Motion Studio is replaced by Motion Director.
-export const HIDDEN_FROM_MENU = ['vibe-motion', 'motion-studio'];
+// Motion Studio is replaced by Motion Director (Vibe Motion is retired and has no tab).
+export const HIDDEN_FROM_MENU = ['motion-studio'];
 
 export const TAB_GROUPS = [
   {

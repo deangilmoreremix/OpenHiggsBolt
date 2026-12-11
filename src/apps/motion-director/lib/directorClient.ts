@@ -169,6 +169,60 @@ export async function captureSite(
   throw new DirectorError(`it took longer than ${Math.round(maxWait / 60_000 * 2) / 2} minutes`, 'TIMEOUT', 408);
 }
 
+/**
+ * A director request. On the host the slow steps (the storyboard, shot adaptation, the reviews) run as a background job:
+ * the server answers `202 { jobId }` (a web request is cut off after about 30 s there) and this polls the job until it
+ * is done, then returns or throws exactly what the request itself would have. Elsewhere the answer comes at once.
+ */
+export async function directorPost<T>(body: unknown, timeoutMs = 0, opts: { pollMs?: number; maxWaitMs?: number } = {}): Promise<T> {
+  const first = await post<T & { jobId?: string; state?: string }>('/api/motion-studio/director', body, timeoutMs);
+  if (!first || typeof first !== 'object' || typeof first.jobId !== 'string' || first.state !== 'running') return first;
+  const jobId = first.jobId;
+  const started = Date.now();
+  // The worker records a timeout after 5 minutes, so the app never waits longer than just past that.
+  const maxWait = opts.maxWaitMs ?? Math.min(Math.max(timeoutMs, 60_000) + 120_000, 330_000);
+  let failures = 0;
+  let answer: DirectorError | null = null;
+  while (Date.now() - started < maxWait) {
+    await sleep(opts.pollMs ?? 2_000);
+    const poll = new AbortController();
+    const timer = setTimeout(() => poll.abort(), CAPTURE_POLL_TIMEOUT_MS);
+    try {
+      let res: Response;
+      let job: { state?: string; status?: number; body?: any; code?: string; error?: string };
+      try {
+        res = await fetch(`/api/motion-studio/director/status?jobId=${encodeURIComponent(jobId)}`, { cache: 'no-store', signal: poll.signal });
+        job = (await res.json().catch((error) => {
+          if (poll.signal.aborted) throw error;
+          return {};
+        })) as typeof job;
+      } catch (error) {
+        if (poll.signal.aborted) throw new DirectorError('The director status did not answer', 'POLL_TIMEOUT', 0);
+        throw error;
+      }
+      if (!res.ok) throw new DirectorError(String(job.error || `Request failed (${res.status})`), String(job.code || 'FAILED'), res.status);
+      if (job.state === 'done') {
+        const status = Number(job.status) || 200;
+        const data = job.body ?? {};
+        if (status >= 400) {
+          const wait = Number.isFinite(data?.retryAfterMs) ? Number(data.retryAfterMs) : undefined;
+          throw (answer = new DirectorError(String(data?.message || data?.error || `Request failed (${status})`), String(data?.code || data?.error || 'FAILED'), status, wait));
+        }
+        return data as T;
+      }
+      failures = 0;
+    } catch (error) {
+      // The job's own answer is final; a poll that fails (network blip, record not visible yet, storage down) is tried again.
+      if (error === answer) throw error;
+      if (error instanceof DirectorError && error.status > 0 && error.status < 500 && error.code !== 'NOT_FOUND') throw error;
+      if (++failures > 5) throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw new DirectorError(`it took longer than ${Math.round(maxWait / 60_000)} minutes`, 'TIMEOUT', 408);
+}
+
 export async function requestPlan(body: {
   prompt: string;
   durationSec: number;
@@ -186,7 +240,7 @@ export async function requestPlan(body: {
   /** The product's ground: cards of the other look family are ruled out. */
   siteGround?: 'dark' | 'light' | null;
 }): Promise<DirectorPlan> {
-  const { plan } = await post<{ plan: unknown }>('/api/motion-studio/director', {
+  const { plan } = await directorPost<{ plan: unknown }>({
     mode: 'plan',
     prompt: body.prompt,
     durationSec: body.durationSec,
@@ -246,15 +300,15 @@ const guidedBody = (mode: 'brief' | 'direction' | 'mapping', c: GuidedContext) =
 });
 
 export const requestBrief = async (c: GuidedContext): Promise<DirectorBrief> =>
-  validateBrief((await post<{ brief: unknown }>('/api/motion-studio/director', guidedBody('brief', c), 45_000)).brief);
+  validateBrief((await directorPost<{ brief: unknown }>(guidedBody('brief', c), 45_000)).brief);
 export const requestDirections = async (c: GuidedContext): Promise<DirectionOptions> =>
-  validateDirections((await post<{ options: unknown }>('/api/motion-studio/director', guidedBody('direction', c), 45_000)).options);
+  validateDirections((await directorPost<{ options: unknown }>(guidedBody('direction', c), 45_000)).options);
 export const requestMapping = async (c: GuidedContext): Promise<MappingRow[]> =>
-  validateMapping({ rows: (await post<{ mapping: unknown }>('/api/motion-studio/director', guidedBody('mapping', c), 45_000)).mapping });
+  validateMapping({ rows: (await directorPost<{ mapping: unknown }>(guidedBody('mapping', c), 45_000)).mapping });
 
 /** Ask the director about the storyboard on the table. `revise` is true when the message asks for a change. */
 export async function askDirector(body: { message: string; plan: DirectorPlan; capture?: SiteCapture | null }): Promise<{ reply: string; revise: boolean }> {
-  const res = await post<{ reply?: unknown; revise?: unknown }>('/api/motion-studio/director', {
+  const res = await directorPost<{ reply?: unknown; revise?: unknown }>({
     mode: 'chat',
     message: body.message,
     plan: body.plan,
@@ -266,7 +320,7 @@ export async function askDirector(body: { message: string; plan: DirectorPlan; c
 /** Ask the director to rewrite the template words of each shot scene from the site and the storyboard. */
 export async function requestRetext(body: { plan: DirectorPlan; product: string; capture?: SiteCapture | null }): Promise<Record<number, Record<string, string>>> {
   const scenes = body.plan.scenes.map((sc, index) => ({ index, recipeId: sc.kind === 'shot' ? sc.recipeId : '', headline: sc.headline, feature: sc.feature ?? sc.caption }));
-  const res = await post<{ texts?: Record<string, Record<string, unknown>> }>('/api/motion-studio/director', {
+  const res = await directorPost<{ texts?: Record<string, Record<string, unknown>> }>({
     mode: 'retext',
     product: body.product,
     title: body.plan.title,
@@ -288,13 +342,13 @@ export interface FrameFinding {
 
 /** An independent model review of a few rendered frames against the design spec (needs the person's key). */
 export async function requestFrameReview(body: { frames: Array<{ second: number; image: string }>; spec: unknown }): Promise<{ findings: FrameFinding[]; summary: string }> {
-  const res = await post<{ findings?: FrameFinding[]; summary?: string }>('/api/motion-studio/director', { mode: 'review', frames: body.frames, spec: body.spec }, 50_000);
+  const res = await directorPost<{ findings?: FrameFinding[]; summary?: string }>({ mode: 'review', frames: body.frames, spec: body.spec }, 50_000);
   return { findings: Array.isArray(res.findings) ? res.findings : [], summary: typeof res.summary === 'string' ? res.summary : '' };
 }
 
 /** One part of the stage 7 review (a group of shots, or the whole film): checklist answers ✓ / ✗ with seconds. */
 export async function requestFinalReview(body: Record<string, unknown>): Promise<{ items: import('./finalReview').FinalReviewItem[]; summary: string }> {
-  const res = await post<{ items?: unknown[]; summary?: string }>('/api/motion-studio/director', { mode: 'final-review', ...body }, 70_000);
+  const res = await directorPost<{ items?: unknown[]; summary?: string }>({ mode: 'final-review', ...body }, 70_000);
   const items = (Array.isArray(res.items) ? res.items : []).filter((i): i is import('./finalReview').FinalReviewItem => Boolean(i && typeof i === 'object' && typeof (i as { id?: unknown }).id === 'string'));
   return { items, summary: typeof res.summary === 'string' ? res.summary : '' };
 }
@@ -321,7 +375,7 @@ export interface AdaptRequest {
 
 /** The agent's rewrite of one recipe for the person's site (needs their key). The caller must still check the code. */
 export async function requestAdapt(body: AdaptRequest): Promise<{ code: string; notes: string }> {
-  const res = await post<{ code?: string; notes?: string }>('/api/motion-studio/director', { mode: 'adapt', ...body }, 55_000);
+  const res = await directorPost<{ code?: string; notes?: string }>({ mode: 'adapt', ...body }, 55_000);
   if (typeof res.code !== 'string' || !res.code) throw new DirectorError('The agent returned no code', 'BAD_OUTPUT', 502);
   return { code: res.code, notes: typeof res.notes === 'string' ? res.notes : '' };
 }
@@ -408,7 +462,7 @@ export function clipsForDirector(project: ProjectData) {
 
 export async function requestEdit(instruction: string, project: ProjectData): Promise<{ reply: string; ops: DirectorEditOp[] }> {
   const clips = clipsForDirector(project);
-  const raw = await post<unknown>('/api/motion-studio/director', { mode: 'edit', instruction, clips });
+  const raw = await directorPost<unknown>({ mode: 'edit', instruction, clips });
   return validateEditOps(raw, new Set(clips.map((c) => c.id)));
 }
 

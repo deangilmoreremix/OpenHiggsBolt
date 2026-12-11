@@ -7624,7 +7624,7 @@
       "route": "/studio/video-pages",
       "description": "Turns any video into a shareable landing page with a call to action, a lead form and analytics. Choose a video from your library, upload one or paste a link, pick one of 34 designs, then edit every word, image, link and section.",
       "shortDescription": "Turn a video into an editable, shareable landing page with a lead form, personal links and view analytics.",
-      "fullDescription": "Video Pages builds a public landing page around one of your videos. You pick the video (from your library, an upload or a link) and a design, and the page opens in a visual editor where you click any text to change it, swap images, edit links and add, remove or reorder sections. Publishing gives you a link at /p/<page id> that anyone can open without signing in; viewers can play the video, press the call-to-action buttons and fill in the lead form, and you see views, plays, completions, button clicks and leads on the Analytics tab. Names, quotes and figures in the designs are sample content you replace before sharing.",
+      "fullDescription": "Opened from the Video Pages button, as a window on top of the studio you are in, not as a studio tab. Video Pages builds a public landing page around one of your videos. You pick the video (from your library, an upload or a link) and a design, and the page opens in a visual editor where you click any text to change it, swap images, edit links and add, remove or reorder sections. Publishing gives you a link at /p/<page id> that anyone can open without signing in; viewers can play the video, press the call-to-action buttons and fill in the lead form, and you see views, plays, completions, button clicks and leads on the Analytics tab. Names, quotes and figures in the designs are sample content you replace before sharing.",
       "keyFeatures": [
         "34 responsive landing page designs, each fully editable",
         "Pick the video from your library, upload a file or paste an https link",
@@ -7642,7 +7642,7 @@
       "howToSteps": [
         "Open /studio/video-pages and click New page.",
         "Choose the video: pick one from your library, upload a file or paste a permanent https link to a video.",
-        "Choose a design and click Create page.",
+        "Choose a design; the page opens in the editor.",
         "Click any text on the page to edit it. Use the left panel to add, remove and reorder sections.",
         "Replace the sample names, quotes and numbers with your own.",
         "Click Save, then Publish, and copy the link or embed code.",
@@ -7887,7 +7887,8 @@
         "Draft": "A page that is saved but not public.",
         "Published": "A page anyone with the link can open.",
         "Embed code": "A snippet that shows the page inside another website."
-      }
+      },
+      "kind": "window"
     },
     {
       "id": "ai-influencer",
@@ -8806,7 +8807,8 @@
         "evidence": "Rewritten after the 2026-11-11 Social Publishing fixes: components/SocialPublishModal.tsx, components/social-publishing/steps/*, src/shared/api/socialPayloads.ts, publishOrchestrator.ts. Platform fields follow muapi.ai/docs/social-publishing and the muapi.ai/playground/<platform>-publish pages; the five partially documented platforms send only the documented basics.",
         "verifiedAt": "2026-11-11",
         "verifiedBy": "Code review 2026-11-11"
-      }
+      },
+      "kind": "window"
     },
     {
       "id": "go-ai-viral",
@@ -9285,10 +9287,10 @@
       "route": "/photo-studio",
       "description": "Generates a square product photo from a category and a style preset, optionally starting from a product image link and optionally saved under one of your brands.",
       "shortDescription": "Pick a category and a style, optionally add a product image link, and generate a square product photo.",
-      "fullDescription": "Photo Studio makes product photography. You choose one of six categories (E-commerce, Lifestyle, Food & Beverage, Tech & Electronics, Beauty & Fashion, Health & Wellness), then one of five style buttons in that category, optionally paste a product image URL, and click 'Generate'. The studio creates one square (1:1) image, shows it under 'Result' and keeps a history per brand. The brand drop-down at the top right chooses which brand the result is saved under and which brand's history is shown. Photo Studio lives inside the Brand Studio frame, with the same left menu, and needs SmartVideo GO access to generate.",
+      "fullDescription": "A page in the Brand Studio section, opened from its Photo Studio tab (/photo-studio), not a studio tab in the main menu. Photo Studio makes product photography. You choose one of six categories (E-commerce, Lifestyle, Food & Beverage, Tech & Electronics, Beauty & Fashion, Health & Wellness), then one of five style buttons in that category, optionally paste a product image URL, and click 'Generate'. The studio creates one square (1:1) image, shows it under 'Result' and keeps a history per brand. The brand drop-down at the top right chooses which brand the result is saved under and which brand's history is shown. Photo Studio lives inside the Brand Studio frame, with the same left menu, and needs SmartVideo GO access to generate.",
       "keyFeatures": [
         "Six category buttons with five style buttons each (30 styles in total, counted from the code)",
-        "Optional 'Product image URL (optional)' field",
+        "Optional 'Product image URL' field",
         "Brand drop-down starting on 'No brand'",
         "'Generate' button with result polling (2-second checks, up to 90 tries)",
         "'Result' panel with 'Download'",
@@ -9298,7 +9300,7 @@
       ],
       "howToUse": "Open /photo-studio, choose a category and a style, optionally paste a product image link, then click 'Generate'.",
       "howToSteps": [
-        "Open Photo Studio at /photo-studio (it opens inside the Brand Studio frame; you can also click 'Photo Studio' under 'Tools' in the left menu, or 'Photo Studio' under a brand). The page is titled 'Photo Studio' with the line 'Generate product photography with AI'.",
+        "Open Photo Studio at /photo-studio (it opens inside the Brand Studio frame; you can also click 'Photo Studio' under 'Tools' in the left menu, or 'Photo Studio' under a brand). The page is titled 'Photo Studio' with the subtitle 'Place your product in 30 studio-grade scenes'.",
         "Optional: use the drop-down at the top right (it starts on 'No brand') to pick one of your brands. Picking a brand attaches your result to that brand and shows that brand's earlier photos under 'History'.",
         "Click a category button: E-commerce (selected by default), Lifestyle, Food & Beverage, Tech & Electronics, Beauty & Fashion or Health & Wellness. Each category shows its own five style buttons.",
         "Click one style button. You must choose a style: the 'Generate' button stays disabled until you do, and changing the category clears your style.",
@@ -9695,7 +9697,8 @@
         "evidence": "Read app/(brand-studio)/photo-studio/page.tsx, layout.tsx and app/api/photo-studio/route.ts on 2026-11-11.",
         "verifiedAt": "2026-11-11",
         "verifiedBy": "Code review 2026-11-11"
-      }
+      },
+      "kind": "page"
     },
     {
       "id": "brand-studio",
@@ -9703,7 +9706,7 @@
       "route": "/brand-studio",
       "description": "Paste a website address to create a brand profile (Brand DNA) you can edit, then generate four campaign concepts and platform-sized creatives for that brand. Photo Studio is available from the same menu.",
       "shortDescription": "Create a brand profile from a website address, then generate campaign concepts and creatives for eight platforms.",
-      "fullDescription": "Brand Studio is a small workspace with one flow. On the 'New Brand' page you paste a website address and click 'Analyze'; the studio fetches the page and creates a brand entry (it reads the site's title or site name and its description to fill Brand Name and Tagline). On the Brand DNA page you edit and save the brand's identity, voice, colors, fonts and imagery style. From there you click 'New Campaign', choose a goal and click 'Generate 4 Concepts'. On the campaign page you pick a concept and one or more platforms (Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail) and click 'Generate Selected Assets'; the results are shown under 'Generated Assets'. A left menu lists your brands and links to 'Photo Studio'. Creating brands needs SmartVideo GO access.",
+      "fullDescription": "Brand Studio is one app with three tools: Brand Studio (brands and campaigns), Photo Studio (product photos) and Animate (turns a still into a short motion clip). Brand Studio is a small workspace with one flow. On the 'New Brand' page you paste a website address and click 'Analyze'; the studio fetches the page and creates a brand entry (it reads the site's title or site name and its description to fill Brand Name and Tagline). On the Brand DNA page you edit and save the brand's identity, voice, colors, fonts and imagery style. From there you click 'New Campaign', choose a goal and click 'Generate 4 Concepts'. On the campaign page you pick a concept and one or more platforms (Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail) and click 'Generate N assets' (N is the number of platforms you picked); the results are shown under 'Generated Assets'. A left menu lists your brands and links to 'Photo Studio'. Creating brands needs SmartVideo GO access.",
       "keyFeatures": [
         "'New Brand' page: website address box and 'Analyze' button with three progress lines",
         "Editable Brand DNA page: Core Identity, Voice & Personality, Colors, Fonts, Imagery Style, with 'Save'",
@@ -9714,7 +9717,7 @@
         "Left menu with your brands, 'New Campaign' and 'Photo Studio' shortcuts",
         "'Personalize' button on the Brand DNA page when the brand has a screenshot"
       ],
-      "howToUse": "Open /brand-studio, paste a website address and click 'Analyze', edit the Brand DNA and click 'Save', then click 'New Campaign', choose a goal, click 'Generate 4 Concepts', pick a concept and platforms and click 'Generate Selected Assets'.",
+      "howToUse": "Open /brand-studio, paste a website address and click 'Analyze', edit the Brand DNA and click 'Save', then click 'New Campaign', choose a goal, click 'Generate 4 Concepts', pick a concept and platforms and click 'Generate N assets' (N is the number of platforms you picked).",
       "howToSteps": [
         "Open Brand Studio at /brand-studio (choose 'Brand Studio' in the studio list). The page is titled 'New Brand'. A menu on the left (a row of buttons at the top on a phone) has 'New Brand', your 'Brands' and a 'Tools' group with 'Photo Studio'.",
         "Click in the box that shows the placeholder 'https://your-brand.com' and type or paste the full web address of the brand's website.",
@@ -9722,7 +9725,7 @@
         "On the Brand DNA page, review and complete the details. 'Core Identity' has Brand Name, Industry, Tagline, Value Proposition and Target Audience. 'Voice & Personality' has Tone of Voice, Personality and Key Messages. 'Colors' has Primary and Secondary colors. Below are Fonts and Imagery Style.",
         "To add an item to Tone of Voice, Personality, Key Messages or Fonts, type it in the 'Add...' box and press Enter or click the plus button; click the small x on an item to remove it. To add a color, pick one with the color box or type a six-digit hex value such as #1a2b3c, then click the plus button.",
         "Click 'Save' (top right). The button shows 'Saved' for a moment when your changes are stored.",
-        "Click 'New Campaign' (top of the Brand DNA page, or under the brand in the left menu). Choose one goal card: Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership or Direct Sales. Optionally type extra guidance in the 'Optional creative direction...' box.",
+        "Click 'New Campaign' (top of the Brand DNA page, or under the brand in the left menu). Choose one goal card: Product launch, Lead generation, Brand awareness, Engagement, Thought leadership or Direct sales. Optionally type extra guidance in the 'Optional creative direction...' box.",
         "Click 'Generate 4 Concepts' (it stays disabled until you choose a goal). When it finishes you land on the campaign page.",
         "On the campaign page, under 'Concepts', click the concept card you want (the first one is selected by default). Under 'Platforms', click one or more platform buttons: Instagram Feed, Instagram Story, LinkedIn, Facebook Ad, X / Twitter, Web Banner, Email Header, YouTube Thumbnail.",
         "Click 'Generate Selected Assets' (it shows how many platforms are selected, for example 'Generate Selected Assets (3)'). Each platform shows 'Queued...', then 'Generating...' and finally 'Done' or a 'Failed:' message; two platforms are worked on at a time.",
@@ -9734,7 +9737,7 @@
         "Paste your website address into the box ('https://your-brand.com') and click 'Analyze'.",
         "On the Brand DNA page, fill in the details and click 'Save'.",
         "Click 'New Campaign', choose a goal and click 'Generate 4 Concepts'.",
-        "Pick a concept and platforms, then click 'Generate Selected Assets'."
+        "Pick a concept and platforms, then click 'Generate N assets' (N is the number of platforms you picked)."
       ],
       "tips": [
         "Use the full address including https://.",
@@ -12258,7 +12261,7 @@
       "route": "/studio/zackd",
       "description": "A step-by-step builder for a vertical (9:16) animated explainer short: start from a topic, edit a starter script, generate character sheets and keyframe images, animate them into clips, add narration and optional music, then render the final video in your browser.",
       "keyFeatures": [
-        "Six-step guided flow with numbered step buttons: Topic, Script, Characters & keyframes, Motion clips, Voice & music, Final cut",
+        "One action button that runs the next step: Write script, Approve script, Generate character sheets, Generate keyframes, Animate clips, Render final cut. Narration, music and captions are optional extras.",
         "Starter script from your topic that you edit by hand (narration and scene text for each beat and shot)",
         "Templates: one finished demo and two script-only templates that need no paid generation to load",
         "Three looks: Plasticine clay, Translucent glass, Bright toy studio",
@@ -12268,7 +12271,7 @@
         "Downloads: video, free .srt captions file; paid burned-in animated captions; post to social",
         "Confirmation prompt before paid steps and a Redo button to retry any item"
       ],
-      "howToUse": "Open Zack D Studio at /studio/zackd. Type a topic and click Write starter script (or load a template), edit the script and click Approve script, then work through the steps: generate character sheets and keyframes, approve keyframes, generate clips, generate narration, and render the video in Final cut.",
+      "howToUse": "Open Zack D Studio at /studio/zackd. Type a topic and click Write script (or load a template). Edit the starter script and click Approve script. Then keep clicking the action button, which names the next step: Generate character sheets, Generate keyframes, Animate clips, and Render final cut. Narration and music are optional and go before the render.",
       "inputs": [
         "topic",
         "script text",
@@ -12312,7 +12315,7 @@
       ],
       "troubleshooting": [
         "Images, clips or audio fail",
-        "Render video fails or says the browser cannot encode video",
+        "Render final cut fails or says the browser cannot encode video",
         "Project is not what I expected after loading a template"
       ],
       "relatedStudios": [
@@ -12336,7 +12339,7 @@
         "verifiedBy": "Code review 2026-11-11"
       },
       "shortDescription": "A step-by-step builder for a vertical (9:16) animated explainer short: start from a topic, edit a starter script, generate character sheets and keyframe images, animate them into clips, add narration and optional music, then render the final video in your browser.",
-      "fullDescription": "Zack D Studio guides you through six numbered steps: Topic, Script, Characters & keyframes, Motion clips, Voice & music and Final cut. You start with one topic (or a template). The studio writes a fixed starter script of three beats that you edit by hand. After you approve the script, you pick a look, generate character sheets and one keyframe image per shot, animate each keyframe into a clip, generate narration (and optionally music), and finally render a 720x1280 video in your browser with transitions between shots. You can download the video or an .srt caption file, post it to social media, or pay to burn animated captions into it. Every paid generation asks for confirmation first, and your project is saved in this browser. The studio is adapted from the open-source Zack D Films project.",
+      "fullDescription": "Zack D Studio guides you through one action button that runs the next step: Write script, Approve script, Generate character sheets, Generate keyframes, Animate clips and Render final cut. You start with one topic (or a template). The studio writes a fixed starter script of three beats that you edit by hand. After you approve the script, you pick a look, generate character sheets and one keyframe image per shot, animate each keyframe into a clip, generate narration (and optionally music), and finally render a 720x1280 video in your browser with transitions between shots. You can download the video or an .srt caption file, post it to social media, or pay to burn animated captions into it. Every paid generation asks for confirmation first, and your project is saved in this browser. The studio is adapted from the open-source Zack D Films project.",
       "whenToUse": [
         "You want a complete vertical animated short built step by step from a topic",
         "You want to review and approve each stage before paying for the next"
@@ -12369,14 +12372,14 @@
           "restrictions": "Each image is a paid call on your MuAPI key; a confirmation asks first for the batch buttons."
         },
         {
-          "feature": "Motion clips",
+          "feature": "Animated clips",
           "explanation": "Animates each keyframe into a clip.",
           "whyToUse": "Turn still images into video.",
           "inputRequired": "all keyframes",
           "restrictions": "The batch button is disabled until every keyframe exists. Most expensive step."
         },
         {
-          "feature": "Voice & music",
+          "feature": "Voice and music",
           "explanation": "Generates narration from all beat narration text, and optional background music.",
           "whyToUse": "Add sound.",
           "inputRequired": "script",
@@ -12387,7 +12390,7 @@
           "explanation": "Renders in your browser at 720x1280: transitions between shots, impact zooms on marked shots, narration with music ducked underneath. Can take a minute or two.",
           "whyToUse": "Get the finished short.",
           "inputRequired": "a clip for every shot",
-          "restrictions": "Needs a browser that can encode video; a Cancel button stops a render in progress."
+          "restrictions": "Needs a browser that can encode video. The render runs in the page and shows Rendering with a percentage."
         },
         {
           "feature": "Captions",
@@ -12403,7 +12406,7 @@
           "description": "Text field labelled TOPIC (placeholder e.g. What happens when you swallow gum?). Four example topic cards under the Templates section fill it in when clicked.",
           "required": true,
           "whenToUse": "To start a new project from your own idea.",
-          "restrictions": "Up to 200 characters. Write starter script is disabled while the field is empty."
+          "restrictions": "Up to 200 characters. Write script is disabled while the field is empty."
         },
         {
           "name": "script text",
@@ -12414,14 +12417,14 @@
         },
         {
           "name": "look",
-          "description": "Three buttons on the Characters & keyframes step: Plasticine clay, Translucent glass and Bright toy studio.",
+          "description": "Three look buttons: Plasticine clay, Translucent glass and Bright toy studio.",
           "required": false,
           "whenToUse": "Before generating character sheets and keyframes, since it changes their prompts.",
           "restrictions": "Default is Plasticine clay."
         },
         {
           "name": "voice",
-          "description": "A dropdown (Voice) on the Voice & music step with twelve preset voice names such as Casual Guy and Wise Woman.",
+          "description": "A Narration voice dropdown with twelve preset voice names such as Casual Guy and Wise Woman.",
           "required": false,
           "whenToUse": "Before generating narration.",
           "restrictions": "Preset voices only; the step notes that cloning from a voice sample is not supported yet. Default is Casual Guy."
@@ -12444,7 +12447,7 @@
       "modeExplanations": [
         {
           "mode": "Start from a topic",
-          "description": "Type a topic and click Write starter script. The studio builds a fixed three-beat script skeleton from your topic; it does not write a custom script, so edit it.",
+          "description": "Type a topic and click Write script. The studio builds a fixed three-beat script skeleton from your topic; it does not write a custom script, so edit it.",
           "acronymExpanded": "N/A",
           "useCase": "Making your own short"
         },
@@ -12459,14 +12462,14 @@
       "howToSteps": [
         "Open Zack D Studio: choose Zack D Studio in the studio list, or go to /studio/zackd. Six step buttons (1. Topic to 6. Final cut) show where you are.",
         "On the Topic step, type a question or idea in the TOPIC field (up to 200 characters), or click one of the example topic cards to fill it in. To start from a template instead, scroll to Templates and click Use as template (finished demo) or Use script.",
-        "Click Write starter script (it reads Rewrite starter script if a script already exists, and Continue current project takes you back to it). This builds a fixed three-beat script from your topic. No paid generation happens yet.",
+        "Click Write script (it reads Rewrite script if a script already exists). This builds a fixed three-beat script from your topic. No paid generation happens yet.",
         "On the Script step, read the beats and edit the narration box of each beat and the scene box of each shot to fit your idea. When it reads right, click Approve script.",
-        "On the Characters & keyframes step, pick a look: Plasticine clay, Translucent glass or Bright toy studio.",
+        "Pick a look before the character sheets are generated: Plasticine clay, Translucent glass or Bright toy studio.",
         "In Character sheets, click Generate all character sheet(s) and confirm the prompt, or use Generate on each card. Then in Keyframes click Generate all keyframe(s) and confirm. These are paid image calls on your MuAPI key. If a card looks wrong, click Redo on it.",
-        "When every keyframe is done, click Approve keyframes to go to Motion clips.",
-        "On Motion clips click Generate all clip(s) and confirm the prompt (the most expensive step; each clip takes a few minutes). Use Redo on any single clip you do not like. When all clips exist, click Continue to audio.",
-        "On Voice & music choose a voice in the Voice dropdown, then click Generate narration (Regenerate narration if you already have one) and confirm. Optionally click Generate music under Background music (optional). Click Continue to final cut.",
-        "On Final cut leave Keep the clips' own sound (Veo audio), quieter under narration on or off as you prefer, then click Render video. Wait while it shows Rendering and a percentage; click Cancel to stop.",
+        "When every keyframe is done, the action button becomes Animate clips. Click it.",
+        "Click Animate clips and confirm the prompt (the most expensive step; each clip takes a few minutes). Use Redo on any single clip you do not like. When every clip exists, the button becomes Render final cut.",
+        "Optional: choose a voice in the Narration voice dropdown and click Generate narration, then confirm. Optional: click Generate music (optional) for background music. Then click Render final cut.",
+        "Leave Keep the clips' own sound (Veo audio), quieter under narration on or off as you prefer, then click Render final cut. Wait while it shows Rendering and a percentage.",
         "When the video appears, click Download video to save it. Optionally click Captions (.srt) for a free caption file, Post to social to publish it, or use Burn captions into the video (pick a Caption language and theme, then click Burn captions; the button reads Burn again once a captioned copy exists) for paid animated captions.",
         "To start over click New project and confirm. Your current project is saved in this browser until you do."
       ],
@@ -12521,17 +12524,17 @@
           "title": "Try it with the finished demo",
           "steps": [
             "On Topic click Use as template under Swallow gum: finished demo.",
-            "On Script click Approve script, then Approve keyframes and Continue to audio.",
-            "On Voice & music click Continue to final cut.",
-            "Click Render video, then Download video."
+            "Click Approve script, then keep clicking the action button until it reads Render final cut.",
+            "Optionally generate narration and music, then click Render final cut.",
+            "Click Render final cut, then Download video."
           ]
         },
         {
           "title": "Make your own short from a topic",
           "steps": [
-            "Type a topic and click Write starter script.",
+            "Type a topic and click Write script.",
             "Edit the narration and scene text, then click Approve script.",
-            "Pick a look, generate character sheets and keyframes, then click Approve keyframes.",
+            "Pick a look, then click Generate character sheets and Generate keyframes. The button becomes Animate clips when the keyframes are done.",
             "Generate clips, generate narration, then render and download."
           ]
         },
@@ -12562,10 +12565,10 @@
         {
           "problem": "Generate all clip(s) is disabled",
           "whyItHappens": "Not every keyframe has been generated yet.",
-          "howToFix": "Go back to Characters & keyframes and generate the missing keyframes."
+          "howToFix": "Click Generate keyframes to create the missing ones."
         },
         {
-          "problem": "Approve keyframes is disabled",
+          "problem": "The action button is disabled",
           "whyItHappens": "At least one keyframe is missing.",
           "howToFix": "Generate all keyframe(s) or click Generate on the missing cards."
         },
@@ -12576,13 +12579,13 @@
         },
         {
           "problem": "A message says shots have no clip yet",
-          "whyItHappens": "Render video was clicked before every shot had a clip.",
-          "howToFix": "Go to Motion clips and generate the missing clips."
+          "whyItHappens": "Render final cut was clicked before every shot had a clip.",
+          "howToFix": "Click Animate clips to make the missing clips."
         },
         {
           "problem": "Burn captions is disabled",
           "whyItHappens": "No narration has been generated, or no video has been rendered.",
-          "howToFix": "Generate narration on Voice & music, render again, then click Burn captions."
+          "howToFix": "Generate narration, click Render again, then click Burn captions."
         },
         {
           "problem": "Post to social reads Post (needs MP4)",
@@ -12600,7 +12603,7 @@
           ]
         },
         {
-          "issue": "Render video fails or says the browser cannot encode video",
+          "issue": "Render final cut fails or says the browser cannot encode video",
           "steps": [
             "Read the red message.",
             "Try again in Chrome or Edge.",
@@ -12634,7 +12637,7 @@
         },
         {
           "limitation": "The rendered video is not saved across page loads",
-          "impact": "After a refresh you must click Render video again.",
+          "impact": "After a refresh you must click Render again.",
           "workaround": "Download it right after rendering."
         },
         {
@@ -12683,7 +12686,7 @@
         },
         {
           "question": "How long does the final video render take?",
-          "answer": "It renders in your browser and can take a minute or two. You can click Cancel to stop."
+          "answer": "It renders in your browser and can take a minute or two."
         },
         {
           "question": "What shape is the video?",
@@ -12726,9 +12729,9 @@
       "gettingStarted": [
         "Open Zack D Studio from the studio list (/studio/zackd).",
         "To try it with no paid generation, click Use as template on Swallow gum: finished demo in the Templates section.",
-        "On the Script step, edit any text and click Approve script, then step through Approve keyframes and Continue to audio (a finished demo already has its keyframes and clips).",
-        "On Final cut click Render video and then Download video.",
-        "To make your own, start from a topic with Write starter script and follow the steps; every paid step asks for confirmation first."
+        "Edit the script and click Approve script, then keep clicking the action button until it reads Render final cut (a finished demo already has its keyframes and clips).",
+        "Click Render final cut, then Download video.",
+        "To make your own, start from a topic with Write script and follow the steps; every paid step asks for confirmation first."
       ],
       "bestPractices": [
         "Finish and approve the script before spending on images.",
@@ -13339,6 +13342,1341 @@
         "SDR": "Sales development representative: the person or AI that finds and contacts new prospects.",
         "Enrichment": "Adding missing details, such as a work email or job title, to a lead record."
       }
+    },
+    {
+      "id": "media-hub",
+      "name": "SmartDownloader",
+      "route": "/studio/media-hub",
+      "description": "Bring in video or audio you have the right to use from a link: paste the link, click Analyze, then download the whole thing as MP4 or MP3 or just a clip of it, follow the progress, and add the result to your Library.",
+      "keyFeatures": [
+        "Paste a video or audio link, with a Paste button that reads your clipboard, and click Analyze to see the title, channel, length and highest available resolution",
+        "Quick Download tab with a Type choice of Video (MP4) or Audio only (MP3) and a Quality choice of Best available, 1080p, 720p or 480p",
+        "Clip tab to download only a section, with Start and End boxes (m:ss or h:mm:ss) and two sliders",
+        "History tab that lists your downloads with a live progress bar, speed and time left, and keeps running downloads after you refresh or reopen the tab",
+        "After a download finishes: Add to Library, Save to device, an Add to Video Page button for video files, Retry for failed or cancelled downloads, Cancel while running and Delete when not running",
+        "A required permission checkbox: I have permission to download and reuse this content",
+        "Two layouts: a built-in downloader panel (Quick Download, Clip, History) when the downloader is switched on for the site, otherwise an embedded SmartDownloader app with its own download queue, transcripts, AI summaries, subscriptions and Settings"
+      ],
+      "shortDescription": "Bring in video or audio you have the right to use from a link: paste the link, click Analyze, then download the whole thing as MP4 or MP3 or just a clip of it, follow the progress, and add the result to your Library.",
+      "fullDescription": "SmartDownloader is the studio for bringing existing video or audio into your workspace from a web link. It is meant for content you own or have permission to reuse; private, paid or protected sources will not work. What you see depends on how the site is set up. When the downloader is switched on, SmartDownloader shows a built-in panel with three tabs: Quick Download, Clip and History. You paste a link, click Analyze, check the details shown for it, tick the permission box and click Download (or Download clip). The download runs on a server, so it keeps going if you close the tab; the History tab shows its progress through stages such as Queued, Downloading, Processing, Checking the file and Saving. A finished file can be added to your Library, saved to your device, or used on a Video Page. When the downloader is not switched on, the SmartDownloader tab instead opens an embedded app titled SmartDownloader that has its own interface for a download queue, transcripts with speaker labels, AI summaries and chat, RSS subscriptions and Settings. Access to that embedded app is restricted to signed-in users who are allowed on the site. This guide describes the built-in panel in detail because that is what the code of this studio defines; the embedded app is described only in general terms.",
+      "whenToUse": [
+        "You have a link to a video or audio file you own or may reuse and want it in your Library",
+        "You only need the soundtrack and want an MP3",
+        "You only need a short section of a long video, such as one minute out of an hour",
+        "You want a video link to feed into another studio, a Video Page or an edit"
+      ],
+      "whenToUseAnother": [
+        "Use AI Clipping when you want highlights picked for you from a long video rather than choosing the section yourself",
+        "Use Video Pages to publish a video on its own page once it is in your Library",
+        "Use Edit Studio to trim, caption or combine a video you have already brought in"
+      ],
+      "bestFor": "Creators, editors and marketers who need to pull their own or licensed footage and audio from a link into their workspace.",
+      "featureExplanations": [
+        {
+          "feature": "Analyze a link",
+          "explanation": "Paste a link into the Media link box (placeholder Paste a video or audio link), press Enter or click Analyze. A card shows the thumbnail (only when it is a secure https image), the title, and a line with the platform, channel, length, the tallest resolution as up to NNNp, and an approximate file size when known.",
+          "whyToUse": "Check that the link is the right one and what quality is offered before you download anything.",
+          "inputRequired": "a link starting with http or https",
+          "restrictions": "Links with a username and password, unusual ports, internal addresses or unknown sites are refused with a plain message. Playlists and live streams are shown with a warning and cannot be downloaded."
+        },
+        {
+          "feature": "Quick Download (video or MP3)",
+          "explanation": "Choose Type: Video (MP4) or Audio only (MP3), choose a Quality, tick the permission box and click Download. The quality list is Best available, 1080p, 720p and 480p; a quality higher than the source offers is greyed out and marked (not offered). With Audio only the Quality list is disabled.",
+          "whyToUse": "Get the whole file in one step.",
+          "inputRequired": "an analyzed link and the ticked permission box",
+          "restrictions": "Download stays disabled until the link is analyzed, the permission box is ticked and the media is not a playlist, a live stream or longer than the allowed length."
+        },
+        {
+          "feature": "Clip a section",
+          "explanation": "On the Clip tab, analyze a link and set Start and End as m:ss or h:mm:ss (for example 1:30, 90 or 01:02:03) or drag the Clip start slider and Clip end slider. The panel shows the clip length, tick Audio only (MP3) if you want sound only, then click Download clip. The defaults are 0:00 and 1:00.",
+          "whyToUse": "Take just the part you need, and the only way to download a source that is longer than the allowed length.",
+          "inputRequired": "an analyzed link, a start time and an end time",
+          "restrictions": "The end must be at least 1 second after the start and inside the video. A clip that is too long shows A clip can be at most (the limit) long. Audio clips can run a few seconds longer than the range because audio is cut at segment boundaries."
+        },
+        {
+          "feature": "History and live progress",
+          "explanation": "Every download becomes a row with its title, platform, type, a status label, a progress bar while it runs, and speed and time left when known. Running downloads are also shown above the other tabs so you never lose track of them. On opening the tab, your recent downloads are loaded again (up to 50) and any still running are followed automatically.",
+          "whyToUse": "Leave a long download running and come back later.",
+          "inputRequired": "none",
+          "restrictions": "Progress is checked by repeating a request every 1.5 seconds at first, slowing to every 5 seconds while nothing changes."
+        },
+        {
+          "feature": "Finished download actions",
+          "explanation": "On a Completed download you can click Add to Library (copies the file into your asset library), Save to device (opens a private, short-lived download link in a new tab) or, for video files, the Video Page button. Failed or cancelled downloads offer Retry, which restarts with the same link, quality and clip range. Running downloads offer Cancel. Anything not running offers Delete.",
+          "whyToUse": "Move the file where you need it, or remove it when you are done.",
+          "inputRequired": "a finished download",
+          "restrictions": "The download link is private and expires, so the Video Page button first copies the file to your Library. Audio cannot be used on a Video Page. If the Library is unavailable you see a message to try again."
+        },
+        {
+          "feature": "Embedded SmartDownloader",
+          "explanation": "When the built-in panel is not enabled, SmartDownloader opens a full downloader app inside the page. It has its own screens for a download queue, transcripts with speaker labels, AI summaries such as overview and bullet points, an AI chat, RSS subscriptions and Settings, with a Light, Dark or System theme.",
+          "whyToUse": "Use it when your site has not enabled the built-in panel.",
+          "inputRequired": "a link or file, depending on the screen",
+          "restrictions": "Only signed-in users who are allowed on the site can open it. Some browser-impossible actions are not available, for example exporting a chat response as PDF (export Markdown or use Print, then Save as PDF)."
+        }
+      ],
+      "howToUse": "Open SmartDownloader at /studio/media-hub, paste a link you have the right to use into the Media link box, click Analyze, then choose Quick Download for the whole file (Type and Quality) or Clip for a section (Start and End). Tick I have permission to download and reuse this content, then click Download or Download clip. Watch the progress in History, and when it shows Completed click Add to Library or Save to device.",
+      "howToSteps": [
+        "Open SmartDownloader: choose it in the studio list, or go to /studio/media-hub.",
+        "If you see the SmartDownloader app instead of three tabs named Quick Download, Clip and History, the built-in panel is not switched on for your site; use that app's own screens.",
+        "On the Quick Download tab, paste your link into the Media link box, or click Paste to take it from your clipboard (if the clipboard cannot be read you are told to paste with Ctrl+V or Cmd+V).",
+        "Click Analyze (or press Enter). The button reads Analyzing… while it works.",
+        "Check the card: title, platform, channel, length and the up to NNNp line. Read any amber warning (playlist, live stream, or longer than allowed).",
+        "Choose Type: Video (MP4) or Audio only (MP3).",
+        "For video, choose a Quality: Best available, 1080p, 720p or 480p. Options the source does not offer are greyed out as (not offered).",
+        "Tick I have permission to download and reuse this content.",
+        "Click Download. The button reads Starting… for a moment and you are taken to the History tab.",
+        "To take only a section, open the Clip tab instead, analyze the link, type Start and End or move the two sliders, check the Clip length line, optionally tick Audio only (MP3), tick the permission box and click Download clip.",
+        "Watch the History tab. The status moves through stages such as Queued, Downloading, Processing, Checking the file and Saving, then Completed. Click Cancel to stop a running download.",
+        "When it shows Completed, click Add to Library or Save to device, or use the Video Page button for a video.",
+        "If it shows Failed or Cancelled, read the message and click Retry to start again with the same settings, or Delete to remove it."
+      ],
+      "gettingStarted": [
+        "Open SmartDownloader at /studio/media-hub.",
+        "Paste a link to a short video you own and click Analyze.",
+        "Leave Type on Video (MP4) and Quality on Best available, tick the permission box and click Download.",
+        "Open History, wait for Completed, then click Add to Library."
+      ],
+      "inputs": [
+        "media link",
+        "Type (Video or Audio only)",
+        "Quality",
+        "clip Start and End",
+        "Audio only (MP3) for clips",
+        "permission checkbox"
+      ],
+      "requiredInputs": [
+        "media link",
+        "permission checkbox"
+      ],
+      "optionalInputs": [
+        "Type",
+        "Quality",
+        "clip Start and End",
+        "Audio only (MP3) for clips"
+      ],
+      "inputDetails": [
+        {
+          "name": "media link",
+          "description": "The address of the video or audio, typed or pasted into the Media link box, or taken from the clipboard with Paste.",
+          "required": true,
+          "whenToUse": "Always; clicking Analyze with an empty box shows Paste a link first.",
+          "restrictions": "Only http and https links work. A link with a username and password, a port that is not allowed, an internal address or a site that cannot be found is refused. A playlist link is recognised but cannot be downloaded yet; paste a single video link."
+        },
+        {
+          "name": "permission checkbox",
+          "description": "I have permission to download and reuse this content. Downloads from private, paid or protected sources will not work.",
+          "required": true,
+          "whenToUse": "Before every download or clip",
+          "restrictions": "Download and Download clip stay disabled until it is ticked. Your choice is remembered in this browser."
+        },
+        {
+          "name": "Type",
+          "description": "Video (MP4) or Audio only (MP3) on the Quick Download tab.",
+          "required": false,
+          "whenToUse": "Choose Audio only (MP3) when you want the sound alone",
+          "restrictions": "Choosing audio disables the Quality list."
+        },
+        {
+          "name": "Quality",
+          "description": "Best available, 1080p, 720p or 480p.",
+          "required": false,
+          "whenToUse": "Lower the quality for smaller files",
+          "restrictions": "A quality above what the source offers is disabled and labelled (not offered); the server also rejects values outside the list."
+        },
+        {
+          "name": "clip Start and End",
+          "description": "The part to download, as m:ss, h:mm:ss or plain seconds, or set by the two sliders.",
+          "required": false,
+          "whenToUse": "On the Clip tab",
+          "restrictions": "The end must be at least 1 second after the start and no later than the video length (plus 1 second); the length of a clip is capped by a server limit shown in the panel."
+        },
+        {
+          "name": "Audio only (MP3) for clips",
+          "description": "A checkbox on the Clip tab that makes the clip an MP3.",
+          "required": false,
+          "whenToUse": "When you want a sound clip",
+          "restrictions": "Audio clips can run a few seconds longer than the range."
+        }
+      ],
+      "generationModes": [
+        "Quick Download",
+        "Clip",
+        "History"
+      ],
+      "modeExplanations": [
+        {
+          "mode": "Quick Download",
+          "description": "Downloads the whole video as MP4 or the whole audio as MP3.",
+          "acronymExpanded": "N/A",
+          "useCase": "Getting a complete file"
+        },
+        {
+          "mode": "Clip",
+          "description": "Downloads only the range between Start and End, as MP4 or MP3.",
+          "acronymExpanded": "N/A",
+          "useCase": "Taking one section, or handling a source that is too long to download whole"
+        },
+        {
+          "mode": "History",
+          "description": "Lists your downloads with progress, status and the actions for each one.",
+          "acronymExpanded": "N/A",
+          "useCase": "Following and managing downloads"
+        }
+      ],
+      "modelCapabilities": "There is no AI model or model picker in the built-in downloader panel. It sends your link to a download service that runs on the server; your browser talks only to this site's own routes, never to the service directly. Analyzing a link is limited to 20 requests per minute per user and starting a download or clip to 10 per minute per user.",
+      "modelExplanations": "No model is used for downloading. The embedded SmartDownloader app has AI features (summaries and chat) that use an AI provider configured on the site; which provider and model is not defined in this studio's code.",
+      "outputs": [
+        "MP4 video file",
+        "MP3 audio file",
+        "a clip of a video or audio",
+        "an item in your Library"
+      ],
+      "outputDetails": [
+        {
+          "outputType": "downloaded file",
+          "description": "An MP4 video or an MP3 audio file, whole or as a clip, listed in History with its size once Completed.",
+          "postGenerationActions": [
+            "Add to Library",
+            "Save to device (private link that expires)",
+            "Video Page button for video files",
+            "Retry, Cancel or Delete"
+          ]
+        }
+      ],
+      "limitations": [
+        "Only content you have permission to use; private, paid or protected sources do not work",
+        "Playlists and live streams cannot be downloaded",
+        "Media longer than the allowed length can only be downloaded as a clip",
+        "A limit on how many downloads you can run at once and how many requests you can make per minute",
+        "The Save to device link is private and expires",
+        "The built-in panel appears only when the downloader is switched on for the site"
+      ],
+      "limitationDetails": [
+        {
+          "limitation": "Playlists and live streams cannot be downloaded",
+          "impact": "Download and Download clip stay disabled and an amber message explains why.",
+          "workaround": "Paste a link to a single video that is not live."
+        },
+        {
+          "limitation": "Source longer than the allowed length",
+          "impact": "Download is disabled with a message to use the Clip tab.",
+          "workaround": "Use the Clip tab and choose a shorter section."
+        },
+        {
+          "limitation": "Per-minute request limits",
+          "impact": "After 20 analyses or 10 download starts in a minute you are told to wait a moment.",
+          "workaround": "Wait a minute and try again."
+        },
+        {
+          "limitation": "Private, paid or protected sources",
+          "impact": "The link cannot be read or the download is refused or interrupted.",
+          "workaround": "Use media you own or can access without a login, or upload the file in another studio."
+        },
+        {
+          "limitation": "Save to device link expires",
+          "impact": "An old link may stop working.",
+          "workaround": "Click Save to device again from History, or add the file to your Library."
+        }
+      ],
+      "troubleshooting": [
+        "Analyze says the link could not be read",
+        "Download button is disabled",
+        "Download failed",
+        "Add to Library does not work",
+        "Too many requests or too many downloads"
+      ],
+      "troubleshootingSteps": [
+        {
+          "issue": "Analyze says the link could not be read",
+          "steps": [
+            "Check that the link starts with http or https and has no username or password.",
+            "Open the link in another tab to check it is public and plays.",
+            "If the site was slow, click Analyze again.",
+            "Try a link to a single video, not a playlist."
+          ]
+        },
+        {
+          "issue": "Download button is disabled",
+          "steps": [
+            "Make sure you clicked Analyze and the info card is showing.",
+            "Tick I have permission to download and reuse this content.",
+            "If the card shows an amber warning for a playlist or live stream, use a single non-live video.",
+            "If it says the media is longer than allowed, switch to the Clip tab."
+          ]
+        },
+        {
+          "issue": "Download failed",
+          "steps": [
+            "Read the red status on the row; it explains the reason in plain words.",
+            "Click Retry to start again with the same settings.",
+            "Try a lower Quality or a clip of a shorter section.",
+            "If it keeps failing, the site may block downloads; use another source."
+          ]
+        },
+        {
+          "issue": "Add to Library does not work",
+          "steps": [
+            "Make sure you are signed in.",
+            "Click Add to Library again after a moment.",
+            "Use Save to device as a fallback."
+          ]
+        },
+        {
+          "issue": "Too many requests or too many downloads",
+          "steps": [
+            "Wait a minute before analyzing or starting again.",
+            "If you already have the maximum number of downloads running, wait for one to finish or click Cancel on one."
+          ]
+        }
+      ],
+      "commonProblems": [
+        {
+          "problem": "Paste a link first. appears when I click Analyze",
+          "whyItHappens": "The Media link box is empty.",
+          "howToFix": "Paste or type a link and click Analyze again."
+        },
+        {
+          "problem": "That does not look like a valid link. or Only http and https links work.",
+          "whyItHappens": "The text is not a full web address.",
+          "howToFix": "Copy the full address from the browser's address bar, including https://."
+        },
+        {
+          "problem": "Download is greyed out",
+          "whyItHappens": "No analyzed link, the permission box is not ticked, or the media is a playlist, live or too long.",
+          "howToFix": "Analyze the link, tick the permission box, and use the Clip tab for long media."
+        },
+        {
+          "problem": "This link could not be read. It may be private, unsupported or blocked for downloads.",
+          "whyItHappens": "The site needs a login, is not supported, or blocks downloads from servers.",
+          "howToFix": "Use a public link to content you may reuse, or another source."
+        },
+        {
+          "problem": "The download service is not reachable right now.",
+          "whyItHappens": "The service that does the download did not answer.",
+          "howToFix": "Wait a little and try again; the downloader may also not be set up on your site."
+        },
+        {
+          "problem": "The service restarted during this download. Start it again.",
+          "whyItHappens": "The server restarted while your download was running.",
+          "howToFix": "Click Retry."
+        }
+      ],
+      "exampleWorkflows": [
+        {
+          "title": "Download your own video as MP4",
+          "steps": [
+            "Open SmartDownloader and paste the link.",
+            "Click Analyze and check the title and length.",
+            "Keep Type as Video (MP4) and pick 720p.",
+            "Tick the permission box and click Download.",
+            "In History wait for Completed, then click Add to Library."
+          ]
+        },
+        {
+          "title": "Take one minute out of a long recording",
+          "steps": [
+            "Open the Clip tab and paste the link, then click Analyze.",
+            "Type Start 12:30 and End 13:30, or drag the sliders.",
+            "Check that Clip length reads 1:00.",
+            "Tick the permission box and click Download clip.",
+            "Click Save to device when it shows Completed."
+          ]
+        },
+        {
+          "title": "Extract a soundtrack",
+          "steps": [
+            "Paste the link on Quick Download and click Analyze.",
+            "Set Type to Audio only (MP3).",
+            "Tick the permission box and click Download.",
+            "Add the MP3 to your Library when done."
+          ]
+        }
+      ],
+      "useCases": [
+        {
+          "title": "Bring your own footage into the workspace",
+          "description": "Pull a video you published elsewhere so you can reuse it.",
+          "steps": [
+            "Paste the link and click Analyze.",
+            "Download as MP4.",
+            "Add to Library."
+          ],
+          "expectedOutput": "An MP4 in your Library.",
+          "businessImpact": "No need to find and re-upload the original file."
+        },
+        {
+          "title": "Short reference clips",
+          "description": "Take only the section you need from licensed footage.",
+          "steps": [
+            "Analyze the link on the Clip tab.",
+            "Set Start and End.",
+            "Download clip."
+          ],
+          "expectedOutput": "A short MP4 or MP3.",
+          "businessImpact": "Smaller files and faster work than a full download."
+        },
+        {
+          "title": "Put a video on a Video Page",
+          "description": "Turn a downloaded video into a shareable page.",
+          "steps": [
+            "Download the video.",
+            "When Completed, click the Video Page button.",
+            "Continue in the Video Pages flow."
+          ],
+          "expectedOutput": "A Video Page using your downloaded video.",
+          "businessImpact": "Share video without hosting it yourself."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Where do I open SmartDownloader?",
+          "answer": "Choose SmartDownloader in the studio list, or go to /studio/media-hub."
+        },
+        {
+          "question": "What can I download?",
+          "answer": "Video or audio you have permission to use, from a public link. Private, paid or protected sources will not work."
+        },
+        {
+          "question": "Can I download a playlist?",
+          "answer": "No. Playlist downloads are not available yet; paste a single video link."
+        },
+        {
+          "question": "Can I download a live stream?",
+          "answer": "No. Live streams cannot be downloaded."
+        },
+        {
+          "question": "What formats do I get?",
+          "answer": "Video (MP4) or Audio only (MP3)."
+        },
+        {
+          "question": "Which qualities are offered?",
+          "answer": "Best available, 1080p, 720p and 480p. Qualities above what the source offers are greyed out and marked (not offered)."
+        },
+        {
+          "question": "What if the video is too long?",
+          "answer": "Use the Clip tab to download a shorter section. The exact length limit is set on the server and is shown to you in the panel when it applies."
+        },
+        {
+          "question": "Does the download stop if I close the tab?",
+          "answer": "No. It runs on a server. Reopen SmartDownloader and your downloads are listed in History and followed again."
+        },
+        {
+          "question": "How do I keep the file?",
+          "answer": "Click Add to Library, or Save to device. The device link is private and expires."
+        },
+        {
+          "question": "Why do I have to tick the permission box?",
+          "answer": "It confirms you have the right to download and reuse the content. Download buttons stay disabled until it is ticked, and your choice is remembered in this browser."
+        },
+        {
+          "question": "Why does my SmartDownloader look different, with a queue, transcripts and subscriptions?",
+          "answer": "When the built-in downloader is not switched on for your site, SmartDownloader shows the embedded downloader app instead."
+        }
+      ],
+      "glossary": {
+        "Analyze": "Reads the link and shows its title, length and available quality before you download.",
+        "Quick Download": "The tab for downloading a whole video or audio file.",
+        "Clip": "A chosen section of a video or audio between a start and an end time.",
+        "Quality": "The picture size of the video you download: Best available, 1080p, 720p or 480p.",
+        "Audio only (MP3)": "A sound-only file without the picture.",
+        "History": "The tab that lists your downloads and their progress.",
+        "Library": "Your saved assets, available to other studios.",
+        "Playlist": "A link to many videos at once, which cannot be downloaded here yet.",
+        "Live stream": "A video that is still being broadcast, which cannot be downloaded."
+      },
+      "tips": [
+        "Analyze first and check the length and tallest quality before choosing a download.",
+        "Use a lower quality for faster downloads and smaller files.",
+        "Use the Clip tab even for medium-length videos if you only need part of them.",
+        "Paste the link from the browser address bar, not from a share text with extra words.",
+        "Add finished files to your Library right away, because the Save to device link expires."
+      ],
+      "bestPractices": [
+        "Only download content you own or are licensed to reuse.",
+        "Download a short clip as a test before a long one.",
+        "Use Audio only (MP3) when you only need sound.",
+        "Keep an eye on History rather than starting the same download repeatedly.",
+        "Use Retry on failed rows so your settings are kept."
+      ],
+      "relatedStudios": [
+        "clipping",
+        "video-pages",
+        "edit"
+      ],
+      "relatedStudioGuidance": [
+        {
+          "studio": "AI Clipping",
+          "relationship": "Highlights picked for you",
+          "whenToMove": "When you want highlights chosen automatically from a long video",
+          "why": "SmartDownloader clips the exact range you choose; AI Clipping finds the moments."
+        },
+        {
+          "studio": "Video Pages",
+          "relationship": "Publish a video on a page",
+          "whenToMove": "When a downloaded video should be shared on its own page",
+          "why": "SmartDownloader has a Video Page button on finished video downloads."
+        },
+        {
+          "studio": "Edit Studio",
+          "relationship": "Edit the footage",
+          "whenToMove": "When the downloaded file needs trimming, captions or combining",
+          "why": "Add it to your Library first, then use it there."
+        }
+      ],
+      "sourceFiles": [
+        "src/apps/media-hub/MediaHub.jsx",
+        "src/apps/media-hub/MediaDownloader.jsx",
+        "src/apps/media-hub/mediaDownloadClient.js",
+        "components/StandaloneShell.js",
+        "src/data/askIntents.js",
+        "docs/MEDIA_HUB.md",
+        "docs/features/studio/media-downloader-opengrab.md",
+        "lib/mediaDownload/adapter.mjs",
+        "lib/mediaDownload/endpoint.mjs",
+        "app/api/media-download/[[...path]]/route.ts",
+        "tests/media-download-ui.vitest.test.tsx",
+        "tests/media-download-route.vitest.test.ts"
+      ],
+      "verification": {
+        "status": "code-review",
+        "evidence": "Read MediaHub.jsx (choice between the built-in panel and the embedded app), MediaDownloader.jsx (tabs, labels, controls, defaults 0:00 and 1:00, permission box, actions), mediaDownloadClient.js (error messages, polling, list of 50), adapter.mjs (qualities, allowed fields), the API route (per-user limits of 20 analyses and 10 starts per minute), StandaloneShell.js (tab id media-hub, route /studio/media-hub), askIntents.js, docs/MEDIA_HUB.md and the test names. Confirmed labels and states as written.",
+        "verifiedAt": "2026-12-09",
+        "verifiedBy": "Code review (LLM-assisted)"
+      },
+      "notConfirmed": [
+        "Which sites and link types the download service supports (server side, not in this repo)",
+        "The maximum media length, maximum file size, maximum clip length, concurrent downloads per user and maximum resolution; the server returns them and the panel only reads them",
+        "Price, credit cost, or which plans can use SmartDownloader",
+        "Whether the built-in downloader panel or the embedded SmartDownloader app is shown on a given site (depends on a server setting)",
+        "Download speed and how long files stay available",
+        "Which AI provider and model the embedded app's summaries and chat use",
+        "How long a Save to device link stays valid (a test shows 900 seconds, but the real value comes from the server)"
+      ],
+      "featureDirections": [
+        {
+          "feature": "Analyze a link",
+          "steps": [
+            "Open SmartDownloader at /studio/media-hub. When the built-in downloader is on, you see the tabs \"Quick Download\", \"Clip\" and \"History\".",
+            "Paste your link into the box labelled \"Media link\" (placeholder \"Paste a video or audio link\"), or click \"Paste\" to use your clipboard.",
+            "Click \"Analyze\" or press Enter. The button reads \"Analyzing…\" while it works.",
+            "Check the card: the title, the platform, the channel, the length and the \"up to NNNp\" line.",
+            "Read any amber warning about a playlist, a live stream or a video longer than the allowed length."
+          ],
+          "tip": "Only http and https links work, so copy the full address from the browser's address bar.",
+          "notConfirmed": [
+            "If the clipboard cannot be read, the code tries to show \"Paste with Ctrl+V or Cmd+V\", but MediaHub renders the downloader without a notify handler, so that message may not appear."
+          ]
+        },
+        {
+          "feature": "Quick Download (video or MP3)",
+          "steps": [
+            "Analyze the link first (see \"Analyze a link\"). The Type and Quality boxes appear after the analysis.",
+            "Choose \"Type\": \"Video (MP4)\" or \"Audio only (MP3)\".",
+            "For video, choose \"Quality\": \"Best available\", \"1080p\", \"720p\" or \"480p\". A quality the source does not offer shows \"(not offered)\" and cannot be picked.",
+            "Tick \"I have permission to download and reuse this content.\"",
+            "Click \"Download\". The button reads \"Starting…\" for a moment, then the History tab opens."
+          ],
+          "tip": "Choose \"Audio only (MP3)\" when you only need the sound, because that turns the Quality list off.",
+          "notConfirmed": [
+            "The length, file size and quality limits come from the download service and are not shown in this code, so they were not checked."
+          ]
+        },
+        {
+          "feature": "Clip a section",
+          "steps": [
+            "Click the \"Clip\" tab.",
+            "Paste the link into \"Media link\" and click \"Analyze\".",
+            "Type a \"Start\" and an \"End\" time (for example 1:30 or 01:02:03), or move the \"Clip start slider\" and the \"Clip end slider\". The defaults are 0:00 and 1:00.",
+            "Check the line under the boxes. It reads \"Clip length\" followed by the length, or it tells you to fix the range.",
+            "Optional: choose \"Quality\", or tick \"Audio only (MP3)\" for sound only.",
+            "Tick \"I have permission to download and reuse this content.\", then click \"Download clip\"."
+          ],
+          "tip": "Use the Clip tab for a long video, because a source longer than the allowed length can only be downloaded as a clip.",
+          "notConfirmed": []
+        },
+        {
+          "feature": "History and live progress",
+          "steps": [
+            "Click the \"History\" tab. Its name shows \" •\" while a download is running.",
+            "Read each row: the title, the platform and type, and a status such as \"Queued\", \"Downloading\", \"Processing\", \"Checking the file\", \"Saving\" or \"Completed\". A failed download shows a red message instead.",
+            "Watch the progress bar. The speed and the time left appear when they are known.",
+            "To stop a running download, click \"Cancel\" on its row.",
+            "If you leave the page and come back, your recent downloads load again and any running ones are followed."
+          ],
+          "tip": "Running downloads stay visible above the other tabs, so you can keep working on another tab.",
+          "notConfirmed": [
+            "How long a download takes depends on the download service and was not checked."
+          ]
+        },
+        {
+          "feature": "Finished download actions",
+          "steps": [
+            "When a row shows \"Completed\", click \"Add to Library\" to copy the file into your Library.",
+            "To save a copy to your computer, click \"Save to device\". It opens a private download link in a new tab, and that link expires.",
+            "For a video, click \"Add to Video Page\" to copy it into your Library and open the Video Page picker.",
+            "If a row is \"Cancelled\" or shows a red message, click \"Retry\" to start again with the same link, quality and clip range.",
+            "To remove a row that is not running, click \"Delete\"."
+          ],
+          "tip": "Add a finished file to your Library straight away, because the \"Save to device\" link is private and expires.",
+          "notConfirmed": [
+            "MediaHub renders the downloader without a notify handler, so the \"Added to your Library\" confirmation may not show. Check your Library to confirm the file arrived.",
+            "The knowledge file calls the video button \"Video Page\". The code labels it \"Add to Video Page\" (the default label of VideoPageStep), so that label is used here."
+          ]
+        },
+        {
+          "feature": "Embedded SmartDownloader",
+          "steps": [
+            "Open SmartDownloader at /studio/media-hub.",
+            "If you see the SmartDownloader app instead of the \"Quick Download\", \"Clip\" and \"History\" tabs, the built-in downloader is off for your site, so use the app's own screens.",
+            "Sign in first. The app is open only to signed-in users who are allowed on the site.",
+            "To change the look, choose Light, Dark or System inside the app itself.",
+            "Use the app's own screens for its download queue, transcripts, AI summaries, chat, subscriptions and Settings."
+          ],
+          "tip": "The built-in tabs appear only when the site has the downloader switched on, so the same page can look different on another site.",
+          "notConfirmed": [
+            "The screens inside the embedded app (queue, transcripts, summaries, chat, subscriptions, Settings) come from a vendored app that was not read.",
+            "Which AI provider and model the embedded app's summaries and chat use was not confirmed."
+          ]
+        }
+      ],
+      "advancedFeatureExplanations": [
+        {
+          "feature": "AI summary and chat (embedded app)",
+          "explanation": "The embedded SmartDownloader app has AI features that summarize a downloaded video and let you chat about it. They use an AI provider configured on the site.",
+          "useCase": "Get a quick summary of a video you have the right to use.",
+          "restrictions": "Which provider runs, and what it costs, is set on the site, not in this studio."
+        }
+      ],
+      "academyGuidance": [
+        {
+          "resource": "SmartVideo GO Academy",
+          "whatYouLearn": "Lessons on putting downloaded clips into a production pipeline, assembling them, and choosing the right video model for your source clips."
+        }
+      ],
+      "advancedFeatures": [
+        "AI summary and chat (embedded app)"
+      ]
+    },
+    {
+      "id": "video-outreach",
+      "name": "Video Outreach",
+      "route": "/studio/video-outreach",
+      "description": "Record one video, then send it to a list of people with a greeting, landing page, thumbnail and personal link made for each person, and see who opened and watched, from your own mailbox.",
+      "shortDescription": "One video, personalized per person, from your own mailbox.",
+      "fullDescription": "Video Outreach is a studio for sending one video to many people so that each person gets their own version. You record or choose a video, set up an AI intro (a greeting spoken in your own cloned voice or a stock voice, using each person's name), pick a landing page, add your prospects, and then generate a personal link for every one of them. The messages go out from your own mailbox: the studio gives you Copy email, Gmail, Outlook, a mail-merge .csv and a share pack rather than sending anything itself. After the links are out, the studio shows who opened their link, how far they watched and which buttons they clicked. Video Outreach is sold separately. Everyone can open it and see a read-only sample campaign (name, video slot, subject, message, merge tags, three sample recipients); every button on the sample opens the Unlock Video Outreach prompt. People with the purchase (and the super user) get the working studio, which runs in a frame inside the page.",
+      "bestFor": "Sales and outreach people who want each prospect to get a video that says their name; Agencies and freelancers pitching local businesses with a personal video and landing page; Anyone who wants to send from their own email address instead of a bulk-mail tool; Teams who want to see who actually watched before they follow up.",
+      "whenToUse": [
+        "You have one video and a list of people (a .csv, your contacts or saved leads) and want each person to get their own greeting, page and link",
+        "You want the message to go out from your own Gmail, Outlook or mail-merge tool",
+        "You want to see who opened and watched so you know whom to follow up first"
+      ],
+      "whenToUseAnother": [
+        "Use Video Pages when you only need a standalone video landing page rather than a campaign to a list",
+        "Use Marketing Studio to make ad videos",
+        "Use Audio Studio to work on voice or music on its own"
+      ],
+      "keyFeatures": [
+        "Read-only sample campaign for everyone; the working studio for buyers (sold separately)",
+        "Six steps along the top: Record, AI intro, Page, Prospects, Generate & share, Videos",
+        "Record in the browser, upload a video, or pick one from your library",
+        "AI-personalized voice: your own cloned voice or a stock voice, with a greeting of up to 70 characters such as Hi {{firstname}}!",
+        "Three kinds of dynamic video: Multiple variables, AI greeting and Same audio",
+        "Landing page per campaign, with Choose landing page and Edit page",
+        "Prospects from Upload a .csv, Add from my contacts, Add from Lead Finder or Add contact, up to 500 per campaign",
+        "Personal link, thumbnail and email for every prospect, with Copy email, Gmail, Outlook, Download mail-merge .csv, Download .csv of links and Download share pack (.zip)",
+        "Engagement tracking: opened, how far they watched, which buttons were clicked, and a Who to follow up first ranking",
+        "Optional Let prospects call me live with a Talk live button on the prospect page"
+      ],
+      "featureExplanations": [
+        {
+          "feature": "Read-only sample and unlock",
+          "explanation": "Without the purchase you see a sample campaign called Spring promo (sample), a Video slot that reads Your video goes here: pick one from your library, upload it or paste a link, a Subject, a Message, the merge tags and three sample recipients (Ann, Ben and Carla) with a preview of Ann's message. A banner says Video Outreach is sold separately, and every button opens the Unlock Video Outreach prompt.",
+          "whyToUse": "See exactly what you would get before buying.",
+          "inputRequired": "none",
+          "restrictions": "Nothing in the sample reads or saves your data. The server also refuses outreach requests from people without the purchase."
+        },
+        {
+          "feature": "Record and AI intro",
+          "explanation": "The Record step takes your video (record in your browser with camera, screen or both, upload a video, or pick one you made). The AI intro step sets how the greeting at the start of the video is spoken. Pick a voice (your cloned voice or a stock voice), write the Greeting using tags like {{firstname}}, and choose the language. Guidelines tell you to leave a two-second pause at the very start, because each prospect's greeting plays there in your voice, and to keep the video between 10 seconds and 2 minutes.",
+          "whyToUse": "Each prospect hears their own name in your voice without you recording it again.",
+          "inputRequired": "a video; a voice sample if you clone your voice",
+          "restrictions": "The greeting is limited to 70 characters. Cloning uses 10 to 60 seconds of your speech and, with speech, runs on your own MuAPI key (Settings, API keys)."
+        },
+        {
+          "feature": "Three kinds of dynamic video",
+          "explanation": "Create Dynamic Videos offers Multiple variables (the greeting says several details, like their name and company), AI greeting (each video starts with Hi Name in your voice, many languages supported) and Same audio (everyone hears your recording as it is, without an AI voice).",
+          "whyToUse": "Choose how much of the video changes per person.",
+          "inputRequired": "choice of kind",
+          "restrictions": "Same audio has no spoken greeting; the other two need a voice."
+        },
+        {
+          "feature": "Landing page",
+          "explanation": "On the Page step, Choose landing page picks a design; after choosing, click Edit page to change its words, pictures and sections. Your recording plays in it, and each prospect sees their own video. You set a Header, a Message, a Call-to-action button with a Button label and a Booking link, and can test a second button text.",
+          "whyToUse": "Give each prospect a page that greets them and has one clear next step.",
+          "inputRequired": "a chosen landing page",
+          "restrictions": "Header up to 120 characters, message up to 500, button label up to 40 (limits in the code)."
+        },
+        {
+          "feature": "Prospects",
+          "explanation": "The Prospects step collects contacts with Upload a .csv (Download template gives the layout), Add from my contacts, Add from Lead Finder, or Add contact one by one. Fields are First name, Last name, Email, Company, Job title, Website or social page, Address, Background image and LinkedIn URL. A column mapping step (Your column, Field) lets you match headings, and checks flag missing or duplicate rows.",
+          "whyToUse": "Bring in the list once and let each row fill in its own greeting, page and email.",
+          "inputRequired": "at least one contact",
+          "restrictions": "A campaign can have up to 500 contacts. Add contact needs the Add at least one contact check to pass before you can generate."
+        },
+        {
+          "feature": "Background and fallbacks",
+          "explanation": "A prospect's website can play as the video background behind your camera bubble. If a prospect has no website, or theirs cannot be loaded, the studio uses your Fallback URL or fallback image. Capture with my browser works on Chrome or Edge on a computer; otherwise upload a screenshot for each prospect.",
+          "whyToUse": "Make each video look made for that company.",
+          "inputRequired": "prospect websites or a fallback",
+          "restrictions": "Capturing needs Chrome or Edge on a computer."
+        },
+        {
+          "feature": "Generate and share",
+          "explanation": "Generate campaign makes every prospect's personal link. Then Copy email puts the finished email with its thumbnail on your clipboard, Gmail and Outlook open a draft, Download mail-merge .csv and Download .csv of links give files for other tools, and Download share pack (.zip) bundles them. Share video opens each prospect's Link, GIF (Copy GIF, Download GIF, Outlook still), Embed code and a QR code for their personal link. Design thumbnail edits the thumbnail text and look.",
+          "whyToUse": "Send from your own mailbox with a link and thumbnail unique to each person.",
+          "inputRequired": "generated campaign",
+          "restrictions": "Nothing is sent by the studio itself. Animated GIFs play in Gmail, Apple Mail and Outlook on the web and Mac; Outlook on Windows shows the first frame, so use the Still image or the Outlook still URL. A QR code needs a secure (https) link."
+        },
+        {
+          "feature": "Engagement and follow-up",
+          "explanation": "Prospect pages record that the page was opened, how far the video was watched and which buttons were clicked, tied to the personal link. The studio shows a Recent activity list, a How far prospects watched chart and a Who to follow up first ranking built from facts (form, button click, finishing the video, how far they watched, plays). You can send alerts by email or Slack.",
+          "whyToUse": "Spend follow-up time on the people who watched.",
+          "inputRequired": "links that have been opened",
+          "restrictions": "Nothing is recorded for viewers whose browser sends Do Not Track or Global Privacy Control. Watch progress may be unavailable for some accounts (the studio says so)."
+        },
+        {
+          "feature": "Talk live",
+          "explanation": "Switch on Available for live calls and a Talk live button shows on the plain video page, so a prospect can call you; an incoming call appears in a small window. If the call cannot connect, the prospect is told to book a time instead.",
+          "whyToUse": "Catch an interested prospect while they are watching.",
+          "inputRequired": "the studio tab open and the setting on",
+          "restrictions": "Needs a browser that supports it; networks may block the call."
+        }
+      ],
+      "howToUse": "Open Video Outreach at /studio/video-outreach. With the purchase, work through the six steps: Record your video, set the AI intro (voice and greeting), choose and edit your Page, add Prospects, then Generate & share. Send each prospect's email from your own mailbox, and open Videos to find the campaign again and see who watched. Without the purchase you see a read-only sample and the Unlock Video Outreach prompt.",
+      "howToSteps": [
+        "Open Video Outreach from the studio tab bar, or go to /studio/video-outreach. If you do not own it you see a sample and an Unlock Video Outreach button.",
+        "On first use, answer the short welcome questions (your company and website, how many videos you expect to send each month, how you heard about us). You can skip the Brand Kit step and do it later.",
+        "Record step: record your video in the browser (camera, screen or both), upload a video, or select a video you made. Read the guidelines for the kind of video you chose; keep it between 10 seconds and 2 minutes.",
+        "AI intro step: pick Your voice (clone from my recording, record a voice sample) or a stock voice, write the Greeting with tags such as {{firstname}}, and set the language.",
+        "Page step: click Choose landing page, pick a design, then Edit page to change its words, pictures and sections. Set the Header, Message and Call-to-action button.",
+        "Prospects step: Upload a .csv (use Download template if you need the layout), or Add from my contacts, Add from Lead Finder or Add contact. Map your columns if asked and fix anything the checks flag.",
+        "Generate & share step: click Generate campaign and wait; use Try the failed ones again for any that fail.",
+        "Write the Subject and body of the email once, using tags such as {{firstname}}, {{company}} and {{link}}, and use Design thumbnail if you want to change the thumbnail text.",
+        "Send: use Copy email, Gmail or Outlook per prospect, or Download mail-merge .csv, Download .csv of links or Download share pack (.zip) for a mail tool.",
+        "Open Videos to find the campaign later, then watch Recent activity and Who to follow up first to decide whom to contact next.",
+        "Optional: switch on Available for live calls so prospects see Talk live on their page."
+      ],
+      "gettingStarted": [
+        "Open /studio/video-outreach.",
+        "Look at the sample first if you have not bought it: it shows a campaign, a preview and three recipients.",
+        "With access, record a short test video of 10 seconds or more.",
+        "Make a campaign for yourself as the first prospect before sending to anyone else.",
+        "Open the finished link and check the greeting, page and thumbnail.",
+        "Then add your real list and generate."
+      ],
+      "inputs": [
+        "video",
+        "voice or voice sample",
+        "greeting",
+        "landing page",
+        "header and message",
+        "call-to-action button and booking link",
+        "prospect list (.csv, contacts, Lead Finder, one by one)",
+        "email subject and body",
+        "prospect website or fallback"
+      ],
+      "requiredInputs": [
+        "video",
+        "at least one prospect with an email address"
+      ],
+      "optionalInputs": [
+        "voice sample",
+        "greeting",
+        "landing page edits",
+        "call-to-action button and booking link",
+        "prospect website, address and background image",
+        "thumbnail text",
+        "captions and translations",
+        "Available for live calls"
+      ],
+      "inputDetails": [
+        {
+          "name": "video",
+          "description": "The one video every prospect gets. Record it in the browser, upload it, or select a video you made.",
+          "required": true,
+          "whenToUse": "Always.",
+          "restrictions": "The guidelines advise 10 seconds to 2 minutes and a two-second pause at the start for the AI greeting."
+        },
+        {
+          "name": "greeting",
+          "description": "The words spoken at the start of the video, for example Hi {{firstname}}! You can use more than one variable.",
+          "required": false,
+          "whenToUse": "With AI greeting or Multiple variables.",
+          "restrictions": "Up to 70 characters. If the first name is missing, the studio says a fallback such as there or friend."
+        },
+        {
+          "name": "voice",
+          "description": "Your cloned voice (from your recording or a voice sample) or a stock voice.",
+          "required": false,
+          "whenToUse": "When the video has an AI greeting.",
+          "restrictions": "Cloning needs at least 10 seconds of speech and runs on your own MuAPI key (Settings, API keys)."
+        },
+        {
+          "name": "prospect list",
+          "description": "A .csv with an email column, your contacts, saved Lead Finder leads, or contacts typed in one by one. Columns map to First name, Last name, Email, Company, Job title, Website or social page, Address, Background image and LinkedIn URL.",
+          "required": true,
+          "whenToUse": "Before Generate Videos.",
+          "restrictions": "Up to 500 contacts per campaign."
+        },
+        {
+          "name": "email subject and body",
+          "description": "The email each prospect gets. The default subject is A quick video for {{firstname}}; the body can use {{firstname}}, {{company}} and {{link}}, the prospect's own page.",
+          "required": false,
+          "whenToUse": "On Generate & share.",
+          "restrictions": "Tags with no value become empty text."
+        },
+        {
+          "name": "landing page",
+          "description": "The page each prospect sees with their own video in it.",
+          "required": true,
+          "whenToUse": "On the Page step.",
+          "restrictions": "Choose landing page must be done before the step is complete."
+        }
+      ],
+      "generationModes": [
+        "Multiple variables",
+        "AI greeting",
+        "Same audio"
+      ],
+      "modeExplanations": [
+        {
+          "mode": "Multiple variables",
+          "description": "The greeting says several details, like their name and company. The starting greeting is Hi {{firstname}}, I made this for {{company}}!",
+          "acronymExpanded": "N/A",
+          "useCase": "A personal greeting that also names the company"
+        },
+        {
+          "mode": "AI greeting",
+          "description": "Each video starts with Hi Name in your voice. Many languages supported. The starting greeting is Hi {{firstname}}!",
+          "acronymExpanded": "N/A",
+          "useCase": "A simple name greeting for a large list"
+        },
+        {
+          "mode": "Same audio",
+          "description": "Everyone hears your recording as it is, without an AI voice. Prospects can still get their own website behind you and their own page and link.",
+          "acronymExpanded": "N/A",
+          "useCase": "When you do not want an AI voice"
+        }
+      ],
+      "modelCapabilities": "Voice greetings are spoken through a speech service using the MiniMax voice provider, with your own cloned voice or one of the stock voices Wise_Woman, Calm_Woman, Friendly_Person, Casual_Guy, Deep_Voice_Man and Elegant_Man. Cloning and speech run on your own MuAPI key. Captions and transcripts can be made in the studio (Make captions) and translated into other languages with Add translation. There is no model picker for the video itself.",
+      "outputs": [
+        "a personal link and landing page for each prospect",
+        "a personalized thumbnail (animated GIF or still) per prospect",
+        "an email draft per prospect (Copy email, Gmail, Outlook)",
+        "mail-merge .csv, .csv of links and a share pack (.zip)",
+        "an embed code and QR code for each prospect link",
+        "engagement data: opened, how far watched, buttons clicked"
+      ],
+      "limitations": [
+        "Video Outreach is sold separately; without it you only see the sample",
+        "Nothing is sent from the studio; you send from your own mailbox",
+        "A campaign can have up to 500 contacts",
+        "Greeting up to 70 characters",
+        "Cloning and speech need your own MuAPI key",
+        "Website capture needs Chrome or Edge on a computer",
+        "Outlook on Windows shows only the first frame of a GIF",
+        "Viewers with Do Not Track or Global Privacy Control are not recorded"
+      ],
+      "limitationDetails": [
+        {
+          "limitation": "Sold separately",
+          "impact": "Without the purchase every control opens the Unlock Video Outreach prompt and the server refuses outreach requests.",
+          "workaround": "Use the Unlock Video Outreach button, or restore a purchase made with another email from the prompt."
+        },
+        {
+          "limitation": "500 contacts per campaign",
+          "impact": "More than 500 contacts shows the message A campaign can have up to 500 contacts.",
+          "workaround": "Split a larger list into several campaigns."
+        },
+        {
+          "limitation": "Greeting length",
+          "impact": "A spoken greeting can be up to 70 characters.",
+          "workaround": "Shorten the greeting or use fewer variables."
+        },
+        {
+          "limitation": "You send the email yourself",
+          "impact": "The studio does not send mail or deliver messages.",
+          "workaround": "Use Copy email, Gmail, Outlook, or import the mail-merge .csv into your own tool."
+        },
+        {
+          "limitation": "Outlook on Windows",
+          "impact": "An animated GIF thumbnail shows only its first frame.",
+          "workaround": "Use Still image or the Outlook still URL from the .csv."
+        }
+      ],
+      "troubleshooting": [
+        "Unlock Video Outreach appears instead of the studio",
+        "Contacts will not import",
+        "Generate Videos is blocked",
+        "Some videos failed to generate",
+        "The thumbnail does not animate",
+        "No activity shows"
+      ],
+      "troubleshootingSteps": [
+        {
+          "issue": "Unlock Video Outreach appears instead of the studio",
+          "steps": [
+            "Sign in with the account that bought it.",
+            "If you bought with another email, use the restore option in the prompt.",
+            "Reload /studio/video-outreach."
+          ]
+        },
+        {
+          "issue": "Contacts will not import",
+          "steps": [
+            "Check the .csv has an Email column, or map your column to Email in the Field list.",
+            "Use Download template for a correct layout.",
+            "Remove duplicates and keep the list at 500 or fewer."
+          ]
+        },
+        {
+          "issue": "Generate Videos is blocked",
+          "steps": [
+            "Read the red checks on the earlier steps.",
+            "Add a video, choose a landing page, and add at least one contact.",
+            "If you use a website background, add a fallback website or image."
+          ]
+        },
+        {
+          "issue": "Some videos failed to generate",
+          "steps": [
+            "Click Try the failed ones again.",
+            "Check your MuAPI key under Settings, API keys.",
+            "Shorten a greeting that goes over 70 characters."
+          ]
+        },
+        {
+          "issue": "The thumbnail does not animate",
+          "steps": [
+            "Check which mail app the prospect uses; Outlook on Windows shows only the first frame.",
+            "Use the Still image or Outlook still instead."
+          ]
+        },
+        {
+          "issue": "No activity shows",
+          "steps": [
+            "Check that the prospect has opened their personal link.",
+            "Remember viewers who send Do Not Track or Global Privacy Control are not recorded."
+          ]
+        }
+      ],
+      "commonProblems": [
+        {
+          "problem": "I see a sample and an Unlock Video Outreach prompt",
+          "whyItHappens": "The account does not have the Video Outreach purchase.",
+          "howToFix": "Click Unlock Video Outreach, or sign in with the account that has it."
+        },
+        {
+          "problem": "My .csv adds no one",
+          "whyItHappens": "There is no email column, or the rows are duplicates or invalid.",
+          "howToFix": "Add an email column or map one, then import again."
+        },
+        {
+          "problem": "A prospect's greeting says there or friend",
+          "whyItHappens": "That prospect has no first name, so the fallback is spoken.",
+          "howToFix": "Fill in the first name, or set the No first name? Say option."
+        },
+        {
+          "problem": "Greeting is rejected as too long",
+          "whyItHappens": "The spoken greeting is limited to 70 characters.",
+          "howToFix": "Shorten it."
+        },
+        {
+          "problem": "The background shows my fallback instead of their website",
+          "whyItHappens": "The prospect has no website, or it returned an error.",
+          "howToFix": "Add their website, or upload a screenshot for that prospect."
+        },
+        {
+          "problem": "I expected the studio to send the emails",
+          "whyItHappens": "It never sends; you send from your own mailbox.",
+          "howToFix": "Use Copy email, Gmail, Outlook or the mail-merge .csv."
+        }
+      ],
+      "exampleWorkflows": [
+        {
+          "title": "Local business pitch",
+          "steps": [
+            "Record a 60 second video with your camera.",
+            "Set an AI greeting such as Hi {{firstname}}, I made this for {{company}}!",
+            "Choose a landing page and set your booking link.",
+            "Upload a .csv of businesses with their websites.",
+            "Generate Videos, then send each from Gmail."
+          ]
+        },
+        {
+          "title": "Follow up on who watched",
+          "steps": [
+            "Open Videos and choose your campaign.",
+            "Check Recent activity and How far prospects watched.",
+            "Read Who to follow up first.",
+            "Email the top prospects from your own mailbox."
+          ]
+        },
+        {
+          "title": "Same video for a new list",
+          "steps": [
+            "Open a saved campaign from Videos.",
+            "Use New prospects, same video to add a new list.",
+            "Generate and share as before."
+          ]
+        }
+      ],
+      "useCases": [
+        {
+          "title": "Personal sales intro",
+          "description": "Greet each prospect by name with a video made once.",
+          "steps": [
+            "Record one video.",
+            "Add a greeting with {{firstname}}.",
+            "Import your list.",
+            "Generate and send."
+          ],
+          "expectedOutput": "One personal link per prospect",
+          "businessImpact": "Personal feel without recording each video."
+        },
+        {
+          "title": "Agency pitch to local businesses",
+          "description": "Show each business its own website behind your video.",
+          "steps": [
+            "Record with a website background.",
+            "Import businesses with websites.",
+            "Generate."
+          ],
+          "expectedOutput": "Videos with each company's site playing behind you",
+          "businessImpact": "Each pitch looks made for that company."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Where do I open Video Outreach?",
+          "answer": "In the Studio tab bar choose Video Outreach, or go to /studio/video-outreach."
+        },
+        {
+          "question": "Does it send the emails for me?",
+          "answer": "No. You send from your own mailbox using Copy email, Gmail, Outlook or a mail-merge .csv."
+        },
+        {
+          "question": "Is it included with every plan?",
+          "answer": "No. It is sold separately. Everyone can see a read-only sample; the purchase unlocks the working studio."
+        },
+        {
+          "question": "How many prospects can I add?",
+          "answer": "Up to 500 per campaign."
+        },
+        {
+          "question": "Can I use my own voice?",
+          "answer": "Yes. Clone it from your recording or a voice sample, or choose a stock voice. It uses your own MuAPI key."
+        },
+        {
+          "question": "How long can the greeting be?",
+          "answer": "Up to 70 characters."
+        },
+        {
+          "question": "What will I see about who watched?",
+          "answer": "Opens, how far they watched, which buttons they clicked, and a Who to follow up first list."
+        },
+        {
+          "question": "Are viewers who block tracking recorded?",
+          "answer": "No. Nothing is recorded when the browser sends Do Not Track or Global Privacy Control."
+        },
+        {
+          "question": "What video length is best?",
+          "answer": "The guidelines suggest 10 seconds to 2 minutes."
+        }
+      ],
+      "glossary": {
+        "Campaign": "One video with its greeting, page, prospects and links.",
+        "Dynamic video": "A video where the greeting and page change for each prospect.",
+        "Merge tag": "A placeholder in double curly braces, such as {{firstname}}, {{company}} or {{link}}, filled in per person.",
+        "Prospect": "One person on your list.",
+        "Personal link": "The page address made for one prospect.",
+        "Mail-merge .csv": "A file with each prospect's finished email for import into another mail tool.",
+        "Fallback": "The text or website used when a prospect has no value.",
+        "Lead Finder": "A studio that builds a list of prospects you can add."
+      },
+      "tips": [
+        "Make a campaign for yourself first to check the greeting and page.",
+        "Leave a two-second pause at the start of the video.",
+        "Keep the greeting short, under 70 characters.",
+        "Use a fallback so no one gets an empty field.",
+        "Add a booking link so the page has one clear next step."
+      ],
+      "bestPractices": [
+        "Fill in company and website columns for the best personalization.",
+        "Test the thumbnail in the mail app your prospects use.",
+        "Follow up first with those who watched the most.",
+        "Keep your list under 500 per campaign."
+      ],
+      "relatedStudios": [
+        "video-pages",
+        "marketing",
+        "audio"
+      ],
+      "relatedStudioGuidance": [
+        {
+          "studio": "Video Pages",
+          "relationship": "Landing pages",
+          "whenToMove": "When you want a standalone video page without a prospect list",
+          "why": "Video Pages makes the pages that Video Outreach campaigns can use."
+        },
+        {
+          "studio": "Marketing Studio",
+          "relationship": "Ad videos",
+          "whenToMove": "When you need ad creative rather than personal outreach",
+          "why": "It is a separate studio for ads."
+        },
+        {
+          "studio": "Audio Studio",
+          "relationship": "Voice and music",
+          "whenToMove": "When you want to work on audio separately",
+          "why": "Audio Studio focuses on voice and music."
+        }
+      ],
+      "sourceFiles": [
+        "src/apps/video-outreach/VideoOutreachPreview.tsx",
+        "src/apps/video-outreach/VideoOutreachStudio.tsx",
+        "src/access/UpgradeModal.tsx",
+        "src/lib/outreach/merge.ts",
+        "components/StandaloneShell.js",
+        "apps/video-outreach/README.md",
+        "apps/video-outreach/BACKEND.md",
+        "apps/video-outreach/entry.js",
+        "apps/video-outreach/src/components/OutreachStudio.js",
+        "apps/video-outreach/src/lib/outreach/draft.js",
+        "apps/video-outreach/src/components/outreach/OutreachWelcome.js",
+        "apps/video-outreach/src/components/outreach/OutreachFirstVideo.js",
+        "apps/video-outreach/src/components/outreach/DynamicGuidelines.js",
+        "apps/video-outreach/src/components/outreach/ShareModal.js",
+        "docs/features/studio/video-outreach.md",
+        "docs/vsl/deep-dive/narration-outreach.json"
+      ],
+      "verification": {
+        "status": "code-review",
+        "evidence": "Read VideoOutreachStudio.tsx and VideoOutreachPreview.tsx (sample campaign, unlock prompt, iframe for buyers), UpgradeModal.tsx (feature list, Unlock Video Outreach), merge.ts (tags, default subject and body), StandaloneShell.js (tab id video-outreach, alias outreach), the studio app's OutreachStudio.js, draft.js (six steps, 500 contacts, 70-character greeting, contact fields, dynamic kinds, stock voices), welcome, first video, guidelines and share modal files, and the feature doc. Confirmed labels, limits and the no-send behavior.",
+        "verifiedAt": "2026-12-09",
+        "verifiedBy": "Code review (LLM-assisted)"
+      },
+      "notConfirmed": [
+        "Price of Video Outreach and which bundles include it (set outside the code)",
+        "Whether a specific plan other than the purchase unlocks it; one in-studio banner says Upgrade to SmartVideo full access, which differs from the sold-separately prompt",
+        "How long generation takes and any server-side rate or credit cost per campaign",
+        "Server-side limits on video length or file size",
+        "Exact cost of voice cloning and speech on your MuAPI key",
+        "Delivery or spam-folder behavior of emails you send",
+        "Whether watch-progress data is available on every account"
+      ],
+      "featureDirections": [
+        {
+          "feature": "Read-only sample and unlock",
+          "steps": [
+            "Open Video Outreach at /studio/video-outreach.",
+            "Look at the sample campaign \"Spring promo (sample)\" and its three sample recipients, Ann, Ben and Carla.",
+            "Read the banner \"Video Outreach is sold separately\".",
+            "To buy it, click \"Unlock Video Outreach\". Every control on the sample also opens that prompt.",
+            "If you bought with another email, fill in the form under \"Already purchased? Restore your access.\" and click \"Restore Access\"."
+          ],
+          "tip": "Nothing you click on the sample saves data; each control only opens the unlock prompt.",
+          "notConfirmed": [
+            "The fields in the restore form were not read in full.",
+            "The knowledge file mentions an in-studio banner reading \"Upgrade to SmartVideo full access\". That text was not found in the code read."
+          ]
+        },
+        {
+          "feature": "Record and AI intro",
+          "steps": [
+            "Open Video Outreach at /studio/video-outreach and click \"Create Dynamic Video\" on the Videos page. Give it a name and choose a kind (see \"Three kinds of dynamic video\").",
+            "In the recorder, click \"Camera\", \"Screen\" or \"Both\" to record, or click \"Upload\" or \"select a video you made\".",
+            "Click \"Share video\" when the recording is ready. It opens the AI intro step, or the Page step for \"Same audio\".",
+            "Choose \"My cloned voice\" or \"Stock voice\". For your own voice, tick \"This is my own voice.\", then click \"Clone from my recording\" or \"Record a voice sample\". For a stock voice, pick one from the list.",
+            "Type the greeting in the Script box, such as \"Hi {{firstname}}!\", and set \"No first name? Say\" to \"there\" or \"friend\".",
+            "Click \"Make the fallback greeting\", then \"▶ Play\" to listen to it.",
+            "Click \"Continue\" at the bottom to go on to the Page step."
+          ],
+          "tip": "Leave a two-second pause at the start of your recording, because each prospect's greeting plays there.",
+          "notConfirmed": [
+            "The name field and kind choices in the \"Create Dynamic Videos\" window were not read in full.",
+            "Voice cloning and speech run on your own MuAPI key (the code says Settings → API keys). Their cost was not checked."
+          ]
+        },
+        {
+          "feature": "Three kinds of dynamic video",
+          "steps": [
+            "Open Video Outreach at /studio/video-outreach and click \"Create Dynamic Video\" on the Videos page.",
+            "In the \"Create Dynamic Videos\" window, give the video a name and choose one kind: \"Multiple variables\", \"AI greeting\" or \"Same audio\".",
+            "With \"Multiple variables\", the greeting starts as \"Hi {{firstname}}, I made this for {{company}}!\". With \"AI greeting\", it starts as \"Hi {{firstname}}!\".",
+            "With \"Same audio\", there is no spoken greeting. To change the kind later, use the buttons shown in the \"Same audio for everyone\" box."
+          ],
+          "tip": "Pick \"Same audio\" when you do not want an AI voice; everyone hears your recording as it is.",
+          "notConfirmed": [
+            "The exact controls in the kind choice were not read in full. The kind names and greetings come from the code's DYNAMIC_KINDS list."
+          ]
+        },
+        {
+          "feature": "Landing page",
+          "steps": [
+            "Click \"Continue\" at the bottom of the AI intro step to reach the Page step.",
+            "Click \"Choose landing page\" and pick one of the designs.",
+            "Click \"Edit page\" to change its words, pictures and sections. Your recording plays in it.",
+            "Fill in \"Header\" and \"Message\", then fill in \"Button label\" and \"Booking link\" (an https address).",
+            "Optional: turn on \"Test a second button text\" and type the second text. Each viewer sees one at random."
+          ],
+          "tip": "Keep the header to 120 characters, the message to 500 and the button label to 40, because the studio refuses longer text.",
+          "notConfirmed": [
+            "The design list and the page editor controls are shared with Video Pages and were not read.",
+            "How to switch the booking button on or off was not confirmed in the code read.",
+            "The \"Show the calendar\" option only works for certain booking hosts (Calendly, Cal.com, Google Calendar appointment pages, HubSpot, SavvyCal, TidyCal), according to the code's check."
+          ]
+        },
+        {
+          "feature": "Prospects",
+          "steps": [
+            "Open the Prospects step. Its card is titled \"Add contacts\".",
+            "Click \"Upload a .csv\" to import a file. Click \"Download template\" first if you need the correct column layout.",
+            "Or click \"Add from Lead Finder\", \"Add from my contacts\" (only where your phone's contact picker works), or \"Add contact\" to type one person in.",
+            "If the columns are not matched for you, choose the column for each field, then click \"Import\" followed by the row count, such as \"Import 25\".",
+            "Click \"Remove\" followed by the duplicate count if it appears, fix anything the checks flag, and keep the list at 500 contacts or fewer."
+          ],
+          "tip": "Include Company and Website or social page columns so the greeting and the background can use them.",
+          "notConfirmed": [
+            "The column-mapping labels (\"Your column\" and \"Field\") were not confirmed in the code read.",
+            "Lead Finder is a separate studio, and its own steps were not read."
+          ]
+        },
+        {
+          "feature": "Background and fallbacks",
+          "steps": [
+            "On the AI intro step, find the background card and choose \"Website\", \"Profile card\", \"Maps\", \"Image\" or \"None\".",
+            "For \"Website\", type a \"Fallback URL\" for prospects who have no website or whose site cannot be captured.",
+            "For \"Image\" or \"Maps\", add the picture in the field labelled \"Background image (and fallback)\" or \"Fallback image\".",
+            "On the Prospects step, click \"Capture with my browser\" with the number of sites, then \"Start capturing\" with the same number, to capture websites you can see signed in.",
+            "For a prospect whose page cannot be captured, click \"Upload screenshot\" on their row and choose your own picture."
+          ],
+          "tip": "Upload a screenshot for any prospect whose website cannot be captured, so they still get their own background.",
+          "notConfirmed": [
+            "The Chrome or Edge requirement for \"Capture with my browser\" was not confirmed in the code read.",
+            "A code comment says the background card also appears on the Page step for \"Same audio\". That was not checked on screen."
+          ]
+        },
+        {
+          "feature": "Generate and share",
+          "steps": [
+            "Finish the earlier steps. \"Generate campaign\" stays disabled until the Record, AI intro, Page and Prospects steps have no problems.",
+            "Click \"Generate campaign\", or \"Regenerate and republish\" after a change. Click \"Stop\" to cancel while it runs.",
+            "In \"Generated videos\", open a prospect's row menu to use \"Copy link\", \"Copy email\", \"Gmail\", \"Outlook\", \"Email app\", \"LinkedIn\" or \"Download MP4\".",
+            "In the email section, fill in \"Subject\" and \"Message\". Put {{link}} on its own line in the message.",
+            "To use another mail tool, click \"Download mail-merge .csv\", \"Download .csv of links\" or \"Download share pack (.zip)\".",
+            "Click \"Share campaign\" to open the share window for the first prospect's link."
+          ],
+          "tip": "Put {{link}} on its own line in the message, because the thumbnail goes there in the copied email.",
+          "notConfirmed": [
+            "The email section's position within the Generate & share step was read from the code, not checked on screen.",
+            "How long generation takes and any credit or price cost per campaign were not confirmed."
+          ]
+        },
+        {
+          "feature": "Engagement and follow-up",
+          "steps": [
+            "On the Generate & share step, click \"See engagement\" to jump to the prospect list.",
+            "Read \"Recent activity\" to see what prospects did most recently.",
+            "Read \"How far prospects watched\" to see how many reached each part of the video.",
+            "Read \"Who to follow up first\" for the ranking of prospects.",
+            "Optional: in \"Alerts\", switch on \"Send alerts by email or Slack\", fill in \"Email me at\" or \"Slack\", and click \"Save alerts\"."
+          ],
+          "tip": "Alerts always show in the bell at the top of the studio, even if you add no email or Slack.",
+          "notConfirmed": [
+            "The code shows a message that email and Slack alerts may not be switched on for every account yet. Whether they are on for yours was not checked.",
+            "The ranking rules were taken from the code's own description (form, button click, finishing the video, how far watched, plays) and were not verified further.",
+            "The studio's message for accounts where watch progress is unavailable was not confirmed."
+          ]
+        },
+        {
+          "feature": "Talk live",
+          "steps": [
+            "On the Page step, tick \"Let prospects call me live\". A \"Talk live\" button then shows on the plain video page.",
+            "Click \"Regenerate and republish\" so the change reaches each prospect's link.",
+            "Click the \"Available for live calls\" status at the top of the studio to switch availability on. It reads \"Live calls off\" when it is off.",
+            "Keep the studio tab open. When a prospect calls, a call prompt appears in the studio, and you answer it from there.",
+            "Open the \"Live calls\" card on the campaign to see who called, when, and how the call went."
+          ],
+          "tip": "Keep the studio tab open while you are available, because calls come in only while it is open.",
+          "notConfirmed": [
+            "The buttons in the incoming-call prompt were not read (LiveCallPanel.js).",
+            "The knowledge file says a prospect is told to book a time if the call cannot connect. That message was not confirmed in the code read.",
+            "Switching availability on by clicking the status is taken from the code's tooltip text; the exact control was not checked on screen."
+          ]
+        }
+      ],
+      "advancedFeatureExplanations": [
+        {
+          "feature": "Bulk export for other tools",
+          "explanation": "Download the mail-merge .csv, the .csv of links and the share pack (.zip) to use the links and emails in other tools.",
+          "useCase": "Send many personalized emails through a mail-merge tool.",
+          "restrictions": "SmartVideo does not send the emails. You send them from your own mailbox or tool."
+        }
+      ],
+      "academyGuidance": [
+        {
+          "resource": "SmartVideo GO Academy",
+          "whatYouLearn": "Lessons on finding prospects, closing clients and pitching a personalized video to agencies and realtors."
+        }
+      ],
+      "modelExplanations": "Video Outreach has no model picker. Its AI intro and thumbnails use AI services set up on the site, and which model runs is not shown in this studio.",
+      "outputDetails": [
+        {
+          "outputType": "personal links and landing pages",
+          "description": "One link and landing page per prospect.",
+          "postGenerationActions": [
+            "Copy link",
+            "Download .csv of links"
+          ]
+        },
+        {
+          "outputType": "thumbnails and GIFs",
+          "description": "A personalized thumbnail per prospect, as an animated GIF or a still.",
+          "postGenerationActions": [
+            "Copy GIF",
+            "Download GIF"
+          ]
+        },
+        {
+          "outputType": "email drafts",
+          "description": "An email draft per prospect, with its thumbnail.",
+          "postGenerationActions": [
+            "Copy email",
+            "Open in Gmail",
+            "Open in Outlook"
+          ]
+        },
+        {
+          "outputType": "share pack",
+          "description": "A mail-merge .csv, a .csv of links and a share pack (.zip).",
+          "postGenerationActions": [
+            "Download mail-merge .csv",
+            "Download share pack (.zip)"
+          ]
+        },
+        {
+          "outputType": "engagement data",
+          "description": "How each prospect opened, how far they watched and which buttons they clicked.",
+          "postGenerationActions": [
+            "Engagement and follow-up"
+          ]
+        }
+      ],
+      "advancedFeatures": [
+        "Bulk export for other tools"
+      ]
     }
   ],
   "meta": {

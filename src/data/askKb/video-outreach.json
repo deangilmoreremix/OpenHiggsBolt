@@ -4,53 +4,48 @@
   "route": "/studio/video-outreach",
   "description": "Record one video, then send it to a list of people with a greeting, landing page, thumbnail and personal link made for each person, and see who opened and watched, from your own mailbox.",
   "shortDescription": "One video, personalized per person, from your own mailbox.",
-  "fullDescription": "Video Outreach is a studio for sending one video to many people so that each person gets their own version. You record or choose a video, set up an AI intro (a greeting spoken in your own cloned voice or a stock voice, using each person's name), pick a landing page, add your prospects, and then generate a personal link for every one of them. The messages go out from your own mailbox: the studio gives you Copy email, Gmail, Outlook, a mail-merge .csv and a share pack rather than sending anything itself. After the links are out, the studio shows who opened their link, how far they watched and which buttons they clicked. Video Outreach is sold separately. Everyone can open it and see a read-only sample campaign (name, video slot, subject, message, merge tags, three sample recipients); every button on the sample opens the Unlock Video Outreach prompt. People with the purchase (and the super user) get the working studio, which runs in a frame inside the page.",
-  "bestFor": [
-    "Sales and outreach people who want each prospect to get a video that says their name",
-    "Agencies and freelancers pitching local businesses with a personal video and landing page",
-    "Anyone who wants to send from their own email address instead of a bulk-mail tool",
-    "Teams who want to see who actually watched before they follow up"
-  ],
+  "fullDescription": "Video Outreach is a studio for sending one video to many people so that each person gets their own version. You record or choose a video and set up an AI intro. The intro is a greeting spoken in your own cloned voice or a stock voice, using each person's name. Then you pick a landing page, add your prospects, and generate a personal link for every one of them.\n\nThe messages go out from your own mailbox. The studio gives you Copy email, Gmail, Outlook, a mail-merge .csv and a share pack rather than sending anything itself. After the links are out, the studio shows who opened their link, how far they watched and which buttons they clicked.\n\nVideo Outreach is sold separately. Everyone can open it and see a read-only sample campaign. The sample has a name, video slot, subject, message, merge tags and three sample recipients. Every button on the sample opens the Unlock Video Outreach prompt. People with the purchase (and the super user) get the working studio, which runs in a frame inside the page.",
+  "bestFor": "Sales and outreach people who want each prospect to get a video that says their name. Agencies and freelancers pitching local businesses with a personal video and landing page. Anyone who wants to send from their own email address instead of a bulk-mail tool. Teams who want to see who actually watched before they follow up.",
   "whenToUse": [
-    "You have one video and a list of people (a .csv, your contacts or saved leads) and want each person to get their own greeting, page and link",
-    "You want the message to go out from your own Gmail, Outlook or mail-merge tool",
-    "You want to see who opened and watched so you know whom to follow up first"
+    "You have one video and a list of people (a .csv, your contacts or saved leads) and want each person to get their own greeting, page and link.",
+    "You want the message to go out from your own Gmail, Outlook or mail-merge tool.",
+    "You want to see who opened and watched so you know whom to follow up first."
   ],
   "whenToUseAnother": [
-    "Use Video Pages when you only need a standalone video landing page rather than a campaign to a list",
-    "Use Marketing Studio to make ad videos",
-    "Use Audio Studio to work on voice or music on its own"
+    "Use Video Pages when you only need a standalone video landing page rather than a campaign to a list.",
+    "Use Marketing Studio to make ad videos.",
+    "Use Audio Studio to work on voice or music on its own."
   ],
   "keyFeatures": [
     "Read-only sample campaign for everyone; the working studio for buyers (sold separately)",
-    "Six steps along the top: Record, AI intro, Page, Prospects, Generate & share, Videos",
-    "Record in the browser, upload a video, or pick one from your library",
+    "Six steps along the top: Record, AI intro, Page, Prospects, Generate & share, Videos.",
+    "Record in the browser, upload a video, or pick one from your library.",
     "AI-personalized voice: your own cloned voice or a stock voice, with a greeting of up to 70 characters such as Hi {{firstname}}!",
-    "Three kinds of dynamic video: Multiple variables, AI greeting and Same audio",
-    "Landing page per campaign, with Choose landing page and Edit page",
-    "Prospects from Upload a .csv, Add from my contacts, Add from Lead Finder or Add contact, up to 500 per campaign",
-    "Personal link, thumbnail and email for every prospect, with Copy email, Gmail, Outlook, Download mail-merge .csv, Download .csv of links and Download share pack (.zip)",
-    "Engagement tracking: opened, how far they watched, which buttons were clicked, and a Who to follow up first ranking",
-    "Optional Let prospects call me live with a Talk live button on the prospect page"
+    "Three kinds of dynamic video: Multiple variables, AI greeting and Same audio.",
+    "Landing page per campaign, with Choose landing page and Edit page.",
+    "Prospects from Upload a .csv, Add from my contacts, Add from Lead Finder or Add contact, with up to 500 per campaign.",
+    "A personal link, thumbnail and email for every prospect. Tools include Copy email, Gmail, Outlook, Download mail-merge .csv, Download .csv of links and Download share pack (.zip).",
+    "Engagement tracking: opened, how far they watched, which buttons were clicked, and a Who to follow up first ranking.",
+    "Optional Let prospects call me live with a Talk live button on the prospect page."
   ],
   "featureExplanations": [
     {
       "feature": "Read-only sample and unlock",
-      "explanation": "Without the purchase you see a sample campaign called Spring promo (sample), a Video slot that reads Your video goes here: pick one from your library, upload it or paste a link, a Subject, a Message, the merge tags and three sample recipients (Ann, Ben and Carla) with a preview of Ann's message. A banner says Video Outreach is sold separately, and every button opens the Unlock Video Outreach prompt.",
+      "explanation": "Without the purchase you see a sample campaign called Spring promo (sample). It has a Video slot that reads Your video goes here: pick one from your library, upload it or paste a link. It also has a Subject, a Message, the merge tags and three sample recipients (Ann, Ben and Carla) with a preview of Ann's message. A banner says Video Outreach is sold separately, and every button opens the Unlock Video Outreach prompt.",
       "whyToUse": "See exactly what you would get before buying.",
       "inputRequired": "none",
       "restrictions": "Nothing in the sample reads or saves your data. The server also refuses outreach requests from people without the purchase."
     },
     {
       "feature": "Record and AI intro",
-      "explanation": "The Record step takes your video (record in your browser with camera, screen or both, upload a video, or pick one you made). The AI intro step sets how the greeting at the start of the video is spoken. Pick a voice (your cloned voice or a stock voice), write the Greeting using tags like {{firstname}}, and choose the language. Guidelines tell you to leave a two-second pause at the very start, because each prospect's greeting plays there in your voice, and to keep the video between 10 seconds and 2 minutes.",
+      "explanation": "The Record step takes your video. You can record in your browser with camera, screen or both, upload a video, or pick one you made.\n\nThe AI intro step sets how the greeting at the start of the video is spoken. Pick a voice (your cloned voice or a stock voice), write the Greeting using tags like {{firstname}}, and choose the language. The guidelines tell you to leave a two-second pause at the very start, because each prospect's greeting plays there in your voice. They also tell you to keep the video between 10 seconds and 2 minutes.",
       "whyToUse": "Each prospect hears their own name in your voice without you recording it again.",
-      "inputRequired": "a video; a voice sample if you clone your voice",
+      "inputRequired": "A video, and a voice sample if you clone your voice.",
       "restrictions": "The greeting is limited to 70 characters. Cloning uses 10 to 60 seconds of your speech and, with speech, runs on your own MuAPI key (Settings, API keys)."
     },
     {
       "feature": "Three kinds of dynamic video",
-      "explanation": "Create Dynamic Videos offers Multiple variables (the greeting says several details, like their name and company), AI greeting (each video starts with Hi Name in your voice, many languages supported) and Same audio (everyone hears your recording as it is, without an AI voice).",
+      "explanation": "Create Dynamic Videos offers three kinds. Multiple variables means the greeting says several details, like their name and company. AI greeting means each video starts with Hi Name in your voice, with many languages supported. Same audio means everyone hears your recording as it is, without an AI voice.",
       "whyToUse": "Choose how much of the video changes per person.",
       "inputRequired": "choice of kind",
       "restrictions": "Same audio has no spoken greeting; the other two need a voice."
@@ -64,7 +59,7 @@
     },
     {
       "feature": "Prospects",
-      "explanation": "The Prospects step collects contacts with Upload a .csv (Download template gives the layout), Add from my contacts, Add from Lead Finder, or Add contact one by one. Fields are First name, Last name, Email, Company, Job title, Website or social page, Address, Background image and LinkedIn URL. A column mapping step (Your column, Field) lets you match headings, and checks flag missing or duplicate rows.",
+      "explanation": "The Prospects step collects contacts in several ways. You can use Upload a .csv (Download template gives the layout), Add from my contacts, Add from Lead Finder, or Add contact one by one. Fields are First name, Last name, Email, Company, Job title, Website or social page, Address, Background image and LinkedIn URL.\n\nA column mapping step (Your column, Field) lets you match headings. Checks flag missing or duplicate rows.",
       "whyToUse": "Bring in the list once and let each row fill in its own greeting, page and email.",
       "inputRequired": "at least one contact",
       "restrictions": "A campaign can have up to 500 contacts. Add contact needs the Add at least one contact check to pass before you can generate."
@@ -73,12 +68,12 @@
       "feature": "Background and fallbacks",
       "explanation": "A prospect's website can play as the video background behind your camera bubble. If a prospect has no website, or theirs cannot be loaded, the studio uses your Fallback URL or fallback image. Capture with my browser works on Chrome or Edge on a computer; otherwise upload a screenshot for each prospect.",
       "whyToUse": "Make each video look made for that company.",
-      "inputRequired": "prospect websites or a fallback",
+      "inputRequired": "Prospect websites or a fallback.",
       "restrictions": "Capturing needs Chrome or Edge on a computer."
     },
     {
       "feature": "Generate and share",
-      "explanation": "Generate campaign makes every prospect's personal link. Then Copy email puts the finished email with its thumbnail on your clipboard, Gmail and Outlook open a draft, Download mail-merge .csv and Download .csv of links give files for other tools, and Download share pack (.zip) bundles them. Share video opens each prospect's Link, GIF (Copy GIF, Download GIF, Outlook still), Embed code and a QR code for their personal link. Design thumbnail edits the thumbnail text and look.",
+      "explanation": "Generate campaign makes every prospect's personal link. Then Copy email puts the finished email with its thumbnail on your clipboard. Gmail and Outlook open a draft. Download mail-merge .csv and Download .csv of links give files for other tools, and Download share pack (.zip) bundles them.\n\nShare video opens each prospect's Link, GIF (Copy GIF, Download GIF, Outlook still), Embed code and a QR code for their personal link. Design thumbnail edits the thumbnail text and look.",
       "whyToUse": "Send from your own mailbox with a link and thumbnail unique to each person.",
       "inputRequired": "generated campaign",
       "restrictions": "Nothing is sent by the studio itself. Animated GIFs play in Gmail, Apple Mail and Outlook on the web and Mac; Outlook on Windows shows the first frame, so use the Still image or the Outlook still URL. A QR code needs a secure (https) link."
@@ -87,14 +82,14 @@
       "feature": "Engagement and follow-up",
       "explanation": "Prospect pages record that the page was opened, how far the video was watched and which buttons were clicked, tied to the personal link. The studio shows a Recent activity list, a How far prospects watched chart and a Who to follow up first ranking built from facts (form, button click, finishing the video, how far they watched, plays). You can send alerts by email or Slack.",
       "whyToUse": "Spend follow-up time on the people who watched.",
-      "inputRequired": "links that have been opened",
+      "inputRequired": "Links that have been opened.",
       "restrictions": "Nothing is recorded for viewers whose browser sends Do Not Track or Global Privacy Control. Watch progress may be unavailable for some accounts (the studio says so)."
     },
     {
       "feature": "Talk live",
       "explanation": "Switch on Available for live calls and a Talk live button shows on the plain video page, so a prospect can call you; an incoming call appears in a small window. If the call cannot connect, the prospect is told to book a time instead.",
       "whyToUse": "Catch an interested prospect while they are watching.",
-      "inputRequired": "the studio tab open and the setting on",
+      "inputRequired": "The studio tab open and the setting on.",
       "restrictions": "Needs a browser that supports it; networks may block the call."
     }
   ],
@@ -105,10 +100,10 @@
     "Record step: record your video in the browser (camera, screen or both), upload a video, or select a video you made. Read the guidelines for the kind of video you chose; keep it between 10 seconds and 2 minutes.",
     "AI intro step: pick Your voice (clone from my recording, record a voice sample) or a stock voice, write the Greeting with tags such as {{firstname}}, and set the language.",
     "Page step: click Choose landing page, pick a design, then Edit page to change its words, pictures and sections. Set the Header, Message and Call-to-action button.",
-    "Prospects step: Upload a .csv (use Download template if you need the layout), or Add from my contacts, Add from Lead Finder or Add contact. Map your columns if asked and fix anything the checks flag.",
+    "Prospects step: Upload a .csv (use Download template if you need the layout), or Add from my contacts, Add from Lead Finder or Add contact. Map your columns if asked. Fix anything the checks flag.",
     "Generate & share step: click Generate campaign and wait; use Try the failed ones again for any that fail.",
     "Write the Subject and body of the email once, using tags such as {{firstname}}, {{company}} and {{link}}, and use Design thumbnail if you want to change the thumbnail text.",
-    "Send: use Copy email, Gmail or Outlook per prospect, or Download mail-merge .csv, Download .csv of links or Download share pack (.zip) for a mail tool.",
+    "Send: use Copy email, Gmail or Outlook per prospect. For a mail tool, use Download mail-merge .csv, Download .csv of links or Download share pack (.zip).",
     "Open Videos to find the campaign later, then watch Recent activity and Who to follow up first to decide whom to contact next.",
     "Optional: switch on Available for live calls so prospects see Talk live on their page."
   ],
@@ -126,21 +121,21 @@
     "greeting",
     "landing page",
     "header and message",
-    "call-to-action button and booking link",
-    "prospect list (.csv, contacts, Lead Finder, one by one)",
+    "Call-to-action button and booking link.",
+    "Prospect list (.csv, contacts, Lead Finder, one by one)",
     "email subject and body",
     "prospect website or fallback"
   ],
   "requiredInputs": [
     "video",
-    "at least one prospect with an email address"
+    "At least one prospect with an email address."
   ],
   "optionalInputs": [
     "voice sample",
     "greeting",
     "landing page edits",
-    "call-to-action button and booking link",
-    "prospect website, address and background image",
+    "Call-to-action button and booking link.",
+    "Prospect website, address and background image.",
     "thumbnail text",
     "captions and translations",
     "Available for live calls"
@@ -199,39 +194,39 @@
       "mode": "Multiple variables",
       "description": "The greeting says several details, like their name and company. The starting greeting is Hi {{firstname}}, I made this for {{company}}!",
       "acronymExpanded": "N/A",
-      "useCase": "A personal greeting that also names the company"
+      "useCase": "A personal greeting that also names the company."
     },
     {
       "mode": "AI greeting",
       "description": "Each video starts with Hi Name in your voice. Many languages supported. The starting greeting is Hi {{firstname}}!",
       "acronymExpanded": "N/A",
-      "useCase": "A simple name greeting for a large list"
+      "useCase": "A simple name greeting for a large list."
     },
     {
       "mode": "Same audio",
       "description": "Everyone hears your recording as it is, without an AI voice. Prospects can still get their own website behind you and their own page and link.",
       "acronymExpanded": "N/A",
-      "useCase": "When you do not want an AI voice"
+      "useCase": "When you do not want an AI voice."
     }
   ],
   "modelCapabilities": "Voice greetings are spoken through a speech service using the MiniMax voice provider, with your own cloned voice or one of the stock voices Wise_Woman, Calm_Woman, Friendly_Person, Casual_Guy, Deep_Voice_Man and Elegant_Man. Cloning and speech run on your own MuAPI key. Captions and transcripts can be made in the studio (Make captions) and translated into other languages with Add translation. There is no model picker for the video itself.",
   "outputs": [
-    "a personal link and landing page for each prospect",
-    "a personalized thumbnail (animated GIF or still) per prospect",
-    "an email draft per prospect (Copy email, Gmail, Outlook)",
-    "mail-merge .csv, .csv of links and a share pack (.zip)",
-    "an embed code and QR code for each prospect link",
-    "engagement data: opened, how far watched, buttons clicked"
+    "A personal link and landing page for each prospect.",
+    "A personalized thumbnail (animated GIF or still) per prospect.",
+    "An email draft per prospect (Copy email, Gmail, Outlook)",
+    "Mail-merge .csv, .csv of links and a share pack (.zip)",
+    "An embed code and QR code for each prospect link.",
+    "Engagement data: opened, how far watched, buttons clicked."
   ],
   "limitations": [
-    "Video Outreach is sold separately; without it you only see the sample",
-    "Nothing is sent from the studio; you send from your own mailbox",
-    "A campaign can have up to 500 contacts",
-    "Greeting up to 70 characters",
-    "Cloning and speech need your own MuAPI key",
-    "Website capture needs Chrome or Edge on a computer",
-    "Outlook on Windows shows only the first frame of a GIF",
-    "Viewers with Do Not Track or Global Privacy Control are not recorded"
+    "Video Outreach is sold separately. Without it you only see the sample.",
+    "Nothing is sent from the studio. You send from your own mailbox.",
+    "A campaign can have up to 500 contacts.",
+    "The greeting can be up to 70 characters.",
+    "Cloning and speech need your own MuAPI key.",
+    "Website capture needs Chrome or Edge on a computer.",
+    "Outlook on Windows shows only the first frame of a GIF.",
+    "Viewers with Do Not Track or Global Privacy Control are not recorded."
   ],
   "limitationDetails": [
     {
@@ -250,9 +245,9 @@
       "workaround": "Shorten the greeting or use fewer variables."
     },
     {
-      "limitation": "You send the email yourself",
+      "limitation": "You send the email yourself.",
       "impact": "The studio does not send mail or deliver messages.",
-      "workaround": "Use Copy email, Gmail, Outlook, or import the mail-merge .csv into your own tool."
+      "workaround": "Use Copy email, Gmail or Outlook. Or import the mail-merge .csv into your own tool."
     },
     {
       "limitation": "Outlook on Windows",
@@ -261,16 +256,16 @@
     }
   ],
   "troubleshooting": [
-    "Unlock Video Outreach appears instead of the studio",
+    "Unlock Video Outreach appears instead of the studio.",
     "Contacts will not import",
     "Generate Videos is blocked",
-    "Some videos failed to generate",
-    "The thumbnail does not animate",
+    "Some videos failed to generate.",
+    "The thumbnail does not animate.",
     "No activity shows"
   ],
   "troubleshootingSteps": [
     {
-      "issue": "Unlock Video Outreach appears instead of the studio",
+      "issue": "Unlock Video Outreach appears instead of the studio.",
       "steps": [
         "Sign in with the account that bought it.",
         "If you bought with another email, use the restore option in the prompt.",
@@ -280,7 +275,7 @@
     {
       "issue": "Contacts will not import",
       "steps": [
-        "Check the .csv has an Email column, or map your column to Email in the Field list.",
+        "Check that the .csv has an Email column. Or map your column to Email in the Field list.",
         "Use Download template for a correct layout.",
         "Remove duplicates and keep the list at 500 or fewer."
       ]
@@ -294,7 +289,7 @@
       ]
     },
     {
-      "issue": "Some videos failed to generate",
+      "issue": "Some videos failed to generate.",
       "steps": [
         "Click Try the failed ones again.",
         "Check your MuAPI key under Settings, API keys.",
@@ -302,7 +297,7 @@
       ]
     },
     {
-      "issue": "The thumbnail does not animate",
+      "issue": "The thumbnail does not animate.",
       "steps": [
         "Check which mail app the prospect uses; Outlook on Windows shows only the first frame.",
         "Use the Still image or Outlook still instead."
@@ -318,32 +313,32 @@
   ],
   "commonProblems": [
     {
-      "problem": "I see a sample and an Unlock Video Outreach prompt",
+      "problem": "I see a sample and an Unlock Video Outreach prompt.",
       "whyItHappens": "The account does not have the Video Outreach purchase.",
       "howToFix": "Click Unlock Video Outreach, or sign in with the account that has it."
     },
     {
-      "problem": "My .csv adds no one",
+      "problem": "My .csv adds no one.",
       "whyItHappens": "There is no email column, or the rows are duplicates or invalid.",
       "howToFix": "Add an email column or map one, then import again."
     },
     {
-      "problem": "A prospect's greeting says there or friend",
+      "problem": "A prospect's greeting says there or friend.",
       "whyItHappens": "That prospect has no first name, so the fallback is spoken.",
       "howToFix": "Fill in the first name, or set the No first name? Say option."
     },
     {
-      "problem": "Greeting is rejected as too long",
+      "problem": "Greeting is rejected as too long.",
       "whyItHappens": "The spoken greeting is limited to 70 characters.",
       "howToFix": "Shorten it."
     },
     {
-      "problem": "The background shows my fallback instead of their website",
+      "problem": "The background shows my fallback instead of their website.",
       "whyItHappens": "The prospect has no website, or it returned an error.",
       "howToFix": "Add their website, or upload a screenshot for that prospect."
     },
     {
-      "problem": "I expected the studio to send the emails",
+      "problem": "I expected the studio to send the emails.",
       "whyItHappens": "It never sends; you send from your own mailbox.",
       "howToFix": "Use Copy email, Gmail, Outlook or the mail-merge .csv."
     }
@@ -387,7 +382,7 @@
         "Import your list.",
         "Generate and send."
       ],
-      "expectedOutput": "One personal link per prospect",
+      "expectedOutput": "One personal link per prospect.",
       "businessImpact": "Personal feel without recording each video."
     },
     {
@@ -398,7 +393,7 @@
         "Import businesses with websites.",
         "Generate."
       ],
-      "expectedOutput": "Videos with each company's site playing behind you",
+      "expectedOutput": "Videos with each company's site playing behind you.",
       "businessImpact": "Each pitch looks made for that company."
     }
   ],
@@ -472,19 +467,19 @@
     {
       "studio": "Video Pages",
       "relationship": "Landing pages",
-      "whenToMove": "When you want a standalone video page without a prospect list",
+      "whenToMove": "When you want a standalone video page without a prospect list.",
       "why": "Video Pages makes the pages that Video Outreach campaigns can use."
     },
     {
       "studio": "Marketing Studio",
       "relationship": "Ad videos",
-      "whenToMove": "When you need ad creative rather than personal outreach",
+      "whenToMove": "When you need ad creative rather than personal outreach.",
       "why": "It is a separate studio for ads."
     },
     {
       "studio": "Audio Studio",
       "relationship": "Voice and music",
-      "whenToMove": "When you want to work on audio separately",
+      "whenToMove": "When you want to work on audio separately.",
       "why": "Audio Studio focuses on voice and music."
     }
   ],
@@ -514,12 +509,12 @@
   },
   "notConfirmed": [
     "Price of Video Outreach and which bundles include it (set outside the code)",
-    "Whether a specific plan other than the purchase unlocks it; one in-studio banner says Upgrade to SmartVideo full access, which differs from the sold-separately prompt",
-    "How long generation takes and any server-side rate or credit cost per campaign",
-    "Server-side limits on video length or file size",
-    "Exact cost of voice cloning and speech on your MuAPI key",
-    "Delivery or spam-folder behavior of emails you send",
-    "Whether watch-progress data is available on every account"
+    "Whether a specific plan other than the purchase unlocks it. One in-studio banner says Upgrade to SmartVideo full access, which differs from the sold-separately prompt.",
+    "How long generation takes and any server-side rate or credit cost per campaign.",
+    "Server-side limits on video length or file size.",
+    "Exact cost of voice cloning and speech on your MuAPI key.",
+    "Delivery or spam-folder behavior of emails you send.",
+    "Whether watch-progress data is available on every account."
   ],
   "featureDirections": [
     {
@@ -587,7 +582,7 @@
       "feature": "Prospects",
       "steps": [
         "Open the Prospects step. Its card is titled \"Add contacts\".",
-        "Click \"Upload a .csv\" to import a file. Click \"Download template\" first if you need the correct column layout.",
+        "Click \"Upload a .csv\" to import a file. If you need the correct column layout, click \"Download template\" first.",
         "Or click \"Add from Lead Finder\", \"Add from my contacts\" (only where your phone's contact picker works), or \"Add contact\" to type one person in.",
         "If the columns are not matched for you, choose the column for each field, then click \"Import\" followed by the row count, such as \"Import 25\".",
         "Click \"Remove\" followed by the duplicate count if it appears, fix anything the checks flag, and keep the list at 500 contacts or fewer."
@@ -602,6 +597,7 @@
       "feature": "Background and fallbacks",
       "steps": [
         "On the AI intro step, find the background card and choose \"Website\", \"Profile card\", \"Maps\", \"Image\" or \"None\".",
+        "For \"Same audio\" there is no AI intro step, so the background card is on the Page step instead.",
         "For \"Website\", type a \"Fallback URL\" for prospects who have no website or whose site cannot be captured.",
         "For \"Image\" or \"Maps\", add the picture in the field labelled \"Background image (and fallback)\" or \"Fallback image\".",
         "On the Prospects step, click \"Capture with my browser\" with the number of sites, then \"Start capturing\" with the same number, to capture websites you can see signed in.",
@@ -609,8 +605,7 @@
       ],
       "tip": "Upload a screenshot for any prospect whose website cannot be captured, so they still get their own background.",
       "notConfirmed": [
-        "The Chrome or Edge requirement for \"Capture with my browser\" was not confirmed in the code read.",
-        "A code comment says the background card also appears on the Page step for \"Same audio\". That was not checked on screen."
+        "The Chrome or Edge requirement for \"Capture with my browser\" was not confirmed in the code read."
       ]
     },
     {
@@ -659,6 +654,63 @@
         "The buttons in the incoming-call prompt were not read (LiveCallPanel.js).",
         "The knowledge file says a prospect is told to book a time if the call cannot connect. That message was not confirmed in the code read.",
         "Switching availability on by clicking the status is taken from the code's tooltip text; the exact control was not checked on screen."
+      ]
+    }
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Bulk export for other tools",
+      "explanation": "Download the mail-merge .csv, the .csv of links and the share pack (.zip) to use the links and emails in other tools.",
+      "useCase": "Send many personalized emails through a mail-merge tool.",
+      "restrictions": "SmartVideo does not send the emails. You send them from your own mailbox or tool."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "Lessons on finding prospects, closing clients and pitching a personalized video to agencies and realtors."
+    }
+  ],
+  "modelExplanations": "Video Outreach has no model picker. Its AI intro and thumbnails use AI services set up on the site, and which model runs is not shown in this studio.",
+  "outputDetails": [
+    {
+      "outputType": "personal links and landing pages",
+      "description": "One link and landing page per prospect.",
+      "postGenerationActions": [
+        "Copy link",
+        "Download .csv of links"
+      ]
+    },
+    {
+      "outputType": "thumbnails and GIFs",
+      "description": "A personalized thumbnail per prospect, as an animated GIF or a still.",
+      "postGenerationActions": [
+        "Copy GIF",
+        "Download GIF"
+      ]
+    },
+    {
+      "outputType": "email drafts",
+      "description": "An email draft per prospect, with its thumbnail.",
+      "postGenerationActions": [
+        "Copy email",
+        "Open in Gmail",
+        "Open in Outlook"
+      ]
+    },
+    {
+      "outputType": "share pack",
+      "description": "A mail-merge .csv, a .csv of links and a share pack (.zip).",
+      "postGenerationActions": [
+        "Download mail-merge .csv",
+        "Download share pack (.zip)"
+      ]
+    },
+    {
+      "outputType": "engagement data",
+      "description": "How each prospect opened, how far they watched and which buttons they clicked.",
+      "postGenerationActions": [
+        "Engagement and follow-up"
       ]
     }
   ]
