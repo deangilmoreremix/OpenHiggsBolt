@@ -3,7 +3,7 @@ name: Motion Director storyboard styleframes
 area: studio
 status: live
 added: 2026-12-11
-pr: deangilmoreremix/OpenHiggsBolt#PRNUM
+pr: deangilmoreremix/OpenHiggsBolt#349
 route: Studio > Motion Director > storyboard (before "Make the film")
 code:
   - src/apps/motion-director/lib/styleframes.ts
