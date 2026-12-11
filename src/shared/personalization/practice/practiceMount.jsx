@@ -56,7 +56,7 @@ const LOOK_ITEMS = [{ id: 'none', label: 'Original' }, ...LOOK_PRESETS.map((l) =
 const SHAPE_ITEMS = PREVIEW_ASPECT_RATIOS.map((a) => ({ id: a, label: a }))
 
 /** Free in-browser render of exactly what the visitor sees, then a normal file download. */
-function MakeTab({ inputProps, clipTitle, onFullEditor, handoffNote }) {
+function MakeTab({ inputProps, clipTitle, onFullEditor, handoffNote, handoffBusy }) {
   const seconds = inputProps.settings.durationInFrames / (inputProps.settings.fps || 30)
   const [status, setStatus] = useState({ phase: 'idle', pct: 0, message: '' })
   const abortRef = useRef(null)
@@ -96,7 +96,7 @@ function MakeTab({ inputProps, clipTitle, onFullEditor, handoffNote }) {
       </div>
       {onFullEditor && (
         <>
-          <button type="button" onClick={onFullEditor} style={{ ...segBtn(false), borderRadius: 10, padding: '8px 16px', width: '100%', marginTop: 12 }}>Open the full editor with my details</button>
+          <button type="button" onClick={onFullEditor} disabled={handoffBusy} style={{ ...segBtn(false), borderRadius: 10, padding: '8px 16px', width: '100%', marginTop: 12, opacity: handoffBusy ? 0.7 : 1 }}>Open the full editor with my details</button>
           {handoffNote && <div role="alert" style={{ marginTop: 6, color: '#ff9a9a', font: '12px/1.4 system-ui' }}>{handoffNote}</div>}
           <div style={{ marginTop: 6, color: 'rgba(255,255,255,.6)', font: '11px/1.4 system-ui' }}>The full editor starts from your name, company, offer and brand. Download here first to keep this version's edits.</div>
         </>
@@ -301,13 +301,28 @@ function SoundTab({ opts, set, clip }) {
 
 function PracticeOverlay({ clip, store, onClose, onFullEditor: launchFullEditor }) {
   const [handoffNote, setHandoffNote] = useState('')
+  const [handoffBusy, setHandoffBusy] = useState(false)
+  const launching = useRef(false)
+  const live = useRef(true)
+  useEffect(() => () => { live.current = false }, [])
   // Close the studio only once the editor really opened; on a failure it stays, with the visitor's edits and a message.
+  // One launch at a time, and nothing is touched if this studio was closed (or reopened) while it was pending.
   const onFullEditor = launchFullEditor ? async () => {
+    if (launching.current) return
+    launching.current = true
+    setHandoffBusy(true)
     setHandoffNote('')
     try {
-      if ((await launchFullEditor()) === false) setHandoffNote('The full editor is not available for this video.')
+      const opened = await launchFullEditor()
+      if (!live.current) return
+      if (opened === false) setHandoffNote('The full editor is not available for this video.')
       else onClose()
-    } catch { setHandoffNote('Could not open the full editor. Try again.') }
+    } catch {
+      if (live.current) setHandoffNote('Could not open the full editor. Try again.')
+    } finally {
+      launching.current = false
+      if (live.current) setHandoffBusy(false)
+    }
   } : undefined
   const state = useSyncExternalStore(store.subscribe, store.get, store.get)
   const [photoUrl, setPhotoUrl] = useState('')
@@ -421,7 +436,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor: launchFullEditor 
           {tab === 'scenes' && <ScenesTab opts={opts} set={set} photoUrl={photoUrl} onPhoto={choosePhoto} sitePhotos={state.brand?.photos || []} onSitePhoto={pickSitePhoto} photo={photo} onCutout={cutout} />}
           {tab === 'edit' && <EditTab clip={clip} opts={opts} set={set} />}
           {tab === 'sound' && <SoundTab opts={opts} set={set} clip={clip} />}
-          {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={onFullEditor} handoffNote={handoffNote} />}
+          {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={onFullEditor} handoffNote={handoffNote} handoffBusy={handoffBusy} />}
         </div>
       )}
     </div>,

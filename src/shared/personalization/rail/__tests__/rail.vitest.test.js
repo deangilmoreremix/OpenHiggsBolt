@@ -190,6 +190,30 @@ describe('Preview and approve hand-off', () => {
     expect(document.querySelector('[data-pz-stage-root]')).toBeNull();
   });
 
+  it('does not reopen a destroyed rail when the practice launch rejects late', async () => {
+    document.body.innerHTML = CARD();
+    let reject;
+    startPersonalizeRails({ store, onPractice: () => new Promise((_r, rej) => { reject = rej; }) });
+    document.querySelector('[data-pz-rail]').querySelector('button, [role="button"]')?.click();
+    [...document.querySelectorAll('button')].find((b) => b.textContent.startsWith('See the real video'))?.click();
+    stopPersonalizeRails();
+    reject(new Error('late'));
+    await tick(10);
+    expect(document.querySelector('[data-pz-stage-root]')).toBeNull();
+  });
+
+  it('does not reopen a destroyed rail when the full preview resolves false late', async () => {
+    document.body.innerHTML = CARD();
+    let resolve;
+    startPersonalizeRails({ store, onPreviewApprove: Object.assign(() => new Promise((r) => { resolve = r; }), { available: () => true }) });
+    document.querySelector('[data-pz-rail]').querySelector('button, [role="button"]')?.click();
+    [...document.querySelectorAll('button')].find((b) => b.textContent.startsWith('Preview and approve')).click();
+    stopPersonalizeRails();
+    resolve(false);
+    await tick(10);
+    expect(document.querySelector('[data-pz-stage-root]')).toBeNull();
+  });
+
   it('stops a demo that is already running when the rails stop', async () => {
     const s = createPersonalizeStore({ load: () => defaultDraft(), save: () => {} });
     document.body.innerHTML = CARD();
