@@ -1,16 +1,19 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Player } from '@remotion/player'
 import type { PlayerRef } from '@remotion/player'
+import { Sequence } from 'remotion'
 import { ViewerAdjustPanel, pictureOverrideCss, type ViewState } from './ViewerAdjustPanel'
 import { useViewerMirror } from './viewerMirror'
 import { buildTransform, clampPan, isViewDefault, normalizePicture, normalizeView, pinchZoom, VIEW_DEFAULTS } from '../../../lib/playback/viewAdjust.js'
 import { AlertTriangle, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import { PersonalizationComposition } from './PersonalizationComposition'
+import { LibraryAnimationsLayer } from './LibraryAnimationsLayer'
+import { hasLibraryAnimations, planLibraryTimeline } from './libraryAnimations'
 import { totalDurationInFrames } from './presets'
-import { previewPlayerRef } from './PreviewControls'
+import { previewPlayerRef, setPreviewFrameOffset } from './PreviewControls'
 import {
   isFailureForVideo,
   previewMediaLabel,
@@ -82,7 +85,17 @@ export function PersonalizationPlayer(
 
   const settings = inputProps.settings
   // Opening scene + the video itself + closing scene.
-  const durationInFrames = Math.max(1, totalDurationInFrames(settings))
+  const baseFrames = Math.max(1, totalDurationInFrames(settings))
+  // Library intros come before all of that and library outros after it: the same order the export uses.
+  const libraryPlan = useMemo(() => planLibraryTimeline(settings.libraryAnimations ?? [], baseFrames), [settings.libraryAnimations, baseFrames])
+  const durationInFrames = libraryPlan.totalFrames
+  // External seeks (quality checks) speak in frames of the personalized video: tell them where it starts. Only the main player
+  // publishes this, not a follower.
+  useEffect(() => {
+    if (hideTransport) return undefined
+    setPreviewFrameOffset(libraryPlan.introFrames)
+    return () => setPreviewFrameOffset(0)
+  }, [libraryPlan.introFrames, hideTransport])
   const compositionWidth = settings.width
   const compositionHeight = settings.height
   const fps = settings.fps
@@ -260,9 +273,22 @@ export function PersonalizationPlayer(
 
   // `Player` infers loose component/inputProps types; the composition's props
   // are an interface (no implicit index signature), so both are widened here.
-  const PreviewComposition = PersonalizationComposition as unknown as React.ComponentType<
+  const BasePreviewComposition = PersonalizationComposition as unknown as React.ComponentType<
     Record<string, unknown>
   >
+  // With library intros or outros the personalized video plays inside its own window of the longer timeline: it starts after the
+  // intros and is cut at its own end, so the outros follow it. Without them the composition is used as it is.
+  const { introFrames } = libraryPlan
+  const hasExtraScenes = libraryPlan.totalFrames !== baseFrames
+  const PreviewComposition = useMemo<React.ComponentType<Record<string, unknown>>>(() => {
+    if (!hasExtraScenes) return BasePreviewComposition
+    const Shifted = (props: Record<string, unknown>) => (
+      <Sequence from={introFrames} durationInFrames={baseFrames} layout="none" name="Your personalized video">
+        <BasePreviewComposition {...props} />
+      </Sequence>
+    )
+    return Shifted
+  }, [BasePreviewComposition, hasExtraScenes, introFrames, baseFrames])
   const playerInputProps = inputProps as unknown as Record<string, unknown>
 
   const errorBanner = mediaFailure ? (
@@ -459,6 +485,9 @@ export function PersonalizationPlayer(
           initiallyMuted={muted ?? true}
           playbackRate={clampPlaybackRate(playbackRate)}
         />
+        {hasLibraryAnimations(settings) ? (
+          <LibraryAnimationsLayer animations={settings.libraryAnimations ?? []} width={compositionWidth} height={compositionHeight} fps={fps} frame={frame} durationInFrames={baseFrames} />
+        ) : null}
         </div>
         {/* Follower players have no transport bar; keep the error visible as an
             overlay pinned to the bottom of the stage instead. */}

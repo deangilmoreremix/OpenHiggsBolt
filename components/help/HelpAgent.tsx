@@ -56,6 +56,8 @@ export const STUDIO_SUGGESTIONS: Record<string, string[]> = {
   'go-ai-viral': ['How do I plan a viral short?', 'How do I produce a batch of shorts?', 'Which lessons cover short-form content?'],
   'photo-studio': ['How do I make a product photo?', 'How do I make a portrait?', 'Which lessons cover product photography?'],
   'social-publishing': ['How do I connect a social account?', 'How do I publish a video?', 'What should I do if a publish fails?'],
+  'media-hub': ['How do I download a video with Smart Downloader?', 'What download quality should I choose?', 'Which lessons teach using AI video clips?'],
+  'video-outreach': ['How do I make a personalised video campaign?', 'How do I import my prospects from a CSV?', 'Which lessons help me find clients?'],
 };
 const GENERIC = ['What can I do in this studio?', 'Where do I start as a beginner?', 'How do I fix a failed generation?'];
 

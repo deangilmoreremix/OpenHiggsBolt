@@ -3,38 +3,36 @@ import fs from 'node:fs';
 
 const read = (p: string) => fs.readFileSync(p, 'utf-8');
 
-describe('Studio tab', () => {
+describe('GO AI Studio tab', () => {
   const shell = read('components/StandaloneShell.js');
 
-  it('is a studio tab with its own URL slug', () => {
-    expect(shell).toMatch(/\{ id: 'muapi-studio', label: 'Studio' \}/);
+  it('is a studio tab with its own URL slug and the GO AI Studio label', () => {
+    expect(shell).toMatch(/\{ id: 'muapi-studio', label: 'GO AI Studio' \}/);
     expect(shell).toMatch(/'muapi-studio': 'muapi-studio'/);
+    expect(read('components/studioMenuGroups.js')).toContain("'muapi-studio': 'GO AI Studio'");
   });
 
   it('mounts lazily (no SSR) with the signed-in user key and the app key modal', () => {
-    expect(shell).toContain("dynamic(() => import('../src/apps/muapi-studio/MuapiStudioPanel'), { ssr: false })");
-    expect(shell).toMatch(/activeTab === 'muapi-studio' && <MuapiStudioPanel apiKey=\{apiKey\} onRequestApiKey=\{\(\) => setShowApiKeyPopup\(true\)\} \/>/);
+    expect(shell).toContain("dynamic(() => import('../src/apps/go-ai-studio/GoAiStudioPanel'), { ssr: false })");
+    expect(shell).toMatch(/activeTab === 'muapi-studio' && <GoAiStudioPanel apiKey=\{apiKey\} onRequestApiKey=\{\(\) => \(apiKey \? setShowSettings\(true\) : setShowApiKeyPopup\(true\)\)\} \/>/);
   });
 
-  it('uses the cyan theme, tabs layout and the same-origin /api/v1 proxy', () => {
-    const panel = read('src/apps/muapi-studio/MuapiStudioPanel.jsx');
-    expect(panel).toContain('apiBase=""');
-    expect(panel).toContain('theme="cyan"');
-    expect(panel).toContain('layout="tabs"');
-    expect(panel).toContain("apiKey={apiKey || ''}");
+  it('talks to MuAPI only through the same-origin /api/v1 proxy', () => {
+    const client = read('src/apps/go-ai-studio/svStudio/muapiClient.ts');
+    expect(client).toContain("'/api/v1/models'");
+    expect(client).toContain('/api/v1/predictions/');
+    expect(client).toContain("headers.set('x-api-key'");
+    expect(client).not.toMatch(/api\.muapi\.ai/);
   });
 
-  it('switches off what the /api/v1 proxy cannot do (library and deleting generated files)', () => {
-    const panel = read('src/apps/muapi-studio/MuapiStudioPanel.jsx');
-    expect(panel).toContain('{ library: false, deleteMedia: false }');
+  it('no longer loads the vendored prebuilt bundle', () => {
+    for (const f of ['src/apps/go-ai-studio/GoAiStudioPanel.jsx', 'src/apps/go-ai-studio/GoAiStudio.tsx', 'components/StandaloneShell.js']) {
+      expect(read(f)).not.toContain('packages/muapi-studio');
+    }
   });
 
-  it('leaves dependency manifests and the frozen lockfile alone (relative import of the vendored build)', () => {
-    const panel = read('src/apps/muapi-studio/MuapiStudioPanel.jsx');
-    expect(panel).toContain("from '../../../packages/muapi-studio/index.js'");
-    expect(fs.existsSync('packages/muapi-studio/index.js')).toBe(true);
-    expect(fs.existsSync('packages/muapi-studio/style.css')).toBe(true);
-    expect(read('pnpm-workspace.yaml')).not.toContain('muapi-studio');
-    expect(read('package.json')).not.toContain('"muapi-studio"');
+  it('leaves dependency manifests and the frozen lockfile alone', () => {
+    expect(read('pnpm-workspace.yaml')).not.toContain('go-ai-studio');
+    expect(read('package.json')).not.toContain('"go-ai-studio"');
   });
 });

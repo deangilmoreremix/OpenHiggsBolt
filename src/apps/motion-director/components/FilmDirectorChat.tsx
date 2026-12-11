@@ -1,6 +1,7 @@
 'use client';
 
 import { audioReport, beatLine, measureRenderedFilm } from '../lib/renderedAudio';
+import { RemotionProjectButton } from './RemotionProjectButton';
 import { OUTPUT_AUDIO_OFFSET_F } from '../lib/buildFilm';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Player, type PlayerRef } from '@remotion/player';
@@ -224,6 +225,7 @@ export const FilmResultCard: React.FC<{ project: ProjectData; onOpenWorkbench?: 
             {openLabel}
           </button>
         )}
+        <RemotionProjectButton project={project} style={choiceStyle(false)} />
         {render.status === 'running' && (
           <span className="text-[11px]" style={{ color: semantic.textSecondary }} data-testid="film-render-status">
             Rendering in this tab with the Remotion web renderer — keep it open.{render.etaMs ? ` ${formatEta(render.etaMs)}.` : ''}

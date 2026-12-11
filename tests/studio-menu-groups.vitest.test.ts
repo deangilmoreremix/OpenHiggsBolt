@@ -50,9 +50,9 @@ describe('header studio menu groups', () => {
     // Audio Studio follows the performance studios, inside Video & Audio.
     const video = groupItemIds(TAB_GROUPS.find((g) => g.id === 'video'));
     expect(video.indexOf('audio')).toBe(video.indexOf('lipsync') + 1);
-    // Edit and Publish studios are all in Finish, edit ones first.
+    // Edit, Publish and Marketing & Outreach studios are all in Finish, in section order.
     const finish = groupItemIds(TAB_GROUPS.find((g) => g.id === 'finish'));
-    expect(finish).toEqual(['media-hub', 'clipping', 'edit', 'thumbnail-studio', 'smartwarmupai', 'video-outreach']);
+    expect(finish).toEqual(['media-hub', 'clipping', 'edit', 'thumbnail-studio', 'smartwarmupai', 'video-outreach', 'agentsdr']);
   });
 
   it('describes every studio', () => {

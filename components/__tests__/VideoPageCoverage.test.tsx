@@ -9,10 +9,7 @@ vi.mock('../../src/apps/video-pages/LandingPagePicker', () => ({
 }));
 
 import MobileGenerationActions from '../../packages/studio/src/components/MobileGenerationActions.jsx';
-import { readRecentResults } from '../../src/apps/muapi-studio/MuapiStudioPanel.jsx';
-
-vi.mock('../../packages/muapi-studio/index.js', () => ({ MuapiStudio: () => null }));
-vi.mock('../../packages/muapi-studio/style.css', () => ({}));
+import GenerationsPanel from '../../src/apps/go-ai-studio/GenerationsPanel';
 
 afterEach(() => { cleanup(); open.mockClear(); });
 
@@ -31,22 +28,31 @@ describe('phone actions menu', () => {
   });
 });
 
-describe('GO AI Studio recent results', () => {
-  const store = (rows: Record<string, unknown>) => ({
-    length: Object.keys(rows).length,
-    key: (i: number) => Object.keys(rows)[i],
-    getItem: (k: string) => JSON.stringify(rows[k]),
-  }) as unknown as Storage;
+describe('GO AI Studio results', () => {
+  const job = (over: Record<string, unknown>) => ({
+    id: 'j', modelId: 'm', modelName: 'Model', status: 'completed', input: { prompt: 'A dog' },
+    output: 'https://x.com/a.mp4', outputType: 'video', createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z', ...over,
+  });
 
-  it('lists finished hosted pictures and videos, newest first, and skips the rest', () => {
-    const out = readRecentResults(store({
-      'muapi-studio:history:v1:abc': [
-        { id: 'a', status: 'completed', prompt: 'old', createdAt: 1, outputs: ['https://x.com/a.png'] },
-        { id: 'b', status: 'completed', prompt: 'new', createdAt: 2, outputs: ['https://x.com/b.mp4?sig=1', 'https://x.com/c.mp3', 'http://x.com/d.png'] },
-        { id: 'c', status: 'failed', createdAt: 3, outputs: ['https://x.com/e.png'] },
-      ],
-      'unrelated': [{ status: 'completed', outputs: ['https://x.com/z.png'] }],
-    }));
-    expect(out.map((r) => [r.url, r.kind])).toEqual([['https://x.com/b.mp4?sig=1', 'video'], ['https://x.com/a.png', 'image']]);
+  it('offers Add to Video Page on a finished hosted video and opens the picker with it', () => {
+    render(<GenerationsPanel jobs={[job({}) as never]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add to Video Page' }));
+    expect(open).toHaveBeenCalledWith({ video: expect.objectContaining({ url: 'https://x.com/a.mp4', kind: 'video', name: 'A dog', studio: 'muapi-studio' }) });
+  });
+
+  it('marks a finished picture as an image', () => {
+    render(<GenerationsPanel jobs={[job({ output: 'https://x.com/b.png?sig=1', outputType: 'image' }) as never]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add to Video Page' }));
+    expect(open).toHaveBeenCalledWith({ video: expect.objectContaining({ url: 'https://x.com/b.png?sig=1', kind: 'image' }) });
+  });
+
+  it('leaves it out for audio, unfinished, failed and non-https results', () => {
+    render(<GenerationsPanel jobs={[
+      job({ id: 'a', output: 'https://x.com/c.mp3', outputType: 'audio' }) as never,
+      job({ id: 'p', status: 'processing', output: undefined }) as never,
+      job({ id: 'f', status: 'failed', output: undefined, error: 'no' }) as never,
+      job({ id: 'h', output: 'http://x.com/d.mp4' }) as never,
+    ]} />);
+    expect(screen.queryByRole('button', { name: 'Add to Video Page' })).toBeNull();
   });
 });
