@@ -4,7 +4,6 @@ import { absoluteHttps } from './emailHtml'
 export async function makeQrDataUrl(link: string, size = 480): Promise<string | null> {
   const url = absoluteHttps(link || '')
   if (!url) return null
-  // @ts-ignore qrcode ships no types
   const QRCode = (await import('qrcode')).default
   return QRCode.toDataURL(url, { width: size, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } })
 }
