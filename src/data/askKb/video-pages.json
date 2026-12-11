@@ -4,22 +4,22 @@
   "route": "/studio/video-pages",
   "description": "Turn a video or picture into a shareable landing page with a lead form, personal links and analytics, using one of 77 editable designs.",
   "shortDescription": "Turn a video or picture into an editable, shareable landing page with a lead form, personal links and analytics.",
-  "fullDescription": "Video Pages is not a studio tab: it opens as two windows on top of whatever studio you are in. The Landing page button next to a finished video, or an old /studio/video-pages link (which moves you to Image Studio and opens it), opens My Video Pages, your list of saved pages. Click New page there to open Choose a landing page: pick a video or picture (from your library, an upload or a link), choose one of the 77 designs, edit it in a visual editor where you click any text to change it, and click Save as my page. Publishing gives you a link at /p/<page id> that anyone can open without signing in; viewers can play the video, press the call-to-action buttons and fill in the lead form. Saved pages open in an editor with Design, Personal links, Leads and Analytics tabs. Names, quotes and figures in the designs are sample content you replace before sharing.",
+  "fullDescription": "Video Pages is not a studio tab. It opens as two windows on top of whatever studio you are in. The Landing page button next to a finished video opens My Video Pages, your list of saved pages. An old /studio/video-pages link does the same: it moves you to Image Studio and opens the windows.\n\nClick New page to open Choose a landing page. Pick a video or picture from your library, an upload or a link. Choose one of the 77 designs. Then edit it in a visual editor where you click any text to change it. When you are happy, click Save as my page.\n\nPublishing gives you a link at /p/<page id> that anyone can open without signing in. Viewers can play the video, press the call-to-action buttons and fill in the lead form.\n\nSaved pages open in an editor with Design, Personal links, Leads and Analytics tabs. Names, quotes and figures in the designs are sample content. Replace them before you share the page.",
   "keyFeatures": [
     "77 landing page designs, each fully editable, with search and category chips (All, SaaS & outreach, Local business, Property & travel, Home services, Health, beauty & kids, Other)",
-    "Pick the video or picture from your library, upload a file or paste an https link",
-    "Visual editor: click text to edit, add, remove and reorder sections, change images and links",
-    "Choose images from the image library inside the editor",
-    "Personalize for: tick customers from the Personalization window to write their logo, colours, name and details into the page and make one personal link each",
-    "Publish to a public link and copy an embed code",
+    "Pick the video or picture from your library, upload a file or paste an https link.",
+    "Visual editor: click text to edit, add, remove and reorder sections, change images and links.",
+    "Choose images from the image library inside the editor.",
+    "Personalize for: tick customers from the Personalization window. Their logo, colors, name and details are written into the page, and each customer gets one personal link.",
+    "Publish to a public link and copy an embed code.",
     "Lead form on the page with leads saved to your account, plus webhook delivery (up to three addresses)",
-    "Personal links: import a CSV (up to 1000 rows) and every contact gets their own link that fills the page's name tokens and shows you who watched",
-    "Analytics: views, plays, play rate, completed, button clicks, leads, likes and people reached by personal links, plus heat maps for clicks, scroll depth and video watched",
-    "Warns before publishing if sample names, quotes or numbers are still on the page",
-    "Rewrite with AI: rewrite the whole page or one section on your own OpenAI key. Only the words change, you review every change first, and you can undo",
-    "MailerLite sync: send contacts with their personal link to your MailerLite account"
+    "Personal links: import a CSV (up to 1000 rows). Every contact gets their own link that fills the page's name tokens and shows you who watched.",
+    "Analytics: views, plays, play rate, completed, button clicks, leads, likes and people reached by personal links, plus heat maps for clicks, scroll depth and video watched.",
+    "Warns before publishing if sample names, quotes or numbers are still on the page.",
+    "Rewrite with AI: rewrite the whole page or one section on your own OpenAI key. Only the words change, you review every change first, and you can undo.",
+    "MailerLite sync: send contacts with their personal link to your MailerLite account."
   ],
-  "howToUse": "Click the Landing page button next to a finished video (or open My Video Pages and click New page), choose a video or picture and a design, edit the page, click Save as my page, then Publish to get your link.",
+  "howToUse": "Click the Landing page button next to a finished video, or open My Video Pages and click New page. Choose a video or picture and a design, then edit the page. Click Save as my page, then Publish to get your link.",
   "howToSteps": [
     "Click Landing page next to a finished video, or open My Video Pages (an old /studio/video-pages link opens it) and click New page. The Choose a landing page window opens.",
     "Choose the video or picture: pick one from your library, click Choose a video or picture file to upload one, or paste a permanent https link and click Use link.",
@@ -54,7 +54,7 @@
     "Design",
     "Customers to personalize for",
     "Page title",
-    "Page text, images, links and sections",
+    "Page text, images, links and sections.",
     "Contacts CSV",
     "Rewrite instruction"
   ],
@@ -65,15 +65,15 @@
   "optionalInputs": [
     "Customers to personalize for",
     "Page title",
-    "Custom text, images and links",
+    "Custom text, images and links.",
     "Contacts CSV",
     "MailerLite token",
     "Rewrite instruction"
   ],
   "outputs": [
-    "A public landing page link and embed code",
+    "A public landing page link and embed code.",
     "Personal links (and a CSV of them)",
-    "Leads and analytics for the page"
+    "Leads and analytics for the page."
   ],
   "limitations": [
     "The media must be an https link that stays available.",
@@ -150,23 +150,23 @@
   "inputDetails": [
     {
       "name": "Video or picture",
-      "description": "The media the page is built around: pick one from your library, upload a file (mp4, webm or mov video, or png, jpg or webp picture; the studio save step accepts up to 100MB) or paste an https link.",
+      "description": "The media the page is built around. Pick one from your library, upload a file, or paste an https link. Videos can be mp4, webm or mov. Pictures can be png, jpg or webp. The studio save step accepts files up to 100MB.",
       "required": true,
-      "whenToUse": "When you create a page",
+      "whenToUse": "When you create a page.",
       "restrictions": "It must be a permanent https link (up to 2048 characters); a picture is shown as a still in the video slot."
     },
     {
       "name": "Design",
       "description": "One of the 77 landing page designs shown as cards in the Choose a landing page window.",
       "required": true,
-      "whenToUse": "When you create a page",
+      "whenToUse": "When you create a page.",
       "restrictions": "You can edit everything in the editor afterwards."
     },
     {
       "name": "Page title",
       "description": "The name shown in your page list; it starts as the media's name.",
       "required": false,
-      "whenToUse": "Any time in the editor",
+      "whenToUse": "Any time in the editor.",
       "restrictions": "Up to 200 characters."
     },
     {
@@ -223,7 +223,7 @@
       "feature": "Personalisation tokens",
       "explanation": "Text like {{firstname|there}} is replaced with the viewer's name when a personal link carries it, and falls back to the text after the bar when it does not.",
       "whyToUse": "Greet each viewer by name.",
-      "inputRequired": "A personal link with the contact's details",
+      "inputRequired": "A personal link with the contact's details.",
       "restrictions": "Public fields are firstname, lastname, company, companylogo, role, city and custom1 to custom3."
     },
     {
@@ -237,21 +237,21 @@
       "feature": "Rewrite with AI",
       "explanation": "Rewrites the words only (headlines, buttons, text, names, quotes, numbers) for the whole page or one section. You tick the changes to keep, click Apply, and can Undo last rewrite. Click Save afterwards.",
       "whyToUse": "Adapt a design to your offer quickly.",
-      "inputRequired": "Your OpenAI key; an optional instruction",
+      "inputRequired": "Your OpenAI key; an optional instruction.",
       "restrictions": "Sections, layout, links, images and form fields are untouched; a text that loses a token marker is kept as it was."
     },
     {
       "feature": "Heat maps",
       "explanation": "On Analytics: Clicks, Scroll depth, Video watched and Personal links, filtered by device and by the last 7, 30 or 90 days.",
       "whyToUse": "See what visitors do on the page.",
-      "inputRequired": "A published page with visitors",
+      "inputRequired": "A published page with visitors.",
       "restrictions": "A spot or second appears only when at least 3 different visitors reached it; the editor preview is not counted."
     },
     {
       "feature": "MailerLite sync",
       "explanation": "Paste a MailerLite API token (stored encrypted), pick an optional group and click Send; each contact with an email is sent with their personal link in a custom field called video page url.",
       "whyToUse": "Use personal links in your email campaigns.",
-      "inputRequired": "A MailerLite API token and contacts with emails",
+      "inputRequired": "A MailerLite API token and contacts with emails.",
       "restrictions": "MailerLite rate limits can stop a send part-way; the message says to try the rest in a minute."
     },
     {
@@ -281,7 +281,7 @@
       "feature": "Image library picker",
       "explanation": "Image fields can pick from images made in your studios.",
       "whyToUse": "Use your generated images on the page without downloading and re-uploading them.",
-      "inputRequired": "At least one image in your library",
+      "inputRequired": "At least one image in your library.",
       "restrictions": "Only https images are offered."
     },
     {
@@ -300,9 +300,9 @@
     },
     {
       "feature": "Personalize for",
-      "explanation": "In the Choose a landing page window you can tick customers found in the Personalization window; with one ticked their logo, colour, name and details are written into the page, and every ticked customer gets a personal link when you save.",
+      "explanation": "In the Choose a landing page window you can tick customers found in the Personalization window. When one is ticked, their logo, color, name and details are written into the page. Every ticked customer gets a personal link when you save.",
       "whyToUse": "Make a page for a specific customer in one step.",
-      "inputRequired": "A customer saved in the Personalization window",
+      "inputRequired": "A customer saved in the Personalization window.",
       "restrictions": "The brand and image options apply only when exactly one customer is ticked."
     }
   ],
@@ -315,12 +315,12 @@
   ],
   "limitationDetails": [
     {
-      "limitation": "Media must be a permanent https link",
+      "limitation": "Media must be a permanent https link.",
       "impact": "A link that expires will stop playing on the published page.",
       "workaround": "Upload the file or pick it from your library."
     },
     {
-      "limitation": "Personal link imports are limited to 1000 contacts at a time",
+      "limitation": "Personal link imports are limited to 1000 contacts at a time.",
       "impact": "A longer CSV is refused.",
       "workaround": "Split it into several files."
     },
@@ -330,14 +330,14 @@
       "workaround": "Wait and try again."
     },
     {
-      "limitation": "Lead delivery here is by webhook only",
+      "limitation": "Lead delivery here is by webhook only.",
       "impact": "E-mail notifications and list delivery are not offered on the Leads tab.",
       "workaround": "Use a webhook to your own tool."
     }
   ],
   "troubleshootingSteps": [
     {
-      "issue": "The video does not play on the page",
+      "issue": "The video does not play on the page.",
       "steps": [
         "Open the video link in a browser tab to check it works.",
         "Use a permanent https link; links that expire stop working.",
@@ -345,19 +345,19 @@
       ]
     },
     {
-      "issue": "Choose a video or picture first",
+      "issue": "Choose a video or picture first.",
       "steps": [
         "Clicking a design needs media first: pick one from the library, upload a file or paste a link and click Use link."
       ]
     },
     {
-      "issue": "Rewrite with AI says it needs a key",
+      "issue": "Rewrite with AI says it needs a key.",
       "steps": [
         "Add your OpenAI key in Settings, then click Rewrite again."
       ]
     },
     {
-      "issue": "Personal links show no name",
+      "issue": "Personal links show no name.",
       "steps": [
         "Publish the page first.",
         "Check the contact has a first name or company filled in."
@@ -371,7 +371,7 @@
       "howToFix": "Make an edit, then click Save."
     },
     {
-      "problem": "The page says not found",
+      "problem": "The page says not found.",
       "whyItHappens": "The page is still a draft or was deleted.",
       "howToFix": "Open the page in My Video Pages and click Publish."
     },
@@ -423,14 +423,14 @@
     }
   ],
   "whenToUse": [
-    "Turning a finished video into a page you can share with a call to action and a lead form",
-    "Sending a personal video page to a prospect or customer",
-    "Collecting leads from a video without building a website"
+    "Turning a finished video into a page you can share with a call to action and a lead form.",
+    "Sending a personal video page to a prospect or customer.",
+    "Collecting leads from a video without building a website."
   ],
   "whenToUseAnother": [
-    "Use Video Studio or Cinema Studio to make the video itself",
-    "Use the Edit studio to cut or change a video before you publish it",
-    "Use Social Publishing to post a video straight to social platforms"
+    "Use Video Studio or Cinema Studio to make the video itself.",
+    "Use the Edit studio to cut or change a video before you publish it.",
+    "Use Social Publishing to post a video straight to social platforms."
   ],
   "bestFor": "Marketers, agencies and sellers who want a branded landing page around a video, with editable copy, a lead form and view analytics.",
   "targetCustomers": [
@@ -448,8 +448,8 @@
   "relatedStudioGuidance": [
     {
       "studio": "Video Studio",
-      "relationship": "Makes the video you put on the page",
-      "whenToMove": "When you do not have a video yet",
+      "relationship": "Makes the video you put on the page.",
+      "whenToMove": "When you do not have a video yet.",
       "why": "Video Pages builds the page; it does not generate videos."
     }
   ],
@@ -470,9 +470,9 @@
     "How the lead form fields and per-design sections differ across the 77 designs (counted but not each design read)",
     "The video size limit for pasted links (only the upload save step, 100MB, was found)",
     "Behaviour of the Puck editor package (its source is not in this checkout)",
-    "Whether leads are delivered by e-mail or to a list from the timeline editor app mentioned on the Leads tab",
-    "How MailerLite or the OpenAI service behave beyond the calls this code makes",
-    "Typical time for an AI rewrite"
+    "Whether leads are delivered by email or to a list from the timeline editor app mentioned on the Leads tab.",
+    "How MailerLite or the OpenAI service behave beyond the calls this code makes.",
+    "Typical time for an AI rewrite."
   ],
   "featureDirections": [
     {

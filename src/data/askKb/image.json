@@ -3,7 +3,7 @@
   "name": "Image Studio",
   "route": "/studio/image",
   "shortDescription": "Create images from a text prompt or transform your own pictures. Pick a model, aspect ratio and quality in the prompt bar, click Generate, and your images appear in a gallery above it.",
-  "fullDescription": "Image Studio has a gallery on top and a prompt bar at the bottom. There is no separate text-to-image / image-to-image switch: the studio works in text-to-image mode until you add a reference image, and then switches to an image-to-image version of the same model when one exists. In the prompt bar you can add reference images, type a prompt, open the Model picker (tabs All, Text to Image, Image to Image, provider icons and a search box), set the aspect ratio, resolution (when the model has it), model-specific parameters, an Effect Type (for models that have effects), and a batch size of 1 to 4. A Draw button opens Draw to Edit, Recipes opens the prompt-recipe hub, and the Library button lets you reuse earlier uploads and generations. Added reference images show as small thumbnails in the prompt bar with an x to remove each one.",
+  "fullDescription": "Image Studio has a gallery on top and a prompt bar at the bottom. There is no separate text-to-image or image-to-image switch. The studio works in text-to-image mode until you add a reference image. Then it switches to an image-to-image version of the same model when one exists.\n\nIn the prompt bar you can add reference images and type a prompt. You can open the Model picker, which has tabs All, Text to Image, Image to Image, provider icons and a search box. You can also set the aspect ratio and the resolution (when the model has it). Other controls are model-specific parameters, an Effect Type (for models that have effects) and a batch size of 1 to 4.\n\nA Draw button opens Draw to Edit. Recipes opens the prompt-recipe hub. The Library button lets you reuse earlier uploads and generations. Added reference images show as small thumbnails in the prompt bar, with an x to remove each one.",
   "keyFeatures": [
     "Prompt bar with Model picker (tabs All, Text to Image, Image to Image; provider filter; Search models...)",
     "Reference images: add them with the reference button, drag files onto the studio, or pick from Library; the number allowed depends on the model.",
@@ -17,9 +17,9 @@
     "Open Image Studio from the studio tab bar (tab 'Image Studio') or go to /studio/image.",
     "Click the model button in the prompt bar (it shows the current model name) to open the Model list. Use the tabs All, Text to Image or Image to Image, the provider icons (or All Providers) and the Search models... box, then click a model.",
     "Type what you want in the prompt box: 'Describe the image you want to create'.",
-    "Optional, to transform your own picture: click the reference-image button (tooltip 'Reference image' or 'Add up to N images'), click 'Upload new' (or 'Upload files' when several are allowed), choose image files (max 10MB each) and, for multi-image models, click Done. You can also drag image files onto the studio, or choose a saved image with Library. The prompt placeholder changes to 'Describe how to transform this image (optional)'.",
+    "Optional, to transform your own picture: click the reference-image button (tooltip 'Reference image' or 'Add up to N images'). Then click 'Upload new' (or 'Upload files' when several are allowed) and choose image files (max 10MB each). For multi-image models, click Done. You can also drag image files onto the studio, or choose a saved image with Library. The prompt placeholder changes to 'Describe how to transform this image (optional)'.",
     "Click the aspect-ratio button and choose a ratio. If a quality/resolution button is shown, click it and choose a resolution.",
-    "Optional: open PARAMS (if shown) for extra settings of the chosen model, open Effect Type (if shown for an image-to-image model), and use the - and + buttons to set how many images to create (1 to 4).",
+    "Optional: open PARAMS (if shown) for extra settings of the chosen model. Open Effect Type (if shown for an image-to-image model). Use the - and + buttons to set how many images to create (1 to 4).",
     "Click Generate. The button shows 'Generating...' until the images arrive.",
     "Your images appear in the gallery. Click one to open a fullscreen preview. On a wider screen, hover a tile to see its buttons: copy, publish, Download and Delete (Delete asks you to confirm); on a small screen the same actions are in a menu on the tile.",
     "To go on from a result, add it again as a reference image (Upload new or Library) and generate again."
@@ -57,7 +57,7 @@
       "description": "One or more images added with the reference button, dragged onto the studio, or picked from Library.",
       "required": false,
       "whenToUse": "To transform or guide with your own pictures.",
-      "restrictions": "Max 10MB per file (alert: 'The following images are too large (max 10MB)'); the maximum number depends on the model ('Add up to N images'); image-to-image without a reference shows 'Please upload a reference image first.' The reference button is hidden when the model has no image-reference version."
+      "restrictions": "Max 10MB per file (alert: 'The following images are too large (max 10MB)'). The maximum number depends on the model ('Add up to N images'). Image-to-image without a reference shows 'Please upload a reference image first.' The reference button is hidden when the model has no image-reference version."
     },
     {
       "name": "Swap Face",
@@ -137,9 +137,9 @@
   "advancedFeatureExplanations": [
     {
       "feature": "Draw to Edit",
-      "explanation": "Opens a canvas ('DRAW TO EDIT'): click Upload Media or Create blank, draw, type text or insert an image on it, choose Nano Banana 2 or Nano Banana Pro (Nano Banana Pro is selected first), write a prompt (placeholder 'Describe what you want to generate…'), pick an aspect ratio (16:9, 9:16, 4:3, 3:4, 1:1 or Auto) and click Generate Image. Auto sends 1:1. The drawing is flattened and sent as the reference image.",
+      "explanation": "Opens a canvas ('DRAW TO EDIT'). Click Upload Media or Create blank, then draw, type text or insert an image on it. Choose Nano Banana 2 or Nano Banana Pro (Nano Banana Pro is selected first). Write a prompt (placeholder 'Describe what you want to generate…'). Pick an aspect ratio (16:9, 9:16, 4:3, 3:4, 1:1 or Auto) and click Generate Image. Auto sends 1:1. The drawing is flattened and sent as the reference image.",
       "useCase": "Sketch-to-image edits",
-      "restrictions": "Uses one of two fixed models and makes one image per click; the result is added to the gallery with the label 'Draw to Edit with <model>', a 'Generations complete!' alert appears and the window closes."
+      "restrictions": "Uses one of two fixed models and makes one image per click. The result is added to the gallery with the label 'Draw to Edit with <model>'. A 'Generations complete!' alert appears and the window closes."
     },
     {
       "feature": "Recipes",
@@ -206,7 +206,7 @@
     "Reference images: max 10MB per file; count and aspect ratios depend on the model.",
     "Gallery history kept in this browser: newest 50 images.",
     "There is no strength slider or inpainting mask control in this screen; the only seed field is the Seed parameter that a few models list under PARAMS.",
-    "A batch of 2 to 4 is sent as separate requests at once; if one of them fails, the error is shown for the whole click and the results of the other requests are not added to the gallery."
+    "A batch of 2 to 4 is sent as separate requests at once. If one of them fails, the error is shown for the whole click. The results of the other requests are not added to the gallery."
   ],
   "limitationDetails": [
     {

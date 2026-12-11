@@ -3,7 +3,7 @@
   "name": "Layers Studio",
   "route": "/studio/layers",
   "shortDescription": "Canvas editor with a right-hand tools panel: split an image into layers, upscale, color grade, remove the background, expand the image, and run quick AI edits (Edit text, Enhancer, Relight, Angles).",
-  "fullDescription": "Layers Studio shows your image on a canvas, a floating toolbar and prompt bar at the bottom, and a Tools panel on the right. The panel opens on Layer Decomposition; use the back arrow (Back to Tools) to see the tool list: Layer Decomposition, Upscale, Color Grading, Remove background, Expand & Outpaint, Edit text, Enhancer, Relight and Angles. Each tool has its own action button at the bottom of the panel (for example 'Separate layers', 'Upscale', 'Remove Background', 'Expand Image'); there is no single 'Process' button. The studio starts with a sample image already loaded, so you can try it before uploading your own.",
+  "fullDescription": "Layers Studio shows your image on a canvas. A floating toolbar and prompt bar sit at the bottom, and a Tools panel sits on the right.\n\nThe panel opens on Layer Decomposition. Use the back arrow (Back to Tools) to see the tool list: Layer Decomposition, Upscale, Color Grading, Remove background, Expand & Outpaint, Edit text, Enhancer, Relight and Angles.\n\nEach tool has its own action button at the bottom of the panel, for example 'Separate layers', 'Upscale', 'Remove Background' or 'Expand Image'. There is no single 'Process' button. The studio starts with a sample image already loaded, so you can try it before uploading your own.",
   "keyFeatures": [
     "Layer Decomposition: split an image into separate PNG layers (Resolution 1K / 1.5K / 2K, Layers slider 2 to 16) and browse them in a Layer Carousel.",
     "Upscale with three models: Topaz (x1, x2, x4, x8), SeedVR2 (2k, 4k, 8k) and AI Upscaler.",
@@ -17,13 +17,13 @@
     "Open Layers Studio from the studio tab bar or go to /studio/layers. A sample image is already on the canvas.",
     "To use your own image, click the thumbnail button on the left edge (hover shows CHANGE, tooltip 'Upload or Change Image'), or click the + button in the prompt bar (tooltip 'Add Image'). When the canvas is empty a 'Click or Drop Image Here' area appears that also accepts a dropped file, and an image dragged onto the studio from the app is picked up too. Images must be image files up to 20MB (PNG, JPEG, WEBP). You can also click Saved on the left to reuse an earlier image.",
     "In the Tools panel on the right, click the back arrow (tooltip 'Back to Tools') to see the list, then click the tool you want.",
-    "Layer Decomposition: choose Resolution (1K, 1.5K or 2K) and drag the Layers slider (2 to 16). Optionally type instructions in the prompt bar at the bottom ('Describe how to edit image or split layers...'). Then click the lime button at the bottom of the panel that reads 'Separate layers' followed by a number (the star button in the prompt bar, tooltip 'Run Layer Decomposition', or Enter in the prompt bar, does the same).",
+    "Layer Decomposition: choose Resolution (1K, 1.5K or 2K) and drag the Layers slider (2 to 16). Optionally type instructions in the prompt bar at the bottom ('Describe how to edit image or split layers...'). Then click the lime button at the bottom of the panel that reads 'Separate layers' followed by a number. The star button in the prompt bar (tooltip 'Run Layer Decomposition') does the same, and so does Enter in the prompt bar.",
     "Upscale: click the Model box and pick Topaz, SeedVR2 or AI Upscaler. For Topaz choose Upscale Factor x1, x2, x4 or x8; for SeedVR2 choose Resolution 2k, 4k or 8k; AI Upscaler has no extra options. Click the button that reads 'Upscale' followed by a number.",
     "Remove background: open Remove background and click 'Remove Background 1.0'. Expand: open Expand & Outpaint and click 'Expand Image 0.03'.",
     "Color Grading: open Color Grading and move the sliders in each section (Color Correct, Soften Details, Bloom, Halation, Lens Instructions, Exposure, Film Grain). Use a section's Reset button, the reset-all button (tooltip 'Reset All Color Grading'), Download to save the graded image, or Post to social.",
     "Edit text / Enhancer / Relight / Angles: open the tool and click its button (Run Text Edit, Enhance Image, Apply Relight, Apply Perspective Angle). Edit text has its own box 'Enter text modification prompt...'. Relight and Angles have no controls of their own: they use whatever you typed in the prompt bar (or a short default instruction if it is empty). Enhancer always uses a fixed instruction.",
     "Wait for the progress overlay ('Processing Image...') to finish. Upscale, Remove background, Expand and the quick edits replace the image on the canvas with the result. Lasso edit and Regional edit instead return layers that open in the Layer Carousel.",
-    "For a targeted edit, pick Lasso edit or Regional edit in the toolbar, draw around or box the area, type a prompt in the floating bar ('Type your prompt here...') and press Enter or the round button (tooltip 'Run Selection Edit'). The result is shown as layers in the Layer Carousel.",
+    "For a targeted edit, pick Lasso edit or Regional edit in the toolbar. Draw around the area or box it, then type a prompt in the floating bar ('Type your prompt here...'). Press Enter or the round button (tooltip 'Run Selection Edit'). The result is shown as layers in the Layer Carousel.",
     "For layers, use the Layer Carousel: arrows (Previous Layer / Next Layer), the eye button (Toggle Visibility), Solo Active / Stack Mode, 'Save' for one layer, or 'Download All' for every layer."
   ],
   "gettingStarted": [
@@ -38,7 +38,7 @@
     "Use Lasso edit or Regional edit to mark an area, type a prompt in the floating bar ('Type your prompt here...') and press Enter; the result comes back as layers in the Layer Carousel. Marked areas (a Lasso needs a longer drag than a click) are also kept as layer regions for the next decomposition: type a label in the prompt bar, then run it. A 'Clear (N)' button on the left removes them.",
     "Run Remove background first, then Upscale: the result of each tool becomes the image for the next one.",
     "Color Grading is applied on your device; download or post it from the Color Grading footer.",
-    "The numbers on the buttons ('Separate layers 8' or 'Separate layers 12', 'Upscale 1.0' or 'Upscale 0.02' for SeedVR2, 'Remove Background 1.0', 'Expand Image 0.03') are labels set in the screen; the code does not show what they bill."
+    "The numbers on the buttons are labels set in the screen. Examples are 'Separate layers 8' or 'Separate layers 12', 'Upscale 1.0' or 'Upscale 0.02' for SeedVR2, 'Remove Background 1.0' and 'Expand Image 0.03'. The code does not show what they bill."
   ],
   "bestPractices": [
     "Use a clear image with distinct subjects before decomposing; raise the Layers slider only if you need more separate elements.",
@@ -290,7 +290,7 @@
       ]
     },
     {
-      "issue": "'Please upload an image first.' / 'Please upload or select an image to ...'",
+      "issue": "'Please upload an image first.' or 'Please upload or select an image to ...'.",
       "steps": [
         "Upload an image or click Saved to pick one, then run the tool."
       ]
@@ -496,7 +496,7 @@
     "src/data/studioGuideLabels.json"
   ],
   "description": "Canvas editor with a right-hand tools panel: split an image into layers, upscale, color grade, remove the background, expand the image, and run quick AI edits (Edit text, Enhancer, Relight, Angles).",
-  "howToUse": "Open Layers Studio from the studio tab bar or go to /studio/layers. A sample image is already on the canvas. To use your own image, click the thumbnail button on the left edge (hover shows CHANGE, tooltip 'Upload or Change Image'), or click the + button in the prompt bar (tooltip 'Add Image'), or drop an image on the canvas. Images must be image files up to 20MB. You can also click Saved on the left to reuse an earlier image. In the Tools panel on the right, click the back arrow (tooltip 'Back to Tools') to see the list, then click the tool you want.",
+  "howToUse": "Open Layers Studio from the studio tab bar or go to /studio/layers. A sample image is already on the canvas.\n\nTo use your own image, click the thumbnail button on the left edge (hover shows CHANGE, tooltip 'Upload or Change Image'). You can also click the + button in the prompt bar (tooltip 'Add Image') or drop an image on the canvas. Images must be image files up to 20MB. You can also click Saved on the left to reuse an earlier image.\n\nIn the Tools panel on the right, click the back arrow (tooltip 'Back to Tools') to see the list. Then click the tool you want.",
   "inputs": [
     "Image",
     "Prompt bar",
@@ -528,7 +528,7 @@
   ],
   "troubleshooting": [
     "A tool shows an error toast: Read the toast text, e.g. 'Decomposition failed', 'Upscale failed', 'Background removal failed' or 'Image expansion failed'.",
-    "'Please upload an image first.' / 'Please upload or select an image to ...': Upload an image or click Saved to pick one, then run the tool.",
+    "'Please upload an image first.' or 'Please upload or select an image to ...': Upload an image or click Saved to pick one, then run the tool.",
     "Upload rejected: Use an image file; 'Please upload an image file.' appears otherwise.",
     "Color Grading Download does not include my grading: The browser could not read the image (host blocks it). The original image is downloaded instead; try uploading the image again first."
   ],

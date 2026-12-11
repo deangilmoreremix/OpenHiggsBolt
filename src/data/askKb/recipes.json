@@ -4,7 +4,7 @@
   "route": "/studio/skills",
   "description": "Browse ready-made creative starting points. Pick a Recipe to open it in a studio with the prompt and settings filled in, run a Workflow that chains several steps, or copy a prompt from the Prompt Library.",
   "shortDescription": "Browse ready-made creative starting points. Pick a Recipe to open it in a studio with the prompt and settings filled in, run a Workflow that chains several steps, or copy a prompt from the Prompt Library.",
-  "fullDescription": "Recipes is the page behind the Recipes button in Image Studio (it goes to /studio/skills). It is not a generator itself. It has two views, Skills and Prompt Library. In Skills, each card is either a Recipe or a Workflow, and you can filter the cards with the category buttons All, Visual, Motion, Social, Edit and Workflow. A Recipe card has an Open in Studio button: it remembers the recipe, then takes you to the studio the card belongs to, where the studio fills in its prompt and settings so you only change the parts in brackets. A Workflow card has a Run workflow button that opens a window where you fill in the inputs, see the steps, read a cost note, and run the steps one after another in order, with a pause for your approval on workflows that have an approval step. The Prompt Library view shows reusable prompts with their model and settings, and an Enhance button that copies the prompt text.",
+  "fullDescription": "Recipes is the page behind the Recipes button in Image Studio. The button goes to /studio/skills. The page is not a generator itself. It has two views, Skills and Prompt Library.\n\nIn Skills, each card is either a Recipe or a Workflow. You can filter the cards with the category buttons All, Visual, Motion, Social, Edit and Workflow. A Recipe card has an Open in Studio button. The button remembers the recipe and takes you to the studio the card belongs to. There the studio fills in its prompt and settings, so you only change the parts in brackets.\n\nA Workflow card has a Run workflow button. It opens a window where you fill in the inputs, see the steps and read a cost note. The steps run one after another in order. Workflows that have an approval step pause for your approval.\n\nThe Prompt Library view shows reusable prompts with their model and settings. It also has an Enhance button that copies the prompt text.",
   "bestFor": "Anyone who wants a proven starting point instead of a blank prompt: product shots, logos, ads, short videos and social content.",
   "whenToUse": [
     "You do not know what to write in a prompt and want a ready-made one.",
@@ -37,14 +37,14 @@
       "feature": "Recipe cards and Open in Studio",
       "explanation": "Click Open in Studio on a Recipe card. The page remembers the recipe in your browser and sends you to /studio/ followed by the studio the card belongs to (image, video, marketing, clipping or ai-influencer in the current list). That studio then reads the remembered recipe and fills in its prompt and settings.",
       "whyToUse": "Start from a proven prompt and only replace the parts that are specific to you.",
-      "inputRequired": "none on this page; you finish the details in the studio.",
+      "inputRequired": "None on this page. You finish the details in the studio.",
       "restrictions": "Studios that do not read a remembered recipe will open without it. Image Studio fills the prompt, aspect ratio and model when it finds the model in its list. Required inputs without a default appear as a bracketed label such as [Label] that you replace yourself."
     },
     {
       "feature": "Workflow cards and the Run workflow window",
-      "explanation": "Run workflow opens a window titled with the workflow name. It shows one field per input (a required input is marked with *), a numbered list of steps with a status for each (pending, running, done or error), a cost note, a Close button and a Run workflow button. Text inputs may start with a default value. Image and video inputs have a file chooser and a field to paste a URL instead; picked files are uploaded first.",
+      "explanation": "Run workflow opens a window titled with the workflow name. The window shows one field per input, and a required input is marked with *. It also shows a numbered list of steps with a status for each (pending, running, done or error). Below that are a cost note, a Close button and a Run workflow button.\n\nText inputs may start with a default value. Image and video inputs have a file chooser and a field to paste a URL instead. Picked files are uploaded first.",
       "whyToUse": "Produce a chained result, such as a styled image and then a video from it, without switching studios.",
-      "inputRequired": "every input marked * must be filled before Run workflow is enabled; the button is also disabled while a run is going or a file is uploading.",
+      "inputRequired": "Every input marked * must be filled before Run workflow is enabled. The button is also disabled while a run is going or a file is uploading.",
       "restrictions": "Running needs your API key in Settings; without it the window shows a message asking you to add the key. Each run can spend credits."
     },
     {
@@ -63,7 +63,7 @@
     },
     {
       "feature": "Prompt Library",
-      "explanation": "Switch to Prompt Library to see prompt cards filtered by the buttons All, Visual, Motion, Social, Edit and Workflow. Each card shows its title, a category tag, the model name, the prompt text (click it, or press Show Full, to read all of it) and small chips for settings such as resolution and aspect ratio. Enhance copies the prompt text and briefly changes to Copied!.",
+      "explanation": "Switch to Prompt Library to see prompt cards. You can filter them with the buttons All, Visual, Motion, Social, Edit and Workflow. Each card shows its title, a category tag and the model name. It also shows the prompt text, and you can click the text or press Show Full to read all of it. Small chips show settings such as resolution and aspect ratio.\n\nEnhance copies the prompt text and briefly changes to Copied!.",
       "whyToUse": "Copy a model-specific prompt formula and paste it into a studio.",
       "inputRequired": "none",
       "restrictions": "Enhance only copies text; it does not send the prompt anywhere. Prompts contain placeholders in double curly braces that you replace yourself."
@@ -94,7 +94,7 @@
   "inputs": [
     "category button",
     "recipe card",
-    "workflow inputs (text fields, image or video file or URL)",
+    "Workflow inputs (text fields, image or video file or URL).",
     "API key (from Settings)",
     "approval decision"
   ],

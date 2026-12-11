@@ -2,7 +2,7 @@
   "id": "media-hub",
   "name": "SmartDownloader",
   "route": "/studio/media-hub",
-  "description": "Bring in video or audio you have the right to use from a link: paste the link, click Analyze, then download the whole thing as MP4 or MP3 or just a clip of it, follow the progress, and add the result to your Library.",
+  "description": "Bring in video or audio you have the right to use from a link. Paste the link and click Analyze. Then download the whole thing as MP4 or MP3, or just a clip of it. You can follow the progress and add the result to your Library.",
   "keyFeatures": [
     "Paste a video or audio link, with a Paste button that reads your clipboard, and click Analyze to see the title, channel, length and highest available resolution.",
     "Quick Download tab with a Type choice of Video (MP4) or Audio only (MP3) and a Quality choice of Best available, 1080p, 720p or 480p.",
@@ -12,8 +12,8 @@
     "A required permission checkbox: I have permission to download and reuse this content.",
     "Two layouts: a built-in downloader panel (Quick Download, Clip, History) when the downloader is switched on for the site, otherwise an embedded SmartDownloader app with its own download queue, transcripts, AI summaries, subscriptions and Settings."
   ],
-  "shortDescription": "Bring in video or audio you have the right to use from a link: paste the link, click Analyze, then download the whole thing as MP4 or MP3 or just a clip of it, follow the progress, and add the result to your Library.",
-  "fullDescription": "SmartDownloader is the studio for bringing existing video or audio into your workspace from a web link. It is meant for content you own or have permission to reuse; private, paid or protected sources will not work. What you see depends on how the site is set up. When the downloader is switched on, SmartDownloader shows a built-in panel with three tabs: Quick Download, Clip and History. You paste a link, click Analyze, check the details shown for it, tick the permission box and click Download (or Download clip). The download runs on a server, so it keeps going if you close the tab; the History tab shows its progress through stages such as Queued, Downloading, Processing, Checking the file and Saving. A finished file can be added to your Library, saved to your device, or used on a Video Page. When the downloader is not switched on, the SmartDownloader tab instead opens an embedded app titled SmartDownloader that has its own interface for a download queue, transcripts with speaker labels, AI summaries and chat, RSS subscriptions and Settings. Access to that embedded app is restricted to signed-in users who are allowed on the site. This guide describes the built-in panel in detail because that is what the code of this studio defines; the embedded app is described only in general terms.",
+  "shortDescription": "Bring in video or audio you have the right to use from a link. Paste the link and click Analyze. Then download the whole thing as MP4 or MP3, or just a clip of it. You can follow the progress and add the result to your Library.",
+  "fullDescription": "SmartDownloader is the studio for bringing existing video or audio into your workspace from a web link. It is meant for content you own or have permission to reuse. Private, paid or protected sources will not work.\n\nWhat you see depends on how the site is set up. When the downloader is switched on, SmartDownloader shows a built-in panel with three tabs: Quick Download, Clip and History. You paste a link, click Analyze and check the details shown for it. Then you tick the permission box and click Download (or Download clip).\n\nThe download runs on a server, so it keeps going if you close the tab. The History tab shows its progress through stages such as Queued, Downloading, Processing, Checking the file and Saving. A finished file can be added to your Library, saved to your device, or used on a Video Page.\n\nWhen the downloader is not switched on, the SmartDownloader tab instead opens an embedded app titled SmartDownloader. It has its own interface for a download queue, transcripts with speaker labels, AI summaries and chat, RSS subscriptions and Settings. Access to that embedded app is restricted to signed-in users who are allowed on the site.\n\nThis guide describes the built-in panel in detail, because that is what the code of this studio defines. The embedded app is described only in general terms.",
   "whenToUse": [
     "You have a link to a video or audio file you own or may reuse and want it in your Library.",
     "You only need the soundtrack and want an MP3.",
@@ -29,23 +29,23 @@
   "featureExplanations": [
     {
       "feature": "Analyze a link",
-      "explanation": "Paste a link into the Media link box (placeholder Paste a video or audio link), press Enter or click Analyze. A card shows the thumbnail (only when it is a secure https image), the title, and a line with the platform, channel, length, the tallest resolution as up to NNNp, and an approximate file size when known.",
+      "explanation": "Paste a link into the Media link box (placeholder Paste a video or audio link). Press Enter or click Analyze. A card shows the thumbnail, but only when it is a secure https image. It also shows the title and a line with the platform, channel, length, the tallest resolution as up to NNNp, and an approximate file size when known.",
       "whyToUse": "Check that the link is the right one and what quality is offered before you download anything.",
-      "inputRequired": "a link starting with http or https.",
+      "inputRequired": "A link starting with http or https.",
       "restrictions": "Links with a username and password, unusual ports, internal addresses or unknown sites are refused with a plain message. Playlists and live streams are shown with a warning and cannot be downloaded."
     },
     {
       "feature": "Quick Download (video or MP3)",
       "explanation": "Choose Type: Video (MP4) or Audio only (MP3), choose a Quality, tick the permission box and click Download. The quality list is Best available, 1080p, 720p and 480p; a quality higher than the source offers is greyed out and marked (not offered). With Audio only the Quality list is disabled.",
       "whyToUse": "Get the whole file in one step.",
-      "inputRequired": "an analyzed link and the ticked permission box.",
+      "inputRequired": "An analyzed link and the ticked permission box.",
       "restrictions": "Download stays disabled until the link is analyzed, the permission box is ticked and the media is not a playlist, a live stream or longer than the allowed length."
     },
     {
       "feature": "Clip a section",
       "explanation": "On the Clip tab, analyze a link and set Start and End as m:ss or h:mm:ss (for example 1:30, 90 or 01:02:03) or drag the Clip start slider and Clip end slider. The panel shows the clip length, tick Audio only (MP3) if you want sound only, then click Download clip. The defaults are 0:00 and 1:00.",
       "whyToUse": "Take just the part you need, and the only way to download a source that is longer than the allowed length.",
-      "inputRequired": "an analyzed link, a start time and an end time.",
+      "inputRequired": "An analyzed link, a start time and an end time.",
       "restrictions": "The end must be at least 1 second after the start and inside the video. A clip that is too long shows A clip can be at most (the limit) long. Audio clips can run a few seconds longer than the range because audio is cut at segment boundaries."
     },
     {
@@ -57,7 +57,7 @@
     },
     {
       "feature": "Finished download actions",
-      "explanation": "On a Completed download you can click Add to Library (copies the file into your asset library), Save to device (opens a private, short-lived download link in a new tab) or, for video files, the Video Page button. Failed or cancelled downloads offer Retry, which restarts with the same link, quality and clip range. Running downloads offer Cancel. Anything not running offers Delete.",
+      "explanation": "On a Completed download you can click Add to Library (copies the file into your asset library) or Save to device (opens a private, short-lived download link in a new tab). For video files you can also click the Video Page button. Failed or cancelled downloads offer Retry, which restarts with the same link, quality and clip range. Running downloads offer Cancel. Anything not running offers Delete.",
       "whyToUse": "Move the file where you need it, or remove it when you are done.",
       "inputRequired": "a finished download",
       "restrictions": "The download link is private and expires, so the Video Page button first copies the file to your Library. Audio cannot be used on a Video Page. If the Library is unavailable you see a message to try again."
@@ -66,22 +66,22 @@
       "feature": "Embedded SmartDownloader",
       "explanation": "When the built-in panel is not enabled, SmartDownloader opens a full downloader app inside the page. It has its own screens for a download queue, transcripts with speaker labels, AI summaries such as overview and bullet points, an AI chat, RSS subscriptions and Settings, with a Light, Dark or System theme.",
       "whyToUse": "Use it when your site has not enabled the built-in panel.",
-      "inputRequired": "a link or file, depending on the screen.",
+      "inputRequired": "A link or file, depending on the screen.",
       "restrictions": "Only signed-in users who are allowed on the site can open it. Some browser-impossible actions are not available, for example exporting a chat response as PDF (export Markdown or use Print, then Save as PDF)."
     }
   ],
-  "howToUse": "Open SmartDownloader at /studio/media-hub, paste a link you have the right to use into the Media link box, click Analyze, then choose Quick Download for the whole file (Type and Quality) or Clip for a section (Start and End). Tick I have permission to download and reuse this content, then click Download or Download clip. Watch the progress in History, and when it shows Completed click Add to Library or Save to device.",
+  "howToUse": "Open SmartDownloader at /studio/media-hub. Paste a link you have the right to use into the Media link box and click Analyze. Then choose Quick Download for the whole file (Type and Quality) or Clip for a section (Start and End).\n\nTick I have permission to download and reuse this content, then click Download or Download clip. Watch the progress in History. When it shows Completed, click Add to Library or Save to device.",
   "howToSteps": [
     "Open SmartDownloader: choose it in the studio list, or go to /studio/media-hub.",
     "If you see the SmartDownloader app instead of three tabs named Quick Download, Clip and History, the built-in panel is not switched on for your site; use that app's own screens.",
-    "On the Quick Download tab, paste your link into the Media link box, or click Paste to take it from your clipboard (if the clipboard cannot be read you are told to paste with Ctrl+V or Cmd+V).",
+    "On the Quick Download tab, paste your link into the Media link box, or click Paste to take it from your clipboard. If the clipboard cannot be read, you are told to paste with Ctrl+V or Cmd+V.",
     "Click Analyze (or press Enter). The button reads Analyzing… while it works.",
     "Check the card: title, platform, channel, length and the up to NNNp line. Read any amber warning (playlist, live stream, or longer than allowed).",
     "Choose Type: Video (MP4) or Audio only (MP3).",
     "For video, choose a Quality: Best available, 1080p, 720p or 480p. Options the source does not offer are greyed out as (not offered).",
     "Tick I have permission to download and reuse this content.",
     "Click Download. The button reads Starting… for a moment and you are taken to the History tab.",
-    "To take only a section, open the Clip tab instead, analyze the link, type Start and End or move the two sliders, check the Clip length line, optionally tick Audio only (MP3), tick the permission box and click Download clip.",
+    "To take only a section, open the Clip tab instead and analyze the link. Type Start and End, or move the two sliders. Check the Clip length line. Optionally tick Audio only (MP3). Then tick the permission box and click Download clip.",
     "Watch the History tab. The status moves through stages such as Queued, Downloading, Processing, Checking the file and Saving, then Completed. Click Cancel to stop a running download.",
     "When it shows Completed, click Add to Library (you see Added to your Library) or Save to device, or use the Video Page button for a video.",
     "If it shows Failed or Cancelled, read the message and click Retry to start again with the same settings, or Delete to remove it."
@@ -144,7 +144,7 @@
       "description": "The part to download, as m:ss, h:mm:ss or plain seconds, or set by the two sliders.",
       "required": false,
       "whenToUse": "On the Clip tab",
-      "restrictions": "The end must be at least 1 second after the start and no later than the video length (plus 1 second); the length of a clip is capped by a server limit shown in the panel."
+      "restrictions": "The end must be at least 1 second after the start. It must also be no later than the video length plus 1 second. The length of a clip is capped by a server limit shown in the panel."
     },
     {
       "name": "Audio only (MP3) for clips",
@@ -184,8 +184,8 @@
   "outputs": [
     "MP4 video file",
     "MP3 audio file",
-    "a clip of a video or audio.",
-    "an item in your Library."
+    "A clip of a video or audio.",
+    "An item in your Library."
   ],
   "outputDetails": [
     {

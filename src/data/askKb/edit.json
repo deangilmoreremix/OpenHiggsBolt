@@ -3,22 +3,22 @@
   "name": "Edit Studio",
   "route": "/studio/edit",
   "shortDescription": "A gallery of 21 one-purpose AI tool cards and 72 ready-made style apps for images, video and audio. Each card opens its own playground.",
-  "fullDescription": "Edit Studio opens on a gallery of cards titled \"AI tools, one click away\". The gallery shows 21 tools and 72 apps (counted from EDIT_TOOLS and editApps.json). A tool is a plain playground for one job; an app is a ready-made look (for example a product ad or a style) with its own Style presets, optional Adjustments sliders and an Extra details box. Click a card to open a playground at /studio/edit/<tool-name>. You can filter the gallery by All, Image, Video or Audio, switch cards from a Switch tool dropdown without going back, run several generations in one session, download each result and send a result back in as the next input. Which upload boxes and settings appear depends on the model you pick in the Model dropdown.",
+  "fullDescription": "Edit Studio opens on a gallery of cards titled \"AI tools, one click away\". The gallery shows 21 tools and 72 apps (counted from EDIT_TOOLS and editApps.json). A tool is a plain playground for one job. An app is a ready-made look, for example a product ad or a style. Each app has its own Style presets, optional Adjustments sliders and an Extra details box.\n\nClick a card to open a playground at /studio/edit/<tool-name>. You can filter the gallery by All, Image, Video or Audio. You can switch cards from a Switch tool dropdown without going back. You can also run several generations in one session, download each result and send a result back in as the next input. Which upload boxes and settings appear depends on the model you pick in the Model dropdown.",
   "keyFeatures": [
-    "Gallery of 21 tool cards and 72 app cards (counted from EDIT_TOOLS and editApps.json), filterable by All, Image, Video and Audio",
-    "Each card has its own shareable address: /studio/edit/<tool-name>",
-    "Playground built from the chosen model: upload boxes, Prompt box and a Settings panel change with the model",
-    "Apps add Style presets, Adjustments sliders (on three apps) and an Extra details box on top of one fixed model",
-    "Upload a file, paste a file URL, or pick a saved file with the Saved button",
-    "Result panel with Download, Use as input and Add to Video Page, plus a This session strip to flip between earlier runs",
-    "Switch tool dropdown (grouped Tools and Apps) to jump to another card without returning to the gallery"
+    "Gallery of 21 tool cards and 72 app cards (counted from EDIT_TOOLS and editApps.json), filterable by All, Image, Video and Audio.",
+    "Each card has its own shareable address: /studio/edit/<tool-name>.",
+    "Playground built from the chosen model: upload boxes, Prompt box and a Settings panel change with the model.",
+    "Apps add Style presets, Adjustments sliders (on three apps) and an Extra details box on top of one fixed model.",
+    "Upload a file, paste a file URL, or pick a saved file with the Saved button.",
+    "Result panel with Download, Use as input and Add to Video Page, plus a This session strip to flip between earlier runs.",
+    "Switch tool dropdown (grouped Tools and Apps) to jump to another card without returning to the gallery."
   ],
   "howToSteps": [
     "Open the Edit Studio tab in the studio tab bar, or go to /studio/edit. You will see the gallery headed \"AI tools, one click away\".",
     "Optionally click All, Image, Video or Audio above the cards to show only that kind of card.",
     "Click the card you want (for example Background Remover). Each card shows its name, a one-line hint and a footer such as \"3 models\", \"1 model\" or, for apps, \"N styles\" or \"App\".",
     "In the playground, if the Model dropdown is shown, choose a model. Each model has its own upload boxes and settings.",
-    "Add the required inputs. Boxes marked with an asterisk (*) are required; boxes marked (optional) can be skipped. For each box, click it or drop a file on it, or paste a link under \"or paste an image URL\" (the word changes to video or audio for those boxes) and click Add, or click Saved to pick a file you uploaded or generated earlier.",
+    "Add the required inputs. Boxes marked with an asterisk (*) are required. Boxes marked (optional) can be skipped. For each box, click it or drop a file on it. Or paste a link under \"or paste an image URL\" and click Add. The word changes to video or audio for those boxes. You can also click Saved to pick a file you uploaded or generated earlier.",
     "On an app card, pick a Style (or Preset), move any Adjustments sliders, and add Extra details if you want.",
     "On a tool card, if a Prompt box is shown, type what you want. A Prompt marked with * is required; the placeholder text tells you what to write.",
     "If a Settings panel is shown, adjust the options. Changing the model resets Settings to that model's defaults.",
@@ -51,43 +51,43 @@
       "name": "Tool card",
       "description": "The tool or app you open from the gallery (21 tools and 72 apps).",
       "required": true,
-      "whenToUse": "Always: it decides which models and boxes you get",
-      "restrictions": "Each tool lists only the models that suit it"
+      "whenToUse": "Always. It decides which models and boxes you get.",
+      "restrictions": "Each tool lists only the models that suit it."
     },
     {
       "name": "Model",
       "description": "Dropdown of the models for the open tool, grouped by type (for example Text to image, Image to image) when a tool mixes types.",
       "required": false,
-      "whenToUse": "When the tool offers more than one model",
-      "restrictions": "Not shown when a tool has a single model; changing it resets Settings and keeps uploads whose box still exists"
+      "whenToUse": "When the tool offers more than one model.",
+      "restrictions": "Not shown when a tool has a single model. Changing the model resets Settings and keeps uploads whose box still exists."
     },
     {
       "name": "Upload boxes",
       "description": "One box per file the model needs, for example Source video, Face image, Start frame, End frame, Portrait image, Audio track, Motion reference video, Character / asset images. Boxes marked * are required.",
       "required": false,
-      "whenToUse": "Image, video and audio tools that take source files",
-      "restrictions": "Some boxes accept several files (shown as 'up to N'); file kind is checked and a wrong kind shows an error. Allowed types in the upload contract: images JPG, PNG, WebP (max 10 MB); videos MP4, WebM, MOV (max 50 MB); audio MP3, WAV, WebM (max 10 MB). A pasted link must start with http:// or https://"
+      "whenToUse": "Image, video and audio tools that take source files.",
+      "restrictions": "Some boxes accept several files (shown as 'up to N'). The file kind is checked, and a wrong kind shows an error. Allowed types in the upload contract: images JPG, PNG, WebP (max 10 MB); videos MP4, WebM, MOV (max 50 MB); audio MP3, WAV, WebM (max 10 MB). A pasted link must start with http:// or https://."
     },
     {
       "name": "Prompt",
       "description": "Text box whose label and placeholder depend on the model, e.g. 'Describe the video you want to create', 'Describe the edit'.",
       "required": false,
-      "whenToUse": "Shown only when the model uses a prompt; marked * when required",
-      "restrictions": "If required and empty, 'Please enter a prompt.' appears"
+      "whenToUse": "Shown only when the model uses a prompt. Marked * when required.",
+      "restrictions": "If it is required and empty, 'Please enter a prompt.' appears."
     },
     {
       "name": "Settings",
       "description": "Model-specific options built from the model's parameters.",
       "required": false,
-      "whenToUse": "When the model has extra options",
-      "restrictions": "Not shown when the model has none"
+      "whenToUse": "When the model has extra options.",
+      "restrictions": "Not shown when the model has none."
     },
     {
       "name": "Style, Adjustments and Extra details",
-      "description": "Shown on app cards only. Style (or Preset on apps with sliders, which add a Custom choice) picks a ready-made look; Adjustments are sliders on three apps (Angles, Zooms, Color Grading); Extra details is a free text box that is always optional on apps.",
+      "description": "Shown on app cards only. Style picks a ready-made look. On apps with sliders it is called Preset and adds a Custom choice. Adjustments are sliders on three apps (Angles, Zooms, Color Grading). Extra details is a free text box that is always optional on apps.",
       "required": false,
-      "whenToUse": "When you open an app card",
-      "restrictions": "The final prompt is composed from the app's built-in prompt, the chosen style, moved sliders and your words"
+      "whenToUse": "When you open an app card.",
+      "restrictions": "The final prompt is composed from the app's built-in prompt, the chosen style, moved sliders and your words."
     }
   ],
   "modeExplanations": [
@@ -122,49 +122,49 @@
     {
       "feature": "Per-tool address",
       "explanation": "Opening a tool changes the address to /studio/edit/<tool-name>; the browser Back button returns to the gallery.",
-      "useCase": "Bookmark or share a specific tool",
-      "restrictions": "Only valid tool and app names open; an unknown name shows the gallery"
+      "useCase": "Bookmark or share a specific tool.",
+      "restrictions": "Only valid tool and app names open. An unknown name shows the gallery."
     },
     {
       "feature": "Use as input",
       "explanation": "Adds a result to the first upload box of the matching kind (image, video or audio) and shows 'Added as input.'",
-      "useCase": "Chain two passes of the same tool",
-      "restrictions": "Only appears when the tool has an upload box of that type"
+      "useCase": "Chain two passes of the same tool.",
+      "restrictions": "Only appears when the tool has an upload box of that type."
     },
     {
       "feature": "This session",
       "explanation": "After a second run a strip of thumbnails appears under the Result panel; click one to view that run.",
       "useCase": "Compare variations",
-      "restrictions": "Kept only while the tool is open; not a saved history"
+      "restrictions": "Kept only while the tool is open. It is not a saved history."
     },
     {
       "feature": "Add to Video Page",
       "explanation": "Image and video results have an Add to Video Page button that opens the Video Pages picker with that result attached.",
-      "useCase": "Put a result on a landing page",
-      "restrictions": "Needs a hosted https result link; otherwise the button is disabled"
+      "useCase": "Put a result on a landing page.",
+      "restrictions": "Needs a hosted https result link. Otherwise the button is disabled."
     }
   ],
   "featureExplanations": [
     {
       "feature": "AI Image Generator",
       "explanation": "Describe a picture and generate it from text.",
-      "whyToUse": "New images from a prompt",
+      "whyToUse": "New images from a prompt.",
       "inputRequired": "Prompt",
-      "restrictions": "Models limited to the text-to-image list"
+      "restrictions": "Models limited to the text-to-image list."
     },
     {
       "feature": "AI Video Generator",
       "explanation": "Turn a prompt into a video clip.",
       "whyToUse": "New clips from text",
       "inputRequired": "Prompt",
-      "restrictions": "Models limited to the text-to-video list"
+      "restrictions": "Models limited to the text-to-video list."
     },
     {
       "feature": "Image to Video",
       "explanation": "Upload a photo and bring it to life as a video, guided by an optional prompt.",
       "whyToUse": "Animate stills",
       "inputRequired": "Image (start frame on some models)",
-      "restrictions": "Some models add End frame or Reference video boxes"
+      "restrictions": "Some models add End frame or Reference video boxes."
     },
     {
       "feature": "Image Upscale",
@@ -183,7 +183,7 @@
     {
       "feature": "Watermark Remover",
       "explanation": "Remove watermarks, logos, captions and unwanted text from videos.",
-      "whyToUse": "Clean up footage you have the rights to",
+      "whyToUse": "Clean up footage you have the rights to.",
       "inputRequired": "Source video",
       "restrictions": "Video only"
     },
@@ -192,7 +192,7 @@
       "explanation": "Replace a face in a video or image with the face from a reference photo.",
       "whyToUse": "Swap a face",
       "inputRequired": "Face image plus the video (video model) or the photo (image model)",
-      "restrictions": "Use only with permission of the people shown"
+      "restrictions": "Use only with permission of the people shown."
     },
     {
       "feature": "Product Shot",
@@ -205,8 +205,8 @@
       "feature": "Lip Sync",
       "explanation": "Sync a video or portrait to an audio track.",
       "whyToUse": "Talking footage",
-      "inputRequired": "Source video or Portrait image, plus Audio track",
-      "restrictions": "Audio track box is required"
+      "inputRequired": "Source video or Portrait image, plus Audio track.",
+      "restrictions": "Audio track box is required."
     },
     {
       "feature": "AI Image Editor",
@@ -234,7 +234,7 @@
       "explanation": "Generate music, speech and sound effects from text.",
       "whyToUse": "Soundtracks and voice",
       "inputRequired": "Prompt (some models also take source files)",
-      "restrictions": "Output is audio, shown with an audio player"
+      "restrictions": "Output is audio, shown with an audio player."
     },
     {
       "feature": "Anime Generator",
@@ -268,7 +268,7 @@
       "feature": "Change Dress",
       "explanation": "Put a chosen outfit onto a person in a photo.",
       "whyToUse": "Outfit swaps",
-      "inputRequired": "Photo of a person plus the outfit image, as the model's boxes ask",
+      "inputRequired": "Photo of a person plus the outfit image, as the model's boxes ask.",
       "restrictions": "Single model"
     },
     {
@@ -295,14 +295,14 @@
     {
       "feature": "Apps",
       "explanation": "72 ready-made look cards grouped by category (Trending, Ads & Products, Games & Characters, Professional, Enhance & Style, Video Editing, Face & Identity). Pick a Style, optionally move sliders and add Extra details.",
-      "whyToUse": "Fast styled results without writing a long prompt",
-      "inputRequired": "The upload boxes the app's model needs",
-      "restrictions": "Each app uses one fixed model; the category names are not gallery filters"
+      "whyToUse": "Fast styled results without writing a long prompt.",
+      "inputRequired": "The upload boxes the app's model needs.",
+      "restrictions": "Each app uses one fixed model. The category names are not gallery filters."
     }
   ],
   "outputs": [
-    "Image, video or audio result shown in the Result panel",
-    "Download link for each output",
+    "Image, video or audio result shown in the Result panel.",
+    "Download link for each output.",
     "Session thumbnails (This session)"
   ],
   "outputDetails": [
@@ -332,36 +332,36 @@
     }
   ],
   "limitations": [
-    "Generation needs your own MuAPI key; without it uploads and Generate show 'Add your muapi API key to run this tool.' and the settings window opens",
-    "Uploads are limited by type and size: images 10 MB, videos 50 MB, audio 10 MB",
-    "'This session' results are not saved when you leave the tool",
-    "If a run finishes with no output, an error is shown instead of a result"
+    "Generation needs your own MuAPI key. Without it, uploads and Generate show 'Add your muapi API key to run this tool.' and the settings window opens.",
+    "Uploads are limited by type and size: images 10 MB, videos 50 MB, audio 10 MB.",
+    "'This session' results are not saved when you leave the tool.",
+    "If a run finishes with no output, an error is shown instead of a result."
   ],
   "limitationDetails": [
     {
       "limitation": "MuAPI key required",
-      "impact": "Uploading and Generate are blocked",
-      "workaround": "Add or check your MuAPI key in the settings window that opens"
+      "impact": "Uploading and Generate are blocked.",
+      "workaround": "Add or check your MuAPI key in the settings window that opens."
     },
     {
       "limitation": "Session-only run strip",
-      "impact": "Earlier runs disappear after you leave the tool",
-      "workaround": "Click Download for results you want to keep"
+      "impact": "Earlier runs disappear after you leave the tool.",
+      "workaround": "Click Download for results you want to keep."
     },
     {
       "limitation": "Model-specific boxes",
-      "impact": "A different model may need different uploads",
-      "workaround": "After changing model, re-check which boxes are marked *"
+      "impact": "A different model may need different uploads.",
+      "workaround": "After changing model, re-check which boxes are marked *."
     },
     {
       "limitation": "Upload size and type",
-      "impact": "A file that is too large or of the wrong type is refused with a message",
-      "workaround": "Use JPG, PNG or WebP images up to 10 MB, MP4, WebM or MOV videos up to 50 MB, MP3, WAV or WebM audio up to 10 MB"
+      "impact": "A file that is too large or of the wrong type is refused with a message.",
+      "workaround": "Use JPG, PNG or WebP images up to 10 MB. Use MP4, WebM or MOV videos up to 50 MB. Use MP3, WAV or WebM audio up to 10 MB."
     }
   ],
   "troubleshootingSteps": [
     {
-      "issue": "Nothing happens when I click Generate / error message appears",
+      "issue": "Nothing happens when I click Generate / error message appears.",
       "steps": [
         "Read the message in the corner or in the Result panel; it names what is missing, for example 'Please enter a prompt.' or 'Please add: source video.'",
         "Add the missing required item (marked *) and click Generate again.",
@@ -369,7 +369,7 @@
       ]
     },
     {
-      "issue": "Upload fails or is rejected",
+      "issue": "Upload fails or is rejected.",
       "steps": [
         "Make sure the file type matches the box (image, video or audio) and is within the size limit (images 10 MB, videos 50 MB, audio 10 MB).",
         "For a link, paste the full address starting with http:// or https:// and click Add.",
@@ -377,13 +377,13 @@
       ]
     },
     {
-      "issue": "Generate button is greyed out",
+      "issue": "Generate button is greyed out.",
       "steps": [
         "An upload is still in progress ('Uploading… N%'). Wait for it to finish."
       ]
     },
     {
-      "issue": "Thumbnail on a card is missing",
+      "issue": "Thumbnail on a card is missing.",
       "steps": [
         "Cards show a gradient with an icon when the thumbnail cannot load. The tool still works; click the card."
       ]
@@ -392,17 +392,17 @@
   "commonProblems": [
     {
       "problem": "Please add: <box name>.",
-      "whyItHappens": "A required upload box is empty",
-      "howToFix": "Upload a file or paste a URL in that box"
+      "whyItHappens": "A required upload box is empty.",
+      "howToFix": "Upload a file or paste a URL in that box."
     },
     {
       "problem": "Please enter a prompt.",
-      "whyItHappens": "The selected model requires a prompt",
-      "howToFix": "Type a prompt in the Prompt box"
+      "whyItHappens": "The selected model requires a prompt.",
+      "howToFix": "Type a prompt in the Prompt box."
     },
     {
       "problem": "Paste a full http(s) URL.",
-      "whyItHappens": "The pasted link does not start with http:// or https://",
+      "whyItHappens": "The pasted link does not start with http:// or https://.",
       "howToFix": "Paste the complete link"
     }
   ],
@@ -525,12 +525,12 @@
   ],
   "whenToUse": [
     "You want one specific job done fast (cut-out, upscale, watermark removal, face swap, lip sync)",
-    "You want a simple playground with only the needed inputs"
+    "You want a simple playground with only the needed inputs."
   ],
   "whenToUseAnother": [
-    "Use Image Studio for a full prompt bar with history and many image models",
-    "Use Video Studio for the full video workflow with modes and per-model controls",
-    "Use Layers Studio for layer decomposition, canvas expansion and color grading"
+    "Use Image Studio for a full prompt bar with history and many image models.",
+    "Use Video Studio for the full video workflow with modes and per-model controls.",
+    "Use Layers Studio for layer decomposition, canvas expansion and color grading."
   ],
   "bestFor": "Creators who want single-purpose AI tools and ready-made style apps with minimal setup.",
   "targetCustomers": [
@@ -559,20 +559,20 @@
     {
       "studio": "Image Studio",
       "relationship": "Full image generation",
-      "whenToMove": "You need history, batches and a full model picker",
-      "why": "Image Studio has a prompt bar with model, aspect ratio and batch controls"
+      "whenToMove": "You need history, batches and a full model picker.",
+      "why": "Image Studio has a prompt bar with model, aspect ratio and batch controls."
     },
     {
       "studio": "Video Studio",
       "relationship": "Full video generation",
-      "whenToMove": "You need modes such as start and end frames or edit video",
-      "why": "Video Studio has a mode menu and per-model settings"
+      "whenToMove": "You need modes such as start and end frames or edit video.",
+      "why": "Video Studio has a mode menu and per-model settings."
     },
     {
       "studio": "Layers Studio",
       "relationship": "Image finishing",
-      "whenToMove": "You need layers, expansion or color grading",
-      "why": "Layers Studio has a canvas with those tools"
+      "whenToMove": "You need layers, expansion or color grading.",
+      "why": "Layers Studio has a canvas with those tools."
     }
   ],
   "academyGuidance": [
@@ -607,7 +607,7 @@
     "Model",
     "Upload boxes",
     "Prompt",
-    "Style, Adjustments and Extra details",
+    "Style, Adjustments and Extra details.",
     "Settings"
   ],
   "requiredInputs": [
@@ -617,7 +617,7 @@
     "Model",
     "Upload boxes",
     "Prompt",
-    "Style, Adjustments and Extra details",
+    "Style, Adjustments and Extra details.",
     "Settings"
   ],
   "generationModes": [
@@ -627,7 +627,7 @@
     "Apps"
   ],
   "troubleshooting": [
-    "Nothing happens when I click Generate / error message appears: Read the message in the corner or in the Result panel; it names what is missing, for example 'Please enter a prompt.' or 'Please add: source video.'",
+    "Nothing happens when I click Generate / error message appears: Read the message in the corner or in the Result panel. It names what is missing, for example 'Please enter a prompt.' or 'Please add: source video.'",
     "Upload fails or is rejected: Make sure the file type matches the box (image, video or audio) and is within the size limit (images 10 MB, videos 50 MB, audio 10 MB).",
     "Generate button is greyed out: An upload is still in progress ('Uploading… N%'). Wait for it to finish.",
     "Thumbnail on a card is missing: Cards show a gradient with an icon when the thumbnail cannot load. The tool still works; click the card."
@@ -641,8 +641,8 @@
   "notConfirmed": [
     "Credit or price cost per generation (no cost shown in this screen's code)",
     "Which models each card lists and their per-model settings (read at runtime from the model catalog; counts per card not enumerated)",
-    "Server-side limits enforced only by MuAPI, such as maximum durations or resolutions",
-    "Typical generation time per tool",
+    "Server-side limits enforced only by MuAPI, such as maximum durations or resolutions.",
+    "Typical generation time per tool.",
     "Which paid plan, if any, unlocks Edit Studio (no entitlement check found in the Edit components)",
     "What the Add to Video Page picker offers after it opens (separate Video Pages app)"
   ],

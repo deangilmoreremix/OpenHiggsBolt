@@ -538,16 +538,16 @@
     }
   ],
   "whenToUse": [
-    "Planning a short film or ad scene by scene",
-    "Showing frames and camera ideas to a client",
-    "Making a quick animated GIF or storyboard video preview",
-    "Preparing scenes before sending them to a video studio"
+    "Planning a short film or ad scene by scene.",
+    "Showing frames and camera ideas to a client.",
+    "Making a quick animated GIF or storyboard video preview.",
+    "Preparing scenes before sending them to a video studio."
   ],
   "whenToUseAnother": [
-    "Use Video Studio to generate the final video clips",
-    "Use Cinema Studio for camera-driven shots",
-    "Use Image Studio for single images",
-    "Use Thumbnail Studio for thumbnails"
+    "Use Video Studio to generate the final video clips.",
+    "Use Cinema Studio for camera-driven shots.",
+    "Use Image Studio for single images.",
+    "Use Thumbnail Studio for thumbnails."
   ],
   "bestFor": "Creators, marketers and directors who want to plan a video visually before generating it.",
   "targetCustomers": [
@@ -574,20 +574,20 @@
   "relatedStudioGuidance": [
     {
       "studio": "Video Studio",
-      "relationship": "Receives the storyboard through Send to",
-      "whenToMove": "When the scenes are ready to become video",
+      "relationship": "Receives the storyboard through Send to.",
+      "whenToMove": "When the scenes are ready to become video.",
       "why": "Video Studio generates the final clips."
     },
     {
       "studio": "Cinema Studio",
-      "relationship": "Receives the storyboard through Send to",
+      "relationship": "Receives the storyboard through Send to.",
       "whenToMove": "When camera control matters",
       "why": "Cinema Studio is built around camera settings."
     },
     {
       "studio": "VFX Studio",
-      "relationship": "Receives the storyboard through Send to",
-      "whenToMove": "When a scene needs an effect",
+      "relationship": "Receives the storyboard through Send to.",
+      "whenToMove": "When a scene needs an effect.",
       "why": "VFX Studio applies effects to an image."
     }
   ],
@@ -676,13 +676,13 @@
     "Cannot switch project or leave the page: The project bar and the Shot Editor and Analysis buttons are locked while a storyboard video is generating; wait for it to finish."
   ],
   "limitations": [
-    "Generating frames or the storyboard video needs an active plan and your keys",
-    "Clip length is 5s or 10s",
-    "Aspect ratio is 16:9 or 9:16",
-    "Sketch is not saved and is limited to 2.5 MB",
-    "Projects are stored in this browser",
-    "The storyboard video uses one character reference image",
-    "Scene length is 0 to 10 seconds"
+    "Generating frames or the storyboard video needs an active plan and your keys.",
+    "Clip length is 5s or 10s.",
+    "Aspect ratio is 16:9 or 9:16.",
+    "Sketch is not saved and is limited to 2.5 MB.",
+    "Projects are stored in this browser.",
+    "The storyboard video uses one character reference image.",
+    "Scene length is 0 to 10 seconds."
   ],
   "description": "Plan a short film as scenes with camera settings and characters, draw a still frame for each scene, export the board as JSON, PDF or an animated GIF, or render it as one storyboard video.",
   "verification": {
@@ -693,11 +693,11 @@
   },
   "notConfirmed": [
     "Which paid plan unlocks the studio (the code only checks the SmartVideo GO entitlement)",
-    "Credit or price cost of frames and of the storyboard video",
-    "How long a storyboard video or a frame takes to generate",
-    "Which video model renders Generate Storyboard (set by a server setting) and its own output quality limits",
-    "Per-model limits of the MuAPI image models in the model list",
-    "Which extra OpenAI image models a deployment adds beyond the built-in three",
+    "Credit or price cost of frames and of the storyboard video.",
+    "How long a storyboard video or a frame takes to generate.",
+    "Which video model renders Generate Storyboard (set by a server setting) and its own output quality limits.",
+    "Per-model limits of the MuAPI image models in the model list.",
+    "Which extra OpenAI image models a deployment adds beyond the built-in three.",
     "What the Send to targets do with the hand-off once the target studio opens (their code is outside Storyboard)"
   ],
   "featureDirections": [
