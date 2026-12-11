@@ -8,6 +8,7 @@ import type { DirectionOptions, DirectorPalette, DirectorPlan } from './director
 import type { SiteCapture } from './directorClient';
 import { planToProject, type FilmCapture } from './buildFilm';
 import { brandFor } from './filmPipeline';
+import { pickMotionPreset, presetText } from './motionPreset';
 
 export interface Styleframe {
   direction: string;
@@ -46,7 +47,7 @@ export function styleframeProject(palette: DirectorPalette, title: string, captu
       { kind: 'shot', recipeId: 'brand/logo-reveal', durationSec: LOGO_SEC, headline: capture?.content?.ctas?.[0] ?? '', caption: '', transition: 'cut' },
     ],
   } as DirectorPlan;
-  const project = planToProject(plan, { aspectRatio: '16:9', capture: capture ? captureFor(capture) : null, brand: brandFor(plan, capture) });
+  const project = planToProject(plan, { aspectRatio: '16:9', capture: capture ? captureFor(capture) : null, brand: brandFor(plan, capture), motion: pickMotionPreset({ text: presetText(capture ?? { title }), accent: palette.accent }).id });
   const fps = project.fps;
   const at = opts.opening ? Math.round(OPEN_SEC * fps) : 0;
   const frames = [at + Math.round(HUB_SEC * fps * 0.8), at + Math.round(HUB_SEC * fps) + Math.round(LOGO_SEC * fps * 0.6)];

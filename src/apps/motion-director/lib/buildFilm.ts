@@ -12,6 +12,7 @@ import { CARDS } from '../cards/registry';
 import { SFX_PEAKS } from '../demosrc/_generated/sfxPeaks';
 import { CARD_FPS, type CardDef } from '../cards/types';
 import type { AspectRatio } from '../projectContract';
+import type { MotionPresetId } from './motionPreset';
 import { t } from '../i18n';
 import type { BrandInput } from '../demosrc/_fixtures/Brand';
 import { uid, type ClipData, type ProjectData, type TrackData } from '../types';
@@ -326,8 +327,11 @@ export function planToProject(
     texts?: Record<number, Record<string, string>>;
     /** The film's theme (lib/palette): a preset, or the site's own colours ("Your site"). */
     theme?: { id: string; colors?: Record<string, string> | null } | null;
+    /** The film's motion voice (lib/motionPreset): brand scenes, title cards and generic seams move with it. */
+    motion?: MotionPresetId | null;
   },
 ): ProjectData {
+  const voice = opts.motion ? { motion: opts.motion } : {};
   const { width, height } = filmDimensions(opts.aspectRatio);
   // Caption text is read on a phone: at least 5.2 % of the frame height (aesthetic-rules Q11).
   const captionPx = Math.round(Math.min(height, width * 0.9) * 0.052);
@@ -394,11 +398,12 @@ export function planToProject(
           ink: palette.text,
           accent: palette.accent,
           ...(opts.logo ? { logo: opts.logo } : {}),
+          ...voice,
         }, { label: scene.headline.replace(/\*/g, '').slice(0, 24) }),
       );
     } else if (isBrandScene(scene.recipeId)) {
       const page = screens[0] ?? crops[0] ?? '';
-      const look = { bg: palette.background, ink: palette.text, accent: palette.accent, ...(opts.brand?.font ? { font: opts.brand.font } : {}) };
+      const look = { bg: palette.background, ink: palette.text, accent: palette.accent, ...(opts.brand?.font ? { font: opts.brand.font } : {}), ...voice };
       const title = scene.headline.replace(/\*/g, '');
       // Accessibility links ("Skip to content") are not features of the product.
       const names = [...(opts.capture?.nav ?? []), ...(opts.capture?.sectionNames ?? [])].filter((v, n, all) => v && all.indexOf(v) === n && !/^\s*skip (?:to|navigation)\b/i.test(v));
@@ -507,7 +512,7 @@ export function planToProject(
     const half = seamFrames(kind, out.duration, inc.duration) / 2;
     if (half < 2) continue;
     inc.inOffset += half * inc.speed;
-    flashes.push(clip('connected-seam', s.at - half, half * 2, { kind, outId: out.id, inId: inc.id, half, dir: side++ % 2 === 0 ? 1 : -1, accent: palette.accent, page: palette.background }, { label: SEAM_LABEL[kind] }));
+    flashes.push(clip('connected-seam', s.at - half, half * 2, { kind, outId: out.id, inId: inc.id, half, dir: side++ % 2 === 0 ? 1 : -1, accent: palette.accent, page: palette.background, ...voice }, { label: SEAM_LABEL[kind] }));
   }
 
   const total = Math.max(at, FPS);
