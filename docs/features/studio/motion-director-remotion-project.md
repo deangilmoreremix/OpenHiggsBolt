@@ -3,7 +3,7 @@ name: Motion Director "Download Remotion project"
 area: studio
 status: live
 added: 2026-12-11
-pr: deangilmoreremix/OpenHiggsBolt#PRNUM
+pr: deangilmoreremix/OpenHiggsBolt#356
 route: Studio > Motion Director (the finished film's card)
 code:
   - src/apps/motion-director/lib/remotionExport.ts
