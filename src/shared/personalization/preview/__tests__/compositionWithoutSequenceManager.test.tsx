@@ -20,6 +20,7 @@ vi.mock('remotion', async () => ({
   // The newer Remotion shape: Internals exists but has no SequenceManager.
   Internals: {},
   useCurrentFrame: () => 30,
+  useDelayRender: () => ({ delayRender: () => 1, continueRender: () => {} }),
   useVideoConfig: () => ({ width: 1920, height: 1080, fps: 30, durationInFrames: 150 }),
   interpolate: (_i: number, _r: number[], out: number[]) => out[out.length - 1] ?? 1,
   spring: () => 1,

@@ -16,6 +16,21 @@ code:
 - **Tone:** a tone is inferred from the site's own wording and labelled as a guess with the words it came from. Nothing changes until a person approves a tone. An approved tone changes the suggested headline, call to action, offer line, spoken script, captions, opening and closing text and landing copy. Lines are templates built only from published facts; a line whose fact is missing is not produced.
 
 ## Text fit with a brand font
+### Weight and style follow the website
+
+The crawler reports the weight (100 to 900) and style (normal or italic) the website draws its heading and body fonts in. The plan's "Brand fonts" row carries them with the matched font, and applying it stores `headingWeight`, `bodyWeight`, `headingStyle` and `bodyStyle` beside the heading and body fonts in the project's brand fonts. Old projects have none of these and draw exactly as before (headline, business name, offer and call to action at 800; tagline at 500; upright).
+
+The editor draws only the fonts it embeds, and each embeds specific faces: a variable file covering a weight range, a few static weights, or one weight. Asking the browser for a weight or an italic the file does not hold makes it fake one, and a fake can differ between the live preview and the exported frame. So the value is snapped to a face the font really ships (`templates/fontFaces.ts`, checked against every font data file by `fontFaces.test.ts`):
+
+- The nearest shipped weight is used, the lighter one on a tie. Oswald has no 800, so 800 is drawn 700; Anton has one weight, so any weight is drawn 400.
+- Italic is drawn only for the 11 fonts that ship an italic (Inter, JetBrains Mono, Montserrat, Playfair Display, Plus Jakarta Sans, Poppins, Rubik, Roboto, Open Sans, Lato, IBM Plex Sans). For any other font it is drawn upright, and the plan row says so. The weight is then taken from the italic faces (Lato italic has only 400 and 700).
+- Nothing above 800 is drawn: text boxes are sized from the 800 face, so a heavier face would run wider than the box and wrap an extra line. A 900 on the site is shown as 800, and the row says "900 shown as 800 to keep text inside its box".
+- A layer the customer gave its own font keeps that font and gets no brand weight or style. Where the website gave no weight, the role keeps its own weight.
+
+It applies to the headline, business name, offer, tagline and call to action layers and to the end card. Opening and closing design templates keep the weights their own designs set. The exact weights and italics are loaded before a frame is captured (the same delay used for the brand font itself), so a preview frame and an in-browser export frame use the same face, with no font request. Captions keep their own weight controls.
+
+Checked in a browser by drawing the embedded fonts at several weights and styles (a component render, not an exported video); a real export of a personalized video has not been run.
+
 Text boxes are sized from an average character width measured on the bundled bold face, and text wraps inside a box that is never wider than 90% of the frame, so a wider brand font wraps onto more lines and cannot run off the sides. Nothing re-measures the box for the chosen font, so a very wide font (measured at regular weight against the bundled face's Inter base: JetBrains Mono, Cinzel, Archivo Black and Orbitron are about 15 to 30% wider than Inter) can make a long line wrap one line more than the box was sized for. Preview and export use the same box function, so they still match. Re-fitting boxes per font touches the geometry that placement, snapping and clamping all share, so it is not done yet; check long headlines in those fonts in the preview.
 
 ## Depends on

@@ -3657,7 +3657,7 @@
       "category": "Automatic Brand Intelligence",
       "name": "Brand font recommendation",
       "headline": "The nearest embedded font to the site's own",
-      "description": "Maps the site's heading and body fonts to the nearest font the editor embeds, with the reason. The site's font files are never reused.",
+      "description": "Maps the site's heading and body fonts to the nearest font the editor embeds, with the reason, and carries the weight and italic the site uses where that font really ships them. The site's font files are never reused.",
       "customerBenefit": "Typography close to the brand without licence risk.",
       "useCases": [],
       "modes": [
@@ -3667,14 +3667,17 @@
       "serverProcessingRequired": false,
       "status": "implemented",
       "sourceFiles": [
-        "src/shared/personalization/fontRecommend.ts"
+        "src/shared/personalization/fontRecommend.ts",
+        "src/shared/personalization/templates/fontFaces.ts",
+        "src/shared/personalization/templates/brandFont.ts",
+        "src/shared/personalization/preview/textStyle.ts"
       ],
       "screenshots": [],
       "demoVideos": [],
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested (font table checked against every embedded font file; composition test for headline, tagline, call to action and end card). The embedded fonts were drawn at several weights and styles in a real browser as a component render; a real exported video and a deployed worker supplying the weight and style fields have not been run, so not described in sales material as verified."
     },
     {
       "id": "tone-aware-personalization-text",
