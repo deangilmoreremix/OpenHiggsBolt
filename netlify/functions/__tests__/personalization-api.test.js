@@ -509,44 +509,11 @@ describe('OpenHiggsBolt MuAPI, upload and preview routes', () => {
 })
 
 describe('Motion Director routes (/api/motion-studio/*)', () => {
-  const signedIn = { authorization: 'Bearer good-token', 'content-type': 'application/json' }
-
-  it('requires a signed-in user for the director', async () => {
-    const res = await call('POST', '/api/motion-studio/director', { body: '{}' })
-    expect(res.status).toBe(401)
-    expect((await res.json()).error).toBe('UNAUTHENTICATED')
-  })
-
-  it('asks for the user\'s own OpenAI key (no site-key fallback)', async () => {
-    const res = await call('POST', '/api/motion-studio/director', { headers: signedIn, body: JSON.stringify({ mode: 'plan', prompt: 'x' }) })
-    expect(res.status).toBe(401)
-    expect((await res.json()).error).toBe('OPENAI_KEY_REQUIRED')
-  })
-
-  it('requires a signed-in user for page capture and its status', async () => {
-    expect((await call('POST', '/api/motion-studio/capture', { body: JSON.stringify({ url: 'https://example.com' }) })).status).toBe(401)
-    expect((await call('GET', '/api/motion-studio/capture/status?jobId=x')).status).toBe(401)
-  })
-
-  it('ignores the e2e bypass cookie outside local development (NODE_ENV unset, as on Netlify)', async () => {
-    const prev = process.env.NODE_ENV
-    delete process.env.NODE_ENV
-    try {
-      const res = await call('POST', '/api/motion-studio/director', {
-        headers: { cookie: '__e2e_auth_bypass=1', 'content-type': 'application/json' },
-        body: JSON.stringify({ mode: 'plan', prompt: 'x' }),
-      })
-      // With the bypass honoured this would be OPENAI_KEY_REQUIRED (signed in as the e2e user).
-      expect(res.status).toBe(401)
-      expect((await res.json()).error).toBe('UNAUTHENTICATED')
-    } finally {
-      process.env.NODE_ENV = prev
-    }
-  })
-
-  it('validates the capture URL before starting a browser', async () => {
-    const res = await call('POST', '/api/motion-studio/capture', { headers: signedIn, body: JSON.stringify({}) })
-    expect(res.status).toBe(400)
-    expect((await res.json()).code).toBe('BAD_REQUEST')
+  // go.smartvid.app's own Next.js routes (app/api/motion-studio) serve Motion Director. A copy here shadowed them
+  // from 3 Dec with older code (no picked-card fix, no WebP-safe capture), so this function must not claim them.
+  it('are left to the Next.js app, not claimed by this function', async () => {
+    const { config } = await import('../personalization-api.mts')
+    const paths = [].concat(config.path)
+    expect(paths.some((p) => p.startsWith('/api/motion-studio'))).toBe(false)
   })
 })

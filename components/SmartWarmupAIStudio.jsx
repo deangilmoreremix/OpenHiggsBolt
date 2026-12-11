@@ -21,7 +21,7 @@ async function isBuilt(base) {
 }
 
 const tabStyle = (on) => ({ padding: '4px 12px', borderRadius: 8, border: 0, background: on ? 'rgba(128,128,128,.18)' : 'transparent', color: 'inherit', cursor: 'pointer', font: 'inherit', fontSize: 13, opacity: on ? 1 : 0.7, fontWeight: on ? 600 : 400 });
-const frameStyle = (on) => ({ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, background: '#fff', display: on ? 'block' : 'none' });
+const frameStyle = (on) => ({ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, background: '#111318', display: on ? 'block' : 'none' });
 
 export default function SmartWarmupAIStudio({ route = '/app/emails', help = false }) {
   const [state, setState] = useState({ ready: false, app: false, help: false });

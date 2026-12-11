@@ -5,7 +5,7 @@
 
 export type ImageQuality   = 'low' | 'medium' | 'high' | 'auto'
 export type ImageFormat    = 'png' | 'jpeg' | 'webp'
-export type ImageModel     = 'gpt-image-2' | 'gpt-image-1' | 'dall-e-3' | 'dall-e-2' | 'flux-dev' | 'flux-schnell' | 'seedream-5.0' | 'midjourney-v7'
+export type ImageModel     = 'gpt-image-2' | 'gpt-image-1' | 'dall-e-3' | 'dall-e-2' | 'flux-dev' | 'flux-schnell' | 'seedream-5.0' | 'midjourney-v7' | 'free-designer'
 export type GenerationMode = 'generate' | 'edit' | 'refine'
 
 // ── Canvas size presets ───────────────────────────────────────────────────────
