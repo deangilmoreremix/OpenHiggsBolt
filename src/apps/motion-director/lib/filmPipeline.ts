@@ -594,6 +594,7 @@ export async function buildFilmProject(
   if (videos.length) log(`Cutting in ${videos.length} attached video${videos.length === 1 ? '' : 's'}`, 'done');
   const project = planToProject(plan, {
     aspectRatio: opts.aspectRatio,
+    motion: voice.id,
     capture: film,
     music: track ? { url: track.url, name: track.name, beats, downbeats: drums.downbeats, kicks: drums.kicks } : null,
     // A film of a captured site shows that site's logo (none if it had none); the Brand Kit logo is for films with no site.
