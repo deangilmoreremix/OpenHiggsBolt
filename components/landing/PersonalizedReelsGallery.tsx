@@ -30,6 +30,7 @@ function ReelCard({ reel, shape }: { reel: Reel; shape: Shape }) {
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
       <LazyVideo
+        personalize={false}
         key={shape}
         src={mediaPath(reel, shape, 'mp4')}
         poster={mediaPath(reel, shape, 'jpg')}

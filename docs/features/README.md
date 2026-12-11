@@ -11,6 +11,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 |---|---|---|---|---|---|
 | Animated header logo | landing | beta | Landing page (/) > top bar, left | 2026-11-30 | [page](landing/header-animated-logo.md) |
 | Cyber Week offer (banner, pricing, exit pop-up) | landing | beta | / (banner at the top, #pricing, and a pop-up when the visitor is about to leave) | 2026-12-03 | [page](landing/cyber-week-offer.md) |
+| Demo card personalize sidebar | landing | beta | / (demo cards) and any page that renders DemoMediaCard | 2026-12-03 | [page](landing/demo-card-personalize-sidebar.md) |
 | Faster /demo, /personalization-demo and /academy | landing | live | /demo, /personalization-demo, /academy (Studio Reference tab) | 2026-12-09 | [page](landing/public-pages-speed.md) |
 | How to create page | landing | beta | /how-to-create (public; linked from the landing nav and the Deep dives section) | 2026-12-03 | [page](landing/how-to-create-page.md) |
 | Landing demo carousels (reel, libraries, industry rows) | landing | live | Landing page (go.smartvid.app) > Made with SmartVideo GO AI, demo libraries, industry rows | 2026-11-14 | [page](landing/landing-demo-carousels.md) |
@@ -44,6 +45,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | For this video (role table and end screen) | personalization | beta | Personalization > Personalize > For this video | 2026-12-10 | [page](personalization/for-this-video.md) |
 | Free branded render for visitors, and AI generation on your own keys | personalization | live | Personalize a video > Step 4 (Preview and approve) > Render branded video / Generate with AI | 2026-11-23 | [page](personalization/free-branded-render-and-ai-keys.md) |
 | Free local personalization tools | personalization | beta | Personalization window > editor step (Advanced editing) > "What to personalize" | 2026-12-02 | [page](personalization/local-personalization-tools.md) |
+| Hover help and Help drawer in the personalization window | personalization | beta | Personalization window > hover or focus any button, tab or field | 2026-12-11 | [page](personalization/hover-help.md) |
 | Landing page from a business profile | personalization | beta | Personalization > Preview and approve > Create landing page | 2026-12-10 | [page](personalization/landing-page-from-profile.md) |
 | Match lips to the spoken line | personalization | beta | Personalization window > Personalize > Spoken personalization > Match lips to this speech | 2026-12-11 | [page](personalization/lip-sync-from-modal.md) |
 | Opening and closing scenes (Personalization Step 4) | personalization | live | Personalize a video > Step 4 (Preview and approve) > Opening and closing scenes | 2026-11-20 | [page](personalization/opening-and-closing-scenes.md) |

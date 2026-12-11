@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { useReducedMotion } from './useReducedMotion';
+import { usePersonalizeRails } from '@/shared/personalization/rail/usePersonalizeRails';
 
 /* ── Global playback limiter ────────────────────────────────────────────────
  * Caps how many demo videos play at once so a 30-clip gallery doesn't try to
@@ -53,6 +54,11 @@ export type LazyVideoProps = {
   /** With toggleOnClick: also make the video a focusable play/pause button (Enter or Space).
    *  Leave off when the video sits inside another clickable element. */
   keyboardToggle?: boolean;
+  /** Adds the Personalize sidebar. Off by default: only demo template cards (DemoMediaCard) turn it on.
+   *  Never for heroes, studio sections, tours or before/after comparisons. */
+  personalize?: boolean;
+  /** Demo slug for the sidebar's recipes and hand-off (defaults to the video file name). */
+  slug?: string;
   /** Show a small speaker button. Videos always start muted (browsers only autoplay muted); the button lets a visitor turn this
    *  one video's sound on. Off by default, so videos without sound are unchanged. */
   sound?: boolean;
@@ -74,9 +80,14 @@ export default function LazyVideo({
   objectFit = 'cover',
   toggleOnClick = false,
   keyboardToggle = false,
+  personalize,
+  slug,
   sound = false,
   range,
 }: LazyVideoProps) {
+  // Opt-in: only demo template cards (DemoMediaCard) pass `personalize`; heroes, studio sections and tours never get the rail.
+  const personalizable = personalize === true && !decorative;
+  usePersonalizeRails(personalizable);
   const ref = useRef<HTMLVideoElement>(null);
   const activeRef = useRef(false);
   const [errored, setErrored] = useState(false);
@@ -267,6 +278,9 @@ export default function LazyVideo({
 
   const player = (
     <div
+      {...(personalizable
+        ? { 'data-pz-frame': '', 'data-pz-slug': slug ?? (src.split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, ''), 'data-pz-src': src }
+        : { 'data-no-personalize': '' })}
       className={`relative overflow-hidden bg-black/40 ${className}`}
       onMouseEnter={hoverPlay ? () => setHovered(true) : undefined}
       onMouseLeave={hoverPlay ? () => setHovered(false) : undefined}

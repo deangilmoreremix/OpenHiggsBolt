@@ -466,7 +466,7 @@ export function StepPersonalize({
         )}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 7, color: C.text, fontSize: 12, cursor: 'pointer' }}>
-            <input
+            <input data-help="show end card"
               type="checkbox"
               checked={previewSettings.showEndCard}
               onChange={(event) => updatePreviewComposition({ showEndCard: event.target.checked })}
