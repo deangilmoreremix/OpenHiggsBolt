@@ -17,9 +17,10 @@ const GENERIC_TITLES = /^(home|homepage|welcome|index|untitled|official site)$/i
 async function readCappedText(res) {
   const reader = res.body?.getReader?.();
   if (!reader) {
-    // No streaming reader: trust a declared length to refuse a huge body before buffering it.
-    const declared = Number(res.headers?.get?.('content-length'));
-    if (Number.isFinite(declared) && declared > MAX_BODY_CHARS) { res.body?.cancel?.().catch?.(() => {}); return null; }
+    // No streaming reader: only a declared, in-cap length may be buffered; anything else fails closed so a huge body is never read whole.
+    const header = res.headers?.get?.('content-length');
+    const declared = header == null || header === '' ? NaN : Number(header);
+    if (!Number.isFinite(declared) || declared > MAX_BODY_CHARS) { res.body?.cancel?.().catch?.(() => {}); return null; }
     const text = await res.text();
     return text.length > MAX_BODY_CHARS ? null : text;
   }

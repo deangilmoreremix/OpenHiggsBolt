@@ -38,6 +38,18 @@ describe('website lookup limits', () => {
     await expect(fetchBrandFromUrl('acme.com', { fetchImpl: async () => res })).rejects.toThrow(/could not read/);
     expect(text).not.toHaveBeenCalled();
   });
+  it('fails closed when there is no stream and no declared length', async () => {
+    const text = vi.fn(async () => '{}');
+    const res = { ok: true, status: 200, headers: { get: () => null }, text };
+    await expect(fetchBrandFromUrl('acme.com', { fetchImpl: async () => res })).rejects.toThrow(/could not read/);
+    expect(text).not.toHaveBeenCalled();
+  });
+  it('still parses a small body that declares its length when there is no stream', async () => {
+    const payload = JSON.stringify({ ok: true, url: 'https://acme.com', title: 'Acme | Tools' });
+    const res = { ok: true, status: 200, headers: { get: () => String(payload.length) }, text: async () => payload };
+    const brand = await fetchBrandFromUrl('acme.com', { fetchImpl: async () => res });
+    expect(brand.company).toBe('Acme');
+  });
   it('reports an abort that happens while the body is being read', async () => {
     const body = { getReader: () => ({ read: async () => { throw Object.assign(new Error('aborted'), { name: 'AbortError' }); }, cancel: async () => {} }) };
     const err = await fetchBrandFromUrl('acme.com', { fetchImpl: async () => ({ ok: true, status: 200, body }) }).catch((e) => e);
