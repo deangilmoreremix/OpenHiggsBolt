@@ -11,7 +11,7 @@ const UPGRADE_CATALOG_ID: Record<string, string> = { go_viral_ai: 'go-viral', vi
 type Group = { title: string; items: Item[] };
 
 /** Studios that are sold as upgrades and listed under "Upgrades" instead. */
-const UPGRADE_STUDIO_IDS = new Set(['go-ai-viral', 'smartwarmupai']);
+const UPGRADE_STUDIO_IDS = new Set(['go-ai-viral', 'smartwarmupai', 'video-outreach', 'agentsdr']);
 
 /** Every feature of the app, grouped, then the upgrades. Loaded on demand: the data is large and only needed when the list shows. */
 function useFeatureGroups(enabled: boolean): Group[] | null {

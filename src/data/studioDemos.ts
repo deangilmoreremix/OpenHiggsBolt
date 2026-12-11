@@ -217,6 +217,18 @@ const DRAFTS: readonly Draft[] = [
     summary: 'Keep email deliverability healthy by warming up your mailboxes automatically. See analytics, deliverability and every campaign from one dashboard.',
     steps: ['Open the dashboard', 'Check analytics and deliverability', 'Review your campaigns'],
   },
+  {
+    id: 'video-outreach', name: 'Video Outreach', category: 'Grow & publish', href: '/studio/video-outreach',
+    tagline: 'One video, personalized per person',
+    summary: 'Record one video and send it to a whole list, each person getting their own greeting, landing page and link. Add contacts, generate the campaign and share from your own mailbox.',
+    steps: ['Record your video', 'Add your contacts', 'Generate the campaign and share'],
+  },
+  {
+    id: 'agentsdr', name: 'SmartAgentSDR', category: 'Grow & publish', href: '/studio/agentsdr',
+    tagline: 'An AI sales rep for your pipeline',
+    summary: 'One workspace for leads, companies and outreach across email and LinkedIn. AI drafts the replies and you approve them, with every conversation tracked on a pipeline board.',
+    steps: ['Browse your leads and companies', 'Run email and LinkedIn campaigns', 'Approve AI replies and track the pipeline'],
+  },
 ];
 
 const secondsFor = (id: string): number => (durations as Record<string, number>)[id] ?? 0;

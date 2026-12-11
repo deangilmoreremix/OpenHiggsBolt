@@ -62,6 +62,7 @@ const DRAFTS: readonly Draft[] = [
   { id: 'social', index: 28, name: 'Social Publishing', family: 'Publish and grow', href: '/studio/video', tagline: 'Write, pick a thumbnail and post from any result' },
   { id: 'outreach', index: 30, name: 'Video Outreach', family: 'Publish and grow', href: '/studio/video-outreach', tagline: 'One video, personalized per person, from your own mailbox' },
   { id: 'smartwarmupai', index: 32, name: 'SmartWarmupAI', family: 'Publish and grow', href: '/studio/smartwarmupai', tagline: 'Cold email workspace: accounts, warmup and campaigns' },
+  { id: 'agentsdr', index: 33, name: 'SmartAgentSDR', family: 'Publish and grow', href: '/studio/agentsdr', tagline: 'AI sales rep: leads, outreach sequences, inbox and pipeline' },
 ];
 
 export const STUDIO_DEEP_DIVES: readonly StudioDeepDive[] = DRAFTS.map((d) => ({
@@ -75,6 +76,7 @@ export const STUDIO_DEEP_DIVES: readonly StudioDeepDive[] = DRAFTS.map((d) => ({
 export const DEMO_TO_DEEP_DIVE: Readonly<Record<string, string>> = {
   'caption-studio': 'caption',
   'video-pages': 'videopages',
+  'video-outreach': 'outreach',
   'social-publishing': 'social',
 };
 
