@@ -18,12 +18,12 @@
   ],
   "howToUse": "Choose one tile in each Builder group (or click Shuffle), pick an aspect ratio, optionally type extra details, then click 'Generate Character'. Click 'Save' to download the result.",
   "howToSteps": [
-    "Open AI Influencer Studio (route /studio/ai-influencer). The screen has three areas: the Builder panel on the left, the character preview with the toolbar in the centre, and a 'Generated' history column on the right.",
+    "Open AI Influencer Studio (route /studio/ai-influencer). The screen has three areas: the Builder panel on the left, the character preview with the toolbar in the center, and a 'Generated' history column on the right.",
     "In the Builder panel use the three tab buttons at the top: Face, Body and Style. Each tab lists groups of picture tiles. For example Face has Character Type, Gender, Ethnicity / Origin, Eye Color, Eye Type, Eye Features, Mouth & Teeth, Ears, Horns and Skin Conditions.",
     "Click a tile in each group to choose it. One tile is always selected in every group (the first one by default), and the selected tile gets a check badge.\n\nYou cannot switch most groups off. Horns, Eye Features, Skin Conditions and Accessories & Markings have no 'none' tile. Their first tiles are Small Horns, Heterochromia, Vitiligo and Tattoos. Only Left Arm, Right Arm, Left Leg and Right Leg have a 'None' tile. Ears and Mouth & Teeth have 'No Ears' and 'No Teeth'.\n\nLook through every group on all three tabs and pick the option closest to what you want.",
     "To start over, click 'Reset' at the top of the Builder panel; it puts every group back to its first option. To try a random combination instead, click 'Shuffle' in the toolbar above the preview.",
     "In the toolbar above the preview, choose the picture shape with the four buttons 3:4 (selected by default), 1:1, 9:16 and 16:9.",
-    "Optional: in the text bar at the bottom of the centre area, type extra details, for example 'neon cyberpunk lighting, dramatic shadows'. The placeholder reads 'Add extra details… e.g. neon cyberpunk lighting, dramatic shadows'. This text is added to the end of the prompt.",
+    "Optional: in the text bar at the bottom of the center area, type extra details, for example 'neon cyberpunk lighting, dramatic shadows'. The placeholder reads 'Add extra details… e.g. neon cyberpunk lighting, dramatic shadows'. This text is added to the end of the prompt.",
     "Check the small pills above the text bar: they list your current choices (the first 7, then 'show more' / 'hide'). Hover over a pill to see its picture; click a pill to jump to the Builder tab that contains it.",
     "Click 'Generate Character'. The button shows 'Generating…' and the preview shows 'Generating your AI influencer…' while the image is made.",
     "When the image is ready, it appears in the preview with buttons along its lower edge. These are 'Save' (downloads a .webp file), 'Post to social', a star button, 'Video Page', 'Personalize' and 'Landing page'.",
@@ -79,7 +79,7 @@
     },
     {
       "name": "Extra details text",
-      "description": "A single-line text bar at the bottom of the centre area. Its text is added at the end of the prompt.",
+      "description": "A single-line text bar at the bottom of the center area. Its text is added at the end of the prompt.",
       "required": false,
       "whenToUse": "For lighting, mood or background ideas not covered by tiles.",
       "restrictions": "Single line, no length limit set in the code. A 'Template loaded' banner with a 'Clear' button appears if the studio was opened from a template."
@@ -173,7 +173,7 @@
   "outputDetails": [
     {
       "outputType": "Character portrait image",
-      "description": "Shown in the centre preview and listed in the 'Generated' column. The preview frame follows the chosen aspect ratio.",
+      "description": "Shown in the center preview and listed in the 'Generated' column. The preview frame follows the chosen aspect ratio.",
       "postGenerationActions": [
         "Save",
         "Post to social",
@@ -254,7 +254,7 @@
       "howToFix": "Select the tiles you want in every group, or click 'Shuffle' and adjust."
     },
     {
-      "problem": "The Generate button is greyed out.",
+      "problem": "The Generate button is grayed out.",
       "whyItHappens": "A generation is already running.",
       "howToFix": "Wait for it to finish."
     },
@@ -344,7 +344,7 @@
     },
     {
       "question": "Can I add my own text?",
-      "answer": "Yes. Type extra details in the text bar at the bottom of the centre area; it is added at the end of the prompt."
+      "answer": "Yes. Type extra details in the text bar at the bottom of the center area; it is added at the end of the prompt."
     },
     {
       "question": "How do I download the image?",
@@ -496,7 +496,7 @@
       ],
       "tip": "Click \"Save\" on any result you want to keep.",
       "notConfirmed": [
-        "The hover buttons were taken from the shared generation actions component; the desktop hover behaviour was not confirmed.",
+        "The hover buttons were taken from the shared generation actions component; the desktop hover behavior was not confirmed.",
         "That the column is cleared when the page reloads was not confirmed in code."
       ]
     }

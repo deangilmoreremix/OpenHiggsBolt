@@ -156,10 +156,10 @@
   ],
   "useCases": [],
   "whenToUse": [
-    "Exploring a cold-email and warmup dashboard safely on demo data"
+    "Exploring a cold-email and warmup dashboard safely on demo data."
   ],
   "whenToUseAnother": [
-    "Use Marketing Studio for video ads"
+    "Use Marketing Studio for video ads."
   ],
   "bestFor": "Anyone evaluating a cold-email and mailbox-warmup workflow without sending real email.",
   "targetCustomers": [],
@@ -170,7 +170,7 @@
     {
       "studio": "Marketing Studio",
       "relationship": "Makes campaign videos",
-      "whenToMove": "When you need video for outreach",
+      "whenToMove": "When you need video for outreach.",
       "why": "SmartWarmupAI does not create video."
     }
   ],

@@ -20,7 +20,7 @@
     "Open the Audio Studio tab (route /studio/audio). The settings panel is on the left and the player area on the right.",
     "Under Audio Model, click the dropdown (it shows Suno Create Music at first) and pick the model you want. Each entry shows a one-line description; the chosen model's description also appears under Description.",
     "Fill in the fields shown for that model. Fields marked as required by the model must be completed. Otherwise you get the message 'Please complete the required field: <field name>'.\n\nFor Suno Create Music, only Style is required. For Minimax Speech HD / Turbo, the Prompt and Voice ID are required, and Voice ID starts on a preset voice. For MiniMax Music 3.0, both Prompt and Lyrics are required. For Suno Remix Music, the Audio URL upload and Style are required.",
-    "If the model has an upload box (for example Audio URL, Instrumental Audio, Vocal Audio, Voice Sample URL, Mashup Tracks), click the box labelled 'Upload audio track' or drag an audio file onto it. When the upload finishes the box shows the file name and 'Ready to generate'. Click Clear to remove the file.",
+    "If the model has an upload box (for example Audio URL, Instrumental Audio, Vocal Audio, Voice Sample URL, Mashup Tracks), click the box labeled 'Upload audio track' or drag an audio file onto it. When the upload finishes the box shows the file name and 'Ready to generate'. Click Clear to remove the file.",
     "Optional: use the toggles, sliders and dropdowns (for example Custom Mode, Instrumental, Vocal Gender, Style Weight, Speed, Emotion) to fine-tune the result. For Suno models, turn Instrumental off if you want your Prompt sung as lyrics.",
     "Look at Estimated cost above the button to see the price estimate in dollars (it shows 'calculating…' while it updates, or a dash if no estimate is available).",
     "Click Generate Track. The button changes to 'Generating Audio...' and the right side shows 'Generating Soundtrack'. Wait until the player appears.",
@@ -81,7 +81,7 @@
     "Style Weight",
     "Weirdness Constraint",
     "Audio Weight",
-    "other model-specific sliders and dropdowns"
+    "Other model-specific sliders and dropdowns"
   ],
   "inputDetails": [
     {
@@ -257,7 +257,7 @@
     },
     {
       "feature": "Estimated cost",
-      "explanation": "A line labelled 'Estimated cost' above Generate Track; it recalculates about half a second after settings change and shows the estimate as a dollar amount.",
+      "explanation": "A line labeled 'Estimated cost' above Generate Track; it recalculates about half a second after settings change and shows the estimate as a dollar amount.",
       "useCase": "Checking price before generating",
       "restrictions": "Shows a dash when no estimate is available (for example without a key)"
     }
@@ -402,7 +402,7 @@
       "howToFix": "Use the default; there is no version picker in the form."
     },
     {
-      "problem": "m4a file will not upload",
+      "problem": "An m4a file will not upload",
       "whyItHappens": "Only mp3, wav and webm audio pass the upload check, despite the on-screen hint.",
       "howToFix": "Convert to mp3 or wav under 10 MB."
     },
@@ -577,7 +577,7 @@
     }
   ],
   "glossary": {
-    "Custom Mode": "Suno toggle labelled 'Custom Mode' with the hint 'Enable custom mode for advanced settings.'",
+    "Custom Mode": "Suno toggle labeled 'Custom Mode' with the hint 'Enable custom mode for advanced settings.'",
     "Instrumental": "Suno toggle; on means no sung prompt lyrics, off means the prompt is used as the exact lyrics.",
     "Persona ID": "Text field for a persona or cloned voice ID.",
     "Negative Tags": "Styles to exclude from a Suno track.",
@@ -694,7 +694,7 @@
       "feature": "Estimated cost",
       "steps": [
         "Choose an audio model and fill in its settings.",
-        "Look at the line labelled 'Estimated cost' above the 'Generate Track' button.",
+        "Look at the line labeled 'Estimated cost' above the 'Generate Track' button.",
         "Wait for 'calculating…' to change to a dollar amount.",
         "If it shows a dash, no estimate is available, for example when no MuAPI key is set.",
         "Click 'Generate Track' when the estimate suits you."

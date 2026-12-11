@@ -83,7 +83,7 @@
   ],
   "troubleshooting": [
     "If the video will not play, check that its link opens in a browser tab.",
-    "If Save is greyed out, make a change first.",
+    "If Save is grayed out, make a change first.",
     "If the page shows not found, make sure it is published."
   ],
   "faqs": [
@@ -211,7 +211,7 @@
   "modelCapabilities": "Pages are built from the designs, the media and the text you choose. Rewrite with AI uses your own OpenAI key and changes words only.",
   "modelExplanations": "Building a page does not use an AI model. Only the optional Rewrite with AI button does, through your OpenAI key; it is limited to 12 requests a minute and 300 a day per account.",
   "advancedFeatures": [
-    "Personalisation tokens",
+    "Personalization tokens",
     "Sample content warning",
     "Rewrite with AI",
     "Heat maps",
@@ -220,7 +220,7 @@
   ],
   "advancedFeatureExplanations": [
     {
-      "feature": "Personalisation tokens",
+      "feature": "Personalization tokens",
       "explanation": "Text like {{firstname|there}} is replaced with the viewer's name when a personal link carries it, and falls back to the text after the bar when it does not.",
       "whyToUse": "Greet each viewer by name.",
       "inputRequired": "A personal link with the contact's details.",
@@ -259,7 +259,7 @@
       "explanation": "On the Leads tab, send each lead to up to three https webhook addresses and use Test webhook to check.",
       "whyToUse": "Pass leads to your own tools.",
       "inputRequired": "A webhook address",
-      "restrictions": "E-mail and list delivery are not offered here, only webhooks."
+      "restrictions": "Email and list delivery are not offered here, only webhooks."
     }
   ],
   "featureExplanations": [
@@ -331,7 +331,7 @@
     },
     {
       "limitation": "Lead delivery here is by webhook only.",
-      "impact": "E-mail notifications and list delivery are not offered on the Leads tab.",
+      "impact": "Email notifications and list delivery are not offered on the Leads tab.",
       "workaround": "Use a webhook to your own tool."
     }
   ],
@@ -444,7 +444,7 @@
     "lead forms"
   ],
   "businessValue": "Turns a finished video into a shareable page with a lead form and analytics, without building a website.",
-  "competitivePositioning": "Pages open from any studio's finished video, are fully editable and can be personalised per contact.",
+  "competitivePositioning": "Pages open from any studio's finished video, are fully editable and can be personalized per contact.",
   "relatedStudioGuidance": [
     {
       "studio": "Video Studio",
@@ -469,7 +469,7 @@
     "Real page views the public page can serve or any storage limit on pages, leads or contacts (no limit found except the per-request ones listed)",
     "How the lead form fields and per-design sections differ across the 77 designs (counted but not each design read)",
     "The video size limit for pasted links (only the upload save step, 100MB, was found)",
-    "Behaviour of the Puck editor package (its source is not in this checkout)",
+    "Behavior of the Puck editor package (its source is not in this checkout)",
     "Whether leads are delivered by email or to a list from the timeline editor app mentioned on the Leads tab.",
     "How MailerLite or the OpenAI service behave beyond the calls this code makes.",
     "Typical time for an AI rewrite."
@@ -553,23 +553,23 @@
         "Add the customer in the Personalization window (Find your business) first, so they appear in the list.",
         "Open the \"Choose a landing page\" window by clicking \"Add to Video Page\", or click \"New page\" in My Video Pages.",
         "In the \"Personalize for\" box, tick the customer's name. Your current customer is ticked by default.",
-        "Leave \"Write their logo, colour, name and details into the page\" ticked. If you see \"Use their personalized image in the video slot\", tick it too. Both work only when exactly one customer is ticked.",
+        "Leave \"Write their logo, color, name and details into the page\" ticked. If you see \"Use their personalized image in the video slot\", tick it too. Both work only when exactly one customer is ticked.",
         "Click a design card. The page opens with a note saying it is personalized for that customer. Click \"Use the plain design\" to undo this.",
         "Click \"Save as my page\". Each ticked customer gets their own personal link."
       ],
-      "tip": "Tick one customer to get their logo, colours and details written into the page; ticking several makes one page with a personal link for each.",
+      "tip": "Tick one customer to get their logo, colors and details written into the page; ticking several makes one page with a personal link for each.",
       "notConfirmed": [
         "Step 1 follows the box's own hint text; the Personalization window itself was not traced.",
-        "Exactly what is written into the page (logo, colour, name, details) was not traced in the code that applies it."
+        "Exactly what is written into the page (logo, color, name, details) was not traced in the code that applies it."
       ]
     }
   ],
   "advancedFeatureDirections": [
     {
-      "feature": "Personalisation tokens",
+      "feature": "Personalization tokens",
       "steps": [
         "Open the page in Video Pages and stay on the Design tab.",
-        "Click the text you want to personalise and type a token such as {{firstname|there}} where the viewer's name should appear.",
+        "Click the text you want to personalize and type a token such as {{firstname|there}} where the viewer's name should appear.",
         "Keep the text after the | as the fallback. It shows when a personal link does not carry a name.",
         "Click Save, then Publish so your personal links work.",
         "Open the Personal links tab and add a contact. Their name and company fill in the tokens on their own link."
