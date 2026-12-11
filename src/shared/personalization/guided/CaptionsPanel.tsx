@@ -28,7 +28,7 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
   const set = (c: CaptionSettings | undefined) => updatePreviewComposition({ captions: c })
 
   // What the captions cover: other layers that are on screen while a caption is.
-  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: caps }, inputProps.brand) : null
+  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: caps, brandFonts: previewSettings.brandFonts }, inputProps.brand) : null
   const covered = avoid ? coveredNow(avoid) : 0
   const clear = avoid && covered > 0 ? clearOf(avoid) : null
 
