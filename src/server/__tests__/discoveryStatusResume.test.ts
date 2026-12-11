@@ -6,6 +6,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 const startBeamDiscovery = vi.fn(async (_req: Record<string, unknown>, _cid?: string) => ({ jobId: 'beam-1' }))
 const updateDiscoveryJob = vi.fn(async () => null)
+let resumesSoFar = 0
 
 vi.mock('next/server', () => ({
   NextRequest: class {},
@@ -21,7 +22,7 @@ vi.mock('@/server/discoveryJobs', () => ({
   getDiscoveryJobForUser: async () => ({
     id: 'job_1', status: 'running', website_url: 'https://shop.example/', started_at: new Date().toISOString(),
     telemetry_json: {
-      beamJobId: 'beam-1', depth: 'deep', maxPages: 12, maxAssets: 30, categories: ['logo'], profileSections: ['products'],
+      beamJobId: 'beam-1', beamResumes: resumesSoFar, depth: 'deep', maxPages: 12, maxAssets: 30, categories: ['logo'], profileSections: ['products'],
       includeSections: ['/menu', '/shop'], excludeSections: ['/blog'],
     },
   }),
@@ -36,7 +37,7 @@ vi.mock('@/server/discoveryBeamClient', () => ({
   startBeamDiscovery: (req: Record<string, unknown>, cid?: string) => startBeamDiscovery(req, cid),
 }))
 
-beforeEach(() => { startBeamDiscovery.mockClear(); updateDiscoveryJob.mockClear() })
+beforeEach(() => { startBeamDiscovery.mockClear(); updateDiscoveryJob.mockClear(); resumesSoFar = 0 })
 
 describe('resuming an interrupted crawl', () => {
   it('forwards the path restrictions it was first asked for', async () => {
@@ -48,5 +49,15 @@ describe('resuming an interrupted crawl', () => {
       job_id: 'beam-1', depth: 'deep', max_pages: 12, categories: ['logo'],
       include_sections: ['/menu', '/shop'], exclude_sections: ['/blog'],
     })
+  })
+
+  it('ends the job with an error once the allowed restarts are used up, instead of reporting it as running', async () => {
+    resumesSoFar = 2
+    const { GET } = await import('@/app/api/personalization/discover-assets/status/route')
+    const req = { nextUrl: new URL('https://app.example/api/personalization/discover-assets/status?jobId=job_1'), headers: new Headers() }
+    await GET(req as never)
+    expect(startBeamDiscovery).not.toHaveBeenCalled()
+    expect(updateDiscoveryJob).toHaveBeenCalledTimes(1)
+    expect(updateDiscoveryJob.mock.calls[0] as unknown[]).toEqual(['job_1', expect.objectContaining({ status: 'error', errorCode: 'BEAM_INTERRUPTED', expectedStatus: 'running' })])
   })
 })
