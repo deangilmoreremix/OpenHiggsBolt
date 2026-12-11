@@ -125,6 +125,18 @@ describe('field types', () => {
   });
 });
 
+describe('lora weight without bounds', () => {
+  it('takes typed numbers, so a fraction like 0.5 can be chosen', () => {
+    const f = normalizeSchema({ lora_weight: { type: 'float', default: 1 } }, {}).fields.find((x) => x.normalizedKey === 'lora_weight');
+    expect(f?.type).toBe('number');
+  });
+
+  it('keeps a slider when the model declares bounds', () => {
+    const f = normalizeSchema({ lora_weight: { type: 'float', min: 0, max: 2, default: 1 } }, {}).fields.find((x) => x.normalizedKey === 'lora_weight');
+    expect([f?.type, f?.min, f?.max]).toEqual(['slider', 0, 2]);
+  });
+});
+
 describe('strength without bounds', () => {
   it('is a 0-1 slider in hundredths, so a fraction like 0.8 can be chosen', () => {
     const f = normalizeSchema({ strength: { type: 'float', default: 0.8 } }, {}).fields.find((x) => x.normalizedKey === 'strength');

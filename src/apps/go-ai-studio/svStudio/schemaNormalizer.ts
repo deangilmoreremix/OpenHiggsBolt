@@ -291,6 +291,12 @@ export function normalizeSchema(
       if (!declaresStep) field.step = 0.01;
     }
 
+    // A LoRA weight with no declared bounds has no known scale (0.5 and 1.2 are both normal), so a 0-100 whole-number slider would hide
+    // the fractions: take typed numbers instead.
+    if (type === 'slider' && normalizedKey === 'lora_weight' && field.min === undefined && field.max === undefined && !declaresStep) {
+      field.type = 'number';
+    }
+
     if (type === 'repeater' && (schema as Record<string, unknown>).items && typeof (schema as Record<string, unknown>).items === 'object' && ((schema as Record<string, unknown>).items as Record<string, unknown>).properties) {
       const repeaterLabel = label.replace(/s$/, '').replace(/\[\]$/, '').trim();
       field.repeaterLabel = repeaterLabel || label;

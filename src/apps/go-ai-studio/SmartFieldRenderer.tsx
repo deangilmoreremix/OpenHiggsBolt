@@ -516,6 +516,8 @@ function NumberField({ field, value, onChange }: { field: SmartField; value: unk
   return (
     <input
       type="number"
+      // Whole numbers step by one; a decimal field accepts any fraction unless the model declares a step.
+      step={field.schema.type === 'integer' || field.schema.step || field.schema.multipleOf ? (field.step ?? 1) : 'any'}
       value={typeof value === 'number' ? value : ''}
       onChange={e => onChange(e.target.value ? Number(e.target.value) : '')}
       placeholder={String(field.defaultValue ?? '')}
