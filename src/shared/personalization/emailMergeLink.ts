@@ -87,7 +87,7 @@ export function isUnreplacedMergeTag(value: unknown): boolean {
   return EMAIL_PROVIDERS.some((p) => {
     const open = p.open.trim();
     const close = p.close.trim();
-    // Providers we haven't checked with short wrappers (e.g. %x%, $x$) would also match ordinary values: skip those.
+    // Providers with short wrappers (e.g. %x%, $x$, [x]) would also match ordinary values. Skip those for unverified providers and for providers verified from vendor docs only (not live-tested); the hand-checked originals are exempt.
     if ((p.unverified || p.source === 'vendor-docs') && open.length + close.length < 3) return false;
     return open && close && v.length > open.length + close.length && v.startsWith(open) && v.endsWith(close);
   });
