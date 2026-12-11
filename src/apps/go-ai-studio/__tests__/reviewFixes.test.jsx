@@ -184,3 +184,31 @@ describe('unusable drafts and the seed range', () => {
     for (const n of run({ type: 'integer' })) expect(n >= 0 && n <= 2147483647).toBe(true);
   });
 });
+
+describe('removing a single audio or video input', () => {
+  const fieldFor = (rawKey, schema) => normalizeSchema({ [rawKey]: schema }, {}).fields.find((f) => f.rawKey === rawKey);
+
+  it('clears a single audio file back to nothing', () => {
+    const field = fieldFor('audio_url', { type: 'string', media: 'audio' });
+    const onChange = vi.fn();
+    render(<SmartFieldRenderer field={field} value="https://cdn.example.com/a.mp3" onChange={onChange} />);
+    fireEvent.click(screen.getByLabelText('Remove audio 1'));
+    expect(onChange).toHaveBeenCalledWith(undefined);
+  });
+
+  it('clears a single video file back to nothing', () => {
+    const field = fieldFor('video_url', { type: 'string', media: 'video' });
+    const onChange = vi.fn();
+    render(<SmartFieldRenderer field={field} value="https://cdn.example.com/v.mp4" onChange={onChange} />);
+    fireEvent.click(screen.getByLabelText('Remove video 1'));
+    expect(onChange).toHaveBeenCalledWith(undefined);
+  });
+
+  it('still removes one entry from a list of audio files', () => {
+    const field = fieldFor('audio_urls', { type: 'array', items: { type: 'string' }, media: 'audio' });
+    const onChange = vi.fn();
+    render(<SmartFieldRenderer field={field} value={['https://cdn.example.com/a.mp3', 'https://cdn.example.com/b.mp3']} onChange={onChange} />);
+    fireEvent.click(screen.getByLabelText('Remove audio 1'));
+    expect(onChange).toHaveBeenCalledWith(['https://cdn.example.com/b.mp3']);
+  });
+});

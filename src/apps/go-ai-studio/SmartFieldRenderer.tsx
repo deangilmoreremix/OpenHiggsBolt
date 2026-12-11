@@ -311,16 +311,14 @@ function VideoUploadField({ field, value, onChange }: { field: SmartField; value
       {urls.map((url, idx) => (
         <div key={idx} className="smart-field-upload-item">
           <video src={url} controls className="smart-field-upload-preview-video" />
-          {isMulti && (
-            <button
-              type="button"
-              onClick={() => onChange(urls.filter((_, i) => i !== idx))}
-              className="smart-field-upload-remove"
-              aria-label={`Remove video ${idx + 1}`}
-            >
-              ×
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => { const rest = urls.filter((_, i) => i !== idx); onChange(isMulti ? rest : rest[0]); }}
+            className="smart-field-upload-remove"
+            aria-label={`Remove video ${idx + 1}`}
+          >
+            ×
+          </button>
         </div>
       ))}
     </div>
@@ -419,16 +417,14 @@ function AudioUploadField({ field, value, onChange }: { field: SmartField; value
       {urls.map((url, idx) => (
         <div key={idx} className="smart-field-upload-item">
           <audio src={url} controls className="smart-field-upload-preview-audio" />
-          {isMulti && (
-            <button
-              type="button"
-              onClick={() => onChange(urls.filter((_, i) => i !== idx))}
-              className="smart-field-upload-remove"
-              aria-label={`Remove audio ${idx + 1}`}
-            >
-              ×
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => { const rest = urls.filter((_, i) => i !== idx); onChange(isMulti ? rest : rest[0]); }}
+            className="smart-field-upload-remove"
+            aria-label={`Remove audio ${idx + 1}`}
+          >
+            ×
+          </button>
         </div>
       ))}
     </div>
