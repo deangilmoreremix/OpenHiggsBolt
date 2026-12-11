@@ -18,3 +18,6 @@ In Advanced Editing, adds to the existing "Found on the website — review befor
 A discovered profile. Uses the existing saved-business sync. No AI credits.
 
 Status: built and unit-tested, not live-verified.
+
+## Product features and service benefits
+When a product or service page lists named properties as structured data (for example `additionalProperty` on a product, or a service's stated output), the worker returns them as `features` (products) and `benefits` (services), up to six each. The Found tab and this overview show up to three beside the item. Nothing is read from marketing prose, so an item with no listed properties shows none. The worker must be redeployed before real runs return them.

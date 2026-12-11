@@ -119,6 +119,7 @@ class ProductCatalogItem(BaseModel):
     item_url: Optional[str] = None  # the item's own page
     featured: Optional[bool] = None
     image_urls: list[str] = Field(default_factory=list)  # more photos of the same item
+    features: list[str] = Field(default_factory=list)  # named properties the page lists as structured data
 
 
 class ServiceCatalogItem(BaseModel):
@@ -134,6 +135,7 @@ class ServiceCatalogItem(BaseModel):
     area_served: Optional[str] = None
     item_url: Optional[str] = None  # the service's own page
     image_urls: list[str] = Field(default_factory=list)
+    benefits: list[str] = Field(default_factory=list)  # named properties or stated outputs the page lists as structured data
 
 
 class Testimonial(BaseModel):
