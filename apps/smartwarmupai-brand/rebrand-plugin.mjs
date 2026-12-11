@@ -31,7 +31,7 @@ const PRICE_COPY = {
   "/app/app/settings/billing/OverviewTab.tsx": [['? "Custom"', '? "—"'], ['? "contact sales"', '? "billed outside the dashboard"']],
 };
 const hidePrices = (file, text) => {
-  for (const [suffix, rules] of Object.entries(PRICE_COPY)) if (file.endsWith(suffix)) for (const [from, to] of rules) text = text.replace(from, to);
+  for (const [suffix, rules] of Object.entries(PRICE_COPY)) if (file.endsWith(suffix)) for (const [from, to] of rules) text = text.replaceAll(from, to);
   return text;
 };
 
