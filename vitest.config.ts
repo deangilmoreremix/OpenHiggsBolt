@@ -10,6 +10,9 @@ export default defineConfig({
   resolve: {
     extensions: ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'],
     alias: [
+      // The studio sub-app's sources (apps/video-outreach), shared with the personalization modal's Animation library.
+      { find: /^@vo\/(.*)$/, replacement: '/apps/video-outreach/src/$1' },
+      { find: /^@cinegen\/(.*)$/, replacement: '/apps/video-outreach/src/cinegen/$1' },
       { find: /^@\/api\/(.*)$/, replacement: '/src/shared/api/$1' },
       { find: /^@\/components\/(.*)$/, replacement: '/components/$1' },
       { find: /^@\/shared\/(.*)$/, replacement: '/src/shared/$1' },
@@ -41,6 +44,7 @@ export default defineConfig({
       'packages/**/*.test.{js,jsx,ts,tsx}',
       'src/apps/**/__tests__/*.{js,jsx,ts,tsx}',
       'tests/**/*.test.{js,jsx,ts,tsx}',
+      'netlify/functions/__tests__/**/*.test.{js,mjs,ts}',
       'app/api/reseller/**/*.test.{js,jsx,ts,tsx}',
       'tests/**/*.vitest.test.{js,jsx,ts,tsx}',
     ],

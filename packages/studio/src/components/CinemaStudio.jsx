@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
+import { VideoPageStep } from "../../../../components/VideoPageStep";
 import AssetLibraryButton from "./AssetLibraryButton.jsx";
 import { AssistStep } from "../../../../components/AiAssistantProvider";
 import { generateImage, uploadFile } from "../muapi.js";
@@ -1083,6 +1084,14 @@ export default function CinemaStudio({
                     title={entry.settings?.prompt?.substring(0, 50) || "Cinema shot"}
                     className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-[#22d3ee] hover:text-black transition-all border border-white/10 flex items-center justify-center"
                   />
+                  <VideoPageStep
+                    mediaUrl={entry.url}
+                    mediaType="image"
+                    title={entry.settings?.prompt?.substring(0, 80) || 'Cinema shot'}
+                    studio="cinema"
+                    label=""
+                    className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-[#22d3ee] hover:text-black transition-all border border-white/10 flex items-center justify-center"
+                  />
                   <AssistStep
                     assetUrl={entry.url}
                     assetType="image"
@@ -1113,6 +1122,7 @@ export default function CinemaStudio({
                   </button>
                 </div>
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: entry.url, mediaType: "image", title: entry.settings?.prompt?.substring(0, 80) || 'Cinema shot', studio: "cinema" }}
                   actions={[
                     {
                       kind: "text",
@@ -1259,7 +1269,7 @@ export default function CinemaStudio({
                 onChange={handleImageUpload}
               />
 
-              <button
+              <button data-help="cinema reference image"
                 onClick={() =>
                   uploadedImage
                     ? removeImage()
@@ -1400,7 +1410,7 @@ export default function CinemaStudio({
               </div>
 
               {/* Summary Card (triggers overlay) */}
-              <button
+              <button data-help="camera setup"
                 className={promptControlClassName({
                   className: "text-left overflow-hidden text-xs font-semibold text-white/70 hover:text-white",
                 })}
@@ -1436,7 +1446,7 @@ export default function CinemaStudio({
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm animate-fade-in"
           onClick={() => setFullscreenUrl(null)}
         >
-          <button
+          <button data-help="close preview"
             type="button"
             className="absolute top-6 right-6 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors border border-white/10"
             onClick={(e) => {
@@ -1455,6 +1465,16 @@ export default function CinemaStudio({
             className="max-w-[95vw] max-h-[95vh] rounded-2xl shadow-2xl object-contain animate-scale-up" 
             onClick={(e) => e.stopPropagation()}
           />
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2" onClick={(e) => e.stopPropagation()}>
+            <VideoPageStep
+              mediaUrl={fullscreenUrl}
+              mediaType="image"
+              title={history.find((h) => h.url === fullscreenUrl)?.settings?.prompt?.substring(0, 80)}
+              studio="cinema"
+              label="Add to Video Page"
+              className="flex items-center justify-center gap-2 px-4 py-2 whitespace-nowrap text-sm bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors border border-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
+            />
+          </div>
         </div>
       )}  
       {/* ── Camera Controls Overlay ── */}

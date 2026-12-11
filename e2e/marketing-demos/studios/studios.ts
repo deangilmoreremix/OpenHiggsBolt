@@ -18,6 +18,7 @@ export type Step =
   | { do: 'wait'; ms: number }
   | { do: 'shot'; name: string }
   | { do: 'goto'; path: string; pause?: number } // open another page of the app (like following a link)
+  | { do: 'openVideoPages'; pause?: number } // open the Video Pages window with no video, as an "Add to Video Page" button does with none attached
   | { do: 'dialogs' }; // accept window.confirm/alert for the rest of the run
 
 export type DemoStudio = {
@@ -94,14 +95,6 @@ const BASE_STUDIOS: DemoStudio[] = [
     steps: [
       { do: 'type', target: { selector: 'textarea' }, text: 'A luxury jewelry commercial: a velvet box opens to reveal a sparkling diamond ring, slow push-in' },
       { do: 'click', target: { role: 'button', name: /^generate$/i } },
-    ],
-  },
-  {
-    id: 'vibe-motion', route: '/studio/vibe-motion', label: 'Vibe Motion', result: 'video',
-    files: { video: [`${A}/14-ai-freelancing-and-agency-business/templates/examples/client-dashboard-motion.mp4`] },
-    steps: [
-      { do: 'type', target: { selector: 'textarea' }, text: 'An animated client dashboard with a funnel chart, revenue numbers and rising bar charts' },
-      { do: 'click', target: { role: 'button', name: GEN, nth: 'last' } },
     ],
   },
   {

@@ -1,0 +1,14 @@
+{
+  "name": "video-outreach-app",
+  "private": true,
+  "description": "The remix-new-editor Video Outreach studio, built with Vite + Tailwind 4 into public/video-outreach-app/ (the host app stays on Tailwind 3, so this folder has its own node_modules).",
+  "type": "module",
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.2",
+    "tailwindcss": "4.3.2"
+  },
+  "dependencies": {
+    "@radix-ui/react-slot": "^1.2.3",
+    "@supabase/realtime-js": "^2.120.0"
+  }
+}

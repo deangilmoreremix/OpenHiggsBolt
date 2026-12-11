@@ -187,6 +187,8 @@ export interface PersonalizationPreviewSettings {
    * Optional so projects saved before the mix existed restore unchanged; `audio` above keeps working as one track.
    */
   audioTracks?: import('./audioMix').AudioTrack[]
+  /** Animations from the animation library: over the video, or as an intro/outro, drawn by the studio's engine (see libraryAnimations.ts). */
+  libraryAnimations?: import('./libraryAnimations').LibraryAnimation[]
   videoVolume?: number
   videoMuted?: boolean
   audioSolo?: string

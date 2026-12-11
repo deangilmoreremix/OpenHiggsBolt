@@ -1,6 +1,6 @@
 import { SYNONYM_GROUPS } from '@/data/helpIntents';
 /**
- * Retrieval for the "Ask SmartVideo" help agent: pure BM25 over the prebuilt
+ * Retrieval for the "Ask GO AI" help agent: pure BM25 over the prebuilt
  * chunk index (src/data/helpIndex.json). No network, no embeddings; the
  * `search` signature is the seam where embeddings could be swapped in later.
  */

@@ -81,8 +81,8 @@ function TourBlock({ tour }: { tour: Tour }) {
           </span>
           <h3 className="mt-4 text-3xl font-black tracking-tight text-white">Every studio, in under three minutes.</h3>
           <p className="mt-3 text-base leading-7 text-white/60">
-            A fast walk through all {tour.studios} studios: what each one does and the moment it delivers a result. Jump to a chapter,
-            or scroll down to watch a single studio in full.
+            A fast walk through all {tour.studios} studios: what each one does and the moment it delivers a result.
+            Jump to a chapter, or scroll down to watch a single studio in full.
           </p>
 
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.3em] text-white/40">Chapters</p>
@@ -187,8 +187,10 @@ export default function StudioDemosSection({
             <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Studio demos</p>
             <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">Watch every studio in action.</h2>
             <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/60">
-              Short walkthroughs of {demos.length} studios, each showing a real session from first click to finished result,
-              with a quick explanation of what it does and how to use it.
+              Short walkthroughs of {demos.length} studios. Each one shows a real session from first click to finished result.
+            </p>
+            <p className="mx-auto mt-3 max-w-2xl text-lg leading-8 text-white/60">
+              You also get a quick explanation of what the studio does and how to use it.
             </p>
           </div>
         )}
@@ -343,7 +345,9 @@ export default function StudioDemosSection({
         </ul>
 
         <p className="mt-8 text-center text-xs text-white/40">
-          Walkthroughs use sample prompts, sample names and data (agents, templates, brands, prompt libraries) and placeholder results. What you get depends on your own prompt, templates and the model you choose.
+          Walkthroughs use sample prompts, names and data (agents, templates, brands and prompt libraries) and placeholder results.
+          What you get depends on your own prompt, templates and the model you choose.
+          Narration is an AI-generated voice.
         </p>
       </div>
     </section>

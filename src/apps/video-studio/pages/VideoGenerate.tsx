@@ -9,6 +9,7 @@ import {
   type AdvancedModelRef,
 } from '@/shared/components/AdvancedControlsPanel'
 import { PublishStep } from '@/components/SocialPublishProvider'
+import { VideoPageStep } from '@/components/VideoPageStep'
 import { AssistStep } from '@/components/AiAssistantProvider'
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider'
 
@@ -193,6 +194,13 @@ export default function VideoGenerate() {
                 mediaUrl={result?.url}
                 mediaType="video"
                 title={prompt?.substring(0, 50) || 'Generated video'}
+                className="px-4 py-2 bg-bg-card rounded-xl text-sm hover:bg-border-color transition-all flex items-center gap-2"
+              />
+              <VideoPageStep
+                mediaUrl={result?.url}
+                mediaType="video"
+                title={prompt?.substring(0, 80) || 'Generated video'}
+                studio="video"
                 className="px-4 py-2 bg-bg-card rounded-xl text-sm hover:bg-border-color transition-all flex items-center gap-2"
               />
               <AssistStep

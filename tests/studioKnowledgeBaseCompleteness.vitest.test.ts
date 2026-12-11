@@ -36,8 +36,8 @@ describe('studioKnowledgeBase content completeness', () => {
     studios = arr;
   });
 
-  it('has 29 studios', () => {
-    expect(studios).toHaveLength(29);
+  it('has 28 studios (windows and pages are listed separately)', () => {
+    expect(studios.filter((s) => !(s as { kind?: string }).kind)).toHaveLength(28);
   });
 
   it('every studio has all required documentation fields', () => {

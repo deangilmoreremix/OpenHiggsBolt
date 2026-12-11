@@ -1,0 +1,617 @@
+{
+  "id": "clipping",
+  "name": "AI Clipping",
+  "route": "/studio/clipping",
+  "description": "Upload a long video (or paste a link to one), choose an aspect ratio and how many highlights you want. You get back short highlight clips. If you switch on Coordinates Only, you get only timing coordinates.",
+  "keyFeatures": [
+    "Upload a source video file (MP4, WebM or MOV, up to 50 MB), drag one onto the upload button, pick one from your saved library, or paste a video link.",
+    "Aspect ratio choice of 9:16, 16:9, 1:1, 4:5, 4:3 or 3:4 (default 9:16)",
+    "Max Highlights slider from 1 to 60 (default 3)",
+    "Coordinates Only toggle that returns timing data instead of rendered clips.",
+    "Clips Gallery Mode with hover preview, copy link and download for each clip.",
+    "Timeline Seek Mode with a Highlights Timeline and an Original Video Player you can seek by clicking a highlight.",
+    "Clipping History Runs list that keeps your previous runs in this browser (up to 30)"
+  ],
+  "howToUse": "Open AI Clipping at /studio/clipping. Add a source video by uploading it, dragging and dropping it, picking one from Saved, or pasting a direct video link into the text box. Choose the aspect ratio and the Max Highlights count, optionally switch on Coordinates Only, then click Generate.\n\nClips appear under Extracted Video Clips. In Coordinates Only mode, a Highlights Timeline appears instead.",
+  "inputs": [
+    "source video",
+    "aspect ratio",
+    "max highlights",
+    "Coordinates Only",
+    "prompt text box"
+  ],
+  "requiredInputs": [
+    "source video"
+  ],
+  "optionalInputs": [
+    "aspect ratio",
+    "max highlights",
+    "Coordinates Only",
+    "prompt text box"
+  ],
+  "generationModes": [
+    "Clips Gallery Mode",
+    "Timeline Seek Mode"
+  ],
+  "modelCapabilities": "The studio uses a single backend service, ai-clipping, with no model selector. It receives the video URL, the number of highlights, the aspect ratio and the coordinates-only flag. After a run is submitted the studio checks for the result every 2 seconds, for up to 900 checks (about 30 minutes).",
+  "advancedFeatures": [
+    "Coordinates Only",
+    "Saved library"
+  ],
+  "outputs": [
+    "highlight clips",
+    "timing markers"
+  ],
+  "limitations": [
+    "Uploaded video files are limited to 50 MB.",
+    "Generation needs a MuAPI key and a signed-in account.",
+    "The bottom text box does not steer the clips.",
+    "History is local to this browser.",
+    "Clip cards have no fullscreen player."
+  ],
+  "troubleshooting": [
+    "Generate does nothing except show an alert.",
+    "Upload failed or file too large.",
+    "Generation failed",
+    "No clips or highlights in the result."
+  ],
+  "relatedStudios": [
+    "video",
+    "marketing",
+    "storyboard"
+  ],
+  "sourceFiles": [
+    "packages/studio/src/components/ClippingStudio.jsx",
+    "packages/studio/src/messages/en/clippingStudio.json",
+    "packages/studio/src/muapi.js",
+    "packages/studio/src/uploadContract.js",
+    "packages/studio/src/lib/assetStore.js",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "components/SocialPublishProvider.tsx",
+    "components/StandaloneShell.js",
+    "app/api/v1/[...slug]/route.ts",
+    "src/data/studioGuideLabels.json",
+    "components/CaptionStudioAction.js",
+    "src/shared/captionStudio/modal.js",
+    "docs/features/studio/caption-studio.md"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read ClippingStudio.jsx, messages/en/clippingStudio.json, muapi.js (runClipping, uploadFile, polling), uploadContract.js, assetStore.js, AssetLibraryButton.jsx and the API proxy route. Confirmed controls, labels, defaults (9:16, 3 highlights, 1 to 60), history limit of 30 and the placeholder timeline. Corrected the upload limit (the shared upload contract caps videos at 50 MB and MP4/WebM/MOV, below the studio's own 100 MB check), the studio names, and the hover actions on clips. Caption Studio (opened from each clip) was added from components/CaptionStudioAction.js, ClippingStudio.jsx and the feature doc.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "shortDescription": "Upload a long video (or paste a link to one), choose an aspect ratio and how many highlights you want. You get back short highlight clips. If you switch on Coordinates Only, you get only timing coordinates.",
+  "fullDescription": "AI Clipping takes one source video and sends it to the MuAPI ai-clipping service. It sends your chosen aspect ratio, highlight count and Coordinates Only setting along with it.\n\nIn the default mode, the result is a gallery of rendered highlight clips (Clips Gallery Mode). You can preview them, copy a link to them, download them or post them. With Coordinates Only switched on, you instead get a Highlights Timeline next to the original video player (Timeline Seek Mode). Each highlight shows a start and end time, and clicking it jumps the player to that moment.\n\nEach run is kept in a Clipping History Runs list in your browser. The text box at the bottom of the studio accepts a pasted video link. Its text is not sent to the clipping service.",
+  "whenToUse": [
+    "You have a long recording and want short highlight clips.",
+    "You only need start and end times of highlight moments.",
+    "You want several aspect ratios of the same source video by running it more than once."
+  ],
+  "whenToUseAnother": [
+    "Use Video Studio to generate new video from text or images.",
+    "Use the social publishing modal (the post button on a clip) when you are ready to publish a clip.",
+    "Use the Lip Sync or Body Swap studios to change what is said or who appears in a video."
+  ],
+  "bestFor": "Creators, social media managers and marketers who repurpose long recordings into short clips.",
+  "featureExplanations": [
+    {
+      "feature": "Source video upload and library",
+      "explanation": "Upload a video file, drag one onto the upload button, or choose a previous upload or generated video under Saved. Saved is a Your library panel with a Loading state and an empty message when nothing is saved. It lists up to 60 recent items and works for signed-in accounts.",
+      "whyToUse": "Reuse videos you already added in any studio without uploading again.",
+      "inputRequired": "A video file or saved video.",
+      "restrictions": "50 MB maximum per uploaded file; MP4, WebM or MOV only."
+    },
+    {
+      "feature": "Aspect ratio",
+      "explanation": "Sets the aspect ratio sent with the request; the clip cards in the gallery are shown in that shape.",
+      "whyToUse": "Match the clips to TikTok, Reels, Shorts, YouTube or square feeds.",
+      "inputRequired": "none (default 9:16)",
+      "restrictions": "Six options only."
+    },
+    {
+      "feature": "Max Highlights slider",
+      "explanation": "Choose 1 to 60 highlights with the Limit: slider.",
+      "whyToUse": "Control how many clips you want to review.",
+      "inputRequired": "none (default 3)",
+      "restrictions": "The service may return fewer or different numbers."
+    },
+    {
+      "feature": "Coordinates Only",
+      "explanation": "Returns timing coordinates (start, end, optional label and score) and shows them as a Highlights Timeline beside the Original Video Player.",
+      "whyToUse": "Plan your own edits without rendered clips.",
+      "inputRequired": "source video",
+      "restrictions": "No clip files in this mode, so there is nothing to download from the timeline."
+    },
+    {
+      "feature": "Clipping History Runs",
+      "explanation": "Past runs are listed as cards (up to 30) with the source file name, mode label, aspect ratio and a clip or highlight count. Click a card to reopen it; hover a card and use the trash button (Delete from history) to remove it.",
+      "whyToUse": "Come back to earlier results without re-running.",
+      "inputRequired": "none",
+      "restrictions": "Stored in this browser only (local storage, separate per saved API key), so it is not shared across browsers or devices. Uploaded source links may stop working after a while, so old runs can lose their preview."
+    },
+    {
+      "feature": "Free captions (Caption Studio)",
+      "explanation": "Each generated clip has a captions button that opens Caption Studio, a caption editor that runs in your browser. It writes captions from the clip's speech with a Whisper speech model. You can edit the text and timing, and choose a caption look or set your own colors and font. You can also export SRT, VTT, TXT or ASS files, and render a copy of the video with the captions burned in.",
+      "whyToUse": "Add on-screen captions to a clip without spending credits or sending the video to a caption service.",
+      "inputRequired": "A generated clip with speech. The first time, you are asked to agree to download the speech model.",
+      "restrictions": "The speech model downloads once from Hugging Face. Speed and browser support depend on your device (it uses WebGPU where available and WebAssembly otherwise). Click the button on the clip tile itself: it does not open the clip fullscreen."
+    }
+  ],
+  "inputDetails": [
+    {
+      "name": "source video",
+      "description": "The long video to clip. Add it with the video upload button (tooltip Upload source video). You can also drag a video file onto that button, choose a video under Saved, or paste a link that starts with http:// or https:// into the bottom text box. Once added, a small preview with an x button (tooltip Clear video) replaces the upload button and the Saved button.",
+      "required": true,
+      "whenToUse": "Always: Generate shows an alert asking you to upload a video or paste a video URL if none is set.",
+      "restrictions": "Uploads are limited to 50 MB and to MP4, WebM or MOV. A larger file is refused with a message to compress or trim it. Files over 100 MB get the message Video exceeds 100MB limit. Another video type is refused with an upload error.\n\nThe file picker and drag and drop offer video files only. A pasted link is used as-is, so it should be a direct link to a video file that the clipping service can fetch. A video chosen under Saved is used as it is."
+    },
+    {
+      "name": "aspect ratio",
+      "description": "Output shape of the clips. The button shows the current value (default 9:16); the menu titled Aspect Ratio lists 9:16, 16:9, 1:1, 4:5, 4:3 and 3:4.",
+      "required": false,
+      "whenToUse": "Pick the shape of the platform you will post to before generating.",
+      "restrictions": "Only the six listed ratios are offered."
+    },
+    {
+      "name": "max highlights",
+      "description": "How many highlights to request. The button shows the current count (for example 3 Highlights); its menu titled Max Highlights has a slider with the label Limit: and goes from 1 to 60 in steps of 1.",
+      "required": false,
+      "whenToUse": "When you want more or fewer clips than the default of 3.",
+      "restrictions": "Slider range is 1 to 60. The service decides how many clips it actually returns."
+    },
+    {
+      "name": "Coordinates Only",
+      "description": "A toggle button. When on, the request asks the service to return timing coordinates instead of rendered clips (return_coordinates_only).",
+      "required": false,
+      "whenToUse": "When you want start and end times to use elsewhere, or to review where the highlights are on the original video.",
+      "restrictions": "Off by default. In this mode no clip files are returned; results show on the Highlights Timeline."
+    },
+    {
+      "name": "prompt text box",
+      "description": "The bottom text box with the placeholder Describe prompt / highlights to extract. A value that is only a link starting with http:// or https:// is moved into the source video slot and the box is cleared.",
+      "required": false,
+      "whenToUse": "Mainly as a quick place to paste a video link.",
+      "restrictions": "Other text typed here is not included in the clipping request (the request carries only the video URL, highlight count, aspect ratio and the coordinates flag)."
+    }
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Clips Gallery Mode",
+      "description": "Default. After Generate, the main area shows the heading Extracted Video Clips and a grid of rendered clips labelled Clip #1, Clip #2 and so on. Clips preview silently when you hover over them.",
+      "acronymExpanded": "N/A",
+      "useCase": "Getting finished short clips to download or post."
+    },
+    {
+      "mode": "Timeline Seek Mode",
+      "description": "Used when Coordinates Only is on. The main area shows the Original Video Player and a Highlights Timeline list. Each entry shows its start and end time, duration, and a score if one is returned; clicking it seeks the player to the start and plays (Seek & Play).",
+      "acronymExpanded": "N/A",
+      "useCase": "Finding highlight moments or copying times into another editing tool."
+    }
+  ],
+  "modelExplanations": "There is no model picker in AI Clipping. The label AI Clipping in the bottom bar only identifies the service. The settings sent are the video URL, the Max Highlights number, the aspect ratio and whether Coordinates Only is on. The results page lists whatever the service returns, so the number of clips can differ from the number you requested.",
+  "howToSteps": [
+    "Open AI Clipping: choose AI Clipping in the studio list, or go to /studio/clipping.",
+    "Add your source video using any one of these. Click the video-camera upload button at the left of the bottom bar (tooltip Upload source video) and choose an MP4, WebM or MOV file of up to 50 MB. Or drag a video file onto that button. Or click Saved and choose a video under Videos in Your library. Or paste a link that starts with http:// or https:// into the text box, and it moves into the source slot automatically.",
+    "Check that a small video preview appears in the bottom bar. Use its x button (tooltip Clear video) if you chose the wrong video.",
+    "Click the aspect ratio button (it shows 9:16 at first) and pick one of 9:16, 16:9, 1:1, 4:5, 4:3 or 3:4 from the Aspect Ratio menu.",
+    "Click the highlights button (it shows 3 Highlights at first). In the Max Highlights menu drag the Limit: slider between 1 and 60.",
+    "Optional: click Coordinates Only if you want only timing data and not rendered clips. It is off by default; the button is highlighted when on.",
+    "Click Generate. The button changes to Generating... until the service finishes; long videos can take a while.",
+    "When it finishes you see either Extracted Video Clips (default) or, with Coordinates Only, the Original Video Player and Highlights Timeline. Hover a clip to preview it, use Copy Link or Download on the hover buttons, or click a timeline entry (Seek & Play) to jump the player to that highlight.",
+    "Click Back to History to leave the result. Earlier runs appear under Clipping History Runs; click a card to reopen it."
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Coordinates Only",
+      "explanation": "Switch it on before clicking Generate to get a Highlights Timeline instead of rendered clips.",
+      "useCase": "Marking moments for manual editing.",
+      "restrictions": "No downloadable clips in this mode."
+    },
+    {
+      "feature": "Saved library",
+      "explanation": "Saved opens Your library with Videos so you can reuse an earlier upload or generated video as the source.",
+      "useCase": "Re-clipping a video with different settings.",
+      "restrictions": "Only shown while no source video is set."
+    }
+  ],
+  "outputDetails": [
+    {
+      "outputType": "highlight clips",
+      "description": "Rendered short videos shown under Extracted Video Clips, each labelled Clip #n with the aspect ratio and an AI Clipping tag.",
+      "postGenerationActions": [
+        "Hover a clip to preview it (muted)",
+        "Copy Link (shows a URL copied alert)",
+        "Download (saved as an .mp4 file)",
+        "Post this to a social network (publish button)",
+        "Other hover icons: a captions button (when available in your build), a video page button and an assistant button.",
+        "On small screens use the actions menu on the card (Copy link, Download and more)"
+      ]
+    },
+    {
+      "outputType": "timing markers",
+      "description": "In Coordinates Only mode, a Highlights Timeline of entries with start and end times (shown as minutes:seconds), duration and an optional score.",
+      "postGenerationActions": [
+        "Click an entry to seek and play the Original Video Player.",
+        "Back to History to return to the run list."
+      ]
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Webinar to vertical clips",
+      "steps": [
+        "Open AI Clipping and upload the webinar recording (under 50 MB) with Upload source video.",
+        "Keep 9:16 and set the Limit: slider in Max Highlights to 5.",
+        "Click Generate.",
+        "Hover each clip under Extracted Video Clips to preview, then click Download on the ones you like."
+      ]
+    },
+    {
+      "title": "Find moments without rendering clips",
+      "steps": [
+        "Add the video, then click Coordinates Only so it is highlighted.",
+        "Click Generate.",
+        "In the Highlights Timeline click each entry to Seek & Play the Original Video Player.",
+        "Note the start and end times for your own editing."
+      ]
+    },
+    {
+      "title": "Reuse a saved video at a different shape",
+      "steps": [
+        "Click Saved and pick the video under Videos.",
+        "Open the aspect ratio button and choose 16:9.",
+        "Click Generate.",
+        "Compare with your earlier run by clicking Back to History and opening the older card."
+      ]
+    }
+  ],
+  "tips": [
+    "Try a first run with the default 3 highlights, then increase the Max Highlights slider if you need more.",
+    "Pick the aspect ratio before you click Generate; it is sent with the request.",
+    "Keep uploads under 50 MB; for bigger files trim or compress the video first, or paste a link to a hosted copy.",
+    "Use Coordinates Only to review where highlights fall before spending time on clip files.",
+    "Your history stays in this browser only, so download clips you want to keep."
+  ],
+  "commonProblems": [
+    {
+      "problem": "An alert says Please upload a video or paste a video URL first. when I click Generate.",
+      "whyItHappens": "No source video is set.",
+      "howToFix": "Upload a video, choose one under Saved, or paste an http:// or https:// video link, then click Generate again."
+    },
+    {
+      "problem": "My file will not upload.",
+      "whyItHappens": "The file is over 50 MB, or is not an MP4, WebM or MOV video.",
+      "howToFix": "Compress or trim the video to under 50 MB (MP4, WebM or MOV) and try again, or paste a link to a hosted copy."
+    },
+    {
+      "problem": "Typing in the text box does nothing to my clips.",
+      "whyItHappens": "The text box text is not sent to the clipping service; only a pasted link is used.",
+      "howToFix": "Use the aspect ratio, Max Highlights and Coordinates Only settings to steer the result."
+    },
+    {
+      "problem": "Clicking a clip card does not open a bigger player.",
+      "whyItHappens": "Clip cards play a muted preview on hover; the studio has no larger player for them.",
+      "howToFix": "Hover over the card to preview it, or use Download to watch the full file."
+    },
+    {
+      "problem": "The timeline shows entries called Highlight #1, Highlight #2 with 15-second steps and scores that count down (95%, 90%, ...)",
+      "whyItHappens": "If Coordinates Only returns no coordinates, the studio fills in placeholder entries (one per requested highlight, each 15 seconds long, one after another, with made-up scores).",
+      "howToFix": "Treat those times as placeholders and run again, or switch Coordinates Only off to get rendered clips."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Generate does nothing except show an alert.",
+      "steps": [
+        "Check that a video preview is visible in the bottom bar.",
+        "If not, upload a video, choose one under Saved, or paste a direct video link.",
+        "Click Generate again."
+      ]
+    },
+    {
+      "issue": "Upload failed or file too large.",
+      "steps": [
+        "Check the file is an MP4, WebM or MOV video and under 50 MB.",
+        "Trim or compress it, then upload again.",
+        "Or paste a link to a hosted copy of the video into the text box."
+      ]
+    },
+    {
+      "issue": "Generation failed",
+      "steps": [
+        "Read the red error message in the bottom-right corner (it stays about 7 seconds).",
+        "If generation is blocked, open the API keys settings and check your MuAPI key.",
+        "Try again with a smaller or shorter video, or a direct video link."
+      ]
+    },
+    {
+      "issue": "No clips or highlights in the result.",
+      "steps": [
+        "The result shows No video clips generated. Try re-running. or No highlights extracted.",
+        "Click Back to History and click Generate again.",
+        "Try a different video or a different Max Highlights value."
+      ]
+    }
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Uploaded video files are limited to 50 MB.",
+      "impact": "Larger files are refused with a message asking you to compress or trim the video.",
+      "workaround": "Trim or compress the video, or paste a link to a hosted copy."
+    },
+    {
+      "limitation": "Generation needs a MuAPI key and a signed-in account.",
+      "impact": "Without a valid MuAPI key, or without the access the server checks for, generation is blocked.",
+      "workaround": "Open the API keys settings and check your MuAPI key, and make sure you are signed in."
+    },
+    {
+      "limitation": "The bottom text box does not steer the clips.",
+      "impact": "Descriptions you type are not sent with the request.",
+      "workaround": "Use aspect ratio, Max Highlights and Coordinates Only."
+    },
+    {
+      "limitation": "History is local to this browser.",
+      "impact": "Past runs are saved in browser storage (up to 30) and do not follow you to another browser.",
+      "workaround": "Download the clips you want to keep."
+    },
+    {
+      "limitation": "Clip cards have no fullscreen player.",
+      "impact": "Clicking a card does not open a larger view.",
+      "workaround": "Hover to preview or download the file."
+    }
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Video Studio",
+      "relationship": "Generate new video",
+      "whenToMove": "When you need new footage rather than clips from existing video.",
+      "why": "Video Studio creates video from prompts and images."
+    },
+    {
+      "studio": "Marketing Studio",
+      "relationship": "Ad creation",
+      "whenToMove": "When you want to build ads around your content.",
+      "why": "Marketing Studio is a separate studio for making video ads."
+    },
+    {
+      "studio": "Storyboard Studio",
+      "relationship": "Planning",
+      "whenToMove": "When you are planning a sequence before making video.",
+      "why": "Storyboard hand-offs can fill the prompt and aspect ratio of this studio (1:1, 16:9 or 9:16)."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "General background on repurposing long videos into short clips; the lessons themselves were not checked against this studio."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where do I open AI Clipping?",
+      "answer": "Choose AI Clipping in the studio list, or go to /studio/clipping."
+    },
+    {
+      "question": "How big can my video be?",
+      "answer": "Files you upload can be up to 50 MB (MP4, WebM or MOV). Larger files are rejected with a message."
+    },
+    {
+      "question": "Can I paste a link instead of uploading?",
+      "answer": "Yes. Paste a link that starts with http:// or https:// into the bottom text box and it becomes the source video. Use a direct link to a video file."
+    },
+    {
+      "question": "How many highlights can I ask for?",
+      "answer": "From 1 to 60 using the Limit: slider in the Max Highlights menu. The default is 3."
+    },
+    {
+      "question": "Which aspect ratios are available?",
+      "answer": "9:16, 16:9, 1:1, 4:5, 4:3 and 3:4. The default is 9:16."
+    },
+    {
+      "question": "What does Coordinates Only do?",
+      "answer": "It asks for timing coordinates instead of rendered clips and shows them in a Highlights Timeline next to the Original Video Player. No clip files are returned in that mode."
+    },
+    {
+      "question": "Does the text I type in the bottom box change the clips?",
+      "answer": "No. Only the video link, highlight count, aspect ratio and Coordinates Only setting are sent."
+    },
+    {
+      "question": "Where are my past runs?",
+      "answer": "Click Back to History to see Clipping History Runs. They are saved in this browser only, up to 30 runs."
+    },
+    {
+      "question": "How do I download a clip?",
+      "answer": "Hover over the clip card and click Download (or use the actions menu on small screens). The file is saved as an .mp4."
+    },
+    {
+      "question": "My generation failed. What should I check?",
+      "answer": "Read the error message that appears at the bottom right. If generation is blocked, open the API keys settings and check your MuAPI key. Then retry with a smaller video or a direct video link."
+    }
+  ],
+  "targetCustomers": [
+    "social media managers",
+    "content creators",
+    "podcasters",
+    "video marketers",
+    "agencies",
+    "course creators"
+  ],
+  "contentTypes": [
+    "podcast clips",
+    "webinar highlights",
+    "interview soundbites",
+    "talk excerpts",
+    "vertical short-form clips"
+  ],
+  "businessValue": "AI Clipping reduces the time spent scrubbing through long videos by returning highlight clips or highlight times from one request. You choose the output shape and how many highlights to ask for, and everything is reviewed in the same screen.",
+  "competitivePositioning": "AI Clipping is a single-purpose studio: one source video in, highlight clips or timing coordinates out, with a simple aspect ratio and highlight-count choice and no timeline editor. Use it for quick repurposing and move to an editor for fine control.",
+  "gettingStarted": [
+    "Open AI Clipping from the studio list (/studio/clipping).",
+    "Add a video with the Upload source video button, drag and drop, Saved, or by pasting an http:// or https:// video link into the text box.",
+    "Leave the aspect ratio at 9:16 and the Max Highlights at 3 for a first test, or change them from the two buttons in the bottom bar.",
+    "Click Generate and wait while the button shows Generating...",
+    "Review the Extracted Video Clips, then use Copy Link or Download on the clips you want to keep.",
+    "Try Coordinates Only next to see the Highlights Timeline."
+  ],
+  "bestPractices": [
+    "Start with a short test video to confirm the settings, then run the full-length one.",
+    "Choose the aspect ratio that matches where you will post: 9:16 for vertical feeds, 16:9 for wide, 1:1 or 4:5 for feed posts.",
+    "Ask for a few more highlights than you need and pick the best in review.",
+    "Download or copy the link of each clip you plan to use right after the run.",
+    "If you paste a link, use a direct link to a video file rather than a web page."
+  ],
+  "useCases": [
+    {
+      "title": "Short clips from a podcast or talk",
+      "description": "Turn a recorded episode into several vertical clips.",
+      "steps": [
+        "Upload the episode video.",
+        "Choose 9:16 and a highlight count.",
+        "Click Generate.",
+        "Download the best clips."
+      ],
+      "expectedOutput": "A gallery of rendered clips labelled Clip #1, Clip #2 and so on.",
+      "businessImpact": "Less time scrubbing through long recordings to find posting material."
+    },
+    {
+      "title": "Highlight timestamps for an editor",
+      "description": "Get start and end times to hand to someone else or to use in another tool.",
+      "steps": [
+        "Add the video.",
+        "Switch on Coordinates Only.",
+        "Click Generate.",
+        "Read the times in the Highlights Timeline."
+      ],
+      "expectedOutput": "A list of highlights with start and end times.",
+      "businessImpact": "Faster review of where the good moments are."
+    }
+  ],
+  "glossary": {
+    "Highlight": "A short moment the service picks out of the source video.",
+    "Coordinates Only": "A setting that returns start and end times instead of rendered clips.",
+    "Highlights Timeline": "The list of highlight entries shown in Coordinates Only mode.",
+    "Clips Gallery Mode": "The default results view with rendered clips.",
+    "Timeline Seek Mode": "The results view used with Coordinates Only.",
+    "Max Highlights": "The menu with the slider that sets how many highlights to ask for (1 to 60)."
+  },
+  "notConfirmed": [
+    "How the ai-clipping service picks highlights, how many clips or highlights it really returns, and how long a run takes (server side, not in this repo)",
+    "Credit or price cost per run and any server-side limit on video length or link hosts.",
+    "Which plan grants the SmartVideo GO access that the API proxy checks for generation requests.",
+    "How long an uploaded source link stays valid (the code comment says the upload address expires after about an hour), so old history entries may stop playing.",
+    "Whether a captions button shows on clips in every deployment (it is supplied by the app shell)",
+    "Content of the Academy lessons mentioned in academyGuidance.",
+    "Caption Studio details were not confirmed from code. These are the exact model sizes, the number of caption looks and fonts, supported browsers (WebGPU, Safari, Firefox), maximum video length, and transcription or render times. The editor is documented from docs/features/studio/caption-studio.md and the code that opens it."
+  ],
+  "featureDirections": [
+    {
+      "feature": "Source video upload and library",
+      "steps": [
+        "Click \"Upload source video\" and choose a video, or drag a video onto that button. The limit is 100MB per file.",
+        "To reuse a video, click \"Saved\" and pick the video you want from the \"Your library\" panel.",
+        "Wait for the video to load in the \"Original Video Player\".",
+        "To remove it, click \"Clear video\"."
+      ],
+      "tip": "The \"Saved\" button only appears when no video is loaded, so clear the current video first.",
+      "notConfirmed": [
+        "The \"Saved\" button's position in the prompt bar was not seen on screen; the label and its visibility rule were confirmed in code.",
+        "The \"Your library\" panel's \"Loading\" and empty messages were confirmed in code, not on screen."
+      ]
+    },
+    {
+      "feature": "Aspect ratio",
+      "steps": [
+        "Open the \"Aspect Ratio\" control in the prompt bar.",
+        "Choose one option: \"9:16 (TikTok / Reels / Shorts)\", \"16:9 (YouTube / TV)\", \"1:1 (Instagram Square)\", \"4:5 (Instagram Portrait)\", \"4:3 (Classic Video)\" or \"3:4 (Portrait)\".",
+        "Click \"Generate\". The clip cards are shown in the chosen shape."
+      ],
+      "tip": "Pick 9:16 for TikTok, Reels or Shorts, and 16:9 for YouTube.",
+      "notConfirmed": [
+        "The popover title is \"Aspect Ratio\" in the code; the button's visible text was not traced."
+      ]
+    },
+    {
+      "feature": "Max Highlights slider",
+      "steps": [
+        "Open the \"Max Highlights\" control in the prompt bar.",
+        "Drag the \"Limit:\" slider to a value from 1 to 60. It starts at 3.",
+        "Click \"Generate\"."
+      ],
+      "tip": "The service may return fewer highlights than you ask for, so check the count in the results.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Coordinates Only",
+      "steps": [
+        "Upload or choose a source video.",
+        "Click the \"Coordinates Only\" button so that it is turned on.",
+        "Click \"Generate\".",
+        "Review the timings in the \"Highlights Timeline\" beside the \"Original Video Player\"."
+      ],
+      "tip": "Coordinates Only gives you timings to use in your own editor, and it does not make clip files, so there is nothing to download from the timeline.",
+      "notConfirmed": [
+        "The on-screen labels for each timing (start, end, label, score) were not traced in the code."
+      ]
+    },
+    {
+      "feature": "Clipping History Runs",
+      "steps": [
+        "Find the \"Clipping History Runs\" section, which lists your past runs as cards.",
+        "Click a card to reopen that run.",
+        "To remove a run, hover over its card and click the button titled \"Delete from history\"."
+      ],
+      "tip": "History is stored in this browser only, so it will not show on another device.",
+      "notConfirmed": [
+        "The trash button's exact position on the card was not traced; its title \"Delete from history\" was confirmed.",
+        "The studio keeps up to 30 runs."
+      ]
+    },
+    {
+      "feature": "Free captions (Caption Studio)",
+      "steps": [
+        "In Clipping Studio, generate clips, then move your mouse over a clip's video on a computer.",
+        "Click the round captions icon that appears at the top right of that clip. Its tooltip reads \"Add captions on your device — free, no credits\". Do not click the video itself, because that opens the clip full screen.",
+        "In the \"Free AI Captions\" window, on the \"Generate\" tab, click \"Generate captions — free\". The first time, confirm the speech-model download when the browser asks.",
+        "Check and correct the words on the \"Script & Words\" tab.",
+        "On the \"Motion & Style\" tab, pick a look under \"Motion style presets\", or open \"Customize\" to change the Font, Size or Text colour.",
+        "Under \"Final captioned video\", click \"Render video — free\", then click \"Download\" to save the captioned clip.",
+        "To get subtitle files instead, click SRT, VTT, TXT or ASS under the same card."
+      ],
+      "tip": "The captions button only shows when you hover over a clip on a larger screen, because the clip buttons are hidden on small screens.",
+      "notConfirmed": [
+        "How long transcription and rendering take, and the largest video length that works (not in the code).",
+        "Which browsers run it well and how fast it is on a given device (not tested).",
+        "The size of the speech-model download, which is shown in the browser's confirm box at run time (not fixed in the code).",
+        "Whether the captions button appears on clips in every deployment: the app shell that supplies it was read, but it was not seen on screen."
+      ]
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Coordinates Only",
+      "steps": [
+        "Choose your source video and any other settings.",
+        "Click \"Coordinates Only\" so it is switched on before you generate.",
+        "Click \"Generate\".",
+        "When the result appears, read the \"Highlights Timeline\" list beside the video player.",
+        "Use the timings to mark moments for manual editing."
+      ],
+      "tip": "Use this mode when you plan to edit the clips yourself, because it gives timings rather than clip files.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Saved library",
+      "steps": [
+        "Click \"Saved\" next to the source video area; it appears only while no source video is set.",
+        "In \"Your library\", choose a saved video from the Videos list.",
+        "The chosen video becomes the source video.",
+        "Click \"Generate\"."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "How to clear the current source video so that \"Saved\" appears again was not checked."
+      ]
+    }
+  ]
+}

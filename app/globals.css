@@ -88,10 +88,10 @@ html.lenis, html.lenis body { height: auto; }
   transition-behavior: allow-discrete;
 }
 
-/* Hero entrance: hidden until GSAP takes over; reveals itself after 2.5s if JS never runs. */
+/* Hero entrance: hidden until GSAP takes over; reveals itself after 2.5s if JS never runs.
+   The headline (h1) is never hidden: it is the page's main content and paints at once. */
 @keyframes fx-reveal-fallback { to { opacity: 1; } }
 .hero-pending [data-hero-pill],
-.hero-pending h1,
 .hero-pending [data-hero-reveal] {
   opacity: 0;
   animation: fx-reveal-fallback 0.6s ease 2.5s forwards;
@@ -419,7 +419,6 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero-pending [data-hero-pill],
-  .hero-pending h1,
   .hero-pending [data-hero-reveal] { opacity: 1; animation: none; }
   .fx-holo-border::before { animation: none; }
   .fx-shine::after { display: none; }
@@ -443,3 +442,49 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 /* ── Clerk auth pages (sign-in / sign-up) branding ──────── */
+/* Cyber Week scrolling banner: the track holds four copies, so moving it by a
+   quarter loops seamlessly. Static under reduced motion. */
+@keyframes cw-marquee { to { transform: translateX(-25%); } }
+.cw-marquee-track { animation: cw-marquee 28s linear infinite; }
+.cw-marquee:hover .cw-marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .cw-marquee-track { animation: none; }
+}
+
+/* Auth pages (components/auth/AuthShell.tsx): glow, rise-in and a glowing card border. */
+.auth-glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  will-change: transform;
+  animation: auth-glow-drift 18s ease-in-out infinite alternate;
+}
+.auth-glow-cyan { width: 34rem; height: 34rem; top: -8rem; left: -8rem; background: #22d3ee; opacity: 0.3; }
+.auth-glow-violet { width: 36rem; height: 36rem; bottom: -10rem; right: -9rem; background: #a855f7; opacity: 0.35; animation-delay: -9s; }
+@keyframes auth-glow-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(6vw, 4vh, 0) scale(1.12); }
+}
+.auth-rise { animation: auth-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes auth-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.auth-logo { filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.45)); }
+.auth-card-glow { position: relative; border-radius: 1.1rem; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(34, 211, 238, 0.12); }
+.auth-card-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.7), rgba(255, 255, 255, 0.06) 40%, rgba(168, 85, 247, 0.7));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-glow, .auth-rise { animation: none; }
+}

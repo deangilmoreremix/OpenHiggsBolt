@@ -15,6 +15,7 @@ import {
   getWorkflowData,
 } from "../muapi.js";
 import dynamic from "next/dynamic";
+import { VideoPageStep } from "../../../../components/VideoPageStep";
 
 const WorkflowUI = dynamic(() => import("./WorkflowUI"), {
   ssr: false,
@@ -817,6 +818,18 @@ export default function WorkflowStudio({
                           ) : (
                             <div className="p-6 min-h-[200px] flex items-center justify-center italic text-white/60">
                               {out.value}
+                            </div>
+                          )}
+
+                          {(out.type === "image_url" || out.type === "video_url") && (
+                            <div className="absolute top-2 left-2 z-10">
+                              <VideoPageStep
+                                mediaUrl={out.value}
+                                mediaType={out.type === "video_url" ? "video" : "image"}
+                                title="Workflow result"
+                                studio="workflows"
+                                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-black/60 backdrop-blur border border-white/15 text-white/90 hover:border-[#22d3ee]/50 disabled:opacity-50"
+                              />
                             </div>
                           )}
 

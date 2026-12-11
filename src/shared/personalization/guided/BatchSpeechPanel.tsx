@@ -8,6 +8,8 @@ import { useLocalVoice } from '../localAI/voice/useLocalVoice'
 import { validateTemplates } from '../registry/variableRegistry'
 import { loadClients } from '../clientProfile'
 import { profileFromClient } from '../registry/variableRegistry'
+import { discoveredVariables } from '../profileSuggestions'
+import { restoreProfile } from '../savedProfile'
 
 const STATE_KEY = 'personalization.batch.speech.v1'
 const blobs = idbBlobStore()
@@ -23,9 +25,9 @@ const STATUS_LABEL: Record<BatchJob['status'], string> = { queued: 'Waiting', ru
  * pause, resume, cancel and retry; finished audio and the job list are checkpointed, so after a reload the batch can be resumed.
  * Nothing runs after the browser is closed. Cloud voices are not used here.
  */
-export function BatchSpeechPanel(): React.JSX.Element {
+export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
   const { engine, state, ensure } = useLocalVoice()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   const [script, setScript] = useState('Hi {{first_name}}, I made this video for {{business_name}}.')
   const [voice, setVoice] = useState(KOKORO_VOICES[0].id)
   const [, tick] = useState(0)
@@ -36,7 +38,7 @@ export function BatchSpeechPanel(): React.JSX.Element {
 
   const records: BatchRecord[] = useMemo(() => {
     if (!open) return []
-    return loadClients().filter((c) => c?.id).map((c) => ({ id: String(c.id), profile: profileFromClient(c), label: String(c.businessName || c.name || c.id) }))
+    return loadClients().filter((c) => c?.id).map((c) => ({ id: String(c.id), profile: profileFromClient(c, discoveredVariables(restoreProfile(c.savedProfile, c.website), c)), label: String(c.businessName || c.name || c.id) }))
   }, [open])
   const missing = useMemo(() => records.filter((r) => validateTemplates([script], r.profile).some((i) => i.severity === 'missing')).length, [records, script])
   const consent = state?.consent ?? false

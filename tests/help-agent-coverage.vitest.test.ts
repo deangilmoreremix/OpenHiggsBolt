@@ -6,7 +6,7 @@ import { ACADEMY_STUDIO_GUIDES } from '@/data/academyStudioGuides';
 const root = process.cwd();
 const read = (p: string) => fs.readFileSync(path.join(root, p), 'utf8');
 
-describe('Ask SmartVideo is mounted for every studio', () => {
+describe('Ask GO AI is mounted for every studio', () => {
   const shell = read('components/StandaloneShell.js');
   const tabIds = [...shell.slice(shell.indexOf('const TABS'), shell.indexOf('function SignOutButton')).matchAll(/id: '([^']+)'/g)].map((m) => m[1]);
   it('the studio shell mounts it once, with the active studio, outside any per-studio branch', () => {

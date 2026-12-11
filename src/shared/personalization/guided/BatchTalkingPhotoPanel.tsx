@@ -12,6 +12,8 @@ import { useLocalVoice } from '../localAI/voice/useLocalVoice'
 import { validateTemplates } from '../registry/variableRegistry'
 import { loadClients } from '../clientProfile'
 import { profileFromClient } from '../registry/variableRegistry'
+import { discoveredVariables } from '../profileSuggestions'
+import { restoreProfile } from '../savedProfile'
 
 const MAX_SIDE = 720
 const blobs = idbBlobStore('personalization-batch-video:')
@@ -24,9 +26,9 @@ const STATUS: Record<BatchJob['status'], string> = { queued: 'Waiting', running:
  */
 const BATCH_KEY = 'pz-batchvideo-id'
 
-export function BatchTalkingPhotoPanel(): React.JSX.Element {
+export function BatchTalkingPhotoPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
   const { ensure, state } = useLocalVoice()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   const [consent, setConsent] = useState(false)
   const [script, setScript] = useState('Hi {{first_name}}, I made this video for {{business_name}}.')
   const [voice, setVoice] = useState(KOKORO_VOICES[0].id)
@@ -60,7 +62,7 @@ export function BatchTalkingPhotoPanel(): React.JSX.Element {
     void q.restore().then((ok) => { if (ok && !queue.current) { queue.current = q; q.subscribe(() => tick((n) => n + 1)); tick((n) => n + 1) } })
   }, [])
 
-  const records = (): BatchRecord[] => loadClients().filter((c) => c?.id).map((c) => ({ id: String(c.id), profile: profileFromClient(c), label: String(c.businessName || c.name || c.id) }))
+  const records = (): BatchRecord[] => loadClients().filter((c) => c?.id).map((c) => ({ id: String(c.id), profile: profileFromClient(c, discoveredVariables(restoreProfile(c.savedProfile, c.website), c)), label: String(c.businessName || c.name || c.id) }))
 
   const onPhoto = async (file: File | undefined) => {
     if (!file) return

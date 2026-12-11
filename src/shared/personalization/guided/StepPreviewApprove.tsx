@@ -1,6 +1,7 @@
 'use client'
 
 import { ShapeExportPanel } from './ShapeExportPanel'
+import { ExtraFormatsExport } from './ExtraFormatsExport'
 import { suggestGoal } from '../templates/recommendations'
 import { AddDesignsPanel } from './AddDesignsPanel'
 import { useEffect, useState } from 'react'
@@ -23,6 +24,8 @@ import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle
 import { PREVIEW_ASPECT_RATIOS } from '../preview/types'
 import { PREVIEW_LAYOUTS } from '../preview/presets'
 import { chooseFinalOutputPath } from '../finalOutput'
+import { PersonalizationOptions } from './PersonalizationOptions'
+import { MediaViewerEmbed } from '../../../components/modals/MediaViewerEmbed'
 
 /**
  * Simple Mode step 4 — free Before/After preview, direct on-video overlay
@@ -84,6 +87,7 @@ export function StepPreviewApprove(): React.JSX.Element {
   const exportBlocked = quality.report.blocksExport
   const [rightsConfirmed, setRightsConfirmed] = useState(false)
   const rightsGate = quality.rightsNeedConfirmation && !rightsConfirmed
+  const [extraRunning, setExtraRunning] = useState(false)
   // Overlay-only personalizations render locally; AI modes keep the generation
   // pipeline. The active path is the primary action; the other stays visible
   // (and disabled) so the two operations are never conflated.
@@ -188,6 +192,8 @@ export function StepPreviewApprove(): React.JSX.Element {
       <div style={panelStyle}>
         <BeforeAfterPreview inputProps={inputProps} defaultMode="toggle" />
       </div>
+
+      <PersonalizationOptions mode="review" />
 
       {/* ── Quick adjustments ───────────────────────────────────────────── */}
       <div style={panelStyle}>
@@ -296,6 +302,7 @@ export function StepPreviewApprove(): React.JSX.Element {
       <OverlayEditor
         inputProps={inputProps}
         liveStage
+        showOptionPanels={false}
         belowStage={<LayoutQualityPanel compact quality={quality} layers={previewSettings.layers} />}
       />
 
@@ -335,7 +342,7 @@ export function StepPreviewApprove(): React.JSX.Element {
                   type="button"
                   onClick={handleRender}
                   // The render uses exactly what was approved.
-                  disabled={generating || !previewApproved || exportBlocked || rightsGate}
+                  disabled={generating || extraRunning || shapeExport.status === 'running' || !previewApproved || exportBlocked || rightsGate}
                   title={isBrandedPath && !previewApproved ? 'Approve the preview first' : exportBlocked ? 'Fix the critical layout problem first' : rightsGate ? 'Confirm you may use this clip' : undefined}
                   aria-pressed={isBrandedPath}
                   style={{
@@ -474,18 +481,29 @@ export function StepPreviewApprove(): React.JSX.Element {
           )}
         </div>
         {isBrandedPath && previewApproved && (
-          <ShapeExportPanel
-            state={shapeExport}
-            disabled={generating || exportBlocked || rightsGate}
-            onStart={() => { void exportAllShapes() }}
-            onCancel={cancelShapeExport}
-          />
+          <>
+            {/* Two free ways to export other shapes. They share one renderer, so each is disabled while the other runs. */}
+            <ExtraFormatsExport inputProps={inputProps} disabled={generating || exportBlocked || rightsGate || shapeExport.status === 'running'} onRunningChange={setExtraRunning} />
+            <ShapeExportPanel
+              state={shapeExport}
+              disabled={generating || exportBlocked || rightsGate || extraRunning}
+              onStart={() => { void exportAllShapes() }}
+              onCancel={cancelShapeExport}
+            />
+          </>
         )}
         {generating && generation?.progressMessage && (
           <p style={{ ...hintStyle, marginTop: 8, color: C.cyan }}>{generation.progressMessage}</p>
         )}
         {generation?.status === 'error' && generation?.errorMessage && (
           <p style={{ ...hintStyle, marginTop: 8, color: C.danger }}>{generation.errorMessage}</p>
+        )}
+        {generation?.status === 'complete' && result?.type === 'video' && result.url && (
+          <div data-testid="finished-video" style={{ marginTop: 12 }}>
+            <h4 style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Your finished video</h4>
+            {/* The same advanced viewer as the rest of the modal. It runs in your browser and uses no credits. */}
+            <MediaViewerEmbed key={result.url} src={result.url} type="video" maxHeight="50vh" mediaTestId="finished-video-player" ariaLabel="Finished personalized video" />
+          </div>
         )}
         {generation?.status === 'complete' && result?.type === 'video' && (
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>

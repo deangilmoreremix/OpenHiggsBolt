@@ -15,7 +15,7 @@ code:
 ---
 
 ## What it does
-Shows a full-length "deep dive" video for each of the 33 studios and surfaces: a real session that clicks through every control while a voice explains it. Visitors filter by group (Create media, Characters and performance, Edit and finish, Plan and brand, Automate, Publish and grow), watch in a player, and jump to the studio. Each Studio demo card also links to its deep dive.
+Shows a full-length "deep dive" video for each studio and surface (32 after Vibe Motion was removed): a real session that clicks through every control while a voice explains it. Visitors filter by group (Create media, Characters and performance, Edit and finish, Plan and brand, Automate, Publish and grow), watch in a player, and jump to the studio. Each Studio demo card also links to its deep dive.
 
 ## Where in the app
 Landing page, the "Deep dives" section right under "Studio demos". Links like `/#deep-dive-image` open a specific one.

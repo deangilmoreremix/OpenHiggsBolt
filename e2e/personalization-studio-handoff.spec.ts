@@ -7,8 +7,8 @@ import { mintClerkSession, installClerkAuth } from './fixtures/clerkSession';
 /**
  * Phase 2 — the STUDIO → Personalization Modal hand-off, in a real browser.
  *
- * Ten studios now receive a `renderPersonalizeAction` render prop from
- * `components/StandaloneShell.js` (Video, Image, Clipping, VibeMotion,
+ * Nine studios now receive a `renderPersonalizeAction` render prop from
+ * `components/StandaloneShell.js` (Video, Image, Clipping,
  * MotionControl, LipSync, Cinema, Marketing, Recast, AiInfluencer). The app
  * root injects the shared Personalization trigger through it, so the studio
  * package never imports the app's own module (it is published standalone).
@@ -73,7 +73,6 @@ const WIRED_STUDIOS = [
   { component: 'VideoStudio', slug: 'video' },
   { component: 'ImageStudio', slug: 'image' },
   { component: 'ClippingStudio', slug: 'clipping' },
-  { component: 'VibeMotionStudio', slug: 'vibe-motion' },
   { component: 'MotionControlStudio', slug: 'motion-control' },
   { component: 'LipSyncStudio', slug: 'lipsync' },
   { component: 'CinemaStudio', slug: 'cinema' },
@@ -250,7 +249,7 @@ async function expectModalWithMedia(
 }
 
 test.describe('Phase 2 — studio → Personalization Modal hand-off', () => {
-  test('the app root wires the Personalize trigger into all ten studios', async () => {
+  test('the app root wires the Personalize trigger into all nine studios', async () => {
     const shell = fs.readFileSync(SHELL_PATH, 'utf8');
 
     const wired = WIRED_STUDIOS.filter((studio) =>

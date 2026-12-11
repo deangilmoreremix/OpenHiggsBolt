@@ -49,11 +49,11 @@ export default function FreeDiscoveryDemoPage() {
         <FreeDiscoveryDemo />
 
         <footer className="border-t border-white/10 px-5 py-6 text-xs leading-6 text-white/40 sm:px-8">
-          <p>
+          <p className="max-w-prose text-left">
             Business data comes from OpenStreetMap contributors. Website assets are read from the businesses&rsquo; own
-            public pages and remain the property of their owners — this preview is for demonstration only.
+            public pages and remain the property of their owners. This preview is for demonstration only.
           </p>
-          <p className="mt-2">
+          <p className="mt-2 max-w-prose text-left">
             <Link href="/" className="inline-flex min-h-[44px] items-center font-semibold text-cyan-300 underline decoration-cyan-300/40 underline-offset-2">
               Back to SmartVideo GO
             </Link>{' '}

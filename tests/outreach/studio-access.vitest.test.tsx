@@ -86,35 +86,24 @@ describe('while access is loading', () => {
 })
 
 describe('with the purchase', () => {
-  it('a buyer gets the working studio, loading their own campaigns', async () => {
-    api.list.mockResolvedValue([])
+  it('a buyer gets the working studio (the full Video Outreach app in a frame) and no sample', () => {
     renderWith(ctx({ hasVideoOutreach: true }), <VideoOutreachStudio />)
     expect(screen.getByTestId('video-outreach-studio')).toBeTruthy()
+    expect(screen.getByTitle('Video Outreach').getAttribute('src')).toBe('/video-outreach-app/index.html')
     expect(screen.queryByTestId('video-outreach-preview')).toBeNull()
-    await waitFor(() => expect(screen.getByText('No campaigns yet')).toBeTruthy())
-    expect(api.list).toHaveBeenCalledTimes(1)
     expect(openUpgradeModal).not.toHaveBeenCalled()
   })
 
-  it('the super user gets the working studio', async () => {
-    api.list.mockResolvedValue([])
+  it('the super user gets the working studio', () => {
     renderWith(ctx({ isSuperUser: true }), <VideoOutreachStudio />)
     expect(screen.getByTestId('video-outreach-studio')).toBeTruthy()
-    await waitFor(() => expect(api.list).toHaveBeenCalled())
   })
 
-  it('if the server answers payment required (a lapsed purchase) the upgrade prompt opens', async () => {
-    api.list.mockRejectedValue(Object.assign(new Error('Video Outreach is sold separately'), { status: 403, paymentRequired: true }))
-    renderWith(ctx({ hasVideoOutreach: true }), <VideoOutreachStudio />)
-    await waitFor(() => expect(openUpgradeModal).toHaveBeenCalledWith('video-outreach'))
-    expect(screen.getByRole('status').textContent).toContain('sold separately')
-  })
-
-  it('an ordinary error does not open the upgrade prompt', async () => {
-    api.list.mockRejectedValue(Object.assign(new Error('Request failed (500)'), { status: 500, paymentRequired: false }))
-    renderWith(ctx({ hasVideoOutreach: true }), <VideoOutreachStudio />)
-    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Request failed (500)'))
-    expect(openUpgradeModal).not.toHaveBeenCalled()
+  it('tells the framed app the user may use it, and withdraws that on leaving', () => {
+    const { unmount } = renderWith(ctx({ hasVideoOutreach: true }), <VideoOutreachStudio />)
+    expect((window as unknown as { __ovHasVideoOutreach?: boolean }).__ovHasVideoOutreach).toBe(true)
+    unmount()
+    expect((window as unknown as { __ovHasVideoOutreach?: boolean }).__ovHasVideoOutreach).toBeUndefined()
   })
 })
 

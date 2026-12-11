@@ -1,7 +1,8 @@
 import { MAX_AUDIO_TRACKS } from '../preview/audioMix'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Mic } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
+import { discoveredVariables } from '../profileSuggestions'
 import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { listVariables, profileFromClient, validateTemplates, PREVIEW_DATA } from '../registry/variableRegistry'
 import { KOKORO_VOICES, VoiceError, type SynthesizeResult } from '../localAI/voice/LocalVoiceEngine'
@@ -27,14 +28,17 @@ export function parsePronunciations(text: string): PronunciationDict {
  * existing audio mix as a voiceover (so the preview and the browser export mix it identically). Runs in the browser: no credits, nothing uploaded.
  * The voice is synthetic and labelled; voice cloning is not offered (no validated local engine).
  */
-export function SpokenPersonalizationPanel(): React.JSX.Element {
-  const { clientForm = {}, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
+// What the visitor typed survives going to the next step and back (the panel unmounts when the step changes).
+let draft: { script: string; voice: string; speed: number; pron: string } | null = null
+
+export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
+  const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
   const { engine, state, ensure } = useLocalVoice()
-  const [open, setOpen] = useState(false)
-  const [script, setScript] = useState(DEFAULT_SCRIPT)
-  const [voice, setVoice] = useState(KOKORO_VOICES[0].id)
-  const [speed, setSpeed] = useState(1)
-  const [pron, setPron] = useState('')
+  const [open, setOpen] = useState(defaultOpen)
+  const [script, setScript] = useState(draft?.script ?? DEFAULT_SCRIPT)
+  const [voice, setVoice] = useState(draft?.voice ?? KOKORO_VOICES[0].id)
+  const [speed, setSpeed] = useState(draft?.speed ?? 1)
+  const [pron, setPron] = useState(draft?.pron ?? '')
   const [useSample, setUseSample] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -44,10 +48,11 @@ export function SpokenPersonalizationPanel(): React.JSX.Element {
   const [resultKey, setResultKey] = useState('')
   const scriptRef = useRef<HTMLTextAreaElement>(null)
 
-  const profile = useMemo(() => profileFromClient(clientForm as never), [clientForm])
+  const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never)), [clientForm, discoveredProfile])
   const missing = useMemo(() => validateTemplates([script], profile).filter((i) => i.severity === 'missing'), [script, profile])
   const variables = useMemo(() => listVariables().filter((v) => v.kind === 'text'), [])
   // everything the generated speech was made from; if any of it changes, the audio no longer says what the preview shows
+  useEffect(() => { draft = { script, voice, speed, pron } }, [script, voice, speed, pron])
   const inputKey = JSON.stringify([script, profile, voice, speed, pron, useSample])
   const stale = !!result && resultKey !== inputKey
   const consent = state?.consent ?? false
