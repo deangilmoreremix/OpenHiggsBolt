@@ -100,7 +100,7 @@ import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord, DiscoveryDepth } from './types'
 import { businessContentFromBeamProfile, clientPatchForFact, type ApplicableFact, type BeamBusinessProfile } from './beamProfileContent'
 import { importedAssetName } from './profileSuggestions'
-import { assetsFromRefs, hostOf, refsFromAssets, restoreAssetRefs, restoreProfile, snapshotForSave, type SavedBusinessProfile } from './savedProfile'
+import { assetsFromRefs, hostOf, refsFromAssets, restoreAssetRefs, restoreProfile, snapshotForSave, type RequestScope, type SavedBusinessProfile } from './savedProfile'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
@@ -148,7 +148,7 @@ import type { RemotionDesignTemplate } from './templates/types'
 import { RECAST_MODEL, clampRecastDuration, loadRecastVideos, recastOwnerKey, saveRecastVideos, type RecastJob, type StartRecastInput } from './recast/recastJob'
 import { useRecastJob } from './recast/useRecastJob'
 import { registerGeneratedVideo } from './supabaseGeneratedVideos'
-import { resolveContentSelection } from './discoveryContent'
+import { resolveContentSelection, scopeOfSelection } from './discoveryContent'
 import { clampPageLimit } from './DiscoveryDepthControl'
 import {
   autoFilledKeysOf,
@@ -1737,6 +1737,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const [discoveredProfile, setDiscoveredProfile] = useState<BeamBusinessProfile | null>(null)
   // The profile object last put on screen from a saved business (not from a new discovery).
   const restoredProfileRef = useRef<BeamBusinessProfile | null>(null)
+  /** What the run that produced `discoveredProfile` was asked to read, so a filtered run is saved as filtered. */
+  const discoveredScopeRef = useRef<RequestScope>({})
   const [discoveryError, setDiscoveryError] = useState<string | null>(null)
   const [importConfirmation, setImportConfirmation] = useState<{ count: number; failedCount?: number; clientName?: string } | null>(null)
   // Guided (Simple) view cuts out only people, logos and products on its own; Advanced Editing keeps every photo eligible.
@@ -2966,7 +2968,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       // Photo references come from this run's photos; with none loaded (a profile reopened from storage) the saved ones are kept.
       const photoRefs = discoveredAssets.length > 0 ? refsFromAssets(discoveredAssets) : (base.savedProfile?.assets ?? null)
       // A profile that was only reopened from storage was not discovered now: keep its own snapshot (time, depth) as it was.
-      const savedProfile = snapshotForSave(discoveredProfile, restoredProfileRef.current, discoveryDepth, base.website, base.savedProfile, new Date(), photoRefs)
+      const savedProfile = snapshotForSave(discoveredProfile, restoredProfileRef.current, discoveryDepth, base.website, base.savedProfile, new Date(), photoRefs, discoveredScopeRef.current)
       const partial: Partial<ClientProfile> = savedProfile ? { ...base, savedProfile } : base
       let saved: ClientProfile
       if (selectedClientId && clients.some((c) => c.id === selectedClientId)) {
@@ -5054,6 +5056,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const setFoundAssets = live((assets: DiscoveredAsset[]) => setDiscoveredAssetsState((prev) => mergeDiscoveredAssets(prev, assets)))
     const setStatus = live(setDiscoveryStatus)
     const setError = live(setDiscoveryError)
+    // What this run reads (the checklist choice), kept with the profile it returns so a filtered run is not mistaken for a full one later.
+    const askedScope = scopeOfSelection(discoveryCategories)
 
     const notOwned = websiteUrl ? nonOwnedWebsiteMessage(websiteUrl) : null
     if (notOwned) {
@@ -5158,6 +5162,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
                   : []
 
                 live(mergeBeamProfileIntoClientForm)(statusData?.result?.businessProfile)
+                live((scope: RequestScope) => { discoveredScopeRef.current = scope })(askedScope)
                 live(setDiscoveredProfile)(statusData?.result?.businessProfile ?? null)
                 if (finalAssets.length > 0) {
                   setFoundAssets(finalAssets)

@@ -109,6 +109,14 @@ describe('validateBusinessProfile', () => {
     const none = validateBusinessProfile({ ...base, savedProfile: { ...saved, assets: undefined } })
     expect(none.ok && 'assets' in none.value.savedProfile!).toBe(false)
   })
+  it('keeps what a filtered run asked for, so it is not mistaken for a full profile after a round trip', () => {
+    const saved = { schemaVersion: 1, savedAt: stamp, depth: 'complete_profile', host: 'acme.example', profile: { name: 'Acme' }, assets: [], sections: ['products', '<x>'], categories: ['product'] }
+    const r = validateBusinessProfile({ ...base, savedProfile: saved })
+    expect(r.ok && r.value.savedProfile!.sections).toEqual(['products'])
+    expect(r.ok && r.value.savedProfile!.categories).toEqual(['product'])
+    const full = validateBusinessProfile({ ...base, savedProfile: { ...saved, sections: undefined, categories: undefined } })
+    expect(full.ok && 'sections' in full.value.savedProfile!).toBe(false)
+  })
   it('refuses a saved profile for another site, another version, or a quick depth', () => {
     const saved = { schemaVersion: 1, savedAt: stamp, depth: 'deep', host: 'acme.example', profile: { name: 'Acme' } }
     expect(validateBusinessProfile({ ...base, savedProfile: { ...saved, host: 'other.example' } }).ok).toBe(false)

@@ -18,6 +18,11 @@ A signed-in user's saved businesses, and the profile found for each, are now kep
 follow the user to another device and are reused by campaigns instead of crawling the same website again. When two copies
 differ, the one saved last wins. Deleting a business removes it everywhere. Signed-out visitors stay local only.
 
+A saved copy is only reused for a request it fully covers. If a business was read with a content filter (for example only product
+images), the saved copy remembers which sections and photo kinds were asked for. A later full-profile run or campaign does not
+treat that partial copy as complete: it reads the website again for what was never read. A copy saved from an unfiltered run
+covers any request.
+
 ## Where in the app
 Personalization window > Client. Nothing new to click: saving a business syncs it.
 
