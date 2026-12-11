@@ -39,6 +39,15 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | First-login API key pop-up | studio | live | Any studio, on first visit after sign-up | 2026-11-28 | [page](studio/first-login-key-popup.md) |
 | Grouped studio menu | studio | live | Landing page header > All studios; Studio header > links in workflow order (Plan, Images, Video & Audio, Finish, Automate) | 2026-12-03 | [page](studio/studio-menu.md) |
 | Media downloader (OpenGrab) | studio | beta | Studio > SmartDownloader, when MEDIA_DOWNLOADER=opengrab | 2026-11-29 | [page](studio/media-downloader-opengrab.md) |
+| Motion Director "Download Remotion project" | studio | live | Studio > Motion Director (the finished film's card) | 2026-12-11 | [page](studio/motion-director-remotion-project.md) |
+| Motion Director 4x hero crop | studio | live | Studio > Motion Director (site capture for any film made from a URL) | 2026-12-11 | [page](studio/motion-director-hero-crop.md) |
+| Motion Director background AI steps | studio | live | Studio > Motion Director (any film made with your OpenAI key) | 2026-12-10 | [page](studio/motion-director-background-jobs.md) |
+| Motion Director beat check on the rendered film | studio | live | Studio > Motion Director > finished film > Render MP4 | 2026-12-11 | [page](studio/motion-director-beat-check.md) |
+| Motion Director motion voice | studio | live | Studio > Motion Director (every film made from a site) | 2026-12-11 | [page](studio/motion-director-motion-voice.md) |
+| Motion Director people and testimonials choice | studio | live | Studio > Motion Director > storyboard | 2026-12-11 | [page](studio/motion-director-people-policy.md) |
+| Motion Director review loop swaps scenes | studio | live | Studio > Motion Director (films made with AI, after the independent review) | 2026-12-11 | [page](studio/motion-director-review-scene-fixes.md) |
+| Motion Director sound inside the shots | studio | live | Studio > Motion Director (every film with recipe shots) | 2026-12-11 | [page](studio/motion-director-shot-sounds.md) |
+| Motion Director storyboard styleframes | studio | live | Studio > Motion Director > storyboard (before "Make the film") | 2026-12-11 | [page](studio/motion-director-storyboard-styleframes.md) |
 | Motion Studio and Vibe Motion removed | studio | live | /studio (tab row) | 2026-12-03 | [page](studio/motion-studio-vibe-motion-removed.md) |
 | Public studio guides (/studios) | studio | beta | /studios (hub) and /studios/<studio> (one guide per studio); public, no sign-in | 2026-12-08 | [page](studio/studio-guides.md) |
 | Saved assets library | studio | live | Any image or video studio > Library / Saved button in the prompt bar | 2026-11-07 | [page](studio/saved-assets-library.md) |

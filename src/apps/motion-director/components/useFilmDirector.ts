@@ -23,10 +23,11 @@ import {
 import { videoSceneSec } from '../lib/buildFilm';
 import { askDirector, captureSite, DirectorError, requestBrief, requestDirections, requestMapping, requestFinalReview, fetchReferenceFrames, type GuidedContext, type SiteCapture } from '../lib/directorClient';
 import type { DirectionOptions, DirectorBrief, DirectorPlan, MappingRow } from '../lib/directorPlan';
-import { renderStyleframes, type Styleframe } from '../lib/styleframes';
+import { renderStoryboardStyleframes, renderStyleframes, type Styleframe } from '../lib/styleframes';
 import { applyReviewFixes, finalReviewLines, reviewShots, reviewStillApplies, runFinalReview } from '../lib/finalReview';
 import { ACCEPT_RE, YOU_DECIDE_RE, briefMessage, briefText, directionMessage, directionText, mappingMessage, mappingText, pickDirection, sceneLine } from '../lib/coCreate';
 import { releaseLine } from '../lib/releaseCheck';
+import { reviewSceneFixes } from '../lib/sceneFixes';
 import { initialSteps, markStep, type FilmStep, type FilmStepId, type FilmStepState } from '../lib/filmSteps';
 import {
   buildFilmProject,
@@ -340,13 +341,18 @@ export function useFilmDirector(opts: {
         setStoryboard(result);
         setStage('plan');
         // Stage 1: the chosen direction as still key frames (opening, the site, the close), while the person reads the storyboard.
+        // Upstream 1.4: frames of the film itself, the storyboard's first recipe shots with the site's own pictures;
+        // a storyboard without recipe shots (or a browser that cannot draw them) falls back to the direction's stills.
         setFrames([]);
-        if (result.direction) {
+        void renderStoryboardStyleframes({ plan: result.plan, capture: result.capture }).then((frames) => {
+          if (!live()) return;
+          if (frames.length) return setFrames(frames);
+          if (!result.direction) return;
           const chosen = result.direction.chosen;
-          void renderStyleframes({ options: { directions: [chosen], recommended: 0 }, capture: result.capture, product: result.plan.title, opening: true }).then((frames) => {
-            if (live() && frames.length) setFrames(frames);
+          return renderStyleframes({ options: { directions: [chosen], recommended: 0 }, capture: result.capture, product: result.plan.title, opening: true }).then((fallback) => {
+            if (live() && fallback.length) setFrames(fallback);
           });
-        }
+        });
         const videoSec = videos.reduce((sum, v) => sum + v.sec, 0);
         mark(
           'storyboard',
@@ -762,7 +768,7 @@ export function useFilmDirector(opts: {
       // Build with the attachments the approved storyboard was planned with (a revision picks up new ones).
       const media = storyboard.media ?? s.media;
       let adaptation: AdaptationOutcome | null = null;
-      const buildOut = await buildFilmProject(storyboard.plan, { aspectRatio: pending.current?.req.aspectRatio ?? s.aspectRatio, capture: storyboard.capture, media, logo: s.brandKit?.logo ?? null, prompt: pending.current?.req.prompt, mapping: storyboard.mapping, release: storyboard.release, onAdaptation: (o) => { adaptation = o; }, noAi: pending.current?.template === 'local', onShot: (pr) => { adaptedRef.current = adaptedOf(pr); checkpointRef.current(); }, ...(resumeJob.current ? { reuse: { project: adaptedStub(resumeJob.current.adapted) as never, touchedStems: [] } } : {}), direction: storyboard.direction ? `${storyboard.direction.chosen.name}: ${storyboard.direction.chosen.claim}${storyboard.direction.chosen.tradeoff ? ` Trade-off: ${storyboard.direction.chosen.tradeoff}.` : ''}` : undefined, signal: buildAbort.signal, cancelled: () => !live() }, glog);
+      const buildOut = await buildFilmProject(storyboard.plan, { aspectRatio: pending.current?.req.aspectRatio ?? s.aspectRatio, capture: storyboard.capture, media, logo: s.brandKit?.logo ?? null, prompt: pending.current?.req.prompt, mapping: storyboard.mapping, release: storyboard.release, people: storyboard.people, onAdaptation: (o) => { adaptation = o; }, noAi: pending.current?.template === 'local', onShot: (pr) => { adaptedRef.current = adaptedOf(pr); checkpointRef.current(); }, ...(resumeJob.current ? { reuse: { project: adaptedStub(resumeJob.current.adapted) as never, touchedStems: [] } } : {}), direction: storyboard.direction ? `${storyboard.direction.chosen.name}: ${storyboard.direction.chosen.claim}${storyboard.direction.chosen.tradeoff ? ` Trade-off: ${storyboard.direction.chosen.tradeoff}.` : ''}` : undefined, signal: buildAbort.signal, cancelled: () => !live() }, glog);
       resumeJob.current = null;
       // Findings the program can repair safely are repaired once, and said.
       const fixedFilm = fixFilm(buildOut);
@@ -873,23 +879,33 @@ export function useFilmDirector(opts: {
           }
           const notes = !fixed.length ? [] : unchanged ? ['Fixed from the review:', ...fixed.map((f) => `- ${f}`)] : ['The film was edited while the review ran, so I left it as it is. To apply the review:', ...fixed.map((f) => `- ${f.replace(' is a plain cut now (the reviewer failed it).', ': make it a plain cut in the Transitions track.')}`)];
           say('assistant', [...finalReviewLines(report), ...(cover.coversRequired ? [] : [`The review did not cover ${cover.missingGroups.join(', ')}, so it cannot certify the film.`]), ...(report.shots < report.total ? [`The review covered ${report.shots} of ${report.total} scenes, so it cannot certify the film.`] : []), ...(report.filmReviewed ? [] : ['The film-level checks (arc, seams, repeated lines) did not run, so the review cannot certify the film.']), ...notes, runRef.current ? `Status: ${finalStatusLine(runRef.current, curFp())}.` : ''].filter(Boolean).join('\n'));
-          // Correction loop: a shot the reviewer failed (stage 5) is rebuilt on its own with the reviewer's note as its starting problem;
-          // the rest of the film is kept. One pass only; the film then needs a new review (status: review pending).
+          // Correction loop (one pass only; the film then needs a new review, status: review pending):
+          // - stage 3: a mapped feature with no scene, a card that leads twice, or a feature the reviewer found unclear gets a card from the feature → shot map;
+          // - stage 5: a shot the reviewer failed is rebuilt on its own with the reviewer's note as its starting problem.
+          // The rest of the film is kept.
+          if (corrected.current || !unchanged || !storyboard) return;
+          const swaps = reviewSceneFixes(storyboard.plan, storyboard.mapping, report.items, { keep: new Set((pending.current?.req.recipes ?? []).map((r) => r.id)) });
           const shotFails = report.items.filter((i) => !i.ok && i.stage === '5' && i.seconds.length);
-          if (shotFails.length && !corrected.current && unchanged) {
-            corrected.current = true;
-            const shots = reviewShots(project);
-            const hints: Record<string, string[]> = {};
-            const idx = new Set<number>();
-            for (const f of shotFails) {
-              const frame = Math.round(f.seconds[0] * project.fps);
-              const at = shots.findIndex((x) => frame >= x.clip.start && frame < x.clip.start + x.clip.duration);
-              if (at < 0 || !shots[at].stem) continue;
-              idx.add(at);
-              hints[shots[at].stem!] = [...(hints[shots[at].stem!] ?? []), `${f.id}: ${f.text}`];
-            }
-            if (idx.size && storyboard) void rebuildRef.current?.(storyboard.plan, [...idx], [`Correcting from the review: rebuilding shot${idx.size === 1 ? '' : 's'} ${[...idx].map((i) => i + 1).join(', ')} with the reviewer's notes.`], hints);
+          const shots = reviewShots(project);
+          const hints: Record<string, string[]> = {};
+          const idx = new Set<number>(swaps.touched);
+          for (const f of shotFails) {
+            const frame = Math.round(f.seconds[0] * project.fps);
+            const at = shots.findIndex((x) => frame >= x.clip.start && frame < x.clip.start + x.clip.duration);
+            if (at < 0 || !shots[at].stem || swaps.touched.includes(at)) continue;
+            idx.add(at);
+            hints[shots[at].stem!] = [...(hints[shots[at].stem!] ?? []), `${f.id}: ${f.text}`];
           }
+          if (!idx.size) {
+            if (swaps.notes.length) say('assistant', swaps.notes.join('\n'));
+            return;
+          }
+          corrected.current = true;
+          const lines = [
+            ...(swaps.touched.length ? ['Correcting from the review, from the feature → shot map:', ...swaps.notes.map((n) => `- ${n}`)] : []),
+            ...(idx.size > swaps.touched.length ? [`Correcting from the review: rebuilding shot${idx.size - swaps.touched.length === 1 ? '' : 's'} ${[...idx].filter((i) => !swaps.touched.includes(i)).map((i) => i + 1).join(', ')} with the reviewer's notes.`] : []),
+          ];
+          void rebuildRef.current?.(swaps.plan, [...idx].sort((a, b) => a - b), lines, hints);
         })
         .catch((error) => {
           // No key or no answer: the program's checks above stand, but say the review did not happen.
@@ -928,7 +944,7 @@ export function useFilmDirector(opts: {
       // is re-adapted wherever it occurs, because occurrence numbers shift when a scene is replaced and an old scene's source must not land on another.
       const stemOfScene = (sc: { recipeId: string } | undefined) => (sc?.recipeId ? resolveMotionTemplate(sc.recipeId)?.componentName : undefined);
       const touchedStems = touched.flatMap((i) => [stemOfScene(plan.scenes[i]), stemOfScene(storyboard.plan.scenes[i])]).filter((x): x is string => Boolean(x));
-      const out = await buildFilmProject(plan, { noAi: pending.current?.template === 'local', ...(hints ? { hints } : {}), aspectRatio: pending.current?.req.aspectRatio ?? s.aspectRatio, capture: storyboard.capture, media, logo: s.brandKit?.logo ?? null, prompt: pending.current?.req.prompt, mapping: storyboard.mapping, release: storyboard.release, reuse: { project: film.project, touchedStems }, signal: abort.signal, targetedCapture: false }, log);
+      const out = await buildFilmProject(plan, { noAi: pending.current?.template === 'local', ...(hints ? { hints } : {}), aspectRatio: pending.current?.req.aspectRatio ?? s.aspectRatio, capture: storyboard.capture, media, logo: s.brandKit?.logo ?? null, prompt: pending.current?.req.prompt, mapping: storyboard.mapping, release: storyboard.release, people: storyboard.people, reuse: { project: film.project, touchedStems }, signal: abort.signal, targetedCapture: false }, log);
       const fixed0 = fixFilm(out).project;
       // A silent film stays silent when a scene is rebuilt (the same filtering as the first build).
       const project = runRef.current?.silent ? silentFilm(fixed0) : fixed0;
@@ -1074,7 +1090,9 @@ export function useFilmDirector(opts: {
         return d && d.state !== 'todo' ? { ...st, state: d.state, detail: d.detail ?? st.detail } : st;
       })
     : steps;
-  return { messages, stage, activity, steps: shownSteps, run, status: run ? finalStatus(run, curFp()) : null, storyboard, film, styleframes, send, chooseTemplate, coCreate, approve, revise, markDelivered, stop, reset, resumeOffer, resumeRun, discardRun };
+  /** The answer to "show people and testimonials?" on the storyboard; the build uses it. */
+  const setPeople = useCallback((people: 'show' | 'hide') => setStoryboard((sb) => (sb ? { ...sb, people } : sb)), []);
+  return { messages, stage, activity, steps: shownSteps, run, status: run ? finalStatus(run, curFp()) : null, storyboard, film, styleframes, setPeople, send, chooseTemplate, coCreate, approve, revise, markDelivered, stop, reset, resumeOffer, resumeRun, discardRun };
 }
 
 export type FilmDirector = ReturnType<typeof useFilmDirector>;

@@ -40,8 +40,26 @@ const CONTACT_WORDS = /\b(?:phone|email|e-mail|address|call us|contact us|send m
 /** Never shown in a shot: not a picture of the company. */
 export const HIDDEN_KINDS: ReadonlySet<PictureKind> = new Set(['map', 'blank']);
 
-const assetKind = (category: string): PictureKind =>
-  /person|team/.test(category) ? 'people' : /brand/.test(category) ? 'logo' : 'photo';
+/** An image label that says it is a portrait ("Ivan-headshot", "Our team", "Founder"). A bare name cannot be told from a product name, so only an explicit word counts. */
+const personLabel = (alt: string) => /\b(?:head-?shots?|portraits?|ceo|founder|co-founder|our team|team members?|staff)\b/i.test(alt.replace(/[-_]+/g, ' '));
+
+const assetKind = (category: string, alt = ''): PictureKind =>
+  /person|team|people|staff/.test(category) ? 'people' : /brand/.test(category) ? 'logo' : personLabel(alt) ? 'people' : 'photo';
+
+/** Kinds that show people or what customers said: left out of a film unless the person confirmed them (upstream 0.3, D1/D2). */
+export const PEOPLE_KINDS: ReadonlySet<PictureKind> = new Set(['people', 'testimonial']);
+
+/** Every picture URL of the capture that shows people or a testimonial, including repeats the catalogue folds away. */
+export function peoplePictureUrls(capture: SiteCapture | null | undefined): Set<string> {
+  const out = new Set<string>();
+  if (!capture) return out;
+  for (const a of capture.assets ?? []) if (a.url && assetKind(a.category, a.alt) === 'people') out.add(a.url);
+  const info = capture.cropInfo && capture.cropInfo.length === capture.crops.length ? capture.cropInfo : null;
+  capture.crops.forEach((url, i) => {
+    if (url && info?.[i] && PEOPLE_KINDS.has(cropKind(info[i]))) out.add(url);
+  });
+  return out;
+}
 
 export function cropKind(info: NonNullable<SiteCapture['cropInfo']>[number]): PictureKind {
   const words = info.text ?? '';
@@ -64,7 +82,7 @@ export function buildCatalogue(capture: SiteCapture | null | undefined): Picture
   const out: Picture[] = [];
   const pages = capture.pages?.length ? capture.pages : capture.page?.url ? [{ name: 'home', path: '/', url: capture.page.url, width: capture.page.width, height: capture.page.height }] : [];
   pages.forEach((p, i) => p.url && out.push({ id: `page-${i}`, url: p.url, kind: 'page', route: p.name || p.path || 'home', words: p.path || '', width: p.width, height: p.height }));
-  (capture.assets ?? []).forEach((a, i) => a.url && out.push({ id: `asset-${i}`, url: a.url, kind: assetKind(a.category), route: 'site', words: a.alt || a.category.replace(/_/g, ' '), width: 0, height: 0 }));
+  (capture.assets ?? []).forEach((a, i) => a.url && out.push({ id: `asset-${i}`, url: a.url, kind: assetKind(a.category, a.alt), route: 'site', words: a.alt || a.category.replace(/_/g, ' '), width: 0, height: 0 }));
   (capture.images ?? []).forEach((url, i) => url && out.push({ id: `image-${i}`, url, kind: 'photo', route: 'home', words: '', width: 0, height: 0 }));
   const info = capture.cropInfo && capture.cropInfo.length === capture.crops.length ? capture.cropInfo : null;
   capture.crops.forEach((url, i) => {

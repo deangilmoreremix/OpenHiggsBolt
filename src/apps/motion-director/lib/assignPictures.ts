@@ -1,6 +1,6 @@
 import type { DirectorPlan, DirectorScene } from './directorPlan';
 import { resolveMotionTemplate } from '@/data/motionRecipeCatalog';
-import { HIDDEN_KINDS, type Picture, type PictureKind } from './pictureCatalogue';
+import { HIDDEN_KINDS, PEOPLE_KINDS, type Picture, type PictureKind } from './pictureCatalogue';
 
 /**
  * Which pictures each scene shows (upstream's feature -> shot map, "page state needed"): the opener the
@@ -51,8 +51,9 @@ const overlap = (a: Set<string>, b: Set<string>) => {
   return n;
 };
 
-export function assignPictures(plan: DirectorPlan, catalogue: readonly Picture[]): ScenePictures[] {
-  const pool = catalogue.filter((p) => !HIDDEN_KINDS.has(p.kind) && p.kind !== 'logo');
+/** `people: 'hide'` leaves every picture of people and testimonials out (the person did not confirm them, upstream D1/D2). */
+export function assignPictures(plan: DirectorPlan, catalogue: readonly Picture[], opts: { people?: 'show' | 'hide' } = {}): ScenePictures[] {
+  const pool = catalogue.filter((p) => !HIDDEN_KINDS.has(p.kind) && p.kind !== 'logo' && !(opts.people === 'hide' && PEOPLE_KINDS.has(p.kind)));
   const pages = pool.filter((p) => p.kind === 'page');
   const used = new Set<string>();
   const usedPages = new Set<string>();
