@@ -266,7 +266,7 @@ describe('plan snapshot', () => {
     ],
   }
   it('holds only what exists: the photo per slot, brand colors, nearest font, headline, CTA and spoken variables', () => {
-    const snap = planSnapshot(prep, { name: 'Bella', website: 'https://bella.com', headline: 'Authentic dining', cta: 'Reserve', offer: undefined, productsWithPhoto: 0, picks: [], problems: [], landingPage: {} as any, sources: [], readiness: {} as any }, { brand: { primary_color: '#8B272D', palette: ['#DFBF87', 'not-a-color'], heading_font: 'Playfair Display, serif' } } as any)
+    const snap = planSnapshot(prep, { name: 'Bella', website: 'https://bella.com', headline: 'Authentic dining', cta: 'Reserve', offer: undefined, productsWithPhoto: 0, picks: [], problems: [], landingPage: {} as any, sources: [], readiness: {} as any } as any, { brand: { primary_color: '#8B272D', palette: ['#DFBF87', 'not-a-color'], heading_font: 'Playfair Display, serif' } } as any)
     expect(snap.signature).toBe('sig1')
     expect((snap.slots as any[]).map((s) => s.key)).toEqual(['logo'])
     expect(snap.colors).toEqual(['#8B272D', '#DFBF87'])

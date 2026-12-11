@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyPlanItems, withAlternative, type PlanPorts } from '../planApply'
 import type { PlanItem } from '../personalizationPlan'
+import type { BrandFonts } from '../templates/brandFont'
 
 const item = (o: Partial<PlanItem> & Pick<PlanItem, 'id' | 'action'>): PlanItem => ({ group: 'text', label: o.id, status: 'ready', selectedByDefault: true, reason: '', alternatives: [], ...o })
 
@@ -117,7 +118,7 @@ describe('applying brand fonts', () => {
     expect(caption).toBe('Inter')
   })
   it('applies the weight and style with the font, and undo restores the previous fonts whole', async () => {
-    let fonts: Record<string, unknown> | undefined = { heading: 'brand:Inter', headingWeight: 400 }
+    let fonts: BrandFonts | undefined = { heading: 'brand:Inter', headingWeight: 400 } as BrandFonts
     const { ports } = fakes({ brandFonts: fonts, setBrandFonts: (n) => { fonts = n } })
     const r = await applyPlanItems([item({ id: 'brand.fonts', action: { type: 'brandFont', heading: 'brand:Lato', headingWeight: 700, headingStyle: 'italic', body: 'brand:Oswald', bodyWeight: 400 } })], ports)
     expect(r.applied).toEqual(['brand.fonts'])

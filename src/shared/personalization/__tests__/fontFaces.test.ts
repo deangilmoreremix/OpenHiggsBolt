@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-// @ts-expect-error plain JS module
 import { EMBEDDED_FONTS, FALLBACK_FONT } from '../../captionStudio/fonts/captionFonts.js'
 import { EMBEDDED_FACES, MAX_BRAND_WEIGHT, canItalic, facesOf, isCssWeight, snapTypography } from '../templates/fontFaces'
 
