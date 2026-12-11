@@ -21,6 +21,7 @@ const h = vi.hoisted(() => ({
   objects: {} as Record<string, { blob: Blob; name: string; type: string; size: number }>,
   entitlement: { allowed: true } as { allowed: boolean; status?: number },
   signed: [] as Array<{ path: string; upsert: boolean }>,
+  blocked: false,
 }))
 
 let fetchCalls: Array<{ url: string; headers: Record<string, string>; body: unknown }> = []
@@ -108,6 +109,7 @@ beforeEach(() => {
   h.userId = 'user-alpha'
   h.objects = {}
   h.signed = []
+  h.blocked = false
   h.entitlement = { allowed: true }
   fetchCalls = []
 
@@ -123,7 +125,7 @@ beforeEach(() => {
   vi.doMock('@/lib/uploadProxyTarget', () => ({
     getApiKeyFromRequest: (request: { headers: { get(name: string): string | null } }) =>
       request.headers.get('x-api-key') || request.headers.get('authorization')?.replace('Bearer ', '') || null,
-    isBlockedFileType: () => false,
+    isBlockedFileType: () => h.blocked,
   }))
 
   vi.doMock('@/lib/safeApiResponse', () => ({
@@ -329,6 +331,15 @@ describe('POST /api/v1/upload_file?durable=sign', () => {
     expect(h.signed).toEqual([])
   })
 
+  it('refuses a size that is not a number, even when it would coerce to a valid one', async () => {
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+    for (const size of ['20', true, [20], null, { valueOf: 20 }]) {
+      const res = await POST(signRequest({ ...clip, size }))
+      expect(res.status).toBe(400)
+    }
+    expect(h.signed).toEqual([])
+  })
+
   it('refuses a type that is not allowed, a missing size, and a bad asset id', async () => {
     const { POST } = await import('@/app/api/v1/upload_file/route')
 
@@ -358,6 +369,48 @@ describe('POST /api/v1/upload_file?durable=sign', () => {
     h.userId = 'user-alpha'
     const res = await POST(resolveRequest('asset-77', { 'x-api-key': 'user-key-alpha' }))
     expect(res.status).toBe(404)
+    expect(fetchCalls).toEqual([])
+  })
+})
+
+describe('POST /api/v1/upload_file?durable=resolve type checks', () => {
+  const seed = (name: string, type: string) => {
+    h.objects[`user-alpha/asset-6/${name}`] = {
+      blob: new Blob([new Uint8Array(64)], { type }),
+      name,
+      type,
+      size: 64,
+    }
+  }
+
+  it('refuses a stored file whose content type is not allowed, even though sign accepted its name', async () => {
+    seed('clip.mp4', 'text/html')
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+    const res = await POST(resolveRequest('asset-6', { 'x-api-key': 'user-key-alpha' }))
+
+    expect(res.status).toBe(400)
+    expect((await res.json()).code).toBe('REJECTED_MIME_TYPE')
+    expect(fetchCalls).toEqual([])
+  })
+
+  it('refuses a stored file with no content type', async () => {
+    seed('clip.mp4', '')
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+    const res = await POST(resolveRequest('asset-6', { 'x-api-key': 'user-key-alpha' }))
+
+    expect(res.status).toBe(400)
+    expect((await res.json()).code).toBe('REJECTED_MIME_TYPE')
+    expect(fetchCalls).toEqual([])
+  })
+
+  it('refuses a stored file whose name is a blocked type', async () => {
+    seed('clip.mp4', 'video/mp4')
+    h.blocked = true
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+    const res = await POST(resolveRequest('asset-6', { 'x-api-key': 'user-key-alpha' }))
+
+    expect(res.status).toBe(400)
+    expect((await res.json()).code).toBe('REJECTED_BLOCKED_TYPE')
     expect(fetchCalls).toEqual([])
   })
 })

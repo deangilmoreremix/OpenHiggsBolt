@@ -110,10 +110,13 @@ function NegativePromptField({ field, value, onChange }: { field: SmartField; va
 /** Keeps the files within what can be uploaded and says so for any that are left out. */
 function splitOversized(files: File[]): { ok: File[]; notice: string } {
   const big = files.filter(f => f.size > localUploadLimit(f));
-  return {
-    ok: files.filter(f => f.size <= localUploadLimit(f)),
-    notice: big.length ? tooLargeMessage(big.length === 1 ? big[0].name : undefined, localUploadLimit(big[0])) : '',
-  };
+  // One file names itself and its own cap; several may sit under different caps, so say them all.
+  const notice = big.length === 1
+    ? tooLargeMessage(big[0].name, localUploadLimit(big[0]))
+    : big.length > 1
+      ? `${big.length} files are over the most that can be uploaded from your device (50 MB for video, 10 MB for pictures and audio). Paste a link to them instead, or use smaller files.`
+      : '';
+  return { ok: files.filter(f => f.size <= localUploadLimit(f)), notice };
 }
 
 function SizeNotice({ text }: { text: string }) {

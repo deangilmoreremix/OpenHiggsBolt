@@ -257,6 +257,18 @@ describe('local files over the upload limit', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('b.mp3 is over 10 MB');
   });
 
+  it('names each cap when several files are over, not just the first one\'s', () => {
+    const field = fieldFor('reference_image', { type: 'array', items: { type: 'string' }, media: 'image' });
+    const onChange = vi.fn();
+    const { container } = render(<SmartFieldRenderer field={field} value={[]} onChange={onChange} />);
+    pick(container, [fileOf('a.png', 'image/png', 12 * 1024 * 1024), fileOf('b.mp4', 'video/mp4', 70 * 1024 * 1024)]);
+    expect(onChange).not.toHaveBeenCalled();
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('2 files are over');
+    expect(alert).toHaveTextContent('50 MB for video');
+    expect(alert).toHaveTextContent('10 MB for pictures and audio');
+  });
+
   it('refuses an oversized file at the upload call too, before any request', async () => {
     const { MuapiClient } = await import('../svStudio/muapiClient');
     const fetchImpl = vi.fn();

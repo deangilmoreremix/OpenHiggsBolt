@@ -28,7 +28,7 @@ export const MAX_LOCAL_UPLOAD_BYTES = 4.5 * 1024 * 1024;
 /** The most a file from this device may weigh at all: video 50 MB, everything else 10 MB. */
 export const localUploadLimit = (file: { type?: string }) => getUploadLimit(file);
 
-export const tooLargeMessage = (name?: string, limit: number = MAX_LOCAL_UPLOAD_BYTES) =>
+export const tooLargeMessage = (name: string | undefined, limit: number) =>
   `${name ? `${name} is` : 'That file is'} over ${formatUploadLimit(limit).replace(/MB$/, ' MB')}, the most that can be uploaded from your device. Paste a link to it instead, or use a smaller file.`;
 
 export class ApiError extends Error {

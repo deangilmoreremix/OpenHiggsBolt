@@ -297,7 +297,7 @@ async function handleDurableSignRequest(request: NextRequest): Promise<NextRespo
   const assetId = String(payload.durable_asset_id ?? '');
   const name = typeof payload.name === 'string' ? payload.name : '';
   const type = typeof payload.type === 'string' ? payload.type : '';
-  const size = Number(payload.size);
+  const size = typeof payload.size === 'number' ? payload.size : NaN;
 
   if (!ASSET_ID_PATTERN.test(assetId)) {
     return NextResponse.json({ error: 'Invalid durable asset id' }, { status: 400 });
@@ -383,7 +383,16 @@ async function handleDurableResolveRequest(request: NextRequest): Promise<NextRe
         original = new File([downloaded.data], found.name, {
           type: downloaded.data.type || 'application/octet-stream',
         });
-        // Sign only checked the size the browser declared; the stored bytes decide.
+        // Sign only checked what the browser declared, and the browser also chose the stored
+        // content type, so the stored file gets the same checks the multipart path runs.
+        if (!isAllowedUploadMimeType(original)) {
+          logUploadFailure('REJECTED_MIME_TYPE', { mime: original.type || '(empty)', bytes: original.size, step: 'resolve' });
+          return fail('REJECTED_MIME_TYPE', `Invalid file type: ${original.type || 'unknown'}.`, 400);
+        }
+        if (isBlockedFileType(original.name, original.type)) {
+          logUploadFailure('REJECTED_BLOCKED_TYPE', { mime: original.type || '(empty)', step: 'resolve' });
+          return fail('REJECTED_BLOCKED_TYPE', 'File type is not permitted', 400);
+        }
         const storedLimit = getUploadLimit(original);
         if (original.size > storedLimit) {
           logUploadFailure('REJECTED_TOO_LARGE', { bytes: original.size, limit: storedLimit, step: 'resolve' });
