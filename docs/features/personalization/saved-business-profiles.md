@@ -35,6 +35,9 @@ Personalization window > Client. Nothing new to click: saving a business syncs i
 Sign in, save a business, open the window in a private tab signed in as the same user: it appears. Delete it in one place: it
 disappears in the other after the next sync. Facts without a source page are dropped when saved.
 
+## A changed website does not keep the old profile
+When another device changes a saved business to a different website, this device keeps the discovery profile it already had only while the website is still the same one (www or not does not matter). Otherwise the business comes in without a profile, so the old business's products and contact details never show up under the new website.
+
 ## Reopening a business does not make it look freshly read
 Opening a saved business and saving an ordinary form edit keeps the profile's own "saved at" time and depth. They change only when a new discovery was actually run for that business, so an old Deep profile is never relabelled as a fresh Complete one and the cache checks still see when it was really read.
 
