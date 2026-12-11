@@ -100,6 +100,8 @@ export function applyReelStyle(settings, style, ctx) {
       ...out,
       layers: [...out.layers, createLayer('productImage', {
         x: onLeft ? 0.24 : 0.76, y: 0.44, scale: 0.3, imageUrl: ctx.photoUrl,
+        // The collage needs several pictures; with one photo it repeats it, as the gallery does.
+        ...(style.image === 'multi-image-collage' ? { imageUrls: [ctx.photoUrl, ctx.photoUrl, ctx.photoUrl] } : {}),
         imageStyle: presetStyle(style.image, out.aspectRatio || '16:9', false), animation: 'pop', ...win(WINDOWS.photo),
       })],
     };

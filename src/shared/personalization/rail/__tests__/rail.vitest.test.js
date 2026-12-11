@@ -163,7 +163,9 @@ describe('Preview and approve hand-off', () => {
     startPersonalizeRails({ store });
     [...document.querySelectorAll('[data-pz-rail] button')].find((b) => b.textContent.startsWith('Preview and approve')).click();
     await tick(10);
-    expect(document.querySelector('[data-pz-rail]').textContent).toMatch(/not available for this video/);
+    // The stage reopens so the message is on screen, not inside a closed panel.
+    expect(document.body.textContent).toMatch(/not available for this video/);
+    expect(document.querySelector('[data-pz-stage-root]')).toBeTruthy();
   });
 
   it('plays a nested lazy wrapper\'s source on the stage when the card video has none yet', async () => {

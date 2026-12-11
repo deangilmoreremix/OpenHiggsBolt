@@ -67,6 +67,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
   const rails = new Map(); // frame -> rail
   let timer = 0;
 
+  let demoTimer = 0;
   const observers = new Map(); // one auto-demo observer per frame, so none outlives its frame
   const dropObserver = (frame) => { const o = observers.get(frame); if (o) { o.disconnect(); observers.delete(frame); } };
   const dropAllObservers = () => { for (const o of observers.values()) o.disconnect(); observers.clear(); };
@@ -89,7 +90,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
       if (!entries.some((e) => e.isIntersecting) || autoDemoDone) return;
       autoDemoDone = true;
       dropAllObservers(); // the demo plays once, so every other frame's observer is finished
-      setTimeout(() => store.startDemo?.(), 1000);
+      demoTimer = setTimeout(() => store.startDemo?.(), 1000);
     }, { threshold: 0.6 });
     observers.set(frame, io);
     io.observe(frame);
@@ -105,7 +106,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
   if (initial.enabled === true) applyOverlays(manager, initial);
   scan();
 
-  running = { chip, manager, rails, observer, unsubscribe, cancel: () => { clearTimeout(timer); dropAllObservers(); } };
+  running = { chip, manager, rails, observer, unsubscribe, cancel: () => { clearTimeout(timer); clearTimeout(demoTimer); dropAllObservers(); } };
 }
 
 export function stopPersonalizeRails() {

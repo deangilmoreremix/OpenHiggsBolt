@@ -65,7 +65,9 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
       commit({ ...state, enabled: true, sample: false, inputs: { ...base, [key]: sanitizeField(value) } });
     },
     setWebsite(website) {
-      commit({ ...state, website: String(website ?? '').slice(0, 120) });
+      const next = String(website ?? '').slice(0, 120);
+      if (next !== state.website) lookupSeq += 1; // a lookup still running belongs to the website this replaces
+      commit({ ...state, website: next });
     },
     /** Result of the free website lookup. */
     applyBrand({ company, logo, accent, palette, photos }) {

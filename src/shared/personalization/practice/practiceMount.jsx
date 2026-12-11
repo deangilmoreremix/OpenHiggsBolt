@@ -3,6 +3,7 @@
  * preview engine (the same composition the free export renders), over the card's video frame.
  * Loaded lazily the first time a visitor asks for it, so the landing page does not carry Remotion.
  */
+import { defaultPreviewApprove } from '../rail/handoff.js'
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { CAPTION_MODEL_SIZE, makeCaptionCues } from './soundExtras.js'
 import { validateAudioFile } from '../guided/audioTrack'
@@ -32,6 +33,7 @@ async function assetForFrame(frame) {
 const live = new WeakMap() // frame -> { root, host }
 const pending = new WeakSet() // frames whose studio is still opening (metadata is awaited)
 
+const BTN = { font: '600 12px system-ui', padding: '6px 12px', borderRadius: 8, cursor: 'pointer', color: '#fff', background: 'rgba(255,255,255,.1)', border: '1px solid rgba(255,255,255,.3)' }
 const segBtn = (on) => ({
   padding: '4px 10px', border: '1px solid rgba(41,211,242,.5)', cursor: 'pointer', font: '600 11px system-ui',
   background: on ? '#29d3f2' : 'rgba(13,13,16,.9)', color: on ? '#050b10' : '#fff',
@@ -92,7 +94,7 @@ function MakeTab({ inputProps, clipTitle, onFullEditor }) {
       <div role="status" style={{ marginTop: 8, font: '12px/1.4 system-ui', color: status.phase === 'error' ? '#ff9a9a' : 'rgba(255,255,255,.7)' }}>
         {status.phase === 'done' ? `Saved. ${status.message}` : status.message}
       </div>
-      <button type="button" onClick={onFullEditor} style={{ ...segBtn(false), borderRadius: 10, padding: '8px 16px', width: '100%', marginTop: 12 }}>Open the full editor with my details</button>
+      {onFullEditor && <button type="button" onClick={onFullEditor} style={{ ...segBtn(false), borderRadius: 10, padding: '8px 16px', width: '100%', marginTop: 12 }}>Open the full editor with my details</button>}
       <div style={{ marginTop: 6, color: 'rgba(255,255,255,.6)', font: '11px/1.4 system-ui' }}>The full editor starts from your name, company, offer and brand. Download here first to keep this version's edits.</div>
     </div>
   )
@@ -187,14 +189,14 @@ function ScenesTab({ opts, set, photoUrl, onPhoto, sitePhotos = [], onSitePhoto,
             <div role="group" aria-label="Remove background" style={{ font: '12px system-ui', color: 'rgba(255,255,255,.8)' }}>
               Removing the background runs on your device and is free. It downloads a {photo.mb ? `${photo.mb} MB` : 'large'} model once.
               <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-                <button type="button" className={BTN} onClick={() => onCutout('go')}>Download and remove</button>
-                <button type="button" className={BTN} onClick={() => onCutout('cancel')}>Cancel</button>
+                <button type="button" style={BTN} onClick={() => onCutout('go')}>Download and remove</button>
+                <button type="button" style={BTN} onClick={() => onCutout('cancel')}>Cancel</button>
               </div>
             </div>
           ) : photo.busy === 'cutting' ? (
-            <div role="status" style={{ font: '12px system-ui', color: 'rgba(255,255,255,.8)' }}>{photo.message || 'Removing the background…'} <button type="button" className={BTN} onClick={() => onCutout('cancel')}>Cancel</button></div>
+            <div role="status" style={{ font: '12px system-ui', color: 'rgba(255,255,255,.8)' }}>{photo.message || 'Removing the background…'} <button type="button" style={BTN} onClick={() => onCutout('cancel')}>Cancel</button></div>
           ) : (
-            <button type="button" className={BTN} onClick={() => onCutout('ask')} disabled={photo.busy === 'loading'}>Remove background</button>
+            <button type="button" style={BTN} onClick={() => onCutout('ask')} disabled={photo.busy === 'loading'}>Remove background</button>
           )}
         </div>
       )}
@@ -456,5 +458,5 @@ async function openPracticeNow(frame, store) {
   const root = createRoot(host)
   const watch = setInterval(() => { if (!frame.isConnected) closePractice(frame) }, 500)
   live.set(frame, { root, host, watch })
-  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={() => { closePractice(frame); return import('../rail/handoff.js').then((m) => m.defaultPreviewApprove(frame, store.get(), null)) }} />)
+  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={defaultPreviewApprove.available(frame) ? () => { closePractice(frame); return defaultPreviewApprove(frame, store.get(), null) } : undefined} />)
 }

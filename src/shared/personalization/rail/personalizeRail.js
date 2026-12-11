@@ -246,13 +246,14 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     if (!url) { showPoster(); return; }
     const v = document.createElement('video');
     Object.assign(v.style, { position: 'absolute', top: '0', left: '0', width: '100%', height: '100%', objectFit: 'contain', display: 'block', background: '#000' });
-    v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    v.muted = true; v.loop = !still; v.playsInline = true; v.autoplay = !still; v.preload = 'auto';
     if (posterUrl) v.poster = posterUrl;
     v.setAttribute('aria-label', 'Demo video with your details');
     v.src = url;
     v.addEventListener('loadedmetadata', () => {
       try { if (source && Number.isFinite(source.currentTime)) v.currentTime = source.currentTime; } catch { /* not seekable yet */ }
-      try { Promise.resolve(v.play?.()).catch(() => {}); } catch { /* autoplay blocked: the poster still shows */ }
+      if (!still) { try { Promise.resolve(v.play?.()).catch(() => {}); } catch { /* autoplay blocked: the poster still shows */ } }
     }, { once: true });
     // A clip that fails to load leaves the poster, not a silent black box.
     v.addEventListener('error', () => { v.remove(); showPoster(); }, { once: true });
@@ -371,8 +372,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   sampleBtn.addEventListener('click', () => store.useSample());
   clearBtn.addEventListener('click', () => store.clear());
   approveBtn.addEventListener('click', () => store.approve());
-  practiceBtn.addEventListener('click', () => { setOpen(false); Promise.resolve(onPractice?.(frame, store)).catch(() => { status.style.color = C.danger; status.textContent = 'Could not start the real preview. Try again.'; }); });
-  fullBtn.addEventListener('click', () => { if (open) setOpen(false, { focus: false }); /* the full preview opens above the page: not under the stage */ Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).then((opened) => { if (opened === false) { status.style.color = C.danger; status.textContent = 'The full preview is not available for this video.'; } }).catch(() => { status.style.color = C.danger; status.textContent = 'Could not open the full preview. Try again.'; }); });
+  practiceBtn.addEventListener('click', () => { setOpen(false); Promise.resolve(onPractice?.(frame, store)).catch(() => { setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'Could not start the real preview. Try again.'; }); });
+  fullBtn.addEventListener('click', () => { if (open) setOpen(false, { focus: false }); /* the full preview opens above the page: not under the stage */ Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).then((opened) => { if (opened === false) { setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'The full preview is not available for this video.'; } }).catch(() => { setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'Could not open the full preview. Try again.'; }); });
 
   fillBtn.addEventListener('click', async () => {
     const website = siteInput.value;

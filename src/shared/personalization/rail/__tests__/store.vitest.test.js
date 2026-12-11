@@ -51,3 +51,15 @@ describe('sample provenance and lookups', () => {
   });
 });
 
+
+describe('website lookups in flight', () => {
+  it('are dropped when the website changes, but not by a write that changes nothing', () => {
+    const s = fresh();
+    s.setWebsite('acme.com');
+    const token = s.beginLookup();
+    s.setWebsite('acme.com');
+    expect(s.isCurrentLookup(token)).toBe(true);
+    s.setWebsite('globex.com');
+    expect(s.isCurrentLookup(token)).toBe(false);
+  });
+});
