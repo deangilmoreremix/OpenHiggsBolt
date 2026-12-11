@@ -224,10 +224,19 @@ describe('local files over the upload limit', () => {
     const field = fieldFor('video_url', { type: 'string', media: 'video' });
     const onChange = vi.fn();
     const { container } = render(<SmartFieldRenderer field={field} value={undefined} onChange={onChange} />);
-    pick(container, [fileOf('long.mp4', 'video/mp4', 10 * 1024 * 1024)]);
+    pick(container, [fileOf('long.mp4', 'video/mp4', 60 * 1024 * 1024)]);
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent('long.mp4 is over 4.5 MB');
+    expect(screen.getByRole('alert')).toHaveTextContent('long.mp4 is over 50 MB');
     expect(screen.getByRole('alert')).toHaveTextContent('Paste a link');
+  });
+
+  it('takes a video between 4.5 MB and 50 MB, which goes through storage when it is used', () => {
+    const field = fieldFor('video_url', { type: 'string', media: 'video' });
+    const onChange = vi.fn();
+    const { container } = render(<SmartFieldRenderer field={field} value={undefined} onChange={onChange} />);
+    pick(container, [fileOf('mid.mp4', 'video/mp4', 30 * 1024 * 1024)]);
+    expect(onChange).toHaveBeenCalledWith('blob:ok');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('still takes a small video', () => {
@@ -243,16 +252,16 @@ describe('local files over the upload limit', () => {
     const field = fieldFor('audio_urls', { type: 'array', items: { type: 'string' }, media: 'audio' });
     const onChange = vi.fn();
     const { container } = render(<SmartFieldRenderer field={field} value={[]} onChange={onChange} />);
-    pick(container, [fileOf('a.mp3', 'audio/mpeg', 1024), fileOf('b.mp3', 'audio/mpeg', 9 * 1024 * 1024)]);
+    pick(container, [fileOf('a.mp3', 'audio/mpeg', 1024), fileOf('b.mp3', 'audio/mpeg', 12 * 1024 * 1024)]);
     expect(onChange).toHaveBeenCalledWith(['blob:ok']);
-    expect(screen.getByRole('alert')).toHaveTextContent('b.mp3 is over 4.5 MB');
+    expect(screen.getByRole('alert')).toHaveTextContent('b.mp3 is over 10 MB');
   });
 
   it('refuses an oversized file at the upload call too, before any request', async () => {
     const { MuapiClient } = await import('../svStudio/muapiClient');
     const fetchImpl = vi.fn();
     const client = new MuapiClient({ apiKey: 'k', fetchImpl });
-    await expect(client.upload(fileOf('big.mp4', 'video/mp4', 8 * 1024 * 1024))).rejects.toMatchObject({ status: 413 });
+    await expect(client.upload(fileOf('big.mp4', 'video/mp4', 60 * 1024 * 1024))).rejects.toMatchObject({ status: 413 });
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 });

@@ -117,6 +117,78 @@ describe('MuapiClient requests', () => {
     await expect(none.client.upload(new Blob(['x']))).rejects.toThrow('Upload returned no URL');
   });
 
+  describe('files over 4.5 MB', () => {
+    const MB = 1024 * 1024;
+    const sized = (name: string, type: string, bytes: number) => Object.defineProperty(new File(['x'], name, { type }), 'size', { value: bytes });
+    const slot = { assetId: 'a', bucket: 'personalization-assets', path: 'user_1/a/clip.mp4', token: 'tok' };
+
+    const large = (handler: (url: string, init: RequestInit) => Response, extra: Record<string, unknown> = {}) => {
+      const putSigned = vi.fn(async () => undefined);
+      return { putSigned, ...make(handler, { putSigned, ...extra }) };
+    };
+
+    it('signs a slot, writes the file there, then asks the server to host the stored copy', async () => {
+      const { client, fetchImpl, putSigned } = large((url) => (url.endsWith('durable=sign')
+        ? json(slot)
+        : json({ url: 'https://cdn.example.com/big.mp4' })));
+      const file = sized('clip.mp4', 'video/mp4', 20 * MB);
+      expect(await client.upload(file)).toBe('https://cdn.example.com/big.mp4');
+
+      const calls = fetchImpl.mock.calls.map((c) => [c[0], (c[1] as RequestInit).method]);
+      expect(calls).toEqual([
+        ['/api/v1/upload_file?durable=sign', 'POST'],
+        ['/api/v1/upload_file?durable=resolve', 'POST'],
+      ]);
+      const sign = JSON.parse(String((fetchImpl.mock.calls[0][1] as RequestInit).body));
+      expect(sign).toMatchObject({ name: 'clip.mp4', type: 'video/mp4', size: 20 * MB });
+      expect(sign.durable_asset_id).toMatch(/^goai-[A-Za-z0-9-]+$/);
+      expect(JSON.parse(String((fetchImpl.mock.calls[1][1] as RequestInit).body))).toEqual({ durable_asset_id: sign.durable_asset_id });
+      expect(new Headers((fetchImpl.mock.calls[1][1] as RequestInit).headers).get('x-api-key')).toBe('key-123');
+      // The file's bytes never ride a function request: only the signed slot receives them.
+      expect(putSigned).toHaveBeenCalledWith(slot, file);
+      for (const [, init] of fetchImpl.mock.calls) expect((init as RequestInit).body).not.toBeInstanceOf(FormData);
+    });
+
+    it('keeps files up to 4.5 MB on the single-request route', async () => {
+      const { client, fetchImpl, putSigned } = large(() => json({ url: 'https://cdn.example.com/small.mp4' }));
+      await client.upload(sized('s.mp4', 'video/mp4', 4 * MB));
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+      expect(fetchImpl.mock.calls[0][0]).toBe('/api/v1/upload_file');
+      expect(putSigned).not.toHaveBeenCalled();
+    });
+
+    it('refuses a file over its limit before any request: video 50 MB, images and audio 10 MB', async () => {
+      const { client, fetchImpl } = large(() => json({}));
+      await expect(client.upload(sized('v.mp4', 'video/mp4', 51 * MB))).rejects.toMatchObject({ status: 413, message: expect.stringContaining('over 50 MB') });
+      await expect(client.upload(sized('p.png', 'image/png', 11 * MB))).rejects.toMatchObject({ status: 413, message: expect.stringContaining('over 10 MB') });
+      await expect(client.upload(sized('a.mp3', 'audio/mpeg', 11 * MB))).rejects.toMatchObject({ status: 413 });
+      expect(fetchImpl).not.toHaveBeenCalled();
+    });
+
+    it('says to sign in when the server has no session, without calling it a key problem', async () => {
+      const onKeyRejected = vi.fn();
+      const { client, putSigned } = large(() => json({ error: 'Sign in to upload files larger than 4.5 MB.', code: 'SIGN_IN_REQUIRED' }, { status: 401 }), { onKeyRejected });
+      await expect(client.upload(sized('clip.mp4', 'video/mp4', 20 * MB))).rejects.toMatchObject({ status: 401, message: expect.stringContaining('Sign in') });
+      expect(onKeyRejected).not.toHaveBeenCalled();
+      expect(putSigned).not.toHaveBeenCalled();
+    });
+
+    it('stops when the file cannot be written to storage, and never asks the server to host it', async () => {
+      const { client, fetchImpl } = large(() => json(slot), {
+        putSigned: async () => { throw new ApiError('The file could not be saved for upload.', 502); },
+      });
+      await expect(client.upload(sized('clip.mp4', 'video/mp4', 20 * MB))).rejects.toMatchObject({ status: 502 });
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    });
+
+    it('still reports a rejected MuAPI key when hosting the stored copy fails with 401', async () => {
+      const onKeyRejected = vi.fn();
+      const { client } = large((url) => (url.endsWith('durable=sign') ? json(slot) : json({ error: 'Unauthorized' }, { status: 401 })), { onKeyRejected });
+      await expect(client.upload(sized('clip.mp4', 'video/mp4', 20 * MB))).rejects.toMatchObject({ status: 401 });
+      expect(onKeyRejected).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('pages through history with a cursor', async () => {
     const { client, fetchImpl } = make(() => json({ items: [], next_cursor: null }));
     await client.history();

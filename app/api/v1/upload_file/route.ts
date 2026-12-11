@@ -31,6 +31,7 @@ export type UploadFailureCode =
   | 'REJECTED_BLOCKED_TYPE'
   | 'REJECTED_TOO_LARGE'
   | 'UNAUTHENTICATED'
+  | 'SIGN_IN_REQUIRED'
   | 'UPSTREAM_UNREACHABLE'
   | 'UPSTREAM_UNAVAILABLE'
   | 'UPSTREAM_REJECTED'
@@ -266,6 +267,83 @@ async function handleDurableRecordRequest(request: NextRequest): Promise<NextRes
 }
 
 /**
+ * `POST /api/v1/upload_file?durable=sign` with JSON `{ durable_asset_id, name, type, size }`.
+ *
+ * Hands a signed-in browser a one-shot token for exactly one object path under
+ * its own workspace prefix, so a file larger than the function body limit can go
+ * straight to storage. The path is built here from the verified session, never
+ * from the request, and the token only authorizes that path. The browser then
+ * sends `?durable=resolve` with the asset id, which re-uploads the stored
+ * original to MuAPI.
+ *
+ * Requires a real session: the shared demo workspace is never signed for, so an
+ * anonymous caller cannot write to storage through this route.
+ */
+async function handleDurableSignRequest(request: NextRequest): Promise<NextResponse> {
+  const workspaceId = await resolveAuthorizedWorkspace();
+  if (workspaceId === DEMO_WORKSPACE_ID) {
+    logUploadFailure('SIGN_IN_REQUIRED', { step: 'sign' });
+    return fail('SIGN_IN_REQUIRED', 'Sign in to upload files larger than 4.5 MB.', 401);
+  }
+
+  let payload: Record<string, unknown>;
+  try {
+    const parsed = await request.json();
+    payload = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
+  } catch {
+    return NextResponse.json({ error: 'Request must be JSON' }, { status: 400 });
+  }
+
+  const assetId = String(payload.durable_asset_id ?? '');
+  const name = typeof payload.name === 'string' ? payload.name : '';
+  const type = typeof payload.type === 'string' ? payload.type : '';
+  const size = Number(payload.size);
+
+  if (!ASSET_ID_PATTERN.test(assetId)) {
+    return NextResponse.json({ error: 'Invalid durable asset id' }, { status: 400 });
+  }
+  if (!name || !Number.isFinite(size) || size <= 0) {
+    return fail('REJECTED_NO_FILE', 'name and size are required', 400);
+  }
+
+  // The same checks the multipart path runs, on the declared metadata. The
+  // declared size is not trusted on its own: resolve re-checks the stored bytes.
+  const described = { name, type, size };
+  if (!isAllowedUploadMimeType(described)) {
+    logUploadFailure('REJECTED_MIME_TYPE', { mime: type || '(empty)', bytes: size });
+    return fail('REJECTED_MIME_TYPE', `Invalid file type: ${type || 'unknown'}.`, 400);
+  }
+  if (isBlockedFileType(name, type)) {
+    logUploadFailure('REJECTED_BLOCKED_TYPE', { mime: type || '(empty)' });
+    return fail('REJECTED_BLOCKED_TYPE', 'File type is not permitted', 400);
+  }
+  const maxBytes = getUploadLimit(described);
+  if (size > maxBytes) {
+    logUploadFailure('REJECTED_TOO_LARGE', { bytes: size, limit: maxBytes, mime: type || '(empty)' });
+    return fail(
+      'REJECTED_TOO_LARGE',
+      `File too large: ${(size / 1024 / 1024).toFixed(1)} MB. Maximum: ${formatUploadLimit(maxBytes)}`,
+      400,
+    );
+  }
+
+  const durableRef = durableObjectPath(workspaceId, assetId, name);
+  const storage = (await createDurableStorageClient()).storage.from(DURABLE_BUCKET);
+  const { data, error } = await storage.createSignedUploadUrl(durableRef, { upsert: true });
+  if (error || !data?.token) {
+    console.error('Durable upload signing failed:', error);
+    return NextResponse.json({ error: 'Unable to start the upload. Please try again.' }, { status: 502 });
+  }
+
+  return NextResponse.json({
+    assetId,
+    bucket: DURABLE_BUCKET,
+    path: durableRef,
+    token: data.token,
+  });
+}
+
+/**
  * `POST /api/v1/upload_file?durable=resolve` with a JSON `{ durable_asset_id }`.
  *
  * Re-uploads the DURABLE ORIGINAL to MuAPI and returns a fresh temporary URL.
@@ -305,6 +383,16 @@ async function handleDurableResolveRequest(request: NextRequest): Promise<NextRe
         original = new File([downloaded.data], found.name, {
           type: downloaded.data.type || 'application/octet-stream',
         });
+        // Sign only checked the size the browser declared; the stored bytes decide.
+        const storedLimit = getUploadLimit(original);
+        if (original.size > storedLimit) {
+          logUploadFailure('REJECTED_TOO_LARGE', { bytes: original.size, limit: storedLimit, step: 'resolve' });
+          return fail(
+            'REJECTED_TOO_LARGE',
+            `File too large: ${(original.size / 1024 / 1024).toFixed(1)} MB. Maximum: ${formatUploadLimit(storedLimit)}`,
+            400,
+          );
+        }
       }
     }
   } catch (error) {
@@ -408,7 +496,16 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   // The durable-resolve hop is the only body-light path; it is a JSON request
   // so a plain multipart POST keeps its existing contract untouched.
-  if (new URL(request.url).searchParams.get('durable') === 'resolve') {
+  const durableStep = new URL(request.url).searchParams.get('durable');
+  if (durableStep === 'sign') {
+    try {
+      return await handleDurableSignRequest(request);
+    } catch (error) {
+      console.error('Upload file exception:', error);
+      return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    }
+  }
+  if (durableStep === 'resolve') {
     try {
       return await handleDurableResolveRequest(request);
     } catch (error) {

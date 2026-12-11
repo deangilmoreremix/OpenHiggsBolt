@@ -6,7 +6,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { INVALID_INPUT, isInvalidInput } from './svStudio/invalidInput';
-import { MAX_LOCAL_UPLOAD_BYTES, tooLargeMessage } from './svStudio/muapiClient';
+import { localUploadLimit, tooLargeMessage } from './svStudio/muapiClient';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -107,12 +107,12 @@ function NegativePromptField({ field, value, onChange }: { field: SmartField; va
   );
 }
 
-/** Keeps the files small enough to upload and says so for any that are left out. */
+/** Keeps the files within what can be uploaded and says so for any that are left out. */
 function splitOversized(files: File[]): { ok: File[]; notice: string } {
-  const big = files.filter(f => f.size > MAX_LOCAL_UPLOAD_BYTES);
+  const big = files.filter(f => f.size > localUploadLimit(f));
   return {
-    ok: files.filter(f => f.size <= MAX_LOCAL_UPLOAD_BYTES),
-    notice: big.length ? tooLargeMessage(big.length === 1 ? big[0].name : undefined) : '',
+    ok: files.filter(f => f.size <= localUploadLimit(f)),
+    notice: big.length ? tooLargeMessage(big.length === 1 ? big[0].name : undefined, localUploadLimit(big[0])) : '',
   };
 }
 
