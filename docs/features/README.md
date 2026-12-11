@@ -33,6 +33,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Bulk approvals that follow your account | personalization | beta | Personalization window > Find business > Bulk > Review personalization plans | 2026-12-11 | [page](personalization/bulk-approvals-sync.md) |
 | Bulk discovery campaigns (30 / 100 / 250 / 500) | personalization | beta | Personalization > Find your business > Bulk discovery | 2026-12-10 | [page](personalization/bulk-campaigns.md) |
 | Business overview | personalization | beta | Personalization window > Business profile | 2026-12-10 | [page](personalization/business-overview.md) |
+| Business plan preview and image fit | personalization | beta | Personalization window > Find a business > bulk review > Preview on video | 2026-12-11 | [page](personalization/business-plan-preview.md) |
 | Captions in the personalization editor (Caption Studio) | personalization | live | Personalize > Step 3 Personalize > Captions (optional); Personalize > Advanced Editing > Step 4 Preview and approve > Captions | 2026-11-23 | [page](personalization/captions-studio.md) |
 | Changing the video keeps your choices | personalization | beta | Personalization window > Personalize (after choosing a different video) | 2026-12-11 | [page](personalization/video-change-notice.md) |
 | Deep Discovery and Complete Business Profile | personalization | beta | Personalization > Advanced or Simple > Client > Website > Quick / Deep / Complete profile | 2026-12-09 | [page](personalization/deep-discovery.md) |
