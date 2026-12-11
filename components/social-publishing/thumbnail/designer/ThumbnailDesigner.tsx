@@ -23,7 +23,7 @@ import ExportPanel from './ExportPanel';
 import SavedDesignsPanel from './SavedDesignsPanel';
 import VideoFramesPanel from './VideoFramesPanel';
 import PlayButtonPanel from './PlayButtonPanel';
-import { compileThumbnail, isUniformScale, scaleProject, type ThumbData, type ThumbTemplate } from './personalized';
+import { compileThumbnail, isUniformScale, scaleProject, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 
 export interface DesignerResult {
@@ -85,6 +85,7 @@ function PhonePreview({ project, assets }: { project: DesignProject; assets: Ren
   const cssW = 168;
   const pxW = cssW * 2;
   const pxH = Math.round((pxW * project.height) / project.width);
+  const fonts = useTemplateFonts();
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
@@ -92,7 +93,7 @@ function PhonePreview({ project, assets }: { project: DesignProject; assets: Ren
     ctx.scale(pxW / project.width, pxH / project.height);
     renderProject(ctx, project, assets);
     ctx.restore();
-  }, [project, assets, pxW, pxH]);
+  }, [project, assets, pxW, pxH, fonts]);
   return (
     <div>
       <p className="mb-1 text-[10px] text-white/40">Phone preview</p>
