@@ -63,7 +63,13 @@ export default defineConfig({
     target: 'es2022',
     chunkSizeWarningLimit: 4000,
     rollupOptions: {
-      input: path.resolve(here, 'index.html'),
+      // The studio, plus the two sandboxed pages the personalization modal's Animation library draws and exports with. They are
+      // loaded in sandboxed iframes (opaque origin) and set their own CSP; see netlify.toml.
+      input: {
+        main: path.resolve(here, 'index.html'),
+        exportRunner: path.resolve(here, 'export-runner.html'),
+        codePreview: path.resolve(here, 'code-preview.html'),
+      },
       output: { entryFileNames: 'assets/[name]-[hash].js', chunkFileNames: 'chunks/[name]-[hash].js', assetFileNames: 'assets/[name]-[hash][extname]' },
     },
   },

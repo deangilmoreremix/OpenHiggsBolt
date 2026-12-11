@@ -60,6 +60,41 @@
     # pages blank.
     Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com; worker-src 'self' blob:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://clerk.go.smartvid.app https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com; font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com;"
 
+# Personalization modal, Animation library: the studio build (apps/video-outreach) also emits two sandboxed pages that draw and export the
+# library animations (export-runner.html: final MP4; code-preview.html: live preview). They load in iframes with sandbox="allow-scripts"
+# (opaque origin) and carry their own, stricter CSP in a <meta>; the site-wide CSP above has no blob: script source, so it must not
+# apply to them. These rules are listed after it so the page-specific value is the one served (check on a deploy preview).
+[[headers]]
+  for = "/video-outreach-app/export-runner.html"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https: data: blob:; worker-src blob: 'self';"
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/video-outreach-app/code-preview.html"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https: data: blob:; worker-src blob: 'self';"
+    Access-Control-Allow-Origin = "*"
+
+# The pages' module chunks are fetched from the opaque origin, so they need CORS too.
+[[headers]]
+  for = "/video-outreach-app/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
+# Vendored HyperFrames blocks and the motion-graphics packs are fetched by those sandboxed pages (opaque origin): CORS is required.
+[[headers]]
+  for = "/hyperframes/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/occ-templates/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=3600"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
@@ -98,6 +133,413 @@
 [[redirects]]
   from = "/email-warmup/:slug/"
   to = "/email-warmup/:slug/index.html"
+  status = 200
+  force = true
+
+# SmartWarmupAI Help (apps/smartwarmupai-help/build.mjs writes public/smartwarmupai-help/**/index.html). Same trap as /email-warmup
+# above: Netlify redirects a directory URL to its trailing-slash form and Next strips it again, so the Help button looped
+# ("redirected you too many times"). Forced rules serve each index.html directly. Sections whose folders hold only pages use a
+# wildcard; /guides also holds screenshots (/guides/*.webp), so its pages are listed one by one (a test keeps the list complete).
+[[redirects]]
+  from = "/smartwarmupai-help"
+  to = "/smartwarmupai-help/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/"
+  to = "/smartwarmupai-help/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/index.html"
+  to = "/smartwarmupai-help/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/api"
+  to = "/smartwarmupai-help/api/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/api/"
+  to = "/smartwarmupai-help/api/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/api/*"
+  to = "/smartwarmupai-help/api/:splat/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/learn"
+  to = "/smartwarmupai-help/learn/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/learn/"
+  to = "/smartwarmupai-help/learn/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/learn/*"
+  to = "/smartwarmupai-help/learn/:splat/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/contributing/*"
+  to = "/smartwarmupai-help/contributing/:splat/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides"
+  to = "/smartwarmupai-help/guides/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/"
+  to = "/smartwarmupai-help/guides/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/advisor"
+  to = "/smartwarmupai-help/guides/advisor/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/agencies"
+  to = "/smartwarmupai-help/guides/agencies/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/ai-assistant"
+  to = "/smartwarmupai-help/guides/ai-assistant/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/ai-contact-research"
+  to = "/smartwarmupai-help/guides/ai-contact-research/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/ai-skills"
+  to = "/smartwarmupai-help/guides/ai-skills/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/ai-steps-in-automations"
+  to = "/smartwarmupai-help/guides/ai-steps-in-automations/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/ai-variables"
+  to = "/smartwarmupai-help/guides/ai-variables/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/analytics"
+  to = "/smartwarmupai-help/guides/analytics/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/apollo"
+  to = "/smartwarmupai-help/guides/apollo/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/appearance"
+  to = "/smartwarmupai-help/guides/appearance/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/automations"
+  to = "/smartwarmupai-help/guides/automations/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/browsing"
+  to = "/smartwarmupai-help/guides/browsing/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/campaigns"
+  to = "/smartwarmupai-help/guides/campaigns/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/clay"
+  to = "/smartwarmupai-help/guides/clay/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/client-reports"
+  to = "/smartwarmupai-help/guides/client-reports/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/collaboration"
+  to = "/smartwarmupai-help/guides/collaboration/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/connect-mcp-tools"
+  to = "/smartwarmupai-help/guides/connect-mcp-tools/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/contacts-crm"
+  to = "/smartwarmupai-help/guides/contacts-crm/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/deliverability"
+  to = "/smartwarmupai-help/guides/deliverability/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/expressions"
+  to = "/smartwarmupai-help/guides/expressions/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/forms"
+  to = "/smartwarmupai-help/guides/forms/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/hubspot"
+  to = "/smartwarmupai-help/guides/hubspot/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/inbox-agent"
+  to = "/smartwarmupai-help/guides/inbox-agent/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/inbox-tagging"
+  to = "/smartwarmupai-help/guides/inbox-tagging/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/integrations"
+  to = "/smartwarmupai-help/guides/integrations/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/lead-finder"
+  to = "/smartwarmupai-help/guides/lead-finder/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/mailbox-import"
+  to = "/smartwarmupai-help/guides/mailbox-import/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/mailboxes"
+  to = "/smartwarmupai-help/guides/mailboxes/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/make"
+  to = "/smartwarmupai-help/guides/make/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/meetings"
+  to = "/smartwarmupai-help/guides/meetings/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/migrate-from-another-tool"
+  to = "/smartwarmupai-help/guides/migrate-from-another-tool/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/n8n"
+  to = "/smartwarmupai-help/guides/n8n/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/notifications"
+  to = "/smartwarmupai-help/guides/notifications/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/pipedrive"
+  to = "/smartwarmupai-help/guides/pipedrive/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/placement-tests"
+  to = "/smartwarmupai-help/guides/placement-tests/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/regions-and-timezones"
+  to = "/smartwarmupai-help/guides/regions-and-timezones/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/salesforce"
+  to = "/smartwarmupai-help/guides/salesforce/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/security"
+  to = "/smartwarmupai-help/guides/security/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/segments"
+  to = "/smartwarmupai-help/guides/segments/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/sending-behavior"
+  to = "/smartwarmupai-help/guides/sending-behavior/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/sending-domains"
+  to = "/smartwarmupai-help/guides/sending-domains/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/sequences"
+  to = "/smartwarmupai-help/guides/sequences/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/slack"
+  to = "/smartwarmupai-help/guides/slack/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/team-roles"
+  to = "/smartwarmupai-help/guides/team-roles/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/unibox"
+  to = "/smartwarmupai-help/guides/unibox/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/unsubscribe"
+  to = "/smartwarmupai-help/guides/unsubscribe/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/warmup"
+  to = "/smartwarmupai-help/guides/warmup/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/webhooks"
+  to = "/smartwarmupai-help/guides/webhooks/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/website-tracking"
+  to = "/smartwarmupai-help/guides/website-tracking/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/white-label"
+  to = "/smartwarmupai-help/guides/white-label/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/workspace-export-import"
+  to = "/smartwarmupai-help/guides/workspace-export-import/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-help/guides/zapier"
+  to = "/smartwarmupai-help/guides/zapier/index.html"
+  status = 200
+  force = true
+
+# The dashboard's own root has the same loop as the Help folder (/smartwarmupai-app/ answers 301 to itself on production).
+[[redirects]]
+  from = "/smartwarmupai-app"
+  to = "/smartwarmupai-app/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-app/"
+  to = "/smartwarmupai-app/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartwarmupai-app/index.html"
+  to = "/smartwarmupai-app/index.html"
   status = 200
   force = true
 
@@ -257,9 +699,22 @@
   external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
 
 [functions."motion-studio-capture-background"]
+  # nft, not esbuild: the function reaches @sparticuz/chromium only through the prebuilt ../lib/motion-capture.cjs.
+  # esbuild + external_node_modules resolves externals against netlify/package.json (which does not list it), so the
+  # package was left out (5.8 MB zip) and every capture failed with "browserType.launch: Executable doesn't exist".
+  # nft traces the .cjs from its own location and ships the package with its binaries (~73 MB), as before #300.
+  node_bundler = "nft"
+
+[functions."motion-studio-director-background"]
   node_bundler = "esbuild"
-  external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
 
 [functions."personalization-browser-discovery"]
   node_bundler = "esbuild"
   external_node_modules = ["@sparticuz/chromium", "playwright-core"]
+
+# Motion Director's own static files (sound library, sample textures, recipe sources): a film downloaded
+# as a Remotion project loads them from this site while it plays or renders, so other origins may read them.
+[[headers]]
+  for = "/motion-studio/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"

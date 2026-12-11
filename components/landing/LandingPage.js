@@ -16,6 +16,7 @@ import Reveal from './Reveal';
 import LandingNav from './LandingNav';
 import TrustStrip from './TrustStrip';
 import PersonalizedReelsGallery from './PersonalizedReelsGallery';
+import PersonalizedStatsSection from './PersonalizedStatsSection';
 import FreeStylesShowcase from './FreeStylesShowcase';
 import WorkflowStory from './WorkflowStory';
 import StudioFrame from './StudioFrame';
@@ -225,6 +226,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       {/* ── Social proof strip ── */}
       <TrustStrip />
       <CyberWeekBand id="after-trust" />
+
+      {/* ── Sourced personalized video stats, one clip per figure ── */}
+      <PersonalizedStatsSection />
 
       {/* ── Before/after: landing demos personalized for sample businesses ── */}
       <PersonalizedReelsGallery />

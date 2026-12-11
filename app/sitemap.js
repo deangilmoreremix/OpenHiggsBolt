@@ -1,12 +1,11 @@
 import { getAllGuides } from '../src/studioGuides/loadGuides';
-
-const BASE = 'https://go.smartvid.app';
+import { guideUrl, hubUrl } from '../src/studioGuides/studioGuides.core.js';
 
 /** The public studio guides: the hub plus one page per studio. */
 export default function sitemap() {
   const now = new Date();
   return [
-    { url: `${BASE}/studios`, lastModified: now },
-    ...getAllGuides().map((g) => ({ url: `${BASE}/studios/${g.slug}`, lastModified: now })),
+    { url: hubUrl(), lastModified: now },
+    ...getAllGuides().map((g) => ({ url: guideUrl(g.slug), lastModified: now })),
   ];
 }
