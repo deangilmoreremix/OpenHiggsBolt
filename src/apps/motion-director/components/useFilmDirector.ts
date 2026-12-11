@@ -27,6 +27,7 @@ import { renderStoryboardStyleframes, renderStyleframes, type Styleframe } from 
 import { applyReviewFixes, finalReviewLines, reviewShots, reviewStillApplies, runFinalReview } from '../lib/finalReview';
 import { ACCEPT_RE, YOU_DECIDE_RE, briefMessage, briefText, directionMessage, directionText, mappingMessage, mappingText, pickDirection, sceneLine } from '../lib/coCreate';
 import { releaseLine } from '../lib/releaseCheck';
+import { reviewSceneFixes } from '../lib/sceneFixes';
 import { initialSteps, markStep, type FilmStep, type FilmStepId, type FilmStepState } from '../lib/filmSteps';
 import {
   buildFilmProject,
@@ -878,23 +879,33 @@ export function useFilmDirector(opts: {
           }
           const notes = !fixed.length ? [] : unchanged ? ['Fixed from the review:', ...fixed.map((f) => `- ${f}`)] : ['The film was edited while the review ran, so I left it as it is. To apply the review:', ...fixed.map((f) => `- ${f.replace(' is a plain cut now (the reviewer failed it).', ': make it a plain cut in the Transitions track.')}`)];
           say('assistant', [...finalReviewLines(report), ...(cover.coversRequired ? [] : [`The review did not cover ${cover.missingGroups.join(', ')}, so it cannot certify the film.`]), ...(report.shots < report.total ? [`The review covered ${report.shots} of ${report.total} scenes, so it cannot certify the film.`] : []), ...(report.filmReviewed ? [] : ['The film-level checks (arc, seams, repeated lines) did not run, so the review cannot certify the film.']), ...notes, runRef.current ? `Status: ${finalStatusLine(runRef.current, curFp())}.` : ''].filter(Boolean).join('\n'));
-          // Correction loop: a shot the reviewer failed (stage 5) is rebuilt on its own with the reviewer's note as its starting problem;
-          // the rest of the film is kept. One pass only; the film then needs a new review (status: review pending).
+          // Correction loop (one pass only; the film then needs a new review, status: review pending):
+          // - stage 3: a mapped feature with no scene, a card that leads twice, or a feature the reviewer found unclear gets a card from the feature → shot map;
+          // - stage 5: a shot the reviewer failed is rebuilt on its own with the reviewer's note as its starting problem.
+          // The rest of the film is kept.
+          if (corrected.current || !unchanged || !storyboard) return;
+          const swaps = reviewSceneFixes(storyboard.plan, storyboard.mapping, report.items, { keep: new Set((pending.current?.req.recipes ?? []).map((r) => r.id)) });
           const shotFails = report.items.filter((i) => !i.ok && i.stage === '5' && i.seconds.length);
-          if (shotFails.length && !corrected.current && unchanged) {
-            corrected.current = true;
-            const shots = reviewShots(project);
-            const hints: Record<string, string[]> = {};
-            const idx = new Set<number>();
-            for (const f of shotFails) {
-              const frame = Math.round(f.seconds[0] * project.fps);
-              const at = shots.findIndex((x) => frame >= x.clip.start && frame < x.clip.start + x.clip.duration);
-              if (at < 0 || !shots[at].stem) continue;
-              idx.add(at);
-              hints[shots[at].stem!] = [...(hints[shots[at].stem!] ?? []), `${f.id}: ${f.text}`];
-            }
-            if (idx.size && storyboard) void rebuildRef.current?.(storyboard.plan, [...idx], [`Correcting from the review: rebuilding shot${idx.size === 1 ? '' : 's'} ${[...idx].map((i) => i + 1).join(', ')} with the reviewer's notes.`], hints);
+          const shots = reviewShots(project);
+          const hints: Record<string, string[]> = {};
+          const idx = new Set<number>(swaps.touched);
+          for (const f of shotFails) {
+            const frame = Math.round(f.seconds[0] * project.fps);
+            const at = shots.findIndex((x) => frame >= x.clip.start && frame < x.clip.start + x.clip.duration);
+            if (at < 0 || !shots[at].stem || swaps.touched.includes(at)) continue;
+            idx.add(at);
+            hints[shots[at].stem!] = [...(hints[shots[at].stem!] ?? []), `${f.id}: ${f.text}`];
           }
+          if (!idx.size) {
+            if (swaps.notes.length) say('assistant', swaps.notes.join('\n'));
+            return;
+          }
+          corrected.current = true;
+          const lines = [
+            ...(swaps.touched.length ? ['Correcting from the review, from the feature → shot map:', ...swaps.notes.map((n) => `- ${n}`)] : []),
+            ...(idx.size > swaps.touched.length ? [`Correcting from the review: rebuilding shot${idx.size - swaps.touched.length === 1 ? '' : 's'} ${[...idx].filter((i) => !swaps.touched.includes(i)).map((i) => i + 1).join(', ')} with the reviewer's notes.`] : []),
+          ];
+          void rebuildRef.current?.(swaps.plan, [...idx].sort((a, b) => a - b), lines, hints);
         })
         .catch((error) => {
           // No key or no answer: the program's checks above stand, but say the review did not happen.
