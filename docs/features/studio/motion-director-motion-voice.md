@@ -3,7 +3,7 @@ name: Motion Director motion voice
 area: studio
 status: live
 added: 2026-12-11
-pr: deangilmoreremix/OpenHiggsBolt#PRNUM
+pr: deangilmoreremix/OpenHiggsBolt#348
 route: Studio > Motion Director (every film made from a site)
 code:
   - src/apps/motion-director/cards/motionTokens.ts
