@@ -304,7 +304,8 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor: launchFullEditor 
   const [handoffBusy, setHandoffBusy] = useState(false)
   const launching = useRef(false)
   const live = useRef(true)
-  useEffect(() => () => { live.current = false }, [])
+  // Set on mount too, so a StrictMode mount/unmount/mount cycle does not leave the flag stuck at false.
+  useEffect(() => { live.current = true; return () => { live.current = false } }, [])
   // Close the studio only once the editor really opened; on a failure it stays, with the visitor's edits and a message.
   // One launch at a time, and nothing is touched if this studio was closed (or reopened) while it was pending.
   const onFullEditor = launchFullEditor ? async () => {
