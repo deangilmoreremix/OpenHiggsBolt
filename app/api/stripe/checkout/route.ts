@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import { auth } from '@clerk/nextjs/server';
 import { CYBER_WEEK, CYBER_BUNDLE_ENTITLEMENT } from '@/lib/cyberWeek';
 import { getCyberWeekStatus } from '@/server/cyberWeekStatus';
+import { ENTITLEMENTS } from '@/access/entitlements';
 
 export const dynamic = "force-dynamic";
 
@@ -60,19 +61,31 @@ function getOrigin(req: NextRequest): string {
   return 'http://localhost:3000';
 }
 
+/**
+ * Separately sold upgrades. Each product + billing has its own Stripe price (env key below); a yearly or monthly
+ * price must be a recurring price in Stripe, GO-Viral a one-time price.
+ */
+const UPGRADE_PRICE_ENV: Record<string, { entitlement: string; prices: Record<string, string> }> = {
+  'go-viral': { entitlement: ENTITLEMENTS.GO_VIRAL_AI, prices: { once: 'STRIPE_PRICE_GO_VIRAL' } },
+  'smart-warmup': {
+    entitlement: ENTITLEMENTS.SMART_WARMUP,
+    prices: { yearly: 'STRIPE_PRICE_SMART_WARMUP_YEARLY', monthly: 'STRIPE_PRICE_SMART_WARMUP_MONTHLY' },
+  },
+  'video-outreach': {
+    entitlement: ENTITLEMENTS.VIDEO_OUTREACH,
+    prices: { yearly: 'STRIPE_PRICE_VIDEO_OUTREACH_YEARLY', monthly: 'STRIPE_PRICE_VIDEO_OUTREACH_MONTHLY' },
+  },
+  'smart-agent-sdr': {
+    entitlement: ENTITLEMENTS.SMART_AGENT_SDR,
+    prices: { yearly: 'STRIPE_PRICE_SMART_AGENT_SDR_YEARLY', monthly: 'STRIPE_PRICE_SMART_AGENT_SDR_MONTHLY' },
+  },
+};
+
 export async function POST(req: NextRequest) {
   if (!stripe) {
     console.error('[stripe checkout] STRIPE_SECRET_KEY is not configured');
     return NextResponse.json(
       { error: 'Payments are not configured. Please contact support.' },
-      { status: 500 }
-    );
-  }
-
-  if (!STRIPE_PRICE_LIFETIME) {
-    console.error('[stripe checkout] STRIPE_PRICE_LIFETIME is not configured');
-    return NextResponse.json(
-      { error: 'The Pro plan is temporarily unavailable. Please try again later.' },
       { status: 500 }
     );
   }
@@ -85,12 +98,59 @@ export async function POST(req: NextRequest) {
     clerkUserId = null;
   }
 
-  let body: { offer?: string; billing?: string } = {};
+  let body: { offer?: string; billing?: string; product?: string } = {};
   try {
     body = (await req.json()) ?? {};
   } catch {
     body = {};
   }
+
+  if (body.product !== undefined) {
+    const upgrade = Object.prototype.hasOwnProperty.call(UPGRADE_PRICE_ENV, body.product) ? UPGRADE_PRICE_ENV[body.product] : undefined;
+    const envKey = upgrade && typeof body.billing === 'string' && Object.prototype.hasOwnProperty.call(upgrade.prices, body.billing)
+      ? upgrade.prices[body.billing]
+      : '';
+    if (!upgrade || !envKey) {
+      return NextResponse.json({ error: 'Unknown product or billing option.', code: 'unknown_product' }, { status: 400 });
+    }
+    const upgradePrice = (process.env[envKey] || '').trim();
+    if (!upgradePrice) {
+      console.error(`[stripe checkout] ${envKey} is not configured`);
+      return NextResponse.json({ error: 'This plan is temporarily unavailable. Please try again later.' }, { status: 500 });
+    }
+    const upgradeOrigin = getOrigin(req);
+    try {
+      const session = await stripe.checkout.sessions.create({
+        mode: body.billing === 'once' ? 'payment' : 'subscription',
+        payment_method_types: ['card'],
+        line_items: [{ price: upgradePrice, quantity: 1 }],
+        success_url: `${upgradeOrigin}/?purchase=success&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${upgradeOrigin}/#pricing`,
+        allow_promotion_codes: true,
+        metadata: {
+          ...(clerkUserId ? { clerk_user_id: clerkUserId } : {}),
+          entitlement: upgrade.entitlement,
+          plan: `${body.product}_${body.billing}`,
+        },
+        ...(body.billing === 'once' ? {} : { subscription_data: { metadata: { entitlement: upgrade.entitlement, ...(clerkUserId ? { clerk_user_id: clerkUserId } : {}) } } }),
+      });
+      if (!session.url) return NextResponse.json({ error: 'Failed to create checkout session.' }, { status: 500 });
+      return NextResponse.json({ url: session.url, sessionId: session.id });
+    } catch (err: any) {
+      const info = stripeErrorInfo(err);
+      console.error('[stripe checkout] failed to create upgrade session:', info ?? (err?.message || 'unknown error'));
+      return NextResponse.json({ error: 'Failed to start checkout. Please try again.', ...(info?.code ? { code: info.code } : {}) }, { status: 500 });
+    }
+  }
+
+  if (!STRIPE_PRICE_LIFETIME) {
+    console.error('[stripe checkout] STRIPE_PRICE_LIFETIME is not configured');
+    return NextResponse.json(
+      { error: 'The Pro plan is temporarily unavailable. Please try again later.' },
+      { status: 500 }
+    );
+  }
+
   const wantsOffer = body.offer === CYBER_WEEK.offerId;
   const yearly = wantsOffer && body.billing === 'yearly';
 

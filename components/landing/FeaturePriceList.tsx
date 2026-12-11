@@ -1,8 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { upgradeProductFor, type UpgradeProduct } from '@/data/upgradePricing';
+import UpgradePricingModal from './UpgradePricingModal';
 import { CYBER_UPGRADES, CYBER_WEEK, formatPrice } from '@/lib/cyberWeek';
 
-type Item = { name: string; desc: string };
+type Item = { name: string; desc: string; upgrade?: UpgradeProduct };
+
+/** Cyber Week upgrade ids that differ from the pricing catalog ids. */
+const UPGRADE_CATALOG_ID: Record<string, string> = { go_viral_ai: 'go-viral', video_outreach: 'video-outreach', smart_ai_warmup: 'smart-warmup', smartvidsdr: 'smart-agent-sdr' };
 type Group = { title: string; items: Item[] };
 
 /** Studios that are sold as upgrades and listed under "Upgrades" instead. */
@@ -23,7 +28,7 @@ function useFeatureGroups(enabled: boolean): Group[] | null {
           desc: d.tagline,
         })),
       })).filter((g) => g.items.length);
-      setGroups([{ title: 'Upgrades', items: CYBER_UPGRADES.map((u) => ({ name: u.name, desc: u.blurb })) }, ...core]);
+      setGroups([{ title: 'Upgrades', items: CYBER_UPGRADES.map((u) => ({ name: u.name, desc: u.blurb, upgrade: upgradeProductFor(UPGRADE_CATALOG_ID[u.id]) })) }, ...core]);
     });
     return () => {
       alive = false;
@@ -57,6 +62,7 @@ function Totals({ count, className = '' }: { count: number; className?: string }
 /** Every feature with its description and a sample price, then the total. `compact` limits the height (inside the pop-up). */
 export function FeaturePriceList({ compact = false, onCount }: { compact?: boolean; onCount?: (n: number) => void }) {
   const groups = useFeatureGroups(true);
+  const [pricing, setPricing] = useState<UpgradeProduct | null>(null);
   const count = groups?.reduce((n, g) => n + g.items.length, 0) ?? 0;
   useEffect(() => {
     if (count) onCount?.(count);
@@ -75,6 +81,11 @@ export function FeaturePriceList({ compact = false, onCount }: { compact?: boole
                   <span className="min-w-0">
                     <span className="block font-semibold text-white/90">{it.name}</span>
                     <span className="block text-xs text-white/50">{it.desc}</span>
+                    {it.upgrade && (
+                      <button type="button" onClick={() => setPricing(it.upgrade!)} className="mt-1 text-xs font-bold text-cyan-300 underline underline-offset-2">
+                        See pricing and buy
+                      </button>
+                    )}
                   </span>
                   <span className="shrink-0 pt-0.5 text-right">
                     <s className="text-white/50">{PRICE}/yr</s>
@@ -87,6 +98,7 @@ export function FeaturePriceList({ compact = false, onCount }: { compact?: boole
         ))}
       </div>
       <Totals count={count} className={compact ? 'lg:hidden' : ''} />
+      {pricing && <UpgradePricingModal product={pricing} onClose={() => setPricing(null)} />}
     </div>
   );
 }
