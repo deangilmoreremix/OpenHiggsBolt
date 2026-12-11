@@ -8,6 +8,7 @@ route: Thumbnail Studio > Design free; Studio result > Publish > Thumbnail > Des
 code:
   - components/social-publishing/thumbnail/designer/personalized
   - src/apps/thumbnail-studio/ThumbnailStudio.tsx
+  - src/shared/personalization/localAI/mediapipeTelemetry.ts
   - components/social-publishing/thumbnail/designer/PersonalizePanel.tsx
   - components/social-publishing/thumbnail/designer/ExportPanel.tsx
   - apps/video-outreach/src/lib/outreach/thumbnail.js
@@ -39,3 +40,7 @@ Tests note: the drawing tests (`personalized.test.ts`, `framePick.test.ts`, `exp
 
 The distinct template compositions, the new shape options (gradient, shadow, radius, starburst, picture focus), pills that size to their text, and the contrast checker that judges text against the card or panel under it were ported to this repository's designer and to the bundled Video Outreach app. The port type-checks and its designer tests pass here. The real-browser renders of all 30 templates, the exported PNG/JPEG/WebP/GIF files and the 6/10/100/1,000-contact runs were measured on remix-new-editor with the same engine code; they were not repeated on a running OpenHiggsBolt instance.
 
+
+## Local-only background removal and face finding
+
+The free cut-out and the face finder load MediaPipe in the browser. MediaPipe's engine tries to send a small usage-log request (a protobuf POST with no picture) to `odml.pa.googleapis.com`; `src/shared/personalization/localAI/mediapipeTelemetry.ts` answers that one host with an empty reply before MediaPipe loads, so a cut-out or face search makes no request outside the app. Every other request, the model and the runtime included, is untouched. It was measured in remix-new-editor with a real browser (background removed from a real portrait, zero outside requests); this repository has the same helper and a unit test (`localAI/__tests__/mediapipeTelemetry.test.ts`) but no browser run of its own yet.
