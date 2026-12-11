@@ -3194,6 +3194,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           logos: updater(prev.logos),
           products: updater(prev.products),
           brandReferences: updater(prev.brandReferences),
+          // The primary picks hold their own copy of the asset, so they need the durable URL too (the blob URL is released above).
+          primaryLogo: prev.primaryLogo?.id === asset.id ? { ...prev.primaryLogo, url: durableUrl, uploadedUrl: durableUrl } : prev.primaryLogo,
+          primaryIdentity: prev.primaryIdentity?.id === asset.id ? { ...prev.primaryIdentity, url: durableUrl, uploadedUrl: durableUrl } : prev.primaryIdentity,
           firstFrame: prev.firstFrame?.id === asset.id ? { ...prev.firstFrame, url: durableUrl, uploadedUrl: durableUrl } : prev.firstFrame,
           lastFrame: prev.lastFrame?.id === asset.id ? { ...prev.lastFrame, url: durableUrl, uploadedUrl: durableUrl } : prev.lastFrame,
           ctaGraphic: prev.ctaGraphic?.id === asset.id ? { ...prev.ctaGraphic, url: durableUrl, uploadedUrl: durableUrl } : prev.ctaGraphic,
