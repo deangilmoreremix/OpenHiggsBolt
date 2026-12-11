@@ -127,3 +127,19 @@ def colors(css: str, limit: int = 5) -> dict:
     primary = named.get("primary") or named.get("brand") or (palette[0] if palette else None)
     accent = named.get("accent") or named.get("secondary") or next((h for h in palette if h != primary), None)
     return {"primary": primary, "accent": accent, "palette": palette[:limit]}
+
+
+def from_computed(heading: dict | None, body: dict | None) -> dict:
+    """What a browser reports for the first <h1>/<h2> and for <body> (getComputedStyle: fontFamily, fontWeight, fontStyle).
+    Same keys as roles() and role_styles() together. A family list is read left to right and the first named, non-generic
+    family wins, so a page that only shows a system font reports nothing for that role. Never guessed."""
+    out: dict = {"heading": None, "body": None, "heading_weight": None, "body_weight": None, "heading_style": None, "body_style": None}
+    for role, el in (("heading", heading), ("body", body)):
+        if not isinstance(el, dict):
+            continue
+        out[role] = _first_family(str(el.get("family") or ""))
+        weight = el.get("weight")
+        out[role + "_weight"] = _weight(str(weight)) if weight is not None else None
+        style = str(el.get("style") or "").strip().lower()
+        out[role + "_style"] = style if style in ("italic", "normal") else None
+    return out

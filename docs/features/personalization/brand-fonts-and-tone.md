@@ -25,3 +25,7 @@ A discovered business profile. No AI credits and no network call for either.
 Discover a business with a published font and slogan, open Prepare this video, approve a tone: the suggested lines change and each keeps its source.
 
 Status: built and unit-tested, not live-verified. Not checked in a browser; export-versus-preview font match relies on the existing embedded-font path and has not been compared frame by frame.
+
+
+## Fonts read from the page a browser showed
+For a page the worker has to open in a headless browser (one that is empty until JavaScript runs), the worker also asks the browser what it actually drew: the font family, weight and style of the first heading and of the page body. These fill the brand's heading and body fonts first, so they win over the stylesheet rules; the stylesheet fills whatever the browser did not report. A page that was fetched as plain HTML is not opened in a browser, so for those sites the fonts still come from the CSS rules only. A system font (Arial, Roboto, system-ui and the like) is never reported as a brand font, and nothing is guessed. Needs the redeployed worker; not yet run against a real site.
