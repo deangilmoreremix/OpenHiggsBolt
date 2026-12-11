@@ -35,6 +35,10 @@ Public pages, not in the studio menu: open `/studios`, then pick a studio. Each 
 - Addresses: every guide has one public address, `https://go.smartvid.app/studios/<slug>/` (hub: `/studios/`). The canonical link, the Open Graph address, the sitemap entry and the structured data all use that full address with the trailing slash (`SITE_ORIGIN` in `src/studioGuides/studioGuides.core.js`).
 - Video titles: each promo is titled with the guide's own name ("Recipes: quick demo", not the older demo name "Skills").
 - Videos not yet re-recorded: the GO AI Studio tour and promo (`public/deep-dives/muapi-studio.mp4`, `public/demos/muapi-studio.mp4`) show the studio before it was rebuilt, and the SmartDownloader tour (`public/deep-dives/media.mp4`) still shows the old "Media Hub" heading. SmartAgentSDR has no video.
+- Feature screenshots: a feature walkthrough shows a screenshot when `src/studioGuides/shots.json` has an entry for it, under the studio's id and the exact feature name. Images live in `public/studio-guides/shots/<studio>/` and are listed in `src/studioGuides/publicImages.json` (regenerate with `node scripts/gen-studio-guide-images.mjs`).
+  - Covered: Edit Studio (all 22 features: the 20 tools, Apps and AI Audio & Music), Storyboard (all 5), Zack D Studio (Starter script, Templates, Character sheets, Keyframes), Video Pages (77 landing page designs, Personalize for).
+  - Left without a screenshot on purpose: the Zack D features that need a MuAPI key or a paid generation (Motion clips, Final cut, Captions) and Voice and music, whose section is covered by the bottom bar on the demo project; the Video Pages features that need a saved page, a published page or customers (Visual page editor, Image library picker, Publish and share, Personal links).
+  - Captured read-only on the QA account: nothing was generated, saved, published or sent.
 
 ## How to test
 - `npx vitest run tests/studio-guides.vitest.test.ts`: counts, slugs, SEO limits, rendering, "Open" links, and that every `sourceFiles` path exists.
