@@ -21,6 +21,7 @@ import { isProductTextureShot } from './productShots';
 import { BRAND_SCENES, isBrandScene, type DirectorPlan, type SceneTransition } from './directorPlan';
 import { seamFrames, type SeamKind } from './seams';
 import { SHOT_FACTS } from '../demosrc/_generated/shotFacts';
+import { SHOT_HITS, type ShotHitKind } from '../demosrc/_generated/shotHits';
 import { luma } from './palette';
 
 export interface FilmCapture {
@@ -153,6 +154,16 @@ export const sfxGain = (name: string): number => {
   return Math.min(5, Math.round(10 ** ((-8 - db) / 20) * 100) / 100);
 };
 
+/** Highest peak a single cue may reach (dBFS): a boosted quiet file still never clips (sound-design: true peak ≤ −1 dB). */
+export const CUE_PEAK_MAX_DB = -1;
+/** A cue's volume: the level asked for times the quiet-file gain, held so the file's peak stays at or under CUE_PEAK_MAX_DB. */
+export const cueVolume = (name: string, volume: number): number => {
+  const db = SFX_PEAKS[name]?.peakDb;
+  const wanted = volume * sfxGain(name);
+  const cap = typeof db === 'number' ? 10 ** ((CUE_PEAK_MAX_DB - db) / 20) : wanted;
+  return Math.floor(Math.min(wanted, cap) * 100) / 100;
+};
+
 /** Why a cue exists: the cinematic action it belongs to and the frame that action lands on (sound is tied to motion, never scattered). */
 export interface SoundIntent {
   action: 'whoosh' | 'impact' | 'riser' | 'sparkle' | 'stamp' | 'type' | 'hit';
@@ -169,7 +180,7 @@ const pinSfx = (name: string, peakFrame: number, o: { tailMs?: number; volume?: 
   const trim = raw < 0 ? Math.round(-raw) : 0;
   const frames = Math.max(2, Math.ceil(((o.tailMs ?? 700) / 1000) * FPS + (lag - trim)));
   const whole = Math.ceil(((SFX_PEAKS[name]?.durationMs ?? 60_000) / 1000) * FPS) - trim;
-  return clip('audio-clip', start, Math.min(frames, whole), { file: sfxFile(name), volume: Math.round((o.volume ?? 0.6) * sfxGain(name) * 100) / 100, ...(o.intent ? { intent: { ...o.intent, frame: peakFrame } } : {}) }, { label: o.label, inOffset: trim });
+  return clip('audio-clip', start, Math.min(frames, whole), { file: sfxFile(name), volume: cueVolume(name, o.volume ?? 0.6), ...(o.intent ? { intent: { ...o.intent, frame: peakFrame } } : {}) }, { label: o.label, inOffset: trim });
 };
 /** Frame of the closing scene where the impact lands (see BRAND_SOUNDS). */
 const LOGO_IMPACT_F = 12;
@@ -188,6 +199,46 @@ const BRAND_SOUNDS: Record<string, ReadonlyArray<Cue>> = {
   // Closing phrase (sound-design 4.3): a build, the hit on the logo, then the shimmer.
   'brand/logo-reveal': [['impact/impact-deep-whoosh', 12, 1400, 0.7, 'Impact'], ['light/stardust-swish', 38, 1200, 0.5, 'Sparkle']],
 };
+/**
+ * Sound on the action inside a recipe shot (sound-design 6.4: sound belongs to what moves, not only to the cuts).
+ * Each kind alternates two samples that are not the seams' samples, so shots and cuts never share a sound.
+ */
+const SHOT_SOUNDS: Record<ShotHitKind, readonly [string, string]> = {
+  impact: ['impact/hit-fast-exciting', 'impact/bass-hit-short'],
+  whoosh: ['transition/wind-woosh-throw', 'camera/zoom-swipe-fast'],
+  sparkle: ['ui/chime-crystal', 'light/light-aura'],
+  type: ['text/typewriter-digital', 'text/typewriter-hit-single'],
+};
+const SHOT_SOUND_VOLUME: Record<ShotHitKind, number> = { impact: 0.5, whoosh: 0.4, sparkle: 0.35, type: 0.35 };
+/** At most this many action sounds per shot, and none closer than SHOT_SOUND_GAP_F to another cue (a seam's whoosh, a brand sound). */
+export const SHOT_SOUNDS_MAX = 2;
+export const SHOT_SOUND_GAP_F = 6;
+/**
+ * The action cues of the film's recipe shots: each hit of the recipe (demosrc/_generated/shotHits, read from its
+ * shot card) is placed where it plays on the timeline, `start + (frame − inOffset) / speed`, after the seams have
+ * moved the shot's in-point; a hit outside the shot's visible part, or on top of another cue, is not sounded.
+ */
+export function shotActionCues(shots: ReadonlyArray<{ clip: ClipData; stem: string }>, taken: readonly number[]): ClipData[] {
+  const busy = [...taken];
+  const out: ClipData[] = [];
+  const turn: Record<string, number> = {};
+  for (const { clip: c, stem } of shots) {
+    let n = 0;
+    for (const hit of SHOT_HITS[stem] ?? []) {
+      if (n >= SHOT_SOUNDS_MAX) break;
+      const at = Math.round(c.start + (hit.frame - c.inOffset) / (c.speed || 1));
+      if (at < c.start || at >= c.start + c.duration) continue;
+      if (busy.some((f) => Math.abs(f - at) < SHOT_SOUND_GAP_F)) continue;
+      const pair = SHOT_SOUNDS[hit.kind];
+      const k = (turn[hit.kind] = (turn[hit.kind] ?? -1) + 1);
+      const tail = Math.min(900, ((c.start + c.duration - at) / FPS) * 1000 + 150);
+      out.push(pinSfx(pair[k % 2], at, { tailMs: tail, volume: SHOT_SOUND_VOLUME[hit.kind], label: `Shot ${hit.kind}`, intent: { action: hit.kind, anchor: hit.kind === 'impact' ? 'landing' : 'reveal', need: 'optional' } }));
+      busy.push(at);
+      n++;
+    }
+  }
+  return out;
+}
 /** Key hits under a typed address: two different samples alternate and the level steps down (sound-design 4.2). */
 const typingCues = (chars: number): Cue[] =>
   Array.from({ length: Math.min(14, Math.max(0, chars)) }, (_, i) => [i % 2 ? 'text/typewriter-hit-hard' : 'text/typewriter-hit-soft', 6 + i * 3, 220, Math.max(0.2, 0.45 - i * 0.015), 'Key'] as const);
@@ -348,6 +399,7 @@ export function planToProject(
   const captions: ClipData[] = [];
   const flashes: ClipData[] = [];
   const sfx: ClipData[] = [];
+  const recipeShots: Array<{ clip: ClipData; stem: string }> = [];
   let at = 0;
   let featureZooms = 0;
   // Every feature zoom looks at its own part of the page (sections in one row, or fewer sections than zooms, never repeat a spot).
@@ -445,7 +497,7 @@ export function planToProject(
       if (!template || !card) return; // unreachable: undrawable scenes took the title-card branch above
       const usesCapture = isProductTextureShot(template.componentName) && !(template.componentName in GEOMETRY_UNMAPPED) && (screens.length > 0 || crops.length > 0 || Boolean(opts.capture?.liveLayout));
       const documentProps = template.componentName === 'DocumentTypewriterReveal' && opts.capture?.document ? { documentContent: opts.capture.document } : {};
-      shots.push(
+      const shotClip =
         // Shots carry their own typography; the headline goes in the caption
         // strip rather than over the shot.
         clip(cardId, at, frames, {
@@ -462,8 +514,9 @@ export function planToProject(
               : { screens: rotated(screens, i), crops: rotated(crops, i * 3) }
             : {}),
           ...(opts.texts?.[i] && Object.keys(opts.texts[i]).length ? { texts: opts.texts[i] } : {}),
-        }, { speed: fitSpeed(card, frames) }),
-      );
+        }, { speed: fitSpeed(card, frames) });
+      shots.push(shotClip);
+      recipeShots.push({ clip: shotClip, stem: template.componentName });
       // A shot that draws its own sample UI still shows the user's site: a framed picture in a corner.
       if (!usesCapture && insetPool.length) {
         const k = insets.length;
@@ -514,6 +567,9 @@ export function planToProject(
     inc.inOffset += half * inc.speed;
     flashes.push(clip('connected-seam', s.at - half, half * 2, { kind, outId: out.id, inId: inc.id, half, dir: side++ % 2 === 0 ? 1 : -1, accent: palette.accent, page: palette.background, ...voice }, { label: SEAM_LABEL[kind] }));
   }
+
+  // The actions inside the shots get their sound once the seams have set where each shot really starts.
+  sfx.push(...shotActionCues(recipeShots, sfx.map((c) => (c.props.intent as SoundIntent | undefined)?.frame ?? c.start)));
 
   const total = Math.max(at, FPS);
   const tracks: TrackData[] = [
