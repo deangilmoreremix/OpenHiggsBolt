@@ -94,6 +94,7 @@ import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
 import { SimpleModeWizard } from './guided/SimpleModeWizard'
+import { HelpDrawer } from './HelpDrawer'
 import { OverlayEditor } from './guided/OverlayEditor'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
@@ -820,6 +821,7 @@ export default function PersonalizationModal() {
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [imageEditorAsset, setImageEditorAsset] = useState<PersonalizationImageEditorAsset | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
 
   // Drag and drop state
   const [dragPayload, setDragPayload] = useState<PersonalizationDragPayload | null>(null)
@@ -1601,6 +1603,16 @@ export default function PersonalizationModal() {
                 <span className="sr-only sm:not-sr-only">{viewMode === 'simple' ? 'Advanced Editing' : 'Simple Mode'}</span>
               </button>
             )}
+            <button data-help="help" data-testid="pz-help-open"
+              type="button"
+              onClick={() => setHelpOpen((open) => !open)}
+              className="w-[38px] h-[38px] border-0 rounded-[10px] text-[16px] font-extrabold flex items-center justify-center transition-colors flex-shrink-0"
+              style={{ background: helpOpen ? 'rgba(255,255,255,.08)' : 'transparent', color: C.muted }}
+              aria-label="Help: what this window can do"
+              aria-expanded={helpOpen}
+            >
+              ?
+            </button>
             <button data-help={isFullscreen ? 'exit fullscreen' : 'expand to fullscreen'}
               type="button"
               onClick={() => setIsFullscreen((prev) => !prev)}
@@ -1623,6 +1635,20 @@ export default function PersonalizationModal() {
             </button>
           </div>
         </header>
+        <HelpDrawer
+          open={helpOpen}
+          onClose={() => setHelpOpen(false)}
+          currentStep={(ctx as { guidedStep?: number }).guidedStep ?? 1}
+          inAdvanced={viewMode === 'advanced'}
+          onShow={({ step, advanced }) => {
+            if (advanced) setViewMode('advanced')
+            else if (step) {
+              setViewMode('simple')
+              ;(ctx as { setGuidedStep?: (n: number) => void }).setGuidedStep?.(step)
+            }
+            setHelpOpen(false)
+          }}
+        />
 
         {/* ── BODY ──────────────────────────────────────────────────── */}
         <main
