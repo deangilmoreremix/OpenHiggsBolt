@@ -106,6 +106,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   const [modelsByTab, setModelsByTab] = useState<Record<string, ModelMeta[]>>({});
   const [loading, setLoading] = useState(true);
   const [jobs, setJobs] = useState<GenerationJob[]>([]);
+  const [historyOwner, setHistoryOwner] = useState<unknown>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [historyCursor, setHistoryCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -127,14 +128,15 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   const clientRef = useRef(client);
   clientRef.current = client;
   // One paid run at a time, whichever Generate button or Retry started it.
-  const runningRef = useRef(false);
+  const runningRef = useRef<object | null>(null);
 
   // Stop waiting on running jobs when the studio closes or the key changes. MuAPI keeps them in the account history.
   useEffect(() => {
     const controller = new AbortController();
     const running = polling.current;
     abortRef.current = controller;
-    return () => { controller.abort(); running.clear(); };
+    // A key change detaches any run still waiting on the old key, so it cannot keep the new key's Generate locked.
+    return () => { controller.abort(); running.clear(); runningRef.current = null; setGenerating(false); };
   }, [client]);
 
   useEffect(() => { setHidden(readHidden(scope)); }, [scope]);
@@ -238,12 +240,15 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   }, [activeTab, selectedModel, loadedSchema, formReady]);
 
   // Balance
+  const balanceSeq = useRef(0);
   const refreshBalance = useCallback(() => {
     if (!client.hasKey) return;
-    // A reply for a previous key must not show (or clear) the current account's balance.
+    // A reply for a previous key, or an older request that finishes late, must not show (or clear) the current balance.
+    const mine = ++balanceSeq.current;
+    const latest = () => clientRef.current === client && balanceSeq.current === mine;
     client.balance()
-      .then((b) => { if (clientRef.current === client) setUserBalance(b); })
-      .catch(() => { if (clientRef.current === client) setUserBalance(null); });
+      .then((b) => { if (latest()) setUserBalance(b); })
+      .catch(() => { if (latest()) setUserBalance(null); });
   }, [client]);
   useEffect(() => { setUserBalance(null); refreshBalance(); }, [refreshBalance]);
 
@@ -256,6 +261,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       if (clientRef.current !== client) return;
       const items = Array.isArray(page?.items) ? page.items : [];
       setHistory((prev) => (more ? [...prev, ...items] : items));
+      setHistoryOwner(client);
       setHistoryCursor(page?.next_cursor ?? null);
     } catch {
       if (clientRef.current !== client) return;
@@ -268,6 +274,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
     // This session's runs belong to the previous key's account too: drop them, so Retry never resends them on the new key.
     setJobs([]);
     setHistory([]);
+    setHistoryOwner(null);
     setHistoryCursor(null);
     setLoadingMore(false);
     void loadHistory(false);
@@ -277,6 +284,8 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
 
   // History rows that were still running when the page opened: wait for them.
   useEffect(() => {
+    // These rows belong to the client that loaded them: never poll an earlier key's rows with the new key.
+    if (historyOwner !== client) return;
     for (const item of history) {
       const status = normalizeStatus(item.status);
       if ((status !== 'pending' && status !== 'processing') || polling.current.has(item.request_id)) continue;
@@ -294,7 +303,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
         .catch(() => { /* aborted or unreachable: it stays as listed */ })
         .finally(() => polling.current.delete(item.request_id));
     }
-  }, [history, client, refreshBalance]);
+  }, [history, historyOwner, client, refreshBalance]);
 
   // The list: this session's jobs first, then account history that is not already shown or hidden.
   const allJobs = useMemo(() => {
@@ -374,7 +383,8 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       return;
     }
     if (runningRef.current) return;
-    runningRef.current = true;
+    const run = {};
+    runningRef.current = run;
     setNotice(null);
     setGenerating(true);
     try {
@@ -387,8 +397,8 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       console.error('[GoAiStudio] Generation failed', e);
       setNotice(`Generation failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
-      runningRef.current = false;
-      setGenerating(false);
+      // Only the run that still owns the lock releases it: a late finish from the old key must not unlock the new one.
+      if (runningRef.current === run) { runningRef.current = null; setGenerating(false); }
     }
   }, [activeModel, activeSchema, promptKey, prompt, runJob]);
 
@@ -407,13 +417,13 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
 
   const handleRetry = useCallback(async (job: GenerationJob) => {
     if (runningRef.current) return;
-    runningRef.current = true;
+    const run = {};
+    runningRef.current = run;
     setGenerating(true);
     try {
       await runJob(job.modelId, job.input);
     } catch { /* closed while running */ } finally {
-      runningRef.current = false;
-      setGenerating(false);
+      if (runningRef.current === run) { runningRef.current = null; setGenerating(false); }
     }
   }, [runJob]);
 

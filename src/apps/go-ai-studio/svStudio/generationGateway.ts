@@ -138,8 +138,11 @@ export async function submitGeneration(
   try {
     // A retry of an older card can reach here before the form ever loaded this model: get its detail so the
     // submit path is MuAPI's endpoint_url, not the model-name fallback.
+    const stopIfAborted = () => { if (opts.signal?.aborted) throw new DOMException('Aborted', 'AbortError'); };
+    stopIfAborted();
     if (!meta.endpoint_confirmed || !meta.input_schema) await loadModelSchema(meta.id);
-    const payload = await preparePayload(meta.input_schema, params.values, (file) => client.upload(file));
+    stopIfAborted();
+    const payload = await preparePayload(meta.input_schema, params.values, (file) => { stopIfAborted(); return client.upload(file); });
     if (opts.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
     const { requestId, cost } = await client.submit(meta.endpoint, payload);
     accepted = { requestId, cost };

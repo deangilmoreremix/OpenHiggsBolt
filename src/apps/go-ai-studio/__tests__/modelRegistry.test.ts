@@ -91,6 +91,13 @@ describe('catalog', () => {
     await expect(syncCatalog()).rejects.toMatchObject({ status: 502 });
   });
 
+  it('does not treat a catalog schema with no properties map as ready, so the detail is still fetched', () => {
+    const meta = entryToMeta({ name: 'x', group_of: 'video', endpoint_url: 'x-run', input_schema: {} as never });
+    expect(meta?.input_schema).toBeUndefined();
+    const empty = entryToMeta({ name: 'y', group_of: 'video', endpoint_url: 'y-run', input_schema: { schemas: { input_data: { properties: {} } } } });
+    expect(empty?.input_schema).toEqual({});
+  });
+
   it('skips entries with no usable group or name', () => {
     expect(entryToMeta({ name: 'x', group_of: 'training' })).toBeNull();
     expect(entryToMeta({ name: '', group_of: 'video' })).toBeNull();

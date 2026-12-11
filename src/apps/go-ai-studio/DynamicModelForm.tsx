@@ -229,7 +229,7 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
     );
   }
 
-  if (error) {
+  if (loadError) {
     return (
       <div className="dynamic-form-error">
         <p>{error}</p>
@@ -361,6 +361,8 @@ export default function DynamicModelForm({ modelId, onGenerate, onReset, onValue
           <span>Generating your creation...</span>
         </div>
       )}
+
+      {error && <p className="dynamic-form-error-inline" role="alert">{error}</p>}
 
       {/* Footer Actions */}
       <div className="dynamic-form-footer">

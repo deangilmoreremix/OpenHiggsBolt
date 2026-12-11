@@ -9,17 +9,17 @@ export interface CostEstimate { cost: number; modelName: string }
  * model, values or key change.
  */
 export function useCostEstimate(modelId: string | null, values: Record<string, unknown> | null, delayMs = 500, scope = ''): CostEstimate | null {
-  const [estimate, setEstimate] = useState<CostEstimate | null>(null);
+  const [quote, setQuote] = useState<{ modelId: string; values: Record<string, unknown>; scope: string; estimate: CostEstimate } | null>(null);
   const ticket = useRef(0);
 
   useEffect(() => {
     const mine = ++ticket.current;
-    setEstimate(null);
+    setQuote(null);
     if (!modelId || !values) return;
     const timer = setTimeout(async () => {
       try {
         const r = await estimateCost(modelId, values);
-        if (ticket.current === mine) setEstimate({ cost: r.estimatedCost, modelName: r.modelName });
+        if (ticket.current === mine) setQuote({ modelId, values, scope, estimate: { cost: r.estimatedCost, modelName: r.modelName } });
       } catch {
         // a missing estimate is not an error worth showing
       }
@@ -27,5 +27,6 @@ export function useCostEstimate(modelId: string | null, values: Record<string, u
     return () => clearTimeout(timer);
   }, [modelId, values, delayMs, scope]);
 
-  return estimate;
+  // The effect clears an old quote only after the render that changed the inputs, so check here that it still matches.
+  return quote && quote.modelId === modelId && quote.values === values && quote.scope === scope ? quote.estimate : null;
 }

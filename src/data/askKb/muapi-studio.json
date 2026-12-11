@@ -259,7 +259,7 @@
         "Click the model name (or \"Select a model\") to open the model list. Each model row shows its price on the right.",
         "Optional: click the \"Sort models\" button, then choose \"Price: low to high\" to see the cheapest models first.",
         "Before you run, look at the \"Generate\" button at the bottom of the form. The price in brackets after the word Generate is what one run costs, multiplied by the number of runs if you set more than one.",
-        "If a run costs more than $0.25, or its price cannot be checked, a box titled \"Confirm spend\" appears saying \"This will spend about\" a dollar amount. Click \"Confirm\" to start the run or \"Cancel\" to stop.",
+        "There is no confirmation box: clicking \"Generate\" starts the run at once and spends the amount shown, so check the price first.",
         "In \"My generations\", each finished run shows its cost in the bottom right of its card. Hover over a cost with no exact figure to see \"Estimated from the current catalog price\"."
       ],
       "tip": "Prices are estimates from the current price list, so check the Generate button before each batch.",

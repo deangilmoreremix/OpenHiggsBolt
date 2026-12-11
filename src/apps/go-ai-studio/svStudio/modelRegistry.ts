@@ -213,7 +213,10 @@ export function entryToMeta(entry: CatalogEntry, nowIso = new Date().toISOString
   if (!entry?.name || entry.is_enabled === false || entry.is_coming_soon) return null;
   const tab = TAB_BY_GROUP[entry.group_of || ''];
   if (!tab) return null;
-  const schema = entry.input_schema ? schemaFromEntry(entry) : undefined;
+  // A catalog schema without a properties map is incomplete, not empty: leave it unset so the detail is fetched.
+  const inlineProps = entry.input_schema?.schemas?.input_data?.properties as unknown;
+  const hasInlineSchema = typeof inlineProps === 'object' && inlineProps !== null && !Array.isArray(inlineProps);
+  const schema = hasInlineSchema ? schemaFromEntry(entry) : undefined;
   const cost = typeof entry.sale?.from === 'number' ? entry.sale.from : typeof entry.cost === 'number' ? entry.cost : 0;
   const category = entry.category || 'other';
   return {
@@ -296,12 +299,15 @@ export async function syncCatalog(force = false): Promise<ModelMeta[]> {
     // The key changed while this was loading: do not fill the new key's registry with the old key's list.
     if (client !== active) return [];
     const now = new Date().toISOString();
-    registry.clear();
-    schemaCache.clear();
+    // Convert everything first: a bad row must not leave a half-filled registry behind.
+    const next = new Map<string, ModelMeta>();
     for (const entry of entries) {
       const meta = entryToMeta(entry, now);
-      if (meta) registry.set(meta.id, meta);
+      if (meta) next.set(meta.id, meta);
     }
+    registry.clear();
+    schemaCache.clear();
+    for (const [id, meta] of next) registry.set(id, meta);
     return Array.from(registry.values());
   })();
   inflight = run;
