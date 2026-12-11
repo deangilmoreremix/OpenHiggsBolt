@@ -7,7 +7,8 @@ describe('Studio tab', () => {
   const shell = read('components/StandaloneShell.js');
 
   it('is a studio tab with its own URL slug', () => {
-    expect(shell).toMatch(/\{ id: 'muapi-studio', label: 'Studio' \}/);
+    // Label renamed from "Studio" to "GO AI Studio" in a6a2a248; the tab id and slug are unchanged.
+    expect(shell).toMatch(/\{ id: 'muapi-studio', label: 'GO AI Studio' \}/);
     expect(shell).toMatch(/'muapi-studio': 'muapi-studio'/);
   });
 

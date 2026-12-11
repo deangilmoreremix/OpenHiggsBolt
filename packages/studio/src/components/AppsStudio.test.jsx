@@ -118,10 +118,10 @@ describe('AppsStudio', () => {
     expect(purchaseButtons.length).toBe(0);
   });
 
-  it('renders exactly 38 verified app cards', () => {
+  it('renders one card per catalog entry: 38 reseller apps plus the link-only SmartAgentSDR', () => {
     render(<AppsStudio />);
     const cards = getCardHeadings();
-    expect(cards.length).toBe(38);
+    expect(cards.length).toBe(39);
   });
 
   it('does not render any Coming Soon entries', () => {
@@ -147,18 +147,20 @@ describe('AppsStudio', () => {
   it('renders GitHub buttons for all apps', () => {
     render(<AppsStudio />);
     const githubButtons = screen.getAllByText('GitHub');
-    expect(githubButtons.length).toBe(38);
+    expect(githubButtons.length).toBe(39);
   });
 
   it('renders Try Live Demo buttons for every app that has a hosted URL', () => {
     render(<AppsStudio />);
     const demoButtons = screen.getAllByText('Try Live Demo');
-    // 37 of the 38 apps have a verified demo; ai-youtube-shorts-generator does not.
-    expect(demoButtons.length).toBe(37);
+    // 37 of the 38 reseller apps have a verified demo; ai-youtube-shorts-generator does not.
+    // The link-only SmartAgentSDR card also has one (/studio/agentsdr), so 38 in total.
+    expect(demoButtons.length).toBe(38);
   });
 
   it('renders Source Code buttons for all apps', () => {
     render(<AppsStudio />);
+    // SmartAgentSDR is link-only and has no source action, so only the 38 reseller apps show it.
     expect(screen.getAllByText('Source Code').length).toBe(38);
   });
 
@@ -255,12 +257,12 @@ describe('AppsStudio', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Video' }));
     fireEvent.click(screen.getByRole('button', { name: 'All' }));
     const cards = getCardHeadings();
-    expect(cards.length).toBe(38);
+    expect(cards.length).toBe(39);
   });
 
   it('announces the visible result count', () => {
     render(<AppsStudio />);
-    expect(screen.getByText('Showing 38 of 38 applications')).toBeDefined();
+    expect(screen.getByText('Showing 39 of 39 applications')).toBeDefined();
   });
 
   it('clears search when input is cleared', async () => {
@@ -273,7 +275,7 @@ describe('AppsStudio', () => {
     });
     fireEvent.change(searchInput, { target: { value: '' } });
     await waitFor(() => {
-      expect(getCardHeadings().length).toBe(38);
+      expect(getCardHeadings().length).toBe(39);
     });
   });
 
@@ -316,9 +318,9 @@ describe('AppsStudio', () => {
     // The visible "Try Live Demo" CTA plus the clickable-thumbnail overlay
     // both point at app.hosted, so both sets must carry the safe attributes.
     const demoLinks = screen.getAllByRole('link', { name: /Try Live Demo/i });
-    expect(demoLinks.length).toBe(37);
+    expect(demoLinks.length).toBe(38);
     const overlays = screen.getAllByRole('link', { name: /^Open live demo for / });
-    expect(overlays.length).toBe(37);
+    expect(overlays.length).toBe(38);
     [...demoLinks, ...overlays].forEach(link => {
       expect(link.getAttribute('target')).toBe('_blank');
       expect(link.getAttribute('rel')).toContain('noopener');
@@ -399,7 +401,7 @@ describe('AppsStudio', () => {
   it('localizes the card actions under zh', () => {
     render(<AppsStudio locale="zh" />);
     // Every hosted app carries the demo label, so match the whole set.
-    expect(screen.getAllByText('在线试用').length).toBe(37);
+    expect(screen.getAllByText('在线试用').length).toBe(38);
     expect(screen.getAllByText('部署指南').length).toBe(38);
     // The source-code label renders on all 38 cards: it is an anchor for the
     // 37 apps with a verified repo and a disabled control for
@@ -455,7 +457,7 @@ describe('AppsStudio', () => {
   it('gives every thumbnail a descriptive alt text', () => {
     render(<AppsStudio />);
     const images = Array.from(document.querySelectorAll('img'));
-    expect(images.length).toBe(38);
+    expect(images.length).toBe(39);
     images.forEach(img => {
       // The alt must add context beyond the adjacent card heading.
       expect(img.getAttribute('alt')).toMatch(/ preview$/);
@@ -490,7 +492,7 @@ describe('AppsStudio', () => {
     try {
       render(<AppsStudio />);
       const images = Array.from(document.querySelectorAll('img'));
-      expect(images.length).toBe(38);
+      expect(images.length).toBe(39);
       // Every image must be revealed rather than stuck under the skeleton.
       images.forEach(img => {
         expect(img.className).toContain('opacity-100');
@@ -573,7 +575,7 @@ describe('AppsStudio', () => {
   it('keeps every thumbnail at a consistent 16:10 aspect ratio', () => {
     render(<AppsStudio />);
     const thumbs = Array.from(document.querySelectorAll('article > div:first-child'));
-    expect(thumbs.length).toBe(38);
+    expect(thumbs.length).toBe(39);
     thumbs.forEach(el => {
       expect(el.className).toContain('aspect-[16/10]');
       // The old fixed pixel height would let the aspect ratio drift.
@@ -756,7 +758,7 @@ describe('AppsStudio', () => {
       expect(screen.getByRole('link', { name: 'Get All Apps' }).getAttribute('href')).toBe(
         'https://buy.stripe.com/3cI5kC74Ed6w8m95Ac5Rm0s'
       );
-      expect(getCardHeadings().length).toBe(38);
+      expect(getCardHeadings().length).toBe(39);
     } finally {
       vi.unstubAllGlobals();
     }
@@ -919,7 +921,7 @@ describe('AppsStudio', () => {
       screen.getAllByRole('link', { name: /Try Live Demo/i })
         .map(a => a.getAttribute('href')),
     );
-    expect(demoHrefs.size).toBe(37);
+    expect(demoHrefs.size).toBe(38);
     let mappedDemos = 0;
     RESELLER_APPS.forEach(app => {
       const mapped = DESTINATION_BY_ID[app.id]?.hostedDemoUrl || null;
