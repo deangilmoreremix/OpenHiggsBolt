@@ -3,7 +3,7 @@ name: Motion Director 4x hero crop
 area: studio
 status: live
 added: 2026-12-11
-pr: deangilmoreremix/OpenHiggsBolt#PRNUM
+pr: deangilmoreremix/OpenHiggsBolt#358
 route: Studio > Motion Director (site capture for any film made from a URL)
 code:
   - src/server/browserDiscovery.ts
