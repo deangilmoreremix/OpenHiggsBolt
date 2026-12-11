@@ -195,7 +195,10 @@ export default function FreeStylesShowcase() {
       if (audioRef.current === audio) stopSound();
     });
   };
+  // Nothing is outlined until the visitor opens something: Captions shows at first, but no tile is picked.
+  const [engaged, setEngaged] = useState(false);
   const openTab = (t: Tab, g = 'all') => {
+    setEngaged(true);
     stopSound();
     setTab(t);
     setGroup(g);
@@ -222,7 +225,8 @@ export default function FreeStylesShowcase() {
           </p>
         </div>
 
-        <ul className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5" aria-label="What you can mix">
+        <p className="mt-12 text-center text-sm font-semibold text-white/70">Tap a square to see everything inside.</p>
+        <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5" aria-label="What you can mix">
           {counts.map((c) => {
             const target = TILE_TAB[c.id];
             const body = (
@@ -237,11 +241,14 @@ export default function FreeStylesShowcase() {
                 {target ? (
                   <button
                     type="button"
-                    aria-pressed={tab === target[0] && group === (target[1] ?? 'all')}
+                    aria-pressed={engaged && tab === target[0] && group === (target[1] ?? 'all')}
                     onClick={() => openTab(target[0], target[1])}
-                    className="block h-full w-full rounded-2xl border border-cyan-300/50 p-5 text-left transition hover:bg-white/[0.06] aria-pressed:border-cyan-300 aria-pressed:bg-white/[0.06]"
+                    className="group block h-full w-full rounded-2xl border border-transparent p-5 text-left transition hover:border-white/35 hover:bg-white/[0.06] aria-pressed:border-cyan-300 aria-pressed:bg-white/[0.06]"
                   >
                     {body}
+                    <p className="mt-2.5 text-xs font-bold text-cyan-300" data-tile-cue>
+                      See what&rsquo;s inside <span aria-hidden="true" className="inline-block transition group-hover:translate-x-1">&rarr;</span>
+                    </p>
                   </button>
                 ) : (
                   <div className="p-5">{body}</div>

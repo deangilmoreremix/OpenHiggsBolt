@@ -96,6 +96,18 @@ describe('FreeStylesShowcase', () => {
     expect(tile('looks').getAttribute('aria-pressed')).toBe('true'); // clicking the pill lights its tile too
   });
 
+  it('tells visitors what to click: every tile carries a cue, and none is lit until one is opened', () => {
+    const { container } = render(<FreeStylesShowcase />);
+    expect(container.textContent).toContain('Tap a square to see everything inside.');
+    const tiles = [...within(screen.getByLabelText('What you can mix')).getAllByRole('button')];
+    expect(tiles).toHaveLength(counts.length);
+    for (const b of tiles) expect(b.querySelector('[data-tile-cue]')?.textContent, b.textContent).toContain('See what');
+    const lit = () => tiles.filter((b) => b.getAttribute('aria-pressed') === 'true');
+    expect(lit()).toHaveLength(0);
+    fireEvent.click(tiles[3]);
+    expect(lit()).toEqual([tiles[3]]);
+  });
+
   it('badges the library items with their category only and never names the engine', () => {
     const { container } = render(<FreeStylesShowcase />);
     fireEvent.click(screen.getByRole('tab', { name: /Animated designs/ }));
