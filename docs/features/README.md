@@ -10,6 +10,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Feature | Area | Status | Where in app | Added | Details |
 |---|---|---|---|---|---|
 | Animated header logo | landing | beta | Landing page (/) > top bar, left | 2026-11-30 | [page](landing/header-animated-logo.md) |
+| Demo card personalize sidebar | landing | beta | / (demo cards) and any page that renders DemoMediaCard | 2026-12-03 | [page](landing/demo-card-personalize-sidebar.md) |
 | Cyber Week offer (banner, pricing, exit pop-up) | landing | beta | / (banner at the top, #pricing, and a pop-up when the visitor is about to leave) | 2026-12-03 | [page](landing/cyber-week-offer.md) |
 | Faster /demo, /personalization-demo and /academy | landing | live | /demo, /personalization-demo, /academy (Studio Reference tab) | 2026-12-09 | [page](landing/public-pages-speed.md) |
 | How to create page | landing | beta | /how-to-create (public; linked from the landing nav and the Deep dives section) | 2026-12-03 | [page](landing/how-to-create-page.md) |

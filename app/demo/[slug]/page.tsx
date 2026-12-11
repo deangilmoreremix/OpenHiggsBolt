@@ -7,6 +7,7 @@ import { VideoCreateTargetPicker } from '@/components/landing/VideoCreateTargetP
 import { DemoPersonalizeProvider, useDemoPersonalize } from '@/shared/personalization';
 import { buildDemoPersonalizeSource } from '@/shared/personalization/demoSources';
 import LazyVideo from '@/components/landing/LazyVideo';
+import { PersonalizableFrame } from '@/shared/personalization/rail/PersonalizableFrame';
 import { MINIMAX_H3_DEMOS } from '@/data/minimaxH3Demos';
 import { SEEDANCE_25_DEMOS } from '@/data/seedance25Demos';
 import { SEEDANCE_1_DEMOS } from '@/data/seedance1Demos';
@@ -174,14 +175,14 @@ function DemoDetailPageInner() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.02]">
-              <div className="aspect-video w-full">
+              <PersonalizableFrame demo={demo} className="aspect-video w-full">
                 <LazyVideo
                   src={demo.videoSrc}
                   poster={demo.posterSrc}
                   label={`${demo.title} preview`}
                   className="h-full w-full object-cover"
                 />
-              </div>
+              </PersonalizableFrame>
               <div className="p-5 sm:p-6">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="glass-panel rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/90">

@@ -17,6 +17,7 @@ import {
   useVideoConfig,
 } from 'remotion'
 import { Video, Audio } from '@remotion/media'
+import { trimBeforeFrames, videoPlaybackRate } from './videoTiming'
 import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
 import { darkenColor } from '../templates/designs/shared'
 import { entranceFor, exitFor, itemEntrance, usesWordEntrance, wordEntrance } from './motion'
@@ -375,8 +376,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       // It draws pixels only, so the source's own sound is kept with an audio-only element.
       return (
         <>
-          <CutoutBackdrop videoUrl={videoUrl} cutout={settings.cutout} width={compW} height={compH} filter={lookCss} />
-          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={sourceGain} />
+          <CutoutBackdrop videoUrl={videoUrl} cutout={settings.cutout} width={compW} height={compH} filter={lookCss} trimStart={trimBeforeFrames(settings) / (settings.fps > 0 ? settings.fps : 30)} rate={videoPlaybackRate(settings)} />
+          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={sourceGain} trimBefore={trimBeforeFrames(settings) || undefined} playbackRate={videoPlaybackRate(settings)} />
         </>
       )
     }
@@ -404,6 +405,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           muted={false}
           volume={sourceGain}
           onError={handleMediaError}
+          // Trim and speed are plain settings, so the preview and the browser export play the same stretch of the source.
+          trimBefore={trimBeforeFrames(settings) || undefined}
+          playbackRate={videoPlaybackRate(settings)}
           // @remotion/media's Video takes the fit as a prop (default 'contain'); a CSS objectFit in `style` is ignored, which left
           // a 16:9 source as a band with empty bars in a 9:16, 1:1 or 4:5 frame.
           objectFit="cover"
@@ -742,7 +746,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               })()
             : null
           // Strength adapts to the measured brightness of the footage behind this text at this moment.
-          const scrimPeak = scrimBox ? scrimPeakAt(lumaSamples, scrimBox, compW, compH, frame / Math.max(1, settings.fps), textColor) : 0
+          const scrimPeak = scrimBox ? scrimPeakAt(lumaSamples, scrimBox, compW, compH, (trimBeforeFrames(settings) + frame * videoPlaybackRate(settings)) / Math.max(1, settings.fps), textColor) : 0
           const scrim = scrimBox && scrimPeak > 0.005 ? scrimForBox(scrimBox, compW, compH) : null
           const align = textAlignFor(layer, box, compW)
           const ruleStyle = metrics
