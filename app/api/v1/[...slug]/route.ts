@@ -25,6 +25,12 @@ function isDevBypass(req: NextRequest): boolean {
   return req.cookies.get('__e2e_auth_bypass')?.value === '1'
 }
 
+/** Pass MuAPI's Retry-After on, so a 429 tells the studio how long to wait. */
+function retryAfterHeaders(res: Response): HeadersInit | undefined {
+  const value = res.headers.get('retry-after')
+  return value ? { 'Retry-After': value } : undefined
+}
+
 export async function GET(req: NextRequest, { params }: { params: { slug: string[] } }) {
   const path = '/' + (params.slug || []).join('/')
 
@@ -56,7 +62,7 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
       signal: AbortSignal.timeout(60000),
     })
     const data = await safeApiJson(res)
-    return NextResponse.json(data, { status: res.status })
+    return NextResponse.json(data, { status: res.status, headers: retryAfterHeaders(res) })
   } catch (err: any) {
     const status = err instanceof Response ? err.status : 500
     const message = status === 401 ? 'Unauthorized' : status === 400 ? err.message : 'Internal server error'
@@ -105,7 +111,7 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
       signal: AbortSignal.timeout(120000),
     })
     const data = await safeApiJson(res)
-    return NextResponse.json(data, { status: res.status })
+    return NextResponse.json(data, { status: res.status, headers: retryAfterHeaders(res) })
   } catch (err: any) {
     const status = err instanceof Response ? err.status : 500
     const message = status === 401 ? 'Unauthorized' : status === 400 ? err.message : 'Internal server error'
@@ -152,7 +158,7 @@ async function forwardAccountMgmt(req: NextRequest, params: { slug: string[] }, 
       signal: AbortSignal.timeout(60000),
     })
     const data = await safeApiJson(res)
-    return NextResponse.json(data, { status: res.status })
+    return NextResponse.json(data, { status: res.status, headers: retryAfterHeaders(res) })
   } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
