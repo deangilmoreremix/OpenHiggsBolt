@@ -3,7 +3,7 @@ name: Motion Director beat check on the rendered film
 area: studio
 status: live
 added: 2026-12-11
-pr: deangilmoreremix/OpenHiggsBolt#PRNUM
+pr: deangilmoreremix/OpenHiggsBolt#351
 route: Studio > Motion Director > finished film > Render MP4
 code:
   - src/apps/motion-director/lib/renderedAudio.ts
