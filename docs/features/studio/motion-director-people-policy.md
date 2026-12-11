@@ -3,7 +3,7 @@ name: Motion Director people and testimonials choice
 area: studio
 status: live
 added: 2026-12-11
-pr: deangilmoreremix/OpenHiggsBolt#PRNUM
+pr: deangilmoreremix/OpenHiggsBolt#350
 route: Studio > Motion Director > storyboard
 code:
   - src/apps/motion-director/lib/pictureCatalogue.ts
