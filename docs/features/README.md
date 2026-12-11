@@ -15,7 +15,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | How to create page | landing | beta | /how-to-create (public; linked from the landing nav and the Deep dives section) | 2026-12-03 | [page](landing/how-to-create-page.md) |
 | Landing demo carousels (reel, libraries, industry rows) | landing | live | Landing page (go.smartvid.app) > Made with SmartVideo GO AI, demo libraries, industry rows | 2026-11-14 | [page](landing/landing-demo-carousels.md) |
 | Landing hero: GO AI Viral deep dive and purple video frames | landing | beta | / (landing page hero) | 2026-12-03 | [page](landing/hero-viral-deep-dive-and-purple-frames.md) |
-| Landing motion polish and load speed (entrances, phone glow, pricing card, cursor, hiding header, lazy studio and modal) | landing | live | Landing page (go.smartvid.app) > industry rows, Seedance reel, testimonials, FAQ, pricing, final CTA, footer, header | 2026-12-02 | [page](landing/landing-motion-polish.md) |
+| Landing motion polish and load speed (hero background loop, entrances, phone glow, pricing card, cursor, hiding header, lazy studio and modal) | landing | live | Landing page (go.smartvid.app) > hero background, industry rows, Seedance reel, testimonials, FAQ, pricing, final CTA, footer, header | 2026-12-02 | [page](landing/landing-motion-polish.md) |
 | Landing page studio demos | landing | beta | / (component kept, no longer shown on the landing page; the "Demos" nav link now goes to #deep-dives) | 2026-11-30 | [page](landing/studio-demos-section.md) |
 | Landing smooth scrolling, scroll effects and in-page jumps | landing | live | Landing page (go.smartvid.app) > nav links, IndustryNav, "Watch More", #section links | 2026-10-29 | [page](landing/landing-motion-and-jumps.md) |
 | Landing workflow story | landing | live | /#workflow | 2026-12-02 | [page](landing/workflow-story.md) |
@@ -23,6 +23,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Main overview video (landing page) | landing | live | Landing page > Hero, directly under the headline copy (above the looping animation), deep link /#vsl | 2026-12-03 | [page](landing/vsl-video.md) |
 | Personalized for every business (before/after reels) | landing | live | Landing page > "Personalized for every business" (below the trust strip) | 2026-11-30 | [page](landing/personalized-reels-gallery.md) |
 | Prompt model labels (View Prompt and demo pages) | landing | live | Landing page > any demo card > View Prompt > Model; /demo/[slug] > Model | 2026-11-17 | [page](landing/prompt-model-labels.md) |
+| Sign-in, sign-up, password reset and signed-out pages look | landing | live | /sign-in, /sign-up, /forgot-password, /signed-out | 2026-12-09 | [page](landing/auth-pages-look.md) |
 | Studio deep dives (landing page) | landing | live | Landing page > Deep dives (below Studio demos), deep link /#deep-dive-<studio id> | 2026-12-03 | [page](landing/studio-deep-dives.md) |
 | UGC gallery (landing page) | landing | live | / (landing page, industry sections: "UGC & Creator Ads") | 2026-12-02 | [page](landing/ugc-gallery.md) |
 | Advanced media viewer and viewing-only picture tools in the personalization modal | personalization | live | Personalize a video > Step 2 (demo and template players), Step 4 (Preview and approve), result screen | 2026-12-09 | [page](personalization/advanced-media-viewer.md) |
@@ -38,6 +39,14 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | First-login API key pop-up | studio | live | Any studio, on first visit after sign-up | 2026-11-28 | [page](studio/first-login-key-popup.md) |
 | Grouped studio menu | studio | live | Landing page header > All studios; Studio header > links in workflow order (Plan, Images, Video & Audio, Finish, Automate) | 2026-12-03 | [page](studio/studio-menu.md) |
 | Media downloader (OpenGrab) | studio | beta | Studio > SmartDownloader, when MEDIA_DOWNLOADER=opengrab | 2026-11-29 | [page](studio/media-downloader-opengrab.md) |
+| Motion Director "Download Remotion project" | studio | live | Studio > Motion Director (the finished film's card) | 2026-12-11 | [page](studio/motion-director-remotion-project.md) |
+| Motion Director background AI steps | studio | live | Studio > Motion Director (any film made with your OpenAI key) | 2026-12-10 | [page](studio/motion-director-background-jobs.md) |
+| Motion Director beat check on the rendered film | studio | live | Studio > Motion Director > finished film > Render MP4 | 2026-12-11 | [page](studio/motion-director-beat-check.md) |
+| Motion Director motion voice | studio | live | Studio > Motion Director (every film made from a site) | 2026-12-11 | [page](studio/motion-director-motion-voice.md) |
+| Motion Director people and testimonials choice | studio | live | Studio > Motion Director > storyboard | 2026-12-11 | [page](studio/motion-director-people-policy.md) |
+| Motion Director review loop swaps scenes | studio | live | Studio > Motion Director (films made with AI, after the independent review) | 2026-12-11 | [page](studio/motion-director-review-scene-fixes.md) |
+| Motion Director sound inside the shots | studio | live | Studio > Motion Director (every film with recipe shots) | 2026-12-11 | [page](studio/motion-director-shot-sounds.md) |
+| Motion Director storyboard styleframes | studio | live | Studio > Motion Director > storyboard (before "Make the film") | 2026-12-11 | [page](studio/motion-director-storyboard-styleframes.md) |
 | Motion Studio and Vibe Motion removed | studio | live | /studio (tab row) | 2026-12-03 | [page](studio/motion-studio-vibe-motion-removed.md) |
 | Public studio guides (/studios) | studio | beta | /studios (hub) and /studios/<studio> (one guide per studio); public, no sign-in | 2026-12-08 | [page](studio/studio-guides.md) |
 | Saved assets library | studio | live | Any image or video studio > Library / Saved button in the prompt bar | 2026-11-07 | [page](studio/saved-assets-library.md) |
