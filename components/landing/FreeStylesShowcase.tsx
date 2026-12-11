@@ -239,7 +239,7 @@ export default function FreeStylesShowcase() {
                     type="button"
                     aria-pressed={tab === target[0] && group === (target[1] ?? 'all')}
                     onClick={() => openTab(target[0], target[1])}
-                    className="block h-full w-full rounded-2xl border border-transparent p-5 text-left transition hover:bg-white/[0.06] aria-pressed:border-cyan-300/70 aria-pressed:bg-white/[0.06]"
+                    className="block h-full w-full rounded-2xl border border-cyan-300/50 p-5 text-left transition hover:bg-white/[0.06] aria-pressed:border-cyan-300 aria-pressed:bg-white/[0.06]"
                   >
                     {body}
                   </button>
