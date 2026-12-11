@@ -128,6 +128,34 @@ describe('a running history row after a key change', () => {
   });
 });
 
+describe('a late poll from the previous key for the same request id', () => {
+  it('neither finishes the new account\'s row nor stops the new key\'s own wait', async () => {
+    const row = { request_id: 'req-9', model: 'demo-image', status: 'processing', created_at: '2026-12-01T00:00:00Z', output: { inputs: { prompt: 'still running' } } };
+    overrides['/api/v1/history'] = () => json({ items: [row], next_cursor: 'c2' });
+    overrides['/api/v1/history?limit=30&cursor=c2'] = () => json({ items: [], next_cursor: null });
+    let releaseOld;
+    overrides['/api/v1/predictions/req-9/result'] = (init) => {
+      const key = new Headers(init.headers).get('x-api-key');
+      if (key === 'old') return new Promise((resolve) => { releaseOld = () => resolve(json({ status: 'completed', outputs: ['https://cdn.example.com/old-result.png'] })); });
+      return json({ status: 'processing' });
+    };
+    const { rerender } = render(<GoAiStudio apiKey="old" />);
+    await settle();
+    rerender(<GoAiStudio apiKey="new" />);
+    await settle();
+    const pollsBefore = vi.mocked(fetch).mock.calls.filter(([u, init]) => String(u).includes('/predictions/req-9/') && new Headers(init?.headers).get('x-api-key') === 'new').length;
+    expect(pollsBefore).toBeGreaterThan(0);
+    await act(async () => { releaseOld(); await new Promise((r) => setTimeout(r, 30)); });
+    // The old key's answer must not turn the new account's row into a finished one.
+    expect(document.querySelector('img[src="https://cdn.example.com/old-result.png"]')).toBeNull();
+    expect(screen.queryByText('still running')).not.toBeNull();
+    // Loading another page re-runs the wait for rows that are still running: with the new key's marker intact, nothing starts again.
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /load more history/i })); await new Promise((r) => setTimeout(r, 30)); });
+    const newPolls = vi.mocked(fetch).mock.calls.filter(([u, init]) => String(u).includes('/predictions/req-9/') && new Headers(init?.headers).get('x-api-key') === 'new').length;
+    expect(newPolls).toBe(pollsBefore);
+  });
+});
+
 describe('which prompt is sent', () => {
   const submitted = () => JSON.parse(vi.mocked(fetch).mock.calls.find(([u]) => String(u) === '/api/v1/demo-image')[1].body);
   const formPrompt = () => document.querySelector('.dynamic-form-fields textarea');
