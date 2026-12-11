@@ -27,3 +27,5 @@ No paid service for rendering. Website screenshots, discovery, storage and deliv
 
 ## How to test
 Open the designer, pick a template on Personalize, type a name, export a still and a GIF. In Video Outreach, add contacts, choose a video and make thumbnails; the copied email snippet links the still to the contact's landing page.
+
+Tests note: the drawing tests (`personalized.test.ts`, `framePick.test.ts`, `exportGif.test.ts`, `imageLayerLook.test.ts`, `qrFontPlay.test.ts`) render real pixels with `@napi-rs/canvas`, which is not a declared dependency because the lockfiles cannot be regenerated without the linked workspace packages. They run only where it is installed (`npm i --no-save @napi-rs/canvas`) and are skipped otherwise.

@@ -301,7 +301,6 @@
   "devDependencies": {
     "@clerk/testing": "^2.2.6",
     "@eslint/eslintrc": "^3",
-    "@napi-rs/canvas": "^1.2.1",
     "@playwright/test": "^1.62.1",
     "@tailwindcss/vite": "^4.1.18",
     "@testing-library/dom": "^10.4.2",
