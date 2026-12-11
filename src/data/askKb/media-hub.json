@@ -608,5 +608,17 @@
       "resource": "SmartVideo GO Academy",
       "whatYouLearn": "Lessons on putting downloaded clips into a production pipeline, assembling them, and choosing the right video model for your source clips."
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "AI summary and chat (embedded app)",
+      "steps": [
+        "Open SmartDownloader and download a video you have the right to use.",
+        "Choose the summary option for the downloaded video.",
+        "Read the summary, or ask follow-up questions in the chat."
+      ],
+      "tip": "Which AI provider runs, and what it costs, is set on the site.",
+      "notConfirmed": "The exact button labels inside the embedded app are not confirmed from this repository."
+    }
   ]
 }

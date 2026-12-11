@@ -713,5 +713,17 @@
         "Engagement and follow-up"
       ]
     }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Bulk export for other tools",
+      "steps": [
+        "Finish the campaign and open its export step.",
+        "Download the mail-merge .csv, the links .csv, or the share pack .zip.",
+        "Import the file into your mail-merge tool and send from your own mailbox."
+      ],
+      "tip": "SmartVideo does not send the emails. You send them from your own mailbox or tool.",
+      "notConfirmed": "The exact export button labels are not confirmed from this repository."
+    }
   ]
 }
