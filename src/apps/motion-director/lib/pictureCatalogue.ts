@@ -1,4 +1,5 @@
 import type { SiteCapture } from './directorClient';
+import { isNameLabel } from './givenNames';
 
 /**
  * Every picture a capture brought back, labelled so each scene of the film can be given the pictures
@@ -40,8 +41,12 @@ const CONTACT_WORDS = /\b(?:phone|email|e-mail|address|call us|contact us|send m
 /** Never shown in a shot: not a picture of the company. */
 export const HIDDEN_KINDS: ReadonlySet<PictureKind> = new Set(['map', 'blank']);
 
-/** An image label that says it is a portrait ("Ivan-headshot", "Our team", "Founder"). A bare name cannot be told from a product name, so only an explicit word counts. */
-const personLabel = (alt: string) => /\b(?:head-?shots?|portraits?|ceo|founder|co-founder|our team|team members?|staff)\b/i.test(alt.replace(/[-_]+/g, ' '));
+/**
+ * An image label that says it is a portrait: an explicit word ("Ivan-headshot", "Our team", "Founder"), or a
+ * person's name and nothing else ("darren", "bob-reynold", "David-q"), which is how many sites label customer
+ * and staff headshots that the capture files as work or product photos.
+ */
+const personLabel = (alt: string) => /\b(?:head-?shots?|portraits?|ceo|founder|co-founder|our team|team members?|staff)\b/i.test(alt.replace(/[-_]+/g, ' ')) || isNameLabel(alt);
 
 const assetKind = (category: string, alt = ''): PictureKind =>
   /person|team|people|staff/.test(category) ? 'people' : /brand/.test(category) ? 'logo' : personLabel(alt) ? 'people' : 'photo';

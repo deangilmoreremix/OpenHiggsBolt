@@ -48,3 +48,21 @@ describe('people and testimonials (upstream 0.3, D1/D2)', () => {
     expect(buildDesignSpec(plan, capture, '').dataRules.some((r) => /People and testimonials/.test(r))).toBe(false);
   });
 });
+
+describe('pictures labelled only with a person\'s name (connections.com, 11 Dec production run)', () => {
+  // The capture filed the customers' headshots as "completed_work" or "photo" with just a first name as the label.
+  const named = (alt: string, category = 'completed_work') => ({ url: `https://img/${alt}.png`, category, alt });
+  const people = [named('darren'), named('rob', 'photo'), named('bob-reynold', 'photo'), named('David-q', 'photo'), named('Elijah', 'photo'), named('Julio', 'service'), named('christian', 'photo')];
+  const things = [named('identify', 'photo'), named('business-profit', 'photo'), named('downtime-monster', 'photo'), named('Help Desk Support', 'photo'), named('16_The Connections-Way_Step 1', 'photo'), named('microsoft-365-item', 'product'), named('wwd-video-thumb', 'service')];
+  const site = { ...capture, crops: [], cropInfo: [], assets: [...people, ...things] } as unknown as SiteCapture;
+
+  it('treats them as people, and keeps labels that describe a thing', () => {
+    expect([...peoplePictureUrls(site)].sort()).toEqual(people.map((p) => p.url).sort());
+  });
+
+  it('leaves them out of every scene when the person did not confirm them', () => {
+    const shown = assignPictures(plan, buildCatalogue(site), { people: 'hide' }).flatMap((s) => [...s.crops, ...s.screens]);
+    for (const p of people) expect(shown).not.toContain(p.url);
+    expect(shown.some((u) => things.some((t) => t.url === u))).toBe(true);
+  });
+});
