@@ -9,6 +9,8 @@ import { memoryHistoryKV, type HistoryKV } from './exportHistory'
 
 export interface SavedDesign { id: string; name: string; at: number; width: number; height: number; project: DesignProject; /** Uploaded brand fonts the design uses (family -> data URL), so it reopens with the same type. */ fonts?: Record<string, string> }
 export const SAVED_LIMIT = 30
+/** Slots an account sync can always use for the account's own designs, even when designs that exist only on this device fill the list. */
+const MIN_REMOTE_SLOTS = 10
 export const REVISIONS_PER_NAME = 10
 const KEY = 'thumbnail-saved-designs'
 
