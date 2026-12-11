@@ -52,6 +52,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Same photo found twice | personalization | beta | Personalization window > Find your business > photos found on the website | 2026-12-11 | [page](personalization/similar-photo-detection.md) |
 | Saved business profiles on the server | personalization | beta | Personalization > Client > Saved businesses | 2026-12-10 | [page](personalization/saved-business-profiles.md) |
 | Spoken lines from the website's facts | personalization | beta | Personalization window > Personalize > Speech | 2026-12-10 | [page](personalization/spoken-lines-from-website.md) |
+| Upcoming events and website questions | personalization | beta | Personalization window > Personalize > Suggested for this video | 2026-12-11 | [page](personalization/events-and-questions.md) |
 | Video ideas, FAQs and events in the business profile | personalization | beta | Personalization window > Find business > Found on the website | 2026-12-10 | [page](personalization/video-ideas-and-faq.md) |
 | What we found, in tabs | personalization | beta | Personalization window > Simple mode > Find your business | 2026-12-10 | [page](personalization/found-content-tabs.md) |
 | Worker compute budget and usage | personalization | beta | Behind the scenes: the discovery worker's /usage route and its crawl limits | 2026-12-11 | [page](personalization/worker-compute-budget.md) |
