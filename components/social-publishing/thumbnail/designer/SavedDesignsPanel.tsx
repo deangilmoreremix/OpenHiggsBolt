@@ -54,10 +54,10 @@ export default function SavedDesignsPanel({ project, onOpen, remote = null, user
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Name this design" aria-label="Design name" className="min-w-0 flex-1 rounded-lg px-2 py-1 text-[11px]" style={inputStyle} />
         <button type="button" onClick={save} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-white/80" style={chip(false)}><Save size={12} />Save</button>
       </div>
-      <p className="text-[10px] text-white/40">{online ? 'Kept in this browser and in your account, so other devices can open them.' : 'Kept in this browser only (sign in to keep them in your account).'} Saving the same name again keeps the earlier versions.</p>
+      <p className="text-[10px] text-white/40">{online ? 'Kept in this browser and in your account, so other devices can open them.' : (remote ? 'Kept in this browser only (sign in to keep them in your account).' : 'Kept in this browser only.')} Saving the same name again keeps the earlier versions.</p>
       {cloud && <p role="status" data-testid="saved-designs-cloud" className="text-[10px] text-white/50">{cloud}</p>}
       {foreign && uid && (
-        <button type="button" data-testid="saved-designs-reset" onClick={async () => { try { await resetForAccount(uid); setForeign(false); await refresh(); void sync(); } catch { setError('Clearing the saved designs in this browser did not finish. Some may already be gone; the list below shows what is left.'); await refresh(); } }} className="rounded-lg px-2 py-1 text-[10px] text-white/80" style={chip(false)}>Start over with this account (clears the designs saved here)</button>
+        <button type="button" data-testid="saved-designs-reset" onClick={async () => { setError(null); try { await resetForAccount(uid); setForeign(false); await refresh(); void sync(); } catch { setError('Clearing the saved designs in this browser did not finish. Some may already be gone; the list below shows what is left.'); await refresh(); } }} className="rounded-lg px-2 py-1 text-[10px] text-white/80" style={chip(false)}>Start over with this account (clears the designs saved here)</button>
       )}
       {note && <p role="status" className="text-[10px] text-emerald-300">{note}</p>}
       {error && <p role="alert" className="text-[10px] text-amber-300">{error}</p>}

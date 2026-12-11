@@ -2061,6 +2061,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     website: clientForm.website || '',
     logoUrl: assets.primaryLogo?.uploadedUrl || assets.primaryLogo?.url || undefined,
     productUrl: assets.products[0]?.uploadedUrl || assets.products[0]?.url || undefined,
+    presenterUrl: assets.primaryIdentity?.uploadedUrl || assets.primaryIdentity?.url || undefined,
     serviceUrl:
       assets.products[1]?.uploadedUrl ||
       assets.products[1]?.url ||
@@ -2076,6 +2077,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     clientForm.phone,
     clientForm.website,
     assets.primaryLogo,
+    assets.primaryIdentity,
     assets.products,
   ])
 
