@@ -1,6 +1,7 @@
 'use client';
 
-import { audioReport, measureRenderedAudio } from '../lib/renderedAudio';
+import { audioReport, beatLine, measureRenderedFilm } from '../lib/renderedAudio';
+import { OUTPUT_AUDIO_OFFSET_F } from '../lib/buildFilm';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Player, type PlayerRef } from '@remotion/player';
 import { semantic } from '@/shared/styles/designTokens';
@@ -100,7 +101,12 @@ export const FilmResultCard: React.FC<{ project: ProjectData; onOpenWorkbench?: 
       setVersions((v) => [...v.filter((x) => x.noMusic !== withoutMusic), { url, noMusic: withoutMusic, draft }]);
       onRendered?.();
       // Measure the sound of the file that was just made (the preview cannot show clipping).
-      void measureRenderedAudio(result.blob).then((stats) => stats && setAudioNote(audioReport(stats)));
+      // With music, the cuts are also checked against the beat the file really carries (final-review A9).
+      const cuts = withoutMusic || !hasMusic ? [] : (project.tracks.find((tr) => tr.name === t('track.shots'))?.clips ?? []).slice(1).map((c) => c.start / project.fps);
+      void measureRenderedFilm(result.blob, { cutSec: cuts, fps: project.fps, offsetFrames: OUTPUT_AUDIO_OFFSET_F }).then((m) => {
+        if (!m) return;
+        setAudioNote([...audioReport(m.stats), ...(m.beat ? [beatLine(m.beat)] : [])]);
+      });
       return true;
     } catch (error) {
       const cancelled = abort.current?.signal.aborted;
