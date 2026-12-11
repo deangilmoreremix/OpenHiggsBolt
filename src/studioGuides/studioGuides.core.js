@@ -6,6 +6,9 @@
 export const SITE_NAME = 'SmartVideo GO';
 /** Public origin the guides are served from; canonical URLs, Open Graph URLs and the sitemap are built on it. */
 export const SITE_ORIGIN = 'https://go.smartvid.app';
+/** The one public address of the hub and of each guide: full origin, trailing slash. */
+export const hubUrl = (origin = SITE_ORIGIN) => `${String(origin).replace(/\/$/, '')}/studios/`;
+export const guideUrl = (slug, origin = SITE_ORIGIN) => `${hubUrl(origin)}${slug}/`;
 
 // Category order and the heading shown on the hub.
 export const GUIDE_CATEGORIES = [

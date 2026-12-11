@@ -61,7 +61,7 @@ function load() {
       featureShots: sh.features || {},
       seconds: dive.seconds,
       tagline: dive.tagline,
-      videos: [...(demo ? [promo(demo, kb[id].name)] : []), ...(CAPTION_ON.has(id) ? captionVideos() : [])],
+      videos: [...(demo ? [promo(demo, kb[id].name || id)] : []), ...(CAPTION_ON.has(id) ? captionVideos() : [])],
       videosIntro: 'A short promo of the studio in use. Results shown in the recordings are sample media.',
     };
   }

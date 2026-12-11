@@ -2,7 +2,7 @@
 // Pure string functions (no DOM) so the build-time prerender
 // (scripts/build-studio-guides.mjs) writes exactly what the browser renders.
 
-import { SITE_NAME, GUIDE_CATEGORIES } from './studioGuides.core.js';
+import { SITE_NAME, GUIDE_CATEGORIES, hubUrl, guideUrl } from './studioGuides.core.js';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -465,7 +465,7 @@ export function guideHead(g, origin, groups) {
   const abs = (p) => (/^https?:/.test(p) ? p : o + p);
   if (!g) {
     const all = groups.flatMap((c) => c.guides);
-    const url = `${o}/studios/`;
+    const url = hubUrl(o);
     return {
       title: `All Studio Feature Guides | ${SITE_NAME}`,
       description: `Guides to all ${all.length} studios in ${SITE_NAME}: every feature defined and shown, how to use it, inputs, outputs, limits and FAQs.`,
@@ -475,7 +475,7 @@ export function guideHead(g, origin, groups) {
       jsonLd: [
         {
  '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Studio Feature Guides', url,
-          mainEntity: { '@type': 'ItemList', itemListElement: all.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: `${o}/studios/${x.slug}/` })) } 
+          mainEntity: { '@type': 'ItemList', itemListElement: all.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: guideUrl(x.slug, o) })) } 
 },
         {
  '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -485,7 +485,7 @@ export function guideHead(g, origin, groups) {
       ],
     };
   }
-  const url = `${o}/studios/${g.slug}/`;
+  const url = guideUrl(g.slug, o);
   const jsonLd = [
     {
  '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: g.name, applicationCategory: 'MultimediaApplication', operatingSystem: 'Web',
@@ -495,7 +495,7 @@ export function guideHead(g, origin, groups) {
     {
  '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: `${o}/` },
-      { '@type': 'ListItem', position: 2, name: 'Studio guides', item: `${o}/studios/` },
+      { '@type': 'ListItem', position: 2, name: 'Studio guides', item: hubUrl(o) },
       { '@type': 'ListItem', position: 3, name: g.name, item: url }] 
 },
   ];

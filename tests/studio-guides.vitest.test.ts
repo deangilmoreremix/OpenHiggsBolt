@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getAllGuides, getGuideGroups, getGuideBySlug } from '../src/studioGuides/loadGuides.js';
-import { GUIDE_CSS, renderGuideHtml, renderHubHtml } from '../src/studioGuides/renderGuide.js';
-import { SITE_NAME, SITE_ORIGIN } from '../src/studioGuides/studioGuides.core.js';
+import { GUIDE_CSS, guideHead, renderGuideHtml, renderHubHtml } from '../src/studioGuides/renderGuide.js';
+import { SITE_NAME, SITE_ORIGIN, guideUrl, hubUrl } from '../src/studioGuides/studioGuides.core.js';
 import sitemap from '../app/sitemap.js';
 import studioKb from '../src/data/studioKnowledgeBase.json';
 
@@ -138,6 +138,24 @@ describe('studio guides (public /studios pages)', () => {
     expect(urls).toContain(`${SITE_ORIGIN}/studios/`);
     for (const g of guides) expect(urls, g.slug).toContain(`${SITE_ORIGIN}/studios/${g.slug}/`);
     for (const u of urls) expect(u).toMatch(/^https:\/\/[^/]+\/.*\/$/);
+  });
+
+  it('gives the hub and every guide one full address with a trailing slash in the canonical link and structured data', () => {
+    expect(hubUrl()).toBe(`${SITE_ORIGIN}/studios/`);
+    const urlsIn = (v: unknown): string[] => (v && typeof v === 'object' ? Object.entries(v as object).flatMap(([k, x]) => (['url', 'item'].includes(k) && typeof x === 'string' ? [x] : urlsIn(x))) : []);
+    const hub = guideHead(null, SITE_ORIGIN, getGuideGroups());
+    expect(hub.canonical).toBe(hubUrl());
+    expect(hub.image).toMatch(/^https:\/\//);
+    const hubUrls = urlsIn(hub.jsonLd);
+    expect(hubUrls).toContain(hubUrl());
+    for (const g of guides) expect(hubUrls, g.slug).toContain(guideUrl(g.slug));
+    for (const g of guides) {
+      const head = guideHead(g, SITE_ORIGIN, getGuideGroups());
+      expect(head.canonical, g.slug).toBe(guideUrl(g.slug));
+      expect(head.image, g.slug).toMatch(/^https:\/\//);
+      expect(urlsIn(head.jsonLd), g.slug).toContain(guideUrl(g.slug));
+      for (const u of urlsIn(head.jsonLd)) expect(u, g.slug).toMatch(/^https:\/\/[^/]+\//);
+    }
   });
 
   it('uses the SmartVideo GO cyan/violet palette', () => {
