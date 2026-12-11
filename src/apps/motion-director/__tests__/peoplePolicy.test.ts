@@ -66,3 +66,26 @@ describe('pictures labelled only with a person\'s name (connections.com, 11 Dec 
     expect(shown.some((u) => things.some((t) => t.url === u))).toBe(true);
   });
 });
+
+describe('testimonial cards written without quote marks (connections.com, 11 Dec production run)', () => {
+  // The two cards the capture cut from the home page; the client's name and title sit below the cut-off text.
+  const quotes = [
+    'True Peace Of Mind With Responsive, Reliable IT Support · Since working with Connections, we have true peace of mind. Knowing they’re monitoring everything behind the scenes lets us stay focused on de',
+    'Responsive IT That Frees You To Work And Hire From Anywhere · Since partnering with Connections for Business, we’ve been able to work securely and effectively from anywhere with a decent internet conn',
+  ];
+  const services = [
+    'Help Desk Support · Live & Local 24/7 Help Desk. Our support specialists answer every request within 15 minutes.',
+    'Save HALF in One Year · Reactive support tickets are cut in half within the first year',
+    'HOME · WHAT WE DO · HOW WE DO IT · RESOURCES · CONTACT · FREE RISK ASSESSMENT · Finally, a Cure for Your IT Headaches',
+  ];
+  const site = {
+    ...capture,
+    assets: [],
+    crops: [...quotes, ...services].map((_, i) => `https://img/crop-${i}.png`),
+    cropInfo: [...quotes, ...services].map((text) => info({ text, imageShare: 0 })),
+  } as unknown as SiteCapture;
+
+  it('counts a customer speaking about the company as a testimonial, not service cards', () => {
+    expect([...peoplePictureUrls(site)].sort()).toEqual(['https://img/crop-0.png', 'https://img/crop-1.png']);
+  });
+});
