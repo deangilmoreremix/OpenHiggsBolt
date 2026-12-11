@@ -315,6 +315,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     layout();
     syncBar();
     if (open) { store.stopDemo?.(); store.enable(); }
+    // Demos register their hand-off when they mount, so ask at open time; with none registered the button would do nothing.
+    if (open) fullBtn.style.display = onPreviewApprove && (onPreviewApprove.available ? onPreviewApprove.available(frame) : true) ? 'block' : 'none';
   }
 
   // ---- state sync (never overwrite the field being typed in) ---------------

@@ -41,3 +41,6 @@ export function defaultPreviewApprove(frame, state, trigger) {
   const fn = handlers.get(frame.dataset.pzSlug);
   return Promise.resolve(fn ? fn(state, trigger) : false);
 }
+
+/** True when the card's demo registered a full-editor hand-off (studio tour frames have none, so the button stays hidden). */
+defaultPreviewApprove.available = (frame) => handlers.has(frame.dataset.pzSlug);

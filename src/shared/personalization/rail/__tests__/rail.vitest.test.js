@@ -166,6 +166,14 @@ describe('Preview and approve hand-off', () => {
     expect(document.querySelector('[data-pz-rail]').textContent).toMatch(/not available for this video/);
   });
 
+  it('hides the full-editor button on a card whose demo registered no hand-off (studio tour frames)', async () => {
+    document.body.innerHTML = CARD().replace('data-pz-slug="x"', 'data-pz-slug="studio-tour-none"');
+    startPersonalizeRails({ store });
+    document.querySelector('[data-pz-rail] [role="button"], [data-pz-rail] button')?.click();
+    const full = [...document.querySelectorAll('[data-pz-stage-root] button, [data-pz-rail] button')].find((b) => b.textContent.startsWith('Preview and approve'));
+    expect(full?.style.display).toBe('none');
+  });
+
   it('carries the discovered logo and accent colour into the editor hand-off', async () => {
     const { assetsFromDetails, brandColorsFromDetails } = await import('../handoff.js');
     const state = { brand: { logo: 'https://acme.test/logo.png', accent: '#ff8800' } };
