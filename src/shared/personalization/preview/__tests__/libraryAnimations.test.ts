@@ -61,6 +61,12 @@ describe('library animation layers and export pass', () => {
     expect(options.muted).toBe(true)
   })
 
+  it('asks the runner to treat ANY animation failure as fatal (a motion graphic that fails must not leave a silent gap)', async () => {
+    exportModel.mockResolvedValueOnce(new Blob(['x'], { type: 'video/mp4' }))
+    await addLibraryAnimationsToVideo(new Blob(['v']), { libraryAnimations: [anim], fps: 30 }, { width: 1280, height: 720, durationInFrames: 150 })
+    expect((exportModel.mock.calls.at(-1)![1] as { strictCode?: boolean }).strictCode).toBe(true)
+  })
+
   it('does not hand back a finished video when the export was cancelled while it ran', async () => {
     const controller = new AbortController()
     exportModel.mockImplementationOnce(async () => { controller.abort(); return new Blob(['x'], { type: 'video/mp4' }) })

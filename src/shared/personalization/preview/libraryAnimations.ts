@@ -285,6 +285,8 @@ export async function addLibraryAnimationsToVideo(
       ...(options.videoCodec ? { videoCodec: options.videoCodec } : {}),
       ...(options.audioCodec !== undefined ? { audioCodec: options.audioCodec } : {}),
       ...(options.muted !== undefined ? { muted: options.muted } : {}),
+      // Every animation here was asked for by the customer: a failure to draw one is an error, never a silent gap.
+      strictCode: true,
       quality: size.height > 1200 ? '4k' : '1080p',
       onProgress: (p: number) => options.onProgress?.(Math.min(1, Math.max(0, Number(p) || 0))),
       signal: options.signal,
