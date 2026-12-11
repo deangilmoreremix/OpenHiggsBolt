@@ -60,6 +60,13 @@ import httpx
 
 
 
+def _site_key(host: str | None) -> str:
+    """A host for same-site checks: lower case, without a leading www. A site that redirects example.com to www.example.com
+    (or back) still publishes links on the other name, and those are the same site."""
+    h = (host or "").lower()
+    return h[4:] if h.startswith("www.") else h
+
+
 @dataclass
 class CrawlConfig:
     max_pages: int = 8
@@ -304,7 +311,7 @@ class ScraplingCrawler:
         fetched = 0
         while queue and len(found) < self.MAX_SITEMAP_URLS and fetched < 6:
             sm_url, level = queue.pop(0)
-            if sm_url in seen or urlparse(sm_url).hostname != parsed.hostname:
+            if sm_url in seen or _site_key(urlparse(sm_url).hostname) != _site_key(parsed.hostname):
                 continue
             seen.add(sm_url)
             fetched += 1
@@ -314,7 +321,7 @@ class ScraplingCrawler:
             for loc in parse_sitemap(body):
                 if loc.endswith(".xml") and level == 0:
                     queue.append((loc, 1))
-                elif urlparse(loc).hostname == parsed.hostname:
+                elif _site_key(urlparse(loc).hostname) == _site_key(parsed.hostname):
                     found.append(loc)
         return found[: self.MAX_SITEMAP_URLS]
 
@@ -574,7 +581,7 @@ class ScraplingCrawler:
             if fetched >= self.MAX_STYLESHEETS:
                 break
             sheet = urljoin(website_url, href)
-            if urlparse(sheet).hostname != host or not self._is_allowed_by_robots(sheet):
+            if _site_key(urlparse(sheet).hostname) != _site_key(host) or not self._is_allowed_by_robots(sheet):
                 continue
             status, body = self._http_get(sheet, max_bytes=self.MAX_CSS_BYTES)
             if status == 200:
@@ -806,7 +813,7 @@ class ScraplingCrawler:
             except Exception:
                 continue
             parsed = urlparse(absolute)
-            if parsed.scheme not in ("http", "https") or parsed.hostname != base.hostname:
+            if parsed.scheme not in ("http", "https") or _site_key(parsed.hostname) != _site_key(base.hostname):
                 continue
             if any(parsed.path.lower().endswith(ext) for ext in (".pdf", ".zip", ".mp4", ".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp", ".css", ".js")):
                 continue

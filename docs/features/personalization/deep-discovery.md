@@ -47,3 +47,7 @@ Advanced editing > Client > Website, above Find Business Assets. Cancel appears 
 - **Menus, vehicles and property listings:** restaurant menu items, vehicle inventory and real-estate listings found in the page's structured data become catalog items with only the price, image and availability the page states. A vehicle with no name is named from its stated year, make and model only when all three exist.
 - **Job limits:** a crawl that runs past `SCRAPLING_MAX_JOB_SECONDS` (default 300) is stopped and keeps what it found. `GET /usage` (token-protected) reports jobs, pages and busy seconds since the worker started. It resets when the worker scales to zero, so the Beam dashboard stays the source of truth for cost.
 - **Design ranking:** designs whose name or description matches the business's category or tone rank slightly higher, and the reason is shown. It is a keyword match, not a learned model.
+
+
+## Sites that redirect between example.com and www.example.com
+Links, sitemap entries and stylesheets on the other name count as the same site, so Deep and Complete discovery no longer stop at the homepage when a site publishes its links on the www (or bare) name. Redirects to a different domain are still not followed as the same site.
