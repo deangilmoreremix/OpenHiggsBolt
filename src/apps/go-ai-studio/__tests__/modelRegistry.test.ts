@@ -98,6 +98,20 @@ describe('catalog', () => {
     expect(empty?.input_schema).toEqual({});
   });
 
+  it('drops an empty property definition even when the model\'s field order leaves it out', () => {
+    const entry = {
+      name: 'broken', group_of: 'image', endpoint_url: 'broken',
+      input_schema: { schemas: { input_data: {
+        'x-order-properties': ['prompt'],
+        properties: { prompt: { type: 'string' }, bad: null },
+      } } },
+    } as never;
+    expect(Object.keys(schemaFromEntry(entry))).toEqual(['prompt']);
+    expect(Object.keys(schemaFromEntry({ ...(entry as object), input_schema: { schemas: { input_data: {
+      'x-order-properties': [], properties: { bad: null },
+    } } } } as never))).toEqual([]);
+  });
+
   it('skips entries with no usable group or name', () => {
     expect(entryToMeta({ name: 'x', group_of: 'training' })).toBeNull();
     expect(entryToMeta({ name: '', group_of: 'video' })).toBeNull();

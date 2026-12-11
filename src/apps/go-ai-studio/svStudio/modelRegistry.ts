@@ -163,7 +163,7 @@ export function schemaFromEntry(entry: CatalogEntry): Record<string, unknown> {
   const data = entry.input_schema?.schemas?.input_data;
   const props = data?.properties ?? {};
   const order = data?.['x-order-properties'] ?? entry.input_fields ?? Object.keys(props);
-  const keys = [...order.filter((k) => props[k]), ...Object.keys(props).filter((k) => !order.includes(k))];
+  const keys = [...order.filter((k) => props[k]), ...Object.keys(props).filter((k) => props[k] && !order.includes(k))];
   const required = new Set(entry.required_fields ?? []);
   const schema: Record<string, unknown> = {};
   for (const key of keys) schema[key] = toFieldSchema(key, props[key], required.has(key));
