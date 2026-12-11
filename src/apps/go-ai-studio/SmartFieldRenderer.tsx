@@ -6,6 +6,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { INVALID_INPUT, isInvalidInput } from './svStudio/invalidInput';
+import { MAX_LOCAL_UPLOAD_BYTES, tooLargeMessage } from './svStudio/muapiClient';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -106,18 +107,35 @@ function NegativePromptField({ field, value, onChange }: { field: SmartField; va
   );
 }
 
+/** Keeps the files small enough to upload and says so for any that are left out. */
+function splitOversized(files: File[]): { ok: File[]; notice: string } {
+  const big = files.filter(f => f.size > MAX_LOCAL_UPLOAD_BYTES);
+  return {
+    ok: files.filter(f => f.size <= MAX_LOCAL_UPLOAD_BYTES),
+    notice: big.length ? tooLargeMessage(big.length === 1 ? big[0].name : undefined) : '',
+  };
+}
+
+function SizeNotice({ text }: { text: string }) {
+  return text ? <p className="smart-field-error" role="alert">{text}</p> : null;
+}
+
 function ImageUploadField({ field, value, onChange }: { field: SmartField; value: unknown; onChange: (val: unknown) => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState<'upload' | 'url'>('upload');
   const urls = Array.isArray(value) ? value : value ? [String(value)] : [];
   const [urlInput, setUrlInput] = useState('');
+  const [sizeNotice, setSizeNotice] = useState('');
 
   const isMulti = field.normalizedKey === 'reference_image' || field.normalizedKey === 'multi-image-upload' || field.schema.type === 'array';
 
   // A single-image input holds one picture: a new one replaces the old one.
   const handleFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    const newUrls = Array.from(files).map(f => URL.createObjectURL(f));
+    const { ok, notice } = splitOversized(Array.from(files));
+    setSizeNotice(notice);
+    if (!ok.length) return;
+    const newUrls = ok.map(f => URL.createObjectURL(f));
     onChange(isMulti ? [...urls, ...newUrls] : newUrls[0]);
   };
 
@@ -182,6 +200,8 @@ function ImageUploadField({ field, value, onChange }: { field: SmartField; value
         </div>
       )}
 
+      <SizeNotice text={sizeNotice} />
+
       {tab === 'url' && (
         <div className="smart-field-url">
           <input
@@ -226,10 +246,12 @@ function VideoUploadField({ field, value, onChange }: { field: SmartField; value
   const urls = Array.isArray(value) ? value.map(String) : value ? [String(value)] : [];
   const current = urls[0] || '';
   const [urlInput, setUrlInput] = useState('');
+  const [sizeNotice, setSizeNotice] = useState('');
 
   const handleFiles = (files: FileList | File[] | null) => {
     // A drop can carry any file type; keep only video so the field never holds something MuAPI would reject.
-    const picked = Array.from(files || []).filter(file => file.type.startsWith('video/'));
+    const { ok: picked, notice } = splitOversized(Array.from(files || []).filter(file => file.type.startsWith('video/')));
+    setSizeNotice(notice);
     if (!picked.length) return;
     const made = picked.map(file => URL.createObjectURL(file));
     onChange(isMulti ? [...urls, ...made] : made[0]);
@@ -292,6 +314,8 @@ function VideoUploadField({ field, value, onChange }: { field: SmartField; value
         </div>
       )}
 
+      <SizeNotice text={sizeNotice} />
+
       {tab === 'url' && (
         <div className="smart-field-url">
           <input
@@ -332,10 +356,12 @@ function AudioUploadField({ field, value, onChange }: { field: SmartField; value
   const urls = Array.isArray(value) ? value.map(String) : value ? [String(value)] : [];
   const current = urls[0] || '';
   const [urlInput, setUrlInput] = useState('');
+  const [sizeNotice, setSizeNotice] = useState('');
 
   const handleFiles = (files: FileList | File[] | null) => {
     // A drop can carry any file type; keep only audio so the field never holds something MuAPI would reject.
-    const picked = Array.from(files || []).filter(file => file.type.startsWith('audio/'));
+    const { ok: picked, notice } = splitOversized(Array.from(files || []).filter(file => file.type.startsWith('audio/')));
+    setSizeNotice(notice);
     if (!picked.length) return;
     const made = picked.map(file => URL.createObjectURL(file));
     onChange(isMulti ? [...urls, ...made] : made[0]);
@@ -397,6 +423,8 @@ function AudioUploadField({ field, value, onChange }: { field: SmartField; value
           <p className="smart-field-upload-text">Drop audio or click to upload</p>
         </div>
       )}
+
+      <SizeNotice text={sizeNotice} />
 
       {tab === 'url' && (
         <div className="smart-field-url">

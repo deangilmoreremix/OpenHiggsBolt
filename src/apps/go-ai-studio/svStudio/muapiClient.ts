@@ -16,6 +16,16 @@
  *   POST /api/v1/upload_file                    upload a local file, returns a hosted URL
  */
 
+/**
+ * The most a local file may weigh. The host buffers a function request at about 6 MB, multipart
+ * overhead included, so a bigger file never reaches the upload handler. Longer media can be added
+ * as a link instead.
+ */
+export const MAX_LOCAL_UPLOAD_BYTES = 4.5 * 1024 * 1024;
+
+export const tooLargeMessage = (name?: string) =>
+  `${name ? `${name} is` : 'That file is'} over 4.5 MB, the most that can be uploaded from your device. Paste a link to it instead, or use a smaller file.`;
+
 export class ApiError extends Error {
   status: number;
   retryAfterMs?: number;
@@ -236,6 +246,9 @@ export class MuapiClient {
   }
 
   async upload(file: File | Blob): Promise<string> {
+    if (file.size > MAX_LOCAL_UPLOAD_BYTES) {
+      throw new ApiError(tooLargeMessage((file as File).name || undefined), 413);
+    }
     const form = new FormData();
     form.append('file', file);
     const data = await this.request<{ url?: string; file_url?: string; data?: { url?: string } }>('/api/v1/upload_file', {

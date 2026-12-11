@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 vi.mock('../../video-pages/LandingPagePicker', () => ({ useLandingPagePicker: () => ({ open: vi.fn(), openMyPages: () => {} }) }));
@@ -210,5 +210,49 @@ describe('removing a single audio or video input', () => {
     render(<SmartFieldRenderer field={field} value={['https://cdn.example.com/a.mp3', 'https://cdn.example.com/b.mp3']} onChange={onChange} />);
     fireEvent.click(screen.getByLabelText('Remove audio 1'));
     expect(onChange).toHaveBeenCalledWith(['https://cdn.example.com/b.mp3']);
+  });
+});
+
+describe('local files over the upload limit', () => {
+  const fieldFor = (rawKey, schema) => normalizeSchema({ [rawKey]: schema }, {}).fields.find((f) => f.rawKey === rawKey);
+  const fileOf = (name, type, bytes) => Object.defineProperty(new File(['x'], name, { type }), 'size', { value: bytes });
+  const pick = (container, files) => fireEvent.change(container.querySelector('input[type="file"]'), { target: { files } });
+
+  beforeEach(() => { URL.createObjectURL = vi.fn(() => 'blob:ok'); });
+
+  it('says so for a video that is too big and keeps the field as it was', () => {
+    const field = fieldFor('video_url', { type: 'string', media: 'video' });
+    const onChange = vi.fn();
+    const { container } = render(<SmartFieldRenderer field={field} value={undefined} onChange={onChange} />);
+    pick(container, [fileOf('long.mp4', 'video/mp4', 10 * 1024 * 1024)]);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('long.mp4 is over 4.5 MB');
+    expect(screen.getByRole('alert')).toHaveTextContent('Paste a link');
+  });
+
+  it('still takes a small video', () => {
+    const field = fieldFor('video_url', { type: 'string', media: 'video' });
+    const onChange = vi.fn();
+    const { container } = render(<SmartFieldRenderer field={field} value={undefined} onChange={onChange} />);
+    pick(container, [fileOf('short.mp4', 'video/mp4', 2 * 1024 * 1024)]);
+    expect(onChange).toHaveBeenCalledWith('blob:ok');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('keeps the small files from a mixed pick and names the big one', () => {
+    const field = fieldFor('audio_urls', { type: 'array', items: { type: 'string' }, media: 'audio' });
+    const onChange = vi.fn();
+    const { container } = render(<SmartFieldRenderer field={field} value={[]} onChange={onChange} />);
+    pick(container, [fileOf('a.mp3', 'audio/mpeg', 1024), fileOf('b.mp3', 'audio/mpeg', 9 * 1024 * 1024)]);
+    expect(onChange).toHaveBeenCalledWith(['blob:ok']);
+    expect(screen.getByRole('alert')).toHaveTextContent('b.mp3 is over 4.5 MB');
+  });
+
+  it('refuses an oversized file at the upload call too, before any request', async () => {
+    const { MuapiClient } = await import('../svStudio/muapiClient');
+    const fetchImpl = vi.fn();
+    const client = new MuapiClient({ apiKey: 'k', fetchImpl });
+    await expect(client.upload(fileOf('big.mp4', 'video/mp4', 8 * 1024 * 1024))).rejects.toMatchObject({ status: 413 });
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
