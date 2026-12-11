@@ -4,14 +4,14 @@
   "route": "/studio/agents",
   "description": "Browse MuAPI-hosted AI agents (Templates, My Agents, My Chats), open one to chat, or create your own.",
   "shortDescription": "Browse agent cards under Templates, My Agents and My Chats, and open one to chat; use Create to make your own agent.",
-  "fullDescription": "The Agents studio is a list page with a header called Agents, three tabs (Templates, My Agents, My Chats) and a + Create button. Templates and My Agents show agent cards (picture or placeholder icon, category, name and, for community agents, 'By <owner>'). My Chats shows one card per past conversation with the agent name, chat title (or 'New Chat'), how long ago it was updated and a message count. The agents themselves are hosted by MuAPI. Clicking an agent card opens that agent's full-screen chat page (address /agents/<agent id>), which has a 'Back to Studio' link in the top-left corner; that page and the create page (/agents/create) are drawn by the bundled ai-agent package, whose source is not in this checkout. The studio also has its own inline chat and create form, which show when the address is /studio/agents/<agent id> or /studio/agents/create.",
+  "fullDescription": "The Agents studio is a list page with a header called Agents, three tabs (Templates, My Agents, My Chats) and a + Create button. Templates and My Agents show agent cards. Each card has a picture or placeholder icon, a category and a name. Community agents also show 'By <owner>'. My Chats shows one card per past conversation. Each card has the agent name, the chat title (or 'New Chat'), how long ago it was updated and a message count. The agents themselves are hosted by MuAPI.\n\nClicking an agent card opens that agent's full-screen chat page (address /agents/<agent id>), which has a 'Back to Studio' link in the top-left corner. That page and the create page (/agents/create) are drawn by the bundled ai-agent package, whose source is not in this checkout. The studio also has its own inline chat and create form. They show when the address is /studio/agents/<agent id> or /studio/agents/create.",
   "keyFeatures": [
-    "Templates tab: agent cards provided by MuAPI",
-    "My Agents tab: agents you created",
+    "Templates tab: agent cards provided by MuAPI.",
+    "My Agents tab: agents you created.",
     "My Chats tab: past conversations with 'N msgs' counts and relative times such as '5m ago'",
-    "Create button that opens the create-agent page",
-    "Retry button when a list fails to load; Browse Templates shortcut when you have no chats",
-    "Inline studio chat with markdown-formatted agent replies (Send button, Enter to send) and an inline Create Agent form"
+    "Create button that opens the create-agent page.",
+    "Retry button when a list fails to load, and a Browse Templates shortcut when you have no chats.",
+    "Inline studio chat with markdown-formatted agent replies (Send button, Enter to send) and an inline Create Agent form."
   ],
   "howToUse": "Open Agents, choose Templates, My Agents or My Chats, click a card to open the chat, type a message and send it. Use Create to build a new agent.",
   "howToSteps": [
@@ -52,7 +52,7 @@
   "requiredInputs": [
     "A card to open",
     "A message to send",
-    "For the inline Create Agent form: Name and System Prompt"
+    "For the inline Create Agent form: Name and System Prompt."
   ],
   "optionalInputs": [
     "Description",
@@ -64,14 +64,14 @@
       "description": "Chat input of the studio's inline chat. Placeholder 'Message this agent...'. Enter sends, Shift+Enter adds a line, Send button also sends.",
       "required": true,
       "whenToUse": "Chatting",
-      "restrictions": "Empty messages cannot be sent"
+      "restrictions": "Empty messages cannot be sent."
     },
     {
       "name": "Name",
       "description": "Agent name; placeholder 'e.g. Caption Crafter Pro'.",
       "required": true,
       "whenToUse": "Inline Create Agent form (/studio/agents/create)",
-      "restrictions": "Required; the form will not submit while it is empty"
+      "restrictions": "Required. The form will not submit while it is empty."
     },
     {
       "name": "Description",
@@ -85,7 +85,7 @@
       "description": "Instructions for the agent; placeholder 'You are a helpful assistant that...'.",
       "required": true,
       "whenToUse": "Inline Create Agent form (/studio/agents/create)",
-      "restrictions": "Required; the form will not submit while it is empty"
+      "restrictions": "Required. The form will not submit while it is empty."
     },
     {
       "name": "Welcome Message (optional)",
@@ -121,15 +121,15 @@
   "modelCapabilities": "Agents are hosted by MuAPI; this studio lists them, opens chats and creates agents. The inline create form sends a name, description, system prompt and optional welcome message, with an empty skill list, so agents created there have no tool skills attached.",
   "modelExplanations": "The studio does not let you choose a model; each agent's behaviour comes from its system prompt and the MuAPI service.",
   "advancedFeatures": [
-    "Create Agent with your own System Prompt",
-    "Conversation history in My Chats"
+    "Create Agent with your own System Prompt.",
+    "Conversation history in My Chats."
   ],
   "advancedFeatureExplanations": [
     {
       "feature": "Create Agent",
       "explanation": "The inline form creates a plain system-prompt-driven agent (skill list is sent empty) and then opens its chat page at /agents/<agent id>. The full create page at /agents/create is from the ai-agent package and may offer more.",
-      "useCase": "A personal assistant with your own rules",
-      "restrictions": "Inline form: Name and System Prompt required"
+      "useCase": "A personal assistant with your own rules.",
+      "restrictions": "Inline form: Name and System Prompt are required."
     },
     {
       "feature": "My Chats",
@@ -144,19 +144,19 @@
       "explanation": "Cards under Templates and My Agents.",
       "whyToUse": "Find an assistant for your task.",
       "inputRequired": "None",
-      "restrictions": "The list comes from MuAPI; 'No agents found' shows when empty"
+      "restrictions": "The list comes from MuAPI. 'No agents found' shows when it is empty."
     },
     {
       "feature": "Conversations",
       "explanation": "Cards under My Chats.",
       "whyToUse": "Return to a conversation.",
       "inputRequired": "None",
-      "restrictions": "'No chats yet' shows when empty, with a Browse Templates button"
+      "restrictions": "'No chats yet' shows when it is empty, with a Browse Templates button."
     }
   ],
   "outputs": [
     "Agent chat replies (formatted text)",
-    "A new agent from Create Agent"
+    "A new agent from Create Agent."
   ],
   "outputDetails": [
     {
@@ -164,7 +164,7 @@
       "description": "Assistant messages are rendered as markdown (tables and lists supported).",
       "postGenerationActions": [
         "Keep chatting",
-        "Click 'Back to Studio' (full-screen page) or 'Agents' (inline chat) to return to the list"
+        "Click 'Back to Studio' (full-screen page) or 'Agents' (inline chat) to return to the list."
       ]
     }
   ],
@@ -182,7 +182,7 @@
       "workaround": "Send the message again or shorten the request."
     },
     {
-      "limitation": "No agent editing from the list",
+      "limitation": "No agent editing from the list.",
       "impact": "Agent cards have no edit button on the list page (the edit route /agents/edit/<id> exists but the list does not link to it).",
       "workaround": "Create a new agent with Create."
     },
@@ -327,22 +327,22 @@
     }
   ],
   "whenToUse": [
-    "You want a chat-style assistant",
-    "You want an agent with your own instructions"
+    "You want a chat-style assistant.",
+    "You want an agent with your own instructions."
   ],
   "whenToUseAnother": [
-    "Use Workflows to chain generation steps",
-    "Use Design Agent AI to generate design assets from chat",
-    "Use Image or Video Studio for single generations"
+    "Use Workflows to chain generation steps.",
+    "Use Design Agent AI to generate design assets from chat.",
+    "Use Image or Video Studio for single generations."
   ],
   "bestFor": "Users who prefer asking an assistant over filling generation forms.",
   "targetCustomers": [
     "Creators",
     "Marketers",
-    "Anyone wanting a configurable assistant"
+    "Anyone wanting a configurable assistant."
   ],
   "contentTypes": [
-    "Text answers and plans from chat"
+    "Text answers and plans from chat."
   ],
   "businessValue": "Gives a quick conversational helper and lets you save your own agent instructions.",
   "competitivePositioning": "MuAPI-hosted agents with a gallery and conversation list inside the studio.",
@@ -355,20 +355,20 @@
     {
       "studio": "Workflows",
       "relationship": "Pipelines instead of chat",
-      "whenToMove": "When you want a repeatable multi-step run",
-      "why": "Workflows run saved node pipelines"
+      "whenToMove": "When you want a repeatable multi-step run.",
+      "why": "Workflows run saved node pipelines."
     },
     {
       "studio": "Design Agent AI",
-      "relationship": "Design asset generation by chat",
-      "whenToMove": "When you want images, videos or brand assets from a conversation",
-      "why": "It plans and generates assets"
+      "relationship": "Design asset generation by chat.",
+      "whenToMove": "When you want images, videos or brand assets from a conversation.",
+      "why": "It plans and generates assets."
     },
     {
       "studio": "Go AI Viral",
       "relationship": "Prompt discovery",
-      "whenToMove": "When you need prompt ideas",
-      "why": "It shows a feed of prompts"
+      "whenToMove": "When you need prompt ideas.",
+      "why": "It shows a feed of prompts."
     }
   ],
   "academyGuidance": [
@@ -400,11 +400,11 @@
     "verifiedBy": "Code review (LLM-assisted)"
   },
   "notConfirmed": [
-    "Controls, fields and limits of the full-screen chat, create and edit pages at /agents/*; they come from the ai-agent package whose source is not in this checkout",
-    "Which templates and categories exist; the lists come from the MuAPI server",
-    "Credit or dollar cost of agent chats",
-    "Which models and tools an agent uses; decided by MuAPI",
-    "Limits on number of agents, messages or message length",
+    "Controls, fields and limits of the full-screen chat, create and edit pages at /agents/*. They come from the ai-agent package, whose source is not in this checkout.",
+    "Which templates and categories exist. The lists come from the MuAPI server.",
+    "Credit or dollar cost of agent chats.",
+    "Which models and tools an agent uses. MuAPI decides this.",
+    "Limits on number of agents, messages or message length.",
     "Typical reply time (the studio only enforces a 5 minute wait in the inline chat)"
   ],
   "featureDirections": [

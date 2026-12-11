@@ -11,7 +11,7 @@
     "Upload from your computer, drag and drop, or pick from the shared \"Library\" of saved uploads and generations",
     "Gallery of your recent results with hover preview, full-screen view, copy prompt, Download, Post to social and Delete"
   ],
-  "howToUse": "1. Open Lip Sync Studio at /studio/lipsync (the \"Lip Sync\" tab in the studio tab bar). The bar at the bottom of the page holds all the controls. 2. Choose the input mode with the two buttons at the top of the bottom bar: \"Portrait Image\" (a still face plus audio) or \"Video\" (an existing video plus audio). \"Portrait Image\" is selected when you first open the studio. 3. Add your picture or video: click the round upload button (it opens a file picker), or drag a file onto it, or click \"Library\" and pick a saved file. Images must be under 10MB and videos under 50MB. The upload accepts JPG, PNG and WEBP images and MP4, WEBM and MOV videos. 4. Add your audio: click the microphone button (or drag an audio file onto it, or choose one from \"Library\"). Audio must be under 10MB; the upload accepts MP3, WAV and WEBM audio. Once uploaded, click the audio button to play or pause it, and click the small x on its corner to remove it. 5. Click the model button (it shows the current model name, or \"Select model\") and choose a model from the \"Model\" list. Switching mode resets the model to the first model of that mode. 6. If a resolution button appears next to the model button, click it and choose a size from the \"Resolution\" list. Models without a resolution choice do not show this button. 7. Optionally type a note in the text box (placeholder \"Describe speech style...\"). It is only used by models that accept a prompt; other models ignore it. 8. Click \"Sync Lip\". The button changes to \"Generating...\" until the video is ready. 9. When it finishes, the new video appears at the top of the gallery above the bar. Hover over it to preview, click it to open it full screen, and use the icons that appear on hover to copy the prompt, download it (\"Download\"), post it to social or delete it (\"Delete\").",
+  "howToUse": "1. Open Lip Sync Studio at /studio/lipsync (the \"Lip Sync\" tab in the studio tab bar). The bar at the bottom of the page holds all the controls. 2. Choose the input mode with the two buttons at the top of the bottom bar: \"Portrait Image\" (a still face plus audio) or \"Video\" (an existing video plus audio). \"Portrait Image\" is selected when you first open the studio. 3. Add your picture or video. Click the round upload button (it opens a file picker), drag a file onto it, or click \"Library\" and pick a saved file. Images must be under 10MB and videos under 50MB. The upload accepts JPG, PNG and WEBP images and MP4, WEBM and MOV videos.\n\n4. Add your audio. Click the microphone button, drag an audio file onto it, or choose one from \"Library\". Audio must be under 10MB, and the upload accepts MP3, WAV and WEBM audio. Once uploaded, click the audio button to play or pause it. Click the small x on its corner to remove it. 5. Click the model button (it shows the current model name, or \"Select model\") and choose a model from the \"Model\" list. Switching mode resets the model to the first model of that mode. 6. If a resolution button appears next to the model button, click it and choose a size from the \"Resolution\" list. Models without a resolution choice do not show this button.\n\n7. Optionally type a note in the text box (placeholder \"Describe speech style...\"). It is only used by models that accept a prompt. Other models ignore it. 8. Click \"Sync Lip\". The button changes to \"Generating...\" until the video is ready. 9. When it finishes, the new video appears at the top of the gallery above the bar. Hover over it to preview, and click it to open it full screen. Use the icons that appear on hover to copy the prompt, download it (\"Download\"), post it to social or delete it (\"Delete\").",
   "inputs": [
     "Portrait image",
     "Source video",
@@ -44,9 +44,9 @@
     "Talking video"
   ],
   "limitations": [
-    "Upload size limits",
-    "Accepted file types",
-    "Only the current mode's input is kept",
+    "Upload size limits.",
+    "Accepted file types.",
+    "Only the current mode's input is kept.",
     "Gallery length",
     "Audio length"
   ],
@@ -85,16 +85,16 @@
     "verifiedBy": "Code review (LLM-assisted)"
   },
   "shortDescription": "Turn a portrait image or an existing video, plus an audio file, into a lip-synced talking video.",
-  "fullDescription": "Lip Sync Studio (the \"Lip Sync\" tab) has two input modes, \"Portrait Image\" and \"Video\". In Portrait Image mode you upload a still face image and an audio file and a model animates the face to speak that audio; the model list for this mode includes Infinite Talk, Wan 2.2 Speech to Video, LTX lipsync models, Kling avatar models and the Omnihuman models. In Video mode you upload an existing video and an audio file and a model re-syncs the speaker's mouth to the new audio; the list for this mode includes Sync Lipsync, LatentSync, Creatify, Veed, Infinite Talk V2V and a Volcengine model. You pick a model from a dropdown, optionally pick a resolution (only shown for models that offer one) and optionally type a short note in the text box (only sent to models that accept a prompt). Click \"Sync Lip\" and the finished video appears at the top of the gallery on the same page, where you can play it, open it full screen, download it, post it to social or delete it.",
+  "fullDescription": "Lip Sync Studio (the \"Lip Sync\" tab) has two input modes, \"Portrait Image\" and \"Video\". In Portrait Image mode, you upload a still face image and an audio file. A model then animates the face to speak that audio. The model list for this mode includes Infinite Talk, Wan 2.2 Speech to Video, LTX lipsync models, Kling avatar models and the Omnihuman models.\n\nIn Video mode, you upload an existing video and an audio file. A model then re-syncs the speaker's mouth to the new audio. The list for this mode includes Sync Lipsync, LatentSync, Creatify, Veed, Infinite Talk V2V and a Volcengine model.\n\nYou pick a model from a dropdown. You can also pick a resolution, which is shown only for models that offer one. You can type a short note in the text box too, which is sent only to models that accept a prompt. Click \"Sync Lip\". The finished video appears at the top of the gallery on the same page. There you can play it, open it full screen, download it, post it to social or delete it.",
   "whenToUse": [
-    "You have a still image and a voice recording and want a talking video",
-    "You have footage and want to change what the speaker says",
-    "You want an avatar-style narrator from an image"
+    "You have a still image and a voice recording and want a talking video.",
+    "You have footage and want to change what the speaker says.",
+    "You want an avatar-style narrator from an image."
   ],
   "whenToUseAnother": [
-    "Use Audio Studio to create or clone the voice first",
-    "Use Video Studio for general video generation from text or images",
-    "Use Marketing Studio for product ads with avatars"
+    "Use Audio Studio to create or clone the voice first.",
+    "Use Video Studio for general video generation from text or images.",
+    "Use Marketing Studio for product ads with avatars."
   ],
   "bestFor": "Anyone who needs a speaking face from an image or a re-synced video, without filming.",
   "featureExplanations": [
@@ -125,7 +125,7 @@
       "name": "Portrait image",
       "description": "A still image of a face. Used in Portrait Image mode via the upload button, drag and drop, or \"Library\".",
       "required": true,
-      "whenToUse": "Portrait Image mode",
+      "whenToUse": "Portrait Image mode.",
       "restrictions": "Under 10MB. Upload accepts JPG, PNG and WEBP. Switching to Video mode clears it. In this mode clicking the uploaded thumbnail clears it."
     },
     {
@@ -146,21 +146,21 @@
       "name": "Model",
       "description": "Chosen from the \"Model\" dropdown. The list depends on the mode.",
       "required": true,
-      "whenToUse": "Both modes; a default is preselected",
+      "whenToUse": "Both modes; a default is preselected.",
       "restrictions": "Each model has its own quality and behaviour."
     },
     {
       "name": "Resolution",
       "description": "Output size chosen from the \"Resolution\" dropdown.",
       "required": false,
-      "whenToUse": "Only when the model offers it",
+      "whenToUse": "Only when the model offers it.",
       "restrictions": "The button is hidden for models without a resolution option. Infinite Talk, Wan 2.2 and Infinite Talk V2V offer 480p and 720p (default 480p); the two LTX models offer 480p, 720p and 1080p (default 720p). The button shows the selected value."
     },
     {
       "name": "Text note",
       "description": "Short text typed in the box with placeholder \"Describe speech style...\".",
       "required": false,
-      "whenToUse": "Models that accept a prompt",
+      "whenToUse": "Models that accept a prompt.",
       "restrictions": "Sent only to models that accept a prompt (every Portrait Image model and Infinite Talk V2V); ignored by the others."
     }
   ],
@@ -278,17 +278,17 @@
   ],
   "commonProblems": [
     {
-      "problem": "The result does not follow my text note",
+      "problem": "The result does not follow my text note.",
       "whyItHappens": "Only models that accept a prompt use the note.",
       "howToFix": "Pick a model that accepts a prompt, or leave the note empty."
     },
     {
-      "problem": "My image disappeared after switching to Video mode",
+      "problem": "My image disappeared after switching to Video mode.",
       "whyItHappens": "Switching mode clears the other mode's upload.",
       "howToFix": "Re-upload in the mode you need, or reuse it from \"Library\"."
     },
     {
-      "problem": "My audio is rejected",
+      "problem": "My audio is rejected.",
       "whyItHappens": "The upload accepts only MP3, WAV and WEBM audio under 10MB.",
       "howToFix": "Convert the audio to MP3 or WAV and keep it under 10MB."
     }
@@ -310,7 +310,7 @@
       ]
     },
     {
-      "issue": "Upload fails or is refused",
+      "issue": "Upload fails or is refused.",
       "steps": [
         "Check the size: images and audio under 10MB, videos under 50MB.",
         "Check the type: JPG, PNG or WEBP images; MP4, WEBM or MOV videos; MP3, WAV or WEBM audio.",
@@ -326,7 +326,7 @@
       ]
     },
     {
-      "issue": "No resolution button is visible",
+      "issue": "No resolution button is visible.",
       "steps": [
         "This is expected: only some models offer a resolution choice.",
         "Pick a different model if you need to choose a resolution."
@@ -335,17 +335,17 @@
   ],
   "limitationDetails": [
     {
-      "limitation": "Upload size limits",
+      "limitation": "Upload size limits.",
       "impact": "A file over the limit is refused with \"Image exceeds 10MB limit.\", \"Video exceeds 50MB limit.\" or \"Audio file exceeds 10MB limit.\"",
       "workaround": "Compress or trim the file and upload again."
     },
     {
-      "limitation": "Accepted file types",
+      "limitation": "Accepted file types.",
       "impact": "The upload accepts JPG, PNG and WEBP images, MP4, WEBM and MOV videos, and MP3, WAV and WEBM audio. Other formats (for example M4A, OGG, FLAC, AVIF or GIF) fail with an upload error toast that includes \"Invalid file type\".",
       "workaround": "Convert the file to a supported format first."
     },
     {
-      "limitation": "Only the current mode's input is kept",
+      "limitation": "Only the current mode's input is kept.",
       "impact": "Switching between \"Portrait Image\" and \"Video\" clears the image or video you uploaded and resets the model.",
       "workaround": "Switch mode first, then upload."
     },
@@ -364,20 +364,20 @@
     {
       "studio": "Audio Studio",
       "relationship": "Creates the audio you upload here",
-      "whenToMove": "When you need a voice or music track first",
-      "why": "Lip Sync needs an audio file as input"
+      "whenToMove": "When you need a voice or music track first.",
+      "why": "Lip Sync needs an audio file as input."
     },
     {
       "studio": "Image Studio",
       "relationship": "Creates portraits",
-      "whenToMove": "When you need a face image for Portrait Image mode",
-      "why": "Lip Sync needs an image or video as input"
+      "whenToMove": "When you need a face image for Portrait Image mode.",
+      "why": "Lip Sync needs an image or video as input."
     },
     {
       "studio": "Video Studio",
       "relationship": "General video generation",
-      "whenToMove": "When you need a whole scene rather than a speaking face",
-      "why": "Lip Sync only changes mouth movement and speech"
+      "whenToMove": "When you need a whole scene rather than a speaking face.",
+      "why": "Lip Sync only changes mouth movement and speech."
     }
   ],
   "academyGuidance": [
@@ -505,11 +505,11 @@
   },
   "notConfirmed": [
     "How each lip-sync model behaves, its quality, and its maximum audio or video length (set by the MuAPI services, not in this repo)",
-    "Credit or price cost per generation and typical generation time",
-    "Which plan grants the SmartVideo GO access that the API proxy checks for generation requests",
+    "Credit or price cost per generation and typical generation time.",
+    "Which plan grants the SmartVideo GO access that the API proxy checks for generation requests.",
     "Whether the Volcengine model's lite or basic mode is used (the studio sends no mode choice) and what the Omnihuman models' own output options do (the studio shows no control for them)",
-    "How long an uploaded link stays valid (the code comment says the upload address expires after about an hour), so remembered uploads may stop working",
-    "Content of the Academy lessons mentioned in academyGuidance"
+    "How long an uploaded link stays valid (the code comment says the upload address expires after about an hour), so remembered uploads may stop working.",
+    "Content of the Academy lessons mentioned in academyGuidance."
   ],
   "featureDirections": [
     {
