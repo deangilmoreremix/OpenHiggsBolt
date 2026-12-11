@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
@@ -79,12 +79,21 @@ describe('FreeStylesShowcase', () => {
     expect(tileNumber('logos')).toBe(designClips.filter((d) => d.category === 'logo-reveal').length + library.filter((d) => d.group === 'logo-reveal').length);
   });
 
-  it('opens the animated designs gallery filtered, from the headline and logo tiles', () => {
+  it('gives the headline and logo tiles their own pills, and the tile of the open pill lights up', () => {
     render(<FreeStylesShowcase />);
-    fireEvent.click(screen.getByText(counts.find((c) => c.id === 'headlines')!.label).closest('button')!);
+    const tile = (id: string) => within(screen.getByLabelText('What you can mix')).getByText(counts.find((c) => c.id === id)!.label).closest('button')!;
+    fireEvent.click(tile('headlines'));
     const headlines = [...designClips.filter((d) => d.category === 'animated-headline'), ...library.filter((d) => d.group === 'animated-headline')];
-    expect(screen.getByRole('heading', { name: new RegExp(`^${headlines.length} animated designs`) })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Headlines', pressed: true })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: new RegExp(`^${headlines.length} animated headlines`) })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /Animated headlines/ }).getAttribute('aria-selected')).toBe('true');
+    expect(tile('headlines').getAttribute('aria-pressed')).toBe('true');
+    expect(tile('designs').getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(tile('logos'));
+    expect(screen.getByRole('tab', { name: /Logo reveals/ }).getAttribute('aria-selected')).toBe('true');
+    expect(tile('logos').getAttribute('aria-pressed')).toBe('true');
+    expect(tile('headlines').getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(screen.getByRole('tab', { name: /Colour looks/ }));
+    expect(tile('looks').getAttribute('aria-pressed')).toBe('true'); // clicking the pill lights its tile too
   });
 
   it('badges the library items with their category only and never names the engine', () => {

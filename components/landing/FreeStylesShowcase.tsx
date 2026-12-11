@@ -25,7 +25,7 @@ type Look = {
   /** Comes from the Timeline Editor's animation library. */
   library?: boolean;
 };
-type Tab = 'captions' | 'scene' | 'transition' | 'designs' | 'looks' | 'photo' | 'layout' | 'shape' | 'sounds';
+type Tab = 'captions' | 'scene' | 'transition' | 'designs' | 'headlines' | 'logos' | 'looks' | 'photo' | 'layout' | 'shape' | 'sounds';
 type Sound = { id: string; name: string; group: string; groupLabel: string; seconds: number; audio: string };
 
 const GROUP_LABELS: Record<string, string> = {
@@ -63,6 +63,8 @@ const allDesigns: Look[] = [
   ...scenes,
   ...transitions,
 ];
+// Animated headlines and logo reveals are also galleries of their own (their tiles and pills), not only filters of the designs gallery.
+const TAB_GROUP: Partial<Record<Tab, string>> = { headlines: 'animated-headline', logos: 'logo-reveal' };
 const designGroupIds = Object.keys(GROUP_LABELS).filter((g) => allDesigns.some((d) => d.group === g));
 
 // The modal's colour looks, photo styles, layouts and video shapes, each rendered over the sample clip (public/landing/style-clips).
@@ -82,6 +84,8 @@ const TABS: { id: Tab; label: string; count: number }[] = [
   { id: 'scene', label: 'Scenes', count: scenes.length },
   { id: 'transition', label: 'Transitions', count: transitions.length },
   { id: 'designs', label: 'Animated designs', count: allDesigns.length },
+  { id: 'headlines', label: 'Animated headlines', count: allDesigns.filter((d) => d.group === 'animated-headline').length },
+  { id: 'logos', label: 'Logo reveals', count: allDesigns.filter((d) => d.group === 'logo-reveal').length },
   { id: 'looks', label: 'Colour looks', count: STYLE_TABS.looks!.items.length },
   { id: 'photo', label: 'Photo styles', count: STYLE_TABS.photo!.items.length },
   { id: 'layout', label: 'Layouts', count: STYLE_TABS.layout!.items.length },
@@ -94,8 +98,8 @@ const TILE_TAB: Record<string, [Tab, string?]> = {
   scenes: ['scene'],
   transitions: ['transition'],
   designs: ['designs'],
-  headlines: ['designs', 'animated-headline'],
-  logos: ['designs', 'logo-reveal'],
+  headlines: ['headlines'],
+  logos: ['logos'],
   looks: ['looks'],
   imageStyles: ['photo'],
   layouts: ['layout'],
@@ -109,7 +113,8 @@ const galleryCount = (id: string): number | undefined => {
   const style = STYLE_TABS[tab];
   if (style) return style.items.length;
   const list = tab === 'scene' ? scenes : tab === 'transition' ? transitions : allDesigns;
-  return group ? list.filter((d) => d.group === group).length : list.length;
+  const only = group ?? TAB_GROUP[tab];
+  return only ? list.filter((d) => d.group === only).length : list.length;
 };
 
 const CAPTION_GROUPS = ['all', ...Array.from(new Set(looks.map((l) => l.group)))] as string[];
@@ -200,7 +205,8 @@ export default function FreeStylesShowcase() {
   const soundFiltered = group === 'all' ? sounds : sounds.filter((x) => x.group === group);
   const soundShown = showAll || group !== 'all' ? soundFiltered : soundFiltered.slice(0, INITIAL);
   const designList = tab === 'scene' ? scenes : tab === 'transition' ? transitions : allDesigns;
-  const designFiltered = tab === 'designs' && group !== 'all' ? designList.filter((d) => d.group === group) : designList;
+  const tabGroup = TAB_GROUP[tab];
+  const designFiltered = tabGroup ? designList.filter((d) => d.group === tabGroup) : tab === 'designs' && group !== 'all' ? designList.filter((d) => d.group === group) : designList;
   const designShown = showAll || (tab === 'designs' && group !== 'all' && designFiltered.length <= GROUP_FULL_MAX) ? designFiltered : designFiltered.slice(0, INITIAL);
   const filtered = group === 'all' ? looks : looks.filter((l) => l.group === group);
   const shown = showAll || group !== 'all' ? filtered : filtered.slice(0, INITIAL);
@@ -229,7 +235,12 @@ export default function FreeStylesShowcase() {
             return (
               <li key={c.id} className="rounded-2xl border border-white/10 bg-white/[0.03]">
                 {target ? (
-                  <button type="button" onClick={() => openTab(target[0], target[1])} className="block h-full w-full p-5 text-left transition hover:bg-white/[0.06]">
+                  <button
+                    type="button"
+                    aria-pressed={tab === target[0] && group === (target[1] ?? 'all')}
+                    onClick={() => openTab(target[0], target[1])}
+                    className="block h-full w-full rounded-2xl border border-transparent p-5 text-left transition hover:bg-white/[0.06] aria-pressed:border-cyan-300/70 aria-pressed:bg-white/[0.06]"
+                  >
                     {body}
                   </button>
                 ) : (
@@ -375,14 +386,19 @@ export default function FreeStylesShowcase() {
           ) : (
             <div role="tabpanel">
               <h3 className="mt-8 text-2xl font-black text-white">
-                {designFiltered.length} {tab === 'scene' ? 'full-screen scenes' : tab === 'transition' ? 'transitions' : 'animated designs'}
+                {designFiltered.length}{' '}
+                {tab === 'scene' ? 'full-screen scenes' : tab === 'transition' ? 'transitions' : tab === 'headlines' ? 'animated headlines' : tab === 'logos' ? 'logo reveals' : 'animated designs'}
               </h3>
               <p className="mt-2 max-w-2xl text-sm text-white/70">
                 {tab === 'scene'
                   ? 'Each opens a video as an animated scene built from a sample brand\u2019s name, logo and colours, then cuts to the clip.'
                   : tab === 'transition'
                     ? 'Each plays over the same sample clip, so you can compare how they cut in.'
-                    : 'Headlines, logo reveals, lower thirds, effects, charts, scenes and transitions. Most play over the same sample clip, so you can compare them; items marked \u201cplays on its own\u201d show the animation by itself.'}
+                    : tab === 'headlines'
+                      ? 'Kinetic, typed, glitch and brush-stroke text. Most play over the same sample clip; items marked \u201cplays on its own\u201d show the animation by itself.'
+                      : tab === 'logos'
+                        ? 'Your logo, animated in. Each plays over the same sample clip, so you can compare them.'
+                        : 'Headlines, logo reveals, lower thirds, effects, charts, scenes and transitions. Most play over the same sample clip, so you can compare them; items marked \u201cplays on its own\u201d show the animation by itself.'}
               </p>
               {tab === 'designs' && (
                 <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Design group">
@@ -417,7 +433,7 @@ export default function FreeStylesShowcase() {
                     onClick={() => setShowAll(true)}
                     className="rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-bold text-white transition hover:bg-white/[0.08]"
                   >
-                    Show all {designFiltered.length} {tab === 'scene' ? 'scenes' : tab === 'transition' ? 'transitions' : 'designs'}
+                    Show all {designFiltered.length} {tab === 'scene' ? 'scenes' : tab === 'transition' ? 'transitions' : tab === 'headlines' ? 'headlines' : tab === 'logos' ? 'logo reveals' : 'designs'}
                   </button>
                 </div>
               )}
