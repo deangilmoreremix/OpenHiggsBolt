@@ -289,3 +289,5 @@ class JobStatusResponse(BaseModel):
     checkpoint_available: bool = False
     result: Optional[DiscoveryResponse] = None
     error: Optional[str] = None
+    # True when this request is reading another request's crawl of the same site instead of starting its own.
+    shared_crawl: bool = False
