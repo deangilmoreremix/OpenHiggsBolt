@@ -26,7 +26,9 @@ Discovery uses no AI credits; hosting is separate. Anonymous visitors keep the r
 
 For Deep and Complete a checklist of twelve content types narrows the search (Logos & branding, Product images, Service images, People & team, Locations & interiors, Website videos, Offers & promotions, Testimonials, Business information, Contact & social links, Headlines & messaging, Calls to action). Nothing chosen means everything. Choosing only facts (for example offers and hours) returns no images. The same checklist shows in Simple and Advanced mode.
 
-In Advanced mode a **Pages to read** field sets the most pages a Deep or Complete crawl may read. It is kept within the depth's limit (24 or 40, and the worker never reads more than 50), and leaving it empty uses the default. It is a limit, not a promise: a small site has fewer pages.
+In Advanced mode a **Pages to read** field sets the most pages a Deep or Complete crawl may read. The number you give is the whole page budget: it is not multiplied by the depth, so entering 2 reads at most 2 pages. It is kept within the depth's limit (24 for Deep, 40 for Complete), and leaving it empty uses the depth's default (Quick 8, Deep 24, Complete 40). It is a limit, not a promise: a small site has fewer pages.
+
+When two requests ask for the same site the same way (same depth, page limit and categories) while a crawl of it is running, they share that crawl. If the request that started it is cancelled while another still shares it, the crawl keeps running for the other one and stops when the last one cancels; the request that cancelled sees it as cancelled.
 
 While a deep crawl runs, the assets found so far appear in the review grid. If the worker restarts mid-crawl and a checkpoint exists, the job is posted again once or twice and resumes from the pages already read.
 
