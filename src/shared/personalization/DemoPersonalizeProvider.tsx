@@ -5991,7 +5991,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setAddedImageError(null)
     setPreviewSettings((prev) => {
       const next = addImageLayerToSettings(prev, url)
-      return 'error' in next && next.error ? prev : next.settings
+      return 'settings' in next ? next.settings : prev
     })
     return true
   }, [])
