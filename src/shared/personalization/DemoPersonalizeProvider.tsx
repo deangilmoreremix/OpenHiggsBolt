@@ -27,7 +27,7 @@ import { useAuthConfig } from '@/lib/authConfig'
 import { getMotionTemplate, motionTemplateTitle, type MotionTemplate } from '@/data/motionRecipeCatalog'
 
 /** Safe accessor for SocialPublishContext — returns null when not wrapped in a provider. */
-function useOptionalSocialPublish(): null | { openPublish: (opts: { mediaUrl: string; mediaType?: 'image' | 'video'; title?: string; caption?: string }) => void; closePublish: () => void; openSocialPublisher: (opts: { asset: unknown }) => void } {
+function useOptionalSocialPublish(): null | { openPublish: (opts: { mediaUrl: string; mediaType?: 'image' | 'video'; title?: string; caption?: string; personalization?: Record<string, unknown> }) => void; closePublish: () => void; openSocialPublisher: (opts: { asset: unknown }) => void } {
   return useContext(SocialPublishContext)
 }
 import type {
@@ -2071,6 +2071,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     website: clientForm.website || '',
     logoUrl: assets.primaryLogo?.uploadedUrl || assets.primaryLogo?.url || undefined,
     productUrl: assets.products[0]?.uploadedUrl || assets.products[0]?.url || undefined,
+    presenterUrl: assets.primaryIdentity?.uploadedUrl || assets.primaryIdentity?.url || undefined,
     serviceUrl:
       assets.products[1]?.uploadedUrl ||
       assets.products[1]?.url ||
@@ -2086,6 +2087,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     clientForm.phone,
     clientForm.website,
     assets.primaryLogo,
+    assets.primaryIdentity,
     assets.products,
   ])
 
@@ -3202,6 +3204,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           logos: updater(prev.logos),
           products: updater(prev.products),
           brandReferences: updater(prev.brandReferences),
+          // The primary picks hold their own copy of the asset, so they need the durable URL too (the blob URL is released above).
+          primaryLogo: prev.primaryLogo?.id === asset.id ? { ...prev.primaryLogo, url: durableUrl, uploadedUrl: durableUrl } : prev.primaryLogo,
+          primaryIdentity: prev.primaryIdentity?.id === asset.id ? { ...prev.primaryIdentity, url: durableUrl, uploadedUrl: durableUrl } : prev.primaryIdentity,
           firstFrame: prev.firstFrame?.id === asset.id ? { ...prev.firstFrame, url: durableUrl, uploadedUrl: durableUrl } : prev.firstFrame,
           lastFrame: prev.lastFrame?.id === asset.id ? { ...prev.lastFrame, url: durableUrl, uploadedUrl: durableUrl } : prev.lastFrame,
           ctaGraphic: prev.ctaGraphic?.id === asset.id ? { ...prev.ctaGraphic, url: durableUrl, uploadedUrl: durableUrl } : prev.ctaGraphic,
@@ -6781,6 +6786,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       mediaType: result.type === 'video' ? 'video' : 'image',
       title: project?.source?.title || 'Personalized content',
       caption: result.prompt || project?.personalizedPrompt || project?.source?.originalPrompt || '',
+      // The business the visitor filled in, so the thumbnail designer starts from it.
+      personalization: { ...previewSeedRef.current },
     })
   }, [socialPublish])
 

@@ -254,7 +254,7 @@ describe('ThumbnailDesigner inspector, background and checks', () => {
     setup();
     add('Headline');
     fireEvent.click(screen.getByRole('tab', { name: /Checks/ }));
-    fireEvent.click(screen.getByText(/close to the edge/));
+    fireEvent.click(screen.getAllByText(/close to the edge/).find((el) => el.closest("button"))!);
     expect(screen.getByRole('tab', { name: 'Layers' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByTestId('designer-inspector')).toBeTruthy();
   });
