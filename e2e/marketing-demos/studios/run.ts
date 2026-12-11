@@ -75,6 +75,10 @@ export async function runStudio(page: Page, context: BrowserContext, info: TestI
         await dismissModals(page);
         await hold(page, step.pause ?? 1500);
         break;
+      case 'openVideoPages':
+        await page.evaluate(() => window.dispatchEvent(new CustomEvent('video-pages:open', { detail: { my: false } })));
+        await hold(page, step.pause ?? 1500);
+        break;
       case 'wait':
         await hold(page, step.ms);
         break;

@@ -24,6 +24,7 @@ import { generateOpenAiPanel, listOpenAiStoryboardModels, type OpenAiStoryboardM
 import { saveUploadedFile } from 'studio/src/lib/assetStore.js'
 import { exportGif } from '../exportUtils'
 import { PublishStep } from '@/components/SocialPublishProvider'
+import { VideoPageStep } from '@/components/VideoPageStep'
 import { useStoryboard, type StoryboardShot, type StoryboardCharacter } from '../StoryboardContext'
 import CameraControls from '../CameraControls'
 import { buildShotPrompt, withCharacters } from '../cameraTaxonomy'
@@ -270,6 +271,14 @@ function SortableShot({
                 mediaUrl={shot.frameUrl}
                 mediaType="image"
                 title={"Shot " + (index + 1)}
+                className="p-1.5 bg-black/70 backdrop-blur-sm rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10"
+              />
+              <VideoPageStep
+                mediaUrl={shot.frameUrl}
+                mediaType="image"
+                title={"Shot " + (index + 1)}
+                studio="storyboard"
+                label=""
                 className="p-1.5 bg-black/70 backdrop-blur-sm rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10"
               />
             </div>

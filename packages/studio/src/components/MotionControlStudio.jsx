@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
+import { VideoPageStep } from "../../../../components/VideoPageStep";
 import AssetLibraryButton from "./AssetLibraryButton.jsx";
 import { processMotionControl, uploadFile } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
@@ -363,6 +364,9 @@ function CharacterImagesMediaButton({
                     onRemoveImage(idx);
                   }}
                   title={copy.titles.removeImage}
+                  aria-label={copy.titles.removeImage}
+                  data-help-name={copy.titles.removeImage}
+                  data-help-text={copy.titles.removeImage}
                   className="absolute inset-0 bg-black/75 opacity-0 group-hover:opacity-100 flex items-center justify-center text-red-400 font-bold text-base transition-opacity"
                 >
                   ×
@@ -1001,6 +1005,14 @@ export default function MotionControlStudio({
                       title={entry.prompt?.substring(0, 50) || "Motion control video"}
                       className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-[#22d3ee] hover:text-black transition-all border border-white/10 flex items-center justify-center"
                     />
+                    <VideoPageStep
+                      mediaUrl={entry.url}
+                      mediaType="video"
+                      title={(entry.prompt || "Motion control video").substring(0, 80)}
+                      studio="motion-control"
+                      label=""
+                      className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-[#22d3ee] hover:text-black transition-all border border-white/10 flex items-center justify-center"
+                    />
                   </span>
                   <button
                     type="button"
@@ -1040,6 +1052,7 @@ export default function MotionControlStudio({
                 </div>
 
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: entry.url, mediaType: "video", title: (entry.prompt || "Motion control video").substring(0, 80), studio: "motion-control" }}
                   prompt={entry.prompt}
                   onCopyError={onGenerationError}
                   actions={[
@@ -1336,6 +1349,8 @@ export default function MotionControlStudio({
               <button
                 ref={optionsBtnRef}
                 type="button"
+                data-help-name="Advanced settings"
+                data-help-text="Quality, bitrate and seed options."
                 onClick={(e) => {
                   e.stopPropagation();
                   setOpenDropdown(openDropdown === "options" ? null : "options");
@@ -1537,6 +1552,14 @@ export default function MotionControlStudio({
               autoPlay
               playsInline
               className="w-full max-h-[85vh] rounded-2xl object-contain shadow-2xl bg-black border border-white/10"
+            />
+            <VideoPageStep
+              mediaUrl={fullscreenUrl}
+              mediaType="video"
+              title="Motion control video"
+              studio="motion-control"
+              label="Video Page"
+              className="mt-4 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors border border-white/10 flex items-center justify-center gap-2"
             />
           </div>
         </div>

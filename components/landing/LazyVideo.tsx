@@ -59,6 +59,9 @@ export type LazyVideoProps = {
   personalize?: boolean;
   /** Demo slug for the sidebar's recipes and hand-off (defaults to the video file name). */
   slug?: string;
+  /** Show a small speaker button. Videos always start muted (browsers only autoplay muted); the button lets a visitor turn this
+   *  one video's sound on. Off by default, so videos without sound are unchanged. */
+  sound?: boolean;
   /** Play only this part of the file, in seconds: start there, play once, then hold the last frame.
    *  Changing it jumps to the new start and plays again. Without it the video loops as a whole. */
   range?: { start: number; end: number };
@@ -79,6 +82,7 @@ export default function LazyVideo({
   keyboardToggle = false,
   personalize,
   slug,
+  sound = false,
   range,
 }: LazyVideoProps) {
   // Opt-in: only demo template cards (DemoMediaCard) pass `personalize`; heroes, studio sections and tours never get the rail.
@@ -95,6 +99,7 @@ export default function LazyVideo({
   // asked for with the keyboard, which holds until they press play again.
   const [playing, setPlaying] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
   // One stable stop function per video, so the playback limiter's registry
   // can find it again to release it. Being evicted also gives up the slot:
   // otherwise a tap could resume this video past the cap without asking.
@@ -266,7 +271,12 @@ export default function LazyVideo({
     }
   }, [toggleOnClick, keyboardToggle, togglePlayback, pinned, src]);
 
-  return (
+  // The video element is muted in markup so it can autoplay; the sound button changes the property.
+  useEffect(() => {
+    if (ref.current) ref.current.muted = !soundOn;
+  }, [soundOn]);
+
+  const player = (
     <div
       {...(personalizable
         ? { 'data-pz-frame': '', 'data-pz-slug': slug ?? (src.split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, ''), 'data-pz-src': src }
@@ -314,6 +324,32 @@ export default function LazyVideo({
           </div>
         </div>
       )}
+    </div>
+  );
+
+  if (!sound) return player;
+  return (
+    <div className="relative">
+      {player}
+      <button
+        type="button"
+        aria-pressed={soundOn}
+        aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'}
+        onClick={() => setSoundOn((on) => !on)}
+        className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white transition hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4V5z" />
+          {soundOn ? (
+            <>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+            </>
+          ) : (
+            <path d="m16 9 5 6m0-6-5 6" />
+          )}
+        </svg>
+      </button>
     </div>
   );
 }

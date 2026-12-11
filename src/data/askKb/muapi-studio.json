@@ -1,0 +1,389 @@
+{
+  "id": "muapi-studio",
+  "name": "GO AI Studio",
+  "route": "/studio/muapi-studio",
+  "description": "Generate with models from the MuAPI catalog (Image, Video, Audio, Avatar, 3D and Tools) using your own MuAPI key.",
+  "shortDescription": "Generate with models from the MuAPI catalog in one studio, using your own MuAPI key.",
+  "fullDescription": "GO AI Studio (under Automate in the studio menu) is one workspace for the models in the MuAPI catalog. A rail on the left switches between six modes: Image, Video, Audio, Avatar, 3D and Tools.\n\nYou pick a model from a searchable list, fill in the options that model offers, write a prompt in the bar at the bottom and click Generate. Requests go through this app's /api/v1 proxy with your own MuAPI key. Your runs appear in a generations panel with filters, a search box, and Retry, Reuse prompt and Delete buttons. A finished picture or video on a hosted link also gets an Add to Video Page button. The header shows your MuAPI balance when it can be read.",
+  "keyFeatures": [
+    "Six modes on a left rail: Image, Video, Audio, Avatar, 3D and Tools",
+    "A model list with a 'Search models...' box, each row showing the model name, family and price",
+    "Options that change with the model, plus example prompts and an Enhance button for the prompt",
+    "A prompt bar with an estimated price (~$) next to Generate",
+    "A generations panel with All, Images, Video, Audio, Avatar and 3d filters, search, Retry, Reuse prompt and Delete",
+    "An Add to Video Page button on finished pictures and videos that are on a hosted link",
+    "Your own MuAPI key: the studio shows 'Connect your MuAPI key' with an Add API key button when none is saved"
+  ],
+  "howToUse": "Open GO AI Studio (/studio/muapi-studio), add your MuAPI key if asked, pick a mode and a model, write a prompt, check the estimated price and click Generate.",
+  "howToSteps": [
+    "Open GO AI Studio from the Automate group of the studio menu (/studio/muapi-studio).",
+    "If it shows 'Connect your MuAPI key', click Add API key and save your key. If it says your key was rejected, click Update key and check it or add a new one.",
+    "Click a mode on the left rail: Image, Video, Audio, Avatar, 3D or Tools.",
+    "Click the Model box, type in 'Search models...' if you want, and pick a model. Each row shows its price.",
+    "Fill in the model's options. Add reference files if the model takes them. Files from your device can be up to 4.5 MB; for bigger ones paste a link.",
+    "Write your prompt in the bar at the bottom and check the estimated price beside Generate.",
+    "Click Generate (or press Enter in the prompt bar). The run appears in the generations panel and finishes there.",
+    "Use Add to Video Page on a finished picture or video to send it on."
+  ],
+  "gettingStarted": [
+    "Save your MuAPI key first.",
+    "Start with the mode that matches what you want to make.",
+    "Check the estimated price beside Generate before you start a run."
+  ],
+  "tips": [
+    "Compare two models on the same prompt before a big batch.",
+    "Use the example prompts above the form to see how a model likes to be asked.",
+    "Press Shift+Enter in the prompt bar for a new line; Enter starts the run.",
+    "If a file is over 4.5 MB, upload it somewhere and paste its link instead."
+  ],
+  "bestPractices": [
+    "Keep your MuAPI balance topped up before long runs. The header shows it when it can be read, and your MuAPI account shows it too.",
+    "Use Image Studio or Video Studio when you want this app's own presets and editors."
+  ],
+  "inputs": [
+    "Prompt",
+    "Model",
+    "Model options",
+    "Reference files (uploads or links)"
+  ],
+  "requiredInputs": [
+    "MuAPI key",
+    "Prompt"
+  ],
+  "optionalInputs": [
+    "Reference files",
+    "Model options"
+  ],
+  "outputs": [
+    "Generated images, videos, audio, avatar videos and 3D results, listed in the generations panel",
+    "Add to Video Page button on finished pictures and videos that are on a hosted link"
+  ],
+  "limitations": [
+    "Needs your own MuAPI key and balance.",
+    "The mode list is Image, Video, Audio, Avatar, 3D and Tools. Other kinds of MuAPI models are not listed.",
+    "Files from your device can be up to 4.5 MB. Larger files must be added as a link.",
+    "The MuAPI media library is not available here. Delete only removes a run from your list in this browser; it stays in your MuAPI account history.",
+    "Add to Video Page appears only for finished pictures and videos that are on a hosted link."
+  ],
+  "troubleshooting": [
+    "If it says 'Connect your MuAPI key', click Add API key, save a key and reopen the tab.",
+    "If it says your key was rejected, click Update key and check the key or add a new one.",
+    "If a file is refused as too large, use a file under 4.5 MB or paste a link to it.",
+    "If a run fails, read the message on its card, then check your MuAPI balance and the model's options and click Retry."
+  ],
+  "faqs": [
+    {
+      "question": "Whose key does it use?",
+      "answer": "Your own MuAPI key. It is sent through this app's /api/v1 proxy, which applies the same access check as the other studios."
+    },
+    {
+      "question": "Where is it in the menu?",
+      "answer": "Under Automate, with the name GO AI Studio."
+    },
+    {
+      "question": "Does Delete remove my file from MuAPI?",
+      "answer": "No. It removes the run from your list in this browser after you confirm. It stays in your MuAPI account history."
+    },
+    {
+      "question": "How big can an uploaded file be?",
+      "answer": "Up to 4.5 MB from your device. For a bigger file, paste a link to it."
+    }
+  ],
+  "relatedStudios": [
+    "image",
+    "video"
+  ],
+  "sourceFiles": [
+    "src/apps/go-ai-studio/GoAiStudioPanel.jsx",
+    "src/apps/go-ai-studio/GoAiStudio.tsx",
+    "src/apps/go-ai-studio/ModeRail.tsx",
+    "src/apps/go-ai-studio/ModelSelector.tsx",
+    "src/apps/go-ai-studio/DynamicModelForm.tsx",
+    "src/apps/go-ai-studio/SmartFieldRenderer.tsx",
+    "src/apps/go-ai-studio/GenerationsPanel.tsx",
+    "src/apps/go-ai-studio/svStudio/modelRegistry.ts",
+    "src/apps/go-ai-studio/svStudio/muapiClient.ts",
+    "src/apps/go-ai-studio/svStudio/generationGateway.ts",
+    "components/StandaloneShell.js",
+    "components/studioMenuGroups.js"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read GoAiStudio.tsx, ModeRail.tsx, ModelSelector.tsx, DynamicModelForm.tsx, SmartFieldRenderer.tsx, GenerationsPanel.tsx and the svStudio files, plus the tab and menu wiring in StandaloneShell.js and studioMenuGroups.js. Rewrote the guide from the code: the six modes, the model list and prompt bar, the generations panel, Delete hiding a run only in this browser, the 4.5 MB upload limit and the Add to Video Page button. No live generation was run.",
+    "verifiedAt": "2026-12-11",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "inputDetails": [
+    {
+      "name": "Prompt",
+      "description": "What you want the model to make.",
+      "required": true,
+      "whenToUse": "Every generation"
+    },
+    {
+      "name": "Model",
+      "description": "A model from the MuAPI catalog, with its own options and cost figure.",
+      "required": true,
+      "whenToUse": "Every generation"
+    },
+    {
+      "name": "Reference files",
+      "description": "Files uploaded for models that accept them.",
+      "required": false,
+      "whenToUse": "When the chosen model takes image, video or audio input"
+    }
+  ],
+  "generationModes": [],
+  "modeExplanations": [
+    {
+      "mode": "Image",
+      "description": "Models that make or change pictures, plus photo-pack models."
+    },
+    {
+      "mode": "Video",
+      "description": "Video, video-tool, video-edit and effects models."
+    },
+    {
+      "mode": "Audio",
+      "description": "Music and audio models."
+    },
+    {
+      "mode": "Avatar",
+      "description": "Avatar and lip-sync models."
+    },
+    {
+      "mode": "3D",
+      "description": "Models that make 3D results."
+    },
+    {
+      "mode": "Tools",
+      "description": "AI tool and image tool models."
+    }
+  ],
+  "modelCapabilities": "",
+  "modelExplanations": "The studio lists the enabled models of the MuAPI catalog that belong to one of its six modes. What each model can do, its description and price are shown in the model list. The list is loaded from the MuAPI service, not fixed in this app.",
+  "advancedFeatures": [
+    "Estimated price",
+    "Per-model options",
+    "Enhance",
+    "Add to Video Page"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Per-model options",
+      "explanation": "Each model shows its own settings, such as aspect ratio, resolution, duration or reference inputs. Settings the studio does not recognise appear under Additional Parameters.",
+      "whyToUse": "Get the result you want without trial and error."
+    },
+    {
+      "feature": "Enhance",
+      "explanation": "The Enhance button beside the prompt section switches on an enhanced version of your prompt, shown as Enhanced Prompt under the box. That version is what is sent.",
+      "whyToUse": "Give a short prompt more detail."
+    },
+    {
+      "feature": "Add to Video Page",
+      "explanation": "A finished picture or video on a hosted link gets an Add to Video Page button on its card.",
+      "whyToUse": "Send a result straight to the Video Pages flow."
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Estimated price",
+      "explanation": "Each model row shows its price ('from' when it varies, or Dynamic when no price is listed). Beside Generate you see a ~price for the run you have set up. Finished runs show their cost on the card.",
+      "whyToUse": "Plan batches and avoid surprises."
+    },
+    {
+      "feature": "Generations panel",
+      "explanation": "Your runs are read from your MuAPI history, so they follow your key. You can filter, search, retry, reuse a prompt or hide a run.",
+      "whyToUse": "Reopen and compare earlier results."
+    }
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Generated media",
+      "description": "The result of a run, shown on its card in the generations panel.",
+      "postGenerationActions": "Open the original or output, retry, reuse the prompt, delete from the list, or send a picture or video with Add to Video Page."
+    }
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Your own MuAPI key and balance are required",
+      "impact": "Without a key the studio shows 'Connect your MuAPI key'.",
+      "workaround": "Click Add API key and save a key; add balance in your MuAPI account."
+    },
+    {
+      "limitation": "Local files are limited to 4.5 MB",
+      "impact": "A larger file from your device is refused with a message.",
+      "workaround": "Paste a link to the file instead, or use a smaller one."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "The studio asks for a key",
+      "steps": [
+        "Click Add API key.",
+        "Save a valid MuAPI key.",
+        "Reopen the tab."
+      ]
+    },
+    {
+      "issue": "A file is refused as too large",
+      "steps": [
+        "Use a file under 4.5 MB.",
+        "Or upload the file elsewhere and paste its link into the field."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "A run fails straight away",
+      "whyItHappens": "The balance may be empty or an option is not valid for the model.",
+      "howToFix": "Read the message on the card, check your MuAPI balance and the model's options, then click Retry."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Compare two models",
+      "steps": [
+        "Click Image on the left rail.",
+        "Pick one model and run your prompt.",
+        "Pick a second model and run the same prompt.",
+        "Compare both results in the generations panel."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Try a model the other studios do not list",
+      "description": "Run any catalog model on your own prompt.",
+      "steps": [
+        "Pick a category.",
+        "Search for the model.",
+        "Generate."
+      ]
+    }
+  ],
+  "whenToUse": [
+    "Trying a MuAPI model that the other studios do not list",
+    "Comparing models on the same prompt"
+  ],
+  "whenToUseAnother": [
+    "Use Image Studio or Video Studio for this app's own presets and editors"
+  ],
+  "bestFor": "People who already use MuAPI and want its full model catalog in one place.",
+  "targetCustomers": [],
+  "contentTypes": [],
+  "businessValue": "",
+  "competitivePositioning": "",
+  "relatedStudioGuidance": [
+    {
+      "studio": "Image Studio",
+      "relationship": "This app's own image workflows",
+      "whenToMove": "When you want presets and editing tools",
+      "why": "Image Studio is built around this app's workflows."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy (/academy)",
+      "whatYouLearn": "Lessons on choosing image and video models."
+    }
+  ],
+  "glossary": {
+    "MuAPI key": "Your personal key for muapi.ai, used to run generations.",
+    "GO AI Studio": "Menu name of this studio.",
+    "Generations panel": "The list of your runs, with filters and search."
+  },
+  "notConfirmed": [
+    "The number of models in the catalog. The list is loaded from the MuAPI service.",
+    "The price of any model or the total credit cost. Figures come from the MuAPI service at run time.",
+    "Per-model options, limits and allowed file types. They are generated from each model's schema.",
+    "Which paid plan unlocks the studio. The /api/v1 proxy applies an entitlement check, but its rules are not documented in the files read.",
+    "Typical generation time.",
+    "How many past runs the MuAPI history keeps.",
+    "The studio was read in code and exercised in automated tests, but not checked with a live key and a real generation."
+  ],
+  "featureDirections": [
+    {
+      "feature": "Estimated price",
+      "steps": [
+        "Click the Model box to open the model list. Each row shows its price at the right; 'from' means the price varies and 'Dynamic' means none is listed.",
+        "Pick a model and fill in its options.",
+        "Look beside the Generate button, in the form or in the prompt bar, for the ~price of the run you set up.",
+        "Click Generate. There is no confirmation box: the run starts at once and spends that amount, so check the price first.",
+        "When the run finishes, its cost appears on its card in the generations panel."
+      ],
+      "tip": "The price beside Generate is an estimate from the current price list.",
+      "notConfirmed": [
+        "The prices, sale prices and totals come from the MuAPI service when the studio runs, so the exact amounts were not checked in code."
+      ]
+    },
+    {
+      "feature": "Generations panel",
+      "steps": [
+        "Look at the generations panel in the middle of the studio. It lists your runs.",
+        "Click All, Images, Video, Audio, Avatar or 3d to narrow the list, or type in 'Search generations...' to match a model name or prompt.",
+        "Read a card: model name, status, prompt, time and cost.",
+        "Click Retry on a finished or failed card to run it again with the same model and settings.",
+        "Click Reuse prompt on a finished card to put its prompt back in the prompt bar.",
+        "Click Delete and confirm to remove the run from your list. It stays in your MuAPI account history.",
+        "Click Load more history at the bottom to see older runs."
+      ],
+      "tip": "Deleted runs are hidden per browser, so they can reappear on another computer.",
+      "notConfirmed": [
+        "How many past runs the MuAPI service keeps was not confirmed. The studio asks for 30 per request."
+      ]
+    },
+    {
+      "feature": "Uploads and the size limit",
+      "steps": [
+        "Pick a model that takes an image, video or audio input.",
+        "In the field, click Upload and choose a file, or drop one in.",
+        "If the file is over 4.5 MB, a red message names it and the file is not added.",
+        "Click the URL tab, paste a link to the file and click Add URL instead.",
+        "Click the X on a file to remove it."
+      ],
+      "tip": "Files that are links work at any size the model accepts.",
+      "notConfirmed": [
+        "The file types and sizes each model accepts are set by the model and were not checked."
+      ]
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Per-model options",
+      "steps": [
+        "Choose a model in the studio.",
+        "Look at the settings that appear for that model, such as aspect ratio, resolution, duration or reference files.",
+        "Fill in the settings and your prompt.",
+        "Click Generate."
+      ],
+      "tip": "Options differ between models, so check them again after you switch models.",
+      "notConfirmed": [
+        "The settings each model shows come from its schema in the MuAPI catalog and were not listed here."
+      ]
+    },
+    {
+      "feature": "Enhance",
+      "steps": [
+        "Pick a model that has a prompt box.",
+        "Click the Enhance button next to the prompt heading.",
+        "Read the Enhanced Prompt shown under the box.",
+        "Click Generate to run with it, or click Enhance again to switch it off."
+      ],
+      "tip": "Reset returns every option to its default.",
+      "notConfirmed": [
+        "How the enhanced text is written was not checked in detail."
+      ]
+    },
+    {
+      "feature": "Add to Video Page",
+      "steps": [
+        "Finish a picture or video run.",
+        "Find the Add to Video Page button on its card in the generations panel.",
+        "Click it and pick a design in the window that opens."
+      ],
+      "tip": "Only a result on a hosted link can be sent; a file that exists only in your browser cannot.",
+      "notConfirmed": []
+    }
+  ]
+}

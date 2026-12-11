@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useSocialPublish } from "../../../../components/SocialPublishProvider";
 import AssetLibraryButton from "./AssetLibraryButton.jsx";
+import { VideoPageStep } from "../../../../components/VideoPageStep";
 import {
   decomposeLayers,
   uploadFile,
@@ -1108,6 +1109,20 @@ export default function LayersStudio({
     }
   };
 
+  // For "Add to Video Page": uploads the graded canvas; falls back to the original image when it can't be read.
+  const resolveGradedImageUrl = async () => {
+    if (!apiKey) throw new Error(copy.toasts.enterApiKeyUpload);
+    try {
+      const canvas = await renderGradedCanvas();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("Could not render the image");
+      return await uploadFile(apiKey, new File([blob], "layers-studio.png", { type: "image/png" }));
+    } catch (err) {
+      if (/^https:\/\//.test(currentImageUrl)) return currentImageUrl;
+      throw err;
+    }
+  };
+
   // Draws the image with the live grading (filters, vignette, halation, grain) onto a canvas.
   const renderGradedCanvas = async () => {
       const img = new Image();
@@ -1356,6 +1371,7 @@ export default function LayersStudio({
       {/* Hidden File Input */}
       <input
         type="file"
+        aria-label="Upload image"
         ref={fileInputRef}
         onChange={handleFileInputChange}
         accept="image/*"
@@ -1565,6 +1581,7 @@ export default function LayersStudio({
                   <input
                     type="text"
                     value={regionalPrompt}
+                    aria-label="Regional edit prompt"
                     onChange={(e) => setRegionalPrompt(e.target.value)}
                     onKeyDown={(e) =>
                       e.key === "Enter" && handleRunRegionalEdit()
@@ -1711,7 +1728,7 @@ export default function LayersStudio({
                       ? "bg-[#84cc16] text-black border-[#84cc16]"
                       : "text-white/70 hover:text-white border-transparent"
                   }`}
-                  title={copy.tools.line}
+                  title={copy.tools.line} aria-label={copy.tools.line} data-help-name={copy.tools.line} data-help-text="Draw straight lines on the image."
                 >
                   <svg
                     width="15"
@@ -1732,7 +1749,7 @@ export default function LayersStudio({
                       ? "bg-[#84cc16] text-black border-[#84cc16]"
                       : "text-white/70 hover:text-white border-transparent"
                   }`}
-                  title={copy.tools.arrow}
+                  title={copy.tools.arrow} aria-label={copy.tools.arrow} data-help-name={copy.tools.arrow} data-help-text="Draw arrows to point at something."
                 >
                   <svg
                     width="15"
@@ -1754,7 +1771,7 @@ export default function LayersStudio({
                       ? "bg-[#84cc16] text-black border-[#84cc16]"
                       : "text-white/70 hover:text-white border-transparent"
                   }`}
-                  title={copy.tools.rectangle}
+                  title={copy.tools.rectangle} aria-label={copy.tools.rectangle} data-help-name={copy.tools.rectangle} data-help-text="Draw rectangles around an area."
                 >
                   <svg
                     width="15"
@@ -1775,7 +1792,7 @@ export default function LayersStudio({
                       ? "bg-[#84cc16] text-black border-[#84cc16]"
                       : "text-white/70 hover:text-white border-transparent"
                   }`}
-                  title={copy.tools.circle}
+                  title={copy.tools.circle} aria-label={copy.tools.circle} data-help-name={copy.tools.circle} data-help-text="Draw circles around an area."
                 >
                   <svg
                     width="15"
@@ -1846,6 +1863,7 @@ export default function LayersStudio({
                 </span>
                 <input
                   type="range"
+                  aria-label="Brush size"
                   min="2"
                   max="40"
                   value={brushSize}
@@ -2074,6 +2092,7 @@ export default function LayersStudio({
 
             <button
               onClick={() => setZoomLevel((z) => Math.max(50, z - 10))}
+              aria-label="Zoom out"
               className="px-1.5 py-1 text-white/60 hover:text-white text-xs font-bold"
             >
               –
@@ -2087,6 +2106,7 @@ export default function LayersStudio({
             </button>
             <button
               onClick={() => setZoomLevel((z) => Math.min(200, z + 10))}
+              aria-label="Zoom in"
               className="px-1.5 py-1 text-white/60 hover:text-white text-xs font-bold"
             >
               +
@@ -2280,6 +2300,11 @@ export default function LayersStudio({
                 {/* Hero Feature Card with 5 CDN Layers */}
                 <div
                   onClick={handleLoadSampleLayers}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); handleLoadSampleLayers(); } }}
+                  data-help-name="Sample layers"
+                  data-help-text="Load a sample image that is already split into layers, so you can try the layer tools."
                   className="group w-full bg-[#f4f4f7] hover:bg-white rounded-3xl p-3 shadow-lg overflow-hidden border border-white/20 cursor-pointer transition-all duration-200 hover:scale-[1.01]"
                   title={copy.sample.clickToLoad}
                 >
@@ -2378,6 +2403,7 @@ export default function LayersStudio({
                       </span>
                       <input
                         type="range"
+                        aria-label="Number of layers"
                         min="2"
                         max="16"
                         value={layerCount}
@@ -4119,6 +4145,15 @@ export default function LayersStudio({
                   >
                     {postingGraded ? "Uploading…" : "Post to social"}
                   </button>
+                )}
+                {currentImageUrl && (
+                  <VideoPageStep
+                    mediaType="image"
+                    title="Layers Studio image"
+                    studio="layers"
+                    resolveUrl={resolveGradedImageUrl}
+                    className="py-3.5 px-4 bg-white/10 hover:bg-white/15 text-white font-extrabold text-sm rounded-2xl border border-white/10 hover:border-white/20 transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
+                  />
                 )}
               </div>
             ) : activeSideTab === "remove-bg" ? (

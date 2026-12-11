@@ -2,12 +2,22 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
+import { FeaturePriceList } from './FeaturePriceList';
+import { CyberWeekUrgency } from './CyberWeekUrgency';
+import { CyberWeekPricing } from './CyberWeekPricing';
+import { CyberWeekBand, CyberWeekBuyNow } from './CyberWeekBand';
+import { CyberWeekStickyBar } from './CyberWeekStickyBar';
+import { CyberWeekCta, CyberWeekBanner, CyberWeekExitPopup, startCheckout, useCyberWeek } from './CyberWeek';
+import { CYBER_WEEK, CYBER_UPGRADES, TOTAL_VALUE, formatPrice } from '@/lib/cyberWeek';
 import Reveal from './Reveal';
 import LandingNav from './LandingNav';
 import TrustStrip from './TrustStrip';
 import PersonalizedReelsGallery from './PersonalizedReelsGallery';
+import PersonalizedStatsSection from './PersonalizedStatsSection';
+import FreeStylesShowcase from './FreeStylesShowcase';
 import WorkflowStory from './WorkflowStory';
 import StudioFrame from './StudioFrame';
 import FaqAccordion from './FaqAccordion';
@@ -23,7 +33,7 @@ import NearViewport from './fx/NearViewport';
 import CustomCursor from './fx/CustomCursor';
 import { gsap, MOTION_OK } from './fx/gsap';
 // Direct path, not the barrel: the barrel also re-exports the modal itself.
-import { DemoPersonalizeProvider } from '@/shared/personalization/DemoPersonalizeProvider';
+import { LandingDemoProvider } from './LandingDemoProvider';
 
 const SmartVideoShowcase = dynamic(() => import('./SmartVideoShowcase'), {
   loading: () => (
@@ -35,24 +45,16 @@ const SmartVideoShowcase = dynamic(() => import('./SmartVideoShowcase'), {
   ssr: false,
 });
 
-function PricingBuyButton() {
+function PricingBuyButton({ offer }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const price = offer.active ? formatPrice(CYBER_WEEK.lifetimePrice) : '$299';
 
   const handleClick = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/stripe/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan: 'pro_lifetime' }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.url) {
-        throw new Error(data?.error || 'Checkout failed');
-      }
-      window.location.href = data.url;
+      await startCheckout(offer.active, 'lifetime');
     } catch (err) {
       setError(err?.message || 'Something went wrong. Please try again.');
       setLoading(false);
@@ -74,7 +76,7 @@ function PricingBuyButton() {
           </>
         ) : (
           <>
-            Buy Pro — $299
+            Buy Pro — {price}
             <span className="text-sm font-semibold text-black/70">Lifetime access</span>
           </>
         )}
@@ -98,9 +100,16 @@ function FeatureCheck({ delay }) {
 }
 
 function PricingCard({ plan }) {
+  const offer = useCyberWeek();
+  if (offer.active) return null;
+  return <SinglePricingCard plan={plan} />;
+}
+
+function SinglePricingCard({ plan }) {
   const listRef = useRef(null);
   const cardRef = useRef(null);
   const priceMatch = /^(\D*)(\d+)(.*)$/.exec(plan.price);
+  const offer = useCyberWeek();
 
   // Stagger the feature list in as the card scrolls into view, then draw each
   // checkmark. Under reduced motion the list and checks simply show.
@@ -145,8 +154,21 @@ function PricingCard({ plan }) {
           <span className="rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 px-3 py-1 text-xs font-bold text-black">{plan.badge}</span>
         )}
       </div>
+      {offer.active && (
+        <p data-testid="cyber-week-pricing" className="mt-4 inline-block rounded-full bg-fuchsia-500/15 px-4 py-1 text-sm font-bold text-fuchsia-200">
+          Cyber Week — includes {CYBER_UPGRADES.map((u) => u.name).join(' + ')}
+        </p>
+      )}
+      <CyberWeekUrgency offer={offer} className="mt-5 text-left" />
       <div className="mt-5 text-5xl font-black text-white">
-        {priceMatch ? (
+        {offer.active ? (
+          <>
+            {formatPrice(CYBER_WEEK.lifetimePrice)}{' '}
+            <span className="block text-base font-semibold text-white/50">
+              Total value <s className="text-white/60">{formatPrice(TOTAL_VALUE)}/yr</s>
+            </span>
+          </>
+        ) : priceMatch ? (
           <CountUp prefix={priceMatch[1]} value={Number(priceMatch[2])} suffix={priceMatch[3]} />
         ) : (
           plan.price
@@ -158,12 +180,28 @@ function PricingCard({ plan }) {
           <li key={f} className="flex gap-3"><FeatureCheck delay={250 + Math.min(i, 20) * 45} />{f}</li>
         ))}
       </ul>
-      <PricingBuyButton />
+      <PricingBuyButton offer={offer} />
       <p className="mt-4 text-xs text-white/40">
         One-time payment. No subscriptions. 30-day money-back guarantee.
       </p>
     </div>
     </TiltCard>
+  );
+}
+
+/** Every feature with its price, shown while the Cyber Week offer is live. */
+function CyberWeekFeatureList() {
+  const offer = useCyberWeek();
+  if (!offer.active) return null;
+  return (
+    <div id="cyber-week-features" className="mx-auto mt-14 max-w-5xl scroll-mt-28">
+      <h3 className="text-center text-2xl font-black text-white md:text-3xl">Everything in SmartVideo GO, feature by feature</h3>
+      <p className="mx-auto mt-3 max-w-2xl text-center text-white/55">
+        Every studio and upgrade is included with the Cyber Week plans. Here is what each does and what it is worth on its own.
+      </p>      <div className="mt-8">
+        <FeaturePriceList />
+      </div>
+    </div>
   );
 }
 
@@ -177,6 +215,8 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       <div className="landing-noise" aria-hidden="true" />
       <div className="absolute inset-0 -z-10" style={{background:'radial-gradient(circle at top,rgba(34,211,238,0.12),transparent 28%),radial-gradient(circle at 80% 10%,rgba(168,85,247,0.10),transparent 30%),#050505'}} />
 
+      <CyberWeekBanner />
+
       {/* ── Nav ── */}
       <LandingNav AuthControls={AuthControls} />
 
@@ -185,14 +225,20 @@ export default function LandingPage({ FullStudio, AuthControls }) {
 
       {/* ── Social proof strip ── */}
       <TrustStrip />
+      <CyberWeekBand id="after-trust" />
+
+      {/* ── Sourced personalized video stats, one clip per figure ── */}
+      <PersonalizedStatsSection />
 
       {/* ── Before/after: landing demos personalized for sample businesses ── */}
       <PersonalizedReelsGallery />
+      <CyberWeekBand id="after-reels" />
+      <FreeStylesShowcase />
 
       {/* ── SmartVideo GO AI video showcase ── */}
-      <DemoPersonalizeProvider>
+      <LandingDemoProvider>
         <SmartVideoShowcase />
-      </DemoPersonalizeProvider>
+      </LandingDemoProvider>
 
       {/* ── Full studio ── */}
       <section id="studio" className="border-y border-white/10 bg-[#030303]">
@@ -203,6 +249,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
             <p className="mt-5 text-lg leading-8 text-white/60">
               The complete studio — switch between any tool, generate with your key, and explore every function without leaving the landing page.
             </p>
+            <CyberWeekBuyNow className="mt-6 inline-block" />
           </div>
         </div>
         {/* The studio is a whole app: load and start it only when the visitor
@@ -217,19 +264,24 @@ export default function LandingPage({ FullStudio, AuthControls }) {
           )}
         </NearViewport>
       </section>
+      <CyberWeekBand id="after-studio" />
 
       {/* ── Workflow ── */}
-      <WorkflowStory />
+      {/* Wrapper: ScrollTrigger pins inside it, so siblings added later keep a valid DOM position. */}
+      <div><WorkflowStory /></div>
+      <CyberWeekBand id="after-workflow" />
 
       {/* ── Pricing ── */}
-      <section id="pricing" className="mx-auto max-w-7xl px-6 py-24">
+      <section id="pricing" className="scroll-mt-24 mx-auto max-w-7xl px-6 py-24">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Pricing</p>
-          <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">One plan. Every studio. Yours for life.</h2>
+          <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">Every studio. Every upgrade. Start today.</h2>
         </div>
+        <CyberWeekPricing />
         {PRICING.map((plan) => (
           <PricingCard key={plan.name} plan={plan} />
         ))}
+        <CyberWeekFeatureList />
       </section>
 
       {/* ── Testimonials ── */}
@@ -237,13 +289,18 @@ export default function LandingPage({ FullStudio, AuthControls }) {
         <Reveal>
           <TestimonialCarousel testimonials={TESTIMONIALS} />
         </Reveal>
+        <div className="mt-10 text-center"><CyberWeekBuyNow /></div>
       </section>
+
+      <CyberWeekBand id="before-faq" />
 
       {/* ── FAQ ── */}
       <section id="faq" className="mx-auto max-w-4xl px-6 py-24">
         <h2 className="text-center text-4xl font-black tracking-tight md:text-5xl">Questions before you launch?</h2>
         <FaqAccordion faqs={FAQS} />
       </section>
+
+      <CyberWeekBand id="after-faq" />
 
       {/* ── Final CTA ── */}
       <section className="relative isolate overflow-hidden border-y border-white/10 bg-white/[0.02]">
@@ -256,6 +313,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
           </Reveal>
           <Reveal delay={200} className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
             <Magnetic>
+              <CyberWeekCta className="w-full sm:w-auto" label={`Claim Cyber Week — ${formatPrice(CYBER_WEEK.lifetimePrice)} lifetime`} />
+            </Magnetic>
+            <Magnetic>
               <a href="#studio" className="fx-shine w-full rounded-full bg-white px-6 py-3 text-sm font-bold text-black transition hover:bg-white/90 sm:w-auto">Try the studio</a>
             </Magnetic>
             <Magnetic>
@@ -266,15 +326,19 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       </section>
 
       {/* ── Footer ── */}
-      <footer className="mx-auto max-w-7xl px-6 py-10 text-sm text-white/40">
+      <div className="px-6 pb-2 text-center"><CyberWeekBuyNow /></div>
+      <footer className="mx-auto max-w-7xl px-6 py-10 pb-24 text-sm text-white/40">
         <Reveal rootMargin="0px" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>{PRODUCT_NAME} — premium AI image, video, and campaign studio. Made with SmartVideo GO AI</div>
           <div className="flex gap-5">
             <a href="#studio" className="hover:text-white">Studio</a>
             <a href="#faq" className="hover:text-white">FAQ</a>
+            <Link href="/studios" className="hover:text-white">Studio guides</Link>
           </div>
         </Reveal>
       </footer>
+      <CyberWeekExitPopup />
+      <CyberWeekStickyBar />
     </main>
     </SmoothScroll>
   );

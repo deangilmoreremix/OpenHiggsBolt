@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import LazyVideo from './LazyVideo';
 import Reveal from './Reveal';
@@ -36,6 +36,14 @@ export default function InteractiveStudioSection() {
   const studioCount = demo.studios;
   const reducedMotion = useReducedMotion();
   const frameRef = useRef<HTMLDivElement>(null);
+  // The tour has an AI-generated voiceover. Players start muted (browsers block sound autoplay), so offer a toggle.
+  const [soundOn, setSoundOn] = useState(false);
+  const toggleSound = () => {
+    const v = frameRef.current?.querySelector('video');
+    if (!v) return;
+    v.muted = soundOn;
+    setSoundOn(!soundOn);
+  };
 
   // Jump the tour video to a chapter and play it. The video attaches its source lazily, so do that first.
   const seekToChapter = (index: number) => {
@@ -120,10 +128,19 @@ export default function InteractiveStudioSection() {
               </div>
 
               {/* Caption */}
-              <div className="pointer-events-none absolute inset-x-5 bottom-5 flex items-center rounded-2xl border border-white/10 bg-black/55 px-4 py-3 backdrop-blur">
+              <div className="pointer-events-none absolute inset-x-5 bottom-5 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/55 px-4 py-3 backdrop-blur">
                 <span className="text-xs text-white/60">
-                  Full studio tour · {studioCount} studios · {formatDemoLength(demo.seconds)}
+                  Full studio tour · {studioCount} studios · {formatDemoLength(demo.seconds)} · AI-generated voiceover
                 </span>
+                <button
+                  type="button"
+                  onClick={toggleSound}
+                  aria-pressed={soundOn}
+                  aria-label={soundOn ? 'Mute the tour narration' : 'Turn on the tour narration'}
+                  className="pointer-events-auto shrink-0 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 transition-colors hover:text-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+                >
+                  {soundOn ? 'Sound on' : 'Sound off'}
+                </button>
               </div>
             </div>
             </TiltCard>

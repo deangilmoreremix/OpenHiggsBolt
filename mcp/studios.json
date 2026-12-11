@@ -48,14 +48,6 @@
         "clipping"
       ]
     },
-    "vibe-motion": {
-      "tools": [
-        "motion_graphics"
-      ],
-      "kinds": [
-        "graphics"
-      ]
-    },
     "motion-control": {
       "tools": [
         "motion_control"
@@ -157,7 +149,6 @@
   },
   "unsupported": {
     "brand-studio": "Runs on Netlify/Supabase functions with its own contracts (brand, campaign, assets); not exposed yet.",
-    "video-pages": "Own app with a client-side renderer (Remotion); out of scope for v1.",
     "zackd": "Own app (src/apps/zackd) with its own backend; not exposed yet (the SmartVid repo has Zack D tools).",
     "motion-director": "Own app with a client-side renderer (Remotion); out of scope for v1.",
     "design-agent": "Own agent app (src/apps/design-agent); not reviewed yet.",
@@ -166,6 +157,7 @@
     "apps": "Non-generative UI (hub for other studios).",
     "muapi-studio": "Embeds the vendored muapi.ai studio in the browser with the user's own MuAPI key; the same models are reachable through the generation tools and search_models.",
     "smartwarmupai": "Embedded dashboard and Help site running on recorded demo data; it has no generation to expose.",
+    "agentsdr": "Framed external app (SmartAgentSDR, built on AgentSDR) with its own service, sign-in and data; it generates no media to expose.",
     "media-hub": "Own app (VidBee media hub) with its own host; not exposed yet.",
     "video-outreach": "Campaign and recipient manager (own /api/outreach routes); it generates nothing itself, so nothing to expose."
   }

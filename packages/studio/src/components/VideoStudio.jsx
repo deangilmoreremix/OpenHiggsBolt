@@ -115,6 +115,7 @@ import { setCharacterSheet } from "../lib/characterStore";
 import { fillTemplate } from "../lib/promptRecipes";
 import registry from "../skills/registry.json";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
+import { VideoPageStep } from "../../../../components/VideoPageStep";
 import AssetLibraryButton from "./AssetLibraryButton.jsx";
 import { AssistStep } from "../../../../components/AiAssistantProvider";
 
@@ -2754,6 +2755,14 @@ export default function VideoStudio({
                       title={entry.prompt?.substring(0, 50) || 'Generated video'}
                       className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
                     />
+                    <VideoPageStep
+                      mediaUrl={entry.url}
+                      mediaType="video"
+                      title={entry.prompt?.substring(0, 80) || 'Generated video'}
+                      studio="video"
+                      label=""
+                      className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
+                    />
                     <AssistStep
                       assetUrl={entry.url}
                       assetType="video"
@@ -2786,6 +2795,7 @@ export default function VideoStudio({
                     </button>
                   </div>
                   <MobileGenerationActions
+                    videoPage={{ mediaUrl: entry.url, mediaType: "video", title: entry.prompt?.substring(0, 80) || 'Generated video', studio: "video" }}
                     prompt={entry.prompt}
                     onCopyError={onGenerationError}
                     actions={[
@@ -3674,6 +3684,16 @@ export default function VideoStudio({
             className="max-w-[95vw] max-h-[95vh] rounded-2xl shadow-2xl object-contain animate-scale-up" 
             onClick={(e) => e.stopPropagation()}
           />
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2" onClick={(e) => e.stopPropagation()}>
+            <VideoPageStep
+              mediaUrl={fullscreenUrl}
+              mediaType="video"
+              title={history.find((h) => h.url === fullscreenUrl)?.prompt?.substring(0, 80)}
+              studio="video"
+              label="Add to Video Page"
+              className="flex items-center justify-center gap-2 px-4 py-2 whitespace-nowrap text-sm bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors border border-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
+            />
+          </div>
         </div>
       )}
 

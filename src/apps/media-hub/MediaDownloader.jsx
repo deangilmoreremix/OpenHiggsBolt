@@ -4,6 +4,7 @@
 // the result to the asset library. Shown by MediaHub when the backend reports the downloader is enabled. Anything shown from a
 // remote site (titles, channels) is rendered as text by React, never as HTML.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { VideoPageStep } from '@/components/VideoPageStep';
 import {
   describeError, formatBytes, formatDuration, isActive, mediaDownload, parseTimestamp, watchJob,
 } from './mediaDownloadClient.js';
@@ -43,7 +44,7 @@ function Field({ label, hint, children }) {
   );
 }
 
-function JobRow({ job, onCancel, onRetry, onDelete, onLibrary, onDevice }) {
+function JobRow({ job, onCancel, onRetry, onDelete, onLibrary, onDevice, onHostedUrl }) {
   const active = isActive(job.status);
   const label = job.status === 'failed' ? describeError(job.error) : STAGE_LABEL[job.stage] || STAGE_LABEL[job.status] || job.status;
   const pct = Math.max(0, Math.min(100, Math.round(job.percent || 0)));
@@ -70,6 +71,11 @@ function JobRow({ job, onCancel, onRetry, onDelete, onLibrary, onDevice }) {
         {active ? <button type="button" className={GHOST} onClick={() => onCancel(job)}>Cancel</button> : null}
         {job.status === 'done' ? <button type="button" className={PRIMARY} onClick={() => onLibrary(job)}>Add to Library</button> : null}
         {job.status === 'done' ? <button type="button" className={GHOST} onClick={() => onDevice(job)}>Save to device</button> : null}
+        {/* The download link is private and expires, so a Video Page needs a copy in the Library first. Audio cannot go on a page. */}
+        {job.status === 'done' && job.kind !== 'audio' && onHostedUrl ? (
+          <VideoPageStep mediaUrl={`job:${job.id}`} mediaType="video" title={job.title || undefined} studio="media-hub"
+            className={GHOST} resolveUrl={() => onHostedUrl(job)} />
+        ) : null}
         {job.status === 'failed' || job.status === 'cancelled' ? <button type="button" className={GHOST} onClick={() => onRetry(job)}>Retry</button> : null}
         {!active ? <button type="button" className={GHOST} onClick={() => onDelete(job)}>Delete</button> : null}
       </div>
@@ -141,13 +147,22 @@ export default function MediaDownloader({ api = mediaDownload, saveToLibrary = d
     try { setUrl((await navigator.clipboard.readText()).trim()); } catch { notify('Paste with Ctrl+V or Cmd+V'); }
   };
 
+  const copyToLibrary = async (job) => {
+    const { url: signed } = await api.downloadUrl(job.id);
+    const res = await fetch(signed);
+    if (!res.ok) throw new Error('fetch');
+    const blob = await res.blob();
+    return saveToLibrary(new File([blob], `${safeName(job.title)}${extFor(blob.type)}`, { type: blob.type }));
+  };
+  /** Hosted link of the downloaded video, for a Video Page. Copies it to the Library once per job. */
+  const libraryUrls = useRef({});
+  const hostedUrlFor = async (job) => {
+    if (!libraryUrls.current[job.id]) libraryUrls.current[job.id] = (await copyToLibrary(job))?.url;
+    return libraryUrls.current[job.id];
+  };
   const addToLibrary = async (job) => {
     try {
-      const { url: signed } = await api.downloadUrl(job.id);
-      const res = await fetch(signed);
-      if (!res.ok) throw new Error('fetch');
-      const blob = await res.blob();
-      await saveToLibrary(new File([blob], `${safeName(job.title)}${extFor(blob.type)}`, { type: blob.type }));
+      await copyToLibrary(job);
       notify('Added to your Library');
     } catch (e) { notify(e?.code ? describeError(e.code) : 'Could not add it to the Library. Try again.'); }
   };
@@ -174,7 +189,7 @@ export default function MediaDownloader({ api = mediaDownload, saveToLibrary = d
 
   const running = jobs.filter((j) => isActive(j.status));
   const jobRows = (list) => list.map((j) => (
-    <JobRow key={j.id} job={j} onCancel={cancel} onRetry={retry} onDelete={remove} onLibrary={addToLibrary} onDevice={saveToDevice} />
+    <JobRow key={j.id} job={j} onCancel={cancel} onRetry={retry} onDelete={remove} onLibrary={addToLibrary} onDevice={saveToDevice} onHostedUrl={hostedUrlFor} />
   ));
   const hasRunning = running.length > 0;
 

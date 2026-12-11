@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
+import { VideoPageStep } from "../../../../components/VideoPageStep";
 import { AssistStep } from "../../../../components/AiAssistantProvider";
 import { processLipSync, uploadFile } from "../muapi.js";
 import AssetLibraryButton from "./AssetLibraryButton.jsx";
@@ -1030,6 +1031,14 @@ export default function LipSyncStudio({
                     title={entry.model?.name || 'Lip sync video'}
                     className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
                   />
+                  <VideoPageStep
+                    mediaUrl={entry.url}
+                    mediaType="video"
+                    title={(entry.model?.name || 'Lip sync video').substring(0, 80)}
+                    studio="lipsync"
+                    label=""
+                    className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10 flex items-center justify-center"
+                  />
                   <AssistStep
                     assetUrl={entry.url}
                     assetType="video"
@@ -1060,6 +1069,7 @@ export default function LipSyncStudio({
                   </button>
                 </div>
                 <MobileGenerationActions
+                  videoPage={{ mediaUrl: entry.url, mediaType: "video", title: (entry.model?.name || 'Lip sync video').substring(0, 80), studio: "lipsync" }}
                   prompt={entry.prompt}
                   onCopyError={onGenerationError}
                   actions={[
@@ -1167,7 +1177,7 @@ export default function LipSyncStudio({
               </svg>
               {copy.modes.portraitImage}
             </PromptSegmentOption>
-            <PromptSegmentOption
+            <PromptSegmentOption data-help="lipsync video mode"
               type="button"
               onClick={switchToVideo}
               selected={inputMode === "video"}
@@ -1428,6 +1438,16 @@ export default function LipSyncStudio({
             className="max-w-[95vw] max-h-[95vh] rounded-2xl shadow-2xl object-contain animate-scale-up" 
             onClick={(e) => e.stopPropagation()}
           />
+          <span className="contents" onClick={(e) => e.stopPropagation()}>
+            <VideoPageStep
+              mediaUrl={fullscreenUrl}
+              mediaType="video"
+              title="Lip sync video"
+              studio="lipsync"
+              label="Video Page"
+              className="absolute bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors border border-white/10 flex items-center justify-center gap-2"
+            />
+          </span>
         </div>
       )}
       <Toaster position="top-right" containerStyle={{ zIndex: 99999 }} toastOptions={{ duration: 5000, style: { background: '#18181b', color: '#ffffff', border: '1px solid rgba(255,255,255,0.15)', fontSize: '13px', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)', maxWidth: '440px', wordBreak: 'break-word', whiteSpace: 'pre-wrap', padding: '12px 16px' } }} />

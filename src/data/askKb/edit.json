@@ -1,0 +1,1021 @@
+{
+  "id": "edit",
+  "name": "Edit Studio",
+  "route": "/studio/edit",
+  "shortDescription": "A gallery of 21 one-purpose AI tool cards and 72 ready-made style apps for images, video and audio. Each card opens its own playground.",
+  "fullDescription": "Edit Studio opens on a gallery of cards titled \"AI tools, one click away\". The gallery shows 21 tools and 72 apps (counted from EDIT_TOOLS and editApps.json). A tool is a plain playground for one job. An app is a ready-made look, for example a product ad or a style. Each app has its own Style presets, optional Adjustments sliders and an Extra details box.\n\nClick a card to open a playground at /studio/edit/<tool-name>. You can filter the gallery by All, Image, Video or Audio. You can switch cards from a Switch tool dropdown without going back. You can also run several generations in one session, download each result and send a result back in as the next input. Which upload boxes and settings appear depends on the model you pick in the Model dropdown.",
+  "keyFeatures": [
+    "Gallery of 21 tool cards and 72 app cards (counted from EDIT_TOOLS and editApps.json), filterable by All, Image, Video and Audio.",
+    "Each card has its own shareable address: /studio/edit/<tool-name>.",
+    "Playground built from the chosen model: upload boxes, Prompt box and a Settings panel change with the model.",
+    "Apps add Style presets, Adjustments sliders (on three apps) and an Extra details box on top of one fixed model.",
+    "Upload a file, paste a file URL, or pick a saved file with the Saved button.",
+    "Result panel with Download, Use as input and Add to Video Page, plus a This session strip to flip between earlier runs.",
+    "Switch tool dropdown (grouped Tools and Apps) to jump to another card without returning to the gallery."
+  ],
+  "howToSteps": [
+    "Open the Edit Studio tab in the studio tab bar, or go to /studio/edit. You will see the gallery headed \"AI tools, one click away\".",
+    "Optionally click All, Image, Video or Audio above the cards to show only that kind of card.",
+    "Click the card you want (for example Background Remover). Each card shows its name, a one-line hint and a footer such as \"3 models\", \"1 model\" or, for apps, \"N styles\" or \"App\".",
+    "In the playground, if the Model dropdown is shown, choose a model. Each model has its own upload boxes and settings.",
+    "Add the required inputs. Boxes marked with an asterisk (*) are required. Boxes marked (optional) can be skipped. For each box, click it or drop a file on it. Or paste a link under \"or paste an image URL\" and click Add. The word changes to video or audio for those boxes. You can also click Saved to pick a file you uploaded or generated earlier.",
+    "On an app card, pick a Style (or Preset), move any Adjustments sliders, and add Extra details if you want.",
+    "On a tool card, if a Prompt box is shown, type what you want. A Prompt marked with * is required; the placeholder text tells you what to write.",
+    "If a Settings panel is shown, adjust the options. Changing the model resets Settings to that model's defaults.",
+    "Click Generate. While it runs, the Result panel shows \"Generating…\" with a seconds counter and the button reads Run again.",
+    "When the result appears, click Download to save it, or Use as input to send it into the first upload box of the same kind for another pass. Image and video results also have Add to Video Page.",
+    "To compare runs, use the This session strip (it appears after the second run) and click a thumbnail. Use ← All tools to go back to the gallery, or Switch tool to open a different card."
+  ],
+  "gettingStarted": [
+    "Open the Edit Studio tab (route /studio/edit).",
+    "Click a card, for example Image Upscale.",
+    "Upload your file in the box marked with *, or paste its URL and click Add.",
+    "Pick a model in the Model dropdown if one is shown, and fill in the Prompt if one is shown.",
+    "Click Generate, wait for the result, then click Download."
+  ],
+  "tips": [
+    "Start from the card whose name matches your goal: the card already limits the Model list to models that fit it.",
+    "Use Use as input to chain steps, for example generate with AI Image Generator, then open Image Upscale and add the result with Saved or Use as input.",
+    "Bookmark /studio/edit/<tool-name> to jump straight into a card; the browser Back button returns to the gallery.",
+    "Check the short description under the Model dropdown: it describes the selected model.",
+    "Uploads are checked by file type and size before sending: a box rejects a file of the wrong kind with a message."
+  ],
+  "bestPractices": [
+    "Read which boxes are marked * before you click Generate; a missing required file or Prompt shows a message and nothing runs.",
+    "Wait for \"Uploading…\" to finish before clicking Generate; the button is disabled while an upload is running.",
+    "Keep one tool open per task and use the This session strip to compare variations instead of re-uploading.",
+    "Use clear, direct prompts that match the placeholder shown in the Prompt box."
+  ],
+  "inputDetails": [
+    {
+      "name": "Tool card",
+      "description": "The tool or app you open from the gallery (21 tools and 72 apps).",
+      "required": true,
+      "whenToUse": "Always. It decides which models and boxes you get.",
+      "restrictions": "Each tool lists only the models that suit it."
+    },
+    {
+      "name": "Model",
+      "description": "Dropdown of the models for the open tool, grouped by type (for example Text to image, Image to image) when a tool mixes types.",
+      "required": false,
+      "whenToUse": "When the tool offers more than one model.",
+      "restrictions": "Not shown when a tool has a single model. Changing the model resets Settings and keeps uploads whose box still exists."
+    },
+    {
+      "name": "Upload boxes",
+      "description": "One box per file the model needs, for example Source video, Face image, Start frame, End frame, Portrait image, Audio track, Motion reference video, Character / asset images. Boxes marked * are required.",
+      "required": false,
+      "whenToUse": "Image, video and audio tools that take source files.",
+      "restrictions": "Some boxes accept several files (shown as 'up to N'). The file kind is checked, and a wrong kind shows an error. Allowed types in the upload contract: images JPG, PNG, WebP (max 10 MB); videos MP4, WebM, MOV (max 50 MB); audio MP3, WAV, WebM (max 10 MB). A pasted link must start with http:// or https://."
+    },
+    {
+      "name": "Prompt",
+      "description": "Text box whose label and placeholder depend on the model, e.g. 'Describe the video you want to create', 'Describe the edit'.",
+      "required": false,
+      "whenToUse": "Shown only when the model uses a prompt. Marked * when required.",
+      "restrictions": "If it is required and empty, 'Please enter a prompt.' appears."
+    },
+    {
+      "name": "Settings",
+      "description": "Model-specific options built from the model's parameters.",
+      "required": false,
+      "whenToUse": "When the model has extra options.",
+      "restrictions": "Not shown when the model has none."
+    },
+    {
+      "name": "Style, Adjustments and Extra details",
+      "description": "Shown on app cards only. Style picks a ready-made look. On apps with sliders it is called Preset and adds a Custom choice. Adjustments are sliders on three apps (Angles, Zooms, Color Grading). Extra details is a free text box that is always optional on apps.",
+      "required": false,
+      "whenToUse": "When you open an app card.",
+      "restrictions": "The final prompt is composed from the app's built-in prompt, the chosen style, moved sliders and your words."
+    }
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Image cards",
+      "description": "Cards labelled Image: AI Image Generator, Image Upscale, Background Remover, Product Shot, AI Image Editor, Anime Generator, Remove Object, Extend Image, Reframe, Change Dress, Enhance Skin, Colorize, Add Watermark, and the image apps."
+    },
+    {
+      "mode": "Video cards",
+      "description": "Cards labelled Video: AI Video Generator, Image to Video, Watermark Remover, Face Swap, Lip Sync, AI Video Editor, Motion Controls, and the video apps."
+    },
+    {
+      "mode": "Audio cards",
+      "description": "One card labelled Audio: AI Audio & Music."
+    },
+    {
+      "mode": "Apps",
+      "description": "72 ready-made cards (for example AI Stylist, Click to Ad, Color Grading). Each runs one fixed model with a built-in prompt; you choose a Style, optional Adjustments and Extra details."
+    }
+  ],
+  "modelCapabilities": "Each tool card draws its models from the studio's model lists (text to image, image to image, text to video, image to video, video to video, lip sync, motion control, audio). Which models, upload boxes and settings you see depends on the card and the selected model; read them from the Model dropdown and the playground.",
+  "modelExplanations": "Single-model tools (for example Background Remover) hide the Model dropdown. Multi-model tools show it; when a tool mixes model types the list is grouped (Text to image, Image to image, Text to video, Image to video, Video to video, Lip sync, Motion control, Audio). The short text under the dropdown describes the selected model.",
+  "advancedFeatures": [
+    "Per-tool shareable address /studio/edit/<tool-name>",
+    "Switch tool dropdown",
+    "Use as input chaining",
+    "Saved file picker",
+    "This session run history",
+    "Add to Video Page"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Per-tool address",
+      "explanation": "Opening a tool changes the address to /studio/edit/<tool-name>; the browser Back button returns to the gallery.",
+      "useCase": "Bookmark or share a specific tool.",
+      "restrictions": "Only valid tool and app names open. An unknown name shows the gallery."
+    },
+    {
+      "feature": "Use as input",
+      "explanation": "Adds a result to the first upload box of the matching kind (image, video or audio) and shows 'Added as input.'",
+      "useCase": "Chain two passes of the same tool.",
+      "restrictions": "Only appears when the tool has an upload box of that type."
+    },
+    {
+      "feature": "This session",
+      "explanation": "After a second run a strip of thumbnails appears under the Result panel; click one to view that run.",
+      "useCase": "Compare variations",
+      "restrictions": "Kept only while the tool is open. It is not a saved history."
+    },
+    {
+      "feature": "Add to Video Page",
+      "explanation": "Image and video results have an Add to Video Page button that opens the Video Pages picker with that result attached.",
+      "useCase": "Put a result on a landing page.",
+      "restrictions": "Needs a hosted https result link. Otherwise the button is disabled."
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "AI Image Generator",
+      "explanation": "Describe a picture and generate it from text.",
+      "whyToUse": "New images from a prompt.",
+      "inputRequired": "Prompt",
+      "restrictions": "Models limited to the text-to-image list."
+    },
+    {
+      "feature": "AI Video Generator",
+      "explanation": "Turn a prompt into a video clip.",
+      "whyToUse": "New clips from text",
+      "inputRequired": "Prompt",
+      "restrictions": "Models limited to the text-to-video list."
+    },
+    {
+      "feature": "Image to Video",
+      "explanation": "Upload a photo and bring it to life as a video, guided by an optional prompt.",
+      "whyToUse": "Animate stills",
+      "inputRequired": "Image (start frame on some models)",
+      "restrictions": "Some models add End frame or Reference video boxes."
+    },
+    {
+      "feature": "Image Upscale",
+      "explanation": "Increase resolution and recover detail in low-quality images.",
+      "whyToUse": "Sharper, larger images",
+      "inputRequired": "Image",
+      "restrictions": "Upscale models only"
+    },
+    {
+      "feature": "Background Remover",
+      "explanation": "Remove the background from any image and get a transparent PNG.",
+      "whyToUse": "Cut-outs",
+      "inputRequired": "Image",
+      "restrictions": "Single model"
+    },
+    {
+      "feature": "Watermark Remover",
+      "explanation": "Remove watermarks, logos, captions and unwanted text from videos.",
+      "whyToUse": "Clean up footage you have the rights to.",
+      "inputRequired": "Source video",
+      "restrictions": "Video only"
+    },
+    {
+      "feature": "Face Swap",
+      "explanation": "Replace a face in a video or image with the face from a reference photo.",
+      "whyToUse": "Swap a face",
+      "inputRequired": "Face image plus the video (video model) or the photo (image model)",
+      "restrictions": "Use only with permission of the people shown."
+    },
+    {
+      "feature": "Product Shot",
+      "explanation": "Place a product photo into a professional, on-brand scene.",
+      "whyToUse": "Product visuals",
+      "inputRequired": "Product image",
+      "restrictions": "Two models"
+    },
+    {
+      "feature": "Lip Sync",
+      "explanation": "Sync a video or portrait to an audio track.",
+      "whyToUse": "Talking footage",
+      "inputRequired": "Source video or Portrait image, plus Audio track.",
+      "restrictions": "Audio track box is required."
+    },
+    {
+      "feature": "AI Image Editor",
+      "explanation": "Change objects, styles, clothes or lighting in a photo by describing the edit.",
+      "whyToUse": "Prompt-based photo edits",
+      "inputRequired": "Image and a prompt",
+      "restrictions": "Image-to-image edit models"
+    },
+    {
+      "feature": "AI Video Editor",
+      "explanation": "Edit an existing video with a prompt: change the scene, style or subject.",
+      "whyToUse": "Restyle footage",
+      "inputRequired": "Source video",
+      "restrictions": "Video-to-video edit models"
+    },
+    {
+      "feature": "Motion Controls",
+      "explanation": "Drive new characters and assets with the motion and camera of a reference video.",
+      "whyToUse": "Transfer motion",
+      "inputRequired": "Motion reference video and character images (or Source video plus Character image on some models)",
+      "restrictions": "Both boxes required"
+    },
+    {
+      "feature": "AI Audio & Music",
+      "explanation": "Generate music, speech and sound effects from text.",
+      "whyToUse": "Soundtracks and voice",
+      "inputRequired": "Prompt (some models also take source files)",
+      "restrictions": "Output is audio, shown with an audio player."
+    },
+    {
+      "feature": "Anime Generator",
+      "explanation": "Create anime-style artwork from a prompt, or turn a photo into Ghibli-style art.",
+      "whyToUse": "Anime looks",
+      "inputRequired": "Prompt (text model) or Image (photo model)",
+      "restrictions": "Two models"
+    },
+    {
+      "feature": "Remove Object",
+      "explanation": "Erase unwanted objects from a photo and let the AI fill the gap.",
+      "whyToUse": "Clean up a picture",
+      "inputRequired": "Image (plus any extra box the model shows)",
+      "restrictions": "Single model"
+    },
+    {
+      "feature": "Extend Image",
+      "explanation": "Paint in more scene around the edges of a photo (outpainting).",
+      "whyToUse": "Widen a frame",
+      "inputRequired": "Image",
+      "restrictions": "Single model"
+    },
+    {
+      "feature": "Reframe",
+      "explanation": "Re-crop and re-compose an image for a new aspect ratio.",
+      "whyToUse": "Fit a new format",
+      "inputRequired": "Image",
+      "restrictions": "Single model"
+    },
+    {
+      "feature": "Change Dress",
+      "explanation": "Put a chosen outfit onto a person in a photo.",
+      "whyToUse": "Outfit swaps",
+      "inputRequired": "Photo of a person plus the outfit image, as the model's boxes ask.",
+      "restrictions": "Single model"
+    },
+    {
+      "feature": "Enhance Skin",
+      "explanation": "Natural-looking skin retouching for portraits.",
+      "whyToUse": "Portrait retouching",
+      "inputRequired": "Image",
+      "restrictions": "Single model"
+    },
+    {
+      "feature": "Colorize",
+      "explanation": "Add full color to black-and-white photos.",
+      "whyToUse": "Restore old photos",
+      "inputRequired": "Image",
+      "restrictions": "Single model"
+    },
+    {
+      "feature": "Add Watermark",
+      "explanation": "Place a watermark or logo on an image.",
+      "whyToUse": "Brand your images",
+      "inputRequired": "Image (plus any extra box the model shows)",
+      "restrictions": "Single model"
+    },
+    {
+      "feature": "Apps",
+      "explanation": "72 ready-made look cards grouped by category (Trending, Ads & Products, Games & Characters, Professional, Enhance & Style, Video Editing, Face & Identity). Pick a Style, optionally move sliders and add Extra details.",
+      "whyToUse": "Fast styled results without writing a long prompt.",
+      "inputRequired": "The upload boxes the app's model needs.",
+      "restrictions": "Each app uses one fixed model. The category names are not gallery filters."
+    }
+  ],
+  "outputs": [
+    "Image, video or audio result shown in the Result panel.",
+    "Download link for each output.",
+    "Session thumbnails (This session)"
+  ],
+  "outputDetails": [
+    {
+      "outputType": "image",
+      "description": "Shown in the Result panel; some models return more than one, displayed in a two-column grid.",
+      "postGenerationActions": [
+        "Download",
+        "Use as input"
+      ]
+    },
+    {
+      "outputType": "video",
+      "description": "Shown with a video player (controls, loop).",
+      "postGenerationActions": [
+        "Download",
+        "Use as input"
+      ]
+    },
+    {
+      "outputType": "audio",
+      "description": "Shown with an audio player.",
+      "postGenerationActions": [
+        "Download",
+        "Use as input"
+      ]
+    }
+  ],
+  "limitations": [
+    "Generation needs your own MuAPI key. Without it, uploads and Generate show 'Add your muapi API key to run this tool.' and the settings window opens.",
+    "Uploads are limited by type and size: images 10 MB, videos 50 MB, audio 10 MB.",
+    "'This session' results are not saved when you leave the tool.",
+    "If a run finishes with no output, an error is shown instead of a result."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "MuAPI key required",
+      "impact": "Uploading and Generate are blocked.",
+      "workaround": "Add or check your MuAPI key in the settings window that opens."
+    },
+    {
+      "limitation": "Session-only run strip",
+      "impact": "Earlier runs disappear after you leave the tool.",
+      "workaround": "Click Download for results you want to keep."
+    },
+    {
+      "limitation": "Model-specific boxes",
+      "impact": "A different model may need different uploads.",
+      "workaround": "After changing model, re-check which boxes are marked *."
+    },
+    {
+      "limitation": "Upload size and type",
+      "impact": "A file that is too large or of the wrong type is refused with a message.",
+      "workaround": "Use JPG, PNG or WebP images up to 10 MB. Use MP4, WebM or MOV videos up to 50 MB. Use MP3, WAV or WebM audio up to 10 MB."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Nothing happens when I click Generate / error message appears.",
+      "steps": [
+        "Read the message in the corner or in the Result panel; it names what is missing, for example 'Please enter a prompt.' or 'Please add: source video.'",
+        "Add the missing required item (marked *) and click Generate again.",
+        "If generation is blocked, check your MuAPI key in the settings window."
+      ]
+    },
+    {
+      "issue": "Upload fails or is rejected.",
+      "steps": [
+        "Make sure the file type matches the box (image, video or audio) and is within the size limit (images 10 MB, videos 50 MB, audio 10 MB).",
+        "For a link, paste the full address starting with http:// or https:// and click Add.",
+        "Try again, or pick the file with Saved."
+      ]
+    },
+    {
+      "issue": "Generate button is greyed out.",
+      "steps": [
+        "An upload is still in progress ('Uploading… N%'). Wait for it to finish."
+      ]
+    },
+    {
+      "issue": "Thumbnail on a card is missing.",
+      "steps": [
+        "Cards show a gradient with an icon when the thumbnail cannot load. The tool still works; click the card."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "Please add: <box name>.",
+      "whyItHappens": "A required upload box is empty.",
+      "howToFix": "Upload a file or paste a URL in that box."
+    },
+    {
+      "problem": "Please enter a prompt.",
+      "whyItHappens": "The selected model requires a prompt.",
+      "howToFix": "Type a prompt in the Prompt box."
+    },
+    {
+      "problem": "Paste a full http(s) URL.",
+      "whyItHappens": "The pasted link does not start with http:// or https://.",
+      "howToFix": "Paste the complete link"
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Remove a background",
+      "steps": [
+        "Open the Edit Studio tab and click Background Remover.",
+        "Upload your image in the box marked *.",
+        "Click Generate.",
+        "Click Download to save the transparent PNG."
+      ]
+    },
+    {
+      "title": "Animate a photo",
+      "steps": [
+        "Click Image to Video.",
+        "Pick a model in the Model dropdown.",
+        "Upload your photo and, optionally, describe the motion in Prompt.",
+        "Click Generate and then Download."
+      ]
+    },
+    {
+      "title": "Generate then upscale",
+      "steps": [
+        "Open AI Image Generator, type a prompt and click Generate.",
+        "Click Download, or use Switch tool to open Image Upscale.",
+        "In Image Upscale, click Saved and pick your generated image (or upload it).",
+        "Click Generate and Download the larger image."
+      ]
+    },
+    {
+      "title": "Sync a portrait to a voice track",
+      "steps": [
+        "Open Lip Sync and choose a model.",
+        "Add your Portrait image or Source video, and the Audio track.",
+        "Click Generate.",
+        "Download the result."
+      ]
+    },
+    {
+      "title": "Use a ready-made style app",
+      "steps": [
+        "Click a card such as AI Stylist.",
+        "Upload your photo in the box marked *.",
+        "Pick a Style and add Extra details if you like.",
+        "Click Generate and then Download."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Quick product cut-out",
+      "description": "Get a transparent product image.",
+      "steps": [
+        "Open Background Remover.",
+        "Upload the product photo.",
+        "Click Generate and Download."
+      ]
+    },
+    {
+      "title": "Clean a video",
+      "description": "Remove a logo or caption from a clip you own.",
+      "steps": [
+        "Open Watermark Remover.",
+        "Upload the Source video.",
+        "Click Generate and Download."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How many cards are in Edit Studio?",
+      "answer": "The gallery lists 21 tool cards and 72 app cards (counted from EDIT_TOOLS and editApps.json)."
+    },
+    {
+      "question": "Where do I open it?",
+      "answer": "Click the Edit Studio tab, or go to /studio/edit. Each card also has its own address, /studio/edit/<tool-name>."
+    },
+    {
+      "question": "Can I filter the gallery?",
+      "answer": "Yes. Click All, Image, Video or Audio above the cards."
+    },
+    {
+      "question": "Why do the upload boxes change?",
+      "answer": "The boxes are built from the selected model. Change the model in the Model dropdown and the boxes and Settings update."
+    },
+    {
+      "question": "What does the * mean?",
+      "answer": "A box or Prompt marked with * is required. (optional) means you can skip it."
+    },
+    {
+      "question": "Can I paste a link instead of uploading?",
+      "answer": "Yes. Paste a full http:// or https:// link into the box under the upload area and click Add."
+    },
+    {
+      "question": "What does Use as input do?",
+      "answer": "It adds the result to the first upload box of the matching type so you can run another pass; it confirms with 'Added as input.'"
+    },
+    {
+      "question": "How do I keep my results?",
+      "answer": "Click Download under each result. The This session strip is only for the current visit."
+    },
+    {
+      "question": "How do I go back to the gallery?",
+      "answer": "Click ← All tools (or the browser Back button)."
+    },
+    {
+      "question": "Do I need an API key?",
+      "answer": "Yes, your own MuAPI key. If generation is blocked, check your MuAPI key in the settings window that opens."
+    },
+    {
+      "question": "What is the difference between a tool and an app?",
+      "answer": "A tool is a plain playground for one job where you choose the model and write the prompt. An app runs one fixed model with a built-in prompt and gives you Style presets, sometimes Adjustments sliders, and an Extra details box."
+    },
+    {
+      "question": "What file types and sizes can I upload?",
+      "answer": "Images JPG, PNG or WebP up to 10 MB; videos MP4, WebM or MOV up to 50 MB; audio MP3, WAV or WebM up to 10 MB."
+    }
+  ],
+  "whenToUse": [
+    "You want one specific job done fast (cut-out, upscale, watermark removal, face swap, lip sync)",
+    "You want a simple playground with only the needed inputs."
+  ],
+  "whenToUseAnother": [
+    "Use Image Studio for a full prompt bar with history and many image models.",
+    "Use Video Studio for the full video workflow with modes and per-model controls.",
+    "Use Layers Studio for layer decomposition, canvas expansion and color grading."
+  ],
+  "bestFor": "Creators who want single-purpose AI tools and ready-made style apps with minimal setup.",
+  "targetCustomers": [
+    "content creators",
+    "e-commerce sellers",
+    "social media managers",
+    "marketers",
+    "video editors"
+  ],
+  "contentTypes": [
+    "images",
+    "videos",
+    "audio",
+    "transparent PNG cut-outs"
+  ],
+  "businessValue": "One place to run common AI edit jobs without learning a full studio.",
+  "competitivePositioning": "A gallery of simple single-purpose tools; for full control use the dedicated studios.",
+  "relatedStudios": [
+    "image",
+    "video",
+    "audio",
+    "lipsync",
+    "layers"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Image Studio",
+      "relationship": "Full image generation",
+      "whenToMove": "You need history, batches and a full model picker.",
+      "why": "Image Studio has a prompt bar with model, aspect ratio and batch controls."
+    },
+    {
+      "studio": "Video Studio",
+      "relationship": "Full video generation",
+      "whenToMove": "You need modes such as start and end frames or edit video.",
+      "why": "Video Studio has a mode menu and per-model settings."
+    },
+    {
+      "studio": "Layers Studio",
+      "relationship": "Image finishing",
+      "whenToMove": "You need layers, expansion or color grading.",
+      "why": "Layers Studio has a canvas with those tools."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "Browse the Academy for tutorials on the tools used in Edit Studio."
+    }
+  ],
+  "glossary": {
+    "Tool card": "A thumbnail in the Edit gallery that opens one tool's playground.",
+    "Playground": "The screen for one tool with its upload boxes, Prompt, Settings and Result panel.",
+    "Use as input": "Button under a result that adds it to the matching upload box.",
+    "This session": "Strip of thumbnails of runs made since you opened the tool.",
+    "App": "A ready-made card that runs one fixed model with a built-in prompt, a Style choice and optional sliders."
+  },
+  "sourceFiles": [
+    "packages/studio/src/components/edit/EditStudio.jsx",
+    "packages/studio/src/components/edit/EditToolPlayground.jsx",
+    "packages/studio/src/editTools.js",
+    "packages/studio/src/editApps.json",
+    "packages/studio/src/editToolRunner.js",
+    "packages/studio/src/uploadContract.js",
+    "packages/studio/src/muapi.js",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "components/VideoPageStep.tsx",
+    "components/StandaloneShell.js"
+  ],
+  "description": "A gallery of 21 one-purpose AI tool cards and 72 ready-made style apps for images, video and audio. Each card opens its own playground.",
+  "howToUse": "Open the Edit Studio tab in the studio tab bar, or go to /studio/edit. You will see the gallery headed \"AI tools, one click away\". Optionally click All, Image, Video or Audio above the cards to show only that kind of card. Click the card you want (for example Background Remover). Each card shows its name, a one-line hint and a footer such as \"3 models\", \"1 model\" or, for apps, \"N styles\" or \"App\".",
+  "inputs": [
+    "Tool card",
+    "Model",
+    "Upload boxes",
+    "Prompt",
+    "Style, Adjustments and Extra details.",
+    "Settings"
+  ],
+  "requiredInputs": [
+    "Tool card"
+  ],
+  "optionalInputs": [
+    "Model",
+    "Upload boxes",
+    "Prompt",
+    "Style, Adjustments and Extra details.",
+    "Settings"
+  ],
+  "generationModes": [
+    "Image cards",
+    "Video cards",
+    "Audio cards",
+    "Apps"
+  ],
+  "troubleshooting": [
+    "Nothing happens when I click Generate / error message appears: Read the message in the corner or in the Result panel. It names what is missing, for example 'Please enter a prompt.' or 'Please add: source video.'",
+    "Upload fails or is rejected: Make sure the file type matches the box (image, video or audio) and is within the size limit (images 10 MB, videos 50 MB, audio 10 MB).",
+    "Generate button is greyed out: An upload is still in progress ('Uploading… N%'). Wait for it to finish.",
+    "Thumbnail on a card is missing: Cards show a gradient with an icon when the thumbnail cannot load. The tool still works; click the card."
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read EditStudio.jsx, EditToolPlayground.jsx, editTools.js, editApps.json, editToolRunner.js, uploadContract.js, muapi.js (uploadFile) and StandaloneShell.js. Corrected the card count (21 tools and 72 apps, not 14), added the apps controls (Style, Adjustments, Extra details), the seven added tools, the upload type and size limits, the Add to Video Page button and the tab name Edit Studio.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "notConfirmed": [
+    "Credit or price cost per generation (no cost shown in this screen's code)",
+    "Which models each card lists and their per-model settings (read at runtime from the model catalog; counts per card not enumerated)",
+    "Server-side limits enforced only by MuAPI, such as maximum durations or resolutions.",
+    "Typical generation time per tool.",
+    "Which paid plan, if any, unlocks Edit Studio (no entitlement check found in the Edit components)",
+    "What the Add to Video Page picker offers after it opens (separate Video Pages app)"
+  ],
+  "featureDirections": [
+    {
+      "feature": "AI Image Generator",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"AI Image Generator\" card.",
+        "If a \"Model\" dropdown appears, pick the model you want.",
+        "Type what you want to see in the \"Prompt\" box. It is required.",
+        "Click \"Generate\" and wait for the image to appear under \"Result\".",
+        "Click \"Download\" to save it."
+      ],
+      "tip": "If Generate shows \"Add your muapi API key to run this tool.\", add your key in Settings first.",
+      "notConfirmed": [
+        "The wording of the prompt placeholder depends on the chosen model."
+      ]
+    },
+    {
+      "feature": "AI Video Generator",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"AI Video Generator\" card.",
+        "If a \"Model\" dropdown appears, pick the model you want.",
+        "Type a description of the clip in the \"Prompt\" box. It is required.",
+        "Change any options under \"Settings\" if they are shown.",
+        "Click \"Generate\" and wait while the \"Generating…\" timer counts up.",
+        "Click \"Download\" to save the clip."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The options under \"Settings\" depend on the chosen model."
+      ]
+    },
+    {
+      "feature": "Image to Video",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Image to Video\" card.",
+        "Pick a model from the \"Model\" dropdown if you want a different one.",
+        "Click \"Upload image\" and choose a photo, or drag one onto the box.",
+        "Optional: describe the motion in the \"Prompt\" box (\"Describe the motion (optional)\").",
+        "Fill any other boxes the model shows, such as \"Reference video\" or \"Audio\".",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "To swap the photo, click \"Replace image\".",
+      "notConfirmed": [
+        "Some models show \"Start frame\" and \"End frame\" boxes instead of a single image box. The boxes shown depend on the model."
+      ]
+    },
+    {
+      "feature": "Image Upscale",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Image Upscale\" card.",
+        "Click \"Upload image\" and choose the picture, or drag it onto the box.",
+        "Click \"Generate\".",
+        "Click \"Download\" to save the larger image."
+      ],
+      "tip": "You can also paste an image link into the box and click \"Add\".",
+      "notConfirmed": [
+        "Upscale options and their names depend on the model. I did not confirm the exact options."
+      ]
+    },
+    {
+      "feature": "Background Remover",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Background Remover\" card.",
+        "Click \"Upload image\" and choose the picture, or drag it onto the box.",
+        "Click \"Generate\".",
+        "Click \"Download\" to save the result."
+      ],
+      "tip": "You can also paste an image link into the box and click \"Add\".",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Watermark Remover",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Watermark Remover\" card.",
+        "Click \"Upload video\" and choose your video, or drag it onto the box.",
+        "Click \"Generate\" and wait for the result.",
+        "Click \"Download\" to save the cleaned video."
+      ],
+      "tip": "",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Face Swap",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Face Swap\" card.",
+        "Pick a model from the \"Model\" dropdown.",
+        "For a video model, click \"Upload video\" under \"Source video\". Then click \"Upload image\" under \"Face image\" and add the face photo.",
+        "For an image model, click \"Upload image\" in the image box, then add the photo that has the face you want to replace.",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "On image models the box label may read \"Reference image\" rather than \"Face image\". Check the label on screen."
+      ]
+    },
+    {
+      "feature": "Product Shot",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Product Shot\" card.",
+        "Pick a model from the \"Model\" dropdown if you want a different one.",
+        "Click \"Upload image\" under \"Product image\" and add your product photo.",
+        "Describe the scene in the \"Prompt\" box. The placeholder reads \"Describe the product scene\".",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "Whether the prompt box is required depends on the model. I confirmed the label for the first model only."
+      ]
+    },
+    {
+      "feature": "Lip Sync",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Lip Sync\" card.",
+        "Pick a model from the \"Model\" dropdown.",
+        "Add the face: click \"Upload video\" under \"Source video\" or \"Upload image\" under \"Portrait image\", depending on the model.",
+        "Click \"Upload audio\" under \"Audio track\" and add the voice or song.",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "If your file is already online, paste its https link into the box and click \"Add\" instead of uploading it.",
+      "notConfirmed": [
+        "Whether a \"Prompt\" box appears (\"Describe the performance (optional)\") depends on the model."
+      ]
+    },
+    {
+      "feature": "AI Image Editor",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"AI Image Editor\" card.",
+        "Click \"Upload image\" and choose the photo you want to change.",
+        "If a \"Mask image\" box appears, it is required: add the mask there.",
+        "Describe the change in the \"Prompt\" box, for example clothes or lighting.",
+        "Click \"Generate\", then \"Download\" the result or \"Use as input\" to keep editing it."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "Which edit models show a \"Mask image\" box or a required prompt depends on the model."
+      ]
+    },
+    {
+      "feature": "AI Video Editor",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"AI Video Editor\" card.",
+        "Pick a model from the \"Model\" dropdown.",
+        "Click \"Upload video\" under \"Source video\" and choose your clip, or paste a video link and click \"Add\".",
+        "If a \"Reference image\" box appears, add an image there. If a \"Prompt\" box appears, describe the edit.",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "Which edit models show a \"Prompt\" box or a \"Reference image\" box depends on the model."
+      ]
+    },
+    {
+      "feature": "Motion Controls",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Motion Controls\" card.",
+        "Click \"Upload video\" under \"Motion reference video\" and choose the clip whose motion you want.",
+        "Click \"Upload image\" under \"Character / asset images\" and add your character image.",
+        "If the \"Mode\" field is shown under \"Settings\", choose the mode you want.",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The \"Mode\" options are stored as motion_transfer and objects_swap. The labels on screen may differ.",
+        "On the video-to-video motion model the boxes may read \"Source video\" and \"Character image\" instead."
+      ]
+    },
+    {
+      "feature": "AI Audio & Music",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"AI Audio & Music\" card.",
+        "Pick a model from the \"Model\" dropdown.",
+        "If a \"Prompt\" box appears, describe the music, voice or sound effect you want.",
+        "If the model asks for source files, add them to the boxes shown, such as \"Source audio\".",
+        "Click \"Generate\", play the result in the audio player, and click \"Download\" to save it."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "Whether a \"Prompt\" box appears depends on the model."
+      ]
+    },
+    {
+      "feature": "Anime Generator",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Anime Generator\" card.",
+        "Pick the model you want from the \"Model\" dropdown.",
+        "For a text model, type your idea in the \"Prompt\" box. For the photo model, click \"Upload image\" and add the photo.",
+        "Click \"Generate\" and then \"Download\" the result."
+      ],
+      "tip": "On a result, \"Use as input\" loads it back into the image box for another pass when the chosen model has one.",
+      "notConfirmed": [
+        "The model names in the dropdown were not checked against the screen."
+      ]
+    },
+    {
+      "feature": "Remove Object",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Remove Object\" card.",
+        "Under \"Source image\", click \"Upload image\" and choose the photo, or drag it onto the box.",
+        "Under \"Mask image\" (required), click \"Upload image\" and add a picture that marks the area to remove.",
+        "Click \"Generate\" and wait for the picture to appear under \"Result\".",
+        "Click \"Download\" to save the cleaned picture."
+      ],
+      "tip": "This screen has no painting tool, so make the mask in another image editor first; Generate will not run without it.",
+      "notConfirmed": [
+        "Which colour or shape in the mask marks the area to erase is not defined in this code.",
+        "Result quality depends on the remote AI service."
+      ]
+    },
+    {
+      "feature": "Extend Image",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Extend Image\" card.",
+        "Under \"Reference image\", click \"Upload image\" and choose your photo, or drag it onto the box.",
+        "Click \"Generate\" and wait for the result under \"Result\".",
+        "Click \"Download\" to save the wider picture, or \"Use as input\" to extend it again."
+      ],
+      "tip": "There are no size or direction controls on this screen, so the AI decides how much scene to add around the edges.",
+      "notConfirmed": [
+        "How far the picture is extended and in which directions is decided by the remote AI service."
+      ]
+    },
+    {
+      "feature": "Reframe",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Reframe\" card.",
+        "Under \"Reference image\", click \"Upload image\" and choose your picture.",
+        "Under \"Settings\", set \"Aspect Ratio\" to the new shape: 16:9, 9:16, 1:1, 4:3 or 3:4.",
+        "Optional: set \"Render Speed\" (Turbo, Balanced or Quality) and \"Style\" (Auto, General, Realistic or Design).",
+        "Click \"Generate\", then \"Download\" the result."
+      ],
+      "tip": "Aspect Ratio starts at 1:1, so change it before you click Generate or the result stays square.",
+      "notConfirmed": [
+        "Whether the new frame crops the picture or adds scene to fill it is decided by the remote AI service and was not verified in code."
+      ]
+    },
+    {
+      "feature": "Change Dress",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Change Dress\" card.",
+        "Under \"Model image\", click \"Upload image\" and choose a photo of the person.",
+        "Under \"Garment image\" (required), click \"Upload image\" and choose a picture of the outfit.",
+        "Click \"Generate\", wait for the \"Result\", then click \"Download\"."
+      ],
+      "tip": "Put the person in \"Model image\" and the outfit in \"Garment image\"; the two boxes are not interchangeable, and both are required.",
+      "notConfirmed": [
+        "How closely the outfit fits the person and the output quality are decided by the remote AI service."
+      ]
+    },
+    {
+      "feature": "Enhance Skin",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Enhance Skin\" card.",
+        "Under \"Reference image\", click \"Upload image\" and choose a portrait photo.",
+        "Click \"Generate\" and wait for the result under \"Result\".",
+        "Click \"Download\" to save the retouched photo."
+      ],
+      "tip": "This screen has no strength setting, so compare the result with the original before you use it.",
+      "notConfirmed": [
+        "How strong the retouching is and the output quality are decided by the remote AI service."
+      ]
+    },
+    {
+      "feature": "Colorize",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Colorize\" card.",
+        "Under \"Reference image\", click \"Upload image\" and choose your black-and-white photo.",
+        "Click \"Generate\" and wait for the result under \"Result\".",
+        "Click \"Download\" to save the coloured photo."
+      ],
+      "tip": "Use it on black-and-white photos; this screen has no colour controls, so you cannot choose specific colours.",
+      "notConfirmed": [
+        "The colours chosen and output quality are decided by the remote AI service."
+      ]
+    },
+    {
+      "feature": "Add Watermark",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Click the \"Add Watermark\" card.",
+        "Under \"Source image\", click \"Upload image\" and choose the picture to brand.",
+        "Under \"Watermark image\" (required), click \"Upload image\" and choose your logo.",
+        "Under \"Settings\", set \"Position\" (starts at bottom-right), \"Opacity\" (starts at 0.7) and \"Scale\" (starts at 0.2, which is 20% of the picture).",
+        "Click \"Generate\", then \"Download\" the result."
+      ],
+      "tip": "The logo is a required upload; the Position, Opacity and Scale settings only change how it is placed.",
+      "notConfirmed": [
+        "How the logo looks on the final picture is decided by the remote AI service."
+      ]
+    },
+    {
+      "feature": "Apps",
+      "steps": [
+        "Click \"Edit Studio\" in the top tab bar.",
+        "Optional: use the \"All\", \"Image\", \"Video\" or \"Audio\" tabs above the cards to narrow the list.",
+        "Click the card of the app you want, such as \"AI Stylist\".",
+        "Upload each box the app shows, for example \"Upload image\" under the photo box.",
+        "If a \"Style\" or \"Preset\" row appears, click one option; if an \"Adjustments\" section appears, move its sliders.",
+        "Optional: type in the \"Extra details\" box, then click \"Generate\" and \"Download\" the result."
+      ],
+      "tip": "Each app uses one fixed model and its own boxes, so read the boxes before you upload; many apps have no Style row.",
+      "notConfirmed": [
+        "The boxes and options of each of the 72 apps were not checked one by one; only the shared screen logic was verified.",
+        "Output quality and generation behaviour depend on the remote AI service."
+      ]
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Per-tool address",
+      "steps": [
+        "In the Edit studio, click a tool in the gallery.",
+        "Check the address bar; it now ends with the tool's name, under /studio/edit/.",
+        "To return to the gallery, click \"← All tools\".",
+        "Or use your browser's Back button to return to the gallery.",
+        "To bookmark or share a tool, copy the address while that tool is open."
+      ],
+      "tip": "",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Use as input",
+      "steps": [
+        "Run a tool and wait for the \"Result\" panel to show the output.",
+        "Under the output, click \"Use as input\"; it appears only when the tool has an upload box of that type.",
+        "Wait for the \"Added as input.\" message; the result is now in the first upload box of that type.",
+        "Run the tool again to make a second pass on the result."
+      ],
+      "tip": "Use this to chain two passes of the same tool.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "This session",
+      "steps": [
+        "Run the same tool a second time.",
+        "A strip of thumbnails titled \"This session\" appears under the \"Result\" panel.",
+        "Click a thumbnail to view that run in the \"Result\" panel."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "Whether the strip is cleared when you leave the tool was not checked in code."
+      ]
+    },
+    {
+      "feature": "Add to Video Page",
+      "steps": [
+        "Run an image or video tool and wait for its result.",
+        "Click \"Add to Video Page\" under the result.",
+        "The Video Pages picker opens with that result attached."
+      ],
+      "tip": "Only image and video results show this button.",
+      "notConfirmed": []
+    }
+  ]
+}

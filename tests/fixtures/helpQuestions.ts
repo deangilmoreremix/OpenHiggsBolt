@@ -1,5 +1,5 @@
 /**
- * Natural-language questions a customer might type into "Ask SmartVideo", with where the answer lives.
+ * Natural-language questions a customer might type into "Ask GO AI", with where the answer lives.
  * None of the studio questions name the studio, because real users rarely do.
  * Used by tests/help-natural-language.vitest.test.ts to guard retrieval quality.
  */

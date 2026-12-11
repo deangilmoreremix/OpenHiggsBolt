@@ -5,6 +5,7 @@ import {
   hasSmartVideoGo,
   hasSmartVideoViral,
   hasVideoOutreach,
+  hasSmartAgentSdr,
   isSuperUserEmail,
   isQualifyingStatus,
   type AccessState,
@@ -134,6 +135,7 @@ export async function resolveSmartVideoAccess(): Promise<AccessResult> {
 
   // Video Outreach needs its own purchase (a `video_outreach` entitlement with a qualifying status).
   const outreachAccess = isSuperUser || hasVideoOutreach(entitlements, data?.status);
+  const smartAgentSdrAccess = isSuperUser || hasSmartAgentSdr(entitlements, data?.status);
 
   const hasAccess = baseAccess;
 
@@ -148,6 +150,7 @@ export async function resolveSmartVideoAccess(): Promise<AccessResult> {
       hasSmartVideoGo: baseAccess,
       hasSmartVideoViral: viralAccess,
       hasVideoOutreach: outreachAccess,
+      hasSmartAgentSdr: smartAgentSdrAccess,
       isSuperUser,
     },
   };
@@ -182,6 +185,7 @@ export async function resolveSmartVideoAccessForUser(clerkUserId: string): Promi
   const baseAccess = isSuperUser || hasSmartVideoGo(entitlements, data?.status);
   const viralAccess = isSuperUser || hasSmartVideoViral(entitlements, data?.status);
   const outreachAccess = isSuperUser || hasVideoOutreach(entitlements, data?.status);
+  const smartAgentSdrAccess = isSuperUser || hasSmartAgentSdr(entitlements, data?.status);
 
   return {
     clerkUserId,
@@ -192,6 +196,7 @@ export async function resolveSmartVideoAccessForUser(clerkUserId: string): Promi
     hasSmartVideoGo: baseAccess,
     hasSmartVideoViral: viralAccess,
     hasVideoOutreach: outreachAccess,
+    hasSmartAgentSdr: smartAgentSdrAccess,
     isSuperUser,
   };
 }

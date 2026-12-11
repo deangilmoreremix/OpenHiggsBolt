@@ -17,6 +17,7 @@ import {
 import MobileGenerationActions, { GenerationCopyButtons } from 'studio/src/components/MobileGenerationActions.jsx';
 import TemplateBanner from 'studio/src/components/TemplateBanner.jsx';
 import { PublishStep, useSocialPublish } from '@/components/SocialPublishProvider';
+import { VideoPageStep } from '@/components/VideoPageStep';
 import { scopedPersistKey } from 'studio/src/persistKey.js';
 import * as muapi from 'studio/src/muapi.js';
 import { createJobs, pool } from './jobs.js';
@@ -432,6 +433,20 @@ export default function ZackD({
         <div className="flex flex-wrap gap-2 justify-center">
           <button type="button" className={promptControlClassName({ compact: true })} onClick={() => downloadFile(final.url, `zackd-short.${final.ext}`)}><span className={PROMPT_CONTROL_LABEL_CLASS}>Download video</span></button>
           <PostFinalToSocial apiKey={apiKey} final={final} busy={busy} onError={fail} />
+          {/* The final cut is a browser blob: VideoPageStep uploads it on click, and drops the result if the cut changed meanwhile. */}
+          <VideoPageStep
+            mediaUrl={final.url}
+            mediaType="video"
+            title={final.topic ? String(final.topic).slice(0, 80) : 'Zack D short'}
+            studio="zackd"
+            className={promptControlClassName({ compact: true })}
+            resolveUrl={async () => {
+              if (!final?.blob) throw new Error('The final cut is not ready to upload.');
+              if (!apiKey) throw new Error('Add your API key to upload the video.');
+              const file = new File([final.blob], `zackd-short.${final.ext || 'mp4'}`, { type: final.blob.type || 'video/mp4' });
+              return muapi.uploadFile(apiKey, file);
+            }}
+          />
           <button type="button" className={promptControlClassName({ compact: true })} onClick={() => { const u = URL.createObjectURL(new Blob([buildSrt(project.map.beats, undefined, final.durations)], { type: 'text/plain' })); downloadFile(u, 'zackd-short.srt'); setTimeout(() => URL.revokeObjectURL(u), 2000); }}><span className={PROMPT_CONTROL_LABEL_CLASS}>Captions (.srt)</span></button>
           <button type="button" className={promptControlClassName({ compact: true })} onClick={newProject}><span className={PROMPT_CONTROL_LABEL_CLASS}>New project</span></button>
         </div>
@@ -460,6 +475,7 @@ export default function ZackD({
               <video src={captioned.url} className="max-h-[60vh] rounded-2xl bg-black border border-white/10" style={{ aspectRatio: '9 / 16' }} controls loop playsInline />
               <a className={promptControlClassName({ compact: true })} href={captioned.url} target="_blank" rel="noopener noreferrer"><span className={PROMPT_CONTROL_LABEL_CLASS}>Open / download captioned video</span></a>
               <PublishStep mediaUrl={captioned.url} mediaType="video" title={captioned.topic ? String(captioned.topic).slice(0, 50) : 'Zack D short'} />
+              <VideoPageStep mediaUrl={captioned.url} mediaType="video" title={captioned.topic ? String(captioned.topic).slice(0, 80) : 'Zack D short'} studio="zackd" className={promptControlClassName({ compact: true })} />
             </>
           )}
         </div>
@@ -607,7 +623,7 @@ export default function ZackD({
             </p>
             <div className="flex flex-wrap gap-2 justify-center mt-6 px-4">
               {TEMPLATES.map((t) => (
-                <button key={t.id} type="button" className={promptControlClassName({ compact: true })} onClick={() => loadTemplate(t)}>
+                <button key={t.id} data-help-name={t.title} data-help-text={t.kind === 'finished' ? 'Script + keyframes + clips' : 'Script only'} type="button" className={promptControlClassName({ compact: true })} onClick={() => loadTemplate(t)}>
                   <span className={PROMPT_CONTROL_LABEL_CLASS}>{t.kind === 'finished' ? 'Try the demo project' : t.title}</span>
                 </button>
               ))}
@@ -637,7 +653,7 @@ export default function ZackD({
                     )}
                     <div className="p-3 flex flex-col gap-2">
                       <div className="text-sm font-bold text-white">{t.title}</div>
-                      <button type="button" className={promptControlClassName({ compact: true })} onClick={() => loadTemplate(t)}>
+                      <button type="button" data-help-name={t.kind === 'finished' ? 'Use as template' : 'Use script'} data-help-text={t.kind === 'finished' ? 'Load this template\'s script, keyframes and clips as your project. You then render the video from those assets.' : 'Load this script as your project, then generate the visuals yourself.'} className={promptControlClassName({ compact: true })} onClick={() => loadTemplate(t)}>
                         <span className={PROMPT_CONTROL_LABEL_CLASS}>{t.kind === 'finished' ? 'Use as template' : 'Use script'}</span>
                       </button>
                     </div>

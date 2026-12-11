@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { gsap, ScrollTrigger } from './fx/gsap';
 import { PRODUCT_NAME, NAV_ITEMS } from './landingData';
+import { CyberWeekCta } from './CyberWeek';
+import LandingStudioMenu from './LandingStudioMenu';
 import { useReducedMotion } from './useReducedMotion';
 import { jumpInProgress } from './fx/SmoothScroll';
 import { accumulateScroll, nextHeaderHidden } from './headerVisibility';
@@ -84,7 +86,7 @@ export default function LandingNav({ AuthControls }: { AuthControls?: ComponentT
   }, []);
 
   useEffect(() => {
-    const targets = NAV_ITEMS.map((item) => document.querySelector(item.href)).filter(Boolean) as Element[];
+    const targets = NAV_ITEMS.filter((item) => item.href.startsWith('#')).map((item) => document.querySelector(item.href)).filter(Boolean) as Element[];
     if (!targets.length || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(
       (entries) => {
@@ -136,6 +138,7 @@ export default function LandingNav({ AuthControls }: { AuthControls?: ComponentT
           )}
         </Link>
         <nav className="hidden items-center gap-7 text-sm text-white/60 md:flex" aria-label="Primary navigation">
+          <LandingStudioMenu variant="desktop" />
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
@@ -155,14 +158,19 @@ export default function LandingNav({ AuthControls }: { AuthControls?: ComponentT
           ))}
         </nav>
         <div className="flex items-center gap-3">
+          <CyberWeekCta label="Cyber Week deal" className="!px-3 !py-1.5 !text-xs md:!px-4 md:!py-2 md:!text-sm" />
           {AuthControls && <AuthControls />}
         </div>
       </div>
 
       <nav aria-label="Section navigation" className="border-t border-white/10 md:hidden">
-        <ul className="flex items-center justify-center gap-6 px-6 py-2 text-sm text-white/60">
+        {/* Scrolls sideways when the links are wider than the screen; first:/last: auto margins keep the row centred when it fits. */}
+        <ul className="flex items-center gap-6 overflow-x-auto px-6 py-2 text-sm text-white/60 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <li className="shrink-0 whitespace-nowrap first:ml-auto last:mr-auto">
+            <LandingStudioMenu variant="mobile" />
+          </li>
           {NAV_ITEMS.map((item) => (
-            <li key={item.href}>
+            <li key={item.href} className="shrink-0 whitespace-nowrap first:ml-auto last:mr-auto">
               <a
                 href={item.href}
                 className={`relative block py-1 transition hover:text-white ${active === item.href ? 'text-white' : ''}`}

@@ -1,0 +1,862 @@
+{
+  "id": "storyboard",
+  "name": "Storyboard",
+  "route": "/studio/storyboard",
+  "shortDescription": "Plan a short film as scenes with camera settings and characters, draw a still frame for each scene, export the board as JSON, PDF or an animated GIF, or render it as one storyboard video.",
+  "fullDescription": "Storyboard is a planning studio. You write a project name and a creative brief, and then split the brief into scenes. Each scene gets a length and optional camera settings. You tag the characters that appear in it and draw a still frame for each scene.\n\nYou can then export the board as JSON, PDF, a pitch deck or an animated GIF of the frames. You can import a script with Script and play the board as a timed Animatic. The Generate Storyboard button makes one storyboard video from all the scenes. You can also send the board to Video Studio, Cinema Studio or VFX Studio.\n\nScene frames can be drawn by a MuAPI image model or by OpenAI image models, using your own OpenAI key from Settings. The OpenAI option also lets you edit a frame with a text instruction. You can guide the layout with a rough sketch. Your projects are kept in this browser.",
+  "keyFeatures": [
+    "Several projects at once: a PROJECT switcher with New and Delete",
+    "Creative brief that can be split into one scene per line or sentence with Brief → scenes",
+    "Scene list with a length per scene and a running total against the clip length (5s or 10s)",
+    "Characters with a name, traits and an uploaded or pasted reference image, tagged onto scenes",
+    "Per-scene camera settings: shot type, angle, movement, camera, lens, focal length, aperture",
+    "A still frame per scene from a MuAPI image model or from OpenAI image models (Frame engine)",
+    "OpenAI panels: Edit a frame with a text instruction and add a Sketch to steer the composition",
+    "Drag scenes to reorder them",
+    "Script import (.fdx, .fountain, .txt) that turns a script into scenes and characters",
+    "Export as JSON, PDF (browser print dialog) or an animated GIF of the generated frames",
+    "Animatic player and a printable pitch deck download (Deck)",
+    "Generate Storyboard: one storyboard video from all scenes",
+    "Send to Video Studio, Cinema Studio or VFX Studio",
+    "Scene Analysis page with counts and a scene breakdown"
+  ],
+  "howToUse": "Open Storyboard from the studio list (route /studio/storyboard). On the Storyboard page, type a PROJECT NAME and CREATIVE BRIEF, and pick the ASPECT RATIO and CLIP LENGTH. Add scenes with Quick-add a scene or Brief → scenes. Optionally add Characters.\n\nThen open Shot Editor to set camera options and draw a still frame for each scene. Back on the Storyboard page, use Generate Storyboard to make the storyboard video. You can also export with JSON, PDF or Send to.",
+  "howToSteps": [
+    "Open Storyboard from the studio list. The Storyboard page opens with a PROJECT bar at the top; click New to start a fresh project, or choose an existing one in the project drop-down.",
+    "In 1. Project & Creative Brief, type a PROJECT NAME (the placeholder reads My Animated Series) and describe the story in CREATIVE BRIEF, one line per scene works best.",
+    "Choose the ASPECT RATIO (16:9 or 9:16) and the CLIP LENGTH (5s or 10s).",
+    "Click Brief → scenes to create one scene for each line (or each sentence, if the brief is a single paragraph). You can also type a scene into Quick-add a scene… and click Add. Each scene starts with a length; the page shows the total against the clip length and a Fit to button if they do not match.",
+    "Optional: click Script at the top right to paste or upload a script (.fdx, .fountain or .txt, up to 2 MB). Choose Max shots per scene. Then click Add to storyboard. This adds the shots and characters it finds after your existing scenes.",
+    "Optional: in the Characters box, enter a Name, Traits and a reference image (use Upload or paste a URL), then click Add Character. Characters are tagged onto scenes later.",
+    "Click Shot Editor. For each scene you can edit the text, set its length in seconds, tag characters, and open Camera to choose SHOT TYPE, ANGLE, MOVEMENT, CAMERA, LENS, FOCAL and APERTURE (each one can stay on Any).",
+    "In Shot Editor choose the FRAME ENGINE: MuAPI (pick the image model with the model button at the top right) or OpenAI Images (pick the OpenAI image model and Panel detail).",
+    "Click Frame on a scene to draw its still frame. The button changes to Regenerate once a frame exists. With OpenAI Images you can also add a Sketch before generating, and use the Change this frame box with Edit after a frame exists.",
+    "Drag the handle on a scene card in Shot Editor to reorder scenes.",
+    "To save the board, go back to the Storyboard page and use JSON, PDF or Deck at the top right, or click Animatic to play it back. To make an animated GIF, set seconds per frame in the ANIMATED GIF row of Shot Editor and click Export GIF.",
+    "To render a video from all scenes, click Generate Storyboard in 3. Generate Storyboard Video and wait for the player to appear. Use Send to to continue in Video Studio, Cinema Studio or VFX Studio."
+  ],
+  "gettingStarted": [
+    "Open Storyboard from the studio list (it opens on the Storyboard page).",
+    "Type a PROJECT NAME and a CREATIVE BRIEF with one line per scene.",
+    "Pick ASPECT RATIO and CLIP LENGTH, then click Brief → scenes.",
+    "Open Shot Editor and click Frame on a scene to see your first still frame.",
+    "Come back to the Storyboard page and click Generate Storyboard when the scenes are ready."
+  ],
+  "tips": [
+    "Write the brief one line per scene; Brief → scenes then gives you a ready scene list.",
+    "Keep the scene lengths close to the clip length. If the total is off, the page shows a warning and a Fit to button that rescales every scene.",
+    "Add a reference image to each character; it is sent with every scene where that character is tagged so the character stays recognisable.",
+    "Use OpenAI Images when you want to refine one frame: type what to change in the Change this frame box and click Edit.",
+    "Choose a low Panel detail (Low detail (fastest)) while testing ideas and a higher one for final frames.",
+    "Export GIF needs at least one generated frame; only scenes that already have a frame are included. With seconds per frame at 0, each frame is held for its scene length, kept between 0.3 and 5 seconds. A value you type is used as entered, up to 60 seconds."
+  ],
+  "bestPractices": [
+    "Plan the story first (brief and scenes), then add characters, then draw frames; frames use the scene text, tagged characters and camera settings.",
+    "Use one aspect ratio per project. The aspect ratio you choose on the Storyboard page is used for frames, the GIF and the video.",
+    "Draw frames one scene at a time and use Regenerate until you are happy, then export.",
+    "Use the PROJECT switcher to keep separate stories apart; each project keeps its own scenes and characters."
+  ],
+  "inputDetails": [
+    {
+      "name": "project name",
+      "description": "The name of the storyboard (PROJECT NAME). It is used in export file names.",
+      "required": false,
+      "whenToUse": "Always useful so projects can be told apart.",
+      "restrictions": "Free text."
+    },
+    {
+      "name": "creative brief",
+      "description": "The story described beat by beat (CREATIVE BRIEF). Brief → scenes turns it into scenes.",
+      "required": false,
+      "whenToUse": "When you want scenes created automatically from a text.",
+      "restrictions": "One line per scene works best. A single paragraph is split by sentence."
+    },
+    {
+      "name": "aspect ratio",
+      "description": "16:9 or 9:16 buttons under ASPECT RATIO.",
+      "required": true,
+      "whenToUse": "Before drawing frames or generating the video.",
+      "restrictions": "Only 16:9 and 9:16 are offered."
+    },
+    {
+      "name": "clip length",
+      "description": "The target length of the storyboard video: 5s or 10s (CLIP LENGTH).",
+      "required": true,
+      "whenToUse": "Before generating the storyboard video.",
+      "restrictions": "Only 5s and 10s are offered. The scene lengths should add up to it."
+    },
+    {
+      "name": "scene",
+      "description": "A scene description with a length in seconds.",
+      "required": true,
+      "whenToUse": "At least one scene is needed to generate frames, export or generate the storyboard video.",
+      "restrictions": "Quick-add starts at 3 seconds. The length field accepts 0 to 10 in steps of 0.5."
+    },
+    {
+      "name": "character",
+      "description": "A named character with Traits and a reference image, attached to scenes.",
+      "required": false,
+      "whenToUse": "When the same person or creature appears in several scenes.",
+      "restrictions": "A name is required to add a character. Reference upload accepts PNG, JPEG or WebP, or paste an image URL."
+    },
+    {
+      "name": "camera settings",
+      "description": "Per-scene SHOT TYPE, ANGLE, MOVEMENT, CAMERA, LENS, FOCAL and APERTURE; each can stay on Any.",
+      "required": false,
+      "whenToUse": "When a scene needs a specific look or camera move.",
+      "restrictions": "The choices are added to the text of the scene as plain words for the image or video model."
+    },
+    {
+      "name": "frame engine",
+      "description": "MuAPI or OpenAI Images, chosen in Shot Editor.",
+      "required": false,
+      "whenToUse": "MuAPI for the normal image model list; OpenAI Images for frame edits, sketches and detail levels.",
+      "restrictions": "OpenAI Images uses your own OpenAI key from Settings. Your choice is remembered in this browser."
+    },
+    {
+      "name": "sketch",
+      "description": "A rough drawing or reference image added to one scene with the Sketch button (OpenAI Images only).",
+      "required": false,
+      "whenToUse": "When you want the frame to follow a particular layout.",
+      "restrictions": "Image files only, 2.5 MB at most. It is not saved with the project, and at most 4 reference images are sent with a frame."
+    },
+    {
+      "name": "frame edit instruction",
+      "description": "A short text typed in the Change this frame box (OpenAI Images only).",
+      "required": false,
+      "whenToUse": "To change an existing frame, for example make it night.",
+      "restrictions": "Needs an existing frame."
+    },
+    {
+      "name": "script",
+      "description": "A script pasted or uploaded in the Import script dialog (.fdx, .fountain, .txt or .md).",
+      "required": false,
+      "whenToUse": "When you already have a screenplay and want shots and characters from it.",
+      "restrictions": "File up to 2 MB ('File is larger than 2 MB. Split the script and import it in parts.'). Max shots per scene can be 1 to 12 (default 6)."
+    }
+  ],
+  "modeExplanations": [
+    {
+      "mode": "scene planning",
+      "description": "Write the brief, create scenes, set lengths and tag characters.",
+      "acronymExpanded": "N/A",
+      "useCase": "Plan the story before drawing."
+    },
+    {
+      "mode": "frame generation (MuAPI)",
+      "description": "Draw a still frame for one scene with the image model chosen in the model button of Shot Editor.",
+      "acronymExpanded": "N/A",
+      "useCase": "Normal frames with the MuAPI image models."
+    },
+    {
+      "mode": "frame generation (OpenAI Images)",
+      "description": "Draw frames with an OpenAI image model, with Panel detail, optional Sketch and Edit.",
+      "acronymExpanded": "N/A",
+      "useCase": "Refining frames and keeping characters consistent."
+    },
+    {
+      "mode": "storyboard video",
+      "description": "Generate Storyboard renders one video from all scenes.",
+      "acronymExpanded": "N/A",
+      "useCase": "A moving preview of the whole board."
+    },
+    {
+      "mode": "export",
+      "description": "JSON, PDF (print dialog), a pitch-deck HTML file (Deck), animated GIF, an Animatic playback, or Send to another studio.",
+      "acronymExpanded": "GIF: Graphics Interchange Format",
+      "useCase": "Share or continue the board elsewhere."
+    }
+  ],
+  "modelCapabilities": "Two engines draw scene frames.\n\nMuAPI uses the model chosen with the model button at the top right of Shot Editor. The list has 11 image models, with a Search models... box and a provider filter. The default is the first one in the list. MuAPI also sends the reference images of tagged characters along.\n\nOpenAI Images uses an OpenAI image model chosen in the OpenAI image model drop-down. It also uses a Panel detail setting (Low detail (fastest), Medium detail or High detail). The built-in OpenAI choices are Flare (fast), Sunburst (detailed) and GPT Image 2. A deployment can add more. The on-screen hint says Flare is quick for trying ideas. It says Sunburst is better for scenes with many details.\n\nThe storyboard video is made by a separate storyboard video model on the MuAPI service. It works from the scene list, clip length and aspect ratio. It only accepts a 5 or 10 second clip.",
+  "modelExplanations": "Two engines draw scene frames.\n\nMuAPI uses the model chosen with the model button at the top right of Shot Editor. The list has 11 image models, with a Search models... box and a provider filter. The default is the first one in the list. MuAPI also sends the reference images of tagged characters along.\n\nOpenAI Images uses an OpenAI image model chosen in the OpenAI image model drop-down. It also uses a Panel detail setting (Low detail (fastest), Medium detail or High detail). The built-in OpenAI choices are Flare (fast), Sunburst (detailed) and GPT Image 2. A deployment can add more. The on-screen hint says Flare is quick for trying ideas. It says Sunburst is better for scenes with many details.\n\nThe storyboard video is made by a separate storyboard video model on the MuAPI service. It works from the scene list, clip length and aspect ratio. It only accepts a 5 or 10 second clip.",
+  "advancedFeatures": [
+    "OpenAI Images frame engine with Panel detail",
+    "Edit a frame with a text instruction",
+    "Sketch to guide composition",
+    "Character reference images reused across scenes",
+    "Camera settings folded into the scene prompt (a prompt preview is shown)",
+    "Animated GIF export",
+    "Send to Video Studio, Cinema Studio or VFX Studio",
+    "Script import and Animatic playback",
+    "Pitch deck download"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "OpenAI Images frame engine",
+      "explanation": "Switch FRAME ENGINE to OpenAI Images in Shot Editor to draw frames with an OpenAI image model using your own OpenAI key from Settings.",
+      "useCase": "Detailed frames, edits and sketch guidance.",
+      "restrictions": "Needs an OpenAI key in Settings and an active plan. Up to 4 reference images (sketch and character images) are sent with a frame."
+    },
+    {
+      "feature": "Edit a frame",
+      "explanation": "With OpenAI Images and an existing frame, type a change in the Change this frame box and click Edit; the frame is changed in place.",
+      "useCase": "Small changes such as time of day or an added object.",
+      "restrictions": "OpenAI Images only."
+    },
+    {
+      "feature": "Sketch",
+      "explanation": "Upload a rough sketch or reference image for one scene; the prompt tells the model to follow its composition.",
+      "useCase": "Control the layout of a frame.",
+      "restrictions": "OpenAI Images only; image file up to 2.5 MB; not saved with the project."
+    },
+    {
+      "feature": "Export GIF",
+      "explanation": "Combines the generated frames into a looping animated GIF (640 pixels on the long side), one image per scene that has a frame.",
+      "useCase": "A quick shareable animatic.",
+      "restrictions": "At least one frame is needed. seconds per frame of 0 uses each scene's own length, kept between 0.3 and 5 seconds. A typed value is used as entered, up to 60 seconds."
+    },
+    {
+      "feature": "Send to",
+      "explanation": "Hands the scenes, prompts, frames and (if generated) the storyboard video to Video Studio, Cinema Studio or VFX Studio.",
+      "useCase": "Continue the project in another studio.",
+      "restrictions": "Needs at least one scene."
+    },
+    {
+      "feature": "Script import",
+      "explanation": "The Script button opens an Import script dialog. Paste a script or upload Final Draft (.fdx), Fountain (.fountain) or plain text; each scene becomes shots with suggested framing, camera moves and timing, and character names are added to the Characters list.",
+      "useCase": "Start from an existing screenplay instead of typing scenes.",
+      "restrictions": "Files over 2 MB are refused. The shots are added after your existing ones."
+    },
+    {
+      "feature": "Animatic and Deck",
+      "explanation": "Animatic plays the scenes as a timed slideshow of their frames. Deck downloads a print-ready pitch deck as an HTML file named after the project (open it and save as PDF).",
+      "useCase": "Present the board without leaving the studio.",
+      "restrictions": "Both need at least one scene."
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Brief → scenes",
+      "explanation": "Creates one scene per line (or sentence) of the brief and gives each a share of the clip length.",
+      "whyToUse": "Fastest way to get a scene list.",
+      "inputRequired": "creative brief",
+      "restrictions": "Adds scenes each time it is clicked."
+    },
+    {
+      "feature": "Characters",
+      "explanation": "Stores a name, traits and a reference image that can be tagged on scenes. Added characters can be edited or removed with the pencil and bin buttons.",
+      "whyToUse": "Keeps characters consistent between frames.",
+      "inputRequired": "character name",
+      "restrictions": "The storyboard video receives only the first character reference image; a MuAPI frame receives up to 4 of the tagged characters' reference images."
+    },
+    {
+      "feature": "Camera settings",
+      "explanation": "Choose shot type, angle, movement, camera, lens, focal length and aperture for a scene.",
+      "whyToUse": "Direct each scene like a cinematographer.",
+      "inputRequired": "a scene",
+      "restrictions": "Optional; Any leaves a setting out."
+    },
+    {
+      "feature": "Generate Storyboard",
+      "explanation": "Renders one storyboard video from the scenes, clip length and aspect ratio.",
+      "whyToUse": "See the whole board as a moving preview.",
+      "inputRequired": "at least one scene",
+      "restrictions": "Needs an active plan and your MuAPI key; 5 or 10 second clip only; at most 30 scenes are sent and each scene counts for at most 10 seconds."
+    },
+    {
+      "feature": "Scene Analysis",
+      "explanation": "A read-only page showing the project name, scenes, total shot time, clip length, aspect ratio, frames generated, characters, the scene breakdown and whether a storyboard video exists.",
+      "whyToUse": "Check progress before exporting.",
+      "inputRequired": "none",
+      "restrictions": "Reached with the Analysis button."
+    }
+  ],
+  "outputs": [
+    "Scene frames (still images)",
+    "Storyboard video (one clip from all scenes)",
+    "JSON file of the project",
+    "PDF (through the browser print dialog) or HTML fallback",
+    "Animated GIF of the frames",
+    "Hand-off to Video Studio, Cinema Studio or VFX Studio",
+    "Pitch deck HTML file (Deck)"
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Scene frame",
+      "description": "One still image per scene, shown on the scene card.",
+      "postGenerationActions": [
+        "Regenerate",
+        "Edit (OpenAI Images)",
+        "Post to social (hover the frame)"
+      ]
+    },
+    {
+      "outputType": "Storyboard video",
+      "description": "A single video shown under Generate Storyboard.",
+      "postGenerationActions": [
+        "Regenerate Storyboard",
+        "Send to"
+      ]
+    },
+    {
+      "outputType": "JSON",
+      "description": "Downloaded file named after the project with -storyboard.json.",
+      "postGenerationActions": [
+        "Keep as a backup"
+      ]
+    },
+    {
+      "outputType": "PDF",
+      "description": "A printable board opened in a new tab with the print dialog (choose the PDF option). If the pop-up is blocked an HTML file is downloaded instead.",
+      "postGenerationActions": [
+        "Print or save"
+      ]
+    },
+    {
+      "outputType": "GIF",
+      "description": "Downloaded file named after the project with -storyboard.gif.",
+      "postGenerationActions": [
+        "Share"
+      ]
+    },
+    {
+      "outputType": "Pitch deck",
+      "description": "A print-ready HTML file named after the project with -pitch-deck.html, four shots per page.",
+      "postGenerationActions": [
+        "Open it and save as PDF"
+      ]
+    }
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Generating frames or the storyboard video needs an active plan and your keys",
+      "impact": "Generate Storyboard shows 'An active plan is required to generate storyboards.' without a plan; the frame service also checks the plan. Frames and the video need your MuAPI key ('Add your MuAPI key in Settings to generate storyboards.'); OpenAI Images frames need your OpenAI key.",
+      "workaround": "Check your plan and open the API keys settings to check your keys."
+    },
+    {
+      "limitation": "Clip length is 5s or 10s",
+      "impact": "The storyboard video cannot be longer than 10 seconds. Each scene counts for at most 10 seconds and at most 30 scenes are sent.",
+      "workaround": "Split a longer story into several projects."
+    },
+    {
+      "limitation": "Aspect ratio is 16:9 or 9:16",
+      "impact": "Square or other formats are not offered.",
+      "workaround": "Crop in another studio after sending."
+    },
+    {
+      "limitation": "Sketch is not saved and is limited to 2.5 MB",
+      "impact": "After a reload the sketch has to be added again.",
+      "workaround": "Re-upload the sketch before regenerating."
+    },
+    {
+      "limitation": "Projects are stored in this browser",
+      "impact": "Clearing site data or using another browser loses them.",
+      "workaround": "Click JSON to keep a backup copy."
+    },
+    {
+      "limitation": "The storyboard video uses one character reference image",
+      "impact": "Only the first character that has a reference image is sent with Generate Storyboard.",
+      "workaround": "Use frames (Frame) for per-character consistency."
+    },
+    {
+      "limitation": "Scene length is 0 to 10 seconds",
+      "impact": "The Shot Editor length field accepts 0 to 10 in half-second steps.",
+      "workaround": "Split a long moment into two scenes."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Generate Storyboard does nothing or shows a plan message",
+      "steps": [
+        "Make sure there is at least one scene with text.",
+        "If you see 'An active plan is required to generate storyboards.', check that your plan is active.",
+        "If you see 'Add your MuAPI key in Settings to generate storyboards.', add your MuAPI key in Settings."
+      ]
+    },
+    {
+      "issue": "Frame generation fails",
+      "steps": [
+        "Confirm the scene has text; the Frame button is disabled for an empty scene.",
+        "With MuAPI, try another model with the model button at the top right of Shot Editor.",
+        "With OpenAI Images, if you see 'Add your OpenAI API key in Settings to generate storyboard panels.', add your OpenAI key in Settings.",
+        "Click Regenerate to try again."
+      ]
+    },
+    {
+      "issue": "Sketch button is missing",
+      "steps": [
+        "Sketch and Edit only appear when FRAME ENGINE is set to OpenAI Images.",
+        "The Change this frame box also needs a generated frame."
+      ]
+    },
+    {
+      "issue": "Export GIF is disabled",
+      "steps": [
+        "Generate at least one frame first; the button title says 'Generate at least one frame first'."
+      ]
+    },
+    {
+      "issue": "The PDF does not appear",
+      "steps": [
+        "Allow pop-ups for the site; if they are blocked an HTML file is downloaded instead.",
+        "In the print dialog choose the PDF option."
+      ]
+    },
+    {
+      "issue": "Cannot switch project or leave the page",
+      "steps": [
+        "The project bar and the Shot Editor and Analysis buttons are locked while a storyboard video is generating; wait for it to finish."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "Scene lengths do not add up to the clip length",
+      "whyItHappens": "The scenes total more or less than 5s or 10s.",
+      "howToFix": "Click Fit to on the warning to rescale the scenes, or edit the lengths."
+    },
+    {
+      "problem": "Sketch rejected",
+      "whyItHappens": "The file is not an image or is over 2.5 MB.",
+      "howToFix": "Use a smaller image file (the message says 'That sketch is too large (2.5 MB at most).')."
+    },
+    {
+      "problem": "Character looks different between frames",
+      "whyItHappens": "The character was not tagged on the scene or has no reference image.",
+      "howToFix": "Open Shot Editor, click the character name under the scene to tag it, and add a reference image to the character."
+    },
+    {
+      "problem": "Reference image upload fails",
+      "whyItHappens": "The file type is not PNG, JPEG or WebP, or the upload failed.",
+      "howToFix": "Use one of those types or paste an image URL into the reference field."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Plan and draw a 10-second ad",
+      "steps": [
+        "Click New in the PROJECT bar.",
+        "Type a PROJECT NAME and a CREATIVE BRIEF with four lines.",
+        "Choose 9:16 and 10s, then click Brief → scenes.",
+        "Open Shot Editor and click Frame on each scene.",
+        "Go back and click Generate Storyboard."
+      ]
+    },
+    {
+      "title": "Keep a character consistent",
+      "steps": [
+        "In Characters enter a Name and Traits and use Upload for a reference image.",
+        "Click Add Character.",
+        "Open Shot Editor and click the character's name under each scene they appear in.",
+        "Click Frame on those scenes."
+      ]
+    },
+    {
+      "title": "Refine a frame with OpenAI Images",
+      "steps": [
+        "In Shot Editor set FRAME ENGINE to OpenAI Images.",
+        "Click Sketch and choose a rough drawing, then click Frame.",
+        "When the frame appears, type a change into Change this frame and click Edit."
+      ]
+    },
+    {
+      "title": "Share the board",
+      "steps": [
+        "Open Shot Editor, set seconds per frame, and click Export GIF.",
+        "Back on the Storyboard page click PDF to print the board or JSON to save it.",
+        "Use Send to and choose Video Studio, Cinema Studio or VFX Studio to continue."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Pitch a short film",
+      "description": "Lay out scenes and frames to show a client before shooting.",
+      "steps": [
+        "Write the brief and click Brief → scenes.",
+        "Draw frames in Shot Editor.",
+        "Click PDF, or Deck for a print-ready pitch deck, and save the board."
+      ]
+    },
+    {
+      "title": "Plan a social video",
+      "description": "Plan a vertical clip scene by scene.",
+      "steps": [
+        "Choose 9:16 and 10s.",
+        "Add scenes and a character.",
+        "Click Generate Storyboard for a quick preview."
+      ]
+    },
+    {
+      "title": "Prepare a hand-off",
+      "description": "Prepare scenes and frames, then continue in a video studio.",
+      "steps": [
+        "Finish the scenes and frames.",
+        "Click Send to.",
+        "Choose Video Studio, Cinema Studio or VFX Studio."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where do I open Storyboard?",
+      "answer": "From the studio list, at /studio/storyboard. It opens on the Storyboard page; Shot Editor and Analysis are reached with buttons in 2. Scenes."
+    },
+    {
+      "question": "How long can the clip be?",
+      "answer": "CLIP LENGTH offers 5s and 10s only."
+    },
+    {
+      "question": "Which aspect ratios can I use?",
+      "answer": "16:9 and 9:16."
+    },
+    {
+      "question": "How do I draw a frame for a scene?",
+      "answer": "Open Shot Editor and click Frame on the scene; the button becomes Regenerate once a frame exists."
+    },
+    {
+      "question": "What is the difference between MuAPI and OpenAI Images?",
+      "answer": "MuAPI uses the image model picked with the model button at the top right of Shot Editor. OpenAI Images uses an OpenAI image model chosen in a drop-down, adds Panel detail, Edit and Sketch, and uses your own OpenAI key from Settings."
+    },
+    {
+      "question": "How do I change an existing frame?",
+      "answer": "Switch FRAME ENGINE to OpenAI Images, then type the change into the Change this frame box and click Edit."
+    },
+    {
+      "question": "How big can a sketch be?",
+      "answer": "2.5 MB at most, and it must be an image file."
+    },
+    {
+      "question": "Can I export an animated GIF?",
+      "answer": "Yes. In Shot Editor, set seconds per frame (0 uses each scene's own length) and click Export GIF. It needs at least one generated frame."
+    },
+    {
+      "question": "How do I get a PDF?",
+      "answer": "Click PDF at the top right of the Storyboard page; a print dialog opens where you can choose the PDF option."
+    },
+    {
+      "question": "Where are my projects saved?",
+      "answer": "In this browser. Use JSON to keep a backup file."
+    },
+    {
+      "question": "Can I send the storyboard to another studio?",
+      "answer": "Yes, with Send to you can continue in Video Studio, Cinema Studio or VFX Studio."
+    },
+    {
+      "question": "Can I start from a script?",
+      "answer": "Yes. Click Script, paste text or upload a .fdx, .fountain or .txt file (up to 2 MB), choose Max shots per scene and click Add to storyboard."
+    }
+  ],
+  "whenToUse": [
+    "Planning a short film or ad scene by scene.",
+    "Showing frames and camera ideas to a client.",
+    "Making a quick animated GIF or storyboard video preview.",
+    "Preparing scenes before sending them to a video studio."
+  ],
+  "whenToUseAnother": [
+    "Use Video Studio to generate the final video clips.",
+    "Use Cinema Studio for camera-driven shots.",
+    "Use Image Studio for single images.",
+    "Use Thumbnail Studio for thumbnails."
+  ],
+  "bestFor": "Creators, marketers and directors who want to plan a video visually before generating it.",
+  "targetCustomers": [
+    "video creators",
+    "marketing teams",
+    "filmmakers",
+    "agencies"
+  ],
+  "contentTypes": [
+    "storyboard frames",
+    "storyboard video",
+    "animated GIF",
+    "PDF boards"
+  ],
+  "businessValue": "Storyboard lets a team agree on scenes, characters and camera ideas visually before spending effort on full video generation.",
+  "competitivePositioning": "Storyboard keeps planning, frame drawing, export and hand-off to the video studios in one place inside SmartVideo GO.",
+  "relatedStudios": [
+    "video",
+    "cinema",
+    "vfx-studio",
+    "image",
+    "thumbnail-studio"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Video Studio",
+      "relationship": "Receives the storyboard through Send to.",
+      "whenToMove": "When the scenes are ready to become video.",
+      "why": "Video Studio generates the final clips."
+    },
+    {
+      "studio": "Cinema Studio",
+      "relationship": "Receives the storyboard through Send to.",
+      "whenToMove": "When camera control matters",
+      "why": "Cinema Studio is built around camera settings."
+    },
+    {
+      "studio": "VFX Studio",
+      "relationship": "Receives the storyboard through Send to.",
+      "whenToMove": "When a scene needs an effect.",
+      "why": "VFX Studio applies effects to an image."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "Planning shots, writing scene prompts and moving a storyboard into video generation."
+    }
+  ],
+  "glossary": {
+    "Scene": "One line of the storyboard with a description and a length in seconds.",
+    "Frame": "The still image drawn for a scene.",
+    "Frame engine": "The service that draws frames: MuAPI or OpenAI Images.",
+    "Panel detail": "The OpenAI Images quality setting: Low, Medium or High detail.",
+    "Sketch": "A rough image that guides a frame's composition (OpenAI Images only).",
+    "Clip length": "The target length of the storyboard video: 5s or 10s.",
+    "Shot type": "Camera framing such as Wide or Close-Up.",
+    "Animatic": "A timed playback of the scene frames, opened with the Animatic button."
+  },
+  "sourceFiles": [
+    "src/apps/storyboard/Storyboard.tsx",
+    "src/apps/storyboard/pages/StoryboardPlanner.tsx",
+    "src/apps/storyboard/pages/ShotEditor.tsx",
+    "src/apps/storyboard/pages/SceneAnalysis.tsx",
+    "src/apps/storyboard/ProjectBar.tsx",
+    "src/apps/storyboard/CharacterLibrary.tsx",
+    "src/apps/storyboard/CameraControls.tsx",
+    "src/apps/storyboard/cameraTaxonomy.ts",
+    "src/apps/storyboard/ModelSelector.tsx",
+    "src/apps/storyboard/models.ts",
+    "src/apps/storyboard/SendToMenu.tsx",
+    "src/apps/storyboard/ScriptImport.tsx",
+    "src/apps/storyboard/AnimaticPlayer.tsx",
+    "src/apps/storyboard/scriptPipeline.ts",
+    "src/apps/storyboard/exportUtils.ts",
+    "src/apps/storyboard/gifEncoder.ts",
+    "src/apps/storyboard/StoryboardContext.tsx",
+    "src/shared/api/storyboard.ts",
+    "src/shared/crossStudio.ts",
+    "src/lib/storyboardOpenAiModels.ts",
+    "app/api/storyboard/openai/route.ts",
+    "app/api/storyboard/[[...path]]/route.ts",
+    "src/data/studioGuideLabels.json"
+  ],
+  "inputs": [
+    "project name",
+    "creative brief",
+    "aspect ratio",
+    "clip length",
+    "scene",
+    "character",
+    "camera settings",
+    "frame engine",
+    "sketch",
+    "frame edit instruction",
+    "script"
+  ],
+  "requiredInputs": [
+    "aspect ratio",
+    "clip length",
+    "scene"
+  ],
+  "optionalInputs": [
+    "project name",
+    "creative brief",
+    "character",
+    "camera settings",
+    "frame engine",
+    "sketch",
+    "frame edit instruction",
+    "script"
+  ],
+  "generationModes": [
+    "scene planning",
+    "frame generation (MuAPI)",
+    "frame generation (OpenAI Images)",
+    "storyboard video",
+    "export"
+  ],
+  "troubleshooting": [
+    "Generate Storyboard does nothing or shows a plan message: Make sure there is at least one scene with text.",
+    "Frame generation fails: Confirm the scene has text; the Frame button is disabled for an empty scene.",
+    "Sketch button is missing: Sketch and Edit only appear when FRAME ENGINE is set to OpenAI Images.",
+    "Export GIF is disabled: Generate at least one frame first; the button title says 'Generate at least one frame first'.",
+    "The PDF does not appear: Allow pop-ups for the site; if they are blocked an HTML file is downloaded instead.",
+    "Cannot switch project or leave the page: The project bar and the Shot Editor and Analysis buttons are locked while a storyboard video is generating; wait for it to finish."
+  ],
+  "limitations": [
+    "Generating frames or the storyboard video needs an active plan and your keys.",
+    "Clip length is 5s or 10s.",
+    "Aspect ratio is 16:9 or 9:16.",
+    "Sketch is not saved and is limited to 2.5 MB.",
+    "Projects are stored in this browser.",
+    "The storyboard video uses one character reference image.",
+    "Scene length is 0 to 10 seconds."
+  ],
+  "description": "Plan a short film as scenes with camera settings and characters, draw a still frame for each scene, export the board as JSON, PDF or an animated GIF, or render it as one storyboard video.",
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read the storyboard planner, shot editor, analysis, character, camera, send-to, script import, export and context files plus the storyboard API client and both server routes. Confirmed labels, limits (clip 5/10s, scene 0-10s, sketch 2.5 MB, 4 references, 30 scenes) and plan gate; added Script, Animatic and Deck, removed the episodes FAQ, corrected GIF timing and the key/plan messages.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "notConfirmed": [
+    "Which paid plan unlocks the studio (the code only checks the SmartVideo GO entitlement)",
+    "Credit or price cost of frames and of the storyboard video.",
+    "How long a storyboard video or a frame takes to generate.",
+    "Which video model renders Generate Storyboard (set by a server setting) and its own output quality limits.",
+    "Per-model limits of the MuAPI image models in the model list.",
+    "Which extra OpenAI image models a deployment adds beyond the built-in three.",
+    "What the Send to targets do with the hand-off once the target studio opens (their code is outside Storyboard)"
+  ],
+  "featureDirections": [
+    {
+      "feature": "Brief → scenes",
+      "steps": [
+        "On the Storyboard page, type your story in the box with the placeholder \"Describe the story beat by beat — one line per scene works best.\" under \"CREATIVE BRIEF\".",
+        "Optional: pick the \"CLIP LENGTH\" (5s or 10s) first, because the scenes share that length.",
+        "Click \"Brief → scenes\".",
+        "Check the list under \"2. Scenes\"; each scene shows its length on the right."
+      ],
+      "tip": "Click \"Brief → scenes\" once per brief, because each click adds the scenes again.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Characters",
+      "steps": [
+        "In the Characters section, type a name in the box with the placeholder \"Name (e.g. Mara)\".",
+        "Optional: type traits in the box with the placeholder \"Traits (red coat, scar, 30s)\".",
+        "Optional: paste an image URL into the box with the placeholder \"Reference image (upload or paste URL)\", or click \"Upload\".",
+        "Click \"Add Character\".",
+        "In the Shot Editor, click a character's name on a scene card to tag that character to the scene; a tagged name is highlighted.",
+        "To change a character, click its \"Edit\" button; to delete it, click \"Remove\"."
+      ],
+      "tip": "Define characters once and attach them to scenes for consistency.",
+      "notConfirmed": [
+        "The knowledge file says each tagged scene sends the character's reference image to frame generation. Only the storyboard video was confirmed to send the first character reference image. How frames use reference images was not traced."
+      ]
+    },
+    {
+      "feature": "Camera settings",
+      "steps": [
+        "In the Shot Editor, click the \"Camera\" button on a scene card to open its camera options.",
+        "Set \"SHOT TYPE\", \"ANGLE\", \"MOVEMENT\", \"CAMERA\", \"LENS\", \"FOCAL\" or \"APERTURE\" as needed.",
+        "Check the \"Prompt preview\" line under the options to see the words added to the scene.",
+        "Click \"Frame\" on the scene to draw its still frame with these settings."
+      ],
+      "tip": "Leave a setting on \"Any\" to keep it out of the scene prompt.",
+      "notConfirmed": [
+        "The choices inside each camera list come from cameraTaxonomy.ts, which I did not open, so the individual options are not listed here."
+      ]
+    },
+    {
+      "feature": "Generate Storyboard",
+      "steps": [
+        "On the Storyboard page, check \"CLIP LENGTH\" (5s or 10s) and \"ASPECT RATIO\" (16:9 or 9:16).",
+        "If the warning appears, click the \"Fit to\" button in it to rescale the scenes to the clip length.",
+        "Under \"3. Generate Storyboard Video\", click \"Generate Storyboard\".",
+        "Wait while the button shows \"Queued…\" or \"Rendering storyboard…\".",
+        "When the video appears under the button, play it with its controls.",
+        "To render it again, click \"Regenerate Storyboard\"."
+      ],
+      "tip": "When the scene total does not match the clip length, the warning says the scenes may be cut short or stretched.",
+      "notConfirmed": [
+        "The page shows \"An active plan is required to generate storyboards.\" without a plan; the check is in the code, but I did not confirm how a plan is granted."
+      ]
+    },
+    {
+      "feature": "Scene Analysis",
+      "steps": [
+        "On the Storyboard page, click \"Analysis\" in the \"2. Scenes\" header.",
+        "Read \"Project Context\", which shows the project name.",
+        "Check the boxes \"Scenes\", \"Total Shot Time\", \"Clip Length\", \"Aspect Ratio\", \"Frames\" and \"Characters\".",
+        "Read \"Scene Breakdown\" and \"Status\", which says whether a storyboard video exists.",
+        "Click the back arrow at the top left to leave the page."
+      ],
+      "tip": "Check the \"Frames\" count before you export; it shows how many scenes have a frame.",
+      "notConfirmed": []
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "OpenAI Images frame engine",
+      "steps": [
+        "Save your own OpenAI API key in Settings first.",
+        "Open the shot editor for the scene you want to draw.",
+        "In the row labeled 'FRAME ENGINE', click 'OpenAI Images'.",
+        "Pick a model in the dropdown, 'Flare (fast)' or 'Sunburst (detailed)', and a 'Panel detail' level.",
+        "Draw the frame with the frame generation button, then check the result."
+      ],
+      "tip": "Tag characters on a scene to keep them looking the same, and add a sketch to steer the layout.",
+      "notConfirmed": [
+        "The name of the frame generation button was not identified in code, so step 5 is described rather than quoted.",
+        "The active plan requirement is enforced by the server route; the exact message a user sees was not checked."
+      ]
+    },
+    {
+      "feature": "Edit a frame",
+      "steps": [
+        "Open a shot that already has a frame, with 'OpenAI Images' selected under 'FRAME ENGINE'.",
+        "In the box that starts with 'Change this frame', type the change, for example make it night.",
+        "Click 'Edit', or press Enter.",
+        "Wait for the frame to update. The new image replaces the old frame in the same shot."
+      ],
+      "tip": "Keep each edit small, such as the time of day or one added object.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Sketch",
+      "steps": [
+        "With 'OpenAI Images' selected, click 'Sketch' in the shot's controls.",
+        "Choose an image file of 2.5 MB or less.",
+        "Write the frame's prompt and generate the frame with the sketch in place.",
+        "To remove the sketch, click 'Sketch added ×' again."
+      ],
+      "tip": "The sketch is not saved with the project, so add it again when you reopen the shot.",
+      "notConfirmed": [
+        "The claim that the prompt tells the model to follow the sketch's composition was not confirmed in the code paths read."
+      ]
+    },
+    {
+      "feature": "Export GIF",
+      "steps": [
+        "Make sure at least one shot has a frame. 'Export GIF' stays greyed out until one does.",
+        "In the row labeled 'ANIMATED GIF', set 'seconds per frame'. Leave it at 0 to use each shot's own length.",
+        "Click 'Export GIF'. The number in brackets is how many frames will be used.",
+        "Save the downloaded looping GIF."
+      ],
+      "tip": "Set a value above 0 to show every frame for the same time.",
+      "notConfirmed": [
+        "Only the 0 setting is limited to 0.3 to 5 seconds per frame. A value you type is used as entered, up to 60 seconds, and the input allows up to 10.",
+        "The 640 pixel size is the default width of the GIF export, applied to the long side of the image."
+      ]
+    },
+    {
+      "feature": "Send to",
+      "steps": [
+        "Build at least one scene in the storyboard.",
+        "Click 'Send to'.",
+        "Choose the target studio, such as 'Video Studio', 'Cinema Studio' or 'VFX Studio'.",
+        "Continue the work in that studio. The scenes, prompts and frames are passed along."
+      ],
+      "tip": "If a storyboard video was generated, it is passed along too.",
+      "notConfirmed": [
+        "The rule that 'Send to' needs at least one scene was not confirmed in the menu code.",
+        "The rule that the storyboard video is passed along only when generated was checked in the menu's hand-off options, not in the studio that receives it."
+      ]
+    },
+    {
+      "feature": "Script import",
+      "steps": [
+        "Click 'Script' in the storyboard toolbar.",
+        "Paste your script into the 'Script text' box, or upload a .fdx, .fountain, .txt or .md file.",
+        "Check the shots and characters the import found.",
+        "Click 'Add to storyboard'."
+      ],
+      "tip": "Files over 2 MB are refused. Split a long script and import it in parts.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Animatic and Deck",
+      "steps": [
+        "Add at least one scene. 'Animatic' and 'Deck' stay greyed out until a scene exists.",
+        "Click 'Animatic' to play the frames as a timed slideshow.",
+        "Click 'Deck' to download a pitch deck HTML file named after your project.",
+        "Open the downloaded file in a browser and use Save as PDF from the print dialog."
+      ],
+      "tip": "Open the HTML deck in a browser and check it before saving it as PDF.",
+      "notConfirmed": []
+    }
+  ]
+}

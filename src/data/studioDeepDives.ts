@@ -46,7 +46,7 @@ const DRAFTS: readonly Draft[] = [
   { id: 'layers', index: 12, name: 'Layers Studio', family: 'Edit and finish', href: '/studio/layers', tagline: 'Split a picture into layers and edit each one' },
   { id: 'edit', index: 13, name: 'Edit Studio', family: 'Edit and finish', href: '/studio/edit', tagline: 'A shelf of single-purpose editing tools' },
   { id: 'caption', index: 29, name: 'Caption Studio', family: 'Edit and finish', href: '/studio/clipping', tagline: 'Free captions, generated on your own device' },
-  { id: 'media', index: 31, name: 'Media Hub', family: 'Edit and finish', href: '/studio/media-hub', tagline: 'Bring in video you have the right to use from a link' },
+  { id: 'media', index: 31, name: 'SmartDownloader', family: 'Edit and finish', href: '/studio/media-hub', tagline: 'Bring in video you have the right to use from a link' },
   { id: 'storyboard', index: 14, name: 'Storyboard', family: 'Plan and brand', href: '/studio/storyboard', tagline: 'Plan a short video: brief, characters, scenes and shots' },
   { id: 'motion-director', index: 23, name: 'Motion Director', family: 'Plan and brand', href: '/studio/motion-director', tagline: 'Turn a product into an editable cinematic film' },
   { id: 'brand-studio', index: 18, name: 'Brand Studio', family: 'Plan and brand', href: '/brand-studio', tagline: 'Paste a website and get a Brand DNA to build campaigns on' },
@@ -56,7 +56,7 @@ const DRAFTS: readonly Draft[] = [
   { id: 'workflows', index: 20, name: 'Workflows', family: 'Automate', href: '/studio/workflows', tagline: 'A whole production pipeline as one reusable recipe' },
   { id: 'agents', index: 21, name: 'Agents', family: 'Automate', href: '/studio/agents', tagline: 'Build and chat with AI specialists' },
   { id: 'skills', index: 22, name: 'Recipes', family: 'Automate', href: '/studio/skills', tagline: 'Ready-made creative starting points' },
-  { id: 'muapi-studio', index: 25, name: 'Studio (MuAPI)', family: 'Automate', href: '/studio/muapi-studio', tagline: 'A generator for any model in the catalog' },
+  { id: 'muapi-studio', index: 25, name: 'GO AI Studio', family: 'Automate', href: '/studio/muapi-studio', tagline: 'A generator for any model in the catalog' },
   { id: 'apps', index: 26, name: 'SmartVideo GO AI Apps', family: 'Automate', href: '/studio/apps', tagline: 'The reseller program and ready-made AI apps' },
   { id: 'videopages', index: 27, name: 'Video Pages', family: 'Publish and grow', href: '/studio/video-pages', tagline: 'Turn a video into a branded landing page' },
   { id: 'social', index: 28, name: 'Social Publishing', family: 'Publish and grow', href: '/studio/video', tagline: 'Write, pick a thumbnail and post from any result' },
@@ -76,4 +76,51 @@ export const DEMO_TO_DEEP_DIVE: Readonly<Record<string, string>> = {
   'caption-studio': 'caption',
   'video-pages': 'videopages',
   'social-publishing': 'social',
+};
+
+/**
+ * Studio ids the in-app shell and the assistant use -> deep dive id, where they differ from the deep dive's own id.
+ * (Studios not listed here use the same id, e.g. "image" or "cinema".)
+ */
+export const STUDIO_TO_DEEP_DIVE: Readonly<Record<string, string>> = {
+  ...DEMO_TO_DEEP_DIVE,
+  'media-hub': 'media',
+  'video-outreach': 'outreach',
+};
+
+/** The deep dive for the studio the visitor is on (by shell/assistant id), or undefined when it has none. */
+export const deepDiveForStudio = (studioId: string | null | undefined): StudioDeepDive | undefined => {
+  if (!studioId) return undefined;
+  const id = STUDIO_TO_DEEP_DIVE[studioId] ?? studioId;
+  return STUDIO_DEEP_DIVES.find((d) => d.id === id);
+};
+
+/** Deep dives grouped by family, in the order the landing page lists the families. */
+export const deepDivesByFamily = (
+  dives: readonly StudioDeepDive[] = STUDIO_DEEP_DIVES,
+): { family: DeepDiveFamily; dives: StudioDeepDive[] }[] =>
+  DEEP_DIVE_FAMILIES.map((family) => ({
+    family,
+    dives: dives.filter((d) => d.family === family).sort((a, b) => a.index - b.index),
+  })).filter((g) => g.dives.length > 0);
+
+/**
+ * Deep dives that cover a feature living inside another studio (Recipes, Video Pages, Social Publishing, Caption
+ * Studio have no tab of their own), so Ask GO AI offers them as "Related videos" in the studios that host them.
+ * Studio id (as the shell and the assistant use it) -> deep dive ids, in the order they are listed.
+ */
+export const RELATED_DEEP_DIVES: Readonly<Record<string, readonly string[]>> = {
+  image: ['skills', 'videopages', 'social'],
+  video: ['caption', 'videopages', 'social'],
+  clipping: ['caption'],
+};
+
+/** Related deep dives for a studio, never including the studio's own video. */
+export const relatedDeepDivesForStudio = (studioId: string | null | undefined): StudioDeepDive[] => {
+  if (!studioId) return [];
+  const own = deepDiveForStudio(studioId)?.id;
+  return (RELATED_DEEP_DIVES[studioId] ?? [])
+    .filter((id) => id !== own)
+    .map((id) => STUDIO_DEEP_DIVES.find((d) => d.id === id))
+    .filter((d): d is StudioDeepDive => !!d);
 };
