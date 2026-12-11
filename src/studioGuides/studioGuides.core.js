@@ -4,6 +4,8 @@
 // Pages render the same HTML design as the other studio guide pages.
 
 export const SITE_NAME = 'SmartVideo GO';
+/** Public origin the guides are served from; canonical URLs, Open Graph URLs and the sitemap are built on it. */
+export const SITE_ORIGIN = 'https://go.smartvid.app';
 
 // Category order and the heading shown on the hub.
 export const GUIDE_CATEGORIES = [
