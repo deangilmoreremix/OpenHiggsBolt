@@ -321,18 +321,18 @@ describe('the background worker', () => {
 })
 
 describe('the Netlify function', () => {
-  const load = async () => {
+  const load = () => {
     // The function loads the compiled worker, as on the host (`prebuild` builds it).
     execFileSync('node', ['scripts/build-motion-capture.mjs'], { stdio: 'ignore' })
     process.env.INTERNAL_FUNCTION_SECRET = 's3cret'
-    // The function is TypeScript (`.mts`) importing `.ts` workers, so Node's require() cannot load it;
-    // Vitest's module loader transforms it.
-    const mod = await import('../netlify/functions/motion-studio-capture-background.mts')
-    return mod.handler as (event: { headers?: Record<string, string>; body?: string }) => Promise<{ statusCode: number }>
+    const fresh = createRequire(import.meta.url)
+    const path = fresh.resolve('../netlify/functions/motion-studio-capture-background.js')
+    delete fresh.cache[path]
+    return fresh(path).handler as (event: { headers?: Record<string, string>; body?: string }) => Promise<{ statusCode: number }>
   }
 
   it('rejects a caller without the internal token, and a malformed job', async () => {
-    const handler = await load()
+    const handler = load()
     expect((await handler({ headers: {}, body: '{}' })).statusCode).toBe(401)
     expect((await handler({ headers: { 'x-internal-service-token': 'wrong' }, body: '{}' })).statusCode).toBe(401)
     expect((await handler({ headers: { 'x-internal-service-token': 's3cret' }, body: '{"jobId":"x"}' })).statusCode).toBe(400)
