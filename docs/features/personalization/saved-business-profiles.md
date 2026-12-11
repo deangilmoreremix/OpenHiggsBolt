@@ -32,3 +32,9 @@ disappears in the other after the next sync. Facts without a source page are dro
 
 ## Reopening a business does not make it look freshly read
 Opening a saved business and saving an ordinary form edit keeps the profile's own "saved at" time and depth. They change only when a new discovery was actually run for that business, so an old Deep profile is never relabelled as a fresh Complete one and the cache checks still see when it was really read.
+
+## One browser, more than one account
+Saved businesses live in one bucket in the browser. The server tells the page which account is signed in, as an opaque tag (never the account id). The bucket remembers whose it is. Businesses saved before anyone signed in are claimed by the first account that signs in. If a different account signs in on the same browser, the first account's businesses, deletes and sync record are put aside on this device under that account's tag, the bucket becomes the new account's own, and nothing of the first account is ever uploaded to the second. When the first account returns, its businesses are restored. If the server gives no tag (an older server), the bucket is left as it was.
+
+Source: `businessProfilesApi.ts` (`scopeLocalToAccount`, `syncBusinessProfilesScoped`), the business-profiles route. Tests: `__tests__/businessProfilesApi.test.ts`.
+
