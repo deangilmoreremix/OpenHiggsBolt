@@ -239,7 +239,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     // reduced-motion visitors: use what is there, else fall back to the poster so the stage is never a black box.
     const sources = source ? [...source.querySelectorAll('source')] : [];
     const playable = sources.find((n) => n.src && (!n.type || !source.canPlayType || source.canPlayType(n.type))) || sources.find((n) => n.src);
-    const url = source?.currentSrc || source?.src || playable?.src || source?.getAttribute('data-src') || frame.dataset.pzSrc || '';
+    const url = source?.currentSrc || source?.src || playable?.src || source?.getAttribute('data-src') || frame.dataset.pzSrc || frame.querySelector('[data-pz-src]')?.dataset.pzSrc || '';
     stage.stageFrame.replaceChildren();
     stage.stageFrame.style.backgroundImage = '';
     for (const k of ['pzSlug', 'pzSrc', 'pzTitle']) { if (frame.dataset[k]) stage.stageFrame.dataset[k] = frame.dataset[k]; else delete stage.stageFrame.dataset[k]; }

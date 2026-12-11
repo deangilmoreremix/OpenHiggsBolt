@@ -21,7 +21,7 @@ import { trapFocus } from './focusTrap.js'
 /** The demo clip a frame is playing, read off the frame (LazyVideo renders a plain <video>). */
 async function assetForFrame(frame) {
   const video = frame.querySelector('video')
-  const videoSrc = video?.currentSrc || video?.getAttribute('src') || frame.querySelector('source')?.getAttribute('src') || frame.dataset.pzSrc || ''
+  const videoSrc = video?.currentSrc || video?.getAttribute('src') || frame.querySelector('source')?.getAttribute('src') || frame.dataset.pzSrc || frame.querySelector('[data-pz-src]')?.dataset.pzSrc || ''
   if (!videoSrc) return null
   const card = frame.closest('[data-pz-slug]') || frame
   const title = frame.dataset.pzSlug || card.querySelector('h3')?.textContent?.trim() || 'Demo'

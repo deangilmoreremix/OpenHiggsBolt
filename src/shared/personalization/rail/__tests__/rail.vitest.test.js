@@ -166,6 +166,14 @@ describe('Preview and approve hand-off', () => {
     expect(document.querySelector('[data-pz-rail]').textContent).toMatch(/not available for this video/);
   });
 
+  it('plays a nested lazy wrapper\'s source on the stage when the card video has none yet', async () => {
+    document.body.innerHTML = `<article><div data-pz-frame data-pz-slug="x" style="width:380px;height:214px;position:relative"><div data-pz-src="/clip-nested.mp4"><video></video></div></div></article>`;
+    startPersonalizeRails({ store });
+    document.querySelector('[data-pz-rail]').querySelector('button, [role="button"]')?.click();
+    const v = document.querySelector('[data-pz-stage] video');
+    expect(v?.getAttribute('src') || v?.src || '').toMatch(/clip-nested\.mp4/);
+  });
+
   it('hides the full-editor button on a card whose demo registered no hand-off (studio tour frames)', async () => {
     document.body.innerHTML = CARD().replace('data-pz-slug="x"', 'data-pz-slug="studio-tour-none"');
     startPersonalizeRails({ store });
