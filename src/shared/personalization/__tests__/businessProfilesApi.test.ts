@@ -284,8 +284,10 @@ describe('saved businesses stay with the account that saved them', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(listFor(OWNER_A)).mockResolvedValue({ ok: true, status: 200 }))
     await syncBusinessProfilesScoped(loadClients) // the bucket now belongs to account A
     // Storage refuses the last step of the switch (stamping the new owner), after the new account's businesses were already loaded.
-    const realSet = Storage.prototype.setItem
-    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+    // A real browser Storage has setItem on its prototype; a test setup may replace localStorage with a plain object that owns it.
+    const target = (Object.prototype.hasOwnProperty.call(localStorage, 'setItem') ? localStorage : Storage.prototype) as Storage
+    const realSet = target.setItem
+    const spy = vi.spyOn(target, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
       if (k.endsWith(':owner') && v === OWNER_B) throw new Error('quota')
       return realSet.call(this, k, v)
     })
