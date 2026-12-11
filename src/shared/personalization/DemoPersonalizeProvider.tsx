@@ -27,7 +27,7 @@ import { useAuthConfig } from '@/lib/authConfig'
 import { getMotionTemplate, motionTemplateTitle, type MotionTemplate } from '@/data/motionRecipeCatalog'
 
 /** Safe accessor for SocialPublishContext — returns null when not wrapped in a provider. */
-function useOptionalSocialPublish(): null | { openPublish: (opts: { mediaUrl: string; mediaType?: 'image' | 'video'; title?: string; caption?: string }) => void; closePublish: () => void; openSocialPublisher: (opts: { asset: unknown }) => void } {
+function useOptionalSocialPublish(): null | { openPublish: (opts: { mediaUrl: string; mediaType?: 'image' | 'video'; title?: string; caption?: string; personalization?: Record<string, unknown> }) => void; closePublish: () => void; openSocialPublisher: (opts: { asset: unknown }) => void } {
   return useContext(SocialPublishContext)
 }
 import type {
@@ -6714,6 +6714,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       mediaType: result.type === 'video' ? 'video' : 'image',
       title: project?.source?.title || 'Personalized content',
       caption: result.prompt || project?.personalizedPrompt || project?.source?.originalPrompt || '',
+      // The business the visitor filled in, so the thumbnail designer starts from it.
+      personalization: { ...previewSeedRef.current },
     })
   }, [socialPublish])
 

@@ -13,6 +13,7 @@ import ThumbnailRefinement from '../thumbnail/ThumbnailRefinement';
 import ThumbnailPlatformPreview from '../thumbnail/ThumbnailPlatformPreview';
 import ThumbnailConceptPanel from '../thumbnail/ThumbnailConceptPanel';
 import ThumbnailDesigner, { type DesignerResult } from '../thumbnail/designer/ThumbnailDesigner';
+import { brandToThumbData } from '../thumbnail/designer/personalized';
 import type { CanvasAdjustments } from '../thumbnail/thumbnailPrompt';
 
 const ASPECT_PRESETS = [
@@ -394,6 +395,7 @@ export default function ThumbnailStep({
       {designing && (
         <ThumbnailDesigner
           initialProject={thumbnail.design}
+          personalization={asset.personalization ? brandToThumbData(asset.personalization) : undefined}
           backgroundImageUrl={activeImageUrl}
           aspectRatio={aspectRatio}
           headline={headline || copy.headline || ''}
