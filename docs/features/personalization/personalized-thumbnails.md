@@ -22,6 +22,11 @@ Turns one video into a personalized thumbnail per contact, rendered in the brows
 - Thumbnail Studio: a **Design free** tab opens the same designer. A finished design is added to Mine as a private picture (model shown as `free-designer`); nothing is sent to the community gallery and no AI model is called. If the browser's storage is full the picture stays for the session instead of failing the save.
 - Video Outreach: look picker, A/B looks, bulk "make the missing", retry failed, zip download, GIF and still for email.
 
+- Tooltips: a small "?" beside the Personalize fields, picture uploads, Size and shape, the GIF controls, Video frames and Design quality explains each control in plain words (hover, keyboard focus or tap; Escape closes; read by screen readers). The wording lives in one file, `components/social-publishing/thumbnail/designer/personalized/tips.ts`.
+
+## How the personalization works
+One video, many contacts. Contact data is read through the existing `tokenSchema` resolver. Each of the 30 templates lists its wordings from most to least personal and uses the first whose fields are all present, so a missing name gives a general line, never a blank or a `{{token}}`. A picture slot (screenshot, presenter, logo, photo, contact photo, before/after, QR) is drawn only when a picture exists; a brand colour replaces the template accent and text colour follows the colour's luminance. The same renderer draws the preview, the Layers editor and the export. Suggestions are simple rules by industry and available pictures, not AI.
+
 ## Depends on
 No paid service for rendering. Website screenshots, discovery, storage and delivery keep their existing costs. Saved designs and export history are stored in the browser (IndexedDB), not on the server.
 
