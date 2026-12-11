@@ -16,15 +16,20 @@
  *   POST /api/v1/upload_file                    upload a local file, returns a hosted URL
  */
 
+import { formatUploadLimit, getUploadLimit } from '../../../lib/uploadConfig';
+
 /**
- * The most a local file may weigh. The host buffers a function request at about 6 MB, multipart
- * overhead included, so a bigger file never reaches the upload handler. Longer media can be added
- * as a link instead.
+ * The most a file can weigh and still go through the upload route in one request. The host buffers a
+ * function request at about 6 MB, multipart overhead included. Bigger files go to storage first and
+ * the route re-uploads them from there (see `uploadLarge`).
  */
 export const MAX_LOCAL_UPLOAD_BYTES = 4.5 * 1024 * 1024;
 
-export const tooLargeMessage = (name?: string) =>
-  `${name ? `${name} is` : 'That file is'} over 4.5 MB, the most that can be uploaded from your device. Paste a link to it instead, or use a smaller file.`;
+/** The most a file from this device may weigh at all: video 50 MB, everything else 10 MB. */
+export const localUploadLimit = (file: { type?: string }) => getUploadLimit(file);
+
+export const tooLargeMessage = (name: string | undefined, limit: number) =>
+  `${name ? `${name} is` : 'That file is'} over ${formatUploadLimit(limit).replace(/MB$/, ' MB')}, the most that can be uploaded from your device. Paste a link to it instead, or use a smaller file.`;
 
 export class ApiError extends Error {
   status: number;
@@ -127,7 +132,33 @@ export interface MuapiClientOptions {
   onKeyRejected?: () => void;
   /** Origin prefix for the proxy; empty for same-origin. */
   base?: string;
+  /** Sends a large file to the storage slot the server signed. Defaults to the Supabase browser client. */
+  putSigned?: (slot: SignedSlot, file: File | Blob) => Promise<void>;
 }
+
+/** What the server hands back for one large upload: where it may be written, and the one-shot token. */
+export interface SignedSlot {
+  assetId: string;
+  bucket: string;
+  path: string;
+  token: string;
+}
+
+/** The default way a large file reaches storage: the Supabase client writes it to the signed path. */
+async function putToSignedSlot(slot: SignedSlot, file: File | Blob): Promise<void> {
+  const { supabase } = await import('../../../lib/supabase');
+  const { error } = await supabase.storage.from(slot.bucket).uploadToSignedUrl(slot.path, slot.token, file, {
+    upsert: true,
+    contentType: file.type || 'application/octet-stream',
+  });
+  if (error) throw new ApiError('The file could not be saved for upload. Try again, or paste a link to it instead.', 502);
+}
+
+const newAssetId = () => {
+  const c = typeof crypto !== 'undefined' ? crypto : undefined;
+  const rand = c?.randomUUID ? c.randomUUID() : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  return `goai-${rand}`;
+};
 
 const DONE = ['completed', 'succeeded', 'success'];
 const FAILED = ['failed', 'error', 'cancelled', 'canceled'];
@@ -144,6 +175,7 @@ export class MuapiClient {
   private readonly fetchImpl: typeof fetch;
   private readonly onKeyRejected?: () => void;
   private readonly base: string;
+  private readonly putSigned: (slot: SignedSlot, file: File | Blob) => Promise<void>;
   private catalog?: Promise<CatalogEntry[]>;
 
   constructor(opts: MuapiClientOptions = {}) {
@@ -151,13 +183,14 @@ export class MuapiClient {
     this.fetchImpl = opts.fetchImpl ?? ((input, init) => fetch(input, init));
     this.onKeyRejected = opts.onKeyRejected;
     this.base = (opts.base || '').replace(/\/$/, '');
+    this.putSigned = opts.putSigned ?? putToSignedSlot;
   }
 
   get hasKey(): boolean {
     return this.apiKey.length > 0;
   }
 
-  async request<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
+  async request<T = unknown>(path: string, init: RequestInit = {}, opts: { keyAware?: boolean } = {}): Promise<T> {
     if (!this.hasKey) throw new ApiError('Add your MuAPI key to use this studio.', 401);
     const headers = new Headers(init.headers);
     headers.set('x-api-key', this.apiKey);
@@ -170,7 +203,7 @@ export class MuapiClient {
       body = null;
     }
     if (!res.ok) {
-      if (isKeyRejection(res.status, body, text)) this.onKeyRejected?.();
+      if (opts.keyAware !== false && isKeyRejection(res.status, body, text)) this.onKeyRejected?.();
       throw new ApiError(
         errorMessage(body, `${res.status} ${res.statusText}`.trim()),
         res.status,
@@ -245,16 +278,54 @@ export class MuapiClient {
     return data?.balance !== undefined && data?.balance !== null && Number.isFinite(n) ? n : null;
   }
 
+  /** Hosts a local file and returns its URL. Small files go in one request; large ones via storage. */
   async upload(file: File | Blob): Promise<string> {
-    if (file.size > MAX_LOCAL_UPLOAD_BYTES) {
-      throw new ApiError(tooLargeMessage((file as File).name || undefined), 413);
-    }
+    const name = (file as File).name || undefined;
+    const limit = localUploadLimit(file);
+    if (file.size > limit) throw new ApiError(tooLargeMessage(name, limit), 413);
+    if (file.size > MAX_LOCAL_UPLOAD_BYTES) return this.uploadLarge(file);
     const form = new FormData();
     form.append('file', file);
     const data = await this.request<{ url?: string; file_url?: string; data?: { url?: string } }>('/api/v1/upload_file', {
       method: 'POST',
       body: form,
     });
+    return this.hostedUrl(data);
+  }
+
+  /**
+   * A file over 4.5 MB cannot ride a function request, so it takes three steps: the server signs a slot in
+   * the signed-in user's own storage folder, the browser writes the file there, and the server re-uploads
+   * that stored copy to MuAPI. Only the asset id crosses the function boundary.
+   */
+  private async uploadLarge(file: File | Blob): Promise<string> {
+    const assetId = newAssetId();
+    const json = { 'content-type': 'application/json' };
+    // A refusal here is about the sign-in, not the MuAPI key, so it must not ask for a new key.
+    const slot = await this.request<SignedSlot>(
+      '/api/v1/upload_file?durable=sign',
+      {
+        method: 'POST',
+        headers: json,
+        body: JSON.stringify({
+          durable_asset_id: assetId,
+          name: (file as File).name || 'upload',
+          type: file.type || 'application/octet-stream',
+          size: file.size,
+        }),
+      },
+      { keyAware: false },
+    );
+    if (!slot?.token || !slot.path || !slot.bucket) throw new ApiError('The upload could not be started. Try again.', 502);
+    await this.putSigned(slot, file);
+    const data = await this.request<{ url?: string; file_url?: string; data?: { url?: string } }>(
+      '/api/v1/upload_file?durable=resolve',
+      { method: 'POST', headers: json, body: JSON.stringify({ durable_asset_id: assetId }) },
+    );
+    return this.hostedUrl(data);
+  }
+
+  private hostedUrl(data: { url?: string; file_url?: string; data?: { url?: string } } | null): string {
     const url = data?.url || data?.file_url || data?.data?.url;
     if (!url) throw new ApiError('Upload returned no URL', 502);
     return url;

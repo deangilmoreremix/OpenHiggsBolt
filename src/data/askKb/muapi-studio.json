@@ -20,7 +20,7 @@
     "If it shows 'Connect your MuAPI key', click Add API key and save your key. If it says your key was rejected, click Update key and check it or add a new one.",
     "Click a mode on the left rail: Image, Video, Audio, Avatar, 3D or Tools.",
     "Click the Model box, type in 'Search models...' if you want, and pick a model. Each row shows its price.",
-    "Fill in the model's options. Add reference files if the model takes them. Files from your device can be up to 4.5 MB; for bigger ones paste a link.",
+    "Fill in the model's options. Add reference files if the model takes them. Files from your device can be up to 50 MB for video and 10 MB for pictures and audio; you must be signed in to upload one over 4.5 MB. You can always paste a link instead.",
     "Write your prompt in the bar at the bottom and check the estimated price beside Generate.",
     "Click Generate (or press Enter in the prompt bar). The run appears in the generations panel and finishes there.",
     "Use Add to Video Page on a finished picture or video to send it on."
@@ -34,7 +34,7 @@
     "Compare two models on the same prompt before a big batch.",
     "Use the example prompts above the form to see how a model likes to be asked.",
     "Press Shift+Enter in the prompt bar for a new line; Enter starts the run.",
-    "If a file is over 4.5 MB, upload it somewhere and paste its link instead."
+    "If a file is over its limit (50 MB for video, 10 MB for pictures and audio), upload it somewhere and paste its link instead."
   ],
   "bestPractices": [
     "Keep your MuAPI balance topped up before long runs. The header shows it when it can be read, and your MuAPI account shows it too.",
@@ -61,14 +61,14 @@
   "limitations": [
     "Needs your own MuAPI key and balance.",
     "The mode list is Image, Video, Audio, Avatar, 3D and Tools. Other kinds of MuAPI models are not listed.",
-    "Files from your device can be up to 4.5 MB. Larger files must be added as a link.",
+    "Files from your device can be up to 50 MB for video and 10 MB for pictures and audio. Files over 4.5 MB need you to be signed in and take a little longer to prepare. Anything bigger must be added as a link.",
     "The MuAPI media library is not available here. Delete only removes a run from your list in this browser; it stays in your MuAPI account history.",
     "Add to Video Page appears only for finished pictures and videos that are on a hosted link."
   ],
   "troubleshooting": [
     "If it says 'Connect your MuAPI key', click Add API key, save a key and reopen the tab.",
     "If it says your key was rejected, click Update key and check the key or add a new one.",
-    "If a file is refused as too large, use a file under 4.5 MB or paste a link to it.",
+    "If a file is refused as too large, use a smaller file (video under 50 MB, pictures and audio under 10 MB) or paste a link to it.",
     "If a run fails, read the message on its card, then check your MuAPI balance and the model's options and click Retry."
   ],
   "faqs": [
@@ -86,7 +86,7 @@
     },
     {
       "question": "How big can an uploaded file be?",
-      "answer": "Up to 4.5 MB from your device. For a bigger file, paste a link to it."
+      "answer": "Video up to 50 MB, and pictures and audio up to 10 MB, from your device. Files over 4.5 MB need you to be signed in. For anything bigger, paste a link to it."
     }
   ],
   "relatedStudios": [
@@ -109,7 +109,7 @@
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read GoAiStudio.tsx, ModeRail.tsx, ModelSelector.tsx, DynamicModelForm.tsx, SmartFieldRenderer.tsx, GenerationsPanel.tsx and the svStudio files, plus the tab and menu wiring in StandaloneShell.js and studioMenuGroups.js. Rewrote the guide from the code: the six modes, the model list and prompt bar, the generations panel, Delete hiding a run only in this browser, the 4.5 MB upload limit and the Add to Video Page button. No live generation was run.",
+    "evidence": "Read GoAiStudio.tsx, ModeRail.tsx, ModelSelector.tsx, DynamicModelForm.tsx, SmartFieldRenderer.tsx, GenerationsPanel.tsx and the svStudio files, plus the tab and menu wiring in StandaloneShell.js and studioMenuGroups.js. Rewrote the guide from the code: the six modes, the model list and prompt bar, the generations panel, Delete hiding a run only in this browser, the upload limits and the Add to Video Page button. Added the large-file route (sign, write to storage, host the stored copy) from svStudio/muapiClient.ts and app/api/v1/upload_file/route.ts, checked with automated tests. No live generation or large upload was run.",
     "verifiedAt": "2026-12-11",
     "verifiedBy": "Code review (LLM-assisted)"
   },
@@ -211,8 +211,8 @@
       "workaround": "Click Add API key and save a key; add balance in your MuAPI account."
     },
     {
-      "limitation": "Local files are limited to 4.5 MB",
-      "impact": "A larger file from your device is refused with a message.",
+      "limitation": "Local files are limited to 50 MB (video) or 10 MB (pictures and audio)",
+      "impact": "A larger file from your device is refused with a message. A file over 4.5 MB also needs you to be signed in.",
       "workaround": "Paste a link to the file instead, or use a smaller one."
     }
   ],
@@ -228,7 +228,7 @@
     {
       "issue": "A file is refused as too large",
       "steps": [
-        "Use a file under 4.5 MB.",
+        "Use a smaller file: under 50 MB for video, under 10 MB for pictures and audio.",
         "Or upload the file elsewhere and paste its link into the field."
       ]
     }
@@ -300,7 +300,9 @@
     "Which paid plan unlocks the studio. The /api/v1 proxy applies an entitlement check, but its rules are not documented in the files read.",
     "Typical generation time.",
     "How many past runs the MuAPI history keeps.",
-    "The studio was read in code and exercised in automated tests, but not checked with a live key and a real generation."
+    "The studio was read in code and exercised in automated tests, but not checked with a live key and a real generation.",
+    "A large upload (over 4.5 MB) end to end with a real MuAPI key. The three steps are covered by automated tests, but the write to storage and the hosting step were not run against the live services.",
+    "Whether the signed upload works for every signed-in account on production. It relies on the storage bucket's server settings, which were read from the code and the database policies, not exercised."
   ],
   "featureDirections": [
     {
@@ -338,7 +340,7 @@
       "steps": [
         "Pick a model that takes an image, video or audio input.",
         "In the field, click Upload and choose a file, or drop one in.",
-        "If the file is over 4.5 MB, a red message names it and the file is not added.",
+        "If the file is over its limit (50 MB for video, 10 MB for pictures and audio), a red message names it and the file is not added.",
         "Click the URL tab, paste a link to the file and click Add URL instead.",
         "Click the X on a file to remove it."
       ],
