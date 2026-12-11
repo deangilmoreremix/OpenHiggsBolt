@@ -30,6 +30,8 @@ In Advanced mode a **Pages to read** field sets the most pages a Deep or Complet
 
 When two requests ask for the same site the same way (same depth, page limit and categories) while a crawl of it is running, they share that crawl. If the request that started it is cancelled while another still shares it, the crawl keeps running for the other one and stops when the last one cancels; the request that cancelled sees it as cancelled.
 
+If the worker restarts mid-crawl (scale to zero or a redeploy), a crawl that has a saved checkpoint is started again from it. The restart keeps the scope the crawl was first asked for: the pages limit, categories, sections, and the paths you included or excluded. A request that was sharing another request's crawl is remembered too, so after a restart its status reads "interrupted" instead of "not found", and repeating it resumes the shared crawl's checkpoint.
+
 While a deep crawl runs, the assets found so far appear in the review grid. If the worker restarts mid-crawl and a checkpoint exists, the job is posted again once or twice and resumes from the pages already read.
 
 Related pages: [saved profiles](saved-business-profiles.md), [bulk campaigns](bulk-campaigns.md), [For this video](for-this-video.md), [landing page from a profile](landing-page-from-profile.md), [remembered page elements](adaptive-tracking.md).
