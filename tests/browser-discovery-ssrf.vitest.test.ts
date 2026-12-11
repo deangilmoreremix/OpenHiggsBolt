@@ -3,7 +3,7 @@
  *
  * Confirmed vulnerability this suite guards against:
  *
- *   `netlify/functions/personalization-browser-discovery.js` took `websiteUrl`
+ *   `netlify/functions/personalization-browser-discovery.cjs` took `websiteUrl`
  *   straight from the request body and handed it to `page.goto()` with no
  *   authentication and no destination validation. The same was true of
  *   `src/server/browserDiscovery.ts` (`collectBrowserCandidates` ->
@@ -37,7 +37,7 @@ import path from 'node:path'
 
 const nodeRequire = createRequire(import.meta.url)
 
-const NETLIFY_FN = '../netlify/functions/personalization-browser-discovery.js'
+const NETLIFY_FN = '../netlify/functions/personalization-browser-discovery.cjs'
 const NETLIFY_FN_DIR = 'netlify/functions'
 
 // ---------------------------------------------------------------------------

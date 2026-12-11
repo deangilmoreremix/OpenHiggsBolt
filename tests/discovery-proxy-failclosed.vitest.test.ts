@@ -26,7 +26,7 @@ import path from 'node:path'
  */
 
 const nodeRequire = createRequire(import.meta.url)
-const NETLIFY_FN = '../netlify/functions/personalization-browser-discovery.js'
+const NETLIFY_FN = '../netlify/functions/personalization-browser-discovery.cjs'
 const NETLIFY_FN_DIR = 'netlify/functions'
 
 // ---------------------------------------------------------------------------
