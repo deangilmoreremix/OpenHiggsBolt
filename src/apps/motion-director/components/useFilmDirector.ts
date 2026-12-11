@@ -767,7 +767,7 @@ export function useFilmDirector(opts: {
       // Build with the attachments the approved storyboard was planned with (a revision picks up new ones).
       const media = storyboard.media ?? s.media;
       let adaptation: AdaptationOutcome | null = null;
-      const buildOut = await buildFilmProject(storyboard.plan, { aspectRatio: pending.current?.req.aspectRatio ?? s.aspectRatio, capture: storyboard.capture, media, logo: s.brandKit?.logo ?? null, prompt: pending.current?.req.prompt, mapping: storyboard.mapping, release: storyboard.release, onAdaptation: (o) => { adaptation = o; }, noAi: pending.current?.template === 'local', onShot: (pr) => { adaptedRef.current = adaptedOf(pr); checkpointRef.current(); }, ...(resumeJob.current ? { reuse: { project: adaptedStub(resumeJob.current.adapted) as never, touchedStems: [] } } : {}), direction: storyboard.direction ? `${storyboard.direction.chosen.name}: ${storyboard.direction.chosen.claim}${storyboard.direction.chosen.tradeoff ? ` Trade-off: ${storyboard.direction.chosen.tradeoff}.` : ''}` : undefined, signal: buildAbort.signal, cancelled: () => !live() }, glog);
+      const buildOut = await buildFilmProject(storyboard.plan, { aspectRatio: pending.current?.req.aspectRatio ?? s.aspectRatio, capture: storyboard.capture, media, logo: s.brandKit?.logo ?? null, prompt: pending.current?.req.prompt, mapping: storyboard.mapping, release: storyboard.release, people: storyboard.people, onAdaptation: (o) => { adaptation = o; }, noAi: pending.current?.template === 'local', onShot: (pr) => { adaptedRef.current = adaptedOf(pr); checkpointRef.current(); }, ...(resumeJob.current ? { reuse: { project: adaptedStub(resumeJob.current.adapted) as never, touchedStems: [] } } : {}), direction: storyboard.direction ? `${storyboard.direction.chosen.name}: ${storyboard.direction.chosen.claim}${storyboard.direction.chosen.tradeoff ? ` Trade-off: ${storyboard.direction.chosen.tradeoff}.` : ''}` : undefined, signal: buildAbort.signal, cancelled: () => !live() }, glog);
       resumeJob.current = null;
       // Findings the program can repair safely are repaired once, and said.
       const fixedFilm = fixFilm(buildOut);
@@ -933,7 +933,7 @@ export function useFilmDirector(opts: {
       // is re-adapted wherever it occurs, because occurrence numbers shift when a scene is replaced and an old scene's source must not land on another.
       const stemOfScene = (sc: { recipeId: string } | undefined) => (sc?.recipeId ? resolveMotionTemplate(sc.recipeId)?.componentName : undefined);
       const touchedStems = touched.flatMap((i) => [stemOfScene(plan.scenes[i]), stemOfScene(storyboard.plan.scenes[i])]).filter((x): x is string => Boolean(x));
-      const out = await buildFilmProject(plan, { noAi: pending.current?.template === 'local', ...(hints ? { hints } : {}), aspectRatio: pending.current?.req.aspectRatio ?? s.aspectRatio, capture: storyboard.capture, media, logo: s.brandKit?.logo ?? null, prompt: pending.current?.req.prompt, mapping: storyboard.mapping, release: storyboard.release, reuse: { project: film.project, touchedStems }, signal: abort.signal, targetedCapture: false }, log);
+      const out = await buildFilmProject(plan, { noAi: pending.current?.template === 'local', ...(hints ? { hints } : {}), aspectRatio: pending.current?.req.aspectRatio ?? s.aspectRatio, capture: storyboard.capture, media, logo: s.brandKit?.logo ?? null, prompt: pending.current?.req.prompt, mapping: storyboard.mapping, release: storyboard.release, people: storyboard.people, reuse: { project: film.project, touchedStems }, signal: abort.signal, targetedCapture: false }, log);
       const fixed0 = fixFilm(out).project;
       // A silent film stays silent when a scene is rebuilt (the same filtering as the first build).
       const project = runRef.current?.silent ? silentFilm(fixed0) : fixed0;
@@ -1079,7 +1079,9 @@ export function useFilmDirector(opts: {
         return d && d.state !== 'todo' ? { ...st, state: d.state, detail: d.detail ?? st.detail } : st;
       })
     : steps;
-  return { messages, stage, activity, steps: shownSteps, run, status: run ? finalStatus(run, curFp()) : null, storyboard, film, styleframes, send, chooseTemplate, coCreate, approve, revise, markDelivered, stop, reset, resumeOffer, resumeRun, discardRun };
+  /** The answer to "show people and testimonials?" on the storyboard; the build uses it. */
+  const setPeople = useCallback((people: 'show' | 'hide') => setStoryboard((sb) => (sb ? { ...sb, people } : sb)), []);
+  return { messages, stage, activity, steps: shownSteps, run, status: run ? finalStatus(run, curFp()) : null, storyboard, film, styleframes, setPeople, send, chooseTemplate, coCreate, approve, revise, markDelivered, stop, reset, resumeOffer, resumeRun, discardRun };
 }
 
 export type FilmDirector = ReturnType<typeof useFilmDirector>;

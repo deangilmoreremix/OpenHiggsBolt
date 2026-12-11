@@ -9,7 +9,7 @@ import type { SiteCapture } from './directorClient';
 import { planToProject, type FilmCapture } from './buildFilm';
 import { brandFor } from './filmPipeline';
 import { pickMotionPreset, presetText } from './motionPreset';
-import { buildCatalogue } from './pictureCatalogue';
+import { buildCatalogue, peoplePictureUrls } from './pictureCatalogue';
 import { assignPictures } from './assignPictures';
 import { isBrandScene } from './directorPlan';
 import { motionCardId, resolveMotionTemplate } from '@/data/motionRecipeCatalog';
@@ -107,7 +107,7 @@ export const STORYBOARD_STILLS = 3;
  * (not brand scenes or title cards) are built as a short film with the site's own pictures for each scene, in
  * the storyboard's palette and the film's motion voice, and one still is taken from the middle of each shot.
  */
-export function storyboardStyleframeProject(plan: DirectorPlan, capture: SiteCapture | null) {
+export function storyboardStyleframeProject(plan: DirectorPlan, capture: SiteCapture | null, opts: { people?: 'show' | 'hide' } = {}) {
   const picks = plan.scenes
     .map((scene, index) => ({ scene, index }))
     .filter(({ scene }) => scene.kind === 'shot' && !isBrandScene(scene.recipeId) && Boolean(resolveMotionTemplate(scene.recipeId)))
@@ -115,7 +115,13 @@ export function storyboardStyleframeProject(plan: DirectorPlan, capture: SiteCap
   if (!picks.length) return null;
   const mini = { ...plan, scenes: picks.map(({ scene }) => ({ ...scene, transition: 'cut' as const })) } as DirectorPlan;
   const film = capture ? captureFor(capture) : null;
-  if (film && capture) film.scenes = assignPictures(mini, buildCatalogue(capture)).map((p) => (p.ids.length ? { screens: p.screens, crops: p.crops } : undefined));
+  // Before the person has answered the people question, the stills leave people and testimonials out (the build's default).
+  const people = opts.people ?? 'hide';
+  if (film && capture && people === 'hide') {
+    const hidden = peoplePictureUrls(capture);
+    film.crops = film.crops.filter((u) => !hidden.has(u));
+  }
+  if (film && capture) film.scenes = assignPictures(mini, buildCatalogue(capture), { people }).map((p) => (p.ids.length ? { screens: p.screens, crops: p.crops } : undefined));
   const project = planToProject(mini, {
     aspectRatio: '16:9',
     capture: film,

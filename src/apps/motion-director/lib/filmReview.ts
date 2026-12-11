@@ -7,7 +7,7 @@
 import { MOTION_TEMPLATES } from '@/data/motionRecipeCatalog';
 import type { ProjectData } from '../types';
 import { filmRuleViolations, rulesOf } from './shotRules';
-import { reviewAgainstSpec } from './designSpec';
+import { PEOPLE_RULE, reviewAgainstSpec } from './designSpec';
 import { SFX_PEAKS } from '../demosrc/_generated/sfxPeaks';
 
 export interface ReviewItem {
@@ -112,7 +112,8 @@ export function reviewFilm(project: ProjectData): ReviewItem[] {
   // D2 / P3: what the film says about people and about the product, from the words on screen.
   const words = onScreenWords(clips);
   const brief = (project.spec?.brief ?? '').toLowerCase();
-  const asked = /\b(?:people|person|team|faces?|staff|photos?|images?|customers?|testimonials?)\b/.test(brief);
+  // Asked: the brief mentions people, or the person answered the people-and-testimonials question with "show".
+  const asked = /\b(?:people|person|team|faces?|staff|photos?|images?|customers?|testimonials?)\b/.test(brief) || (project.spec?.dataRules ?? []).includes(PEOPLE_RULE.show);
   const named = words.filter((w) => NAMED_PERSON.test(w));
   items.push({
     code: 'D2',
