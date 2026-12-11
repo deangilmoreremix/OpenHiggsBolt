@@ -56,7 +56,7 @@ const LOOK_ITEMS = [{ id: 'none', label: 'Original' }, ...LOOK_PRESETS.map((l) =
 const SHAPE_ITEMS = PREVIEW_ASPECT_RATIOS.map((a) => ({ id: a, label: a }))
 
 /** Free in-browser render of exactly what the visitor sees, then a normal file download. */
-function MakeTab({ inputProps, clipTitle, onFullEditor }) {
+function MakeTab({ inputProps, clipTitle, onFullEditor, handoffNote }) {
   const seconds = inputProps.settings.durationInFrames / (inputProps.settings.fps || 30)
   const [status, setStatus] = useState({ phase: 'idle', pct: 0, message: '' })
   const abortRef = useRef(null)
@@ -94,8 +94,13 @@ function MakeTab({ inputProps, clipTitle, onFullEditor }) {
       <div role="status" style={{ marginTop: 8, font: '12px/1.4 system-ui', color: status.phase === 'error' ? '#ff9a9a' : 'rgba(255,255,255,.7)' }}>
         {status.phase === 'done' ? `Saved. ${status.message}` : status.message}
       </div>
-      {onFullEditor && <button type="button" onClick={onFullEditor} style={{ ...segBtn(false), borderRadius: 10, padding: '8px 16px', width: '100%', marginTop: 12 }}>Open the full editor with my details</button>}
-      <div style={{ marginTop: 6, color: 'rgba(255,255,255,.6)', font: '11px/1.4 system-ui' }}>The full editor starts from your name, company, offer and brand. Download here first to keep this version's edits.</div>
+      {onFullEditor && (
+        <>
+          <button type="button" onClick={onFullEditor} style={{ ...segBtn(false), borderRadius: 10, padding: '8px 16px', width: '100%', marginTop: 12 }}>Open the full editor with my details</button>
+          {handoffNote && <div role="alert" style={{ marginTop: 6, color: '#ff9a9a', font: '12px/1.4 system-ui' }}>{handoffNote}</div>}
+          <div style={{ marginTop: 6, color: 'rgba(255,255,255,.6)', font: '11px/1.4 system-ui' }}>The full editor starts from your name, company, offer and brand. Download here first to keep this version's edits.</div>
+        </>
+      )}
     </div>
   )
 }
@@ -294,7 +299,16 @@ function SoundTab({ opts, set, clip }) {
   )
 }
 
-function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
+function PracticeOverlay({ clip, store, onClose, onFullEditor: launchFullEditor }) {
+  const [handoffNote, setHandoffNote] = useState('')
+  // Close the studio only once the editor really opened; on a failure it stays, with the visitor's edits and a message.
+  const onFullEditor = launchFullEditor ? async () => {
+    setHandoffNote('')
+    try {
+      if ((await launchFullEditor()) === false) setHandoffNote('The full editor is not available for this video.')
+      else onClose()
+    } catch { setHandoffNote('Could not open the full editor. Try again.') }
+  } : undefined
   const state = useSyncExternalStore(store.subscribe, store.get, store.get)
   const [photoUrl, setPhotoUrl] = useState('')
   // The card is too small for the advanced viewer's chrome, so the practice view opens the full-size studio.
@@ -407,7 +421,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
           {tab === 'scenes' && <ScenesTab opts={opts} set={set} photoUrl={photoUrl} onPhoto={choosePhoto} sitePhotos={state.brand?.photos || []} onSitePhoto={pickSitePhoto} photo={photo} onCutout={cutout} />}
           {tab === 'edit' && <EditTab clip={clip} opts={opts} set={set} />}
           {tab === 'sound' && <SoundTab opts={opts} set={set} clip={clip} />}
-          {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={onFullEditor} />}
+          {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={onFullEditor} handoffNote={handoffNote} />}
         </div>
       )}
     </div>,
@@ -458,5 +472,5 @@ async function openPracticeNow(frame, store) {
   const root = createRoot(host)
   const watch = setInterval(() => { if (!frame.isConnected) closePractice(frame) }, 500)
   live.set(frame, { root, host, watch })
-  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={defaultPreviewApprove.available(frame) ? () => { closePractice(frame); return defaultPreviewApprove(frame, store.get(), null) } : undefined} />)
+  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={defaultPreviewApprove.available(frame) ? () => defaultPreviewApprove(frame, store.get(), null) : undefined} />)
 }

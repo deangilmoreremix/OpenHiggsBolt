@@ -308,8 +308,9 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     if (open && stage) layoutStage();
   }
 
+  let destroyed = false; // a late launch failure must not reopen a rail whose card is gone
   function setOpen(next, { focus = true } = {}) {
-    if (next === open) return;
+    if (next === open || (destroyed && next)) return;
     open = next;
     if (open) openStage(focus); else closeStage(focus);
     tab.setAttribute('aria-expanded', String(open));
@@ -372,8 +373,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   sampleBtn.addEventListener('click', () => store.useSample());
   clearBtn.addEventListener('click', () => store.clear());
   approveBtn.addEventListener('click', () => store.approve());
-  practiceBtn.addEventListener('click', () => { setOpen(false); Promise.resolve(onPractice?.(frame, store)).catch(() => { setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'Could not start the real preview. Try again.'; }); });
-  fullBtn.addEventListener('click', () => { if (open) setOpen(false, { focus: false }); /* the full preview opens above the page: not under the stage */ Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).then((opened) => { if (opened === false) { setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'The full preview is not available for this video.'; } }).catch(() => { setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'Could not open the full preview. Try again.'; }); });
+  practiceBtn.addEventListener('click', () => { setOpen(false); Promise.resolve(onPractice?.(frame, store)).catch(() => { if (destroyed) return; setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'Could not start the real preview. Try again.'; }); });
+  fullBtn.addEventListener('click', () => { if (open) setOpen(false, { focus: false }); /* the full preview opens above the page: not under the stage */ Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).then((opened) => { if (opened === false) { if (destroyed) return; setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'The full preview is not available for this video.'; } }).catch(() => { if (destroyed) return; setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'Could not open the full preview. Try again.'; }); });
 
   fillBtn.addEventListener('click', async () => {
     const website = siteInput.value;
@@ -430,6 +431,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     close: () => setOpen(false),
     isOpen: () => open,
     destroy() {
+      destroyed = true;
       abort?.abort();
       unsubscribe();
       resizeObs?.disconnect();

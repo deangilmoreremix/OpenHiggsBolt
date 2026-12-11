@@ -106,7 +106,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
   if (initial.enabled === true) applyOverlays(manager, initial);
   scan();
 
-  running = { chip, manager, rails, observer, unsubscribe, cancel: () => { clearTimeout(timer); clearTimeout(demoTimer); dropAllObservers(); } };
+  running = { chip, manager, rails, observer, unsubscribe, cancel: () => { clearTimeout(timer); clearTimeout(demoTimer); store.stopDemo?.(); dropAllObservers(); } };
 }
 
 export function stopPersonalizeRails() {

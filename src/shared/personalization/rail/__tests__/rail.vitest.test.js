@@ -176,6 +176,30 @@ describe('Preview and approve hand-off', () => {
     expect(v?.getAttribute('src') || v?.src || '').toMatch(/clip-nested\.mp4/);
   });
 
+  it('does not reopen a destroyed rail when a launch fails late', async () => {
+    const { registerPreviewApprove } = await import('../handoff.js');
+    let reject;
+    registerPreviewApprove('x', () => new Promise((_r, rej) => { reject = rej; }));
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    document.querySelector('[data-pz-rail]').querySelector('button, [role="button"]')?.click();
+    [...document.querySelectorAll('button')].find((b) => b.textContent.startsWith('Preview and approve')).click();
+    stopPersonalizeRails();
+    reject(new Error('late'));
+    await tick(10);
+    expect(document.querySelector('[data-pz-stage-root]')).toBeNull();
+  });
+
+  it('stops a demo that is already running when the rails stop', async () => {
+    const s = createPersonalizeStore({ load: () => defaultDraft(), save: () => {} });
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store: s });
+    s.startDemo();
+    expect(s.get().demoing).toBe(true);
+    stopPersonalizeRails();
+    expect(s.get().demoing).toBeFalsy();
+  });
+
   it('hides the full-editor button on a card whose demo registered no hand-off (studio tour frames)', async () => {
     document.body.innerHTML = CARD().replace('data-pz-slug="x"', 'data-pz-slug="studio-tour-none"');
     startPersonalizeRails({ store });
