@@ -23,6 +23,10 @@ export interface BeamDiscoveryRequest {
   max_pages?: number
   max_assets?: number
   categories?: string[]
+  /** Only these parts of the business profile (empty or missing = all). */
+  profile_sections?: string[]
+  /** False when only profile facts were asked for. */
+  include_assets?: boolean
   cache_reuse?: boolean
   job_id?: string
   include_sections?: string[]
@@ -48,6 +52,13 @@ export interface BeamDiscoveryResponse {
     alt_text?: string
     context_text?: string
     related_name?: string
+    subtype?: string | null
+    width?: number | null
+    height?: number | null
+    aspect_ratio?: number | null
+    orientation?: string | null
+    transparency_hint?: string | null
+    reason?: string | null
     related_kind?: string
     extraction_method: string
     extracted_at: string
@@ -163,14 +174,22 @@ export async function cancelBeamJob(jobId: string): Promise<boolean> {
   if (!isBeamConfigured()) return false
   try {
     const url = `${BEAM_URL.replace(/\/+$/, '')}/discover/cancel`
-    await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-internal-service-token': INTERNAL_SECRET,
-      },
-      body: JSON.stringify({ job_id: jobId }),
-    } as RequestInit)
+    // Bounded like the start and status calls: a worker that stopped answering must not hold the caller (the campaign drainer waits on this).
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+    try {
+      await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-internal-service-token': INTERNAL_SECRET,
+        },
+        body: JSON.stringify({ job_id: jobId }),
+        signal: controller.signal,
+      } as RequestInit)
+    } finally {
+      clearTimeout(timer)
+    }
     return true
   } catch {
     return false

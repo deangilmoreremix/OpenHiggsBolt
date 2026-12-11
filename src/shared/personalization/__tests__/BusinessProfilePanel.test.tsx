@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { BusinessProfilePanel } from '../BusinessProfilePanel'
+import { getPlanSelection, resetPlanSelection } from '../planUiStore'
 
 const colors = { cyan: '#0ff', muted: '#999', border: '#333' }
 const src = { source_url: 'https://acme.example/offers' }
@@ -15,7 +16,7 @@ const profile = {
   testimonials: [{ text: 'Great work', author: 'Sam', ...src }],
 }
 
-afterEach(cleanup)
+afterEach(() => { cleanup(); resetPlanSelection() })
 
 describe('BusinessProfilePanel', () => {
   it('renders nothing without a profile', () => {
@@ -29,6 +30,25 @@ describe('BusinessProfilePanel', () => {
     expect(screen.getAllByText('acme.example').length).toBeGreaterThan(0)
     fireEvent.click(screen.getByText(/Show 1 expired/))
     expect(screen.getByText(/Old winter deal/)).toBeTruthy()
+  })
+  it('lets a product or service be featured in the video from its own row, sharing the pick with “Prepare this video”', () => {
+    render(<BusinessProfilePanel profile={{ ...profile, services: [{ name: 'Drain cleaning', ...src }] }} onApply={vi.fn()} colors={colors} />)
+    fireEvent.click(screen.getByLabelText('Feature Faucet'))
+    fireEvent.click(screen.getByLabelText('Feature Drain cleaning'))
+    expect(getPlanSelection()).toEqual({ products: ['Faucet'], services: ['Drain cleaning'] })
+    expect(screen.getByLabelText('Feature Faucet').textContent).toBe('Featured')
+    fireEvent.click(screen.getByLabelText('Feature Faucet'))
+    expect(getPlanSelection().products).toEqual([])
+  })
+  it('refreshes and saves only through the handlers it is given, next to the downloads', () => {
+    const onRefresh = vi.fn(), onSave = vi.fn()
+    const { rerender } = render(<BusinessProfilePanel profile={profile} onApply={vi.fn()} colors={colors} />)
+    expect(screen.queryByTestId('overview-refresh')).toBeNull()
+    rerender(<BusinessProfilePanel profile={profile} onApply={vi.fn()} onRefresh={onRefresh} onSave={onSave} colors={colors} />)
+    fireEvent.click(screen.getByTestId('overview-refresh'))
+    fireEvent.click(screen.getByTestId('overview-save'))
+    expect(onRefresh).toHaveBeenCalledOnce()
+    expect(onSave).toHaveBeenCalledOnce()
   })
   it('applies only the clicked fact; quotes are never applicable', () => {
     const onApply = vi.fn()
@@ -62,5 +82,25 @@ describe('BusinessProfilePanel', () => {
       expect(names).toEqual(['joe-s-plumbing-profile.csv'])
       expect(created[0].type).toMatch(/text\/csv/)
     } finally { HTMLAnchorElement.prototype.click = click }
+  })
+})
+
+describe('BusinessProfilePanel completeness', () => {
+  afterEach(cleanup)
+  it('lists what was found per kind of content only when assets are given', () => {
+    const { rerender } = render(<BusinessProfilePanel profile={profile as never} onApply={() => {}} colors={colors} />)
+    expect(screen.queryByTestId('discovery-completeness')).toBeNull()
+    rerender(<BusinessProfilePanel profile={profile as never} assets={[]} onApply={() => {}} colors={colors} />)
+    expect(screen.getByTestId('discovery-completeness').textContent).toMatch(/Products/)
+  })
+})
+
+describe('BusinessProfilePanel reviews', () => {
+  afterEach(cleanup)
+  it('shows a review with its rating and the site’s own average with its source', () => {
+    const p = { testimonials: [{ text: 'Great espresso', author: 'Ana', kind: 'review', rating: 5, source_url: 'https://cafe.test/' }], rating_summary: { value: 4.6, count: 128, best: 5, source_url: 'https://cafe.test/' } }
+    render(<BusinessProfilePanel profile={p as never} onApply={() => {}} colors={colors} />)
+    expect(screen.getByText(/published review, rated 5/)).toBeTruthy()
+    expect(screen.getByTestId('rating-summary').textContent).toMatch(/4\.6 out of 5 from 128 reviews/)
   })
 })

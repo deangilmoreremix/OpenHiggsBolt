@@ -264,7 +264,7 @@ export async function POST(req: NextRequest) {
     // preserve the existing quick-discovery behavior).
     const rawDepth = typeof body?.depth === 'string' ? body.depth : 'quick'
     const depth = rawDepth === 'quick' || rawDepth === 'deep' || rawDepth === 'complete_profile' ? rawDepth : 'quick'
-    const rawMaxPages = typeof body?.maxPages === 'number' ? body.maxPages : undefined
+    const rawMaxPages = typeof body?.maxPages === 'number' && Number.isFinite(body.maxPages) ? Math.max(1, Math.min(50, Math.floor(body.maxPages))) : undefined
     const rawMaxAssets = typeof body?.maxAssets === 'number' ? body.maxAssets : undefined
     const sectionList = (v: unknown): string[] | undefined => Array.isArray(v)
       ? v.filter((x): x is string => typeof x === 'string' && /^\/?[a-z0-9_-]{1,40}$/i.test(x)).slice(0, 10)
@@ -272,6 +272,11 @@ export async function POST(req: NextRequest) {
     const rawInclude = sectionList(body?.includeSections)
     const rawExclude = sectionList(body?.excludeSections)
     const rawCategories = Array.isArray(body?.categories) ? body.categories.filter((c) => typeof c === 'string') : undefined
+    const PROFILE_SECTIONS = new Set(['brand', 'messaging', 'products', 'services', 'locations', 'videos', 'offers', 'testimonials', 'ctas', 'info', 'contact'])
+    const rawProfileSections = Array.isArray(body?.profileSections)
+      ? body.profileSections.filter((x): x is string => typeof x === 'string' && PROFILE_SECTIONS.has(x))
+      : undefined
+    const rawIncludeAssets = body?.includeAssets === false ? false : undefined
     const cacheReuse = body?.cacheReuse !== false
     const clientJobId = typeof body?.jobId === 'string' ? body.jobId : undefined
 
@@ -425,6 +430,8 @@ export async function POST(req: NextRequest) {
         max_pages: rawMaxPages,
         max_assets: rawMaxAssets,
         categories: rawCategories,
+        profile_sections: rawProfileSections,
+        include_assets: rawIncludeAssets,
         cache_reuse: cacheReuse,
         // Always the server-issued job id: a client-chosen id must never address a worker job.
         job_id: job.id,
@@ -442,6 +449,11 @@ export async function POST(req: NextRequest) {
             maxPages: rawMaxPages,
             maxAssets: rawMaxAssets,
             categories: rawCategories,
+            profileSections: rawProfileSections,
+            includeAssets: rawIncludeAssets,
+            // Kept so a crawl resumed after a worker restart stays inside the paths the caller asked for.
+            includeSections: rawInclude,
+            excludeSections: rawExclude,
           },
         })).catch((persistErr) => {
           console.error('[discover-assets] Failed to persist Beam job id:', persistErr)

@@ -10,8 +10,8 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Feature | Area | Status | Where in app | Added | Details |
 |---|---|---|---|---|---|
 | Animated header logo | landing | beta | Landing page (/) > top bar, left | 2026-11-30 | [page](landing/header-animated-logo.md) |
-| Demo card personalize sidebar | landing | beta | / (demo cards) and any page that renders DemoMediaCard | 2026-12-03 | [page](landing/demo-card-personalize-sidebar.md) |
 | Cyber Week offer (banner, pricing, exit pop-up) | landing | beta | / (banner at the top, #pricing, and a pop-up when the visitor is about to leave) | 2026-12-03 | [page](landing/cyber-week-offer.md) |
+| Demo card personalize sidebar | landing | beta | / (demo cards) and any page that renders DemoMediaCard | 2026-12-03 | [page](landing/demo-card-personalize-sidebar.md) |
 | Faster /demo, /personalization-demo and /academy | landing | live | /demo, /personalization-demo, /academy (Studio Reference tab) | 2026-12-09 | [page](landing/public-pages-speed.md) |
 | How to create page | landing | beta | /how-to-create (public; linked from the landing nav and the Deep dives section) | 2026-12-03 | [page](landing/how-to-create-page.md) |
 | Landing demo carousels (reel, libraries, industry rows) | landing | live | Landing page (go.smartvid.app) > Made with SmartVideo GO AI, demo libraries, industry rows | 2026-11-14 | [page](landing/landing-demo-carousels.md) |
@@ -27,18 +27,42 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Sign-in, sign-up, password reset and signed-out pages look | landing | live | /sign-in, /sign-up, /forgot-password, /signed-out | 2026-12-09 | [page](landing/auth-pages-look.md) |
 | Studio deep dives (landing page) | landing | live | Landing page > Deep dives (below Studio demos), deep link /#deep-dive-<studio id> | 2026-12-03 | [page](landing/studio-deep-dives.md) |
 | UGC gallery (landing page) | landing | live | / (landing page, industry sections: "UGC & Creator Ads") | 2026-12-02 | [page](landing/ugc-gallery.md) |
+| A plan per business for the chosen video | personalization | beta | Personalization window > Find business > Bulk > Review personalization plans | 2026-12-10 | [page](personalization/bulk-business-plans.md) |
 | Advanced media viewer and viewing-only picture tools in the personalization modal | personalization | live | Personalize a video > Step 2 (demo and template players), Step 4 (Preview and approve), result screen | 2026-12-09 | [page](personalization/advanced-media-viewer.md) |
 | Animation library (Personalization Step 4) | personalization | beta | Personalize a video > Step 4 (Preview and approve) > Add designs > Animation library | 2026-12-10 | [page](personalization/animation-library.md) |
 | Brand discovery from business websites (images, colours, page text) | personalization | live | Personalize a video > Step 1 Find your business > Find My Brand; Step 3 Personalize > Brand colors | 2026-11-04 | [page](personalization/brand-discovery-from-websites.md) |
+| Brand fonts and tone for the video | personalization | beta | Personalization window > Personalize > Prepare this video from the website | 2026-12-10 | [page](personalization/brand-fonts-and-tone.md) |
+| Bulk approvals that follow your account | personalization | beta | Personalization window > Find business > Bulk > Review personalization plans | 2026-12-11 | [page](personalization/bulk-approvals-sync.md) |
+| Bulk discovery campaigns (30 / 100 / 250 / 500) | personalization | beta | Personalization > Find your business > Bulk discovery | 2026-12-10 | [page](personalization/bulk-campaigns.md) |
+| Business overview | personalization | beta | Personalization window > Business profile | 2026-12-10 | [page](personalization/business-overview.md) |
+| Business plan preview and image fit | personalization | beta | Personalization window > Find a business > bulk review > Preview on video | 2026-12-11 | [page](personalization/business-plan-preview.md) |
 | Captions in the personalization editor (Caption Studio) | personalization | live | Personalize > Step 3 Personalize > Captions (optional); Personalize > Advanced Editing > Step 4 Preview and approve > Captions | 2026-11-23 | [page](personalization/captions-studio.md) |
-| Deep Discovery and Complete Business Profile | personalization | beta | Personalization > Advanced > Client > Website > Quick / Deep / Complete profile | 2026-12-09 | [page](personalization/deep-discovery.md) |
+| Changing the video keeps your choices | personalization | beta | Personalization window > Personalize (after choosing a different video) | 2026-12-11 | [page](personalization/video-change-notice.md) |
+| Crop a found photo to the video's shape | personalization | beta | Personalization window > Find business > open a photo | 2026-12-11 | [page](personalization/crop-to-video-shape.md) |
+| Deep Discovery and Complete Business Profile | personalization | beta | Personalization > Advanced or Simple > Client > Website > Quick / Deep / Complete profile | 2026-12-09 | [page](personalization/deep-discovery.md) |
 | Design fixes from the template sweep (KPI figures, light logos, sparse brands) | personalization | live | Personalize this demo > Step 4 > Designs | 2026-11-23 | [page](personalization/design-fixes-and-kpi-figures.md) |
+| Dub the video into another language | personalization | beta | Personalization window > Personalize > Spoken personalization > Dub this video into another language | 2026-12-11 | [page](personalization/dub-video-in-modal.md) |
+| For this video (role table and end screen) | personalization | beta | Personalization > Personalize > For this video | 2026-12-10 | [page](personalization/for-this-video.md) |
 | Free branded render for visitors, and AI generation on your own keys | personalization | live | Personalize a video > Step 4 (Preview and approve) > Render branded video / Generate with AI | 2026-11-23 | [page](personalization/free-branded-render-and-ai-keys.md) |
 | Free local personalization tools | personalization | beta | Personalization window > editor step (Advanced editing) > "What to personalize" | 2026-12-02 | [page](personalization/local-personalization-tools.md) |
 | Hover help and Help drawer in the personalization window | personalization | beta | Personalization window > hover or focus any button, tab or field | 2026-12-11 | [page](personalization/hover-help.md) |
+| Landing page from a business profile | personalization | beta | Personalization > Preview and approve > Create landing page | 2026-12-10 | [page](personalization/landing-page-from-profile.md) |
+| Match lips to the spoken line | personalization | beta | Personalization window > Personalize > Spoken personalization > Match lips to this speech | 2026-12-11 | [page](personalization/lip-sync-from-modal.md) |
 | Opening and closing scenes (Personalization Step 4) | personalization | live | Personalize a video > Step 4 (Preview and approve) > Opening and closing scenes | 2026-11-20 | [page](personalization/opening-and-closing-scenes.md) |
+| Per-business photo choices in a campaign | personalization | beta | Personalization window > Find business > Bulk | 2026-12-10 | [page](personalization/bulk-photo-preparation.md) |
 | Personalized thumbnails | personalization | beta | Thumbnail Studio > Design free; Studio result > Publish > Thumbnail > Design > Personalize; Video Outreach > Thumbnails | 2026-12-10 | [page](personalization/personalized-thumbnails.md) |
+| Prepare this video from the business's website | personalization | beta | Personalization > Personalize > Prepare this video from the business's website | 2026-12-10 | [page](personalization/prepare-video-from-website.md) |
+| Published reviews and stories, used only with permission | personalization | beta | Personalization window > Business profile | 2026-12-10 | [page](personalization/published-reviews.md) |
+| Recommended videos for this business | personalization | beta | Personalization window > Your video | 2026-12-10 | [page](personalization/recommended-videos-for-business.md) |
+| Remembered page elements (adaptive tracking) | personalization | beta | Runs inside Deep and Complete discovery (no screen of its own) | 2026-12-10 | [page](personalization/adaptive-tracking.md) |
+| Same photo found twice | personalization | beta | Personalization window > Find your business > photos found on the website | 2026-12-11 | [page](personalization/similar-photo-detection.md) |
+| Saved business profiles on the server | personalization | beta | Personalization > Client > Saved businesses | 2026-12-10 | [page](personalization/saved-business-profiles.md) |
 | Sound effects, film looks and library lower thirds (Personalization) | personalization | beta | Personalize a video > Step 4 (Preview and approve) > Audio mix, Look presets and Add designs > Lower thirds | 2026-12-10 | [page](personalization/sound-effects-looks-and-library-lower-thirds.md) |
+| Spoken lines from the website's facts | personalization | beta | Personalization window > Personalize > Speech | 2026-12-10 | [page](personalization/spoken-lines-from-website.md) |
+| Upcoming events, website questions and font weights | personalization | beta | Personalization window > Personalize > Suggested for this video | 2026-12-11 | [page](personalization/events-and-questions.md) |
+| Video ideas, FAQs and events in the business profile | personalization | beta | Personalization window > Find business > Found on the website | 2026-12-10 | [page](personalization/video-ideas-and-faq.md) |
+| What we found, in tabs | personalization | beta | Personalization window > Simple mode > Find your business | 2026-12-10 | [page](personalization/found-content-tabs.md) |
+| Worker compute budget and usage | personalization | beta | Behind the scenes: the discovery worker's /usage route and its crawl limits | 2026-12-11 | [page](personalization/worker-compute-budget.md) |
 | Ask GO AI (help assistant) with studio how-to videos | studio | beta | every studio (floating "Ask GO AI" button, bottom right), Brand Studio, Photo Studio and the Academy | 2026-12-03 | [page](studio/ask-go-ai.md) |
 | Caption Studio | studio | live | Clipping Studio > clip > Captions; Personalization > Captions > Studio | 2026-11-20 | [page](studio/caption-studio.md) |
 | First-login API key pop-up | studio | live | Any studio, on first visit after sign-up | 2026-11-28 | [page](studio/first-login-key-popup.md) |

@@ -14,9 +14,10 @@ import { ColorField } from './editor/ColorField'
 import { LayoutThumbnails } from './LayoutThumbnails'
 import { CaptionsPanel } from './CaptionsPanel'
 import { PersonalizationOptions } from './PersonalizationOptions'
+import { PrepareFromWebsite } from './PrepareFromWebsite'
 import { buildPreviewInput } from './buildPreviewInput'
 import { researchedPalette } from '../researchHelpers'
-import type { ClientProfile } from '../types'
+import type { ClientProfile, DiscoveredAsset } from '../types'
 import type { PreviewLayerKind, PreviewLayoutId } from '../preview/types'
 
 const LAYER_LABELS: Record<PreviewLayerKind, string> = {
@@ -62,6 +63,8 @@ export interface StepPersonalizeProps {
    * survives leaving and returning to step 3 (whose component unmounts).
    */
   layoutChosenByUser?: boolean
+  /** Opens the existing image editor on a discovered photo (hidden when not signed in). */
+  onEditAsset?: (asset: DiscoveredAsset) => void
   /** Called when the visitor picks a layout chip, so the wizard can remember it. */
   onChooseLayout?: () => void
 }
@@ -69,6 +72,7 @@ export interface StepPersonalizeProps {
 export function StepPersonalize({
   layoutChosenByUser: chosenByWizard,
   onChooseLayout,
+  onEditAsset,
 }: StepPersonalizeProps = {}): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
@@ -98,6 +102,7 @@ export function StepPersonalize({
   const layoutChosenByUser = chosenByWizard || localChosenByUser
 
   const layers = previewSettings.layers
+
   const logoAvailable = Boolean(assets?.primaryLogo)
   const productAvailable = (assets?.products?.length || 0) > 0
   const taglineLayer = layers.find((item) => item.kind === 'tagline')
@@ -176,6 +181,7 @@ export function StepPersonalize({
         </p>
       </div>
 
+      <PrepareFromWebsite onEditAsset={onEditAsset} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
       <AssetUsagePanel />
 
       {/* ── Editable content ────────────────────────────────────────────── */}

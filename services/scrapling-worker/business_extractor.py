@@ -9,16 +9,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 from datetime import datetime, timezone
-from typing import Any, Iterable
+from typing import Any, Iterable, Optional
 from urllib.parse import urljoin, urlparse
 
 from scrapling.parser import Selector
 
 from schemas import (
     BrandProfile, BusinessContact, BusinessHours, BusinessProfile, CallToAction,
-    Offer, ProductCatalogItem, SellingPoint, ServiceCatalogItem, Testimonial,
+    FaqItem, Offer, PublishedEvent, ProductCatalogItem, RatingSummary, SellingPoint, ServiceCatalogItem, Testimonial,
 )
 
 _DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
@@ -41,6 +42,8 @@ _SELLING = (
     ("award", re.compile(r"\b(award[- ]winning|best of [a-z]+|voted (?:best|#1))\b", re.I)),
 )
 
+_log = logging.getLogger("scrapling_worker.extract")
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -62,9 +65,13 @@ def _flatten(node: Any) -> Iterable[dict]:
             yield from _flatten(n)
     elif isinstance(node, dict):
         yield node
-        for key in ("@graph", "itemListElement", "hasOfferCatalog", "makesOffer", "subOrganization", "department"):
+        for key in ("@graph", "itemListElement", "hasOfferCatalog", "makesOffer", "subOrganization", "department", "review", "hasMenu", "hasMenuSection", "hasMenuItem"):
             if key in node:
-                yield from _flatten(node[key])
+                for child in _flatten(node[key]):
+                    # A review nested inside a product or service remembers which one it is about.
+                    if key == "review" and isinstance(child, dict) and "reviewBody" in child and "_about" not in child and isinstance(node.get("name"), str):
+                        child = {**child, "_about": node["name"]}
+                    yield child
         item = node.get("item")
         if isinstance(item, (dict, list)):
             yield from _flatten(item)
@@ -81,6 +88,14 @@ def json_ld_nodes(page: Selector) -> list[dict]:
         except (ValueError, TypeError):
             continue
     return out
+
+
+def _num(v: Any) -> float | None:
+    try:
+        f = float(str(v).strip().replace(",", "."))
+    except (TypeError, ValueError):
+        return None
+    return f if f == f and abs(f) != float("inf") else None
 
 
 def _s(v: Any) -> str | None:
@@ -122,6 +137,93 @@ def _price(offers: Any) -> str | None:
     return None
 
 
+_AVAILABILITY = {
+    "instock": "in_stock", "onlineonly": "in_stock", "instoreonly": "in_stock", "outofstock": "out_of_stock", "soldout": "out_of_stock",
+    "discontinued": "out_of_stock", "preorder": "preorder", "presale": "preorder", "backorder": "preorder", "limitedavailability": "limited",
+}
+
+
+def _first_offer(offers: Any) -> dict:
+    for o in _as_list(offers):
+        if isinstance(o, dict):
+            return o
+    return {}
+
+
+_MENU_KINDS = {"menuitem"}
+_VEHICLE_KINDS = {"car", "vehicle", "motorcycle", "bussuvehicle", "motorizedbicycle"}
+_LISTING_KINDS = {"realestatelisting", "house", "apartment", "singlefamilyresidence", "residence", "accommodation"}
+
+
+def _vertical(kinds: set[str]) -> Optional[str]:
+    """Which published catalog shape a JSON-LD node is, when it is not a plain Product."""
+    if kinds & _MENU_KINDS:
+        return "menu"
+    if kinds & _VEHICLE_KINDS:
+        return "vehicle"
+    if kinds & _LISTING_KINDS:
+        return "listing"
+    return None
+
+
+def _brand_name(v: Any) -> Optional[str]:
+    return _s(v.get("name")) if isinstance(v, dict) else _s(v)
+
+
+def _vertical_name(node: dict, vertical: str) -> Optional[str]:
+    """The node's own name; a vehicle without one is named from the make, model and year the page states."""
+    name = _s(node.get("name"))
+    if name or vertical != "vehicle":
+        return name
+    parts = [_s(node.get("vehicleModelDate") or node.get("modelDate")), _brand_name(node.get("brand") or node.get("manufacturer")), _s(node.get("model"))]
+    parts = [p for p in parts if p]
+    return " ".join(parts) if len(parts) >= 2 else None
+
+
+def catalog_detail(node: dict, page_url: str) -> dict:
+    """The publishable detail of a Product or Service JSON-LD node. A field is present only when the page states it."""
+    offer = _first_offer(node.get("offers"))
+    price = offer.get("price") if offer.get("price") is not None else offer.get("lowPrice")
+    amount = str(price).strip() if price is not None and str(price).strip() else None
+    cur = _s(offer.get("priceCurrency"))
+    avail_raw = str(offer.get("availability") or "").rsplit("/", 1)[-1].lower()
+    cat = node.get("category")
+    cat = _s(cat if not isinstance(cat, list) else (cat[0] if cat else None))
+    variants: list[str] = []
+    for v in _as_list(node.get("hasVariant")) + _as_list(node.get("isVariantOf")):
+        name = _s(v.get("name")) if isinstance(v, dict) else _s(v)
+        if name and name not in variants:
+            variants.append(name)
+    item_url = _s(node.get("url"))
+    imgs: list[str] = []
+    for i in _as_list(node.get("image")):
+        u = _image(i, page_url)
+        if u and u not in imgs:
+            imgs.append(u)
+    area = node.get("areaServed")
+    area = _s(area.get("name") if isinstance(area, dict) else (area[0] if isinstance(area, list) and area and isinstance(area[0], str) else area))
+    # Features and benefits the page itself lists as structured data: named properties (Product / Service additionalProperty)
+    # and a service's stated output. Nothing is read from prose and nothing is written.
+    highlights: list[str] = []
+    for prop in _as_list(node.get("additionalProperty")):
+        if not isinstance(prop, dict):
+            continue
+        pname, pval = _s(prop.get("name")), _s(prop.get("value")) if not isinstance(prop.get("value"), (dict, list)) else None
+        text = f"{pname}: {pval}" if pname and pval else (pname or pval)
+        if text and 2 <= len(text) <= 80 and text not in highlights:
+            highlights.append(text)
+    for out in _as_list(node.get("serviceOutput")):
+        oname = _s(out.get("name")) if isinstance(out, dict) else _s(out)
+        if oname and 2 <= len(oname) <= 80 and oname not in highlights:
+            highlights.append(oname)
+    return {
+        "highlights": highlights[:6],
+        "amount": amount, "currency": cur.upper() if cur else None, "availability": _AVAILABILITY.get(avail_raw),
+        "category": cat, "variants": variants[:12], "item_url": urljoin(page_url, item_url) if item_url else None,
+        "image_urls": imgs[1:6], "area_served": area,
+    }
+
+
 def _hours(node: dict, url: str) -> list[BusinessHours]:
     out: list[BusinessHours] = []
     for spec in _as_list(node.get("openingHoursSpecification")):
@@ -133,6 +235,126 @@ def _hours(node: dict, url: str) -> list[BusinessHours]:
                 out.append(BusinessHours(day=day, open=_s(spec.get("opens")), close=_s(spec.get("closes")),
                                          source_url=url, confidence=0.9))
     return out
+
+
+# ── Hours, testimonial authors, video embeds, address blocks ────────────────
+
+_DAY_ABBR = {"mo": 0, "tu": 1, "we": 2, "th": 3, "fr": 4, "sa": 5, "su": 6,
+             "mon": 0, "tue": 1, "tues": 1, "wed": 2, "thu": 3, "thur": 3, "thurs": 3, "fri": 4, "sat": 5, "sun": 6}
+_DAY_WORD = "|".join(sorted((*_DAYS, *[k for k in _DAY_ABBR if len(k) > 2]), key=len, reverse=True))
+_TIME = r"\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)?"
+_HOURS_LINE_RE = re.compile(
+    rf"\b({_DAY_WORD})\b\.?\s*(?:(?:-|–|—|to|through|thru)\s*\b({_DAY_WORD})\b\.?)?\s*[:,]?\s*({_TIME})\s*(?:-|–|—|to)\s*({_TIME})",
+    re.I,
+)
+_VIDEO_EMBED_RE = re.compile(r"^https?://(?:www\.)?(?:youtube\.com/embed/|youtube-nocookie\.com/embed/|player\.vimeo\.com/video/)[\w-]+", re.I)
+
+
+def _day_index(word: str) -> int | None:
+    w = word.lower().rstrip(".")
+    if w in _DAYS:
+        return _DAYS.index(w)
+    return _DAY_ABBR.get(w)
+
+
+def _clock(t: str) -> str | None:
+    """'9am' / '9:30 PM' / '17:00' -> 'HH:MM' (24 hour). None when it is not a time."""
+    m = re.fullmatch(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?", t.strip().lower())
+    if not m:
+        return None
+    h, minute, suffix = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or "").replace(".", "")
+    if suffix == "pm" and h < 12:
+        h += 12
+    if suffix == "am" and h == 12:
+        h = 0
+    if h > 24 or minute > 59:
+        return None
+    return f"{h:02d}:{minute:02d}"
+
+
+def hours_from_text(text: str, url: str, confidence: float) -> list[BusinessHours]:
+    """Opening hours written as text ('Mon-Fri 9am-5pm', 'Saturday: 10:00 - 14:00', 'Mo-Fr 09:00-17:00').
+    A day is only reported when both times are clear; the first mention of a day wins."""
+    out: dict[int, BusinessHours] = {}
+    for m in _HOURS_LINE_RE.finditer(text or ""):
+        first = _day_index(m.group(1))
+        last = _day_index(m.group(2)) if m.group(2) else first
+        opens, closes = _clock(m.group(3)), _clock(m.group(4))
+        if first is None or last is None or not opens or not closes:
+            continue
+        span = range(first, last + 1) if first <= last else [*range(first, 7), *range(0, last + 1)]
+        for d in span:
+            out.setdefault(d, BusinessHours(day=_DAYS[d], open=opens, close=closes, source_url=url, confidence=confidence))
+    return [out[d] for d in sorted(out)]
+
+
+_HOURS_SEL = "[class*='hours' i], [id*='hours' i], [class*='opening' i], [id*='opening' i]"
+
+
+def _hours_html(page: Selector, url: str, store: Any = None) -> list[BusinessHours]:
+    """Hours blocks: elements whose class or id says 'hours' / 'opening'. Lower confidence than structured data.
+
+    With an adaptive store, a block that read as real opening hours is remembered, and when a redesign leaves the
+    selector matching nothing the remembered block is looked for again on the new page (Scrapling relocation).
+    Only a block that parses as hours is ever remembered or accepted, so a wrong relocation yields nothing."""
+    try:
+        els = page.css(_HOURS_SEL, identifier="hours-block", adaptive=True, percentage=60) if store is not None else page.css(_HOURS_SEL)
+    except Exception:
+        els = page.css(_HOURS_SEL)
+    for el in els:
+        found = hours_from_text(el.get_all_text(separator=" ", strip=True)[:1500], url, 0.55)
+        if found:
+            if store is not None:
+                try:
+                    page.save(el._root, "hours-block")
+                except Exception as exc:
+                    _log.warning("adaptive save failed for hours-block: %s", type(exc).__name__)
+            return found
+    for el in page.css("footer"):
+        found = hours_from_text(el.get_all_text(separator=" ", strip=True)[:1500], url, 0.55)
+        if found:
+            return found
+    return []
+
+
+_OPEN_SPEC_RE = re.compile(
+    r"^\s*(mo|tu|we|th|fr|sa|su)(?:\s*-\s*(mo|tu|we|th|fr|sa|su))?\s+(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*$", re.I)
+
+
+def _hours_open_spec(node: dict, url: str) -> list[BusinessHours]:
+    """schema.org `openingHours` strings such as 'Mo-Fr 09:00-17:00' (two-letter day codes, 24 hour times)."""
+    out: dict[int, BusinessHours] = {}
+    for line in _as_list(node.get("openingHours")):
+        m = _OPEN_SPEC_RE.match(line) if isinstance(line, str) else None
+        if not m:
+            continue
+        first, last = _DAY_ABBR[m.group(1).lower()], _DAY_ABBR[(m.group(2) or m.group(1)).lower()]
+        opens, closes = _clock(m.group(3)), _clock(m.group(4))
+        if not opens or not closes:
+            continue
+        span = range(first, last + 1) if first <= last else [*range(first, 7), *range(0, last + 1)]
+        for d in span:
+            out.setdefault(d, BusinessHours(day=_DAYS[d], open=opens, close=closes, source_url=url, confidence=0.85))
+    return [out[d] for d in sorted(out)]
+
+
+def _testimonial_author(el: Any) -> str | None:
+    """Who said it: a <cite>, a <footer> or <figcaption> inside the quote, or the figure's caption around it."""
+    for sel in ("cite", "footer", "figcaption", "[class*='author' i]", "[class*='name' i]"):
+        found = el.css(sel)
+        if len(found):
+            name = found[0].get_all_text(strip=True)
+            name = re.sub(r"^[\s\-–—~]+", "", name)[:80]
+            if 2 <= len(name) <= 80:
+                return name
+    parent = el.parent
+    if parent is not None:
+        cap = parent.css("figcaption")
+        if len(cap):
+            name = re.sub(r"^[\s\-–—~]+", "", cap[0].get_all_text(strip=True))[:80]
+            if 2 <= len(name) <= 80:
+                return name
+    return None
 
 
 def _cta_intent(text: str, href: str) -> str | None:
@@ -157,6 +379,27 @@ def _is_business(node: dict, kinds: set[str]) -> bool:
 
 
 
+def _card_rows(cards: Iterable, url: str) -> list[dict]:
+    out: list[dict] = []
+    for c in cards:
+        text = c.get_all_text(strip=True)
+        price = re.search(_PRICE_RE, text)
+        head = c.css("h2, h3, h4, h5")
+        name = head[0].get_all_text(strip=True) if len(head) else ""
+        img = c.css("img")[0].attrib if len(c.css("img")) else {}
+        if not name:
+            name = (img.get("alt") or "").strip()
+        raw = img.get("src") or img.get("data-src") or img.get("data-lazy-src") or ""
+        if not name or not price or not raw or raw.startswith("data:"):
+            continue
+        link = c.css("a::attr(href)").get()
+        out.append({"name": name[:120], "price": price.group(0).replace(" ", ""),
+                    "image": urljoin(url, raw), "link": urljoin(url, link) if link else None,
+                    # Only when the card itself says so.
+                    "featured": True if re.search(r"\b(featured|best[\s-]?seller|most popular)\b", text, re.I) else None})
+    return out
+
+
 def _cards_from_page(page: Selector, url: str) -> list[dict]:
     """Repeated product-card grids on pages without Product JSON-LD.
 
@@ -167,7 +410,7 @@ def _cards_from_page(page: Selector, url: str) -> list[dict]:
     try:
         priced = page.find_by_regex(_PRICE_RE, first_match=False)
     except Exception:
-        return []
+        priced = []
     for el in list(priced)[:6]:
         card = el
         for _ in range(5):
@@ -180,21 +423,7 @@ def _cards_from_page(page: Selector, url: str) -> list[dict]:
             cards = [card, *list(card.find_similar())]
         except Exception:
             continue
-        out: list[dict] = []
-        for c in cards:
-            text = c.get_all_text(strip=True)
-            price = re.search(_PRICE_RE, text)
-            head = c.css("h2, h3, h4, h5")
-            name = head[0].get_all_text(strip=True) if len(head) else ""
-            img = c.css("img")[0].attrib if len(c.css("img")) else {}
-            if not name:
-                name = (img.get("alt") or "").strip()
-            raw = img.get("src") or img.get("data-src") or img.get("data-lazy-src") or ""
-            if not name or not price or not raw or raw.startswith("data:"):
-                continue
-            link = c.css("a::attr(href)").get()
-            out.append({"name": name[:120], "price": price.group(0).replace(" ", ""),
-                        "image": urljoin(url, raw), "link": urljoin(url, link) if link else None})
+        out = _card_rows(cards, url)
         if len(out) >= 2:
             return out
     return []
@@ -211,6 +440,105 @@ def _selling_points(page: Selector, url: str, seen: set[str], into: list[Selling
                     seen.add(sentence)
                     into.append(SellingPoint(text=sentence, kind=kind, source_url=url, method="page-text", confidence=0.5))
                     break
+
+
+def _faq_items(page: Selector, nodes: list[dict], url: str, into: list, seen: set[str]) -> None:
+    """Questions and answers the page publishes: FAQPage JSON-LD, else <details><summary> pairs. Nothing is written."""
+    def add(q: str | None, a: str | None, method: str, conf: float) -> None:
+        q, a = (q or "").strip(), re.sub(r"\s+", " ", a or "").strip()
+        if not (8 <= len(q) <= 200) or not (10 <= len(a) <= 800) or q.lower() in seen or len(into) >= 30:
+            return
+        seen.add(q.lower())
+        into.append(FaqItem(question=q, answer=a, source_url=url, method=method, confidence=conf))
+
+    for node in nodes:
+        if "faqpage" in {k.lower() for k in _types(node)}:
+            for q in _as_list(node.get("mainEntity")):
+                if isinstance(q, dict):
+                    ans = q.get("acceptedAnswer")
+                    add(_s(q.get("name")), _s(ans.get("text")) if isinstance(ans, dict) else None, "json-ld", 0.9)
+    for d in page.css("details"):
+        summary = d.css("summary")
+        if not summary:
+            continue
+        q = summary[0].get_all_text(strip=True)
+        if q.endswith("?"):
+            add(q, d.get_all_text(strip=True).removeprefix(q).strip(), "page-markup", 0.6)
+
+
+def _event_items(nodes: list[dict], url: str, into: list) -> None:
+    for node in nodes:
+        if not any(k.lower().endswith("event") for k in _types(node)):
+            continue
+        name = _s(node.get("name"))
+        if not name or any(e.name == name for e in into) or len(into) >= 20:
+            continue
+        loc = node.get("location")
+        place = _s(loc.get("name")) if isinstance(loc, dict) else _s(loc)
+        into.append(PublishedEvent(name=name, start_date=_s(node.get("startDate")), end_date=_s(node.get("endDate")),
+                                   location=place, url=_s(node.get("url")), source_url=url, method="json-ld", confidence=0.85))
+
+
+def _tracked(page: Selector, selector: str, identifier: str, store: Any, accept: Any) -> Any:
+    """The first element for `selector` that `accept` approves. With an adaptive store the approved element is
+    remembered, and when a redesign leaves the selector matching nothing, the remembered one is looked for again
+    (Scrapling relocation). An element is only remembered or returned when `accept` approves its content, so a
+    wrong relocation yields nothing. Without a store this is a plain selector lookup."""
+    try:
+        els = page.css(selector, identifier=identifier, adaptive=True, percentage=60) if store is not None else page.css(selector)
+    except Exception:
+        els = page.css(selector)
+    for el in els:
+        if accept(el):
+            if store is not None:
+                try:
+                    page.save(el._root, identifier)
+                except Exception as exc:
+                    _log.warning("adaptive save failed for %s: %s", identifier, type(exc).__name__)
+            return el
+    return None
+
+
+_PHONE_SEL = ".phone, .tel, .telephone, .contact-phone, .call-us, [class*='phone']"
+_ADDRESS_SEL = ".address, .location-address, .store-address, [class*='address']"
+_HEADLINE_SEL = ".hero-title, .headline, .hero h1, .hero h2, .banner-title"
+_LOGO_SEL = ".logo img, .site-logo img, a.brand img, img.logo, img.site-logo"
+_OFFER_EL_SEL = ".promo, .offer, .special, .deal, [class*='promo']"
+
+
+def _tracked_facts(page: Selector, url: str, store: Any, profile: BusinessProfile, brand: BrandProfile,
+                   location_keys: set[str], seen_offer: set[str], first_page: bool) -> bool:
+    """Facts read from class-named elements, remembered so they survive a redesign: phone, address, headline,
+    logo, offer. Each only fills a gap the structured and text passes left. Returns True when the
+    brand profile changed."""
+    touched = False
+    text_of = lambda el: re.sub(r"\s+", " ", el.get_all_text(separator=" ", strip=True))  # noqa: E731
+    if True:  # always look, so a found element is remembered; it only fills a gap below
+        el = _tracked(page, _PHONE_SEL, "phone-el", store, lambda e: 7 <= len(re.sub(r"\D", "", text_of(e))) <= 15 and len(text_of(e)) <= 40)
+        if el is not None and profile.phone is None:
+            profile.phone = BusinessContact(value=text_of(el), source_url=url, method="tracked-element", confidence=0.55)
+    if True:  # always look, so a found element is remembered; it only fills a gap below
+        el = _tracked(page, _ADDRESS_SEL, "address-el", store, lambda e: 8 <= len(text_of(e)) <= 200 and re.search(r"\d", text_of(e)) and re.search(r"[A-Za-z]{3}", text_of(e)))
+        if el is not None and not profile.locations:
+            text = text_of(el)
+            location_keys.add(text.lower())
+            profile.locations.append({"location_id": f"loc_{len(location_keys)}", "name": None, "address": text, "city": None,
+                                      "phone": None, "source_url": url, "method": "tracked-element", "confidence": 0.5})
+    if first_page:
+        el = _tracked(page, _HEADLINE_SEL, "headline-el", store, lambda e: 8 <= len(text_of(e)) <= 120)
+        if el is not None and not brand.headline:
+            brand.headline, touched = text_of(el), True
+    if True:  # always look, so a found element is remembered; it only fills a gap below
+        el = _tracked(page, _LOGO_SEL, "logo-el", store, lambda e: bool((e.attrib.get("src") or "").strip()))
+        if el is not None and not brand.logo_variants:
+            brand.logo_variants.append(urljoin(url, el.attrib["src"].strip()))
+            touched = True
+    if True:  # always look, so a found element is remembered; it only fills a gap below
+        el = _tracked(page, _OFFER_EL_SEL, "offer-el", store, lambda e: 8 <= len(text_of(e)) <= 140 and bool(_OFFER_RE.search(text_of(e))))
+        if el is not None and not profile.offers and text_of(el) not in seen_offer:
+            seen_offer.add(text_of(el))
+            profile.offers.append(Offer(text=text_of(el), source_url=url, method="tracked-element", confidence=0.5))
+    return touched
 
 
 def _about_text(page: Selector) -> str | None:
@@ -236,8 +564,11 @@ def is_stale(previous_hash: str | None, profile: BusinessProfile) -> bool:
     return bool(previous_hash) and previous_hash != content_hash(profile)
 
 
-def extract_business_profile(pages: dict[str, str], website_url: str) -> BusinessProfile:
-    """Build one profile from {page_url: html}. The first entry should be the homepage."""
+def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_store: Any = None) -> BusinessProfile:
+    """Build one profile from {page_url: html}. The first entry should be the homepage.
+
+    `adaptive_store` (adaptive_store.SupabaseAdaptiveStorage) lets the opening-hours block be found again after a site
+    redesign. It is read and written in memory only; loading and flushing it is the caller's job."""
     profile = BusinessProfile(website=website_url, extraction_method="scrapling_static", extracted_at=_now())
     host = (urlparse(website_url).hostname or "").lower()
     seen_prod: set[str] = set()
@@ -248,17 +579,21 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
     location_keys: set[str] = set()
     brand = BrandProfile(source_url=website_url, confidence=0.6)
     seen_sell: set[str] = set()
+    seen_faq: set[str] = set()
     brand_touched = False
 
     for url, html in pages.items():
         if not html:
             continue
         try:
-            page = Selector(html, url=url)
+            page = Selector(html, url=url, adaptive=adaptive_store is not None, _storage=adaptive_store)
         except Exception:
             continue
 
-        for node in json_ld_nodes(page):
+        nodes = json_ld_nodes(page)
+        _faq_items(page, nodes, url, profile.faqs, seen_faq)
+        _event_items(nodes, url, profile.events)
+        for node in nodes:
             kinds = _types(node)
             if _is_business(node, kinds):
                 addr, city = _address(node.get("address"))
@@ -278,7 +613,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
                         if key and key not in profile.social_profiles:
                             profile.social_profiles[key] = link
                 if not profile.opening_hours:
-                    profile.opening_hours = _hours(node, url)
+                    profile.opening_hours = _hours(node, url) or _hours_open_spec(node, url)
                 if addr:
                     lk = addr.lower()
                     if lk not in location_keys:
@@ -295,27 +630,46 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
                 if logo and logo not in brand.logo_variants:
                     brand.logo_variants.append(logo)
                     brand_touched = True
-            if "product" in kinds:
-                name = _s(node.get("name"))
+            vertical = _vertical(kinds) if "product" not in kinds else None
+            if "product" in kinds or vertical:
+                name = _vertical_name(node, vertical) if vertical else _s(node.get("name"))
                 if name and name.lower() not in seen_prod and len(profile.products) < _MAX_ITEMS:
                     seen_prod.add(name.lower())
+                    det = catalog_detail(node, url)
                     profile.products.append(ProductCatalogItem(
                         name=name, description=_s(node.get("description")), price=_price(node.get("offers")),
-                        image_url=_image(node.get("image"), url), source_url=url, confidence=0.9))
+                        image_url=_image(node.get("image"), url), source_url=url, confidence=0.9,
+                        amount=det["amount"], currency=det["currency"], availability=det["availability"], category=det["category"] or vertical,
+                        variants=det["variants"], item_url=det["item_url"], image_urls=det["image_urls"], features=det["highlights"]))
             if "service" in kinds:
                 name = _s(node.get("name"))
                 if name and name.lower() not in seen_svc and len(profile.services) < _MAX_ITEMS:
                     seen_svc.add(name.lower())
+                    det = catalog_detail(node, url)
                     profile.services.append(ServiceCatalogItem(
                         name=name, description=_s(node.get("description")), price=_price(node.get("offers")),
-                        image_url=_image(node.get("image"), url), source_url=url, confidence=0.9))
+                        image_url=_image(node.get("image"), url), source_url=url, confidence=0.9,
+                        amount=det["amount"], currency=det["currency"], category=det["category"] or _s(node.get("serviceType")),
+                        area_served=det["area_served"], item_url=det["item_url"], image_urls=det["image_urls"], benefits=det["highlights"]))
             if "review" in kinds:
                 body = _s(node.get("reviewBody"))
                 author = node.get("author")
                 author = _s(author.get("name")) if isinstance(author, dict) else _s(author)
                 if body and body not in seen_quote and len(profile.testimonials) < 20:
                     seen_quote.add(body)
-                    profile.testimonials.append(Testimonial(text=body, author=author, source_url=url, confidence=0.9))
+                    rr = node.get("reviewRating")
+                    rating = _num(rr.get("ratingValue")) if isinstance(rr, dict) else None
+                    reviewed = node.get("itemReviewed")
+                    about = _s(node.get("_about")) or (_s(reviewed.get("name")) if isinstance(reviewed, dict) else _s(reviewed))
+                    profile.testimonials.append(Testimonial(text=body, author=author, source_url=url, confidence=0.9, rating=rating, kind="review",
+                                                            date=_s(node.get("datePublished")), about=about))
+            agg = node.get("aggregateRating")
+            if isinstance(agg, dict) and profile.rating_summary is None:
+                value = _num(agg.get("ratingValue"))
+                count = _num(agg.get("reviewCount") if agg.get("reviewCount") is not None else agg.get("ratingCount"))
+                if value is not None and 0 < value <= 100:
+                    profile.rating_summary = RatingSummary(value=value, count=int(count) if count is not None and count >= 0 else None,
+                                                           best=_num(agg.get("bestRating")), source_url=url)
             if "offer" in kinds and (_s(node.get("description")) or _s(node.get("name"))):
                 text = _s(node.get("description")) or _s(node.get("name"))
                 if text and text not in seen_offer and _OFFER_RE.search(text):
@@ -331,9 +685,11 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
         for card in _cards_from_page(page, url):
             if card["name"].lower() not in seen_prod and len(profile.products) < _MAX_ITEMS:
                 seen_prod.add(card["name"].lower())
+                num = re.search(r"\d[\d,]*(?:\.\d+)?", card["price"])
                 profile.products.append(ProductCatalogItem(
                     name=card["name"], price=card["price"], image_url=card["image"],
-                    source_url=url, confidence=0.6))
+                    source_url=url, confidence=0.6, amount=num.group(0).replace(",", "") if num else None,
+                    item_url=card.get("link"), featured=card.get("featured")))
         _selling_points(page, url, seen_sell, profile.selling_points)
         if profile.about_text is None and re.search(r"about|our-story|who-we-are|team", urlparse(url).path, re.I):
             about = _about_text(page)
@@ -343,12 +699,40 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
             v = urljoin(url, el.attrib.get("src", ""))
             if urlparse(v).scheme in ("http", "https") and v not in profile.videos:
                 profile.videos.append(v)
+        for el in page.css("iframe[src], iframe[data-src]"):
+            v = (el.attrib.get("src") or el.attrib.get("data-src") or "").strip()
+            if v.startswith("//"):
+                v = "https:" + v
+            if _VIDEO_EMBED_RE.match(v) and v not in profile.videos and len(profile.videos) < 30:
+                profile.videos.append(v.split("?")[0])
+        if not profile.opening_hours:
+            profile.opening_hours = _hours_html(page, url, adaptive_store)
+        for el in page.css("address"):
+            text = re.sub(r"\s+", " ", el.get_all_text(separator=" ", strip=True))
+            key = text.lower()
+            if 8 <= len(text) <= 200 and re.search(r"\d", text) and key not in location_keys and len(profile.locations) < 20:
+                location_keys.add(key)
+                profile.locations.append({
+                    "location_id": f"loc_{len(location_keys)}", "name": None, "address": text, "city": None,
+                    "phone": None, "source_url": url, "method": "html-address", "confidence": 0.5,
+                })
         for el in page.css("blockquote"):
             cls = (el.attrib.get("class", "") + " " + (el.parent.attrib.get("class", "") if el.parent else "")).lower()
             text = el.get_all_text(strip=True)
             if ("testimonial" in cls or "review" in cls) and text and text not in seen_quote and len(profile.testimonials) < 20:
+                author = _testimonial_author(el)
+                if author and text.endswith(author):
+                    text = text[: -len(author)].strip(" \n\t-–—~")  # the quote without the attribution line that follows it
                 seen_quote.add(text)
-                profile.testimonials.append(Testimonial(text=text, author=None, source_url=url, confidence=0.5))
+                profile.testimonials.append(Testimonial(text=text, author=author, source_url=url, confidence=0.6 if author else 0.5))
+        for el in page.css("[class*='case-study' i], [class*='success-story' i], [class*='customer-story' i]"):
+            heading = el.css("h1, h2, h3, h4")
+            para = el.css("p")
+            title = heading[0].get_all_text(strip=True)[:120] if len(heading) else None
+            body = para[0].get_all_text(strip=True)[:400] if len(para) else ""
+            if len(body) >= 40 and body not in seen_quote and len(profile.testimonials) < 20:
+                seen_quote.add(body)
+                profile.testimonials.append(Testimonial(text=body, source_url=url, confidence=0.4, kind="success_story", about=title))
         for el in page.css("h1, h2, h3, p, li"):
             text = el.get_all_text(strip=True)
             if 8 <= len(text) <= 140 and _OFFER_RE.search(text) and text not in seen_offer and len(profile.offers) < 20:
@@ -364,6 +748,9 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
                 seen_cta.add(href)
                 profile.ctas.append(CallToAction(url=href, text=text, intent=intent, source_url=url,
                                                  confidence=0.7 if (urlparse(href).hostname or "").lower() == host else 0.5))
+
+        if _tracked_facts(page, url, adaptive_store, profile, brand, location_keys, seen_offer, url == next(iter(pages))):
+            brand_touched = True
 
         # Brand messaging from the homepage only (first page).
         if url == next(iter(pages)):
@@ -424,3 +811,37 @@ def associate_assets(assets: list, profile: BusinessProfile) -> int:
                 a.category = hit[1]
             n += 1
     return n
+
+
+def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> BusinessProfile:
+    """Keep only the requested parts of a profile; everything else is emptied, so a request for offers never returns
+    contact details. Empty `sections` keeps everything. Source and method on the kept facts are untouched."""
+    wanted = set(sections)
+    if not wanted:
+        return profile
+    kept = BusinessProfile(website=profile.website, extraction_method=profile.extraction_method, extracted_at=profile.extracted_at)
+    if "info" in wanted:
+        for f in ("name", "category", "address", "city", "opening_hours", "selling_points", "about_text", "about_source_url", "faqs", "events"):
+            setattr(kept, f, getattr(profile, f))
+    if "contact" in wanted:
+        kept.phone, kept.email, kept.social_profiles = profile.phone, profile.email, profile.social_profiles
+    for name in ("products", "services", "testimonials", "offers", "ctas", "videos"):
+        if name in wanted:
+            setattr(kept, name, getattr(profile, name))
+    if "testimonials" in wanted:
+        kept.rating_summary = profile.rating_summary
+    if "locations" in wanted:
+        kept.locations, kept.multi_location = profile.locations, profile.multi_location
+    if profile.brand is not None and wanted & {"brand", "messaging"}:
+        brand = profile.brand.model_copy(deep=True)
+        # Offers, links and selling points have their own sections (and are only ever sent when asked for).
+        brand.offers, brand.cta_links, brand.booking_links, brand.selling_points, brand.differentiators = [], [], [], [], []
+        if "messaging" not in wanted:
+            brand.headline = brand.messaging = brand.slogan = brand.personality = brand.tone_of_voice = None
+        if "brand" not in wanted:
+            brand.primary_color = brand.accent_color = brand.typography = brand.heading_font = brand.body_font = None
+            brand.heading_weight = brand.body_weight = brand.heading_style = brand.body_style = None
+            brand.palette, brand.logo_variants = [], []
+        kept.brand = brand
+    kept.content_hash = content_hash(kept)
+    return kept

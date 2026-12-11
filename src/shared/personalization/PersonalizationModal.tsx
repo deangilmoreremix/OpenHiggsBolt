@@ -22,6 +22,7 @@
 'use client'
 
 import { cutoutAssetIds } from './backgroundRemoval/useAutoCutout'
+import { rememberFullscreenDeclined, useFullscreenRequest } from './modalFullscreen'
 import { ErrorView } from './RecoveryViews'
 import { RECAST_MAX_SECONDS } from './recast/recastJob'
 import { logoQualityNotes } from './logoScoring'
@@ -55,6 +56,7 @@ import { useBusinessEnrichment, mergeCardContacts } from './useBusinessEnrichmen
 import EmailLinkPanel from './EmailLinkPanel'
 import { tokensInText, tokensWithoutDefault } from './emailMergeLink'
 import { DEFAULT_ADVANCED_SECTIONS, useDemoPersonalize } from './DemoPersonalizeProvider'
+import { StepChooseVideo } from './guided/StepChooseVideo'
 import type { AutoFillKey } from './businessContentFromResearch'
 import type { AdvancedEditingSections, AdvancedEditingTab } from './types'
 import {
@@ -85,11 +87,14 @@ import ImageEditorModal, {
   type PersonalizationImageEditorAsset,
 } from './image-editor/ImageEditorModal'
 import { makeDiscoveredAssetVideoReady } from './image-editor/batchVideoReady'
+import { PrepareFromWebsite } from './guided/PrepareFromWebsite'
 import { BusinessProfilePanel } from './BusinessProfilePanel'
 import { SuggestedReplacementsPanel } from './SuggestedReplacementsPanel'
 import { DiscoveryDepthControl } from './DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from './BulkDiscoveryPanel'
+import { BusinessPreview } from './guided/BusinessPreview'
 import { diffProfiles, isProfileStale } from './savedProfile'
+import { rolesOfPreview } from './roleSuggestions'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
@@ -821,6 +826,8 @@ export default function PersonalizationModal() {
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [imageEditorAsset, setImageEditorAsset] = useState<PersonalizationImageEditorAsset | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  // The guided "What we found" step asks for full screen once, the first time results arrive.
+  useFullscreenRequest(useCallback(() => setIsFullscreen(true), []))
   const [helpOpen, setHelpOpen] = useState(false)
 
   // Drag and drop state
@@ -1615,7 +1622,10 @@ export default function PersonalizationModal() {
             </button>
             <button data-help={isFullscreen ? 'exit fullscreen' : 'expand to fullscreen'}
               type="button"
-              onClick={() => setIsFullscreen((prev) => !prev)}
+              onClick={() => {
+                if (isFullscreen) rememberFullscreenDeclined()
+                setIsFullscreen(!isFullscreen)
+              }}
               className="w-[38px] h-[38px] border-0 rounded-[10px] text-[18px] flex items-center justify-center transition-colors flex-shrink-0"
               style={{ background: 'transparent', color: C.muted }}
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Expand to fullscreen'}
@@ -2169,6 +2179,7 @@ function ConfigurationView(props: any) {
     setCreationMethod: ctxSetCreationMethod,
     moveDiscoveredAssetToSection: ctxMoveDiscoveredAssetToSection,
     previewSettings: ctxPreviewSettings,
+    cropDiscoveredAsset: ctxCropDiscoveredAsset,
     promptNotice,
     updatePreviewComposition: ctxUpdatePreviewComposition,
   } = useDemoPersonalize()
@@ -2261,12 +2272,15 @@ function ConfigurationView(props: any) {
     discoveryDepth,
     discoveryCategories,
     setDiscoveryCategories,
+    discoveryMaxPages,
+    setDiscoveryMaxPages,
     setDiscoveryDepth,
     discoveryPagesCrawled,
     discoveredProfile,
     applyProfileFact,
     savedProfile,
     updateClient,
+    refreshClients,
     visionStatus,
     visionError,
     analyzeDiscoveredAssets,
@@ -2543,6 +2557,8 @@ function ConfigurationView(props: any) {
     }
     return listedResults.map((b, i) => ({ b, i, r: rank(b) })).sort((x, y) => x.r - y.r || x.i - y.i).map((x) => x.b)
   }, [listedResults, openFirst])
+  // The chosen video's roles, so each business in a bulk run gets a plan for THIS video (the same derivation the Simple steps use).
+  const bulkRoles = useMemo(() => rolesOfPreview(ctxPreviewSettings, ctxPreviewVideo), [ctxPreviewSettings, ctxPreviewVideo])
   const enrichStates = useBusinessEnrichment(orderedResults.slice(0, shownResultCount))
   const enrichmentOf = (id: string) => { const st = enrichStates[id]; return st && st.status === 'done' ? st.data : null }
   // Businesses already shown in an EARLIER search this session (by website / phone / name+address).
@@ -3394,7 +3410,7 @@ function ConfigurationView(props: any) {
                   </p>
                 )}
                 {access !== 'anonymous' && (
-                  <BulkDiscoveryPanel results={orderedResults} clients={clients} saveClient={updateClient} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                  <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} roles={bulkRoles} video={ctxPreviewVideo} results={orderedResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
                 )}
               </div>
               )}
@@ -3808,7 +3824,7 @@ function ConfigurationView(props: any) {
             <div className="col-span-full">
               <Field autoFilled={isAuto('website')} label="Website" value={clientForm.website} placeholder="https://joesroofing.com" onChange={(v) => updateClientForm({ ...clientForm, website: v })} full />
               {access !== 'anonymous' && (
-                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} maxPages={discoveryMaxPages} onMaxPagesChange={setDiscoveryMaxPages} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               <button data-help="find business assets"
                 type="button"
@@ -3846,7 +3862,7 @@ function ConfigurationView(props: any) {
                 Optional — use your website to find business assets automatically, or add them manually below.
               </p>
               {access !== 'anonymous' && (
-                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined} client={clientForm} onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })} onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined} onSave={() => saveClient()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               {access !== 'anonymous' && discoveryStatus === 'reviewing' && (
                 <SuggestedReplacementsPanel
@@ -3857,6 +3873,9 @@ function ConfigurationView(props: any) {
                   onUseText={(field, text) => updateClientForm({ [field]: text })}
                   colors={{ cyan: C.cyan, muted: C.muted, border: C.border }}
                 />
+              )}
+              {access !== 'anonymous' && (
+                <PrepareFromWebsite onEditAsset={onEditDiscovered ?? undefined} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               {discoveryError && (
                 <div style={{ marginTop: 10, padding: 12, border: `1px solid ${C.danger}`, borderRadius: 10, background: 'rgba(239,91,103,.08)' }}>
@@ -4815,6 +4834,8 @@ function ConfigurationView(props: any) {
             onCategoryChange={updateDiscoveredAssetCategory}
             onEdit={onEditDiscovered || undefined}
             onRevert={revertDiscoveredAssetEdit}
+            onCrop={isAnonymous ? undefined : ctxCropDiscoveredAsset}
+            cropLabel={`Crop to ${ctxPreviewSettings?.aspectRatio ?? 'video shape'}`}
             cutout={autoCutout}
             onSaveToAssets={isAnonymous ? undefined : (id) => importDiscoveredAssets({ ids: [id] })}
             onRemoveFromSection={removeDiscoveredAssetFromSection}
@@ -4933,6 +4954,13 @@ function ConfigurationView(props: any) {
       </AdvancedTabPanel>
 
       <AdvancedTabPanel tab="create" active={advancedTab}>
+      <AdvancedSectionPanel tab="create" section="video" sections={advancedSections}>
+      {/* ── SOURCE VIDEO: the same picker as Simple mode's "Your video" step, over the same shared state, so changing
+          mode keeps the chosen video and choosing here is choosing there. Nothing here is a second video library. */}
+      <section id="pz-source-video" data-testid="pz-advanced-source-video" style={{ padding: '16px 0' }}>
+        <StepChooseVideo hideRecast />
+      </section>
+      </AdvancedSectionPanel>
       <AdvancedSectionPanel tab="create" section="overlays" sections={advancedSections}>
       {/* ── PREVIEW & ON-VIDEO OVERLAYS (guided preview, shared state) ──
           Free browser-based Remotion preview of the personalized composition

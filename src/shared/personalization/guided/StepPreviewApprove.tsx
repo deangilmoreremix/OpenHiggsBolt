@@ -3,6 +3,7 @@
 import { ShapeExportPanel } from './ShapeExportPanel'
 import { ExtraFormatsExport } from './ExtraFormatsExport'
 import { suggestGoal } from '../templates/recommendations'
+import { publishedSignals } from '../profileSuggestions'
 import { AddDesignsPanel } from './AddDesignsPanel'
 import { useEffect, useState } from 'react'
 import { useAuthConfig } from '@/lib/authConfig'
@@ -26,6 +27,8 @@ import { PREVIEW_LAYOUTS } from '../preview/presets'
 import { chooseFinalOutputPath } from '../finalOutput'
 import { PersonalizationOptions } from './PersonalizationOptions'
 import { MediaViewerEmbed } from '../../../components/modals/MediaViewerEmbed'
+import { openVideoPageFor } from '../../../lib/landingPages/handoff.js'
+import { landingPageVideo } from '../landingPageHandoff'
 
 /**
  * Simple Mode step 4 — free Before/After preview, direct on-video overlay
@@ -109,6 +112,7 @@ export function StepPreviewApprove(): React.JSX.Element {
   const [isUploading, setIsUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [uploadSuccess, setUploadSuccess] = useState(false)
+  const [uploadedUrl, setUploadedUrl] = useState<string | null>(null)
 
   const runPath = async (path: FinalOutputPath) => {
     if (generating) return
@@ -148,6 +152,9 @@ export function StepPreviewApprove(): React.JSX.Element {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runAiAfterKey, aiKey])
 
+  // A page needs a link that works for other people: the finished video if it is already an https link, else the uploaded copy.
+  const pageVideo = landingPageVideo(result?.url, uploadedUrl)
+
   const handleDownload = () => {
     if (!result?.url) return
     const link = document.createElement('a')
@@ -169,7 +176,8 @@ export function StepPreviewApprove(): React.JSX.Element {
       const blob = await response.blob()
       const fileName = (result.metadata?.fileName as string) || `personalized-video.${blob.type.replace('video/', '')}`
       const file = new File([blob], fileName, { type: blob.type })
-      await uploadPersonalizationAsset(apiKey, { file })
+      const uploaded = await uploadPersonalizationAsset(apiKey, { file })
+      setUploadedUrl(typeof uploaded?.url === 'string' ? uploaded.url : null)
       setUploadSuccess(true)
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : 'Upload failed')
@@ -213,7 +221,7 @@ export function StepPreviewApprove(): React.JSX.Element {
             </button>
           ))}
         </div>
-        <AddDesignsPanel suggestion={suggestGoal({ hasOffer: Boolean(clientForm.offer?.trim()), hasProductImages: (assets?.products?.length || 0) > 0, booking: ctx.foundSignals?.booking })} />
+        <AddDesignsPanel suggestion={suggestGoal({ hasOffer: Boolean(clientForm.offer?.trim()), hasProductImages: (assets?.products?.length || 0) > 0, booking: ctx.foundSignals?.booking, published: publishedSignals(ctx.discoveredProfile) })} business={{ category: ctx.discoveredProfile?.category, tone: ctx.discoveredProfile?.brand?.tone_of_voice }} />
         {remotionDesignTemplates.length > 0 ? (
           <div data-testid="scene-designs" style={{ marginTop: 14 }}>
             <div style={{ ...labelStyle, marginBottom: 6 }}>Opening and closing scenes <span style={{ color: C.muted, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></div>
@@ -525,6 +533,16 @@ export function StepPreviewApprove(): React.JSX.Element {
               {isUploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
               {isUploading ? 'Uploading…' : uploadSuccess ? 'Uploaded' : 'Upload to Asset Library'}
             </button>
+            <button
+              type="button"
+              data-testid="create-landing-page"
+              disabled={!pageVideo}
+              onClick={() => { if (pageVideo) openVideoPageFor({ url: pageVideo, kind: 'video', name: 'Personalized video', studio: 'personalization' }) }}
+              style={{ ...secondaryButtonStyle, display: 'inline-flex', alignItems: 'center', gap: 8, opacity: pageVideo ? 1 : 0.6 }}
+            >
+              Create landing page
+            </button>
+            {!pageVideo && <p style={hintStyle} data-testid="landing-page-hint">To make a landing page, upload the video to the Asset Library first. A page needs a link other people can open. It starts as a draft.</p>}
             {uploadError && <p style={{ ...hintStyle, color: C.danger }}>{uploadError}</p>}
             {uploadSuccess && <p style={{ ...hintStyle, color: C.green }}>Uploaded to Asset Library</p>}
           </div>

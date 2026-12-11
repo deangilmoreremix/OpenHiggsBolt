@@ -6,7 +6,7 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { canAddDesign, listAddedDesigns } from '../preview/designAddons'
 import { getRemotionDesignTemplate } from '../templates/registry'
 import { getRemotionDesignFixedSvgIdWarning } from '../templates/catalog'
-import type { GoalSuggestion } from '../templates/recommendations'
+import type { BusinessHint, GoalSuggestion } from '../templates/recommendations'
 import { DesignRecommendations } from './DesignRecommendations'
 import { LibraryAnimationsPanel } from './LibraryAnimationsPanel'
 import { CutoutPicturesPanel } from './CutoutPicturesPanel'
@@ -17,7 +17,7 @@ import { C, hintStyle, labelStyle, secondaryButtonStyle, softPanelStyle } from '
  * already on the video. One component used by Simple Mode Step 4, the on-video editor and Advanced Editing,
  * so the three places behave identically and share the provider's single preview state.
  */
-export function AddDesignsPanel({ suggestion }: { suggestion?: GoalSuggestion } = {}): React.JSX.Element | null {
+export function AddDesignsPanel({ suggestion, business }: { suggestion?: GoalSuggestion; business?: BusinessHint | null } = {}): React.JSX.Element | null {
   const ctx = useDemoPersonalize()
   const {
     previewSettings,
@@ -92,6 +92,7 @@ export function AddDesignsPanel({ suggestion }: { suggestion?: GoalSuggestion } 
         onAddDesign={addRemotionDesign}
         onSelectLayout={setPreviewLayout}
         suggestion={suggestion}
+        business={business}
         addCheck={(design) => canAddDesign(previewSettings, design, available)}
       />
       <LibraryAnimationsPanel />

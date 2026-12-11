@@ -8,13 +8,13 @@ Matrix comparing the existing TypeScript discovery engine against the native Scr
 |------------|---------------------------|-----------------------------------|-------|
 | Static HTTP fetching | Yes (axios + Cheerio) | Yes (Scrapling CoreEngine) | Scrapling is native Python |
 | Concurrent crawling | Yes (runWithConcurrency pool) | Yes (asyncio + semaphore) | Both bounded |
-| Dynamic browser rendering | Yes (Playwright fallback) | Yes (PlaywrightFetcher when JS shell) | Both escalate selectively |
+| Dynamic browser rendering | Yes (Playwright fallback) | Opt-in (`SCRAPLING_RENDER_JS=1`): StealthyFetcher when a page is an empty JS shell, at most 6 pages a crawl. Off by default; not yet run live | Netlify escalates selectively; Beam only when switched on |
 | Sitemap traversal | Yes (businessEnrichment/sitemap.ts) | Yes (Scrapling-native) | Both support |
 | Link classification | Yes (pageSignals.ts) | Yes (Scrapling-native) | Both |
 | Request fingerprinting | No | Yes (SHA-256 of URL) | Scrapling addition |
-| Response caching | Yes (in-memory Map) | Yes (file-based checkpoints) | Beam persists across restarts |
-| Persistent crawl checkpoints | No | Yes (JSON files per job) | Scrapling addition |
-| Incremental result extraction | Yes (job polling) | Yes (checkpoint + polling) | Both |
+| Response caching | Yes (in-memory Map) | Checkpoints only: local disk, plus Supabase `scrapling_crawl_checkpoints` when configured. No response cache | Checkpoints survive a restart only with Supabase configured |
+| Persistent crawl checkpoints | No | Yes: JSON per job on local disk, and Supabase when configured. A restarted worker reports `interrupted` and the job is posted again to resume | Scrapling addition |
+| Incremental result extraction | Yes (job polling) | Yes: assets found so far are returned on every status poll while the crawl runs | Both |
 | Controlled retries | Yes (businessEnrichment/retry.ts) | Yes (Scrapling-native) | Both |
 | Per-domain throttling | Yes (DomainThrottle) | Yes (asyncio sleep + semaphore) | Both |
 | Crawl cancellation | No | Yes (cancel flag + endpoint) | Scrapling addition |

@@ -138,6 +138,8 @@ export interface ClientProfile {
   callToAction: string
   phone: string
   website: string
+  /** The saved palette, kept with the business so another device gets the same colours. */
+  brandColors?: { primary?: string; accent?: string }
   /**
    * Contact details found on the business's OWN website by the finder's enrichment (never invented, never
    * verified). Optional so older saved projects and every existing consumer keep working.
@@ -562,6 +564,8 @@ export interface DiscoveredAsset {
   id: string
   sourceUrl: string
   previewUrl: string
+  /** Set by the on-device copy check when this photo repeats an earlier one in the list: the earlier photo, and whether it is the very same file. */
+  similarTo?: { id: string; exact: boolean }
   sourceType: SourceType
   socialProfileUrl?: string
   category: DiscoveredAssetCategory
@@ -604,6 +608,17 @@ export interface DiscoveredAsset {
   /** The product / service this image belongs to, when the site says so (exact catalog-image match). */
   relatedName?: string
   relatedKind?: 'product' | 'service' | 'team'
+  /** Finer kind from the worker: e.g. a logo that is `icon` / `horizontal` / `light_on_dark`, a product photo that is `packaging`. */
+  subtype?: string
+  /** Size the page declared (not measured), its ratio and shape. */
+  width?: number
+  height?: number
+  aspectRatio?: number
+  orientation?: 'landscape' | 'portrait' | 'square'
+  /** A guess from the file type and name that the image has a see-through background. Not a pixel check. */
+  transparencyHint?: 'likely' | 'possible' | 'unlikely'
+  /** One readable line on why it was classified this way. */
+  reason?: string
 }
 
 export interface DiscoveredAssetBgRemoval {

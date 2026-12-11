@@ -31,7 +31,7 @@ beam deploy \
   --secrets BEAM_DISCOVERY_SECRET=<shared-secret>
 ```
 
-> **Note:** A `Dockerfile` for the scrapling-worker still needs to be created. The Beam deployment guide references `apps/smartvid/Dockerfile.beam` as an existing pattern.
+> **Note:** The Dockerfile exists (`services/scrapling-worker/Dockerfile`). Deploy with `beam deploy services/scrapling-worker/beam_app.py:pod --name smartvideo-personalization-discovery` from the repo root. Before the first deploy with checkpoints, apply `supabase/migrations/20261210000000_scrapling_crawl_checkpoints.sql`, create the `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` Beam secrets and deploy with `BEAM_WITH_CHECKPOINTS=1`.
 
 ## Environment Variables (Server-Side Only)
 
