@@ -18,7 +18,7 @@ Events that have not finished are shown soonest first, up to two. An event the p
 Questions the website answers (up to three) appear as one "Questions the website answers" row. An answer is cut at a sentence end and never reworded. The row is copy-only, for a script, captions or the landing page. Nothing is spoken or generated from it.
 
 ## Font weight and style
-The worker also reads the weight (100 to 900) and italic style the site's own CSS states for headings and body text, and the Found tab and business overview show them next to the font name, for example "Oswald 700 italic". A weight is reported only when a rule gives it as a number in steps of 100 or as normal or bold; relative values and variables are left out. The editor still draws the nearest embedded font; the weight is shown for reference and not applied.
+The worker also reads the weight (100 to 900) and italic style the site's own CSS states for headings and body text, and the Found tab and business overview show them next to the font name, for example "Oswald 700 italic". A weight is reported only when a rule gives it as a number in steps of 100 or as normal or bold; relative values and variables are left out. The editor draws the nearest embedded font, and the plan's Brand fonts row applies the weight and style to it where that font has them (see Brand fonts and tone for the rules).
 
 ## Depends on
 The deployed discovery worker returning `faqs` and `events`. The worker running today is the older build without those fields, so these rows stay empty until it is redeployed.

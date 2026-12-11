@@ -28,7 +28,7 @@ Personalization window > Client. Nothing new to click: saving a business syncs i
 
 ## Depends on
 - Table `personalization_business_profiles` (up to 200 per user, profile up to 600 KB) and its list / upsert / delete functions. The
-  migration is written but not applied until someone approves it.
+  migration is applied on the production project; nothing calls it there until this branch is merged and deployed.
 - Route `/api/personalization/business-profiles` and its Netlify mirror in `netlify/functions/_personalization/`.
 
 ## How to test

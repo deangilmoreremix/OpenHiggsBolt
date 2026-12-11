@@ -26,7 +26,7 @@ Personalization window > Personalize, above "For this video".
 
 ## Depends on
 A discovered or saved business profile. Photo detail (logo type, size, ratio, transparency hint) comes from the Scrapling worker.
-Fonts and tone are shown for information; they are not applied.
+Brand fonts are a row you can tick: the nearest font the editor already embeds is applied, with the website's weight and style where that font has them. The tone is shown as a guess from the site's wording; it changes the written lines only after a person picks a tone.
 
 ## How to test
 Find a business with a Deep profile with at least two products, open Personalize, tick two products: each product scene gets its own

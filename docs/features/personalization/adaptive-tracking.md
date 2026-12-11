@@ -23,7 +23,7 @@ much the page changed; a heavy redesign can still hide a block.
 No screen. It makes Deep and Complete profile runs find hours more often on sites that were crawled before.
 
 ## Depends on
-- Table `scrapling_adaptive_elements` (migration written, not applied). Without Supabase configured on the worker, remembering
+- Table `scrapling_adaptive_elements` (migration applied on the production project). Without Supabase configured on the worker, remembering
   only lasts for one crawl.
 - Up to 12 remembered elements per website; rows not refreshed for 90 days are ignored and pruned.
 

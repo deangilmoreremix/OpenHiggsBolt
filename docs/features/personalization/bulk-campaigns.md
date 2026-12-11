@@ -24,7 +24,7 @@ recently are reused, not crawled again. The sizes are limits, not measured speed
 Personalization window > Find your business > Bulk discovery. Signed-in users only. A campaign can be cancelled while running.
 
 ## Depends on
-- Tables for campaigns and their items, plus claim / finish functions (migration written, not applied).
+- Tables for campaigns and their items, plus claim / finish functions (migration applied on the production project; nothing calls it there until this branch is merged and deployed).
 - A scheduled Netlify function (`bulk-campaign-drain`, every minute) that needs the Beam worker URL and secret.
 - The worker allows 3 crawls at once (`SCRAPLING_MAX_CONCURRENT_JOBS`) and answers 503 when full; the drainer retries later.
 - Each user may have 3 unfinished campaigns and 500 unfinished items.
