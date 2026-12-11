@@ -35,6 +35,9 @@ Personalization window > Client. Nothing new to click: saving a business syncs i
 Sign in, save a business, open the window in a private tab signed in as the same user: it appears. Delete it in one place: it
 disappears in the other after the next sync. Facts without a source page are dropped when saved.
 
+## A saved business remembers how deep its profile was read
+The depth stored with a saved profile (Deep or Complete profile) is the depth of the run that produced it, not whatever the depth selector shows when you press save. If you run Deep, then switch the selector to Complete profile and save, the business is still saved as Deep, so a later Complete-profile campaign reads it again instead of treating it as already complete. Switching to Quick afterwards does not drop the profile either.
+
 ## A changed website does not keep the old profile
 When another device changes a saved business to a different website, this device keeps the discovery profile it already had only while the website is still the same one (www or not does not matter). Otherwise the business comes in without a profile, so the old business's products and contact details never show up under the new website.
 

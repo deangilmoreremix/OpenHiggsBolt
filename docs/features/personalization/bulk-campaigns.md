@@ -33,5 +33,8 @@ Personalization window > Find your business > Bulk discovery. Signed-in users on
 Create a 30-business campaign, close the page, reopen it: progress resumes. Cancel it: running crawls stop. Start a second campaign
 for the same sites: finished ones show as reused.
 
+## When the worker stops answering
+A business that has run too long is stopped and marked failed ("Took too long"). The stop request to the worker has its own time limit (30 seconds at the worker client, 20 seconds in the background run), and if it never gets an answer the business is still marked failed and the run moves on to the next one. Without that limit, one silent worker could hold up every other business in the campaign.
+
 ## When the discovery route says "too many requests"
 A business whose start is turned away with a rate limit is not marked failed. The run waits as long as the route asked (at most about a minute) and tries the same business again, up to five times. Any other error still fails that business on its own, and the rest of the run carries on.
