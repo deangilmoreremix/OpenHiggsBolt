@@ -3,7 +3,7 @@ name: Motion Director sound inside the shots
 area: studio
 status: live
 added: 2026-12-11
-pr: deangilmoreremix/OpenHiggsBolt#PRNUM
+pr: deangilmoreremix/OpenHiggsBolt#352
 route: Studio > Motion Director (every film with recipe shots)
 code:
   - src/apps/motion-director/demosrc/_generated/shotHits.ts
