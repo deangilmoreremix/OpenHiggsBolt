@@ -83,7 +83,7 @@
     "Click Download. The button reads Starting… for a moment and you are taken to the History tab.",
     "To take only a section, open the Clip tab instead and analyze the link. Type Start and End, or move the two sliders. Check the Clip length line. Optionally tick Audio only (MP3). Then tick the permission box and click Download clip.",
     "Watch the History tab. The status moves through stages such as Queued, Downloading, Processing, Checking the file and Saving, then Completed. Click Cancel to stop a running download.",
-    "When it shows Completed, click Add to Library (you see Added to your Library) or Save to device, or use the Video Page button for a video.",
+    "When it shows Completed, click Add to Library or Save to device, or use the Video Page button for a video.",
     "If it shows Failed or Cancelled, read the message and click Retry to start again with the same settings, or Delete to remove it."
   ],
   "gettingStarted": [
@@ -593,6 +593,20 @@
         "The screens inside the embedded app (queue, transcripts, summaries, chat, subscriptions, Settings) come from a vendored app that was not read.",
         "Which AI provider and model the embedded app's summaries and chat use was not confirmed."
       ]
+    }
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "AI summary and chat (embedded app)",
+      "explanation": "The embedded SmartDownloader app has AI features that summarize a downloaded video and let you chat about it. They use an AI provider configured on the site.",
+      "useCase": "Get a quick summary of a video you have the right to use.",
+      "restrictions": "Which provider runs, and what it costs, is set on the site, not in this studio."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "Lessons on putting downloaded clips into a production pipeline, assembling them, and choosing the right video model for your source clips."
     }
   ]
 }

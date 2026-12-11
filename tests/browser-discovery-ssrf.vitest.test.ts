@@ -3,7 +3,7 @@
  *
  * Confirmed vulnerability this suite guards against:
  *
- *   `netlify/functions/personalization-browser-discovery.js` took `websiteUrl`
+ *   `netlify/functions/personalization-browser-discovery.cjs` took `websiteUrl`
  *   straight from the request body and handed it to `page.goto()` with no
  *   authentication and no destination validation. The same was true of
  *   `src/server/browserDiscovery.ts` (`collectBrowserCandidates` ->
@@ -37,7 +37,7 @@ import path from 'node:path'
 
 const nodeRequire = createRequire(import.meta.url)
 
-const NETLIFY_FN = '../netlify/functions/personalization-browser-discovery.js'
+const NETLIFY_FN = '../netlify/functions/personalization-browser-discovery.cjs'
 const NETLIFY_FN_DIR = 'netlify/functions'
 
 // ---------------------------------------------------------------------------
@@ -209,11 +209,13 @@ function installNetlifySeams(validToken = 'session-token-valid'): NetlifySeams {
     { id: 'playwright-core', exports: { chromium: chromiumStub(browser) } },
     { id: '@supabase/supabase-js', exports: { createClient: () => fakeSupabaseClient(supabaseCalls) } },
     {
-      id: '@clerk/backend',
+      // The worker verifies sessions through the shared JWKS verifier, not
+      // @clerk/backend (see verifyClerkSessionToken in the function).
+      id: path.resolve(NETLIFY_FN_DIR, '_shared/clerkAuth.js'),
       exports: {
-        verifyToken: async (token: string) => {
+        verifyClerkToken: async (token: string) => {
           if (token !== validToken) throw new Error('invalid token')
-          return { sub: 'user_123', sid: 'sess_1' }
+          return { userId: 'user_123', workspaceId: null, claims: { sub: 'user_123', sid: 'sess_1' } }
         },
       },
     },
@@ -1129,11 +1131,16 @@ describe('netlify personalization-browser-discovery: SSRF gate', () => {
     expect(seams.browser.gotoCalls).toEqual([])
   })
 
-  it('400s for a missing websiteUrl after authentication', async () => {
+  it('400s, without navigating, when the job row has no destination', async () => {
     seams = installNetlifySeams()
     const mod = await loadNetlifyFunction()
 
-    const response = await mod.handler(authenticatedEvent({ jobId: 'job-1' }, 'session-token-valid'))
+    // The destination comes from the verified job row, never from the body, so
+    // a body without websiteUrl is not an error by itself. What must fail is a
+    // job with no destination to visit.
+    const event = authenticatedEvent({ jobId: 'job-1' }, 'session-token-valid')
+    jobWebsiteUrl = ''
+    const response = await mod.handler(event)
 
     expect(response.statusCode).toBe(400)
     expect(seams.browser.gotoCalls).toEqual([])
