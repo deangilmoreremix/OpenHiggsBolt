@@ -30,6 +30,9 @@ Every save carries the version you last saw. If another device changed the same 
 ## Offline and signed out
 Changes are kept in this browser and sent when the connection returns (retried every 20 seconds, and when the browser reports it is online again). Signed out, approvals stay in this browser only and the panel says so. Approving selected businesses is one call for up to 100 businesses; each is checked on its own.
 
+## Staying current across tabs and windows
+While the panel is open it checks the server every 30 seconds, when the browser comes back online, and when you return to this window (focus or tab switch), so an approval made on another device shows up without a reload. Only one tab at a time runs a sync (a browser Web Lock named `pz-bulk-approvals-sync`), so several open tabs do not send the same change twice. Browsers without Web Locks run the sync directly, as before. This is polling plus refresh-on-return, not a live push: the account sign-in used here is not a Supabase login, so Supabase Realtime cannot be used.
+
 ## Depends on
 The `personalization_bulk_approvals` migration, and a signed-in account. No AI credits. Approvals are only ever readable by their owner (row security plus service-role-only functions).
 
