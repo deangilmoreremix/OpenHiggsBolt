@@ -123,7 +123,8 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
   const handleEnhanceChange = useCallback((on: boolean) => { enhanceRef.current = on; setEnhanceOn(on); }, []);
   const handleValuesChange = useCallback((values: Record<string, unknown>) => { formValuesRef.current = values; setFormValues(values); }, []);
   const abortRef = useRef<AbortController | null>(null);
-  const polling = useRef<Set<string>>(new Set());
+  // Request id -> the client that is waiting on it, so an old key's poll can never touch a newer key's marker or rows.
+  const polling = useRef<Map<string, unknown>>(new Map());
   // The client of the current key, so a history reply that belongs to an earlier key can be dropped.
   const clientRef = useRef(client);
   clientRef.current = client;
@@ -289,10 +290,12 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
     for (const item of history) {
       const status = normalizeStatus(item.status);
       if ((status !== 'pending' && status !== 'processing') || polling.current.has(item.request_id)) continue;
-      polling.current.add(item.request_id);
+      polling.current.set(item.request_id, client);
       const signal = abortRef.current?.signal;
       pollUntilDone(client, item.request_id, { signal })
         .then((r) => {
+          // The key changed while waiting: these rows belong to another account now.
+          if (clientRef.current !== client || polling.current.get(item.request_id) !== client) return;
           // The wait ran out, not the generation: leave the row as listed so it is not marked failed.
           if (r.timedOut) return;
           setHistory((prev) => prev.map((h) => (h.request_id === item.request_id
@@ -301,7 +304,10 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
           refreshBalance();
         })
         .catch(() => { /* aborted or unreachable: it stays as listed */ })
-        .finally(() => polling.current.delete(item.request_id));
+        .finally(() => {
+          // Only the poll that set the marker removes it: a late finish from the old key must not clear the new key's.
+          if (polling.current.get(item.request_id) === client) polling.current.delete(item.request_id);
+        });
     }
   }, [history, historyOwner, client, refreshBalance]);
 

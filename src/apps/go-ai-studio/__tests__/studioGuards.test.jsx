@@ -108,6 +108,26 @@ describe('a slow history reply from the previous key', () => {
   });
 });
 
+describe('a running history row after a key change', () => {
+  it('is never polled with the new key', async () => {
+    overrides['/api/v1/history'] = (init) => {
+      const key = new Headers(init.headers).get('x-api-key');
+      if (key === 'old') return json({ items: [{ request_id: 'req-9', model: 'demo-image', status: 'processing', created_at: '2026-12-01T00:00:00Z', input: { prompt: 'still running' } }], next_cursor: null });
+      return json({ items: [], next_cursor: null });
+    };
+    overrides['/api/v1/predictions/req-9/result'] = () => json({ status: 'processing' });
+    const { rerender } = render(<GoAiStudio apiKey="old" />);
+    await settle();
+    rerender(<GoAiStudio apiKey="new" />);
+    await settle();
+    const keysThatPolled = vi.mocked(fetch).mock.calls
+      .filter(([u]) => String(u).includes('/predictions/req-9/'))
+      .map(([, init]) => new Headers(init?.headers).get('x-api-key'));
+    expect(keysThatPolled).toContain('old');
+    expect(keysThatPolled).not.toContain('new');
+  });
+});
+
 describe('which prompt is sent', () => {
   const submitted = () => JSON.parse(vi.mocked(fetch).mock.calls.find(([u]) => String(u) === '/api/v1/demo-image')[1].body);
   const formPrompt = () => document.querySelector('.dynamic-form-fields textarea');
