@@ -16,6 +16,7 @@ const NODE_CANVAS_TESTS = [
   'components/social-publishing/thumbnail/designer/personalized/__tests__/exportGif.test.ts',
   'components/social-publishing/thumbnail/designer/__tests__/imageLayerLook.test.ts',
   'components/social-publishing/thumbnail/designer/__tests__/qrFontPlay.test.ts',
+  'components/social-publishing/thumbnail/designer/__tests__/softBlur.test.ts',
 ];
 
 export default defineConfig({

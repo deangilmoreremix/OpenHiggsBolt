@@ -253,12 +253,13 @@ async function loadCommunityGallery(): Promise<GeneratedImage[]> {
 function loadLocal(): GeneratedImage[] {
   try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]') } catch { return [] }
 }
-function saveLocal(images: GeneratedImage[]) {
+/** Saves the gallery. When the browser is full the previous gallery stays exactly as it was, and false says nothing new was kept. */
+function saveLocal(images: GeneratedImage[]): boolean {
   try {
     localStorage.setItem(LOCAL_KEY, JSON.stringify(images.slice(0, 100)))
+    return true
   } catch {
-    // Storage is full (a picture made in the browser is a large data URL): keep the ones that live at a web address.
-    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(images.filter(i => !i.url.startsWith('data:')).slice(0, 100))) } catch { /* storage blocked */ }
+    return false
   }
 }
 
@@ -327,6 +328,7 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
   const [activeRequest, setActiveRequest] = useState<GenerationRequest | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
   const [error, setError] = useState('')
+  const [storageFull, setStorageFull] = useState(false)
 
   // Gallery
   const [myImages, setMyImages] = useState<GeneratedImage[]>(loadLocal)
@@ -367,7 +369,10 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
   }, [activeTab, communityImages.length])
 
   // Persist local gallery
-  useEffect(() => { saveLocal(myImages) }, [myImages])
+  useEffect(() => {
+    if (saveLocal(myImages)) setStorageFull(false)
+    else setStorageFull(true)
+  }, [myImages])
 
   // Close model dropdown on outside click / Escape
   useEffect(() => {
@@ -573,7 +578,7 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
       model: 'free-designer',
       quality: 'high',
       format,
-      aspectRatio: selectedSize.ratio,
+      aspectRatio: SIZE_PRESETS.find(p => Math.abs(p.width / p.height - result.width / result.height) < 0.02)?.ratio ?? selectedSize.ratio,
       width: result.width, height: result.height,
       isPublic: false, sessionId: sessionId.current,
       createdAt: new Date().toISOString(),
@@ -1000,6 +1005,11 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
         {/* ── MY GALLERY TAB ── */}
         {activeTab === 'mine' && (
           <div className="p-4">
+            {storageFull && (
+              <div role="alert" data-testid="gallery-storage-full" className="mb-3 p-3 rounded-xl text-xs" style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.25)', color: '#fbbf24' }}>
+                This browser has no room left to keep your newest thumbnails, so they will be gone when you close this page. Download the ones you want now. Earlier saved thumbnails were left untouched.
+              </div>
+            )}
             {shareNotice && (
               <div
                 onClick={() => setShareNotice(null)}

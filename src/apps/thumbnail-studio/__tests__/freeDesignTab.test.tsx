@@ -68,6 +68,10 @@ describe('Thumbnail Studio: Design free tab', () => {
       if (String(v).length > 1000) throw new DOMException('full', 'QuotaExceededError')
       return real.call(this, k, v)
     })
+    // An earlier gallery, kept at a web address, that is already saved in this browser.
+    const prior = [{ id: 'old-1', url: 'https://cdn.example/a.png', prompt: 'earlier', model: 'x', quality: 'high', format: 'png', aspectRatio: '16:9', width: 1280, height: 720, isPublic: false, sessionId: 's', createdAt: new Date().toISOString() }]
+    const stored = JSON.stringify(prior)
+    localStorage.setItem('thumbnail_studio_local', stored)
     Storage.prototype.setItem = throwing
     try {
       render(<ThumbnailStudio />)
@@ -75,6 +79,9 @@ describe('Thumbnail Studio: Design free tab', () => {
       fireEvent.click(screen.getByText('finish design'))
       await waitFor(() => expect(screen.getByTestId('gallery').querySelector('li')).toBeTruthy())
       expect(throwing.mock.calls.some(([, v]) => String(v).length > 1000)).toBe(true) // it did try, and carried on
+      // The browser could not keep it, and the user is told; nothing saved earlier is thrown away to make room.
+      expect(screen.getByTestId('gallery-storage-full').textContent).toMatch(/no room left/)
+      expect(localStorage.getItem('thumbnail_studio_local')).toBe(stored)
     } finally {
       Storage.prototype.setItem = real
       delete (globalThis as { __free?: string }).__free
