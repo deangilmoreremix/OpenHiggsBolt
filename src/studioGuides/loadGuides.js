@@ -31,7 +31,7 @@ function load() {
   // results shown in them are sample media.
   const DIVE_ALIAS = { 'caption-studio': 'caption', recipes: 'skills' };
   const DEMO_ALIAS = { recipes: 'skills' };
-  const promo = (demo) => ({ title: `${demo.name}: quick demo`, src: demo.videoSrc, poster: demo.posterSrc, seconds: Math.round(demo.seconds), description: demo.summary });
+  const promo = (demo, name = demo.name) => ({ title: `${name}: quick demo`, src: demo.videoSrc, poster: demo.posterSrc, seconds: Math.round(demo.seconds), description: demo.summary });
   // Caption Studio has no screen of its own (it opens from a clip), so its videos live on the AI Clipping guide.
   const CAPTION_ON = new Set(['clipping']);
   const captionVideos = () => {
@@ -61,7 +61,7 @@ function load() {
       featureShots: sh.features || {},
       seconds: dive.seconds,
       tagline: dive.tagline,
-      videos: [...(demo ? [promo(demo)] : []), ...(CAPTION_ON.has(id) ? captionVideos() : [])],
+      videos: [...(demo ? [promo(demo, kb[id].name || id)] : []), ...(CAPTION_ON.has(id) ? captionVideos() : [])],
       videosIntro: 'A short promo of the studio in use. Results shown in the recordings are sample media.',
     };
   }

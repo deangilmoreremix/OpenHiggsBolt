@@ -32,6 +32,11 @@ Public pages, not in the studio menu: open `/studios`, then pick a studio. Each 
 - `middleware.js`: the protected-route matcher is `/studio(/.*)?`. The older `/studio(.*)` also matched `/studios` and sent visitors to sign-in.
 - Videos: every guide except SmartAgentSDR (no walkthrough recorded yet) has a "Watch the tour" section with the studio's own narrated walkthrough from `public/deep-dives/` (via `src/data/studioDeepDives.ts`), and an "Example videos" section with the studio's short promo from `public/demos/` (via `src/data/studioDemos.ts`) where one was made. The AI Clipping guide also carries the Caption Studio promo and walkthrough, since captions open from a clip. The recordings use sample media for results, and the page says so. Hero images are frames of these recordings (`public/deep-dives/*.jpg`, `public/studio-guides/`); a studio screenshot in `public/studio-guides/shots/<studio>.jpg` is the hero where one exists (28 of 31 studios; captured from the app, some with sample data). Per-feature screenshots are listed in `src/studioGuides/shots.json` (14 features in 10 studios, files in `public/studio-guides/shots/<studio>/`); features without one show text only.
 
+- Addresses: every guide has one public address, `https://go.smartvid.app/studios/<slug>/` (hub: `/studios/`). The canonical link, the Open Graph address, the sitemap entry and the structured data all use that full address with the trailing slash (`SITE_ORIGIN` in `src/studioGuides/studioGuides.core.js`).
+- Video titles: each promo is titled with the guide's own name ("Recipes: quick demo", not the older demo name "Skills").
+- Videos not yet re-recorded: the GO AI Studio tour and promo (`public/deep-dives/muapi-studio.mp4`, `public/demos/muapi-studio.mp4`) show the studio before it was rebuilt, and the SmartDownloader tour (`public/deep-dives/media.mp4`) still shows the old "Media Hub" heading. SmartAgentSDR has no video.
+
 ## How to test
 - `npx vitest run tests/studio-guides.vitest.test.ts`: counts, slugs, SEO limits, rendering, "Open" links, and that every `sourceFiles` path exists.
 - Open `/studios` signed out and follow a guide: it must not redirect to sign-in.
+- View the page source of a guide: the `canonical` link and `og:url` must be the full address ending in a slash.
