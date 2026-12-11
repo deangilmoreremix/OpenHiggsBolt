@@ -36,7 +36,7 @@ Unit and component totals: see the completion report (one run of `npx vitest run
 From the matrix source (`status` partial or implemented-but-not-advertised, with the reason given there):
 
 - **Shared profiles and kits:** a profile saved by Personalization or Video Outreach is not reused (VP-012); a brand imagery library shared across pages (VP-027) and reusing a brand kit on a new page (VP-031) are not wired. Profiles live on the page and in a per-browser-session cache.
-- **Discovery depth:** no scope control in the UI; it always runs a small deep read (6 pages, VP-002). Discovered videos are not checked for rights or playability and are not imported (VP-007). Per-service pictures stay in the saved profile (VP-005).
+- **Discovery depth:** no scope control in the UI; it always runs a bounded complete-profile read (quick 4 / deep 5 page budget, VP-002). Discovered videos are not checked for rights or playability and are not imported (VP-007). Per-service pictures stay in the saved profile (VP-005).
 - **Website-to-page fills what exists:** products, services, galleries, FAQs and offers fill the cards a design already has; they do not add new sections (VP-017..021). Logo variations (VP-024) and website-derived tone suggestions (VP-029) exist as logic with no screen.
 - **Libraries are per browser:** saved sections and "My templates" are kept in the signed-in owner's browser, not on the server, and do not follow them to another device (VP-038, VP-039). Their picker tab is covered by component tests only.
 - **Sales designs:** existing designs are categorised; no dedicated picker filter and no new designs for sales letters, demos and proposals (VP-081..083).
@@ -69,6 +69,6 @@ The matrix counts at generation time were: implemented 56, existing 12, partial 
 
 
 ## Discovery set-up notes (2026-12-10)
-- Video Pages previously sent no `depth`, so the shared route used its quick path, which does not use Beam and cannot launch a browser on the hosting platform (`BROWSER_LAUNCH_FAILED`). It now sends `depth: "deep"` (quick scope limited to 6 pages).
+- Video Pages previously sent no `depth`, so the shared route used its quick path, which does not use Beam and cannot launch a browser on the hosting platform (`BROWSER_LAUNCH_FAILED`). It now sends `depth: "complete_profile"` with a bounded `maxPages` (quick 4, deep 5), because the worker returns a business profile only for that depth (`deep` returns pictures only). The worker profile is mapped by `enhance/workerProfile.js` and checked on the extractor's real output shape in a unit test; it has not been seen live.
 - The Beam worker keeps jobs in memory and idles after 10 seconds. A status poll slower than that loses the job ("Job not found"). The app polls every 2 seconds. A backgrounded browser tab or a very slow connection could still hit this.
 - `go.smartvid.app` is served by the Netlify project `marvelous-strudel-a6dc23`; `BEAM_DISCOVERY_URL` and `BEAM_DISCOVERY_SECRET` must be set there and match the Beam secret.

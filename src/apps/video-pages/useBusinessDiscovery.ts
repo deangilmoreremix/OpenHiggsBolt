@@ -33,12 +33,15 @@ const wait = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, re
  */
 /**
  * What the shared discovery route needs to use the Beam worker. Without a depth the route runs its "quick" path,
- * which does not use Beam and cannot launch a browser on the hosting platform. A quick read here is therefore a
- * small deep read (6 pages); a complete read asks for the complete profile.
+ * which does not use Beam and cannot launch a browser on the hosting platform. The worker only returns a business
+ * profile (name, contact, hours, brand, catalog ...) for `complete_profile`; `deep` returns pictures only. So every
+ * scope asks for `complete_profile`, and the page budget is bounded with maxPages (the worker crawls up to 5x that,
+ * capped at 100): quick = 4 -> up to 20 pages, deep = 5 -> up to 25 (the same budget a plain deep read had), complete = the worker's default (8 -> up to 40).
+ * The scope label kept on the saved profile is still the one the person chose.
  */
 export function discoveryRequestBody(websiteUrl: string, scope: DiscoveryScope) {
   if (scope === 'complete_profile') return { websiteUrl, depth: 'complete_profile' }
-  return scope === 'deep' ? { websiteUrl, depth: 'deep' } : { websiteUrl, depth: 'deep', maxPages: 6 }
+  return { websiteUrl, depth: 'complete_profile', maxPages: scope === 'deep' ? 5 : 4 }
 }
 
 export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: DiscoveryOptions = {}) {
@@ -49,9 +52,16 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: Discovery
   const seq = useRef(0)
   const current = useRef(makeRequestToken('', 0))
   const abort = useRef<AbortController | null>(null)
+  const activeJob = useRef('')   // server job id of the read in flight, once the POST answered; '' when none
   const last = useRef<{ website: string; scope: DiscoveryScope } | null>(null)
 
   const cancel = useCallback(() => {
+    // Tell the server too, so a worker crawl does not keep running after the person gave up. Fire and forget: the
+    // route is owner-scoped (another user's job id answers 404), and a failure here changes nothing for the person.
+    const jobId = activeJob.current; activeJob.current = ''
+    if (jobId) {
+      try { void Promise.resolve(fetch('/api/personalization/discover-assets/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jobId }), credentials: 'same-origin', keepalive: true })).catch(() => {}) } catch { /* ignore */ }
+    }
     abort.current?.abort(); abort.current = null
     seq.current += 1; current.current = makeRequestToken('', seq.current)
     setStatus((s) => (s === 'discovering' ? 'idle' : s)); setPartial(false)
@@ -72,6 +82,7 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: Discovery
       setProfile({ ...cached }); setError(''); setPartial(false); setStatus('reviewing'); return   // a new object each time, so a screen that watches the profile shows it again
     }
     const ctl = new AbortController(); abort.current = ctl
+    activeJob.current = ''
     const stale = () => isStaleRequest(token, current.current)
     const previousRevision = cached?.revision || 0
     const build = (raw: any, extra: any = {}) => normalizeDiscovery(raw, { websiteUrl: site.url, scope, previousRevision, ...extra })
@@ -88,8 +99,9 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: Discovery
       const jobId = typeof data?.jobId === 'string' ? data.jobId : ''
       const st = typeof data?.status === 'string' ? data.status : res.status === 202 ? 'processing' : 'complete'
       const first = build(data, { jobId })
+      if (jobId && (st === 'processing' || st === 'pending' || data?.browserQueued)) activeJob.current = jobId
       if (!jobId || !(st === 'processing' || st === 'pending' || data?.browserQueued)) {
-        cache.set(key, first); setProfile(first); setStatus('reviewing'); return
+        activeJob.current = ''; cache.set(key, first); setProfile(first); setStatus('reviewing'); return
       }
       if (first.assets.length) { setProfile(first); setPartial(true); setStatus('reviewing') }
       for (let i = 0; i < maxPolls; i += 1) {
@@ -102,10 +114,11 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: Discovery
         if (stale()) return
         const js = typeof sdata?.status === 'string' ? sdata.status : 'unknown'
         if (js === 'complete') {
-          const done = build(sdata, { jobId }); cache.set(key, done)
+          activeJob.current = ''; const done = build(sdata, { jobId }); cache.set(key, done)
           setProfile(done); setPartial(false); setStatus('reviewing'); return
         }
         if (js === 'error') {
+          activeJob.current = ''
           const salvaged = Array.isArray(sdata?.result?.discoveredAssets) ? sdata.result.discoveredAssets : []
           if (salvaged.length) { setProfile(build(sdata, { jobId })); setPartial(false); setError('Some pictures could not be checked. The rest are ready to review.'); setStatus('reviewing'); return }
           throw new Error('We could not read that website. Check the address and try again.')

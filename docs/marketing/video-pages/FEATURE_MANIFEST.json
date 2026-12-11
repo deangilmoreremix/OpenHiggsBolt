@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 61,
+    "implemented": 58,
     "existing": 12,
-    "partial": 61,
+    "partial": 64,
     "depends": 0,
     "not_built": 0
   },
@@ -245,12 +245,12 @@
       "id": "VP-022",
       "title": "Automatic Contact Sections",
       "area": "Website to page",
-      "status": "implemented",
-      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
-      "tests": "enhanceProfile.test.js",
+      "status": "partial",
+      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, workerProfile.js",
+      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js",
       "verification": "unit+dom+browser",
-      "limitation": "",
-      "advertisable": true
+      "limitation": "Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site.",
+      "advertisable": false
     },
     {
       "id": "VP-023",
@@ -278,23 +278,23 @@
       "id": "VP-025",
       "title": "Brand Color Import",
       "area": "Brand",
-      "status": "implemented",
-      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (pickPalette, contrast-checked)",
-      "tests": "enhanceProfile.test.js",
+      "status": "partial",
+      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (pickPalette, contrast-checked), workerProfile.js",
+      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js",
       "verification": "unit+dom+browser",
-      "limitation": "",
-      "advertisable": true
+      "limitation": "Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. Colours come from the complete-profile read only.",
+      "advertisable": false
     },
     {
       "id": "VP-026",
       "title": "Brand Typography Import",
       "area": "Brand",
-      "status": "implemented",
-      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (mapFonts)",
-      "tests": "enhanceProfile.test.js",
+      "status": "partial",
+      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (mapFonts), workerProfile.js",
+      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js",
       "verification": "unit+dom+browser",
-      "limitation": "",
-      "advertisable": true
+      "limitation": "Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. Fonts come from the complete-profile read only.",
+      "advertisable": false
     },
     {
       "id": "VP-027",

@@ -28,14 +28,14 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-019 Automatic Business Galleries** (partial; Fills existing image slots with approved, rights-cleared pictures.)
 - **VP-020 Automatic FAQ Sections** (partial; Only published questions and answers; fills existing FAQ cards.)
 - **VP-021 Automatic Offer Sections** (partial; Fills existing offer text; never invents a price or deadline.)
-- **VP-022 Automatic Contact Sections** (implemented)
+- **VP-022 Automatic Contact Sections** (partial; Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site.)
 
 ## Brand
 
 - **VP-023 Automatic Logo Import** (implemented)
 - **VP-024 Logo Variations** (implemented)
-- **VP-025 Brand Color Import** (implemented)
-- **VP-026 Brand Typography Import** (implemented)
+- **VP-025 Brand Color Import** (partial; Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. Colours come from the complete-profile read only.)
+- **VP-026 Brand Typography Import** (partial; Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. Fonts come from the complete-profile read only.)
 - **VP-027 Brand Imagery Library** (partial; Assets live on the page; a library shared across pages is not built.)
 - **VP-028 Brand Messaging** (implemented)
 - **VP-029 Brand Tone Suggestions** (implemented)

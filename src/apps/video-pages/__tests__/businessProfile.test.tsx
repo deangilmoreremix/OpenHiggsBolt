@@ -40,7 +40,7 @@ describe('useBusinessDiscovery', () => {
     mount(<Probe />)
     await act(async () => { await probe.start('acme.test') }); await flush()
     expect(probe.status).toBe('reviewing'); expect(fetch).toHaveBeenCalledTimes(1)
-    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test', depth: 'deep', maxPages: 6 })
+    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test', depth: 'complete_profile', maxPages: 4 })
     await act(async () => { await probe.start('https://www.acme.test/') }); await flush()
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(probe.profile.business.name.value).toBe('Acme Plumbing')
@@ -56,6 +56,37 @@ describe('useBusinessDiscovery', () => {
     expect(probe.status).toBe('idle')
     await act(async () => { release(answer(raw())) }); await flush()
     expect(probe.status).toBe('idle'); expect(probe.profile).toBeNull()
+  })
+
+  it('cancel also tells the server to stop the job once its id is known (fire and forget)', async () => {
+    ;(fetch as any).mockImplementation(async (url: string) => {
+      if (String(url).endsWith('/cancel')) return answer({ status: 'error', errorCode: 'CANCELLED' })
+      if (String(url).includes('/status')) return answer({ status: 'processing' })
+      return answer({ status: 'pending', jobId: 'job-42', discoveredAssets: [] }, 202)
+    })
+    mount(<Probe pollMs={50} />)
+    act(() => { void probe.start('acme.test') }); await flush()
+    act(() => probe.cancel()); await flush()
+    const calls = (fetch as any).mock.calls.filter((c: any[]) => String(c[0]).endsWith('/discover-assets/cancel'))
+    expect(calls).toHaveLength(1)
+    expect(calls[0][1]).toMatchObject({ method: 'POST', credentials: 'same-origin' })
+    expect(JSON.parse(calls[0][1].body)).toEqual({ jobId: 'job-42' })
+    act(() => probe.cancel()); await flush()   // a second cancel has no job left to stop
+    expect((fetch as any).mock.calls.filter((c: any[]) => String(c[0]).endsWith('/cancel'))).toHaveLength(1)
+  })
+
+  it('cancel without a known job id only aborts locally, and a failing cancel call never surfaces', async () => {
+    let release: any
+    ;(fetch as any).mockImplementation(() => new Promise((r) => { release = r }))
+    mount(<Probe />)
+    act(() => { void probe.start('acme.test') }); await flush()
+    act(() => probe.cancel()); await flush()
+    expect((fetch as any).mock.calls.some((c: any[]) => String(c[0]).endsWith('/cancel'))).toBe(false)
+    await act(async () => { release(answer(raw())) }); await flush()
+    ;(fetch as any).mockImplementation(async (url: string) => { if (String(url).endsWith('/cancel')) throw new Error('offline'); return answer({ status: 'pending', jobId: 'j9' }, 202) })
+    act(() => { void probe.start('other.test') }); await flush()
+    act(() => probe.cancel()); await flush()
+    expect(probe.status).toBe('idle'); expect(probe.error).toBe('')
   })
 
   it('ignores the answer of an older request when a newer one started', async () => {
@@ -160,7 +191,7 @@ describe('useBusinessDiscovery: refresh and cache', () => {
     expect(fetch).not.toHaveBeenCalled()
     await act(async () => { await probe.refresh({ website: 'https://acme.test', scope: 'quick' }) }); await flush()
     expect(fetch).toHaveBeenCalledTimes(1)
-    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test', depth: 'deep', maxPages: 6 })
+    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test', depth: 'complete_profile', maxPages: 4 })
     expect(probe.status).toBe('reviewing')
   })
 
@@ -240,7 +271,7 @@ describe('BusinessProfilePanel: saved profile', () => {
     const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes('Refresh from website')) as HTMLElement
     await act(async () => { btn.click() }); await flush()
     expect(fetch).toHaveBeenCalledTimes(1)
-    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test', depth: 'deep', maxPages: 6 })
+    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test', depth: 'complete_profile', maxPages: 4 })
     const diff = (document.querySelector('[data-refresh-changes]') as HTMLElement).textContent || ''
     expect(diff).toContain('Changed: phone (555 123 4567 to 555 999 0000)')
     expect(diff).toContain('New: service "Wine pairing"')
@@ -369,9 +400,14 @@ describe('Create from website in the picker', () => {
 
 import { discoveryRequestBody } from '../useBusinessDiscovery'
 describe('discoveryRequestBody', () => {
-  it('always asks for a Beam-backed depth, never the quick path', () => {
-    expect(discoveryRequestBody('https://a.test', 'quick')).toEqual({ websiteUrl: 'https://a.test', depth: 'deep', maxPages: 6 })
-    expect(discoveryRequestBody('https://a.test', 'deep')).toEqual({ websiteUrl: 'https://a.test', depth: 'deep' })
+  it('always asks for the complete profile (the only depth that returns business facts) with a bounded page budget', () => {
+    expect(discoveryRequestBody('https://a.test', 'quick')).toEqual({ websiteUrl: 'https://a.test', depth: 'complete_profile', maxPages: 4 })
+    expect(discoveryRequestBody('https://a.test', 'deep')).toEqual({ websiteUrl: 'https://a.test', depth: 'complete_profile', maxPages: 5 })
     expect(discoveryRequestBody('https://a.test', 'complete_profile')).toEqual({ websiteUrl: 'https://a.test', depth: 'complete_profile' })
+  })
+  it('never sends anything but the website address, depth and a page budget', () => {
+    for (const scope of ['quick', 'deep', 'complete_profile'] as const) {
+      expect(Object.keys(discoveryRequestBody('https://a.test', scope)).every((k) => ['websiteUrl', 'depth', 'maxPages'].includes(k))).toBe(true)
+    }
   })
 })

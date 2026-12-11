@@ -1,6 +1,6 @@
 # Video Pages feature implementation matrix
 
-Generated from `scripts/video-pages-features.mjs`. Counts: implemented 61, existing 12, partial 61, depends 0, not_built 0.
+Generated from `scripts/video-pages-features.mjs`. Counts: implemented 58, existing 12, partial 64, depends 0, not_built 0.
 
 Status: **implemented** (UI + logic + tests), **existing** (shipped before; regression-tested), **partial** (part needs the deferred server wiring), **depends** (needs the shared discovery service; mocked here), **not_built**. "browser" in Verification means exercised in a real browser.
 
@@ -27,11 +27,11 @@ Status: **implemented** (UI + logic + tests), **existing** (shipped before; regr
 | VP-019 | Automatic Business Galleries | Website to page | partial | unit+dom+browser | src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx | enhanceProfile.test.js | Fills existing image slots with approved, rights-cleared pictures. |
 | VP-020 | Automatic FAQ Sections | Website to page | partial | unit+dom+browser | src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx | enhanceProfile.test.js | Only published questions and answers; fills existing FAQ cards. |
 | VP-021 | Automatic Offer Sections | Website to page | partial | unit+dom+browser | src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx | enhanceProfile.test.js | Fills existing offer text; never invents a price or deadline. |
-| VP-022 | Automatic Contact Sections | Website to page | implemented | unit+dom+browser | src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx | enhanceProfile.test.js |  |
+| VP-022 | Automatic Contact Sections | Website to page | partial | unit+dom+browser | src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, workerProfile.js | enhanceProfile.test.js, workerProfileMapping.test.js | Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. |
 | VP-023 | Automatic Logo Import | Brand | implemented | unit+dom+browser | src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx, src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx | enhanceProfile.test.js |  |
 | VP-024 | Logo Variations | Brand | implemented | unit+dom | src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (rankLogoVariants) | enhanceProfile.test.js |  |
-| VP-025 | Brand Color Import | Brand | implemented | unit+dom+browser | src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (pickPalette, contrast-checked) | enhanceProfile.test.js |  |
-| VP-026 | Brand Typography Import | Brand | implemented | unit+dom+browser | src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (mapFonts) | enhanceProfile.test.js |  |
+| VP-025 | Brand Color Import | Brand | partial | unit+dom+browser | src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (pickPalette, contrast-checked), workerProfile.js | enhanceProfile.test.js, workerProfileMapping.test.js | Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. Colours come from the complete-profile read only. |
+| VP-026 | Brand Typography Import | Brand | partial | unit+dom+browser | src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (mapFonts), workerProfile.js | enhanceProfile.test.js, workerProfileMapping.test.js | Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. Fonts come from the complete-profile read only. |
 | VP-027 | Brand Imagery Library | Brand | partial | unit+dom | config.imports.profile.assets, BusinessProfileReview.tsx | enhanceProfile.test.js | Assets live on the page; a library shared across pages is not built. |
 | VP-028 | Brand Messaging | Brand | implemented | unit+dom+browser | src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (brandKitFrom) | enhanceProfile.test.js |  |
 | VP-029 | Brand Tone Suggestions | Brand | implemented | unit+dom | src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (inferTone, TONE_GUIDE) | enhanceProfile.test.js |  |

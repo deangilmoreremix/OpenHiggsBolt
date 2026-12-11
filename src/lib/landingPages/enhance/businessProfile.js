@@ -15,6 +15,8 @@
  * Pure functions: no network, storage or React. Everything is clipped and URL-checked here.
  */
 
+import { adaptWorkerProfile } from './workerProfile.js';
+
 export const PROFILE_SCHEMA_VERSION = 1;
 export const DISCOVERY_SCOPES = Object.freeze(['quick', 'deep', 'complete_profile']);
 
@@ -191,11 +193,14 @@ const money = (v) => { const n = typeof v === 'number' ? v : Number(String(v ?? 
 const currency = (v) => { const s = clip(v, 3).toUpperCase(); return /^[A-Z]{3}$/.test(s) ? s : ''; };
 const isoDate = (v) => { const t = Date.parse(String(v ?? '')); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : ''; };
 
+/** Per-item provenance a source supplied (the Beam worker's `method` and `confidence`); absent means the profile-level default. */
+const itemProv = (r) => ({ ...(METHODS.includes(r.method) ? { method: r.method } : {}), ...(typeof r.confidence === 'number' ? { confidence: r.confidence } : {}) });
+
 function entity(raw, ctx, fields) {
   const r = typeof raw === 'string' ? { name: raw } : rec(raw);
   const name = clip(r.name || r.title, 120);
   if (!name) return null;
-  const out = { id: `${fields.prefix}-${hashId(`${fields.prefix}:${name.toLowerCase()}`)}`, name, approved: false, provenance: factOf(name, { ...ctx, sourceUrl: httpsUrl(r.sourceUrl || r.url) || ctx.sourceUrl }) };
+  const out = { id: `${fields.prefix}-${hashId(`${fields.prefix}:${name.toLowerCase()}`)}`, name, approved: false, provenance: factOf(name, { ...ctx, sourceUrl: httpsUrl(r.sourceUrl || r.url) || ctx.sourceUrl, ...itemProv(r) }) };
   out.description = clip(r.description || r.text || r.summary, 400);
   out.image = httpsUrl(r.image || r.imageUrl || r.image_url);
   out.url = httpsUrl(r.url || r.link);
@@ -210,7 +215,8 @@ function entity(raw, ctx, fields) {
 export function normalizeDiscovery(raw, opts = {}) {
   const r = rec(raw);
   const result = rec(r.result);
-  const bp = rec(r.business_profile || r.businessProfile || r.profile || result.business_profile || result.businessProfile);
+  const bp = adaptWorkerProfile(rec(r.business_profile || r.businessProfile || r.profile || result.business_profile || result.businessProfile));
+  const prov = rec(bp._prov);   // per-field provenance the Beam worker supplied (see workerProfile.js)
   const site = normalizeWebsite(opts.websiteUrl || r.websiteUrl || r.website_url || bp.website);
   const observedAt = clip(opts.now || new Date().toISOString(), 40);
   const ctx = { sourceUrl: site.ok ? site.url : '', method: bp.method || 'page-text', observedAt, confidence: null };
@@ -220,15 +226,17 @@ export function normalizeDiscovery(raw, opts = {}) {
   const assets = dedupeAssets(assetsRaw.map((a) => normalizeAsset(a, ctx)).filter(Boolean)).slice(0, MAX.assets);
 
   const name = clip(bp.name || bp.businessName || bp.business_name, 120);
+  const bf = (v, key) => factOf(v, ctx, rec(prov[key]).sourceUrl ? { sourceUrl: prov[key].sourceUrl, method: prov[key].method || ctx.method, confidence: prov[key].confidence ?? null } : {});
+  const field = (v, key) => (v ? bf(v, key) : null);
   const business = {
-    name: name ? factOf(name, ctx) : null,
-    tagline: clip(bp.tagline || bp.slogan, 160) ? factOf(clip(bp.tagline || bp.slogan, 160), ctx) : null,
-    description: clip(bp.description || bp.about || bp.summary, 600) ? factOf(clip(bp.description || bp.about || bp.summary, 600), ctx) : null,
-    industry: clip(bp.industry || bp.category, 80) ? factOf(clip(bp.industry || bp.category, 80), ctx) : null,
-    phone: phone(bp.phone || bp.telephone) ? factOf(phone(bp.phone || bp.telephone), ctx) : null,
-    email: email(bp.email) ? factOf(email(bp.email), ctx) : null,
-    address: clip(bp.address || bp.location, 200) ? factOf(clip(bp.address || bp.location, 200), ctx) : null,
-    hours: clip(bp.hours || bp.openingHours, 240) ? factOf(clip(bp.hours || bp.openingHours, 240), ctx) : null,
+    name: field(name, 'name'),
+    tagline: field(clip(bp.tagline || bp.slogan, 160), 'tagline'),
+    description: field(clip(bp.description || bp.about || bp.summary, 600), 'description'),
+    industry: field(clip(bp.industry || bp.category, 80), 'industry'),
+    phone: field(phone(bp.phone || bp.telephone), 'phone'),
+    email: field(email(bp.email), 'email'),
+    address: field(clip(bp.address || bp.location, 200), 'address'),
+    hours: field(clip(bp.hours || bp.openingHours, 240), 'hours'),
   };
 
   const products = toList(bp.products).map((p) => {
@@ -255,13 +263,13 @@ export function normalizeDiscovery(raw, opts = {}) {
     const quote = clip(tr.quote || tr.text, 400);
     if (!quote) return null;
     const by = clip(tr.by || tr.author || tr.attribution, 120);
-    return { id: `quote-${hashId(quote)}`, quote, by, permission: 'unconfirmed', approved: false, provenance: factOf(quote, { ...ctx, sourceUrl: httpsUrl(tr.sourceUrl || tr.url) || ctx.sourceUrl }) };
+    return { id: `quote-${hashId(quote)}`, quote, by, permission: 'unconfirmed', approved: false, provenance: factOf(quote, { ...ctx, sourceUrl: httpsUrl(tr.sourceUrl || tr.url) || ctx.sourceUrl, ...itemProv(tr) }) };
   }).filter(Boolean).slice(0, MAX.testimonials);
 
   const faqs = toList(bp.faqs || bp.faq).map((f) => {
     const fr = rec(f);
     const q = clip(fr.q || fr.question, 200); const a = clip(fr.a || fr.answer, 600);
-    return q && a ? { id: `faq-${hashId(q.toLowerCase())}`, q, a, source: 'site', approved: false, provenance: factOf(q, { ...ctx, sourceUrl: httpsUrl(fr.sourceUrl || fr.url) || ctx.sourceUrl }) } : null;
+    return q && a ? { id: `faq-${hashId(q.toLowerCase())}`, q, a, source: 'site', approved: false, provenance: factOf(q, { ...ctx, sourceUrl: httpsUrl(fr.sourceUrl || fr.url) || ctx.sourceUrl, ...itemProv(fr) }) } : null;
   }).filter(Boolean).slice(0, MAX.faqs);
 
   const locations = toList(bp.locations || bp.branches).map((l) => {
@@ -270,9 +278,28 @@ export function normalizeDiscovery(raw, opts = {}) {
     if (!label) return null;
     return {
       id: `loc-${hashId(`${label.toLowerCase()}|${clip(lr.address, 200).toLowerCase()}`)}`, name: label, address: clip(lr.address, 200), phone: phone(lr.phone), hours: clip(lr.hours, 240),
-      sourceUrl: httpsUrl(lr.sourceUrl || lr.url), approved: false, provenance: factOf(label, { ...ctx, sourceUrl: httpsUrl(lr.sourceUrl || lr.url) || ctx.sourceUrl }),
+      sourceUrl: httpsUrl(lr.sourceUrl || lr.url), approved: false, provenance: factOf(label, { ...ctx, sourceUrl: httpsUrl(lr.sourceUrl || lr.url) || ctx.sourceUrl, ...itemProv(lr) }),
     };
   }).filter(Boolean).slice(0, MAX.locations);
+
+  // Worker-only facts (see workerProfile.js): selling points, calls to action, videos, social links, extra structured lists.
+  const sellingPoints = toList(bp.sellingPoints).map((sp) => {
+    const sr = rec(sp); const text = clip(sr.text, 180);
+    return text ? { id: `sell-${hashId(text.toLowerCase())}`, text, kind: clip(sr.kind, 20) || 'other', approved: false, provenance: factOf(text, { ...ctx, sourceUrl: httpsUrl(sr.sourceUrl) || ctx.sourceUrl, ...itemProv(sr) }) } : null;
+  }).filter(Boolean).slice(0, 20);
+  const ctas = toList(bp.ctas).map((c) => {
+    const cr = rec(c); const url = httpsUrl(cr.url);
+    const text = clip(cr.text, 80);
+    return url ? { id: `cta-${hashId(url)}`, url, text, intent: ['booking', 'purchase', 'contact', 'quote'].includes(cr.intent) ? cr.intent : 'other', approved: false, provenance: factOf(url, { ...ctx, sourceUrl: httpsUrl(cr.sourceUrl) || ctx.sourceUrl, ...itemProv(cr) }) } : null;
+  }).filter(Boolean).slice(0, 30);
+  const videos = toList(bp.videos).map((v) => httpsUrl(typeof v === 'string' ? v : rec(v).url)).filter(Boolean)
+    .filter((u, i, all) => all.indexOf(u) === i).slice(0, 12)
+    .map((url) => ({ id: `vid-${hashId(url)}`, url, approved: false, rights: 'unreviewed', provenance: factOf(url, ctx) }));
+  const socialProfiles = Object.fromEntries(Object.entries(rec(bp.socialProfiles)).map(([k, v]) => [clip(k, 30).toLowerCase(), httpsUrl(v)]).filter(([k, v]) => k && v).slice(0, 12));
+  const brandBp = rec(bp.brand);
+  const brandText = (v, n) => clip(v, n);
+  const extras = rec(bp.extras);
+  const workerMeta = rec(bp.workerMeta);
 
   const colorsRaw = [...toList(bp.colors), ...toList(rec(bp.brand).colors), ...(bp.brandColor ? [bp.brandColor] : [])];
   const colors = [...new Set(colorsRaw.map((c) => hex(typeof c === 'string' ? c : c?.hex)).filter(Boolean))].slice(0, MAX.colors);
@@ -285,7 +312,10 @@ export function normalizeDiscovery(raw, opts = {}) {
   if (r.error || r.errorMessage) warnings.push(clip(r.errorMessage || r.error, 160));
   const scope = DISCOVERY_SCOPES.includes(opts.scope) ? opts.scope : (DISCOVERY_SCOPES.includes(r.depth) ? r.depth : 'quick');
 
-  const logo = assets.find((a) => a.isSiteLogo) || assets.find((a) => a.category === 'logo');
+  // Logo variants the worker reports (JSON-LD logo, logo-category images) join the pictures, unapproved like any other.
+  const variantAssets = toList(brandBp.logoVariants).map((u) => normalizeAsset({ url: u, category: 'logo', sourcePage: brandBp.sourceUrl }, { ...ctx, method: 'worker' })).filter(Boolean);
+  const allAssets = dedupeAssets([...assets, ...variantAssets]).slice(0, MAX.assets);
+  const logo = allAssets.find((a) => a.isSiteLogo) || allAssets.find((a) => a.category === 'logo');
   return {
     schemaVersion: PROFILE_SCHEMA_VERSION,
     id: `bp-${hashId(profileCacheKey({ website: site.ok ? site.url : '', locationId: opts.locationId, scope }) || observedAt)}`,
@@ -295,12 +325,21 @@ export function normalizeDiscovery(raw, opts = {}) {
     scope,
     jobId: clip(opts.jobId || r.jobId || r.job_id || r.id, 80),
     discoveredAt: observedAt,
-    coverage: { pagesCrawled, assets: assets.length, products: products.length, services: services.length, offers: offers.length, testimonials: testimonials.length, faqs: faqs.length, locations: locations.length },
+    coverage: { pagesCrawled, assets: allAssets.length, products: products.length, services: services.length, offers: offers.length, testimonials: testimonials.length, faqs: faqs.length, locations: locations.length },
     warnings,
     business,
     products, services, offers, testimonials, faqs, locations,
-    assets,
-    brand: { colors, fonts, logoId: logo?.id || '', tone: null },
+    assets: allAssets,
+    sellingPoints, ctas, videos, socialProfiles,
+    extras: { jobs: toList(extras.jobs), menuItems: toList(extras.menuItems), listings: toList(extras.listings), credentials: toList(extras.credentials) },
+    workerMeta: { contentHash: clip(workerMeta.contentHash, 40), extractedAt: clip(workerMeta.extractedAt, 40), extractionMethod: clip(workerMeta.extractionMethod, 40), multiLocation: !!workerMeta.multiLocation },
+    brand: {
+      colors, fonts, logoId: logo?.id || '', tone: null,
+      slogan: brandText(brandBp.slogan, 160), headline: brandText(brandBp.headline, 160), messaging: brandText(brandBp.messaging, 300),
+      personality: brandText(brandBp.personality, 120), toneOfVoice: brandText(brandBp.toneOfVoice, 120),
+      logoVariantIds: variantAssets.map((a) => a.id),
+      source: brandBp.sourceUrl ? factOf('brand', { ...ctx, sourceUrl: httpsUrl(brandBp.sourceUrl) || ctx.sourceUrl, method: 'worker', confidence: typeof brandBp.confidence === 'number' ? brandBp.confidence : null }) : null,
+    },
     manual: {},   // field path -> true once the owner typed it; refreshes never overwrite these
   };
 }

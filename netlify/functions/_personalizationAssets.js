@@ -650,13 +650,15 @@ export async function discoverBusinessAssetsFreeFirst({
   websiteUrl,
   maxPages = DEFAULT_MAX_PAGES,
   maxImages = DEFAULT_MAX_IMAGES,
+  allowPaidFallback = false,
 } = {}) {
   const startedAt = Date.now();
   const rootUrl = await sanitizePublicHttpUrl(websiteUrl);
   const rootHost = new URL(rootUrl).hostname;
   const pageLimit = Math.max(1, Math.min(Number(maxPages) || DEFAULT_MAX_PAGES, 8));
   const imageLimit = Math.max(1, Math.min(Number(maxImages) || DEFAULT_MAX_IMAGES, 60));
-  const cacheKey = `${rootUrl}|${pageLimit}|${imageLimit}`;
+  const paidAllowed = allowPaidFallback === true; // strictly boolean true: "true", 1 or an object do not opt in
+  const cacheKey = `${rootUrl}|${pageLimit}|${imageLimit}${paidAllowed ? '|paid' : ''}`;
   const cached = getDiscoveryCache(cacheKey);
   if (cached) {
     return {
@@ -760,9 +762,9 @@ export async function discoverBusinessAssetsFreeFirst({
     }
   }
 
-  // Paid fallback is deliberately last and opt-in by environment key. Static,
-  // sitemap and rendered-browser discovery always get the first opportunity.
-  if (discoveredAssets.length < 3 && process.env.FIRECRAWL_API_KEY) {
+  // Paid fallback is deliberately last and needs BOTH the environment key and an explicit per-request
+  // opt-in (allowPaidFallback === true). Static, sitemap and rendered-browser discovery always go first.
+  if (paidAllowed && discoveredAssets.length < 3 && process.env.FIRECRAWL_API_KEY) {
     providerAttempts.push('FIRECRAWL');
     const firecrawl = await discoverWithFirecrawlLastFallback(
       rootUrl,
