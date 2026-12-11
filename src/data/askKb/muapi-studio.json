@@ -4,13 +4,13 @@
   "route": "/studio/muapi-studio",
   "description": "Generate with models from the MuAPI catalog (Image, Video, Audio, Avatar, 3D and more) using your own MuAPI key.",
   "shortDescription": "Generate with models from the MuAPI catalog in one studio, using your own MuAPI key.",
-  "fullDescription": "The GO AI Studio tab (under Automate in the studio menu) embeds a prebuilt muapi.ai/studio-style interface with category tabs: Image, Video, Audio, Avatar, 3D, Tools, Text and More. You pick a model (the picker has a 'Search models...' box and a Models / Apps switch), fill in its options, write a prompt and click Generate. Requests go through this app's /api/v1 proxy with your own MuAPI key. The studio shows your account balance, queued and generating runs, cost figures and a history of past runs, and uploads reference files for models that take them. Below the studio a 'Recent results' strip adds an 'Add to Video Page' button to your newest finished pictures and videos. The studio's media library and deleting generated files are switched off in this app.",
+  "fullDescription": "The GO AI Studio tab (under Automate in the studio menu) embeds a prebuilt muapi.ai/studio-style interface. It has category tabs: Image, Video, Audio, Avatar, 3D, Tools, Text and More.\n\nYou pick a model. The picker has a 'Search models...' box and a Models / Apps switch. Then you fill in the model's options, write a prompt and click Generate. Requests go through this app's /api/v1 proxy with your own MuAPI key.\n\nThe studio shows your account balance, queued and generating runs, cost figures and a history of past runs. It also uploads reference files for models that take them. Below the studio, a 'Recent results' strip adds an 'Add to Video Page' button to your newest finished pictures and videos. The studio's media library and deleting generated files are switched off in this app.",
   "keyFeatures": [
     "Models from the MuAPI catalog, grouped by category tabs (Image, Video, Audio, Avatar, 3D, Tools, Text, More)",
     "Search models box and a Models / Apps switch in the picker",
     "Per-model options and cost figures",
     "Balance badge, run history and file uploads inside the studio",
-    "Uses your own MuAPI key; the studio shows 'Connect your MuAPI key' with an Add API key button when none is saved",
+    "Uses your own MuAPI key. The studio shows 'Connect your MuAPI key' with an Add API key button when none is saved.",
     "'Recent results' strip with an Add to Video Page button for new pictures and videos"
   ],
   "howToUse": "Open GO AI Studio (/studio/muapi-studio), add your MuAPI key if asked, choose a category and a model, write a prompt, check the cost and click Generate.",
@@ -243,10 +243,10 @@
     "GO AI Studio": "Menu name of this studio."
   },
   "notConfirmed": [
-    "Number of models and apps in the catalog; the list is loaded from the MuAPI service",
-    "Price of any model or total credit cost; figures come from the MuAPI service at run time",
-    "Per-model options, limits and allowed file types; they are generated from each model's schema",
-    "Which paid plan unlocks the studio; the /api/v1 proxy applies an entitlement check whose rules are not documented in the files read",
+    "The number of models and apps in the catalog. The list is loaded from the MuAPI service.",
+    "The price of any model or the total credit cost. Figures come from the MuAPI service at run time.",
+    "Per-model options, limits and allowed file types. They are generated from each model's schema.",
+    "Which paid plan unlocks the studio. The /api/v1 proxy applies an entitlement check, but its rules are not documented in the files read.",
     "Typical generation time",
     "How many past runs the history keeps (not confirmed from the bundle)"
   ],

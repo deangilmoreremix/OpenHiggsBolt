@@ -4,14 +4,14 @@
   "route": "/studio/motion-control",
   "description": "Upload a reference video and one or more character images, and the studio rebuilds the video with your characters while keeping the original motion (Motion Transfer), or swaps outfits, characters or products in the same scene (Objects Swap).",
   "keyFeatures": [
-    "Two modes: Motion Transfer and Objects Swap",
+    "Two modes: Motion Transfer and Objects Swap.",
     "Reference video upload (up to 50 MB; MP4, WebM or MOV) plus several character or performer images (up to 10 MB each; PNG, JPEG or WebP)",
-    "Model selector with four Seedance Motion Control models (2.5, 2.0, 2.5 Intl and 2.5 Spicy); the maximum duration, number of images and aspect ratios depend on the chosen model",
-    "Aspect ratio choice that depends on the model, default 16:9",
-    "Duration slider starting at 4 seconds with quick presets (5s, 10s, 15s, 20s, 30s up to the model maximum), default 5s",
-    "Generate Audio toggle, High Bitrate (2.5 models), Quality (2.0 model) and Seed options",
+    "Model selector with four Seedance Motion Control models (2.5, 2.0, 2.5 Intl and 2.5 Spicy); the maximum duration, number of images and aspect ratios depend on the chosen model.",
+    "Aspect ratio choice that depends on the model, default 16:9.",
+    "Duration slider starting at 4 seconds with quick presets (5s, 10s, 15s, 20s, 30s up to the model maximum), default 5s.",
+    "Generate Audio toggle, High Bitrate (2.5 models), Quality (2.0 model) and Seed options.",
     "Library of your earlier videos, images and results, plus Saved (your shared library)",
-    "Gallery of results with download, post, reuse as reference video and delete"
+    "Gallery of results with download, post, reuse as reference video and delete."
   ],
   "howToUse": "Open Motion Control at /studio/motion-control, choose Motion Transfer or Objects Swap, upload a reference video and at least one character image, optionally add a short instruction, adjust the model, aspect ratio, duration and options, then click Generate Motion.",
   "inputs": [
@@ -53,16 +53,16 @@
     "motion control video"
   ],
   "limitations": [
-    "Reference video limited to 50 MB",
-    "Each image limited to 10 MB",
-    "Image count and duration depend on the model",
-    "Minimum duration is 4 seconds",
-    "Library and gallery are kept in this browser"
+    "Reference video limited to 50 MB.",
+    "Each image limited to 10 MB.",
+    "Image count and duration depend on the model.",
+    "Minimum duration is 4 seconds.",
+    "Library and gallery are kept in this browser."
   ],
   "troubleshooting": [
-    "Video or image upload fails",
+    "Video or image upload fails.",
     "Generation failed",
-    "Generate Motion shows a missing video or image message"
+    "Generate Motion shows a missing video or image message."
   ],
   "relatedStudios": [
     "video",
@@ -91,13 +91,13 @@
   "shortDescription": "Upload a reference video and one or more character images, and the studio rebuilds the video with your characters while keeping the original motion (Motion Transfer), or swaps outfits, characters or products in the same scene (Objects Swap).",
   "fullDescription": "Motion Control uses Seedance Motion Control models. You supply a reference video that holds the movement, choreography and camera work you want, plus one or more character or performer images. In Motion Transfer mode the studio extracts the motion from the video and rebuilds the scene with your characters. In Objects Swap mode the video scene is kept unchanged while outfits, characters or products are swapped for those in your images. An optional text box adds extra scene, lighting or motion notes. You choose the model, aspect ratio, duration, audio and advanced options in the bottom bar and click Generate Motion. Finished videos are shown in a gallery that is kept in your browser.",
   "whenToUse": [
-    "You have a video with the movement you want and images of the character to use",
-    "You want to swap outfits, characters or products in an existing video"
+    "You have a video with the movement you want and images of the character to use.",
+    "You want to swap outfits, characters or products in an existing video."
   ],
   "whenToUseAnother": [
-    "Use Video Studio to create video from a text prompt or a single image",
-    "Use Lip Sync studio to make a face speak audio",
-    "Use Body Swap studio to replace the character in a video with one image"
+    "Use Video Studio to create video from a text prompt or a single image.",
+    "Use Lip Sync studio to make a face speak audio.",
+    "Use Body Swap studio to replace the character in a video with one image."
   ],
   "bestFor": "Creators and marketers who want to reuse a recorded movement with their own character or product.",
   "featureExplanations": [
@@ -105,14 +105,14 @@
       "feature": "Motion Transfer",
       "explanation": "Your character images take over the movement and camera work of the reference video.",
       "whyToUse": "Reuse a performance or choreography with a different character.",
-      "inputRequired": "reference video and at least one character image",
+      "inputRequired": "reference video and at least one character image.",
       "restrictions": "Limits depend on the model."
     },
     {
       "feature": "Objects Swap",
       "explanation": "The reference scene stays as filmed while characters, outfits or products are replaced from your images.",
       "whyToUse": "Swap a product or outfit without re-shooting.",
-      "inputRequired": "reference video and at least one image",
+      "inputRequired": "reference video and at least one image.",
       "restrictions": "Limits depend on the model."
     },
     {
@@ -200,13 +200,13 @@
       "mode": "Motion Transfer",
       "description": "Extract motion and choreography from the video and rebuild the scene with your character.",
       "acronymExpanded": "N/A",
-      "useCase": "Making your character perform a recorded movement"
+      "useCase": "Making your character perform a recorded movement."
     },
     {
       "mode": "Objects Swap",
       "description": "Keep the video scene unchanged and swap outfits, characters or products using your images.",
       "acronymExpanded": "N/A",
-      "useCase": "Changing a person, clothing or product in an existing shot"
+      "useCase": "Changing a person, clothing or product in an existing shot."
     }
   ],
   "modelExplanations": "Pick a model from the Model menu. The menu shows each model name with the start of its description (first 80 characters). The default is Seedance 2.5 Motion Control. Seedance 2.0 Motion Control has a lower limit of 15 seconds and 9 images and offers a High or Basic Quality choice; the 2.5 models allow up to 30 seconds and 30 images and offer a High Bitrate switch. Seedance 2.5 Intl Motion Control and Seedance 2.5 Spicy Motion Control have the same limits and options as the default 2.5 model; their menu descriptions say the first is the international-region version and the second applies a bolder creative treatment.",
@@ -226,8 +226,8 @@
     {
       "feature": "Seed",
       "explanation": "A number box in the advanced popover; -1 means random and sends no seed.",
-      "useCase": "Trying to reproduce a result",
-      "restrictions": "Not guaranteed to give an identical video"
+      "useCase": "Trying to reproduce a result.",
+      "restrictions": "Not guaranteed to give an identical video."
     },
     {
       "feature": "High Bitrate",
@@ -238,13 +238,13 @@
     {
       "feature": "Quality",
       "explanation": "High (highest cinematic detail and motion consistency, the default) or Basic (faster generation, standard resolution) for Seedance 2.0 Motion Control.",
-      "useCase": "Faster Basic runs or highest detail with High",
-      "restrictions": "Seedance 2.0 Motion Control only"
+      "useCase": "Faster Basic runs or highest detail with High.",
+      "restrictions": "Seedance 2.0 Motion Control only."
     },
     {
       "feature": "Generate Audio",
       "explanation": "Toggle in the bottom bar.",
-      "useCase": "Getting sound with the video",
+      "useCase": "Getting sound with the video.",
       "restrictions": "Off by default"
     }
   ],
@@ -316,19 +316,19 @@
       "howToFix": "Remove an image or switch to a model with a higher limit."
     },
     {
-      "problem": "My duration or aspect ratio changed after switching model",
+      "problem": "My duration or aspect ratio changed after switching model.",
       "whyItHappens": "The new model does not support the old value, so the studio picked a supported one.",
       "howToFix": "Set the duration and aspect ratio again after choosing the model."
     },
     {
-      "problem": "High Bitrate or Quality is not in the options popover",
+      "problem": "High Bitrate or Quality is not in the options popover.",
       "whyItHappens": "High Bitrate shows only for the three 2.5 models and Quality only for Seedance 2.0 Motion Control.",
       "howToFix": "Choose the model that has the option."
     }
   ],
   "troubleshootingSteps": [
     {
-      "issue": "Video or image upload fails",
+      "issue": "Video or image upload fails.",
       "steps": [
         "Check the video is under 50 MB (MP4, WebM or MOV) and each image under 10 MB (PNG, JPEG or WebP). Files over 100 MB or 20 MB show the messages Video exceeds 100MB limit. and Image exceeds 20MB limit.; files between the limits fail with an upload failed message.",
         "Try again; an error message shows the reason.",
@@ -344,7 +344,7 @@
       ]
     },
     {
-      "issue": "Generate Motion shows a missing video or image message",
+      "issue": "Generate Motion shows a missing video or image message.",
       "steps": [
         "Load a reference video (the video button should show a preview).",
         "Add at least one character image (a count appears on the image button).",
@@ -354,27 +354,27 @@
   ],
   "limitationDetails": [
     {
-      "limitation": "Reference video limited to 50 MB",
+      "limitation": "Reference video limited to 50 MB.",
       "impact": "Larger uploads are refused.",
       "workaround": "Trim or compress the video."
     },
     {
-      "limitation": "Each image limited to 10 MB",
+      "limitation": "Each image limited to 10 MB.",
       "impact": "Larger uploads are refused.",
       "workaround": "Resize or compress the image (PNG, JPEG or WebP)."
     },
     {
-      "limitation": "Image count and duration depend on the model",
+      "limitation": "Image count and duration depend on the model.",
       "impact": "Seedance 2.0 Motion Control: 9 images and 15 seconds. The 2.5 models (Seedance 2.5, 2.5 Intl and 2.5 Spicy): 30 images and 30 seconds.",
       "workaround": "Choose the model that fits."
     },
     {
-      "limitation": "Minimum duration is 4 seconds",
+      "limitation": "Minimum duration is 4 seconds.",
       "impact": "The slider starts at 4.",
       "workaround": "Trim the result afterwards if you need shorter."
     },
     {
-      "limitation": "Library and gallery are kept in this browser",
+      "limitation": "Library and gallery are kept in this browser.",
       "impact": "They do not follow you to another browser.",
       "workaround": "Download results; use Saved for assets shared across studios."
     }
@@ -383,19 +383,19 @@
     {
       "studio": "Video Studio",
       "relationship": "Generated video",
-      "whenToMove": "When you want video from prompts or images without a motion reference",
+      "whenToMove": "When you want video from prompts or images without a motion reference.",
       "why": "Video Studio generates new video."
     },
     {
       "studio": "Body Swap Studio",
       "relationship": "Character replacement",
-      "whenToMove": "When you want to replace a person in a video using a different workflow",
+      "whenToMove": "When you want to replace a person in a video using a different workflow.",
       "why": "Body Swap (Recast) is a separate studio for replacing the character in a video using a video and a character image."
     },
     {
       "studio": "Lip Sync Studio",
       "relationship": "Speech",
-      "whenToMove": "When the character should speak audio",
+      "whenToMove": "When the character should speak audio.",
       "why": "Lip Sync is for matching mouth movement to audio."
     }
   ],
@@ -510,13 +510,13 @@
     "High Bitrate": "Option on the 2.5 models for higher encoding fidelity."
   },
   "notConfirmed": [
-    "How each Seedance model behaves (motion fidelity, what Basic or High Bitrate change in the output, real generation time), which runs on the MuAPI service and not in this repo",
-    "Credit or price cost per generation, which likely varies with duration and model",
-    "Whether the 4 second minimum and the model maximums (15s, 30s) are all the limits the service enforces on reference video length and resolution",
-    "What the Intl and Spicy variants do beyond their one-line menu descriptions",
-    "Which plan grants the SmartVideo GO access that the API proxy checks for generation requests",
-    "How long an uploaded link stays valid (the code comment says the upload address expires after about an hour), so Library entries may stop working",
-    "Content of the Academy lessons mentioned in academyGuidance"
+    "How each Seedance model behaves (motion fidelity, what Basic or High Bitrate change in the output, real generation time), which runs on the MuAPI service and not in this repo.",
+    "Credit or price cost per generation, which likely varies with duration and model.",
+    "Whether the 4 second minimum and the model maximums (15s, 30s) are all the limits the service enforces on reference video length and resolution.",
+    "What the Intl and Spicy variants do beyond their one-line menu descriptions.",
+    "Which plan grants the SmartVideo GO access that the API proxy checks for generation requests.",
+    "How long an uploaded link stays valid (the code comment says the upload address expires after about an hour), so Library entries may stop working.",
+    "Content of the Academy lessons mentioned in academyGuidance."
   ],
   "featureDirections": [
     {

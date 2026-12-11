@@ -4,26 +4,26 @@
   "route": "/studio/media-hub",
   "description": "Bring in video or audio you have the right to use from a link: paste the link, click Analyze, then download the whole thing as MP4 or MP3 or just a clip of it, follow the progress, and add the result to your Library.",
   "keyFeatures": [
-    "Paste a video or audio link, with a Paste button that reads your clipboard, and click Analyze to see the title, channel, length and highest available resolution",
-    "Quick Download tab with a Type choice of Video (MP4) or Audio only (MP3) and a Quality choice of Best available, 1080p, 720p or 480p",
-    "Clip tab to download only a section, with Start and End boxes (m:ss or h:mm:ss) and two sliders",
-    "History tab that lists your downloads with a live progress bar, speed and time left, and keeps running downloads after you refresh or reopen the tab",
-    "After a download finishes: Add to Library, Save to device, an Add to Video Page button for video files, Retry for failed or cancelled downloads, Cancel while running and Delete when not running",
-    "A required permission checkbox: I have permission to download and reuse this content",
-    "Two layouts: a built-in downloader panel (Quick Download, Clip, History) when the downloader is switched on for the site, otherwise an embedded SmartDownloader app with its own download queue, transcripts, AI summaries, subscriptions and Settings"
+    "Paste a video or audio link, with a Paste button that reads your clipboard, and click Analyze to see the title, channel, length and highest available resolution.",
+    "Quick Download tab with a Type choice of Video (MP4) or Audio only (MP3) and a Quality choice of Best available, 1080p, 720p or 480p.",
+    "Clip tab to download only a section, with Start and End boxes (m:ss or h:mm:ss) and two sliders.",
+    "History tab that lists your downloads with a live progress bar, speed and time left, and keeps running downloads after you refresh or reopen the tab.",
+    "After a download finishes: Add to Library, Save to device, an Add to Video Page button for video files, Retry for failed or cancelled downloads, Cancel while running and Delete when not running.",
+    "A required permission checkbox: I have permission to download and reuse this content.",
+    "Two layouts: a built-in downloader panel (Quick Download, Clip, History) when the downloader is switched on for the site, otherwise an embedded SmartDownloader app with its own download queue, transcripts, AI summaries, subscriptions and Settings."
   ],
   "shortDescription": "Bring in video or audio you have the right to use from a link: paste the link, click Analyze, then download the whole thing as MP4 or MP3 or just a clip of it, follow the progress, and add the result to your Library.",
   "fullDescription": "SmartDownloader is the studio for bringing existing video or audio into your workspace from a web link. It is meant for content you own or have permission to reuse; private, paid or protected sources will not work. What you see depends on how the site is set up. When the downloader is switched on, SmartDownloader shows a built-in panel with three tabs: Quick Download, Clip and History. You paste a link, click Analyze, check the details shown for it, tick the permission box and click Download (or Download clip). The download runs on a server, so it keeps going if you close the tab; the History tab shows its progress through stages such as Queued, Downloading, Processing, Checking the file and Saving. A finished file can be added to your Library, saved to your device, or used on a Video Page. When the downloader is not switched on, the SmartDownloader tab instead opens an embedded app titled SmartDownloader that has its own interface for a download queue, transcripts with speaker labels, AI summaries and chat, RSS subscriptions and Settings. Access to that embedded app is restricted to signed-in users who are allowed on the site. This guide describes the built-in panel in detail because that is what the code of this studio defines; the embedded app is described only in general terms.",
   "whenToUse": [
-    "You have a link to a video or audio file you own or may reuse and want it in your Library",
-    "You only need the soundtrack and want an MP3",
-    "You only need a short section of a long video, such as one minute out of an hour",
-    "You want a video link to feed into another studio, a Video Page or an edit"
+    "You have a link to a video or audio file you own or may reuse and want it in your Library.",
+    "You only need the soundtrack and want an MP3.",
+    "You only need a short section of a long video, such as one minute out of an hour.",
+    "You want a video link to feed into another studio, a Video Page or an edit."
   ],
   "whenToUseAnother": [
-    "Use AI Clipping when you want highlights picked for you from a long video rather than choosing the section yourself",
-    "Use Video Pages to publish a video on its own page once it is in your Library",
-    "Use Edit Studio to trim, caption or combine a video you have already brought in"
+    "Use AI Clipping when you want highlights picked for you from a long video rather than choosing the section yourself.",
+    "Use Video Pages to publish a video on its own page once it is in your Library.",
+    "Use Edit Studio to trim, caption or combine a video you have already brought in."
   ],
   "bestFor": "Creators, editors and marketers who need to pull their own or licensed footage and audio from a link into their workspace.",
   "featureExplanations": [
@@ -31,21 +31,21 @@
       "feature": "Analyze a link",
       "explanation": "Paste a link into the Media link box (placeholder Paste a video or audio link), press Enter or click Analyze. A card shows the thumbnail (only when it is a secure https image), the title, and a line with the platform, channel, length, the tallest resolution as up to NNNp, and an approximate file size when known.",
       "whyToUse": "Check that the link is the right one and what quality is offered before you download anything.",
-      "inputRequired": "a link starting with http or https",
+      "inputRequired": "a link starting with http or https.",
       "restrictions": "Links with a username and password, unusual ports, internal addresses or unknown sites are refused with a plain message. Playlists and live streams are shown with a warning and cannot be downloaded."
     },
     {
       "feature": "Quick Download (video or MP3)",
       "explanation": "Choose Type: Video (MP4) or Audio only (MP3), choose a Quality, tick the permission box and click Download. The quality list is Best available, 1080p, 720p and 480p; a quality higher than the source offers is greyed out and marked (not offered). With Audio only the Quality list is disabled.",
       "whyToUse": "Get the whole file in one step.",
-      "inputRequired": "an analyzed link and the ticked permission box",
+      "inputRequired": "an analyzed link and the ticked permission box.",
       "restrictions": "Download stays disabled until the link is analyzed, the permission box is ticked and the media is not a playlist, a live stream or longer than the allowed length."
     },
     {
       "feature": "Clip a section",
       "explanation": "On the Clip tab, analyze a link and set Start and End as m:ss or h:mm:ss (for example 1:30, 90 or 01:02:03) or drag the Clip start slider and Clip end slider. The panel shows the clip length, tick Audio only (MP3) if you want sound only, then click Download clip. The defaults are 0:00 and 1:00.",
       "whyToUse": "Take just the part you need, and the only way to download a source that is longer than the allowed length.",
-      "inputRequired": "an analyzed link, a start time and an end time",
+      "inputRequired": "an analyzed link, a start time and an end time.",
       "restrictions": "The end must be at least 1 second after the start and inside the video. A clip that is too long shows A clip can be at most (the limit) long. Audio clips can run a few seconds longer than the range because audio is cut at segment boundaries."
     },
     {
@@ -66,7 +66,7 @@
       "feature": "Embedded SmartDownloader",
       "explanation": "When the built-in panel is not enabled, SmartDownloader opens a full downloader app inside the page. It has its own screens for a download queue, transcripts with speaker labels, AI summaries such as overview and bullet points, an AI chat, RSS subscriptions and Settings, with a Light, Dark or System theme.",
       "whyToUse": "Use it when your site has not enabled the built-in panel.",
-      "inputRequired": "a link or file, depending on the screen",
+      "inputRequired": "a link or file, depending on the screen.",
       "restrictions": "Only signed-in users who are allowed on the site can open it. Some browser-impossible actions are not available, for example exporting a chat response as PDF (export Markdown or use Print, then Save as PDF)."
     }
   ],
@@ -97,7 +97,7 @@
     "Type (Video or Audio only)",
     "Quality",
     "clip Start and End",
-    "Audio only (MP3) for clips",
+    "Audio only (MP3) for clips.",
     "permission checkbox"
   ],
   "requiredInputs": [
@@ -108,7 +108,7 @@
     "Type",
     "Quality",
     "clip Start and End",
-    "Audio only (MP3) for clips"
+    "Audio only (MP3) for clips."
   ],
   "inputDetails": [
     {
@@ -122,21 +122,21 @@
       "name": "permission checkbox",
       "description": "I have permission to download and reuse this content. Downloads from private, paid or protected sources will not work.",
       "required": true,
-      "whenToUse": "Before every download or clip",
+      "whenToUse": "Before every download or clip.",
       "restrictions": "Download and Download clip stay disabled until it is ticked. Your choice is remembered in this browser."
     },
     {
       "name": "Type",
       "description": "Video (MP4) or Audio only (MP3) on the Quick Download tab.",
       "required": false,
-      "whenToUse": "Choose Audio only (MP3) when you want the sound alone",
+      "whenToUse": "Choose Audio only (MP3) when you want the sound alone.",
       "restrictions": "Choosing audio disables the Quality list."
     },
     {
       "name": "Quality",
       "description": "Best available, 1080p, 720p or 480p.",
       "required": false,
-      "whenToUse": "Lower the quality for smaller files",
+      "whenToUse": "Lower the quality for smaller files.",
       "restrictions": "A quality above what the source offers is disabled and labelled (not offered); the server also rejects values outside the list."
     },
     {
@@ -150,7 +150,7 @@
       "name": "Audio only (MP3) for clips",
       "description": "A checkbox on the Clip tab that makes the clip an MP3.",
       "required": false,
-      "whenToUse": "When you want a sound clip",
+      "whenToUse": "When you want a sound clip.",
       "restrictions": "Audio clips can run a few seconds longer than the range."
     }
   ],
@@ -170,7 +170,7 @@
       "mode": "Clip",
       "description": "Downloads only the range between Start and End, as MP4 or MP3.",
       "acronymExpanded": "N/A",
-      "useCase": "Taking one section, or handling a source that is too long to download whole"
+      "useCase": "Taking one section, or handling a source that is too long to download whole."
     },
     {
       "mode": "History",
@@ -184,8 +184,8 @@
   "outputs": [
     "MP4 video file",
     "MP3 audio file",
-    "a clip of a video or audio",
-    "an item in your Library"
+    "a clip of a video or audio.",
+    "an item in your Library."
   ],
   "outputDetails": [
     {
@@ -194,27 +194,27 @@
       "postGenerationActions": [
         "Add to Library",
         "Save to device (private link that expires)",
-        "Video Page button for video files",
+        "Video Page button for video files.",
         "Retry, Cancel or Delete"
       ]
     }
   ],
   "limitations": [
-    "Only content you have permission to use; private, paid or protected sources do not work",
-    "Playlists and live streams cannot be downloaded",
-    "Media longer than the allowed length can only be downloaded as a clip",
-    "A limit on how many downloads you can run at once and how many requests you can make per minute",
-    "The Save to device link is private and expires",
-    "The built-in panel appears only when the downloader is switched on for the site"
+    "Only content you have permission to use; private, paid or protected sources do not work.",
+    "Playlists and live streams cannot be downloaded.",
+    "Media longer than the allowed length can only be downloaded as a clip.",
+    "A limit on how many downloads you can run at once and how many requests you can make per minute.",
+    "The Save to device link is private and expires.",
+    "The built-in panel appears only when the downloader is switched on for the site."
   ],
   "limitationDetails": [
     {
-      "limitation": "Playlists and live streams cannot be downloaded",
+      "limitation": "Playlists and live streams cannot be downloaded.",
       "impact": "Download and Download clip stay disabled and an amber message explains why.",
       "workaround": "Paste a link to a single video that is not live."
     },
     {
-      "limitation": "Source longer than the allowed length",
+      "limitation": "Source longer than the allowed length.",
       "impact": "Download is disabled with a message to use the Clip tab.",
       "workaround": "Use the Clip tab and choose a shorter section."
     },
@@ -224,26 +224,26 @@
       "workaround": "Wait a minute and try again."
     },
     {
-      "limitation": "Private, paid or protected sources",
+      "limitation": "Private, paid or protected sources.",
       "impact": "The link cannot be read or the download is refused or interrupted.",
       "workaround": "Use media you own or can access without a login, or upload the file in another studio."
     },
     {
-      "limitation": "Save to device link expires",
+      "limitation": "Save to device link expires.",
       "impact": "An old link may stop working.",
       "workaround": "Click Save to device again from History, or add the file to your Library."
     }
   ],
   "troubleshooting": [
-    "Analyze says the link could not be read",
+    "Analyze says the link could not be read.",
     "Download button is disabled",
     "Download failed",
-    "Add to Library does not work",
-    "Too many requests or too many downloads"
+    "Add to Library does not work.",
+    "Too many requests or too many downloads."
   ],
   "troubleshootingSteps": [
     {
-      "issue": "Analyze says the link could not be read",
+      "issue": "Analyze says the link could not be read.",
       "steps": [
         "Check that the link starts with http or https and has no username or password.",
         "Open the link in another tab to check it is public and plays.",
@@ -270,7 +270,7 @@
       ]
     },
     {
-      "issue": "Add to Library does not work",
+      "issue": "Add to Library does not work.",
       "steps": [
         "Make sure you are signed in.",
         "Click Add to Library again after a moment.",
@@ -278,7 +278,7 @@
       ]
     },
     {
-      "issue": "Too many requests or too many downloads",
+      "issue": "Too many requests or too many downloads.",
       "steps": [
         "Wait a minute before analyzing or starting again.",
         "If you already have the maximum number of downloads running, wait for one to finish or click Cancel on one."
@@ -287,7 +287,7 @@
   ],
   "commonProblems": [
     {
-      "problem": "Paste a link first. appears when I click Analyze",
+      "problem": "Paste a link first. appears when I click Analyze.",
       "whyItHappens": "The Media link box is empty.",
       "howToFix": "Paste or type a link and click Analyze again."
     },
@@ -463,19 +463,19 @@
     {
       "studio": "AI Clipping",
       "relationship": "Highlights picked for you",
-      "whenToMove": "When you want highlights chosen automatically from a long video",
+      "whenToMove": "When you want highlights chosen automatically from a long video.",
       "why": "SmartDownloader clips the exact range you choose; AI Clipping finds the moments."
     },
     {
       "studio": "Video Pages",
-      "relationship": "Publish a video on a page",
-      "whenToMove": "When a downloaded video should be shared on its own page",
+      "relationship": "Publish a video on a page.",
+      "whenToMove": "When a downloaded video should be shared on its own page.",
       "why": "SmartDownloader has a Video Page button on finished video downloads."
     },
     {
       "studio": "Edit Studio",
       "relationship": "Edit the footage",
-      "whenToMove": "When the downloaded file needs trimming, captions or combining",
+      "whenToMove": "When the downloaded file needs trimming, captions or combining.",
       "why": "Add it to your Library first, then use it there."
     }
   ],
@@ -501,11 +501,11 @@
   },
   "notConfirmed": [
     "Which sites and link types the download service supports (server side, not in this repo)",
-    "The maximum media length, maximum file size, maximum clip length, concurrent downloads per user and maximum resolution; the server returns them and the panel only reads them",
-    "Price, credit cost, or which plans can use SmartDownloader",
+    "The maximum media length, maximum file size, maximum clip length, concurrent downloads per user and maximum resolution; the server returns them and the panel only reads them.",
+    "Price, credit cost, or which plans can use SmartDownloader.",
     "Whether the built-in downloader panel or the embedded SmartDownloader app is shown on a given site (depends on a server setting)",
-    "Download speed and how long files stay available",
-    "Which AI provider and model the embedded app's summaries and chat use",
+    "Download speed and how long files stay available.",
+    "Which AI provider and model the embedded app's summaries and chat use.",
     "How long a Save to device link stays valid (a test shows 900 seconds, but the real value comes from the server)"
   ],
   "featureDirections": [
