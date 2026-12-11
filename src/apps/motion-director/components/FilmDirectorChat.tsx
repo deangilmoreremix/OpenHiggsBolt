@@ -369,7 +369,7 @@ export const FilmDirectorChat: React.FC<FilmDirectorChatProps> = ({ director, hi
       {(stage === 'direction' || stage === 'plan') && director.styleframes.length > 0 && (
         <div className="flex flex-col gap-2 rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid var(--border-color)' }} data-testid="film-styleframes">
           <span className="text-[11px]" style={{ color: semantic.textMuted }}>
-            {stage === 'plan' ? 'Styleframes of the chosen direction (the opening, your site, the close), before any video is made:' : "The options as frames (a real page and the closing logo in each direction's colours):"}
+            {stage === 'plan' ? (director.styleframes[0]?.kind === 'storyboard' ? "Styleframes of your storyboard's first shots, with your site's pictures, before any video is made:" : 'Styleframes of the chosen direction (the opening, your site, the close), before any video is made:') : "The options as frames (a real page and the closing logo in each direction's colours):"}
           </span>
           <div className="flex flex-wrap gap-3">
             {director.styleframes.map((sf, i) => (

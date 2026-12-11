@@ -23,7 +23,7 @@ import {
 import { videoSceneSec } from '../lib/buildFilm';
 import { askDirector, captureSite, DirectorError, requestBrief, requestDirections, requestMapping, requestFinalReview, fetchReferenceFrames, type GuidedContext, type SiteCapture } from '../lib/directorClient';
 import type { DirectionOptions, DirectorBrief, DirectorPlan, MappingRow } from '../lib/directorPlan';
-import { renderStyleframes, type Styleframe } from '../lib/styleframes';
+import { renderStoryboardStyleframes, renderStyleframes, type Styleframe } from '../lib/styleframes';
 import { applyReviewFixes, finalReviewLines, reviewShots, reviewStillApplies, runFinalReview } from '../lib/finalReview';
 import { ACCEPT_RE, YOU_DECIDE_RE, briefMessage, briefText, directionMessage, directionText, mappingMessage, mappingText, pickDirection, sceneLine } from '../lib/coCreate';
 import { releaseLine } from '../lib/releaseCheck';
@@ -340,13 +340,18 @@ export function useFilmDirector(opts: {
         setStoryboard(result);
         setStage('plan');
         // Stage 1: the chosen direction as still key frames (opening, the site, the close), while the person reads the storyboard.
+        // Upstream 1.4: frames of the film itself, the storyboard's first recipe shots with the site's own pictures;
+        // a storyboard without recipe shots (or a browser that cannot draw them) falls back to the direction's stills.
         setFrames([]);
-        if (result.direction) {
+        void renderStoryboardStyleframes({ plan: result.plan, capture: result.capture }).then((frames) => {
+          if (!live()) return;
+          if (frames.length) return setFrames(frames);
+          if (!result.direction) return;
           const chosen = result.direction.chosen;
-          void renderStyleframes({ options: { directions: [chosen], recommended: 0 }, capture: result.capture, product: result.plan.title, opening: true }).then((frames) => {
-            if (live() && frames.length) setFrames(frames);
+          return renderStyleframes({ options: { directions: [chosen], recommended: 0 }, capture: result.capture, product: result.plan.title, opening: true }).then((fallback) => {
+            if (live() && fallback.length) setFrames(fallback);
           });
-        }
+        });
         const videoSec = videos.reduce((sum, v) => sum + v.sec, 0);
         mark(
           'storyboard',
