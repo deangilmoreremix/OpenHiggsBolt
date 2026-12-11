@@ -202,12 +202,6 @@
   force = true
 
 [[redirects]]
-  from = "/smartwarmupai-help/guides/ai-credits"
-  to = "/smartwarmupai-help/guides/ai-credits/index.html"
-  status = 200
-  force = true
-
-[[redirects]]
   from = "/smartwarmupai-help/guides/ai-skills"
   to = "/smartwarmupai-help/guides/ai-skills/index.html"
   status = 200
@@ -246,12 +240,6 @@
 [[redirects]]
   from = "/smartwarmupai-help/guides/automations"
   to = "/smartwarmupai-help/guides/automations/index.html"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/smartwarmupai-help/guides/billing"
-  to = "/smartwarmupai-help/guides/billing/index.html"
   status = 200
   force = true
 
@@ -384,12 +372,6 @@
 [[redirects]]
   from = "/smartwarmupai-help/guides/notifications"
   to = "/smartwarmupai-help/guides/notifications/index.html"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/smartwarmupai-help/guides/partnership"
-  to = "/smartwarmupai-help/guides/partnership/index.html"
   status = 200
   force = true
 
