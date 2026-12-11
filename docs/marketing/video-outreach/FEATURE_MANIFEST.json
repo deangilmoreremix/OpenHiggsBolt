@@ -1,0 +1,2183 @@
+{
+  "manifestVersion": "1.0",
+  "application": "OpenHiggsBolt",
+  "featureArea": "video-outreach-enhancements",
+  "note": "VO ids are traceability ids for the enhancement spec. Counts here are items by status, not a marketing feature count. Nothing here has been verified on a live deployment.",
+  "summary": {
+    "existing": 8,
+    "enhanced": 12,
+    "new": 76,
+    "partial": 8,
+    "not_implemented": 0
+  },
+  "features": [
+    {
+      "id": "VO-B01",
+      "name": "Deep brand discovery",
+      "category": "Brand Intelligence",
+      "status": "enhanced",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/client.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/runner.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "The existing Brand Kit window gets a Look deeper button that runs the same scan as the Research card and fills only empty fields; Scan more pages is unchanged. Not run against a live worker."
+    },
+    {
+      "id": "VO-B02",
+      "name": "Logo discovery",
+      "category": "Brand Intelligence",
+      "status": "enhanced",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/recommend.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [
+        "tests/outreach/research/recommend.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Logos found by the deeper scan are listed in the Brand Kit window; the one you pick is kept when you save. Not run against a live worker."
+    },
+    {
+      "id": "VO-B03",
+      "name": "Alternative logos",
+      "category": "Brand Intelligence",
+      "status": "enhanced",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/recommend.js"
+      ],
+      "tests": [
+        "tests/outreach/research/recommend.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Each logo says what its file type can do (PNG, SVG, WebP and GIF may have a transparent background; JPG has a solid one). This is read from the file type only, not from the image itself."
+    },
+    {
+      "id": "VO-B04",
+      "name": "Brand colors",
+      "category": "Brand Intelligence",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/lib/outreach/research/recommend.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/recommend.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Colours show with their source; guesses are labelled; a typed colour wins."
+    },
+    {
+      "id": "VO-B05",
+      "name": "Typography",
+      "category": "Brand Intelligence",
+      "status": "partial",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
+      ],
+      "tests": [
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts",
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Fonts every computer has (Arial, Georgia, Verdana and the like) can be used on the thumbnail text for a prospect. A custom font is shown by name but not used, because drawing it needs the font file and its licence."
+    },
+    {
+      "id": "VO-B06",
+      "name": "Brand messaging",
+      "category": "Brand Intelligence",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Each is shown with its page; a typed value replaces it and is marked as yours."
+    },
+    {
+      "id": "VO-B07",
+      "name": "Business description",
+      "category": "Brand Intelligence",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Shown with its source and editable. It is not placed into scripts automatically."
+    },
+    {
+      "id": "VO-B08",
+      "name": "Brand personality",
+      "category": "Brand Intelligence",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "A tone is suggested only when two words on the site agree, labelled as inferred; a typed tone wins. It does not change scripts by itself."
+    },
+    {
+      "id": "VO-B09",
+      "name": "Offers",
+      "category": "Brand Intelligence",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/personalize.js"
+      ],
+      "tests": [
+        "tests/outreach/research/personalize.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "An offer is only used once approved and not expired."
+    },
+    {
+      "id": "VO-B10",
+      "name": "Testimonials",
+      "category": "Brand Intelligence",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
+      ],
+      "tests": [
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts",
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "A quote reaches a script only after permission is ticked and the quote is chosen; withdrawing permission removes it from the text. It is also offered as the customer-quote script."
+    },
+    {
+      "id": "VO-B11",
+      "name": "Reusable brand profiles",
+      "category": "Brand Intelligence",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Saves only what you typed or approved for a prospect, applies it to another, and re-checks it every time. Public results are also cached and reused automatically."
+    },
+    {
+      "id": "VO-B12",
+      "name": "Profile refresh",
+      "category": "Brand Intelligence",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/diff.js",
+        "apps/video-outreach/src/lib/outreach/research/state.js",
+        "apps/video-outreach/src/lib/outreach/research/runner.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/diff.vitest.test.ts",
+        "tests/outreach/research/state.vitest.test.ts",
+        "tests/outreach/research/runner.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Refresh re-reads the site, keeps approvals and typed values, and shows what was added or removed. Changes are not applied to anything automatically."
+    },
+    {
+      "id": "VO-C01",
+      "name": "Research selected",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
+        "apps/video-outreach/src/lib/outreach/research/state.js"
+      ],
+      "tests": [
+        "tests/outreach/research/panel.vitest.test.ts",
+        "tests/outreach/research/state.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Unselected contacts are never queued (tested)."
+    },
+    {
+      "id": "VO-C02",
+      "name": "Research all",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
+        "apps/video-outreach/src/lib/outreach/research/state.js"
+      ],
+      "tests": [
+        "tests/outreach/research/panel.vitest.test.ts",
+        "tests/outreach/research/state.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Cost is not shown because none has been measured."
+    },
+    {
+      "id": "VO-C03",
+      "name": "Bulk profiles",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/identity.js",
+        "apps/video-outreach/src/lib/outreach/research/runner.js"
+      ],
+      "tests": [
+        "tests/outreach/research/identity.vitest.test.ts",
+        "tests/outreach/research/runner.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-C04",
+      "name": "Asset recommendations",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/recommend.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/recommend.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Your choice overrides the ranking."
+    },
+    {
+      "id": "VO-C05",
+      "name": "Bulk video preparation",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/scenes.js",
+        "apps/video-outreach/src/lib/outreach/research/scenes.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js",
+        "apps/video-outreach/src/lib/outreach/draft.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Each prospect’s own pictures travel in their link and fill the shared video’s picture clips; the existing per-contact player does the rest. Not run against a live player."
+    },
+    {
+      "id": "VO-C06",
+      "name": "Bulk message preparation",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/messages.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/messages.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Shows every prospect’s message and what was left out and why. Nothing is sent from here."
+    },
+    {
+      "id": "VO-C07",
+      "name": "Email subject suggestions",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/personalize.js"
+      ],
+      "tests": [
+        "tests/outreach/research/personalize.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-C08",
+      "name": "Email introductions",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/messages.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/messages.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "A line that needs an unknown detail is left out for that prospect."
+    },
+    {
+      "id": "VO-C09",
+      "name": "Follow-up suggestions",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/followup.js",
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [
+        "tests/outreach/research/followup.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Talking points use only approved facts and never change the measured score (tested). The line in the studio’s follow-up list has no screen test."
+    },
+    {
+      "id": "VO-C10",
+      "name": "Readiness dashboard",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/state.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/state.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-C11",
+      "name": "Progress tracking",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/runner.js",
+        "apps/video-outreach/src/lib/outreach/research/client.js"
+      ],
+      "tests": [
+        "tests/outreach/research/runner.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Refresh recovery is tested; polling against a real worker is not."
+    },
+    {
+      "id": "VO-C12",
+      "name": "Cancellation",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/runner.js",
+        "app/api/personalization/discover-assets/route.ts",
+        "services/scrapling-worker/app.py"
+      ],
+      "tests": [
+        "tests/outreach/research/runner.vitest.test.ts",
+        "tests/outreach/research/state.vitest.test.ts",
+        "tests/discover-assets-cancel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "A finished job is never overwritten by a cancel (tested)."
+    },
+    {
+      "id": "VO-C13",
+      "name": "Resume campaigns",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/state.js",
+        "apps/video-outreach/src/lib/outreach/research/runner.js"
+      ],
+      "tests": [
+        "tests/outreach/research/state.vitest.test.ts",
+        "tests/outreach/research/runner.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Reload recovery is tested; recovery after a real worker restart is not."
+    },
+    {
+      "id": "VO-C14",
+      "name": "Retry failures",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/state.js"
+      ],
+      "tests": [
+        "tests/outreach/research/state.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-C15",
+      "name": "Duplicate detection",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/identity.js"
+      ],
+      "tests": [
+        "tests/outreach/research/identity.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Distinct branches and people are not merged (tested)."
+    },
+    {
+      "id": "VO-C16",
+      "name": "Shared profile reuse",
+      "category": "Campaign",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/store.js",
+        "apps/video-outreach/src/lib/outreach/research/profile.js"
+      ],
+      "tests": [
+        "tests/outreach/research/store.vitest.test.ts",
+        "tests/outreach/research/profile.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "A shallow result never satisfies a deeper request (tested)."
+    },
+    {
+      "id": "VO-L01",
+      "name": "Personalized headlines",
+      "category": "Landing pages",
+      "status": "enhanced",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/landingPage.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/landing.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-L02",
+      "name": "Automatic prospect branding",
+      "category": "Landing pages",
+      "status": "partial",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/pageProfile.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "The page is drawn by the watch page, which lives in remix-new-editor (ported there and tested). OpenHiggsBolt has no watch page: here the setting, the per-prospect values and the safety checks are built and tested."
+    },
+    {
+      "id": "VO-L03",
+      "name": "Product galleries",
+      "category": "Landing pages",
+      "status": "partial",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/pageProfile.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "The page is drawn by the watch page, which lives in remix-new-editor (ported there and tested). OpenHiggsBolt has no watch page: here the setting, the per-prospect values and the safety checks are built and tested."
+    },
+    {
+      "id": "VO-L04",
+      "name": "Service galleries",
+      "category": "Landing pages",
+      "status": "partial",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/pageProfile.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "The page is drawn by the watch page, which lives in remix-new-editor (ported there and tested). OpenHiggsBolt has no watch page: here the setting, the per-prospect values and the safety checks are built and tested."
+    },
+    {
+      "id": "VO-L05",
+      "name": "Business-specific video",
+      "category": "Landing pages",
+      "status": "existing",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/landingPage.js"
+      ],
+      "tests": [
+        "tests/outreach/research/landing.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Unchanged; the test checks the player parameters survive."
+    },
+    {
+      "id": "VO-L06",
+      "name": "Background imagery",
+      "category": "Landing pages",
+      "status": "partial",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/pageProfile.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "The page is drawn by the watch page, which lives in remix-new-editor (ported there and tested). OpenHiggsBolt has no watch page: here the setting, the per-prospect values and the safety checks are built and tested."
+    },
+    {
+      "id": "VO-L07",
+      "name": "Introductory message",
+      "category": "Landing pages",
+      "status": "partial",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/pageProfile.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "The page is drawn by the watch page, which lives in remix-new-editor (ported there and tested). OpenHiggsBolt has no watch page: here the setting, the per-prospect values and the safety checks are built and tested."
+    },
+    {
+      "id": "VO-L08",
+      "name": "Proposal content",
+      "category": "Landing pages",
+      "status": "partial",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/pageProfile.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "The page is drawn by the watch page, which lives in remix-new-editor (ported there and tested). OpenHiggsBolt has no watch page: here the setting, the per-prospect values and the safety checks are built and tested."
+    },
+    {
+      "id": "VO-L09",
+      "name": "Offer sections",
+      "category": "Landing pages",
+      "status": "partial",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/pageProfile.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "The page is drawn by the watch page, which lives in remix-new-editor (ported there and tested). OpenHiggsBolt has no watch page: here the setting, the per-prospect values and the safety checks are built and tested. The offer is your own wording: a prospect’s advertised offer is never shown as yours."
+    },
+    {
+      "id": "VO-L10",
+      "name": "CTA messaging",
+      "category": "Landing pages",
+      "status": "existing",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/landingPage.js"
+      ],
+      "tests": [
+        "tests/outreach/research/landing.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Unchanged."
+    },
+    {
+      "id": "VO-L11",
+      "name": "Automatic page preparation",
+      "category": "Landing pages",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/scenes.js",
+        "apps/video-outreach/src/lib/outreach/research/scenes.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js",
+        "apps/video-outreach/src/lib/outreach/pageProfile.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Fills only empty picture slots from the scan’s own labels, only for the prospects you selected, only when pressed. The counts show who will get what."
+    },
+    {
+      "id": "VO-L12",
+      "name": "Bulk personalized pages",
+      "category": "Landing pages",
+      "status": "existing",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Unchanged."
+    },
+    {
+      "id": "VO-L13",
+      "name": "Reusable page profiles",
+      "category": "Landing pages",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/pageProfile.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "A named setup of the scenes and page settings, kept with the campaign and in this browser; re-checked on load."
+    },
+    {
+      "id": "VO-L14",
+      "name": "Personalized QR codes",
+      "category": "Landing pages",
+      "status": "existing",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Unchanged and not re-tested separately by this work."
+    },
+    {
+      "id": "VO-L15",
+      "name": "Engagement tracking",
+      "category": "Landing pages",
+      "status": "existing",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/landingPage.js",
+        "apps/video-outreach/src/lib/outreach/followUp.js"
+      ],
+      "tests": [
+        "tests/outreach/research/landing.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Unchanged; the link test asserts the contact id and player parameters are kept."
+    },
+    {
+      "id": "VO-O01",
+      "name": "Product video opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js"
+      ],
+      "tests": [
+        "tests/outreach/research/opportunities.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Based on the pages scanned only; where coverage cannot rule it out, the idea says \"not checked\" instead of \"absent\"."
+    },
+    {
+      "id": "VO-O02",
+      "name": "Service video opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js"
+      ],
+      "tests": [
+        "tests/outreach/research/opportunities.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Based on the pages scanned only; where coverage cannot rule it out, the idea says \"not checked\" instead of \"absent\"."
+    },
+    {
+      "id": "VO-O03",
+      "name": "Company intro opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js"
+      ],
+      "tests": [
+        "tests/outreach/research/opportunities.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Based on the pages scanned only; where coverage cannot rule it out, the idea says \"not checked\" instead of \"absent\"."
+    },
+    {
+      "id": "VO-O04",
+      "name": "Promotion opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js"
+      ],
+      "tests": [
+        "tests/outreach/research/opportunities.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Based on the pages scanned only; where coverage cannot rule it out, the idea says \"not checked\" instead of \"absent\"."
+    },
+    {
+      "id": "VO-O05",
+      "name": "Catalog opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js"
+      ],
+      "tests": [
+        "tests/outreach/research/opportunities.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Based on the pages scanned only; where coverage cannot rule it out, the idea says \"not checked\" instead of \"absent\"."
+    },
+    {
+      "id": "VO-O06",
+      "name": "Real estate opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js",
+        "apps/video-outreach/src/lib/outreach/research/profile.js",
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
+      ],
+      "tests": [
+        "tests/outreach/research/structured.vitest.test.ts",
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Only when the site’s own listing data was read. Tested with fixtures shaped like the worker output, not a live site."
+    },
+    {
+      "id": "VO-O07",
+      "name": "Restaurant menu opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js",
+        "apps/video-outreach/src/lib/outreach/research/profile.js",
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
+      ],
+      "tests": [
+        "tests/outreach/research/structured.vitest.test.ts",
+        "tests/outreach/research/opportunities.vitest.test.ts",
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Built on dishes, job posts and questions the site publishes in its own structured data; a page of that kind without such data still only says a page exists. Fixtures, not a live site."
+    },
+    {
+      "id": "VO-O08",
+      "name": "Location opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js"
+      ],
+      "tests": [
+        "tests/outreach/research/opportunities.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Based on the pages scanned only; where coverage cannot rule it out, the idea says \"not checked\" instead of \"absent\"."
+    },
+    {
+      "id": "VO-O09",
+      "name": "Testimonial opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js"
+      ],
+      "tests": [
+        "tests/outreach/research/opportunities.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Based on the pages scanned only; where coverage cannot rule it out, the idea says \"not checked\" instead of \"absent\"."
+    },
+    {
+      "id": "VO-O10",
+      "name": "Event opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js"
+      ],
+      "tests": [
+        "tests/outreach/research/opportunities.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Based on the pages scanned only; where coverage cannot rule it out, the idea says \"not checked\" instead of \"absent\"."
+    },
+    {
+      "id": "VO-O11",
+      "name": "Recruitment opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js",
+        "apps/video-outreach/src/lib/outreach/research/profile.js",
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
+      ],
+      "tests": [
+        "tests/outreach/research/structured.vitest.test.ts",
+        "tests/outreach/research/opportunities.vitest.test.ts",
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Built on dishes, job posts and questions the site publishes in its own structured data; a page of that kind without such data still only says a page exists. Fixtures, not a live site."
+    },
+    {
+      "id": "VO-O12",
+      "name": "FAQ opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js",
+        "apps/video-outreach/src/lib/outreach/research/profile.js",
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
+      ],
+      "tests": [
+        "tests/outreach/research/structured.vitest.test.ts",
+        "tests/outreach/research/opportunities.vitest.test.ts",
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Built on dishes, job posts and questions the site publishes in its own structured data; a page of that kind without such data still only says a page exists. Fixtures, not a live site."
+    },
+    {
+      "id": "VO-O13",
+      "name": "Credibility opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js",
+        "apps/video-outreach/src/lib/outreach/research/profile.js",
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
+      ],
+      "tests": [
+        "tests/outreach/research/structured.vitest.test.ts",
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Awards, memberships and a published rating, only as the business itself publishes them, and worded as theirs, never yours."
+    },
+    {
+      "id": "VO-O14",
+      "name": "Service-category opportunity",
+      "category": "Opportunities",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js"
+      ],
+      "tests": [
+        "tests/outreach/research/opportunities.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Based on the pages scanned only; where coverage cannot rule it out, the idea says \"not checked\" instead of \"absent\"."
+    },
+    {
+      "id": "VO-P01",
+      "name": "Automatic prospect research",
+      "category": "Prospect Intelligence",
+      "status": "new",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/runner.js",
+        "apps/video-outreach/src/lib/outreach/research/client.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/runner.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Run against fixtures shaped like the worker contract; a live Beam run has not been made."
+    },
+    {
+      "id": "VO-P02",
+      "name": "Bulk prospect enrichment",
+      "category": "Prospect Intelligence",
+      "status": "new",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/state.js",
+        "apps/video-outreach/src/lib/outreach/research/identity.js"
+      ],
+      "tests": [
+        "tests/outreach/research/state.vitest.test.ts",
+        "tests/outreach/research/identity.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-P03",
+      "name": "Business contact discovery",
+      "category": "Prospect Intelligence",
+      "status": "new",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/client.js",
+        "apps/video-outreach/src/lib/outreach/research/runner.js",
+        "apps/video-outreach/src/lib/outreach/research/apply.js"
+      ],
+      "tests": [
+        "tests/outreach/research/enrich.vitest.test.ts",
+        "tests/outreach/research/profile.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Quick scans now also call the existing quick enrichment route; a failure there never fails the research. Tested with a fake of that route, not the live one."
+    },
+    {
+      "id": "VO-P04",
+      "name": "Social media discovery",
+      "category": "Prospect Intelligence",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/profile.js",
+        "apps/video-outreach/src/lib/outreach/research/brand.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
+      ],
+      "tests": [
+        "tests/outreach/research/profile.vitest.test.ts",
+        "tests/outreach/research/brand.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts",
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "One safe link per network is shown. Social links are not used in scripts or pages."
+    },
+    {
+      "id": "VO-P05",
+      "name": "Website verification",
+      "category": "Prospect Intelligence",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/client.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
+        "apps/video-outreach/src/lib/outreach/research/identity.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenespanel.vitest.test.ts",
+        "tests/outreach/research/identity.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Uses the existing website finder; what it finds is shown with its evidence and written to the contact only when you press Use."
+    },
+    {
+      "id": "VO-P06",
+      "name": "Multi-location discovery",
+      "category": "Prospect Intelligence",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/apply.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenespanel.vitest.test.ts",
+        "tests/outreach/research/apply.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Branches are kept apart; you pick which one is theirs and the address you can fill follows. Branch pictures are not tied to branches."
+    },
+    {
+      "id": "VO-P07",
+      "name": "Product discovery",
+      "category": "Prospect Intelligence",
+      "status": "new",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/profile.js",
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
+      ],
+      "tests": [
+        "tests/outreach/research/profile.vitest.test.ts",
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Each product found is linked to its own picture when the scan labelled one, and you choose it per prospect."
+    },
+    {
+      "id": "VO-P08",
+      "name": "Service discovery",
+      "category": "Prospect Intelligence",
+      "status": "new",
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/profile.js",
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/structured_facts.py"
+      ],
+      "tests": [
+        "tests/outreach/research/profile.vitest.test.ts",
+        "services/scrapling-worker/tests/test_business_extractor.py",
+        "services/scrapling-worker/tests/test_structured_facts.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Same as products, for services."
+    },
+    {
+      "id": "VO-P09",
+      "name": "Opportunity suggestions",
+      "category": "Prospect Intelligence",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/opportunities.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-P10",
+      "name": "Research reports",
+      "category": "Prospect Intelligence",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/opportunities.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-P11",
+      "name": "Segmentation",
+      "category": "Prospect Intelligence",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/segment.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/segment.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Groups only by values you approved or typed, never by a guess. There is no saved tag, and Research all still means every eligible prospect."
+    },
+    {
+      "id": "VO-P12",
+      "name": "Personalization readiness",
+      "category": "Prospect Intelligence",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/personalize.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/personalize.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-S01",
+      "name": "Business-specific scripts",
+      "category": "Scripts",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/personalize.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/personalize.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-S02",
+      "name": "Personalized introductions",
+      "category": "Scripts",
+      "status": "enhanced",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/draft.js",
+        "apps/video-outreach/src/lib/outreach/research/personalize.js"
+      ],
+      "tests": [
+        "tests/outreach/research/personalize.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-S03",
+      "name": "Product scripts",
+      "category": "Scripts",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/personalize.js"
+      ],
+      "tests": [
+        "tests/outreach/research/personalize.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-S04",
+      "name": "Service scripts",
+      "category": "Scripts",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/personalize.js"
+      ],
+      "tests": [
+        "tests/outreach/research/personalize.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-S05",
+      "name": "Industry scripts",
+      "category": "Scripts",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/personalize.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/messages.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Ten reviewed starting scripts. Suggested only from an industry you approved or typed; never from the business name."
+    },
+    {
+      "id": "VO-S06",
+      "name": "Location scripts",
+      "category": "Scripts",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/personalize.js"
+      ],
+      "tests": [
+        "tests/outreach/research/personalize.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-S07",
+      "name": "Offer scripts",
+      "category": "Scripts",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/personalize.js"
+      ],
+      "tests": [
+        "tests/outreach/research/personalize.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-S08",
+      "name": "Sales pitch suggestions",
+      "category": "Scripts",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/personalize.js",
+        "apps/video-outreach/src/lib/outreach/research/opportunities.js"
+      ],
+      "tests": [
+        "tests/outreach/research/personalize.vitest.test.ts",
+        "tests/outreach/research/opportunities.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-S09",
+      "name": "Voiceover variables",
+      "category": "Scripts",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/draft.js",
+        "apps/video-outreach/src/lib/outreach/research/personalize.js"
+      ],
+      "tests": [
+        "tests/outreach/research/messages.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "The spoken greeting request is filled with the same approved details as the text, with your fallback when one is missing. The voice itself was not generated in a test."
+    },
+    {
+      "id": "VO-S10",
+      "name": "Closing statements",
+      "category": "Scripts",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/personalize.js"
+      ],
+      "tests": [
+        "tests/outreach/research/personalize.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-S11",
+      "name": "CTA suggestions",
+      "category": "Scripts",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/personalize.js"
+      ],
+      "tests": [
+        "tests/outreach/research/personalize.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "The sender’s own booking link is never overwritten."
+    },
+    {
+      "id": "VO-S12",
+      "name": "Research-assisted teleprompter",
+      "category": "Scripts",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/notes.js",
+        "apps/video-outreach/src/components/modals/RecorderModal.jsx",
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [
+        "tests/outreach/research/notes.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Shows approved and typed facts only (max 8). It is not scrolled into the teleprompter text. Tested with the recorder effects mocked."
+    },
+    {
+      "id": "VO-T01",
+      "name": "Logo overlay",
+      "category": "Thumbnails",
+      "status": "enhanced",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Only a logo you chose is used; a recommended one is not applied silently."
+    },
+    {
+      "id": "VO-T02",
+      "name": "Brand-color thumbnails",
+      "category": "Thumbnails",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/thumbs.js",
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [
+        "tests/outreach/research/thumbs.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "A chosen colour becomes that prospect’s banner with readable text. Others keep the campaign colour. Rendering was tested in jsdom, not by eye."
+    },
+    {
+      "id": "VO-T03",
+      "name": "Personalized headlines",
+      "category": "Thumbnails",
+      "status": "enhanced",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/draft.js",
+        "apps/video-outreach/src/lib/outreach/thumbnail.js"
+      ],
+      "tests": [
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Approved facts fill the tokens. The existing two-line wrapping handles long names."
+    },
+    {
+      "id": "VO-T04",
+      "name": "Product thumbnails",
+      "category": "Thumbnails",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/thumbs.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [
+        "tests/outreach/research/thumbs.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Pick a product picture for one prospect's thumbnail; the button is off, with the reason, when the scan found none."
+    },
+    {
+      "id": "VO-T05",
+      "name": "Service thumbnails",
+      "category": "Thumbnails",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/thumbs.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js",
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [
+        "tests/outreach/research/thumbs.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Same as products, for service pictures."
+    },
+    {
+      "id": "VO-T06",
+      "name": "Website thumbnails",
+      "category": "Thumbnails",
+      "status": "enhanced",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/draft.js",
+        "app/api/outreach/site-shot/route.ts"
+      ],
+      "tests": [
+        "tests/outreach-site-shot-page.vitest.test.ts",
+        "tests/outreach/research/apply.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-T07",
+      "name": "Personalized GIFs",
+      "category": "Thumbnails",
+      "status": "existing",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/thumbnail.js"
+      ],
+      "tests": [],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Unchanged. It picks up the new logo and tokens through the existing path."
+    },
+    {
+      "id": "VO-T08",
+      "name": "Bulk thumbnails",
+      "category": "Thumbnails",
+      "status": "existing",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Unchanged."
+    },
+    {
+      "id": "VO-T09",
+      "name": "Preview and approval",
+      "category": "Thumbnails",
+      "status": "existing",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/components/OutreachStudio.js"
+      ],
+      "tests": [],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Unchanged."
+    },
+    {
+      "id": "VO-V01",
+      "name": "Homepage background",
+      "category": "Backgrounds",
+      "status": "enhanced",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/draft.js",
+        "app/api/outreach/site-shot/route.ts"
+      ],
+      "tests": [
+        "tests/outreach-site-shot-page.vitest.test.ts",
+        "tests/outreach/research/apply.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-V02",
+      "name": "Product page background",
+      "category": "Backgrounds",
+      "status": "enhanced",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/apply.js",
+        "apps/video-outreach/src/lib/outreach/draft.js"
+      ],
+      "tests": [
+        "tests/outreach/research/apply.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Offered when a product page was found on the scan."
+    },
+    {
+      "id": "VO-V03",
+      "name": "Service page background",
+      "category": "Backgrounds",
+      "status": "enhanced",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/apply.js"
+      ],
+      "tests": [
+        "tests/outreach/research/apply.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Offered when a service page was found on the scan."
+    },
+    {
+      "id": "VO-V04",
+      "name": "Offer page background",
+      "category": "Backgrounds",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/recommend.js",
+        "apps/video-outreach/src/lib/outreach/research/apply.js"
+      ],
+      "tests": [
+        "tests/outreach/research/recommend.vitest.test.ts",
+        "tests/outreach/research/apply.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "The card says which background each prospect will get, including a failed capture with or without a fallback picture."
+    },
+    {
+      "id": "VO-V05",
+      "name": "Location background",
+      "category": "Backgrounds",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/apply.js"
+      ],
+      "tests": [
+        "tests/outreach/research/apply.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "When a branch is picked, the location picture comes from that branch's own page if the scan found one; otherwise the first one is used."
+    },
+    {
+      "id": "VO-V06",
+      "name": "Branded presentation background",
+      "category": "Backgrounds",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/recommend.js"
+      ],
+      "tests": [
+        "tests/outreach/research/recommend.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "The brand card (logo on a plate, their colours and name) is drawn in the browser, uploaded with the studio's uploader and set as the prospect's background. It never replaces a screenshot you uploaded. Drawn and tested with a fake canvas; not looked at in a real browser by eye."
+    },
+    {
+      "id": "VO-V07",
+      "name": "Background recommendations",
+      "category": "Backgrounds",
+      "status": "new",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/recommend.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/recommend.vitest.test.ts",
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": null
+    },
+    {
+      "id": "VO-V08",
+      "name": "Multiple background scenes",
+      "category": "Backgrounds",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/scenes.js",
+        "apps/video-outreach/src/lib/outreach/research/scenes.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Each is a clip using a picture token filled per prospect, drawn by the editor’s existing image clips. The drawing was not checked by eye."
+    },
+    {
+      "id": "VO-V09",
+      "name": "Opening frames",
+      "category": "Backgrounds",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/scenes.js",
+        "apps/video-outreach/src/lib/outreach/research/scenes.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Drawn by the editor’s existing image clips; not checked by eye."
+    },
+    {
+      "id": "VO-V10",
+      "name": "Closing frames",
+      "category": "Backgrounds",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/scenes.js",
+        "apps/video-outreach/src/lib/outreach/research/scenes.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Drawn by the editor’s existing image clips; not checked by eye."
+    },
+    {
+      "id": "VO-V11",
+      "name": "Product showcase",
+      "category": "Backgrounds",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/scenes.js",
+        "apps/video-outreach/src/lib/outreach/research/scenes.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Picture you chose for that prospect, in a corner or whole screen for the seconds you set."
+    },
+    {
+      "id": "VO-V12",
+      "name": "Service showcase",
+      "category": "Backgrounds",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/scenes.js",
+        "apps/video-outreach/src/lib/outreach/research/scenes.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Same as the product showcase."
+    },
+    {
+      "id": "VO-V13",
+      "name": "Brand overlays",
+      "category": "Backgrounds",
+      "status": "new",
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/scenes.js",
+        "apps/video-outreach/src/lib/outreach/research/scenes.js",
+        "apps/video-outreach/src/components/outreach/ScenesPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/scenes.vitest.test.ts",
+        "tests/outreach/research/scenespanel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Their logo (the one you approved) in a free corner; a prospect without one gets no overlay."
+    },
+    {
+      "id": "VO-V14",
+      "name": "Background preview",
+      "category": "Backgrounds",
+      "status": "enhanced",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Images are previewed before choosing, and a note says what background each prospect will get, including a failed capture."
+    }
+  ]
+}

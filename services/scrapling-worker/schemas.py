@@ -165,6 +165,12 @@ class BusinessProfile(BaseModel):
     multi_location: bool = False
     locations: list[dict] = Field(default_factory=list)
     videos: list[str] = Field(default_factory=list)
+    # Structured signals from a page's own schema.org data (structured_facts.py); empty when a page has none.
+    faqs: list[dict] = Field(default_factory=list)
+    jobs: list[dict] = Field(default_factory=list)
+    menu_items: list[dict] = Field(default_factory=list)
+    listings: list[dict] = Field(default_factory=list)
+    credentials: list[dict] = Field(default_factory=list)
     offers: list[Offer] = Field(default_factory=list)
     selling_points: list[SellingPoint] = Field(default_factory=list)
     about_text: Optional[str] = None
