@@ -313,7 +313,7 @@ export function PersonalizationPlayer(
         borderTop: '1px solid rgba(148, 163, 184, 0.25)',
       }}
     >
-      <button
+      <button data-help={playing ? 'pause preview' : 'play preview'}
         type="button"
         onClick={handleTogglePlay}
         aria-label={playing ? 'Pause preview' : 'Play preview'}
@@ -393,7 +393,7 @@ export function PersonalizationPlayer(
       >
         <RotateCcw size={16} />
       </button>
-      <button
+      <button data-help={isMuted ? 'unmute preview' : 'mute preview'}
         type="button"
         data-testid="preview-adjust-toggle"
         onClick={() => setAdjustOpen((v) => !v)}

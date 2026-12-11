@@ -309,3 +309,21 @@ describe('review fixes', () => {
     cleanup();
   });
 });
+
+describe('personalization modal', () => {
+  beforeEach(() => { document.body.innerHTML = ''; });
+  it('uses the modal copy inside the modal and the shared copy outside it', () => {
+    document.body.innerHTML = '<div data-pz-modal><button>Search by name and location</button></div>';
+    expect(findHelp(document.querySelector('button'))?.entry.summary).toMatch(/business/i);
+    document.body.innerHTML = '<button>Search by name and location</button>';
+    expect(findHelp(document.querySelector('button'))?.entry.name).not.toBe('Search by name and location');
+  });
+  it('reads a control by its data-testid inside the modal', () => {
+    document.body.innerHTML = '<div data-pz-modal><button data-testid="compare-play">Pause</button></div>';
+    expect(findHelp(document.querySelector('button'))?.entry.name).toBe('Play or pause');
+  });
+  it('stays out of controls that already have their own <Tip>', () => {
+    document.body.innerHTML = '<div data-pz-modal><span data-tip-id="undo"><button aria-label="Undo">Undo</button></span></div>';
+    expect(findHelp(document.querySelector('button'))).toBeNull();
+  });
+});

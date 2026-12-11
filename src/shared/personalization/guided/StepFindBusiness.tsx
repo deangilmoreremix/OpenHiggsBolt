@@ -252,7 +252,7 @@ export function StepFindBusiness({
                   {radius} mi
                 </button>
               ))}
-              <button
+              <button data-help="search for businesses"
                 type="button"
                 onClick={runSearch}
                 disabled={!searchReady || busy}
@@ -340,7 +340,7 @@ export function StepFindBusiness({
             />
           </div>
           {isAnonymous ? (
-            <button
+            <button data-help="find my brand"
               type="button"
               onClick={handleWebsiteDiscovery}
               disabled={!website.trim() || busy}
@@ -350,7 +350,7 @@ export function StepFindBusiness({
               {busy && discoveryStatus === 'discovering' ? 'Finding…' : 'Find my brand'}
             </button>
           ) : (
-            <button
+            <button data-help="find business assets"
               type="button"
               onClick={handleFindAssets}
               disabled={!website.trim() || busy}
@@ -423,7 +423,7 @@ export function StepFindBusiness({
                       </div>
                     )}
                   </div>
-                  <button
+                  <button data-help="use this business"
                     type="button"
                     onClick={() => selectClient(client.id)}
                     style={{
@@ -595,7 +595,7 @@ export function StepFindBusiness({
                   {discoveryStatus === 'importing' ? 'Importing…' : `Use ${selectedDiscoveredCount || 'selected'} asset${selectedDiscoveredCount === 1 ? '' : 's'}`}
                 </button>
                 {!isAnonymous && (
-                  <button
+                  <button data-help="saved client"
                     type="button"
                     onClick={() => {
                       const idSet = new Set(cutoutIds)
