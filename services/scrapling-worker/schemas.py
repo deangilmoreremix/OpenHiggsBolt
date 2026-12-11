@@ -209,6 +209,11 @@ class BrandProfile(BaseModel):
     typography: Optional[str] = None
     heading_font: Optional[str] = None
     body_font: Optional[str] = None
+    # Only what the site's own CSS states for headings / body text; absent means the CSS did not say.
+    heading_weight: Optional[int] = None
+    body_weight: Optional[int] = None
+    heading_style: Optional[str] = None  # normal | italic
+    body_style: Optional[str] = None
     logo_variants: list[str] = Field(default_factory=list)
     slogan: Optional[str] = None
     headline: Optional[str] = None

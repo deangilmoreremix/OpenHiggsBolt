@@ -825,6 +825,7 @@ def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> Busin
             brand.headline = brand.messaging = brand.slogan = brand.personality = brand.tone_of_voice = None
         if "brand" not in wanted:
             brand.primary_color = brand.accent_color = brand.typography = brand.heading_font = brand.body_font = None
+            brand.heading_weight = brand.body_weight = brand.heading_style = brand.body_style = None
             brand.palette, brand.logo_variants = [], []
         kept.brand = brand
     kept.content_hash = content_hash(kept)
