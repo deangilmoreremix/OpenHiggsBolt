@@ -18,7 +18,7 @@ code:
 ## What it does
 Pick a campaign size of 30, 100, 250 or 500 businesses. Up to 30 can run while the page is open. Larger campaigns, or any run with
 "Keep going if I close this page" ticked, are queued on the server and worked through a few at a time. Businesses already found
-recently are reused, not crawled again. The sizes are limits, not measured speeds.
+recently are reused, not crawled again. The sizes are limits, not measured speeds. "Refresh saved ones" runs in this page only: a background run always reuses what is still fresh, so the button is turned off (with the reason) while "Keep going if I close this page" is ticked or a size above 30 is chosen.
 
 ## Where in the app
 Personalization window > Find your business > Bulk discovery. Signed-in users only. A campaign can be cancelled while running.
