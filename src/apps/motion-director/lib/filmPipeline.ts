@@ -7,7 +7,7 @@
  * key, director down) the Ink Press template storyboard is built locally, so a
  * film request always ends in a film.
  */
-import { buildCatalogue, catalogueSummary } from './pictureCatalogue';
+import { buildCatalogue, catalogueSummary, peoplePictureUrls } from './pictureCatalogue';
 import { assignPictures, picturesShown } from './assignPictures';
 import { AS_DESIGNED, SITE_THEME, luma, paletteFromBrand } from './palette';
 import { CARDS } from '../cards/registry';
@@ -76,6 +76,8 @@ export interface StoryboardResult {
   /** Stage 0: the structured product brief and the requirements → decisions table the film was planned from. */
   brief?: ProductBrief;
   decisions?: DecisionRow[];
+  /** Upstream 0.3 / D1–D2: the person's answer about showing people and testimonials (unanswered = left out). */
+  people?: 'show' | 'hide';
   /** Stage 3: the storyboard gate: what it swapped and what it could not repair. */
   gate?: { items: ReleaseItem[]; swaps: string[]; failed: string[] };
 }
@@ -501,7 +503,7 @@ export function untilDeadline<T>(work: Promise<T>, deadline: number, stopped: ()
 
 export async function buildFilmProject(
   plan: DirectorPlan,
-  opts: { aspectRatio: AspectRatio; capture: SiteCapture | null; media: MediaAttachment[]; logo?: string | null; prompt?: string; adaptShots?: boolean; /** Create without AI: no model call of any kind (no retext, no source adaptation). */ noAi?: boolean; music?: boolean; mapping?: MappingRow[]; release?: ReleaseItem[]; direction?: string; targetedCapture?: boolean; /** An edit: the film as it was, so shots the edit did not touch keep their adapted source. */ reuse?: { project: ProjectData; touchedStems: string[] }; /** Reviewer findings per recipe stem: the adaptation of those shots starts from them. */ hints?: Record<string, string[]>; signal?: AbortSignal; /** Stop waiting on stage-4 captures when the run is superseded. */ cancelled?: () => boolean; onAdaptation?: (outcome: AdaptationOutcome) => void; /** Each adapted shot, with the film so far (checkpointing). */ onShot?: (project: ProjectData) => void },
+  opts: { aspectRatio: AspectRatio; capture: SiteCapture | null; media: MediaAttachment[]; logo?: string | null; prompt?: string; adaptShots?: boolean; /** Create without AI: no model call of any kind (no retext, no source adaptation). */ noAi?: boolean; music?: boolean; mapping?: MappingRow[]; release?: ReleaseItem[]; direction?: string; targetedCapture?: boolean; /** An edit: the film as it was, so shots the edit did not touch keep their adapted source. */ reuse?: { project: ProjectData; touchedStems: string[] }; /** Reviewer findings per recipe stem: the adaptation of those shots starts from them. */ hints?: Record<string, string[]>; signal?: AbortSignal; /** People and testimonials: shown only when the person confirmed them (upstream D1/D2); anything else leaves them out. */ people?: 'show' | 'hide'; /** Stop waiting on stage-4 captures when the run is superseded. */ cancelled?: () => boolean; onAdaptation?: (outcome: AdaptationOutcome) => void; /** Each adapted shot, with the film so far (checkpointing). */ onShot?: (project: ProjectData) => void },
   log: ActivityLog,
 ): Promise<ProjectData> {
   // Pipeline stage 4: a page a storyboard row needs that the first capture did not reach is captured now, on its own.
@@ -530,6 +532,11 @@ export async function buildFilmProject(
     opts = { ...opts, capture: merged };
   }
   opts = { ...opts, capture: withoutPeopleLines(opts.capture) };
+  // Upstream 0.3 / D1–D2: pictures of people and testimonials stay out unless the person said to show them.
+  const hidePeople = opts.people !== 'show';
+  const siteHasPeople = peoplePictureUrls(opts.capture);
+  const peopleUrls = hidePeople ? siteHasPeople : new Set<string>();
+  const keep = (url: string) => !peopleUrls.has(url);
   const images = opts.media.filter((m) => m.kind === 'image').map((m) => m.url);
   // The site's own images lead the card slots, then its card crops, then anything attached.
   let film: FilmCapture | null = opts.capture
@@ -537,8 +544,8 @@ export async function buildFilmProject(
         // Every captured route of the site, the page asked for first.
         screens: [opts.capture.page.url, ...(opts.capture.pages ?? []).slice(1).map((p) => p.url), ...images].filter(Boolean),
         // The asset finder's pictures lead (people and products first), then the images the page showed, then card crops.
-        crops: [...(opts.capture.assets ?? []).map((a) => a.url), ...(opts.capture.images ?? []), ...opts.capture.crops, ...images],
-        assets: opts.capture.assets ?? [],
+        crops: [...(opts.capture.assets ?? []).map((a) => a.url), ...(opts.capture.images ?? []), ...opts.capture.crops, ...images].filter(keep),
+        assets: (opts.capture.assets ?? []).filter((a) => keep(a.url)),
         title: opts.capture.title,
         // Where each section of the home page starts, so the insets can show them one at a time.
         sections: (opts.capture.pages?.[0]?.layout?.sections ?? []).map((r) => r.y),
@@ -564,7 +571,7 @@ export async function buildFilmProject(
   // Every picture the capture brought back, labelled, and the pictures each scene shows (upstream's feature -> shot map).
   if (film && opts.capture) {
     const catalogue = buildCatalogue(opts.capture);
-    const perScene = assignPictures(plan, catalogue);
+    const perScene = assignPictures(plan, catalogue, { people: hidePeople ? 'hide' : 'show' });
     film.scenes = perScene.map((p) => (p.ids.length ? { screens: p.screens, crops: p.crops } : undefined));
     const summary = catalogueSummary(catalogue);
     if (summary) log(`Sorted the site's pictures: ${summary}`, 'done');
@@ -612,7 +619,7 @@ export async function buildFilmProject(
     const onKick = syncReport(cuts, [...drums.kicks, ...drums.downbeats], project.fps).within;
     log(`Beat sync measured: ${sync.within} of ${sync.cuts} cuts within 3 frames of a beat (worst ${sync.worstFrames} frames)${drums.kicks.length ? `, ${onKick} on a kick or a downbeat` : ''}`, 'done');
   }
-  const spec = { ...buildDesignSpec(plan, opts.capture, opts.prompt), ...(opts.mapping?.length ? { mapping: opts.mapping } : {}), ...(opts.release?.length ? { release: opts.release } : {}), ...(opts.direction ? { direction: opts.direction } : {}) };
+  const spec = { ...buildDesignSpec(plan, opts.capture, opts.prompt, siteHasPeople.size ? (hidePeople ? 'hide' : 'show') : undefined), ...(opts.mapping?.length ? { mapping: opts.mapping } : {}), ...(opts.release?.length ? { release: opts.release } : {}), ...(opts.direction ? { direction: opts.direction } : {}) };
   let built: ProjectData = { ...project, spec };
   if (opts.reuse) {
     const t = transplantAdaptation(opts.reuse.project, built, new Set(opts.reuse.touchedStems));

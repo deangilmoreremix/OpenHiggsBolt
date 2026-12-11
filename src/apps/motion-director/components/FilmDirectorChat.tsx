@@ -18,7 +18,7 @@ import { estimateExportSec } from '../lib/exportCost';
 import { drawsSampleScreen, isProductTextureShot } from '../lib/productShots';
 import { RecipePreview } from './RecipePreview';
 import type { SiteCapture } from '../lib/directorClient';
-import { buildCatalogue } from '../lib/pictureCatalogue';
+import { buildCatalogue, peoplePictureUrls } from '../lib/pictureCatalogue';
 import { assignPictures } from '../lib/assignPictures';
 import type { FilmChatMessage, FilmDirector } from './useFilmDirector';
 import type { FilmStep, FilmStepState } from '../lib/filmSteps';
@@ -286,7 +286,7 @@ export const FilmDirectorChat: React.FC<FilmDirectorChatProps> = ({ director, hi
   const shown = hideOwnMessages ? history : [...history, ...messages];
   const plan = storyboard?.plan;
   // The pictures each scene will show (the same assignment the build uses), for the storyboard thumbnails.
-  const scenePictures = useMemo(() => (plan && storyboard?.capture ? assignPictures(plan, buildCatalogue(storyboard.capture)) : []), [plan, storyboard?.capture]);
+  const scenePictures = useMemo(() => (plan && storyboard?.capture ? assignPictures(plan, buildCatalogue(storyboard.capture), { people: storyboard.people ?? 'hide' }) : []), [plan, storyboard?.capture, storyboard?.people]);
   const videos = storyboard?.videos ?? [];
   /** Attached videos sit just before the closing scene, where the build places them. */
   const withVideos = <T,>(steps: T[]): Array<T | { key: string; label: string; detail: string }> => {
@@ -364,6 +364,20 @@ export const FilmDirectorChat: React.FC<FilmDirectorChatProps> = ({ director, hi
           <button type="button" onClick={() => { director.reset(); onNewFilm?.(); }} className="px-3 py-1.5 rounded-lg text-xs" style={choiceStyle(false)} data-testid="film-new" title="Clear this conversation and start a different film">
             ↺ New film
           </button>
+        </div>
+      )}
+      {stage === 'plan' && director.storyboard?.capture && peoplePictureUrls(director.storyboard.capture).size > 0 && (
+        <div className="flex flex-col gap-2 rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid var(--border-color)' }} data-testid="film-people">
+          <span className="text-[11px]" style={{ color: semantic.textMuted }}>
+            This site shows people or what customers said about it. Show them in the film? (Left out unless you say so.)
+          </span>
+          <div className="flex gap-2">
+            {(['hide', 'show'] as const).map((v) => (
+              <button key={v} type="button" onClick={() => director.setPeople(v)} className="px-3 py-1.5 rounded-lg text-xs" style={choiceStyle((director.storyboard?.people ?? 'hide') === v)} data-testid={`film-people-${v}`}>
+                {v === 'hide' ? 'Leave them out' : 'Show people and testimonials'}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       {(stage === 'direction' || stage === 'plan') && director.styleframes.length > 0 && (
