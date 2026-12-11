@@ -49,6 +49,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Published reviews and stories, used only with permission | personalization | beta | Personalization window > Business profile | 2026-12-10 | [page](personalization/published-reviews.md) |
 | Recommended videos for this business | personalization | beta | Personalization window > Your video | 2026-12-10 | [page](personalization/recommended-videos-for-business.md) |
 | Remembered page elements (adaptive tracking) | personalization | beta | Runs inside Deep and Complete discovery (no screen of its own) | 2026-12-10 | [page](personalization/adaptive-tracking.md) |
+| Same photo found twice | personalization | beta | Personalization window > Find your business > photos found on the website | 2026-12-11 | [page](personalization/similar-photo-detection.md) |
 | Saved business profiles on the server | personalization | beta | Personalization > Client > Saved businesses | 2026-12-10 | [page](personalization/saved-business-profiles.md) |
 | Spoken lines from the website's facts | personalization | beta | Personalization window > Personalize > Speech | 2026-12-10 | [page](personalization/spoken-lines-from-website.md) |
 | Video ideas, FAQs and events in the business profile | personalization | beta | Personalization window > Find business > Found on the website | 2026-12-10 | [page](personalization/video-ideas-and-faq.md) |
