@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import MediaDownloader from './MediaDownloader.jsx';
 import { mediaDownload } from './mediaDownloadClient.js';
 
-export default function MediaHub() {
+export default function SmartDownloader() {
   // null = still checking, so the iframe is not loaded (and then replaced) while the answer is pending
   const [openGrab, setOpenGrab] = useState(null);
   useEffect(() => {

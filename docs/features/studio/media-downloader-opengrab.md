@@ -9,9 +9,9 @@ code:
   - app/api/media-download/[[...path]]/route.ts
   - lib/mediaDownload/adapter.mjs
   - lib/mediaDownload/endpoint.mjs
-  - src/apps/media-hub/MediaHub.jsx
-  - src/apps/media-hub/MediaDownloader.jsx
-  - src/apps/media-hub/mediaDownloadClient.js
+  - src/apps/smartdownloader/SmartDownloader.jsx
+  - src/apps/smartdownloader/MediaDownloader.jsx
+  - src/apps/smartdownloader/mediaDownloadClient.js
   - tests/media-download-route.vitest.test.ts
   - tests/media-download-ui.vitest.test.tsx
   - lib/mediaDownload/adapter.nodetest.mjs

@@ -18,7 +18,7 @@ describe('deep dive helpers', () => {
     for (const id of ['image', 'video', 'audio', 'edit', 'clipping', 'brand-studio', 'photo-studio', 'go-ai-viral', 'smartwarmupai', 'apps']) {
       expect(deepDiveForStudio(id)?.videoSrc, id).toBe(`/deep-dives/${id}.mp4`);
     }
-    expect(deepDiveForStudio('media-hub')?.id).toBe('media');
+    expect(deepDiveForStudio('smartdownloader')?.id).toBe('media');
     expect(deepDiveForStudio('video-outreach')?.id).toBe('outreach');
     expect(deepDiveForStudio('video-pages')?.id).toBe('videopages');
     expect(deepDiveForStudio(null)).toBeUndefined();
