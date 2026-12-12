@@ -8,7 +8,6 @@ import { isWan2gpModelId, getLocalModelById, localT2VModels, localI2VModels } fr
 import { getUploadLimit, isAllowedUploadMimeType } from '../lib/uploadConfig.js';
 import { createHistoryMediaWithDownload } from '../lib/historyDom.mjs';
 import { createProviderFallbackTile, getProviderLogo, getProviderLogoAlt, getProviderFallbackText, handleProviderLogoError, shouldInvertProviderLogo } from '../lib/providerLogos.js';
-import { saveGenerationToAccount } from '../lib/accountGenerations.js';
 
 // Promotes a wan2gp catalog entry (lib/localModels.js shape) into the
 // `inputs`-shaped descriptor the Video Studio dropdowns/controls expect.
@@ -950,7 +949,6 @@ export function VideoStudio() {
     const addToHistory = (entry) => {
         generationHistory.unshift(entry);
         localStorage.setItem('video_history', JSON.stringify(generationHistory.slice(0, 30)));
-        saveGenerationToAccount('video', 'video', entry);
         historySidebar.classList.remove('translate-x-full', 'opacity-0');
         historySidebar.classList.add('translate-x-0', 'opacity-100');
         renderHistory();

@@ -6,7 +6,6 @@ import { createUploadPicker } from './UploadPicker.js';
 import { savePendingJob, removePendingJob, getPendingJobs } from '../lib/pendingJobs.js';
 import { getUploadLimit, isAllowedUploadMimeType } from '../lib/uploadConfig.js';
 import { createHistoryMediaWithDownload } from '../lib/historyDom.mjs';
-import { saveGenerationToAccount } from '../lib/accountGenerations.js';
 
 export function LipSyncStudio() {
     const container = document.createElement('div');
@@ -561,7 +560,6 @@ export function LipSyncStudio() {
     const addToHistory = (entry) => {
         generationHistory.unshift(entry);
         localStorage.setItem('lipsync_history', JSON.stringify(generationHistory.slice(0, 30)));
-        saveGenerationToAccount('lipsync', 'video', entry);
         historySidebar.classList.remove('translate-x-full', 'opacity-0');
         historySidebar.classList.add('translate-x-0', 'opacity-100');
         renderHistory();

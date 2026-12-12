@@ -38,7 +38,6 @@ export const TAB_GROUPS = [
     label: 'Finish',
     hint: 'Cut, polish and get it seen',
     sections: [
-      { label: 'My Work', items: ['library'] },
       { label: 'Edit', items: ['media-hub', 'clipping', 'edit'] },
       { label: 'Publish', items: ['thumbnail-studio', 'smartwarmupai', 'video-outreach'] },
       { label: 'Marketing & Outreach', items: ['agentsdr'] },
@@ -71,7 +70,6 @@ export const TAB_DESCRIPTIONS = {
   recast: 'Swap a different character into any performance',
   lipsync: 'Make a portrait or video speak any audio',
   audio: 'Music, remix, extend, sound effects and speech',
-  library: 'Everything you have generated, saved to your account',
   'media-hub': 'Bring in video you have the right to use from a link',
   clipping: 'One long video in, short shareable clips out',
   edit: 'A shelf of single-purpose editing tools',
@@ -118,7 +116,6 @@ export const TAB_LABELS = {
   recast: 'Body Swap',
   lipsync: 'Lip Sync',
   audio: 'Audio Studio',
-  library: 'Library',
   'media-hub': 'SmartDownloader',
   clipping: 'AI Clipping',
   edit: 'Edit Studio',

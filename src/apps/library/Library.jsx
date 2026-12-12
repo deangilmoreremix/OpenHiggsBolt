@@ -9,6 +9,7 @@ const FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'image', label: 'Images' },
   { id: 'video', label: 'Videos' },
+  { id: 'audio', label: 'Audio' },
 ];
 
 export default function Library() {
@@ -74,12 +75,14 @@ export default function Library() {
             <a href={item.url} target="_blank" rel="noopener noreferrer" className="block aspect-square bg-black">
               {item.type === 'video'
                 ? <video src={item.url} muted preload="metadata" className="w-full h-full object-cover" />
-                : <img src={item.thumbnail_url || item.url} alt={item.prompt || 'Generated image'} loading="lazy" className="w-full h-full object-cover" />}
+                : item.type === 'audio'
+                  ? <span className="flex w-full h-full items-center justify-center text-4xl" aria-label="Audio">♪</span>
+                  : <img src={item.thumbnail_url || item.url} alt={item.prompt || 'Generated image'} loading="lazy" className="w-full h-full object-cover" />}
             </a>
             <figcaption className="p-2 text-xs">
               <p className="line-clamp-2 text-white/80" title={item.prompt}>{item.prompt || 'No prompt'}</p>
               <div className="mt-1 flex items-center justify-between text-white/50">
-                <span>{item.model || item.studio}</span>
+                <span title={item.studio}>{item.model || item.studio}</span>
                 <span className="flex gap-3">
                   <a href={item.url} download target="_blank" rel="noopener noreferrer" className="hover:text-white">Download</a>
                   <button onClick={() => remove(item.url)} className="hover:text-red-300">Remove</button>

@@ -11,7 +11,6 @@ import { t } from '../lib/i18n.js';
 import { createUploadPicker } from './UploadPicker.js';
 import { DrawModal } from './DrawModal.js';
 import { savePendingJob, removePendingJob, getPendingJobs } from '../lib/pendingJobs.js';
-import { saveGenerationToAccount } from '../lib/accountGenerations.js';
 
 function createInlineInstructions(type) {
     const el = document.createElement('div');
@@ -1285,7 +1284,6 @@ export function ImageStudio() {
 
         // Save to localStorage
         localStorage.setItem('muapi_history', JSON.stringify(generationHistory.slice(0, 50)));
-        saveGenerationToAccount('image', 'image', entry);
 
         renderHistory();
     };

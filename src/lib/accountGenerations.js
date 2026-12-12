@@ -52,7 +52,7 @@ function toItem(studio, type, entry) {
     type,
     timestamp: typeof entry.timestamp === 'number' ? new Date(entry.timestamp).toISOString() : entry.timestamp,
     parameters: Object.fromEntries(
-      ['aspect_ratio', 'duration', 'resolution', 'seed'].filter((k) => entry[k] != null).map((k) => [k, entry[k]])
+      ['aspect_ratio', 'aspectRatio', 'duration', 'resolution', 'seed', 'mode', 'tool'].filter((k) => entry[k] != null).map((k) => [k, entry[k]])
     ),
   };
 }
@@ -86,6 +86,56 @@ export async function saveGenerationToAccount(studio, type, entry) {
     } catch {
       const queueKey = UNSENT_PREFIX + userId;
       write(queueKey, [item, ...read(queueKey).filter((q) => q.url !== item.url)].slice(0, MAX_UNSENT));
+      return;
+    }
+    await flush(userId);
+  } catch { /* the Library is a copy; never break a studio over it */ }
+}
+
+// ── Completed results reported by the studios ──────────────────────────────
+// Every studio in the shell calls onGenerationComplete(data) with a slightly different shape ({ url, model, prompt,
+// type }, Layers' result with an images/outputs array, Edit's { url, tool, model }, ...). This turns any of them into
+// account items, so one hook in the shell covers all of them.
+const DEFAULT_TYPE = { image: 'image', cinema: 'image', 'ai-influencer': 'image', layers: 'image', audio: 'audio' };
+const EXT = { video: /\.(mp4|webm|mov|m4v)(\?|#|$)/i, image: /\.(png|jpe?g|webp|gif|avif)(\?|#|$)/i, audio: /\.(mp3|wav|m4a|ogg|aac|flac)(\?|#|$)/i };
+
+const urlOf = (v) => (typeof v === 'string' ? v : v && typeof v === 'object' ? (v.url || v.image_url || v.video_url || v.audio_url || null) : null);
+
+function resultUrls(data) {
+  if (!data || typeof data !== 'object') return [];
+  const lists = [data.images, data.outputs, data.output?.images, data.urls, data.layers].filter(Array.isArray);
+  const urls = [urlOf(data), ...lists.flat().map(urlOf)];
+  return [...new Set(urls.filter((u) => typeof u === 'string' && /^https:\/\//i.test(u)))];
+}
+
+function typeFor(tabId, data, url) {
+  if (data.type === 'image' || data.type === 'video' || data.type === 'audio') return data.type;
+  for (const t of ['video', 'image', 'audio']) if (EXT[t].test(url)) return t;
+  return DEFAULT_TYPE[tabId] || 'video';
+}
+
+/** Account items for one onGenerationComplete payload (empty when it carries no https result). Exported for tests. */
+export function itemsFromCompletion(tabId, data) {
+  return resultUrls(data).map((url) => toItem(tabId, typeFor(tabId, data, url), { ...data, url, id: undefined }));
+}
+
+/**
+ * Called from the shell's onGenerationComplete for every studio tab. Fire and forget; never throws.
+ * @param {string} tabId the studio tab (image, video, lipsync, ...)
+ * @param {object} data what the studio passed to onGenerationComplete
+ */
+export async function saveCompletedToAccount(tabId, data) {
+  try {
+    const items = itemsFromCompletion(tabId, data);
+    if (!items.length) return;
+    const userId = await signedInUser();
+    if (!userId) return;
+    try {
+      await postItems(items);
+    } catch {
+      const queueKey = UNSENT_PREFIX + userId;
+      const fresh = new Set(items.map((i) => i.url));
+      write(queueKey, [...items, ...read(queueKey).filter((q) => !fresh.has(q.url))].slice(0, MAX_UNSENT));
       return;
     }
     await flush(userId);

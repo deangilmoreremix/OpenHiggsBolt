@@ -14,6 +14,7 @@ import ModelSelector from './ModelSelector';
 import DynamicModelForm from './DynamicModelForm';
 import GenerationsPanel from './GenerationsPanel';
 import { submitGeneration, missingRequired, type GenerationJob } from './svStudio/generationGateway';
+import { saveCompletedToAccount } from '../../lib/accountGenerations.js';
 import { formatUsd, enhancePromptText } from './svStudio/format';
 import { detectOutputType } from './svStudio/outputRenderer';
 import { useCostEstimate } from './svStudio/useCostEstimate';
@@ -359,6 +360,15 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       };
     }
     setJobs(prev => prev.map(j => (j.id === tempId ? job : j)));
+    if (job.status === 'completed') {
+      const mode = String(meta?.tab || '');
+      void saveCompletedToAccount('muapi-studio', {
+        outputs: job.outputs?.length ? job.outputs : [job.output],
+        model: modelName,
+        prompt: [values.prompt, values.text, values.lyrics].find((v) => typeof v === 'string') || '',
+        type: ['image', 'video', 'audio'].includes(mode) ? mode : undefined,
+      });
+    }
     refreshBalance();
     if (job.pollLost) void loadHistory(false);
     return job;
