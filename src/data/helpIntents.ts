@@ -35,7 +35,7 @@ export const STUDIO_INTENTS: Record<string, string[]> = {
   apps: ['sell ready made ai apps to my own customers', 'start an ai software business', 'deploy one of the apps', 'how much the reseller packages cost', 'get the source code for an app', 'try a live demo of an app', 'launch my own branded app'],
   'photo-studio': ['take a professional product photo', 'make an ecommerce photo with style presets', 'food, beauty or tech product photography', 'turn my product link into a styled photo', 'photos for a brand'],
   'social-publishing': ['post my video to youtube automatically', 'connect my instagram, tiktok or facebook to publish', 'schedule a post to several platforms', 'publish what I created without downloading it', 'what to do when a publish fails', 'write the title and caption for a post'],
-  'media-hub': ['download a video from a link', 'save a video or audio file', 'pick the download quality', 'send a download to my video page', 'find a file I downloaded'],
+  'smartdownloader': ['download a video from a link', 'save a video or audio file', 'pick the download quality', 'send a download to my video page', 'find a file I downloaded'],
   'video-outreach': ['make a personalised video for each prospect', 'send a video outreach campaign', 'import prospects from a CSV', 'track who watched my videos', 'make a landing page for my outreach videos'],
 };
 

@@ -57,8 +57,8 @@ document.getElementById('go').onclick=start;document.getElementById('url').onkey
 </script></body></html>`;
 
 const studio: DemoStudio = {
-  id: 'media-hub',
-  route: '/studio/media-hub',
+  id: 'smartdownloader',
+  route: '/studio/smartdownloader',
   label: 'Smartvid Downloader',
   result: 'image',
   files: { image: THUMBS },

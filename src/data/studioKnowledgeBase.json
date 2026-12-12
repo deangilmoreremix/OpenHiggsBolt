@@ -13344,9 +13344,9 @@
       }
     },
     {
-      "id": "media-hub",
+      "id": "smartdownloader",
       "name": "SmartDownloader",
-      "route": "/studio/media-hub",
+      "route": "/studio/smartdownloader",
       "description": "Bring in video or audio you have the right to use from a link: paste the link, click Analyze, then download the whole thing as MP4 or MP3 or just a clip of it, follow the progress, and add the result to your Library.",
       "keyFeatures": [
         "Paste a video or audio link, with a Paste button that reads your clipboard, and click Analyze to see the title, channel, length and highest available resolution",
@@ -13415,9 +13415,9 @@
           "restrictions": "Only signed-in users who are allowed on the site can open it. Some browser-impossible actions are not available, for example exporting a chat response as PDF (export Markdown or use Print, then Save as PDF)."
         }
       ],
-      "howToUse": "Open SmartDownloader at /studio/media-hub, paste a link you have the right to use into the Media link box, click Analyze, then choose Quick Download for the whole file (Type and Quality) or Clip for a section (Start and End). Tick I have permission to download and reuse this content, then click Download or Download clip. Watch the progress in History, and when it shows Completed click Add to Library or Save to device.",
+      "howToUse": "Open SmartDownloader at /studio/smartdownloader, paste a link you have the right to use into the Media link box, click Analyze, then choose Quick Download for the whole file (Type and Quality) or Clip for a section (Start and End). Tick I have permission to download and reuse this content, then click Download or Download clip. Watch the progress in History, and when it shows Completed click Add to Library or Save to device.",
       "howToSteps": [
-        "Open SmartDownloader: choose it in the studio list, or go to /studio/media-hub.",
+        "Open SmartDownloader: choose it in the studio list, or go to /studio/smartdownloader.",
         "If you see the SmartDownloader app instead of three tabs named Quick Download, Clip and History, the built-in panel is not switched on for your site; use that app's own screens.",
         "On the Quick Download tab, paste your link into the Media link box, or click Paste to take it from your clipboard (if the clipboard cannot be read you are told to paste with Ctrl+V or Cmd+V).",
         "Click Analyze (or press Enter). The button reads Analyzing… while it works.",
@@ -13432,7 +13432,7 @@
         "If it shows Failed or Cancelled, read the message and click Retry to start again with the same settings, or Delete to remove it."
       ],
       "gettingStarted": [
-        "Open SmartDownloader at /studio/media-hub.",
+        "Open SmartDownloader at /studio/smartdownloader.",
         "Paste a link to a short video you own and click Analyze.",
         "Leave Type on Video (MP4) and Quality on Best available, tick the permission box and click Download.",
         "Open History, wait for Completed, then click Add to Library."
@@ -13731,7 +13731,7 @@
       "faqs": [
         {
           "question": "Where do I open SmartDownloader?",
-          "answer": "Choose SmartDownloader in the studio list, or go to /studio/media-hub."
+          "answer": "Choose SmartDownloader in the studio list, or go to /studio/smartdownloader."
         },
         {
           "question": "What can I download?",
@@ -13825,9 +13825,9 @@
         }
       ],
       "sourceFiles": [
-        "src/apps/media-hub/MediaHub.jsx",
-        "src/apps/media-hub/MediaDownloader.jsx",
-        "src/apps/media-hub/mediaDownloadClient.js",
+        "src/apps/smartdownloader/SmartDownloader.jsx",
+        "src/apps/smartdownloader/MediaDownloader.jsx",
+        "src/apps/smartdownloader/mediaDownloadClient.js",
         "components/StandaloneShell.js",
         "src/data/askIntents.js",
         "docs/MEDIA_HUB.md",
@@ -13840,7 +13840,7 @@
       ],
       "verification": {
         "status": "code-review",
-        "evidence": "Read MediaHub.jsx (choice between the built-in panel and the embedded app), MediaDownloader.jsx (tabs, labels, controls, defaults 0:00 and 1:00, permission box, actions), mediaDownloadClient.js (error messages, polling, list of 50), adapter.mjs (qualities, allowed fields), the API route (per-user limits of 20 analyses and 10 starts per minute), StandaloneShell.js (tab id media-hub, route /studio/media-hub), askIntents.js, docs/MEDIA_HUB.md and the test names. Confirmed labels and states as written.",
+        "evidence": "Read SmartDownloader.jsx (choice between the built-in panel and the embedded app), MediaDownloader.jsx (tabs, labels, controls, defaults 0:00 and 1:00, permission box, actions), mediaDownloadClient.js (error messages, polling, list of 50), adapter.mjs (qualities, allowed fields), the API route (per-user limits of 20 analyses and 10 starts per minute), StandaloneShell.js (tab id media-hub, route /studio/smartdownloader), askIntents.js, docs/MEDIA_HUB.md and the test names. Confirmed labels and states as written.",
         "verifiedAt": "2026-12-09",
         "verifiedBy": "Code review (LLM-assisted)"
       },
@@ -13857,7 +13857,7 @@
         {
           "feature": "Analyze a link",
           "steps": [
-            "Open SmartDownloader at /studio/media-hub. When the built-in downloader is on, you see the tabs \"Quick Download\", \"Clip\" and \"History\".",
+            "Open SmartDownloader at /studio/smartdownloader. When the built-in downloader is on, you see the tabs \"Quick Download\", \"Clip\" and \"History\".",
             "Paste your link into the box labelled \"Media link\" (placeholder \"Paste a video or audio link\"), or click \"Paste\" to use your clipboard.",
             "Click \"Analyze\" or press Enter. The button reads \"Analyzing…\" while it works.",
             "Check the card: the title, the platform, the channel, the length and the \"up to NNNp\" line.",
@@ -13865,7 +13865,7 @@
           ],
           "tip": "Only http and https links work, so copy the full address from the browser's address bar.",
           "notConfirmed": [
-            "If the clipboard cannot be read, the code tries to show \"Paste with Ctrl+V or Cmd+V\", but MediaHub renders the downloader without a notify handler, so that message may not appear."
+            "If the clipboard cannot be read, the code tries to show \"Paste with Ctrl+V or Cmd+V\", but SmartDownloader renders the downloader without a notify handler, so that message may not appear."
           ]
         },
         {
@@ -13920,14 +13920,14 @@
           ],
           "tip": "Add a finished file to your Library straight away, because the \"Save to device\" link is private and expires.",
           "notConfirmed": [
-            "MediaHub renders the downloader without a notify handler, so the \"Added to your Library\" confirmation may not show. Check your Library to confirm the file arrived.",
+            "SmartDownloader renders the downloader without a notify handler, so the \"Added to your Library\" confirmation may not show. Check your Library to confirm the file arrived.",
             "The knowledge file calls the video button \"Video Page\". The code labels it \"Add to Video Page\" (the default label of VideoPageStep), so that label is used here."
           ]
         },
         {
           "feature": "Embedded SmartDownloader",
           "steps": [
-            "Open SmartDownloader at /studio/media-hub.",
+            "Open SmartDownloader at /studio/smartdownloader.",
             "If you see the SmartDownloader app instead of the \"Quick Download\", \"Clip\" and \"History\" tabs, the built-in downloader is off for your site, so use the app's own screens.",
             "Sign in first. The app is open only to signed-in users who are allowed on the site.",
             "To change the look, choose Light, Dark or System inside the app itself.",

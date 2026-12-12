@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import MediaDownloader from '../src/apps/media-hub/MediaDownloader.jsx'
-import MediaHub from '../src/apps/media-hub/MediaHub.jsx'
-import { MediaDownloadError, mediaDownload, parseTimestamp, formatDuration, formatBytes, watchJob, describeError } from '../src/apps/media-hub/mediaDownloadClient.js'
+import MediaDownloader from '../src/apps/smartdownloader/MediaDownloader.jsx'
+import SmartDownloader from '../src/apps/smartdownloader/SmartDownloader.jsx'
+import { MediaDownloadError, mediaDownload, parseTimestamp, formatDuration, formatBytes, watchJob, describeError } from '../src/apps/smartdownloader/mediaDownloadClient.js'
 
 const info = { title: 'Big Buck Bunny', platform: 'Vimeo', channel: 'Blender', duration: 600, heights: [720, 360], thumbnail: 'https://img.test/t.jpg', exceeds_limits: false, is_playlist: false }
 const running = { id: 'job-r', status: 'downloading', stage: 'downloading', percent: 10, speed: '2MiB/s', eta: '00:10', kind: 'video', title: 'Busy', source_platform: 'Vimeo', options: {} }
@@ -213,10 +213,10 @@ describe('MediaDownloader', () => {
   })
 })
 
-describe('MediaHub', () => {
+describe('SmartDownloader', () => {
   it('keeps the existing iframe when the OpenGrab downloader is off', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'media_downloader_disabled' }), { status: 404 })))
-    render(<MediaHub />)
+    render(<SmartDownloader />)
     const frame = await screen.findByTitle('Smartvid Downloader')
     expect(frame.getAttribute('src')).toBe('/vidbee?brand=higgs')
   })
@@ -225,14 +225,14 @@ describe('MediaHub', () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) => (String(url).includes('/config')
       ? new Response(JSON.stringify({ enabled: true }), { status: 200 })
       : new Response(JSON.stringify([]), { status: 200 }))))
-    render(<MediaHub />)
+    render(<SmartDownloader />)
     expect(await screen.findByRole('tablist', { name: 'Downloader sections' })).toBeTruthy()
     expect(document.querySelector('iframe')).toBeNull()
   })
 
   it('does not load the iframe while the answer is pending', () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
-    render(<MediaHub />)
+    render(<SmartDownloader />)
     expect(document.querySelector('iframe')).toBeNull()
   })
 })

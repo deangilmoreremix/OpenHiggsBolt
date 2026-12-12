@@ -1,7 +1,7 @@
 'use client';
 
 // Smartvid Downloader (OpenGrab): paste a link, analyze it, download the video, audio or a clip, follow real progress, and add
-// the result to the asset library. Shown by MediaHub when the backend reports the downloader is enabled. Anything shown from a
+// the result to the asset library. Shown by SmartDownloader when the backend reports the downloader is enabled. Anything shown from a
 // remote site (titles, channels) is rendered as text by React, never as HTML.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { VideoPageStep } from '@/components/VideoPageStep';
@@ -73,7 +73,7 @@ function JobRow({ job, onCancel, onRetry, onDelete, onLibrary, onDevice, onHoste
         {job.status === 'done' ? <button type="button" className={GHOST} onClick={() => onDevice(job)}>Save to device</button> : null}
         {/* The download link is private and expires, so a Video Page needs a copy in the Library first. Audio cannot go on a page. */}
         {job.status === 'done' && job.kind !== 'audio' && onHostedUrl ? (
-          <VideoPageStep mediaUrl={`job:${job.id}`} mediaType="video" title={job.title || undefined} studio="media-hub"
+          <VideoPageStep mediaUrl={`job:${job.id}`} mediaType="video" title={job.title || undefined} studio="smartdownloader"
             className={GHOST} resolveUrl={() => onHostedUrl(job)} />
         ) : null}
         {job.status === 'failed' || job.status === 'cancelled' ? <button type="button" className={GHOST} onClick={() => onRetry(job)}>Retry</button> : null}
