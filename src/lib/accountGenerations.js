@@ -1,0 +1,122 @@
+// Account copy of what the studios generate ("Library"). The studios keep their browser history in localStorage for their
+// sidebars; this module also sends each finished result to the signed-in account (POST /api/generations ->
+// public.smartvideo_generations), so it follows the account to any browser and shows in the Library.
+//
+//  - A result whose upload fails waits in a small per-account queue and is sent on the next call.
+//  - Browser history made before this existed (or signed out) is uploaded once per account (claimLocalHistory).
+
+import { initIdentity, getUserId } from './identity.js';
+
+const LOCAL_KEYS = [
+  ['muapi_history', 'image', 'image'],
+  ['video_history', 'video', 'video'],
+  ['cinema_history', 'cinema', 'image'],
+  ['lipsync_history', 'lipsync', 'video'],
+];
+const CLAIM_PREFIX = 'sv_go_history_claimed:';
+const UNSENT_PREFIX = 'sv_go_history_unsent:';
+const MAX_UNSENT = 200;
+const BATCH = 100;
+
+const read = (key) => {
+  try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+};
+const write = (key, list) => {
+  try { if (list.length) localStorage.setItem(key, JSON.stringify(list)); else localStorage.removeItem(key); } catch { /* storage full or blocked */ }
+};
+
+async function signedInUser() {
+  try { await initIdentity(); } catch { /* signed out */ }
+  return getUserId();
+}
+
+async function postItems(items) {
+  const res = await fetch('/api/generations', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items }),
+  });
+  if (!res.ok) throw new Error(`save failed (${res.status})`);
+}
+
+/** The entry the studio saved -> the shape the account stores. */
+function toItem(studio, type, entry) {
+  return {
+    id: entry.id,
+    url: entry.url,
+    thumbnail_url: entry.thumbnail_url,
+    prompt: entry.prompt || entry.settings?.prompt || '',
+    model: entry.model || '',
+    studio,
+    type,
+    timestamp: typeof entry.timestamp === 'number' ? new Date(entry.timestamp).toISOString() : entry.timestamp,
+    parameters: Object.fromEntries(
+      ['aspect_ratio', 'duration', 'resolution', 'seed'].filter((k) => entry[k] != null).map((k) => [k, entry[k]])
+    ),
+  };
+}
+
+/** Sends the retry queue, then any browser history that was never uploaded. Never throws. */
+async function flush(userId) {
+  const queueKey = UNSENT_PREFIX + userId;
+  const queued = read(queueKey);
+  if (queued.length) {
+    try {
+      for (let i = 0; i < queued.length; i += BATCH) await postItems(queued.slice(i, i + BATCH));
+      write(queueKey, []);
+    } catch { /* kept for the next call */ }
+  }
+}
+
+/**
+ * Save one finished result to the account. Fire and forget: the studio already has it in its own history.
+ * @param {'image'|'video'|'cinema'|'lipsync'} studio
+ * @param {'image'|'video'|'audio'} type
+ * @param {object} entry what the studio's addToHistory received (needs a https url)
+ */
+export async function saveGenerationToAccount(studio, type, entry) {
+  try {
+    if (!entry?.url || !/^https:\/\//i.test(entry.url)) return;
+    const userId = await signedInUser();
+    if (!userId) return;
+    const item = toItem(studio, type, entry);
+    try {
+      await postItems([item]);
+    } catch {
+      const queueKey = UNSENT_PREFIX + userId;
+      write(queueKey, [item, ...read(queueKey).filter((q) => q.url !== item.url)].slice(0, MAX_UNSENT));
+      return;
+    }
+    await flush(userId);
+  } catch { /* the Library is a copy; never break a studio over it */ }
+}
+
+/** Uploads this browser's existing studio history to the signed-in account, once per account. Never throws. */
+export async function claimLocalHistory() {
+  try {
+    const userId = await signedInUser();
+    if (!userId) return;
+    await flush(userId);
+    const claimKey = CLAIM_PREFIX + userId;
+    if (localStorage.getItem(claimKey)) return;
+    const items = LOCAL_KEYS.flatMap(([key, studio, type]) =>
+      read(key).filter((e) => e && /^https:\/\//i.test(e.url || '')).map((e) => toItem(studio, type, e)));
+    for (let i = 0; i < items.length; i += BATCH) await postItems(items.slice(i, i + BATCH));
+    localStorage.setItem(claimKey, String(Date.now()));
+  } catch { /* retried on the next load */ }
+}
+
+/** The account's results, newest first. Throws when it can't be loaded. */
+export async function listAccountGenerations() {
+  const res = await fetch('/api/generations', { credentials: 'same-origin' });
+  if (res.status === 401) return [];
+  if (!res.ok) throw new Error(`load failed (${res.status})`);
+  const { items } = await res.json();
+  return Array.isArray(items) ? items : [];
+}
+
+export async function deleteAccountGeneration(url) {
+  const res = await fetch(`/api/generations?url=${encodeURIComponent(url)}`, { method: 'DELETE', credentials: 'same-origin' });
+  if (!res.ok) throw new Error(`delete failed (${res.status})`);
+}
