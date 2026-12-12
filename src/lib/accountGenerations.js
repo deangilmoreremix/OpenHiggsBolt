@@ -142,6 +142,31 @@ export async function saveCompletedToAccount(tabId, data) {
   } catch { /* the Library is a copy; never break a studio over it */ }
 }
 
+/**
+ * Results kept in the browser by the studios the shell mounts (packages/studio): each saves its state under
+ * hg_<studio>_studio_persistent (plus ":<hash>" when scoped to an API key) with its history in localHistory,
+ * internalHistory or history. Exported for tests.
+ */
+export function liveStudioHistory() {
+  const items = [];
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i) || '';
+      const m = /^hg_([a-z_]+)_studio_persistent(?::.*)?$/.exec(key);
+      if (!m) continue;
+      const tab = m[1].replaceAll('_', '-');
+      let state;
+      try { state = JSON.parse(localStorage.getItem(key) || 'null'); } catch { continue; }
+      if (!state || typeof state !== 'object') continue;
+      for (const field of ['localHistory', 'internalHistory', 'history']) {
+        if (!Array.isArray(state[field])) continue;
+        for (const entry of state[field]) items.push(...itemsFromCompletion(tab, entry));
+      }
+    }
+  } catch { /* storage unavailable */ }
+  return items;
+}
+
 /** Uploads this browser's existing studio history to the signed-in account, once per account. Never throws. */
 export async function claimLocalHistory() {
   try {
@@ -150,8 +175,11 @@ export async function claimLocalHistory() {
     await flush(userId);
     const claimKey = CLAIM_PREFIX + userId;
     if (localStorage.getItem(claimKey)) return;
-    const items = LOCAL_KEYS.flatMap(([key, studio, type]) =>
-      read(key).filter((e) => e && /^https:\/\//i.test(e.url || '')).map((e) => toItem(studio, type, e)));
+    const items = [
+      ...LOCAL_KEYS.flatMap(([key, studio, type]) =>
+        read(key).filter((e) => e && /^https:\/\//i.test(e.url || '')).map((e) => toItem(studio, type, e))),
+      ...liveStudioHistory(),
+    ];
     for (let i = 0; i < items.length; i += BATCH) await postItems(items.slice(i, i + BATCH));
     localStorage.setItem(claimKey, String(Date.now()));
   } catch { /* retried on the next load */ }

@@ -11,13 +11,13 @@
 export const SAVES_TO_LIBRARY = {
   'muapi-studio': 'src/apps/go-ai-studio/GoAiStudio.tsx',
   'vfx-studio': 'src/apps/vfx-studio/pages/VFXGenerate.tsx',
+  'thumbnail-studio': 'src/apps/thumbnail-studio/ThumbnailStudio.tsx',
+  'design-agent': 'src/apps/design-agent/DesignAgent.tsx',
+  storyboard: 'src/apps/storyboard/pages/StoryboardPlanner.tsx',
 };
 
 export const SAVES_ELSEWHERE = {
-  'thumbnail-studio': 'its own thumbnails table (ThumbnailStudio saveToSupabase)',
-  'design-agent': 'its own sessions and assets (app/api/design-agent)',
-  storyboard: 'its own saved projects (Storyboard ProjectBar)',
-  'motion-director': 'its own project library (motion-director LibraryPanel)',
+  'motion-director': 'its own project library (motion-director LibraryPanel); renders are exported in the browser, so there is no link to list',
   'video-outreach': 'public.smartvideo_generations through apps/video-outreach/src/lib/generationHistory.js',
 };
 

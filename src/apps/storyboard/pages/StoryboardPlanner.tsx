@@ -12,6 +12,7 @@ import ProjectBar from '../ProjectBar'
 import { exportJson, exportPdf, downloadBlob, safeFileName } from '../exportUtils'
 import ScriptImport from '../ScriptImport'
 import AnimaticPlayer from '../AnimaticPlayer'
+import { saveCompletedToAccount } from '@/lib/accountGenerations.js'
 import { buildPitchDeckHtml } from '../scriptPipeline'
 
 // The storyboard video endpoint only accepts 5s or 10s clips.
@@ -145,6 +146,7 @@ export default function StoryboardPlanner() {
             (s) => setStatus(s === 'queued' ? 'Queued…' : 'Rendering storyboard…')
           )
           setResult({ url })
+          void saveCompletedToAccount('storyboard', { url, type: 'image', model: 'storyboard', prompt: '' })
           setStatus(null)
         } catch (err: unknown) {
           setError(err instanceof Error ? err.message : 'Storyboard generation failed')

@@ -24,6 +24,7 @@ import { supabase } from '@/shared/api/supabase'
 import { readStoryboardHandoff, clearStoryboardHandoff } from '@/shared/crossStudio'
 import { enhancePrompt } from '@/shared/api/openai'
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider'
+import { saveCompletedToAccount } from '@/lib/accountGenerations.js'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const SESSION_ID_KEY = 'thumbnail_studio_session_id'
@@ -451,6 +452,8 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
       isPublic,
     }))
     setMyImages(prev => [...tagged, ...prev])
+    // Also keep them in the account's Library (links that are not https, such as blob: previews, are skipped)
+    void saveCompletedToAccount('thumbnail-studio', { outputs: tagged.map(img => img.url), type: 'image', model: tagged[0]?.model, prompt })
     // Save to Supabase, surfacing failures without breaking the local gallery
     const results = await Promise.allSettled(tagged.map(img => saveToSupabase(img)))
     if (results.some(r => r.status === 'rejected')) {

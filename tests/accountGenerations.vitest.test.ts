@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../src/lib/identity.js', () => ({ initIdentity: vi.fn(async () => null), getUserId: vi.fn(() => 'user_1') }));
 
-import { saveGenerationToAccount, claimLocalHistory, itemsFromCompletion, saveCompletedToAccount } from '../src/lib/accountGenerations.js';
+import { saveGenerationToAccount, claimLocalHistory, itemsFromCompletion, saveCompletedToAccount, liveStudioHistory } from '../src/lib/accountGenerations.js';
 import { getUserId } from '../src/lib/identity.js';
 
 const store = new Map<string, string>();
@@ -86,6 +86,19 @@ describe('completions reported by the studios', () => {
     expect(itemsFromCompletion('edit', { url: 'https://x.test/e.png', tool: 'upscale', model: 'u' })[0]).toMatchObject({ parameters: { tool: 'upscale' } });
     expect(itemsFromCompletion('motion-control', { id: 1, url: 'https://x.test/m.mp4', aspectRatio: '9:16', timestamp: 1700000000000 })[0])
       .toMatchObject({ parameters: { aspectRatio: '9:16' }, timestamp: '2023-11-14T22:13:20.000Z' });
+  });
+
+  it('imports the live studios\' browser history once, from every history field', async () => {
+    (globalThis as any).localStorage.key = (i: number) => [...store.keys()][i] ?? null;
+    Object.defineProperty(globalThis.localStorage, 'length', { get: () => store.size, configurable: true });
+    store.set('hg_image_studio_persistent:abc', JSON.stringify({ localHistory: [{ url: 'https://x.test/i.png', prompt: 'p' }] }));
+    store.set('hg_lipsync_studio_persistent', JSON.stringify({ internalHistory: [{ url: 'https://x.test/l.mp4' }] }));
+    store.set('hg_motion_control_studio_persistent', JSON.stringify({ history: [{ url: 'https://x.test/m.mp4' }] }));
+    store.set('hg_video_studio_other', JSON.stringify({ localHistory: [{ url: 'https://x.test/no.mp4' }] }));
+    expect(liveStudioHistory().map((i: any) => [i.studio, i.type])).toEqual([['image', 'image'], ['lipsync', 'video'], ['motion-control', 'video']]);
+    fetchMock.mockResolvedValue({ ok: true });
+    await claimLocalHistory();
+    expect(posted()).toHaveLength(3);
   });
 
   it('ignores results with no https url (blob, data, missing)', () => {
