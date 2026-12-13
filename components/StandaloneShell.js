@@ -799,6 +799,12 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
       // MuAPI's own wording ("Not authorized: missing or invalid credentials")
       // reads like the app lost the key; say plainly that MuAPI refused it.
       setAuthError(muapiAuthMessage(e?.detail?.message));
+      // No key saved yet: the one "Welcome" key popup is the place to add it, never a second modal on top.
+      // Settings is for managing a key that already exists (for example one MuAPI just refused).
+      if (!(apiKeyRef.current || '').trim()) {
+        setShowApiKeyPopup(true);
+        return;
+      }
       setShowSettings(true);
     };
     window.addEventListener('muapi:auth-required', onAuthRequired);
@@ -993,7 +999,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
 
             {!demoMode && (
               <button
-                onClick={() => { setAuthError(null); setShowSettings(true); }}
+                onClick={() => { setAuthError(null); if (apiKey) setShowSettings(true); else setShowApiKeyPopup(true); }}
                 title="Settings — API key, local models, preferences"
                 aria-label="Settings"
                 className="flex items-center gap-2 px-2 md:px-3 py-1.5 rounded-md border border-white/10 bg-white/5 text-[13px] font-bold text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors"
@@ -1204,7 +1210,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
       )}
 
       {/* Settings Modal */}
-      {showSettings && !demoMode && (
+      {showSettings && !demoMode && !(showApiKeyPopup && !apiKey) && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in-up">
           <div className="bg-[#0a0a0a] border border-white/10 rounded-xl p-8 w-full max-w-sm shadow-2xl max-h-[90vh] overflow-y-auto">
             <h2 className="text-white font-bold text-lg mb-2">
