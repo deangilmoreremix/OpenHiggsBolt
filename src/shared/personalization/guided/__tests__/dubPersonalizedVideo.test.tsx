@@ -10,6 +10,8 @@ import { DubPanel } from '../DubPanel'
 import { DUB_MODEL_ID, DubCancelled, dubPersonalizedDisclosure, dubPersonalizedReadiness, runDubPersonalized } from '../../dubJob'
 
 const LANGS = ['English', 'Spanish', 'French']
+/** Reads a Blob's text in any jsdom version (older ones have no Blob.text()). */
+const readText = (b: Blob) => new Promise<string>((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => bad(r.error); r.readAsText(b) })
 const speech = () => new Blob(['RIFF-speech-for-Bella-Pizza'], { type: 'audio/wav' })
 const video = () => new Blob(['source-video-bytes'], { type: 'video/mp4' })
 
@@ -32,7 +34,7 @@ describe('dubbing a video that carries the personalized speech', () => {
     // the exact speech blob the person approved is the one that reaches the mux step
     expect(d.muxAudio.mock.calls[0]?.[1]).toBe(audio)
     const uploaded = d.uploadFile.mock.calls[0]?.[1] as File
-    expect(uploaded.type).toBe('video/mp4'); expect(await uploaded.text()).toBe('video-with-speech')
+    expect(uploaded.type).toBe('video/mp4'); expect(await readText(uploaded)).toBe('video-with-speech')
     expect(d.processV2V).toHaveBeenCalledWith('k', { model: DUB_MODEL_ID, video_url: 'https://cdn.test/up/Personalized%20video.mp4', options: { language: 'Spanish' } })
     expect(stages).toEqual(['preparing', 'uploading', 'dubbing'])
     expect(r).toEqual({ url: 'https://cdn.test/dubbed.mp4', preparedUrl: 'https://cdn.test/up/Personalized%20video.mp4' })
