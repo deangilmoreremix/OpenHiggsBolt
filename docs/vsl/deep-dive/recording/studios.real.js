@@ -1,0 +1,19 @@
+// Real recordings for Cinema and AI Influencer studios (local app + sandbox MuAPI access). Usage: STUDIO=cinema|influencer REC=1 node studios.real.js
+const { start } = require('./lib.real');
+const STUDIO = process.env.STUDIO || 'cinema';
+const REC = process.env.REC === '1';
+const CINEMA_PROMPT = 'A violinist playing alone on a city rooftop at golden hour, long shadows, shallow depth of field';
+(async () => {
+  const r = await start('real_' + STUDIO, { record: REC }); const { page } = r;
+  if (STUDIO === 'cinema') {
+    await r.step('open', async () => { await r.goto('/studio/cinema'); await r.wait(2500); });
+    await r.step('prompt', async () => { await r.type(page.locator('textarea').first(), CINEMA_PROMPT, 800); await r.shot('typed'); });
+    if (process.env.DRY === '1') { await r.finish?.(); process.exit(0); }
+    await r.step('shoot', async () => { await r.click(page.getByRole('button', { name: /^shoot$/i }), 1200); await page.locator('img[alt^="A violinist"]').first().waitFor({ timeout: 170000 }); await r.wait(2500); await r.shot('result'); });
+  } else {
+    await r.step('open', async () => { await r.goto('/studio/ai-influencer'); await r.wait(2500); await r.shot('builder'); });
+    if (process.env.DRY === '1') { await r.finish?.(); process.exit(0); }
+    await r.step('generate', async () => { await r.click(page.getByRole('button', { name: /generate character/i }), 1200); await page.getByText('Generating your AI influencer').waitFor({ state: 'visible', timeout: 30000 }); await page.getByText('Generating your AI influencer').waitFor({ state: 'detached', timeout: 170000 }); await r.wait(2500); await r.shot('result'); });
+  }
+  await r.finish?.(); process.exit(0);
+})();

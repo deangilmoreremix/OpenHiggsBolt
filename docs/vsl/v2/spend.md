@@ -10,3 +10,6 @@
 | 6 | Audio Studio recording: Suno Create Music (2:06 track) | suno-create-music | $0.10 | $3.16 |
 | 7 | Audio Studio recording: speech line | minimax-speech-2.6-hd | $0.008 | $3.17 |
 | 8 | Video Studio recording: jewelry prompt, 16:9 5s 480p (estimate-cost $0.10; balance drop confirmed $0.10) | seedance-lite-t2v | $0.10 | $3.27 |
+| 9 | Cinema Studio recording: violinist rooftop prompt (balance drop confirmed) | nano-banana-pro | $0.12 | $3.39 |
+| 10 | AI Influencer Studio, first run (my wait ended while it was still generating; result not captured, wasted) | nano-banana-pro | $0.12 | $3.51 |
+| 11 | AI Influencer Studio, re-run, result captured | nano-banana-pro | $0.12 | $3.63 |
