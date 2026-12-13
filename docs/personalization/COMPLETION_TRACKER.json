@@ -9311,12 +9311,14 @@
       "behaviorTest": [
         "src/shared/personalization/__tests__/VideoRolesPanel.test.tsx::lists the ranked photos for a part, best first, and none for a part with one candidate",
         "src/shared/personalization/__tests__/VideoRolesPanel.test.tsx::uses the photo the person picked, not the suggested one, and only on click",
-        "src/shared/personalization/__tests__/VideoRolesPanel.test.tsx::keeps the suggested photo when nothing else is chosen"
+        "src/shared/personalization/__tests__/VideoRolesPanel.test.tsx::keeps the suggested photo when nothing else is chosen",
+        "src/shared/personalization/__tests__/DemoPersonalizeProvider.test.tsx::Choose another photo then Use: the picked photo is placed in the video part, the suggested one is not, and a later refresh keeps the pick"
       ],
       "entryPoint": [
         "alternatives",
         "use-product",
-        "suggestForRoles"
+        "suggestForRoles",
+        "importDiscoveredAssets"
       ],
       "runtimeEvidence": [],
       "blocker": "Parts come from the video layers, not from looking at the footage. Real-browser use of the picker is not checked here.",
