@@ -326,7 +326,12 @@ function callerOwnsJob(ownerId, callerId) {
   if (!caller) {
     return ownerId === null;
   }
-  return owner !== '' && owner === caller;
+  if (owner === '') return false;
+  if (owner === caller) return true;
+  // Jobs stored before owners were namespaced hold the bare Supabase user id. Only a verified Supabase caller may match
+  // one: a bare id can never equal a Clerk caller's `clerk:<id>`, so a Clerk user cannot claim a legacy row.
+  if (caller.startsWith('supabase:')) return owner === caller.slice('supabase:'.length);
+  return false;
 }
 
 /**

@@ -383,6 +383,23 @@ describe('GET returns job status', () => {
     expect(parseBody(res).status).toBe('unknown');
   });
 
+  it('keeps a Supabase user\'s older job (stored with the bare user id) readable by that user only', async () => {
+    getJobStatus.mockImplementation(() => ({ status: 'not_found', errors: [] }));
+    durableRow = { id: 'job-1', user_id: 'user-1', url: 'https://s.test', status: 'done', found: { logos: [], products: [], brandReferences: [], urls: [] }, errors: [] };
+    const own = await handler(makeEvent({ headers: AUTH_HEADERS, query: { jobId: 'job-1' } }));
+    expect(own.statusCode).toBe(200);
+    expect(parseBody(own).status).toBe('done');
+    // A Clerk user whose id happens to be the same string must not claim it.
+    verifyClerkToken.mockImplementation(async () => ({ userId: 'user-1', workspaceId: 'personal', claims: {} }));
+    const clerkCaller = await handler(makeEvent({ headers: { authorization: 'Bearer opaque-clerk' }, query: { jobId: 'job-1' } }));
+    expect(clerkCaller.statusCode).toBe(404);
+    // A different Supabase user cannot read it either.
+    verifyClerkToken.mockImplementation(async () => null);
+    getUser.mockImplementation(async () => ({ data: { user: { id: 'user-2' } }, error: null }));
+    const other = await handler(makeEvent({ headers: AUTH_HEADERS, query: { jobId: 'job-1' } }));
+    expect(other.statusCode).toBe(404);
+  });
+
   it('never leaks another caller\'s job', async () => {
     getJobStatus.mockImplementation(() => ({ status: 'not_found', errors: [] }));
     durableRow = { id: 'job-1', user_id: 'someone-else', url: 'https://s.test', status: 'done', found: null, errors: [] };
