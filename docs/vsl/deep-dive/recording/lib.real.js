@@ -39,8 +39,11 @@ exports.start = async (name, opts = {}) => {
   const vdir = path.join(__dirname, 'vid_' + name);
   const ctx = await b.newContext({ viewport: { width: 1440, height: 810 }, ...(record ? { recordVideo: { dir: vdir, size: { width: 1440, height: 810 } } } : {}) });
   await ctx.addCookies([{ name: '__e2e_auth_bypass', value: '1', url: ORIGIN }]);
-  await ctx.addInitScript(() => {
-    try { localStorage.setItem('muapi_key', 'demo-dummy'); localStorage.setItem('openai_key', 'demo-dummy-openai'); } catch (e) {}
+  // Key the browser sends as x-api-key. In the cloud sandbox any dummy value is replaced by the egress proxy for api.muapi.ai;
+  // elsewhere set MUAPI_KEY in the environment (never commit or print it).
+  const BROWSER_KEY = process.env.MUAPI_KEY || 'demo-dummy';
+  await ctx.addInitScript((KEY) => {
+    try { localStorage.setItem('muapi_key', KEY); localStorage.setItem('openai_key', 'demo-dummy-openai'); } catch (e) {}
     const mk = () => {
       if (document.getElementById('__cur')) return;
       const s = document.createElement('style'); s.textContent = 'nextjs-portal{display:none!important}'; document.documentElement.appendChild(s);
@@ -52,7 +55,7 @@ exports.start = async (name, opts = {}) => {
       addEventListener('mouseup', () => d.style.transform = 'translate(-50%,-50%) scale(1)', true);
     };
     document.addEventListener('DOMContentLoaded', mk); if (document.readyState !== 'loading') mk();
-  });
+  }, BROWSER_KEY);
   const page = await ctx.newPage();
   const state = { kind: 'image', n: 0, apiErrors: [], external: [], requests: [], failures: [], lastEst: null };
   const pick = (k, i) => abs(MEDIA[k][i % MEDIA[k].length]);
@@ -104,7 +107,7 @@ exports.start = async (name, opts = {}) => {
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(m === 'GET' ? { assets: lib } : { asset: { id: '00000000-0000-4000-8000-000000000000' } }) });
   });
   await page.route('**/api/help/chat', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
-  await page.route('**/api/auth/muapi-key', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ key: 'demo-dummy', openaiKey: 'demo-dummy-openai' }) }));
+  await page.route('**/api/auth/muapi-key', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ key: BROWSER_KEY, openaiKey: 'demo-dummy-openai' }) }));
   page.on('response', (r) => { const u = r.url(); if (u.startsWith(ORIGIN) && /\/api\//.test(u) && r.status() >= 400) state.apiErrors.push(`${r.status()} ${new URL(u).pathname}`); });
   page.on('request', (r) => { if (/fal\.run|replicate\.com|api\.openai\.com|elevenlabs\.io/.test(r.url())) state.external.push(r.url()); });
   page.on('dialog', (d) => { console.log('DIALOG', d.message().slice(0, 100)); d.accept().catch(() => {}); });
