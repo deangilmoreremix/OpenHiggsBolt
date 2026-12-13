@@ -19,6 +19,9 @@ import { isValidKeyFormat } from '@/lib/keys';
 import { saveOpenAIKey, deleteOpenAIKey } from '@/shared/api/openaiKey';
 import { DemoPersonalizeProvider } from '@/shared/personalization';
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider';
+import { useNotification } from '@/components/NotificationProvider';
+import { studioCategory } from '@/lib/notifications/studioEvents';
+import NotificationBell from '@/components/notifications/NotificationBell';
 import UpgradeModal from '@/access/UpgradeModal';
 import PreviewModeBadge from '@/access/PreviewModeBadge';
 import GoViralGate from '@/access/GoViralGate';
@@ -245,6 +248,15 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
   const router = useRouter();
   const pathname = usePathname();
   const { isLoaded: authLoaded, isSignedIn } = useAuth();
+  // Unified notification bus: generation toast events flow through it.
+  // No-op when rendered outside <NotificationProvider>.
+  let emit, emitNotification;
+  try {
+    ({ emit, emitNotification } = useNotification());
+  } catch {
+    emit = () => {};
+    emitNotification = () => {};
+  }
   const { openUpgradeModal } = useSmartVideoAccess();
   const auth = useAuthConfig();
   const slug = params?.slug || []; 
@@ -329,6 +341,9 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
   const [notifications, setNotifications] = useState([]);
   const [notificationsHydrated, setNotificationsHydrated] = useState(false);
   const [generationCounts, setGenerationCounts] = useState({});
+  // Request ids already persisted via emitNotification, so a completion is
+  // not emitted twice for the same generation.
+  const persistedGenerations = useRef(new Set());
 
   useEffect(() => {
     setNotifications(loadStoredNotifications());
@@ -343,7 +358,9 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
       ...previous.filter((notification) => notification.expiresAt > now),
       entry,
     ].slice(-MAX_VISIBLE_NOTIFICATIONS));
-  }, []);
+    // Flow generation success/failure toast events through the unified system.
+    emit('generation:toast', { ...entry, dedupe: id });
+  }, [emit]);
 
   const dismissNotification = useCallback((id) => {
     setNotifications((previous) => previous.filter((notification) => notification.id !== id));
@@ -528,6 +545,24 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
         },
         onGenerationComplete: (data) => {
           pushNotification({ type: 'success', tabId, label: tabLabel(tabId), resultUrl: data?.url || null, resultKind: data?.type === 'image' || data?.type === 'video' ? data.type : undefined });
+          const requestId = data?.requestId ?? data?.id ?? data?.url;
+          if (!requestId || persistedGenerations.current.has(requestId)) return;
+          persistedGenerations.current.add(requestId);
+          try {
+            void emitNotification({
+              type: 'generation_complete',
+              category: studioCategory(tabId),
+              title: `${tabLabel(tabId)} generation complete`,
+              summary: `Your ${tabId} result is ready`,
+              priority: 'normal',
+              actionUrl: `/studio/${tabId}`,
+              resourceType: 'generation',
+              resourceId: requestId,
+              dedupe: `gen:${tabId}:${requestId}`,
+            });
+          } catch {
+            // Notification persistence is optional; local toast still renders.
+          }
         },
         onGenerationError: (errorOrMessage) => {
           const message = typeof errorOrMessage === 'string'
@@ -535,6 +570,20 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
             : (errorOrMessage?.message || errorOrMessage?.error || String(errorOrMessage || 'Generation failed'));
           pushNotification({ type: 'error', tabId, label: tabLabel(tabId), message });
           if (apiKeyRef.current) void fetchBalance(apiKeyRef.current);
+          try {
+            void emitNotification({
+              type: 'generation_failed',
+              category: 'video_production',
+              title: `${tabLabel(tabId)} generation failed`,
+              summary: message,
+              priority: 'high',
+              actionUrl: `/studio/${tabId}`,
+              resourceType: 'generation',
+              resourceId: null,
+            });
+          } catch {
+            // Notification persistence is optional; local toast still renders.
+          }
         },
       };
     }
@@ -981,7 +1030,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
                 <span className="hidden md:inline">Settings</span>
               </button>
             )}
-
+            <NotificationBell />
             {!demoMode && isSignedIn && <SignOutButton />}
           </div>
         </header>
@@ -1006,7 +1055,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {persistentStudio('edit', (active) => <EditStudio apiKey={apiKey} active={active} {...generationCallbacks['edit']} />)}
          {persistentStudio('layers', (active) => <LayersStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} locale={locale} {...generationCallbacks['layers']} />)}
          {persistentStudio('workflows', (active) => <WorkflowStudio apiKey={apiKey} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={active ? templateData : null} {...generationCallbacks['workflows']} />)}
-         {persistentStudio('agents', (active) => <AgentStudio apiKey={apiKey} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={active ? templateData : null} locale={locale} />)}
+         {persistentStudio('agents', (active) => <AgentStudio apiKey={apiKey} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['agents']} />)}
          {activeTab === 'design-agent' && <DesignAgentStudio apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={templateData} />}
          {activeTab === 'vfx-studio' && <MemoryRouter initialEntries={['/']}><VFXStudio apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} onDismissApiKey={() => setShowApiKeyPopup(false)} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} /></MemoryRouter>}
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
