@@ -5,3 +5,7 @@ marks_real_*.json
 track_real_*.json
 marks_x*.json
 track_x*.json
+marks_video.json
+track_video.json
+marks_*.json
+track_*.json
