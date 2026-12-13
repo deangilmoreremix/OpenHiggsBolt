@@ -265,7 +265,7 @@ function saveLocal(images: GeneratedImage[]): boolean {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function ThumbnailStudio({ apiKey, templateData, renderPersonalizeAction }: { apiKey?: string; templateData?: { prompt?: string; tags?: string[]; [key: string]: any }; renderPersonalizeAction?: (options: unknown) => React.ReactNode }) {
+export default function ThumbnailStudio({ apiKey, templateData, renderPersonalizeAction }: { apiKey?: string; templateData?: { prompt?: string; tags?: string[]; [key: string]: any }; renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode }) {
   const { requireEntitlement } = useSmartVideoAccess();
 
   // Tabs
@@ -538,21 +538,19 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
    * the same rule Vibe Motion and AI Influencer follow.
    */
   const personalizeMediaUrl = lastImageUrl || myImages[0]?.url || null
-  const studioPersonalizeOptions = personalizeMediaUrl
-    ? {
-        originStudio: 'thumbnail-studio' as const,
-        studioProjectId: `${selectedModel} : ${selectedSize.ratio} : ${personalizeMediaUrl.split('/').pop() || 'no-image'}`,
-        title: 'My thumbnail',
-        category: 'thumbnail-studio',
-        media: {
-          mediaType: 'image' as const,
-          url: personalizeMediaUrl,
-          poster: null,
-          aspectRatio: selectedSize.ratio,
-        },
-        prompt: { text: buildPrompt(), model: selectedModel, modelName: MODELS.find(m => m.value === selectedModel)?.label },
-      }
-    : null
+  const studioPersonalizeOptions = {
+      originStudio: 'thumbnail-studio' as const,
+      studioProjectId: `${selectedModel} : ${selectedSize.ratio} : ${personalizeMediaUrl?.split('/').pop() || 'no-image'}`,
+      title: 'My thumbnail',
+      category: 'thumbnail-studio',
+      media: {
+        mediaType: 'image' as const,
+        url: personalizeMediaUrl || null,
+        poster: null,
+        aspectRatio: selectedSize.ratio,
+      },
+      prompt: { text: buildPrompt(), model: selectedModel, modelName: MODELS.find(m => m.value === selectedModel)?.label },
+    }
 
   const handleReuse = useCallback((img: GeneratedImage) => {
     setPrompt(img.prompt)
@@ -942,10 +940,9 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
               }
             </button>
 
-            {/* Shared Personalization trigger — appears only when there is
-                source media to hand over (PersonalizeStep renders nothing
-                without `media.url`). */}
-            {studioPersonalizeOptions && renderPersonalizeAction?.(studioPersonalizeOptions)}
+            {/* Shared Personalization trigger — always visible; disabled with a
+                hint until there is source media to hand over. */}
+            {studioPersonalizeOptions && renderPersonalizeAction?.(studioPersonalizeOptions, { placement: 'toolbar' })}
 
             {/* Multi-turn refinement */}
             {lastImageUrl && myImages.length > 0 && (

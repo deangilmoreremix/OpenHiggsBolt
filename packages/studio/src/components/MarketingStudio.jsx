@@ -901,6 +901,8 @@ export default function MarketingStudio({
                   />
                 </div>
               ))}
+              {/* Always-visible Personalize control, like Draw / Recipes / Library. */}
+              {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
             </PromptControls>
 
             <PromptAction

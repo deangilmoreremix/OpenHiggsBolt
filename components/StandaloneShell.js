@@ -12,7 +12,7 @@ import { SocialPublishProvider } from '@/components/SocialPublishProvider';
 import { AiAssistantProvider } from '@/components/AiAssistantProvider';
 import HelpAgent from '@/components/help/HelpAgent';
 import StudioTooltips from './studio-tooltips/StudioTooltips';
-import PersonalizeVideoAction from '@/components/PersonalizeVideoAction';
+import PersonalizeVideoAction, { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
 import CaptionStudioAction from '@/components/CaptionStudioAction';
 import { saveCompletedToAccount } from '../src/lib/accountGenerations.js';
 import { useAuthConfig } from '@/lib/authConfig';
@@ -110,7 +110,27 @@ const captionAction = (options, className) => {
 const renderCaptionAction = ({ videoUrl, className, children } = {}) =>
   (videoUrl ? <CaptionStudioAction videoUrl={videoUrl} className={className}>{children}</CaptionStudioAction> : null);
 
-const renderPersonalizeAction = (options) => (
+// The prompt-bar control. It matches the other prompt controls (Draw, Recipes,
+// Library) and, unlike the result-area buttons below, is always rendered.
+// Studios ask for it with `renderPersonalizeAction(options, { placement: 'toolbar' })`.
+const PERSONALIZE_TOOLBAR_CLASS =
+  'h-[38px] px-4 flex items-center gap-2 rounded-md border border-[#22d3ee]/40 bg-[#16161a]/60 hover:bg-[#202026]/80 text-[#22d3ee]/80 hover:text-[#22d3ee] text-xs font-semibold whitespace-nowrap shadow-inner transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-[#22d3ee]/30';
+const PERSONALIZE_TOOLBAR_DISABLED_CLASS = 'opacity-50 cursor-not-allowed hover:bg-[#16161a]/60';
+const personalizeToolbar = (options) => (
+  <PersonalizeToolbarAction
+    options={options}
+    className={PERSONALIZE_TOOLBAR_CLASS}
+    disabledClassName={PERSONALIZE_TOOLBAR_DISABLED_CLASS}
+  >
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+    </svg>
+    Personalize
+  </PersonalizeToolbarAction>
+);
+const isToolbarPlacement = (context) => context?.placement === 'toolbar';
+
+const renderPersonalizeAction = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options) : (
   <>
     <PersonalizeVideoAction options={options} className={PERSONALIZE_TRIGGER_CLASS}>
       Personalize
@@ -120,7 +140,7 @@ const renderPersonalizeAction = (options) => (
   </>
 );
 
-const renderPersonalizeActionVideo = (options) => (
+const renderPersonalizeActionVideo = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options) : (
   <>
     <PersonalizeVideoAction options={options} className={PERSONALIZE_TRIGGER_CLASS_VIDEO}>
       Personalize
@@ -130,7 +150,7 @@ const renderPersonalizeActionVideo = (options) => (
   </>
 );
 
-const renderPersonalizeActionOverlay = (options) => (
+const renderPersonalizeActionOverlay = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options) : (
   <>
     <PersonalizeVideoAction options={options} className={PERSONALIZE_TRIGGER_CLASS_OVERLAY}>
       Personalize

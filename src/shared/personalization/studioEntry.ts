@@ -340,3 +340,46 @@ export function PersonalizeStep({
     children ?? 'Personalize',
   )
 }
+
+/**
+ * Personalize control for a studio's prompt bar (next to Generate).
+ *
+ * Unlike {@link PersonalizeStep}, which renders nothing without source media,
+ * this is ALWAYS visible so the modal is discoverable from the input itself.
+ * With no media to hand over it is `aria-disabled` and says why, rather than
+ * silently doing nothing.
+ */
+export function PersonalizeToolbarButton({
+  options,
+  children,
+  className,
+  disabledClassName,
+  emptyHint = 'Upload or generate something first, then personalize it',
+}: {
+  options: StudioPersonalizeOptions
+  children?: ReactNode
+  className?: string
+  disabledClassName?: string
+  emptyHint?: string
+}) {
+  const { open } = useStudioPersonalize()
+  const hasMedia = Boolean(options?.media?.url)
+
+  return createElement(
+    'button',
+    {
+      type: 'button',
+      'aria-disabled': !hasMedia,
+      title: hasMedia ? 'Open the Personalization modal' : emptyHint,
+      'data-help': 'personalize',
+      'data-testid': 'studio-personalize-toolbar-button',
+      onClick: (event: MouseEvent<HTMLButtonElement>) => {
+        event.stopPropagation()
+        if (!hasMedia) return
+        void open({ ...options, trigger: event.currentTarget })
+      },
+      className: hasMedia ? className : [className, disabledClassName].filter(Boolean).join(' '),
+    },
+    children ?? 'Personalize',
+  )
+}

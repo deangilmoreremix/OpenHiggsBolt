@@ -18,6 +18,7 @@ const flush = () =>
   });
 
 const TRIGGER_ID = 'personalize-trigger';
+const TOOLBAR_TRIGGER_ID = 'personalize-toolbar-trigger';
 
 /**
  * The app root owns the real Personalization Modal wiring and injects it as
@@ -25,7 +26,18 @@ const TRIGGER_ID = 'personalize-trigger';
  * renderer records the options it was handed and renders a marker button.
  */
 let capturedOptions = null;
-function renderPersonalizeAction(options) {
+let toolbarOptions = null;
+function renderPersonalizeAction(options, context) {
+  // The prompt-bar control is always rendered (the app disables it when there
+  // is no media); the result-area trigger only appears with source media.
+  if (context?.placement === 'toolbar') {
+    toolbarOptions = options;
+    return (
+      <button type="button" id={TOOLBAR_TRIGGER_ID}>
+        Personalize
+      </button>
+    );
+  }
   capturedOptions = options;
   return (
     <button type="button" id={TRIGGER_ID}>
@@ -48,6 +60,7 @@ let roots = [];
 
 beforeEach(() => {
   capturedOptions = null;
+  toolbarOptions = null;
   localStorage.clear();
 });
 
@@ -70,6 +83,9 @@ describe('studio → Personalization Modal hand-off', () => {
 
     expect(container.querySelector(`#${TRIGGER_ID}`)).toBeNull();
     expect(capturedOptions).toBeNull();
+    // ...but the prompt bar always offers the control, with no media yet.
+    expect(container.querySelector(`#${TOOLBAR_TRIGGER_ID}`)).not.toBeNull();
+    expect(toolbarOptions.media.url).toBeNull();
   });
 
   it('ClippingStudio hands the uploaded source video to the renderer', async () => {
@@ -107,6 +123,7 @@ describe('studio → Personalization Modal hand-off', () => {
 
     expect(container.querySelector(`#${TRIGGER_ID}`)).toBeNull();
     expect(capturedOptions).toBeNull();
+    expect(container.querySelector(`#${TOOLBAR_TRIGGER_ID}`)).not.toBeNull();
   });
 
   it('CinemaStudio hands the uploaded reference image to the renderer', async () => {
