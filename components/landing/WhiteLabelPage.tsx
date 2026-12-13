@@ -5,6 +5,7 @@ import { formatDemoLength } from '@/data/studioDemos';
 import {
   WHITE_LABEL_BUY_URL,
   WHITE_LABEL_COST_NOTE,
+  WHITE_LABEL_COMPARE,
   WHITE_LABEL_CTA,
   WHITE_LABEL_EARNINGS_NOTE,
   WHITE_LABEL_EXAMPLES,
@@ -12,6 +13,11 @@ import {
   WHITE_LABEL_FAQ,
   WHITE_LABEL_FILM,
   WHITE_LABEL_INCLUDES,
+  WHITE_LABEL_MONEY_STEPS,
+  WHITE_LABEL_NICHES,
+  WHITE_LABEL_REEL,
+  WHITE_LABEL_STUDIO_COUNT,
+  WHITE_LABEL_STUDIO_GROUPS,
   WHITE_LABEL_NAME,
   WHITE_LABEL_PRICE_LABEL,
   WHITE_LABEL_ROADMAP,
@@ -21,7 +27,7 @@ import {
 } from '@/data/whiteLabel';
 
 /** A poster that turns into the video when pressed, so nothing downloads until someone plays it. */
-function VideoCard({ video, large = false }: { video: WhiteLabelVideo; large?: boolean }) {
+function VideoCard({ video, large = false, compact = false, badge }: { video: WhiteLabelVideo; large?: boolean; compact?: boolean; badge?: string }) {
   const [playing, setPlaying] = useState(false);
   return (
     <article className={`landing-card flex h-full flex-col rounded-3xl p-4 ${large ? 'md:p-5' : ''}`}>
@@ -29,7 +35,7 @@ function VideoCard({ video, large = false }: { video: WhiteLabelVideo; large?: b
         {playing ? (
           // eslint-disable-next-line jsx-a11y/media-has-caption
           <video
-            className="block aspect-video w-full bg-black"
+            className={`block w-full bg-black ${video.square ? 'aspect-square' : 'aspect-video'}`}
             controls
             autoPlay
             playsInline
@@ -46,7 +52,7 @@ function VideoCard({ video, large = false }: { video: WhiteLabelVideo; large?: b
               alt={`${video.name} video preview`}
               loading={large ? 'eager' : 'lazy'}
               decoding="async"
-              className="aspect-video w-full object-cover"
+              className={`w-full object-cover ${video.square ? 'aspect-square' : 'aspect-video'}`}
             />
             <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-black/25 transition group-hover:bg-black/10">
               <span className={`grid place-items-center rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 shadow-xl shadow-purple-500/30 transition group-hover:scale-110 ${large ? 'h-20 w-20' : 'h-14 w-14'}`}>
@@ -61,8 +67,8 @@ function VideoCard({ video, large = false }: { video: WhiteLabelVideo; large?: b
           </button>
         )}
       </div>
-      <h3 className={`mt-4 font-bold leading-snug text-white ${large ? 'text-xl md:text-2xl' : 'text-lg'}`}>{video.name}</h3>
-      <p className="mt-1 flex-1 text-sm leading-6 text-white/60">{video.tagline}</p>
+      <h3 className={`mt-4 font-bold leading-snug text-white ${large ? 'text-xl md:text-2xl' : compact ? 'text-base' : 'text-lg'}`}>{video.name}{badge && <span className="ml-2 rounded-full border border-purple-300/40 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-purple-200">{badge}</span>}</h3>
+      {!compact && <p className="mt-1 flex-1 text-sm leading-6 text-white/60">{video.tagline}</p>}
     </article>
   );
 }
@@ -98,6 +104,7 @@ export default function WhiteLabelPage() {
           <Link href="/" className="text-sm font-bold text-white">SmartVideo GO</Link>
           <nav className="flex items-center gap-5 text-sm text-white/60" aria-label="White label navigation">
             <Link href="/" className="hidden transition hover:text-white sm:inline">Home</Link>
+            <a href="#studios" className="hidden transition hover:text-white sm:inline">Studios</a>
             <a href="#see-it-work" className="hidden transition hover:text-white sm:inline">Videos</a>
             <a href="#faq" className="hidden transition hover:text-white sm:inline">FAQ</a>
             <a href={WHITE_LABEL_BUY_URL} className="rounded-full bg-white px-4 py-1.5 font-semibold text-black transition hover:bg-white/90">Buy {WHITE_LABEL_PRICE_LABEL}</a>
@@ -165,6 +172,72 @@ export default function WhiteLabelPage() {
         </ul>
         <p className="mt-4 text-sm font-semibold text-amber-300">{WHITE_LABEL_EARNINGS_NOTE}</p>
         <p className="mt-1 text-sm leading-6 text-white/50">{WHITE_LABEL_EXAMPLES_FOOTNOTE}</p>
+
+        <h3 className="mt-10 text-lg font-bold text-white/80">How you make money</h3>
+        <ol className="mt-4 grid gap-4 md:grid-cols-4">
+          {WHITE_LABEL_MONEY_STEPS.map((m, i) => (
+            <li key={m.title} className="landing-card rounded-3xl p-5">
+              <span className="text-3xl font-black text-cyan-300">{i + 1}</span>
+              <span className="mt-2 block text-base font-bold text-white">{m.title}</span>
+              <span className="mt-1 block text-sm leading-6 text-white/60">{m.body}</span>
+            </li>
+          ))}
+        </ol>
+
+        <h3 className="mt-10 text-lg font-bold text-white/80">Build it yourself, or start with the platform</h3>
+        <div className="mt-4 overflow-x-auto rounded-3xl border border-white/10">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead className="bg-white/5 text-xs uppercase tracking-widest text-white/50">
+              <tr><th className="px-4 py-3">What you need</th><th className="px-4 py-3">Building it yourself</th><th className="px-4 py-3 text-cyan-300">White Label {WHITE_LABEL_PRICE_LABEL}</th></tr>
+            </thead>
+            <tbody className="divide-y divide-white/10">
+              {WHITE_LABEL_COMPARE.map((r) => (
+                <tr key={r.need}><td className="px-4 py-3 font-semibold text-white">{r.need}</td><td className="px-4 py-3 text-white/60">{r.diy}</td><td className="px-4 py-3 text-white">{r.wl}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-sm text-white/50">{WHITE_LABEL_COST_NOTE}</p>
+      </section>
+
+      <section id="studios" aria-labelledby="studios-title" className={SECTION}>
+        <h2 id="studios-title" className={H2}>
+          Every studio you get <span className="text-base font-semibold text-white/40">{WHITE_LABEL_STUDIO_COUNT} studios</span>
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">Listed in the order you make a video. Press a preview to watch that studio's walkthrough. Results shown in the walkthroughs are sample content.</p>
+        {WHITE_LABEL_STUDIO_GROUPS.map((g) => (
+          <div key={g.id} className="mt-8">
+            <h3 className="text-lg font-bold text-cyan-300">{g.label} <span className="text-sm font-normal text-white/40">{g.hint}</span></h3>
+            <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {g.studios.map((st) => (
+                <li key={st.id} id={`studio-${st.id}`} className="scroll-mt-28">
+                  {st.video ? (
+                    <VideoCard video={st.video} badge={st.badge} />
+                  ) : (
+                    <article className="landing-card flex h-full flex-col rounded-3xl p-5">
+                      <h3 className="text-lg font-bold text-white">{st.label}{st.badge && <span className="ml-2 rounded-full border border-purple-300/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-purple-200">{st.badge}</span>}</h3>
+                      <p className="mt-1 text-sm leading-6 text-white/60">{st.description}</p>
+                    </article>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <p className="mt-6 text-sm text-white/50">Studios marked Upgrade, Add-on or Reseller are priced separately from the {WHITE_LABEL_PRICE_LABEL}.</p>
+      </section>
+
+      <section id="made-in-go-ai-studio" aria-labelledby="made-title" className={SECTION}>
+        <h2 id="made-title" className={H2}>Made in GO AI Studio</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">Clips generated in GO AI Studio, from a text prompt or a single image.</p>
+        <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {WHITE_LABEL_REEL.map((v) => (<li key={v.id}><VideoCard video={v} /></li>))}
+        </ul>
+        <h2 id="niches-title" className={`${H2} mt-14`}>One platform, every kind of business</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">The same process gives each client a different result.</p>
+        <ul className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-4">
+          {WHITE_LABEL_NICHES.map((v) => (<li key={v.id}><VideoCard video={v} compact /></li>))}
+        </ul>
       </section>
 
       <section id="see-it-work" aria-labelledby="see-it-work-title" className={SECTION}>

@@ -12,8 +12,16 @@ import {
   WHITE_LABEL_FILM,
   WHITE_LABEL_INCLUDES,
   WHITE_LABEL_PATH,
+  WHITE_LABEL_COMPARE,
+  WHITE_LABEL_FAQ,
+  WHITE_LABEL_MONEY_STEPS,
+  WHITE_LABEL_NICHES,
+  WHITE_LABEL_REEL,
+  WHITE_LABEL_STUDIO_COUNT,
+  WHITE_LABEL_STUDIO_GROUPS,
   WHITE_LABEL_VIDEOS,
 } from '@/data/whiteLabel';
+import { TAB_GROUPS, groupItemIds } from '../components/studioMenuGroups';
 
 afterEach(cleanup);
 
@@ -38,6 +46,42 @@ describe('White Label data', () => {
     expect(20 * 99 * 12).toBe(23760);
     expect(5 * 500 * 12).toBe(30000);
     expect(20 * 99 * 12 + 4 * 1000 * 12).toBe(71760);
+  });
+});
+
+describe('White Label studios and extra proof', () => {
+  it('lists every studio in the menu exactly once, in the menu groups', () => {
+    const menuIds = TAB_GROUPS.flatMap((g: Parameters<typeof groupItemIds>[0]) => groupItemIds(g));
+    const pageIds = WHITE_LABEL_STUDIO_GROUPS.flatMap((g) => g.studios.map((st) => st.id));
+    expect(pageIds).toEqual(menuIds);
+    expect(WHITE_LABEL_STUDIO_COUNT).toBe(menuIds.length);
+    for (const g of WHITE_LABEL_STUDIO_GROUPS) for (const st of g.studios) expect(st.description, st.id).not.toBe('');
+  });
+
+  it('points every studio, reel and niche clip at files that exist, with unique ids', () => {
+    const all = [
+      ...WHITE_LABEL_STUDIO_GROUPS.flatMap((g) => g.studios.flatMap((st) => (st.video ? [st.video] : []))),
+      ...WHITE_LABEL_REEL,
+      ...WHITE_LABEL_NICHES,
+    ];
+    for (const v of all) {
+      expect(onDisk(v.videoSrc), v.videoSrc).toBe(true);
+      expect(onDisk(v.posterSrc), v.posterSrc).toBe(true);
+    }
+    const ids = all.map((v) => v.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('renders the studio, made-in, niche, money and comparison sections without loading any video', () => {
+    const { container } = render(<WhiteLabelPage />);
+    const studios = screen.getByRole('heading', { level: 2, name: /Every studio you get/ }).closest('section')!;
+    for (const g of WHITE_LABEL_STUDIO_GROUPS) expect(within(studios).getByRole('heading', { level: 3, name: new RegExp(g.label) })).toBeTruthy();
+    for (const v of WHITE_LABEL_REEL) expect(screen.getByRole('button', { name: `Play the ${v.name} video` }), v.id).toBeTruthy();
+    for (const v of WHITE_LABEL_NICHES) expect(screen.getByRole('button', { name: `Play the ${v.name} video` }), v.id).toBeTruthy();
+    for (const m of WHITE_LABEL_MONEY_STEPS) expect(screen.getByText(m.title)).toBeTruthy();
+    for (const r of WHITE_LABEL_COMPARE) expect(screen.getByText(r.need)).toBeTruthy();
+    for (const f of WHITE_LABEL_FAQ) expect(screen.getByText(f.q)).toBeTruthy();
+    expect(container.querySelector('video')).toBeNull();
   });
 });
 

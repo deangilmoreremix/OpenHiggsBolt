@@ -4,6 +4,7 @@
 import { deepDiveForStudio } from './studioDeepDives';
 import { STUDIO_TOUR } from './studioDemos';
 import { VSL } from './vsl';
+import { TAB_BADGES, TAB_DESCRIPTIONS, TAB_GROUPS, TAB_LABELS, groupItemIds } from '../../components/studioMenuGroups';
 
 export const WHITE_LABEL_PATH = '/white-label';
 export const WHITE_LABEL_NAME = 'SmartVideo GO White Label Business Edition';
@@ -52,10 +53,13 @@ export const WHITE_LABEL_FAQ = [
   { q: 'What is included in the $999/year?', a: 'Your own brand, logo and custom domain; all of the creative studios plus the personalization workflow; resale rights and client accounts; and training with a sales and launch kit.' },
   { q: 'What costs extra?', a: `${WHITE_LABEL_COST_NOTE} Studios marked Upgrade or Add-on in the studio menu are priced separately.` },
   { q: 'Will I make money?', a: 'The revenue figures on this page are arithmetic examples, not forecasts or promises. Results depend on your offer, your sales and your delivery.' },
+  { q: 'Do I need to build anything myself?', a: 'No. The studios, the personalization workflow, client accounts and the training are part of the platform you are buying. Your work is choosing a market, making an offer and selling it.' },
+  { q: 'How do I make my first sale?', a: 'Pick one market, build a sample campaign for a real business in it, and show them the result. The roadmap above and the training and launch kit walk through each step.' },
+  { q: 'Can I see the studios before I buy?', a: 'Yes. Every studio has a recorded walkthrough on this page, and the how-to videos and studio guides cover each one in detail.' },
   { q: 'Are the videos on this page real?', a: 'The product footage is recorded from the app, and the generated clips shown were made in GO AI Studio. Results shown in the studio walkthroughs are sample content.' },
 ] as const;
 
-export type WhiteLabelVideo = { id: string; name: string; tagline: string; videoSrc: string; posterSrc: string; seconds: number };
+export type WhiteLabelVideo = { id: string; name: string; tagline: string; videoSrc: string; posterSrc: string; seconds: number; square?: boolean };
 
 /** The main film, shown first and larger than the rest. */
 export const WHITE_LABEL_FILM: WhiteLabelVideo = {
@@ -86,3 +90,93 @@ export const WHITE_LABEL_VIDEOS: readonly WhiteLabelVideo[] = [
   { id: 'academy-pitch', name: 'Training: pitching a client', tagline: 'From the Academy: how to present your work to a business.', videoSrc: '/academy/04-ai-content-factories/templates/examples/agency-pitch-clip.mp4', posterSrc: '/academy/04-ai-content-factories/templates/examples/agency-client-pitch.jpg', seconds: 5 },
   { id: 'overview', name: 'SmartVideo GO overview', tagline: 'The full walkthrough of what SmartVideo GO does and how the studios fit together.', videoSrc: VSL.videoSrc, posterSrc: VSL.posterSrc, seconds: VSL.seconds },
 ];
+
+// --- Every studio -----------------------------------------------------------------------------------------------
+
+export type WhiteLabelStudio = { id: string; label: string; description: string; badge?: string; video?: WhiteLabelVideo };
+export type WhiteLabelStudioGroup = { id: string; label: string; hint: string; studios: WhiteLabelStudio[] };
+
+const studioFor = (id: string): WhiteLabelStudio => {
+  const d = deepDiveForStudio(id);
+  const label = (TAB_LABELS as Record<string, string>)[id] ?? id;
+  const description = (TAB_DESCRIPTIONS as Record<string, string>)[id] ?? '';
+  return {
+    id,
+    label,
+    description,
+    badge: (TAB_BADGES as Record<string, string>)[id],
+    video: d ? { id: `studio-${id}`, name: label, tagline: description, videoSrc: d.videoSrc, posterSrc: d.posterSrc, seconds: d.seconds } : undefined,
+  };
+};
+
+/** Every studio in the landing menu, in the same groups and order, each with its walkthrough where one exists. */
+export const WHITE_LABEL_STUDIO_GROUPS: readonly WhiteLabelStudioGroup[] = TAB_GROUPS.map((g: { id: string; label: string; hint: string }) => ({
+  id: g.id,
+  label: g.label,
+  hint: g.hint,
+  studios: groupItemIds(g as Parameters<typeof groupItemIds>[0]).map(studioFor),
+}));
+
+export const WHITE_LABEL_STUDIO_COUNT = WHITE_LABEL_STUDIO_GROUPS.reduce((n, g) => n + g.studios.length, 0);
+
+// --- More proof: made in GO AI Studio, and one platform for every niche -------------------------------------------
+
+const reel = (n: number, name: string, tagline: string): WhiteLabelVideo => ({
+  id: `reel-${n}`,
+  name,
+  tagline,
+  videoSrc: `/white-label/studio-reel/reel-${n}.mp4`,
+  posterSrc: `/white-label/studio-reel/reel-${n}.jpg`,
+  seconds: 5,
+});
+
+/** Clips generated in GO AI Studio, labelled by what made them. */
+export const WHITE_LABEL_REEL: readonly WhiteLabelVideo[] = [
+  reel(1, 'Text to video', 'One sentence in, a fantasy flyover out.'),
+  reel(2, 'Text to video: product macro', 'A product close-up from a text prompt.'),
+  reel(3, 'Text to video: cinematic', 'A cinematic character scene from a prompt.'),
+  reel(5, 'Image to video', 'A still photograph brought to life.'),
+  reel(6, 'Image to video: character', 'A character image animated into a scene.'),
+  reel(7, 'Image to video: concept', 'A concept image turned into motion.'),
+  reel(8, 'Image to video: portrait', 'A portrait animated with natural movement.'),
+];
+
+const niche = (id: string, name: string): WhiteLabelVideo => ({
+  id: `niche-${id}`,
+  name,
+  tagline: `Personalized video made for a ${name.toLowerCase()}.`,
+  videoSrc: `/landing/personalized/1x1/${id}.mp4`,
+  posterSrc: `/landing/personalized/1x1/${id}.jpg`,
+  seconds: 0,
+  square: true,
+});
+
+/** The personalized videos, one per kind of business: same platform, a different result for every client. */
+export const WHITE_LABEL_NICHES: readonly WhiteLabelVideo[] = [
+  niche('early-bird-coffee', 'Coffee shop'),
+  niche('brightsmile-dental', 'Dental office'),
+  niche('keystone-realty', 'Realtor'),
+  niche('southpaw-boxing', 'Boxing gym'),
+  niche('lumen-perfumery', 'Perfumery'),
+  niche('lagoon-kayak', 'Kayak outfitter'),
+  niche('bloom-room-florist', 'Florist'),
+  niche('stillwater-yoga', 'Yoga studio'),
+];
+
+// --- Cost and money ---------------------------------------------------------------------------------------------
+
+/** What it takes to run this kind of business, and what is already in the box. No competitor prices are quoted. */
+export const WHITE_LABEL_COMPARE = [
+  { need: 'A creative engine for video, images, audio and effects', diy: 'Choose, connect and maintain each model yourself', wl: 'Every studio, ready to use' },
+  { need: 'A way to make one video personal for each business', diy: 'Design and build the workflow', wl: 'The personalization workflow, included' },
+  { need: 'Your brand, logo and domain on the product', diy: 'Build a separate branded app and login', wl: 'Your brand and custom domain' },
+  { need: 'Accounts for the customers you sell to', diy: 'Build accounts and permissions', wl: 'Resale rights and client accounts' },
+  { need: 'Know how to package, price and sell it', diy: 'Work it out by trial and error', wl: 'Training and a sales and launch kit' },
+] as const;
+
+export const WHITE_LABEL_MONEY_STEPS = [
+  { title: 'Choose who you sell to', body: 'One kind of business: dentists, realtors, gyms, cafes, florists.' },
+  { title: 'Make their sample', body: 'Use the personalization workflow to make a video that is already theirs, and show it first.' },
+  { title: 'Sell it your way', body: 'Software access at a monthly price, a monthly video package, or both together.' },
+  { title: 'Repeat it', body: 'Run the same process for the next business in the same market.' },
+] as const;
