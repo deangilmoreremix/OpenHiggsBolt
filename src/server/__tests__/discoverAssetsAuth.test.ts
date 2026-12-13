@@ -232,4 +232,20 @@ describe('POST /api/personalization/discover-assets auth', () => {
       vi.useRealTimers()
     }
   })
+
+  // -------------------------------------------------------------------------
+  // Per-user limit: one account cannot start unlimited crawls (each one costs worker time)
+  // -------------------------------------------------------------------------
+
+  it('refuses the 11th discovery in a minute from one account with 429 and Retry-After, and leaves other accounts alone', async () => {
+    vi.mocked(auth).mockResolvedValue({ userId: 'limit-user-A' } as any)
+    for (let i = 0; i < 10; i++) expect((await post('https://example.com')).status).toBe(202)
+    const refused = await post('https://example.com')
+    expect(refused.status).toBe(429)
+    expect(Number(refused.headers.get('Retry-After'))).toBeGreaterThan(0)
+    expect(createDiscoveryJob).toHaveBeenCalledTimes(10)
+
+    vi.mocked(auth).mockResolvedValue({ userId: 'limit-user-B' } as any)
+    expect((await post('https://example.com')).status).toBe(202)
+  })
 })

@@ -215,11 +215,11 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
           )}
           {error && <div role="alert" data-testid="spoken-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
           <p data-testid="spoken-cost" style={{ ...hintStyle, margin: 0 }}>
-            What this uses: the Kokoro voice runs in your browser, so it costs no credits and starts only when you press Preview speech. Matching the lips to this speech is a separate step below that uses credits on your MuAPI account; its cost is shown first and it only starts when you press Start. Dubbing into another language is not offered yet (the local voices are English only).
+            What this uses: the Kokoro voice runs in your browser, so it costs no credits and starts only when you press Preview speech. Matching the lips to this speech is a separate step below that uses credits on your MuAPI account; its cost is shown first and it only starts when you press Start. Dubbing into another language is its own step below. It uses credits on the same account, shows the provider's estimate first and only starts when you press Start (the local voices are English only, so a dub comes from the provider).
           </p>
           <p style={{ ...hintStyle, margin: 0 }}>Synthetic voice: the audio is AI generated and sounds like the chosen voice, not the person in your video. Voice cloning is not done by this local voice; the dubbing step below clones the voice in your video through the provider, with your confirmation.</p>
           {result && !result.preview && <LipSyncPanel audio={speechBlob} sampleAudio={!!result.preview} stale={stale} speechSec={result.durationSec} videoSec={videoSec} />}
-          <DubPanel videoSec={videoSec} />
+          <DubPanel videoSec={videoSec} audio={result && !result.preview ? speechBlob : null} sampleAudio={!!result?.preview} stale={stale} speechSec={result?.durationSec} />
           <TranscriptVariableEditor profile={profile} />
         </div>
       )}

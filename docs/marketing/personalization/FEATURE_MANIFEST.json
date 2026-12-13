@@ -37,7 +37,8 @@
       "landingPageCopy": "Find any local business by niche and location \u2014 in seconds.",
       "salesPageCopy": "Stop building prospect lists by hand. Search by niche and location and get a ranked list of local businesses with contact scores, ready for personalized video outreach.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "independent-business-identification",
@@ -70,7 +71,8 @@
       "landingPageCopy": "Find independent businesses \u2014 not franchises.",
       "salesPageCopy": "Target the businesses where the owner makes decisions. Ownership classification filters out chains so you only see independents.",
       "verifiedMetrics": [],
-      "statusNote": "Built. Name patterns, a curated national-chain list and repeats within the same search classify each business; each verdict keeps its evidence, and a business with no brand evidence is classified independent rather than dropped. National big-box chains are left out of results by default. The badge shows in the Simple and Advanced search results. Offline rules only (no live data), so a label is a best guess. Not run against a live search in this environment."
+      "statusNote": "Built. Name patterns, a curated national-chain list and repeats within the same search classify each business; each verdict keeps its evidence, and a business with no brand evidence is classified independent rather than dropped. National big-box chains are left out of results by default. The badge shows in the Simple and Advanced search results. Offline rules only (no live data), so a label is a best guess. Not run against a live search in this environment.",
+      "verification": "built"
     },
     {
       "id": "business-website-discovery-verification",
@@ -101,7 +103,8 @@
       "landingPageCopy": "Find a business's real website \u2014 even when the directory only lists social pages.",
       "salesPageCopy": "Directory listings hide websites behind social profiles. Resolve the real site automatically so you can discover its assets and build a personalized video.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "business-contact-enrichment",
@@ -133,7 +136,8 @@
       "landingPageCopy": "Get real phone numbers and emails from any business website.",
       "salesPageCopy": "Personalized videos need real contact details. Enrichment pulls emails, phones and addresses straight from the business's own site \u2014 no manual copying.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "business-email-discovery",
@@ -164,7 +168,8 @@
       "landingPageCopy": "Discover business emails automatically.",
       "salesPageCopy": "Don't hunt for contact emails. They're extracted from the business's own site with source and confidence, ready to use in your outreach.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "business-phone-discovery",
@@ -194,7 +199,8 @@
       "landingPageCopy": "Find business phone numbers without searching.",
       "salesPageCopy": "Phone numbers are pulled from the business's own website and ready to use as click-to-call CTAs in your personalized videos.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "social-media-profile-discovery",
@@ -225,7 +231,8 @@
       "landingPageCopy": "Discover a business's social profiles in one pass.",
       "salesPageCopy": "Facebook, Instagram, LinkedIn and more \u2014 all found on the business's own site, ready to link from your personalized video.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "multi-location-business-identification",
@@ -255,7 +262,8 @@
       "landingPageCopy": "One business, many locations \u2014 discover them all.",
       "salesPageCopy": "Multi-location businesses need a video for every location. Discover every address in one search and personalize at scale.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "business-hours-discovery",
@@ -286,7 +294,8 @@
       "landingPageCopy": "Know when a business is open \u2014 automatically.",
       "salesPageCopy": "Personalized videos that reference real opening hours feel local and timely, not templated.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "bulk-business-selection",
@@ -316,7 +325,8 @@
       "landingPageCopy": "Select many businesses. Personalize for all of them.",
       "salesPageCopy": "One campaign, dozens of businesses. Bulk selection turns a prospect list into personalized videos without one-by-one setup.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "saved-business-searches",
@@ -347,7 +357,8 @@
       "landingPageCopy": "Save your best searches. Reuse them anytime.",
       "salesPageCopy": "Saved searches mean your best prospect lists are one click away \u2014 no re-typing niches and locations.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "deep-business-research",
@@ -378,7 +389,8 @@
       "landingPageCopy": "Deep research on any business website \u2014 one click.",
       "salesPageCopy": "Instead of browsing a site page by page, deep research extracts the brand facts, colors and messaging your video needs.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "persistent-business-profiles",
@@ -409,7 +421,8 @@
       "landingPageCopy": "Save business profiles. Reuse them forever.",
       "salesPageCopy": "A business you've researched once stays researched. Profiles persist, so repeat campaigns start with complete data.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "cached-business-information",
@@ -440,7 +453,8 @@
       "landingPageCopy": "Discovered once, cached for seven days.",
       "salesPageCopy": "Repeat discovery is free and instant \u2014 cached results mean no waiting and no compute cost.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "quick-website-discovery",
@@ -471,7 +485,8 @@
       "landingPageCopy": "See a business's assets in seconds.",
       "salesPageCopy": "Quick discovery brings back a business's logo, photos and brand images fast enough to personalize during the call.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "deep-website-discovery",
@@ -501,7 +516,8 @@
       "landingPageCopy": "Deep discovery finds more assets across more pages.",
       "salesPageCopy": "Deep discovery crawls more pages and finds more usable images, products and brand details than a quick pass \u2014 for richer personalization.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "complete-business-profile-discovery",
@@ -529,7 +545,8 @@
       "landingPageCopy": "One crawl, one complete business profile.",
       "salesPageCopy": "Instead of three separate crawls, complete profile discovery gathers contacts, brand assets, products and offers in a single pass.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "multi-page-website-crawling",
@@ -560,7 +577,8 @@
       "landingPageCopy": "Search more than the homepage.",
       "salesPageCopy": "The best photos are often on inner pages. Multi-page crawling finds them automatically.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "javascript-rendered-website-discovery",
@@ -591,7 +609,8 @@
       "landingPageCopy": "Works on modern JavaScript websites too.",
       "salesPageCopy": "React, Next.js, Wix and Squarespace sites are fully supported \u2014 images load and are discovered just like static sites.",
       "verifiedMetrics": [],
-      "statusNote": "Deep and Complete runs render a page in headless Chromium only when it is empty without JavaScript, at most 6 pages a crawl, with every browser request checked first. Not yet run against the live worker."
+      "statusNote": "Deep and Complete runs render a page in headless Chromium only when it is empty without JavaScript, at most 6 pages a crawl, with every browser request checked first. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "sitemap-discovery",
@@ -622,7 +641,8 @@
       "landingPageCopy": "Sitemaps reveal every page worth crawling.",
       "salesPageCopy": "Sitemap discovery finds product, service and location pages that homepage links never surface.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "product-image-discovery",
@@ -653,7 +673,8 @@
       "landingPageCopy": "Product images found automatically.",
       "salesPageCopy": "Your prospect's own products \u2014 discovered and ready to drop into your personalized video.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "service-image-discovery",
@@ -685,7 +706,8 @@
       "landingPageCopy": "Service photos found on the business's own site.",
       "salesPageCopy": "A photo of real work beats a stock image. Service discovery finds photos of the business actually doing the job.",
       "verifiedMetrics": [],
-      "statusNote": "Photos are classified into a service category with the service they belong to, and shown in the discovered-photos grid. Not yet run against the live worker."
+      "statusNote": "Photos are classified into a service category with the service they belong to, and shown in the discovered-photos grid. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "company-logo-discovery",
@@ -716,7 +738,8 @@
       "landingPageCopy": "The right logo, found automatically.",
       "salesPageCopy": "Logo discovery finds the business's actual brand mark \u2014 not a favicon, not a social icon \u2014 and puts it in your video.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "alternative-logo-discovery",
@@ -747,7 +770,8 @@
       "landingPageCopy": "Logo variants for every layout.",
       "salesPageCopy": "Horizontal, stacked or icon \u2014 discover the logo variants that fit each spot in your video.",
       "verifiedMetrics": [],
-      "statusNote": "Logos are classified as primary, secondary, horizontal, vertical, icon-only, light-on-dark, dark-on-light or favicon, from their file names, page context and shape, and kept apart from the primary logo. Not yet run against the live worker."
+      "statusNote": "Logos are classified as primary, secondary, horizontal, vertical, icon-only, light-on-dark, dark-on-light or favicon, from their file names, page context and shape, and kept apart from the primary logo. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "team-image-discovery",
@@ -779,7 +803,8 @@
       "landingPageCopy": "Real team photos, not stock models.",
       "salesPageCopy": "The business's actual team \u2014 discovered from their own site \u2014 appears in your personalized video.",
       "verifiedMetrics": [],
-      "statusNote": "Owner, founder and team photos are classified and offered as candidates only; choosing one as a presenter is always manual. Not yet run against the live worker."
+      "statusNote": "Owner, founder and team photos are classified and offered as candidates only; choosing one as a presenter is always manual. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "storefront-image-discovery",
@@ -810,7 +835,8 @@
       "landingPageCopy": "The business's storefront, found automatically.",
       "salesPageCopy": "Show the prospect's own storefront in the video \u2014 instant recognition, instant trust.",
       "verifiedMetrics": [],
-      "statusNote": "Storefront and exterior photos are classified from the page and file context. Not yet run against the live worker."
+      "statusNote": "Storefront and exterior photos are classified from the page and file context. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "interior-exterior-image-discovery",
@@ -842,7 +868,8 @@
       "landingPageCopy": "Interior and exterior photos, classified automatically.",
       "salesPageCopy": "Show the inside and outside of the business \u2014 discovered, categorized and ready to use.",
       "verifiedMetrics": [],
-      "statusNote": "Interior and exterior photos are told apart and kept as background candidates. Not yet run against the live worker."
+      "statusNote": "Interior and exterior photos are told apart and kept as background candidates. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "business-location-imagery",
@@ -870,7 +897,8 @@
       "landingPageCopy": "Location-specific imagery for every branch.",
       "salesPageCopy": "Every location gets its own photos \u2014 not a generic image reused across all branches.",
       "verifiedMetrics": [],
-      "statusNote": "Location, office and facility photos are classified and kept with the page they came from. Not yet run against the live worker."
+      "statusNote": "Location, office and facility photos are classified and kept with the page they came from. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "website-gallery-discovery",
@@ -901,7 +929,8 @@
       "landingPageCopy": "Gallery and portfolio images found automatically.",
       "salesPageCopy": "Before/after and completed-work photos \u2014 the strongest proof in a service business's video \u2014 discovered without browsing.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "website-video-discovery",
@@ -930,14 +959,15 @@
       "landingPageCopy": "Business videos found on their own site.",
       "salesPageCopy": "The business already has videos \u2014 discover them and use them as references or sources.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "product-catalog-discovery",
       "category": "Business Information",
       "name": "Product Catalog Discovery",
       "headline": "The full product catalog, extracted",
-      "description": "Extracts product names, descriptions, prices, and image URLs from product pages.",
+      "description": "Extracts product names, descriptions, prices, availability, variants, listed features, benefits (read from a single-product page's own Benefits list) and image URLs from product pages.",
       "customerBenefit": "A product catalog lets the video showcase specific offerings with real prices.",
       "useCases": [
         "e-commerce video",
@@ -958,7 +988,8 @@
       "landingPageCopy": "The full product catalog, extracted.",
       "salesPageCopy": "Product names, prices and images \u2014 pulled from the business's site and ready for your video.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "Unit-tested only (worker tests including product benefits); not run on a live site. Product benefits are read only from the list under a heading such as \"Benefits\" on a page about exactly one product, never from the homepage, a multi-product page, or JSON-LD (schema.org has no product-benefits field). Needs the redeployed worker to appear in Deep/Complete runs.",
+      "verification": "unit-tested"
     },
     {
       "id": "service-catalog-discovery",
@@ -985,7 +1016,8 @@
       "landingPageCopy": "The business's service menu, extracted.",
       "salesPageCopy": "Every service the business offers \u2014 with descriptions and prices \u2014 ready to feature in the video.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "context-aware-asset-categorization",
@@ -1016,7 +1048,8 @@
       "landingPageCopy": "Assets categorized by context, not just filename.",
       "salesPageCopy": "A photo's context \u2014 the heading and section it appears in \u2014 determines its category, so the right images are suggested for the right slots.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "duplicate-asset-detection",
@@ -1047,7 +1080,8 @@
       "landingPageCopy": "No duplicate images in your asset grid.",
       "salesPageCopy": "One image served at ten sizes still shows up as one asset \u2014 not ten duplicates.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "asset-quality-ranking",
@@ -1078,7 +1112,8 @@
       "landingPageCopy": "Best assets first \u2014 ranked by quality and relevance.",
       "salesPageCopy": "The most usable images rise to the top. No scrolling through junk to find the good ones.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "source-aware-asset-recommendations",
@@ -1109,7 +1144,8 @@
       "landingPageCopy": "Know where every image came from.",
       "salesPageCopy": "Every asset shows its source page \u2014 so you can verify it's right for the client before using it.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "incremental-discovery-results",
@@ -1140,7 +1176,8 @@
       "landingPageCopy": "See results as they're discovered \u2014 not when the crawl ends.",
       "salesPageCopy": "Assets appear one page at a time. Start selecting the best ones before the crawl even finishes.",
       "verifiedMetrics": [],
-      "statusNote": "The photos found so far appear in the review grid while a crawl runs, and a Cancel button shows. Not yet run against the live worker."
+      "statusNote": "The photos found so far appear in the review grid while a crawl runs, and a Cancel button shows. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "automatic-brand-profile-creation",
@@ -1169,7 +1206,8 @@
       "landingPageCopy": "A brand profile builds itself from the website.",
       "salesPageCopy": "Colors, fonts, logos and messaging \u2014 extracted from the site and saved as a reusable brand profile.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "brand-color-extraction",
@@ -1200,7 +1238,8 @@
       "landingPageCopy": "Brand colors extracted from the website.",
       "salesPageCopy": "The video uses the business's real colors \u2014 extracted from their site, not guessed.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "brand-typography-extraction",
@@ -1227,7 +1266,8 @@
       "landingPageCopy": "The business's fonts, discovered.",
       "salesPageCopy": "Headline and body fonts pulled from the website \u2014 your video's text looks like it belongs to the brand.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "brand-logo-variations",
@@ -1258,7 +1298,8 @@
       "landingPageCopy": "Every logo variant, discovered.",
       "salesPageCopy": "Horizontal, stacked or icon \u2014 every logo variant found on the site, ready for any video slot.",
       "verifiedMetrics": [],
-      "statusNote": "Logos are classified as primary, secondary, horizontal, vertical, icon-only, light-on-dark, dark-on-light or favicon, from their file names, page context and shape, and kept apart from the primary logo. Not yet run against the live worker."
+      "statusNote": "Logos are classified as primary, secondary, horizontal, vertical, icon-only, light-on-dark, dark-on-light or favicon, from their file names, page context and shape, and kept apart from the primary logo. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "brand-personality-analysis",
@@ -1286,7 +1327,8 @@
       "landingPageCopy": "Brand personality inferred from the website.",
       "salesPageCopy": "The website's tone suggests the business's personality \u2014 friendly, professional, bold \u2014 so your messaging matches.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "tone-of-voice-analysis",
@@ -1314,7 +1356,8 @@
       "landingPageCopy": "Tone of voice analyzed from website copy.",
       "salesPageCopy": "Your video speaks in the same tone as the business's website \u2014 formal, friendly or urgent, as appropriate.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "brand-messaging-discovery",
@@ -1345,7 +1388,8 @@
       "landingPageCopy": "Brand messaging from the website's own words.",
       "salesPageCopy": "The business's own value proposition \u2014 pulled from their site \u2014 becomes the core of your video message.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "company-slogan-discovery",
@@ -1373,7 +1417,8 @@
       "landingPageCopy": "The company slogan, found automatically.",
       "salesPageCopy": "The slogan that's already on the homepage \u2014 now in your video, word for word.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "business-headline-discovery",
@@ -1404,7 +1449,8 @@
       "landingPageCopy": "The business's own headline \u2014 for your video.",
       "salesPageCopy": "The headline already on their homepage is the best starting point for your personalized video.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "product-service-selling-points",
@@ -1432,7 +1478,8 @@
       "landingPageCopy": "Real selling points from the business's site.",
       "salesPageCopy": "Feature lists and benefit statements \u2014 pulled from the business's own pages \u2014 back up every claim in your video.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "published-offers-promotions",
@@ -1459,7 +1506,8 @@
       "landingPageCopy": "Current offers and promotions discovered.",
       "salesPageCopy": "A real, published offer \u2014 20% off this month \u2014 makes the video's CTA urgent and credible.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "published-product-pricing",
@@ -1486,7 +1534,8 @@
       "landingPageCopy": "Real prices, pulled from product pages.",
       "salesPageCopy": "Published prices \u2014 not estimates \u2014 appear alongside products in your personalized video.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "customer-testimonial-discovery",
@@ -1514,7 +1563,8 @@
       "landingPageCopy": "Real testimonials, with attribution.",
       "salesPageCopy": "A customer's own words about the business \u2014 found on their site \u2014 is the most credible part of your video.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "business-differentiator-discovery",
@@ -1542,7 +1592,8 @@
       "landingPageCopy": "What makes this business different \u2014 discovered.",
       "salesPageCopy": "The business's own differentiators \u2014 from their website \u2014 become the core message of your video.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "booking-reservation-link-discovery",
@@ -1573,7 +1624,8 @@
       "landingPageCopy": "Booking links found on the business site.",
       "salesPageCopy": "A Book now link from the business's own site \u2014 clickable from your personalized video \u2014 drives appointments.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "business-cta-discovery",
@@ -1604,7 +1656,8 @@
       "landingPageCopy": "The business's own CTAs, ready for your video.",
       "salesPageCopy": "Get a quote, Call now, Order online \u2014 the business's real CTAs become your video's CTA.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "reusable-brand-profiles",
@@ -1635,7 +1688,8 @@
       "landingPageCopy": "Save a brand profile once. Use it forever.",
       "salesPageCopy": "A brand profile built from one website discovery serves every future video for that business.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "brand-profile-refresh",
@@ -1663,7 +1717,8 @@
       "landingPageCopy": "Refresh a brand profile when the site changes.",
       "salesPageCopy": "Websites change. One click refreshes the brand profile so your next video is still on-brand.",
       "verifiedMetrics": [],
-      "statusNote": "A saved profile can be refreshed on request, and a profile older than 7 days is read again. Not yet run against the live worker."
+      "statusNote": "A saved profile can be refreshed on request, and a profile older than 7 days is read again. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "automatic-asset-to-scene-recommendations",
@@ -1694,7 +1749,8 @@
       "landingPageCopy": "Assets matched to scenes automatically.",
       "salesPageCopy": "The system recommends which logo, product photo or background belongs in each video slot \u2014 one click to apply.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "automatic-logo-matching",
@@ -1724,7 +1780,8 @@
       "landingPageCopy": "The right logo for the logo slot \u2014 automatically.",
       "salesPageCopy": "Logo matching picks the business's actual brand mark, not a random image, for the video's logo slot.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "product-replacement-recommendations",
@@ -1755,7 +1812,8 @@
       "landingPageCopy": "Product recommendations ready to apply.",
       "salesPageCopy": "Replace placeholder products with the business's real products \u2014 one click per recommendation.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "service-replacement-recommendations",
@@ -1786,7 +1844,8 @@
       "landingPageCopy": "Service images recommended for replacement.",
       "salesPageCopy": "Photos of the business actually doing the work \u2014 recommended and one-click to apply.",
       "verifiedMetrics": [],
-      "statusNote": "The For this video table and the plan suggest a service photo for each service slot, with the source and a Use button. Not yet run against the live worker."
+      "statusNote": "The For this video table and the plan suggest a service photo for each service slot, with the source and a Use button. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "background-replacement-recommendations",
@@ -1817,7 +1876,8 @@
       "landingPageCopy": "Real background images recommended.",
       "salesPageCopy": "The business's own storefront or interior as the video background \u2014 discovered and ready.",
       "verifiedMetrics": [],
-      "statusNote": "Storefront, interior and brand photos are ranked for a video's background slot and suggested. Not yet run against the live worker."
+      "statusNote": "Storefront, interior and brand photos are ranked for a video's background slot and suggested. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "authorized-spokesperson-replacement-recommendations",
@@ -1845,7 +1905,8 @@
       "landingPageCopy": "Real spokespersons \u2014 with their permission.",
       "salesPageCopy": "A team member's photo \u2014 used only with explicit consent \u2014 becomes the video's presenter.",
       "verifiedMetrics": [],
-      "statusNote": "Owner, team and spokesperson photos are listed as candidates, ranked by photo quality. Nothing is chosen for the customer and the presenter slot is always manual. Not yet run against the live worker."
+      "statusNote": "Owner, team and spokesperson photos are listed as candidates, ranked by photo quality. Nothing is chosen for the customer and the presenter slot is always manual. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "business-specific-headline-suggestions",
@@ -1876,7 +1937,8 @@
       "landingPageCopy": "Headline suggestions from the business's site.",
       "salesPageCopy": "Headlines built from the business's own words \u2014 not generic templates.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "business-specific-cta-suggestions",
@@ -1907,7 +1969,8 @@
       "landingPageCopy": "CTA suggestions from the business's site.",
       "salesPageCopy": "Book now, Call today, Order online \u2014 the business's real CTAs become your video's call to action.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "brand-color-personalization",
@@ -1938,7 +2001,8 @@
       "landingPageCopy": "Video themed in the business's colors.",
       "salesPageCopy": "The video uses the business's real brand colors \u2014 not a generic palette.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "business-contact-information-personalization",
@@ -1969,7 +2033,8 @@
       "landingPageCopy": "Real phone and email in your video.",
       "salesPageCopy": "The business's actual phone number and email \u2014 discovered from their site \u2014 appear in the video.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "business-offer-personalization",
@@ -1997,7 +2062,8 @@
       "landingPageCopy": "The business's real offer \u2014 in your video.",
       "salesPageCopy": "20% off this month \u2014 a published offer becomes the video's headline offer.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "product-service-personalization",
@@ -2028,7 +2094,8 @@
       "landingPageCopy": "The business's own products and services \u2014 personalized.",
       "salesPageCopy": "The video features the business's actual products and services \u2014 with real names and prices.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "location-based-personalization",
@@ -2059,7 +2126,8 @@
       "landingPageCopy": "Local references, automatically added.",
       "salesPageCopy": "The business's address and hours \u2014 discovered from their site \u2014 personalize the video for that location.",
       "verifiedMetrics": [],
-      "statusNote": "When a business has several branches the customer picks one, and its address, phone and hours replace the current ones. Not yet run against the live worker."
+      "statusNote": "When a business has several branches the customer picks one, and its address, phone and hours replace the current ones. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "personalized-voiceover-variables",
@@ -2090,7 +2158,8 @@
       "landingPageCopy": "Voiceovers that say each business's name.",
       "salesPageCopy": "Hi [Business Name], this is for you \u2014 voiceover variables make every video feel one-to-one.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "personalized-opening-scenes",
@@ -2121,7 +2190,8 @@
       "landingPageCopy": "Opening scenes branded for each business.",
       "salesPageCopy": "The video opens with the business's logo and colors \u2014 not a generic intro.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "personalized-closing-scenes",
@@ -2152,7 +2222,8 @@
       "landingPageCopy": "Closing scenes that drive action.",
       "salesPageCopy": "The video ends with the business's CTA, phone, and booking link \u2014 ready to convert.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "personalized-intros-and-outros",
@@ -2183,7 +2254,8 @@
       "landingPageCopy": "Intros and outros personalized per business.",
       "salesPageCopy": "Every video starts and ends with the business's brand \u2014 logo, colors, CTA, contact.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "personalized-landing-page-content-mapping",
@@ -2211,7 +2283,8 @@
       "landingPageCopy": "Website content mapped to video elements.",
       "salesPageCopy": "The business's own headlines, offers and images land in the right video slots automatically.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "automatic-personalization-field-population",
@@ -2242,7 +2315,8 @@
       "landingPageCopy": "Forms fill themselves from the website.",
       "salesPageCopy": "Business name, phone, website and offer \u2014 pre-filled from discovery. Edit or accept.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "manual-editing-and-approval",
@@ -2273,7 +2347,8 @@
       "landingPageCopy": "You approve everything before anything is generated.",
       "salesPageCopy": "No automatic generation. Every suggestion is yours to accept, edit, or reject \u2014 and you approve before any video is created.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "go-vision-analysis",
@@ -2304,7 +2379,8 @@
       "landingPageCopy": "Images analyzed and categorized automatically.",
       "salesPageCopy": "Every discovered image gets a category and confidence score \u2014 so you know what it is before using it.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "recommended-asset-selection",
@@ -2334,7 +2410,8 @@
       "landingPageCopy": "Best assets pre-selected for import.",
       "salesPageCopy": "The best logo and top photos are pre-selected \u2014 import them all in one click.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "browser-based-image-editing",
@@ -2364,7 +2441,8 @@
       "landingPageCopy": "Edit images in the browser \u2014 no external tools.",
       "salesPageCopy": "Crop, adjust and enhance assets right in the personalization modal. No Photoshop needed.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "background-removal",
@@ -2394,7 +2472,8 @@
       "landingPageCopy": "Transparent backgrounds, automatically.",
       "salesPageCopy": "Backgrounds removed on-device \u2014 your logos and products look clean in any video slot.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "transparent-logo-preparation",
@@ -2425,7 +2504,8 @@
       "landingPageCopy": "Logos ready for overlay \u2014 transparent by default.",
       "salesPageCopy": "Every discovered logo gets background removal and trim analysis so it overlays cleanly on video.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "video-ready-asset-preparation",
@@ -2455,7 +2535,8 @@
       "landingPageCopy": "Assets made video-ready automatically.",
       "salesPageCopy": "Every asset is checked for format, size and compression so it renders correctly in video.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "asset-categorization",
@@ -2486,7 +2567,8 @@
       "landingPageCopy": "Assets sorted by category automatically.",
       "salesPageCopy": "Logos, products, services, team photos \u2014 each in its own category, easy to find.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "drag-and-drop-asset-assignment",
@@ -2517,7 +2599,8 @@
       "landingPageCopy": "Drag assets into place.",
       "salesPageCopy": "Drag a logo, product photo or background image straight into the video slot \u2014 no menus, no clicking.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "asset-rejection-and-restoration",
@@ -2547,7 +2630,8 @@
       "landingPageCopy": "Reject what you don't need. Restore if you change your mind.",
       "salesPageCopy": "Junk assets gone with one click \u2014 and restorable just as easily.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "batch-asset-preparation",
@@ -2576,7 +2660,8 @@
       "landingPageCopy": "Prepare many assets at once.",
       "salesPageCopy": "Background removal and video-ready conversion \u2014 run on all selected assets together.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "asset-library-import",
@@ -2606,7 +2691,8 @@
       "landingPageCopy": "Import discovered assets to your library.",
       "salesPageCopy": "Approved assets are saved to the client library \u2014 ready for the next video, and the next.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "manual-image-uploads",
@@ -2637,7 +2723,8 @@
       "landingPageCopy": "Upload your own images too.",
       "salesPageCopy": "Discovered assets plus your own files \u2014 mix and match for the perfect video.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "existing-ai-assisted-editing-options",
@@ -2668,7 +2755,8 @@
       "landingPageCopy": "Optional AI editing \u2014 with your keys, your consent.",
       "salesPageCopy": "AI-assisted edits are available, but only with your own API key and explicit consent. Never automatic.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "multi-business-discovery-campaigns",
@@ -2696,7 +2784,8 @@
       "landingPageCopy": "Discover many businesses in one campaign.",
       "salesPageCopy": "One campaign, dozens of businesses. Discovery runs across the whole list \u2014 not one by one.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "batch-business-research",
@@ -2724,7 +2813,8 @@
       "landingPageCopy": "Research many businesses at once.",
       "salesPageCopy": "Contact details and brand data for a whole list \u2014 one batch request instead of dozens of individual lookups.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "batch-website-asset-discovery",
@@ -2752,7 +2842,8 @@
       "landingPageCopy": "Asset discovery for a whole list.",
       "salesPageCopy": "Every business in the campaign gets its logo, products and brand assets discovered \u2014 automatically.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "bulk-business-profile-creation",
@@ -2779,7 +2870,8 @@
       "landingPageCopy": "Complete profiles for a whole campaign.",
       "salesPageCopy": "Every business gets a full brand profile \u2014 contacts, colors, logo, products \u2014 ready for video.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "configurable-campaign-sizes",
@@ -2806,7 +2898,8 @@
       "landingPageCopy": "Campaigns of 30, 100, 250 or 500 businesses.",
       "salesPageCopy": "Pick your campaign size. See the estimated workload and cost before you start.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "per-business-processing-progress",
@@ -2833,7 +2926,8 @@
       "landingPageCopy": "Progress per business, not just overall.",
       "salesPageCopy": "See exactly which businesses are done, which are crawling, and which need a retry.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "incremental-campaign-results",
@@ -2861,7 +2955,8 @@
       "landingPageCopy": "Use early results while the rest keep crawling.",
       "salesPageCopy": "Don't wait for the whole campaign. Start personalizing the first finished businesses immediately.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "campaign-cancellation",
@@ -2888,7 +2983,8 @@
       "landingPageCopy": "Cancel a campaign anytime.",
       "salesPageCopy": "Changed your mind? Cancel the campaign and stop all running jobs instantly.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "checkpoint-recovery",
@@ -2917,7 +3013,8 @@
       "landingPageCopy": "Interrupted crawls resume \u2014 not restart.",
       "salesPageCopy": "A worker restart doesn't lose progress. Checkpoints mean discovery resumes where it left off.",
       "verifiedMetrics": [],
-      "statusNote": "A crawl's progress is saved to the database as it runs, and a restarted worker resumes from it. Not yet run against the live worker."
+      "statusNote": "A crawl's progress is saved to the database as it runs, and a restarted worker resumes from it. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "resume-interrupted-discovery",
@@ -2945,7 +3042,8 @@
       "landingPageCopy": "Resume, don't restart.",
       "salesPageCopy": "A paused discovery job picks up exactly where it stopped \u2014 no duplicate crawling.",
       "verifiedMetrics": [],
-      "statusNote": "An interrupted job is picked up from its saved pages instead of starting over. Not yet run against the live worker."
+      "statusNote": "An interrupted job is picked up from its saved pages instead of starting over. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "retry-failed-businesses",
@@ -2973,7 +3071,8 @@
       "landingPageCopy": "Retry only what failed.",
       "salesPageCopy": "A few sites didn't respond? Retry just those \u2014 the successful ones stay done.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "cached-business-profile-reuse",
@@ -3004,7 +3103,8 @@
       "landingPageCopy": "Already discovered? Use the cached profile.",
       "salesPageCopy": "A business discovered last week is still in cache \u2014 no need to crawl again.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "duplicate-discovery-prevention",
@@ -3032,7 +3132,8 @@
       "landingPageCopy": "Never discover the same business twice.",
       "salesPageCopy": "Duplicate discovery is blocked \u2014 the same website returns the existing job, not a new crawl.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "bulk-personalization-preparation",
@@ -3061,7 +3162,8 @@
       "landingPageCopy": "Prepare many, generate what you choose.",
       "salesPageCopy": "Bulk discovery prepares the assets. You decide which businesses get videos \u2014 and pay only for those.",
       "verifiedMetrics": [],
-      "statusNote": "Each business in a campaign gets its own plan: chosen photos, headline, call to action, readiness, and exceptions to review. Nothing is generated. Not yet run against the live worker."
+      "statusNote": "Each business in a campaign gets its own plan: chosen photos, headline, call to action, readiness, and exceptions to review. Nothing is generated. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "individual-business-review-before-generation",
@@ -3090,7 +3192,8 @@
       "landingPageCopy": "Review every business before generating.",
       "salesPageCopy": "No video is created until you've reviewed and approved it \u2014 per business, per campaign.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "one-source-video-multiple-businesses",
@@ -3121,7 +3224,8 @@
       "landingPageCopy": "One video. Many personalized versions.",
       "salesPageCopy": "Film once, personalize for dozens of businesses. The same source video becomes many client-specific videos.",
       "verifiedMetrics": [],
-      "statusNote": "One chosen source video drives a separate plan for every business in a campaign of 30, 100, 250 or 500. Not yet run against the live worker."
+      "statusNote": "One chosen source video drives a separate plan for every business in a campaign of 30, 100, 250 or 500. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "simple-mode-step-1",
@@ -3150,7 +3254,8 @@
       "landingPageCopy": "Step 1: Find your business.",
       "salesPageCopy": "Search by niche and location, or paste your website \u2014 your business is found in seconds.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "simple-mode-step-2",
@@ -3179,7 +3284,8 @@
       "landingPageCopy": "Step 2: Choose your video.",
       "salesPageCopy": "Pick a video \u2014 a smart layout is applied for you automatically.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "simple-mode-step-3",
@@ -3209,7 +3315,8 @@
       "landingPageCopy": "Step 3: Personalize \u2014 fields filled, assets recommended.",
       "salesPageCopy": "Your business's details are already in the form. Its logo and products are recommended. Just review and approve.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "simple-mode-step-4",
@@ -3239,7 +3346,8 @@
       "landingPageCopy": "Step 4: Preview and approve.",
       "salesPageCopy": "See your personalized video before it's created. Approve only when it's exactly right.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "simple-mode-automated-discovery",
@@ -3268,7 +3376,8 @@
       "landingPageCopy": "Same four steps \u2014 less manual work.",
       "salesPageCopy": "The wizard is still four steps. The difference: discovery and recommendations happen inside them, automatically.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "advanced-mode-discovery-controls",
@@ -3295,7 +3404,8 @@
       "landingPageCopy": "Choose your discovery depth.",
       "salesPageCopy": "Quick, Deep or Complete \u2014 pick how thoroughly each business is researched.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "advanced-mode-personalization-controls",
@@ -3324,7 +3434,8 @@
       "landingPageCopy": "Full control in Advanced Mode.",
       "salesPageCopy": "Advanced Mode puts every asset, overlay and setting under your control.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "advanced-mode-asset-assignment-options",
@@ -3354,7 +3465,8 @@
       "landingPageCopy": "Assign any asset to any slot.",
       "salesPageCopy": "Drag a product photo into the product slot. Drag a storefront into the background slot. It's that simple.",
       "verifiedMetrics": [],
-      "statusNote": "Existing feature already on main; not re-verified in production by this work."
+      "statusNote": "Existing feature already on main; not re-verified in production by this work.",
+      "verification": "existing-not-reverified"
     },
     {
       "id": "advanced-mode-website-page-limits",
@@ -3383,7 +3495,8 @@
       "landingPageCopy": "Control how many pages are crawled.",
       "salesPageCopy": "Set a page limit that matches your budget \u2014 from a quick 8-page scan to a complete 100-page profile.",
       "verifiedMetrics": [],
-      "statusNote": "Advanced mode has a Pages to read field for Deep and Complete runs, kept within the depth's limit (24 or 40, at most 50 on the worker). Empty uses the default. Not yet run against the live worker."
+      "statusNote": "Advanced mode has a Pages to read field for Deep and Complete runs, kept within the depth's limit (24 or 40, at most 50 on the worker). Empty uses the default. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "advanced-mode-refresh-cached-profile",
@@ -3411,7 +3524,8 @@
       "landingPageCopy": "Refresh a profile when the site changes.",
       "salesPageCopy": "Websites evolve. Refresh the profile and your next video is still current.",
       "verifiedMetrics": [],
-      "statusNote": "Advanced mode can refresh a saved profile instead of reusing it. Not yet run against the live worker."
+      "statusNote": "Advanced mode can refresh a saved profile instead of reusing it. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "advanced-mode-review-extracted-information",
@@ -3439,7 +3553,8 @@
       "landingPageCopy": "Review everything before using it.",
       "salesPageCopy": "Every extracted fact shows its source. Edit or remove anything that's wrong.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete."
+      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "verification": "unit-tested"
     },
     {
       "id": "advanced-mode-cancel-resume-discovery",
@@ -3468,7 +3583,8 @@
       "landingPageCopy": "Cancel or resume discovery at any time.",
       "salesPageCopy": "Stop a campaign that's no longer needed. Resume an interrupted one without losing progress.",
       "verifiedMetrics": [],
-      "statusNote": "A running discovery can be cancelled, and an interrupted one resumes from its checkpoint. Not yet run against the live worker."
+      "statusNote": "A running discovery can be cancelled, and an interrupted one resumes from its checkpoint. Not yet run against the live worker.",
+      "verification": "built"
     },
     {
       "id": "prepare-video-from-website",
@@ -3496,7 +3612,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified.",
+      "verification": "unit-tested"
     },
     {
       "id": "asset-detail-classification",
@@ -3522,7 +3639,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified.",
+      "verification": "unit-tested"
     },
     {
       "id": "faq-and-events-discovery",
@@ -3547,7 +3665,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified.",
+      "verification": "unit-tested"
     },
     {
       "id": "spokesperson-candidates",
@@ -3573,7 +3692,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified.",
+      "verification": "unit-tested"
     },
     {
       "id": "bulk-business-plans",
@@ -3599,7 +3719,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified.",
+      "verification": "unit-tested"
     },
     {
       "id": "video-ideas-from-profile",
@@ -3624,7 +3745,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified.",
+      "verification": "unit-tested"
     },
     {
       "id": "adaptive-element-tracking",
@@ -3650,7 +3772,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Fixture-tested only. Does not guarantee any redesigned site stays discoverable. Not run on a live worker."
+      "statusNote": "Fixture-tested only. Does not guarantee any redesigned site stays discoverable. Not run on a live worker.",
+      "verification": "unit-tested"
     },
     {
       "id": "brand-font-recommendation",
@@ -3677,7 +3800,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested (font table checked against every embedded font file; composition test for headline, tagline, call to action and end card). The embedded fonts were drawn at several weights and styles in a real browser as a component render; a real exported video and a deployed worker supplying the weight and style fields have not been run, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested (font table checked against every embedded font file; composition test for headline, tagline, call to action and end card). The embedded fonts were drawn at several weights and styles in a real browser as a component render; a real exported video and a deployed worker supplying the weight and style fields have not been run, so not described in sales material as verified.",
+      "verification": "unit-tested"
     },
     {
       "id": "tone-aware-personalization-text",
@@ -3702,7 +3826,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified.",
+      "verification": "unit-tested"
     },
     {
       "id": "published-review-intelligence",
@@ -3726,7 +3851,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified.",
+      "verification": "unit-tested"
     },
     {
       "id": "business-overview-panel",
@@ -3752,7 +3878,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified.",
+      "verification": "unit-tested"
     },
     {
       "id": "spoken-lines-from-website",
@@ -3778,7 +3905,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified.",
+      "verification": "unit-tested"
     },
     {
       "id": "recommended-videos-for-business",
@@ -3803,7 +3931,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified.",
+      "verification": "unit-tested"
     },
     {
       "id": "bulk-photo-preparation",
@@ -3829,7 +3958,8 @@
       "landingPageCopy": "",
       "salesPageCopy": "",
       "verifiedMetrics": [],
-      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified."
+      "statusNote": "Built and unit-tested. Not yet run against a deployed Beam worker or a browser, so not described in sales material as verified.",
+      "verification": "unit-tested"
     },
     {
       "useCases": [],
@@ -3855,7 +3985,8 @@
         "src/shared/personalization/lipSyncJob.ts",
         "src/shared/personalization/guided/LipSyncPanel.tsx"
       ],
-      "statusNote": "Built and unit-tested with a stand-in provider. Not run against the real MuAPI models or in a browser; the price is set by the provider and not shown. Uses MuAPI credits. Dubbing is a separate step (dub-video-in-modal)."
+      "statusNote": "Built and unit-tested with a stand-in provider. Not run against the real MuAPI models or in a browser; the price is set by the provider and not shown. Uses MuAPI credits. Dubbing is a separate step (dub-video-in-modal).",
+      "verification": "unit-tested"
     },
     {
       "useCases": [],
@@ -3881,7 +4012,8 @@
         "src/shared/personalization/guided/VideoChangeNotice.tsx",
         "src/shared/personalization/roleSuggestions.ts"
       ],
-      "statusNote": "Built and unit-tested. Compares the slots two videos have, not their pictures. Not seen in a browser."
+      "statusNote": "Built and unit-tested. Compares the slots two videos have, not their pictures. Not seen in a browser.",
+      "verification": "unit-tested"
     },
     {
       "useCases": [],
@@ -3907,7 +4039,8 @@
         "supabase/migrations/20261211000000_personalization_bulk_approvals.sql",
         "src/shared/personalization/bulkApprovalsSync.ts"
       ],
-      "statusNote": "Built and unit-tested; the SQL passes 26 assertions on a local Postgres. The migration is applied to the live database; it has not been run with two real signed-in sessions."
+      "statusNote": "Built and unit-tested; the SQL passes 26 assertions on a local Postgres. The migration is applied to the live database; it has not been run with two real signed-in sessions.",
+      "verification": "unit-tested"
     },
     {
       "useCases": [],
@@ -3933,7 +4066,8 @@
         "src/shared/personalization/dubJob.ts",
         "src/shared/personalization/guided/DubPanel.tsx"
       ],
-      "statusNote": "Built and unit-tested with a stand-in provider (12 tests); the language list and request shape were checked against the repo's provider definitions. Not run against the real MuAPI model or in a browser, so the real result and price are unverified. Uses MuAPI credits. Videos over 120 seconds are refused."
+      "statusNote": "Built and unit-tested with a stand-in provider (12 tests); the language list and request shape were checked against the repo's provider definitions. Not run against the real MuAPI model or in a browser, so the real result and price are unverified. Uses MuAPI credits. Videos over 120 seconds are refused.",
+      "verification": "unit-tested"
     },
     {
       "useCases": [],
@@ -3958,18 +4092,202 @@
       "sourceFiles": [
         "services/scrapling-worker/app.py"
       ],
-      "statusNote": "Built and covered by 7 unit tests. Not yet run on a deployed worker. The total is per worker process and resets when it scales to zero; it is a guard, not a billing record."
+      "statusNote": "Built and covered by 7 unit tests. Not yet run on a deployed worker. The total is per worker process and resets when it scales to zero; it is a guard, not a billing record.",
+      "verification": "unit-tested"
+    },
+    {
+      "id": "business-history-discovery",
+      "category": "Intelligent Business Research",
+      "name": "Business History Discovery",
+      "headline": "Their own words about when and how they started",
+      "description": "Reads a founding year, \"family owned\" or years in business only from what the site states (JSON-LD foundingDate or a sentence on the home, about or story page), kept word for word with its source.",
+      "customerBenefit": "Add a real \"since 1987\" line to a video without writing it yourself.",
+      "useCases": [
+        "e-commerce video",
+        "catalog showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/business_extractor.py",
+        "src/shared/personalization/businessOverview.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "Reads a founding year, \"family owned\" or years in business only from what the site states (JSON-LD foundingDate or a sentence on the home, about or story page), kept word for word with its source.",
+      "salesPageCopy": "Product names, prices and images \u2014 pulled from the business's site and ready for your video.",
+      "verifiedMetrics": [],
+      "statusNote": "Unit-tested only (worker tests including product benefits); not run on a live site. Product benefits are read only from the list under a heading such as \"Benefits\" on a page about exactly one product, never from the homepage, a multi-product page, or JSON-LD (schema.org has no product-benefits field). Needs the redeployed worker to appear in Deep/Complete runs.",
+      "verification": "unit-tested",
+      "limitations": "Never calculated or inferred; a year in the future is dropped; blog and other pages are not read for it. Worker 2026.12.14 is not deployed yet."
+    },
+    {
+      "id": "business-identity-verification",
+      "category": "Intelligent Business Research",
+      "name": "Business Identity Verification",
+      "headline": "Check the website is the business you picked",
+      "description": "Compares the picked business record (name, phone, address, city) with what the website states and says confirmed, likely, unknown or mismatch, with the signals used.",
+      "customerBenefit": "Avoid building a video around a different business that shares a name.",
+      "useCases": [
+        "e-commerce video",
+        "catalog showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/businessIdentity.ts",
+        "src/shared/personalization/guided/FoundContentTabs.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "Compares the picked business record (name, phone, address, city) with what the website states and says confirmed, likely, unknown or mismatch, with the signals used.",
+      "salesPageCopy": "Product names, prices and images \u2014 pulled from the business's site and ready for your video.",
+      "verifiedMetrics": [],
+      "statusNote": "Unit-tested only (worker tests including product benefits); not run on a live site. Product benefits are read only from the list under a heading such as \"Benefits\" on a page about exactly one product, never from the homepage, a multi-product page, or JSON-LD (schema.org has no product-benefits field). Needs the redeployed worker to appear in Deep/Complete runs.",
+      "verification": "unit-tested",
+      "limitations": "Shown only when a business was picked from search. A site that states nothing to compare gives \"unknown\", not a warning."
+    },
+    {
+      "id": "brand-background-color-discovery",
+      "category": "Automatic Brand Intelligence",
+      "name": "Page Background Colour Discovery",
+      "headline": "Their page background shown with their other brand colours",
+      "description": "Reads the colour the site's CSS gives the page itself (html, body or :root) and shows it beside the brand colours.",
+      "customerBenefit": "Match a dark or light page style without sampling a screenshot.",
+      "useCases": [
+        "e-commerce video",
+        "catalog showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/brand_style.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "Reads the colour the site's CSS gives the page itself (html, body or :root) and shows it beside the brand colours.",
+      "salesPageCopy": "Product names, prices and images \u2014 pulled from the business's site and ready for your video.",
+      "verifiedMetrics": [],
+      "statusNote": "Unit-tested only (worker tests including product benefits); not run on a live site. Product benefits are read only from the list under a heading such as \"Benefits\" on a page about exactly one product, never from the homepage, a multi-product page, or JSON-LD (schema.org has no product-benefits field). Needs the redeployed worker to appear in Deep/Complete runs.",
+      "verification": "unit-tested",
+      "limitations": "Only a stated hex colour is read; gradients and images give nothing. Worker 2026.12.14 is not deployed yet."
+    },
+    {
+      "id": "seasonal-offer-tagging",
+      "category": "Marketing and Sales Intelligence",
+      "name": "Seasonal Offer Tagging",
+      "headline": "Offers labelled with the season they name",
+      "description": "Tags an offer with the season or holiday its own words name (Black Friday, winter, back to school) and shows it on the offer.",
+      "customerBenefit": "Pick the right promotion for the time of year.",
+      "useCases": [
+        "e-commerce video",
+        "catalog showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/business_extractor.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "Tags an offer with the season or holiday its own words name (Black Friday, winter, back to school) and shows it on the offer.",
+      "salesPageCopy": "Product names, prices and images \u2014 pulled from the business's site and ready for your video.",
+      "verifiedMetrics": [],
+      "statusNote": "Unit-tested only (worker tests including product benefits); not run on a live site. Product benefits are read only from the list under a heading such as \"Benefits\" on a page about exactly one product, never from the homepage, a multi-product page, or JSON-LD (schema.org has no product-benefits field). Needs the redeployed worker to appear in Deep/Complete runs.",
+      "verification": "unit-tested",
+      "limitations": "Taken from the offer text only; nothing is inferred from dates. Worker 2026.12.14 is not deployed yet."
+    },
+    {
+      "id": "item-demo-video-association",
+      "category": "Product and Service Intelligence",
+      "name": "Product and Service Demo Videos",
+      "headline": "Demo videos tied to the product or service they show",
+      "description": "When a product or service has its own page, the videos that page publishes (video tags, YouTube, Vimeo) are linked to that item and noted in the list.",
+      "customerBenefit": "Find a real demo for the product you feature.",
+      "useCases": [
+        "e-commerce video",
+        "catalog showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/business_extractor.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "When a product or service has its own page, the videos that page publishes (video tags, YouTube, Vimeo) are linked to that item and noted in the list.",
+      "salesPageCopy": "Product names, prices and images \u2014 pulled from the business's site and ready for your video.",
+      "verifiedMetrics": [],
+      "statusNote": "Unit-tested only (worker tests including product benefits); not run on a live site. Product benefits are read only from the list under a heading such as \"Benefits\" on a page about exactly one product, never from the homepage, a multi-product page, or JSON-LD (schema.org has no product-benefits field). Needs the redeployed worker to appear in Deep/Complete runs.",
+      "verification": "unit-tested",
+      "limitations": "Only on a page about exactly one item; never searched for elsewhere. Worker 2026.12.14 is not deployed yet."
+    },
+    {
+      "id": "duplicate-page-detection",
+      "category": "Advanced Website Discovery",
+      "name": "Duplicate Page Detection",
+      "headline": "Each page is read once, however it is linked",
+      "description": "Addresses that differ only by http or https, a leading www, a trailing slash, an index file, a fragment, tracking parameters or parameter order count as one page, and two addresses that return the same text are read once, so the page budget goes to different pages.",
+      "customerBenefit": "Deep and complete discovery reach more of the site instead of spending pages on repeats.",
+      "useCases": [
+        "local service video",
+        "e-commerce video"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/tests/test_website_discovery.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "Each page is read once, however it is linked, so a deep read covers more of the site.",
+      "salesPageCopy": "Deep discovery reaches more of a business's site instead of reading the same page twice.",
+      "verifiedMetrics": [],
+      "statusNote": "Unit-tested only (worker tests, faked HTTP); not run on a live site. Needs worker build 2026.12.15 or later, which is not deployed yet.",
+      "verification": "unit-tested"
     }
   ],
   "summary": {
-    "totalFeatures": 135,
-    "implemented": 134,
-    "productionVerified": 64,
+    "totalFeatures": 141,
+    "implemented": 141,
+    "productionVerified": 0,
+    "unitTested": 70,
+    "builtNotTested": 22,
+    "existingNotReverified": 49,
     "aiCreditsRequired": 5,
-    "serverProcessingRequired": 86,
-    "simpleMode": 39,
-    "advancedMode": 44,
-    "bothModes": 23
+    "serverProcessingRequired": 91,
+    "simpleMode": 92,
+    "advancedMode": 135,
+    "bothModes": 86
   },
-  "statusPolicy": "Nothing here is marked tested or production verified: no browser test, live Beam run or benchmark has been done. 'implemented' means code exists; see statusNote."
+  "statusPolicy": "'implemented' means the code exists. `verification` says how far it has been checked: existing-not-reverified (already on main, not re-checked by this work), built (code exists, no test recorded in its note), unit-tested (automated tests pass), production-verified (run on the deployed app or worker; set by hand only). Right now 0 features are production-verified. See statusNote for what each one was and was not checked against."
 }
