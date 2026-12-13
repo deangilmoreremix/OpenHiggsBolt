@@ -91,3 +91,16 @@ describe('StudioDemosSection', () => {
     });
   });
 });
+
+describe('upgrade CTA on demo pages', () => {
+  it('shows a price CTA that opens the pricing pop-up for an upgrade demo', async () => {
+    const { default: Section } = await import('../StudioDemosSection');
+    const { STUDIO_DEMOS } = await import('@/data/studioDemos');
+    const { render, screen, fireEvent } = await import('@testing-library/react');
+    const demos = STUDIO_DEMOS.filter((d) => d.id === 'agentsdr');
+    render(<Section demos={demos} />);
+    expect(screen.getByTestId('upgrade-cta').textContent).toMatch(/\$499/);
+    fireEvent.click(screen.getByRole('button', { name: /see every feature and buy/i }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+});

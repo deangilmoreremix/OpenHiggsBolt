@@ -113,11 +113,6 @@ export default function UpgradePricingModal({ product, onClose }: { product: Upg
             {error}
           </p>
         )}
-        <p className="mt-4 text-center text-sm">
-          <a href={`/offer/${product.id}`} className="font-bold text-cyan-300 underline underline-offset-2">
-            See the full {product.name} page
-          </a>
-        </p>
         <p className="mt-2 text-center text-xs text-white/40">
           Secure checkout by Stripe.{' '}
           {product.options.some((o) => o.billing !== 'once') ? 'Subscriptions renew until you cancel; cancel any time.' : 'One payment, no renewals.'}

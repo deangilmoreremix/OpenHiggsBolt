@@ -14,6 +14,8 @@ import {
 import { DEMO_TO_DEEP_DIVE, STUDIO_DEEP_DIVES } from '@/data/studioDeepDives';
 import { upgradeProductFor, type UpgradeProduct } from '@/data/upgradePricing';
 import UpgradePricingModal from './UpgradePricingModal';
+import OfferExitPopup from './OfferExitPopup';
+import { formatUpgradePrice } from '@/data/upgradePricing';
 
 
 type Tour = typeof STUDIO_TOUR;
@@ -279,6 +281,27 @@ export default function StudioDemosSection({
                 ))}
               </ol>
 
+              {(() => {
+                const upgrade = upgradeProductFor(selected.id);
+                if (!upgrade) return null;
+                return (
+                  <div data-testid="upgrade-cta" className="mt-6 rounded-2xl border border-cyan-400/30 bg-gradient-to-br from-cyan-400/10 to-purple-500/10 p-5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-cyan-200">Upgrade</p>
+                    <p className="mt-1 text-lg font-black text-white">{upgrade.name}</p>
+                    <p className="mt-1 text-sm text-white/60">
+                      {upgrade.options.map((o) => `${formatUpgradePrice(o.price)}${o.period ? ` ${o.period}` : ''}`).join(' or ')}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setPricing(upgrade)}
+                      className="mt-4 inline-flex rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 px-6 py-3 text-sm font-bold text-black transition hover:opacity-90"
+                    >
+                      See every feature and buy
+                    </button>
+                  </div>
+                );
+              })()}
+
               <div className="mt-6">
                 <Link
                   href={selected.href}
@@ -286,18 +309,6 @@ export default function StudioDemosSection({
                 >
                   Open {selected.name}
                 </Link>
-                {(() => {
-                  const upgrade = upgradeProductFor(selected.id);
-                  return upgrade ? (
-                    <button
-                      type="button"
-                      onClick={() => setPricing(upgrade)}
-                      className="mr-3 mb-3 inline-flex rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 px-6 py-3 text-sm font-bold text-black transition hover:opacity-90"
-                    >
-                      Upgrade: see pricing
-                    </button>
-                  ) : null;
-                })()}
                 {(() => {
                   const dive = STUDIO_DEEP_DIVES.find((d) => d.id === (DEMO_TO_DEEP_DIVE[selected.id] ?? selected.id));
                   return dive ? (
@@ -370,6 +381,7 @@ export default function StudioDemosSection({
           Narration is an AI-generated voice.
         </p>
       </div>
+      {upgradeProductFor(selected.id) && !pricing && <OfferExitPopup key={selected.id} product={upgradeProductFor(selected.id)!} />}
       {pricing && <UpgradePricingModal product={pricing} onClose={() => setPricing(null)} />}
     </section>
   );
