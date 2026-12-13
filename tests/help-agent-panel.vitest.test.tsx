@@ -149,3 +149,40 @@ describe('Ask GO AI shows the studio how-to video', () => {
     expect(screen.queryByTestId('help-related-videos')).toBeNull(); // only the hosting studios get the row
   });
 });
+
+describe('studio steps', () => {
+  it('shows the studio steps straight away, with no AI call and no key', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }));
+    render(<HelpAgent studioId="smartdownloader" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    const steps = await screen.findByTestId('help-studio-steps');
+    expect(steps.textContent).toMatch(/How to use /);
+    expect(steps.querySelectorAll('details').length).toBeGreaterThan(0);
+    const posts = fetchMock.mock.calls.filter(([, init]) => init && (init as RequestInit).method === 'POST');
+    expect(posts).toHaveLength(0);
+  });
+});
+
+describe('back and forth', () => {
+  it('keeps the conversation: the second question is sent with the first exchange', async () => {
+    let answers = 0;
+    fetchMock.mockImplementation(async (_u: string, init?: RequestInit) => {
+      if (!init || init.method !== 'POST') return new Response(JSON.stringify({ available: true, hasKey: true }), { status: 200 });
+      answers += 1;
+      return sseResponse([['delta', { text: `Answer ${answers}` }], ['done', {}]]);
+    });
+    render(<HelpAgent studioId="smartdownloader" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'How do I download a video?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByText('Answer 1')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'What about the format?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByText('Answer 2')).toBeTruthy();
+    expect(screen.getByText('How do I download a video?')).toBeTruthy();
+    expect(screen.getByText('What about the format?')).toBeTruthy();
+    const posts = fetchMock.mock.calls.filter(([, init]) => init && (init as RequestInit).method === 'POST');
+    const second = JSON.parse(String((posts[1][1] as RequestInit).body));
+    expect(second.messages.map((m: { content: string }) => m.content)).toEqual(['How do I download a video?', 'Answer 1', 'What about the format?']);
+  });
+});

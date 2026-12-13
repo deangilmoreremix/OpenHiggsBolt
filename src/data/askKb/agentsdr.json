@@ -348,6 +348,67 @@
       ],
       "tip": "Start with a small list.",
       "notConfirmed": "Exact column mapping for imports."
+    },
+    {
+      "feature": "Sequences and Funnel",
+      "steps": [
+        "Open CRM, then Sequences, and create a sequence with its follow-up steps and wait times.",
+        "Attach the sequence to the stage where it should start.",
+        "Open the Funnel to see where each lead sits."
+      ],
+      "tip": "Follow-up drafts wait in Action required until someone approves them, unless the sequence has automatic sending turned on.",
+      "notConfirmed": "Exact button names inside the embedded app are not confirmed from this repository."
+    },
+    {
+      "feature": "Email, LinkedIn and WhatsApp outreach",
+      "steps": [
+        "In Settings, connect a Google Workspace mailbox for email.",
+        "In Settings, connect Unipile for LinkedIn and WhatsApp.",
+        "Add leads to a campaign or sequence and start it.",
+        "Replies come back to Action required."
+      ],
+      "tip": "Email follows your mailbox's daily limits. LinkedIn and WhatsApp follow those platforms' own rules.",
+      "notConfirmed": "The exact Settings labels inside the embedded app are not confirmed from this repository."
+    },
+    {
+      "feature": "Tables and Prospecting",
+      "steps": [
+        "Under Data, open Tables and create a table from a list of leads.",
+        "Add enrichment columns from the providers you have connected. Up to 17 are supported.",
+        "Open Prospecting to find new leads, then add them to your leads."
+      ],
+      "tip": "Enrichment uses your own provider accounts.",
+      "notConfirmed": "Which Prospecting search sources are available depends on the site's configuration and was not confirmed."
+    },
+    {
+      "feature": "Analytics",
+      "steps": [
+        "Open Analytics.",
+        "Compare replies, positive replies, meetings and customers by channel.",
+        "Change the time range to see how results change over time."
+      ],
+      "tip": "Use it to see which channel turns into meetings.",
+      "notConfirmed": "The exact location of the Analytics screen inside the embedded app is not confirmed from this repository."
+    },
+    {
+      "feature": "Do Not Contact",
+      "steps": [
+        "Open Leads and find the person.",
+        "Mark them Do Not Contact.",
+        "Sequences skip them on every channel."
+      ],
+      "tip": "Mark people before you import a list, so nothing is sent to them.",
+      "notConfirmed": "The exact menu path inside the embedded app is not confirmed from this repository."
+    },
+    {
+      "feature": "Locked preview",
+      "steps": [
+        "Without SmartAgentSDR unlocked, the tab shows the app's real menu with sample data.",
+        "Click Unlock to see the offer.",
+        "Any action in the preview opens the unlock offer instead of running."
+      ],
+      "tip": "Nothing in the preview contacts anyone.",
+      "notConfirmed": ""
     }
   ],
   "advancedFeatureDirections": [
@@ -360,6 +421,27 @@
       ],
       "tip": "You need your own provider key.",
       "notConfirmed": "Which providers your deployment has enabled."
+    },
+    {
+      "feature": "AI CRM",
+      "steps": [
+        "In Settings, under AI provider, add your OpenRouter key.",
+        "When replies arrive, open Action required.",
+        "Read the reply, its classification and the drafted answer.",
+        "Edit the draft, then approve it or discard it."
+      ],
+      "tip": "Without your OpenRouter key, no AI drafts are created.",
+      "notConfirmed": "The exact Settings label is not confirmed from this repository."
+    },
+    {
+      "feature": "MCP server and public API",
+      "steps": [
+        "To connect an AI assistant, add the MCP server URL (/api/mcp) to the client and sign in to choose your organization.",
+        "For a headless client, create an API key under Settings, API keys. You need the integrations permission.",
+        "Send the key as a Bearer token. Scopes limit what it can do."
+      ],
+      "tip": "On the consent screen you can withhold scopes from the assistant.",
+      "notConfirmed": "The menu label for these settings is not confirmed from this repository."
     }
   ]
 }

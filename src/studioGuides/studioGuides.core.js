@@ -139,6 +139,8 @@ export function buildGuides(kbByStudio, { includeUnlisted = false } = {}, media 
       relatedGuidance: arr(kb.relatedStudioGuidance).filter((x) => x && x.studio),
       // The studio's narrated how-to video (public/deep-dives); the hero image is a frame of it.
       tour: m && m.video ? { video: m.video, poster: m.poster, seconds: Math.round(m.seconds || 0), captions: '' } : null,
+      // The studio's short promo (public/demos): {name, src, poster, seconds}. Shown as the guide's "Promo video" section.
+      promo: m && m.promo ? m.promo : null,
       // Extra videos for this studio: {title, src, poster, seconds, description}.
       videos: (m && m.videos) || [],
       videosIntro: (m && m.videosIntro) || '',
