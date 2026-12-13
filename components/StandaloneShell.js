@@ -955,6 +955,23 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
                    <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
                  )}
                </Link>
+               {!demoMode && isSignedIn && (
+                 <button
+                   data-tab="library"
+                   onClick={() => handleTabChange('library')}
+                   title="Library — everything you have generated, saved to your account"
+                   aria-label="Library"
+                   aria-current={activeTab === 'library' ? 'page' : undefined}
+                   className={`relative text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 flex items-center h-full ${
+                     activeTab === 'library' ? 'text-[#22d3ee]' : 'text-white/50 hover:text-white'
+                   }`}
+                 >
+                   <span className="relative z-10">Library</span>
+                   {activeTab === 'library' && (
+                     <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
+                   )}
+                 </button>
+               )}
              </nav>
 
             <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#030303] to-transparent pointer-events-none z-10" />
@@ -973,21 +990,6 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
 
             <PreviewModeBadge />
 
-            {!demoMode && isSignedIn && (
-              <button
-                onClick={() => handleTabChange('library')}
-                title="Library — everything you have generated, saved to your account"
-                aria-label="Library"
-                aria-current={activeTab === 'library' ? 'page' : undefined}
-                className={`flex items-center gap-2 px-2 md:px-3 py-1.5 rounded-md border text-[13px] font-bold transition-colors ${activeTab === 'library' ? 'border-white/30 bg-white/15 text-white' : 'border-white/10 bg-white/5 text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20'}`}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                </svg>
-                <span className="hidden md:inline">Library</span>
-              </button>
-            )}
 
             {!demoMode && (
               <button
@@ -1034,7 +1036,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
          {activeTab === 'storyboard' && <MemoryRouter initialEntries={['/']}><Storyboard apiKey={apiKey} templateData={templateData} /></MemoryRouter>}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
-         {activeTab === 'library' && <LibraryStudio />}
+         {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
          {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}
          {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}
          {activeTab === 'video-outreach' && <VideoOutreachStudio />}
