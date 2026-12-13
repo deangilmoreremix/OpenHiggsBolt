@@ -16,6 +16,7 @@ import { BulkDiscoveryPanel } from '../BulkDiscoveryPanel'
 import { BusinessPreview } from './BusinessPreview'
 import { FoundBusinessCard, type ReadyItem } from './FoundBusinessCard'
 import { isExpired } from '../beamProfileContent'
+import { PhotoCheck } from './PhotoCheck'
 import { FoundContentTabs } from './FoundContentTabs'
 import { requestFullscreenOnce } from '../modalFullscreen'
 import { SuggestedReplacementsPanel } from '../SuggestedReplacementsPanel'
@@ -558,6 +559,7 @@ export function StepFindBusiness({
                           void importDiscoveredAssets({ ids: [id], section })
                         }}
                       />
+                      {!isAnonymous && <PhotoCheck assets={discoveredAssets} onCategoryChange={updateDiscoveredAssetCategory} />}
                       {signInNeeded && (
                         <p data-testid="sign-in-note" style={{ margin: '12px 0 0', color: C.muted, fontSize: 12, lineHeight: 1.55 }}>
                           Sign in to keep these photos in your library. You can still use them in this video.
