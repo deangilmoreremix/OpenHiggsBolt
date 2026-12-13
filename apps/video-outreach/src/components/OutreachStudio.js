@@ -36,6 +36,8 @@ import { createReviewPanel } from './outreach/ReviewPanel.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBusiness.js';
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
+import { renderEngagementCard, renderBulkCard } from './outreach/CampaignInsights.js';
+import { prospectPageColumns, isMissingPageColumn, PAGE_COLUMNS } from '../lib/outreach/prospectPage.js';
 
 // Caption translation languages (src/lib/editor/ml/modelRegistry.js TRANSLATE_LANGUAGES).
 const TRANSLATE_LANGS = [['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['nl', 'Dutch'], ['pl', 'Polish'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese'], ['vi', 'Vietnamese'], ['id', 'Indonesian'], ['sv', 'Swedish'], ['en', 'English']];
@@ -1283,6 +1285,22 @@ export function OutreachStudio() {
       card.appendChild(d);
     }
     return card;
+  }
+
+  // Engagement and readiness cards (components/outreach/CampaignInsights.js): counts of recorded activity, and what each prospect still lacks.
+  const insightsUi = { stage: 30, pageRows: null };
+  function renderInsights() {
+    const box = el('div', 'flex flex-col gap-4');
+    const downloadCsv = (name, text) => downloadText(name, text);
+    box.append(
+      renderEngagementCard({
+        links: draft.campaign.links, contacts: draft.contacts, byContact: linkStats.byContact, loading: linkStats.loading, pageRows: insightsUi.pageRows, setPageRows: (r) => { insightsUi.pageRows = r; },
+        loadPageStats: async (pageId) => (await import('../lib/landingPages/client.js')).fetchContactStats(await ownerClient(), pageId),
+        downloadText: downloadCsv, rerender: () => render(),
+      }),
+      renderBulkCard({ draft, contacts: draft.contacts, links: draft.campaign.links, stage: insightsUi.stage, setStage: (n) => { insightsUi.stage = n; render(); }, downloadText: downloadCsv }),
+    );
+    return box;
   }
 
   // Who to follow up first, from what the pages really recorded (src/lib/outreach/followUp.js).
@@ -2871,6 +2889,7 @@ export function OutreachStudio() {
       }));
       wrap.appendChild(list);
       wrap.appendChild(renderFollowUp());
+      wrap.appendChild(renderInsights());
       wrap.appendChild(renderPushCard());
       wrap.appendChild(renderLandingCard());
       wrap.appendChild(renderEmailCard());
@@ -3282,9 +3301,13 @@ export function OutreachStudio() {
       video_id: videoId, contact_id: String(c.id),
       name: [c.firstName, c.lastName].filter(Boolean).join(' ').slice(0, 120) || null,
       company: String(c.company || '').slice(0, 120) || null, email: String(c.email || '').slice(0, 200) || null,
+      ...prospectPageColumns(c), // the personal page link; the columns come from migration 20261213000000 (fail-soft below)
     })).filter((r) => /^[A-Za-z0-9_-]{1,80}$/.test(r.contact_id));
+    let withPage = true;
     for (let i = 0; i < rows.length; i += 200) {
-      const { error } = await db.from('outreach_prospects').upsert(rows.slice(i, i + 200), { onConflict: 'video_id,contact_id' });
+      const chunk = rows.slice(i, i + 200);
+      let { error } = await db.from('outreach_prospects').upsert(withPage ? chunk : chunk.map((r) => { const o = { ...r }; PAGE_COLUMNS.forEach((k) => delete o[k]); return o; }), { onConflict: 'video_id,contact_id' });
+      if (error && withPage && isMissingPageColumn(error)) { withPage = false; ({ error } = await db.from('outreach_prospects').upsert(chunk.map((r) => { const o = { ...r }; PAGE_COLUMNS.forEach((k) => delete o[k]); return o; }), { onConflict: 'video_id,contact_id' })); }
       if (error) throw error;
     }
   }

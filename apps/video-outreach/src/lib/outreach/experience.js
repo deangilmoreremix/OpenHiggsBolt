@@ -118,17 +118,20 @@ export const EXPERIENCE_TOKENS = Object.freeze(OVERLAY_FIELDS.filter((f) => f.ki
  * the scenes feature, so they are listed here only so the panel can show a plan; `scenes` says which scene settings to switch on.
  */
 export function overlayPlan(seconds) {
-  const T = Math.max(4, Number(seconds) || 0);
+  const T = Math.max(0, Number(seconds) || 0);
+  const scenes = { logo: true, product: true, service: true, background: true };
+  if (T < 3) return { overlays: [], scenes }; // too short for overlays
+  const r1 = (n) => Math.round(Math.max(0, Math.min(T, n)) * 10) / 10;
   const open = Math.min(3.5, T * 0.3);
-  const text = (id, token, start, end, over) => ({ id: `exp-${id}`, kind: 'text', text: `{{${token}}}`, start: Math.round(start * 10) / 10, end: Math.round(end * 10) / 10, color: '#FFFFFF', size: 5, background: true, left: 15, top: 11, width: 70, height: 12, ...over });
+  const text = (id, token, start, end, over) => ({ id: `exp-${id}`, kind: 'text', text: `{{${token}}}`, start: r1(start), end: r1(end), color: '#FFFFFF', size: 5, background: true, left: 15, top: 11, width: 70, height: 12, ...over });
   const items = [
     text('opening', 'expopening', 0.3, open, {}),
-    { id: 'exp-name', kind: 'lower', text: '{{expname}}', title: '{{expbusiness}}', start: open, end: Math.min(T, open + 4), color: '#22d3ee', left: 3, top: 54, width: 40, height: 17.8 },
-    text('headline', 'expheadline', open, Math.min(T, open + 4), { top: 4, size: 4.5 }),
+    { id: 'exp-name', kind: 'lower', text: '{{expname}}', title: '{{expbusiness}}', start: r1(open), end: r1(open + 4), color: '#22d3ee', left: 3, top: 54, width: 40, height: 17.8 },
+    text('headline', 'expheadline', open, open + 4, { top: 4, size: 4.5 }),
     text('cta', 'expcta', Math.max(open + 4, T - 6), Math.max(open + 5, T - 2.5), { top: 78, size: 5 }),
     text('closing', 'expclosing', Math.max(open + 5, T - 2.5), T, { top: 40, size: 5.5 }),
   ].filter((i) => i.end - i.start >= 0.5 && i.start < T);
-  return { overlays: items, scenes: { logo: true, product: true, service: true, background: true } };
+  return { overlays: items, scenes };
 }
 
 /** What is missing for each prospect, in plain words. `assetsFor(contact)` returns that prospect's pictures. */
