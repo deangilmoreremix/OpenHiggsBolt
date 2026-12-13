@@ -3,7 +3,7 @@ name: Demo detail page
 area: landing
 status: live
 added: 2026-12-13
-pr: deangilmoreremix/OpenHiggsBolt#0
+pr: deangilmoreremix/OpenHiggsBolt#374
 route: /demo/[slug]
 code:
   - app/demo/[slug]/page.tsx
