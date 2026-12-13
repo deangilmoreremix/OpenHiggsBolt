@@ -104,3 +104,24 @@ describe('upgrade CTA on demo pages', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 });
+
+describe('upgrade pricing pop-up content', () => {
+  it('shows the long-form write-up and plans with a checkout button each', async () => {
+    const { default: Section } = await import('../StudioDemosSection');
+    const { STUDIO_DEMOS } = await import('@/data/studioDemos');
+    const { render, screen, fireEvent, within, cleanup } = await import('@testing-library/react');
+    cleanup();
+    render(<Section demos={STUDIO_DEMOS.filter((d) => d.id === 'agentsdr')} />);
+    fireEvent.click(screen.getByRole('button', { name: /see every feature and buy/i }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Who it’s for')).toBeTruthy();
+    expect(within(dialog).getByText('Everything that’s included')).toBeTruthy();
+    expect(within(dialog).getByText('How it works')).toBeTruthy();
+    expect(within(dialog).getByText('Questions people ask')).toBeTruthy();
+    expect(within(dialog).getByText('Good to know')).toBeTruthy();
+    expect(within(dialog).getAllByTestId('feature-group').length).toBeGreaterThanOrEqual(3);
+    expect(within(dialog).getByTestId('price-yearly').textContent).toMatch(/\$499/);
+    expect(within(dialog).getByTestId('price-monthly').textContent).toMatch(/\$199/);
+    expect(within(dialog).getByTestId('header-buy-yearly')).toBeTruthy();
+  });
+});

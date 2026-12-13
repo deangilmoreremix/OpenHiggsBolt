@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { formatUpgradePrice, type UpgradeOption, type UpgradeProduct } from '@/data/upgradePricing';
+import { upgradeContentFor } from '@/data/upgradeContent';
 import { startUpgradeCheckout } from '@/lib/upgradeCheckout';
 
 const seenKey = (id: string) => `offer-exit-seen:${id}`;
@@ -51,6 +52,9 @@ export default function OfferExitPopup({ product }: { product: UpgradeProduct })
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useExitIntent(product.id, () => setOpen(true));
+  // Every feature by name, grouped as in the pricing pop-up; falls back to the short catalog list.
+  const content = upgradeContentFor(product.id);
+  const groups = content ? content.groups.map((g) => ({ group: g.title, items: g.items.map((i) => i.name) })) : product.features;
 
   useEffect(() => {
     if (!open) return;
@@ -114,7 +118,7 @@ export default function OfferExitPopup({ product }: { product: UpgradeProduct })
           <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-5 sm:px-8">
             <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-300">You’d miss out on all of this</h3>
             <div className="mt-2 grid gap-4 sm:grid-cols-2">
-              {product.features.map((g) => (
+              {groups.map((g) => (
                 <section key={g.group} aria-label={g.group}>
                   <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">{g.group}</h4>
                   <ul className="mt-2 divide-y divide-white/10 rounded-xl border border-white/10 bg-white/[0.03]">

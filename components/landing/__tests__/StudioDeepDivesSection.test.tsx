@@ -41,4 +41,20 @@ describe('StudioDeepDivesSection', () => {
     render(<StudioDeepDivesSection />);
     expect(screen.getByText(/sample prompts, names and data/i)).toBeTruthy();
   });
+
+  it('shows the price CTA for the upgrade deep dives only, and it opens the pricing pop-up', () => {
+    const { container } = render(<StudioDeepDivesSection />);
+    expect(screen.queryByTestId('upgrade-cta')).toBeNull();
+    const cards = Array.from(container.querySelectorAll('ul > li button')) as HTMLButtonElement[];
+    const card = (name: string) => cards.find((b) => b.textContent?.includes(name))!;
+    for (const [name, price] of [['SmartAgentSDR', '$499'], ['Video Outreach', '$399'], ['SmartWarmupAI', '$499'], ['GO-Viral', '$99'], ['SmartVideo GO AI Apps', '$197']]) {
+      fireEvent.click(card(name));
+      expect(screen.getByTestId('upgrade-cta').textContent, name).toContain(price);
+    }
+    fireEvent.click(screen.getByRole('button', { name: /see every feature and buy/i }));
+    expect(within(screen.getByRole('dialog')).getByText('Everything that’s included')).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(cards[0]);
+    expect(screen.queryByTestId('upgrade-cta')).toBeNull();
+  });
 });

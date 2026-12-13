@@ -197,3 +197,8 @@ export function upgradeProductFor(key: string | null | undefined): UpgradeProduc
 }
 
 export const formatUpgradePrice = (n: number): string => `$${n.toLocaleString('en-US')}`;
+
+/** The upgrade sold on a deep dive's page, if the deep dive is for one of the upgrade products. */
+export function upgradeProductForDeepDive(deepDiveId: string | null | undefined): UpgradeProduct | undefined {
+  return deepDiveId ? UPGRADE_PRODUCTS.find((p) => p.deepDiveId === deepDiveId) : undefined;
+}
