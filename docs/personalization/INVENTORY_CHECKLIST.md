@@ -6,9 +6,9 @@ A row is only "Behavior-tested" when the test it names exists, contains an asser
 
 **431 requirements.**
 
-Implementation: Partially implemented 5 · Implemented and connected 426
+Implementation: Partially implemented 4 · Implemented and connected 427
 
-Verification: Unverified 7 · Behavior-tested 412 · Browser-verified 10 · Export-verified 2
+Verification: Unverified 6 · Behavior-tested 413 · Browser-verified 10 · Export-verified 2
 
 
 ## 1. Advanced Website Discovery
@@ -361,7 +361,7 @@ Verification: Unverified 7 · Behavior-tested 412 · Browser-verified 10 · Expo
 | PM-12-22 | Advanced Scene Assignments | Partially implemented | Unverified | applyDefaults | src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame | Scenes are set through the layer and slot placement the plan fills; there is no per-scene assignment editor beyond the existing layer controls. |
 | PM-12-23 | Discovery Refresh | Implemented and connected | Behavior-tested | again, refresh | src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::reads a saved business again when asked, in this page | Refresh is tested for saved businesses; the single-business Refresh button is covered by the found-card render test only. |
 | PM-12-24 | Live Discovery Progress | Implemented and connected | Behavior-tested | pages scanned, discoveryPagesCrawled | src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::offers Cancel with the pages scanned only while a non-quick run is going | — |
-| PM-12-25 | Partial Result Review | Partially implemented | Unverified | profile | src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::shows the sourced profile for review | The worker returns partial results and checkpoint flags with the job status; the modal does not yet show them while a run is in progress. |
+| PM-12-25 | Partial Result Review | Implemented and connected | Behavior-tested | discoveryJobNote, discovery-job-note, partialResults, jobFlagsFromStatus | src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::explains a shared, partial or saved crawl under Cancel while it runs, and says nothing otherwise; src/server/__tests__/discoveryJobFlags.test.ts::passes the worker flags on to the modal; src/shared/personalization/__tests__/discoveryJobNotes.test.ts::explains each flag in plain words and combines them | The three flags are only sent by the redeployed worker; with the live (old) worker no note appears. |
 | PM-12-26 | Discovery Cancellation | Implemented and connected | Behavior-tested | cancelDiscovery, Cancel | src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::offers Cancel with the pages scanned only while a non-quick run is going | — |
 | PM-12-27 | Discovery Recovery | Implemented and connected | Behavior-tested | restart, resume | src/shared/personalization/../../server/__tests__/discoveryStatusResume.test.ts::ends the job with an error once the allowed restarts are used up, instead of reporting it as running | Recovery is the status route restarting an interrupted job (twice at most); it needs the redeployed worker to run live. |
 | PM-12-28 | Discovery Retry | Implemented and connected | Behavior-tested | bulk-retry | src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::shows a per-business failure and offers Retry failed | Retry is built for the bulk list; a single failed discovery is re-run by searching again. |

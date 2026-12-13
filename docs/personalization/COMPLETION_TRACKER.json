@@ -9405,7 +9405,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "The three flags are only sent by the redeployed worker; with the live (old) worker no note appears.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "0c2f091842647aa74a9dca2289e32956b921f286"
     },
     {
       "id": "PM-12-26",
