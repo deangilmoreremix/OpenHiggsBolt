@@ -6,11 +6,56 @@
  */
 import { useEffect, useMemo } from 'react'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
+import { useDemoPersonalize } from '@/shared/personalization/DemoPersonalizeProvider'
+import { buildStudioPersonalizeSource, type StudioPersonalizeOptions } from '@/shared/personalization/studioEntry'
+import type { PersonalizationSource } from '@/shared/personalization/types'
 
 export const STORYBOARD_APP_URL = '/video-outreach-app/storyboard.html'
 const PREFILL_KEY = 'sv_studio_prefill'
 
 type TemplateData = { prompt?: string; [key: string]: unknown }
+
+/** What the studio's Personalize button hands over (see readContext in personalizePopover.js). */
+export type StudioPersonalizeContext = {
+  mediaUrl?: string
+  mediaType?: 'image' | 'video'
+  prompt?: string
+  model?: string
+  aspectRatio?: string
+  title?: string
+  onComplete?: StudioPersonalizeOptions['onComplete']
+}
+
+/**
+ * The studio opens Personalize without a picture or video of its own, so by default this is the prompt-only mode the
+ * shared modal already supports. With media it is the same source every other studio hands over.
+ */
+export const buildStoryboardPersonalizeSource = (ctx: StudioPersonalizeContext = {}): PersonalizationSource => {
+  const url = typeof ctx.mediaUrl === 'string' ? ctx.mediaUrl.trim() : ''
+  const text = ctx.prompt ?? ''
+  if (url) {
+    return buildStudioPersonalizeSource({
+      originStudio: 'storyboard',
+      title: ctx.title,
+      media: { mediaType: ctx.mediaType === 'video' ? 'video' : 'image', url, aspectRatio: ctx.aspectRatio },
+      prompt: { text, model: ctx.model },
+    })
+  }
+  return {
+    sourceType: 'studio-project',
+    id: 'storyboard:adhoc',
+    title: ctx.title?.trim() || 'Storyboard',
+    mediaType: 'prompt-only',
+    sourceMedia: null,
+    poster: null,
+    shortPrompt: text,
+    fullPrompt: text,
+    originalPrompt: text,
+    model: ctx.model,
+    aspectRatio: ctx.aspectRatio,
+    sourceMetadata: { originStudio: 'storyboard', studioProjectId: null },
+  }
+}
 
 export default function StoryboardFrame({ apiKey, templateData, onRequestApiKey }: { apiKey?: string; templateData?: TemplateData | null; onRequestApiKey?: () => void }) {
   // Same rule as every other studio here: paid access or the super user. The studio (iframe) asks this window through
@@ -39,6 +84,16 @@ export default function StoryboardFrame({ apiKey, templateData, onRequestApiKey 
     host.__ovOpenApiKey = () => onRequestApiKey?.()
     return () => { delete host.__ovOpenApiKey }
   }, [onRequestApiKey])
+
+  // The studio's Personalize button opens this app's shared Personalization modal (the iframe cannot carry it).
+  const { openPersonalize } = useDemoPersonalize()
+  useEffect(() => {
+    const host = window as unknown as { __ovOpenPersonalize?: (ctx?: StudioPersonalizeContext) => void }
+    host.__ovOpenPersonalize = (ctx) => {
+      openPersonalize({ source: buildStoryboardPersonalizeSource(ctx), trigger: null, access: 'authenticated', originStudio: 'storyboard', onComplete: ctx?.onComplete })
+    }
+    return () => { delete host.__ovOpenPersonalize }
+  }, [openPersonalize])
 
   // Wait for the access answer so the iframe never loads with a stale "no access".
   if (isLoading) return <div className="h-full w-full bg-[#050505]" aria-busy="true" data-testid="storyboard-loading" />

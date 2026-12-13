@@ -24,7 +24,17 @@ Replaces the old React storyboard planner with the Storyboard Studio from remix-
 Studio > Storyboard. It runs in a same-origin iframe (`/video-outreach-app/storyboard.html`), the same way Video Outreach does, so its Tailwind 4 reset stays away from the host page and it reads the Clerk session from the host window. The host passes the Muapi key in memory (`window.__MUAPI_KEY__`) and stages a template's prompt as the brief (`sv_studio_prefill`).
 
 ## Differences from the remix build
-Four host adapters stand in for remix-only modules: `lib/router.js` (navigation goes to the host), `lib/uiIntegration.js` (the GTM Boost buttons show a notice), `components/AuthModal.js` (asks the host for its API key popup), and the free thumbnail designer and Personalize modal (not bundled; they show a notice). The old planner's "Send to" lock and "Fit" are gone from the menu.
+Three host adapters stand in for remix-only modules: `lib/router.js` (navigation goes to the host), `components/AuthModal.js` (asks the host for its API key popup), and `features/personalization/mount.jsx` (the Personalize button calls `window.parent.__ovOpenPersonalize`, which `StoryboardFrame.tsx` binds to Bolt's own Personalize modal with a prompt-only or media source; without a host it shows a notice). The GTM Boost modals and the free thumbnail designer are the real remix code, not stubs.
+
+## Parity with remix
+
+The storyboard bundle is built from remix's own files: the studio, its engine, cloud, timeline and intent store, the GTM Boost, template-generator, caption and thumbnail-designer trees, and the API-key, history, entitlement and chrome libs are byte-identical to remix, except for the files listed here.
+
+- **Endpoints:** the same set as remix: `muapi-proxy` and `storage-delete` (Supabase edge functions, identical in both repos), `supabase-token` (Netlify; Bolt's copy is older but storyboard only needs `sub`) and the `storyboard_projects` table.
+- **Intentionally different:** `lib/router.js`, `lib/routeUrl.js`, `lib/studioRoutes.js`, `lib/thumbnails.js` (Bolt asset paths), `lib/clerkInit.js`, `lib/clerkEntitlements.js` (adds the host access flag), `components/AuthModal.js` and `features/personalization/mount.jsx` (adapters), and the landing-page, content-library, outreach and publishing files (`lib/landingPages/*`, `lib/contentLibrary.js`, `lib/outreach/*`, `lib/editor/publish/publishClient.js`), which are coupled to Bolt's database (it has no `video_campaign_recipients` table), so the Video Pages button opens Bolt's own landing-page picker.
+- **Access:** the host passes the paid or super-user flag; the gate is client-side only.
+
+The old planner's "Send to" lock and "Fit" are gone from the menu.
 
 ## Depends on
 `npm run build:video-outreach` (builds `storyboard.html` next to the Video Outreach page), the Muapi API key, and the `storyboard_projects` Supabase table (migration `20261127120000_create_storyboard_projects.sql`) for cloud projects.

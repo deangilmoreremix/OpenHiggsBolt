@@ -10,7 +10,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { SmartVideoAccessContext } from '@/access/SmartVideoAccessProvider'
-import StoryboardFrame, { STORYBOARD_APP_URL } from '@/src/apps/storyboard/StoryboardFrame'
+const openPersonalize = vi.hoisted(() => vi.fn())
+vi.mock('@/shared/personalization/DemoPersonalizeProvider', () => ({ useDemoPersonalize: () => ({ openPersonalize }) }))
+import StoryboardFrame, { STORYBOARD_APP_URL, buildStoryboardPersonalizeSource } from '@/src/apps/storyboard/StoryboardFrame'
 
 type Ctx = NonNullable<import('react').ContextType<typeof SmartVideoAccessContext>>
 const ctx = (over: Partial<Ctx> = {}): Ctx => ({
@@ -20,10 +22,10 @@ const ctx = (over: Partial<Ctx> = {}): Ctx => ({
   upgradeModal: { isOpen: false, source: 'default' }, setUpgradeModal: vi.fn(), ...over,
 }) as unknown as Ctx
 const renderWith = (c: Ctx, ui: ReactNode) => render(<SmartVideoAccessContext.Provider value={c}>{ui}</SmartVideoAccessContext.Provider>)
-type Host = { __ovHasStoryboard?: boolean; __MUAPI_KEY__?: string; __ovOpenApiKey?: () => void }
+type Host = { __ovHasStoryboard?: boolean; __MUAPI_KEY__?: string; __ovOpenApiKey?: () => void; __ovOpenPersonalize?: (ctx?: Record<string, unknown>) => void }
 const host = () => window as unknown as Host
 
-beforeEach(() => { localStorage.clear(); delete host().__ovHasStoryboard; delete host().__MUAPI_KEY__ })
+beforeEach(() => { openPersonalize.mockReset(); localStorage.clear(); delete host().__ovHasStoryboard; delete host().__MUAPI_KEY__ })
 afterEach(() => cleanup())
 
 describe('Storyboard frame', () => {
@@ -74,5 +76,32 @@ describe('Storyboard frame', () => {
     expect(onRequestApiKey).toHaveBeenCalledTimes(1)
     unmount()
     expect(host().__ovOpenApiKey).toBeUndefined()
+  })
+
+  describe('Personalize bridge', () => {
+    it('with no media, opens the shared modal prompt-only (what the studio always sends)', () => {
+      renderWith(ctx(), <StoryboardFrame />)
+      host().__ovOpenPersonalize?.({ prompt: 'A trail shoe ad', aspectRatio: '16:9' })
+      expect(openPersonalize).toHaveBeenCalledTimes(1)
+      const arg = openPersonalize.mock.calls[0][0]
+      expect(arg.source).toMatchObject({ sourceType: 'studio-project', mediaType: 'prompt-only', sourceMedia: null, fullPrompt: 'A trail shoe ad', aspectRatio: '16:9' })
+      expect(arg).toMatchObject({ originStudio: 'storyboard', access: 'authenticated', trigger: null })
+    })
+
+    it('with media, hands over the same source every other studio does', () => {
+      const source = buildStoryboardPersonalizeSource({ mediaUrl: 'https://cdn.example/frame.png', prompt: 'p', title: 'T' })
+      expect(source).toMatchObject({ sourceType: 'studio-project', mediaType: 'image', sourceMedia: 'https://cdn.example/frame.png', title: 'T', fullPrompt: 'p' })
+      expect(source.id.startsWith('storyboard:')).toBe(true)
+      expect(buildStoryboardPersonalizeSource({ mediaUrl: 'https://cdn.example/v.mp4', mediaType: 'video' }).mediaType).toBe('video')
+    })
+
+    it('passes the completion callback through, and is removed on unmount', () => {
+      const onComplete = vi.fn()
+      const { unmount } = renderWith(ctx(), <StoryboardFrame />)
+      host().__ovOpenPersonalize?.({ onComplete })
+      expect(openPersonalize.mock.calls[0][0].onComplete).toBe(onComplete)
+      unmount()
+      expect(host().__ovOpenPersonalize).toBeUndefined()
+    })
   })
 })
