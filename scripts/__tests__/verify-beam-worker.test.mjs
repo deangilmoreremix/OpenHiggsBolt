@@ -33,13 +33,13 @@ test('the expected commit must match the running build', () => {
   assert.equal(checkHealth(h, undefined).find((r) => r.name.includes('expected commit')).status, 'SKIP');
 });
 
-test('the worker in this repo passes the spec and health checks, except the one known gap', () => {
+test('the worker in this repo passes the spec and health checks, with no known gap left', () => {
   const py = spawnSync('python3', ['-c', "import sys,json;sys.path.insert(0,'services/scrapling-worker');import app;print(json.dumps({'spec':app.app.openapi(),'health':{'status':'ok',**app.build_info()}}))"], { encoding: 'utf8' });
   if (py.status !== 0) return test.skip?.('worker Python dependencies are not installed here');
   const { spec, health } = JSON.parse(py.stdout);
   const rows = [...checkSpec(spec), ...checkHealth(health, undefined)];
   assert.deepEqual(fails(rows).map((r) => r.name), []);
-  assert.deepEqual(rows.filter((r) => r.status === 'WARN').map((r) => r.name), ['ProductCatalogItem.benefits']);
+  assert.deepEqual(rows.filter((r) => r.status === 'WARN').map((r) => r.name), []);
 });
 
 test('summarizeResult counts what the answer holds and never invents a value', () => {

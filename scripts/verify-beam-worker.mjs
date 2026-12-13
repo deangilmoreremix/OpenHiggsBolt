@@ -17,15 +17,15 @@ export const EXPECTED = {
   fields: {
     BusinessProfile: ['faqs', 'events', 'rating_summary', 'brand', 'products', 'services'],
     BrandProfile: ['heading_font', 'body_font', 'heading_weight', 'body_weight', 'heading_style', 'body_style', 'logo_variants'],
-    ProductCatalogItem: ['features', 'amount', 'currency', 'availability', 'variants', 'item_url', 'image_urls'],
+    ProductCatalogItem: ['features', 'benefits', 'amount', 'currency', 'availability', 'variants', 'item_url', 'image_urls'],
     ServiceCatalogItem: ['benefits', 'amount', 'item_url', 'image_urls'],
     FaqItem: ['question', 'answer', 'source_url'],
     PublishedEvent: ['name', 'start_date', 'source_url'],
     RatingSummary: ['value', 'count', 'source_url'],
     DiscoveredAsset: ['subtype', 'width', 'height', 'aspect_ratio', 'source_page', 'extraction_method'],
   },
-  /** Asked for but not in the worker yet. Reported as a warning, not a failure, so a known gap is never hidden or blocking. */
-  knownGaps: { ProductCatalogItem: ['benefits'] },
+  /** Asked for but not in the worker yet. Reported as a warning, not a failure, so a known gap is never hidden or blocking. None right now. */
+  knownGaps: {},
 };
 
 const row = (status, name, detail = '') => ({ status, name, detail });
