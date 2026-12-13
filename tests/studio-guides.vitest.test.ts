@@ -110,6 +110,13 @@ describe('studio guides (public /studios pages)', () => {
       expect(g.overview, g.slug).not.toBe('/banner.png');
       const html = renderGuideHtml(g, guides.length);
       expect(html, g.slug).toContain(g.tour.video);
+      // The tour is the hero video and the promo has its own section, both from this app's own recordings.
+      expect(html, g.slug).toContain('id="tour"');
+      if (g.promo) {
+        for (const f of [g.promo.src, g.promo.poster]) expect(fs.existsSync(path.join(process.cwd(), 'public', f)), `${g.slug}: ${f}`).toBe(true);
+        expect(html, g.slug).toContain('id="promo"');
+        expect(html, g.slug).toContain(g.promo.src);
+      }
       for (const v of g.videos) {
         for (const f of [v.src, v.poster]) expect(fs.existsSync(path.join(process.cwd(), 'public', f)), `${g.slug}: ${f}`).toBe(true);
         expect(v.seconds, `${g.slug}/${v.title}`).toBeGreaterThan(0);
@@ -123,7 +130,8 @@ describe('studio guides (public /studios pages)', () => {
     for (const id of promoFiles.filter((p) => p !== 'tour' && p !== 'personalization')) {
       const g = guides.find((x) => x.studioId === id || (id === 'skills' && x.studioId === 'recipes') || (id === 'caption-studio' && x.studioId === 'clipping'));
       expect(g, `no guide for promo ${id}`).toBeTruthy();
-      expect(g.videos.length, `${id} promo not on its guide`).toBeGreaterThan(0);
+      const onGuide = id === 'caption-studio' ? g.videos.length : g.promo ? 1 : 0;
+      expect(onGuide, `${id} promo not on its guide`).toBeGreaterThan(0);
     }
   });
 
