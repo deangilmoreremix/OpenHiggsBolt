@@ -15,7 +15,7 @@ code:
 ---
 
 ## What it does
-Shows the 16-minute overview video with a play-arrow overlay and chapter chips (hook, problem, reveal, free personalization, studio highlights, recap, next step). Chapters seek and play. The video has no price; the offer lives elsewhere on the page.
+Shows the 14-minute overview video with a play-arrow overlay and chapter chips (hook, problem, reveal, free personalization, studio highlights, recap, next step). Chapters seek and play. The video has no price; the offer lives elsewhere on the page.
 
 ## Where in the app
 Landing page hero: headline copy, then this video, then the looping animation, then the 'Enter a website' text. Nav item "Watch" links to `#vsl`.
@@ -23,7 +23,7 @@ Landing page hero: headline copy, then this video, then the looping animation, t
 ## Depends on
 - `public/vsl/smartvideo-go-vsl.mp4` and `.jpg` (720p). `preload="none"`, so nothing downloads until play.
 - To swap in a re-render: replace the mp4 and poster, then update `seconds` and chapter `startSec` values in `src/data/vslChapters.json`.
-- The video uses mocked sample results; the section says so.
+- v2 (Dec 2026): Parts 1 and 2 (image, video, audio, cinema, thumbnail, lip sync, motion control, body swap, AI influencer, VFX) show real MuAPI output (live recordings plus finished runs from the account history); Vibe Motion, Marketing, Zack D and several mocked result segments were cut; about 12 history clips are used as b-roll. Parts 3 to 6 are unchanged and still use sample results, and the section says so. Build notes and spend ledger: `docs/vsl/v2/`.
 
 ## How to test
 Open the landing page, press play, click chapters. Unit test: `components/landing/__tests__/VslPlayer.test.tsx`.
