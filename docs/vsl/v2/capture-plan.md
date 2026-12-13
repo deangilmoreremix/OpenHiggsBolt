@@ -19,11 +19,11 @@ Hard cap: **$5.00 total on MuAPI**. Ledger in `docs/vsl/v2/spend.md`, updated af
 | Storyboard, Brand Studio, Design Agent, Motion Director | **not generated** unless money is left; cut result frames the same way | $0 | |
 | Reserve | | $1.65 | retries, one extra if budget remains |
 
-Estimated planned spend about $3.35 plus reserve. Actual prices are read from the app's cost display before each run; any run above its line needs a re-split here first.
+Estimated planned spend about $3.35 plus reserve. Actual prices are read from the estimate-cost endpoint before each run; any run above its line needs a re-split here first. Runs whose price is only known after submission have no reliable pre-submit bound and are excluded from the plan. The one such run, Recast, was run anyway on a catalog price and cost $2.842 against the $1.50 approved (see `spend.md`).
 
 ## Method
 1. Sign in with the QA account (AGENTS.md), put a real MuAPI key in the account via the sandbox's authenticated api.muapi.ai connection, remove it when done (`DELETE /api/auth/muapi-key`).
-2. Fork `docs/vsl/deep-dive/recording/lib.js` into `lib.real.js`: no `/__demo_media__` routes, no fake keys, other behavior unchanged. Run only the chosen sections with `ONLY=<n>` and `REC=1`.
+2. `docs/vsl/deep-dive/recording/lib.real.js` replaces the mock library: it does not register `lib.js`'s mock generation handler or its `/api/api/v1` stubs, so generation and result requests reach MuAPI through the local authenticated proxy (the app's `/api/v1` route), with a model-bound single-use cost guard in front of every generation POST. Run only the chosen sections with `ONLY=<n>` and `REC=1`.
 3. Keep waiting time on tape, then cut it with the same `assemble.py` jump-cut approach, never faking the result.
 4. Download each real output into `docs/vsl/v2/outputs/` (not committed if large).
 5. Re-time the replaced clips to the existing narration where lines stay; trim narration for dropped sections.

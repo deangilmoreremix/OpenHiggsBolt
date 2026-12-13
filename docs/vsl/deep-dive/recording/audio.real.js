@@ -23,7 +23,7 @@ const REC = process.env.REC === '1';
       await scrollSide(-1500); await r.wait(500);
     }],
     3: ['suno_generate_player', async () => {
-      const before = await page.locator('audio').count(); await r.click(gen(), 600); await page.waitForFunction((n) => document.querySelectorAll('audio').length > n, before, { timeout: 300000 }); await r.wait(2500); await r.mark('audio_result'); await r.shot('audio_result');
+      if (process.env.DRY === '1') return; const src1 = await page.evaluate(() => [...document.querySelectorAll('audio')].map((x) => x.currentSrc || x.src).join('|')); await r.click(gen(), 600); await page.waitForFunction((s) => [...document.querySelectorAll('audio')].map((x) => x.currentSrc || x.src).join('|') !== s, src1, { timeout: 300000 }); await r.wait(2500); await r.mark('audio_result'); await r.shot('audio_result');
       await page.mouse.move(927, 481, { steps: 24 }); await r.wait(300); await page.mouse.click(927, 481); await r.wait(3500); await r.shot('audio_playing');
       const mute = page.locator('button').filter({ has: page.locator('svg') }).nth(0); await page.mouse.move(626, 481, { steps: 14 }); await r.wait(900);
       await page.mouse.move(900, 425, { steps: 14 }); await page.mouse.click(1000, 425); await r.wait(1500);
@@ -49,7 +49,7 @@ const REC = process.env.REC === '1';
     7: ['mashup_two_tracks', async () => {
       await pickModel('Suno Geneate Mashup'); await r.shot('mashup_selected');
       const au = audioInputs(); console.log('mashup inputs', await au.count());
-      await r.upload(au.first(), abs(MEDIA.audio[2]), 2200); if (await au.count()) await r.upload(au.first(), abs(MEDIA.audio[3]), 2200); await r.shot('mashup_ready');
+      await r.upload(au.first(), abs(MEDIA.audio[2]), 2200); if ((await au.count()) > 1) await r.upload(au.nth(1), abs(MEDIA.audio[3]), 2200); else throw new Error('mashup needs two audio inputs, found ' + (await au.count())); await r.shot('mashup_ready');
     }],
     8: ['generate_sounds', async () => {
       await pickModel('Suno Generate Sounds'); await r.shot('sounds_selected');
@@ -60,7 +60,7 @@ const REC = process.env.REC === '1';
       await pickModel('Minimax Speech HD'); await r.shot('speech_selected');
       await r.type(page.locator('textarea').first(), 'Welcome to the studio. Let us create something great today.', 700);
       await scrollSide(400); await r.shot('speech_fields'); await scrollSide(500); await r.shot('speech_fields2');
-      await scrollSide(-1500); r.state.kind = 'audio'; const n0 = await page.locator('audio').count(); await r.click(gen(), 600); await page.waitForFunction((n) => document.querySelectorAll('audio').length > n, n0, { timeout: 300000 }); await r.wait(2500); await r.shot('speech_result');
+      await scrollSide(-1500); r.state.kind = 'audio'; if (process.env.DRY === '1') return; const src0 = await page.evaluate(() => [...document.querySelectorAll('audio')].map((x) => x.currentSrc || x.src).join('|')); await r.click(gen(), 600); await page.waitForFunction((s) => [...document.querySelectorAll('audio')].map((x) => x.currentSrc || x.src).join('|') !== s, src0, { timeout: 300000 }); await r.wait(2500); await r.shot('speech_result');
     }],
     10: ['other_models', async () => {
       for (const m of ['ElevenLabs TTS Turbo 2.5', 'Fish Audio S2.1 Pro', 'MiniMax Music 3.0', 'Lyria 3 Pro']) { await pickModel(m); await r.wait(900); await r.shot('model_' + m.replace(/\W+/g, '')); }

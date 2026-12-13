@@ -73,9 +73,12 @@ exports.start = async (name, opts = {}) => {
   const modelOf = (u) => { const p = new URL(u).pathname; const m = p.match(/models\/([^/]+)\/estimate[-_]cost/) || p.match(/\/v1\/([^/]+)$/); return m ? m[1] : null; };
   page.on('response', async (x) => { if (/estimate[-_]cost/.test(x.url())) { try { const j = await x.json(); state.lastEst = { model: modelOf(x.url()), usd: Number(j.cost ?? j.estimated_cost), t: Date.now() }; } catch (e) {} } });
   let manualSpent = false;
+  // Thumbnail Studio calls https://api.muapi.ai directly from the browser; send it through the local authenticated proxy too
+  await page.route('https://api.muapi.ai/api/v1/**', (route) => route.continue({ url: route.request().url().replace('https://api.muapi.ai/api/v1/', ORIGIN + '/api/v1/') }));
   await page.route(/\/api(\/api)?\/v1\//, async (route) => {
     const rq = route.request(); const u = rq.url();
     if (rq.method() === 'POST' && !/estimate[-_]cost|upload|library|auth|account|history|predictions/.test(u)) {
+      if (process.env.DRY === '1') { console.log('DRY run: generation POST blocked', new URL(u).pathname); return route.abort(); }
       const manual = parseFloat(process.env.EST_USD || '');
       const model = modelOf(u); const e = state.lastEst;
       let est = null;
@@ -115,7 +118,8 @@ exports.start = async (name, opts = {}) => {
     text: () => page.evaluate(() => document.body.innerText),
     step: async (nm, fn) => { try { api.mark(nm); await fn(); } catch (e) { state.failures.push(nm); console.log('FAIL', nm, '::', e.message.split('\n').slice(0,14).join(' ').slice(0, 1200)); await api.shot('FAIL_' + nm.replace(/\W+/g, '_')); } },
     // call markToasts() right before clicking Generate; waitDone then needs a NEW "generation complete" toast
-    markToasts: async () => { state.toasts = await page.getByText(/generation complete/i).count(); },
+    // earlier toasts last ~12s; wait for them to clear so an expiring old toast can't cancel out the new one
+    markToasts: async () => { await page.waitForFunction(() => !/generation complete/i.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {}); state.toasts = await page.getByText(/generation complete/i).count(); },
     waitDone: async (ms = 170000) => { const base = state.toasts || 0; await page.waitForFunction((n) => (document.body.innerText.match(/generation complete/gi) || []).length > n, base, { timeout: ms }); await page.waitForTimeout(1500); },
     done: async () => {
       fs.writeFileSync(path.join(__dirname, `marks_${name}.json`), JSON.stringify(marks, null, 1)); fs.writeFileSync(path.join(__dirname, `track_${name}.json`), JSON.stringify(track));
