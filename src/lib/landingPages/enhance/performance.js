@@ -134,5 +134,66 @@ export function compareDiagnostics(before, after) {
   const a = pick(before); const b = pick(after);
   return Object.fromEntries(Object.keys(a).map((k) => [k, { before: a[k], after: b[k], delta: a[k] != null && b[k] != null ? Math.round((b[k] - a[k]) * 1000) / 1000 : null }]));
 }
+// ---------------------------------------------------------------------------------------------------------------
+// Core Web Vitals with the native PerformanceObserver (no web-vitals package)
+
+/** Google's published thresholds: [good up to, needs improvement up to]; above the second is poor. */
+export const VITAL_THRESHOLDS = Object.freeze({ lcp: [2500, 4000], cls: [0.1, 0.25], inp: [200, 500], fcp: [1800, 3000], ttfb: [800, 1800] });
+export const rateVital = (name, value) => {
+  const t = VITAL_THRESHOLDS[name];
+  if (!t || typeof value !== 'number' || !Number.isFinite(value)) return null;
+  return value <= t[0] ? 'good' : value <= t[1] ? 'needs-improvement' : 'poor';
+};
+
+/** Largest paint so far: the last largest-contentful-paint entry. */
+export const lcpFrom = (entries) => { const l = (entries || []).filter((e) => e && e.startTime >= 0); return l.length ? Math.round(l[l.length - 1].startTime) : null; };
+
+/** Cumulative layout shift as the largest "session window" (shifts less than 1s apart, a window at most 5s long); shifts right after input do not count. */
+export function clsFrom(entries) {
+  let best = 0; let cur = 0; let first = 0; let last = 0; let any = false;
+  (entries || []).filter((e) => e && !e.hadRecentInput && e.value >= 0).forEach((e) => {
+    any = true;
+    if (cur && e.startTime - last < 1000 && e.startTime - first < 5000) cur += e.value; else { cur = e.value; first = e.startTime; }
+    last = e.startTime; best = Math.max(best, cur);
+  });
+  return any ? Math.round(best * 1000) / 1000 : null;
+}
+
+/** Interaction to Next Paint: worst interaction duration (the 98th percentile once there are 50+ interactions). Entries come from the `event` observer. */
+export function inpFrom(entries) {
+  const by = new Map();
+  (entries || []).filter((e) => e && e.interactionId > 0).forEach((e) => { by.set(e.interactionId, Math.max(by.get(e.interactionId) || 0, e.duration)); });
+  const d = [...by.values()].sort((a, b) => b - a);
+  if (!d.length) return null;
+  return Math.round(d[Math.min(d.length - 1, Math.floor(d.length / 50))]);
+}
+
+/**
+ * Watch the vitals of the current page with PerformanceObserver (`buffered: true`, so entries from before this call are included).
+ * Each type is observed on its own: a browser that lacks one (Safari has no LCP/INP) just leaves that value null.
+ * @returns {{ snapshot: () => {lcp:number|null,cls:number|null,inp:number|null,ratings:Record<string,string|null>,unsupported:string[]}, stop: () => void }}
+ */
+export function observeVitals({ win = globalThis.window } = {}) {
+  const PO = win?.PerformanceObserver;
+  const buf = { 'largest-contentful-paint': [], 'layout-shift': [], event: [] };
+  const observers = []; const unsupported = [];
+  Object.keys(buf).forEach((type) => {
+    try {
+      if (!PO || !(PO.supportedEntryTypes || []).includes(type)) { unsupported.push(type); return; }
+      const po = new PO((list) => { buf[type].push(...list.getEntries()); });
+      po.observe(type === 'event' ? { type, buffered: true, durationThreshold: 40 } : { type, buffered: true });
+      observers.push({ type, po });
+    } catch { unsupported.push(type); }
+  });
+  return {
+    snapshot() {
+      observers.forEach(({ type, po }) => { try { buf[type].push(...(po.takeRecords?.() || [])); } catch { /* ignore */ } });
+      const lcp = lcpFrom(buf['largest-contentful-paint']); const cls = clsFrom(buf['layout-shift']); const inp = inpFrom(buf.event);
+      return { lcp, cls, inp, ratings: { lcp: rateVital('lcp', lcp), cls: rateVital('cls', cls), inp: rateVital('inp', inp) }, unsupported };
+    },
+    stop() { observers.forEach(({ po }) => { try { po.disconnect(); } catch { /* ignore */ } }); },
+  };
+}
+
 export const prefersReducedMotion = (win = globalThis.window) => !!win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 export { clip as _clip };

@@ -13,6 +13,8 @@
 import { sampleSections } from '../sampleContent.js';
 import { PUBLIC_TOKEN_KEYS, contrastRatio, getTemplate, safeUrl } from '../templates.js';
 import { componentsOf } from './profilePatch.js';
+import { auditExtras } from './a11yAudit.js';
+import { groupNearDuplicates } from './assetIntel.js';
 
 export const SEVERITY = Object.freeze({ critical: 'critical', warning: 'warning', info: 'info' });
 const OWN_TOKENS = new Set(['sender', 'brand', 'duration']);
@@ -124,6 +126,10 @@ export function checkPage({ puck, page = {}, templateId = '', imports = [] } = {
     if (im.rights === 'rejected') issues.push(issue(SEVERITY.critical, 'rejected-asset', 'A picture you rejected is still on the page.', { componentId: im.path?.split('#')[0] }));
     else if (im.rights !== 'owned' && im.rights !== 'licensed') issues.push(issue(SEVERITY.warning, 'unreviewed-rights', 'A picture or quote taken from a website has not been confirmed as yours to use.', { componentId: im.path?.split('#')[0] }));
   });
+  // ---- picture quality (only for pictures that carry measurements: width/height from the scan, hash from "Check pictures")
+  const onPage = importsOnPage(puck, imports).filter((im) => im && im.type !== 'video');
+  onPage.filter((im) => im.width > 0 && im.height > 0 && Math.max(im.width, im.height) < 480).forEach((im) => issues.push(issue(SEVERITY.warning, 'low-resolution', `A picture on the page is small (${im.width}x${im.height}) and may look blurry.`, { componentId: im.path?.split('#')[0] })));
+  groupNearDuplicates(onPage.map((im) => ({ id: im.id || im.path, hash: im.hash }))).forEach((g) => issues.push(issue(SEVERITY.info, 'duplicate-picture', 'Two pictures on the page look the same. Use one, or swap one for a different picture.', { componentId: onPage.find((im) => (im.id || im.path) === g[1])?.path?.split('#')[0] })));
   return finish(issues);
 }
 
@@ -194,6 +200,7 @@ export function auditDocument(doc, win = doc.defaultView) {
     const ratio = contrastRatio(toHex(fg), toHex(bg));
     if (ratio < need) add(SEVERITY.warning, 'text-contrast', `Text is hard to read (${ratio.toFixed(1)}:1, needs ${need}:1).`, el);
   });
+  auditExtras(doc, win, add);
   return finish(dedupe(issues));
 }
 

@@ -5,6 +5,7 @@ import { ChevronDown, ChevronRight, RefreshCw, Undo2 } from 'lucide-react'
 import { diffProfiles, mergeRefresh, mergeOwnerDecisions, describeChange } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { buildProposals, applyProposals, groupProposals, defaultSelection, manualPathsSince } from '@/src/lib/landingPages/enhance/profilePatch.js'
 import { brandKitFrom, applyBrandKitToRoot } from '@/src/lib/landingPages/enhance/brand.js'
+import { useAssetAnalysis, AssetCheckBar, ColourSuggestions } from './AssetChecks'
 import BusinessProfileReview, { approvedView, ToneField, Testimonials } from './BusinessProfileReview'
 import { normalizeWebsite } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { useBusinessDiscovery } from './useBusinessDiscovery'
@@ -35,6 +36,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
   const [message, setMessage] = useState('')
   const [tone, setTone] = useState<string>(() => (typeof brandKit?.tone === 'string' ? brandKit.tone : typeof profile?.brand?.tone === 'string' ? profile.brand.tone : profile?.brand?.tone?.tone || ''))
   const baseline = useRef<any>(null)
+  const analysis = useAssetAnalysis(profile, { only: (a: any) => a.isSiteLogo || a.category === 'logo' || a.approved })
   const asked = useRef(false)
   const [incoming, setIncoming] = useState<any>(null)
   const discovery = useBusinessDiscovery()
@@ -189,6 +191,8 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
               {(profile.brand?.colors || []).map((c: string) => <span key={c} className="inline-flex items-center gap-1"><span aria-hidden className="h-3 w-3 rounded-full border border-white/20" style={{ background: c }} />{c}</span>)}
               {accent ? <span>Page accent now: {accent}</span> : null}
             </div>
+            <AssetCheckBar analysis={analysis} label="Find colours in logo and pictures" />
+            <ColourSuggestions analysis={analysis} profile={profile} onChange={onProfile} />
             <ToneField profile={profile} value={tone} onChange={chooseTone} />
             <div><button type="button" className={ui.ghost} onClick={applyBrand}>Apply brand colours and fonts</button></div>
           </div>

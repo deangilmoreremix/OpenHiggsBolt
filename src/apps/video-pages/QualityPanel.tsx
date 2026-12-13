@@ -3,7 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, CheckCircle2, Info, RefreshCw, XCircle, ImageDown, Gauge } from 'lucide-react'
 import { checkPage, auditDocument, mergeReports, criticalIssues } from '@/src/lib/landingPages/enhance/qualityGate.js'
-import { probeAll, optimiseImage, measureDiagnostics } from '@/src/lib/landingPages/enhance/performance.js'
+import { probeAll, optimiseImage, measureDiagnostics, observeVitals } from '@/src/lib/landingPages/enhance/performance.js'
+import { withMeasurements } from '@/src/lib/landingPages/enhance/assetIntel.js'
 import { ui } from './ui'
 
 export type QualityIssue = { severity: 'critical' | 'warning' | 'info'; rule: string; message: string; componentId?: string; prop?: string; selector?: string }
@@ -25,6 +26,27 @@ export const FIX_HINTS: Record<string, string> = {
   'heading-skip': 'Use heading levels in order (1, 2, 3).',
   'insecure-asset': 'Use the https version of the link, or upload the file again so it gets a secure link.',
   'text-contrast': 'Pick a darker text or lighter background colour.',
+  'low-resolution': 'Use a bigger version of the picture (at least 640 pixels wide for most uses).',
+  'duplicate-picture': 'Keep one of the two pictures, or swap one for a different picture.',
+  'positive-tabindex': 'Remove the tabindex number, or set it to 0.',
+  'not-keyboard-reachable': 'Use a real button or link so keyboard users can reach it.',
+  'focus-outline-removed': 'Keep the focus outline, or give a clear replacement such as a border or glow.',
+  'video-no-controls': 'Turn on the video controls.',
+  'iframe-title': 'Give the embedded frame a short title that says what it is.',
+  'anchor-missing': 'Point the link at a section that exists, or remove it.',
+  'form-no-submit': 'Add a send button to the form.',
+  'choice-group-unnamed': 'Wrap the choices in a group with a visible question as its name.',
+  'reduced-motion-missing': 'Add a prefers-reduced-motion rule that switches the animation off.',
+  'text-clipped': 'Make the box taller or wider, or shorten the text.',
+  'moving-content': 'Replace scrolling or blinking text with static text.',
+  'autoplay-with-sound': 'Start the video muted, or add controls.',
+  'placeholder-only-label': 'Add a visible label above the box.',
+  'autocomplete-missing': 'Add an autocomplete hint such as email, tel or name.',
+  'required-not-shown': 'Add a star or the word “required” to the label.',
+  'blank-no-noopener': 'Add rel="noopener" to links that open a new tab.',
+  'no-accessible-name': 'Give the link or button visible text or an aria-label.',
+  'form-label': 'Add a label for the form box.',
+  'img-broken': 'Replace the picture or upload it again.',
 }
 
 const rank = { critical: 0, warning: 1, info: 2 } as const
@@ -55,7 +77,7 @@ export function useQuality(opts: { getData: () => any; page: any; templateId: st
   const ref = useRef(opts); ref.current = opts
   const run = useCallback(() => {
     const o = ref.current
-    const r = runQuality({ data: o.getData(), page: o.page, templateId: o.templateId, imports: o.imports, doc: o.previewDocument?.() })
+    const r = runQuality({ data: o.getData(), page: o.page, templateId: o.templateId, imports: withMeasurements(o.imports), doc: o.previewDocument?.() })
     setReport(r); return r
   }, [])
   return { report, run, summary: qualitySummary(report) }
@@ -113,6 +135,16 @@ export default function QualityPanel({ getData, page, templateId, imports, previ
   const [probing, setProbing] = useState(false)
   const [opt, setOpt] = useState<any>(null)
   const [diag, setDiag] = useState<any>(null)
+  // Watch LCP, layout shift and interactions from the moment the panel opens (buffered, so earlier ones count) with the browser's own PerformanceObserver.
+  const vitals = useRef<ReturnType<typeof observeVitals> | null>(null)
+  useEffect(() => { vitals.current = observeVitals(); return () => vitals.current?.stop() }, [])
+  const measure = () => {
+    const d = measureDiagnostics(); const v = vitals.current?.snapshot()
+    const lcp = v?.lcp ?? d.lcp; const cls = v?.cls ?? d.cls
+    const limitations: string[] = (d.limitations || []).filter((l: string) => !(lcp != null && /Largest-paint/.test(l)) && !(cls != null && /Layout-shift/.test(l)))
+    if (v && v.inp == null) limitations.push(v.unsupported.includes('event') ? 'Interaction timing (INP) is not reported by this browser.' : 'Interaction timing (INP) appears after you click or type on the page.')
+    setDiag({ ...d, lcp, cls, inp: v?.inp ?? null, ratings: v?.ratings || {}, limitations })
+  }
 
   const check = useCallback(async () => {
     run()
@@ -139,8 +171,10 @@ export default function QualityPanel({ getData, page, templateId, imports, previ
   const diagRows: [string, string][] = []
   if (diag?.navigation) diagRows.push(['Page loaded in', `${diag.navigation.load} ms`], ['Server first byte', `${diag.navigation.ttfb} ms`])
   if (diag?.paint?.['first-contentful-paint'] != null) diagRows.push(['First content shown', `${diag.paint['first-contentful-paint']} ms`])
-  if (diag?.lcp != null) diagRows.push(['Largest content shown', `${diag.lcp} ms`])
-  if (diag?.cls != null) diagRows.push(['Layout shift', String(diag.cls)])
+  const rate = (k: string) => (diag?.ratings?.[k] ? ` (${({ good: 'good', 'needs-improvement': 'could be better', poor: 'slow' } as any)[diag.ratings[k]]})` : '')
+  if (diag?.lcp != null) diagRows.push(['Largest content shown', `${diag.lcp} ms${rate('lcp')}`])
+  if (diag?.cls != null) diagRows.push(['Layout shift', `${diag.cls}${diag?.ratings?.cls ? ` (${({ good: 'good', 'needs-improvement': 'could be better', poor: 'poor' } as any)[diag.ratings.cls]})` : ''}`])
+  if (diag?.inp != null) diagRows.push(['Slowest reaction to a click', `${diag.inp} ms${rate('inp')}`])
   if (diag?.resources?.count) diagRows.push(['Files loaded', `${diag.resources.count}${diag.resources.bytes ? ` (${kb(diag.resources.bytes)})` : ''}`])
 
   return (
@@ -204,7 +238,7 @@ export default function QualityPanel({ getData, page, templateId, imports, previ
 
       <div className={ui.panel}>
         <h3 className={`${ui.label} flex items-center gap-1.5`}><Gauge size={13} aria-hidden />Speed measured in this browser</h3>
-        <button type="button" className={`${ui.ghost} mt-2`} onClick={() => setDiag(measureDiagnostics())}>Measure</button>
+        <button type="button" className={`${ui.ghost} mt-2`} onClick={measure}>Measure</button>
         {diag && (
           <div className="mt-2" data-testid="diagnostics">
             {diagRows.length > 0 && <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-white/80">{diagRows.map(([k, v]) => <React.Fragment key={k}><dt className="text-white/50">{k}</dt><dd>{v}</dd></React.Fragment>)}</dl>}

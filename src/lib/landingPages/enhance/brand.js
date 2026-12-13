@@ -86,6 +86,9 @@ export function pickPalette(colors, { mode = 'light', current = {} } = {}) {
 // fonts
 
 const FONT_ALIASES = { helvetica: 'inter', arial: 'inter', 'helvetica neue': 'inter', roboto: 'inter', 'open sans': 'work-sans', lato: 'dm-sans', 'proxima nova': 'montserrat', gotham: 'montserrat', raleway: 'montserrat', 'source sans pro': 'inter', 'segoe ui': 'inter', 'times new roman': 'lora', georgia: 'lora', garamond: 'cormorant', 'playfair display': 'playfair', 'dm sans': 'dm-sans', 'plus jakarta sans': 'plus-jakarta', 'work sans': 'work-sans', 'space grotesk': 'space-grotesk', 'archivo black': 'archivo-black', 'bebas neue': 'bebas', 'dm serif display': 'dm-serif' };
+// More well-known fonts that are not served here, mapped to the closest served look (same idea as the Video Outreach thumbnail font table,
+// kept to this editor's own FONT_OPTIONS keys). The existing table above wins when a name appears in both.
+const MORE_FONT_ALIASES = { 'nunito sans': 'nunito', quicksand: 'nunito', 'varela round': 'nunito', avenir: 'nunito', 'avenir next': 'nunito', futura: 'outfit', 'futura pt': 'outfit', 'century gothic': 'outfit', circular: 'dm-sans', 'circular std': 'dm-sans', 'gill sans': 'lexend', verdana: 'work-sans', tahoma: 'work-sans', 'trebuchet ms': 'work-sans', calibri: 'figtree', cabin: 'figtree', mulish: 'figtree', rubik: 'figtree', karla: 'work-sans', barlow: 'work-sans', 'ibm plex sans': 'work-sans', 'source sans 3': 'work-sans', 'sf pro': 'inter', 'sf pro display': 'inter', 'system ui': 'inter', 'noto sans': 'inter', merriweather: 'lora', 'pt serif': 'lora', cambria: 'lora', 'libre baskerville': 'lora', baskerville: 'newsreader', palatino: 'newsreader', 'eb garamond': 'newsreader', didot: 'playfair', bodoni: 'playfair', 'bodoni mt': 'playfair', 'cormorant garamond': 'cormorant', 'abril fatface': 'dm-serif', impact: 'anton', oswald: 'anton', 'league gothic': 'bebas', 'comic sans ms': 'fredoka', pacifico: 'caveat', 'dancing script': 'caveat', lobster: 'caveat', 'courier new': 'space-grotesk', consolas: 'space-grotesk', menlo: 'space-grotesk' };
 const norm = (s) => String(s || '').toLowerCase().replace(/["']/g, '').replace(/[-_]+/g, ' ').replace(/\s+(variable|regular|bold|light|medium|semibold)\b/g, '').trim();
 
 /** Map website font names to fonts this app already serves. Unknown fonts are reported, never loaded from the site. */
@@ -93,7 +96,7 @@ export function mapFonts(names) {
   const mapped = []; const unmatched = [];
   (names || []).map(norm).filter(Boolean).forEach((n) => {
     const direct = [...SUPPORTED_FONTS].find((k) => k.replace(/-/g, ' ') === n);
-    const key = direct || FONT_ALIASES[n] || (n.includes('serif') && !n.includes('sans') ? 'lora' : '');
+    const key = direct || FONT_ALIASES[n] || MORE_FONT_ALIASES[n] || (n.includes('serif') && !n.includes('sans') ? 'lora' : '');
     if (key && SUPPORTED_FONTS.has(key)) { if (!mapped.some((m) => m.key === key)) mapped.push({ key, from: n, exact: !!direct }); } else unmatched.push(n);
   });
   return { mapped, unmatched: [...new Set(unmatched)] };

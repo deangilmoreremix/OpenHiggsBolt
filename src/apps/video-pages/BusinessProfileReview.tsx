@@ -6,6 +6,7 @@ import { approveProfile, editBusinessField, publishable, setTestimonialPermissio
 import { suggestTone, TONE_GUIDE } from '@/src/lib/landingPages/enhance/brand.js'
 import { ui } from './ui'
 import Disclosure from './Disclosure'
+import { useAssetAnalysis, AssetCheckBar, ColourSuggestions } from './AssetChecks'
 
 const FIELDS: { key: string; label: string }[] = [
   { key: 'name', label: 'Business name' }, { key: 'tagline', label: 'Tagline' }, { key: 'description', label: 'Description' },
@@ -225,6 +226,7 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
     if (!todo.length) return
     onChange({ ...profile, assets: profile.assets.map((a: any) => (todo.includes(a.id) ? { ...a, broken: true, approved: false } : a)) })
   }, [failed, profile]) // eslint-disable-line react-hooks/exhaustive-deps
+  const analysis = useAssetAnalysis(profile)
   if (!profile) return null
   const usable = new Set(publishable(profile).assets.map((a: any) => a.id))
   const approvedText = new Set<string>(profile.approvedFields || [])
@@ -297,6 +299,8 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
         <legend className={`${ui.label} px-1`}>Pictures ({(profile.assets || []).length})</legend>
         {!(profile.assets || []).length ? <p className="text-xs text-white/40">No pictures were found.</p> : null}
         <p className="text-[11px] text-white/40 mb-3">A picture can be used only when you approve it and say you own it or have a licence.</p>
+        {(profile.assets || []).some((a: any) => a.type === 'image') ? <AssetCheckBar analysis={analysis} /> : null}
+        <ColourSuggestions analysis={analysis} profile={profile} onChange={onChange} />
         <ul className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
           {(profile.assets || []).map((a: any) => (
             <li key={a.id} data-asset={a.id} data-usable={usable.has(a.id) ? 'true' : 'false'} data-broken={a.broken ? 'true' : undefined} className={`min-w-0 rounded-lg border p-2 grid gap-2 ${a.rejected || a.broken ? 'border-red-500/30 opacity-60' : 'border-white/10'}`}>
@@ -313,6 +317,15 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
                 <button type="button" aria-pressed={!!a.approved} disabled={!!a.rejected || !!a.broken} className={ui.ghost} onClick={() => toggleItem('assets', a.id, !a.approved)}><Check size={12} /> {a.approved ? 'Approved' : 'Approve'}</button>
                 <button type="button" aria-pressed={!!a.rejected} className={ui.ghost} onClick={() => reject(a)}><X size={12} /> {a.rejected ? 'Undo' : 'Reject'}</button>
               </div>
+              {analysis.notes[a.id] ? (
+                <ul data-asset-notes={a.id} className="text-[10px] text-white/50 grid gap-0.5">
+                  {analysis.notes[a.id].unreadable ? <li>Could not read this picture here.</li> : null}
+                  {analysis.notes[a.id].size ? <li>{analysis.notes[a.id].size}{analysis.notes[a.id].shape ? `, ${analysis.notes[a.id].shape}` : ''}{(a.isSiteLogo || a.category === 'logo') ? (analysis.notes[a.id].transparent ? ', see-through background' : ', solid background') : ''}</li> : null}
+                  {analysis.notes[a.id].bestLogo ? <li className="text-emerald-300">Best logo for {analysis.notes[a.id].bestLogo === 'both' ? 'light and dark pages' : `${analysis.notes[a.id].bestLogo} pages`}</li> : null}
+                  {analysis.notes[a.id].duplicateOf ? <li className="text-amber-300">Looks the same as another picture here.</li> : null}
+                  {analysis.notes[a.id].warnings.filter((w: string) => !/looks the same/i.test(w)).map((w: string) => <li key={w} className="text-amber-300">{w}</li>)}
+                </ul>
+              ) : null}
               <div className={`text-[10px] ${usable.has(a.id) ? 'text-emerald-300' : 'text-white/40'}`}>{usable.has(a.id) ? 'Ready to use' : a.broken ? 'Could not load this picture. It will not be used.' : a.approved ? 'Confirm your rights to use it' : 'Not approved'}</div>
             </li>
           ))}

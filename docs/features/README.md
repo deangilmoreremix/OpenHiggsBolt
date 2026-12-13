@@ -48,6 +48,10 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Storyboard — Send to lock and exact Fit | studio | beta | Studio > Storyboard > planner | 2026-11-30 | [page](studio/storyboard-generation-lock-and-fit.md) |
 | Studio demo videos | studio | beta | Internal tooling (no in-app route). Output lands in video/studio-demos/out/ | 2026-11-29 | [page](studio/studio-demo-videos.md) |
 | Video Outreach | studio | live | Studio tab bar > Video Outreach (/studio/video-outreach) | 2026-12-02 | [page](studio/video-outreach.md) |
+| Video Outreach - saved profiles, duplicates, approvals and website insights | studio | beta | Video Outreach > Prospects step (saved-profile chips, duplicate notice, Review card, Research > Website insights) | 2026-12-11 | [page](studio/video-outreach-prospect-review.md) |
+| Video Outreach - scripts, messages, personal pages, bulk campaigns and engagement | studio | beta | Video Outreach > Script and message steps; Generate and share > bulk card, Personal pages, Engagement | 2026-12-11 | [page](studio/video-outreach-scripts-pages-and-bulk.md) |
+| Video Outreach - thumbnails, website backgrounds, per-prospect video text and face framing | studio | beta | Video Outreach > Thumbnail designer > Layouts; Video step > Personalize; Recorder setup panel | 2026-12-11 | [page](studio/video-outreach-thumbnails-and-video-text.md) |
 | Video Outreach prospect research | studio | beta | Video Outreach > Prospects > Research | 2026-12-09 | [page](studio/video-outreach-research.md) |
 | Video Pages | studio | live | any studio's result > Add to Video Page; Video Pages window > My pages | 2026-11-25 | [page](studio/video-pages.md) |
+| Video Pages - Create from website | studio | beta | Video Pages > Choose a landing page > Create from website | 2026-12-11 | [page](studio/video-pages-create-from-website.md) |
 | Zack D Studio | studio | live | Studio > Zack D Studio | 2026-11-11 | [page](studio/zack-d-studio.md) |

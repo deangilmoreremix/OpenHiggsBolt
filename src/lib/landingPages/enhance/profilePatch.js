@@ -11,6 +11,7 @@
  * (CtaBar url, hero buttons, the timed video button) are never touched. Nothing here publishes anything.
  */
 import { ICON_KEYS } from '../siteIcons.js';
+import { rankAssetsForRole } from './assetIntel.js';
 import { cleanPhone, contrastRatio, safeImageUrl } from '../templates.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
@@ -151,7 +152,7 @@ export function buildProposals(profile, puckData, opts = {}) {
 
   // ---- gallery pictures (rights reviewed, alt text required)
   const gallery = first('PageImage');
-  const pics = (profile?.assets || []).filter((a) => a.type === 'image' && !a.isSiteLogo && !a.rejected && !a.broken && ['product', 'service', 'completed_work', 'storefront', 'office', 'team', 'branded_vehicle', 'brand'].includes(a.category));
+  const pics = rankAssetsForRole((profile?.assets || []).filter((a) => a.type === 'image' && !a.isSiteLogo && !a.rejected && !a.broken && ['product', 'service', 'completed_work', 'storefront', 'office', 'team', 'branded_vehicle', 'brand'].includes(a.category)), 'gallery', { profile }).filter((r) => !r.duplicateOf).map((r) => r.asset);   // best fit first (see assetIntel.rankAssetsForRole); near-duplicates left out when measured
   pics.slice(0, gallery.length).forEach((a, i) => {
     const ok = ['owned', 'licensed'].includes(a.rights);
     add({ path: `${gallery[i].props.id}#src`, label: `Picture ${i + 1}`, group: 'gallery', next: safeImageUrl(a.url), source: provenanceOf(a.provenance), itemIds: [a.id], status: ok ? 'proposed' : 'blocked', reason: ok ? '' : 'Confirm you own or may use this picture.', warnings: a.alt || a.context ? [] : ['No description for screen readers was found. Add one after applying.'] });
