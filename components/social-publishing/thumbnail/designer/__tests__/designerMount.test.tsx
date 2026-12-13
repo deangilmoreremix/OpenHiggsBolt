@@ -81,3 +81,10 @@ describe('ThumbnailDesigner saved designs', () => {
     await waitFor(() => expect(screen.getByRole('tab', { name: 'Layers' }).getAttribute('aria-selected')).toBe('true'))
   })
 })
+
+describe('ThumbnailDesigner opening tab, emptied saved design', () => {
+  it('a saved design with nothing left in it opens on Personalize, not on an empty Layers list', () => {
+    render(<ThumbnailDesigner aspectRatio="16:9" initialProject={createProject(1280, 720)} onDone={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.getByRole('tab', { name: 'Personalize' }).getAttribute('aria-selected')).toBe('true')
+  })
+})

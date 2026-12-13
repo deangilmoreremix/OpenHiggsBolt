@@ -68,7 +68,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const [applied, setApplied] = useState<string | null>(null);
   /** Layouts come first: most people choose a look, then fill in the contact. Both views stay mounted so nothing typed is lost. */
   const [view, setView] = useState<'layouts' | 'details'>('layouts');
-  const uid = useId();
+  const uid = useId().replace(/:/g, '');
   const tabId = (v: 'layouts' | 'details') => `${uid}-view-${v}`;
   const panelId = (v: 'layouts' | 'details') => `${uid}-panel-${v}`;
   const tabRefs = useRef<Record<'layouts' | 'details', HTMLButtonElement | null>>({ layouts: null, details: null });
@@ -81,7 +81,8 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const onTabKey = (e: React.KeyboardEvent) => {
     const order: Array<'layouts' | 'details'> = ['layouts', 'details'];
     const i = order.indexOf(view);
-    const next = e.key === 'ArrowRight' ? order[(i + 1) % 2] : e.key === 'ArrowLeft' ? order[(i + 1) % 2] : e.key === 'Home' ? order[0] : e.key === 'End' ? order[1] : null;
+    const n = order.length;
+    const next = e.key === 'ArrowRight' ? order[(i + 1) % n] : e.key === 'ArrowLeft' ? order[(i - 1 + n) % n] : e.key === 'Home' ? order[0] : e.key === 'End' ? order[n - 1] : null;
     if (!next) return;
     e.preventDefault();
     setView(next);
@@ -179,13 +180,19 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       {tip && <span className="absolute right-0 top-0"><Hint tip={TIPS[tip]} /></span>}
     </div>
   );
-  const card = (tpl: ThumbTemplate, why?: string[]) => (
-    <button key={tpl.id} type="button" onClick={() => apply(tpl)} aria-label={`Use ${tpl.name}`} title={why?.length ? `${tpl.description} (${why.join(', ')})` : tpl.description} data-testid={`ptemplate-${tpl.id}`} className="w-full rounded-lg p-1.5 text-left transition-colors hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
-      <Preview tpl={tpl} data={previewData} width={width} height={height} measure={measure} sizes={sizes} assets={assets} />
-      <span className="mt-1 block truncate text-[11px] font-medium text-white/85">{tpl.number}. {tpl.name}</span>
-      {why?.length ? <span className="block truncate text-[10px] text-white/45">{why.join(' · ')}</span> : null}
-    </button>
-  );
+  const card = (tpl: ThumbTemplate, why?: string[]) => {
+    const describedBy = `${uid}-desc-${tpl.id}${why?.length ? '-s' : ''}`;
+    const details = why?.length ? `${tpl.description} (${why.join(', ')})` : tpl.description;
+    return (
+      <button key={tpl.id} type="button" onClick={() => apply(tpl)} aria-label={`Use ${tpl.name}`} aria-describedby={describedBy} title={details} data-testid={why?.length ? `ptemplate-${tpl.id}-suggested` : `ptemplate-${tpl.id}`} className="w-full rounded-lg p-1.5 text-left transition-colors hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
+        <Preview tpl={tpl} data={previewData} width={width} height={height} measure={measure} sizes={sizes} assets={assets} />
+        <span className="mt-1 block truncate text-[11px] font-medium text-white/85">{tpl.number}. {tpl.name}</span>
+        {why?.length ? <span className="block truncate text-[10px] text-white/45">{why.join(' · ')}</span> : null}
+        {/* The short description is in the tooltip for pointer users; this keeps it available to screen readers and keyboard focus. */}
+        <span id={describedBy} className="sr-only">{details}</span>
+      </button>
+    );
+  };
 
   return (
     <div className="space-y-3" data-testid="personalize-panel">

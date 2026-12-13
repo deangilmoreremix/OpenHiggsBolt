@@ -110,6 +110,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+// A JWT-shaped token with the given issuer (unsigned: the verifiers are mocked, only the routing reads the issuer).
+const fakeJwt = (iss) => `${Buffer.from('{"alg":"none"}').toString('base64url')}.${Buffer.from(JSON.stringify({ iss, sub: 'x' })).toString('base64url')}.sig`;
+
 // ─── Auth ─────────────────────────────────────────────────────────────────
 
 describe('auth', () => {
@@ -133,15 +136,32 @@ describe('auth', () => {
     expect(discoverAssets).toHaveBeenCalledTimes(1);
     expect(getUser).not.toHaveBeenCalled();
     expect(upsert).toHaveBeenCalledTimes(1);
-    expect(upsert.mock.calls[0][0].user_id).toBe('user_clerk_1');
+    expect(upsert.mock.calls[0][0].user_id).toBe('clerk:user_clerk_1');
   });
 
-  it('falls back to Supabase auth when Clerk verification throws', async () => {
-    verifyClerkToken.mockImplementation(async () => { throw new Error('jwks unavailable'); });
+  it('a Clerk-looking token that fails Clerk verification is rejected, never retried as Supabase', async () => {
+    verifyClerkToken.mockImplementation(async () => null);
+    const res = await handler(makeEvent({ method: 'POST', headers: { authorization: `Bearer ${fakeJwt('https://example.clerk.accounts.dev')}` }, body: { url: 'https://s.test' } }));
+    expect(res.statusCode).toBe(401);
+    expect(getUser).not.toHaveBeenCalled();
+    expect(discoverAssets).not.toHaveBeenCalled();
+  });
+
+  it('a Supabase-issued token skips Clerk entirely and is owned by a supabase: id', async () => {
+    const token = fakeJwt('https://proj.supabase.co/auth/v1');
     getUser.mockImplementation(async () => ({ data: { user: { id: 'user_sb_1' } }, error: null }));
-    const res = await handler(makeEvent({ method: 'POST', headers: { authorization: 'Bearer sb-token' }, body: { url: 'https://s.test' } }));
+    const res = await handler(makeEvent({ method: 'POST', headers: { authorization: `Bearer ${token}` }, body: { url: 'https://s.test' } }));
     expect(res.statusCode).toBe(200);
-    expect(upsert.mock.calls[0][0].user_id).toBe('user_sb_1');
+    expect(verifyClerkToken).not.toHaveBeenCalled();
+    expect(upsert.mock.calls[0][0].user_id).toBe('supabase:user_sb_1');
+  });
+
+  it('a token with no readable issuer keeps the old order: Clerk first, then Supabase', async () => {
+    verifyClerkToken.mockImplementation(async () => { throw new Error('jwks unavailable'); });
+    getUser.mockImplementation(async () => ({ data: { user: { id: 'user_sb_2' } }, error: null }));
+    const res = await handler(makeEvent({ method: 'POST', headers: { authorization: 'Bearer opaque-token' }, body: { url: 'https://s.test' } }));
+    expect(res.statusCode).toBe(200);
+    expect(upsert.mock.calls[0][0].user_id).toBe('supabase:user_sb_2');
   });
 
   it('does not let one Clerk user read another Clerk user\'s job', async () => {
@@ -203,7 +223,7 @@ describe('POST starts a discovery job', () => {
     expect(from).toHaveBeenCalledWith('personalization_discovery_jobs');
     expect(upsert).toHaveBeenCalledTimes(1);
     const [row] = upsert.mock.calls[0];
-    expect(row).toMatchObject({ id: 'job-1', user_id: 'user-1', status: 'pending', url: 'https://s.test' });
+    expect(row).toMatchObject({ id: 'job-1', user_id: 'supabase:user-1', status: 'pending', url: 'https://s.test' });
   });
 
   it('rejects a missing url with 400', async () => {
@@ -342,7 +362,7 @@ describe('GET returns job status', () => {
     getJobStatus.mockImplementation(() => ({ status: 'not_found', errors: [] }));
     durableRow = {
       id: 'job-1',
-      user_id: 'user-1',
+      user_id: 'supabase:user-1',
       url: 'https://s.test',
       status: 'done',
       found: { logos: ['https://s.test/logo.png'], products: [], brandReferences: [], urls: [] },
@@ -357,7 +377,7 @@ describe('GET returns job status', () => {
 
   it('reports unknown for a durable row whose engine record was lost (cold instance)', async () => {
     getJobStatus.mockImplementation(() => ({ status: 'not_found', errors: [] }));
-    durableRow = { id: 'job-1', user_id: 'user-1', url: 'https://s.test', status: 'running', found: null, errors: [] };
+    durableRow = { id: 'job-1', user_id: 'supabase:user-1', url: 'https://s.test', status: 'running', found: null, errors: [] };
     const res = await handler(makeEvent({ headers: AUTH_HEADERS, query: { jobId: 'job-1' } }));
     expect(res.statusCode).toBe(200);
     expect(parseBody(res).status).toBe('unknown');
@@ -375,7 +395,7 @@ describe('GET returns job status', () => {
 
 describe('cancelling jobs', () => {
   it('cancels via DELETE and mirrors the durable row', async () => {
-    durableRow = { id: 'job-1', user_id: 'user-1', url: 'https://s.test', status: 'running', found: null, errors: [] };
+    durableRow = { id: 'job-1', user_id: 'supabase:user-1', url: 'https://s.test', status: 'running', found: null, errors: [] };
     const res = await handler(makeEvent({ method: 'DELETE', headers: AUTH_HEADERS, query: { jobId: 'job-1' } }));
     expect(res.statusCode).toBe(200);
     expect(parseBody(res)).toEqual({ jobId: 'job-1', status: 'cancelled' });
@@ -400,7 +420,7 @@ describe('cancelling jobs', () => {
   it('reports a durable terminal job when the engine no longer cancels', async () => {
     cancelJob.mockImplementation(() => false);
     durableRow = {
-      id: 'job-1', user_id: 'user-1', url: 'https://s.test', status: 'done',
+      id: 'job-1', user_id: 'supabase:user-1', url: 'https://s.test', status: 'done',
       found: { logos: ['https://s.test/logo.png'], products: [], brandReferences: [], urls: [] }, errors: [],
     };
     const res = await handler(makeEvent({ method: 'DELETE', headers: AUTH_HEADERS, query: { jobId: 'job-1' } }));

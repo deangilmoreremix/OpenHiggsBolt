@@ -85,6 +85,28 @@ describe('Personalize panel tabs', () => {
   })
 })
 
+describe('Personalize panel accessibility', () => {
+  it('ArrowLeft and ArrowRight wrap in opposite directions, and ids hold no colons', () => {
+    render(<PersonalizePanel width={1280} height={720} measure={measure} onApply={() => {}} />)
+    const layouts = screen.getByRole('tab', { name: /Choose a layout/ })
+    const details = screen.getByRole('tab', { name: /Contact details/ })
+    fireEvent.keyDown(layouts, { key: 'ArrowLeft' })
+    expect(details.getAttribute('aria-selected')).toBe('true')
+    fireEvent.keyDown(details, { key: 'ArrowLeft' })
+    expect(layouts.getAttribute('aria-selected')).toBe('true')
+    expect(layouts.id).not.toMatch(/:/)
+    expect(document.querySelector(`#${layouts.getAttribute('aria-controls')}`)).toBeTruthy()
+  })
+  it('each template card has a description a screen reader can reach, and suggested copies have their own test id', () => {
+    render(<PersonalizePanel width={1280} height={720} measure={measure} onApply={() => {}} />)
+    const card = screen.getByTestId('ptemplate-qr-card')
+    const described = document.getElementById(card.getAttribute('aria-describedby') as string)
+    expect(described?.textContent?.length).toBeGreaterThan(10)
+    const ids = screen.getAllByTestId(/^ptemplate-/).map((e) => e.getAttribute('data-testid'))
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
 describe('Personalize panel focus', () => {
   it('moves focus to the tab it opens when an in-panel button switches views', async () => {
     render(<PersonalizePanel width={1280} height={720} measure={measure} onApply={() => {}} />)
