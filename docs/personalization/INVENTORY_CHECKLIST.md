@@ -39,7 +39,7 @@ Totals: {'built + unit-tested': 339, 'built, no matching test found': 59, "not S
 | Transparent Logo Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_asset_intel.py |
 | Horizontal Logo Discovery | built + unit-tested (name words found in code and in a test) | worker/asset_intel.py | worker/tests/test_asset_intel.py |
 | Vertical Logo Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_asset_intel.py |
-| High-Resolution Logo Discovery | built + unit-tested (name words found in code and in a test) | app/types.ts | app/tests/durableFieldRestore.test.tsx |
+| High-Resolution Logo Discovery | built + unit-tested (added this round: ranking prefers the larger declared size) | app/logoScoring.ts scoreLogoCandidate; worker/schemas.py width/height | app/tests/logoScoring.test.ts |
 | Product Image Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
 | Service Image Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_auth.py |
 | Product Packaging Discovery | built + unit-tested (name words found in code and in a test) | worker/asset_intel.py | worker/tests/test_asset_intel.py |
