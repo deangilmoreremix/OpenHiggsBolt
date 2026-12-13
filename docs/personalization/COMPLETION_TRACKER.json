@@ -2171,7 +2171,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "Available, missing and needs-approval are listed.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/businessOverview.test.ts::says what is available, what is missing and what still needs a person\u2019s approval"
+        "src/shared/personalization/__tests__/businessOverview.test.ts::says what is available, what is missing and what still needs a person’s approval"
       ],
       "entryPoint": [
         "businessOverview",
@@ -2914,7 +2914,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "A service gets its own photo, alternatives, and nothing from another service.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service\u2019s photo"
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service’s photo"
       ],
       "entryPoint": [
         "buildPlan",
@@ -3802,7 +3802,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "A tone is read from the business's own words and the words used are shown; nothing is guessed from nothing.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/brandTone.test.ts::reads a luxury tone from the business\u2019s own words and shows the words it used"
+        "src/shared/personalization/__tests__/brandTone.test.ts::reads a luxury tone from the business’s own words and shows the words it used"
       ],
       "entryPoint": [
         "classifyTone"
@@ -6379,7 +6379,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "The product's other photos are offered as alternatives.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::offers the product\u2019s other photos as alternatives"
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::offers the product’s other photos as alternatives"
       ],
       "entryPoint": [
         "alternatives"
@@ -6721,7 +6721,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::uses the business\u2019s own product names as a reason"
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::uses the business’s own product names as a reason"
       ],
       "entryPoint": [
         "productNames",
@@ -9078,7 +9078,7 @@
       "acceptanceCriteria": null,
       "behaviorTest": [
         "src/shared/personalization/__tests__/foundContent.test.tsx::tells the person when the website may be a different business, and stays quiet when it cannot tell",
-        "src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::asks for permission before a customer\u2019s words can be applied, and reports the confirmation"
+        "src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::asks for permission before a customer’s words can be applied, and reports the confirmation"
       ],
       "entryPoint": [
         "different",
@@ -9705,7 +9705,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business\u2019s"
+        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business’s"
       ],
       "entryPoint": [
         "photos",
@@ -10348,7 +10348,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business\u2019s"
+        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business’s"
       ],
       "entryPoint": [
         "bulk-status"
@@ -11575,7 +11575,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller\u2019s approvals only (the user id comes from auth, never from the request)"
+        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller’s approvals only (the user id comes from auth, never from the request)"
       ],
       "entryPoint": [
         "user_A",
@@ -11601,7 +11601,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller\u2019s approvals only (the user id comes from auth, never from the request)",
+        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller’s approvals only (the user id comes from auth, never from the request)",
         "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::an approval belongs to one business: it does not approve another"
       ],
       "entryPoint": [
@@ -11657,14 +11657,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/backgroundRemoval.test.tsx::removes the background of every found asset, best first, one at a time, keeping the original"
+      ],
+      "entryPoint": [
+        "remove_background",
+        "bg0",
+        "bgRemoval"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "The BG0 model itself is a ~192 MB download the visitor accepts first; the tests drive the queue with a stand-in model, so the real cut-out quality has not been measured here.",
       "lastVerifiedCommit": null
     },
     {
@@ -11684,14 +11690,23 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/backgroundRemoval.test.tsx::leaves an already-transparent image alone",
+        "src/shared/personalization/__tests__/imagePrep.test.ts::keeps see-through pixels only in a format that can hold them, and refuses an output that lost them"
+      ],
+      "entryPoint": [
+        "hasTransparency",
+        "bgRemoval",
+        "assertAlphaPreserved"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
       "lastVerifiedCommit": null
     },
     {
@@ -11709,14 +11724,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/cropAsset.test.ts::keeps the transparent edges of a cutout by saving it as PNG",
+        "src/shared/personalization/__tests__/imageFit.test.ts::crops a wide photo to a square, centred"
+      ],
+      "entryPoint": [
+        "cropAssetToAspect",
+        "planCrop"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
       "lastVerifiedCommit": null
     },
     {
@@ -11734,14 +11757,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/normalizeImage.test.ts::scales a large photo down to the maximum dimension"
+      ],
+      "entryPoint": [
+        "normalizeImageDataUrl"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
       "lastVerifiedCommit": null
     },
     {
@@ -11759,14 +11788,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/imagePrep.test.ts::plans compression from the best quality at full size down to smaller sizes, never above the cap"
+      ],
+      "entryPoint": [
+        "compressionSteps"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal. compressImage is available to the app; the Simple-mode screens do not call it yet, only the crop path saves smaller JPEGs.",
       "lastVerifiedCommit": null
     },
     {
@@ -11784,14 +11819,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/normalizeImage.test.ts::re-encodes an SVG logo as PNG",
+        "src/shared/personalization/__tests__/imagePrep.test.ts::reads a data URL’s format and file size without decoding it"
+      ],
+      "entryPoint": [
+        "normalizeImageDataUrl",
+        "dataUrlMime"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
       "lastVerifiedCommit": null
     },
     {
@@ -11809,14 +11852,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/imagePrep.test.ts::keeps see-through pixels only in a format that can hold them, and refuses an output that lost them"
+      ],
+      "entryPoint": [
+        "assertAlphaPreserved",
+        "getAlphaPreservingMimeType"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
       "lastVerifiedCommit": null
     },
     {
@@ -11834,14 +11884,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/imageFit.test.ts::reads ratios in the usual spellings",
+        "src/shared/personalization/__tests__/imagePrep.test.ts::names the shape of a photo, treating almost-square as square"
+      ],
+      "entryPoint": [
+        "parseAspect",
+        "shapeOf"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
       "lastVerifiedCommit": null
     },
     {
@@ -11859,14 +11917,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/imagePrep.test.ts::rates a photo for video by its smaller side"
+      ],
+      "entryPoint": [
+        "qualityTier"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
       "lastVerifiedCommit": null
     },
     {
@@ -11884,14 +11948,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/imageSimilarity.test.ts::marks an exact copy and points it at the first photo"
+      ],
+      "entryPoint": [
+        "findSimilar"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
       "lastVerifiedCommit": null
     },
     {
@@ -11909,14 +11979,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/imageSimilarity.test.ts::marks a resized or recompressed copy as similar, not exact"
+      ],
+      "entryPoint": [
+        "findSimilar"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
       "lastVerifiedCommit": null
     },
     {
@@ -11934,14 +12010,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/fontWidth.test.ts::widens the box by the font’s factor, keeping the same size and anchor",
+        "src/shared/personalization/__tests__/fontWidth.test.ts::keeps one line where the bundled face keeps one line (the bug: one extra wrapped line)"
+      ],
+      "entryPoint": [
+        "layerBoxMetrics",
+        "toBox"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Checked on measured box widths and in the font render check; the app's own export button has not been run here.",
       "lastVerifiedCommit": null
     },
     {
@@ -11959,14 +12041,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "export_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/fontWidth.test.ts::resolves a layer’s font the way it is drawn: own font, else heading for titles, body for the tagline"
+      ],
+      "entryPoint": [
+        "font"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/font-export-check.txt"
+      ],
+      "blocker": "Proved on a canvas drawn with the app's brand-font code, encoded to WebM and decoded with ffmpeg; the full personalization composition and the app's export button have not been run.",
       "lastVerifiedCommit": null
     },
     {
@@ -11984,14 +12072,18 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "partial",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/faceTracking.test.ts::orders faces largest first and picks the largest by default"
+      ],
+      "entryPoint": [
+        "FaceTrackingEngine"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "The worker classifies photos from page context with fixed rules, and that is what feeds the Asset Finder. An optional on-device image model that reads the picture itself has NOT been built: no image model is bundled in the repo, and downloading and running one cannot be tested from this sandbox.",
       "lastVerifiedCommit": null
     },
     {
@@ -12009,14 +12101,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/faceTracking.test.ts::orders faces largest first and picks the largest by default",
+        "src/shared/personalization/__tests__/faceTracking.test.ts::flags a face that is too small, cut off or turned away, instead of animating it badly"
+      ],
+      "entryPoint": [
+        "FaceTrackingEngine"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "MediaPipe is replaced by a stand-in detector in these tests, so real-face detection has not been run here.",
       "lastVerifiedCommit": null
     },
     {
@@ -12034,14 +12131,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/audioReplacement.test.ts::fit: pads a shorter replacement with silence and truncates a longer one",
+        "src/shared/personalization/__tests__/personalizeSoundtrack.test.ts::replaces both words and leaves every other part of the audio identical"
+      ],
+      "entryPoint": [
+        "renderReplacements",
+        "buildPersonalizedSoundtrack"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Run on generated audio arrays; playing the result in a browser has not been checked here.",
       "lastVerifiedCommit": null
     },
     {
@@ -12059,14 +12162,18 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/webExport.test.ts::classifies codec and container problems as unsupported-codec"
+      ],
+      "entryPoint": [
+        "webExportFailureReason"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Only the error handling is unit-tested; real encoding is covered for fonts by the export check, not for the whole composition.",
       "lastVerifiedCommit": null
     },
     {
@@ -12084,14 +12191,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/backgroundRemovalWorker.test.ts::runs the job in the worker, relays progress and returns its PNG",
+        "src/shared/personalization/__tests__/backgroundRemovalWorker.test.ts::falls back to the main thread when the worker cannot start, and stops using it"
+      ],
+      "entryPoint": [
+        "worker",
+        "Worker"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -12109,14 +12222,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "export_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/fontWidth.test.ts::placement boxes match the drawn box"
+      ],
+      "entryPoint": [
+        "placement",
+        "box"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/font-export-check.txt"
+      ],
+      "blocker": "Proved for brand fonts on a canvas encoded to WebM, not for the full composition through the app's own export.",
       "lastVerifiedCommit": null
     },
     {
