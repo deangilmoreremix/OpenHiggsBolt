@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
-import { DiscoveryDepthControl, depthScopeHint } from '../DiscoveryDepthControl'
+import { DiscoveryDepthControl, depthScopeHint, clampPageLimit } from '../DiscoveryDepthControl'
 
 afterEach(cleanup)
 const colors = { cyan: '#0ff', muted: '#999', border: '#333' }
@@ -18,16 +18,70 @@ describe('scope hint', () => {
   })
 })
 
-describe('category chips', () => {
-  it('toggle categories, only for deep/complete', async () => {
+describe('content checklist', () => {
+  it('lists the twelve content types, only for deep/complete, and toggles them', async () => {
     const { fireEvent } = await import('@testing-library/react')
     const seen: string[][] = []
     const { rerender } = render(<DiscoveryDepthControl value="quick" onChange={() => {}} colors={colors} categories={[]} onCategoriesChange={(c) => seen.push(c)} />)
     expect(screen.queryByTestId('discovery-categories')).toBeNull()
-    rerender(<DiscoveryDepthControl value="deep" onChange={() => {}} colors={colors} categories={['logo']} onCategoriesChange={(c) => seen.push(c)} />)
-    fireEvent.click(screen.getByText('Products'))
-    fireEvent.click(screen.getByText('Logos'))
-    expect(seen).toEqual([['logo', 'product'], []])
-    expect(screen.getByTestId('discovery-categories').textContent).toMatch(/Only the selected/)
+    rerender(<DiscoveryDepthControl value="deep" onChange={() => {}} colors={colors} categories={['logos']} onCategoriesChange={(c) => seen.push(c)} />)
+    expect(screen.getByTestId('discovery-categories').querySelectorAll('button[aria-pressed]').length).toBe(12)
+    fireEvent.click(screen.getByText('Product images'))
+    fireEvent.click(screen.getByText('Logos & branding'))
+    fireEvent.click(screen.getByText('Clear all'))
+    expect(seen).toEqual([['logos', 'products'], [], []])
+    expect(screen.getByTestId('discovery-selection-summary').textContent).toBe('1 of 12 selected')
+  })
+  it('says everything is searched when nothing is chosen', () => {
+    render(<DiscoveryDepthControl value="complete_profile" onChange={() => {}} colors={colors} categories={[]} onCategoriesChange={() => {}} />)
+    expect(screen.getByTestId('discovery-selection-summary').textContent).toMatch(/All 12/)
+  })
+})
+
+describe('page limit', () => {
+  it('keeps a typed limit inside what the depth allows, and treats empty or unusable input as the default', () => {
+    expect(clampPageLimit('deep', 10)).toBe(10)
+    expect(clampPageLimit('deep', 999)).toBe(24)
+    expect(clampPageLimit('complete_profile', 999)).toBe(40)
+    expect(clampPageLimit('deep', 0)).toBe(2)
+    expect(clampPageLimit('deep', 7.9)).toBe(7)
+    expect(clampPageLimit('deep', null)).toBeNull()
+    expect(clampPageLimit('deep', Number.NaN)).toBeNull()
+    expect(clampPageLimit('quick', 10)).toBeNull()
+  })
+  it('shows the field only in Advanced (when a handler is given) and only for deep or complete', async () => {
+    const { fireEvent } = await import('@testing-library/react')
+    const seen: Array<number | null> = []
+    const { rerender } = render(<DiscoveryDepthControl value="deep" onChange={() => {}} colors={colors} />)
+    expect(screen.queryByTestId('discovery-max-pages')).toBeNull()
+    rerender(<DiscoveryDepthControl value="quick" onChange={() => {}} colors={colors} maxPages={null} onMaxPagesChange={(n) => seen.push(n)} />)
+    expect(screen.queryByTestId('discovery-max-pages')).toBeNull()
+    rerender(<DiscoveryDepthControl value="deep" onChange={() => {}} colors={colors} maxPages={null} onMaxPagesChange={(n) => seen.push(n)} />)
+    const input = screen.getByTestId('discovery-max-pages') as HTMLInputElement
+    fireEvent.change(input, { target: { value: '12' } })
+    fireEvent.change(input, { target: { value: '500' } })
+    rerender(<DiscoveryDepthControl value="deep" onChange={() => {}} colors={colors} maxPages={12} onMaxPagesChange={(n) => seen.push(n)} />)
+    fireEvent.change(screen.getByTestId('discovery-max-pages'), { target: { value: '' } })
+    expect(seen).toEqual([12, 24, null])
+  })
+  it('lets a number such as 15 be typed one digit at a time instead of rewriting the first digit', async () => {
+    const { fireEvent } = await import('@testing-library/react')
+    const { useState } = await import('react')
+    const seen: Array<number | null> = []
+    const Wrapper = () => {
+      const [n, setN] = useState<number | null>(null)
+      return <DiscoveryDepthControl value="deep" onChange={() => {}} colors={colors} maxPages={n} onMaxPagesChange={(v) => { seen.push(v); setN(v) }} />
+    }
+    render(<Wrapper />)
+    const input = () => screen.getByTestId('discovery-max-pages') as HTMLInputElement
+    fireEvent.change(input(), { target: { value: '1' } })
+    expect(input().value).toBe('1')
+    expect(seen).toEqual([])
+    fireEvent.change(input(), { target: { value: '15' } })
+    expect(input().value).toBe('15')
+    expect(seen).toEqual([15])
+    fireEvent.change(input(), { target: { value: '1' } })
+    fireEvent.blur(input())
+    expect(input().value).toBe('2')
   })
 })

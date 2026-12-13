@@ -37,7 +37,7 @@ Supabase tables and RPCs behind `src/lib/landingPages/api.js` (pages, contacts, 
 
 ## SmartDownloader, GO AI Studio, history lists and phones
 
-- **SmartDownloader** (downloader mode): a finished video download has "Add to Video Page". The download link is private and expires, so the file is first copied to the Library (once per job) and the Library link is used. Audio downloads have no button. The iframe version of the SmartDownloader is a separate app and has no button.
-- **GO AI Studio** (`src/apps/muapi-studio/MuapiStudioPanel.jsx`): the studio is a prebuilt bundle with no "result finished" hook, so a "Recent results" strip under it reads the studio's own saved history (`muapi-studio:history:v1*` in localStorage, refreshed every 3 s) and shows "Add to Video Page" on the newest finished hosted pictures and videos.
+- **SmartDownloader** (downloader mode): a finished video download has "Add to Video Page". The download link is private and expires, so the file is first copied to the Library (once per job) and the Library link is used. Audio downloads have no button. The iframe version of Media Hub (Smartvid Downloader) is a separate app and has no button.
+- **GO AI Studio** (`src/apps/go-ai-studio/GenerationsPanel.tsx`): every finished hosted picture or video card has an icon "Add to Video Page" button (studio `muapi-studio`). Audio, unfinished, failed and non-https results have none.
 - **Video Studio page** (`src/apps/video-studio/pages/VideoGenerate.tsx`) has the button next to "Post to social".
 - **Phones**: result cards hide their hover buttons below `md` and use the "⋯" menu (`MobileGenerationActions`). That menu now takes a `videoPage` prop and lists "Add to Video Page" for a hosted result, in Image, Video, Cinema, Marketing, Lip Sync, Body Swap, Motion Control, Vibe Motion, AI Clipping and AI Influencer.

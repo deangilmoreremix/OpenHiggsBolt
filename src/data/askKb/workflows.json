@@ -4,16 +4,16 @@
   "route": "/studio/workflows",
   "description": "Browse template, personal and community workflows, run a workflow from a simple Playground form, or edit it on a node canvas (Full Workflow).",
   "shortDescription": "Open a workflow from Templates, My Workflows or Community, run it in the Playground, or build and edit it in the Full Workflow canvas.",
-  "fullDescription": "The Workflows page has a list view and a workflow view. The list shows cards under three tabs: Templates, My Workflows and Community, with a Create Workflow button. Clicking a card opens the workflow (the address changes to /workflow/<id>/playground), where two tabs let you either run it with a form (Playground) or open the node canvas (Full Workflow). In the Playground the form fields come from the workflow's own inputs, and the Run Workflow button shows the outputs as images, videos or text. In the canvas you add nodes, connect them, and use Run All, Publish and the workflow name button (Save Workflow). The workflow list, inputs, node schemas and execution all go through your MuAPI key.",
+  "fullDescription": "The Workflows page has a list view and a workflow view. The list shows cards under three tabs: Templates, My Workflows and Community. It also has a Create Workflow button.\n\nClicking a card opens the workflow, and the address changes to /workflow/<id>/playground. Two tabs let you either run it with a form (Playground) or open the node canvas (Full Workflow).\n\nIn the Playground, the form fields come from the workflow's own inputs. The Run Workflow button shows the outputs as images, videos or text. In the canvas, you add nodes and connect them. You can also use Run All, Publish and the workflow name button (Save Workflow).\n\nThe workflow list, inputs, node schemas and execution all go through your MuAPI key.",
   "keyFeatures": [
-    "Three list tabs: Templates, My Workflows, Community",
-    "Create Workflow button that creates an 'Untitled Workflow' and opens it in the canvas",
-    "Rename and Delete for your own workflows from the card menu",
-    "Playground tab: form generated from the workflow's inputs, Run Workflow button, results grid",
-    "Full Workflow tab: node canvas with node menu, Run All, Publish / Unpublish, Save Workflow",
+    "Three list tabs: Templates, My Workflows, Community.",
+    "Create Workflow button that creates an 'Untitled Workflow' and opens it in the canvas.",
+    "Rename and Delete for your own workflows from the card menu.",
+    "Playground tab: form generated from the workflow's inputs, Run Workflow button, results grid.",
+    "Full Workflow tab: node canvas with node menu, Run All, Publish / Unpublish, Save Workflow.",
     "Zen mode that hides the top bar (Enter Zen Mode / Exit Zen)",
-    "Duplicate button when a workflow is not yours to edit",
-    "Add to Video Page button on image and video results in Playground"
+    "Duplicate button when a workflow is not yours to edit.",
+    "Add to Video Page button on image and video results in Playground."
   ],
   "howToUse": "Open Workflows, pick a tab, click a workflow card (or Create Workflow). In Playground fill the Configuration fields and click Run Workflow; in Full Workflow edit the canvas and click Run All.",
   "howToSteps": [
@@ -58,7 +58,7 @@
   ],
   "requiredInputs": [
     "A workflow to open (or Create Workflow)",
-    "Values for the workflow's own inputs in Playground"
+    "Values for the workflow's own inputs in Playground."
   ],
   "optionalInputs": [
     "Workflow Name",
@@ -78,7 +78,7 @@
       "description": "Used in the Rename Workflow dialog on the list (placeholder 'e.g. Cinematic Video Flow') and in the canvas 'Save Workflow' dialog (placeholder 'Enter Workflow Name').",
       "required": true,
       "whenToUse": "Renaming or saving",
-      "restrictions": "The Rename dialog ignores an empty name"
+      "restrictions": "The Rename dialog ignores an empty name."
     }
   ],
   "generationModes": [
@@ -100,9 +100,9 @@
   "modelCapabilities": "Workflows do not have a model picker of their own. Node models are offered in the canvas node menu (text LLMs, image, video, audio models and an Api Node); the available list comes from the node schemas loaded for the workflow.",
   "modelExplanations": "In Full Workflow the + menu groups nodes as Input Models, Text (LLMs), Utilities, Generate Image, Edit Image, Generate Video, Edit Video, Generate Audio and Api Node. Utility nodes include Prompt Concatenator and Video Combiner. Which models appear under each group is loaded from the backend.",
   "advancedFeatures": [
-    "Publish / Unpublish a workflow",
+    "Publish / Unpublish a workflow.",
     "Make Template / Undo Template and Category (Settings menu, shown only when the server enables it for your account)",
-    "Duplicate a workflow you do not own",
+    "Duplicate a workflow you do not own.",
     "Chat widget inside the canvas (owner only)",
     "Zen mode",
     "Presets on an empty canvas (Select a Workflow)"
@@ -112,25 +112,25 @@
       "feature": "Publish / Unpublish",
       "explanation": "The Publish button in the canvas top bar saves the workflow and toggles whether it is published; a toast says 'Published successfully' or 'Unpublished successfully'. Published workflows are what the Community tab lists.",
       "useCase": "Sharing a finished workflow",
-      "restrictions": "Shown only on workflows you own"
+      "restrictions": "Shown only on workflows you own."
     },
     {
       "feature": "Duplicate",
       "explanation": "On a workflow you do not own the canvas is locked (the lock button shows 'This workflow can't be edited.') and the top bar shows Duplicate instead of Publish and Run All. Duplicate creates your own copy and opens it.",
-      "useCase": "Customising a template",
-      "restrictions": "Not shown on workflows you own"
+      "useCase": "Customizing a template",
+      "restrictions": "Not shown on workflows you own."
     },
     {
       "feature": "Zen mode",
       "explanation": "The expand icon (title 'Enter Zen Mode') hides the top bar and shows a floating control with a back arrow, Play, Builder and Exit Zen.",
-      "useCase": "More room for the canvas or results",
+      "useCase": "More room for the canvas or results.",
       "restrictions": "None"
     },
     {
       "feature": "Settings menu (Make Template, Category)",
       "explanation": "A Settings button appears in the canvas top bar only when the server flags your account to see it. It offers Make Template (or Undo Template when already a template) and Category, which opens 'Edit Workflow Category' with a Save Category button.",
-      "useCase": "Organising templates",
-      "restrictions": "Not shown to most accounts; what enables it is decided on the server"
+      "useCase": "Organizing templates",
+      "restrictions": "Not shown to most accounts; what enables it is decided on the server."
     }
   ],
   "featureExplanations": [
@@ -139,14 +139,14 @@
       "explanation": "Cards under Templates, My Workflows and Community. My Workflows cards have a three-dot menu with Rename and Delete.",
       "whyToUse": "Find, open, rename or delete workflows.",
       "inputRequired": "None",
-      "restrictions": "Rename/Delete appear only on My Workflows"
+      "restrictions": "Rename/Delete appear only on My Workflows."
     },
     {
       "feature": "Playground",
       "explanation": "Run a workflow from a simple form and view the results. Results come from the workflow's own outputs.",
       "whyToUse": "Use a workflow without touching the canvas.",
       "inputRequired": "The workflow's inputs",
-      "restrictions": "Run Workflow is disabled while running and for a workflow that has no id"
+      "restrictions": "Run Workflow is disabled while running and for a workflow that has no id."
     },
     {
       "feature": "Full Workflow canvas",
@@ -158,8 +158,8 @@
   ],
   "outputs": [
     "Result cards in Workflow Results (image, video or text)",
-    "Link to open each output in a new tab",
-    "Add to Video Page button on image and video results",
+    "Link to open each output in a new tab.",
+    "Add to Video Page button on image and video results.",
     "Saved or published workflow"
   ],
   "outputDetails": [
@@ -167,10 +167,10 @@
       "outputType": "Workflow Results",
       "description": "Each output is shown as an image, a video player or text, with its output id and a link button on hover. Image and video outputs also have an 'Add to Video Page' button.",
       "postGenerationActions": [
-        "Open an output in a new tab with the link button",
-        "Run again with different inputs",
-        "Click Full Workflow to edit the pipeline",
-        "Click Add to Video Page on an image or video result"
+        "Open an output in a new tab with the link button.",
+        "Run again with different inputs.",
+        "Click Full Workflow to edit the pipeline.",
+        "Click Add to Video Page on an image or video result."
       ]
     }
   ],
@@ -213,7 +213,7 @@
   ],
   "troubleshootingSteps": [
     {
-      "issue": "Run Workflow fails with Execution Error",
+      "issue": "Run Workflow fails with Execution Error.",
       "steps": [
         "If generation is blocked, open the API keys settings and check your MuAPI key.",
         "Read the message in the Execution Error panel.",
@@ -250,12 +250,12 @@
       "howToFix": "Click Duplicate."
     },
     {
-      "problem": "Run Workflow button is disabled",
+      "problem": "Run Workflow button is disabled.",
       "whyItHappens": "A run is in progress or the workflow has no id.",
       "howToFix": "Wait for the run to finish, or save the workflow first (open it from the list so it has an id)."
     },
     {
-      "problem": "Output is plain text instead of an image",
+      "problem": "Output is plain text instead of an image.",
       "whyItHappens": "The output type returned by the workflow is text.",
       "howToFix": "Check the workflow's output node in Full Workflow."
     }
@@ -371,13 +371,13 @@
     }
   ],
   "whenToUse": [
-    "You want to reuse a multi-step generation recipe",
-    "You want to run a template or community workflow with your own inputs",
-    "You want to build a pipeline on a node canvas"
+    "You want to reuse a multi-step generation recipe.",
+    "You want to run a template or community workflow with your own inputs.",
+    "You want to build a pipeline on a node canvas."
   ],
   "whenToUseAnother": [
-    "Use Image Studio or Video Studio for a single generation",
-    "Use Agents for a chat-style assistant"
+    "Use Image Studio or Video Studio for a single generation.",
+    "Use Agents for a chat-style assistant."
   ],
   "bestFor": "People who want to chain generation steps and re-run them.",
   "targetCustomers": [
@@ -403,20 +403,20 @@
     {
       "studio": "Agents",
       "relationship": "Chat-based assistants",
-      "whenToMove": "When you prefer a conversation to a pipeline",
+      "whenToMove": "When you prefer a conversation to a pipeline.",
       "why": "Agents are chat based"
     },
     {
       "studio": "Design Agent AI",
       "relationship": "Conversational design generation",
-      "whenToMove": "When you want assets from a chat",
-      "why": "It plans and generates assets from your messages"
+      "whenToMove": "When you want assets from a chat.",
+      "why": "It plans and generates assets from your messages."
     },
     {
       "studio": "Image Studio",
       "relationship": "Single image generation",
-      "whenToMove": "When one generation is enough",
-      "why": "Direct controls for one image"
+      "whenToMove": "When one generation is enough.",
+      "why": "Direct controls for one image."
     }
   ],
   "academyGuidance": [
@@ -449,13 +449,13 @@
     "verifiedBy": "Code review (LLM-assisted)"
   },
   "notConfirmed": [
-    "Which models appear under each node group; the node schemas are loaded from the MuAPI server per workflow",
-    "Credit or dollar cost per node and per run; the total is computed from server-reported node costs",
-    "Which accounts see the Settings menu (Make Template, Category); the server flag is not in this repo",
-    "Limits on number of workflows, nodes or published workflows",
-    "Typical run time of a workflow",
-    "Content of the Templates and Community lists; they come from the server",
-    "Behaviour of the chat widget in the canvas beyond it existing (ChatWidget.jsx not read in full)"
+    "Which models appear under each node group; the node schemas are loaded from the MuAPI server per workflow.",
+    "Credit or dollar cost per node and per run; the total is computed from server-reported node costs.",
+    "Which accounts see the Settings menu (Make Template, Category); the server flag is not in this repo.",
+    "Limits on number of workflows, nodes or published workflows.",
+    "Typical run time of a workflow.",
+    "Content of the Templates and Community lists; they come from the server.",
+    "Behavior of the chat widget in the canvas beyond it existing (ChatWidget.jsx not read in full)"
   ],
   "featureDirections": [
     {

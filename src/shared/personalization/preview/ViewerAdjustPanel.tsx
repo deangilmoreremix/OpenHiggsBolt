@@ -47,17 +47,17 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
     <div data-testid="viewer-adjust" style={{ display: 'contents' }}>
       <div style={box}>
         <span style={{ opacity: 0.7 }}>Viewing only</span>
-        <button type="button" data-viewer-panel="picture" aria-pressed={tab === 'picture'} style={pill(tab === 'picture')} onClick={() => setTab(tab === 'picture' ? null : 'picture')}>
+        <button data-help="improve picture" type="button" data-viewer-panel="picture" aria-pressed={tab === 'picture'} style={pill(tab === 'picture')} onClick={() => setTab(tab === 'picture' ? null : 'picture')}>
           Improve picture{count ? ` (${count})` : ''}
         </button>
-        <button type="button" data-viewer-panel="view" aria-pressed={tab === 'view'} style={pill(tab === 'view')} onClick={() => setTab(tab === 'view' ? null : 'view')}>
+        <button data-help="zoom and view" type="button" data-viewer-panel="view" aria-pressed={tab === 'view'} style={pill(tab === 'view')} onClick={() => setTab(tab === 'view' ? null : 'view')}>
           Zoom &amp; view{!isViewDefault(p.view) ? ' •' : ''}
         </button>
       </div>
       {tab === 'picture' ? (
         <div style={box} data-testid="viewer-picture-panel">
           {Object.entries(PICTURE_PRESETS).map(([id, pr]) => (
-            <button key={id} type="button" data-picture-preset={id} aria-pressed={current === id} style={pill(current === id)} onClick={() => p.onPicture({ ...(pr as { values: Picture }).values })}>
+            <button data-help-name={(pr as { label: string }).label} data-help-text="A one-click picture look. It changes how you see the video, not the video itself." key={id} type="button" data-picture-preset={id} aria-pressed={current === id} style={pill(current === id)} onClick={() => p.onPicture({ ...(pr as { values: Picture }).values })}>
               {(pr as { label: string }).label}
             </button>
           ))}

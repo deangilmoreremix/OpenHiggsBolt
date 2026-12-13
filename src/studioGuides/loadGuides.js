@@ -27,11 +27,11 @@ function load() {
     kb[file.slice(0, -'.json'.length)] = JSON.parse(fs.readFileSync(path.join(KB_DIR, file), 'utf8'));
   }
   // Studio id -> the videos made for that studio: the narrated full-length how-to (public/deep-dives, the guide's tour) and the
-  // short promo (public/demos, listed under "Example videos"). Both are the product's own recordings of the real app, so the
+  // short promo (public/demos, the guide's "Promo video" section). Both are the product's own recordings of the real app, so the
   // results shown in them are sample media.
   const DIVE_ALIAS = { 'caption-studio': 'caption', recipes: 'skills' };
   const DEMO_ALIAS = { recipes: 'skills' };
-  const promo = (demo) => ({ title: `${demo.name}: quick demo`, src: demo.videoSrc, poster: demo.posterSrc, seconds: Math.round(demo.seconds), description: demo.summary });
+  const promo = (demo, name = demo.name) => ({ title: `${name}: quick demo`, src: demo.videoSrc, poster: demo.posterSrc, seconds: Math.round(demo.seconds), description: demo.summary });
   // Caption Studio has no screen of its own (it opens from a clip), so its videos live on the AI Clipping guide.
   const CAPTION_ON = new Set(['clipping']);
   const captionVideos = () => {
@@ -61,8 +61,9 @@ function load() {
       featureShots: sh.features || {},
       seconds: dive.seconds,
       tagline: dive.tagline,
-      videos: [...(demo ? [promo(demo)] : []), ...(CAPTION_ON.has(id) ? captionVideos() : [])],
-      videosIntro: 'A short promo of the studio in use. Results shown in the recordings are sample media.',
+      promo: demo ? { name: kb[id].name || id, src: demo.videoSrc, poster: demo.posterSrc, seconds: Math.round(demo.seconds) } : null,
+      videos: CAPTION_ON.has(id) ? captionVideos() : [],
+      videosIntro: 'Screen recordings of this studio in use. Results shown in the recordings are sample media.',
     };
   }
   const guides = buildGuides(kb, {}, media);

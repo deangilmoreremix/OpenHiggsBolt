@@ -153,7 +153,7 @@ describe('Ask GO AI shows the studio how-to video', () => {
 describe('studio steps', () => {
   it('shows the studio steps straight away, with no AI call and no key', async () => {
     fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }));
-    render(<HelpAgent studioId="media-hub" />);
+    render(<HelpAgent studioId="smartdownloader" />);
     fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
     const steps = await screen.findByTestId('help-studio-steps');
     expect(steps.textContent).toMatch(/How to use /);
@@ -171,7 +171,7 @@ describe('back and forth', () => {
       answers += 1;
       return sseResponse([['delta', { text: `Answer ${answers}` }], ['done', {}]]);
     });
-    render(<HelpAgent studioId="media-hub" />);
+    render(<HelpAgent studioId="smartdownloader" />);
     fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
     fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'How do I download a video?' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));

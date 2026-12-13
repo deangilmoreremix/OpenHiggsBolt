@@ -4,6 +4,11 @@
 // Pages render the same HTML design as the other studio guide pages.
 
 export const SITE_NAME = 'SmartVideo GO';
+/** Public origin the guides are served from; canonical URLs, Open Graph URLs and the sitemap are built on it. */
+export const SITE_ORIGIN = 'https://go.smartvid.app';
+/** The one public address of the hub and of each guide: full origin, trailing slash. */
+export const hubUrl = (origin = SITE_ORIGIN) => `${String(origin).replace(/\/$/, '')}/studios/`;
+export const guideUrl = (slug, origin = SITE_ORIGIN) => `${hubUrl(origin)}${slug}/`;
 
 // Category order and the heading shown on the hub.
 export const GUIDE_CATEGORIES = [
@@ -22,7 +27,7 @@ const CATEGORY_BY_STUDIO = {
   'vfx-studio': 'Video', 'go-ai-viral': 'Video', 'motion-director': 'Video', 'motion-control': 'Video', zackd: 'Video',
   apps: 'Generate', 'muapi-studio': 'Generate',
   marketing: 'Brand', 'social-publishing': 'Brand', 'brand-studio': 'Brand', 'video-pages': 'Brand',
-  'media-hub': 'Video', 'caption-studio': 'Video', 'video-outreach': 'Brand', recipes: 'Generate',
+  'smartdownloader': 'Video', 'caption-studio': 'Video', 'video-outreach': 'Brand', recipes: 'Generate',
   agents: 'Agents', 'design-agent': 'Agents', workflows: 'Agents', smartwarmupai: 'Agents', agentsdr: 'Agents',
 };
 
@@ -134,6 +139,8 @@ export function buildGuides(kbByStudio, { includeUnlisted = false } = {}, media 
       relatedGuidance: arr(kb.relatedStudioGuidance).filter((x) => x && x.studio),
       // The studio's narrated how-to video (public/deep-dives); the hero image is a frame of it.
       tour: m && m.video ? { video: m.video, poster: m.poster, seconds: Math.round(m.seconds || 0), captions: '' } : null,
+      // The studio's short promo (public/demos): {name, src, poster, seconds}. Shown as the guide's "Promo video" section.
+      promo: m && m.promo ? m.promo : null,
       // Extra videos for this studio: {title, src, poster, seconds, description}.
       videos: (m && m.videos) || [],
       videosIntro: (m && m.videosIntro) || '',

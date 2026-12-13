@@ -130,6 +130,21 @@ describe('GET /api/v1/... (v1 catch-all proxy)', () => {
     expect(json).toEqual({ items: [] })
   })
 
+  it('passes MuAPI\'s Retry-After on a 429 through to the browser', async () => {
+    const { GET } = await import('@/app/api/v1/[...slug]/route')
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ detail: 'slow down' }), { status: 429, headers: { 'content-type': 'application/json', 'retry-after': '60' } }))
+
+    const res = await GET(
+      new NextRequest(new URL('http://localhost/api/v1/predictions/abc/result'), {
+        headers: { authorization: `Bearer ${SANDBOX_KEY}` },
+      }),
+      { params: { slug: ['predictions', 'abc', 'result'] } }
+    )
+
+    expect(res.status).toBe(429)
+    expect(res.headers.get('retry-after')).toBe('60')
+  })
+
   it('proxies GET /api/v1/creative-agent/sessions to MuAPI', async () => {
     const { GET } = await import('@/app/api/v1/[...slug]/route')
 

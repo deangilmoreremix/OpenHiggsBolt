@@ -48,3 +48,44 @@ describe('people and testimonials (upstream 0.3, D1/D2)', () => {
     expect(buildDesignSpec(plan, capture, '').dataRules.some((r) => /People and testimonials/.test(r))).toBe(false);
   });
 });
+
+describe('pictures labelled only with a person\'s name (connections.com, 11 Dec production run)', () => {
+  // The capture filed the customers' headshots as "completed_work" or "photo" with just a first name as the label.
+  const named = (alt: string, category = 'completed_work') => ({ url: `https://img/${alt}.png`, category, alt });
+  const people = [named('darren'), named('rob', 'photo'), named('bob-reynold', 'photo'), named('David-q', 'photo'), named('Elijah', 'photo'), named('Julio', 'service'), named('christian', 'photo')];
+  const things = [named('identify', 'photo'), named('business-profit', 'photo'), named('downtime-monster', 'photo'), named('Help Desk Support', 'photo'), named('16_The Connections-Way_Step 1', 'photo'), named('microsoft-365-item', 'product'), named('wwd-video-thumb', 'service')];
+  const site = { ...capture, crops: [], cropInfo: [], assets: [...people, ...things] } as unknown as SiteCapture;
+
+  it('treats them as people, and keeps labels that describe a thing', () => {
+    expect([...peoplePictureUrls(site)].sort()).toEqual(people.map((p) => p.url).sort());
+  });
+
+  it('leaves them out of every scene when the person did not confirm them', () => {
+    const shown = assignPictures(plan, buildCatalogue(site), { people: 'hide' }).flatMap((s) => [...s.crops, ...s.screens]);
+    for (const p of people) expect(shown).not.toContain(p.url);
+    expect(shown.some((u) => things.some((t) => t.url === u))).toBe(true);
+  });
+});
+
+describe('testimonial cards written without quote marks (connections.com, 11 Dec production run)', () => {
+  // The two cards the capture cut from the home page; the client's name and title sit below the cut-off text.
+  const quotes = [
+    'True Peace Of Mind With Responsive, Reliable IT Support · Since working with Connections, we have true peace of mind. Knowing they’re monitoring everything behind the scenes lets us stay focused on de',
+    'Responsive IT That Frees You To Work And Hire From Anywhere · Since partnering with Connections for Business, we’ve been able to work securely and effectively from anywhere with a decent internet conn',
+  ];
+  const services = [
+    'Help Desk Support · Live & Local 24/7 Help Desk. Our support specialists answer every request within 15 minutes.',
+    'Save HALF in One Year · Reactive support tickets are cut in half within the first year',
+    'HOME · WHAT WE DO · HOW WE DO IT · RESOURCES · CONTACT · FREE RISK ASSESSMENT · Finally, a Cure for Your IT Headaches',
+  ];
+  const site = {
+    ...capture,
+    assets: [],
+    crops: [...quotes, ...services].map((_, i) => `https://img/crop-${i}.png`),
+    cropInfo: [...quotes, ...services].map((text) => info({ text, imageShare: 0 })),
+  } as unknown as SiteCapture;
+
+  it('counts a customer speaking about the company as a testimonial, not service cards', () => {
+    expect([...peoplePictureUrls(site)].sort()).toEqual(['https://img/crop-0.png', 'https://img/crop-1.png']);
+  });
+});

@@ -27,7 +27,7 @@ import { useAuthConfig } from '@/lib/authConfig'
 import { getMotionTemplate, motionTemplateTitle, type MotionTemplate } from '@/data/motionRecipeCatalog'
 
 /** Safe accessor for SocialPublishContext — returns null when not wrapped in a provider. */
-function useOptionalSocialPublish(): null | { openPublish: (opts: { mediaUrl: string; mediaType?: 'image' | 'video'; title?: string; caption?: string }) => void; closePublish: () => void; openSocialPublisher: (opts: { asset: unknown }) => void } {
+function useOptionalSocialPublish(): null | { openPublish: (opts: { mediaUrl: string; mediaType?: 'image' | 'video'; title?: string; caption?: string; personalization?: Record<string, unknown> }) => void; closePublish: () => void; openSocialPublisher: (opts: { asset: unknown }) => void } {
   return useContext(SocialPublishContext)
 }
 import type {
@@ -75,7 +75,9 @@ import {
   deleteClient as deleteClientRecord,
   getCurrentClientId,
   setCurrentClientId,
+  importClients,
 } from './clientProfile'
+import { deleteServerClient, pushClient, rebaseAfterSync, syncBusinessProfilesScoped } from './businessProfilesApi'
 import {
   loadClientAssets,
   saveClientAssets,
@@ -98,7 +100,7 @@ import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord, DiscoveryDepth } from './types'
 import { businessContentFromBeamProfile, clientPatchForFact, type ApplicableFact, type BeamBusinessProfile } from './beamProfileContent'
 import { importedAssetName } from './profileSuggestions'
-import { restoreProfile, snapshotProfile, type SavedBusinessProfile } from './savedProfile'
+import { assetsFromRefs, hostOf, refsFromAssets, restoreAssetRefs, restoreProfile, snapshotForSave, type RequestScope, type SavedBusinessProfile } from './savedProfile'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
@@ -111,7 +113,9 @@ import { createProjectPersistence, durableAssetUrls, loadProject, resolveRestore
 import { imageLoadsInBrowser } from './imageLoadProbe'
 import { useCutoutWarmup } from './backgroundRemoval/useCutoutWarmup'
 import { findAlreadyImported } from './backgroundRemoval/importDedupe'
-import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
+import { cropAssetToAspect, cropSourceUrl } from './cropAsset'
+import { useImageSimilarity } from './useImageSimilarity'
+import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, SIMPLE_AUTO_CATEGORIES, type AutoCategoriesRef, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { reorderLayers } from './preview/layerOrder'
 import { normalizeAngle } from './preview/rotation'
@@ -128,6 +132,8 @@ import {
   normalizePreviewSettings,
   getCompositionDimensions,
   reflowLayersForAspect,
+  addImageLayer as addImageLayerToSettings,
+  removeImageLayer as removeImageLayerFromSettings,
 } from './preview/presets'
 import { addDesignWithRules, moveDesignLayer, removeDesignKeepingLayout } from './preview/designAddons'
 import {
@@ -145,6 +151,8 @@ import type { RemotionDesignTemplate } from './templates/types'
 import { RECAST_MODEL, clampRecastDuration, loadRecastVideos, recastOwnerKey, saveRecastVideos, type RecastJob, type StartRecastInput } from './recast/recastJob'
 import { useRecastJob } from './recast/useRecastJob'
 import { registerGeneratedVideo } from './supabaseGeneratedVideos'
+import { resolveContentSelection, scopeOfSelection } from './discoveryContent'
+import { clampPageLimit } from './DiscoveryDepthControl'
 import {
   autoFilledKeysOf,
   businessContentFromResearch,
@@ -212,6 +220,16 @@ interface GenerateOverrides {
  * one) must not wipe what the browser added meanwhile: finished cutouts, removal status,
  * opt-outs and the original/cutout choice. Server fields win; the client fields are carried over.
  */
+/** The part of the discovery request that says which content to look for (nothing added when the choice is "everything"). */
+function contentSelectionBody(ids: string[]): Record<string, unknown> {
+  const sel = resolveContentSelection(ids)
+  return {
+    ...(sel.categories.length ? { categories: sel.categories } : {}),
+    ...(sel.profileSections.length ? { profileSections: sel.profileSections } : {}),
+    ...(sel.includeAssets ? {} : { includeAssets: false }),
+  }
+}
+
 export function mergeDiscoveredAssets(prev: DiscoveredAsset[], next: DiscoveredAsset[]): DiscoveredAsset[] {
   if (prev.length === 0) return next
   const before = new Map(prev.map((asset) => [asset.id, asset]))
@@ -671,6 +689,15 @@ type OpenPersonalizeOptions = {
    */
   initialAssets?: AssetLibrary
   /**
+   * Open straight on a guided step (e.g. 4, "Preview and approve") with the
+   * client details the visitor already typed, e.g. from the demo-card sidebar.
+   * Absent: the modal opens on step 1 exactly as before.
+   */
+  initialGuidedStep?: 1 | 2 | 3 | 4
+  initialClient?: Partial<ClientProfile>
+  /** Brand colour carried over from the demo-card sidebar (the accent the visitor picked). */
+  initialBrandColors?: { primary?: string }
+  /**
    * Called once, with the finished outputs, when the run produces a final
    * result. Cleared when the modal closes, so it never leaks into the next
    * open.
@@ -789,10 +816,13 @@ export type DemoPersonalizeContextValue = {
   clients: ClientProfile[]
   selectedClientId: string
   clientForm: Partial<ClientProfile>
-  selectClient: (id: string) => void
+  /** `withPhotos` also loads that business's own saved photos for review, with `preferred` ones (by reference id) ranked first. */
+  selectClient: (id: string, opts?: { withPhotos?: boolean; preferred?: readonly string[] }) => void
   createClient: (partial: Partial<ClientProfile>) => ClientProfile
   saveClient: () => Promise<ClientProfile | null>
   updateClient: (client: ClientProfile) => void
+  /** Pulls the signed-in user's saved businesses from the server (e.g. after a bulk campaign finished some). */
+  refreshClients: () => Promise<void>
   deleteClient: (id: string) => void
   updateClientForm: (patch: Partial<ClientProfile>) => void
 
@@ -879,6 +909,8 @@ export type DemoPersonalizeContextValue = {
   removeDiscoveredAssetFromSection: (id: string) => void
   moveDiscoveredAssetToSection: (id: string, section: AssignedSection) => void
   revertDiscoveredAssetEdit: (id: string) => void
+  /** Crops one discovered photo to the video's shape on the device (a saved edit; the original can be restored). Rejects with a readable message. */
+  cropDiscoveredAsset: (id: string, signal?: AbortSignal) => Promise<void>
   /** On-device background removal for discovered assets (auto queue + manual controls). */
   autoCutout: AutoCutoutControls
   selectRecommendedDiscoveredAssets: () => void
@@ -893,6 +925,9 @@ export type DemoPersonalizeContextValue = {
   /** Optional asset-type filter for deep / complete discovery; empty = all. */
   discoveryCategories: string[]
   setDiscoveryCategories: (c: string[]) => void
+  /** Advanced mode: the most pages a Deep or Complete crawl may read. Null = the depth's default. */
+  discoveryMaxPages: number | null
+  setDiscoveryMaxPages: (n: number | null) => void
   /** Pages crawled so far by an extended discovery, when reported. */
   discoveryPagesCrawled: number
   /** Reusable profile from Deep / Complete discovery (facts with sources). Review-only until the user applies a fact. */
@@ -1075,7 +1110,7 @@ export type DemoPersonalizeContextValue = {
    */
   applyPreviewPlacements: (items: { layerId: string; x: number; y: number; scale?: number }[], options?: { overrideManual?: boolean }) => void
   updatePreviewBrandColors: (patch: Partial<PreviewBrandColors>) => void
-   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles'>>) => void
+   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles' | 'brandFonts'>>) => void
    resetPreviewLayout: () => void
    /**
     * Every registered Remotion design, in registration order. Empty when no
@@ -1095,6 +1130,10 @@ export type DemoPersonalizeContextValue = {
   addRemotionDesign: (designId: string) => void
   /** Takes one design layer off the video, leaving the other layers. */
   removePreviewDesignLayer: (layerId: string) => void
+  /** Adds a picture (e.g. a background-removed cutout) to the video as its own movable layer. Returns false (and sets addedImageError) when the video holds the maximum. */
+  addImageLayer: (url: string) => boolean
+  removeImageLayer: (layerId: string) => void
+  addedImageError: string | null
   /** Moves one added design earlier (-1) or later (+1) among the design layers. */
   moveAddedDesign: (layerId: string, direction: -1 | 1) => void
   /** Undo / redo of edits to the preview (layers, designs, layout). */
@@ -1123,6 +1162,10 @@ export type DemoPersonalizeContextValue = {
    /** Adds a track to the audio mix (music or voiceover). Optimistic with a local URL, then swapped for the durable upload. */
    addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<void>
    removeAudioTrack: (id: string) => void
+   /** Adds an animation from the library: over the video, or as an intro/outro for full-frame ones (see preview/libraryAnimations.ts). */
+   addLibraryAnimation: (blockId: string, placement?: import('./preview/libraryAnimations').LibraryPlacement) => Promise<void>
+   removeLibraryAnimation: (id: string) => void
+   updateLibraryAnimation: (id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames' | 'placement'>>) => void
    removePreviewAudio: () => void
    previewAudioError: string | null
   /** Set when the prompt was filled in without the AI (the AI call failed). */
@@ -1709,13 +1752,24 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const [discoveryStatus, setDiscoveryStatus] = useState<'idle' | 'discovering' | 'reviewing' | 'importing'>('idle')
   const [discoveryDepth, setDiscoveryDepth] = useState<DiscoveryDepth>('quick')
   const [discoveryCategories, setDiscoveryCategories] = useState<string[]>([])
+  const [discoveryMaxPages, setDiscoveryMaxPages] = useState<number | null>(null)
   /** The job the user is waiting on, so Cancel can stop the paid worker too, not just ignore its results. */
   const activeDiscoveryJobRef = useRef<string | null>(null)
   const [discoveryPagesCrawled, setDiscoveryPagesCrawled] = useState(0)
   const [discoveredProfile, setDiscoveredProfile] = useState<BeamBusinessProfile | null>(null)
+  // The profile object last put on screen from a saved business (not from a new discovery).
+  const restoredProfileRef = useRef<BeamBusinessProfile | null>(null)
+  /** What the run that produced `discoveredProfile` was asked to read, so a filtered run is saved as filtered. */
+  const discoveredScopeRef = useRef<RequestScope>({})
+  /** The depth the run that produced `discoveredProfile` was asked for. The selector can be changed afterwards, and that must not relabel a finished run when it is saved. */
+  const discoveredDepthRef = useRef<DiscoveryDepth>('quick')
   const [discoveryError, setDiscoveryError] = useState<string | null>(null)
   const [importConfirmation, setImportConfirmation] = useState<{ count: number; failedCount?: number; clientName?: string } | null>(null)
-  const autoCutout = useAutoCutout(discoveredAssets, setDiscoveredAssetsState, { paused: discoveryStatus === 'importing', anonymous: access === 'anonymous' })
+  // Guided (Simple) view cuts out only people, logos and products on its own; Advanced Editing keeps every photo eligible.
+  const autoCategoriesRef = useRef<AutoCategoriesRef['current']>(SIMPLE_AUTO_CATEGORIES)
+  const autoCutout = useAutoCutout(discoveredAssets, setDiscoveredAssetsState, { paused: discoveryStatus === 'importing', anonymous: access === 'anonymous', autoCategoriesRef })
+  // Free, on-device check for the same photo found twice. Later copies are marked, never removed.
+  useImageSimilarity(discoveredAssets, setDiscoveredAssetsState, { paused: discoveryStatus === 'importing', anonymous: access === 'anonymous' })
   // Warm the model up once the visitor starts finding images, never on opening the modal alone.
   useCutoutWarmup(isOpen, discoveryStatus !== 'idle' || discoveredAssets.length > 0, autoCutout.willAutoCutOut)
   const [visionStatus, setVisionStatus] = useState<'idle' | 'analyzing' | 'complete' | 'error'>('idle')
@@ -1806,6 +1860,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   // Guided Simple Mode + free Remotion preview
   const [viewMode, setViewMode] = useState<PersonalizationViewMode>('simple')
+  autoCategoriesRef.current = viewMode === 'simple' ? SIMPLE_AUTO_CATEGORIES : null
   const [advancedTab, setAdvancedTab] = useState<AdvancedEditingTab>('client')
   const [advancedSections, setAdvancedSections] = useState<AdvancedEditingSections>(DEFAULT_ADVANCED_SECTIONS)
   const setAdvancedSection = useCallback((tab: AdvancedEditingTab, section: string) => {
@@ -2061,6 +2116,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     website: clientForm.website || '',
     logoUrl: assets.primaryLogo?.uploadedUrl || assets.primaryLogo?.url || undefined,
     productUrl: assets.products[0]?.uploadedUrl || assets.products[0]?.url || undefined,
+    presenterUrl: assets.primaryIdentity?.uploadedUrl || assets.primaryIdentity?.url || undefined,
     serviceUrl:
       assets.products[1]?.uploadedUrl ||
       assets.products[1]?.url ||
@@ -2076,6 +2132,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     clientForm.phone,
     clientForm.website,
     assets.primaryLogo,
+    assets.primaryIdentity,
     assets.products,
   ])
 
@@ -2118,11 +2175,23 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // the generation workflow — that is NOT a source change and must not wipe the
   // in-progress project, so the reset only runs when the id actually changes.
   const resetSourceIdRef = useRef<string | null | undefined>(undefined)
+  // Set by openPersonalize for a hand-off from the demo-card sidebar; consumed by the reset effect below.
+  const initialIntentRef = useRef<{ step?: 1 | 2 | 3 | 4; client?: Partial<ClientProfile>; brandColors?: { primary?: string } } | null>(null)
 
   useEffect(() => {
     if (!source) return
     const nextId = source.id ?? null
-    if (resetSourceIdRef.current === nextId) return
+    if (resetSourceIdRef.current === nextId) {
+      // Same source re-opened: keep the project, but still honour a sidebar hand-off.
+      const again = initialIntentRef.current
+      if (again) {
+        initialIntentRef.current = null
+        if (again.client) setClientForm(again.client)
+        if (again.brandColors) setPreviewSettings((prev) => ({ ...prev, brandColors: { ...prev.brandColors, ...again.brandColors } }))
+        if (again.step) { setGuidedStepState(again.step); setViewMode('simple') }
+      }
+      return
+    }
     resetSourceIdRef.current = nextId
     endBusinessSession()
     // Revoke any outstanding blob URLs before resetting state. A studio that
@@ -2158,6 +2227,13 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setPreviewVideo(null)
     setPreviewApproved(false)
     setApprovalStale(false)
+    const intent = initialIntentRef.current
+    if (intent) {
+      initialIntentRef.current = null
+      if (intent.client) setClientForm(intent.client)
+      if (intent.brandColors) setPreviewSettings((prev) => ({ ...prev, brandColors: { ...prev.brandColors, ...intent.brandColors } }))
+      if (intent.step) { setGuidedStepState(intent.step); setViewMode('simple') }
+    }
   }, [source?.id, source, endBusinessSession])
 
   // A Full Body Recast that finished while the modal was closed (or before a
@@ -2814,6 +2890,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       returnToRef.current = opts.returnTo || null
       returnPayloadRef.current = opts.returnPayload || null
       onCompleteFiredRef.current = false
+      initialIntentRef.current = opts.initialGuidedStep || opts.initialClient || opts.initialBrandColors
+        ? { step: opts.initialGuidedStep, client: opts.initialClient, brandColors: opts.initialBrandColors }
+        : null
       if (opts.initialAssets) {
         // Applied eagerly as well as in the reset effect below: re-opening the
         // SAME source id skips the reset, so the seeded assets would otherwise
@@ -2853,7 +2932,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   // ── Client actions ─────────────────────────────────────────────────────────
 
-  const selectClient = useCallback((id: string) => {
+  const selectClient = useCallback((id: string, opts?: { withPhotos?: boolean; preferred?: readonly string[] }) => {
     // A saved client's fields are the user's own, not website auto-fill.
     autoFilledRef.current = {}
     placeholderNameRef.current = ''
@@ -2889,9 +2968,42 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setCurrentClientId(id)
       setClientForm({ ...found })
       // Item 24: this business's saved profile is restored with no new crawl. Only for the same website.
-      setDiscoveredProfile(restoreProfile(found.savedProfile, found.website))
+      const restored = restoreProfile(found.savedProfile, found.website)
+      restoredProfileRef.current = restored
+      setDiscoveredProfile(restored)
+      // Opened from a bulk review: its own photos come back for review, the ones chosen there ranked first. Never another business's.
+      if (opts?.withPhotos) {
+        const host = hostOf(found.website)
+        const preferred = new Set(opts.preferred ?? [])
+        const photos = assetsFromRefs(restoreAssetRefs(found.savedProfile, found.website), host).map((a) => (preferred.has(a.id.slice(host.length + 1)) ? { ...a, recommended: true } : a))
+        if (photos.length > 0) { setDiscoveredAssetsState(photos); setDiscoveryStatus('reviewing') }
+      }
     }
   }, [clients, selectedClientId])
+
+  // Signed-in users: one sync per mount merges the browser's saved businesses with the server's (last write wins),
+  // pushes what is newer here and brings other devices' businesses in. A failed read leaves the browser copy untouched.
+  const clientSyncStartedRef = useRef(false)
+  useEffect(() => {
+    if (access !== 'authenticated' || testMode || clientSyncStartedRef.current) return
+    clientSyncStartedRef.current = true
+    let cancelled = false
+    void (async () => {
+      const out = await syncBusinessProfilesScoped(loadClients)
+      if (cancelled || !out) { if (!out) clientSyncStartedRef.current = false; return }
+      importClients(rebaseAfterSync(out.snapshot, loadClients(), out.merged))
+      setClients(loadClients())
+    })()
+    return () => { cancelled = true; clientSyncStartedRef.current = false }
+  }, [access, testMode])
+
+  const refreshClients = useCallback(async () => {
+    if (access !== 'authenticated') return
+    const out = await syncBusinessProfilesScoped(loadClients)
+    if (!out) return
+    importClients(rebaseAfterSync(out.snapshot, loadClients(), out.merged))
+    setClients(loadClients())
+  }, [access])
 
   const createClientRecord = useCallback((partial: Partial<ClientProfile>): ClientProfile => {
     return createClient(partial)
@@ -2901,7 +3013,10 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     try {
       const base = clientForm as Partial<ClientProfile>
       // A newly discovered profile replaces the saved one; with none loaded the saved one is kept as it was.
-      const savedProfile = snapshotProfile(discoveredProfile, discoveryDepth, base.website) ?? base.savedProfile
+      // Photo references come from this run's photos; with none loaded (a profile reopened from storage) the saved ones are kept.
+      const photoRefs = discoveredAssets.length > 0 ? refsFromAssets(discoveredAssets) : (base.savedProfile?.assets ?? null)
+      // A profile that was only reopened from storage was not discovered now: keep its own snapshot (time, depth) as it was.
+      const savedProfile = snapshotForSave(discoveredProfile, restoredProfileRef.current, discoveredDepthRef.current, base.website, base.savedProfile, new Date(), photoRefs, discoveredScopeRef.current)
       const partial: Partial<ClientProfile> = savedProfile ? { ...base, savedProfile } : base
       let saved: ClientProfile
       if (selectedClientId && clients.some((c) => c.id === selectedClientId)) {
@@ -2912,26 +3027,30 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setClients(loadClients())
       setSelectedClientId(saved.id)
       setCurrentClientId(saved.id)
+      // Signed-in users also keep this business on the server; a failure never blocks the local save.
+      if (access === 'authenticated') void pushClient(saved)
       return saved
     } catch {
       return null
     }
-  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveryDepth])
+  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveredAssets, access])
 
   const updateClient = useCallback((client: ClientProfile) => {
-    saveClientRecord(client)
+    const saved = saveClientRecord(client)
     setClients(loadClients())
-  }, [])
+    if (access === 'authenticated') void pushClient(saved)
+  }, [access])
 
   const deleteClient = useCallback((id: string) => {
     deleteClientRecord(id)
     setClients(loadClients())
+    if (access === 'authenticated') void deleteServerClient(id)
     if (selectedClientId === id) {
       setSelectedClientId('')
       setCurrentClientId(null)
       setClientForm({})
     }
-  }, [selectedClientId])
+  }, [selectedClientId, access])
 
   const updateClientForm = useCallback((patch: Partial<ClientProfile>) => {
     setClientForm((prev) => ({ ...prev, ...patch }))
@@ -3192,6 +3311,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           logos: updater(prev.logos),
           products: updater(prev.products),
           brandReferences: updater(prev.brandReferences),
+          // The primary picks hold their own copy of the asset, so they need the durable URL too (the blob URL is released above).
+          primaryLogo: prev.primaryLogo?.id === asset.id ? { ...prev.primaryLogo, url: durableUrl, uploadedUrl: durableUrl } : prev.primaryLogo,
+          primaryIdentity: prev.primaryIdentity?.id === asset.id ? { ...prev.primaryIdentity, url: durableUrl, uploadedUrl: durableUrl } : prev.primaryIdentity,
           firstFrame: prev.firstFrame?.id === asset.id ? { ...prev.firstFrame, url: durableUrl, uploadedUrl: durableUrl } : prev.firstFrame,
           lastFrame: prev.lastFrame?.id === asset.id ? { ...prev.lastFrame, url: durableUrl, uploadedUrl: durableUrl } : prev.lastFrame,
           ctaGraphic: prev.ctaGraphic?.id === asset.id ? { ...prev.ctaGraphic, url: durableUrl, uploadedUrl: durableUrl } : prev.ctaGraphic,
@@ -4101,6 +4223,33 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     )
   }, [])
 
+  const discoveredAssetsLatest = useRef(discoveredAssets)
+  discoveredAssetsLatest.current = discoveredAssets
+
+  const cropDiscoveredAsset = useCallback(async (id: string, signal?: AbortSignal): Promise<void> => {
+    const asset = discoveredAssetsLatest.current.find((a) => a.id === id)
+    if (!asset) return
+    const wasCropped = asset.editMetadata?.operation === 'crop'
+    const cropped = await cropAssetToAspect(cropSourceUrl(asset), previewSettingsRef.current.aspectRatio, {
+      signal,
+      anonymous: access === 'anonymous',
+      transparent: Boolean(asset.hasTransparency),
+    })
+    if (!cropped && wasCropped) {
+      // The untouched original already has the new shape, so the earlier crop is simply taken back.
+      setDiscoveredAssetsState((prev) => prev.map((a) => (a.id === id
+        ? { ...a, editedDataUrl: undefined, edited: false, editMetadata: undefined, showOriginal: false }
+        : a)))
+      return
+    }
+    if (!cropped) throw new Error("This photo already has the video's shape.")
+    // Same fields an edit uses, so the tile shows it as edited and Restore Original works. Automatic background removal
+    // leaves an edited photo alone, and the untouched picture stays reachable as the original.
+    setDiscoveredAssetsState((prev) => prev.map((a) => (a.id === id
+      ? { ...a, originalPreviewUrl: a.originalPreviewUrl || a.previewUrl, editedDataUrl: cropped, edited: true, showOriginal: false, editMetadata: { operation: 'crop', engine: 'canvas' } }
+      : a)))
+  }, [access])
+
   const revertDiscoveredAssetEdit = useCallback((id: string) => {
     setDiscoveredAssetsState((prev) =>
       prev.map((a) => (a.id === id ? {
@@ -4410,7 +4559,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (picks.length > 0 && access !== 'anonymous' && (autoCutout.willAutoCutOut || autoCutout.needsConsent)) {
       if (autoImportHoldSinceRef.current === null) autoImportHoldSinceRef.current = Date.now()
       const waited = Date.now() - autoImportHoldSinceRef.current
-      if (shouldHoldAutoImport(picks.map((asset) => asset.id), discoveredAssets, { willAutoCutOut: true, waitedMs: waited })) {
+      if (shouldHoldAutoImport(picks.map((asset) => asset.id), discoveredAssets, { willAutoCutOut: true, waitedMs: waited, categories: autoCategoriesRef.current })) {
         const timer = setTimeout(() => setAutoImportWaitTick((n) => n + 1), Math.max(0, AUTO_IMPORT_CUTOUT_WAIT_MS - waited))
         return () => clearTimeout(timer)
       }
@@ -4985,6 +5134,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const setFoundAssets = live((assets: DiscoveredAsset[]) => setDiscoveredAssetsState((prev) => mergeDiscoveredAssets(prev, assets)))
     const setStatus = live(setDiscoveryStatus)
     const setError = live(setDiscoveryError)
+    // What this run reads (the checklist choice), kept with the profile it returns so a filtered run is not mistaken for a full one later.
+    const askedScope = scopeOfSelection(discoveryCategories)
 
     const notOwned = websiteUrl ? nonOwnedWebsiteMessage(websiteUrl) : null
     if (notOwned) {
@@ -5008,7 +5159,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const res = await fetch('/api/personalization/discover-assets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth, ...(discoveryCategories.length ? { categories: discoveryCategories } : {}) } : {}) }),
+        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth, ...contentSelectionBody(discoveryCategories), ...(clampPageLimit(discoveryDepth, discoveryMaxPages) ? { maxPages: clampPageLimit(discoveryDepth, discoveryMaxPages) } : {}) } : {}) }),
         credentials: 'same-origin',
       })
 
@@ -5077,12 +5228,20 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
               const jobStatus = typeof statusData?.status === 'string' ? statusData.status : 'unknown'
               if (typeof statusData?.pagesCrawled === 'number') live(setDiscoveryPagesCrawled)(statusData.pagesCrawled)
 
+              // Assets found so far arrive while a deep crawl is still running; show them as they come.
+              if (jobStatus !== 'complete' && Array.isArray(statusData?.partialAssets) && statusData.partialAssets.length > 0) {
+                setFoundAssets(statusData.partialAssets as DiscoveredAsset[])
+                setStatus('reviewing')
+              }
+
               if (jobStatus === 'complete') {
                 const finalAssets: DiscoveredAsset[] = Array.isArray(statusData?.result?.discoveredAssets)
                   ? statusData.result.discoveredAssets
                   : []
 
                 live(mergeBeamProfileIntoClientForm)(statusData?.result?.businessProfile)
+                live((scope: RequestScope) => { discoveredScopeRef.current = scope })(askedScope)
+                live((depth: DiscoveryDepth) => { discoveredDepthRef.current = depth })(discoveryDepth)
                 live(setDiscoveredProfile)(statusData?.result?.businessProfile ?? null)
                 if (finalAssets.length > 0) {
                   setFoundAssets(finalAssets)
@@ -5162,7 +5321,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setError(error instanceof Error ? error.message : 'Discovery failed')
       setStatus('idle')
     }
-  }, [access, discoverDemoAssets, mergeBeamProfileIntoClientForm, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth, discoveryCategories])
+  }, [access, discoverDemoAssets, mergeBeamProfileIntoClientForm, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth, discoveryCategories, discoveryMaxPages])
 
 
   /**
@@ -5972,6 +6131,25 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setPreviewSettings((prev) => removeDesignKeepingLayout(prev, layerId, previewSeedRef.current))
   }, [])
 
+  // A picture the customer adds on top of the layout (typically a background-removed cutout), placed by dragging.
+  const [addedImageError, setAddedImageError] = useState<string | null>(null)
+  const addImageLayer = useCallback((url: string): boolean => {
+    markSessionStarted()
+    const result = addImageLayerToSettings(previewSettingsRef.current, url)
+    if ('error' in result && result.error) { setAddedImageError(result.error); return false }
+    setAddedImageError(null)
+    setPreviewSettings((prev) => {
+      const next = addImageLayerToSettings(prev, url)
+      return 'settings' in next ? next.settings : prev
+    })
+    return true
+  }, [])
+  const removeImageLayer = useCallback((layerId: string) => {
+    markSessionStarted()
+    setAddedImageError(null)
+    setPreviewSettings((prev) => removeImageLayerFromSettings(prev, layerId))
+  }, [])
+
   // ── Undo / redo for edits to the preview ─────────────────────────────────
   // Every change to the preview settings (a drag, a text edit, applying or replacing a design…) is one history
   // step; rapid-fire changes (a drag, typing) within 600 ms coalesce so one Undo takes back the whole gesture.
@@ -6142,7 +6320,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [])
 
   const updatePreviewComposition = useCallback(
-    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles'>>) => {
+    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles' | 'brandFonts'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
         let next = { ...prev, ...patch }
@@ -6559,6 +6737,44 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     })
   }, [releaseJobBlobUrls])
 
+  const addLibraryAnimation = useCallback(async (blockId: string, placement: import('./preview/libraryAnimations').LibraryPlacement = 'overlay') => {
+    const { resolveLibraryItem, brandPropsFor, MAX_LIBRARY_ANIMATIONS } = await import('./preview/libraryAnimations')
+    const item = await resolveLibraryItem(blockId)
+    // Nothing to add: the item is gone, or its catalog could not be downloaded. The caller says so; it is never a silent no-op.
+    if (!item) throw new Error('library-item-unavailable')
+    markSessionStarted()
+    setPreviewSettings((prev) => {
+      const current = prev.libraryAnimations ?? []
+      if (current.length >= MAX_LIBRARY_ANIMATIONS) return prev
+      const fps = prev.fps > 0 ? prev.fps : 30
+      const brand = {
+        businessName: clientForm.businessName || clientForm.name || '',
+        headline: clientForm.businessName || '',
+        offer: clientForm.offer || '',
+        cta: '',
+      }
+      const length = Math.max(1, Math.round(item.seconds * fps))
+      const added = { id: `lib_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`, blockId, placement, title: item.title, startFrame: 0, durationInFrames: length, props: brandPropsFor(item.editables, brand) }
+      return { ...prev, libraryAnimations: [...current, added] }
+    })
+  }, [clientForm.businessName, clientForm.name, clientForm.offer])
+
+  const removeLibraryAnimation = useCallback((id: string) => {
+    setPreviewSettings((prev) => {
+      const next = (prev.libraryAnimations ?? []).filter((a) => a.id !== id)
+      const { libraryAnimations: _dropped, ...rest } = prev
+      void _dropped
+      return next.length ? { ...prev, libraryAnimations: next } : (rest as typeof prev)
+    })
+  }, [])
+
+  const updateLibraryAnimation = useCallback((id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames' | 'placement'>>) => {
+    setPreviewSettings((prev) => ({
+      ...prev,
+      libraryAnimations: (prev.libraryAnimations ?? []).map((a) => (a.id === id ? { ...a, ...patch, props: patch.props ? { ...a.props, ...patch.props } : a.props } : a)),
+    }))
+  }, [])
+
   const removePreviewAudio = useCallback(() => {
     setAssets((prev) => {
       prev.audio.forEach((a) => releaseJobBlobUrls(a.id, a, { dropOriginal: true }))
@@ -6714,6 +6930,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       mediaType: result.type === 'video' ? 'video' : 'image',
       title: project?.source?.title || 'Personalized content',
       caption: result.prompt || project?.personalizedPrompt || project?.source?.originalPrompt || '',
+      // The business the visitor filled in, so the thumbnail designer starts from it.
+      personalization: { ...previewSeedRef.current },
     })
   }, [socialPublish])
 
@@ -6743,6 +6961,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     createClient: createClientRecord,
     saveClient,
     updateClient,
+    refreshClients,
     deleteClient,
     updateClientForm,
 
@@ -6803,6 +7022,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     removeDiscoveredAssetFromSection,
     moveDiscoveredAssetToSection,
     revertDiscoveredAssetEdit,
+    cropDiscoveredAsset,
     autoCutout,
     selectRecommendedDiscoveredAssets,
     importDiscoveredAssets,
@@ -6812,6 +7032,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setDiscoveryDepth,
     discoveryCategories,
     setDiscoveryCategories,
+    discoveryMaxPages,
+    setDiscoveryMaxPages,
     discoveryPagesCrawled,
     discoveredProfile,
     applyProfileFact,
@@ -6930,6 +7152,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setRemotionDesign,
     addRemotionDesign,
     removePreviewDesignLayer,
+    addImageLayer,
+    removeImageLayer,
+    addedImageError,
     moveAddedDesign,
     undoPreview,
     redoPreview,
@@ -6948,6 +7173,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
      setPreviewAudio,
      addAudioTrack,
      removeAudioTrack,
+     addLibraryAnimation,
+     removeLibraryAnimation,
+     updateLibraryAnimation,
      removePreviewAudio,
      previewAudioError,
     promptNotice,

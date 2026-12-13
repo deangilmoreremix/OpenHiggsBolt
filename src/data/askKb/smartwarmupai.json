@@ -4,7 +4,7 @@
   "route": "/studio/smartwarmupai",
   "description": "A cold-email and mailbox-warmup dashboard with a built-in Help site, embedded as a studio. In this app it is built on recorded demo data.",
   "shortDescription": "Cold-email and mailbox-warmup dashboard (demo data) with a Help site.",
-  "fullDescription": "SmartWarmupAI embeds a rebranded open-source cold-email dashboard and its Help site in the studio, each in its own frame, with a Dashboard / Help switch. The dashboard opens on its mailboxes page (/app/emails) and also has campaigns, an inbox (Unibox), leads, contacts, templates, analytics, deliverability, automations, integrations and settings, among other sections. The build used here is a demo build, so every request is answered from recorded demo data and changes are kept only in memory, which lets you explore without sending anything. The Dashboard / Help switch only appears when the Help site has also been built.",
+  "fullDescription": "SmartWarmupAI embeds a rebranded open-source cold-email dashboard and its Help site in the studio. Each one appears in its own frame, and a Dashboard / Help switch moves between them.\n\nThe dashboard opens on its mailboxes page (/app/emails). It also has campaigns, an inbox (Unibox), leads, contacts, templates, analytics, deliverability, automations, integrations and settings, among other sections.\n\nThe build used here is a demo build. Every request is answered from recorded demo data, and changes are kept only in memory. This lets you explore without sending anything. The Dashboard / Help switch only appears when the Help site has also been built.",
   "keyFeatures": [
     "Dashboard with mailboxes, campaigns, inbox (Unibox), leads, contacts, templates, analytics and more",
     "Built-in Help site, one click away on the Help tab",
@@ -156,10 +156,10 @@
   ],
   "useCases": [],
   "whenToUse": [
-    "Exploring a cold-email and warmup dashboard safely on demo data"
+    "Exploring a cold-email and warmup dashboard safely on demo data."
   ],
   "whenToUseAnother": [
-    "Use Marketing Studio for video ads"
+    "Use Marketing Studio for video ads."
   ],
   "bestFor": "Anyone evaluating a cold-email and mailbox-warmup workflow without sending real email.",
   "targetCustomers": [],
@@ -170,7 +170,7 @@
     {
       "studio": "Marketing Studio",
       "relationship": "Makes campaign videos",
-      "whenToMove": "When you need video for outreach",
+      "whenToMove": "When you need video for outreach.",
       "why": "SmartWarmupAI does not create video."
     }
   ],
@@ -186,11 +186,11 @@
     "Demo data": "Recorded sample responses used instead of a live backend."
   },
   "notConfirmed": [
-    "Contents and behaviour of each dashboard screen; the app is a vendored build that was not run in a browser here",
-    "Real sending limits, warmup schedules or plan limits; the demo build does not use a backend",
+    "The contents and behavior of each dashboard screen. The app is a vendored build that was not run in a browser here.",
+    "Real sending limits, warmup schedules or plan limits. The demo build does not use a backend.",
     "Prices or plans; Help pages may still describe the original product's commercial services (the brand README flags this for review)",
-    "What the Help site says on each page; the Help content was not read in full",
-    "How to connect a real backend beyond what UPSTREAM.md says; that is a deployment setting"
+    "What the Help site says on each page. The Help content was not read in full.",
+    "How to connect a real backend beyond what UPSTREAM.md says. That is a deployment setting."
   ],
   "featureDirections": [
     {

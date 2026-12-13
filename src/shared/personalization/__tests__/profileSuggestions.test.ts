@@ -95,3 +95,20 @@ describe('discoveredVariables', () => {
   })
   it('returns nothing without a profile', () => { expect(discoveredVariables(null, {})).toEqual({}) })
 })
+
+
+describe('publishedSignals / location variable', () => {
+  it('counts only a current offer and an upcoming event', async () => {
+    const { publishedSignals } = await import('../profileSuggestions')
+    const now = new Date('2026-12-10')
+    expect(publishedSignals(null, now)).toEqual({ offer: false, event: false, products: false })
+    const p = { offers: [{ text: 'Old', valid_until: '2020-01-01', source_url: 'u' }], events: [{ name: 'Past', end_date: '2020-01-02', source_url: 'u' }], products: [{ name: 'Tea', source_url: 'u' }] } as never
+    expect(publishedSignals(p, now)).toEqual({ offer: false, event: false, products: true })
+    const q = { offers: [{ text: 'Now', valid_until: '2999-01-01', source_url: 'u' }], events: [{ name: 'Soon', start_date: '2999-02-01', source_url: 'u' }] } as never
+    expect(publishedSignals(q, now)).toMatchObject({ offer: true, event: true })
+  })
+  it('offers the first location as a spoken variable', async () => {
+    const { discoveredVariables } = await import('../profileSuggestions')
+    expect(discoveredVariables({ locations: [{ location_id: 'a', city: 'Austin', source_url: 'u' }] } as never)).toMatchObject({ location: 'Austin' })
+  })
+})

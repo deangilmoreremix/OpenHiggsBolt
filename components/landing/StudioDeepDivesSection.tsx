@@ -89,8 +89,10 @@ export default function StudioDeepDivesSection({
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Deep dives</p>
           <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">Every studio, start to finish.</h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/60">
-            {dives.length} full-length sessions{total ? `, about ${total} in all` : ''}. Each one is a real person-style run: click, type, open every menu,
-            and hear exactly what each control does, so you know what you are getting before you start.
+            {dives.length} full-length sessions{total ? `, about ${total} in all` : ''}. Each one is a real run through the studio: click, type, and open every menu.
+          </p>
+          <p className="mx-auto mt-3 max-w-2xl text-lg leading-8 text-white/60">
+            You hear exactly what each control does, so you know what to expect before you start.
           </p>
           <Link
             href="/how-to-create"
@@ -210,8 +212,8 @@ export default function StudioDeepDivesSection({
         </ul>
 
         <p className="mt-8 text-center text-xs text-white/40">
-          Deep dives are recorded with sample prompts, sample names and data and placeholder results; nothing is generated during the recording.
-          Generating in the app uses your own MuAPI key, and what you get depends on your own prompts and the model you pick.
+          Deep dives are recorded with sample prompts, names and data and placeholder results. Nothing is generated during the recording.
+          Generating in the app uses your own MuAPI key. What you get depends on your own prompts and the model you pick.
         </p>
       </div>
     </section>

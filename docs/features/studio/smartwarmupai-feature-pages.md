@@ -8,6 +8,7 @@ route: /email-warmup (hub), /email-warmup/<feature>; SmartWarmupAI studio > Feat
 code:
   - scripts/build-warmup-pages.mjs
   - scripts/warmup-pages/data.mjs
+  - scripts/warmup-pages/depth.mjs
   - scripts/warmup-pages/render.mjs
   - components/SmartWarmupAIStudio.jsx
   - public/email-warmup/img/overview.webp
@@ -15,7 +16,7 @@ code:
 ---
 
 ## What it does
-A public hub plus 17 marketing pages for SmartWarmupAI: 12 product pages (Warmup, Mailboxes, Campaigns, Inbox, Lead finder, CRM, Automations, Sending engine, Analytics, Deliverability, Integrations, API & webhooks) and 5 use-case pages (Founders, Agencies, Sales teams, Recruiters, Fundraising). Every page shows dark-mode dashboard screenshots and a header row that links to every page and to the SmartWarmupAI studio. The hub also links the Learn articles in the Help site.
+A public hub plus 17 marketing pages for SmartWarmupAI: 12 product pages (Warmup, Mailboxes, Campaigns, Inbox, Lead finder, CRM, Automations, Sending engine, Analytics, Deliverability, Integrations, API & webhooks) and 5 use-case pages (Founders, Agencies, Sales teams, Recruiters, Fundraising). Each page has the short hero, steps and FAQ plus 3 to 5 in-depth sections (written in our own words from the Help guides, with no prices) kept in `scripts/warmup-pages/depth.mjs`. Every page shows dark-mode dashboard screenshots and a header row that links to every page and to the SmartWarmupAI studio. The hub also links the Learn articles in the Help site.
 
 ## Where in the app
 Public URLs `/email-warmup/` and `/email-warmup/<slug>/`. In the studio, the **Features** link at the right end of the Dashboard / Help tab bar opens the hub.

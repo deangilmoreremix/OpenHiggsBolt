@@ -4,30 +4,30 @@
   "route": "/studio/ai-influencer",
   "description": "Builds an AI character portrait by clicking picture tiles for face, body and style options (plus an optional text line) and generating an image of it.",
   "shortDescription": "Design an AI influencer or fantasy character by clicking picture tiles in a Builder panel, then generate and save the portrait.",
-  "fullDescription": "AI Influencer Studio is a point-and-click character designer. The Builder panel on the left has three tabs (Face, Body, Style) with groups such as Character Type, Gender, Ethnicity / Origin, Eye Color, Hair / Head Growth and Rendering Style. Every group shows picture tiles and always has one tile selected. A toolbar above the preview lets you pick an aspect ratio (3:4, 1:1, 9:16 or 16:9), click 'Shuffle' for a random combination and click 'Generate Character'. You can add an optional line of extra details in the text bar at the bottom. Results show in the centre preview and pile up in the 'Generated' column on the right, where you can re-open them, save them or send them on.",
+  "fullDescription": "AI Influencer Studio is a point-and-click character designer. The Builder panel on the left has three tabs: Face, Body and Style. Its groups include Character Type, Gender, Ethnicity / Origin, Eye Color, Hair / Head Growth and Rendering Style. Every group shows picture tiles and always has one tile selected.\n\nA toolbar above the preview lets you pick an aspect ratio (3:4, 1:1, 9:16 or 16:9). It also has a 'Shuffle' button for a random combination and a 'Generate Character' button. You can add an optional line of extra details in the text bar at the bottom.\n\nResults show in the center preview. They also pile up in the 'Generated' column on the right, where you can re-open them, save them or send them on.",
   "keyFeatures": [
-    "Builder panel with three tabs: Face, Body, Style",
-    "Twenty picture-tile groups in total, each with one option always selected",
-    "'Shuffle' button for a random combination and 'Reset' to go back to the first option in every group",
-    "Aspect ratio buttons 3:4, 1:1, 9:16, 16:9",
+    "Builder panel with three tabs: Face, Body, Style.",
+    "Twenty picture-tile groups in total, each with one option always selected.",
+    "'Shuffle' button for a random combination and 'Reset' to go back to the first option in every group.",
+    "Aspect ratio buttons 3:4, 1:1, 9:16, 16:9.",
     "Optional extra-details text line",
     "Selected-option pills with hover pictures and 'show more' / 'hide'",
-    "'Generated' history column on the right",
-    "Left Arm, Right Arm, Left Leg and Right Leg groups include a 'None' tile",
-    "'Save', 'Post to social', a star button, 'Video Page', 'Personalize' and 'Landing page' buttons on the result"
+    "'Generated' history column on the right.",
+    "Left Arm, Right Arm, Left Leg and Right Leg groups include a 'None' tile.",
+    "'Save', 'Post to social', a star button, 'Video Page', 'Personalize' and 'Landing page' buttons on the result."
   ],
   "howToUse": "Choose one tile in each Builder group (or click Shuffle), pick an aspect ratio, optionally type extra details, then click 'Generate Character'. Click 'Save' to download the result.",
   "howToSteps": [
-    "Open AI Influencer Studio (route /studio/ai-influencer). The screen has three areas: the Builder panel on the left, the character preview with the toolbar in the centre, and a 'Generated' history column on the right.",
+    "Open AI Influencer Studio (route /studio/ai-influencer). The screen has three areas: the Builder panel on the left, the character preview with the toolbar in the center, and a 'Generated' history column on the right.",
     "In the Builder panel use the three tab buttons at the top: Face, Body and Style. Each tab lists groups of picture tiles. For example Face has Character Type, Gender, Ethnicity / Origin, Eye Color, Eye Type, Eye Features, Mouth & Teeth, Ears, Horns and Skin Conditions.",
-    "Click a tile in each group to choose it. One tile is always selected in every group (the first one by default) and the selected tile gets a check badge. You cannot switch most groups off: Horns, Eye Features, Skin Conditions and Accessories & Markings have no 'none' tile (their first tiles are Small Horns, Heterochromia, Vitiligo and Tattoos). Only Left Arm, Right Arm, Left Leg and Right Leg have a 'None' tile, and Ears and Mouth & Teeth have 'No Ears' and 'No Teeth'. Look through every group on all three tabs and pick the option closest to what you want.",
+    "Click a tile in each group to choose it. One tile is always selected in every group (the first one by default), and the selected tile gets a check badge.\n\nYou cannot switch most groups off. Horns, Eye Features, Skin Conditions and Accessories & Markings have no 'none' tile. Their first tiles are Small Horns, Heterochromia, Vitiligo and Tattoos. Only Left Arm, Right Arm, Left Leg and Right Leg have a 'None' tile. Ears and Mouth & Teeth have 'No Ears' and 'No Teeth'.\n\nLook through every group on all three tabs and pick the option closest to what you want.",
     "To start over, click 'Reset' at the top of the Builder panel; it puts every group back to its first option. To try a random combination instead, click 'Shuffle' in the toolbar above the preview.",
     "In the toolbar above the preview, choose the picture shape with the four buttons 3:4 (selected by default), 1:1, 9:16 and 16:9.",
-    "Optional: in the text bar at the bottom of the centre area, type extra details, for example 'neon cyberpunk lighting, dramatic shadows'. The placeholder reads 'Add extra details… e.g. neon cyberpunk lighting, dramatic shadows'. This text is added to the end of the prompt.",
+    "Optional: in the text bar at the bottom of the center area, type extra details, for example 'neon cyberpunk lighting, dramatic shadows'. The placeholder reads 'Add extra details… e.g. neon cyberpunk lighting, dramatic shadows'. This text is added to the end of the prompt.",
     "Check the small pills above the text bar: they list your current choices (the first 7, then 'show more' / 'hide'). Hover over a pill to see its picture; click a pill to jump to the Builder tab that contains it.",
     "Click 'Generate Character'. The button shows 'Generating…' and the preview shows 'Generating your AI influencer…' while the image is made.",
-    "When the image is ready it appears in the preview with buttons along its lower edge: 'Save' (downloads a .webp file), 'Post to social', a star button, 'Video Page', 'Personalize' and 'Landing page'.",
-    "Every result is also added to the 'Generated' column on the right (with a count such as '1 characters', newest first, numbered #1, #2 ...). Click a thumbnail there to show it again in the preview. Hovering a thumbnail on a desktop screen reveals copy-prompt and copy-image buttons, a download button, 'Post to social', a Video Page button and the star button; on smaller screens the thumbnail has its own action buttons."
+    "When the image is ready, it appears in the preview with buttons along its lower edge. These are 'Save' (downloads a .webp file), 'Post to social', a star button, 'Video Page', 'Personalize' and 'Landing page'.",
+    "Every result is also added to the 'Generated' column on the right. The column shows a count such as '1 characters', with the newest image first, numbered #1, #2 and so on. Click a thumbnail there to show it again in the preview.\n\nOn a desktop screen, hovering a thumbnail reveals copy-prompt and copy-image buttons, a download button, 'Post to social', a Video Page button and the star button. On smaller screens, the thumbnail has its own action buttons."
   ],
   "gettingStarted": [
     "Open /studio/ai-influencer.",
@@ -65,9 +65,9 @@
   "inputDetails": [
     {
       "name": "Option tiles in the Builder panel",
-      "description": "Picture tiles grouped by Face (Character Type, Gender, Ethnicity / Origin, Eye Color, Eye Type, Eye Features, Mouth & Teeth, Ears, Horns, Skin Conditions), Body (Face Skin Material, Skin Pattern, Body Type, Left Arm, Right Arm, Left Leg, Right Leg) and Style (Hair / Head Growth, Accessories & Markings, Rendering Style).",
+      "description": "Picture tiles in three groups. Face has Character Type, Gender, Ethnicity / Origin, Eye Color, Eye Type, Eye Features, Mouth & Teeth, Ears, Horns and Skin Conditions. Body has Face Skin Material, Skin Pattern, Body Type, Left Arm, Right Arm, Left Leg and Right Leg. Style has Hair / Head Growth, Accessories & Markings and Rendering Style.",
       "required": true,
-      "whenToUse": "Always; a default tile is selected in every group",
+      "whenToUse": "Always; a default tile is selected in every group.",
       "restrictions": "Exactly one tile per group; a selection cannot be cleared, only changed. Only the four limb groups have a 'None' tile. 'Reset' returns every group to its first option."
     },
     {
@@ -79,9 +79,9 @@
     },
     {
       "name": "Extra details text",
-      "description": "A single-line text bar at the bottom of the centre area. Its text is added at the end of the prompt.",
+      "description": "A single-line text bar at the bottom of the center area. Its text is added at the end of the prompt.",
       "required": false,
-      "whenToUse": "For lighting, mood or background ideas not covered by tiles",
+      "whenToUse": "For lighting, mood or background ideas not covered by tiles.",
       "restrictions": "Single line, no length limit set in the code. A 'Template loaded' banner with a 'Clear' button appears if the studio was opened from a template."
     }
   ],
@@ -91,7 +91,7 @@
   "modeExplanations": [
     {
       "mode": "Attribute-guided portrait generation",
-      "description": "Each selected tile contributes a short phrase to the prompt, which starts with a fixed portrait sentence ('Ultra-realistic professional portrait photograph of an AI influencer character, 8k resolution, cinematic lighting, sharp detail') followed by the phrases of all 20 selected tiles and ends with your extra details. One image is generated per click."
+      "description": "Each selected tile contributes a short phrase to the prompt. The prompt starts with a fixed portrait sentence: 'Ultra-realistic professional portrait photograph of an AI influencer character, 8k resolution, cinematic lighting, sharp detail'. It then adds the phrases of all 20 selected tiles and ends with your extra details. One image is generated per click."
     }
   ],
   "modelCapabilities": "Images are generated with the nano-banana-pro model. There is no model selector in this studio.",
@@ -99,11 +99,11 @@
   "advancedFeatures": [
     "Shuffle",
     "Selected-option pills",
-    "Generated history column with copy prompt / copy image",
-    "Hand-off from GO-Viral and Storyboard",
-    "Template pre-fill with 'Template loaded' banner",
+    "Generated history column with copy prompt / copy image.",
+    "Hand-off from GO-Viral and Storyboard.",
+    "Template pre-fill with 'Template loaded' banner.",
     "Skills recipe pre-fill",
-    "Post to social, Video Page, Personalize and Landing page buttons"
+    "Post to social, Video Page, Personalize and Landing page buttons."
   ],
   "advancedFeatureExplanations": [
     {
@@ -127,14 +127,14 @@
     {
       "feature": "Skills recipe pre-fill",
       "explanation": "When the studio is opened from a recipe in the Skills browser, the recipe's first step fills the extra-details text and can set the aspect ratio.",
-      "useCase": "Starting from a ready-made prompt recipe",
-      "restrictions": "Only the text and aspect ratio are filled; the tiles stay as they were"
+      "useCase": "Starting from a ready-made prompt recipe.",
+      "restrictions": "Only the text and aspect ratio are filled; the tiles stay as they were."
     },
     {
       "feature": "Result buttons",
-      "explanation": "Under the preview: Save downloads a .webp, Post to social opens the publishing dialog, the star button opens the shared assistant, Video Page opens the Video Pages picker with the image attached, Personalize hands the image to the personalization window and Landing page puts it on a landing page.",
+      "explanation": "Under the preview, Save downloads a .webp. Post to social opens the publishing dialog. The star button opens the shared assistant. Video Page opens the Video Pages picker with the image attached. Personalize hands the image to the personalization window. Landing page puts it on a landing page.",
       "useCase": "Use the portrait elsewhere",
-      "restrictions": "The content of the dialogs they open belongs to other components"
+      "restrictions": "The content of the dialogs they open belongs to other components."
     }
   ],
   "featureExplanations": [
@@ -161,7 +161,7 @@
     },
     {
       "feature": "Generated column",
-      "explanation": "All images made since the studio opened, newest first, numbered #1, #2 ... Click one to show it in the preview.",
+      "explanation": "All images made since the studio opened, newest first, numbered #1, #2 and so on. Click one to show it in the preview.",
       "whyToUse": "Compare results.",
       "inputRequired": "None",
       "restrictions": "Kept in memory only; not saved after a reload."
@@ -173,7 +173,7 @@
   "outputDetails": [
     {
       "outputType": "Character portrait image",
-      "description": "Shown in the centre preview and listed in the 'Generated' column. The preview frame follows the chosen aspect ratio.",
+      "description": "Shown in the center preview and listed in the 'Generated' column. The preview frame follows the chosen aspect ratio.",
       "postGenerationActions": [
         "Save",
         "Post to social",
@@ -195,7 +195,7 @@
   ],
   "limitationDetails": [
     {
-      "limitation": "Options cannot be switched off",
+      "limitation": "Options cannot be switched off.",
       "impact": "The first option of Horns, Eye Features, Skin Conditions and Accessories & Markings is included in the prompt unless you pick another.",
       "workaround": "Review every group on all three tabs and choose the closest option; use Shuffle or Reset to restart."
     },
@@ -234,7 +234,7 @@
       ]
     },
     {
-      "issue": "My earlier results are gone",
+      "issue": "My earlier results are gone.",
       "steps": [
         "The 'Generated' column is kept only while the studio is open.",
         "Click 'Save' on results you want to keep."
@@ -249,12 +249,12 @@
   ],
   "commonProblems": [
     {
-      "problem": "Unexpected extra features in the character",
+      "problem": "Unexpected extra features in the character.",
       "whyItHappens": "A tile is always selected in each group, and defaults are included in the prompt.",
       "howToFix": "Select the tiles you want in every group, or click 'Shuffle' and adjust."
     },
     {
-      "problem": "The Generate button is greyed out",
+      "problem": "The Generate button is grayed out.",
       "whyItHappens": "A generation is already running.",
       "howToFix": "Wait for it to finish."
     },
@@ -344,7 +344,7 @@
     },
     {
       "question": "Can I add my own text?",
-      "answer": "Yes. Type extra details in the text bar at the bottom of the centre area; it is added at the end of the prompt."
+      "answer": "Yes. Type extra details in the text bar at the bottom of the center area; it is added at the end of the prompt."
     },
     {
       "question": "How do I download the image?",
@@ -360,14 +360,14 @@
     }
   ],
   "whenToUse": [
-    "Designing a character or virtual influencer visually",
-    "Exploring many looks with Shuffle",
-    "Creating creature or fantasy character art"
+    "Designing a character or virtual influencer visually.",
+    "Exploring many looks with Shuffle.",
+    "Creating creature or fantasy character art."
   ],
   "whenToUseAnother": [
-    "Use Image Studio for free-form prompts and model choice",
-    "Use Thumbnail Studio for YouTube thumbnails",
-    "Use Brand Studio for on-brand campaign visuals"
+    "Use Image Studio for free-form prompts and model choice.",
+    "Use Thumbnail Studio for YouTube thumbnails.",
+    "Use Brand Studio for on-brand campaign visuals."
   ],
   "bestFor": "Creators who want to design a character by clicking options instead of writing a long prompt.",
   "targetCustomers": [
@@ -393,19 +393,19 @@
     {
       "studio": "Image Studio",
       "relationship": "General image generation",
-      "whenToMove": "When you want to write your own prompt or choose models",
+      "whenToMove": "When you want to write your own prompt or choose models.",
       "why": "AI Influencer Studio has a fixed model and builder-based prompt."
     },
     {
       "studio": "GO-Viral",
       "relationship": "Prompt source",
-      "whenToMove": "When you want an image prompt to start from",
+      "whenToMove": "When you want an image prompt to start from.",
       "why": "For image prompts, 'Open in Studio' lists AI Influencer Studio as a target."
     },
     {
       "studio": "Thumbnail Studio",
       "relationship": "Thumbnails",
-      "whenToMove": "When the image is for a video thumbnail",
+      "whenToMove": "When the image is for a video thumbnail.",
       "why": "Thumbnail Studio has size presets for platforms."
     }
   ],
@@ -496,7 +496,7 @@
       ],
       "tip": "Click \"Save\" on any result you want to keep.",
       "notConfirmed": [
-        "The hover buttons were taken from the shared generation actions component; the desktop hover behaviour was not confirmed.",
+        "The hover buttons were taken from the shared generation actions component; the desktop hover behavior was not confirmed.",
         "That the column is cleared when the page reloads was not confirmed in code."
       ]
     }

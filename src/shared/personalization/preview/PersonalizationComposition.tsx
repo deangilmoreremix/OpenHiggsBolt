@@ -6,6 +6,7 @@ import { exitFactors, revealFactors } from './imageStyle'
 import { presetStyle, resolveImageLook } from './imagePresets'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from './StyledBusinessImage'
 import React, { useCallback, useEffect, useState } from 'react'
+import { brandRoleTypography, effectiveLayerFont, effectiveLayerTypography, useBrandFonts } from '../templates/brandFont'
 import {
   AbsoluteFill,
   Easing,
@@ -17,6 +18,7 @@ import {
   useVideoConfig,
 } from 'remotion'
 import { Video, Audio } from '@remotion/media'
+import { trimBeforeFrames, videoPlaybackRate } from './videoTiming'
 import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
 import { darkenColor } from '../templates/designs/shared'
 import { entranceFor, exitFor, itemEntrance, usesWordEntrance, wordEntrance } from './motion'
@@ -26,7 +28,7 @@ import { layerEffectsFilter, lookFilter } from './effects'
 import { LookLayers } from './LookLayers'
 import { CaptionsLayer } from './CaptionsLayer'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGain } from './audioMix'
-import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, textAlignFor, type TextStyleKind } from './textStyle'
+import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle } from './scrim'
 import { layerBoxMetrics } from '../guided/overlayGeometry'
 import { resolveDesignSlotValues } from './designSlots'
@@ -206,10 +208,11 @@ const EndCard: React.FC<{
       {brand.businessName ? (
         <div
           style={{
-            fontFamily: fontStackById(),
+            fontFamily: fontStackById(settings.brandFonts?.heading),
             color: onPrimary,
             fontSize: Math.round(settings.height * 0.055),
             fontWeight: 800,
+            ...brandRoleTypography(settings.brandFonts, 'heading', 800),
             lineHeight: 1.12,
             letterSpacing: '-0.01em',
             textAlign: 'center',
@@ -224,10 +227,11 @@ const EndCard: React.FC<{
       {contactLine ? (
         <div
           style={{
-            fontFamily: fontStackById(),
+            fontFamily: fontStackById(settings.brandFonts?.body),
             color: onPrimary,
             fontSize: Math.round(settings.height * 0.032),
             fontWeight: 600,
+            ...brandRoleTypography(settings.brandFonts, 'body', 600),
             lineHeight: 1.2,
             letterSpacing: '0.02em',
             textAlign: 'center',
@@ -241,10 +245,11 @@ const EndCard: React.FC<{
         <div
           data-testid="pz-endcard-extra"
           style={{
-            fontFamily: fontStackById(),
+            fontFamily: fontStackById(settings.brandFonts?.body),
             color: onPrimary,
             fontSize: Math.round(settings.height * 0.028),
             fontWeight: 600,
+            ...brandRoleTypography(settings.brandFonts, 'body', 600),
             lineHeight: 1.2,
             letterSpacing: '0.02em',
             textAlign: 'center',
@@ -263,6 +268,8 @@ const EndCard: React.FC<{
               background: settings.brandColors.accent,
               color: readableTextOn(settings.brandColors.accent, PILL_TEXT_COLOR),
               fontSizePx: Math.round(settings.height * 0.036),
+              fontFamily: settings.brandFonts?.heading,
+              ...brandRoleTypography(settings.brandFonts, 'heading', 800),
             })}
           >
             {ctaText}
@@ -288,6 +295,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   lumaSamples,
 }) => {
   const compFrame = useCurrentFrame()
+  // A brand font on any text layer is loaded before a frame is drawn or captured (preview and export alike).
+  useBrandFonts([...settings.layers.map((layer) => effectiveLayerFont(layer, settings.brandFonts)), settings.brandFonts?.heading, settings.brandFonts?.body], settings.brandFonts)
   // Timeline: opening scene, then the video, then the closing scene. `frame` is the VIDEO's own clock (0 when the video
   // starts), so every overlay, keyframe, caption and entrance below runs on it; the video's content sits in one Sequence
   // shifted by the opening scene's length, which also gives child hooks (captions, cutout) the same clock.
@@ -342,7 +351,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
     if (!node || layer.kind === 'design' || !layer.keyframes?.length) return node
     const state = keyframeStateFor(layer.keyframes, frame)
     if (isNeutralKeyframeState(state)) return node
-    const m = layerBoxMetrics(layer, compW, compH, isImageLayerKind(layer.kind) ? undefined : resolveLayerText(layer, brand))
+    const m = layerBoxMetrics(layer, compW, compH, isImageLayerKind(layer.kind) ? undefined : resolveLayerText(layer, brand), settings.brandFonts)
     const cx = m.leftPx + m.widthPx / 2
     const cy = m.topPx + m.heightPx / 2
     return (
@@ -375,8 +384,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       // It draws pixels only, so the source's own sound is kept with an audio-only element.
       return (
         <>
-          <CutoutBackdrop videoUrl={videoUrl} cutout={settings.cutout} width={compW} height={compH} filter={lookCss} />
-          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={sourceGain} />
+          <CutoutBackdrop videoUrl={videoUrl} cutout={settings.cutout} width={compW} height={compH} filter={lookCss} trimStart={trimBeforeFrames(settings) / (settings.fps > 0 ? settings.fps : 30)} rate={videoPlaybackRate(settings)} />
+          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={sourceGain} trimBefore={trimBeforeFrames(settings) || undefined} playbackRate={videoPlaybackRate(settings)} />
         </>
       )
     }
@@ -404,6 +413,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           muted={false}
           volume={sourceGain}
           onError={handleMediaError}
+          // Trim and speed are plain settings, so the preview and the browser export play the same stretch of the source.
+          trimBefore={trimBeforeFrames(settings) || undefined}
+          playbackRate={videoPlaybackRate(settings)}
           // @remotion/media's Video takes the fit as a prop (default 'contain'); a CSS objectFit in `style` is ignored, which left
           // a 16:9 source as a band with empty bars in a 9:16, 1:1 or 4:5 frame.
           objectFit="cover"
@@ -546,7 +558,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             drawnFallbackText.add(text.trim().toLowerCase())
           }
 
-          const box = toBox(layer, compW, compH, isText ? text : undefined)
+          const box = toBox(layer, compW, compH, isText ? text : undefined, settings.brandFonts)
           const entrance = entranceFor(layer, frame, settings.fps)
           // Text and CTA fade-and-lift out before their end frame (images have their own exit).
           const exit = isText ? exitFor(layer, frame) : { opacity: 1, translateY: 0 }
@@ -632,7 +644,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     fps={settings.fps}
                     opacity={layer.opacity}
                     color={textColor}
-                    fontFamily={layer.fontFamily}
+                    fontFamily={effectiveLayerFont(layer, settings.brandFonts)}
                     logoIsLight={Boolean(brand.logoUrl && settings.imageHints?.[brand.logoUrl]?.lightLogo)}
                   />
                 </Sequence>
@@ -719,7 +731,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                       background: textColor,
                       color: readableTextOn(textColor, PILL_TEXT_COLOR),
                       fontSizePx: box.fontSizePx,
-                      fontFamily: layer.fontFamily,
+                      ...effectiveLayerTypography(layer, settings.brandFonts, roleFontWeight('cta')),
                       rotation: layer.rotation,
                     })}
                   >
@@ -731,7 +743,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           }
 
           // A soft local scrim sits just behind the text and fades in and out with it.
-          const metrics = hasTextScrim(layer.kind) ? layerBoxMetrics(layer, compW, compH, text) : null
+          const metrics = hasTextScrim(layer.kind) ? layerBoxMetrics(layer, compW, compH, text, settings.brandFonts) : null
           // A rotated row is as tall as its rotated bounding box, so the band is sized to that (same center).
           const scrimBox = metrics
             ? (() => {
@@ -742,7 +754,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               })()
             : null
           // Strength adapts to the measured brightness of the footage behind this text at this moment.
-          const scrimPeak = scrimBox ? scrimPeakAt(lumaSamples, scrimBox, compW, compH, frame / Math.max(1, settings.fps), textColor) : 0
+          const scrimPeak = scrimBox ? scrimPeakAt(lumaSamples, scrimBox, compW, compH, (trimBeforeFrames(settings) + frame * videoPlaybackRate(settings)) / Math.max(1, settings.fps), textColor) : 0
           const scrim = scrimBox && scrimPeak > 0.005 ? scrimForBox(scrimBox, compW, compH) : null
           const align = textAlignFor(layer, box, compW)
           const ruleStyle = metrics
@@ -776,7 +788,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                   style={layerTextStyle(layer.kind as TextStyleKind, {
                     fontSizePx: box.fontSizePx,
                     color: textColor,
-                    fontFamily: layer.fontFamily,
+                    ...effectiveLayerTypography(layer, settings.brandFonts, roleFontWeight(layer.kind as TextStyleKind)),
                     align,
                     singleLine: isSingleLineBox(box.widthPx, compW),
                     rotation: layer.rotation,
@@ -870,7 +882,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     fps={settings.fps}
                     opacity={1}
                     color={layer.color ?? settings.brandColors.text}
-                    fontFamily={layer.fontFamily}
+                    fontFamily={effectiveLayerFont(layer, settings.brandFonts)}
                     logoIsLight={Boolean(brand.logoUrl && settings.imageHints?.[brand.logoUrl]?.lightLogo)}
                   />
                 </AbsoluteFill>

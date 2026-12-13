@@ -8,16 +8,38 @@
 import type { AutoFilledValues } from './businessContentFromResearch'
 
 type Maybe<T> = T | null | undefined
-interface Sourced { value?: Maybe<string> }
+interface Sourced { value?: Maybe<string>; source_url?: Maybe<string> }
 interface NamedItem { name?: Maybe<string> }
 
 /** Every extracted fact says where it came from (page URL), how, and how sure the heuristic is (not a probability). */
 export interface Sourcing { source_url: string; method?: string; confidence?: number }
-export interface ProfileProduct extends NamedItem, Sourcing { description?: Maybe<string>; price?: Maybe<string>; image_url?: Maybe<string> }
+export interface ProfileProduct extends NamedItem, Sourcing {
+  description?: Maybe<string>; price?: Maybe<string>; image_url?: Maybe<string>
+  /** Only what the page published; absent means not published. */
+  amount?: Maybe<string>; currency?: Maybe<string>; availability?: Maybe<'in_stock' | 'out_of_stock' | 'preorder' | 'limited'>
+  category?: Maybe<string>; variants?: Maybe<string[]>; item_url?: Maybe<string>; featured?: Maybe<boolean>; image_urls?: Maybe<string[]>
+  area_served?: Maybe<string>
+  /** Named properties the page lists as structured data (a product's features, a service's stated outputs). Never read from prose. */
+  features?: Maybe<string[]>; benefits?: Maybe<string[]>
+}
 export interface ProfileOffer extends Sourcing { text: string; valid_until?: Maybe<string> }
 export interface ProfileCta extends Sourcing { url: string; text: string; intent: 'booking' | 'purchase' | 'contact' | 'quote' | 'other' }
-export interface ProfileTestimonial extends Sourcing { text: string; author?: Maybe<string> }
+export interface ProfileTestimonial extends Sourcing {
+  text: string; author?: Maybe<string>
+  /** Only when the page marked it up as a rated Review. */
+  rating?: Maybe<number>
+  /** 'review': structured Review markup. 'success_story': a case-study block. Absent: a quote found on the page. */
+  kind?: Maybe<'review' | 'success_story'>
+  /** When it was published, as the page wrote it. */
+  date?: Maybe<string>
+  /** The product or service it is about (or a success story's heading), when the page said. */
+  about?: Maybe<string>
+}
+/** The average the site itself publishes. Copied, never computed here. */
+export interface ProfileRatingSummary extends Sourcing { value: number; count?: Maybe<number>; best?: Maybe<number> }
 export interface ProfileSellingPoint extends Sourcing { text: string; kind: string }
+export interface ProfileFaq extends Sourcing { question: string; answer: string }
+export interface ProfileEvent extends Sourcing { name: string; start_date?: Maybe<string>; end_date?: Maybe<string>; location?: Maybe<string>; url?: Maybe<string> }
 export interface ProfileHours extends Sourcing { day: string; open?: Maybe<string>; close?: Maybe<string> }
 export interface ProfileLocation extends Sourcing { location_id: string; name?: Maybe<string>; address?: Maybe<string>; city?: Maybe<string>; phone?: Maybe<string> }
 
@@ -33,14 +55,23 @@ export interface BeamBusinessProfile {
   offers?: Maybe<ProfileOffer[]>
   ctas?: Maybe<ProfileCta[]>
   testimonials?: Maybe<ProfileTestimonial[]>
+  rating_summary?: Maybe<ProfileRatingSummary>
   selling_points?: Maybe<ProfileSellingPoint[]>
+  faqs?: Maybe<ProfileFaq[]>
+  events?: Maybe<ProfileEvent[]>
   opening_hours?: Maybe<ProfileHours[]>
   locations?: Maybe<ProfileLocation[]>
   videos?: Maybe<string[]>
   about_text?: Maybe<string>
   about_source_url?: Maybe<string>
   content_hash?: Maybe<string>
-  brand?: Maybe<{ messaging?: Maybe<string>; headline?: Maybe<string>; slogan?: Maybe<string> }>
+  brand?: Maybe<{
+    messaging?: Maybe<string>; headline?: Maybe<string>; slogan?: Maybe<string>
+    primary_color?: Maybe<string>; accent_color?: Maybe<string>; palette?: Maybe<string[]>; typography?: Maybe<string>; heading_font?: Maybe<string>; body_font?: Maybe<string>
+    /** Only what the site's own CSS states for headings and body text. */
+    heading_weight?: Maybe<number>; body_weight?: Maybe<number>; heading_style?: Maybe<string>; body_style?: Maybe<string>
+    logo_variants?: Maybe<string[]>; tone_of_voice?: Maybe<string>; personality?: Maybe<string>; differentiators?: Maybe<string[]>
+  }>
 }
 
 const clean = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
@@ -134,3 +165,7 @@ export function clientPatchForFact(item: ApplicableFact, current: { productServi
     }
   }
 }
+
+/** "700 italic", "400", "italic" or "": the weight and style the site's CSS states, as short text. */
+export const fontLook = (weight: number | null | undefined, style: string | null | undefined): string =>
+  [typeof weight === 'number' && weight >= 100 && weight <= 900 && weight % 100 === 0 ? String(weight) : '', style === 'italic' ? 'italic' : ''].filter(Boolean).join(' ')

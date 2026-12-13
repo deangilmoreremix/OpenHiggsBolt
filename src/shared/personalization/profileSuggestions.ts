@@ -10,6 +10,7 @@
  *  - People are never recommended for a slot (likeness needs explicit consent).
  *  - Discovered assets carry no pixel size here, so aspect ratio is NOT scored.
  */
+import { toneContent, type ToneId } from './brandTone'
 import { scoreLogoCandidate } from './logoScoring'
 import type { BeamBusinessProfile, ProfileCta } from './beamProfileContent'
 import { isExpired } from './beamProfileContent'
@@ -34,7 +35,7 @@ export function recommendAssets(
   assets: readonly DiscoveredAsset[],
   context: { productService?: string; sections?: readonly SuggestedSection[]; perSection?: number } = {},
 ): AssetRecommendation[] {
-  const usable = assets.filter((a) => !a.rejected && a.previewUrl && a.category !== 'person' && a.category !== 'irrelevant')
+  const usable = assets.filter((a) => !a.rejected && !a.similarTo && a.previewUrl && a.category !== 'person' && a.category !== 'irrelevant')
   const wanted = new Set<SuggestedSection>(context.sections ?? ['logo', 'products', 'brand', 'firstFrame', 'lastFrame', 'ctaGraphic'])
   const perSection = context.perSection ?? 3
   const named = (context.productService ?? '').split(',').map(norm).filter(Boolean)
@@ -189,17 +190,38 @@ export function importedAssetName(
  */
 export function discoveredVariables(
   profile: BeamBusinessProfile | null | undefined,
-  client: { productService?: string; offer?: string; callToAction?: string } = {},
+  client: { productService?: string; offer?: string; callToAction?: string; businessName?: string; website?: string; location?: string; industry?: string; brandDescription?: string } = {},
   now: Date = new Date(),
+  /** A tone a person chose. Only then are the opening and closing messages written, in that tone, from facts the site published. */
+  tone?: ToneId | null,
 ): Record<string, string> {
   if (!profile) return {}
   const out: Record<string, string> = {}
   const put = (k: string, v: string | null | undefined) => { const t = (v ?? '').trim(); if (t) out[k] = t }
   put('serviceName', profile.services?.[0]?.name)
+  put('location', profile.locations?.[0]?.city || profile.locations?.[0]?.name)
   if (!(client.productService ?? '').trim()) put('productName', profile.products?.[0]?.name)
   if (!(client.offer ?? '').trim()) put('offer', (profile.offers ?? []).find((o) => !isExpired(o.valid_until, now))?.text)
   const ctas = [...(profile.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))
   if (!(client.callToAction ?? '').trim()) put('callToAction', ctas[0]?.text)
   put('bookingUrl', ctas.find((c) => c.intent === 'booking' && /^https:\/\//i.test(c.url))?.url)
+  put('slogan', profile.brand?.slogan)
+  if (!(client.industry ?? '').trim()) put('industry', profile.category)
+  if (!(client.brandDescription ?? '').trim()) put('brandDescription', profile.about_text)
+  if (tone) {
+    const item = (client.productService ?? '').split(',')[0]?.trim() || profile.services?.[0]?.name || profile.products?.[0]?.name || ''
+    const tc = toneContent(tone, { business: client.businessName || profile.name || '', item: item || undefined, offer: client.offer || out.offer, website: client.website, location: client.location })
+    put('openingMessage', tc.intro[0])
+    put('closingMessage', tc.closing[0])
+  }
   return out
+}
+
+/** What the website publishes that should steer which design is suggested. A published offer counts only while it is current. */
+export function publishedSignals(profile: BeamBusinessProfile | null | undefined, now: Date = new Date()): { offer: boolean; event: boolean; products: boolean } {
+  return {
+    offer: (profile?.offers ?? []).some((o) => !isExpired(o.valid_until, now)),
+    event: (profile?.events ?? []).some((e) => !isExpired(e.end_date ?? e.start_date, now)),
+    products: (profile?.products ?? []).length > 0,
+  }
 }

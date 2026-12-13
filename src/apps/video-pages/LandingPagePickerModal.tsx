@@ -14,7 +14,7 @@ import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { createPage, updatePage, addContacts } from '@/src/lib/landingPages/api.js'
 import { pageUrl, personalUrl } from '@/src/lib/landingPages/ids.js'
 import { exportLinksCsv } from '@/src/lib/landingPages/csv.js'
-import { applyCustomerToPuck, brandForConfig, customerTokens, toContactFields } from '@/src/lib/landingPages/customerProfile.js'
+import { applyConfirmedFacts, applyCustomerToPuck, brandForConfig, customerTokens, toContactFields } from '@/src/lib/landingPages/customerProfile.js'
 import CustomerPanel, { useCustomerChoice } from './CustomerPanel'
 import { useCustomers } from './useCustomers'
 import DesignPreview from './DesignPreview'
@@ -98,6 +98,9 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     let cfg = defaultConfig(id, { title: video?.title || '', ...(withBrand ? { brand: brandForConfig(one) } : {}) })
     let applied: string[] = []
     if (withBrand || withImage) { const r = applyCustomerToPuck(cfg.puck, one, { useImage: choice.image, brand: withBrand }); cfg = { ...cfg, puck: r.data }; applied = r.applied }
+    if (one && !plain && (choice.confirmed.testimonials.length || choice.confirmed.hours)) {
+      const r = applyConfirmedFacts(cfg.puck, choice.confirmed); cfg = { ...cfg, puck: r.data }; applied = [...applied, ...r.applied]
+    }
     data.current = cfg.puck || t?.puckData
     setSession((prev) => ({ cfg, applied, plain, n: (prev?.n || 0) + 1 }))
     setTemplateId(id); setError(''); setView('edit')

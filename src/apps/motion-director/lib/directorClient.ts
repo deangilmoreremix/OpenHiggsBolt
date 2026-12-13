@@ -526,3 +526,13 @@ export function applyDirectorOps(ops: DirectorEditOp[]): number {
   }
   return applied;
 }
+
+/**
+ * A stock B-roll clip for these search words (POST /api/motion-studio/broll): the `pick`-th suitable
+ * Pexels result, copied into storage. `null` when the search finds no suitable clip.
+ */
+export async function fetchBroll(query: string, pick = 0, orientation: 'landscape' | 'portrait' | 'square' = 'landscape'): Promise<import('./broll').BrollClip | null> {
+  const res = await post<{ clip?: unknown }>('/api/motion-studio/broll', { query, pick, orientation }, 30_000);
+  const { cleanBrollClip } = await import('./broll');
+  return cleanBrollClip(res.clip) ?? null;
+}
