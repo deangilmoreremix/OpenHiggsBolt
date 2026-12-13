@@ -18,15 +18,17 @@ const withOffer = { offers: [{ text: '20% off this month', source_url: S }], ser
 const levels = (m: ReturnType<typeof offered>) => [...new Set(m.map((x) => x.level))].sort()
 
 describe('what the real library offers each kind of business', () => {
-  it.each([
-    ['restaurant', 'italian restaurant', 'Restaurant', 11, ['niche']],
-    ['car dealership', 'car dealership', 'Car dealer', 15, ['niche']],
-    ['e-commerce store', 'online store', 'Online store', 6, ['related']],
-  ])('a %s gets clips made for it', (_label, industry, category, count, expected) => {
-    const m = offered(industry, category)
-    expect(m).toHaveLength(count)
-    expect(levels(m)).toEqual(expected)
-    expect(m[0].reasons[0]).toMatch(/Made for|related kind of business/)
+  it('restaurants, dealerships and online stores get clips made for them', () => {
+    for (const [industry, category, count, expected] of [
+      ['italian restaurant', 'Restaurant', 11, ['niche']],
+      ['car dealership', 'Car dealer', 15, ['niche']],
+      ['online store', 'Online store', 6, ['related']],
+    ] as const) {
+      const m = offered(industry, category)
+      expect(m, industry).toHaveLength(count)
+      expect(levels(m), industry).toEqual([...expected])
+      expect(m[0].reasons[0], industry).toMatch(/Made for|related kind of business/)
+    }
   })
 
   it('a real estate agency gets exactly the two real estate clips in the library', () => {
@@ -36,22 +38,24 @@ describe('what the real library offers each kind of business', () => {
     ])
   })
 
-  it.each([
-    ['plumber', 'family plumber', 'Plumber', 'plumbing'],
-    ['electrician', 'licensed electrician', 'Electrician', 'electrical'],
-    ['roofing contractor', 'roofing contractor', 'Roofing contractor', 'roofing'],
-    ['cleaning business', 'house cleaning service', 'House cleaning', 'cleaning'],
-    ['dentist', 'family dentist', 'Dentist', 'dentistry'],
-    ['accountant', 'accountant', 'Accountant', 'accounting'],
-  ])('a %s: the library has no clip made for it, and says so', (_label, industry, category, trade) => {
-    // Nothing is made for the trade, so with nothing published about an offer or a service there is nothing honest to suggest.
-    expect(offered(industry, category)).toEqual([])
-    // With a published offer or service, only general-purpose clips are listed, each labelled as not made for the trade.
-    const m = offered(industry, category, withOffer)
-    expect(m.length).toBeGreaterThan(0)
-    expect(levels(m)).toEqual(['general'])
-    expect(m[0].reasons[0]).toContain(`no ${trade}-specific clip`)
-    expect(m[0].limitations.join(' ')).toMatch(/Not made for this kind of business/)
+  it('trades and professions: the library has no clip made for them, and says so', () => {
+    for (const [industry, category, trade] of [
+      ['family plumber', 'Plumber', 'plumbing'],
+      ['licensed electrician', 'Electrician', 'electrical'],
+      ['roofing contractor', 'Roofing contractor', 'roofing'],
+      ['house cleaning service', 'House cleaning', 'cleaning'],
+      ['family dentist', 'Dentist', 'dentistry'],
+      ['accountant', 'Accountant', 'accounting'],
+    ] as const) {
+      // Nothing is made for the trade, so with nothing published about an offer or a service there is nothing honest to suggest.
+      expect(offered(industry, category), industry).toEqual([])
+      // With a published offer or service, only general-purpose clips are listed, each labelled as not made for the trade.
+      const m = offered(industry, category, withOffer)
+      expect(m.length, industry).toBeGreaterThan(0)
+      expect(levels(m), industry).toEqual(['general'])
+      expect(m[0].reasons[0], industry).toContain(`no ${trade}-specific clip`)
+      expect(m[0].limitations.join(' '), industry).toMatch(/Not made for this kind of business/)
+    }
   })
 
   it('a plumber whose service is drain cleaning is still a plumber, not a cleaning company', () => {

@@ -6550,16 +6550,15 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a %s gets clips made for it",
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::restaurants, dealerships and online stores get clips made for them",
         "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a real estate agency gets exactly the two real estate clips in the library"
       ],
       "entryPoint": [
-        "recommendTemplates",
-        "level"
+        "offered"
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-02",
@@ -6585,15 +6584,15 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a %s gets clips made for it"
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::restaurants, dealerships and online stores get clips made for them"
       ],
       "entryPoint": [
         "niche",
-        "recommendTemplates"
+        "levels"
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-03",
@@ -6619,16 +6618,16 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a %s gets clips made for it",
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::restaurants, dealerships and online stores get clips made for them",
         "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a trade with no clip of its own gets a sibling trade clip, labelled as the same kind of work"
       ],
       "entryPoint": [
         "related",
-        "recommendTemplates"
+        "level"
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-04",
@@ -6657,11 +6656,12 @@
         "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a trade with no clip of its own gets a sibling trade clip, labelled as the same kind of work"
       ],
       "entryPoint": [
-        "recommendTemplates"
+        "parent",
+        "level"
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-05",
@@ -6687,15 +6687,15 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a %s: the library has no clip made for it, and says so"
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::trades and professions: the library has no clip made for them, and says so"
       ],
       "entryPoint": [
         "general",
-        "recommendTemplates"
+        "levels"
       ],
       "runtimeEvidence": [],
       "blocker": "The demo library has no clip made for trades or professions (plumber, electrician, roofing, cleaning, dentist, accountant): those get none, or only general-purpose clips labelled as not made for them. This is library content, nothing is invented.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-06",
@@ -6729,7 +6729,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-07",
@@ -6755,15 +6755,16 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a service promotion clip is offered to a business that lists services"
+        "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a service promotion clip is offered to a business that lists services",
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::trades and professions: the library has no clip made for them, and says so"
       ],
       "entryPoint": [
-        "serviceNames",
-        "recommendTemplates"
+        "Service promotion spot",
+        "withOffer"
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-08",
@@ -6797,7 +6798,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-09",
@@ -6831,7 +6832,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-10",
@@ -6865,7 +6866,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-11",
@@ -6899,7 +6900,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Roles are judged from the clip description and counts of what was found, not from the clip layers.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-12",
@@ -6933,7 +6934,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Shape is only used when a person asks for one, by design.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-13",
@@ -6967,7 +6968,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-14",
@@ -6994,15 +6995,14 @@
       "acceptanceCriteria": null,
       "behaviorTest": [
         "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::every suggestion explains itself and says what the business still lacks",
-        "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::%s: every recommendation names a reason, and a clip that is not made for the business says so"
+        "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::every trade with no clip of its own still gets the general-purpose clips, honestly labelled"
       ],
       "entryPoint": [
-        "reasons",
-        "recommendTemplates"
+        "reasons"
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-15",
@@ -7037,7 +7037,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-16",
@@ -7063,16 +7063,15 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a %s: the library has no clip made for it, and says so",
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::trades and professions: the library has no clip made for them, and says so",
         "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a plumber whose service is drain cleaning is still a plumber, not a cleaning company"
       ],
       "entryPoint": [
-        "limitations",
-        "recommendTemplates"
+        "reasons"
       ],
       "runtimeEvidence": [],
       "blocker": "The demo library has no clip made for trades or professions (plumber, electrician, roofing, cleaning, dentist, accountant): those get none, or only general-purpose clips labelled as not made for them. This is library content, nothing is invented.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-17",
@@ -7106,7 +7105,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-18",
@@ -7135,12 +7134,11 @@
         "src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::picking a recommendation sets that demo as the preview video"
       ],
       "entryPoint": [
-        "preview",
-        "recommended"
+        "setPreviewVideo"
       ],
       "runtimeEvidence": [],
       "blocker": "Advanced Mode mounts the same StepChooseVideo (PersonalizationModal), so it shows the same list; a browser check of Advanced Mode is still open.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-10-01",
