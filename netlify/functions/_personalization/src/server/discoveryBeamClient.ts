@@ -23,6 +23,10 @@ export interface BeamDiscoveryRequest {
   max_pages?: number
   max_assets?: number
   categories?: string[]
+  /** Only these parts of the business profile (empty or missing = all). */
+  profile_sections?: string[]
+  /** False when only profile facts were asked for. */
+  include_assets?: boolean
   cache_reuse?: boolean
   job_id?: string
   include_sections?: string[]
@@ -48,6 +52,13 @@ export interface BeamDiscoveryResponse {
     alt_text?: string
     context_text?: string
     related_name?: string
+    subtype?: string | null
+    width?: number | null
+    height?: number | null
+    aspect_ratio?: number | null
+    orientation?: string | null
+    transparency_hint?: string | null
+    reason?: string | null
     related_kind?: string
     extraction_method: string
     extracted_at: string
@@ -64,6 +75,12 @@ export interface BeamJobStatus {
   progress?: number
   pages_discovered: number
   pages_completed: number
+  /** True once the job holds results for the pages read so far, before it has finished. */
+  partial_results?: boolean
+  /** True when the job's progress is saved so an interrupted run can continue. */
+  checkpoint_available?: boolean
+  /** True when this request is reading another request's crawl of the same site. */
+  shared_crawl?: boolean
   result?: BeamDiscoveryResponse
   error?: string
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useSocialPublish } from "../../../../components/SocialPublishProvider";
 import AssetLibraryButton from "./AssetLibraryButton.jsx";
@@ -99,6 +99,11 @@ export default function LayersStudio({
   onGenerationComplete,
   onGenerationError,
   locale = "en",
+  /**
+   * Optional renderer for the shared Personalization Modal hand-off, injected
+   * by the app root. Called as `renderPersonalizeAction(options, { placement: "toolbar" })`.
+   */
+  renderPersonalizeAction,
 }) {
   const copy = resolveCopy(en, zh, locale);
 
@@ -204,6 +209,25 @@ export default function LayersStudio({
   // Drawing History Stack
   const [historyStack, setHistoryStack] = useState([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
+
+  // ── Personalization hand-off ─────────────────────────────────────────────
+  // The image on the canvas. The bundled demo image is not the user's work,
+  // so it does not count as a source.
+  const personalizeUrl =
+    currentImageUrl && currentImageUrl !== DEFAULT_SAMPLE_IMAGE ? currentImageUrl : null;
+  const studioPersonalizeOptions = useMemo(
+    () => ({
+      originStudio: "layers",
+      studioProjectId: [
+        personalizeUrl ? personalizeUrl.split("/").pop().slice(0, 64) : "no-image",
+        outputFormat,
+      ].join(":"),
+      title: "Layers Studio image",
+      media: { mediaType: "image", url: personalizeUrl },
+      prompt: { text: prompt },
+    }),
+    [personalizeUrl, outputFormat, prompt],
+  );
 
   // Handle external dropped files passed from parent shell
   useEffect(() => {
@@ -2145,6 +2169,11 @@ export default function LayersStudio({
               }
               className="flex-1 bg-transparent text-sm text-white placeholder-white/40 focus:outline-none px-2 font-medium min-w-0"
             />
+
+            {/* Always-visible Personalize control (disabled until there is an image). */}
+            <span className="flex items-center ml-2 flex-shrink-0">
+              {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
+            </span>
 
             <button
               onClick={() => handleDecompose()}

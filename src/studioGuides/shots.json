@@ -32,6 +32,90 @@
    "AI Audio & Music": {
     "src": "/studio-guides/shots/edit/04-audio.jpg",
     "caption": "The Audio filter selected, showing the single AI Audio & Music card: songs, voices and sound effects."
+   },
+   "AI Image Generator": {
+    "src": "/studio-guides/shots/edit/01-ai-image-generator.jpg",
+    "caption": "The AI Image Generator tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "AI Video Generator": {
+    "src": "/studio-guides/shots/edit/02-ai-video-generator.jpg",
+    "caption": "The AI Video Generator tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Image to Video": {
+    "src": "/studio-guides/shots/edit/03-image-to-video.jpg",
+    "caption": "The Image to Video tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Image Upscale": {
+    "src": "/studio-guides/shots/edit/04-image-upscale.jpg",
+    "caption": "The Image Upscale tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Background Remover": {
+    "src": "/studio-guides/shots/edit/05-background-remover.jpg",
+    "caption": "The Background Remover tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Watermark Remover": {
+    "src": "/studio-guides/shots/edit/06-watermark-remover.jpg",
+    "caption": "The Watermark Remover tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Face Swap": {
+    "src": "/studio-guides/shots/edit/07-face-swap.jpg",
+    "caption": "The Face Swap tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Product Shot": {
+    "src": "/studio-guides/shots/edit/08-product-shot.jpg",
+    "caption": "The Product Shot tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Lip Sync": {
+    "src": "/studio-guides/shots/edit/09-lip-sync.jpg",
+    "caption": "The Lip Sync tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "AI Image Editor": {
+    "src": "/studio-guides/shots/edit/10-ai-image-editor.jpg",
+    "caption": "The AI Image Editor tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "AI Video Editor": {
+    "src": "/studio-guides/shots/edit/11-ai-video-editor.jpg",
+    "caption": "The AI Video Editor tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Motion Controls": {
+    "src": "/studio-guides/shots/edit/12-motion-controls.jpg",
+    "caption": "The Motion Controls tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Anime Generator": {
+    "src": "/studio-guides/shots/edit/14-anime-generator.jpg",
+    "caption": "The Anime Generator tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Remove Object": {
+    "src": "/studio-guides/shots/edit/15-remove-object.jpg",
+    "caption": "The Remove Object tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Extend Image": {
+    "src": "/studio-guides/shots/edit/16-extend-image.jpg",
+    "caption": "The Extend Image tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Reframe": {
+    "src": "/studio-guides/shots/edit/17-reframe.jpg",
+    "caption": "The Reframe tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Change Dress": {
+    "src": "/studio-guides/shots/edit/18-change-dress.jpg",
+    "caption": "The Change Dress tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Enhance Skin": {
+    "src": "/studio-guides/shots/edit/19-enhance-skin.jpg",
+    "caption": "The Enhance Skin tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Colorize": {
+    "src": "/studio-guides/shots/edit/20-colorize.jpg",
+    "caption": "The Colorize tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Add Watermark": {
+    "src": "/studio-guides/shots/edit/21-add-watermark.jpg",
+    "caption": "The Add Watermark tool page: its inputs on the left and an empty result panel on the right that reads \"Your result will appear here\"."
+   },
+   "Apps": {
+    "src": "/studio-guides/shots/edit/22-apps.jpg",
+    "caption": "The Apps view of Edit Studio: a grid of one-purpose app cards."
    }
   }
  },
@@ -92,6 +176,62 @@
    "Workflow list": {
     "src": "/studio-guides/shots/workflows/02-my-workflows.jpg",
     "caption": "Workflow cards under the Templates, My Workflows and Community tabs, each with a three-dot menu."
+   }
+  }
+ },
+ "zackd": {
+  "features": {
+   "Starter script": {
+    "src": "/studio-guides/shots/zackd/01-starter-script.jpg",
+    "caption": "The Zack D Studio start screen: a topic box, \"Try the demo project\" and two script-only sample buttons."
+   },
+   "Templates": {
+    "src": "/studio-guides/shots/zackd/02-templates.jpg",
+    "caption": "The Templates row: \"Swallow gum: finished demo\", \"Swallow gum: script only\" and \"Mosquito bite: script only\", each with a use button."
+   },
+   "Character sheets": {
+    "src": "/studio-guides/shots/zackd/06-character-sheets.jpg",
+    "caption": "The Character sheets section of the demo project: two anchor sheets, each marked \"Not generated yet\", above the Shots row."
+   },
+   "Keyframes": {
+    "src": "/studio-guides/shots/zackd/07-keyframes.jpg",
+    "caption": "The Shots row of the finished demo project: five keyframe cards, each labelled with its beat and camera move such as \"push in\" or \"pull out\"."
+   }
+  }
+ },
+ "storyboard": {
+  "features": {
+   "Brief → scenes": {
+    "src": "/studio-guides/shots/storyboard/01-brief.jpg",
+    "caption": "Step 1, Project & Creative Brief: project name, a brief box, aspect ratio and clip length, and the \"Brief → scenes\" button."
+   },
+   "Characters": {
+    "src": "/studio-guides/shots/storyboard/02-characters.jpg",
+    "caption": "The Characters block: name, traits and reference image fields with Upload and \"Add Character\"."
+   },
+   "Camera settings": {
+    "src": "/studio-guides/shots/storyboard/03-camera.jpg",
+    "caption": "The Shot Editor with a scene open: Shot type, Angle, Movement, Camera, Lens, Focal and Aperture menus."
+   },
+   "Generate Storyboard": {
+    "src": "/studio-guides/shots/storyboard/04-generate.jpg",
+    "caption": "Step 3, Generate Storyboard Video: the Generate Storyboard button under the scene list."
+   },
+   "Scene Analysis": {
+    "src": "/studio-guides/shots/storyboard/05-scene-analysis.jpg",
+    "caption": "The Scene Analysis screen: project context cards for scenes, total shot time, clip length, aspect ratio, frames and characters."
+   }
+  }
+ },
+ "video-pages": {
+  "features": {
+   "77 landing page designs": {
+    "src": "/studio-guides/shots/video-pages/04-designs.jpg",
+    "caption": "The \"Choose a landing page\" window: a search box, category chips and a grid of design cards such as Neon lead-gen and Clean SaaS."
+   },
+   "Personalize for": {
+    "src": "/studio-guides/shots/video-pages/06-personalize-for.jpg",
+    "caption": "The \"Choose a landing page\" window with its library, upload and link boxes and the \"Personalize for\" box, which says no customer is found yet."
    }
   }
  }

@@ -21,13 +21,15 @@
 //   is expected to re-submit the URL.
 //
 // Auth (there is deliberately NO unauthenticated path):
-//   - Browser callers send their Supabase session token as
-//     `Authorization: Bearer <access_token>`; it is verified server-side
-//     with the service-role client's auth.getUser(token) — exactly how
-//     personalizer-api.js verifies requests. Clerk session verification was
-//     not used because @clerk/backend is NOT a dependency of this repo (only
-//     the browser-side @clerk/* packages are), and adding one is out of
-//     scope; no browser secret is ever exposed for auth.
+//   - Browser callers send the Clerk session token the app signs in with as
+//     `Authorization: Bearer <token>`; it is verified with the shared
+//     verifyClerkToken helper (Clerk JWKS), the same way the other functions
+//     do it, and the job is owned by `clerk:<user id>`. A Supabase-issued
+//     token (issuer ending /auth/v1) skips Clerk and is verified with the
+//     service-role client's auth.getUser(token), as personalizer-api.js does,
+//     and is owned by `supabase:<user id>`. The issuer is read unverified only
+//     to choose the verifier; a Clerk-looking token that fails verification is
+//     rejected, never retried as Supabase. No browser secret is ever exposed.
 //   - Server-to-server callers may instead send the internal shared secret
 //     `X-Discovery-Secret: <PERSONALIZATION_DISCOVERY_SECRET>`, following the
 //     MAIGRET_WORKER_SECRET precedent in netlify.toml. The secret is
@@ -59,6 +61,7 @@
 
 import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
+import { verifyClerkToken } from './_shared/clerkAuth.js';
 
 /** Matches the engine's urlSafety.MAX_URL_LENGTH; enforced pre-enqueue. */
 const MAX_URL_LENGTH = 2048;
@@ -323,13 +326,18 @@ function callerOwnsJob(ownerId, callerId) {
   if (!caller) {
     return ownerId === null;
   }
-  return owner !== '' && owner === caller;
+  if (owner === '') return false;
+  if (owner === caller) return true;
+  // Jobs stored before owners were namespaced hold the bare Supabase user id. Only a verified Supabase caller may match
+  // one: a bare id can never equal a Clerk caller's `clerk:<id>`, so a Clerk user cannot claim a legacy row.
+  if (caller.startsWith('supabase:')) return owner === caller.slice('supabase:'.length);
+  return false;
 }
 
 /**
- * Verify the caller. Returns `{ userId }` for Supabase-session callers,
- * `{ userId: null }` for the internal shared-secret path (which
- * callerOwnsJob() then restricts to jobs owned by nobody), or `{ error }`.
+ * Verify the caller. Returns `{ userId: 'clerk:<id>' | 'supabase:<id>' }` for
+ * signed-in callers, `{ userId: null }` for the internal shared-secret path
+ * (which callerOwnsJob() then restricts to jobs owned by nobody), or `{ error }`.
  * Fails closed: any doubt rejects the request.
  */
 async function verifyAuth(event) {
@@ -346,14 +354,43 @@ async function verifyAuth(event) {
   const token = authHeader.slice('Bearer '.length).trim();
   if (!token) return { error: 'Missing or invalid authorization header' };
 
+  // The app signs users in with Clerk, so the browser sends a Clerk session token, which Supabase Auth cannot
+  // validate (that was why signed-in discovery returned 401 "Invalid or expired token"). Route by the unverified
+  // issuer, then verify with that provider only: a Clerk-looking token is checked as Clerk and fails closed, a
+  // Supabase token never pays for a Clerk key fetch. A token whose issuer cannot be read keeps the old order
+  // (Clerk, then Supabase). Owners are namespaced so the two providers' ids can never be mistaken for each other.
+  const issuer = unverifiedIssuer(token);
+  const isSupabase = issuer ? issuer.includes('/auth/v1') : false;
+  if (!isSupabase) {
+    try {
+      const clerk = await verifyClerkToken(token);
+      if (clerk && clerk.userId) return { userId: `clerk:${clerk.userId}` };
+    } catch {
+      // Clerk is not configured or its keys could not be fetched.
+    }
+    if (issuer) return { error: 'Invalid or expired token' };
+  }
+
   const supabase = getSupabase();
   if (!supabase) return { error: 'Auth backend not configured' };
   try {
     const { data: { user }, error } = await supabase.auth.getUser(token);
     if (error || !user) return { error: 'Invalid or expired token' };
-    return { userId: user.id };
+    return { userId: `supabase:${user.id}` };
   } catch {
     return { error: 'Token verification failed' };
+  }
+}
+
+/** The `iss` claim of a JWT, read WITHOUT verifying it. Only used to choose which provider verifies the token. */
+function unverifiedIssuer(token) {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const claims = JSON.parse(Buffer.from(payload.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+    return typeof claims.iss === 'string' ? claims.iss : null;
+  } catch {
+    return null;
   }
 }
 

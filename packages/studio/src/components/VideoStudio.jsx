@@ -1146,7 +1146,8 @@ export default function VideoStudio({
       title: uploadedVideoName || "Video Studio clip",
       media: {
         mediaType: "video",
-        url: uploadedVideoUrl,
+        // An uploaded clip wins; otherwise personalize the latest result.
+        url: uploadedVideoUrl || history[0]?.url || null,
         poster: null,
         aspectRatio: selectedAr,
         duration: selectedDuration,
@@ -1160,6 +1161,7 @@ export default function VideoStudio({
     }),
     [
       uploadedVideoUrl,
+      history,
       uploadedVideoName,
       selectedModel,
       selectedPickerLabel,
@@ -3634,6 +3636,8 @@ export default function VideoStudio({
                   <span className={PROMPT_CONTROL_LABEL_CLASS}>{copy.controls.draw}</span>
                 </button>
               )}
+              {/* Always-visible Personalize control, like Draw / Recipes / Library. */}
+              {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
             </PromptControls>
 
             {/* Generate button */}

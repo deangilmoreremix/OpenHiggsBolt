@@ -98,7 +98,7 @@ function redirectLocationOf(response: AxiosResponse): string {
  * fetch-level failure (DNS, connect, timeout) propagates as a plain `Error`
  * for the caller to report as a per-image failure.
  */
-async function fetchWithValidatedRedirects(startUrl: string, maxBytes: number): Promise<{
+export async function fetchWithValidatedRedirects(startUrl: string, maxBytes: number, timeoutMs: number = REQUEST_TIMEOUT): Promise<{
   response: AxiosResponse
   finalUrl: string
 }> {
@@ -126,7 +126,7 @@ async function fetchWithValidatedRedirects(startUrl: string, maxBytes: number): 
       // response is never buffered in full.
       maxContentLength: maxBytes,
       maxBodyLength: maxBytes,
-      timeout: REQUEST_TIMEOUT,
+      timeout: timeoutMs,
       headers: { ...SITE_IMAGE_HEADERS },
       // 3xx must come back as a response so the manual loop can re-validate
       // the next hop instead of letting axios follow it unchecked.

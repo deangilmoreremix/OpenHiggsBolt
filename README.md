@@ -702,8 +702,15 @@ The complete personalization feature inventory is documented in [`docs/personali
 - **Intelligent Video Personalization** — asset-to-scene recommendations, logo matching, product/service/background/spokesperson replacement, headline/CTA suggestions, brand color and contact personalization, offer/product personalization, location-based personalization, voiceover variables, intro/outro personalization, landing-page content, automatic field population, manual editing and approval
 - **Asset Preparation and Editing** — GO Vision analysis, recommended asset selection, browser-based image editing, background removal, transparent logo preparation, video-ready preparation, categorization, drag-and-drop assignment, rejection/restoration, batch preparation, library import, manual uploads, AI-assisted editing
 - **Bulk Personalization and Campaign Automation** — multi-business campaigns, batch research/asset discovery, bulk profile creation, configurable campaign sizes, per-business progress, incremental results, cancellation, checkpoint recovery, resume, retry, cached reuse, duplicate prevention, individual review, one video → multiple businesses
+- **Spoken lines, lip sync and dubbing** — approved business lines go to the free in-browser voice; "Match lips to this speech" and "Dub this video into another language" (the provider's translate model, 178 languages) run on your MuAPI account only after a cost note, a ticked confirmation and Start, and return to the preview with an undo.
+- **Published facts to review** — upcoming events (not finished, soonest first) and the site's own questions and answers appear as sourced, copy-only suggestions; product features and service benefits a page lists as structured data show beside each item; the font weight and italic style a site's CSS states show beside its fonts; a "Video shape" choice (never set for you) ranks recommended videos by 16:9, 9:16, 1:1 or 4:5; the worker shares one running crawl between requests for the same site. Built and unit-tested, not yet run on real sites.
+- **Worker compute budget** — the discovery worker counts busy time, can refuse new crawls past a configured budget, and reports it at `/usage`; a cost figure appears only when the deployment sets a rate.
 - **Simple Mode** — 4 steps: Find your business → Choose your video → Personalize → Preview and approve. Automated discovery reduces manual work without adding steps.
 - **Advanced Mode** — discovery controls (Quick/Deep/Complete), asset categories, page limits, refresh, review, cancel/resume, source context per asset
+
+### Status (read this first)
+
+The items above are built in code and covered by unit tests (worker: pytest; modal: component and plan tests). They have **not** been run against an updated Beam worker or checked in a browser. The four 2026-12-10 Supabase migrations and the 2026-12-11 bulk-approvals migration are applied to the project. The worker that is deployed today is the older build, so the newest discovery fields are not live until it is redeployed. The repo-wide type-check and build are confirmed only by the Netlify preview. Treat everything here as "built, not yet verified live" until `docs/personalization/` records a live run. Brand fonts map to the nearest font the editor already embeds (the site's own font files are never used), and the weight and italic the site uses follow it where that font really ships them (never above 800; otherwise the nearest real face, upright if it has no italic), and an approved tone changes the suggested headline, call to action, script, caption and landing lines. Published reviews are used only after a permission tick. A business overview, spoken lines with a fit check, recommended demo videos and per-business photo choices in bulk campaigns are built as well. A previewed spoken line can be lip-synced on your MuAPI account (it uses credits, shows a cost note first and only starts when you press Start); dubbing into other languages is not offered. Bulk approvals are saved to your account with conflict handling. Changing the video tells you which of your choices it cannot show. Spokesperson photos are listed for review and never chosen for you. Nothing here starts a paid generation on its own.
 
 ### AI Credits
 
@@ -727,6 +734,16 @@ Website discovery (Quick and Deep) does **not** consume AI generation credits. D
 | ROI and Time Savings | `docs/marketing/personalization/ROI_AND_TIME_SAVINGS.md` |
 | Competitive Capabilities | `docs/marketing/personalization/COMPETITIVE_CAPABILITIES.md` |
 | FAQ | `docs/marketing/personalization/FAQ.md` |
+| Prepare this video from the website | `docs/features/personalization/prepare-video-from-website.md` |
+| Brand fonts and tone | `docs/features/personalization/brand-fonts-and-tone.md` |
+| Published reviews | `docs/features/personalization/published-reviews.md` |
+| Business overview | `docs/features/personalization/business-overview.md` |
+| Spoken lines from the website | `docs/features/personalization/spoken-lines-from-website.md` |
+| Recommended videos for a business | `docs/features/personalization/recommended-videos-for-business.md` |
+| Per-business photo choices in bulk | `docs/features/personalization/bulk-photo-preparation.md` |
+| Match lips to the spoken line | `docs/features/personalization/lip-sync-from-modal.md` |
+| Changing the video keeps your choices | `docs/features/personalization/video-change-notice.md` |
+| Bulk approvals that follow your account | `docs/features/personalization/bulk-approvals-sync.md` |
 | Machine-Readable Manifest | `docs/marketing/personalization/FEATURE_MANIFEST.json` |
 
 ### Source Code

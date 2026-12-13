@@ -1677,9 +1677,9 @@
         "SmartAgentSDR is not set up yet"
       ]
     },
-    "media-hub": {
+    "smartdownloader": {
       "files": [
-        "src/apps/media-hub"
+        "src/apps/smartdownloader"
       ],
       "labels": [
         "Quick Download",

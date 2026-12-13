@@ -56,7 +56,7 @@ export const STUDIO_SUGGESTIONS: Record<string, string[]> = {
   'go-ai-viral': ['How do I plan a viral short?', 'How do I produce a batch of shorts?', 'Which lessons cover short-form content?'],
   'photo-studio': ['How do I make a product photo?', 'How do I make a portrait?', 'Which lessons cover product photography?'],
   'social-publishing': ['How do I connect a social account?', 'How do I publish a video?', 'What should I do if a publish fails?'],
-  'media-hub': ['How do I download a video with Smart Downloader?', 'What download quality should I choose?', 'Which lessons teach using AI video clips?'],
+  'smartdownloader': ['How do I download a video with Smart Downloader?', 'What download quality should I choose?', 'Which lessons teach using AI video clips?'],
   'video-outreach': ['How do I make a personalised video campaign?', 'How do I import my prospects from a CSV?', 'Which lessons help me find clients?'],
 };
 const GENERIC = ['What can I do in this studio?', 'Where do I start as a beginner?', 'How do I fix a failed generation?'];
@@ -86,6 +86,51 @@ const clipOf = (kind: Clip['kind'], v: { id: string; name: string; tagline: stri
  * is on that studio: the full deep dive, plus the short demo when the studio has one (a switch picks between them).
  * The poster turns into the player when pressed, so nothing downloads until then.
  */
+type Direction = { feature: string; steps: string[]; tip?: string; notConfirmed?: string };
+type StudioStepsData = { name: string; howToSteps: string[]; featureDirections: Direction[]; advancedFeatureDirections: Direction[] };
+
+/**
+ * The studio's step-by-step directions, shown straight away with no AI call: the studio's how-to steps, then each
+ * feature with its steps and tip. The data file is loaded only when the panel shows a studio.
+ */
+export function StudioSteps({ studioId }: { studioId: string }) {
+  const [data, setData] = useState<StudioStepsData | null>(null);
+  useEffect(() => {
+    let live = true;
+    setData(null);
+    import('@/data/studioSteps.json')
+      .then((m) => { if (live) setData(((m.default as unknown) as Record<string, StudioStepsData>)[studioId] ?? null); })
+      .catch(() => { if (live) setData(null); });
+    return () => { live = false; };
+  }, [studioId]);
+  if (!data) return null;
+  const features = [...data.featureDirections, ...data.advancedFeatureDirections];
+  return (
+    <section className="rounded-xl border p-3" style={{ borderColor: 'rgba(34,211,238,0.3)', background: 'rgba(34,211,238,0.05)' }} data-testid="help-studio-steps" aria-label={`How to use ${data.name}`}>
+      <h3 className="text-sm font-extrabold text-white">How to use {data.name}</h3>
+      {data.howToSteps.length > 0 && (
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-relaxed" style={{ color: 'rgba(255,255,255,0.9)' }}>
+          {data.howToSteps.map((step, i) => <li key={i}>{step}</li>)}
+        </ol>
+      )}
+      {features.length > 0 && (
+        <div className="mt-3 space-y-1.5">
+          {features.map((f) => (
+            <details key={f.feature} className="rounded-lg border px-2.5 py-1.5" style={{ borderColor: 'rgba(255,255,255,0.12)' }}>
+              <summary className="cursor-pointer text-xs font-bold text-white">{f.feature}</summary>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-relaxed" style={{ color: 'rgba(255,255,255,0.85)' }}>
+                {f.steps.map((step, i) => <li key={i}>{step}</li>)}
+              </ol>
+              {f.tip && <p className="mt-2 text-[11px]" style={{ color: semantic.textSecondary }}>Tip: {f.tip}</p>}
+              {f.notConfirmed && <p className="mt-1 text-[11px] italic" style={{ color: semantic.textSecondary }}>Not confirmed: {f.notConfirmed}</p>}
+            </details>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function HowToVideo({ dive, demo, related = [] }: { dive?: StudioDeepDive; demo?: StudioDemo; related?: readonly StudioDeepDive[] }) {
   const clips: Clip[] = [dive && clipOf('full', dive), demo && clipOf('demo', demo)].filter(Boolean) as Clip[];
   const [kind, setKind] = useState<Clip['kind']>(clips[0]?.kind ?? 'full');
@@ -295,6 +340,7 @@ export default function HelpAgent({
 
           <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
             {(dive || demo || related.length > 0) && <HowToVideo dive={dive} demo={demo} related={related} />}
+            {studioId && <StudioSteps studioId={studioId} />}
             {msgs.length === 0 && (
               <div>
                 <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.85)' }}>Ask how to do anything in SmartVideo GO AI. Answers come from our studio guides and courses, and link to the page they came from.</p>

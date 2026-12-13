@@ -12,6 +12,7 @@ import ProjectBar from '../ProjectBar'
 import { exportJson, exportPdf, downloadBlob, safeFileName } from '../exportUtils'
 import ScriptImport from '../ScriptImport'
 import AnimaticPlayer from '../AnimaticPlayer'
+import { saveCompletedToAccount } from '@/lib/accountGenerations.js'
 import { buildPitchDeckHtml } from '../scriptPipeline'
 
 // The storyboard video endpoint only accepts 5s or 10s clips.
@@ -44,10 +45,11 @@ function DurationWarning({ total, clipLength, onFit }: { total: number; clipLeng
   )
 }
 
-export default function StoryboardPlanner() {
+export default function StoryboardPlanner({ renderPersonalizeAction }: { renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode } = {}) {
   const navigate = useNavigate()
   const { requireEntitlement } = useSmartVideoAccess()
   const {
+    projectId,
     projectName,
     setProjectName,
     brief,
@@ -63,6 +65,24 @@ export default function StoryboardPlanner() {
     result,
     setResult,
   } = useStoryboard()
+
+  // Personalize hand-off: the generated storyboard video, else the first shot
+  // that has a frame. Null when there is nothing yet (the control then disables itself).
+  const firstFrameUrl = shots.find(shot => shot.frameUrl)?.frameUrl
+  const personalizeUrl = result?.url || firstFrameUrl || null
+  const studioPersonalizeOptions = {
+    originStudio: 'storyboard' as const,
+    studioProjectId: `${projectId ?? projectName ?? 'storyboard'}:${aspectRatio}`,
+    title: projectName || 'Storyboard',
+    media: {
+      mediaType: result?.url ? 'video' as const : 'image' as const,
+      url: personalizeUrl,
+      poster: null,
+      aspectRatio,
+      duration: result?.url ? episodeDuration : undefined,
+    },
+    prompt: { text: brief || '' },
+  }
 
   const [sceneDraft, setSceneDraft] = useState('')
   const [showImport, setShowImport] = useState(false)
@@ -145,6 +165,7 @@ export default function StoryboardPlanner() {
             (s) => setStatus(s === 'queued' ? 'Queued…' : 'Rendering storyboard…')
           )
           setResult({ url })
+          void saveCompletedToAccount('storyboard', { url, type: 'image', model: 'storyboard', prompt: '' })
           setStatus(null)
         } catch (err: unknown) {
           setError(err instanceof Error ? err.message : 'Storyboard generation failed')
@@ -211,6 +232,7 @@ export default function StoryboardPlanner() {
             <Presentation size={14} /> Deck
           </button>
           <SendToMenu disabled={isGenerating} />
+          {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: 'toolbar' })}
         </div>
       </div>
       {showImport && <ScriptImport onClose={() => setShowImport(false)} />}

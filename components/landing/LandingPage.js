@@ -211,7 +211,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
     <ScrollFx />
     <CustomCursor />
     {/* overflow-x-clip (not overflow-hidden) so the sticky header keeps sticking. */}
-    <main className="relative min-h-screen overflow-x-clip bg-black text-white">
+    <main data-pz-scope="landing" className="relative min-h-screen overflow-x-clip bg-black text-white">
       <div className="landing-noise" aria-hidden="true" />
       <div className="absolute inset-0 -z-10" style={{background:'radial-gradient(circle at top,rgba(34,211,238,0.12),transparent 28%),radial-gradient(circle at 80% 10%,rgba(168,85,247,0.10),transparent 30%),#050505'}} />
 
