@@ -6,9 +6,9 @@ A row is only "Behavior-tested" when the test it names exists, contains an asser
 
 **431 requirements.**
 
-Implementation: Implemented and connected 208 · Needs review (not yet classified) 223
+Implementation: Partially implemented 2 · Implemented and connected 230 · Needs review (not yet classified) 199
 
-Verification: Unverified 223 · Behavior-tested 208
+Verification: Unverified 201 · Behavior-tested 230
 
 
 ## 1. Advanced Website Discovery
@@ -287,30 +287,30 @@ Verification: Unverified 223 · Behavior-tested 208
 
 | ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
 |---|---|---|---|---|---|---|
-| PM-10-01 | Connect Existing Dubbing Tools | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-02 | Connect Existing Lip-Sync Tools | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-03 | Transfer Personalized Scripts to Dubbing | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-04 | Transfer Approved Audio to Lip-Sync | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-05 | Transfer Source Video and Language Settings | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-06 | Return Dubbed Videos to the Modal | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-07 | Return Lip-Synced Videos to the Modal | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-08 | Preview and Approve Completed Videos | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-09 | Credit Disclosure Before Generation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-10 | Functional Integrations Replace Notes | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-11 | Generation Progress and Cancellation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-12 | Synchronize Replacement Audio with Video Timing | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-13 | Reuse Existing Speech Generation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-14 | Reuse Existing Transcription | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-15 | Reuse Existing Translation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-16 | Product Names to Spoken Variables | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-17 | Service Names to Spoken Variables | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-18 | Offers to Spoken Variables | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-19 | Locations to Spoken Variables | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-20 | Approved CTAs to Spoken Variables | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-21 | Populate Transcript Personalization Controls | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-22 | Populate Personalized Speech Controls | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-23 | Business Profiles to Batch Speech | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-10-24 | Preserve Pronunciation Controls and Speech Comparison | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-01 | Connect Existing Dubbing Tools | Implemented and connected | Behavior-tested | dub | src/shared/personalization/guided/__tests__/dubPanel.test.tsx::on Start, dubs, puts the result in the preview and offers the original back | Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval). |
+| PM-10-02 | Connect Existing Lip-Sync Tools | Implemented and connected | Behavior-tested | lip | src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back | Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval). |
+| PM-10-03 | Transfer Personalized Scripts to Dubbing | Partially implemented | Unverified | video | src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address | The dubbing model (video translate) takes a video and a language, not a script, so a personalized script cannot feed it. The script is spoken by the local voice (Scenario D) and the spoken audio goes to lip-sync; this row stays partial for that reason. |
+| PM-10-04 | Transfer Approved Audio to Lip-Sync | Implemented and connected | Behavior-tested | audio | src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back | Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval). |
+| PM-10-05 | Transfer Source Video and Language Settings | Implemented and connected | Behavior-tested | language | src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address | Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval). |
+| PM-10-06 | Return Dubbed Videos to the Modal | Implemented and connected | Behavior-tested | setPreviewVideo | src/shared/personalization/guided/__tests__/dubPanel.test.tsx::on Start, dubs, puts the result in the preview and offers the original back | Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval). |
+| PM-10-07 | Return Lip-Synced Videos to the Modal | Implemented and connected | Behavior-tested | setPreviewVideo | src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back | Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval). |
+| PM-10-08 | Preview and Approve Completed Videos | Implemented and connected | Behavior-tested | undo | src/shared/personalization/guided/__tests__/dubPanel.test.tsx::on Start, dubs, puts the result in the preview and offers the original back; src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back | The result replaces the preview video and the original can be put back; there is no separate approve button beyond keeping it. |
+| PM-10-09 | Credit Disclosure Before Generation | Implemented and connected | Behavior-tested | dub-cost, credits | src/shared/personalization/guided/__tests__/dubPanel.test.tsx::starts nothing until the box is ticked and Start is pressed, and shows the provider estimate; src/shared/personalization/__tests__/lipSyncJob.test.ts::names credits, the upload, cancel limits and that nothing auto-starts, without inventing a price | — |
+| PM-10-10 | Functional Integrations Replace Notes | Implemented and connected | Behavior-tested | spoken-cost, dub-done | src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::says what this uses: no credits for the local voice, and that dubbing and lip-sync are separate; src/shared/personalization/guided/__tests__/dubPanel.test.tsx::on Start, dubs, puts the result in the preview and offers the original back | — |
+| PM-10-11 | Generation Progress and Cancellation | Implemented and connected | Behavior-tested | cancel, Cancelled | src/shared/personalization/__tests__/lipSyncJob.test.ts::cancel while the provider is working rejects without waiting for it; src/shared/personalization/guided/__tests__/dubPanel.test.tsx::stopping rejects at once with DubCancelled | Progress is two stages (uploading, generating); the provider reports no percentage. |
+| PM-10-12 | Synchronize Replacement Audio with Video Timing | Implemented and connected | Behavior-tested | video | src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::warns when the speech is longer than the video, offers the speed that fits, and asks before adding it anyway | Timing is matched by fitting the whole line to the video length (speed). Word-level timing for replaced words comes from the transcript editor. |
+| PM-10-13 | Reuse Existing Speech Generation | Implemented and connected | Behavior-tested | voiceover | src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::speaks the line with this business details, shows what was said, and adds it to the audio mix as a voiceover | — |
+| PM-10-14 | Reuse Existing Transcription | Implemented and connected | Behavior-tested | transcribe | src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::transcribes the source video URL with the chosen model, and makes a selected word a variable | — |
+| PM-10-15 | Reuse Existing Translation | Implemented and connected | Behavior-tested | business | src/shared/personalization/guided/__tests__/translatePanel.test.tsx::translates with this business as the profile and shows an editable result | Translation covers only the verified language pairs; unsupported pairs are not offered. |
+| PM-10-16 | Product Names to Spoken Variables | Implemented and connected | Behavior-tested | productName | src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::a tea shop: the product name and its price are available to the line, not the plumber's words | — |
+| PM-10-17 | Service Names to Spoken Variables | Implemented and connected | Behavior-tested | serviceName | src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::a service the website lists is spoken by its own name: serviceName | — |
+| PM-10-18 | Offers to Spoken Variables | Implemented and connected | Behavior-tested | offer | src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::a published offer is spoken as the website worded it: offer | — |
+| PM-10-19 | Locations to Spoken Variables | Implemented and connected | Behavior-tested | location | src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::the place the website gives is spoken as the location: location | — |
+| PM-10-20 | Approved CTAs to Spoken Variables | Implemented and connected | Behavior-tested | callToAction | src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::what the customer typed beats what the website published | — |
+| PM-10-21 | Populate Transcript Personalization Controls | Implemented and connected | Behavior-tested | variable | src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::transcribes the source video URL with the chosen model, and makes a selected word a variable | Facts reach the same {{variables}} the transcript editor uses; a word is still made a variable by the customer selecting it. |
+| PM-10-22 | Populate Personalized Speech Controls | Implemented and connected | Behavior-tested | business | src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::offers lines from the business details to edit, and replaces its own default but not what the person wrote | — |
+| PM-10-23 | Business Profiles to Batch Speech | Partially implemented | Unverified | speech | src/shared/personalization/__tests__/bulkPlans.test.ts::a business with nothing published gets no invented brand or speech details | Each business gets its own prepared spoken variables with sources; generating audio for every business in one batch is not built (each is spoken when its plan is opened). |
+| PM-10-24 | Preserve Pronunciation Controls and Speech Comparison | Implemented and connected | Behavior-tested | spoken-pron, compare-a | src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::passes pronunciation overrides, voice and speed to the engine; src/shared/personalization/guided/__tests__/speechCompare.test.tsx::starts on A (original) and shows both choices | — |
 
 ## 11. Simple Mode Enhancements
 

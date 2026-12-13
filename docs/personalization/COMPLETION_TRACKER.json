@@ -7175,7 +7175,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-02",
@@ -7212,7 +7212,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-03",
@@ -7286,7 +7286,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-05",
@@ -7323,7 +7323,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-06",
@@ -7360,7 +7360,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-07",
@@ -7397,7 +7397,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-08",
@@ -7435,7 +7435,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "The result replaces the preview video and the original can be put back; there is no separate approve button beyond keeping it.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-09",
@@ -7474,7 +7474,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-10",
@@ -7513,7 +7513,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-11",
@@ -7552,7 +7552,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Progress is two stages (uploading, generating); the provider reports no percentage.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-12",
@@ -7589,7 +7589,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Timing is matched by fitting the whole line to the video length (speed). Word-level timing for replaced words comes from the transcript editor.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-13",
@@ -7626,7 +7626,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-14",
@@ -7663,7 +7663,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-15",
@@ -7700,7 +7700,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Translation covers only the verified language pairs; unsupported pairs are not offered.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-16",
@@ -7737,7 +7737,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-17",
@@ -7774,7 +7774,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-18",
@@ -7811,7 +7811,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-19",
@@ -7848,7 +7848,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-20",
@@ -7885,7 +7885,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-21",
@@ -7922,7 +7922,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Facts reach the same {{variables}} the transcript editor uses; a word is still made a variable by the customer selecting it.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-22",
@@ -7959,7 +7959,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-23",
@@ -8035,7 +8035,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-11-01",
