@@ -69,6 +69,10 @@ describe('ThumbnailDesigner opening tab', () => {
     expect(screen.getByRole('tab', { name: 'Layers' }).getAttribute('aria-selected')).toBe('true')
     expect(screen.getByRole('tab', { name: 'Personalize' }).getAttribute('aria-selected')).toBe('false')
   })
+  it('a saved design that cannot be read counts as new: it opens on Personalize even though the headline layer is added', () => {
+    render(<ThumbnailDesigner aspectRatio="16:9" headline="Hello" initialProject={{ nonsense: true } as never} onDone={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.getByRole('tab', { name: 'Personalize' }).getAttribute('aria-selected')).toBe('true')
+  })
 })
 
 describe('ThumbnailDesigner saved designs', () => {

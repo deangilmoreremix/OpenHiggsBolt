@@ -180,11 +180,11 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       {tip && <span className="absolute right-0 top-0"><Hint tip={TIPS[tip]} /></span>}
     </div>
   );
-  const card = (tpl: ThumbTemplate, why?: string[]) => {
-    const describedBy = `${uid}-desc-${tpl.id}${why?.length ? '-s' : ''}`;
+  const card = (tpl: ThumbTemplate, why?: string[], suggested = false) => {
+    const describedBy = `${uid}-desc-${tpl.id}${suggested ? '-s' : ''}`;
     const details = why?.length ? `${tpl.description} (${why.join(', ')})` : tpl.description;
     return (
-      <button key={tpl.id} type="button" onClick={() => apply(tpl)} aria-label={`Use ${tpl.name}`} aria-describedby={describedBy} title={details} data-testid={why?.length ? `ptemplate-${tpl.id}-suggested` : `ptemplate-${tpl.id}`} className="w-full rounded-lg p-1.5 text-left transition-colors hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
+      <button key={tpl.id} type="button" onClick={() => apply(tpl)} aria-label={`Use ${tpl.name}`} aria-describedby={describedBy} title={details} data-testid={suggested ? `ptemplate-${tpl.id}-suggested` : `ptemplate-${tpl.id}`} className="w-full rounded-lg p-1.5 text-left transition-colors hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
         <Preview tpl={tpl} data={previewData} width={width} height={height} measure={measure} sizes={sizes} assets={assets} />
         <span className="mt-1 block truncate text-[11px] font-medium text-white/85">{tpl.number}. {tpl.name}</span>
         {why?.length ? <span className="line-clamp-2 block text-[10px] leading-snug text-white/45">{why.join(' · ')}</span> : null}
@@ -217,7 +217,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
           {!query.trim() && category === 'All' && (
             <div>
               <h4 className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-white/80"><Sparkles size={12} />Suggested for this contact<Hint tip={TIPS.suggestions} /></h4>
-              <div className="grid grid-cols-2 gap-2">{suggestions.map((r) => card(r.template, r.reasons))}</div>
+              <div className="grid grid-cols-2 gap-2">{suggestions.map((r) => card(r.template, r.reasons, true))}</div>
               <p className="mt-1 text-[10px] text-white/40">Picked by simple rules from the industry and the pictures you have. Not AI.</p>
             </div>
           )}

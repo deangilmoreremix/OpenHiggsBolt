@@ -103,8 +103,10 @@ function PhonePreview({ project, assets }: { project: DesignProject; assets: Ren
 }
 
 export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, openEditRegion, onDone, onCancel }: ThumbnailDesignerProps) {
+  // Read the saved design once: both the opening picture and the opening tab come from this one result.
+  const [savedDesign] = useState<DesignProject | null>(() => sanitizeProject(initialProject));
   const [project, setProject] = useState<DesignProject>(() => {
-    const saved = sanitizeProject(initialProject);
+    const saved = savedDesign;
     if (saved) return saved;
     const size = canvasSizeFor(aspectRatio);
     let p = createProject(size.width, size.height, backgroundImageUrl ? { mode: 'image', imageSrc: backgroundImageUrl } : {});
@@ -120,7 +122,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // A new design opens on the layouts, where the templates are (the headline from the post is only a starting layer);
   // reopening a saved design that still has layers opens on them. A saved design with nothing left to edit counts as new.
-  const [tab, setTab] = useState<Tab>(() => (initialProject && project.layers.length > 0 ? 'layers' : 'personalize'));
+  const [tab, setTab] = useState<Tab>(() => (savedDesign && savedDesign.layers.length > 0 ? 'layers' : 'personalize'));
   const [assets, setAssets] = useState<RenderAssets>({});
   const [loadErrors, setLoadErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -221,7 +223,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   }, [sources, assets, loadErrors]);
 
   // Planned blur / contrast / saturation (and colour, when no picture is behind) from the concept panel.
-  const lastAdj = useRef<string | null | undefined>(initialProject && sanitizeProject(initialProject) ? JSON.stringify(adjustments ?? null) : undefined);
+  const lastAdj = useRef<string | null | undefined>(savedDesign ? JSON.stringify(adjustments ?? null) : undefined);
   useEffect(() => {
     if (!adjustments) return;
     const key = JSON.stringify(adjustments);
@@ -493,7 +495,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       </div>
       </div>
 
-      <SavedDesignsPanel project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setTab('layers'); }} />
+      <SavedDesignsPanel project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setTab(p.layers.length > 0 ? 'layers' : 'personalize'); }} />
       <ExportPanel videoFrames={gifFrames} project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} pictureProblem={gifPictureProblem} />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={project} assets={assets} />
