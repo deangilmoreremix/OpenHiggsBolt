@@ -28,3 +28,12 @@ A visitor who is not signed in sees the photos only, and a calm note instead of 
 The existing discovery, saved-business and background-removal code. No AI credits.
 
 Status: built and unit-tested, not live-verified.
+
+## Overview tab, tile pills and the folded website form (restored after the redesign)
+
+The first version of the modern card dropped a few things from the old Step 1. They are back, inside the same calm layout:
+
+- **Overview tab** (signed-in visitors): the business itself, its brand, the photo and media breakdown, the business details with **Use all that do not replace anything**, **Ready to personalize** (Available, Not found, **Needs your approval**, including a person's consent and permission to quote a customer), and **What we looked for** with every category's status and reason. It never takes the opening tab from the content it summarizes.
+- **One pill per photo**: a failed cutout (tap to retry), then Edited / Video ready, then the section it was placed in, then Auto. The source, how sure the image check was, and why a cutout changed nothing are the first line of the photo's "…" menu.
+- **No logo found** now says how to add one: a link to Advanced Editing.
+- **Website form**: once results are showing it folds into one line (site and discovery depth) with **Change website or discovery depth**. **Cancel** for a deep crawl is inside the business card, so it is never below the photos.
