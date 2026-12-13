@@ -187,7 +187,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       <button key={tpl.id} type="button" onClick={() => apply(tpl)} aria-label={`Use ${tpl.name}`} aria-describedby={describedBy} title={details} data-testid={why?.length ? `ptemplate-${tpl.id}-suggested` : `ptemplate-${tpl.id}`} className="w-full rounded-lg p-1.5 text-left transition-colors hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
         <Preview tpl={tpl} data={previewData} width={width} height={height} measure={measure} sizes={sizes} assets={assets} />
         <span className="mt-1 block truncate text-[11px] font-medium text-white/85">{tpl.number}. {tpl.name}</span>
-        {why?.length ? <span className="block truncate text-[10px] text-white/45">{why.join(' · ')}</span> : null}
+        {why?.length ? <span className="line-clamp-2 block text-[10px] leading-snug text-white/45">{why.join(' · ')}</span> : null}
         {/* The short description is in the tooltip for pointer users; this keeps it available to screen readers and keyboard focus. */}
         <span id={describedBy} className="sr-only">{details}</span>
       </button>
