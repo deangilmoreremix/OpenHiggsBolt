@@ -6,6 +6,7 @@ import { submitLead } from '../server/pages.js';
 import { funnel, formReport, scrollDepth, deviceReport, sourceReport } from '../enhance/analyticsModel.js';
 
 import { fakeDb } from './helpers/fakeLandingDb.js';
+import { knownContactId, clearKnownContactCache } from '../server/knownContact.js';
 const PAGE = { id: 'Page12345A', clerk_user_id: 'user_a', published: true, title: 'T', video_url: 'https://x.io/v.mp4', poster_url: null, duration: null, source: {}, config: {}, view_count: 0 };
 const ev = (kind, i = 1, extra = {}) => ({ kind, eventId: `evt${i}abcdef`, ...extra });
 
@@ -40,6 +41,40 @@ describe('browser event sanitising', () => {
     expect(cleanBatch({ session: 'sess12345678', events: [{ kind: 'lead' }] })).toBeNull();
     const big = cleanBatch({ session: 'sess12345678', events: Array.from({ length: 50 }, (_, i) => ev('view', i + 100)) });
     expect(big.events).toHaveLength(MAX_BATCH);
+  });
+});
+
+describe('knownContactId', () => {
+  const dbWith = (rows) => ({ calls: 0, from() { this.calls += 1; const f = []; const api = { select: () => api, eq: (k, v) => { f.push([k, v]); return api; }, maybeSingle: async () => ({ data: rows.find((r) => f.every(([k, v]) => r[k] === v)) || null, error: null }) }; return api; } });
+  it('answers the id only for a contact of that page, and remembers the answer', async () => {
+    clearKnownContactCache();
+    const db = dbWith([{ id: 'contactABC1', page_id: 'Page12345A' }]);
+    expect(await knownContactId(db, 'Page12345A', 'contactABC1')).toBe('contactABC1');
+    expect(await knownContactId(db, 'Page12345A', 'contactABC1')).toBe('contactABC1');
+    expect(db.calls).toBe(1);   // second answer came from memory
+    expect(await knownContactId(db, 'Page12345A', 'contactNOPE')).toBeNull();
+    expect(await knownContactId(db, 'OtherPage123', 'contactABC1')).toBeNull();
+    expect(await knownContactId(db, 'Page12345A', "bad id'; --")).toBeNull();
+    expect(await knownContactId(db, 'Page12345A', null)).toBeNull();
+  });
+  it('forgets a missing contact after a minute (a contact added later is then recognised)', async () => {
+    clearKnownContactCache();
+    const rows = []; const db = dbWith(rows); const t0 = 1_000_000;
+    expect(await knownContactId(db, 'Page12345A', 'contactLATE1', t0)).toBeNull();
+    rows.push({ id: 'contactLATE1', page_id: 'Page12345A' });
+    expect(await knownContactId(db, 'Page12345A', 'contactLATE1', t0 + 30_000)).toBeNull();
+    expect(await knownContactId(db, 'Page12345A', 'contactLATE1', t0 + 61_000)).toBe('contactLATE1');
+  });
+  it('a made-up id never reaches the interaction RPC', async () => {
+    clearKnownContactCache();
+    const db = fakeDb({ rpc: { record_page_interaction: ['evt1abcdef'] } });
+    await recordInteractions(db, PAGE.id, { session: 'sess12345678', events: [ev('view')] }, 'contactABC1');   // this fake db has no contacts table: the lookup fails open
+    expect(db.rpcCalls[0][1].p_contact_id).toBe('contactABC1');
+    const withTable = { ...fakeDb({ rpc: { record_page_interaction: ['evt1abcdef'] } }) }; withTable.rpcCalls = []; const base = dbWith([{ id: 'contactREAL1', page_id: PAGE.id }]);
+    const db2 = { from: base.from.bind(base), rpc: async (fn, args) => { withTable.rpcCalls.push([fn, args]); return { data: ['evt1abcdef'], error: null }; } };
+    await recordInteractions(db2, PAGE.id, { session: 'sess12345678', events: [ev('view')] }, 'contactFAKE1');
+    await recordInteractions(db2, PAGE.id, { session: 'sess12345678', events: [ev('view', 2)] }, 'contactREAL1');
+    expect(withTable.rpcCalls.map((c) => c[1].p_contact_id)).toEqual([null, 'contactREAL1']);
   });
 });
 

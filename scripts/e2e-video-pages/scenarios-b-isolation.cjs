@@ -15,9 +15,9 @@ const { check, save } = L.recorder('b-isolation', 'B', ['Supabase REST (stand-in
 
 const PAGE = 'scbPage000001'; const OTHER_PAGE = 'scbPage000002';
 const B = [
-  { key: 'acme', id: 'scbAcme000001', name: 'Acme Plumbing', first: 'Ada', accent: '#0a5d3a', rgb: 'rgb(10, 93, 58)' },
-  { key: 'beta', id: 'scbBeta000001', name: 'Beta Bakery', first: 'Bo', accent: '#7a1fa2', rgb: 'rgb(122, 31, 162)' },
-  { key: 'gamma', id: 'scbGamma00001', name: 'Gamma Gym', first: 'Gus', accent: '#b4530a', rgb: 'rgb(180, 83, 10)' },
+  { key: 'acme', id: 'scbK7x9Qm2A1b', name: 'Acme Plumbing', first: 'Ada', accent: '#0a5d3a', rgb: 'rgb(10, 93, 58)' },
+  { key: 'beta', id: 'scbT4n8Wz5C2d', name: 'Beta Bakery', first: 'Bo', accent: '#7a1fa2', rgb: 'rgb(122, 31, 162)' },
+  { key: 'gamma', id: 'scbR6p3Yv9E3f', name: 'Gamma Gym', first: 'Gus', accent: '#b4530a', rgb: 'rgb(180, 83, 10)' },
 ];
 const FUTURE = new Date(Date.now() + 30 * 864e5).toISOString();
 const tok = (b) => ({
@@ -56,6 +56,7 @@ async function visit(b, qs, { size = 'desktop', ctx = null, id = PAGE } = {}) {
 
 (async () => {
   const browser = await chromium.launch();
+  const eventsBefore = (await L.state()).events.length;   // the stand-in keeps events between runs: only look at this run's
   const contacts = {}; const pages = { [PAGE]: L.pageRow(PAGE, puck()), [OTHER_PAGE]: L.pageRow(OTHER_PAGE, puck()) };
   B.forEach((b) => { const t = tok(b); contacts[b.id] = L.contactRow(b.id, PAGE, { firstname: b.first, company: t.company, email: t.email, notes: t.notes, variant: variantOf(b) }); });
   contacts.scbPlain00001 = L.contactRow('scbPlain00001', PAGE, { firstname: 'Pat', company: 'Plain Co', email: 'private-plain@example.org', notes: 'PRIVATE-NOTE-PLAIN' });
@@ -89,7 +90,7 @@ async function visit(b, qs, { size = 'desktop', ctx = null, id = PAGE } = {}) {
   }
 
   // the plain page and a contact with no variant: generic, and none of any business's strings
-  for (const [label, qs] of [['plain page (no personal link)', ''], ['contact without an approved page', '?c=scbPlain00001'], ['unknown contact id', '?c=scbNobody0001'], ['a contact id of another page', '?c=scbAcme000001']]) {
+  for (const [label, qs] of [['plain page (no personal link)', ''], ['contact without an approved page', '?c=scbPlain00001'], ['unknown contact id', '?c=scbNobody0001'], ['a contact id of another page', `?c=${B[0].id}`]]) {
     const v = await visit(browser, qs, { id: label.startsWith('a contact id') ? OTHER_PAGE : PAGE });
     const all = [...everyId, 'private-plain@example.org', 'PRIVATE-NOTE-PLAIN'];
     const bad = all.filter((s) => (v.ssr || '').includes(s) || (v.dom && (v.dom.html.includes(s) || v.dom.attrs.includes(s))));
@@ -115,12 +116,17 @@ async function visit(b, qs, { size = 'desktop', ctx = null, id = PAGE } = {}) {
 
   // individual links
   const links = B.map((b) => `${L.BASE}/p/${PAGE}?c=${b.id}`);
-  check('each business has its own individual link on the same page design (three distinct opaque links)', new Set(links).size === 3 && links.every((l) => /\/p\/scbPage000001\?c=scb[A-Za-z]+0*1$/.test(l)), links.join(' '), 'desktop');
+  check('each business has its own individual link on the same page design (three distinct opaque links)', new Set(links).size === 3 && links.every((l) => /\/p\/scbPage000001\?c=scb[A-Za-z0-9]{10}$/.test(l)), links.join(' '), 'desktop');
   check('no link carries a name, company or e-mail', links.every((l) => !/acme|beta|gamma|@/i.test(l)), links.join(' '), 'desktop');
 
   // events and leads from each business's visit stay with its own contact id
-  const sx = await L.state(); const mine = sx.events.filter((e) => e.p_page_id === PAGE);
-  check('the stand-in recorded view events only with the visitor’s own contact id (no event names another contact)', mine.length > 0 && mine.every((e) => !e.p_contact_id || B.some((b) => b.id === e.p_contact_id)), JSON.stringify(mine.slice(0, 3)), 'desktop');
+  const sx = await L.state(); const mine = sx.events.slice(eventsBefore).filter((e) => e.p_page_id === PAGE);
+  const known = new Set([...B.map((b) => b.id), 'scbPlain00001']);
+  check('every view event of the three businesses and the plain contact names that contact (no event names another business)', mine.length > 0 && mine.filter((e) => e.p_contact_id && e.p_contact_id !== 'scbNobody0001').every((e) => known.has(e.p_contact_id)), JSON.stringify(mine.filter((e) => e.p_contact_id && !known.has(e.p_contact_id)).slice(0, 3)), 'desktop');
+  // Found by this spec and fixed (server/knownContact.js): the SQL event function only checks the id's FORMAT, so a visit to ?c=<made-up id> used to be
+  // stored under that id and could add a phantom "unique contact" to the owner's totals. Only contacts of this page are recorded now.
+  check('a visit with a made-up contact id is not recorded under that id (only contacts of this page are)', !mine.some((e) => e.p_contact_id === 'scbNobody0001'), 'a view event was stored for the unknown contact id scbNobody0001', 'regression');
+  check('each business has its own recorded visits (a view event with its contact id)', B.every((b) => mine.some((e) => e.p_kind === 'view' && e.p_contact_id === b.id)), '', 'desktop');
 
   await browser.close();
   process.exit(save() ? 1 : 0);

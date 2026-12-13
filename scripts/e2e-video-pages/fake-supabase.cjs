@@ -1,6 +1,7 @@
 // Minimal fake Supabase REST server for the landing page routes (published page + contact + rpc + inserts).
 const http = require('http'); const fs = require('fs');
-const state = { pages: {}, contacts: {}, leads: [], events: [], landing_page_drafts: [], landing_page_versions: [], interactions: [] };
+const state = { pages: {}, contacts: {}, leads: [], events: [], landing_page_drafts: [], landing_page_versions: [], interactions: [], captures: [] };
+const modes = {};   // POST /__mode {capture:'fail'} makes the shared lead-capture function answer 500 (delivery failure)
 let leadId = 0;
 const seedFile = process.env.SEED; if (seedFile && fs.existsSync(seedFile)) Object.assign(state, JSON.parse(fs.readFileSync(seedFile, 'utf8')));
 http.createServer((req, res) => {
@@ -10,6 +11,9 @@ http.createServer((req, res) => {
     const wantObject = (req.headers.accept || '').includes('pgrst.object');
     const eq = (k) => { const v = url.searchParams.get(k); return v && v.startsWith('eq.') ? decodeURIComponent(v.slice(3)) : null; };
     if (url.pathname === '/__state') return send(200, state);
+    if (url.pathname === '/__mode' && req.method === 'POST') { Object.assign(modes, JSON.parse(body || '{}')); return send(200, modes); }
+    // The shared lead-capture function the lead route hands each stored lead to for delivery (webhooks, e-mail, ESP). Stand-in: it only records what it was sent.
+    if (url.pathname === '/functions/v1/lead-capture' && req.method === 'POST') { const b = JSON.parse(body || '{}'); state.captures.push(b); return modes.capture === 'fail' ? send(500, { ok: false }) : send(200, { ok: true }); }
     // POST /__seed {pages:{id:row}, contacts:{id:row}} adds rows at run time, so a spec can bring its own published pages.
     if (url.pathname === '/__seed' && req.method === 'POST') { const b = JSON.parse(body || '{}'); if (b.resetContacts) Object.keys(b.pages || {}).forEach((pid) => { Object.keys(state.contacts).forEach((k) => { if (state.contacts[k].page_id === pid) delete state.contacts[k]; }); }); /* resetContacts: true drops contacts left on those pages by an earlier run (specs that must start from none) */ Object.assign(state.pages, b.pages || {}); Object.assign(state.contacts, b.contacts || {}); return send(200, { pages: Object.keys(state.pages).length }); }
     // landing_page_drafts / landing_page_versions: select, insert, upsert (on_conflict), delete with eq./in. filters, order, limit.
@@ -38,6 +42,14 @@ http.createServer((req, res) => {
         return wantObject ? send(201, out[0]) : send(201, out);
       }
       if (req.method === 'DELETE') { const hit = rowsOf(); state[tbl] = state[tbl].filter((r) => !hit.includes(r)); return send(204, {}); }
+    }
+    // Owner writes to landing_pages (insert, PATCH by eq. filters, delete) so the real createPage / updatePage / applyDraft run against the stand-in.
+    if (url.pathname === '/rest/v1/landing_pages' && ['POST', 'PATCH', 'DELETE'].includes(req.method)) {
+      const hit = () => Object.values(state.pages).filter((r) => [...url.searchParams].every(([k, v]) => !v.startsWith('eq.') || String(r[k]) === decodeURIComponent(v.slice(3))));
+      const ret = (rows) => ((req.headers.prefer || '').includes('return=representation') ? (wantObject ? (rows[0] ? send(200, rows[0]) : send(406, { code: 'PGRST116', message: 'no rows', details: '', hint: '' })) : send(200, rows)) : send(204, {}));
+      if (req.method === 'POST') { const made = [].concat(JSON.parse(body || '{}')).map((r) => ({ created_at: new Date().toISOString(), updated_at: new Date().toISOString(), view_count: 0, ...r })); made.forEach((r) => { state.pages[r.id] = r; }); return (req.headers.prefer || '').includes('return=representation') ? (wantObject ? send(201, made[0]) : send(201, made)) : send(201, []); }
+      if (req.method === 'PATCH') { const rows = hit(); const patch = JSON.parse(body || '{}'); rows.forEach((r) => Object.assign(r, patch, { updated_at: new Date(Date.now() + 1).toISOString() })); return ret(rows); }
+      hit().forEach((r) => { delete state.pages[r.id]; }); return send(204, {});
     }
     if (url.pathname === '/rest/v1/landing_pages' && req.method === 'GET') {
       const id = eq('id'); const slug = eq('slug'); /* slug = the claimed custom link (migration landing_page_publish) */ const owner = eq('clerk_user_id'); let rows = Object.values(state.pages).filter((p) => (!id || p.id === id) && (!slug || p.slug === slug) && (!owner || p.clerk_user_id === owner) && (eq('published') !== 'true' || p.published));

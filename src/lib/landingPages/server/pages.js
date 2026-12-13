@@ -11,6 +11,7 @@ import { sanitizeSavedProfile } from '../enhance/savedProfile.js';
 import { storableVariant, MAX_STORED_FIELDS_BYTES } from '../enhance/variants.js';
 import { HttpError } from './errors.js';
 import { storeLead } from './leadStore.js';
+import { knownContactId } from './knownContact.js';
 import { sanitizeLeadAttribution } from './attribution.js';
 import { assertPublishable, assertPublishSettings } from './publishGate.js';
 import { assertSlugAllowed, isMissingSlugColumn, isSlugConflict, markSlugColumnMissing, markSlugColumnPresent, slugColumnKnownMissing, slugKey, slugOfConfig, SLUG_TAKEN_MESSAGE } from './slugs.js';
@@ -161,7 +162,7 @@ export async function getContactTokens(db, pageId, contactId) {
 export async function recordEvent(db, pageId, kind, contactId) {
   if (!validPageId(pageId)) throw bad('BAD_PAGE', 'Bad page id');
   if (!PAGE_EVENT_KINDS.includes(kind)) throw bad('BAD_KIND', 'Unknown event');
-  const contact = typeof contactId === 'string' && CONTACT_ID_RE.test(contactId) ? contactId : null;
+  const contact = await knownContactId(db, pageId, contactId);   // only a contact of this page (a made-up ?c= id is not recorded)
   const { error } = await db.rpc('landing_page_record_event', { p_page_id: pageId, p_kind: kind, p_contact_id: contact });
   dbFail(error, 'Could not record the event');
 }
@@ -189,7 +190,7 @@ export async function submitLead(db, pageId, contactId, data, kind = 'lead-form'
   const page = await getPublishedPage(db, pageId);
   if (!page) throw notFound();
   pageId = page.id; // the key may have been a custom link name; rows are always stored under the page id
-  const contact = typeof contactId === 'string' && CONTACT_ID_RE.test(contactId) ? contactId : null;
+  const contact = await knownContactId(db, pageId, contactId);
   const leadKind = safeLeadKind(kind);
   // Idempotent by submission id, repeats by the same e-mail merged, attribution stored (see leadStore.js).
   const stored = await storeLead(db, { pageId, contact, clean, kind: leadKind, submissionId: extra?.submissionId, attribution: sanitizeLeadAttribution(extra?.attribution) });

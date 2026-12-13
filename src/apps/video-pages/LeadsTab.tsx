@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Download } from 'lucide-react'
 import { fetchPageStats, getFormSettings, listPageLeads, saveFormSettings, testFormWebhooks } from '@/src/lib/landingPages/api.js'
 import { cell } from '@/src/lib/landingPages/csv.js'
-import { sanitizeAttribution, scoreLead, sourceBucket } from '@/src/lib/landingPages/enhance/formRules.js'
+import { QUALIFICATION_PRESETS, sanitizeAttribution, scoreLead, sourceBucket } from '@/src/lib/landingPages/enhance/formRules.js'
+import { leadFieldTokens } from '@/src/lib/landingPages/optin/leadClient.js'
 import QualificationPanel from './QualificationPanel'
 import Disclosure from './Disclosure'
 import { ui } from './ui'
@@ -35,9 +36,26 @@ export function leadSource(answers: Record<string, string>, attribution?: Attrib
   return sourceBucket(sanitizeAttribution({ search: params.toString(), referrer: ref && !/^https?:/i.test(ref) ? `https://${ref}` : ref }))
 }
 /** Score of one lead under the owner's rules, with a readable reasons string. Null when the owner has written no rules. */
-export function leadScore(rules: Rules | undefined, answers: Record<string, string>) {
+/**
+ * The public form saves answers under each box's label token (NAME, WHEN DO YOU WANT TO START?), while scoring rules are
+ * written against the box key (name, timeframe). Add the key as an alias of its token so a rule sees what the lead said.
+ */
+export function answersByRuleKey(rules: Rules | undefined, answers: Record<string, string>, fields: { key?: string; label?: string }[] = []): Record<string, string> {
+  const out: Record<string, string> = { ...(answers || {}) }
+  const known = [...fields, ...Object.values(QUALIFICATION_PRESETS as Record<string, { key: string; label: string }>)]
+  ;(rules || []).forEach((r) => {
+    const key = String(r.key || '')
+    if (!key || out[key] !== undefined) return
+    const def = known.find((f) => f && f.key === key)
+    const token = def?.label ? (leadFieldTokens([{ label: def.label }]) as string[])[0] : ''
+    const hit = [token, key.toUpperCase()].find((k) => k && (answers || {})[k] !== undefined)
+    if (hit) out[key] = answers[hit]
+  })
+  return out
+}
+export function leadScore(rules: Rules | undefined, answers: Record<string, string>, fields: { key?: string; label?: string }[] = []) {
   if (!rules?.length) return null
-  const r = scoreLead(rules, answers) as { score: number; max: number; band: string; reasons: { points: number; reason: string }[] }
+  const r = scoreLead(rules, answersByRuleKey(rules, answers, fields)) as { score: number; max: number; band: string; reasons: { points: number; reason: string }[] }
   return { ...r, text: r.reasons.length ? r.reasons.map((x) => `${x.points > 0 ? '+' : ''}${x.points} ${x.reason}`).join('; ') : 'No scoring rule matched' }
 }
 
@@ -45,7 +63,7 @@ export function leadScore(rules: Rules | undefined, answers: Record<string, stri
 export const ATTRIBUTION_FIELDS: [keyof Attribution, string][] = [['source', 'Campaign source'], ['medium', 'Medium'], ['campaign', 'Campaign'], ['term', 'Term'], ['content', 'Content'], ['referrerHost', 'Referring site'], ['landingPath', 'Landing page'], ['variant', 'Variant']]
 export const attributionPairs = (a?: Attribution | null): [string, string][] => ATTRIBUTION_FIELDS.filter(([k]) => a && a[k]).map(([k, label]) => [label, String(a![k])])
 
-export const leadsCsv = (rows: Lead[], opts: { rules?: Rules; source?: boolean } = {}) => {
+export const leadsCsv = (rows: Lead[], opts: { rules?: Rules; source?: boolean; fields?: { key?: string; label?: string }[] } = {}) => {
   if (!rows.length) return ''
   const keys = Array.from(new Set(rows.flatMap((r) => Object.keys(r.answers))))
   const hasScore = !!opts.rules?.length
@@ -55,7 +73,7 @@ export const leadsCsv = (rows: Lead[], opts: { rules?: Rules; source?: boolean }
   const extra = [...(hasScore ? ['Score', 'Band', 'Reasons'] : []), ...(opts.source ? ['Source'] : []), ...attrCols.map(([, label]) => label), ...(hasRepeats ? ['Earlier leads from same e-mail'] : [])]
   const head = ['When', 'Who', 'Type', 'Personal link', ...extra, ...keys]
   const line = (r: Lead) => {
-    const sc = hasScore ? leadScore(opts.rules, r.answers) : null
+    const sc = hasScore ? leadScore(opts.rules, r.answers, opts.fields) : null
     return [r.createdAt, r.who, KIND_LABEL[r.kind || 'lead-form'] || r.kind || '', r.contactId || '', ...(hasScore ? [sc!.score, BAND_LABEL[sc!.band], sc!.text] : []), ...(opts.source ? [leadSource(r.answers, r.attribution)] : []), ...attrCols.map(([k]) => r.attribution?.[k] ?? ''), ...(hasRepeats ? [r.repeatCount || 0] : []), ...keys.map((k) => r.answers[k] ?? '')].map(csvCell).join(',')
   }
   return [head.map(csvCell).join(','), ...rows.map(line)].join('\r\n')
@@ -84,12 +102,13 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
     return () => { live = false }
   }, [pageId])
 
-  const enriched = useMemo(() => (leads || []).map((r) => ({ ...r, src: leadSource(r.answers, r.attribution), sc: leadScore(rules, r.answers) })), [leads, rules])
+  const qFields = useMemo(() => (Array.isArray(config?.qualification?.fields) ? config.qualification.fields : []) as { key?: string; label?: string }[], [config])
+  const enriched = useMemo(() => (leads || []).map((r) => ({ ...r, src: leadSource(r.answers, r.attribution), sc: leadScore(rules, r.answers, qFields) })), [leads, rules, qFields])
   const sources = useMemo(() => Array.from(new Set(enriched.map((r) => r.src))).sort(), [enriched])
   const shown = useMemo(() => enriched.filter((r) => (!query.trim() || `${r.who} ${Object.values(r.answers).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase())) && (!band || r.sc?.band === band) && (!source || r.src === source)), [enriched, query, band, source])
   const cols = useMemo(() => Array.from(new Set(shown.flatMap((r) => Object.keys(r.answers)))).filter((k) => !ATTRIBUTION_KEY.test(k)).slice(0, 8), [shown])
   const download = () => {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([leadsCsv(leads || [], { rules, source: true })], { type: 'text/csv' })); a.download = `leads-${pageId}.csv`; a.click()
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([leadsCsv(leads || [], { rules, source: true, fields: qFields })], { type: 'text/csv' })); a.download = `leads-${pageId}.csv`; a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 5000)
   }
   if (error) return <div className={ui.error}>{error}</div>

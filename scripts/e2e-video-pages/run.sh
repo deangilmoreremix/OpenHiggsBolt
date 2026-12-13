@@ -29,3 +29,5 @@ CLIP="$CLIP" node "$HERE/interactive.cjs"
 # per-feature specs (results saved to $E2E_OUT; see docs/video-pages/BROWSER_TEST_REPORT.md). A slow dev compile can time out one scenario: re-run it with ONLY=<name>.
 for spec in discovery profile-persist editor interactive publish analytics drafts events variants variant-authoring ab; do CLIP="$CLIP" node "$HERE/features-$spec.cjs" || echo "features-$spec.cjs reported failures (publish ones are the deferred server enforcement)"; done
 node "$HERE/studio.cjs" || echo "studio.cjs reported failures"
+# owner-scenario specs A-J (docs/video-pages/ACCEPTANCE_SCENARIOS.md): cross-feature flows against the same stand-ins
+for spec in a-flow b-isolation de-leads-analytics c-mobile j-failure i-compat; do CLIP="$CLIP" node "$HERE/scenarios-$spec.cjs" || echo "scenarios-$spec.cjs reported failures"; done

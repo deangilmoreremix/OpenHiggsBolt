@@ -117,3 +117,15 @@ describe('QualificationPanel conditional fields', () => {
     expect(screen.getByLabelText('Score preview').textContent).toContain('not how likely the person is to buy')
   })
 })
+
+describe('scoring rules see the answers the public form really stores (label tokens)', () => {
+  it('a rule on the key matches the answer saved under the box label', () => {
+    const rules = [{ id: 'a', key: 'timeframe', op: 'equals', value: 'asap', points: 40 }, { id: 'b', key: 'name', op: 'exists', value: '', points: 10 }, { id: 'c', key: 'size', op: 'equals', value: 'big', points: 5 }]
+    // preset label "When do you want to start?" is saved as WHEN DO YOU WANT TO START?; "name" as NAME
+    const sc = leadScore(rules as never, { 'WHEN DO YOU WANT TO START?': 'asap', NAME: 'Maya', 'TEAM SIZE': 'Small' }, [{ key: 'size', label: 'Team size' }])
+    expect(sc?.score).toBe(50)
+    const withField = leadScore(rules as never, { 'WHEN DO YOU WANT TO START?': 'asap', NAME: 'Maya', 'TEAM SIZE': 'big' }, [{ key: 'size', label: 'Team size' }])
+    expect(withField?.score).toBe(55)
+    expect(leadScore(rules as never, { NAME: 'x' })?.score).toBe(10)
+  })
+})

@@ -74,6 +74,18 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
     return () => { stopArm(); heat.stop(); tracker.stop(); trackerRef.current = null }
   }, [page.id, contactId])   // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A click on one of the page's own buttons counts as a button click in the page totals (the same ones the video button
+  // already counts), not only in the per-button heat data. Video buttons are excluded: onCta counts those.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a.pk-btn')
+      if (!a || a.matches('.pk-video-cta, .pk-cuebox-cta') || !trackingEnabled(window)) return
+      void recordPageEvent(page.id, { kind: 'cta_click', contactId })
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [page.id, contactId])
+
   // One id per distinct submission in this visit, so a double click or a retry after a timeout is stored once.
   const submissionIds = useRef<Map<string, string>>(new Map())
 

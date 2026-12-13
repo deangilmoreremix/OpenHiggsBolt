@@ -9,7 +9,7 @@ import '@/src/lib/landingPages/puck/designCss.js'
 import '@/src/styles/landing-pages/studio-puck-theme.css'
 import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
 import { PageContext } from '@/src/lib/landingPages/puck/context.js'
-import { getTemplate, sanitizePuck } from '@/src/lib/landingPages/templates.js'
+import { getTemplate, sanitizeConfig, sanitizePuck } from '@/src/lib/landingPages/templates.js'
 import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { deletePage, updatePage, listContacts } from '@/src/lib/landingPages/api.js'
 import { embedCode, pageUrl } from '@/src/lib/landingPages/ids.js'
@@ -36,6 +36,11 @@ import type { PageRow } from './VideoPagesStudio'
 const SAMPLE_TOKENS = { firstname: 'Alex', lastname: 'Rivera', company: 'Brightline', role: 'Head of Growth' }
 type Tab = 'design' | 'contacts' | 'leads' | 'analytics'
 
+/** The page's editable data; pages saved before the visual editor (or with an empty config) get the complete starter content. */
+export function startingPuck(config: any) {
+  return config?.puck && Array.isArray(config.puck.content) ? config.puck : sanitizeConfig(config || {}).puck
+}
+
 export default function PageEditor({ page, onBack, onChanged }: { page: PageRow; onBack: () => void; onChanged: (p: PageRow) => void }) {
   const [tab, setTab] = useState<Tab>('design')
   const [title, setTitle] = useState(page.title)
@@ -57,11 +62,13 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   const [extras, setExtras] = useState<any>({ qualification: page.config?.qualification, experiments: page.config?.experiments })
   const [profile, setProfile] = useState<any>(savedProfileOf(page.config))
   const [brandKit, setBrandKit] = useState<any>(page.config?.brandKit || null)   // colours, fonts, logo, tagline and the chosen tone
-  const data = useRef<any>(page.config?.puck)
+  // An older page (no Puck data yet, or an empty config) opens on the same complete starter content the public page shows, not on a crash.
+  const startPuck = useMemo(() => startingPuck(page.config), [])   // eslint-disable-line react-hooks/exhaustive-deps
+  const data = useRef<any>(startPuck)
   const selectBlock = useRef<SelectBlock | null>(null)   // filled by PuckSelectBridge from inside <Puck>
   const autosave = useAutosave({
     userId: userId || 'anonymous', pageId: page.id, getData: () => data.current, getTitle: () => title,
-    baseUpdatedAt: page.updated_at, serverUpdatedAt: page.updated_at, serverPuck: page.config?.puck,
+    baseUpdatedAt: page.updated_at, serverUpdatedAt: page.updated_at, serverPuck: startPuck,
     storage: userId ? undefined : null,
     ...(userId ? remoteDrafts(page.id) : {}),   // private server draft; this device stays the offline/crash layer
   })
@@ -69,7 +76,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   const remoteVer = useMemo(() => remoteVersions(page.id), [page.id])
   const history = useVersions({ local: versionStore, remote: remoteVer, enabled: !!userId })
   // Puck keeps its own copy of the data: when the AI rewrite (or undo) changes it, the editor is remounted on the new data.
-  const [initial, setInitial] = useState<any>(page.config?.puck)
+  const [initial, setInitial] = useState<any>(startPuck)
   const [rev, setRev] = useState(0)
   const applyData = (next: any) => {
     const clean = sanitizePuck(next)

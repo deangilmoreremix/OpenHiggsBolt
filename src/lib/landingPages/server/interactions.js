@@ -11,6 +11,7 @@ import { SERVER_ONLY_KINDS, EVENT_KINDS, sanitizeEvent } from '../enhance/analyt
 import { CONTACT_ID_RE } from '../ids.js';
 import { validPageId, getOwnedPage } from './pages.js';
 import { HttpError } from './errors.js';
+import { knownContactId } from './knownContact.js';
 
 export const MAX_BATCH = 20;
 export const SESSION_RE = /^[A-Za-z0-9_-]{6,40}$/;
@@ -63,7 +64,7 @@ export async function recordInteractions(db, pageId, body, contactId = null) {
   if (!validPageId(pageId)) throw new HttpError(400, 'BAD_PAGE', 'Bad page id');
   const batch = cleanBatch(body);
   if (!batch) throw new HttpError(400, 'BAD_EVENTS', 'Send a session id and up to 20 events');
-  const contact = typeof contactId === 'string' && CONTACT_ID_RE.test(contactId) ? contactId : null;
+  const contact = await knownContactId(db, pageId, contactId);   // a made-up ?c= id is not stored
   const { data, error } = await db.rpc('record_page_interaction', { p_page_id: pageId, p_session: batch.session, p_events: batch.events.map(toRpcEvent), p_contact_id: contact });
   if (error) {
     if (missingRelation(error)) return { accepted: 0, stored: false };
