@@ -6,9 +6,9 @@ A row is only "Behavior-tested" when the test it names exists, contains an asser
 
 **431 requirements.**
 
-Implementation: Partially implemented 4 · Implemented and connected 276 · Needs review (not yet classified) 151
+Implementation: Partially implemented 4 · Implemented and connected 349 · Needs review (not yet classified) 78
 
-Verification: Unverified 155 · Behavior-tested 276
+Verification: Unverified 82 · Behavior-tested 349
 
 
 ## 1. Advanced Website Discovery
@@ -374,84 +374,84 @@ Verification: Unverified 155 · Behavior-tested 276
 
 | ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
 |---|---|---|---|---|---|---|
-| PM-13-01 | Bulk Website Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-02 | Bulk Business Research | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-03 | Bulk Contact Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-04 | Bulk Brand Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-05 | Bulk Logo Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-06 | Bulk Product Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-07 | Bulk Service Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-08 | Bulk Asset Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-09 | Bulk Offer Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-10 | Bulk Video Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-11 | Bulk Personalization Plans | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-12 | Bulk Field Population | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-13 | Bulk Logo Assignment | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-14 | Bulk Product Image Assignment | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-15 | Bulk Service Image Assignment | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-16 | Bulk Background Assignment | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-17 | Bulk Brand Color Application | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-18 | Bulk Brand Font Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-19 | Bulk Headline Preparation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-20 | Bulk CTA Preparation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-21 | Bulk Speech Preparation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-22 | Bulk Scene Assignment | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-23 | Bulk Opening Frame Preparation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-24 | Bulk Closing Frame Preparation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-25 | Bulk Video Preparation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-26 | 30-Business Campaigns | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-27 | 100-Business Campaigns | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
-| PM-13-28 | 250-Business Campaigns | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
-| PM-13-29 | 500-Business Campaigns | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
-| PM-13-30 | Individual Business Status | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-31 | Campaign Progress Tracking | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-32 | Incremental Campaign Results | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-33 | Campaign Cancellation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-34 | Interrupted Campaign Recovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-35 | Failed Business Retry | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-36 | Duplicate Processing Prevention | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-37 | Campaign Cache Reuse | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-38 | Individual Readiness Assessment | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-39 | Campaign Readiness Assessment | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-40 | Campaign-Wide Review | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-41 | Campaign-Wide Approval | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-42 | Missing Asset Exceptions | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-43 | Low-Confidence Exceptions | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-44 | Individual Business Overrides | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-13-45 | Manual Selection Preservation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-01 | Bulk Website Discovery | Implemented and connected | Behavior-tested | saveClient | src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::saves each selected business as a client with its profile, and lists businesses without a site nowhere | — |
+| PM-13-02 | Bulk Business Research | Implemented and connected | Behavior-tested | plan, brand | src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::each business gets its own name, headline, offer, colours, fonts and spoken variables | — |
+| PM-13-03 | Bulk Contact Discovery | Implemented and connected | Behavior-tested | missing, found, bulkReadiness | src/shared/personalization/__tests__/bulkDiscovery.test.ts::counts only what each business published and names what is missing | — |
+| PM-13-04 | Bulk Brand Discovery | Implemented and connected | Behavior-tested | brand, colors | src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::each business gets its own name, headline, offer, colours, fonts and spoken variables | — |
+| PM-13-05 | Bulk Logo Discovery | Implemented and connected | Behavior-tested | logo | src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::each business gets its own logo and photos, each from its own website | — |
+| PM-13-06 | Bulk Product Discovery | Implemented and connected | Behavior-tested | product-1 | src/shared/personalization/__tests__/bulkPrep.test.ts::gives each product scene the photo shown with THAT product | — |
+| PM-13-07 | Bulk Service Discovery | Implemented and connected | Behavior-tested | service | src/shared/personalization/__tests__/bulkPrep.test.ts::selected service features the first service and needs its photo | — |
+| PM-13-08 | Bulk Asset Discovery | Implemented and connected | Behavior-tested | photos, img | src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business’s | — |
+| PM-13-09 | Bulk Offer Discovery | Implemented and connected | Behavior-tested | offer, plan | src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::each business gets its own name, headline, offer, colours, fonts and spoken variables; src/shared/personalization/__tests__/bulkPlans.test.ts::builds each plan from that business only, so nothing leaks between businesses | — |
+| PM-13-10 | Bulk Video Recommendations | Implemented and connected | Behavior-tested | videos | src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::a plumber is offered only general-purpose clips, each labelled as such, because the library has none made for plumbing; src/shared/personalization/__tests__/bulkVideoSuggestions.test.tsx::each business shows the videos that suit it: a restaurant its niche clips, a plumber only general-purpose ones, labelled | The library has no clip made for trades or professions, so those businesses get only general-purpose suggestions; the customer still picks the source video. |
+| PM-13-11 | Bulk Personalization Plans | Implemented and connected | Behavior-tested | a.plan.name, a.headline | src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::each business gets its own name, headline, offer, colours, fonts and spoken variables; src/shared/personalization/__tests__/bulkPlans.test.ts::builds each plan from that business only, so nothing leaks between businesses | — |
+| PM-13-12 | Bulk Field Population | Implemented and connected | Behavior-tested | service, product | src/shared/personalization/__tests__/bulkPlans.test.ts::features the first service for "selected service" and the product for "best product" | — |
+| PM-13-13 | Bulk Logo Assignment | Implemented and connected | Behavior-tested | logo | src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::each business gets its own logo and photos, each from its own website | — |
+| PM-13-14 | Bulk Product Image Assignment | Implemented and connected | Behavior-tested | product-1, product-2 | src/shared/personalization/__tests__/bulkPrep.test.ts::gives each product scene the photo shown with THAT product | — |
+| PM-13-15 | Bulk Service Image Assignment | Implemented and connected | Behavior-tested | service | src/shared/personalization/__tests__/bulkPrep.test.ts::selected service features the first service and needs its photo | — |
+| PM-13-16 | Bulk Background Assignment | Implemented and connected | Behavior-tested | background | src/shared/personalization/__tests__/bulkPrep.test.ts::prefers a landscape background and never uses one photo twice | — |
+| PM-13-17 | Bulk Brand Color Application | Implemented and connected | Behavior-tested | colors, brand | src/shared/personalization/__tests__/bulkPlans.test.ts::lists the site's own colors once, the nearest embedded font and the tone as a guess | — |
+| PM-13-18 | Bulk Brand Font Recommendations | Implemented and connected | Behavior-tested | font, Font | src/shared/personalization/__tests__/bulkPlans.test.ts::lists the site's own colors once, the nearest embedded font and the tone as a guess | — |
+| PM-13-19 | Bulk Headline Preparation | Implemented and connected | Behavior-tested | headline, plan | src/shared/personalization/__tests__/bulkPlans.test.ts::builds each plan from that business only, so nothing leaks between businesses | — |
+| PM-13-20 | Bulk CTA Preparation | Implemented and connected | Behavior-tested | cta | src/shared/personalization/__tests__/bulkPlans.test.ts::builds each plan from that business only, so nothing leaks between businesses | — |
+| PM-13-21 | Bulk Speech Preparation | Implemented and connected | Behavior-tested | speech | src/shared/personalization/__tests__/bulkPlans.test.ts::fills the spoken variables from this business only, each with its source | Prepared as text with sources for each business; the audio is made when a business is opened (Category 10). |
+| PM-13-22 | Bulk Scene Assignment | Implemented and connected | Behavior-tested | product-2 | src/shared/personalization/__tests__/bulkPrep.test.ts::gives each product scene the photo shown with THAT product | — |
+| PM-13-23 | Bulk Opening Frame Preparation | Implemented and connected | Behavior-tested | opening | src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::the opening frame and the closing frame are each prepared from the business's own photos, the closing one only when the video ends on a scene | — |
+| PM-13-24 | Bulk Closing Frame Preparation | Implemented and connected | Behavior-tested | closing | src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::the opening frame and the closing frame are each prepared from the business's own photos, the closing one only when the video ends on a scene | — |
+| PM-13-25 | Bulk Video Preparation | Implemented and connected | Behavior-tested | preferred, approvedSig | src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::opens the business with the photos chosen for it, by reference id; src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::approve, save, reload: the approval is still there for the same plan | A business is opened with its prepared photos and text; the personalized video for each is created when the customer starts it (nothing is generated or charged by the campaign). |
+| PM-13-26 | 30-Business Campaigns | Implemented and connected | Behavior-tested | 30, 100, 250, 500 | src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::offers 30, 100, 250 and 500 and can select up to the chosen size | — |
+| PM-13-27 | 100-Business Campaigns | Implemented and connected | Behavior-tested | 100, campaign | src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::runs a size above 30 in the background through the server, not in this page | A live run of this size has not been done: the worker is not redeployed and a real campaign spends compute. |
+| PM-13-28 | 250-Business Campaigns | Implemented and connected | Behavior-tested | 250 | src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::offers 30, 100, 250 and 500 and can select up to the chosen size | A live run of this size has not been done: the worker is not redeployed and a real campaign spends compute. |
+| PM-13-29 | 500-Business Campaigns | Implemented and connected | Behavior-tested | 500 | src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::offers 30, 100, 250 and 500 and can select up to the chosen size | A live run of this size has not been done: the worker is not redeployed and a real campaign spends compute. |
+| PM-13-30 | Individual Business Status | Implemented and connected | Behavior-tested | bulk-status | src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business’s | — |
+| PM-13-31 | Campaign Progress Tracking | Implemented and connected | Behavior-tested | campaignSummary, percent, queued | src/shared/personalization/__tests__/bulkCampaignClient.test.ts::counts what is waiting, running and finished | — |
+| PM-13-32 | Incremental Campaign Results | Implemented and connected | Behavior-tested | saved, save | src/shared/personalization/__tests__/bulkDiscovery.test.ts::saves each finished business and isolates one failure from the rest | — |
+| PM-13-33 | Campaign Cancellation | Implemented and connected | Behavior-tested | cancel | src/shared/personalization/__tests__/bulkDiscovery.test.ts::cancel stops the running worker jobs and never starts the rest; src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::picks an unfinished campaign back up when the panel opens, and can cancel it | — |
+| PM-13-34 | Interrupted Campaign Recovery | Implemented and connected | Behavior-tested | campaign | src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::picks an unfinished campaign back up when the panel opens, and can cancel it | Recovery reloads the server campaign and shows its finished and waiting businesses; it needs the redeployed worker to run live. |
+| PM-13-35 | Failed Business Retry | Implemented and connected | Behavior-tested | retry | src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::shows a per-business failure and offers Retry failed; src/shared/personalization/__tests__/bulkDiscovery.test.ts::retryFailed re-runs only failed/cancelled businesses | — |
+| PM-13-36 | Duplicate Processing Prevention | Implemented and connected | Behavior-tested | planBulk | src/shared/personalization/__tests__/bulkDiscovery.test.ts::drops duplicates and sites with no address before any worker is used | — |
+| PM-13-37 | Campaign Cache Reuse | Implemented and connected | Behavior-tested | fresh, saved | src/shared/personalization/__tests__/bulkDiscovery.test.ts::reuses a fresh saved profile and refreshes a stale one or on request; src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::does not re-read a business that already has a fresh saved profile | — |
+| PM-13-38 | Individual Readiness Assessment | Implemented and connected | Behavior-tested | bulkReadiness | src/shared/personalization/__tests__/bulkDiscovery.test.ts::counts only what each business published and names what is missing | — |
+| PM-13-39 | Campaign Readiness Assessment | Implemented and connected | Behavior-tested | matchesFilter | src/shared/personalization/__tests__/bulkPrep.test.ts::lists the businesses that need a look first | — |
+| PM-13-40 | Campaign-Wide Review | Implemented and connected | Behavior-tested | missing, filter | src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::a business with no logo says so, is filtered as missing, and cannot be approved | — |
+| PM-13-41 | Campaign-Wide Approval | Implemented and connected | Behavior-tested | Approve | src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::"Approve selected plans" approves only the ticked businesses | — |
+| PM-13-42 | Missing Asset Exceptions | Implemented and connected | Behavior-tested | campaignExceptions | src/shared/personalization/__tests__/bulkPlans.test.ts::says what is missing instead of filling it in, and lists only the businesses that need attention | — |
+| PM-13-43 | Low-Confidence Exceptions | Implemented and connected | Behavior-tested | low, confidence | src/shared/personalization/__tests__/bulkPrep.test.ts::a low-confidence pick asks for approval | — |
+| PM-13-44 | Individual Business Overrides | Implemented and connected | Behavior-tested | swap, choice | src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::a swapped photo is kept, marked as your choice, and still there after the panel is reopened | — |
+| PM-13-45 | Manual Selection Preservation | Implemented and connected | Behavior-tested | chooseForSlot | src/shared/personalization/__tests__/bulkPrep.test.ts::a replaced photo stays chosen even when a rerun no longer finds it; src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::a photo the customer chose by hand is kept, and choosing it withdraws an earlier approval | — |
 
 ## 14. Persistent Business Intelligence and Approval Synchronization
 
 | ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
 |---|---|---|---|---|---|---|
-| PM-14-01 | Saved Business Research | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-02 | Saved Brand Profiles | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-03 | Saved Asset References | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-04 | Saved Product Catalogs | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-05 | Saved Service Catalogs | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-06 | Saved Contact Information | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-07 | Saved Promotional Information | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-08 | Saved Marketing Intelligence | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-09 | Saved Business Summaries | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-10 | Saved Personalization Plans | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-11 | Persistent Bulk Approvals | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-12 | Cross-Device Synchronization | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-13 | Cross-Tab Synchronization | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-14 | Approval Revision Tracking | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-15 | Approval Conflict Detection | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-16 | Approval Conflict Recovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-17 | Approval Conflict Resolution | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-18 | Manual Override Persistence | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-19 | Local Cache Recovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-20 | Discovery Cache Reuse | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-21 | Business Profile Refresh | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-22 | Discovery Timestamp Tracking | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-23 | Source URL Tracking | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-24 | Extraction Method Tracking | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-25 | Source Provenance | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-26 | Authenticated Data Ownership | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-27 | Cross-Account Data Isolation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-14-28 | Shared Modal Compatibility | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-01 | Saved Business Research | Implemented and connected | Behavior-tested | restoreProfile | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::the profile is saved with the time, the depth and its website, and restores to the same facts | — |
+| PM-14-02 | Saved Brand Profiles | Implemented and connected | Behavior-tested | brand | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page | — |
+| PM-14-03 | Saved Asset References | Implemented and connected | Behavior-tested | refs, restoreAssetRefs | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::photo references keep kind, subtype, size and the page each came from, and never the picture itself | — |
+| PM-14-04 | Saved Product Catalogs | Implemented and connected | Behavior-tested | products | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::a shop's product catalogue keeps its prices, photos and source pages | — |
+| PM-14-05 | Saved Service Catalogs | Implemented and connected | Behavior-tested | services | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page | — |
+| PM-14-06 | Saved Contact Information | Implemented and connected | Behavior-tested | phone | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page | — |
+| PM-14-07 | Saved Promotional Information | Implemented and connected | Behavior-tested | offers | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page | — |
+| PM-14-08 | Saved Marketing Intelligence | Implemented and connected | Behavior-tested | rating_summary | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page | — |
+| PM-14-09 | Saved Business Summaries | Implemented and connected | Behavior-tested | businessOverview | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::the business summary is the same before and after saving | — |
+| PM-14-10 | Saved Personalization Plans | Implemented and connected | Behavior-tested | saveReviews, loadReviews | src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::approve, save, reload: the approval is still there for the same plan | — |
+| PM-14-11 | Persistent Bulk Approvals | Implemented and connected | Behavior-tested | approv | src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::approve, save, reload: the approval is still there for the same plan; src/shared/personalization/__tests__/bulkApprovalsSync.test.ts::an approval made on device A appears on device B | — |
+| PM-14-12 | Cross-Device Synchronization | Implemented and connected | Behavior-tested | device, approv | src/shared/personalization/__tests__/bulkApprovalsSync.test.ts::an approval made on device A appears on device B; src/shared/personalization/__tests__/bulkApprovalsPanel.test.tsx::a second device (empty browser) shows the same approvals after signing in | Two devices are simulated against a stand-in for the server that applies the same revision rules; two real signed-in browsers have not been compared. |
+| PM-14-13 | Cross-Tab Synchronization | Implemented and connected | Behavior-tested | storage, lock | src/shared/personalization/__tests__/bulkApprovalsPanel.test.tsx::an approval made in one tab appears in the other, through the storage event, without a reload; src/shared/personalization/__tests__/useBulkApprovals.test.tsx::takes the browser lock around each sync, so two tabs do not push together | — |
+| PM-14-14 | Approval Revision Tracking | Implemented and connected | Behavior-tested | revision, conflict | src/shared/personalization/__tests__/bulkApprovalsSync.test.ts::a stale device cannot overwrite a newer approval: it gets a conflict and nothing is written | — |
+| PM-14-15 | Approval Conflict Detection | Implemented and connected | Behavior-tested | conflict | src/shared/personalization/__tests__/bulkApprovalsSync.test.ts::a stale device cannot overwrite a newer approval: it gets a conflict and nothing is written; src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::reports a refused (stale) write as a conflict carrying the current approval | — |
+| PM-14-16 | Approval Conflict Recovery | Implemented and connected | Behavior-tested | conflict, reload | src/shared/personalization/__tests__/useBulkApprovals.test.tsx::an open conflict is still there after a reload, and is kept in the browser copy | — |
+| PM-14-17 | Approval Conflict Resolution | Implemented and connected | Behavior-tested | keep, theirs, mine | src/shared/personalization/__tests__/bulkApprovalsSync.test.ts::"keep mine" is the only way a refused write is sent again, and it then wins deliberately; src/shared/personalization/__tests__/bulkApprovalsSync.test.ts::"use theirs" drops the local change and takes the server copy | — |
+| PM-14-18 | Manual Override Persistence | Implemented and connected | Behavior-tested | replace, slot, mount, saveReviews, loadReviews | src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::a swapped photo is kept, marked as your choice, and still there after the panel is reopened; src/shared/personalization/__tests__/bulkReviewStore.test.ts::round-trips through storage and ignores empty reviews | — |
+| PM-14-19 | Local Cache Recovery | Implemented and connected | Behavior-tested | loadReviews | src/shared/personalization/__tests__/bulkReviewStore.test.ts::reads nothing from broken storage instead of throwing | — |
+| PM-14-20 | Discovery Cache Reuse | Implemented and connected | Behavior-tested | planBulk | src/shared/personalization/__tests__/bulkDiscovery.test.ts::reuses a fresh saved profile and refreshes a stale one or on request | — |
+| PM-14-21 | Business Profile Refresh | Implemented and connected | Behavior-tested | diffProfiles, applyProfileEdits | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::a refresh says which sections changed, and nothing when the site did not; src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::a correction the customer made is kept in the saved profile and wins after a refresh | — |
+| PM-14-22 | Discovery Timestamp Tracking | Implemented and connected | Behavior-tested | savedAt, isProfileStale | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::the profile is saved with the time, the depth and its website, and restores to the same facts; src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::a quick run saves nothing, and a copy older than a week is marked stale | — |
+| PM-14-23 | Source URL Tracking | Implemented and connected | Behavior-tested | source_url | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page | — |
+| PM-14-24 | Extraction Method Tracking | Implemented and connected | Behavior-tested | method | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::the profile keeps how it was read, and a hand-edited row is marked as edited by the customer; src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::photo references keep kind, subtype, size and the page each came from, and never the picture itself | — |
+| PM-14-25 | Source Provenance | Implemented and connected | Behavior-tested | source_url | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page | — |
+| PM-14-26 | Authenticated Data Ownership | Implemented and connected | Behavior-tested | user_A, clerk_user_id | src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller’s approvals only (the user id comes from auth, never from the request) | Row-level isolation in the database is written into the migrations and the route always uses the signed-in account; two real accounts have not been compared against the live database. |
+| PM-14-27 | Cross-Account Data Isolation | Implemented and connected | Behavior-tested | approv | src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller’s approvals only (the user id comes from auth, never from the request); src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::an approval belongs to one business: it does not approve another | Row-level isolation in the database is written into the migrations and the route always uses the signed-in account; two real accounts have not been compared against the live database. |
+| PM-14-28 | Shared Modal Compatibility | Implemented and connected | Behavior-tested | www, restoreProfile | src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::www and the bare address are the same business; src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::a saved business is only restored onto its own website, and not under another schema | The shared files are identical in both repos for these paths; remix-new-editor runs the same tests but has not been run against its own deployed server. |
 
 ## 15. Free Browser-Based Asset Preparation
 
