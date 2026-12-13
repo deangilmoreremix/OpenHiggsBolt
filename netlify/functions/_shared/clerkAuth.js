@@ -47,7 +47,7 @@ function hostFromClerkKey(key) {
 
 /** A usable Clerk frontend-API host: dotted hostname, no spaces or odd characters. */
 function isPlausibleHost(host) {
-  return typeof host === 'string' && /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i.test(host);
+  return typeof host === 'string' && /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(host);
 }
 
 /** The value as an absolute https URL string, or null when it cannot be one (a bare host gets https://). */
@@ -56,7 +56,8 @@ function asHttpsUrl(value) {
   if (!raw) return null;
   const candidate = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
   try {
-    return new URL(candidate).toString();
+    const url = new URL(candidate);
+    return isPlausibleHost(url.hostname) ? url.toString() : null;
   } catch {
     return null;
   }
@@ -77,6 +78,7 @@ export function resolveJwksUrl() {
 
   const explicit = asHttpsUrl(env.CLERK_JWKS_URL);
   if (explicit) return explicit;
+  if (env.CLERK_JWKS_URL) console.error('[clerkAuth] CLERK_JWKS_URL is set but is not a usable URL; trying the next setting');
 
   const issuer = asHttpsUrl(env.CLERK_ISSUER);
   if (issuer) return `${issuer.replace(/\/+$/, '')}/.well-known/jwks.json`;
@@ -177,7 +179,8 @@ export async function verifyClerkToken(token) {
 
   // Issuer check only when we know the instance frontend API origin.
   let issuer = null;
-  if (env.CLERK_ISSUER) issuer = env.CLERK_ISSUER;
+  const configuredIssuer = asHttpsUrl(env.CLERK_ISSUER);
+  if (configuredIssuer) issuer = configuredIssuer.replace(/\/+$/, '');
   else {
     const jwksUrl = resolveJwksUrl();
     if (jwksUrl) issuer = jwksUrl.replace(/\/\.well-known\/jwks\.json$/, '');
