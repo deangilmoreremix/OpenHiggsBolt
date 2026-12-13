@@ -98,7 +98,8 @@ function checkRef(ref, entryPoints, problems, id) {
 export function check({ release = false } = {}) {
   const reqs = readJson(REQS).requirements;
   const tracker = readJson(TRACKER).entries;
-  const manifestIds = new Set((readJson(MANIFEST).features ?? []).map((f) => f.id));
+  // The feature manifest lives in one of the two repos; where it is absent the feature-id cross-check is skipped.
+  const manifestIds = fs.existsSync(MANIFEST) ? new Set((readJson(MANIFEST).features ?? []).map((f) => f.id)) : null;
   const problems = [];
   const byId = new Map();
   for (const e of tracker) {
@@ -113,7 +114,7 @@ export function check({ release = false } = {}) {
     const id = e.id;
     if (!IMPLEMENTATION.includes(e.implementation)) problems.push(`${id}: bad implementation status "${e.implementation}"`);
     if (!VERIFICATION.includes(e.verification)) problems.push(`${id}: bad verification status "${e.verification}"`);
-    for (const f of e.featureIds ?? []) if (!manifestIds.has(f)) problems.push(`${id}: feature id not in the manifest: ${f}`);
+    for (const f of e.featureIds ?? []) if (manifestIds && !manifestIds.has(f)) problems.push(`${id}: feature id not in the manifest: ${f}`);
     if (e.implementation === 'not_applicable' && !e.blocker) problems.push(`${id}: not_applicable needs a justification in "blocker"`);
     if (e.implementation === 'blocked' && !e.blocker) problems.push(`${id}: blocked needs the blocker named`);
     if (e.verification !== 'unverified') {
