@@ -30,7 +30,12 @@ const RASTER_POSTER = /\.(jpe?g|png|webp|avif|gif)(\?|#|$)/i;
 /** Plays the card's preview clip (if it has one) while the card is hovered or focused; keyboard focus lands on the card button, so the handlers live there. */
 const previewVideo = (card: HTMLElement) => card.querySelector<HTMLVideoElement>('video[data-related-thumb="video"]');
 const playPreview = (card: HTMLElement) => { void previewVideo(card)?.play().catch(() => {}); };
-const stopPreview = (card: HTMLElement) => { const v = previewVideo(card); if (v) { v.pause(); v.currentTime = 0.5; } };
+// Hover and keyboard focus are independent triggers: only pause once neither is still active.
+const stopPreview = (card: HTMLElement) => {
+  if (card.matches(':hover') || card.matches(':focus-visible') || card.matches(':focus')) return;
+  const v = previewVideo(card);
+  if (v) { v.pause(); v.currentTime = 0.5; }
+};
 
 function RelatedThumb({ item }: { item: VideoDemo }) {
   const hasRealPoster = !!item.posterSrc && RASTER_POSTER.test(item.posterSrc);

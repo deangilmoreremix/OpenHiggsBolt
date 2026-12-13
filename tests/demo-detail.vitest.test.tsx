@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { act } from 'react';
 import React from 'react';
 
@@ -182,6 +182,28 @@ describe('related card preview playback', () => {
     expect(pause).toHaveBeenCalled();
     play.mockRestore();
     pause.mockRestore();
+  });
+
+  it('keeps playing when the mouse leaves a card that still has keyboard focus', async () => {
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => Promise.resolve());
+    const { container } = render(
+      <Wrapper>
+        <DemoDetailPage />
+      </Wrapper>,
+    );
+    await waitFor(() => {
+      expect(container.querySelector('button[aria-label^="View related demo"] video[data-related-thumb="video"]')).not.toBeNull();
+    });
+    const card = container.querySelector('button[aria-label^="View related demo"] video[data-related-thumb="video"]')!.closest('button') as HTMLButtonElement;
+    act(() => card.focus());
+    pause.mockClear();
+    fireEvent.mouseEnter(card);
+    fireEvent.mouseLeave(card);
+    expect(pause).not.toHaveBeenCalled();
+    act(() => card.blur());
+    expect(pause).toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 });
 
