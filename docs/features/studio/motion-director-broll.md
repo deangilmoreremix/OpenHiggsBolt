@@ -3,7 +3,7 @@ name: Motion Director stock B-roll
 area: studio
 status: live
 added: 2026-12-13
-pr: deangilmoreremix/OpenHiggsBolt#PR_NUMBER
+pr: deangilmoreremix/OpenHiggsBolt#379
 route: go.smartvid.app > Motion Director > storyboard (Stock B-roll panel, B-roll rows)
 code:
   - src/apps/motion-director/lib/broll.ts
