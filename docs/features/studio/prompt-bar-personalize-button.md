@@ -15,7 +15,7 @@ code:
   - src/apps/thumbnail-studio/ThumbnailStudio.tsx
   - packages/studio/src/components/edit/EditToolPlayground.jsx
   - packages/studio/src/components/LayersStudio.jsx
-  - src/apps/storyboard/pages/StoryboardPlanner.tsx
+  - src/apps/storyboard/StoryboardFrame.tsx
   - src/apps/motion-director/pages/MotionStudioEntry.tsx
   - src/apps/go-ai-studio/GoAiStudio.tsx
   - src/apps/zackd/ZackD.jsx

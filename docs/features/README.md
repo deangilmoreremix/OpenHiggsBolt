@@ -91,7 +91,6 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | SmartAgentSDR | studio | live | Studio tab bar > SmartAgentSDR (frames https://agentsdr.smartvid.app) | 2026-12-07 | [page](studio/smartagentsdr.md) |
 | SmartWarmupAI feature pages | studio | live | /email-warmup (hub), /email-warmup/<feature>; SmartWarmupAI studio > Features | 2026-12-09 | [page](studio/smartwarmupai-feature-pages.md) |
 | Social Publishing | studio | live | Studio result > Publish | TBD | [page](studio/social-publishing.md) |
-| Storyboard — Send to lock and exact Fit | studio | deprecated | Studio > Storyboard > planner (replaced by the remix-new-editor studio; see storyboard-studio-remix.md) | 2026-11-30 | [page](studio/storyboard-generation-lock-and-fit.md) |
 | Storyboard Studio (remix-new-editor studio) | studio | beta | Studio > Storyboard (/studio/storyboard) | 2026-12-13 | [page](studio/storyboard-studio-remix.md) |
 | Studio demo videos | studio | beta | Internal tooling (no in-app route). Output lands in video/studio-demos/out/ | 2026-11-29 | [page](studio/studio-demo-videos.md) |
 | Video Outreach | studio | live | Studio tab bar > Video Outreach (/studio/video-outreach) | 2026-12-02 | [page](studio/video-outreach.md) |

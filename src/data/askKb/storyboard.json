@@ -608,29 +608,14 @@
     "Animatic": "A timed playback of the scene frames, opened with the Animatic button."
   },
   "sourceFiles": [
-    "src/apps/storyboard/Storyboard.tsx",
-    "src/apps/storyboard/pages/StoryboardPlanner.tsx",
-    "src/apps/storyboard/pages/ShotEditor.tsx",
-    "src/apps/storyboard/pages/SceneAnalysis.tsx",
-    "src/apps/storyboard/ProjectBar.tsx",
-    "src/apps/storyboard/CharacterLibrary.tsx",
-    "src/apps/storyboard/CameraControls.tsx",
-    "src/apps/storyboard/cameraTaxonomy.ts",
-    "src/apps/storyboard/ModelSelector.tsx",
     "src/apps/storyboard/models.ts",
-    "src/apps/storyboard/SendToMenu.tsx",
-    "src/apps/storyboard/ScriptImport.tsx",
-    "src/apps/storyboard/AnimaticPlayer.tsx",
-    "src/apps/storyboard/scriptPipeline.ts",
-    "src/apps/storyboard/exportUtils.ts",
-    "src/apps/storyboard/gifEncoder.ts",
-    "src/apps/storyboard/StoryboardContext.tsx",
-    "src/shared/api/storyboard.ts",
     "src/shared/crossStudio.ts",
     "src/lib/storyboardOpenAiModels.ts",
     "app/api/storyboard/openai/route.ts",
     "app/api/storyboard/[[...path]]/route.ts",
-    "src/data/studioGuideLabels.json"
+    "src/data/studioGuideLabels.json",
+    "src/apps/storyboard/StoryboardFrame.tsx",
+    "apps/video-outreach/src/components/StoryboardStudio.js"
   ],
   "inputs": [
     "project name",
