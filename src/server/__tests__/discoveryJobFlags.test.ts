@@ -51,7 +51,7 @@ describe('status route while a deep crawl runs', () => {
   const call = async () => {
     const { GET } = await import('@/app/api/personalization/discover-assets/status/route')
     const req = { nextUrl: new URL('https://app.example/api/personalization/discover-assets/status?jobId=job_1'), headers: new Headers() }
-    return (await GET(req as never)) as { body: Record<string, unknown> }
+    return (await GET(req as never)) as unknown as { body: Record<string, unknown> }
   }
 
   it('passes the worker flags on to the modal', async () => {
