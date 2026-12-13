@@ -1,8 +1,10 @@
 // Deep-dive recorder v2: local dev server, REAL MuAPI through the sandbox proxy (spends credits), visible cursor, timed marks.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), cp = require('child_process'), crypto = require('crypto');
-const REPO = '/home/user/OpenHiggsBolt';
+const REPO = process.env.REPO_ROOT || path.resolve(__dirname, '../../../..');
 const ORIGIN = process.env.DEMO_BASE_URL || 'http://localhost:3111';
+if (!['localhost', '127.0.0.1'].includes(new URL(ORIGIN).hostname)) throw new Error('refusing non-local DEMO_BASE_URL: this recorder sets an auth-bypass cookie and spends real credits');
+const MAX_USD = parseFloat(process.env.MAX_USD || '0.5'); // per-generation cost ceiling; set EST_USD when the studio shows no estimate
 const CACHE = path.join(__dirname, 'webm_cache'); fs.mkdirSync(CACHE, { recursive: true });
 const abs = (p) => path.join(REPO, p);
 
@@ -52,7 +54,7 @@ exports.start = async (name, opts = {}) => {
     document.addEventListener('DOMContentLoaded', mk); if (document.readyState !== 'loading') mk();
   });
   const page = await ctx.newPage();
-  const state = { kind: 'image', n: 0, apiErrors: [], external: [], requests: [] };
+  const state = { kind: 'image', n: 0, apiErrors: [], external: [], requests: [], failures: [], lastEst: null };
   const pick = (k, i) => abs(MEDIA[k][i % MEDIA[k].length]);
   const mediaUrl = (k, i) => `${ORIGIN}/__demo_media__/${k}/${i}.${k === 'image' ? 'jpg' : k === 'video' ? 'mp4' : 'mp3'}`;
 
@@ -63,25 +65,20 @@ exports.start = async (name, opts = {}) => {
     if (k === 'video') { const w = toWebm(file); return route.fulfill({ status: 200, contentType: 'video/webm', body: fs.readFileSync(w) }); }
     return route.fulfill({ status: 200, contentType: CT[path.extname(file)], body: fs.readFileSync(file) });
   });
-  const handler = async (route) => {
-    const req = route.request(); const url = req.url();
-    const json = (body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
-    state.requests.push(`${req.method()} ${new URL(url).pathname}`);
-    if (/\/upload_file/.test(url)) {
-      const pd = (req.postData() || '') + ''; const ext = (/filename="[^"]*\.(\w+)"/.exec(pd) || [])[1] || '';
-      const k = /mp4|webm|mov/i.test(ext) ? 'video' : /mp3|wav|m4a/i.test(ext) ? 'audio' : 'image';
-      return json({ url: mediaUrl(k, state.uploadIndex || 0) });
-    }
-    if (/estimate-cost|estimate_cost/.test(url)) return json({ cost: 0.12, estimated_cost: 0.12, credits: 12 });
-    const r = /predictions\/demo-(\d+)\/result/.exec(url);
-    if (r) { const i = Number(r[1]); const u = mediaUrl(state.kind, state.kind === 'video' ? i - 1 : i); return json({ status: 'completed', url: u, outputs: [u], images: [u], audio_url: u, video_url: u }); }
-    if (/account\/balance/.test(url)) return json({ balance: 1000 });
-    if (req.method() === 'POST') { state.n += 1; return json({ request_id: `demo-${state.n}`, status: 'processing' }); }
-    return json({ ok: true });
-  };
   // real MuAPI: generation routes are NOT mocked (v2). The studio calls the legacy /api/api/v1 path, which has no local
   // test bypass; send it to /api/v1, the same proxy with the bypass, so the real backend still answers.
   await page.route('**/api/api/v1/**', (route) => route.continue({ url: route.request().url().replace('/api/api/v1/', '/api/v1/') }));
+  // cost guard: block any generation POST unless a fresh estimate (or EST_USD) is at or under MAX_USD
+  page.on('response', async (x) => { if (/estimate[-_]cost/.test(x.url())) { try { const j = await x.json(); state.lastEst = { usd: Number(j.cost ?? j.estimated_cost), t: Date.now() }; } catch (e) {} } });
+  await page.route(/\/api(\/api)?\/v1\//, async (route) => {
+    const rq = route.request(); const u = rq.url();
+    if (rq.method() === 'POST' && !/estimate[-_]cost|upload|library|auth|account|history|predictions/.test(u)) {
+      const manual = parseFloat(process.env.EST_USD || '');
+      const est = Number.isFinite(manual) ? manual : (state.lastEst && Date.now() - state.lastEst.t < 120000 ? state.lastEst.usd : null);
+      if (est == null || !(est <= MAX_USD)) { state.failures.push('cost guard blocked ' + new URL(u).pathname); console.log('COST GUARD blocked', new URL(u).pathname, 'estimate', est, 'ceiling', MAX_USD); return route.abort(); }
+    }
+    return route.fallback();
+  });
   await page.route('**/api/assets/library/upload', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ uploadUrl: `${ORIGIN}/__demo_media__/sink`, url: mediaUrl('image', 0), storagePath: 'demo/sample' }) }));
   await page.route(/\/api\/assets\/library(\?.*)?$/, (route) => {
     const m = route.request().method();
@@ -109,11 +106,12 @@ exports.start = async (name, opts = {}) => {
     upload: async (loc, files, pause = 1500) => { await loc.setInputFiles(files); await page.waitForTimeout(pause); },
     goto: async (p) => { await page.goto(ORIGIN + p, { waitUntil: 'domcontentloaded', timeout: 240000 }); await page.waitForTimeout(1800); },
     text: () => page.evaluate(() => document.body.innerText),
-    step: async (nm, fn) => { try { api.mark(nm); await fn(); } catch (e) { console.log('FAIL', nm, '::', e.message.split('\n').slice(0,14).join(' ').slice(0, 1200)); await api.shot('FAIL_' + nm.replace(/\W+/g, '_')); } },
+    step: async (nm, fn) => { try { api.mark(nm); await fn(); } catch (e) { state.failures.push(nm); console.log('FAIL', nm, '::', e.message.split('\n').slice(0,14).join(' ').slice(0, 1200)); await api.shot('FAIL_' + nm.replace(/\W+/g, '_')); } },
+    waitDone: async (ms = 170000) => { await page.getByText(/generation complete/i).first().waitFor({ timeout: ms }); await page.waitForTimeout(1500); },
     done: async () => {
       fs.writeFileSync(path.join(__dirname, `marks_${name}.json`), JSON.stringify(marks, null, 1)); fs.writeFileSync(path.join(__dirname, `track_${name}.json`), JSON.stringify(track));
       console.log('STATS apiErrors', JSON.stringify([...new Set(state.apiErrors)]), 'external', state.external.length);
-      await page.close(); const v = await page.video(); await ctx.close(); await b.close(); const p = v ? await v.path() : null; console.log('VIDEO', p); return p;
+      await page.close(); const v = await page.video(); await ctx.close(); await b.close(); const p = v ? await v.path() : null; console.log('VIDEO', p); if (state.failures.length) { console.log('FAILURES', JSON.stringify(state.failures)); process.exitCode = 1; } return p;
     },
   };
   return api;
