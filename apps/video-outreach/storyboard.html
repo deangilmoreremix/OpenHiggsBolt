@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storyboard Studio</title>
+<style>html,body,#root{height:100%;margin:0;background:#050505}</style>
+<script>
+  // Runs inside the host app's iframe (same origin). The host owns the Clerk session; the studio reads window.Clerk.
+  try { if (window.parent !== window && window.parent.Clerk) Object.defineProperty(window, 'Clerk', { configurable: true, get: () => window.parent.Clerk }); } catch (e) { /* standalone */ }
+  // Storyboard is open to everyone the host lets in; entitlement checks inside the studio defer to the host.
+  window.__ovHostAccess = function () { try { return window.parent !== window; } catch (e) { return false; } };
+</script>
+</head>
+<body><div id="root"></div><script type="module" src="/storyboard-entry.js"></script></body>
+</html>

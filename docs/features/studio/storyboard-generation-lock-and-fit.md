@@ -1,10 +1,10 @@
 ---
 name: Storyboard — Send to lock and exact Fit
 area: studio
-status: beta
+status: deprecated
 added: 2026-11-30
 pr: deangilmoreremix/OpenHiggsBolt#264
-route: Studio > Storyboard > planner
+route: Studio > Storyboard > planner (replaced by the remix-new-editor studio; see storyboard-studio-remix.md)
 code:
   - src/apps/storyboard/pages/StoryboardPlanner.tsx
   - src/apps/storyboard/SendToMenu.tsx
