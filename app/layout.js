@@ -4,6 +4,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { headers } from 'next/headers';
 import { getLocaleConfig } from '@/lib/locales';
 import GlobalModalDropBridge from '@/components/GlobalModalDropBridge';
+import NotificationProvider from '@/components/NotificationProvider';
 import { SmartVideoAccessProvider, NoClerkSmartVideoAccessProvider } from '@/access/SmartVideoAccessProvider';
 
 const inter = Inter({
@@ -22,6 +23,7 @@ export const metadata = {
 };
 
 const isClerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '';
 
 export default async function RootLayout({ children }) {
   const headerList = await headers();
@@ -29,9 +31,18 @@ export default async function RootLayout({ children }) {
 
   const tree = (
     <html lang={htmlLang}>
+      <head>
+        {vapidPublicKey && (
+          <meta name="vapid-public-key" content={vapidPublicKey} />
+        )}
+      </head>
       <body className={inter.variable}>
         <GlobalModalDropBridge />
-        {children}
+        {isClerkEnabled ? (
+          <NotificationProvider>{children}</NotificationProvider>
+        ) : (
+          children
+        )}
       </body>
     </html>
   );
