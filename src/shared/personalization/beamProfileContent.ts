@@ -26,6 +26,8 @@ export interface ProfileProduct extends NamedItem, Sourcing {
 }
 /** `season`: the season or holiday the offer's own words name ("black friday", "winter"); absent when it names none. */
 export interface ProfileOffer extends Sourcing { text: string; valid_until?: Maybe<string>; season?: Maybe<string> }
+/** A person the business itself publishes (owner, founder, team member). Listed only; never placed on a video without consent. */
+export interface ProfilePerson extends Sourcing { name: string; role?: Maybe<string>; image_url?: Maybe<string> }
 /** What the site says about its own history, word for word ("Founded in 1987"). */
 export interface ProfileHistory extends Sourcing { text: string; year?: Maybe<number> }
 export interface ProfileCta extends Sourcing { url: string; text: string; intent: 'booking' | 'purchase' | 'contact' | 'quote' | 'other' }
@@ -67,6 +69,7 @@ export interface BeamBusinessProfile {
   events?: Maybe<ProfileEvent[]>
   opening_hours?: Maybe<ProfileHours[]>
   history?: Maybe<ProfileHistory[]>
+  people?: Maybe<ProfilePerson[]>
   /** Which top-level facts the customer corrected by hand (about_text, slogan, headline). */
   edited_fields?: Maybe<string[]>
   locations?: Maybe<ProfileLocation[]>

@@ -114,6 +114,24 @@ describe('FoundContentTabs', () => {
     expect(screen.queryByTestId('found-row-edit')).toBeNull()
   })
 
+  it('lists the people and the story the business publishes, with their source, and never offers to place a person', () => {
+    const p = { ...profile, people: [{ name: 'Maria Lopez', role: 'Head Chef', image_url: 'https://tea.example/m.jpg', source_url: 'https://tea.example/team' }],
+      history: [{ text: 'Founded in 1987', year: 1987, source_url: 'https://tea.example/about' }] } as BeamBusinessProfile
+    render(<FoundContentTabs profile={p} photos={photos} photoCount={0} onApply={vi.fn()} initialTab="contact" />)
+    expect(screen.getByText('Maria Lopez')).toBeTruthy()
+    expect(screen.getByText(/Head Chef · photo on the page · shown for reference/)).toBeTruthy()
+    expect(screen.getByText('Founded in 1987')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Use: Maria/ })).toBeNull()
+  })
+
+  it('describes their look from colours and fonts, labelled as our reading', () => {
+    const p = { ...profile, brand: { ...profile.brand, background_color: '#101010', primary_color: '#d62828', heading_font: 'Playfair Display' } } as BeamBusinessProfile
+    render(<FoundContentTabs profile={p} photos={photos} photoCount={0} onApply={vi.fn()} initialTab="brand" />)
+    expect(screen.getByText('Their look (our reading)')).toBeTruthy()
+    expect(screen.getByText(/Warm and dark, with classic \(serif\) type/)).toBeTruthy()
+    expect(screen.getByText(/read from their colours and fonts, not stated by the site/)).toBeTruthy()
+  })
+
   it('features a product or service in the video through the shared selection', () => {
     render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Feature Green tea' }))

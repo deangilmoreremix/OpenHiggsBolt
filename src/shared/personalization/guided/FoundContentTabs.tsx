@@ -12,6 +12,7 @@ import { applicableInfo, type InfoChoice } from '../businessOverview'
 import { describeProfileHours, fontLook, isExpired, type ApplicableFact, type BeamBusinessProfile } from '../beamProfileContent'
 import { isSeasonalOffer, videoIdeas } from '../videoIdeas'
 import type { IdentityCheck } from '../businessIdentity'
+import { readBrandStyle } from '../brandStyle'
 import { originalOf, type EditKind, type ProfileEdit } from '../profileEdits'
 import { usePlanSelection } from '../planUiStore'
 import { COMPLETENESS_LABEL, evaluateCompleteness } from '../discoveryCompleteness'
@@ -70,6 +71,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
   const hours = describeProfileHours(profile?.opening_hours)
   const brand = profile?.brand ?? null
   const palette = [brand?.primary_color, brand?.accent_color, ...(brand?.palette ?? []), brand?.background_color].filter(isHex)
+  const styleReading = useMemo(() => readBrandStyle(profile), [profile])
   const colorsUnique = palette.filter((c, i) => palette.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i)
 
   const counts: Record<FoundTabId, number> = {
@@ -78,7 +80,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
       ? (profile.products ?? []).length + (profile.services ?? []).length + (profile.offers ?? []).length + (profile.selling_points ?? []).length + (profile.ctas ?? []).length
       : 0,
     brand: facts ? colorsUnique.length + [brand?.heading_font, brand?.body_font, brand?.headline, brand?.slogan, brand?.messaging, brand?.tone_of_voice].filter(Boolean).length : 0,
-    contact: facts && profile ? info.length + (profile.locations ?? []).length + hours.length + (profile.about_text ? 1 : 0) : 0,
+    contact: facts && profile ? info.length + (profile.locations ?? []).length + hours.length + (profile.people ?? []).length + (profile.history ?? []).length + (profile.about_text ? 1 : 0) : 0,
     reviews: facts && profile ? (profile.testimonials ?? []).length + (profile.faqs ?? []).length + (profile.events ?? []).length + (profile.rating_summary ? 1 : 0) : 0,
   }
   const tabs = (Object.keys(LABEL) as FoundTabId[]).filter((id) => counts[id] > 0 || (id === 'photos' && photosTabAlways))
@@ -220,6 +222,13 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
                 {brand.messaging && <FoundRow value={brand.messaging} note="how the site describes itself" sourceUrl={profile.about_source_url ?? undefined} />}
               </FoundGroup>
             )}
+            {styleReading && (
+              <FoundGroup title="Their look (our reading)">
+                <FoundRow value={styleReading.summary} note="read from their colours and fonts, not stated by the site" />
+                {styleReading.points.map((pt) => <FoundRow key={pt.label} value={`${pt.label}: ${pt.value}`} note={pt.because} />)}
+                {styleReading.suggestions.map((t) => <FoundRow key={t} value={t} note="suggestion; nothing is changed for you" />)}
+              </FoundGroup>
+            )}
             {brand.tone_of_voice && (
               <FoundGroup title="Tone">
                 <FoundRow value={brand.tone_of_voice} note="our guess from the wording, not something the site states" />
@@ -236,6 +245,18 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
                   <FoundRow key={c.key} value={`${c.label}: ${c.value}`} note={c.conflict ? `replaces “${c.current}”` : undefined} sourceUrl={c.sourceUrl}
                     actions={onApplyClient ? [{ label: 'Use', doneLabel: 'Used', done: used.has(c.key), ariaLabel: `Use ${c.label}`, testId: `info-${c.key}`, onClick: () => { onApplyClient(c.patch); markUsed(c.key) } }] : []} />
                 ))}
+              </FoundGroup>
+            )}
+            {(profile.people ?? []).length > 0 && (
+              <FoundGroup title="People they publish" count={(profile.people ?? []).length}>
+                {(profile.people ?? []).slice(0, 12).map((p, i) => (
+                  <FoundRow key={`pe${i}`} value={p.name} note={[p.role, p.image_url ? 'photo on the page' : '', 'shown for reference; a person is only placed in a video with their consent'].filter(Boolean).join(' · ')} sourceUrl={p.source_url} />
+                ))}
+              </FoundGroup>
+            )}
+            {(profile.history ?? []).length > 0 && (
+              <FoundGroup title="Their story" count={(profile.history ?? []).length}>
+                {(profile.history ?? []).slice(0, 6).map((h, i) => <FoundRow key={`hi${i}`} value={h.text} note="their own words" sourceUrl={h.source_url} />)}
               </FoundGroup>
             )}
             {(profile.locations ?? []).length > 0 && (
