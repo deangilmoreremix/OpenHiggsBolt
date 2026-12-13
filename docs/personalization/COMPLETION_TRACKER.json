@@ -13573,7 +13573,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Both repos hold the same 60 worker files with the same sha256 (node scripts/worker-parity.mjs --compare, run 2026-12-13: 60 compared, 60 identical, manifests identical), and each repo fails its own tests if a file drifts. Whether the live Beam worker is the updated build is a separate live check.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "ea540788b11522f73fdd16305dcf78ceb3cac8dd"
     },
     {
       "id": "PM-16-39",

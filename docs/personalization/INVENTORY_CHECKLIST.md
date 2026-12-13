@@ -8,7 +8,7 @@ A row is only "Behavior-tested" when the test it names exists, contains an asser
 
 Implementation: Implemented and connected 430 · Blocked by an external dependency 1
 
-Verification: Unverified 3 · Behavior-tested 416 · Browser-verified 10 · Export-verified 2
+Verification: Unverified 2 · Behavior-tested 417 · Browser-verified 10 · Export-verified 2
 
 
 ## 1. Advanced Website Discovery
@@ -518,6 +518,6 @@ Verification: Unverified 3 · Behavior-tested 416 · Browser-verified 10 · Expo
 | PM-16-35 | Compute Budget Controls | Implemented and connected | Behavior-tested | budget, refuse, crawl | services/scrapling-worker/tests/test_compute_budget.py::test_new_crawls_are_refused_once_the_budget_is_used | — |
 | PM-16-36 | Discovery Usage Reporting | Implemented and connected | Behavior-tested | usage, budget | services/scrapling-worker/tests/test_compute_budget.py::test_usage_needs_the_token_and_reports_the_budget | The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service. |
 | PM-16-37 | Deployment Version Reporting | Implemented and connected | Behavior-tested | version, health, sha | services/scrapling-worker/tests/test_build_info.py::test_health_reports_version_and_features; services/scrapling-worker/tests/test_build_info.py::test_build_sha_comes_from_the_deploy | The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service. |
-| PM-16-38 | Shared Backend Infrastructure | Implemented and connected | Unverified | openapi, routes | services/scrapling-worker/tests/test_build_info.py::test_openapi_lists_the_current_routes | Compared file by file just now: the two worker folders are identical. No automated test compares them, and the live worker is still the old build. |
+| PM-16-38 | Shared Backend Infrastructure | Implemented and connected | Behavior-tested | PARITY_MANIFEST, _hashes | services/scrapling-worker/tests/test_worker_parity.py::test_every_worker_file_matches_the_shared_manifest | Both repos hold the same 60 worker files with the same sha256 (node scripts/worker-parity.mjs --compare, run 2026-12-13: 60 compared, 60 identical, manifests identical), and each repo fails its own tests if a file drifts. Whether the live Beam worker is the updated build is a separate live check. |
 | PM-16-39 | AI-Credit-Free Website Research | Implemented and connected | Behavior-tested | discover, OpenAI, firecrawl | src/server/__tests__/discoverAssets.test.ts::discovers assets without requiring OpenAI key; src/server/__tests__/paidFallbackGate.test.ts::does not call the paid scraper by default, even with a key in the environment and a site that gave nothing | — |
 | PM-16-40 | AI-Credit-Free Asset Discovery | Implemented and connected | Behavior-tested | discover, OpenAI, classifyImage, heuristic | src/server/__tests__/discoverAssets.test.ts::discovers assets without requiring OpenAI key; src/server/__tests__/discoverAssets.test.ts::classifyImage uses heuristicFallback when no explicit API key is provided | — |
