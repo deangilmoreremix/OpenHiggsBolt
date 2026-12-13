@@ -10,6 +10,7 @@
 import { PLAN_LIMITS, type DirectorPlan, type DirectorScene } from './directorPlan';
 import type { BusinessKind, ProductBrief } from './productBrief';
 import { isNameLabel } from './givenNames';
+import { resolveMotionTemplate } from '@/data/motionRecipeCatalog';
 
 export const BROLL_ID = 'brand/broll';
 export const BROLL_SEC = 2.5;
@@ -55,6 +56,29 @@ export function brollQueries(brief: Pick<ProductBrief, 'kind' | 'kindEvidence'>)
   return [...new Set([...first, ...generic])].slice(0, 4);
 }
 
+/** The shortest a scene may become to make room for a cutaway: a recipe keeps its whole tuned motion, our own scenes their reading time. */
+const BRAND_MIN_SEC: Record<string, number> = { 'brand/url-scan': 3.5, 'brand/hub': 3, 'brand/feature-zoom': 2.5, 'brand/people-gallery': 2.5, 'brand/logo-reveal': 3 };
+export function minSceneSec(s: DirectorScene): number {
+  if (s.kind === 'title') return 1.8;
+  if (s.recipeId === BROLL_ID) return s.durationSec;
+  if (s.recipeId in BRAND_MIN_SEC) return BRAND_MIN_SEC[s.recipeId];
+  const t = resolveMotionTemplate(s.recipeId);
+  return t ? Math.max(PLAN_LIMITS.minSceneSec, t.durationSec) : s.durationSec;
+}
+
+/**
+ * Takes `need` seconds from the scenes' slack (what each has above `minSceneSec`), in proportion, so a
+ * cutaway can go in without the film growing or any recipe being cut short. Returns null when the slack
+ * (plus `toleranceSec` of extra length) is not enough.
+ */
+export function makeRoom(scenes: DirectorScene[], need: number, toleranceSec = 1): DirectorScene[] | null {
+  const slack = scenes.map((s) => Math.max(0, s.durationSec - minSceneSec(s)));
+  const total = slack.reduce((n, x) => n + x, 0);
+  if (total + toleranceSec < need) return null;
+  const take = Math.min(need, total);
+  return scenes.map((s, i) => (total > 0 ? { ...s, durationSec: Math.round((s.durationSec - (take * slack[i]) / total) * 100) / 100 } : s));
+}
+
 /** How many B-roll scenes a film of this length may have. */
 export const brollAllowance = (filmSec: number): number => Math.floor(Math.max(0, filmSec) / BROLL_EVERY_SEC);
 
@@ -76,9 +100,10 @@ const brollScene = (query: string, caption = ''): DirectorScene => ({
  * Puts the film's B-roll in place, by the rules above. B-roll the director already chose keeps its
  * search words (its `asset`) when it sits in an allowed place; extra or misplaced ones are removed.
  * Then, up to the allowance, cutaways are inserted between two scenes that are not B-roll, spread
- * through the middle of the film. Off (`enabled: false`) removes every B-roll scene.
+ * through the middle of the film. Off (`enabled: false`) removes every B-roll scene. With `fitted`, the
+ * film keeps its length: a cutaway goes in only when the other scenes can spare its seconds.
  */
-export function placeBroll(plan: DirectorPlan, opts: { enabled: boolean; queries: readonly string[]; filmSec: number }): DirectorPlan {
+export function placeBroll(plan: DirectorPlan, opts: { enabled: boolean; queries: readonly string[]; filmSec: number; /** The lengths are already fitted: each cutaway's seconds come from the other scenes' slack (makeRoom), or it is not added. */ fitted?: boolean }): DirectorPlan {
   let scenes = plan.scenes.filter((s, i, all) => {
     if (!isBroll(s)) return true;
     if (!opts.enabled) return false;
@@ -99,6 +124,11 @@ export function placeBroll(plan: DirectorPlan, opts: { enabled: boolean; queries
     // Spread them: the k-th of `allowed` cutaways goes nearest (k+1)/(allowed+1) of the way through.
     const want = ((n + 1) / (allowed + 1)) * scenes.length;
     const at = gaps.reduce((best, g) => (Math.abs(g - want) < Math.abs(best - want) ? g : best), gaps[0]);
+    if (opts.fitted) {
+      const roomy = makeRoom(scenes, BROLL_SEC);
+      if (!roomy) break;
+      scenes = roomy;
+    }
     scenes.splice(at, 0, brollScene(queries[q]));
   }
   return { ...plan, scenes };
