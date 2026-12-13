@@ -11,7 +11,7 @@ const CINEMA_PROMPT = 'A violinist playing alone on a city rooftop at golden hou
     if (process.env.DRY === '1') { await r.finish?.(); process.exit(0); }
     await r.step('shoot', async () => { await r.click(page.getByRole('button', { name: /^shoot$/i }), 1200); await page.locator('img[alt^="A violinist"]').first().waitFor({ timeout: 170000 }); await r.wait(2500); await r.shot('result'); });
   } else {
-    await r.step('open', async () => { await r.goto('/studio/ai-influencer'); await r.wait(2500); await r.shot('builder'); });
+    await r.step('open', async () => { await r.goto('/studio/ai-influencer'); await r.wait(2500); await r.shot('builder'); if (process.env.CUTE === '1') { await r.click(page.getByText('Reset', { exact: true }).first(), 900); await r.type(page.getByPlaceholder(/Add extra details/), 'cute, friendly smiling young woman with freckles, soft pastel studio lighting, warm approachable look, natural skin, no tattoos, no horns', 700); await r.shot('cute_details'); } });
     if (process.env.DRY === '1') { await r.finish?.(); process.exit(0); }
     await r.step('generate', async () => { await r.click(page.getByRole('button', { name: /generate character/i }), 1200); await page.getByText('Generating your AI influencer').waitFor({ state: 'visible', timeout: 30000 }); await page.getByText('Generating your AI influencer').waitFor({ state: 'detached', timeout: 170000 }); await r.wait(2500); await r.shot('result'); });
   }

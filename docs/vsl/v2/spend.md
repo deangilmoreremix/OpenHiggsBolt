@@ -13,3 +13,4 @@
 | 9 | Cinema Studio recording: violinist rooftop prompt (balance drop confirmed) | nano-banana-pro | $0.12 | $3.39 |
 | 10 | AI Influencer Studio, first run (my wait ended while it was still generating; result not captured, wasted) | nano-banana-pro | $0.12 | $3.51 |
 | 11 | AI Influencer Studio, re-run, result captured | nano-banana-pro | $0.12 | $3.63 |
+| 12 | AI Influencer Studio re-run with a friendly look (extra-details prompt: cute, smiling, freckles, no horns/tattoos); this is the clip to use | nano-banana-pro | $0.12 | $3.75 |
