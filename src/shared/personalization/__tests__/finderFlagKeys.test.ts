@@ -11,7 +11,8 @@ describe('flag keys', () => {
   it('stores a chain flag under the website domain, a location flag under name+address, with sensible fallbacks', () => {
     expect(flagKeyFor(shop(), 'is_a_chain')).toBe('domain:joespizza.com')
     expect(flagKeyFor(shop(), 'closed')).toMatch(/^na:/)
-    expect(flagKeyFor(shop({ address: undefined, city: undefined }), 'closed')).toBe('phone:8135550100')
+    // A phone is identity only together with a place (identityKeys), so with no address and no city the OSM id is the fallback.
+    expect(flagKeyFor(shop({ address: undefined, city: undefined }), 'closed')).toBe('osm:node/1')
     expect(flagKeyFor(shop({ address: undefined, city: undefined, phone: undefined }), 'closed')).toBe('osm:node/1')
     expect(flagKeyFor({ id: 'x9' } as never, 'closed')).toBe('id:x9') // no name at all: still no crash
   })
