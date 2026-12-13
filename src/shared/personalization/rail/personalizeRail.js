@@ -54,7 +54,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   let prevOverflow = '';
   let pausedCard = null; // the card's own video, paused while the stage plays the same clip
 
-  const root = el('div', { position: 'absolute', zIndex: '30', display: 'flex', pointerEvents: 'none' });
+  // translateZ lifts the tab (and the compare bar) in front of the card video in 3D carousels (e.g. the coverflow reel), where a hover zoom on the video would otherwise win the hit test and swallow the click. No visual change in a flat page.
+  const root = el('div', { position: 'absolute', zIndex: '30', display: 'flex', pointerEvents: 'none', transform: 'translateZ(1px)' });
   root.setAttribute('data-pz-rail', '');
 
   // ---- tab (collapsed state) ------------------------------------------------
@@ -155,7 +156,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // Before / After / Split bar: floats on the video while the panel is closed, so the
   // visitor can compare the original clip with their personalized one.
   const bar = el('div', {
-    position: 'absolute', top: '8px', left: '50%', transform: 'translateX(-50%)', zIndex: '30', display: 'none',
+    position: 'absolute', top: '8px', left: '50%', transform: 'translateX(-50%) translateZ(1px)', zIndex: '30', display: 'none',
     background: C.modal, border: `1px solid ${C.borderStrong}`, borderRadius: '999px', padding: '3px', gap: '3px',
   });
   bar.setAttribute('data-pz-viewbar', '');
@@ -296,7 +297,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     panel.style.display = 'none';
     root.appendChild(panel);
     frame.appendChild(bar);
-    Object.assign(bar.style, { left: '50%', transform: 'translateX(-50%)' });
+    Object.assign(bar.style, { left: '50%', transform: 'translateX(-50%) translateZ(1px)' });
     if (focus) tab.focus();
   }
 

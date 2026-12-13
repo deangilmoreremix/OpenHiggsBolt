@@ -21,6 +21,20 @@ beforeEach(() => {
 });
 afterEach(() => { stopPersonalizeRails(); vi.useRealTimers(); document.body.innerHTML = ''; });
 
+describe('3D carousel hit-testing', () => {
+  it('lifts the tab and the compare bar a pixel forward so a zoomed video cannot swallow the click', async () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store, onPreviewApprove: vi.fn(), onPractice: vi.fn() });
+    await tick();
+    const rail = document.querySelector('[data-pz-rail]');
+    expect(rail.style.transform).toContain('translateZ(1px)');
+    rail.querySelector('button').click();
+    await tick();
+    const bar = [...document.querySelectorAll('[data-pz-stage-root] *, [data-pz-frame] *')].find((e) => e.style.transform.includes('translateX(-50%)'));
+    if (bar) expect(bar.style.transform).toContain('translateZ(1px)');
+  });
+});
+
 describe('recipes', () => {
   it('only the landing page gets rails: other pages never do', async () => {
     document.body.removeAttribute('data-pz-scope');
