@@ -2223,18 +2223,24 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A catalog comes from structured data or from a grid of cards.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock",
+        "services/scrapling-worker/tests/test_business_extractor.py::test_card_grid_catalog_without_jsonld_has_images_and_prices"
+      ],
+      "entryPoint": [
+        "products",
+        "price"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-02",
@@ -2248,18 +2254,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Product names are kept as the page wrote them.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock"
+      ],
+      "entryPoint": [
+        "products",
+        "category"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-03",
@@ -2273,18 +2284,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Descriptions come from the page.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_product_keeps_its_listed_properties_as_features_and_its_own_list_as_benefits"
+      ],
+      "entryPoint": [
+        "features",
+        "benefits"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-04",
@@ -2298,18 +2314,22 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "catalog_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The category the page states is kept.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock"
+      ],
+      "entryPoint": [
+        "category"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-05",
@@ -2323,18 +2343,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "catalog_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Price is kept as published, with amount and currency.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock"
+      ],
+      "entryPoint": [
+        "amount",
+        "currency"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-06",
@@ -2348,18 +2373,22 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "catalog_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Several offers on one item become its options with price and stock.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock"
+      ],
+      "entryPoint": [
+        "variants"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-07",
@@ -2373,18 +2402,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "catalog_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "In stock when any option is; unknown stays unknown.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock",
+        "services/scrapling-worker/tests/test_catalog_detail.py::test_unknown_availability_is_not_guessed"
+      ],
+      "entryPoint": [
+        "availability"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-08",
@@ -2398,18 +2432,22 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "catalog_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Features are the properties the page lists, nothing from prose.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_product_keeps_its_listed_properties_as_features_and_its_own_list_as_benefits"
+      ],
+      "entryPoint": [
+        "features"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-09",
@@ -2423,18 +2461,22 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_page_benefits",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Benefits are the page's own benefits list, read only on a page about one product.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_product_keeps_its_listed_properties_as_features_and_its_own_list_as_benefits"
+      ],
+      "entryPoint": [
+        "benefits"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-10",
@@ -2448,18 +2490,23 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_page_benefits",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Selling points of a product are its listed benefits and features, word for word.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_product_keeps_its_listed_properties_as_features_and_its_own_list_as_benefits"
+      ],
+      "entryPoint": [
+        "benefits",
+        "features"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-11",
@@ -2473,18 +2520,23 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_mark_featured",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Featured only when the page says so next to the item.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_or_product_is_featured_only_when_the_page_says_so_next_to_it",
+        "services/scrapling-worker/tests/test_catalog_detail.py::test_card_products_keep_link_amount_and_only_evidenced_featured"
+      ],
+      "entryPoint": [
+        "featured"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-12",
@@ -2498,18 +2550,24 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products) and Personalize plan",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "associate_assets + buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A catalog photo is tied to its product; the plan gives each product its own photo and never an unrelated one.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_business_extractor.py::test_assets_matching_catalog_images_get_product_names",
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::gives each selected product its own photo, in order, and never an unrelated one"
+      ],
+      "entryPoint": [
+        "associate_assets",
+        "buildPlan"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-13",
@@ -2523,18 +2581,22 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A product page's own videos are its demonstration.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_inventory_gaps.py::test_a_single_item_page_keeps_the_videos_it_publishes"
+      ],
+      "entryPoint": [
+        "video_urls"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-14",
@@ -2548,18 +2610,22 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The buy link is the one the item page offers, none invented.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_the_buy_link_is_the_one_the_item_page_offers"
+      ],
+      "entryPoint": [
+        "purchase_url"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-15",
@@ -2573,18 +2639,24 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A service catalog comes from structured data.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart",
+        "services/scrapling-worker/tests/test_business_intel.py::test_name_and_the_kind_of_business_come_from_the_structured_data"
+      ],
+      "entryPoint": [
+        "services",
+        "category"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-16",
@@ -2598,18 +2670,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Service names are kept.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart"
+      ],
+      "entryPoint": [
+        "services",
+        "category"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-17",
@@ -2623,18 +2700,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Descriptions come from the page.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_detail.py::test_service_detail"
+      ],
+      "entryPoint": [
+        "services",
+        "category"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-18",
@@ -2648,18 +2730,22 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "catalog_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The service category is kept.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart"
+      ],
+      "entryPoint": [
+        "category"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-19",
@@ -2673,18 +2759,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "catalog_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Service price is kept as published.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart"
+      ],
+      "entryPoint": [
+        "amount",
+        "currency"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-20",
@@ -2698,18 +2789,22 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "catalog_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Service features are its listed properties.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart"
+      ],
+      "entryPoint": [
+        "features"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-21",
@@ -2723,18 +2818,22 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "catalog_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Service benefits are what it states it delivers.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart"
+      ],
+      "entryPoint": [
+        "benefits"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-22",
@@ -2748,18 +2847,23 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "catalog_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The kind of service and the area served are kept.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart"
+      ],
+      "entryPoint": [
+        "category",
+        "area_served"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-23",
@@ -2773,18 +2877,22 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_mark_featured",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Featured only when the page says so next to the service.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_or_product_is_featured_only_when_the_page_says_so_next_to_it"
+      ],
+      "entryPoint": [
+        "featured"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-24",
@@ -2798,18 +2906,23 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Personalize plan: service photo",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A service gets its own photo, alternatives, and nothing from another service.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service\u2019s photo"
+      ],
+      "entryPoint": [
+        "buildPlan",
+        "services.scene1"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-25",
@@ -2823,18 +2936,22 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A service page's own videos are its demonstration.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_inventory_gaps.py::test_a_single_service_page_keeps_the_videos_it_publishes_as_that_services_demonstration"
+      ],
+      "entryPoint": [
+        "video_urls"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-26",
@@ -2848,18 +2965,22 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The booking link is the reserve action or the link on the service page.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_the_booking_link_is_the_reserve_action_or_the_booking_link_on_the_service_page"
+      ],
+      "entryPoint": [
+        "booking_url"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-27",
@@ -2873,18 +2994,23 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products) (menu items)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_vertical",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Restaurant menu items nested in sections become catalog items with the section as category.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_verticals.py::test_menu_items_nested_in_menu_sections"
+      ],
+      "entryPoint": [
+        "products",
+        "menu"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-28",
@@ -2898,18 +3024,23 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products) (listings)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_vertical",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A real estate listing becomes a catalog item with only the stated fields.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_verticals.py::test_real_estate_listing"
+      ],
+      "entryPoint": [
+        "products",
+        "listing"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-29",
@@ -2923,18 +3054,23 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/guided/businessIndustries.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products) (inventory)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_vertical",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Vehicle inventory uses only the stated fields.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_verticals.py::test_vehicle_inventory_uses_stated_fields_only"
+      ],
+      "entryPoint": [
+        "products",
+        "vehicle"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-04-30",
@@ -2948,18 +3084,22 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/businessContentFromResearch.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_vertical",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Menus, vehicles and listings share one catalog shape; a plain product is unchanged.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_verticals.py::test_plain_product_unchanged"
+      ],
+      "entryPoint": [
+        "products"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e10932e7"
     },
     {
       "id": "PM-05-01",
