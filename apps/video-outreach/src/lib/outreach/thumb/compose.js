@@ -116,7 +116,7 @@ export function drawComposedThumbnail(ctx, s) {
   ctx.restore();
 
   // Logo plate.
-  const rects = { logo: null, text: null, play: null, duration: null };
+  const rects = { logo: null, text: null, plate: null, play: null, duration: null };
   if (s.logo && logoP) {
     ctx.fillStyle = 'rgba(255,255,255,0.95)'; roundRect(ctx, logoP.plate, logoP.plate.h * 0.18); ctx.fill();
     ctx.drawImage(s.logo, logoP.image.x, logoP.image.y, logoP.image.w, logoP.image.h);
@@ -142,7 +142,8 @@ export function drawComposedThumbnail(ctx, s) {
     ctx.save(); ctx.globalAlpha = 0.86; ctx.fillStyle = bannerColor; roundRect(ctx, plate, size * 0.35); ctx.fill(); ctx.restore();
     ctx.fillStyle = textColor; ctx.textBaseline = 'top';
     fit.lines.forEach((l, i) => ctx.fillText(l, T.x, T.y + i * lh));
-    rects.text = plate;
+    rects.plate = plate;
+    rects.text = { x: T.x, y: T.y, w: fit.width, h: fit.lines.length * lh - (lh - size) }; // the words themselves (the safe-area and overlap checks look at these)
   }
 
   // Play button and time badge (the same drawing as the classic thumbnail).

@@ -7,8 +7,7 @@
 // composited on a canvas whose stream replaces the camera's video track (audio is kept).
 
 // Bundled by Vite from node_modules (14 MB WASM, not committed); the model is self-hosted.
-import wasmLoaderPath from '@mediapipe/tasks-vision/vision_wasm_internal.js?url';
-import wasmBinaryPath from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url';
+import { wasmLoaderPath, wasmBinaryPath } from './mediapipeAssets.js';
 import { faceBoxFromMask, stepFraming } from './faceFrame.js';
 
 // The model ships in the host app's public/mediapipe folder (the same file the Personalization cut-out uses).
