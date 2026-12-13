@@ -192,7 +192,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
               <PublishPanel page={{ ...page, title, published, slug: claimed || undefined, config: { ...page.config, publish } }} publish={publish} onChange={(next: any) => { setPublish(next); setDirty(true) }} origin={origin} serverErrors={serverErrors} onClearError={clearServerError} dirty={dirty} />
             </Disclosure>
             <Disclosure title="Version history">
-              <VersionHistory versions={history.versions} onRestore={(v: any) => { history.resolve(v).then((r) => { applyData(r.puck); if (r.title) setTitle(r.title) }).catch(() => setNote({ kind: 'error', text: 'Could not load that version. Try again.' })) }} />
+              <VersionHistory versions={history.versions} onDelete={(v: any) => { void history.remove(v).then((ok) => { if (!ok) setNote({ kind: 'error', text: 'Could not delete that version. Try again.' }) }) }} onRestore={(v: any) => { history.resolve(v).then((r) => { applyData(r.puck); if (r.title) setTitle(r.title) }).catch(() => setNote({ kind: 'error', text: 'Could not load that version. Try again.' })) }} />
             </Disclosure>
             <Disclosure title="Saved sections and templates">
               <LibraryPanel ownerId={userId} getData={() => data.current} getConfig={() => ({ ...page.config, puck: data.current, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(profile ? { businessProfile: profile } : {}), ...(brandKit ? { brandKit } : {}) })} applyData={applyData} />

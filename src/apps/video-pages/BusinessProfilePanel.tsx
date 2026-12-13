@@ -44,7 +44,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
   const preview = () => {
     const data = getData()
     baseline.current = data
-    const r = buildProposals(approvedView(profile), data)
+    const r = buildProposals(approvedView(profile), data, { insert: true })
     setProposals(r.proposals); setUnplaced(r.unplaced); setSelected(new Set(defaultSelection(r.proposals)))
   }
   useEffect(() => { if (open && profile) preview() }, [open, profile]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -103,7 +103,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
     const r = applyProposals(current, proposals, selected, { manualPaths })
     if (r.applied.length) { applyData(r.data); setLast({ previous: r.previous, label: `${r.applied.length} change${r.applied.length === 1 ? '' : 's'}` }) }
     setMessage(`${r.applied.length} applied${r.skipped.length ? `, ${r.skipped.length} kept as they were (${[...new Set(r.skipped.map((s: any) => s.reason))].join('; ')})` : ''}.`)
-    const next = buildProposals(approvedView(profile), r.applied.length ? r.data : current)
+    const next = buildProposals(approvedView(profile), r.applied.length ? r.data : current, { insert: true })
     baseline.current = r.applied.length ? r.data : current
     setProposals(next.proposals); setUnplaced(next.unplaced); setSelected(new Set(defaultSelection(next.proposals)))
   }

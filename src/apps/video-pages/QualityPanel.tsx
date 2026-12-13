@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, CheckCircle2, Info, RefreshCw, XCircle, ImageDown, Gauge } from 'lucide-react'
 import { checkPage, auditDocument, mergeReports, criticalIssues } from '@/src/lib/landingPages/enhance/qualityGate.js'
-import { probeAll, optimiseImage, measureDiagnostics, observeVitals } from '@/src/lib/landingPages/enhance/performance.js'
+import { probeAll, optimiseImage, measureDiagnostics, observeVitals, compareDiagnostics } from '@/src/lib/landingPages/enhance/performance.js'
 import { withMeasurements } from '@/src/lib/landingPages/enhance/assetIntel.js'
 import { ui } from './ui'
 
@@ -135,6 +135,7 @@ export default function QualityPanel({ getData, page, templateId, imports, previ
   const [probing, setProbing] = useState(false)
   const [opt, setOpt] = useState<any>(null)
   const [diag, setDiag] = useState<any>(null)
+  const [prevDiag, setPrevDiag] = useState<any>(null)   // the measurement before the latest one, to show what changed
   // Watch LCP, layout shift and interactions from the moment the panel opens (buffered, so earlier ones count) with the browser's own PerformanceObserver.
   const vitals = useRef<ReturnType<typeof observeVitals> | null>(null)
   useEffect(() => { vitals.current = observeVitals(); return () => vitals.current?.stop() }, [])
@@ -143,8 +144,12 @@ export default function QualityPanel({ getData, page, templateId, imports, previ
     const lcp = v?.lcp ?? d.lcp; const cls = v?.cls ?? d.cls
     const limitations: string[] = (d.limitations || []).filter((l: string) => !(lcp != null && /Largest-paint/.test(l)) && !(cls != null && /Layout-shift/.test(l)))
     if (v && v.inp == null) limitations.push(v.unsupported.includes('event') ? 'Interaction timing (INP) is not reported by this browser.' : 'Interaction timing (INP) appears after you click or type on the page.')
+    setPrevDiag(diag)
     setDiag({ ...d, lcp, cls, inp: v?.inp ?? null, ratings: v?.ratings || {}, limitations })
   }
+  // Only measured values that really moved between the two runs (nothing is guessed when a run lacks a number).
+  const DIFF_LABEL: Record<string, string> = { load: 'Page load (ms)', fcp: 'First paint (ms)', lcp: 'Largest paint (ms)', cls: 'Layout shift', bytes: 'Bytes transferred' }
+  const changes = useMemo(() => (prevDiag && diag ? Object.entries(compareDiagnostics(prevDiag, diag) as Record<string, { before: number | null; after: number | null; delta: number | null }>).filter(([, c]) => c.delta != null && c.delta !== 0) : []), [prevDiag, diag])
 
   const check = useCallback(async () => {
     run()
@@ -242,6 +247,7 @@ export default function QualityPanel({ getData, page, templateId, imports, previ
         {diag && (
           <div className="mt-2" data-testid="diagnostics">
             {diagRows.length > 0 && <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-white/80">{diagRows.map(([k, v]) => <React.Fragment key={k}><dt className="text-white/50">{k}</dt><dd>{v}</dd></React.Fragment>)}</dl>}
+            {changes.length > 0 && <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-white/80" data-testid="diagnostics-changes" aria-label="Changes since the last measurement">{changes.map(([k, c]) => <React.Fragment key={k}><dt className="text-white/50">{DIFF_LABEL[k] || k} (since last time)</dt><dd>{c.before} to {c.after} ({c.delta! > 0 ? '+' : ''}{c.delta})</dd></React.Fragment>)}</dl>}
             {diag.limitations?.length > 0 && <ul className="mt-2 text-[11px] text-white/40 list-disc pl-4">{diag.limitations.map((l: string) => <li key={l}>{l}</li>)}</ul>}
             <p className="mt-1 text-[11px] text-white/40">These numbers describe the editor page on your device and connection, not what every visitor will see.</p>
           </div>

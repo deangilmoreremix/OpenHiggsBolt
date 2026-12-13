@@ -7,6 +7,8 @@ import { withImagePickers } from './ImageField.jsx';
 import { withViewerOptions } from './viewerScope.jsx';
 import { withVisibility } from './visibility.jsx';
 import { PackagesCard, CalculatorBlock, Countdown, ProposalAcceptance } from './salesBlocks.jsx';
+import { ProfileCards, ImageGallery } from './profileBlocks.jsx';
+import { PROFILE_CARD_ROLES } from '../enhance/profileBlocks.js';
 import { FONT_OPTIONS, fontStack } from './fontChoices.js';
 import { ICON_KEYS } from '../siteIcons.js';
 import { PUCK_TEMPLATES } from './designs.js';
@@ -87,7 +89,7 @@ export const puckConfig = {
     },
   },
   categories: {
-    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage', 'PackagesCard', 'CalculatorBlock', 'Countdown', 'ProposalAcceptance'] },
+    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage', 'PackagesCard', 'CalculatorBlock', 'Countdown', 'ProposalAcceptance', 'ProfileCards', 'ImageGallery'] },
     extras: { title: 'Design extras', components: Object.keys(EXT_COMPONENTS), defaultExpanded: false },
     cards: { title: 'Cards (drop into a Grid)', components: ['LeadMagnetCard', 'TableCard', 'StatsCard', 'ChecklistCard', 'QuoteCard', 'StepsCard', 'FeaturesCard', 'FaqCard', 'KpiCard', 'ScheduleCard', 'ButtonCard'] },
   },
@@ -228,6 +230,26 @@ export const puckConfig = {
       fields: { label: T('Text before the clock'), endsAt: T('Deadline (date and time, e.g. 2026-12-31T23:59:00Z)'), expiredText: T('Text once the deadline has passed') },
       defaultProps: { label: 'Offer ends in', endsAt: '', expiredText: 'This offer has ended' },
       render: (p) => <Countdown {...p} />,
+    },
+
+    ProfileCards: {
+      label: 'Product, service, team or event cards',
+      fields: {
+        role: { type: 'select', label: 'What the cards show', options: PROFILE_CARD_ROLES.map((r) => ({ label: { products: 'Products', services: 'Services', team: 'Team', events: 'Events', ratings: 'Ratings' }[r], value: r })) },
+        title: T('Heading'), text: A('Text under the heading'),
+        items: { type: 'array', label: 'Cards (up to 12)', arrayFields: { image: T('Picture (https link, optional)'), imageAlt: T(ALT_LABEL), title: T('Title'), text: A('Text'), meta: T('Short fact (price, date, rating)'), url: T('Link (https, mailto: or tel:)'), linkLabel: T('Link text') }, getItemSummary: (i) => i.title || 'Card', defaultItemProps: { image: '', imageAlt: '', title: 'Card', text: '', meta: '', url: '', linkLabel: '' } },
+      },
+      defaultProps: { role: 'services', title: 'What we offer', text: '', items: [{ image: '', imageAlt: '', title: 'First card', text: 'Say what it is in a sentence.', meta: '', url: '', linkLabel: '' }] },
+      render: (p) => <ProfileCards {...p} />,
+    },
+    ImageGallery: {
+      label: 'Picture gallery',
+      fields: {
+        title: T('Heading (optional)'),
+        images: { type: 'array', label: 'Pictures (up to 12)', arrayFields: { src: T('Picture (https link)'), alt: T(ALT_LABEL), caption: T('Caption (optional)') }, getItemSummary: (i) => i.caption || i.alt || 'Picture', defaultItemProps: { src: '', alt: '', caption: '' } },
+      },
+      defaultProps: { title: 'Gallery', images: [] },
+      render: (p) => <ImageGallery {...p} />,
     },
 
     LeadMagnetCard: { label: 'Download / sign-up card', fields: { columns: cols, tag: T('Small label'), title: T('Title'), cover: T('Text on the book cover'), text: A('Text'), placeholder: T('Email box hint'), buttonLabel: T('Button text') }, defaultProps: { columns: 2, tag: 'FREE RESOURCE', title: 'Get the free playbook', cover: 'The Personalized Video Playbook', text: 'A short guide with templates and scripts.', placeholder: 'Enter your email', buttonLabel: 'Send me the playbook' }, render: (p) => <C.LeadMagnetCard {...p} /> },

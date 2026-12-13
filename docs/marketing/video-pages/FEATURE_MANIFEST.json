@@ -191,10 +191,10 @@
       "title": "Automatic Product Sections",
       "area": "Website to page",
       "status": "partial",
-      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
-      "tests": "enhanceProfile.test.js",
+      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, puck/profileBlocks.jsx (ProfileCards), applySiteProfile.js",
+      "tests": "enhanceProfile.test.js, profilePipeline.test.jsx",
       "verification": "unit+dom+browser",
-      "limitation": "Fills the cards a design already has; it does not add new product sections.",
+      "limitation": "Fills the feature cards a design already has; when it has none, adds a product cards section (picture only from a rights-cleared approved picture, price, https buy link). Unit/jsdom only; not seen in a browser.",
       "advertisable": false
     },
     {
@@ -202,10 +202,10 @@
       "title": "Automatic Service Sections",
       "area": "Website to page",
       "status": "partial",
-      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
-      "tests": "enhanceProfile.test.js",
+      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, puck/profileBlocks.jsx (ProfileCards), applySiteProfile.js",
+      "tests": "enhanceProfile.test.js, profilePipeline.test.jsx",
       "verification": "unit+dom+browser",
-      "limitation": "Fills the cards a design already has; it does not add new service sections.",
+      "limitation": "Fills the feature cards a design already has; when it has none, adds a service cards section. Unit/jsdom only; not seen in a browser.",
       "advertisable": false
     },
     {
@@ -213,10 +213,10 @@
       "title": "Automatic Business Galleries",
       "area": "Website to page",
       "status": "partial",
-      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
-      "tests": "enhanceProfile.test.js",
+      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, puck/profileBlocks.jsx (ImageGallery)",
+      "tests": "enhanceProfile.test.js, profilePipeline.test.jsx",
       "verification": "unit+dom+browser",
-      "limitation": "Fills existing image slots with approved, rights-cleared pictures.",
+      "limitation": "Fills existing image slots with approved, rights-cleared pictures; pictures left over go into a new picture gallery section. Unit/jsdom only; not seen in a browser.",
       "advertisable": false
     },
     {
@@ -247,9 +247,9 @@
       "area": "Website to page",
       "status": "partial",
       "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, workerProfile.js",
-      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js",
+      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js, profilePipeline.test.jsx",
       "verification": "unit+dom+browser",
-      "limitation": "Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site.",
+      "limitation": "Footer line, footer links (social and booking pages) and, as an opt-in change, the contact form text (address, phone, email, hours). Mapped from the worker's real output shape (extractor run on a local sample); not yet seen live on a production site.",
       "advertisable": false
     },
     {

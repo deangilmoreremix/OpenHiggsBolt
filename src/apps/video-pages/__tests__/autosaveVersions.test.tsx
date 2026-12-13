@@ -109,6 +109,17 @@ describe('VersionHistory', () => {
     act(() => { Array.from(host.querySelectorAll('button')).find((b) => b.textContent === 'Yes, restore')!.click() })
     expect(onRestore).toHaveBeenCalledWith(expect.objectContaining({ title: 'First' }))
   })
+  it('deletes a version only after one confirmation click, and only when onDelete is given', () => {
+    const onDelete = vi.fn()
+    const versions = addVersion([], { puck: puck('v1'), title: 'First', now: 1000 })
+    const a = mount(<VersionHistory versions={versions} onRestore={vi.fn()} />)
+    expect(a.host.querySelector('button[aria-label^="Delete version"]')).toBeNull()
+    const { host } = mount(<VersionHistory versions={versions} onRestore={vi.fn()} onDelete={onDelete} />)
+    act(() => { (host.querySelector('button[aria-label^="Delete version"]') as HTMLElement).click() })
+    expect(onDelete).not.toHaveBeenCalled()
+    act(() => { Array.from(host.querySelectorAll('button')).find((b) => b.textContent === 'Yes, delete')!.click() })
+    expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ title: 'First' }))
+  })
   it('keeps at most MAX_VERSIONS in the local store and skips duplicates', () => {
     let list: any[] = []
     for (let i = 0; i < MAX_VERSIONS + 5; i++) list = addVersion(list, { puck: puck(`v${i}`), title: 't', now: 1000 + i })
@@ -194,6 +205,24 @@ describe('useVersions (server history with device fallback)', () => {
     expect(remote.get).toHaveBeenCalledWith('a')
     act(() => { v.record({ puck: puck('n'), title: 'N', label: 'saved' }) }); await flush()
     expect(remote.add).toHaveBeenCalledTimes(1); expect(local.load().length).toBe(1)
+  })
+  it('remove() calls the delete route for a server version, refreshes, and drops a device-only one locally', async () => {
+    const local = localVersionStore('u', 'p', memStore()); local.save(addVersion([], { puck: puck('mine'), title: 'Mine', now: 5 }))
+    const list = vi.fn().mockResolvedValueOnce([row('a', '2026-01-02T00:00:00Z'), row('b', '2026-01-01T00:00:00Z')]).mockResolvedValue([row('b', '2026-01-01T00:00:00Z')])
+    const remote = { list, add: vi.fn(), get: vi.fn(), remove: vi.fn().mockResolvedValue({ ok: true }) }
+    mount(<H local={local} remote={remote} />); await flush()
+    let ok = false
+    await act(async () => { ok = await v.remove(v.versions[0]) })
+    expect(ok).toBe(true); expect(remote.remove).toHaveBeenCalledWith('a'); expect(v.versions.map((x: any) => x.id)).toEqual(['b'])
+    // a failing delete reports false instead of throwing
+    remote.remove.mockRejectedValueOnce(new Error('boom'))
+    await act(async () => { ok = await v.remove(v.versions[0]) })
+    expect(ok).toBe(false)
+    // device only (no server)
+    mount(<H local={local} remote={{ ...remote, list: vi.fn().mockRejectedValue(err(404)) }} />); await flush()
+    expect(v.versions.length).toBe(1)
+    await act(async () => { ok = await v.remove(v.versions[0]) })
+    expect(ok).toBe(true); expect(v.versions.length).toBe(0); expect(local.load().length).toBe(0)
   })
   it.each([404, 503, 401])('falls back silently to the device list when the server says %i', async (status) => {
     const local = localVersionStore('u', 'p', memStore()); local.save(addVersion([], { puck: puck('mine'), title: 'Mine', now: 5 }))

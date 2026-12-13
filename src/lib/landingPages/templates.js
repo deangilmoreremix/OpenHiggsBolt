@@ -10,6 +10,7 @@
 import { ICON_KEYS } from './siteIcons.js';
 import { PUCK_TEMPLATES } from './puck/designs.js';
 import { sanitizeExtras } from './enhance/configExtras.js';
+import { sanitizePuckBlocks } from './enhance/profileBlocks.js';
 
 export const TEMPLATES = Object.freeze([...PUCK_TEMPLATES]);
 
@@ -106,7 +107,7 @@ export function sanitizePuck(input) {
   try {
     const plain = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
     const json = JSON.stringify({
-      content: input.content.filter((c) => c && typeof c.type === 'string').slice(0, 60),
+      content: sanitizePuckBlocks(input.content.filter((c) => c && typeof c.type === 'string').slice(0, 60)),
       root: { props: plain(input.root?.props) },
       zones: plain(input.zones),
     });

@@ -18,9 +18,9 @@ import { publishErrorFor } from '@/src/lib/landingPages/enhance/publishing.js'
 import { pageUrl, personalUrl } from '@/src/lib/landingPages/ids.js'
 import { exportLinksCsv } from '@/src/lib/landingPages/csv.js'
 import { normalizeWebsite, mergeOwnerDecisions } from '@/src/lib/landingPages/enhance/businessProfile.js'
-import { OBJECTIVE_KEYS, recommendTheme, brandKitFrom, applyBrandKitToRoot } from '@/src/lib/landingPages/enhance/brand.js'
+import { OBJECTIVE_KEYS, recommendTheme } from '@/src/lib/landingPages/enhance/brand.js'
 import { DESIGN_CATEGORIES, categorizeTemplate } from '@/src/lib/landingPages/enhance/sales.js'
-import { buildProposals, applyProposals, defaultSelection } from '@/src/lib/landingPages/enhance/profilePatch.js'
+import { applySiteProfile } from '@/src/lib/landingPages/enhance/applySiteProfile.js'
 import { applyCustomerToPuck, brandForConfig, customerTokens, toContactFields } from '@/src/lib/landingPages/customerProfile.js'
 import CustomerPanel, { useCustomerChoice } from './CustomerPanel'
 import { useCustomers } from './useCustomers'
@@ -48,18 +48,6 @@ const CHIPS: { id: string; label: string; match: (id: string) => boolean }[] = [
 ]
 const OBJECTIVE_LABEL: Record<string, string> = { leads: 'Get leads', bookings: 'Get bookings', awareness: 'Introduce the business', sales: 'Sell products' }
 
-/** Write the approved profile into a fresh page: default (safe) proposals only, then the brand kit. Keeps the profile on config.businessProfile. */
-function applySiteProfile(cfg: any, site: any, tone = '') {
-  const view = approvedView(site)
-  let puck = cfg.puck
-  if (puck) {
-    const { proposals } = buildProposals(view, puck)
-    puck = applyProposals(puck, proposals, defaultSelection(proposals)).data
-    puck = { ...puck, root: { ...(puck.root || {}), props: applyBrandKitToRoot(puck.root?.props, brandKitFrom(view)) } }
-  }
-  // The kit kept with the page: approved name, tagline and logo, the site's colours and fonts, and the tone the owner chose.
-  return { ...cfg, ...(puck ? { puck } : {}), brandKit: brandKitFrom(view, { tone: tone || undefined }), businessProfile: site }
-}
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
 
 export default function LandingPagePickerModal({ video: initialVideo, onPick, onClose, openStudio, customers: given, preselect }: {

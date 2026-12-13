@@ -234,7 +234,7 @@ describe('proposals and apply (VP-013..022, VP-034)', () => {
   it('reports what could not be placed', () => {
     const bare = { root: { props: {} }, content: [{ type: 'TextBlock', props: { id: 't1', title: 'x' } }] };
     const { proposals: ps, unplaced } = buildProposals(profile, bare);
-    expect(ps.filter((x) => !/^root#/.test(x.path))).toHaveLength(0);
+    expect(ps.filter((x) => !/^root#/.test(x.path) && !/^Text block/.test(x.label))).toHaveLength(0);   // (the about text may go into a TextBlock; see profilePipeline.test.js)
     expect(unplaced.map((u) => u.what)).toEqual(expect.arrayContaining(['Services', 'Products', 'FAQ']));
   });
   it('service and product cards use the services/products with distinct text', () => {

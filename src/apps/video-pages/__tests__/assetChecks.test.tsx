@@ -69,6 +69,21 @@ describe('Speed panel uses PerformanceObserver vitals', () => {
     expect(t).toContain('0.3 (poor)')
     expect(t).toContain('250 ms (could be better)')
   })
+  it('shows only the measured values that moved since the previous measurement', async () => {
+    const entries: Record<string, any[]> = { 'largest-contentful-paint': [{ startTime: 3000 }], 'layout-shift': [], event: [] }
+    class PO { static supportedEntryTypes = Object.keys(entries); type = ''; constructor(_cb: any) {} observe(o: any) { this.type = o.type } takeRecords() { return entries[this.type] } disconnect() {} }
+    vi.stubGlobal('PerformanceObserver', PO)
+    const host = mount(<QualityPanel getData={() => ({ content: [], root: { props: {} } })} page={{}} templateId="" />)
+    await flush()
+    const m = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Measure')!
+    await act(async () => { m.click() })
+    expect(host.querySelector('[data-testid=diagnostics-changes]')).toBeNull()   // nothing to compare on the first run
+    entries['largest-contentful-paint'] = [{ startTime: 3000 }, { startTime: 2200 }]
+    await act(async () => { m.click() })
+    const t = host.querySelector('[data-testid=diagnostics-changes]')?.textContent || ''
+    expect(t).toContain('Largest paint (ms) (since last time)')
+    expect(t).toContain('3000 to 2200 (-800)')
+  })
   it('lists the new accessibility rules with a how-to-fix hint', async () => {
     const { FIX_HINTS } = await import('../QualityPanel')
     for (const r of ['anchor-missing', 'form-no-submit', 'reduced-motion-missing', 'text-clipped', 'low-resolution', 'duplicate-picture', 'not-keyboard-reachable']) expect(FIX_HINTS[r]).toBeTruthy()

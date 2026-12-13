@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Check, X, ShieldCheck, ImageOff } from 'lucide-react'
 import { approveProfile, editBusinessField, publishable, setTestimonialPermission, RIGHTS } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { approvedView } from '@/src/lib/landingPages/enhance/approvedView.js'
 import { suggestTone, TONE_GUIDE } from '@/src/lib/landingPages/enhance/brand.js'
 import { ui } from './ui'
 import Disclosure from './Disclosure'
@@ -23,29 +24,7 @@ const EXTRA_GROUPS: { key: string; title: string }[] = [
 ]
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' } }
 
-/** Only what the owner approved (text, items, rights-cleared pictures) may reach a page. */
-export function approvedView(profile: any) {
-  if (!profile) return null
-  const pub = publishable(profile)
-  const ok = new Set<string>(profile.approvedFields || [])
-  const business: Record<string, any> = {}
-  Object.keys(profile.business || {}).forEach((k) => { business[k] = ok.has(`business.${k}`) ? profile.business[k] : null })
-  // What the worker read beyond the basics: only what the owner ticked (videos also need a rights decision).
-  const okExtra = new Set<string>(profile.approvedExtras || [])
-  const ticked = (l: any) => (Array.isArray(l) ? l.filter((i: any) => i?.approved && !i.rejected && !i.broken) : [])
-  const brand = { ...(profile.brand || {}) }
-  BRAND_ROWS.forEach(({ key }) => { if (!okExtra.has(`brand.${key}`)) delete brand[key] })
-  const extras: Record<string, any[]> = {}
-  Object.keys(profile.extras || {}).forEach((k) => { extras[k] = ticked(profile.extras[k]) })
-  return {
-    ...profile, business, ...pub, brand,
-    sellingPoints: ticked(profile.sellingPoints), ctas: ticked(profile.ctas),
-    ratings: ticked(profile.ratings), events: ticked(profile.events), team: ticked(profile.team), headlines: ticked(profile.headlines), industryHints: ticked(profile.industryHints),
-    videos: ticked(profile.videos).filter((v: any) => ['owned', 'licensed'].includes(v.rights)),
-    socialProfiles: Object.fromEntries(Object.entries(profile.socialProfiles || {}).filter(([k]) => okExtra.has(`social.${k}`))),
-    extras,
-  }
-}
+export { approvedView }
 
 const withItem = (p: any, coll: string, id: string, patch: any) => ({ ...p, [coll]: (p[coll] || []).map((i: any) => (i.id === id ? { ...i, ...patch } : i)) })
 const unapprove = (p: any, id: string) => ({ ...p, approvedFields: (p.approvedFields || []).filter((f: string) => f !== id) })

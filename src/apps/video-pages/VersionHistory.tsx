@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { History, RotateCcw } from 'lucide-react'
+import { History, RotateCcw, Trash2 } from 'lucide-react'
 import { MAX_VERSIONS, isNewVersion, makeVersion, pruneVersions } from '@/src/lib/landingPages/enhance/drafts.js'
 import { ui } from './ui'
 
@@ -27,6 +27,8 @@ export function addVersion(versions: PageVersion[], input: { puck: any; title: s
 type Props = {
   versions?: PageVersion[]
   onRestore: (version: PageVersion) => void
+  /** When given, each version gets a Delete button (one confirmation click). */
+  onDelete?: (version: PageVersion) => void
   onSaveNow?: () => void
   /** Optional adapter; with `userId`/`pageId` the default localStorage store is used. */
   store?: VersionStore
@@ -36,12 +38,13 @@ type Props = {
 
 const when = (iso: string) => { const d = new Date(iso); return Number.isNaN(+d) ? iso : d.toLocaleString() }
 
-export default function VersionHistory({ versions, onRestore, onSaveNow, store, userId, pageId }: Props) {
+export default function VersionHistory({ versions, onRestore, onDelete, onSaveNow, store, userId, pageId }: Props) {
   const adapter = useMemo(() => store || (userId && pageId ? localVersionStore(userId, pageId) : null), [store, userId, pageId])
   const [own, setOwn] = useState<PageVersion[]>([])
   useEffect(() => { if (!versions && adapter) setOwn(adapter.load()) }, [versions, adapter])
   const list = useMemo(() => pruneVersions(versions ?? own, MAX_VERSIONS) as PageVersion[], [versions, own])
   const [confirming, setConfirming] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState<string | null>(null)
 
   const restore = useCallback((v: PageVersion) => { onRestore(v); setConfirming(null) }, [onRestore])
 
@@ -61,7 +64,17 @@ export default function VersionHistory({ versions, onRestore, onSaveNow, store, 
                 <button type="button" className={ui.primary} onClick={() => restore(v)}>Yes, restore</button>
                 <button type="button" className={ui.ghost} onClick={() => setConfirming(null)}>Cancel</button>
               </div>
-            ) : <button type="button" className={ui.ghost} onClick={() => setConfirming(v.at)} aria-label={`Restore version from ${when(v.at)}`}><RotateCcw size={14} aria-hidden />Restore</button>}
+            ) : deleting === v.at ? (
+              <div className="flex items-center gap-2" role="group" aria-label="Confirm delete">
+                <button type="button" className={ui.danger} onClick={() => { onDelete?.(v); setDeleting(null) }}>Yes, delete</button>
+                <button type="button" className={ui.ghost} onClick={() => setDeleting(null)}>Cancel</button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button type="button" className={ui.ghost} onClick={() => setConfirming(v.at)} aria-label={`Restore version from ${when(v.at)}`}><RotateCcw size={14} aria-hidden />Restore</button>
+                {onDelete ? <button type="button" className={ui.ghost} onClick={() => setDeleting(v.at)} aria-label={`Delete version from ${when(v.at)}`}><Trash2 size={14} aria-hidden />Delete</button> : null}
+              </div>
+            )}
           </li>
         ))}
       </ul>

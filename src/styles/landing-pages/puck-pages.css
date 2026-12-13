@@ -201,3 +201,15 @@
 .pk-page :where(.pk-hero, .pk-hero-copy) { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 760px) { .pk-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (min-width: 1100px) { .pk-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, .9fr); } }
+
+/* Profile cards and image gallery (sections filled from approved website facts; see puck/profileBlocks.jsx) */
+.pk-pcards, .pk-gallery { max-width: 1480px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px); display: grid; gap: 16px; }
+.pk-pcards-head { display: grid; gap: 8px; }
+.pk-pcards-list, .pk-gallery-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.pk-pcard { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--pk-line); border-radius: calc(var(--pk-radius) + 2px); background: var(--pk-card); }
+.pk-pcard-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; }
+.pk-pcard-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.pk-pcard-meta { margin: 0; font-weight: 700; color: var(--pk-accent); }
+.pk-gallery-item { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.pk-gallery-item .pk-pcard-img { border-radius: var(--pk-radius); }
+.pk-gallery-cap { color: var(--pk-muted); }

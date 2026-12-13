@@ -25,7 +25,6 @@ export const listPages = async () => (await call('')).pages;
 export const createPage = async (input) => (await call('', { method: 'POST', body: input })).page;
 export const getPage = async (id) => (await call(`/${encodeURIComponent(id)}`)).page;
 export const updatePage = async (id, patch) => (await call(`/${encodeURIComponent(id)}`, { method: 'PATCH', body: patch })).page;
-export const setPagePublished = (id, published) => updatePage(id, { published });
 export const deletePage = (id) => call(`/${encodeURIComponent(id)}`, { method: 'DELETE' });
 export const fetchPageStats = async (id) => (await call(`/${encodeURIComponent(id)}/stats`)).stats;
 

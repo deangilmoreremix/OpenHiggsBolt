@@ -23,12 +23,12 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-014 Automatic Template Matching** (implemented)
 - **VP-015 Automatic Page Headlines** (implemented; Applied only to existing text boxes as a reviewable change; nothing is invented.)
 - **VP-016 Automatic Page Descriptions** (implemented)
-- **VP-017 Automatic Product Sections** (partial; Fills the cards a design already has; it does not add new product sections.)
-- **VP-018 Automatic Service Sections** (partial; Fills the cards a design already has; it does not add new service sections.)
-- **VP-019 Automatic Business Galleries** (partial; Fills existing image slots with approved, rights-cleared pictures.)
+- **VP-017 Automatic Product Sections** (partial; Fills the feature cards a design already has; when it has none, adds a product cards section (picture only from a rights-cleared approved picture, price, https buy link). Unit/jsdom only; not seen in a browser.)
+- **VP-018 Automatic Service Sections** (partial; Fills the feature cards a design already has; when it has none, adds a service cards section. Unit/jsdom only; not seen in a browser.)
+- **VP-019 Automatic Business Galleries** (partial; Fills existing image slots with approved, rights-cleared pictures; pictures left over go into a new picture gallery section. Unit/jsdom only; not seen in a browser.)
 - **VP-020 Automatic FAQ Sections** (partial; Only published questions and answers; fills existing FAQ cards.)
 - **VP-021 Automatic Offer Sections** (partial; Fills existing offer text; never invents a price or deadline.)
-- **VP-022 Automatic Contact Sections** (partial; Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site.)
+- **VP-022 Automatic Contact Sections** (partial; Footer line, footer links (social and booking pages) and, as an opt-in change, the contact form text (address, phone, email, hours). Mapped from the worker's real output shape (extractor run on a local sample); not yet seen live on a production site.)
 
 ## Brand
 

@@ -9,6 +9,8 @@ export type RemoteVersions = {
   list: () => Promise<Array<{ id: string; label?: string; title?: string; at: string }>>
   add: (input: { puck: any; title: string; label: string }) => Promise<any>
   get: (versionId: string) => Promise<{ puck: any; title?: string }>
+  /** Delete one saved version (DELETE /api/landing-pages/<id>/versions/<versionId>). */
+  remove?: (versionId: string) => Promise<any>
 }
 
 /** 401/403/404/501/503: the routes or tables are not there for this person. Stop asking and use this device. */
@@ -55,5 +57,21 @@ export function useVersions({ local, remote, enabled = true }: { local: VersionS
     return { puck: full.puck, title: full.title || v.title }
   }, [])
 
-  return { versions: remoteList ?? localList, source: remoteList ? ('server' as const) : ('device' as const), record, resolve, refresh }
+  /** Delete one saved version. A server version goes through the route; a device-only version is dropped from this device. Never throws. */
+  const remove = useCallback(async (v: PageVersion): Promise<boolean> => {
+    const r = remoteRef.current
+    try {
+      if (v.id) {
+        if (!r?.remove) return false
+        await r.remove(v.id)
+        await refresh()
+        return true
+      }
+      const next = local.load().filter((x) => x.at !== v.at)
+      local.save(next); setLocalList(next)
+      return true
+    } catch { return false }
+  }, [local, refresh])
+
+  return { versions: remoteList ?? localList, source: remoteList ? ('server' as const) : ('device' as const), record, resolve, remove, refresh }
 }
