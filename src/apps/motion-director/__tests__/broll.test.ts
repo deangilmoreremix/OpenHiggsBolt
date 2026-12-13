@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { BROLL_ID, brollAllowance, brollCredits, brollQueries, fillBroll, isBroll, placeBroll, removeBroll, swapBroll, wantsNoBroll, type BrollClip } from '../lib/broll';
+import { BROLL_ID, brollAllowance, brollCredits, brollQueries, fillBroll, isBroll, minSceneSec, placeBroll, removeBroll, swapBroll, wantsNoBroll, type BrollClip } from '../lib/broll';
 import { BRAND_SCENES, buildCatalogBrief, validatePlan, type DirectorPlan, type DirectorScene } from '../lib/directorPlan';
 import { planToProject } from '../lib/buildFilm';
 import { fitNativeLengths } from '../lib/filmChat';
 import { CARDS } from '../cards/registry';
+import { MOTION_TEMPLATES } from '@/data/motionRecipeCatalog';
 
 const palette = { background: '#101018', text: '#ffffff', accent: '#8b6bff' };
 const scene = (recipeId: string, durationSec = 4, kind: 'shot' | 'title' = 'shot'): DirectorScene => ({ kind, recipeId, durationSec, headline: kind === 'title' ? 'Hello' : '', caption: '', transition: 'cut' });
@@ -137,5 +138,32 @@ describe('building the film', () => {
     const clips = project.tracks.flatMap((t) => t.clips);
     expect(clips.some((c) => c.cardId === 'video-clip')).toBe(false);
     expect(clips.some((c) => c.cardId === 'inkpress-title-card')).toBe(true);
+  });
+});
+
+describe('a full film (the connections.com storyboard: the site scenes fill the 30 s)', () => {
+  const recipe = MOTION_TEMPLATES.find((t) => t.durationSec >= 4 && t.durationSec <= 6)!;
+  const full = (): DirectorPlan => ({
+    title: 't', summary: '', palette,
+    scenes: [
+      scene('', 2.6, 'title'), scene('brand/url-scan', 4.3), scene('brand/people-gallery', 3.5), scene(recipe.id, recipe.durationSec),
+      scene('brand/feature-zoom', 3.6), scene('brand/hub', 4), scene('brand/logo-reveal', 3.6), scene('', 2.4, 'title'),
+    ],
+  });
+  const sum = (p: DirectorPlan) => p.scenes.reduce((n, s) => n + s.durationSec, 0);
+
+  it('gets cutaways from the other scenes\' slack: same length, the recipe keeps its whole motion, nothing under its minimum', () => {
+    const before = full();
+    const out = placeBroll(before, { enabled: true, queries: ['it support office', 'team meeting office'], filmSec: 30, fitted: true });
+    expect(out.scenes.filter(isBroll).length).toBeGreaterThanOrEqual(1);
+    checkRules(out);
+    expect(sum(out)).toBeCloseTo(sum(before), 1);
+    expect(out.scenes.find((s) => s.recipeId === recipe.id)?.durationSec).toBe(recipe.durationSec);
+    for (const s of out.scenes) expect(s.durationSec + 0.01).toBeGreaterThanOrEqual(minSceneSec(s));
+  });
+
+  it('a film with no slack stays without B-roll rather than cutting a shot short', () => {
+    const tight: DirectorPlan = { ...full(), scenes: full().scenes.map((s) => ({ ...s, durationSec: minSceneSec(s) })) };
+    expect(placeBroll(tight, { enabled: true, queries: ['a b', 'c d'], filmSec: 30, fitted: true }).scenes.some(isBroll)).toBe(false);
   });
 });

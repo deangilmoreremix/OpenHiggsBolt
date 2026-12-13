@@ -225,9 +225,9 @@ export async function storyboardFilm(
   for (const line of briefLines(brief)) log(`Product brief · ${line}`, 'done');
   opts.onBrief?.(brief, decisions);
 
-  // Stock B-roll: placed before the lengths are fitted (it makes way first when the film is full), filled once the storyboard is final.
+  // Stock B-roll: placed once the lengths are fitted, its seconds taken from the other scenes' slack (never a recipe's tuned length); filled once the storyboard is final.
   const brollOn = opts.broll !== false && !wantsNoBroll(req.prompt);
-  const withBroll = (plan: DirectorPlan): DirectorPlan => placeBroll(plan, { enabled: brollOn, queries: brollQueries(brief), filmSec: planSec });
+  const withBroll = (plan: DirectorPlan): DirectorPlan => placeBroll(plan, { enabled: brollOn, queries: brollQueries(brief), filmSec: planSec, fitted: true });
   const filledBroll = async (plan: DirectorPlan): Promise<DirectorPlan> => {
     if (!plan.scenes.some(isBroll)) return plan;
     const n = plan.scenes.filter(isBroll).length;
@@ -267,8 +267,8 @@ export async function storyboardFilm(
     for (const note of ruled.notes) log(`Shot-card rule: ${note}`, 'done');
     const gate = gateStoryboard(ruled.plan, { brief, keep, durationSec: planSec, ground });
     for (const f of gate.failed) log(`Storyboard gate: ${f}`, 'error');
-    const arced = withBroll(arrangeArc(gate.plan, keep));
-    const fitted = fitNativeLengths(arced, planSec, keep, voice.holdGrowth);
+    const arced = arrangeArc(gate.plan, keep);
+    const fitted = withBroll(fitNativeLengths(arced, planSec, keep, voice.holdGrowth));
     const final = await filledBroll(chooseSeams(applySiteContent(fitted, capture?.content), voice));
     const release = releaseCheck(final, null, { keep, ground }).items;
     log(releaseLine(release), 'done');
@@ -388,7 +388,7 @@ export async function storyboardFilm(
     // Stage 3 arc order: high and steady shots alternate, the document shot just before the finale.
     const arced = arrangeArc(covered.plan, keep);
     const withPictures = addGalleryScene(arced, { pictures: siteScenes ? pictureCount(capture) : 0, prompt: req.prompt, headline: capture?.content?.headings?.[0] });
-    const fitted = fitNativeLengths(withBroll(withPictures), planSec, new Set(req.recipes.map((r) => r.id)), voice.holdGrowth);
+    const fitted = withBroll(fitNativeLengths(withPictures, planSec, new Set(req.recipes.map((r) => r.id)), voice.holdGrowth));
     const final = await filledBroll(chooseSeams(applySiteContent(fitted, capture?.content), voice));
     // Stage 3: the consistency check before the storyboard is released.
     const release = releaseCheck(final, mapping, { keep, ground }).items;
