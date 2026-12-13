@@ -6,9 +6,9 @@ A row is only "Behavior-tested" when the test it names exists, contains an asser
 
 **431 requirements.**
 
-Implementation: Implemented and connected 128 · Needs review (not yet classified) 303
+Implementation: Implemented and connected 152 · Needs review (not yet classified) 279
 
-Verification: Unverified 303 · Behavior-tested 128
+Verification: Unverified 279 · Behavior-tested 152
 
 
 ## 1. Advanced Website Discovery
@@ -151,7 +151,7 @@ Verification: Unverified 303 · Behavior-tested 128
 | PM-05-12 | Font Style Discovery | Implemented and connected | Behavior-tested | style | services/scrapling-worker/tests/test_brand_roles.py::test_weight_and_style_come_from_the_rules_that_state_them | Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet. |
 | PM-05-13 | Compatible Font Matching | Implemented and connected | Behavior-tested | recommendFont | src/shared/personalization/__tests__/fontRecommend.test.ts::picks the nearest embedded character for a font the editor does not include | — |
 | PM-05-14 | Automatic Brand Font Recommendations | Implemented and connected | Behavior-tested | buildPlan, brandFont | src/shared/personalization/__tests__/personalizationPlan.test.ts::matches each website font to the nearest embedded font and proposes applying both | — |
-| PM-05-15 | Automatic Brand Font Application | Implemented and connected | Behavior-tested | brandFont, setBrandFonts | src/shared/personalization/__tests__/planApply.test.ts::applies the weight and style with the font, and undo restores the previous fonts whole | Applied to the preview settings and unit-tested; a real exported video frame has not been compared yet. |
+| PM-05-15 | Automatic Brand Font Application | Implemented and connected | Behavior-tested | brandFont, setBrandFonts | src/shared/personalization/__tests__/planApply.test.ts::applies the weight and style with the font, and undo restores the previous fonts whole | The font-to-video path is checked in real Chromium (canvas, then a VP8 WebM file, then a frame decoded with ffmpeg: weights and italics change the frame, widths match the font, a one-weight font is not faked bold). The full composition export through the app's export button has not been compared yet. |
 | PM-05-16 | Brand Logo Variations | Implemented and connected | Behavior-tested | logo | services/scrapling-worker/tests/test_asset_kinds.py::test_declared_size_gives_orientation_so_wide_and_tall_logos_are_told_apart; services/scrapling-worker/tests/test_asset_kinds.py::test_transparent_and_vector_logos_are_marked_likely_and_a_photo_is_not | Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet. |
 | PM-05-17 | Brand Messaging Discovery | Implemented and connected | Behavior-tested | messaging | services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them | Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet. |
 | PM-05-18 | Slogan Discovery | Implemented and connected | Behavior-tested | slogan | services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them | Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet. |
@@ -168,30 +168,30 @@ Verification: Unverified 303 · Behavior-tested 128
 
 | ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
 |---|---|---|---|---|---|---|
-| PM-06-01 | Promotional Offer Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-02 | Discount Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-03 | Special Offer Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-04 | Seasonal Promotion Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-05 | Event Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-06 | Testimonial Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-07 | Review Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-08 | Rating Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-09 | Customer Success Story Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-10 | Case Study Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-11 | Business Guarantee Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-12 | Unique Selling Proposition Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-13 | Frequently Asked Question Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-14 | Marketing Headline Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-15 | Marketing Message Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-16 | CTA Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-17 | Booking Link Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-18 | Reservation Link Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-19 | Appointment Link Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-20 | Shopping Link Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-21 | Contact Link Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-22 | Marketing Opportunity Suggestions | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-23 | Personalized Marketing Copy | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-06-24 | Promotional Video Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-01 | Promotional Offer Discovery | Implemented and connected | Behavior-tested | offers | services/scrapling-worker/tests/test_marketing_intel.py::test_an_offer_keeps_its_own_discount_code_conditions_and_limit | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-02 | Discount Discovery | Implemented and connected | Behavior-tested | discount, offerTerms | services/scrapling-worker/tests/test_marketing_intel.py::test_an_offer_keeps_its_own_discount_code_conditions_and_limit; services/scrapling-worker/tests/test_marketing_intel.py::test_a_free_estimate_is_a_discount_of_its_own_and_states_nothing_it_does_not_say; src/shared/personalization/__tests__/marketingIntelligence.test.ts::an offer shows the discount, code, conditions and limit it states, and nothing it does not | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-03 | Special Offer Discovery | Implemented and connected | Behavior-tested | limited | services/scrapling-worker/tests/test_marketing_intel.py::test_an_offer_keeps_its_own_discount_code_conditions_and_limit | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-04 | Seasonal Promotion Discovery | Implemented and connected | Behavior-tested | season | services/scrapling-worker/tests/test_marketing_intel.py::test_an_offer_keeps_its_own_discount_code_conditions_and_limit | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-05 | Event Discovery | Implemented and connected | Behavior-tested | events | services/scrapling-worker/tests/test_marketing_intel.py::test_the_guarantee_the_rating_the_review_the_faq_and_the_event_are_each_read_with_their_source | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-06 | Testimonial Discovery | Implemented and connected | Behavior-tested | testimonials | services/scrapling-worker/tests/test_marketing_intel.py::test_the_guarantee_the_rating_the_review_the_faq_and_the_event_are_each_read_with_their_source | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-07 | Review Discovery | Implemented and connected | Behavior-tested | testimonials, review | services/scrapling-worker/tests/test_marketing_intel.py::test_the_guarantee_the_rating_the_review_the_faq_and_the_event_are_each_read_with_their_source | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-08 | Rating Discovery | Implemented and connected | Behavior-tested | rating_summary | services/scrapling-worker/tests/test_marketing_intel.py::test_the_guarantee_the_rating_the_review_the_faq_and_the_event_are_each_read_with_their_source | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-09 | Customer Success Story Discovery | Implemented and connected | Behavior-tested | success_story | services/scrapling-worker/tests/test_marketing_intel.py::test_a_case_study_block_is_a_success_story_with_its_own_heading | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-10 | Case Study Discovery | Implemented and connected | Behavior-tested | success_story, case-study | services/scrapling-worker/tests/test_marketing_intel.py::test_a_case_study_block_is_a_success_story_with_its_own_heading | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-11 | Business Guarantee Discovery | Implemented and connected | Behavior-tested | guarantee | services/scrapling-worker/tests/test_marketing_intel.py::test_the_guarantee_the_rating_the_review_the_faq_and_the_event_are_each_read_with_their_source | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-12 | Unique Selling Proposition Discovery | Implemented and connected | Behavior-tested | reason | services/scrapling-worker/tests/test_marketing_intel.py::test_the_reasons_a_page_gives_for_choosing_it_are_kept_word_for_word | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-13 | Frequently Asked Question Discovery | Implemented and connected | Behavior-tested | faqs | services/scrapling-worker/tests/test_marketing_intel.py::test_the_guarantee_the_rating_the_review_the_faq_and_the_event_are_each_read_with_their_source | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-14 | Marketing Headline Discovery | Implemented and connected | Behavior-tested | headline | services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-15 | Marketing Message Discovery | Implemented and connected | Behavior-tested | messaging | services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-16 | CTA Discovery | Implemented and connected | Behavior-tested | ctas | services/scrapling-worker/tests/test_marketing_intel.py::test_each_link_says_whether_it_books_reserves_schedules_shops_or_contacts | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-17 | Booking Link Discovery | Implemented and connected | Behavior-tested | booking | services/scrapling-worker/tests/test_marketing_intel.py::test_each_link_says_whether_it_books_reserves_schedules_shops_or_contacts | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-18 | Reservation Link Discovery | Implemented and connected | Behavior-tested | reservation | services/scrapling-worker/tests/test_marketing_intel.py::test_each_link_says_whether_it_books_reserves_schedules_shops_or_contacts | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-19 | Appointment Link Discovery | Implemented and connected | Behavior-tested | appointment | services/scrapling-worker/tests/test_marketing_intel.py::test_each_link_says_whether_it_books_reserves_schedules_shops_or_contacts | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-20 | Shopping Link Discovery | Implemented and connected | Behavior-tested | shopping | services/scrapling-worker/tests/test_marketing_intel.py::test_each_link_says_whether_it_books_reserves_schedules_shops_or_contacts | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-21 | Contact Link Discovery | Implemented and connected | Behavior-tested | contact | services/scrapling-worker/tests/test_marketing_intel.py::test_each_link_says_whether_it_books_reserves_schedules_shops_or_contacts | Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-06-22 | Marketing Opportunity Suggestions | Implemented and connected | Behavior-tested | videoIdeas | src/shared/personalization/__tests__/marketingIntelligence.test.ts::the video ideas follow the published facts and each names its source; src/shared/personalization/__tests__/marketingIntelligence.test.ts::a success story and an offer with no end date say what must be confirmed first | — |
+| PM-06-23 | Personalized Marketing Copy | Implemented and connected | Behavior-tested | toneContent, discoveredVariables | src/shared/personalization/__tests__/brandTone.test.ts::changes the lines with the tone (a label alone would not); src/shared/personalization/__tests__/marketingIntelligence.test.ts::the live offer's discount and the first price reach the spoken variables, and a typed value is not replaced | — |
+| PM-06-24 | Promotional Video Recommendations | Implemented and connected | Behavior-tested | recommendTemplates, rec | src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a service promotion clip is offered to a business that lists services | — |
 
 ## 7. Automatic Video Personalization
 
