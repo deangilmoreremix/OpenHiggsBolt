@@ -478,6 +478,7 @@ export class RecorderModal extends BaseModal {
         ${fx.mode === 'blur' ? `<label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Blur amount</span><input type="range" min="0" max="1" step="0.05" value="${fx.blur}" data-fx-blur style="flex:1;"></label>` : ''}
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Touch-up</span><input type="range" min="0" max="1" step="0.05" value="${fx.touchUp}" data-fx-touchup style="flex:1;"></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Mirror</span><input type="checkbox" ${fx.mirror ? 'checked' : ''} data-fx-mirror></label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12px;" title="Crops in on your head and follows it smoothly. Uses the same on-device model as background blur."><span style="opacity:.7;width:84px;">Face framing</span><input type="checkbox" ${fx.frame ? 'checked' : ''} data-fx-frame><span style="opacity:.55;">Keep my face centred</span></label>
         <span style="font-size:11px;opacity:.5;">Effects run on your device and are recorded into the video.</span>
       </div>`;
   }
@@ -742,6 +743,7 @@ export class RecorderModal extends BaseModal {
     on('[data-fx-blur]', 'input', (e) => this.setEffects({ blur: Number(e.target.value) }, { rerender: false }));
     on('[data-fx-touchup]', 'input', (e) => this.setEffects({ touchUp: Number(e.target.value) }, { rerender: false }));
     on('[data-fx-mirror]', 'change', (e) => this.setEffects({ mirror: e.target.checked }));
+    on('[data-fx-frame]', 'change', (e) => this.setEffects({ frame: e.target.checked }));
 
     on('[data-action="toggle-settings"]', 'click', () => {
       this.showSettings = !this.showSettings;

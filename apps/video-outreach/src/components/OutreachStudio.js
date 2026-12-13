@@ -32,6 +32,9 @@ import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/pref
 import { chosenModel, chooseModel, modelStates, clearSpeechModel } from '../lib/outreach/modelManager.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
+import { createReviewPanel } from './outreach/ReviewPanel.js';
+import { createResearchStore } from '../lib/outreach/research/store.js';
+import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBusiness.js';
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
 
 // Caption translation languages (src/lib/editor/ml/modelRegistry.js TRANSLATE_LANGUAGES).
@@ -233,6 +236,8 @@ export function OutreachStudio() {
   // Prospect research (Research card on the Prospects step): reads each prospect's own website through the same discovery service as the personalization modal.
   const research = createResearchPanel({
     getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput },
+    // "Research once": a website already saved as a business profile (host page getters, signed-in user only) answers a Quick research without a new read.
+    store: withSavedBusinesses(createResearchStore(), (identity) => { const g = hostGetters(); return g ? g.one(`https://${identity}`) : null; }),
     // A brand card is drawn in this browser and uploaded like any other background picture (uploadWithRetry is defined further down, used only when a card is made).
     makeBrandCard: async (scene) => {
       // The retry notice uses the studio's busy line; put it back as it was so Continue and Save stay usable afterwards.
@@ -240,6 +245,12 @@ export function OutreachStudio() {
       try { const blob = await renderBrandCard(scene); return await uploadWithRetry(new File([blob], 'brand-card.jpg', { type: 'image/jpeg' })); }
       finally { busy = before; render(); }
     },
+  });
+  // Review and approval of each prospect, duplicate-business notice, saved-profile chips (lib/outreach/review/*, components/outreach/ReviewPanel.js).
+  const review = createReviewPanel({
+    getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput }, research,
+    helpers: { siteKey, fillTemplate, contactValues, emailFor, listLibrary, libraryDraft },
+    userId, getDb: () => ownerClient(),
   });
   // A second copy of the draft in this browser's IndexedDB (src/lib/outreach/draftBackup.js), local to this device.
   let backupTimer = null;
@@ -1290,9 +1301,12 @@ export function OutreachStudio() {
       who.append(el('div', `truncate font-semibold ${r.followedUp ? 'text-white/40 line-through' : ''}`, r.link.name || 'Prospect'), el('div', 'text-xs text-white/50', r.reasons.join(' · ')));
       const topics = research.followUpTopicsFor(contactOf(r.link));
       if (topics.length) { const t = el('div', 'text-xs text-white/60'); t.setAttribute('data-follow-up-topics', r.link.contactId); t.textContent = `Could mention: ${topics.map((x) => x.text).join(' · ')}`; who.appendChild(t); }
+      // A suggested follow-up message from what was recorded (copy only; nothing is sent).
+      const fu = button('Copy suggested follow-up', { small: true }); fu.setAttribute('data-follow-up-copy', r.link.contactId);
+      fu.addEventListener('click', async () => { const m = research.followUpMessageFor(contactOf(r.link), linkStats.byContact[r.link.contactId], linkOf(r.link)); try { await navigator.clipboard.writeText(m.text); notice = 'Follow-up text copied. Nothing was sent.'; } catch { notice = 'Your browser did not allow copying.'; } render(); });
       const done = button(r.followedUp ? 'Followed up' : 'Mark followed up', { small: true, selected: r.followedUp });
       done.addEventListener('click', () => { const l = draft.campaign.links.find((x) => x.contactId === r.link.contactId); if (l) { l.followedUpAt = l.followedUpAt ? '' : new Date().toISOString(); persist(); render(); } });
-      row.append(who, done);
+      row.append(who, fu, done);
       list.appendChild(row);
     });
     card.appendChild(list);
@@ -2440,6 +2454,7 @@ export function OutreachStudio() {
       searchBox.setAttribute('data-outreach-contact-search', '');
       side.appendChild(searchBox);
     }
+    { const dupes = review.duplicateNotice(); if (dupes) side.appendChild(dupes); }
     const list = el('div', 'flex flex-col divide-y divide-white/5 max-h-[460px] overflow-y-auto');
     draft.contacts.forEach((c, idx) => {
       const row = el('div', `flex ${draft.background.mode === 'website' ? 'items-start' : 'items-center'} gap-3 py-2.5 text-sm`);
@@ -2448,6 +2463,7 @@ export function OutreachStudio() {
       const who = el('div', 'min-w-0 flex-1');
       who.append(el('div', 'truncate font-semibold', [c.firstName, c.lastName].filter(Boolean).join(' ') || '(no name)'),
         el('div', 'truncate text-xs text-white/50', [c.email, c.company].filter(Boolean).join(' · ')));
+      { const badges = review.rowBadges(c); if (badges) who.appendChild(badges); }
       if (draft.background.mode === 'website') who.appendChild(siteBadge(c));
       const rm = button('Remove', { small: true });
       rm.addEventListener('click', () => { draft.contacts = draft.contacts.filter((x) => x.id !== c.id); if (draft.research) delete draft.research[String(c.id)]; research.selected.delete(String(c.id)); draft.campaign = null; persist(); render(); });
@@ -2481,6 +2497,7 @@ export function OutreachStudio() {
     page.appendChild(grid);
     if (draft.contacts.length) page.appendChild(renderContactQa());
     if (draft.contacts.length) page.appendChild(research.render());
+    if (draft.contacts.length) page.appendChild(review.render());
     return page;
   }
 

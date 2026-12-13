@@ -18,6 +18,8 @@ export interface OutreachBusinessContext {
   /** Offers the owner approved (Video Pages hand-off only). */
   offers: string[]
   freshness: string
+  /** ISO date the profile was saved (lets the studio judge freshness itself). */
+  savedAt: string
   stale: boolean
   /** Saved on this device before owners were recorded. */
   deviceLocal: boolean
@@ -43,7 +45,7 @@ export function outreachContextFrom(entry: SavedProfileEntry): OutreachBusinessC
   return {
     host: entry.host, website: entry.website, fields,
     brand: { colors: kit?.colors || [], logoUrl: kit?.logoUrl || '', tagline: kit?.tagline || '' },
-    offers, freshness: describeAge(entry), stale: entry.stale, deviceLocal: entry.deviceLocal,
+    offers, freshness: describeAge(entry), savedAt: entry.savedAt, stale: entry.stale, deviceLocal: entry.deviceLocal,
   }
 }
 

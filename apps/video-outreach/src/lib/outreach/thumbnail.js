@@ -181,7 +181,7 @@ export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '',
 }
 
 /** The duration badge, bottom-right (Sendspark's "0:27"). */
-function drawDuration(ctx, label, width, height, { color = '#000000', opacity = 0.75 }) {
+export function drawDuration(ctx, label, width, height, { color = '#000000', opacity = 0.75 }) {
   const size = Math.round(height * 0.055);
   ctx.save();
   ctx.font = `700 ${size}px Inter, system-ui, -apple-system, sans-serif`;
@@ -211,7 +211,7 @@ function drawLogo(ctx, logo, width, height) {
 }
 
 /** Play button: solid disc, outlined ring, or frosted glass, in the chosen colour and opacity. */
-function drawPlay(ctx, px, py, r, { style = 'solid', color = '#4f46e5', opacity = 1 }) {
+export function drawPlay(ctx, px, py, r, { style = 'solid', color = '#4f46e5', opacity = 1 }) {
   ctx.save();
   ctx.globalAlpha = opacity;
   if (style === 'outline') {

@@ -9,13 +9,17 @@
 // Bundled by Vite from node_modules (14 MB WASM, not committed); the model is self-hosted.
 import wasmLoaderPath from '@mediapipe/tasks-vision/vision_wasm_internal.js?url';
 import wasmBinaryPath from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url';
+import { faceBoxFromMask, stepFraming } from './faceFrame.js';
 
-export const SEGMENTER_MODEL = '/recorder/models/selfie_segmenter.tflite';
+// The model ships in the host app's public/mediapipe folder (the same file the Personalization cut-out uses).
+export const SEGMENTER_MODEL = '/mediapipe/selfie_segmenter.tflite';
 
+// Built-in backgrounds are drawn from small inline SVGs (no image files to host, nothing to download).
+const svgBackground = (body) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">${body}</svg>`)}`;
 export const BUILTIN_BACKGROUNDS = [
-  { id: 'office', label: 'Office', src: '/recorder/backgrounds/office.jpg' },
-  { id: 'studio', label: 'Studio', src: '/recorder/backgrounds/studio.jpg' },
-  { id: 'gradient', label: 'Gradient', src: '/recorder/backgrounds/gradient.jpg' },
+  { id: 'office', label: 'Office', src: svgBackground('<defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8edf2"/><stop offset="1" stop-color="#cfd8e1"/></linearGradient></defs><rect width="1280" height="720" fill="url(#w)"/><rect x="90" y="110" width="300" height="360" rx="8" fill="#b9c6d3"/><rect x="110" y="130" width="260" height="150" fill="#f4f7fa"/><rect x="110" y="300" width="260" height="150" fill="#dfe7ee"/><rect x="860" y="90" width="320" height="200" rx="6" fill="#f8fafc" stroke="#aebccb" stroke-width="6"/><rect y="560" width="1280" height="160" fill="#a9b6c3"/>') },
+  { id: 'studio', label: 'Studio', src: svgBackground('<defs><radialGradient id="s" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#4a5160"/><stop offset="1" stop-color="#12141a"/></radialGradient></defs><rect width="1280" height="720" fill="url(#s)"/><rect x="150" y="80" width="14" height="560" fill="#7b8294" opacity=".5"/><rect x="1116" y="80" width="14" height="560" fill="#7b8294" opacity=".5"/>') },
+  { id: 'gradient', label: 'Gradient', src: svgBackground('<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="1280" height="720" fill="url(#g)"/>') },
 ];
 
 const STORE_KEY = 'recorder-camera-effects';
@@ -30,12 +34,14 @@ export function effectsSettings(e = {}) {
     blur: Math.max(0, Math.min(1, Number(e.blur ?? 0.6))),
     touchUp: Math.max(0, Math.min(1, Number(e.touchUp) || 0)),
     mirror: !!e.mirror,
+    // Face framing: crop in on the presenter's head and follow it smoothly. Off by default.
+    frame: !!e.frame,
   };
 }
 
 /** Does anything need processing? (Off by default: the camera is passed through untouched.) */
-export const effectsActive = (s) => s.mode !== 'none' || s.touchUp > 0 || s.mirror;
-export const needsSegmentation = (s) => s.mode !== 'none';
+export const effectsActive = (s) => s.mode !== 'none' || s.touchUp > 0 || s.mirror || s.frame;
+export const needsSegmentation = (s) => s.mode !== 'none' || s.frame; // face framing reads the head from the same person mask
 
 /** The image URL for a background setting: a built-in id, or an uploaded image's data URL. */
 export function backgroundSrc(background) {
@@ -67,28 +73,30 @@ const cover = (ctx, img, w, h) => {
  * the segmentation), or null when segmentation isn't needed. Pure canvas calls, testable with a
  * fake context.
  */
-export function compositeFrame(ctx, { frame, person = null, settings, backgroundImage = null, width, height }) {
+export function compositeFrame(ctx, { frame, person = null, settings, backgroundImage = null, width, height, crop = null }) {
   ctx.save();
+  // `crop` (face framing): a source rectangle of the camera picture that fills the output. The person mask shares the camera's geometry.
+  const put = (img) => (crop ? ctx.drawImage(img, crop.x, crop.y, crop.w, crop.h, 0, 0, width, height) : ctx.drawImage(img, 0, 0, width, height));
   if (settings.mirror) ctx.setTransform(-1, 0, 0, 1, width, 0);
   if (settings.mode === 'background' && person) {
     if (settings.mirror) ctx.setTransform(1, 0, 0, 1, 0, 0); // backgrounds (text, logos) stay readable
     if (backgroundImage) cover(ctx, backgroundImage, width, height);
     else { ctx.fillStyle = '#20232a'; ctx.fillRect(0, 0, width, height); }
     if (settings.mirror) ctx.setTransform(-1, 0, 0, 1, width, 0);
-    ctx.drawImage(person, 0, 0, width, height);
+    put(person);
   } else if (settings.mode === 'blur' && person) {
     ctx.filter = `blur(${Math.round(4 + settings.blur * 20)}px)`;
-    ctx.drawImage(frame, 0, 0, width, height);
+    put(frame);
     ctx.filter = 'none';
-    ctx.drawImage(person, 0, 0, width, height);
+    put(person);
   } else {
-    ctx.drawImage(frame, 0, 0, width, height);
+    put(frame);
   }
   if (settings.touchUp > 0) {
     // Touch-up: a softened copy of the person (or the whole frame) blended over, a little brighter.
     ctx.globalAlpha = 0.25 + settings.touchUp * 0.45;
     ctx.filter = `blur(${(1 + settings.touchUp * 2.5).toFixed(1)}px) brightness(${(1 + settings.touchUp * 0.06).toFixed(3)})`;
-    ctx.drawImage(person || frame, 0, 0, width, height);
+    put(person || frame);
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
   }
@@ -174,9 +182,12 @@ export async function applyCameraEffects(source, settings, deps = {}) {
 
   let stopped = false;
   let lastTs = -1;
+  let framing = null; // { crop, lost, active } while face framing is on
+  let frameNo = 0;
   const draw = () => {
     if (stopped) return;
     let person = null;
+    let crop = null;
     if (needsSegmentation(s) && segmenter && video.readyState >= 2) {
       const ts = Math.max(lastTs + 1, Math.round(performance.now()));
       lastTs = ts;
@@ -186,6 +197,14 @@ export async function applyCameraEffects(source, settings, deps = {}) {
         const mw = mask.width; const mh = mask.height;
         if (maskCanvas.width !== mw || maskCanvas.height !== mh) { maskCanvas.width = mw; maskCanvas.height = mh; }
         mctx.putImageData(maskToImageData(mask.getAsFloat32Array(), mw, mh), 0, 0);
+        if (s.frame) {
+          // The head is read from the mask a few times a second (cheap), the crop eases toward it every frame.
+          frameNo += 1;
+          if (frameNo % 3 === 1 || !framing) {
+            const face = faceBoxFromMask(mask.getAsFloat32Array(), mw, mh, { step: 4 });
+            framing = stepFraming(framing, face, width, height, { aspect: width / height });
+          }
+        }
         result.close?.();
         pctx.globalCompositeOperation = 'copy';
         pctx.drawImage(video, 0, 0, width, height);
@@ -196,7 +215,9 @@ export async function applyCameraEffects(source, settings, deps = {}) {
         person = personCanvas;
       }
     }
-    compositeFrame(ctx, { frame: video, person, settings: s, backgroundImage: background, width, height });
+    if (s.frame && framing?.active) crop = framing.crop;
+    else if (!s.frame) framing = null;
+    compositeFrame(ctx, { frame: video, person, settings: s, backgroundImage: background, width, height, crop });
     schedule();
   };
   const schedule = () => {

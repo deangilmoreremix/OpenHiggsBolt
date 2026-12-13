@@ -14,6 +14,7 @@
  */
 import { FONT_OPTIONS } from '../puck/fontChoices.js';
 import { contrastRatio, readableOn } from '../templates.js';
+import { matchTemplates } from './templateMatch.js';
 
 const SUPPORTED_FONTS = new Set(FONT_OPTIONS.map((o) => o.value).filter(Boolean));
 const clip = (v, n = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -22,22 +23,6 @@ const HEX6 = /^#[0-9a-f]{6}$/i;
 // ---------------------------------------------------------------------------------------------------------------
 // template matching
 
-/** industry word -> template id fragments that suit it. Order inside a list does not matter; scoring is by overlap. */
-const INDUSTRY_TEMPLATES = Object.freeze({
-  restaurant: ['pb-eats', 'pa-bistro', 'pd-restaurant'], food: ['pb-eats', 'pa-bistro', 'pd-restaurant'], cafe: ['pa-bistro', 'pd-restaurant'], bar: ['pa-bistro', 'pd-restaurant'],
-  'real estate': ['pa-estate', 'pc-realestate', 'realtor', 'dreamhome', 'pb-agent'], realtor: ['realtor', 'pa-estate', 'pc-realestate', 'pb-agent'], property: ['pa-estate', 'pc-realestate', 'dreamhome'],
-  automotive: ['pb-auto', 'pa-motors', 'pc-detailing'], auto: ['pb-auto', 'pa-motors', 'pc-detailing'], car: ['pb-auto', 'pa-motors', 'pc-detailing'], dealership: ['pb-auto', 'pa-motors'], detailing: ['pc-detailing'],
-  fitness: ['pa-fitness', 'pc-gym'], gym: ['pc-gym', 'pa-fitness'], yoga: ['pa-fitness'], training: ['pc-gym', 'pa-fitness'],
-  beauty: ['pd-salon', 'pd-medspa', 'pa-spa'], salon: ['pd-salon'], hair: ['pd-salon'], spa: ['pa-spa', 'pd-medspa'], medspa: ['pd-medspa'], barber: ['pd-salon'],
-  health: ['pb-health', 'pd-dental', 'pd-chiro'], dental: ['pd-dental'], dentist: ['pd-dental'], chiropractic: ['pd-chiro'], clinic: ['pb-health', 'pd-chiro'], vet: ['pc-vet'], veterinary: ['pc-vet'], optometry: ['pc-vision'],
-  plumbing: ['pc-plumbing'], plumber: ['pc-plumbing'], hvac: ['pc-hvac'], roofing: ['pc-roofing'], solar: ['pc-solar'], pest: ['pc-pest'], landscaping: ['pc-landscape'], cleaning: ['pc-cleaning'], moving: ['pc-moving'],
-  septic: ['pc-septic-long', 'pc-septic-short'], radon: ['pc-radon-long', 'pc-radon-short'], 'pool': ['pc-pool-long', 'pc-pool-short'],
-  insurance: ['pc-insurance'], preschool: ['pc-preschool'], education: ['pa-learn', 'pc-preschool'], school: ['pa-learn', 'pc-preschool'], travel: ['pa-travel'],
-  ecommerce: ['pb-shop', 'pa-local'], shop: ['pb-shop', 'pa-local'], retail: ['pb-shop', 'pa-local'], store: ['pb-shop', 'pa-local'],
-  agency: ['pb-agency', 'pa-creative'], creative: ['pa-creative', 'pb-creator'], marketing: ['pb-agency'], creator: ['pb-creator'],
-  'professional services': ['pb-pro', 'pa-business', 'pb-enterprise'], consulting: ['pb-pro', 'pa-business'], legal: ['pb-pro'], accounting: ['pb-pro', 'pa-business'], software: ['puck-lead', 'pb-analytics', 'puck-leadiq'], saas: ['puck-lead', 'pb-analytics'],
-  'local services': ['pa-local', 'puck-local', 'pb-shop'], local: ['pa-local', 'puck-local', 'pb-shop'],
-});
 const OBJECTIVES = Object.freeze({
   leads: { blocks: ['ContactBand', 'Hero'], label: 'capture leads' },
   bookings: { blocks: ['ContactBand', 'CtaBar'], label: 'get bookings' },
@@ -46,35 +31,14 @@ const OBJECTIVES = Object.freeze({
 });
 export const OBJECTIVE_KEYS = Object.freeze(Object.keys(OBJECTIVES));
 
-const typesIn = (data) => { const s = new Set(); const walk = (l) => (Array.isArray(l) ? l : []).forEach((c) => { if (c?.type) s.add(c.type); Object.values(c?.props || {}).forEach((v) => { if (Array.isArray(v) && v[0]?.type && v[0]?.props) walk(v); }); }); walk(data?.content); return s; };
-
 /**
- * Rank the existing designs for this business. Deterministic: same input, same order (ties broken by template id).
- * Each result says why, and the person can always pick another one.
- * @returns {{id:string,name:string,score:number,reasons:string[]}[]}
+ * Rank the existing designs for this business (hierarchical industry matching lives in templateMatch.js). Deterministic:
+ * same input, same order (ties broken by template id). Each result says why, warns about missing pictures, and the person
+ * can always pick another one.
+ * @returns {{id:string,name:string,score:number,reasons:string[],warnings:string[],missing:string[],fit:string,group:string}[]}
  */
-export function rankTemplates(profile, templates, { objective = 'leads', industry = '' } = {}) {
-  const ind = `${industry} ${profile?.business?.industry?.value || ''} ${profile?.business?.name?.value || ''} ${(profile?.services || []).map((s) => s.name).join(' ')}`.toLowerCase();
-  const obj = OBJECTIVES[objective] || OBJECTIVES.leads;
-  const needProducts = (profile?.products || []).length > 0; const needFaq = (profile?.faqs || []).length > 0; const needServices = (profile?.services || []).length > 0; const needOffer = (profile?.offers || []).length > 0;
-  return (templates || []).map((t) => {
-    let score = 0; const reasons = [];
-    Object.entries(INDUSTRY_TEMPLATES).forEach(([word, ids]) => {
-      if (!ind.includes(word)) return;
-      const hit = ids.find((frag) => t.id === `puck-${frag}` || t.id.includes(frag));
-      if (hit) { score += 10 + (t.id.endsWith(hit) ? 2 : 0); if (!reasons.some((r) => r.startsWith('Made for'))) reasons.push(`Made for ${word} businesses`); }
-    });
-    const types = typesIn(t.puckData);
-    const fit = obj.blocks.filter((b) => types.has(b)).length;
-    if (fit) { score += fit * 2; reasons.push(`Has the sections to ${obj.label}`); }
-    if (needProducts && types.has('FeaturesCard')) { score += 1; }
-    if (needServices && types.has('FeaturesCard')) { score += 1; reasons.push('Has a section for your services'); }
-    if (needFaq && types.has('FaqCard')) { score += 2; reasons.push('Has an FAQ section for your questions'); }
-    if (needOffer && types.has('CtaBar')) { score += 1; reasons.push('Has a banner for your offer'); }
-    if (profile?.testimonials?.length && types.has('QuoteCard')) score += 1;
-    if (t.id === 'puck-starter') score += 0.5;
-    return { id: t.id, name: t.name, score, reasons: [...new Set(reasons)].slice(0, 3) };
-  }).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+export function rankTemplates(profile, templates, { objective = 'leads', industry = '', tone = '' } = {}) {
+  return matchTemplates(profile, templates, { objective, industry, tone: tone || profile?.brand?.tone?.tone || (typeof profile?.brand?.tone === 'string' ? profile.brand.tone : '') });
 }
 
 // ---------------------------------------------------------------------------------------------------------------

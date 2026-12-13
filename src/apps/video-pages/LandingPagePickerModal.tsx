@@ -30,6 +30,8 @@ import MediaChooser from './MediaChooser'
 import BusinessProfileReview, { approvedView, ToneField } from './BusinessProfileReview'
 import { useBusinessDiscovery } from './useBusinessDiscovery'
 import { SavedProfileOffer } from './SavedProfileBridge'
+import CreateFromPanel from './CreateFromPanel'
+import { SOURCES } from '@/src/lib/landingPages/enhance/createFrom.js'
 import { ui } from './ui'
 import type { PickedPage } from './LandingPagePicker'
 
@@ -78,6 +80,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const [siteProfile, setSiteProfile] = useState<any>(null)
   const [approvedSite, setApprovedSite] = useState<any>(null)
   const [siteTone, setSiteTone] = useState('')
+  const [fromSource, setFromSource] = useState('website')   // Create from: website, brand-kit, product, service, offer, prospect
   const [reuseNote, setReuseNote] = useState('')   // set when the profile came from the owner's saved clients instead of a new read
   const discovery = useBusinessDiscovery()
   const [templateId, setTemplateId] = useState('')
@@ -264,7 +267,12 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
         ) : view === 'site' ? (
           <div data-from-website className="flex-1 min-h-0 w-full overflow-y-auto custom-scrollbar p-4 md:p-6 grid gap-4 content-start max-w-4xl mx-auto">
             {siteStep === 'form' ? (
-              <form className="grid gap-3 max-w-xl" onSubmit={(e) => { e.preventDefault(); startSite() }}>
+              <>
+              <div role="group" aria-label="Create from" data-create-from-choices className="flex flex-wrap gap-2">
+                {(SOURCES as readonly { id: string; label: string }[]).map((s) => <button key={s.id} type="button" aria-pressed={fromSource === s.id} className={ui.pill(fromSource === s.id).replace('flex-1 ', 'px-3 ')} onClick={() => { setError(''); setFromSource(s.id) }}>{s.label}</button>)}
+              </div>
+              {fromSource !== 'website' ? <CreateFromPanel source={fromSource} onReady={(p, note, goal) => { discovery.cancel(); setError(''); setApprovedSite(null); setSiteTone(''); setSiteProfile(p); setReuseNote(note); setObjective(goal); setSiteStep('review') }} /> : null}
+              <form className="grid gap-3 max-w-xl" hidden={fromSource !== 'website'} onSubmit={(e) => { e.preventDefault(); startSite() }}>
                 <p className="text-xs text-white/50">Enter your business website. We read the public pages, show you what we found, and add only what you approve.</p>
                 <label className="grid gap-1"><span className={ui.label}>Website</span>
                   <input className={ui.input} inputMode="url" autoComplete="url" placeholder="yourbusiness.com" value={siteUrl} onChange={(e) => setSiteUrl(e.target.value)} />
@@ -277,6 +285,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                 <SavedProfileOffer website={siteUrl} onUse={(p, _kit, note) => { discovery.cancel(); setError(''); setApprovedSite(null); setSiteTone(''); setSiteProfile(p); setReuseNote(note); setSiteStep('review') }} />
                 <div><button type="submit" className={ui.primary} disabled={!siteUrl.trim()}>Read my website</button></div>
               </form>
+              </>
             ) : siteStep === 'review' ? (
               <div className="grid gap-4">
                 {discovery.status === 'discovering' || discovery.partial ? (
@@ -305,6 +314,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                       <div className="mb-2"><DesignPreview data={x.t.puckData} label={x.t.name} /></div>
                       <div className="text-xs font-bold text-white">{i === 0 ? 'Best fit: ' : ''}{x.t.name}</div>
                       <div className="text-[11px] text-white/50 mt-1">{x.reasons.length ? x.reasons.join('. ') : 'A flexible starting point'}</div>
+                      {x.warnings?.length ? <div data-match-warning className="text-[11px] text-amber-300 mt-1">{x.warnings[0]}</div> : null}
                     </button>
                   ))}
                 </div>

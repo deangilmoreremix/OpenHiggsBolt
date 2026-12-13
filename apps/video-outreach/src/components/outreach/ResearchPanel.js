@@ -23,6 +23,8 @@ import { brandDetails, withPermission, brandProfileFrom, saveBrandProfile, remov
 import { thumbExtras } from '../../lib/outreach/research/thumbs.js';
 import { recordingNotes } from '../../lib/outreach/research/notes.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
+import { renderWebsiteInsights } from './WebsiteInsights.js';
+import { proposeFollowUp } from '../../lib/outreach/followUpText.js';
 import { contactFillProposals, applyProposal, undoProposal, applyBackground, applyBrandCard, branchChoices } from '../../lib/outreach/research/apply.js';
 
 /** Largest number of NEW site crawls in one run. Bigger batches are switched on only after they have been measured (docs/video-outreach/BENCHMARK.md). */
@@ -59,6 +61,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
   Promise.resolve().then(() => runner.onReload());
 
   const rec = (id) => draft().research?.[String(id)];
+  const insightsOpenById = {}; const insightsOpen = (id) => (insightsOpenById[String(id)] ||= { open: false });
   /** Fill EMPTY picture slots from the scan's own labels, for these prospects, when you ask. Returns how many pictures were suggested. */
   const prepareSlots = (ids) => { let n = 0; update((all) => { let cur = all; for (const id of ids) { const sug = suggestSlots(cur[String(id)], runner.profileOf(cur[String(id)])); for (const [k, url] of Object.entries(sug)) { cur = setOverride(cur, id, slotKey(k), url); n += 1; } } return cur; }); return n; };
   const profileOf = (id) => runner.profileOf(rec(id));
@@ -152,6 +155,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
       for (const lim of o.limitations) row.appendChild(el('p', 'text-white/45', `Limit: ${lim}`)); ob.appendChild(row); }
     ob.appendChild(el('p', 'text-[11px] text-white/40', 'These are suggestions from what was read. They are not a diagnosis and promise no result.'));
     box.appendChild(ob);
+    box.appendChild(renderWebsiteInsights({ el, button }, { contact: c, rec: r, profile: p, draft: draft(), update, persist, rerender, setMessage: (t) => { state.message = t; }, now: now(), openState: insightsOpen(c.id) }));
 
     // After a refresh: what changed on their website. Your approvals and typed values were not touched.
     if (r.changes) {
@@ -410,11 +414,13 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
   /** The approved researched values a landing page can read from a contact's link (city, industry; never the prospect's own offer). */
   const landingTokensFor = (c) => { const v = researchValues(rec(c?.id), { now: now() }).values; return { city: v.city || '', industry: v.industry || '' }; };
   /** Reviewed talking points for a follow-up (never changes the measured score). */
+  /** A suggested follow-up message from what the prospect actually did (copy only; the ranking is unchanged). */
+  const followUpMessageFor = (c, stats, link) => proposeFollowUp(stats, { firstName: c?.firstName, company: c?.company, link, now: now() });
   const followUpTopicsFor = (c) => followUpTopics(rec(c?.id), profileOf(c?.id), { now: now() });
   /** Thumbnail styling you chose for this prospect (a colour and/or a product or service picture). */
   const thumbExtrasFor = (c, settings) => thumbExtras(rec(c?.id), settings);
   /** Facts to glance at while recording: for the first selected prospect (or the first researched one). Approved and typed values only. */
   const recordingNotesFor = () => { const list = draft().contacts || []; const pick = list.find((c) => selected.has(String(c.id)) && rec(c.id)) || list.find((c) => rec(c.id)); return pick ? recordingNotes(rec(pick.id), { now: now() }) : []; };
   const sceneValuesFor = (c) => sceneValues(rec(c?.id), { logo: approvedLogoFor(c) });
-  return { render, runner, selected, state, store, scenesPanel, sceneValuesFor, chosenSlots: (c) => chosenSlots(rec(c?.id)), approvedLogoFor, landingTokensFor, followUpTopicsFor, thumbExtrasFor, recordingNotesFor };
+  return { render, runner, selected, state, store, scenesPanel, sceneValuesFor, chosenSlots: (c) => chosenSlots(rec(c?.id)), approvedLogoFor, landingTokensFor, followUpTopicsFor, followUpMessageFor, thumbExtrasFor, recordingNotesFor };
 }

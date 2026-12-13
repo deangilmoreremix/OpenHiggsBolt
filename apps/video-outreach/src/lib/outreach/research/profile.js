@@ -87,6 +87,19 @@ export const emptyProfile = (website = '') => ({
 
 const keep = (list) => list.filter(Boolean);
 
+/** The observable page signals (contact form, booking link, published rating, homepage quality) the quick engine read, each with its page; unsafe addresses are dropped. */
+export function cleanSignals(sig) {
+  const out = {};
+  if (!sig || typeof sig !== 'object') return out;
+  if (safeUrl(sig.contactForm?.sourceUrl)) out.contactForm = { sourceUrl: safeUrl(sig.contactForm.sourceUrl) };
+  if (safeUrl(sig.booking?.sourceUrl) && safeUrl(sig.booking?.href)) out.booking = { sourceUrl: safeUrl(sig.booking.sourceUrl), href: safeUrl(sig.booking.href), ...(sig.booking.provider ? { provider: cleanText(sig.booking.provider, 40) } : {}) };
+  const r = sig.rating;
+  if (r && safeUrl(r.sourceUrl) && Number.isFinite(Number(r.value)) && Number.isFinite(Number(r.count)) && Number.isFinite(Number(r.best))) out.rating = { value: Number(r.value), count: Number(r.count), best: Number(r.best), sourceUrl: safeUrl(r.sourceUrl) };
+  const q = sig.quality;
+  if (q && safeUrl(q.sourceUrl)) out.quality = { sourceUrl: safeUrl(q.sourceUrl), mobileViewport: q.mobileViewport === true, looksOutdated: q.looksOutdated === true, ...(Number.isFinite(Number(q.copyrightYear)) ? { copyrightYear: Number(q.copyrightYear) } : {}) };
+  return out;
+}
+
 /** The quick engine's BusinessEnrichment -> a profile. Contact details, addresses, social pages, pages read and the video signal. */
 export function normalizeEnrichment(e, { now = new Date().toISOString() } = {}) {
   const p = emptyProfile(e?.website);
@@ -112,6 +125,7 @@ export function normalizeEnrichment(e, { now = new Date().toISOString() } = {}) 
   };
   const v = e.siteSignals?.video;
   if (v?.sourceUrl) p.videos = keep([sourced({ kinds: (v.kinds || []).map((k) => cleanText(k, 20)), onPage: safeUrl(v.sourceUrl) }, { sourceUrl: v.sourceUrl, method: 'embed', discoveredAt: at })]);
+  p.signals = cleanSignals(e.siteSignals);
   return p;
 }
 
@@ -191,6 +205,7 @@ export function mergeProfiles(a, b) {
   out.businessName = a.businessName || b.businessName;
   for (const k of ['locations', 'contacts', 'products', 'services', 'offers', 'testimonials', 'videos', 'pages', 'faqs', 'jobs', 'menuItems', 'listings', 'credentials']) out[k] = union(a[k], b[k]);
   for (const k of ['logos', 'colors', 'fonts', 'messaging']) out.brand[k] = union(a.brand?.[k], b.brand?.[k]);
+  if (a.signals || b.signals) out.signals = { ...(b.signals || {}), ...(a.signals || {}) };
   out.assets = [...(a.assets || []), ...(b.assets || []).filter((y) => !(a.assets || []).some((x) => x.url === y.url))];
   const ca = a.coverage || {}; const cb = b.coverage || {};
   out.coverage = { visited: [...new Set([...(ca.visited || []), ...(cb.visited || [])])], skipped: [...new Set([...(ca.skipped || []), ...(cb.skipped || [])])],
