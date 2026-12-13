@@ -967,7 +967,7 @@
       "category": "Business Information",
       "name": "Product Catalog Discovery",
       "headline": "The full product catalog, extracted",
-      "description": "Extracts product names, descriptions, prices, and image URLs from product pages.",
+      "description": "Extracts product names, descriptions, prices, availability, variants, listed features, benefits (read from a single-product page's own Benefits list) and image URLs from product pages.",
       "customerBenefit": "A product catalog lets the video showcase specific offerings with real prices.",
       "useCases": [
         "e-commerce video",
@@ -988,7 +988,7 @@
       "landingPageCopy": "The full product catalog, extracted.",
       "salesPageCopy": "Product names, prices and images \u2014 pulled from the business's site and ready for your video.",
       "verifiedMetrics": [],
-      "statusNote": "New in this PR. Unit-tested only; not deployed, not browser-tested, no real-site benchmark. Needs Beam worker redeploy for Deep/Complete.",
+      "statusNote": "Unit-tested only (worker tests including product benefits); not run on a live site. Product benefits are read only from the list under a heading such as \"Benefits\" on a page about exactly one product, never from the homepage, a multi-product page, or JSON-LD (schema.org has no product-benefits field). Needs the redeployed worker to appear in Deep/Complete runs.",
       "verification": "unit-tested"
     },
     {
