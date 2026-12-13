@@ -10,6 +10,7 @@ import { ActivityList, ChatBubble, PlanCard } from '@/apps/design-agent/ui';
 import { sceneDetail } from '../lib/coCreate';
 import { motionTemplateTitle, resolveMotionTemplate, type MotionTemplate } from '@/data/motionRecipeCatalog';
 import { BRAND_SCENES, isBrandScene } from '../lib/directorPlan';
+import { isBroll, type BrollClip } from '../lib/broll';
 import { MainComposition } from '../preview/Composition';
 import { explainExportProblem } from '../lib/exportErrors';
 import { isMusicTrack, projectDuration, projectEndFrame, type ProjectData } from '../types';
@@ -388,6 +389,31 @@ export const FilmDirectorChat: React.FC<FilmDirectorChatProps> = ({ director, hi
           </div>
         </div>
       )}
+      {stage === 'plan' && director.storyboard && (
+        <div className="flex flex-col gap-2 rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid var(--border-color)' }} data-testid="film-broll">
+          <span className="text-[11px]" style={{ color: semantic.textMuted }}>
+            {director.storyboard.plan.scenes.some(isBroll)
+              ? `Stock B-roll: ${director.storyboard.plan.scenes.filter(isBroll).length} short cutaway${director.storyboard.plan.scenes.filter(isBroll).length === 1 ? '' : 's'} from Pexels between your site's shots. Swap or remove each one below.`
+              : 'Stock B-roll: none in this film. Short stock cutaways from Pexels can go between your site\'s shots (one per 15 seconds at most).'}
+          </span>
+          <div className="flex gap-2">
+            {([true, false] as const).map((on) => (
+              <button
+                key={String(on)}
+                type="button"
+                disabled={director.brollBusy}
+                onClick={() => void director.setBroll(on)}
+                className="px-3 py-1.5 rounded-lg text-xs"
+                style={choiceStyle(director.storyboard!.plan.scenes.some(isBroll) === on)}
+                data-testid={`film-broll-${on ? 'on' : 'off'}`}
+              >
+                {on ? 'B-roll on' : 'B-roll off'}
+              </button>
+            ))}
+            {director.brollBusy && <span className="text-[11px] self-center" style={{ color: semantic.textMuted }} role="status">Finding clips…</span>}
+          </div>
+        </div>
+      )}
       {(stage === 'direction' || stage === 'plan') && director.styleframes.length > 0 && (
         <div className="flex flex-col gap-2 rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid var(--border-color)' }} data-testid="film-styleframes">
           <span className="text-[11px]" style={{ color: semantic.textMuted }}>
@@ -436,6 +462,13 @@ export const FilmDirectorChat: React.FC<FilmDirectorChatProps> = ({ director, hi
               detail: [sceneDetail(scene, startSec), !scene.asset && onSite && 'shows your site', template && storyboard?.capture && drawsSampleScreen(template) && 'sample screen + your page beside it'].filter(Boolean).join(' · '),
               media: template ? (
                 <StoryboardShot recipe={template} site={scenePictures[i]?.crops[0] ?? scenePictures[i]?.screens[0] ?? sitePicture(storyboard?.capture, i)} />
+              ) : isBroll(scene) && scene.broll?.url ? (
+                <BrollTile
+                  clip={scene.broll}
+                  busy={director.brollBusy || stage !== 'plan'}
+                  onSwap={() => void director.swapBrollAt(i)}
+                  onRemove={() => void director.removeBrollAt(i)}
+                />
               ) : (
                 // A title card shows its words on the film's colours, so it is not an empty tile beside a shot preview.
                 <div
@@ -463,6 +496,29 @@ const sitePicture = (capture: SiteCapture | null | undefined, i: number): string
   if (!capture) return null;
   const pool = [...(capture.assets ?? []).map((a) => a.url), ...(capture.crops ?? []), ...(capture.page?.url ? [capture.page.url] : [])].filter(Boolean);
   return pool.length ? pool[i % pool.length] : null;
+};
+
+/** A stock B-roll row: the clip's poster (plays on hover), its search words and credit, and Swap / Remove. */
+const BrollTile: React.FC<{ clip: BrollClip; busy: boolean; onSwap: () => void; onRemove: () => void }> = ({ clip, busy, onSwap, onRemove }) => {
+  const [hover, setHover] = React.useState(false);
+  return (
+    <div className="flex flex-col gap-1" data-testid="broll-tile">
+      <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ aspectRatio: '16 / 9', borderRadius: 8, overflow: 'hidden', background: '#000' }}>
+        {hover ? (
+          <video src={clip.url} muted autoPlay loop playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        ) : (
+          <img src={clip.poster || undefined} alt={`Stock clip: ${clip.query}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        )}
+      </div>
+      <span className="text-[10px]" style={{ color: semantic.textMuted }}>
+        "{clip.query}" · {clip.credit.author || 'Pexels'} on Pexels
+      </span>
+      <div className="flex gap-1">
+        <button type="button" disabled={busy} onClick={onSwap} className="px-2 py-1 rounded-md text-[11px]" style={choiceStyle(false)} data-testid="broll-swap">Swap</button>
+        <button type="button" disabled={busy} onClick={onRemove} className="px-2 py-1 rounded-md text-[11px]" style={choiceStyle(false)} data-testid="broll-remove">Remove</button>
+      </div>
+    </div>
+  );
 };
 
 /** A storyboard row: the recipe's motion preview (plays on hover) with the site picture it will carry. */

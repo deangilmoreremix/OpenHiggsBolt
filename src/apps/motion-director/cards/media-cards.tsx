@@ -23,8 +23,14 @@ const VideoClip: React.FC<{
   volume?: number;
   inOffset?: number;
   speed?: number;
-}> = ({ file = "", fit = "contain", muted = false, volume = 1, inOffset = 0, speed = 1 }) => {
+  /** Optional caption strip (stock B-roll scenes carry the scene's caption). */
+  caption?: string;
+  ink?: string;
+  accent?: string;
+}> = ({ file = "", fit = "contain", muted = false, volume = 1, inOffset = 0, speed = 1, caption = "", ink = "#ffffff", accent = "#30d158" }) => {
+  const frame = useCurrentFrame();
   if (!file) return null;
+  const shown = interpolate(frame, [6, 16], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <Video
@@ -37,6 +43,18 @@ const VideoClip: React.FC<{
         volume={volume}
         style={{ width: "100%", height: "100%", objectFit: fit as React.CSSProperties["objectFit"] }}
       />
+      {caption ? (
+        <div
+          style={{
+            position: "absolute", left: "6%", bottom: "8%", maxWidth: "70%", padding: "0.5em 0.9em",
+            fontFamily: "Inter, system-ui, sans-serif", fontWeight: 600, fontSize: 44, lineHeight: 1.2, color: ink,
+            background: "rgba(0,0,0,0.55)", borderLeft: `6px solid ${accent}`, borderRadius: 6,
+            opacity: shown, transform: `translateY(${(1 - shown) * 18}px)`,
+          }}
+        >
+          {caption}
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 };
@@ -62,6 +80,7 @@ export const videoClipCard: CardDef = {
     },
     { type: "boolean", key: "muted", label: "静音", default: false },
     { type: "slider", key: "volume", label: "音量", default: 1, min: 0, max: 1, step: 0.01 },
+    { type: "text", key: "caption", label: "字幕", default: "" },
   ],
 };
 

@@ -111,6 +111,8 @@ import { Root } from './Root';
 
 registerRoot(Root);
 `;
+  // Stock B-roll clips carry their Pexels credit; the README lists them (Pexels does not require it, but it is honest).
+  const credits = [...new Set(project.tracks.flatMap((t) => t.clips).map((c) => (c.cardId === 'video-clip' && typeof c.props?.credit === 'string' ? c.props.credit : '')).filter(Boolean))];
   const readme = `# ${opts.title ?? 'Motion Director film'}
 
 The film made in Motion Director, as a Remotion project.
@@ -124,7 +126,7 @@ npm run render    # render out/${name}.mp4
 - \`src/film.json\` is the film: tracks, clips, timing, text, colours and sound cues. Edit it, or the props in Remotion Studio.
 - \`src/apps/motion-director/\` is the code that plays it (the shot recipes, brand scenes, seams and the timeline), the same code the app runs.
 - Site pictures, sounds and textures are loaded from their web addresses, so rendering needs an internet connection.
-${localOnly ? `- ${localOnly} media file${localOnly === 1 ? '' : 's'} you added from your computer only existed in the browser tab (\`blob:\` addresses in film.json). Put the file${localOnly === 1 ? '' : 's'} in \`public/\` and change ${localOnly === 1 ? 'its address' : 'their addresses'} to the file name.\n` : ''}`;
+${credits.length ? `\n## Stock footage\n\n${credits.map((c) => `- ${c}`).join('\n')}\n\n` : ''}${localOnly ? `- ${localOnly} media file${localOnly === 1 ? '' : 's'} you added from your computer only existed in the browser tab (\`blob:\` addresses in film.json). Put the file${localOnly === 1 ? '' : 's'} in \`public/\` and change ${localOnly === 1 ? 'its address' : 'their addresses'} to the file name.\n` : ''}`;
   const entries: ZipEntry[] = [
     { path: `${name}/package.json`, data: `${JSON.stringify(pkg, null, 2)}\n` },
     { path: `${name}/tsconfig.json`, data: `${JSON.stringify(tsconfig, null, 2)}\n` },

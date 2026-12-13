@@ -14,6 +14,7 @@ import { drawsSampleScreen, isProductTextureShot } from './productShots';
 import { isSlowToExport } from './exportCost';
 import { ruleTags } from './shotRules';
 import { SHOT_FACTS } from '../demosrc/_generated/shotFacts';
+import { cleanBrollClip, type BrollClip } from './broll';
 
 /** Scene cards that tell a product's story from its captured site (no catalog recipe behind them). */
 export const BRAND_SCENES = {
@@ -22,6 +23,7 @@ export const BRAND_SCENES = {
   'brand/feature-zoom': { cardId: 'brand-feature-zoom', title: 'Feature zoom' },
   'brand/people-gallery': { cardId: 'brand-gallery', title: 'People & pictures' },
   'brand/logo-reveal': { cardId: 'brand-logo-reveal', title: 'Logo reveal' },
+  'brand/broll': { cardId: 'video-clip', title: 'Stock B-roll' },
 } as const;
 export const isBrandScene = (id: string): id is keyof typeof BRAND_SCENES => id in BRAND_SCENES;
 
@@ -46,6 +48,8 @@ export interface DirectorScene {
   action?: string;
   asset?: string;
   sfx?: string;
+  /** `brand/broll` scenes: the stock clip found for its search words (`asset`), once found. */
+  broll?: BrollClip;
 }
 
 export interface DirectorPalette {
@@ -90,6 +94,7 @@ const BRAND_SCENE_NOTES: Record<string, string> = {
   'brand/feature-zoom': 'slow push-in on one real section of the captured page with a label (one per feature)',
   'brand/people-gallery': 'the site\'s own pictures (people, products, cards) shown one after another with the site\'s captions — use it when the person asks for the site\'s images or people',
   'brand/logo-reveal': 'the site\'s logo and name with sparks, then its call to action and address (use it to close a film of a captured site)',
+  'brand/broll': 'a 2-3 s stock video cutaway (people, places, work) between the site\'s shots; put 2-4 plain search words in `asset` (e.g. "customer support headset"); at most one per 15 s, never first or last, never two in a row, never instead of a site scene',
 };
 
 /** The English card's own words for a recipe: what it looks like, then when to use it (stage 2 picks from these). */
@@ -107,7 +112,7 @@ const contractTag = (stem: string): string => {
 
 export function buildCatalogBrief(): string {
   const label = Object.fromEntries(MOTION_CATEGORIES.map((c) => [c.key, c.labelEn]));
-  const brand = Object.entries(BRAND_SCENES).map(([id, b]) => `${id} | ${b.title} | Brand scenes | 3-5s | BRAND-SCENE | ${BRAND_SCENE_NOTES[id]}`);
+  const brand = Object.entries(BRAND_SCENES).map(([id, b]) => `${id} | ${b.title} | Brand scenes | ${id === 'brand/broll' ? '2-3s' : '3-5s'} | BRAND-SCENE | ${BRAND_SCENE_NOTES[id]}`);
   return [...MOTION_TEMPLATES.map(
     (t) =>
       `${t.id} | ${motionTemplateTitle(t)} | ${label[t.category] ?? t.category} | ${t.durationSec}s${
@@ -191,6 +196,7 @@ export function validatePlan(raw: unknown, opts: { targetSec: number; maxSceneSe
       ...(text(s.action, 120) ? { action: text(s.action, 120) } : {}),
       ...(text(s.asset, 100) ? { asset: text(s.asset, 100) } : {}),
       ...(text(s.sfx, 80) ? { sfx: text(s.sfx, 80) } : {}),
+      ...(recipeId === 'brand/broll' && cleanBrollClip(s.broll) ? { broll: cleanBrollClip(s.broll) } : {}),
     });
   }
   if (scenes.length < PLAN_LIMITS.minScenes) throw new Error('The director returned too few usable scenes');
