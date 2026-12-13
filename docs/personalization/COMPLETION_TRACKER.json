@@ -11671,7 +11671,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "The BG0 model itself is a ~192 MB download the visitor accepts first; the tests drive the queue with a stand-in model, so the real cut-out quality has not been measured here.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-02",
@@ -11707,7 +11707,7 @@
         "docs/personalization/evidence/image-prep.json"
       ],
       "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-03",
@@ -11740,7 +11740,7 @@
         "docs/personalization/evidence/image-prep.json"
       ],
       "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-04",
@@ -11771,7 +11771,7 @@
         "docs/personalization/evidence/image-prep.json"
       ],
       "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-05",
@@ -11802,7 +11802,7 @@
         "docs/personalization/evidence/image-prep.json"
       ],
       "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal. compressImage is available to the app; the Simple-mode screens do not call it yet, only the crop path saves smaller JPEGs.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-06",
@@ -11835,7 +11835,7 @@
         "docs/personalization/evidence/image-prep.json"
       ],
       "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-07",
@@ -11867,7 +11867,7 @@
         "docs/personalization/evidence/image-prep.json"
       ],
       "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-08",
@@ -11900,7 +11900,7 @@
         "docs/personalization/evidence/image-prep.json"
       ],
       "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-09",
@@ -11931,7 +11931,7 @@
         "docs/personalization/evidence/image-prep.json"
       ],
       "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-10",
@@ -11962,7 +11962,7 @@
         "docs/personalization/evidence/image-prep.json"
       ],
       "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-11",
@@ -11993,7 +11993,7 @@
         "docs/personalization/evidence/image-prep.json"
       ],
       "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-12",
@@ -12024,7 +12024,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Checked on measured box widths and in the font render check; the app's own export button has not been run here.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-13",
@@ -12055,7 +12055,7 @@
         "docs/personalization/evidence/font-export-check.txt"
       ],
       "blocker": "Proved on a canvas drawn with the app's brand-font code, encoded to WebM and decoded with ffmpeg; the full personalization composition and the app's export button have not been run.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-14",
@@ -12114,7 +12114,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "MediaPipe is replaced by a stand-in detector in these tests, so real-face detection has not been run here.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-16",
@@ -12145,7 +12145,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Run on generated audio arrays; playing the result in a browser has not been checked here.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-17",
@@ -12174,7 +12174,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Only the error handling is unit-tested; real encoding is covered for fonts by the export check, not for the whole composition.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-18",
@@ -12205,7 +12205,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-19",
@@ -12237,7 +12237,7 @@
         "docs/personalization/evidence/font-export-check.txt"
       ],
       "blocker": "Proved for brand fonts on a canvas encoded to WebM, not for the full composition through the app's own export.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-16-01",

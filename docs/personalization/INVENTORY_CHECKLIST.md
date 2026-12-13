@@ -6,9 +6,9 @@ A row is only "Behavior-tested" when the test it names exists, contains an asser
 
 **431 requirements.**
 
-Implementation: Partially implemented 4 · Implemented and connected 349 · Needs review (not yet classified) 78
+Implementation: Partially implemented 5 · Implemented and connected 367 · Needs review (not yet classified) 59
 
-Verification: Unverified 82 · Behavior-tested 349
+Verification: Unverified 64 · Behavior-tested 355 · Browser-verified 10 · Export-verified 2
 
 
 ## 1. Advanced Website Discovery
@@ -457,25 +457,25 @@ Verification: Unverified 82 · Behavior-tested 349
 
 | ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
 |---|---|---|---|---|---|---|
-| PM-15-01 | Automatic Background Removal | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-02 | Transparent Logo Preparation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-03 | Image Cropping | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-04 | Image Resizing | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-05 | Image Compression | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-06 | Image Format Conversion | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-07 | Image Transparency Verification | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-08 | Image Aspect-Ratio Analysis | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-09 | Image Quality Analysis | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-10 | Exact Image Fingerprinting | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-11 | Similar Image Fingerprinting | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-12 | Automatic Text Fitting | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-13 | Brand Font Rendering | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-14 | Local Image Classification | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-15 | Local Face Detection | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-16 | Browser-Based Audio Processing | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-17 | Browser-Based Media Processing | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-18 | Background Asset Processing | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-15-19 | Preview and Export Consistency | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-01 | Automatic Background Removal | Implemented and connected | Behavior-tested | remove_background, bg0, bgRemoval | src/shared/personalization/__tests__/backgroundRemoval.test.tsx::removes the background of every found asset, best first, one at a time, keeping the original | The BG0 model itself is a ~192 MB download the visitor accepts first; the tests drive the queue with a stand-in model, so the real cut-out quality has not been measured here. |
+| PM-15-02 | Transparent Logo Preparation | Implemented and connected | Browser-verified | hasTransparency, bgRemoval, assertAlphaPreserved | src/shared/personalization/__tests__/backgroundRemoval.test.tsx::leaves an already-transparent image alone; src/shared/personalization/__tests__/imagePrep.test.ts::keeps see-through pixels only in a format that can hold them, and refuses an output that lost them | Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal. |
+| PM-15-03 | Image Cropping | Implemented and connected | Browser-verified | cropAssetToAspect, planCrop | src/shared/personalization/__tests__/cropAsset.test.ts::keeps the transparent edges of a cutout by saving it as PNG; src/shared/personalization/__tests__/imageFit.test.ts::crops a wide photo to a square, centred | Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal. |
+| PM-15-04 | Image Resizing | Implemented and connected | Browser-verified | normalizeImageDataUrl | src/shared/personalization/__tests__/normalizeImage.test.ts::scales a large photo down to the maximum dimension | Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal. |
+| PM-15-05 | Image Compression | Implemented and connected | Browser-verified | compressionSteps | src/shared/personalization/__tests__/imagePrep.test.ts::plans compression from the best quality at full size down to smaller sizes, never above the cap | Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal. compressImage is available to the app; the Simple-mode screens do not call it yet, only the crop path saves smaller JPEGs. |
+| PM-15-06 | Image Format Conversion | Implemented and connected | Browser-verified | normalizeImageDataUrl, dataUrlMime | src/shared/personalization/__tests__/normalizeImage.test.ts::re-encodes an SVG logo as PNG; src/shared/personalization/__tests__/imagePrep.test.ts::reads a data URL’s format and file size without decoding it | Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal. |
+| PM-15-07 | Image Transparency Verification | Implemented and connected | Browser-verified | assertAlphaPreserved, getAlphaPreservingMimeType | src/shared/personalization/__tests__/imagePrep.test.ts::keeps see-through pixels only in a format that can hold them, and refuses an output that lost them | Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal. |
+| PM-15-08 | Image Aspect-Ratio Analysis | Implemented and connected | Browser-verified | parseAspect, shapeOf | src/shared/personalization/__tests__/imageFit.test.ts::reads ratios in the usual spellings; src/shared/personalization/__tests__/imagePrep.test.ts::names the shape of a photo, treating almost-square as square | Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal. |
+| PM-15-09 | Image Quality Analysis | Implemented and connected | Browser-verified | qualityTier | src/shared/personalization/__tests__/imagePrep.test.ts::rates a photo for video by its smaller side | Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal. |
+| PM-15-10 | Exact Image Fingerprinting | Implemented and connected | Browser-verified | findSimilar | src/shared/personalization/__tests__/imageSimilarity.test.ts::marks an exact copy and points it at the first photo | Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal. |
+| PM-15-11 | Similar Image Fingerprinting | Implemented and connected | Browser-verified | findSimilar | src/shared/personalization/__tests__/imageSimilarity.test.ts::marks a resized or recompressed copy as similar, not exact | Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal. |
+| PM-15-12 | Automatic Text Fitting | Implemented and connected | Behavior-tested | layerBoxMetrics, toBox | src/shared/personalization/__tests__/fontWidth.test.ts::widens the box by the font’s factor, keeping the same size and anchor; src/shared/personalization/__tests__/fontWidth.test.ts::keeps one line where the bundled face keeps one line (the bug: one extra wrapped line) | Checked on measured box widths and in the font render check; the app's own export button has not been run here. |
+| PM-15-13 | Brand Font Rendering | Implemented and connected | Export-verified | font | src/shared/personalization/__tests__/fontWidth.test.ts::resolves a layer’s font the way it is drawn: own font, else heading for titles, body for the tagline | Proved on a canvas drawn with the app's brand-font code, encoded to WebM and decoded with ffmpeg; the full personalization composition and the app's export button have not been run. |
+| PM-15-14 | Local Image Classification | Partially implemented | Unverified | FaceTrackingEngine | src/shared/personalization/__tests__/faceTracking.test.ts::orders faces largest first and picks the largest by default | The worker classifies photos from page context with fixed rules, and that is what feeds the Asset Finder. An optional on-device image model that reads the picture itself has NOT been built: no image model is bundled in the repo, and downloading and running one cannot be tested from this sandbox. |
+| PM-15-15 | Local Face Detection | Implemented and connected | Behavior-tested | FaceTrackingEngine | src/shared/personalization/__tests__/faceTracking.test.ts::orders faces largest first and picks the largest by default; src/shared/personalization/__tests__/faceTracking.test.ts::flags a face that is too small, cut off or turned away, instead of animating it badly | MediaPipe is replaced by a stand-in detector in these tests, so real-face detection has not been run here. |
+| PM-15-16 | Browser-Based Audio Processing | Implemented and connected | Behavior-tested | renderReplacements, buildPersonalizedSoundtrack | src/shared/personalization/__tests__/audioReplacement.test.ts::fit: pads a shorter replacement with silence and truncates a longer one; src/shared/personalization/__tests__/personalizeSoundtrack.test.ts::replaces both words and leaves every other part of the audio identical | Run on generated audio arrays; playing the result in a browser has not been checked here. |
+| PM-15-17 | Browser-Based Media Processing | Implemented and connected | Behavior-tested | webExportFailureReason | src/shared/personalization/__tests__/webExport.test.ts::classifies codec and container problems as unsupported-codec | Only the error handling is unit-tested; real encoding is covered for fonts by the export check, not for the whole composition. |
+| PM-15-18 | Background Asset Processing | Implemented and connected | Behavior-tested | worker, Worker | src/shared/personalization/__tests__/backgroundRemovalWorker.test.ts::runs the job in the worker, relays progress and returns its PNG; src/shared/personalization/__tests__/backgroundRemovalWorker.test.ts::falls back to the main thread when the worker cannot start, and stops using it | — |
+| PM-15-19 | Preview and Export Consistency | Implemented and connected | Export-verified | placement, box | src/shared/personalization/__tests__/fontWidth.test.ts::placement boxes match the drawn box | Proved for brand fonts on a canvas encoded to WebM, not for the full composition through the app's own export. |
 
 ## 16. Scrapling and Beam Cloud Backend Features
 
