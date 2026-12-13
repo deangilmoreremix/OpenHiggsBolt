@@ -37,7 +37,7 @@ If the branch is merged and deployed, redeploy after the revert. `package.json` 
 
 ## 3. Migrations
 
-Both new migrations are **unapplied**. If neither was applied, there is nothing to roll back in the database. If someone applied either later, use the SQL below. Each file is additive; the studio keeps working without them (it falls back to this device).
+The Outreach migrations were **applied to production on 2026-12-13**. Rolling back the code does not remove them (they are additive and ignored by older code). To remove them, use the SQL below. Each file is additive; the studio keeps working without them (it falls back to this device).
 
 ### 3.1 `20261211090000_outreach_reviews.sql`
 

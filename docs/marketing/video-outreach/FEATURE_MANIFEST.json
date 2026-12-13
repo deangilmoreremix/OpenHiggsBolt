@@ -11,10 +11,10 @@
     "not_implemented": 0
   },
   "verificationSummary": {
-    "implemented-not-runtime-verified": 106,
+    "implemented-not-runtime-verified": 108,
     "runtime-verified-standin": 15,
     "production-verified": 0,
-    "deployment-blocked": 7,
+    "deployment-blocked": 5,
     "not-built": 0
   },
   "features": [
@@ -1132,8 +1132,8 @@
       "name": "Prospect page link saved on the prospect",
       "category": "Landing pages",
       "status": "new",
-      "verification": "deployment-blocked",
-      "verificationEvidence": "Migration 20261213000000_outreach_prospect_page_link.sql is not applied.",
+      "verification": "implemented-not-runtime-verified",
+      "verificationEvidence": null,
       "evidence": "unit",
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,
@@ -1863,8 +1863,8 @@
       "name": "Approvals synced to the account",
       "category": "Prospect Intelligence",
       "status": "new",
-      "verification": "deployment-blocked",
-      "verificationEvidence": "Migration 20261211090000_outreach_reviews.sql is not applied.",
+      "verification": "implemented-not-runtime-verified",
+      "verificationEvidence": null,
       "evidence": "unit",
       "aiCreditsRequired": false,
       "serverProcessingRequired": false,

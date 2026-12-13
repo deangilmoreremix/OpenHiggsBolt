@@ -192,8 +192,6 @@ const STATE_OVERRIDES = {
   'VO-T14': ['runtime-verified-standin', 'docs/outreach/browser-results/thumbnails.json'],
   'VO-V17': ['runtime-verified-standin', 'docs/outreach/browser-results/thumbnails.json'],
   // Need something unapplied.
-  'VO-P16': ['deployment-blocked', 'Migration 20261211090000_outreach_reviews.sql is not applied.'],
-  'VO-L17': ['deployment-blocked', 'Migration 20261213000000_outreach_prospect_page_link.sql is not applied.'],
   'VO-O06': ['deployment-blocked', WORKER_REDEPLOY],
   'VO-O07': ['deployment-blocked', WORKER_REDEPLOY],
   'VO-O11': ['deployment-blocked', WORKER_REDEPLOY],
