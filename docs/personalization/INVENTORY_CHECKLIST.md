@@ -1,491 +1,523 @@
-# Inventory checklist (every item on the pasted list)
+# Personalization Modal completion checklist
 
-One row per item. **How the status is decided:** the item's distinctive words must appear in a source file (evidence) and in a test file. That is a code-search check, not proof that the feature behaves correctly; items marked `needs review` or `partial` are NOT counted as done. Nothing here is production-verified: none of it has run against the live worker.
+Generated from `COMPLETION_TRACKER.json` by `node scripts/completion-tracker.mjs render`. Do not edit by hand.
 
-Rows marked *(worker not deployed)* work in code but need the worker redeploy before a real site shows them.
+A row is only "Behavior-tested" when the test it names exists, contains an assertion and mentions the feature's entry point (checked by `node scripts/completion-tracker.mjs check`). Words found in a file prove nothing and are not used.
 
-Totals: {'built + unit-tested': 339, 'built, no matching test found': 59, "not Scrapling's job": 1, 'built; live 100-business run not done': 1, 'built; not run live': 2, 'built': 1, 'built; worker not deployed': 3, 'needs live infrastructure': 2}
+**431 requirements.**
+
+Implementation: Implemented and connected 128 · Needs review (not yet classified) 303
+
+Verification: Unverified 303 · Behavior-tested 128
 
 
-## 1 Advanced Website Discovery
+## 1. Advanced Website Discovery
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Quick Website Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Deep Website Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_reviews.py |
-| Complete Website Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_concurrency_gate.py |
-| Multi-Page Crawling | built + unit-tested | worker/crawler.py | worker/tests/test_crawl_integration.py |
-| JavaScript Website Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_render_guard.py |
-| Automatic Sitemap Discovery | built + unit-tested | worker/crawler.py | worker/tests/test_sitemap_sections.py |
-| Intelligent Website Navigation | built + unit-tested (behaviour asserted in a worker test) | worker/crawler.py _score_links | worker/tests/test_website_discovery.py |
-| Adaptive Element Recognition | built + unit-tested | worker/adaptive_store.py | worker/tests/test_adaptive_elements.py, test_adaptive_store.py |
-| Structured Data Extraction | built + unit-tested (behaviour asserted in a worker test) | worker/business_extractor.py json_ld_nodes | worker/tests/test_website_discovery.py |
-| Website Metadata Extraction | built + unit-tested (behaviour asserted in a worker test) | worker/business_extractor.py (og:site_name, description, theme-color, h1) | worker/tests/test_website_discovery.py |
-| Automatic Content Classification | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Incremental Discovery | built + unit-tested (behaviour asserted in a worker test) | worker/crawler.py on_progress; app.py status partial results | worker/tests/test_website_discovery.py |
-| Shared Website Crawls | built + unit-tested | worker/app.py shared crawl | worker/tests/test_shared_crawl.py |
-| Duplicate Page Detection | built + unit-tested (behaviour asserted in a worker test) | worker/crawler.py canonical_page_url, _unique_pages, _seen_content | worker/tests/test_website_discovery.py |
-| WWW and Bare-Domain Discovery | built + unit-tested (name words found in code and in a test) | app/websiteClassification.ts | worker/tests/test_www_sitemaps_and_stylesheets.py |
-| Discovery Category Selection | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Custom Discovery Limits | built + unit-tested (behaviour asserted in a worker test) | worker/app.py effective_max_pages; crawler max_pages / max_assets | worker/tests/test_website_discovery.py |
-| Discovery Source Tracking | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | worker/tests/test_extraction_gaps.py |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-01-01 | Quick Website Discovery | Implemented and connected | Behavior-tested | business_profile, pages_crawled | services/scrapling-worker/tests/test_depth_modes.py::test_quick_reads_the_home_page_and_what_it_links_to_and_returns_no_profile | — |
+| PM-01-02 | Deep Website Discovery | Implemented and connected | Behavior-tested | business_profile, pages_crawled | services/scrapling-worker/tests/test_depth_modes.py::test_deep_follows_second_level_links_and_the_sitemap_and_builds_the_business_profile_without_brand_css | — |
+| PM-01-03 | Complete Website Discovery | Implemented and connected | Behavior-tested | typography, palette | services/scrapling-worker/tests/test_depth_modes.py::test_complete_adds_the_brand_colours_and_fonts_read_from_the_stylesheet | — |
+| PM-01-04 | Multi-Page Crawling | Implemented and connected | Behavior-tested | pages_crawled, assets | services/scrapling-worker/tests/test_depth_modes.py::test_each_deeper_mode_returns_strictly_more_than_the_one_before | — |
+| PM-01-05 | JavaScript Website Discovery | Implemented and connected | Behavior-tested | _render_sync, _fetch_sync | services/scrapling-worker/tests/test_resume_progress_render.py::test_js_shell_is_rendered_only_when_enabled | A real headless render against a live JavaScript site needs the redeployed worker. |
+| PM-01-06 | Automatic Sitemap Discovery | Implemented and connected | Behavior-tested | _sitemap_urls | services/scrapling-worker/tests/test_www_sitemaps_and_stylesheets.py::test_sitemap_entries_on_either_name_are_kept_and_other_domains_are_not | — |
+| PM-01-07 | Intelligent Website Navigation | Implemented and connected | Behavior-tested | _score_links | services/scrapling-worker/tests/test_website_discovery.py::test_pages_that_describe_the_business_are_read_before_the_rest | — |
+| PM-01-08 | Adaptive Element Recognition | Implemented and connected | Behavior-tested | extract_business_profile | services/scrapling-worker/tests/test_adaptive_store.py::test_hours_remembered_then_found_after_redesign | Persistence to Supabase uses the adaptive_elements table; the real-database round trip is not run here. |
+| PM-01-09 | Structured Data Extraction | Implemented and connected | Behavior-tested | extract_business_profile, json-ld | services/scrapling-worker/tests/test_website_discovery.py::test_business_details_come_from_json_ld_with_the_method_recorded | — |
+| PM-01-10 | Website Metadata Extraction | Implemented and connected | Behavior-tested | _page_metadata, theme | services/scrapling-worker/tests/test_website_discovery.py::test_page_metadata_gives_name_description_headline_and_theme_colour | — |
+| PM-01-11 | Automatic Content Classification | Implemented and connected | Behavior-tested | _classify_by_url | services/scrapling-worker/tests/test_website_discovery.py::test_images_are_classified_by_what_their_address_and_text_say | — |
+| PM-01-12 | Incremental Discovery | Implemented and connected | Behavior-tested | progress | services/scrapling-worker/tests/test_website_discovery.py::test_progress_is_reported_after_the_homepage_and_after_each_page_with_a_growing_result | — |
+| PM-01-13 | Shared Website Crawls | Implemented and connected | Behavior-tested | crawl | services/scrapling-worker/tests/test_shared_crawl.py::test_a_second_request_for_the_same_site_shares_the_running_crawl | — |
+| PM-01-14 | Duplicate Page Detection | Implemented and connected | Behavior-tested | pages_crawled, crawl | services/scrapling-worker/tests/test_website_discovery.py::test_two_addresses_that_return_the_same_page_are_read_once | — |
+| PM-01-15 | WWW and Bare-Domain Discovery | Implemented and connected | Behavior-tested | _extract_links | services/scrapling-worker/tests/test_www_redirect_links.py::test_links_on_the_www_name_are_kept_when_the_bare_name_was_entered | — |
+| PM-01-16 | Discovery Category Selection | Implemented and connected | Behavior-tested | categories | services/scrapling-worker/tests/test_website_discovery.py::test_only_the_asked_for_categories_are_returned | — |
+| PM-01-17 | Custom Discovery Limits | Implemented and connected | Behavior-tested | max_pages, max_assets | services/scrapling-worker/tests/test_website_discovery.py::test_the_crawl_never_reads_more_pages_than_its_budget_and_keeps_at_most_max_assets | — |
+| PM-01-18 | Discovery Source Tracking | Implemented and connected | Behavior-tested | source_page, extraction_method | services/scrapling-worker/tests/test_website_discovery.py::test_every_asset_and_fact_says_which_page_it_came_from_and_how_it_was_read | — |
 
-## 2 Advanced Business Asset Finder
+## 2. Advanced Business Asset Finder
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Primary Logo Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_profile_sections.py |
-| Alternative Logo Discovery | built + unit-tested (name words found in code and in a test) | worker/asset_intel.py | app/tests/PersonalizationPlanPanel.test.tsx |
-| Transparent Logo Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_asset_intel.py |
-| Horizontal Logo Discovery | built + unit-tested (name words found in code and in a test) | worker/asset_intel.py | worker/tests/test_asset_intel.py |
-| Vertical Logo Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_asset_intel.py |
-| High-Resolution Logo Discovery | built + unit-tested (added this round: ranking prefers the larger declared size) | app/logoScoring.ts scoreLogoCandidate; worker/schemas.py width/height | app/tests/logoScoring.test.ts |
-| Product Image Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Service Image Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_auth.py |
-| Product Packaging Discovery | built + unit-tested (name words found in code and in a test) | worker/asset_intel.py | worker/tests/test_asset_intel.py |
-| Business Owner Image Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_asset_intel.py |
-| Team Member Image Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_inventory_gaps.py |
-| Spokesperson Image Discovery | built + unit-tested (name words found in code and in a test) | worker/asset_intel.py | app/tests/personalizationPlan.test.ts |
-| Storefront Image Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Interior Image Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_asset_intel.py |
-| Exterior Image Discovery | built, no matching test found | worker/crawler.py | — |
-| Location Image Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_adaptive_store.py |
-| Facility Image Discovery | built, no matching test found | worker/asset_intel.py | — |
-| Vehicle Image Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_verticals.py |
-| Website Gallery Discovery | built, no matching test found | worker/crawler.py | — |
-| Website Video Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_extraction_gaps.py |
-| Product Demonstration Media | built + unit-tested (worker not deployed) | worker/business_extractor.py _page_video_urls | worker/tests/test_inventory_gaps.py |
-| Service Demonstration Media | built + unit-tested (worker not deployed) | worker/business_extractor.py _page_video_urls | worker/tests/test_inventory_gaps.py |
-| Promotional Image Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | app/tests/PersonalizationPlanPanel.test.tsx |
-| Lifestyle Image Discovery | built + unit-tested (name words found in code and in a test) | worker/asset_intel.py | worker/tests/test_asset_intel.py |
-| Background Image Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_shopify_brand_style.py |
-| Automatic Asset Categorization | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Contextual Asset Classification | built + unit-tested (name words found in code and in a test) | worker/crawler.py | app/tests/aiAssist.test.ts |
-| Duplicate Asset Detection | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_shared_crawl.py |
-| Similar Image Detection | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | app/tests/LeadInsightChips.test.tsx |
-| Image Quality Ranking | built, no matching test found | app/bulkPrep.ts | — |
-| Business Relevance Ranking | built, no matching test found | app/bulkPrep.ts | — |
-| Source-Aware Asset Matching | built + unit-tested | worker/asset_intel.py (related_name, source_page) | worker/tests/test_asset_intel.py |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-02-01 | Primary Logo Discovery | Implemented and connected | Behavior-tested | rankLogos | src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::proposes the large transparent logo first and keeps a white-on-dark logo as an alternative, not the default | — |
+| PM-02-02 | Alternative Logo Discovery | Implemented and connected | Behavior-tested | rankLogos, category | src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::proposes the large transparent logo first and keeps a white-on-dark logo as an alternative, not the default; services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is | — |
+| PM-02-03 | Transparent Logo Discovery | Implemented and connected | Behavior-tested | transparency_hint | services/scrapling-worker/tests/test_asset_kinds.py::test_transparent_and_vector_logos_are_marked_likely_and_a_photo_is_not | — |
+| PM-02-04 | Horizontal Logo Discovery | Implemented and connected | Behavior-tested | orientation, width | services/scrapling-worker/tests/test_asset_kinds.py::test_declared_size_gives_orientation_so_wide_and_tall_logos_are_told_apart | — |
+| PM-02-05 | Vertical Logo Discovery | Implemented and connected | Behavior-tested | orientation, portrait | services/scrapling-worker/tests/test_asset_kinds.py::test_declared_size_gives_orientation_so_wide_and_tall_logos_are_told_apart | — |
+| PM-02-06 | High-Resolution Logo Discovery | Implemented and connected | Behavior-tested | score_asset, quality_score, rankLogos | services/scrapling-worker/tests/test_asset_kinds.py::test_a_bigger_picture_and_a_vector_logo_rank_above_a_small_one; src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::proposes the large transparent logo first and keeps a white-on-dark logo as an alternative, not the default | — |
+| PM-02-07 | Product Image Discovery | Implemented and connected | Behavior-tested | category, subtype | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is | — |
+| PM-02-08 | Service Image Discovery | Implemented and connected | Behavior-tested | category, subtype | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is | — |
+| PM-02-09 | Product Packaging Discovery | Implemented and connected | Behavior-tested | category, subtype | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is | — |
+| PM-02-10 | Business Owner Image Discovery | Implemented and connected | Behavior-tested | subtype, spokespersonCandidates | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is; src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::offers the owner, the spokesperson and the team as people, never choosing one for the video | — |
+| PM-02-11 | Team Member Image Discovery | Implemented and connected | Behavior-tested | category, subtype | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is | — |
+| PM-02-12 | Spokesperson Image Discovery | Implemented and connected | Behavior-tested | spokespersonCandidates | src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::offers the owner, the spokesperson and the team as people, never choosing one for the video | — |
+| PM-02-13 | Storefront Image Discovery | Implemented and connected | Behavior-tested | category, subtype | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is | — |
+| PM-02-14 | Interior Image Discovery | Implemented and connected | Behavior-tested | category, subtype | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is | — |
+| PM-02-15 | Exterior Image Discovery | Implemented and connected | Behavior-tested | category, subtype | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is | — |
+| PM-02-16 | Location Image Discovery | Implemented and connected | Behavior-tested | category, subtype | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is | — |
+| PM-02-17 | Facility Image Discovery | Implemented and connected | Behavior-tested | category, subtype | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is | — |
+| PM-02-18 | Vehicle Image Discovery | Implemented and connected | Behavior-tested | category, subtype | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is | — |
+| PM-02-19 | Website Gallery Discovery | Implemented and connected | Behavior-tested | describe_asset, gallery | services/scrapling-worker/tests/test_asset_intel.py::test_ordinary_pictures_on_a_gallery_page_are_gallery_but_specific_kinds_and_logos_keep_theirs | — |
+| PM-02-20 | Website Video Discovery | Implemented and connected | Behavior-tested | videos | services/scrapling-worker/tests/test_extraction_gaps.py::test_youtube_and_vimeo_embeds_are_collected_without_tracking_params | — |
+| PM-02-21 | Product Demonstration Media | Implemented and connected | Behavior-tested | video_urls | services/scrapling-worker/tests/test_inventory_gaps.py::test_a_single_item_page_keeps_the_videos_it_publishes; services/scrapling-worker/tests/test_inventory_gaps.py::test_videos_are_not_attributed_on_the_homepage_or_on_a_page_with_several_items | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
+| PM-02-22 | Service Demonstration Media | Implemented and connected | Behavior-tested | video_urls | services/scrapling-worker/tests/test_inventory_gaps.py::test_a_single_service_page_keeps_the_videos_it_publishes_as_that_services_demonstration | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
+| PM-02-23 | Promotional Image Discovery | Implemented and connected | Behavior-tested | subtype, brand | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is; src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::lists logos as logos, and promotional, lifestyle and background pictures as brand pictures instead of logos | — |
+| PM-02-24 | Lifestyle Image Discovery | Implemented and connected | Behavior-tested | subtype, brand | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is; src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::lists logos as logos, and promotional, lifestyle and background pictures as brand pictures instead of logos | — |
+| PM-02-25 | Background Image Discovery | Implemented and connected | Behavior-tested | subtype, relevance_score | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is; services/scrapling-worker/tests/test_asset_kinds.py::test_a_decorative_background_ranks_below_a_picture_of_the_business | — |
+| PM-02-26 | Automatic Asset Categorization | Implemented and connected | Behavior-tested | category, _classify_by_url | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is; services/scrapling-worker/tests/test_website_discovery.py::test_images_are_classified_by_what_their_address_and_text_say | — |
+| PM-02-27 | Contextual Asset Classification | Implemented and connected | Behavior-tested | reason, source_page | services/scrapling-worker/tests/test_asset_kinds.py::test_each_picture_says_which_page_it_was_on_and_why_it_got_its_kind; services/scrapling-worker/tests/test_asset_intel.py::test_ordinary_pictures_on_a_gallery_page_are_gallery_but_specific_kinds_and_logos_keep_theirs | — |
+| PM-02-28 | Duplicate Asset Detection | Implemented and connected | Behavior-tested | findAlreadyImported, similarTo | src/shared/personalization/__tests__/importDedupe.test.ts::keeps only the first of two same-picture items in one import; src/shared/personalization/__tests__/useImageSimilarity.test.tsx::marks the later copy, leaves the original and the different photo alone, and removes nothing | — |
+| PM-02-29 | Similar Image Detection | Implemented and connected | Behavior-tested | findSimilar | src/shared/personalization/__tests__/imageSimilarity.test.ts::marks a resized or recompressed copy as similar, not exact | — |
+| PM-02-30 | Image Quality Ranking | Implemented and connected | Behavior-tested | score_asset, quality_score | services/scrapling-worker/tests/test_asset_kinds.py::test_a_bigger_picture_and_a_vector_logo_rank_above_a_small_one; services/scrapling-worker/tests/test_asset_kinds.py::test_a_thumbnail_or_a_sprite_ranks_below_the_full_picture; services/scrapling-worker/tests/test_asset_kinds.py::test_when_there_are_more_pictures_than_the_limit_the_best_ones_are_kept_in_page_order | — |
+| PM-02-31 | Business Relevance Ranking | Implemented and connected | Behavior-tested | score_asset, relevance_score | services/scrapling-worker/tests/test_asset_kinds.py::test_relevance_rises_with_a_descriptive_caption_and_the_right_kind_of_page | — |
+| PM-02-32 | Source-Aware Asset Matching | Implemented and connected | Behavior-tested | source_page, sourcePage, score_asset | services/scrapling-worker/tests/test_asset_kinds.py::test_relevance_rises_with_a_descriptive_caption_and_the_right_kind_of_page; src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::keeps kind, subtype, page, caption, size and scores for each picture | — |
 
-## 3 Intelligent Business Finder and Business Research
+## 3. Intelligent Business Finder and Business Research
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Automatic Business Research | built + unit-tested (name words found in code and in a test) | worker/crawler.py | app/tests/DemoPersonalizeProvider.test.tsx |
-| Business Identity Verification | built + unit-tested | app/businessIdentity.ts | app/tests/businessIdentity.test.ts |
-| Business Name Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_brand_roles.py |
-| Business Category Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Industry Identification | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/durableFieldRestore.test.tsx |
-| Business Description Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_catalog_detail.py |
-| Business History Discovery | built + unit-tested (worker not deployed) | worker/business_extractor.py _history_facts | worker/tests/test_inventory_gaps.py |
-| Business Specialization Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_inventory_gaps.py |
-| Business Differentiator Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_adaptive_store.py |
-| Business Selling-Point Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_business_extractor.py |
-| Public Business Email Discovery | built + unit-tested (name words found in code and in a test) | app/useBusinessEnrichment.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Business Telephone Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_profile_sections.py |
-| Business Address Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Business Hours Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_adaptive_store.py |
-| Social Profile Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_profile_sections.py |
-| Business Owner Discovery | built + unit-tested (worker not deployed) | worker/business_extractor.py _people | worker/tests/test_inventory_gaps.py |
-| Team Information Discovery | built + unit-tested (worker not deployed) | worker/business_extractor.py _people | worker/tests/test_inventory_gaps.py |
-| Multi-Location Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_extraction_gaps.py |
-| Location-Specific Information | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_business_extractor.py |
-| Complete Business Summary | built + unit-tested (name words found in code and in a test) | worker/schemas.py | app/tests/personalizationPlan.test.ts |
-| Business Profile Readiness | built + unit-tested (name words found in code and in a test) | worker/schemas.py | app/tests/DemoPersonalizeProvider.test.tsx |
-| Bulk Business Research | built + unit-tested (name words found in code and in a test) | worker/crawler.py | app/tests/DemoPersonalizeProvider.test.tsx |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-03-01 | Automatic Business Research | Implemented and connected | Behavior-tested | extract_business_profile, method | services/scrapling-worker/tests/test_business_intel.py::test_contact_details_keep_where_and_how_they_were_found | — |
+| PM-03-02 | Business Identity Verification | Implemented and connected | Behavior-tested | verifyBusinessIdentity | src/shared/personalization/__tests__/businessIdentity.test.ts::flags a mismatch when the name and phone both differ | — |
+| PM-03-03 | Business Name Discovery | Implemented and connected | Behavior-tested | name, category | services/scrapling-worker/tests/test_business_intel.py::test_name_and_the_kind_of_business_come_from_the_structured_data | — |
+| PM-03-04 | Business Category Discovery | Implemented and connected | Behavior-tested | category | services/scrapling-worker/tests/test_business_intel.py::test_name_and_the_kind_of_business_come_from_the_structured_data; services/scrapling-worker/tests/test_business_intel.py::test_a_generic_type_is_not_reported_as_the_kind_of_business | — |
+| PM-03-05 | Industry Identification | Implemented and connected | Behavior-tested | businessOverview, identity | src/shared/personalization/__tests__/businessOverview.test.ts::organises the profile into the eight sections, each row with its source where there is one | — |
+| PM-03-06 | Business Description Discovery | Implemented and connected | Behavior-tested | about_text | services/scrapling-worker/tests/test_business_intel.py::test_the_business_own_description_is_used_before_the_first_paragraph_of_the_page | — |
+| PM-03-07 | Business History Discovery | Implemented and connected | Behavior-tested | history | services/scrapling-worker/tests/test_business_intel.py::test_history_specialties_and_the_area_served_are_kept_word_for_word | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
+| PM-03-08 | Business Specialization Discovery | Implemented and connected | Behavior-tested | specialty, Specialties | services/scrapling-worker/tests/test_business_intel.py::test_history_specialties_and_the_area_served_are_kept_word_for_word; src/shared/personalization/__tests__/businessOverview.test.ts::shows where they work and what they specialise in as their own lines, apart from the selling points | — |
+| PM-03-09 | Business Differentiator Discovery | Implemented and connected | Behavior-tested | selling_points, kind | services/scrapling-worker/tests/test_business_intel.py::test_what_sets_the_business_apart_is_typed_and_cited | — |
+| PM-03-10 | Business Selling-Point Discovery | Implemented and connected | Behavior-tested | selling_points, source_url | services/scrapling-worker/tests/test_business_intel.py::test_what_sets_the_business_apart_is_typed_and_cited | — |
+| PM-03-11 | Public Business Email Discovery | Implemented and connected | Behavior-tested | email | services/scrapling-worker/tests/test_business_intel.py::test_contact_details_keep_where_and_how_they_were_found | — |
+| PM-03-12 | Business Telephone Discovery | Implemented and connected | Behavior-tested | phone | services/scrapling-worker/tests/test_business_intel.py::test_contact_details_keep_where_and_how_they_were_found | — |
+| PM-03-13 | Business Address Discovery | Implemented and connected | Behavior-tested | address | services/scrapling-worker/tests/test_business_intel.py::test_contact_details_keep_where_and_how_they_were_found | — |
+| PM-03-14 | Business Hours Discovery | Implemented and connected | Behavior-tested | opening_hours | services/scrapling-worker/tests/test_business_intel.py::test_opening_hours_are_listed_per_day | — |
+| PM-03-15 | Social Profile Discovery | Implemented and connected | Behavior-tested | social_profiles | services/scrapling-worker/tests/test_business_intel.py::test_every_published_social_profile_is_kept_by_network | — |
+| PM-03-16 | Business Owner Discovery | Implemented and connected | Behavior-tested | people | services/scrapling-worker/tests/test_business_intel.py::test_the_owner_and_the_team_are_found_with_their_roles | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
+| PM-03-17 | Team Information Discovery | Implemented and connected | Behavior-tested | people | services/scrapling-worker/tests/test_business_intel.py::test_the_owner_and_the_team_are_found_with_their_roles | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
+| PM-03-18 | Multi-Location Discovery | Implemented and connected | Behavior-tested | multi_location, locations | services/scrapling-worker/tests/test_business_intel.py::test_two_branches_become_two_locations_each_with_its_own_phone | — |
+| PM-03-19 | Location-Specific Information | Implemented and connected | Behavior-tested | locations, phone | services/scrapling-worker/tests/test_business_intel.py::test_two_branches_become_two_locations_each_with_its_own_phone | — |
+| PM-03-20 | Complete Business Summary | Implemented and connected | Behavior-tested | businessOverview | src/shared/personalization/__tests__/businessOverview.test.ts::organises the profile into the eight sections, each row with its source where there is one | — |
+| PM-03-21 | Business Profile Readiness | Implemented and connected | Behavior-tested | businessOverview, readiness | src/shared/personalization/__tests__/businessOverview.test.ts::says what is available, what is missing and what still needs a person’s approval | — |
+| PM-03-22 | Bulk Business Research | Implemented and connected | Behavior-tested | runBulkDiscovery, missing | src/shared/personalization/__tests__/bulkDiscovery.test.ts::counts only what each business published and names what is missing | — |
 
-## 4 Product and Service Intelligence
+## 4. Product and Service Intelligence
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Automatic Product Catalog | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_crawl_integration.py |
-| Product Name Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Product Description Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_catalog_detail.py |
-| Product Category Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Product Price Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_shopify_brand_style.py |
-| Product Variant Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_shopify_brand_style.py |
-| Product Availability Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_catalog_detail.py |
-| Product Feature Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_catalog_detail.py |
-| Product Benefit Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_catalog_detail.py |
-| Product Selling-Point Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_business_extractor.py |
-| Featured Product Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_catalog_detail.py |
-| Product-to-Image Matching | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_business_extractor.py |
-| Product-to-Video Matching | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_business_extractor.py |
-| Product Purchase Link Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | app/tests/bulkPlans.test.ts |
-| Automatic Service Catalog | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_resume_progress_render.py |
-| Service Name Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_auth.py |
-| Service Description Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_catalog_detail.py |
-| Service Category Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Service Price Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_catalog_detail.py |
-| Service Feature Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_catalog_detail.py |
-| Service Benefit Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_catalog_detail.py |
-| Service Specialization Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_inventory_gaps.py |
-| Featured Service Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_catalog_detail.py |
-| Service-to-Image Matching | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_auth.py |
-| Service-to-Video Matching | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_business_extractor.py |
-| Service Booking Link Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | app/tests/beamProfileContent.test.ts |
-| Restaurant Menu Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_verticals.py |
-| Real Estate Listing Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_verticals.py |
-| Automotive Inventory Discovery | built, no matching test found | app/guided/businessIndustries.ts | — |
-| Industry-Specific Catalogs | built, no matching test found | app/businessContentFromResearch.ts | — |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-04-01 | Automatic Product Catalog | Implemented and connected | Behavior-tested | products, price | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock; services/scrapling-worker/tests/test_business_extractor.py::test_card_grid_catalog_without_jsonld_has_images_and_prices | — |
+| PM-04-02 | Product Name Discovery | Implemented and connected | Behavior-tested | products, category | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock | — |
+| PM-04-03 | Product Description Discovery | Implemented and connected | Behavior-tested | features, benefits | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_product_keeps_its_listed_properties_as_features_and_its_own_list_as_benefits | — |
+| PM-04-04 | Product Category Discovery | Implemented and connected | Behavior-tested | category | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock | — |
+| PM-04-05 | Product Price Discovery | Implemented and connected | Behavior-tested | amount, currency | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock | — |
+| PM-04-06 | Product Variant Discovery | Implemented and connected | Behavior-tested | variants | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock | — |
+| PM-04-07 | Product Availability Discovery | Implemented and connected | Behavior-tested | availability | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_several_offers_on_one_item_are_its_options_with_price_and_stock; services/scrapling-worker/tests/test_catalog_detail.py::test_unknown_availability_is_not_guessed | — |
+| PM-04-08 | Product Feature Discovery | Implemented and connected | Behavior-tested | features | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_product_keeps_its_listed_properties_as_features_and_its_own_list_as_benefits | — |
+| PM-04-09 | Product Benefit Discovery | Implemented and connected | Behavior-tested | benefits | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_product_keeps_its_listed_properties_as_features_and_its_own_list_as_benefits | — |
+| PM-04-10 | Product Selling-Point Discovery | Implemented and connected | Behavior-tested | benefits, features | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_product_keeps_its_listed_properties_as_features_and_its_own_list_as_benefits | — |
+| PM-04-11 | Featured Product Discovery | Implemented and connected | Behavior-tested | featured | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_or_product_is_featured_only_when_the_page_says_so_next_to_it; services/scrapling-worker/tests/test_catalog_detail.py::test_card_products_keep_link_amount_and_only_evidenced_featured | — |
+| PM-04-12 | Product-to-Image Matching | Implemented and connected | Behavior-tested | associate_assets, buildPlan | services/scrapling-worker/tests/test_business_extractor.py::test_assets_matching_catalog_images_get_product_names; src/shared/personalization/__tests__/personalizationPlan.test.ts::gives each selected product its own photo, in order, and never an unrelated one | — |
+| PM-04-13 | Product-to-Video Matching | Implemented and connected | Behavior-tested | video_urls | services/scrapling-worker/tests/test_inventory_gaps.py::test_a_single_item_page_keeps_the_videos_it_publishes | — |
+| PM-04-14 | Product Purchase Link Discovery | Implemented and connected | Behavior-tested | purchase_url | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_the_buy_link_is_the_one_the_item_page_offers | — |
+| PM-04-15 | Automatic Service Catalog | Implemented and connected | Behavior-tested | services, category | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart; services/scrapling-worker/tests/test_business_intel.py::test_name_and_the_kind_of_business_come_from_the_structured_data | — |
+| PM-04-16 | Service Name Discovery | Implemented and connected | Behavior-tested | services, category | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart | — |
+| PM-04-17 | Service Description Discovery | Implemented and connected | Behavior-tested | services, category | services/scrapling-worker/tests/test_catalog_detail.py::test_service_detail | — |
+| PM-04-18 | Service Category Discovery | Implemented and connected | Behavior-tested | category | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart | — |
+| PM-04-19 | Service Price Discovery | Implemented and connected | Behavior-tested | amount, currency | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart | — |
+| PM-04-20 | Service Feature Discovery | Implemented and connected | Behavior-tested | features | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart | — |
+| PM-04-21 | Service Benefit Discovery | Implemented and connected | Behavior-tested | benefits | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart | — |
+| PM-04-22 | Service Specialization Discovery | Implemented and connected | Behavior-tested | category, area_served | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_keeps_its_category_price_area_features_and_benefits_apart | — |
+| PM-04-23 | Featured Service Discovery | Implemented and connected | Behavior-tested | featured | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_a_service_or_product_is_featured_only_when_the_page_says_so_next_to_it | — |
+| PM-04-24 | Service-to-Image Matching | Implemented and connected | Behavior-tested | buildPlan, services.scene1 | src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service’s photo | — |
+| PM-04-25 | Service-to-Video Matching | Implemented and connected | Behavior-tested | video_urls | services/scrapling-worker/tests/test_inventory_gaps.py::test_a_single_service_page_keeps_the_videos_it_publishes_as_that_services_demonstration | — |
+| PM-04-26 | Service Booking Link Discovery | Implemented and connected | Behavior-tested | booking_url | services/scrapling-worker/tests/test_catalog_vertical_intel.py::test_the_booking_link_is_the_reserve_action_or_the_booking_link_on_the_service_page | — |
+| PM-04-27 | Restaurant Menu Discovery | Implemented and connected | Behavior-tested | products, menu | services/scrapling-worker/tests/test_verticals.py::test_menu_items_nested_in_menu_sections | — |
+| PM-04-28 | Real Estate Listing Discovery | Implemented and connected | Behavior-tested | products, listing | services/scrapling-worker/tests/test_verticals.py::test_real_estate_listing | — |
+| PM-04-29 | Automotive Inventory Discovery | Implemented and connected | Behavior-tested | products, vehicle | services/scrapling-worker/tests/test_verticals.py::test_vehicle_inventory_uses_stated_fields_only | — |
+| PM-04-30 | Industry-Specific Catalogs | Implemented and connected | Behavior-tested | products | services/scrapling-worker/tests/test_verticals.py::test_plain_product_unchanged | — |
 
-## 5 Automatic Brand Intelligence
+## 5. Automatic Brand Intelligence
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Automatic Brand Profile | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_brand_roles.py |
-| Primary Brand Color Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_shopify_brand_style.py |
-| Secondary Brand Color Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | app/tests/DiscoveredAssets.test.tsx |
-| Accent Color Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_shopify_brand_style.py |
-| Background Color Discovery | built + unit-tested (worker not deployed) | worker/brand_style.py background | worker/tests/test_inventory_gaps.py |
-| Automatic Color Palette | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_shopify_brand_style.py |
-| Website Typography Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_crawl_integration.py |
-| Browser-Rendered Font Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | app/tests/noNetworkDuringBrandRender.test.ts |
-| Heading Font Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_brand_roles.py |
-| Body Font Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_brand_roles.py |
-| Font Weight Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_brand_roles.py |
-| Font Style Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_brand_roles.py |
-| Compatible Font Matching | built, no matching test found | app/DemoPersonalizeProvider.tsx | — |
-| Automatic Brand Font Recommendations | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_brand_roles.py |
-| Automatic Brand Font Application | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_brand_roles.py |
-| Brand Logo Variations | built + unit-tested | worker/schemas.py logo_variants; asset_intel.py | worker/tests/test_asset_intel.py |
-| Brand Messaging Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_profile_sections.py |
-| Slogan Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_profile_sections.py |
-| Tagline Discovery | built + unit-tested (name words found in code and in a test) | app/roleSuggestions.ts | app/tests/durableFieldRestore.test.tsx |
-| Brand Headline Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_profile_sections.py |
-| Brand Tone Suggestions | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | app/tests/PersonalizationPlanPanel.test.tsx |
-| Brand Personality Suggestions | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_inventory_gaps.py |
-| Brand Imagery Classification | built, no matching test found | app/DemoPersonalizeProvider.tsx | — |
-| Brand Visual Style Recommendations | built + unit-tested | app/brandStyle.ts | app/tests/brandStyle.test.ts |
-| Reusable Brand Kits | built + unit-tested | app/brand/brandKit.ts | app/brand/__tests__/brandKit.test.ts |
-| Brand Profile Refresh | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | app/tests/DemoPersonalizeProvider.test.tsx |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-05-01 | Automatic Brand Profile | Implemented and connected | Behavior-tested | brand, businessOverview | services/scrapling-worker/tests/test_brand_intel.py::test_the_crawl_puts_every_brand_fact_from_the_stylesheet_on_the_profile; src/shared/personalization/__tests__/brandIntelligence.test.ts::the overview lists the secondary colour with the others and shows a tagline that differs from the slogan | Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet. |
+| PM-05-02 | Primary Brand Color Discovery | Implemented and connected | Behavior-tested | primary | services/scrapling-worker/tests/test_brand_intel.py::test_colours_are_given_by_role_and_a_palette_is_kept_without_inventing_any | Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet. |
+| PM-05-03 | Secondary Brand Color Discovery | Implemented and connected | Behavior-tested | secondary, secondary_color | services/scrapling-worker/tests/test_brand_intel.py::test_a_secondary_colour_is_the_next_most_used_when_the_css_names_none; src/shared/personalization/__tests__/brandIntelligence.test.ts::a saved profile keeps the new brand fields | Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet. |
+| PM-05-04 | Accent Color Discovery | Implemented and connected | Behavior-tested | accent | services/scrapling-worker/tests/test_brand_intel.py::test_colours_are_given_by_role_and_a_palette_is_kept_without_inventing_any | Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet. |
+| PM-05-05 | Background Color Discovery | Implemented and connected | Behavior-tested | background | services/scrapling-worker/tests/test_brand_intel.py::test_the_page_background_is_the_colour_the_body_rule_gives | Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet. |
+| PM-05-06 | Automatic Color Palette | Implemented and connected | Behavior-tested | palette | services/scrapling-worker/tests/test_brand_intel.py::test_colours_are_given_by_role_and_a_palette_is_kept_without_inventing_any | Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet. |
+| PM-05-07 | Website Typography Discovery | Implemented and connected | Behavior-tested | heading, body | services/scrapling-worker/tests/test_brand_intel.py::test_heading_and_body_fonts_come_from_their_own_rules_with_weight_and_style | Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet. |
+| PM-05-08 | Browser-Rendered Font Discovery | Implemented and connected | Behavior-tested | computed, rendered | services/scrapling-worker/tests/test_brand_roles.py::test_computed_style_reads_first_named_family_weight_and_style; services/scrapling-worker/tests/test_brand_roles.py::test_rendered_style_fills_the_brand_and_keeps_existing_values | Only a fixture check; real rendering needs the redeployed worker. Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet. |
+| PM-05-09 | Heading Font Discovery | Implemented and connected | Behavior-tested | heading | services/scrapling-worker/tests/test_brand_roles.py::test_heading_and_body_come_from_the_rules_that_name_them | Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet. |
+| PM-05-10 | Body Font Discovery | Implemented and connected | Behavior-tested | body | services/scrapling-worker/tests/test_brand_roles.py::test_heading_and_body_come_from_the_rules_that_name_them | Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet. |
+| PM-05-11 | Font Weight Discovery | Implemented and connected | Behavior-tested | weight | services/scrapling-worker/tests/test_brand_roles.py::test_weight_and_style_come_from_the_rules_that_state_them | Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet. |
+| PM-05-12 | Font Style Discovery | Implemented and connected | Behavior-tested | style | services/scrapling-worker/tests/test_brand_roles.py::test_weight_and_style_come_from_the_rules_that_state_them | Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet. |
+| PM-05-13 | Compatible Font Matching | Implemented and connected | Behavior-tested | recommendFont | src/shared/personalization/__tests__/fontRecommend.test.ts::picks the nearest embedded character for a font the editor does not include | — |
+| PM-05-14 | Automatic Brand Font Recommendations | Implemented and connected | Behavior-tested | buildPlan, brandFont | src/shared/personalization/__tests__/personalizationPlan.test.ts::matches each website font to the nearest embedded font and proposes applying both | — |
+| PM-05-15 | Automatic Brand Font Application | Implemented and connected | Behavior-tested | brandFont, setBrandFonts | src/shared/personalization/__tests__/planApply.test.ts::applies the weight and style with the font, and undo restores the previous fonts whole | Applied to the preview settings and unit-tested; a real exported video frame has not been compared yet. |
+| PM-05-16 | Brand Logo Variations | Implemented and connected | Behavior-tested | logo | services/scrapling-worker/tests/test_asset_kinds.py::test_declared_size_gives_orientation_so_wide_and_tall_logos_are_told_apart; services/scrapling-worker/tests/test_asset_kinds.py::test_transparent_and_vector_logos_are_marked_likely_and_a_photo_is_not | Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-05-17 | Brand Messaging Discovery | Implemented and connected | Behavior-tested | messaging | services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them | Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-05-18 | Slogan Discovery | Implemented and connected | Behavior-tested | slogan | services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them | Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-05-19 | Tagline Discovery | Implemented and connected | Behavior-tested | tagline | services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them; services/scrapling-worker/tests/test_brand_intel.py::test_no_tagline_is_made_up_when_the_site_marks_none; src/shared/personalization/__tests__/brandIntelligence.test.ts::does not repeat a tagline that is the same words as the slogan | Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-05-20 | Brand Headline Discovery | Implemented and connected | Behavior-tested | headline | services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them | Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-05-21 | Brand Tone Suggestions | Implemented and connected | Behavior-tested | classifyTone | src/shared/personalization/__tests__/brandTone.test.ts::reads a luxury tone from the business’s own words and shows the words it used | — |
+| PM-05-22 | Brand Personality Suggestions | Implemented and connected | Behavior-tested | readBrandStyle | src/shared/personalization/__tests__/brandStyle.test.ts::reads a dark page with a vivid warm colour and a serif | — |
+| PM-05-23 | Brand Imagery Classification | Implemented and connected | Behavior-tested | category, subtype | services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is | Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet. |
+| PM-05-24 | Brand Visual Style Recommendations | Implemented and connected | Behavior-tested | readBrandStyle | src/shared/personalization/__tests__/brandStyle.test.ts::reads a light page with a cool, muted colour and a sans | — |
+| PM-05-25 | Reusable Brand Kits | Implemented and connected | Behavior-tested | buildBrandKit, applyBrandKit | src/shared/personalization/brand/__tests__/brandKit.test.ts::sets the three brand colours and recolours only layers that had an explicit colour | — |
+| PM-05-26 | Brand Profile Refresh | Implemented and connected | Behavior-tested | combineSameSite | src/shared/personalization/__tests__/scenarios/discoveryMerge.scenario.test.ts::a correction the customer made survives the re-run, and rows from the re-run are still added; src/shared/personalization/__tests__/brandIntelligence.test.ts::a second run for the same site keeps the secondary colour and tagline the first run found | — |
 
-## 6 Marketing and Sales Intelligence
+## 6. Marketing and Sales Intelligence
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Promotional Offer Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | app/tests/PersonalizationPlanPanel.test.tsx |
-| Discount Discovery | built + unit-tested (name words found in code and in a test) | app/brandTone.ts | app/tests/variableRegistry.test.ts |
-| Special Offer Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_inventory_gaps.py |
-| Seasonal Promotion Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | app/tests/videoIdeas.test.ts |
-| Event Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_checkpoint_pages.py |
-| Testimonial Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_reviews.py |
-| Review Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_reviews.py |
-| Rating Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_reviews.py |
-| Customer Success Story Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | app/tests/reviewIntel.test.ts |
-| Case Study Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_reviews.py |
-| Business Guarantee Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_business_extractor.py |
-| Unique Selling Proposition Discovery | built + unit-tested | worker/business_extractor.py selling_points | worker/tests/test_business_extractor.py |
-| Frequently Asked Question Discovery | built + unit-tested | worker/business_extractor.py _faq_items | worker/tests/test_faq_events.py |
-| Marketing Headline Discovery | built, no matching test found | app/businessOverview.ts | — |
-| Marketing Message Discovery | built + unit-tested (name words found in code and in a test) | app/businessOverview.ts | app/tests/EmailLinkPanel.test.tsx |
-| CTA Discovery | built + unit-tested | worker/business_extractor.py (ctas, intent) | worker/tests/test_business_extractor.py |
-| Booking Link Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | worker/tests/test_profile_sections.py |
-| Reservation Link Discovery | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | app/tests/DemoPersonalizeProvider.test.tsx |
-| Appointment Link Discovery | built, no matching test found | worker/business_extractor.py | — |
-| Shopping Link Discovery | built, no matching test found | app/guided/TemplateBrowser.tsx | — |
-| Contact Link Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_www_redirect_links.py |
-| Marketing Opportunity Suggestions | built, no matching test found | app/types.ts | — |
-| Personalized Marketing Copy | built + unit-tested (name words found in code and in a test) | app/types.ts | app/tests/EmailLinkPanel.test.tsx |
-| Promotional Video Recommendations | built + unit-tested (name words found in code and in a test) | worker/business_extractor.py | app/tests/videoIdeas.test.ts |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-06-01 | Promotional Offer Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-02 | Discount Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-03 | Special Offer Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-04 | Seasonal Promotion Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-05 | Event Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-06 | Testimonial Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-07 | Review Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-08 | Rating Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-09 | Customer Success Story Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-10 | Case Study Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-11 | Business Guarantee Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-12 | Unique Selling Proposition Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-13 | Frequently Asked Question Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-14 | Marketing Headline Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-15 | Marketing Message Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-16 | CTA Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-17 | Booking Link Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-18 | Reservation Link Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-19 | Appointment Link Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-20 | Shopping Link Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-21 | Contact Link Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-22 | Marketing Opportunity Suggestions | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-23 | Personalized Marketing Copy | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-06-24 | Promotional Video Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
 
-## 7 Automatic Video Personalization
+## 7. Automatic Video Personalization
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Automatic Business Name Personalization | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_brand_roles.py |
-| Automatic Logo Personalization | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_security.py |
-| Automatic Brand Color Personalization | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | worker/tests/test_shopify_brand_style.py |
-| Automatic Brand Font Personalization | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | worker/tests/test_brand_roles.py |
-| Automatic Product Personalization | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_security.py |
-| Automatic Service Personalization | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_auth.py |
-| Automatic Location Personalization | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_adaptive_store.py |
-| Automatic Contact Personalization | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_security.py |
-| Automatic Offer Personalization | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_catalog_detail.py |
-| Automatic Headline Personalization | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_profile_sections.py |
-| Automatic Text Overlay Personalization | built + unit-tested (name words found in code and in a test) | app/webExport.ts | app/tests/durableFieldRestore.test.tsx |
-| Automatic CTA Personalization | built + unit-tested | app/personalizationPlan.ts; planApply.ts | app/tests/personalizationPlan.test.ts, planApply.test.ts |
-| Automatic Product Image Replacement | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | worker/tests/test_business_extractor.py |
-| Automatic Service Image Replacement | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | worker/tests/test_concurrency_gate.py |
-| Automatic Background Replacement | built + unit-tested (name words found in code and in a test) | app/StockMediaPicker.tsx | app/tests/DemoPersonalizeProvider.test.tsx |
-| Presenter Image Recommendations | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/durableFieldRestore.test.tsx |
-| Face Replacement Asset Preparation | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | worker/tests/test_business_extractor.py |
-| Full-Person Replacement Asset Preparation | built + unit-tested (name words found in code and in a test) | app/StockMediaPicker.tsx | app/tests/DemoPersonalizeProvider.test.tsx |
-| Scene Recreation Preparation | not Scrapling's job (generation) | existing authorized generation tools | — |
-| Opening Frame Personalization | built + unit-tested (name words found in code and in a test) | app/webExport.ts | worker/tests/test_extraction_gaps.py |
-| Closing Frame Personalization | built + unit-tested (name words found in code and in a test) | app/roleSuggestions.ts | app/tests/personalizationPlan.test.ts |
-| Intro Personalization | built + unit-tested (name words found in code and in a test) | app/speechScripts.ts | worker/tests/test_catalog_detail.py |
-| Outro Personalization | built + unit-tested (name words found in code and in a test) | app/roleSuggestions.ts | app/tests/profileSuggestions.test.ts |
-| Personalized End Screens | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | app/tests/exportIntegrity.test.ts |
-| Personalized Voiceover Preparation | built + unit-tested (name words found in code and in a test) | app/roleSuggestions.ts | app/tests/profileSuggestions.test.ts |
-| Personalized Script Preparation | built + unit-tested (name words found in code and in a test) | app/speechScripts.ts | worker/tests/test_reviews.py |
-| Personalized Caption Preparation | built + unit-tested (name words found in code and in a test) | app/businessPreview.ts | app/tests/HelpDrawer.test.tsx |
-| Personalized Marketing Messaging | built + unit-tested (name words found in code and in a test) | app/businessOverview.ts | app/tests/EmailLinkPanel.test.tsx |
-| Scene-Specific Personalization | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/personalizationPlan.test.ts |
-| Template-Based Personalization | built + unit-tested (name words found in code and in a test) | app/StockMediaPicker.tsx | app/tests/fontFaces.test.ts |
-| Product Showcase Personalization | built + unit-tested (name words found in code and in a test) | app/videoIdeas.ts | app/tests/durableFieldRestore.test.tsx |
-| Service Showcase Personalization | built + unit-tested (name words found in code and in a test) | app/videoIdeas.ts | app/tests/durableFieldRestore.test.tsx |
-| Motion Graphics Personalization | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/providerNegativeRegression.test.ts |
-| Brand Reference Preparation | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Personalized Video Preview | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/exportIntegrity.test.ts |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-07-01 | Automatic Business Name Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-02 | Automatic Logo Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-03 | Automatic Brand Color Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-04 | Automatic Brand Font Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-05 | Automatic Product Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-06 | Automatic Service Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-07 | Automatic Location Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-08 | Automatic Contact Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-09 | Automatic Offer Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-10 | Automatic Headline Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-11 | Automatic Text Overlay Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-12 | Automatic CTA Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-13 | Automatic Product Image Replacement | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-14 | Automatic Service Image Replacement | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-15 | Automatic Background Replacement | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-16 | Presenter Image Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-17 | Face Replacement Asset Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-18 | Full-Person Replacement Asset Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-19 | Scene Recreation Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-20 | Opening Frame Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-21 | Closing Frame Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-22 | Intro Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-23 | Outro Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-24 | Personalized End Screens | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-25 | Personalized Voiceover Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-26 | Personalized Script Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-27 | Personalized Caption Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-28 | Personalized Marketing Messaging | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-29 | Scene-Specific Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-30 | Template-Based Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-31 | Product Showcase Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-32 | Service Showcase Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-33 | Motion Graphics Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-34 | Brand Reference Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-07-35 | Personalized Video Preview | Needs review (not yet classified) | Unverified | — | — | — |
 
-## 8 Intelligent Asset Assignment
+## 8. Intelligent Asset Assignment
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Automatic Logo Assignment | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_security.py |
-| Automatic Product Assignment | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_security.py |
-| Automatic Service Assignment | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_auth.py |
-| Automatic Presenter Asset Assignment | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/durableFieldRestore.test.tsx |
-| Automatic Background Assignment | built + unit-tested (name words found in code and in a test) | app/StockMediaPicker.tsx | worker/tests/test_shopify_brand_style.py |
-| Automatic Brand Asset Assignment | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_brand_roles.py |
-| Automatic Opening Frame Assignment | built + unit-tested (name words found in code and in a test) | app/webExport.ts | worker/tests/test_extraction_gaps.py |
-| Automatic Closing Frame Assignment | built + unit-tested (name words found in code and in a test) | app/roleSuggestions.ts | app/tests/personalizationPlan.test.ts |
-| Automatic CTA Graphic Assignment | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Automatic Scene Assignment | built + unit-tested (name words found in code and in a test) | app/roleSuggestions.ts | app/tests/PersonalizationPlanPanel.test.tsx |
-| Aspect-Ratio Compatibility | built, no matching test found | app/DemoPersonalizeProvider.tsx | — |
-| Image Resolution Compatibility | built, no matching test found | app/DemoPersonalizeProvider.tsx | — |
-| Transparency Compatibility | built, no matching test found | app/DemoPersonalizeProvider.tsx | — |
-| Contextual Relevance Ranking | built + unit-tested | worker/asset_intel.py relevance_score | worker/tests/test_asset_intel.py |
-| Product Relevance Matching | built, no matching test found | app/PersonalizationModal.tsx | — |
-| Service Relevance Matching | built, no matching test found | app/PersonalizationModal.tsx | — |
-| Automatic Image Quality Ranking | built, no matching test found | app/bulkPrep.ts | — |
-| Alternative Asset Recommendations | built + unit-tested (name words found in code and in a test) | app/PersonalizationPlanPanel.tsx | app/tests/PersonalizationPlanPanel.test.tsx |
-| Recommended Asset Selection | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Automatic Field Population | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/sharedDiscovery.test.tsx |
-| One-Click Asset Application | built + unit-tested (name words found in code and in a test) | app/StockMediaPicker.tsx | app/tests/DemoPersonalizeProvider.test.tsx |
-| Manual Selection Preservation | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/DemoPersonalizeProvider.test.tsx |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-08-01 | Automatic Logo Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-02 | Automatic Product Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-03 | Automatic Service Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-04 | Automatic Presenter Asset Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-05 | Automatic Background Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-06 | Automatic Brand Asset Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-07 | Automatic Opening Frame Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-08 | Automatic Closing Frame Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-09 | Automatic CTA Graphic Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-10 | Automatic Scene Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-11 | Aspect-Ratio Compatibility | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-12 | Image Resolution Compatibility | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-13 | Transparency Compatibility | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-14 | Contextual Relevance Ranking | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-15 | Product Relevance Matching | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-16 | Service Relevance Matching | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-17 | Automatic Image Quality Ranking | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-18 | Alternative Asset Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-19 | Recommended Asset Selection | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-20 | Automatic Field Population | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-21 | One-Click Asset Application | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-08-22 | Manual Selection Preservation | Needs review (not yet classified) | Unverified | — | — | — |
 
-## 9 Intelligent Video Template Recommendations
+## 9. Intelligent Video Template Recommendations
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Industry-Based Recommendations | built + unit-tested (name words found in code and in a test) | app/beamProfileContent.ts | app/tests/durableFieldRestore.test.tsx |
-| Exact Niche Matching | built, no matching test found | app/PersonalizationModal.tsx | — |
-| Related Niche Matching | built, no matching test found | app/guided/businessIndustries.ts | — |
-| Parent Industry Matching | built, no matching test found | app/PersonalizationModal.tsx | — |
-| General Business Matching | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/projectPersistence.test.ts |
-| Product-Based Recommendations | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_security.py |
-| Service-Based Recommendations | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_auth.py |
-| Marketing Objective Matching | built, no matching test found | app/guided/businessIndustries.ts | — |
-| Brand Tone Matching | built, no matching test found | app/DemoPersonalizeProvider.tsx | — |
-| Available Asset Matching | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/projectPersistence.test.ts |
-| Required Role Matching | built, no matching test found | app/PersonalizationModal.tsx | — |
-| Aspect-Ratio Matching | built, no matching test found | app/PersonalizationModal.tsx | — |
-| Template Suitability Ranking | built + unit-tested | app/guided/templateMatch.ts | app/guided/__tests__/templateMatch.test.ts |
-| Recommendation Explanations | built + unit-tested | app/guided/templateMatch.ts (reasons, missing) | app/guided/__tests__/templateMatch.test.ts |
-| Missing Asset Identification | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/durableFieldRestore.test.tsx |
-| Unsupported Niche Fallback | built + unit-tested | app/guided/templateMatch.ts; businessIndustries.ts general fallback | app/guided/__tests__/templateMatch.test.ts |
-| Simple Mode Recommendations | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/durableFieldRestore.test.tsx |
-| Advanced Mode Recommendations | built + unit-tested (name words found in code and in a test) | app/DiscoveryDepthControl.tsx | app/tests/durableFieldRestore.test.tsx |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-09-01 | Industry-Based Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-02 | Exact Niche Matching | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-03 | Related Niche Matching | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-04 | Parent Industry Matching | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-05 | General Business Matching | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-06 | Product-Based Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-07 | Service-Based Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-08 | Marketing Objective Matching | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-09 | Brand Tone Matching | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-10 | Available Asset Matching | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-11 | Required Role Matching | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-12 | Aspect-Ratio Matching | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-13 | Template Suitability Ranking | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-14 | Recommendation Explanations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-15 | Missing Asset Identification | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-16 | Unsupported Niche Fallback | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-17 | Simple Mode Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-18 | Advanced Mode Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
 
-## 11 Simple Mode Enhancements
+## 10. Speech, Dubbing and Lip Sync
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Step | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | app/tests/exportIntegrity.test.ts |
-| Find Your Business | built + unit-tested (name words found in code and in a test) | app/StockMediaPicker.tsx | worker/tests/test_checkpoint_pages.py |
-| Your Video | built + unit-tested (name words found in code and in a test) | app/StockMediaPicker.tsx | worker/tests/test_inventory_gaps.py |
-| Personalize | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_reviews.py |
-| Preview and Approve | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/exportIntegrity.test.ts |
-| Automatic Business Profile Preparation | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_brand_roles.py |
-| Automatic Product Recommendations | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_security.py |
-| Automatic Service Recommendations | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_auth.py |
-| Automatic Logo Recommendations | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_security.py |
-| Automatic Brand Application | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_brand_roles.py |
-| Automatic Video Recommendations | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_extraction_gaps.py |
-| Automatic Asset Recommendations | built + unit-tested | app/roleSuggestions.ts; personalizationPlan.ts (recommendAssets) | app/tests/profileSuggestions.test.ts |
-| One-Click Personalization | built + unit-tested (name words found in code and in a test) | app/StockMediaPicker.tsx | app/tests/DemoPersonalizeProvider.test.tsx |
-| Simplified Personalization Review | built, no matching test found | app/guided/index.ts | — |
-| Missing Information Warnings | built + unit-tested (name words found in code and in a test) | app/webExport.ts | app/tests/readinessChecklist.test.tsx |
-| Manual Override Controls | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/backgroundRemoval.test.tsx |
-| Preview Preparation | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | worker/tests/test_asset_intel.py |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-10-01 | Connect Existing Dubbing Tools | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-02 | Connect Existing Lip-Sync Tools | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-03 | Transfer Personalized Scripts to Dubbing | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-04 | Transfer Approved Audio to Lip-Sync | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-05 | Transfer Source Video and Language Settings | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-06 | Return Dubbed Videos to the Modal | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-07 | Return Lip-Synced Videos to the Modal | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-08 | Preview and Approve Completed Videos | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-09 | Credit Disclosure Before Generation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-10 | Functional Integrations Replace Notes | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-11 | Generation Progress and Cancellation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-12 | Synchronize Replacement Audio with Video Timing | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-13 | Reuse Existing Speech Generation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-14 | Reuse Existing Transcription | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-15 | Reuse Existing Translation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-16 | Product Names to Spoken Variables | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-17 | Service Names to Spoken Variables | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-18 | Offers to Spoken Variables | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-19 | Locations to Spoken Variables | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-20 | Approved CTAs to Spoken Variables | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-21 | Populate Transcript Personalization Controls | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-22 | Populate Personalized Speech Controls | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-23 | Business Profiles to Batch Speech | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-10-24 | Preserve Pronunciation Controls and Speech Comparison | Needs review (not yet classified) | Unverified | — | — | — |
 
-## 12 Advanced Mode Enhancements
+## 11. Simple Mode Enhancements
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Advanced Discovery Settings | built + unit-tested (name words found in code and in a test) | app/roleSuggestions.ts | app/tests/exportIntegrity.test.ts |
-| Quick Discovery Selection | built + unit-tested (name words found in code and in a test) | app/DiscoveryDepthControl.tsx | worker/tests/test_security.py |
-| Deep Discovery Selection | built + unit-tested (name words found in code and in a test) | app/BusinessProfilePanel.tsx | worker/tests/test_reviews.py |
-| Complete Discovery Selection | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_concurrency_gate.py |
-| Custom Category Selection | built + unit-tested (name words found in code and in a test) | app/beamProfileContent.ts | app/tests/PersonalizationModal.test.tsx |
-| Custom Crawl Depth | built, no matching test found | app/PersonalizationModal.tsx | — |
-| Custom Page Limits | built, no matching test found | app/discoveryCompleteness.ts | — |
-| Custom Asset Limits | built + unit-tested | app/DiscoveryDepthControl.tsx; discover-assets route clamps 6-200 | app/tests/discoveryDepthControl.test.tsx |
-| Product-Specific Discovery | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | worker/tests/test_security.py |
-| Service-Specific Discovery | built + unit-tested (name words found in code and in a test) | app/brandTone.ts | worker/tests/test_security.py |
-| People-Specific Discovery | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/personalizationPlan.test.ts |
-| Logo-Specific Discovery | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | worker/tests/test_security.py |
-| Location-Specific Discovery | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | worker/tests/test_business_extractor.py |
-| Video-Specific Discovery | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | worker/tests/test_business_extractor.py |
-| Offer-Specific Discovery | built + unit-tested (name words found in code and in a test) | app/brandTone.ts | worker/tests/test_business_extractor.py |
-| Testimonial-Specific Discovery | built + unit-tested (name words found in code and in a test) | app/guided/templateMatch.ts | app/tests/personalizationPlan.test.ts |
-| Advanced Asset Filters | built + unit-tested (name words found in code and in a test) | app/BusinessProfilePanel.tsx | app/tests/readinessChecklist.test.tsx |
-| Source URL Inspection | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | worker/tests/test_catalog_detail.py |
-| Confidence Review | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | worker/tests/test_reviews.py |
-| Manual Business Profile Editing | built + unit-tested | app/profileEdits.ts; guided/FoundRows.tsx; BusinessProfilePanel.tsx | app/tests/profileEdits.test.ts |
-| Individual Asset Application | built + unit-tested | app/planApply.ts; SuggestedReplacementsPanel.tsx | app/tests/planApply.test.ts, SuggestedReplacementsPanel.test.tsx |
-| Advanced Scene Assignments | built, no matching test found | app/PersonalizationModal.tsx | — |
-| Discovery Refresh | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Live Discovery Progress | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/sharedDiscovery.test.tsx |
-| Partial Result Review | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | worker/tests/test_review_fixes.py |
-| Discovery Cancellation | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | worker/tests/test_auth.py |
-| Discovery Recovery | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | worker/tests/test_shared_crawl.py |
-| Discovery Retry | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | worker/tests/test_concurrency_gate.py |
-| Advanced Demo Video Picker | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/advancedButtons.test.tsx |
-| Video Template Search | built + unit-tested (name words found in code and in a test) | app/StockMediaPicker.tsx | app/tests/transcriptVariables.test.ts |
-| Video Category Filtering | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Shared Video Selection | built + unit-tested (name words found in code and in a test) | app/demoSources.ts | app/tests/DemoPersonalizeProvider.test.tsx |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-11-01 | Find Your Business | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-02 | Your Video | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-03 | Personalize | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-04 | Preview and Approve | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-05 | Automatic Business Profile Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-06 | Automatic Product Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-07 | Automatic Service Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-08 | Automatic Logo Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-09 | Automatic Brand Application | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-10 | Automatic Video Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-11 | Automatic Asset Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-12 | One-Click Personalization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-13 | Simplified Personalization Review | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-14 | Missing Information Warnings | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-15 | Manual Override Controls | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-16 | Preview Preparation | Needs review (not yet classified) | Unverified | — | — | — |
 
-## 13 Bulk Personalization and Campaign Automation
+## 12. Advanced Mode Enhancements
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Bulk Website Discovery | built + unit-tested | app/BulkDiscoveryPanel.tsx; bulkDiscovery.ts | app/tests/bulkDiscovery.test.ts, BulkDiscoveryPanel.test.tsx |
-| Bulk Business Research | built + unit-tested (name words found in code and in a test) | app/beamProfileContent.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Bulk Contact Discovery | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_security.py |
-| Bulk Brand Discovery | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_brand_roles.py |
-| Bulk Logo Discovery | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_security.py |
-| Bulk Product Discovery | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_security.py |
-| Bulk Service Discovery | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_auth.py |
-| Bulk Asset Discovery | built + unit-tested | app/bulkDiscovery.ts | app/tests/bulkDiscovery.test.ts |
-| Bulk Offer Discovery | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_catalog_detail.py |
-| Bulk Video Recommendations | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_extraction_gaps.py |
-| Bulk Personalization Plans | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | app/tests/useBulkApprovals.test.tsx |
-| Bulk Field Population | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/sharedDiscovery.test.tsx |
-| Bulk Logo Assignment | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_security.py |
-| Bulk Product Image Assignment | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_security.py |
-| Bulk Service Image Assignment | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_auth.py |
-| Bulk Background Assignment | built + unit-tested (name words found in code and in a test) | app/StockMediaPicker.tsx | worker/tests/test_shopify_brand_style.py |
-| Bulk Brand Color Application | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | worker/tests/test_shopify_brand_style.py |
-| Bulk Brand Font Recommendations | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | worker/tests/test_brand_roles.py |
-| Bulk Headline Preparation | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_profile_sections.py |
-| Bulk CTA Preparation | built + unit-tested | app/bulkPlans.ts | app/tests/bulkPlans.test.ts |
-| Bulk Speech Preparation | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | app/tests/batchQueue.test.ts |
-| Bulk Scene Assignment | built + unit-tested (name words found in code and in a test) | app/roleSuggestions.ts | app/tests/PersonalizationPlanPanel.test.tsx |
-| Bulk Opening Frame Preparation | built + unit-tested (name words found in code and in a test) | app/webExport.ts | worker/tests/test_extraction_gaps.py |
-| Bulk Closing Frame Preparation | built + unit-tested (name words found in code and in a test) | app/roleSuggestions.ts | app/tests/personalizationPlan.test.ts |
-| Bulk Video Preparation | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | worker/tests/test_extraction_gaps.py |
-| 30-Business Campaigns | built + unit-tested | app/bulkCampaignClient.ts CAMPAIGN_TIERS; BulkDiscoveryPanel bulk-tier | app/tests/bulkCampaignClient.test.ts |
-| 100-Business Campaigns | built; live 100-business run not done | same | app/tests/bulkCampaignClient.test.ts |
-| 250-Business Campaigns | built; not run live | same | app/tests/bulkCampaignClient.test.ts |
-| 500-Business Campaigns | built; not run live | same | app/tests/bulkCampaignClient.test.ts |
-| Individual Business Status | built + unit-tested (name words found in code and in a test) | app/StockMediaPicker.tsx | worker/tests/test_auth.py |
-| Campaign Progress Tracking | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/videoFaceTracker.test.ts |
-| Incremental Campaign Results | built, no matching test found | app/useImageSimilarity.ts | — |
-| Campaign Cancellation | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | worker/tests/test_auth.py |
-| Interrupted Campaign Recovery | built + unit-tested (name words found in code and in a test) | app/guided/BatchSpeechPanel.tsx | worker/tests/test_shared_crawl.py |
-| Failed Business Retry | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | app/tests/exportIntegrity.test.ts |
-| Duplicate Processing Prevention | built, no matching test found | app/PersonalizationModal.tsx | — |
-| Campaign Cache Reuse | built + unit-tested (name words found in code and in a test) | app/savedProfile.ts | app/tests/bulkDiscovery.test.ts |
-| Individual Readiness Assessment | built, no matching test found | app/guided/TalkingPhotoPanel.tsx | — |
-| Campaign Readiness Assessment | built, no matching test found | app/guided/TalkingPhotoPanel.tsx | — |
-| Campaign-Wide Review | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/PersonalizationModalLayout.test.tsx |
-| Campaign-Wide Approval | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/bulkApprovalsSync.test.ts |
-| Missing Asset Exceptions | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | worker/tests/test_shared_crawl.py |
-| Low-Confidence Exceptions | built + unit-tested (name words found in code and in a test) | app/BulkDiscoveryPanel.tsx | app/tests/DiscoveredAssets.test.tsx |
-| Individual Business Overrides | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | app/tests/durableFieldRestore.test.tsx |
-| Manual Selection Preservation | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/DemoPersonalizeProvider.test.tsx |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-12-01 | Advanced Discovery Settings | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-02 | Quick Discovery Selection | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-03 | Deep Discovery Selection | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-04 | Complete Discovery Selection | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-05 | Custom Category Selection | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-06 | Custom Crawl Depth | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-07 | Custom Page Limits | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-08 | Custom Asset Limits | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-09 | Product-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-10 | Service-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-11 | People-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-12 | Logo-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-13 | Location-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-14 | Video-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-15 | Offer-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-16 | Testimonial-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-17 | Advanced Asset Filters | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-18 | Source URL Inspection | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-19 | Confidence Review | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-20 | Manual Business Profile Editing | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-21 | Individual Asset Application | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-22 | Advanced Scene Assignments | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-23 | Discovery Refresh | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-24 | Live Discovery Progress | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-25 | Partial Result Review | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-26 | Discovery Cancellation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-27 | Discovery Recovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-28 | Discovery Retry | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-29 | Advanced Demo Video Picker | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-30 | Video Template Search | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-31 | Video Category Filtering | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-32 | Shared Video Selection | Needs review (not yet classified) | Unverified | — | — | — |
 
-## 14 Persistent Business Intelligence and Approval Synchronization
+## 13. Bulk Personalization and Campaign Automation
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Saved Business Research | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/DemoPersonalizeProvider.test.tsx |
-| Saved Brand Profiles | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Saved Asset References | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Saved Product Catalogs | built + unit-tested (name words found in code and in a test) | app/bulkPlans.ts | worker/tests/test_resume_progress_render.py |
-| Saved Service Catalogs | built + unit-tested (name words found in code and in a test) | app/bulkPlans.ts | worker/tests/test_resume_progress_render.py |
-| Saved Contact Information | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Saved Promotional Information | built, no matching test found | app/discoveryContent.ts | — |
-| Saved Marketing Intelligence | built + unit-tested | app/savedProfile.ts | app/tests/savedProfile.test.ts |
-| Saved Business Summaries | built + unit-tested (name words found in code and in a test) | app/discoveryContent.ts | app/tests/bulkCampaignClient.test.ts |
-| Saved Personalization Plans | built + unit-tested (name words found in code and in a test) | app/BusinessProfilePanel.tsx | app/tests/useBulkApprovals.test.tsx |
-| Persistent Bulk Approvals | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/durableFieldRestore.test.tsx |
-| Cross-Device Synchronization | built, no matching test found | app/DemoPersonalizeProvider.tsx | — |
-| Cross-Tab Synchronization | built + unit-tested (name words found in code and in a test) | app/DemoPersonalizeProvider.tsx | app/tests/PersonalizationModal.test.tsx |
-| Approval Revision Tracking | built + unit-tested | app/bulkApprovalsSync.ts; app/api/personalization/bulk-approvals/route.ts | app/tests/bulkApprovalsSync.test.ts |
-| Approval Conflict Detection | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | app/tests/useBulkApprovals.test.tsx |
-| Approval Conflict Recovery | built, no matching test found | app/bulkApprovalsSync.ts | — |
-| Approval Conflict Resolution | built + unit-tested | app/ApprovalSyncStatus.tsx; bulkApprovalsSync.ts | app/tests/bulkApprovalsSync.test.ts, bulkApprovalsPanel.test.tsx |
-| Manual Override Persistence | built, no matching test found | app/PersonalizationModal.tsx | — |
-| Local Cache Recovery | built, no matching test found | app/bulkApprovalsSync.ts | — |
-| Discovery Cache Reuse | built + unit-tested (name words found in code and in a test) | app/savedProfile.ts | app/tests/bulkDiscovery.test.ts |
-| Business Profile Refresh | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Discovery Timestamp Tracking | built + unit-tested | app/savedProfile.ts savedAt; worker schemas.py extracted_at | app/tests/savedProfile.test.ts |
-| Source URL Tracking | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | worker/tests/test_extraction_gaps.py |
-| Extraction Method Tracking | built + unit-tested (name words found in code and in a test) | app/DemoPersonalizeProvider.tsx | worker/tests/test_extraction_gaps.py |
-| Source Provenance | built + unit-tested (name words found in code and in a test) | app/demoSources.ts | app/tests/exportIntegrity.test.ts |
-| Authenticated Data Ownership | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/DemoPersonalizeProviderBlobLifecycle.test.tsx |
-| Cross-Account Data Isolation | built (RLS in migrations); not tested across two real accounts | supabase/migrations/*personalization* | needs two accounts |
-| Shared Modal Compatibility | built, no matching test found | app/DemoPersonalizeProvider.tsx | — |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-13-01 | Bulk Website Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-02 | Bulk Business Research | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-03 | Bulk Contact Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-04 | Bulk Brand Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-05 | Bulk Logo Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-06 | Bulk Product Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-07 | Bulk Service Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-08 | Bulk Asset Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-09 | Bulk Offer Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-10 | Bulk Video Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-11 | Bulk Personalization Plans | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-12 | Bulk Field Population | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-13 | Bulk Logo Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-14 | Bulk Product Image Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-15 | Bulk Service Image Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-16 | Bulk Background Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-17 | Bulk Brand Color Application | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-18 | Bulk Brand Font Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-19 | Bulk Headline Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-20 | Bulk CTA Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-21 | Bulk Speech Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-22 | Bulk Scene Assignment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-23 | Bulk Opening Frame Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-24 | Bulk Closing Frame Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-25 | Bulk Video Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-26 | 30-Business Campaigns | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-27 | 100-Business Campaigns | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
+| PM-13-28 | 250-Business Campaigns | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
+| PM-13-29 | 500-Business Campaigns | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
+| PM-13-30 | Individual Business Status | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-31 | Campaign Progress Tracking | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-32 | Incremental Campaign Results | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-33 | Campaign Cancellation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-34 | Interrupted Campaign Recovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-35 | Failed Business Retry | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-36 | Duplicate Processing Prevention | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-37 | Campaign Cache Reuse | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-38 | Individual Readiness Assessment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-39 | Campaign Readiness Assessment | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-40 | Campaign-Wide Review | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-41 | Campaign-Wide Approval | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-42 | Missing Asset Exceptions | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-43 | Low-Confidence Exceptions | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-44 | Individual Business Overrides | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-13-45 | Manual Selection Preservation | Needs review (not yet classified) | Unverified | — | — | — |
 
-## 15 Free Browser-Based Asset Preparation
+## 14. Persistent Business Intelligence and Approval Synchronization
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Automatic Background Removal | built + unit-tested (name words found in code and in a test) | app/PersonalizationPlanPanel.tsx | app/tests/cutoutWarmup.test.tsx |
-| Transparent Logo Preparation | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | worker/tests/test_asset_intel.py |
-| Image Cropping | built + unit-tested (name words found in code and in a test) | app/DiscoveredAssetGrid.tsx | app/tests/cropAssetViewer.test.tsx |
-| Image Resizing | built, no matching test found | app/guided/OverlayEditor.tsx | — |
-| Image Compression | built + unit-tested (name words found in code and in a test) | app/editedAssetPersistence.ts | worker/tests/test_checkpoint_pages.py |
-| Image Format Conversion | built + unit-tested (name words found in code and in a test) | app/webExport.ts | app/tests/responsesVisionApi.test.ts |
-| Image Transparency Verification | built + unit-tested (name words found in code and in a test) | app/editedAssetPersistence.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Image Aspect-Ratio Analysis | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/providerNegativeRegression.test.ts |
-| Image Quality Analysis | built + unit-tested (name words found in code and in a test) | app/editedAssetPersistence.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Exact Image Fingerprinting | built + unit-tested (name words found in code and in a test) | app/imageFingerprint.ts | app/tests/imageSimilarity.test.ts |
-| Similar Image Fingerprinting | built + unit-tested (name words found in code and in a test) | app/imageFingerprint.ts | app/tests/imageSimilarity.test.ts |
-| Automatic Text Fitting | built, no matching test found | app/speechScripts.ts | — |
-| Brand Font Rendering | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | worker/tests/test_brand_roles.py |
-| Local Image Classification | built + unit-tested (name words found in code and in a test) | app/webExport.ts | worker/tests/test_security.py |
-| Local Face Detection | built + unit-tested (name words found in code and in a test) | app/bulkApprovalsSync.ts | worker/tests/test_business_extractor.py |
-| Browser-Based Audio Processing | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/durableFieldRestore.test.tsx |
-| Browser-Based Media Processing | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Background Asset Processing | built + unit-tested (name words found in code and in a test) | app/supabaseProjectPersistence.ts | app/tests/DemoPersonalizeProvider.test.tsx |
-| Preview and Export Consistency | built, no matching test found | app/guided/overlayGeometry.ts | — |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-14-01 | Saved Business Research | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-02 | Saved Brand Profiles | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-03 | Saved Asset References | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-04 | Saved Product Catalogs | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-05 | Saved Service Catalogs | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-06 | Saved Contact Information | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-07 | Saved Promotional Information | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-08 | Saved Marketing Intelligence | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-09 | Saved Business Summaries | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-10 | Saved Personalization Plans | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-11 | Persistent Bulk Approvals | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-12 | Cross-Device Synchronization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-13 | Cross-Tab Synchronization | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-14 | Approval Revision Tracking | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-15 | Approval Conflict Detection | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-16 | Approval Conflict Recovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-17 | Approval Conflict Resolution | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-18 | Manual Override Persistence | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-19 | Local Cache Recovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-20 | Discovery Cache Reuse | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-21 | Business Profile Refresh | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-22 | Discovery Timestamp Tracking | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-23 | Source URL Tracking | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-24 | Extraction Method Tracking | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-25 | Source Provenance | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-26 | Authenticated Data Ownership | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-27 | Cross-Account Data Isolation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-14-28 | Shared Modal Compatibility | Needs review (not yet classified) | Unverified | — | — | — |
 
-## 16 Scrapling and Beam Cloud Backend Features
+## 15. Free Browser-Based Asset Preparation
 
-| Item | Status | Evidence | Test |
-|---|---|---|---|
-| Native Python Scrapling | built; worker not deployed | services/scrapling-worker/ | worker pytest; live worker is the old build |
-| Free-First Discovery Pipeline | built + unit-tested (name words found in code and in a test) | app/finalOutput.ts | app/tests/sharedDiscovery.test.tsx |
-| Static HTML Extraction | built, no matching test found | worker/crawler.py | — |
-| Dynamic Website Extraction | built, no matching test found | worker/crawler.py | — |
-| Adaptive Website Matching | built, no matching test found | worker/business_extractor.py | — |
-| Intelligent Link Extraction | built + unit-tested | worker/crawler.py _score_links | worker/tests/test_crawl_integration.py |
-| Structured Data Processing | built + unit-tested (name words found in code and in a test) | app/lipSyncJob.ts | app/tests/noNetworkDuringBrandRender.test.ts |
-| Request Fingerprinting | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_checkpoint_pages.py |
-| Persistent Discovery Caching | built, no matching test found | worker/crawler.py | — |
-| Shared Crawl Processing | built, no matching test found | worker/app.py | — |
-| Duplicate Request Prevention | built, no matching test found | app/PersonalizationModal.tsx | — |
-| Automatic Request Retry | built + unit-tested (name words found in code and in a test) | worker/crawler.py | app/tests/DemoPersonalizeProvider.test.tsx |
-| Per-Domain Throttling | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_crawl_integration.py |
-| Bounded Concurrent Discovery | built + unit-tested | worker/app.py concurrency gate | worker/tests/test_concurrency_gate.py |
-| Background Discovery Jobs | built + unit-tested (name words found in code and in a test) | worker/schemas.py | app/tests/backgroundRemoval.test.tsx |
-| Incremental Result Delivery | built + unit-tested | worker/app.py partial results | worker/tests/test_resume_progress_render.py |
-| Partial Result Preservation | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/DemoPersonalizeProvider.test.tsx |
-| Persistent Job Checkpoints | built, no matching test found | worker/crawler.py | — |
-| Interrupted Job Recovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_shared_crawl.py |
-| Discovery Cancellation | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_auth.py |
-| Discovery Timeout Handling | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | app/tests/durableFieldRestore.test.tsx |
-| Failed Discovery Retry | built + unit-tested (name words found in code and in a test) | worker/crawler.py | app/tests/exportIntegrity.test.ts |
-| Website Access Restriction Detection | built, no matching test found | worker/crawler.py | — |
-| Robots.txt Compliance | built + unit-tested | worker/crawler.py | worker/tests/test_robots.py |
-| CAPTCHA Detection | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Secure URL Validation | built + unit-tested (2 tests need DNS, fail offline) | worker/security.py | worker/tests/test_security.py |
-| SSRF Protection | built + unit-tested | worker/security.py; crawler.py pinned connections | worker/tests/test_pinned_connection.py, test_security.py |
-| Redirect Validation | built + unit-tested | worker/crawler.py | worker/tests/test_fetch_redirects.py |
-| Browser Subrequest Protection | built + unit-tested | worker/crawler.py render guard | worker/tests/test_render_guard.py |
-| Existing Discovery Fallback | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_render_guard.py |
-| Optional Paid Discovery Fallback | built, no matching test found | app/discoveryCompleteness.ts | — |
-| On-Demand Beam Processing | needs live infrastructure | worker/beam_app.py | redeploy needed |
-| Scale-to-Zero Processing | needs live infrastructure | worker/beam_app.py | redeploy needed |
-| Per-User Discovery Limits | built, no matching test found | worker/crawler.py | — |
-| Compute Budget Controls | built, no matching test found | worker/crawler.py | — |
-| Discovery Usage Reporting | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | worker/tests/test_job_limits.py |
-| Deployment Version Reporting | built; worker not deployed | worker/app.py WORKER_VERSION | worker/tests/test_build_info.py |
-| Shared Backend Infrastructure | built; worker not deployed | one services/scrapling-worker/ folder, identical in both repos | diff -rq shows no difference |
-| AI-Credit-Free Website Research | built, no matching test found | worker/crawler.py | — |
-| AI-Credit-Free Asset Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-15-01 | Automatic Background Removal | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-02 | Transparent Logo Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-03 | Image Cropping | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-04 | Image Resizing | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-05 | Image Compression | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-06 | Image Format Conversion | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-07 | Image Transparency Verification | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-08 | Image Aspect-Ratio Analysis | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-09 | Image Quality Analysis | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-10 | Exact Image Fingerprinting | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-11 | Similar Image Fingerprinting | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-12 | Automatic Text Fitting | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-13 | Brand Font Rendering | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-14 | Local Image Classification | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-15 | Local Face Detection | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-16 | Browser-Based Audio Processing | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-17 | Browser-Based Media Processing | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-18 | Background Asset Processing | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-15-19 | Preview and Export Consistency | Needs review (not yet classified) | Unverified | — | — | — |
+
+## 16. Scrapling and Beam Cloud Backend Features
+
+| ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
+|---|---|---|---|---|---|---|
+| PM-16-01 | Native Python Scrapling | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
+| PM-16-02 | Free-First Discovery Pipeline | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-03 | Static HTML Extraction | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-04 | Dynamic Website Extraction | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-05 | Adaptive Website Matching | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-06 | Intelligent Link Extraction | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-07 | Structured Data Processing | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-08 | Request Fingerprinting | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-09 | Persistent Discovery Caching | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-10 | Shared Crawl Processing | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-11 | Duplicate Request Prevention | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-12 | Automatic Request Retry | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-13 | Per-Domain Throttling | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-14 | Bounded Concurrent Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-15 | Background Discovery Jobs | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-16 | Incremental Result Delivery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-17 | Partial Result Preservation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-18 | Persistent Job Checkpoints | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-19 | Interrupted Job Recovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-20 | Discovery Cancellation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-21 | Discovery Timeout Handling | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-22 | Failed Discovery Retry | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-23 | Website Access Restriction Detection | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-24 | Robots.txt Compliance | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-25 | CAPTCHA Detection | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-26 | Secure URL Validation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-27 | SSRF Protection | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-28 | Redirect Validation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-29 | Browser Subrequest Protection | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-30 | Existing Discovery Fallback | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-31 | Optional Paid Discovery Fallback | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-32 | On-Demand Beam Processing | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
+| PM-16-33 | Scale-to-Zero Processing | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
+| PM-16-34 | Per-User Discovery Limits | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-35 | Compute Budget Controls | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-36 | Discovery Usage Reporting | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-37 | Deployment Version Reporting | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
+| PM-16-38 | Shared Backend Infrastructure | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
+| PM-16-39 | AI-Credit-Free Website Research | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-40 | AI-Credit-Free Asset Discovery | Needs review (not yet classified) | Unverified | — | — | — |
