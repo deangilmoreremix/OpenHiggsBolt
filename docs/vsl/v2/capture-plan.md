@@ -31,3 +31,9 @@ Estimated planned spend about $3.35 plus reserve. Actual prices are read from th
 
 ## OpenMontage
 Used for the splice and re-render only: the existing master and the new real clips go in as user-supplied footage, its Screen Demo compose/edit stages assemble the changed Act 5 and the unchanged acts pass through untouched.
+
+## Result (Dec 13, v2 shipped on this branch)
+- Master rebuilt by ffmpeg segment concat (OpenMontage's own compose was not used for the final render): 986 s to 862 s.
+- Replaced with real output: Image, Video, Audio, Cinema, Thumbnail (UI recording + existing history thumbnail), Lip Sync (2 history clips), Motion Control, VFX (history clips), Body Swap (real recast demo), AI Influencer.
+- Cut: image sketch, video edit demo, Marketing, Vibe Motion, Zack D, Storyboard render, Motion Director, Brand Studio, Design Agent plan/assets. 12 history clips used as b-roll.
+- Still unchanged and not re-verified: Parts 3 to 6 (some results there remain sample content), the "30+ studios", "200 models" and "142 templates" lines in the narration (audit says 28 studios).
