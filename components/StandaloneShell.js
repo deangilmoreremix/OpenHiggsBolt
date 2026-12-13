@@ -14,6 +14,7 @@ import HelpAgent from '@/components/help/HelpAgent';
 import StudioTooltips from './studio-tooltips/StudioTooltips';
 import PersonalizeVideoAction from '@/components/PersonalizeVideoAction';
 import CaptionStudioAction from '@/components/CaptionStudioAction';
+import { saveCompletedToAccount } from '../src/lib/accountGenerations.js';
 import { useAuthConfig } from '@/lib/authConfig';
 import { isValidKeyFormat } from '@/lib/keys';
 import { saveOpenAIKey, deleteOpenAIKey } from '@/shared/api/openaiKey';
@@ -61,6 +62,7 @@ const Storyboard = dynamic(() => import('../src/apps/storyboard/Storyboard'), { 
 const ZackDStudio = dynamic(() => import('../src/apps/zackd/ZackD'), { ssr: false });
 const VideoOutreachStudio = dynamic(() => import('../src/apps/video-outreach/VideoOutreachStudio'), { ssr: false });
 const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/ThumbnailStudio'), { ssr: false });
+const LibraryStudio = dynamic(() => import('../src/apps/library/Library'), { ssr: false });
 const SmartDownloaderStudio = dynamic(() => import('../src/apps/smartdownloader/SmartDownloader'), { ssr: false });
 const AgentSDRStudio = dynamic(() => import('../src/apps/agentsdr/AgentSDR'), { ssr: false });
 
@@ -194,7 +196,7 @@ const SLUG_TO_TAB = {
   'vfx-studio': 'vfx-studio',
   smartwarmupai: 'smartwarmupai',
   agentsdr: 'agentsdr',
-  'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', 'smartdownloader': 'smartdownloader', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
+  'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', library: 'library', 'smartdownloader': 'smartdownloader', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
   'muapi-studio': 'muapi-studio',
   'ai-influencer': 'ai-influencer',
   // Publishing is a modal opened from each image/video studio now; old links land in Image Studio.
@@ -529,6 +531,8 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
           });
         },
         onGenerationComplete: (data) => {
+          // Every studio's finished result also goes to the account (the Library tab lists them).
+          void saveCompletedToAccount(tabId, data);
           pushNotification({ type: 'success', tabId, label: tabLabel(tabId), resultUrl: data?.url || null, resultKind: data?.type === 'image' || data?.type === 'video' ? data.type : undefined });
         },
         onGenerationError: (errorOrMessage) => {
@@ -951,6 +955,23 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
                    <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
                  )}
                </Link>
+               {!demoMode && isSignedIn && (
+                 <button
+                   data-tab="library"
+                   onClick={() => handleTabChange('library')}
+                   title="Library — everything you have generated, saved to your account"
+                   aria-label="Library"
+                   aria-current={activeTab === 'library' ? 'page' : undefined}
+                   className={`relative text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 flex items-center h-full ${
+                     activeTab === 'library' ? 'text-[#22d3ee]' : 'text-white/50 hover:text-white'
+                   }`}
+                 >
+                   <span className="relative z-10">Library</span>
+                   {activeTab === 'library' && (
+                     <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
+                   )}
+                 </button>
+               )}
              </nav>
 
             <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#030303] to-transparent pointer-events-none z-10" />
@@ -968,6 +989,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
             </div>
 
             <PreviewModeBadge />
+
 
             {!demoMode && (
               <button
@@ -1014,6 +1036,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
          {activeTab === 'storyboard' && <MemoryRouter initialEntries={['/']}><Storyboard apiKey={apiKey} templateData={templateData} /></MemoryRouter>}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
+         {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
          {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}
          {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}
          {activeTab === 'video-outreach' && <VideoOutreachStudio />}

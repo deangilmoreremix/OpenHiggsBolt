@@ -41,7 +41,7 @@ export default async function StudioGuidePage({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <style dangerouslySetInnerHTML={{ __html: GUIDE_CSS }} />
       <GuideClient />
-      <div dangerouslySetInnerHTML={{ __html: renderGuideHtml(g, getAllGuides().length) }} />
+      <div dangerouslySetInnerHTML={{ __html: renderGuideHtml(g, getAllGuides().length, getGuideGroups()) }} />
     </>
   );
 }
