@@ -127,7 +127,7 @@ exports.start = async (name, opts = {}) => {
     step: async (nm, fn) => { try { api.mark(nm); await fn(); } catch (e) { state.failures.push(nm); console.log('FAIL', nm, '::', e.message.split('\n').slice(0,14).join(' ').slice(0, 1200)); await api.shot('FAIL_' + nm.replace(/\W+/g, '_')); } },
     // call markToasts() right before clicking Generate; waitDone then needs a NEW "generation complete" toast
     // earlier toasts last ~12s; wait for them to clear so an expiring old toast can't cancel out the new one
-    markToasts: async () => { await page.waitForFunction(() => !/generation complete/i.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {}); state.toasts = await page.getByText(/generation complete/i).count(); },
+    markToasts: async () => { await page.waitForFunction(() => !/generation complete/i.test(document.body.innerText), null, { timeout: 20000 }); state.toasts = await page.getByText(/generation complete/i).count(); },
     waitDone: async (ms = 170000) => { const base = state.toasts || 0; await page.waitForFunction((n) => (document.body.innerText.match(/generation complete/gi) || []).length > n, base, { timeout: ms }); await page.waitForTimeout(1500); },
     done: async () => {
       fs.writeFileSync(path.join(__dirname, `marks_${name}.json`), JSON.stringify(marks, null, 1)); fs.writeFileSync(path.join(__dirname, `track_${name}.json`), JSON.stringify(track));
