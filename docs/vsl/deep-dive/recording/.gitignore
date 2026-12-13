@@ -3,3 +3,5 @@ s_*.png
 webm_cache/
 marks_real_*.json
 track_real_*.json
+marks_x*.json
+track_x*.json
