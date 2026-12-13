@@ -12262,7 +12262,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-02",
@@ -12294,7 +12294,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-03",
@@ -12325,7 +12325,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-04",
@@ -12355,7 +12355,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-05",
@@ -12386,7 +12386,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-06",
@@ -12417,7 +12417,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-07",
@@ -12447,7 +12447,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-08",
@@ -12476,7 +12476,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-09",
@@ -12508,7 +12508,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "The worker keeps its checkpoint rows in Supabase and the browser keeps saved profiles; the Supabase table was applied but a real write from the deployed worker has not been observed.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-10",
@@ -12539,7 +12539,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-11",
@@ -12571,7 +12571,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-12",
@@ -12602,7 +12602,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-13",
@@ -12634,7 +12634,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-14",
@@ -12664,7 +12664,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-15",
@@ -12695,7 +12695,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-16",
@@ -12724,7 +12724,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-17",
@@ -12755,7 +12755,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-18",
@@ -12785,7 +12785,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-19",
@@ -12818,7 +12818,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-20",
@@ -12848,7 +12848,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-21",
@@ -12879,7 +12879,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-22",
@@ -12911,7 +12911,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-23",
@@ -12941,7 +12941,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-24",
@@ -12973,7 +12973,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-25",
@@ -13003,7 +13003,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-26",
@@ -13035,7 +13035,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-27",
@@ -13067,7 +13067,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-28",
@@ -13100,7 +13100,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-29",
@@ -13130,7 +13130,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-30",
@@ -13162,7 +13162,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-31",
@@ -13194,7 +13194,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-32",
@@ -13227,7 +13227,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-33",
@@ -13289,7 +13289,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-35",
@@ -13320,7 +13320,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-36",
@@ -13350,7 +13350,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-37",
@@ -13382,7 +13382,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-38",
@@ -13440,7 +13440,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-40",
@@ -13473,7 +13473,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     }
   ]
 }

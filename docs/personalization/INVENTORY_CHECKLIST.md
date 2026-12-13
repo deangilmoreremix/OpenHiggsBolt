@@ -6,9 +6,9 @@ A row is only "Behavior-tested" when the test it names exists, contains an asser
 
 **431 requirements.**
 
-Implementation: Partially implemented 5 · Implemented and connected 367 · Needs review (not yet classified) 59
+Implementation: Partially implemented 5 · Implemented and connected 407 · Needs review (not yet classified) 19
 
-Verification: Unverified 64 · Behavior-tested 355 · Browser-verified 10 · Export-verified 2
+Verification: Unverified 26 · Behavior-tested 393 · Browser-verified 10 · Export-verified 2
 
 
 ## 1. Advanced Website Discovery
@@ -481,43 +481,43 @@ Verification: Unverified 64 · Behavior-tested 355 · Browser-verified 10 · Exp
 
 | ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
 |---|---|---|---|---|---|---|
-| PM-16-01 | Native Python Scrapling | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
-| PM-16-02 | Free-First Discovery Pipeline | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-03 | Static HTML Extraction | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-04 | Dynamic Website Extraction | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-05 | Adaptive Website Matching | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-06 | Intelligent Link Extraction | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-07 | Structured Data Processing | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-08 | Request Fingerprinting | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-09 | Persistent Discovery Caching | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-10 | Shared Crawl Processing | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-11 | Duplicate Request Prevention | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-12 | Automatic Request Retry | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-13 | Per-Domain Throttling | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-14 | Bounded Concurrent Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-15 | Background Discovery Jobs | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-16 | Incremental Result Delivery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-17 | Partial Result Preservation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-18 | Persistent Job Checkpoints | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-19 | Interrupted Job Recovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-20 | Discovery Cancellation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-21 | Discovery Timeout Handling | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-22 | Failed Discovery Retry | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-23 | Website Access Restriction Detection | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-24 | Robots.txt Compliance | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-25 | CAPTCHA Detection | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-26 | Secure URL Validation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-27 | SSRF Protection | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-28 | Redirect Validation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-29 | Browser Subrequest Protection | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-30 | Existing Discovery Fallback | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-31 | Optional Paid Discovery Fallback | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-32 | On-Demand Beam Processing | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
-| PM-16-33 | Scale-to-Zero Processing | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
-| PM-16-34 | Per-User Discovery Limits | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-35 | Compute Budget Controls | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-36 | Discovery Usage Reporting | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-37 | Deployment Version Reporting | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
-| PM-16-38 | Shared Backend Infrastructure | Needs review (not yet classified) | Unverified | — | — | Needs the redeployed worker and live runs; not verifiable in this sandbox. |
-| PM-16-39 | AI-Credit-Free Website Research | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-16-40 | AI-Credit-Free Asset Discovery | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-16-01 | Native Python Scrapling | Implemented and connected | Behavior-tested | extract_business_profile | services/scrapling-worker/tests/test_adaptive_elements.py::test_found_again_after_redesign_only_with_memory | — |
+| PM-16-02 | Free-First Discovery Pipeline | Implemented and connected | Behavior-tested | discoverBusinessAssetsFreeFirst, providerAttempts, static | src/server/__tests__/paidFallbackGate.test.ts::calls it only when the caller opts in, the free stages found too little, and a key exists; src/server/__tests__/discoveryProviders.test.ts::uses static first when API key is provided | — |
+| PM-16-03 | Static HTML Extraction | Implemented and connected | Behavior-tested | extract, json_ld, crawl | services/scrapling-worker/tests/test_website_discovery.py::test_business_details_come_from_json_ld_with_the_method_recorded | — |
+| PM-16-04 | Dynamic Website Extraction | Implemented and connected | Behavior-tested | render, crawl | services/scrapling-worker/tests/test_resume_progress_render.py::test_js_shell_is_rendered_only_when_enabled | The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service. |
+| PM-16-05 | Adaptive Website Matching | Implemented and connected | Behavior-tested | Selector, store | services/scrapling-worker/tests/test_adaptive_store.py::test_hours_remembered_then_found_after_redesign; services/scrapling-worker/tests/test_adaptive_store.py::test_a_wrong_relocation_is_never_accepted | — |
+| PM-16-06 | Intelligent Link Extraction | Implemented and connected | Behavior-tested | score, link, crawl | services/scrapling-worker/tests/test_website_discovery.py::test_pages_that_describe_the_business_are_read_before_the_rest | — |
+| PM-16-07 | Structured Data Processing | Implemented and connected | Behavior-tested | json_ld, extract | services/scrapling-worker/tests/test_website_discovery.py::test_json_ld_is_read_from_graphs_lists_and_nested_nodes_and_bad_blocks_are_skipped | — |
+| PM-16-08 | Request Fingerprinting | Implemented and connected | Behavior-tested | fingerprint | services/scrapling-worker/tests/test_security.py::test_crawler_fingerprint_dedup | — |
+| PM-16-09 | Persistent Discovery Caching | Implemented and connected | Behavior-tested | durable_checkpoint, _write, planBulk | services/scrapling-worker/tests/test_resume_progress_render.py::test_durable_save_upserts_a_row_keyed_by_job_id; src/server/__tests__/../../shared/personalization/__tests__/bulkDiscovery.test.ts::reuses a fresh saved profile and refreshes a stale one or on request | The worker keeps its checkpoint rows in Supabase and the browser keeps saved profiles; the Supabase table was applied but a real write from the deployed worker has not been observed. |
+| PM-16-10 | Shared Crawl Processing | Implemented and connected | Behavior-tested | share, crawl, job | services/scrapling-worker/tests/test_shared_crawl.py::test_a_second_request_for_the_same_site_shares_the_running_crawl | — |
+| PM-16-11 | Duplicate Request Prevention | Implemented and connected | Behavior-tested | crawl, job, page | services/scrapling-worker/tests/test_shared_crawl.py::test_concurrent_requests_cannot_exceed_the_cap_or_duplicate_a_crawl; services/scrapling-worker/tests/test_website_discovery.py::test_two_addresses_that_return_the_same_page_are_read_once | — |
+| PM-16-12 | Automatic Request Retry | Implemented and connected | Behavior-tested | 429, sleep, crawl | services/scrapling-worker/tests/test_crawl_integration.py::test_429_backs_off_once_and_slows_the_rest | — |
+| PM-16-13 | Per-Domain Throttling | Implemented and connected | Behavior-tested | delay, sleep, 429 | services/scrapling-worker/tests/test_robots.py::test_star_group_longest_match_allow_wins_ties_wildcards_and_delay; services/scrapling-worker/tests/test_crawl_integration.py::test_429_backs_off_once_and_slows_the_rest | — |
+| PM-16-14 | Bounded Concurrent Discovery | Implemented and connected | Behavior-tested | 503, job | services/scrapling-worker/tests/test_concurrency_gate.py::test_a_fourth_job_is_refused_with_retry_after | — |
+| PM-16-15 | Background Discovery Jobs | Implemented and connected | Behavior-tested | status, job, crawl | services/scrapling-worker/tests/test_shared_crawl.py::test_status_through_the_shared_id_shows_the_real_progress_and_result | — |
+| PM-16-16 | Incremental Result Delivery | Implemented and connected | Behavior-tested | progress | services/scrapling-worker/tests/test_resume_progress_render.py::test_progress_is_reported_while_crawling | — |
+| PM-16-17 | Partial Result Preservation | Implemented and connected | Behavior-tested | partial, timeout, crawl | services/scrapling-worker/tests/test_job_limits.py::test_timeout_stops_the_crawl_and_keeps_partial | — |
+| PM-16-18 | Persistent Job Checkpoints | Implemented and connected | Behavior-tested | checkpoint, resume | services/scrapling-worker/tests/test_checkpoint_pages.py::test_checkpoint_carries_the_pages_and_resume_keeps_them | The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service. |
+| PM-16-19 | Interrupted Job Recovery | Implemented and connected | Behavior-tested | _continue_crawl, _visited, resume, checkpoint | services/scrapling-worker/tests/test_resume_progress_render.py::test_resume_skips_visited_pages_and_keeps_counts_and_assets; services/scrapling-worker/tests/test_shared_crawl.py::test_after_a_restart_the_shared_request_is_interrupted_not_missing_and_resumes_the_owners_checkpoint | The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service. |
+| PM-16-20 | Discovery Cancellation | Implemented and connected | Behavior-tested | cancel | services/scrapling-worker/tests/test_review_fixes.py::test_cancel_before_start_is_not_overwritten; services/scrapling-worker/tests/test_shared_crawl.py::test_cancelling_a_shared_request_does_not_stop_the_crawl_doing_the_work | — |
+| PM-16-21 | Discovery Timeout Handling | Implemented and connected | Behavior-tested | timeout, max_job_seconds | services/scrapling-worker/tests/test_job_limits.py::test_timeout_stops_the_crawl_and_keeps_partial; services/scrapling-worker/tests/test_job_limits.py::test_max_job_seconds_reads_env_with_a_floor | — |
+| PM-16-22 | Failed Discovery Retry | Implemented and connected | Behavior-tested | retryFailed, _restore_pages, _visited | src/server/__tests__/../../shared/personalization/__tests__/bulkDiscovery.test.ts::retryFailed re-runs only failed/cancelled businesses; services/scrapling-worker/tests/test_checkpoint_pages.py::test_a_visited_page_whose_content_was_not_kept_is_fetched_again | — |
+| PM-16-23 | Website Access Restriction Detection | Implemented and connected | Behavior-tested | block, captcha | services/scrapling-worker/tests/test_security.py::test_block_check_still_catches_challenge_and_error_pages | — |
+| PM-16-24 | Robots.txt Compliance | Implemented and connected | Behavior-tested | robots, allowed, parse | services/scrapling-worker/tests/test_robots.py::test_status_semantics_fail_closed; services/scrapling-worker/tests/test_robots.py::test_specific_agent_group_wins_over_star | — |
+| PM-16-25 | CAPTCHA Detection | Implemented and connected | Behavior-tested | captcha, block | services/scrapling-worker/tests/test_security.py::test_is_captcha_or_block | — |
+| PM-16-26 | Secure URL Validation | Implemented and connected | Behavior-tested | validate_url, DiscoverAssetsRequest, ValidationError | services/scrapling-worker/tests/test_security.py::test_validate_url_rejects_private_ip; services/scrapling-worker/tests/test_review_fixes.py::test_request_rejects_unknown_depth_and_categories | — |
+| PM-16-27 | SSRF Protection | Implemented and connected | Behavior-tested | getaddrinfo, validate, private | services/scrapling-worker/tests/test_pinned_connection.py::test_the_request_goes_to_the_checked_address_even_if_dns_changes_afterwards; services/scrapling-worker/tests/test_security.py::test_ipv6_unspecified_and_discard_are_rejected | — |
+| PM-16-28 | Redirect Validation | Implemented and connected | Behavior-tested | redirect, getaddrinfo, validate_url_pinned, _fetch_sync | services/scrapling-worker/tests/test_fetch_redirects.py::test_redirect_to_metadata_address_is_never_requested; services/scrapling-worker/tests/test_pinned_connection.py::test_each_redirect_hop_is_looked_up_and_pinned_on_its_own | — |
+| PM-16-29 | Browser Subrequest Protection | Implemented and connected | Behavior-tested | guard, private | services/scrapling-worker/tests/test_render_guard.py::test_every_request_is_checked_again_and_connects_to_the_address_it_was_checked_for | — |
+| PM-16-30 | Existing Discovery Fallback | Implemented and connected | Behavior-tested | discover, fallback, static | src/server/__tests__/discoveryProviders.test.ts::falls back to browser/Firecrawl when static fails and fallbacks enabled; src/server/__tests__/discoverAssets.test.ts::invokes browser fallback when static discovery is insufficient | — |
+| PM-16-31 | Optional Paid Discovery Fallback | Implemented and connected | Behavior-tested | allowPaidFallback, discoverBusinessAssetsFreeFirst, firecrawl | src/server/__tests__/paidFallbackGate.test.ts::does not call the paid scraper by default, even with a key in the environment and a site that gave nothing; src/server/__tests__/paidFallbackGate.test.ts::does not call it for a truthy value that is not exactly true | — |
+| PM-16-32 | On-Demand Beam Processing | Implemented and connected | Behavior-tested | openapi, routes, Beam, beam | services/scrapling-worker/tests/test_build_info.py::test_openapi_lists_the_current_routes; src/server/__tests__/discoveryStatusResume.test.ts::forwards the path restrictions it was first asked for | The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service. |
+| PM-16-33 | Scale-to-Zero Processing | Implemented and connected | Unverified | health, version | services/scrapling-worker/tests/test_build_info.py::test_health_reports_version_and_features | beam_app.py sets keep_warm_seconds=10 so the worker stops soon after its last request, but that only shows on the live deployment; nothing here measures idle cost. |
+| PM-16-34 | Per-User Discovery Limits | Implemented and connected | Behavior-tested | 429, Retry-After, 503 | src/server/__tests__/discoverAssetsAuth.test.ts::refuses the 11th discovery in a minute from one account with 429 and Retry-After, and leaves other accounts alone; services/scrapling-worker/tests/test_concurrency_gate.py::test_a_fourth_job_is_refused_with_retry_after | — |
+| PM-16-35 | Compute Budget Controls | Implemented and connected | Behavior-tested | budget, refuse, crawl | services/scrapling-worker/tests/test_compute_budget.py::test_new_crawls_are_refused_once_the_budget_is_used | — |
+| PM-16-36 | Discovery Usage Reporting | Implemented and connected | Behavior-tested | usage, budget | services/scrapling-worker/tests/test_compute_budget.py::test_usage_needs_the_token_and_reports_the_budget | The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service. |
+| PM-16-37 | Deployment Version Reporting | Implemented and connected | Behavior-tested | version, health, sha | services/scrapling-worker/tests/test_build_info.py::test_health_reports_version_and_features; services/scrapling-worker/tests/test_build_info.py::test_build_sha_comes_from_the_deploy | The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service. |
+| PM-16-38 | Shared Backend Infrastructure | Implemented and connected | Unverified | openapi, routes | services/scrapling-worker/tests/test_build_info.py::test_openapi_lists_the_current_routes | Both repos hold identical worker folders (compared file by file) and call one Beam address, but no automated test compares the two folders, and the live worker is still the old build. |
+| PM-16-39 | AI-Credit-Free Website Research | Implemented and connected | Behavior-tested | discover, OpenAI, firecrawl | src/server/__tests__/discoverAssets.test.ts::discovers assets without requiring OpenAI key; src/server/__tests__/paidFallbackGate.test.ts::does not call the paid scraper by default, even with a key in the environment and a site that gave nothing | — |
+| PM-16-40 | AI-Credit-Free Asset Discovery | Implemented and connected | Behavior-tested | discover, OpenAI, classifyImage, heuristic | src/server/__tests__/discoverAssets.test.ts::discovers assets without requiring OpenAI key; src/server/__tests__/discoverAssets.test.ts::classifyImage uses heuristicFallback when no explicit API key is provided | — |
