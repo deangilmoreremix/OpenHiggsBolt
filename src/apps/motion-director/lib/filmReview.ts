@@ -89,7 +89,7 @@ export function reviewFilm(project: ProjectData): ReviewItem[] {
   items.push({ code: 'F2', ok: twice.length === 0, text: twice.length ? `The same line is said again: "${String(twice[0].c.props.text).replace(/\*/g, '')}" at ${twice.map((x) => sec(x.c.start, fps)).join(', ')}.` : 'No tagline or caption is said twice.' });
 
   // Sound coverage: a stretch of more than 3 s with no sound at all reads as a mute segment.
-  const sounds = clips.filter((c) => c.cardId === 'audio-clip' || c.cardId === 'video-clip').map((c) => [c.start, c.start + c.duration] as const).sort((a, b) => a[0] - b[0]);
+  const sounds = clips.filter((c) => c.cardId === 'audio-clip' || (c.cardId === 'video-clip' && !c.props.muted)).map((c) => [c.start, c.start + c.duration] as const).sort((a, b) => a[0] - b[0]);
   const end = Math.max(0, ...clips.map((c) => c.start + c.duration));
   let covered = 0;
   let gap: [number, number] | null = null;
