@@ -13547,24 +13547,32 @@
       "description": "Allows both Personalization Modal implementations to use one worker.",
       "category": "Scrapling and Beam Cloud Backend Features",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
+      "ohbSources": [
+        "services/scrapling-worker/PARITY_MANIFEST.json",
+        "services/scrapling-worker/tests/test_worker_parity.py",
+        "scripts/worker-parity.mjs"
+      ],
+      "rneSources": [
+        "services/scrapling-worker/PARITY_MANIFEST.json",
+        "services/scrapling-worker/tests/test_worker_parity.py",
+        "scripts/worker-parity.mjs"
+      ],
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
       "engineReused": "Existing Personalization Modal",
       "implementation": "implemented_connected",
-      "verification": "unverified",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "services/scrapling-worker/tests/test_build_info.py::test_openapi_lists_the_current_routes"
+        "services/scrapling-worker/tests/test_worker_parity.py::test_every_worker_file_matches_the_shared_manifest"
       ],
       "entryPoint": [
-        "openapi",
-        "routes"
+        "PARITY_MANIFEST",
+        "_hashes"
       ],
       "runtimeEvidence": [],
-      "blocker": "Compared file by file just now: the two worker folders are identical. No automated test compares them, and the live worker is still the old build.",
+      "blocker": "Both repos hold the same 60 worker files with the same sha256 (node scripts/worker-parity.mjs --compare, run 2026-12-13: 60 compared, 60 identical, manifests identical), and each repo fails its own tests if a file drifts. Whether the live Beam worker is the updated build is a separate live check.",
       "lastVerifiedCommit": null
     },
     {
