@@ -29,6 +29,11 @@ export type UpgradeProduct = {
   id: UpgradeProductId;
   name: string;
   tagline: string;
+  /** Landing page headline and the line under it (/offer/<id>). */
+  headline: string;
+  sub: string;
+  /** Deep dive video (public/deep-dives/<id>.mp4) shown on the offer page. */
+  deepDiveId: string;
   /** Studio demo ids / entitlement sources that open this pop-up. */
   demoIds: string[];
   entitlement: string;
@@ -45,6 +50,9 @@ export const UPGRADE_PRODUCTS: readonly UpgradeProduct[] = [
     id: 'go-viral',
     name: 'GO-Viral & Smart Video Viral',
     tagline: 'The viral prompt feed. One payment, yours to keep.',
+    headline: 'Stop guessing prompts. Start from videos that already work.',
+    sub: 'The full viral prompt feed, Seedance video prompts, one-click send to the studio that can run them, and personalization for any client business.',
+    deepDiveId: 'go-ai-viral',
     demoIds: ['go-ai-viral', 'smartvideo_viral', 'go_viral_ai'],
     entitlement: ENTITLEMENTS.GO_VIRAL_AI,
     checkout: 'stripe',
@@ -68,6 +76,9 @@ export const UPGRADE_PRODUCTS: readonly UpgradeProduct[] = [
     id: 'smart-warmup',
     name: 'SmartWarmupAI',
     tagline: 'Warm up your mailboxes and land in the inbox.',
+    headline: 'Land in the inbox, not the spam folder.',
+    sub: 'Warm up your mailboxes automatically, then watch deliverability, analytics and every campaign from one dashboard.',
+    deepDiveId: 'smartwarmupai',
     demoIds: ['smartwarmupai', 'smart_warmup'],
     entitlement: ENTITLEMENTS.SMART_WARMUP,
     checkout: 'stripe',
@@ -90,6 +101,9 @@ export const UPGRADE_PRODUCTS: readonly UpgradeProduct[] = [
     id: 'video-outreach',
     name: 'Video Outreach',
     tagline: 'Personalized prospecting videos, from list to send.',
+    headline: 'One video. A personal version for everyone on your list.',
+    sub: "Record once, merge in each person's details, and send a personalized video campaign from your own mailbox.",
+    deepDiveId: 'outreach',
     demoIds: ['video-outreach', 'video_outreach'],
     entitlement: ENTITLEMENTS.VIDEO_OUTREACH,
     checkout: 'stripe',
@@ -112,6 +126,9 @@ export const UPGRADE_PRODUCTS: readonly UpgradeProduct[] = [
     id: 'smart-agent-sdr',
     name: 'SmartAgentSDR',
     tagline: 'Your AI sales rep, working your pipeline for you.',
+    headline: 'An AI sales rep that works your pipeline for you.',
+    sub: 'Leads, email, LinkedIn and WhatsApp outreach, and an inbox where the AI drafts every reply and you approve it.',
+    deepDiveId: 'agentsdr',
     demoIds: ['agentsdr', 'smart_agent_sdr'],
     entitlement: ENTITLEMENTS.SMART_AGENT_SDR,
     checkout: 'stripe',
@@ -134,6 +151,9 @@ export const UPGRADE_PRODUCTS: readonly UpgradeProduct[] = [
     id: 'ai-apps',
     name: 'SmartVideo GO AI Apps',
     tagline: 'The full app collection, source code included. Pay once, resell as your own.',
+    headline: 'A collection of ready-made AI apps. Source code included.',
+    sub: 'Every app in the reseller collection with its full source and setup guide. Pay once, rebrand them and resell them as your own.',
+    deepDiveId: 'apps',
     demoIds: ['apps'],
     entitlement: 'apps_studio_diy',
     checkout: 'reseller',

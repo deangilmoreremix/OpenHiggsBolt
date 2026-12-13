@@ -2,22 +2,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { formatUpgradePrice, type UpgradeOption, type UpgradeProduct } from '@/data/upgradePricing';
-
-/** Starts Stripe checkout for one option of one upgrade and sends the browser to it. */
-async function startCheckout(product: UpgradeProduct, option: UpgradeOption): Promise<string> {
-  const reseller = product.checkout === 'reseller';
-  const res = await fetch(reseller ? '/api/reseller/checkout' : '/api/stripe/checkout', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(reseller ? { package: option.id } : { product: product.id, billing: option.billing }),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data?.url) {
-    throw new Error(data?.error && typeof data.error === 'string' && !/^[A-Z_]+$/.test(data.error) ? data.error : 'Checkout is unavailable right now. Please try again.');
-  }
-  window.location.href = data.url;
-  return data.url;
-}
+import { startUpgradeCheckout } from '@/lib/upgradeCheckout';
 
 /**
  * Pricing and sign-off pop-up for one upgrade: every feature, the current price of each billing option and a
@@ -42,7 +27,7 @@ export default function UpgradePricingModal({ product, onClose }: { product: Upg
     setBusy(option.id);
     setError(null);
     try {
-      await startCheckout(product, option);
+      await startUpgradeCheckout(product, option);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Checkout failed.');
       setBusy(null);
@@ -128,7 +113,12 @@ export default function UpgradePricingModal({ product, onClose }: { product: Upg
             {error}
           </p>
         )}
-        <p className="mt-4 text-center text-xs text-white/40">
+        <p className="mt-4 text-center text-sm">
+          <a href={`/offer/${product.id}`} className="font-bold text-cyan-300 underline underline-offset-2">
+            See the full {product.name} page
+          </a>
+        </p>
+        <p className="mt-2 text-center text-xs text-white/40">
           Secure checkout by Stripe.{' '}
           {product.options.some((o) => o.billing !== 'once') ? 'Subscriptions renew until you cancel; cancel any time.' : 'One payment, no renewals.'}
         </p>
