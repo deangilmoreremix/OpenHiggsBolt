@@ -81,6 +81,14 @@ beam deploy \
 
 ## Post-Deployment Verification
 
+Run the worker check first. It sends read-only requests, changes nothing, and never prints the secret:
+
+```bash
+BEAM_DISCOVERY_SECRET=... node scripts/verify-beam-worker.mjs --url https://<worker>.app.beam.cloud --expect-sha $(git rev-parse HEAD)
+```
+
+Add `--discover https://<a business site>` to run one small Quick discovery and print what it returned (pages, assets, services, FAQs, events, rating, fonts with weight and style, and whether every asset names its source page). Add `--depth deep --cancel` to start a Deep run and check that cancel stops it. Before the redeploy it fails 12 checks, because the running worker is the older build (no `/usage`, no FAQs, events, ratings, font weight or style). Known gap it reports as a warning: product records carry `features` but no `benefits` (services do).
+
 - [ ] Existing quick discovery still works
 - [ ] Deep discovery works through the deployed Beam worker
 - [ ] Complete profiles populate the existing modal
