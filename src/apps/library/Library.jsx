@@ -2,7 +2,7 @@
 
 // Library tab: everything the signed-in account has generated.
 // Results made in GO are saved by src/lib/accountGenerations.js (public.smartvideo_generations) through /api/generations.
-// With a MuAPI key it also lists the account's MuAPI history (the same list GO AI Studio shows), so work made before
+// With a provider key it also lists the account's older results (the same list GO AI Studio shows), so work made before
 // GO saved to the account, or outside GO, is here too. Those entries can be saved to the account with one click.
 import { useCallback, useEffect, useState } from 'react';
 import { claimLocalHistory, listAccountGenerations, deleteAccountGeneration, saveGenerationToAccount } from '../../lib/accountGenerations.js';
@@ -15,12 +15,14 @@ const FILTERS = [
   { id: 'audio', label: 'Audio' },
 ];
 
+const MAX_OLDER = 500; // keeps a very large account from freezing the page
+
 export default function Library({ apiKey = '' }) {
   const [items, setItems] = useState(null);
-  const [muapi, setMuapi] = useState([]);
-  const [muapiNext, setMuapiNext] = useState(null);
-  const [muapiLoading, setMuapiLoading] = useState(false);
-  const [muapiError, setMuapiError] = useState('');
+  const [older, setOlder] = useState([]);
+  const [olderNext, setOlderNext] = useState(null);
+  const [olderLoading, setOlderLoading] = useState(false);
+  const [olderError, setOlderError] = useState('');
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('all');
 
@@ -36,24 +38,25 @@ export default function Library({ apiKey = '' }) {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const loadMuapi = useCallback(async (cursor) => {
+  const loadOlder = useCallback(async (cursor) => {
     if (!apiKey) return;
-    setMuapiLoading(true);
-    setMuapiError('');
+    setOlderLoading(true);
+    setOlderError('');
     try {
       const page = await listMuapiHistory(apiKey, cursor);
-      setMuapi((list) => (cursor ? [...list, ...page.entries] : page.entries));
-      setMuapiNext(page.next);
-    } catch {
-      setMuapiError('Your MuAPI history could not be loaded. The results saved to your account are shown below.');
+      setOlder((list) => (cursor ? [...list, ...page.entries] : page.entries).slice(0, MAX_OLDER));
+      setOlderNext(page.next);
+    } catch (err) {
+      // A missing, expired or rejected key just means there are no older results to list; only a real failure is worth a notice.
+      if (err?.status !== 401 && err?.status !== 403) setOlderError('Some older results could not be loaded. The results saved to your account are shown below.');
     } finally {
-      setMuapiLoading(false);
+      setOlderLoading(false);
     }
   }, [apiKey]);
-  useEffect(() => { setMuapi([]); setMuapiNext(null); loadMuapi(); }, [loadMuapi]);
+  useEffect(() => { setOlder([]); setOlderNext(null); loadOlder(); }, [loadOlder]);
 
   const saveToLibrary = async (entry) => {
-    await saveGenerationToAccount('muapi', entry.type, { url: entry.url, prompt: entry.prompt, model: entry.model, timestamp: entry.created_at });
+    await saveGenerationToAccount('library', entry.type, { url: entry.url, prompt: entry.prompt, model: entry.model, timestamp: entry.created_at });
     try { setItems(await listAccountGenerations()); } catch { /* the list refreshes next time it opens */ }
   };
 
@@ -67,14 +70,14 @@ export default function Library({ apiKey = '' }) {
     }
   };
 
-  const shown = mergeLibrary(items || [], muapi).filter((i) => filter === 'all' || i.type === filter);
+  const shown = mergeLibrary(items || [], older).filter((i) => filter === 'all' || i.type === filter);
 
   return (
     <div className="h-full overflow-y-auto p-4 md:p-8 text-white">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold">Library</h1>
-          <p className="text-sm text-white/60">Everything you have generated: saved to your account, plus your MuAPI history.</p>
+          <p className="text-sm text-white/60">Everything you have generated.</p>
         </div>
         <div className="flex gap-2" role="tablist" aria-label="Filter library">
           {FILTERS.map((f) => (
@@ -92,10 +95,10 @@ export default function Library({ apiKey = '' }) {
       </div>
 
       {error && <p role="alert" className="mb-4 text-sm text-red-300">{error}</p>}
-      {muapiError && <p role="status" className="mb-4 text-sm text-amber-300">{muapiError}</p>}
+      {olderError && <p role="status" className="mb-4 text-sm text-amber-300">{olderError}</p>}
       {items === null && <p className="text-white/60" aria-busy="true">Loading your library…</p>}
-      {items !== null && !shown.length && !error && !muapiLoading && (
-        <p className="text-white/60">Nothing here yet. Images and videos you make in the studios will appear here.</p>
+      {items !== null && !shown.length && !error && !olderLoading && (
+        <p className="text-white/60">Nothing here yet. Images, videos and audio you make in the studios will appear here.</p>
       )}
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
@@ -111,10 +114,10 @@ export default function Library({ apiKey = '' }) {
             <figcaption className="p-2 text-xs">
               <p className="line-clamp-2 text-white/80" title={item.prompt}>{item.prompt || 'No prompt'}</p>
               <div className="mt-1 flex items-center justify-between text-white/50">
-                <span title={item.source === 'muapi' ? 'From your MuAPI history' : item.studio}>{item.model || item.studio}</span>
+                <span title={item.source === 'older' ? 'Not saved to your account yet' : item.studio}>{item.model || item.studio}</span>
                 <span className="flex gap-3">
                   <a href={item.url} download target="_blank" rel="noopener noreferrer" className="hover:text-white">Download</a>
-                  {item.source === 'muapi'
+                  {item.source === 'older'
                     ? <button onClick={() => saveToLibrary(item)} title="Keep a permanent copy in your account" className="hover:text-cyan-300">Save</button>
                     : <button onClick={() => remove(item.url)} className="hover:text-red-300">Remove</button>}
                 </span>
@@ -124,10 +127,10 @@ export default function Library({ apiKey = '' }) {
         ))}
       </div>
 
-      {muapiLoading && <p className="mt-4 text-white/60" aria-busy="true">Loading your MuAPI history…</p>}
-      {muapiNext && !muapiLoading && (
-        <button onClick={() => loadMuapi(muapiNext)} className="mt-6 px-4 py-2 rounded-md border border-white/20 bg-white/5 text-sm font-bold hover:bg-white/10">
-          Load older MuAPI history
+      {olderLoading && <p className="mt-4 text-white/60" aria-busy="true">Loading older results…</p>}
+      {olderNext && !olderLoading && (
+        <button onClick={() => loadOlder(olderNext)} className="mt-6 px-4 py-2 rounded-md border border-white/20 bg-white/5 text-sm font-bold hover:bg-white/10">
+          Load older results
         </button>
       )}
     </div>
