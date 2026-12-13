@@ -570,18 +570,22 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab and Personalize plan",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "personalizationPlan.rankLogos",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The plan proposes the large transparent logo; a white-on-dark logo stays an alternative.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::proposes the large transparent logo first and keeps a white-on-dark logo as an alternative, not the default"
+      ],
+      "entryPoint": [
+        "rankLogos"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-02",
@@ -597,18 +601,24 @@
       "rneSources": [
         "services/scrapling-worker/asset_intel.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "personalizationPlan.rankLogos",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Other logo versions (white, stacked, icon) are found, named and offered as alternatives.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::proposes the large transparent logo first and keeps a white-on-dark logo as an alternative, not the default",
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is"
+      ],
+      "entryPoint": [
+        "rankLogos",
+        "category"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-03",
@@ -622,18 +632,22 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (transparency hint)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel.transparency_hint",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "SVG and files named transparent are marked likely transparent, a photo is not. A guess from file type and name, not a pixel check.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_transparent_and_vector_logos_are_marked_likely_and_a_photo_is_not"
+      ],
+      "entryPoint": [
+        "transparency_hint"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-04",
@@ -647,18 +661,23 @@
       "rneSources": [
         "services/scrapling-worker/asset_intel.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A wide logo is told apart from a tall one and an icon by its declared size.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_declared_size_gives_orientation_so_wide_and_tall_logos_are_told_apart"
+      ],
+      "entryPoint": [
+        "orientation",
+        "width"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-05",
@@ -672,18 +691,23 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A tall logo is marked vertical.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_declared_size_gives_orientation_so_wide_and_tall_logos_are_told_apart"
+      ],
+      "entryPoint": [
+        "orientation",
+        "portrait"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-06",
@@ -699,18 +723,25 @@
         "src/features/personalization/shared/personalization/logoScoring.ts",
         "services/scrapling-worker/schemas.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab and Personalize plan",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel.score_asset",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A larger or vector logo ranks above a small one and is proposed first. Only the size the page declared is used.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_a_bigger_picture_and_a_vector_logo_rank_above_a_small_one",
+        "src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::proposes the large transparent logo first and keeps a white-on-dark logo as an alternative, not the default"
+      ],
+      "entryPoint": [
+        "score_asset",
+        "quality_score",
+        "rankLogos"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-07",
@@ -726,18 +757,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (Products & services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Product photos are found and called products.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is"
+      ],
+      "entryPoint": [
+        "category",
+        "subtype"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-08",
@@ -753,18 +789,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (Products & services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Service photos are found and called services.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is"
+      ],
+      "entryPoint": [
+        "category",
+        "subtype"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-09",
@@ -778,18 +819,23 @@
       "rneSources": [
         "services/scrapling-worker/asset_intel.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (Products & services)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A packaging picture is a product of kind packaging.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is"
+      ],
+      "entryPoint": [
+        "category",
+        "subtype"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-10",
@@ -803,18 +849,24 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (People)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "An owner or founder picture is team of kind owner and offered as a person, never chosen for the video.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is",
+        "src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::offers the owner, the spokesperson and the team as people, never choosing one for the video"
+      ],
+      "entryPoint": [
+        "subtype",
+        "spokespersonCandidates"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-11",
@@ -828,18 +880,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (People)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Team pictures are found and called team.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is"
+      ],
+      "entryPoint": [
+        "category",
+        "subtype"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-12",
@@ -853,18 +910,22 @@
       "rneSources": [
         "services/scrapling-worker/asset_intel.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (People) and Personalize step",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "personalizationPlan.spokespersonCandidates",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A spokesperson picture is team of kind spokesperson, offered as a person to choose from; using a face still needs approval.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::offers the owner, the spokesperson and the team as people, never choosing one for the video"
+      ],
+      "entryPoint": [
+        "spokespersonCandidates"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-13",
@@ -880,18 +941,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (Places)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A storefront picture is found and called what it is.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is"
+      ],
+      "entryPoint": [
+        "category",
+        "subtype"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-14",
@@ -905,18 +971,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (Places)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A interior picture is found and called what it is.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is"
+      ],
+      "entryPoint": [
+        "category",
+        "subtype"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-15",
@@ -930,18 +1001,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (Places)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A exterior picture is found and called what it is.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is"
+      ],
+      "entryPoint": [
+        "category",
+        "subtype"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-16",
@@ -955,18 +1031,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (Places)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A location picture is found and called what it is.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is"
+      ],
+      "entryPoint": [
+        "category",
+        "subtype"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-17",
@@ -980,18 +1061,23 @@
       "rneSources": [
         "services/scrapling-worker/asset_intel.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (Places)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A facility picture is found and called what it is.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is"
+      ],
+      "entryPoint": [
+        "category",
+        "subtype"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-18",
@@ -1005,18 +1091,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (Places)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A vehicle picture is found and called what it is.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is"
+      ],
+      "entryPoint": [
+        "category",
+        "subtype"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-19",
@@ -1032,18 +1123,23 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel.describe_asset",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Ordinary pictures on a gallery page are marked gallery; specific kinds and logos keep theirs.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_intel.py::test_ordinary_pictures_on_a_gallery_page_are_gallery_but_specific_kinds_and_logos_keep_theirs"
+      ],
+      "entryPoint": [
+        "describe_asset",
+        "gallery"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-20",
@@ -1059,18 +1155,22 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (videos)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Video files and YouTube/Vimeo embeds are collected without tracking parameters.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_extraction_gaps.py::test_youtube_and_vimeo_embeds_are_collected_without_tracking_params"
+      ],
+      "entryPoint": [
+        "videos"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-21",
@@ -1084,18 +1184,23 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Product rows",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A product page's own videos are kept as that product's demonstration, never guessed on a home page or a page with several items.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_inventory_gaps.py::test_a_single_item_page_keeps_the_videos_it_publishes",
+        "services/scrapling-worker/tests/test_inventory_gaps.py::test_videos_are_not_attributed_on_the_homepage_or_on_a_page_with_several_items"
+      ],
+      "entryPoint": [
+        "video_urls"
+      ],
       "runtimeEvidence": [],
       "blocker": "Needs the redeployed worker and live runs; not verifiable in this sandbox.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-22",
@@ -1109,18 +1214,22 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Service rows",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A service page's own videos are kept as that service's demonstration.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_inventory_gaps.py::test_a_single_service_page_keeps_the_videos_it_publishes_as_that_services_demonstration"
+      ],
+      "entryPoint": [
+        "video_urls"
+      ],
       "runtimeEvidence": [],
       "blocker": "Needs the redeployed worker and live runs; not verifiable in this sandbox.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-23",
@@ -1134,18 +1243,24 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (Brand & promotions)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel + DiscoveredAssetGrid",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Promotional graphics are found and listed under Brand & promotions, not Logos.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is",
+        "src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::lists logos as logos, and promotional, lifestyle and background pictures as brand pictures instead of logos"
+      ],
+      "entryPoint": [
+        "subtype",
+        "brand"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-24",
@@ -1159,18 +1274,24 @@
       "rneSources": [
         "services/scrapling-worker/asset_intel.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (Brand & promotions)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel + DiscoveredAssetGrid",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Lifestyle pictures are found and listed under Brand & promotions.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is",
+        "src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::lists logos as logos, and promotional, lifestyle and background pictures as brand pictures instead of logos"
+      ],
+      "entryPoint": [
+        "subtype",
+        "brand"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-25",
@@ -1184,18 +1305,24 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (Brand & promotions)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Background images are found, named background and ranked below pictures of the business.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is",
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_a_decorative_background_ranks_below_a_picture_of_the_business"
+      ],
+      "entryPoint": [
+        "subtype",
+        "relevance_score"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-26",
@@ -1209,18 +1336,24 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "ScraplingCrawler._classify_by_url",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Every picture gets a kind from its file name, caption and page, with the reason kept.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is",
+        "services/scrapling-worker/tests/test_website_discovery.py::test_images_are_classified_by_what_their_address_and_text_say"
+      ],
+      "entryPoint": [
+        "category",
+        "_classify_by_url"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-27",
@@ -1234,18 +1367,24 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Photo tooltip and source line",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel.describe_asset",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The page a picture was on and the words that decided its kind are kept with it.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_each_picture_says_which_page_it_was_on_and_why_it_got_its_kind",
+        "services/scrapling-worker/tests/test_asset_intel.py::test_ordinary_pictures_on_a_gallery_page_are_gallery_but_specific_kinds_and_logos_keep_theirs"
+      ],
+      "entryPoint": [
+        "reason",
+        "source_page"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-28",
@@ -1261,18 +1400,26 @@
       "rneSources": [
         "services/scrapling-worker/crawler.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (copy note)",
       "scraplingContribution": "Scrapling worker",
-      "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "freeApis": [
+        "hash-wasm"
+      ],
+      "engineReused": "hash-wasm fingerprint",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "An identical picture is marked as a copy of the first, never removed; the same address with tracking parameters is one picture.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/importDedupe.test.ts::keeps only the first of two same-picture items in one import",
+        "src/shared/personalization/__tests__/useImageSimilarity.test.tsx::marks the later copy, leaves the original and the different photo alone, and removes nothing"
+      ],
+      "entryPoint": [
+        "findAlreadyImported",
+        "similarTo"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-29",
@@ -1286,18 +1433,24 @@
       "rneSources": [
         "services/scrapling-worker/business_extractor.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, Photos tab (copy note)",
       "scraplingContribution": "Scrapling worker",
-      "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "freeApis": [
+        "Canvas"
+      ],
+      "engineReused": "perceptual difference hash",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A resized or recompressed copy is marked similar, not exact; a different shape is never a copy.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/imageSimilarity.test.ts::marks a resized or recompressed copy as similar, not exact"
+      ],
+      "entryPoint": [
+        "findSimilar"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-30",
@@ -1311,18 +1464,25 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/bulkPrep.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Photo order and the photo limit",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel.score_asset",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Quality from declared size and file type; when there are too many pictures the best are kept, in page order.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_a_bigger_picture_and_a_vector_logo_rank_above_a_small_one",
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_a_thumbnail_or_a_sprite_ranks_below_the_full_picture",
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_when_there_are_more_pictures_than_the_limit_the_best_ones_are_kept_in_page_order"
+      ],
+      "entryPoint": [
+        "score_asset",
+        "quality_score"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-31",
@@ -1336,18 +1496,23 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/bulkPrep.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Photo order and recommendations",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel.score_asset",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Relevance rises with a descriptive caption and the right kind of page (a product on a product page).",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_relevance_rises_with_a_descriptive_caption_and_the_right_kind_of_page"
+      ],
+      "entryPoint": [
+        "score_asset",
+        "relevance_score"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-02-32",
@@ -1361,18 +1526,25 @@
       "rneSources": [
         "services/scrapling-worker/asset_intel.py"
       ],
-      "uiLocation": null,
+      "uiLocation": "Source link on each photo and in the plan",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "asset_intel + normalizeBeamAsset",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Matching uses the page a picture came from, and the page is kept with it all the way into the app.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_relevance_rises_with_a_descriptive_caption_and_the_right_kind_of_page",
+        "src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::keeps kind, subtype, page, caption, size and scores for each picture"
+      ],
+      "entryPoint": [
+        "source_page",
+        "sourcePage",
+        "score_asset"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "f6097238"
     },
     {
       "id": "PM-03-01",
