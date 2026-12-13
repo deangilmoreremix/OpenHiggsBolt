@@ -7370,14 +7370,18 @@
       "verification": "unverified",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address"
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address",
+        "src/shared/personalization/guided/__tests__/dubPersonalizedVideo.test.tsx::puts the speech on the video, uploads THAT video and dubs the uploaded address (not the original)",
+        "src/shared/personalization/guided/__tests__/dubPersonalizedVideo.test.tsx::says plainly that this dubs what the provider hears, not a script, and that nothing is charged until Start"
       ],
       "entryPoint": [
-        "video"
+        "runDubPersonalized"
       ],
-      "runtimeEvidence": [],
-      "blocker": "The existing dubbing model (heygen-video-translate) accepts only a video and a target language (hasPrompt: false; the source language is automatic), so a script cannot be handed to it. What works today: personalize the soundtrack with the local voice, then dub the personalized video; the dub carries the spoken names along. Needs a provider model that takes a script.",
-      "lastVerifiedCommit": null
+      "runtimeEvidence": [
+        "docs/personalization/evidence/mux-audio.json"
+      ],
+      "blocker": "Script-controlled dubbing cannot be built: the provider model (heygen-video-translate) takes only a video and a language, and listens to the speech in the video. The supported route is built instead: the approved personalized speech is put on the video in the browser (free, mediabunny), uploaded, and that video is dubbed, so business names and offers travel inside the video. The provider translates what it hears, so names and numbers must be checked in the result (the note says so). Provider calls are contract stand-ins only; no live dub was run.",
+      "lastVerifiedCommit": "9f589115"
     },
     {
       "id": "PM-10-04",
@@ -7407,14 +7411,15 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back"
+        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back",
+        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::uploads exactly the speech the person approved, shows each stage while it runs, and Stop waiting leaves the preview untouched"
       ],
       "entryPoint": [
         "audio"
       ],
       "runtimeEvidence": [],
       "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
-      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
+      "lastVerifiedCommit": "9f589115"
     },
     {
       "id": "PM-10-05",
@@ -7444,14 +7449,16 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address"
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address",
+        "src/shared/personalization/guided/__tests__/dubPersonalizedVideo.test.tsx::goes through the whole customer path: choose, read the note, tick, Start, then the dubbed video returns to the preview with the original one press away"
       ],
       "entryPoint": [
-        "language"
+        "language",
+        "dub-mode-personalized"
       ],
       "runtimeEvidence": [],
       "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
-      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
+      "lastVerifiedCommit": "9f589115"
     },
     {
       "id": "PM-10-06",
