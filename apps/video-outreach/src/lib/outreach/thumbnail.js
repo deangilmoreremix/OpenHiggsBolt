@@ -4,6 +4,7 @@
 // the campaign uses website backgrounds), a play button, and a short personalized line such as
 // "Hi Mike, this is for you". Drawn on a canvas in the browser, saved as JPEG.
 import { fillTemplate, contactValues } from './draft.js';
+import { composedSettings } from './thumb/settings.js';
 
 export const THUMB_W = 960;
 export const THUMB_H = 540;
@@ -50,6 +51,8 @@ export function thumbSettings(t = {}) {
       return { logoMode: mode, logoUrl: url, logo: mode !== 'none' };
     })(),
     // Edit Styles: the words' colour, the banner behind them, and the duration badge (bottom-right).
+    // Picture layouts, brand fonts and variations (thumb/): off unless switched on in the designer.
+    composed: composedSettings(t.composed),
     textColor: hex(t.textColor, '#ffffff'),
     bannerColor: hex(t.bannerColor, '#000000'),
     duration: {

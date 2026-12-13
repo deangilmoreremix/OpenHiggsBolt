@@ -38,6 +38,8 @@ import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBu
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
 import { renderEngagementCard, renderBulkCard } from './outreach/CampaignInsights.js';
 import { prospectPageColumns, isMissingPageColumn, PAGE_COLUMNS } from '../lib/outreach/prospectPage.js';
+import { SITE_LAYOUTS, previewStyles, candidatePages } from '../lib/outreach/siteLayouts.js';
+import { experienceVariables } from '../lib/outreach/experience.js';
 
 // Caption translation languages (src/lib/editor/ml/modelRegistry.js TRANSLATE_LANGUAGES).
 const TRANSLATE_LANGS = [['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['nl', 'Dutch'], ['pl', 'Polish'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese'], ['vi', 'Vietnamese'], ['id', 'Indonesian'], ['sv', 'Swedish'], ['en', 'English']];
@@ -49,7 +51,7 @@ import {
   SITE_ERROR, siteErrorFor, MISSING_MODES, onMissingOf, siteStatus, backgroundProblems,
   usesBackground, fallbackShotFor, backgroundShotFor, contactProfileFor, addressesToCapture, mapKey,
   saveToLibrary, listLibrary, libraryDraft, newDynamicVideo, cleanPage, DYNAMIC_KINDS, voiceFromCache,
-  BUBBLE_CORNERS, bubbleOf, cardSide, cardTheme,
+  BUBBLE_CORNERS, bubbleOf, cardSide, cardTheme, registerExperienceSource,
 } from '../lib/outreach/draft.js';
 
 function el(tag, className, text) {
@@ -1358,7 +1360,7 @@ export function OutreachStudio() {
     brandMark.append(logo, el('span', 'text-[15px] font-extrabold', 'SmartVideo'), el('span', 'text-white/25', '/'), el('span', 'min-w-0 truncate text-sm font-semibold text-white/70', draft.name || 'Untitled dynamic video'));
     bar.appendChild(brandMark);
     bar.appendChild(el('span', 'mx-2 h-6 w-px bg-white/10'));
-    const TOOL_LABELS = { captions: 'Captions', language: 'Language', script: 'Script', trim: 'Edit', thumbnail: 'Thumbnail', link: 'Copy link', preview: 'Preview', checks: 'Browser check' };
+    const TOOL_LABELS = { captions: 'Captions', language: 'Language', script: 'Script', trim: 'Edit', thumbnail: 'Thumbnail', personalize: 'Personalize', link: 'Copy link', preview: 'Preview', checks: 'Browser check' };
     const tool = (key, k, tip, onClick, { active = false, disabled = false } = {}) => {
       const b = el('button', `inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors disabled:opacity-30 ${active ? 'border-primary/40 bg-primary/[0.1] text-white' : 'border-transparent text-white/70 hover:border-white/15 hover:text-white'}`);
       b.type = 'button'; b.innerHTML = `${icon(k)}<span>${TOOL_LABELS[key] || tip}</span>`; b.title = tip; b.setAttribute('aria-label', tip); b.disabled = disabled;
@@ -1375,6 +1377,7 @@ export function OutreachStudio() {
     tool('script', 'doc', 'Script and teleprompter', flip('script'), { active: editorTool === 'script' });
     tool('trim', 'cut', 'Edit: cut, look, background, audio, captions, text, B-roll, chapters', flip('trim'), { active: editorTool === 'trim', disabled: !has });
     tool('thumbnail', 'image', 'Thumbnail for your emails', openThumbnails);
+    tool('personalize', 'eye', 'Personalize one video for each prospect: names, logos, pictures, headline, call to action', openPersonalized, { disabled: !has });
     const live = draft.campaign?.links?.[0];
     tool('link', 'link', live ? 'Copy a prospect link' : 'Links are made when you generate', async () => {
       try { await navigator.clipboard.writeText(live.pageLink || live.link); notice = 'Link copied.'; } catch { notice = 'Copy failed.'; }
@@ -1879,6 +1882,8 @@ export function OutreachStudio() {
       const bubble = el('div', 'absolute aspect-square overflow-hidden rounded-full border-[3px] border-white shadow-2xl');
       bubble.setAttribute('data-preview-bubble', bubbleOf(draft).mode === 'spotlight' ? 'spotlight' : bubbleOf(draft).corner);
       Object.assign(bubble.style, bubbleCss());
+      // Presenter-over-website layouts (siteLayouts.js): a rounded window, side by side, or stacked. The round bubble above is the default.
+      if (bubbleOf(draft).layout !== 'bubble') { const lay = previewStyles(bubbleOf(draft).layout, bubbleOf(draft)); Object.assign(bubble.style, { top: 'auto', bottom: 'auto', left: 'auto', right: 'auto' }, lay.presenter); Object.assign(bgEl.style, lay.site); }
       if (draft.video?.url) bubble.appendChild(camVideo()); else bubble.classList.add('bg-slate-700');
       media.append(bgEl, bubble);
     } else if (draft.video?.url) media.appendChild(camVideo());
@@ -2023,6 +2028,38 @@ export function OutreachStudio() {
       corner.addEventListener('change', () => setBubble({ mode: 'fixed', corner: corner.value }));
       bubbleRow.append(spot, fixed, corner);
       bg.appendChild(bubbleRow);
+      // How you and their website share the frame: bubble, window, side by side, stacked.
+      const layoutRow = el('div', 'flex flex-wrap items-center gap-2 text-sm');
+      layoutRow.setAttribute('data-bg-layout', '');
+      layoutRow.appendChild(el('span', 'mr-2 font-semibold', 'Layout'));
+      const layoutSel = el('select', 'rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-sm text-white');
+      layoutSel.setAttribute('data-bubble-layout', ''); layoutSel.setAttribute('aria-label', 'Layout of you and their website');
+      for (const l of SITE_LAYOUTS) { const o = el('option', 'bg-neutral-900', l.label); o.value = l.id; o.selected = b.layout === l.id; layoutSel.appendChild(o); }
+      layoutSel.addEventListener('change', () => setBubble({ layout: layoutSel.value }));
+      corner.disabled = b.mode !== 'fixed' || ['split', 'stack'].includes(b.layout);
+      layoutRow.append(layoutSel, el('span', 'text-xs text-white/50', SITE_LAYOUTS.find((l) => l.id === b.layout)?.hint || ''));
+      bg.appendChild(layoutRow);
+      // Which page of their website to show: the home page, or a product or service page the scan found on their own site.
+      const who = previewContact();
+      if (draft.background.mode === 'website' && who?.website) {
+        let profile = null; try { profile = research.runner.profileOf(draft.research?.[String(who.id)]) || null; } catch { profile = null; }
+        const pages = candidatePages(who.website, profile);
+        if (pages.length > 1) {
+          const pageRow = el('div', 'flex flex-wrap items-center gap-2 text-sm');
+          pageRow.setAttribute('data-bg-page', '');
+          pageRow.appendChild(el('span', 'mr-2 font-semibold', `Page shown for ${who.firstName || who.company || 'this prospect'}`));
+          const pageSel = el('select', 'max-w-[18rem] rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-sm text-white');
+          pageSel.setAttribute('aria-label', 'Page of their website');
+          for (const p of pages) { const o = el('option', 'bg-neutral-900', p.label); o.value = p.url; o.selected = (who.backgroundPage || '') === p.url; pageSel.appendChild(o); }
+          pageSel.addEventListener('change', () => {
+            const url = pageSel.value;
+            draft.contacts = draft.contacts.map((x) => { if (x.id !== who.id) return x; const { backgroundPage: _p, ...rest } = x; return url ? { ...rest, backgroundPage: url, backgroundFrom: 'user' } : rest; });
+            draft.campaign = null; persist(); render();
+          });
+          pageRow.append(pageSel, el('span', 'text-xs text-white/50', 'Captured when you generate. A page that asks for a login cannot be shown: your fallback is used.'));
+          bg.appendChild(pageRow);
+        }
+      }
     }
     if (draft.background.mode === 'website') {
       const set = (patch) => { draft.background = { ...draft.background, ...patch }; draft.campaign = null; persist(); render(); };
@@ -3193,6 +3230,16 @@ export function OutreachStudio() {
   // The prospect's own logo, found on their website (the thumbnail's logo setting decides whether it is used).
   const logoFor = (c) => research.approvedLogoFor(c) || draft.siteLogos?.[siteKey(c.website)] || '';
 
+  // Each prospect's personal overlay text (Personalize panel) rides in their link like the researched values.
+  registerExperienceSource((c) => (draft.personalized?.on ? experienceVariables(draft.personalized, c, {}, draft.fallbacks || {}) : {}));
+
+  // Pictures and fonts for the picture-layout thumbnails (src/lib/outreach/thumb/studioBridge.js): site screenshot, logo, product and service pictures from the research profile.
+  const thumbAssetsFor = (B) => (c) => {
+    const rec = draft.research?.[String(c?.id)] || null;
+    let profile = null; try { profile = research.runner.profileOf(rec) || null; } catch { profile = null; }
+    return B.assetsForProspect({ contact: c, siteShot: siteShotFor(c), logo: logoFor(c), rec, profile });
+  };
+
   async function makeThumbnails({ onProgress = () => {} } = {}) {
     const T = await import('../lib/outreach/thumbnail.js');
     const settings = T.thumbSettings(draft.email.thumb);
@@ -3204,6 +3251,18 @@ export function OutreachStudio() {
       setBusy('Reading your video…');
       onProgress(0.05);
       const duration = draft.video.duration || 0;
+      // Picture layouts, brand fonts, variations and the quality check (off unless switched on in the thumbnail designer's Layouts tab).
+      if (settings.composed?.on) {
+        const B = await import('../lib/outreach/thumb/studioBridge.js');
+        const res = await B.makeComposedThumbnails({
+          links: draft.campaign.links, contactOf, assetsOf: thumbAssetsFor(B), settings, text: draft.email.thumbText, fallbacks: draft.fallbacks,
+          videoUrl: draft.video.url, duration, upload: uploadWithRetry, T, signal, onProgress, onStatus: (m) => setBusy(m),
+        });
+        draft.campaign.links.splice(0, draft.campaign.links.length, ...res.links);
+        persist();
+        busy = ''; abort = null; notice = res.notice; render();
+        return;
+      }
       const still = settings.type === 'static';
       const frames = await T.grabFrames(draft.video.url, T.frameTimes(settings, duration || Infinity), still ? { width: T.THUMB_W, height: T.THUMB_H, signal } : { signal });
       const made = new Map();
@@ -3269,13 +3328,27 @@ export function OutreachStudio() {
     });
   }
 
+  // Personalize (src/components/outreach/PersonalizedPanel.js): per-prospect overlay fields on one source video. The text travels in each prospect's link.
+  async function openPersonalized() {
+    const [{ openPersonalizedPanel }, B, S] = await Promise.all([import('./outreach/PersonalizedPanel.js'), import('../lib/outreach/thumb/studioBridge.js'), import('../lib/outreach/scenes.js')]);
+    const picturesOf = (c) => { const a = thumbAssetsFor(B)(c); return { logo: a.logoUrl, productImage: a.productUrl, serviceImage: a.serviceUrl, businessBackground: siteShotFor(c) }; };
+    openPersonalizedPanel({
+      draft, save: persist, assetsFor: picturesOf, upload: uploadWithRetry,
+      applyOverlays: (items) => { edit = { ...edit, overlays: [...(edit.overlays || []).filter((o) => !String(o.id).startsWith('exp-')), ...items] }; draft.campaign = null; persist(); },
+      setScenes: (patch) => { const n = S.normalizeScenes(draft.scenes); draft.scenes = S.normalizeScenes({ ...n, ...Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, { ...n[k], ...v }])) }); draft.campaign = null; persist(); },
+      onClose: () => render(),
+    });
+  }
+
   // The thumbnail designer (src/components/outreach/ThumbnailDesigner.js): from the editor toolbar and the Email card.
   async function openThumbnails() {
     const { openThumbnailDesigner } = await import('./outreach/ThumbnailDesigner.js');
     const links = draft.campaign?.links || [];
+    const B = await import('../lib/outreach/thumb/studioBridge.js');
     openThumbnailDesigner({
       draft,
       save: persist,
+      assetsFor: thumbAssetsFor(B),
       websiteFor: (c) => siteShotFor(c),
       logoFor: (c) => logoFor(c),
       // One logo for everyone: the logo found on a website you name (the same capture as website backgrounds).

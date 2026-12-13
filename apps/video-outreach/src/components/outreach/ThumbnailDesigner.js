@@ -11,6 +11,7 @@ import * as T from '../../lib/outreach/thumbnail.js';
 import { rankFrames, sampleTimes } from '../../lib/outreach/thumbnailPick.js';
 import { PERF_PRESETS, chosenPreset } from '../../lib/outreach/perfPresets.js';
 import { trapFocus } from '../../lib/outreach/focusTrap.js';
+import { createLayoutsPane } from './ThumbnailLayoutsPane.js';
 
 const el = (tag, cls = '', txt) => {
   const n = document.createElement(tag);
@@ -29,7 +30,7 @@ const VARS = [['First name', '{{firstname}}'], ['Company', '{{company}}'], ['Job
  * openThumbnailDesigner({ draft, save(), websiteFor(contact), logoFor(contact), upload(file) -> url,
  *   onMake() | null, makeLabel, onClose() }) -> { close }
  */
-export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () => '', logoFor = () => '', findLogo = null, upload = null, onMake = null, makeLabel = 'Make thumbnails', onClose = () => {} } = {}) {
+export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () => '', logoFor = () => '', findLogo = null, assetsFor = null, upload = null, onMake = null, makeLabel = 'Make thumbnails', onClose = () => {} } = {}) {
   const t = () => draft.email?.thumb || {};
   const setThumb = (patch) => { draft.email = { ...draft.email, thumb: { ...t(), ...patch } }; save(); };
   const contacts = (draft.contacts || []).length ? draft.contacts : [SAMPLE];
@@ -315,8 +316,8 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   // More thumbnail options: Sendspark's tabs. "Thumbnail" is the main pane above; Edit Preview and Edit Styles hold the rest.
   const tabs = el('div', 'flex gap-1 rounded-full border border-white/10 p-1');
   tabs.setAttribute('role', 'tablist');
-  const panes = { main: el('div', 'flex flex-col gap-5'), preview: el('div', 'flex flex-col gap-5'), styles: el('div', 'flex flex-col gap-5') };
-  const tabButtons = [['main', 'Thumbnail'], ['preview', 'Edit Preview'], ['styles', 'Edit Styles']].map(([key, label]) => {
+  const panes = { main: el('div', 'flex flex-col gap-5'), preview: el('div', 'flex flex-col gap-5'), styles: el('div', 'flex flex-col gap-5'), ...(assetsFor ? { layouts: el('div', 'flex flex-col gap-5') } : {}) };
+  const tabButtons = [['main', 'Thumbnail'], ['preview', 'Edit Preview'], ['styles', 'Edit Styles'], ...(assetsFor ? [['layouts', 'Layouts']] : [])].map(([key, label]) => {
     const b = el('button', '', label); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-thumb-tab', key);
     b.addEventListener('click', () => showTab(key));
     tabs.appendChild(b); return [key, b];
@@ -346,9 +347,15 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     section('Play button', playRow),
     section('Timestamp badge', durRow),
   );
+  // Layouts tab: product / service / website pictures, brand fonts, variations and the quality check (ThumbnailLayoutsPane.js).
+  let layoutsPane = null;
+  if (assetsFor) {
+    layoutsPane = createLayoutsPane({ draft, setThumb, getWho: () => who, contacts, assetsFor, getVideo: () => video, onChange: () => draw() });
+    panes.layouts.append(layoutsPane.el);
+  }
   const more = el('div', 'flex flex-col gap-4');
   more.setAttribute('data-thumb-more', '');
-  more.append(el('div', 'text-xs font-bold uppercase tracking-wider text-white/50', 'More thumbnail options'), tabs, panes.main, panes.preview, panes.styles);
+  more.append(el('div', 'text-xs font-bold uppercase tracking-wider text-white/50', 'More thumbnail options'), tabs, ...Object.values(panes));
   const foot = el('div', 'flex flex-wrap items-center justify-end gap-2 border-t border-white/10 pt-4');
   if (make) foot.appendChild(make);
   foot.appendChild(done);
@@ -412,7 +419,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     video.addEventListener('timeupdate', () => { draw(); if (T.thumbSettings(t()).type === 'gif' && video.currentTime >= loopStart + T.GIF_SECONDS) video.currentTime = loopStart; });
     video.src = draft.video.url;
   }
-  whoSel.addEventListener('change', () => { who = contacts.find((c) => c.id === whoSel.value) || who; loadImages(); });
+  whoSel.addEventListener('change', () => { who = contacts.find((c) => c.id === whoSel.value) || who; loadImages(); layoutsPane?.refresh(); });
 
   // ---- Download the picture for the prospect shown (the same render the campaign uses).
   download.addEventListener('click', async () => {
@@ -438,6 +445,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     if (gone) return;
     gone = true;
     if (suggestRun) suggestRun.aborted = true;
+    layoutsPane?.stop();
     document.removeEventListener('keydown', onKey, true);
     releaseFocus?.();
     try { video?.pause(); video?.removeAttribute('src'); video?.load?.(); } catch { /* gone */ }

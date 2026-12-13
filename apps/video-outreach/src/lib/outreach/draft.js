@@ -22,6 +22,7 @@
 import { cardDetails, cardKey, cardSideFor, cardThemeId } from './profileCard.js';
 import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
+import { normalizeLayout, siteMultiCam } from './siteLayouts.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
 // Sendspark-style: record, the AI intro (voice + greeting), the page, prospects, then generate and
@@ -572,7 +573,8 @@ export const BUBBLE_CORNERS = [['bottom-left', 'Bottom left'], ['bottom-right', 
 /** The camera bubble setting with defaults: { mode: 'fixed' | 'spotlight', corner }. */
 export function bubbleOf(draft) {
   const b = draft.background?.bubble || {};
-  return { mode: b.mode === 'spotlight' ? 'spotlight' : 'fixed', corner: BUBBLE_CORNERS.some(([k]) => k === b.corner) ? b.corner : 'bottom-left' };
+  // layout (siteLayouts.js): 'bubble' (the default), 'window', 'split' or 'stack'.
+  return { mode: b.mode === 'spotlight' ? 'spotlight' : 'fixed', corner: BUBBLE_CORNERS.some(([k]) => k === b.corner) ? b.corner : 'bottom-left', layout: normalizeLayout(b.layout) };
 }
 
 /** The published picture-in-picture for the bubble: a corner at 26% of the frame, or Spotlight (40%, bottom centre). */
@@ -663,7 +665,13 @@ const tokenVariables = (c) => { try { return (tokenSource && tokenSource(c)) || 
 // Pictures and colours the user chose per prospect (research card) travel in that prospect's link as extra values. Register `(contact) => ({ productImageUrl: 'https://...', ... })`.
 let variableSource = null;
 export const registerVariableSource = (fn) => { variableSource = typeof fn === 'function' ? fn : null; };
-const extraVariables = (c) => { try { return (variableSource && variableSource(c)) || {}; } catch { return {}; } };
+const extraVariables = (c) => { try { return { ...((variableSource && variableSource(c)) || {}), ...experienceVars(c) }; } catch { return {}; } };
+
+// Personalized overlay text (experience.js: headline, call to action, opening and closing text) travels in the prospect's link like the researched values.
+// Register `(contact) => ({ expheadline: '...', ... })`; pass null to remove it.
+let experienceSource = null;
+export const registerExperienceSource = (fn) => { experienceSource = typeof fn === 'function' ? fn : null; };
+const experienceVars = (c) => { try { return (experienceSource && experienceSource(c)) || {}; } catch { return {}; } };
 
 /** Values for the studio's {{tokens}} (keys lower-cased, as fillTemplate reads them). */
 export const contactValues = (c = {}) => {
@@ -765,7 +773,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
     // The video's own shape (a square or vertical recording plays uncropped); a website background stays 16:9.
     ...(aspect && !website && aspect !== '16:9' ? { aspect } : {}),
     ...(chapters.length > 1 ? { chapters } : {}),
-    ...(website ? { multiCam: { mode: 'pip', mainTrackId: `track-bg-${id}`, secondTrackId: `track-cam-${id}`, pip: bubblePip(draft) } } : {}),
+    ...(website ? { multiCam: bubbleOf(draft).layout === 'bubble' ? { mode: 'pip', mainTrackId: `track-bg-${id}`, secondTrackId: `track-cam-${id}`, pip: bubblePip(draft) } : siteMultiCam(bubbleOf(draft).layout, bubbleOf(draft), { mainTrackId: `track-bg-${id}`, secondTrackId: `track-cam-${id}` }) } : {}),
     kind: 'outreach',
     campaign: { name: name.slice(0, 120), contacts: (draft.contacts || []).length },
     // Captions made in the Record step: the landing page's transcript (times match the recording,
@@ -790,7 +798,7 @@ export function campaignLinks(draft, watchUrl, personalLink, variants = {}) {
   const website = usesBackground(draft);
   const tokens = [...new Set(['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : []), ...sceneTokens(draft.scenes), ...pageTokens(draft.pageSettings),
     // Approved research values (product, service, city, ...): a recipient's copy fills {{product}} etc. only from what the link carries.
-    ...(draft.contacts || []).flatMap((c) => Object.keys(tokenVariables(c)))])];
+    ...(draft.contacts || []).flatMap((c) => [...Object.keys(tokenVariables(c)), ...Object.keys(experienceVars(c))])])];
   return (draft.contacts || []).map((c) => ({
     contactId: c.id,
     name: [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email,
