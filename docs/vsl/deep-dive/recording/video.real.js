@@ -48,7 +48,7 @@ const PROMPT = 'A luxury jewelry commercial: a velvet box opens to reveal a spar
       await r.click(page.getByRole('menuitemradio', { name: /Animate image/ }).first(), 1200); await r.shot('animate_mode');
       await r.upload(fileInputs().first(), abs(MEDIA.image[1]), 2200); await r.shot('animate_uploaded');
       await r.type(page.locator('textarea').first(), 'Slow dolly in, golden light shimmering on the glass', 500);
-      await r.click(gen(), 500); await r.waitDone(600000); await r.shot('animate_result');
+      await r.markToasts(); await r.click(gen(), 500); await r.waitDone(600000); await r.shot('animate_result');
     }],
     6: ['keyframes', async () => {
       await page.keyboard.press('Escape'); await r.wait(300);
@@ -81,7 +81,7 @@ const PROMPT = 'A luxury jewelry commercial: a velvet box opens to reveal a spar
       const items = page.getByRole('menuitemradio'); const n = await items.count(); console.log('wan modes', n);
       for (let i = 0; i < n; i++) await r.hover(items.nth(i), 600);
       const ev = page.getByRole('menuitemradio', { name: /Edit video/ }).first(); if (await ev.count()) { await r.click(ev, 1200); await r.upload(fileInputs().first(), abs(MEDIA.video[1]), 2200); await r.shot('wan_edit_uploaded');
-        await r.type(page.locator('textarea').first(), 'Change the background to a neon-lit city at night', 500); await r.click(gen(), 500); await r.waitDone(600000); await r.shot('wan_edit_result'); }
+        await r.type(page.locator('textarea').first(), 'Change the background to a neon-lit city at night', 500); await r.markToasts(); await r.click(gen(), 500); await r.waitDone(600000); await r.shot('wan_edit_result'); }
       await r.click(menuButton(/^Edit video$/), 900); const ex = page.getByRole('menuitemradio', { name: /Extend video/ }).first(); if (await ex.count()) { await r.click(ex, 1200); await r.shot('wan_extend_mode'); } else await page.keyboard.press('Escape');
     }],
     11: ['kling_transfer_motion', async () => {
@@ -92,7 +92,7 @@ const PROMPT = 'A luxury jewelry commercial: a velvet box opens to reveal a spar
       if (await inp.count()) await r.upload(inp.first(), abs(MEDIA.video[1]), 2500);
       await r.shot('transfer_ready');
       await r.type(page.locator('textarea').first(), 'The character performs the same moves in a sunlit studio', 500);
-      await r.click(gen(), 500); await r.waitDone(600000); await r.shot('transfer_result');
+      await r.markToasts(); await r.click(gen(), 500); await r.waitDone(600000); await r.shot('transfer_result');
     }],
     12: ['gallery_actions', async () => {
       const v = page.locator('video').first(); await r.hover(v, 1500);

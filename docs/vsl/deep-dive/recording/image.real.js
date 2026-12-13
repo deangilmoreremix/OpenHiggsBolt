@@ -66,13 +66,13 @@ const PROMPT = 'A luxury perfume bottle on a travertine slab, warm golden light,
       const plus = page.locator('button[data-help="batch count"]').nth(1), minus = page.locator('button[data-help="batch count"]').first();
       await r.click(plus, 600); await r.click(plus, 600); await r.shot('batch3');
       await r.type(page.locator('textarea').first(), 'Minimalist skincare bottle on a marble pedestal, soft studio light, editorial', 600);
-      r.state.kind = 'image'; await r.click(gen(), 500); await r.waitDone(); await r.mark('batch_results'); await r.shot('batch_results');
+      r.state.kind = 'image'; await r.markToasts(); await r.click(gen(), 500); await r.waitDone(); await r.mark('batch_results'); await r.shot('batch_results');
     }],
     9: ['image_to_image', async () => {
       await pickModel('Nano Banana', 'Image to Image'); await r.wait(1200); await r.shot('i2i_model');
       const up = page.locator('input[type=file][accept="image/*"]').first(); await r.upload(up, abs(MEDIA.image[1]), 2000); await r.shot('i2i_ref');
       await r.type(page.locator('textarea').first(), 'Place the bottle in a sunlit greenhouse with soft shadows', 600);
-      await r.click(gen(), 500); await r.waitDone(); await r.shot('i2i_result');
+      await r.markToasts(); await r.click(gen(), 500); await r.waitDone(); await r.shot('i2i_result');
     }],
     10: ['library', async () => {
       r.state.library = [{ id: 'a1', kind: 'image', url: `${require('./lib.real').ORIGIN}/__demo_media__/image/1.jpg`, name: 'perfume-bottle.jpg', source: 'upload' }];
@@ -89,7 +89,7 @@ const PROMPT = 'A luxury perfume bottle on a travertine slab, warm golden light,
       if (n > 3) await r.click(items.nth(3), 900); else await page.keyboard.press('Escape');
       await r.shot('effect_chosen');
       await r.type(page.locator('textarea').first(), 'Portrait with a soft studio glow', 500);
-      r.state.kind = 'image'; await r.click(gen(), 500); await r.waitDone(); await r.shot('effect_result');
+      r.state.kind = 'image'; await r.markToasts(); await r.click(gen(), 500); await r.waitDone(); await r.shot('effect_result');
     }],
     12: ['face_swap', async () => {
       await r.goto('/studio/image');
@@ -99,7 +99,7 @@ const PROMPT = 'A luxury perfume bottle on a travertine slab, warm golden light,
       const faceBtn = page.locator('button[title="Swap Face"]').first();
       if (await faceBtn.count()) { await r.hover(faceBtn, 1500); await r.upload(page.locator('input[type=file]').first(), abs(MEDIA.image[2]), 2200); }
       await r.shot('faceswap_ready');
-      await r.click(gen(), 500); await r.waitDone(); await r.shot('faceswap_result');
+      await r.markToasts(); await r.click(gen(), 500); await r.waitDone(); await r.shot('faceswap_result');
     }],
     13: ['draw_modal', async () => {
       await r.click(page.getByRole('button', { name: 'Draw' }).first(), 1500); await r.shot('draw_open');
@@ -119,7 +119,7 @@ const PROMPT = 'A luxury perfume bottle on a travertine slab, warm golden light,
       await r.shot('draw_tools_done');
       await r.type(page.locator('input[placeholder^="Describe what you want to generate"]').first(), 'Turn the sketch into a polished product poster', 600);
       const am = page.locator('button').filter({ hasText: /^(Auto|16:9|9:16|4:3|3:4|1:1)$/ }).last(); if (await am.count()) { await r.click(am, 900); await r.shot('draw_aspect'); await page.keyboard.press('Escape'); await r.wait(400); }
-      await r.click(page.getByRole('button', { name: /Generate Image/ }).first(), 600); await r.waitDone(); await r.shot('draw_done');
+      await r.markToasts(); await r.click(page.getByRole('button', { name: /Generate Image/ }).first(), 600); await r.waitDone(); await r.shot('draw_done');
       await r.mark('image_end');
     }],
   };

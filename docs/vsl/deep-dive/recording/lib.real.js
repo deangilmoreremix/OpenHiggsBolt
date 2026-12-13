@@ -68,14 +68,21 @@ exports.start = async (name, opts = {}) => {
   // real MuAPI: generation routes are NOT mocked (v2). The studio calls the legacy /api/api/v1 path, which has no local
   // test bypass; send it to /api/v1, the same proxy with the bypass, so the real backend still answers.
   await page.route('**/api/api/v1/**', (route) => route.continue({ url: route.request().url().replace('/api/api/v1/', '/api/v1/') }));
-  // cost guard: block any generation POST unless a fresh estimate (or EST_USD) is at or under MAX_USD
-  page.on('response', async (x) => { if (/estimate[-_]cost/.test(x.url())) { try { const j = await x.json(); state.lastEst = { usd: Number(j.cost ?? j.estimated_cost), t: Date.now() }; } catch (e) {} } });
+  // cost guard: a generation POST is allowed only for the model whose estimate was just read, at or under MAX_USD,
+  // and each authorization is spent by one POST. EST_USD (manual) also covers exactly one POST.
+  const modelOf = (u) => { const p = new URL(u).pathname; const m = p.match(/models\/([^/]+)\/estimate[-_]cost/) || p.match(/\/v1\/([^/]+)$/); return m ? m[1] : null; };
+  page.on('response', async (x) => { if (/estimate[-_]cost/.test(x.url())) { try { const j = await x.json(); state.lastEst = { model: modelOf(x.url()), usd: Number(j.cost ?? j.estimated_cost), t: Date.now() }; } catch (e) {} } });
+  let manualSpent = false;
   await page.route(/\/api(\/api)?\/v1\//, async (route) => {
     const rq = route.request(); const u = rq.url();
     if (rq.method() === 'POST' && !/estimate[-_]cost|upload|library|auth|account|history|predictions/.test(u)) {
       const manual = parseFloat(process.env.EST_USD || '');
-      const est = Number.isFinite(manual) ? manual : (state.lastEst && Date.now() - state.lastEst.t < 120000 ? state.lastEst.usd : null);
-      if (est == null || !(est <= MAX_USD)) { state.failures.push('cost guard blocked ' + new URL(u).pathname); console.log('COST GUARD blocked', new URL(u).pathname, 'estimate', est, 'ceiling', MAX_USD); return route.abort(); }
+      const model = modelOf(u); const e = state.lastEst;
+      let est = null;
+      if (e && e.model && model && e.model === model && Date.now() - e.t < 120000) est = e.usd;
+      else if (Number.isFinite(manual) && !manualSpent) { est = manual; manualSpent = true; }
+      if (est == null || !(est <= MAX_USD)) { state.failures.push('cost guard blocked ' + new URL(u).pathname); console.log('COST GUARD blocked', new URL(u).pathname, 'model', model, 'estimate', est, 'ceiling', MAX_USD); return route.abort(); }
+      state.lastEst = null;
     }
     return route.fallback();
   });
@@ -107,7 +114,9 @@ exports.start = async (name, opts = {}) => {
     goto: async (p) => { await page.goto(ORIGIN + p, { waitUntil: 'domcontentloaded', timeout: 240000 }); await page.waitForTimeout(1800); },
     text: () => page.evaluate(() => document.body.innerText),
     step: async (nm, fn) => { try { api.mark(nm); await fn(); } catch (e) { state.failures.push(nm); console.log('FAIL', nm, '::', e.message.split('\n').slice(0,14).join(' ').slice(0, 1200)); await api.shot('FAIL_' + nm.replace(/\W+/g, '_')); } },
-    waitDone: async (ms = 170000) => { await page.getByText(/generation complete/i).first().waitFor({ timeout: ms }); await page.waitForTimeout(1500); },
+    // call markToasts() right before clicking Generate; waitDone then needs a NEW "generation complete" toast
+    markToasts: async () => { state.toasts = await page.getByText(/generation complete/i).count(); },
+    waitDone: async (ms = 170000) => { const base = state.toasts || 0; await page.waitForFunction((n) => (document.body.innerText.match(/generation complete/gi) || []).length > n, base, { timeout: ms }); await page.waitForTimeout(1500); },
     done: async () => {
       fs.writeFileSync(path.join(__dirname, `marks_${name}.json`), JSON.stringify(marks, null, 1)); fs.writeFileSync(path.join(__dirname, `track_${name}.json`), JSON.stringify(track));
       console.log('STATS apiErrors', JSON.stringify([...new Set(state.apiErrors)]), 'external', state.external.length);

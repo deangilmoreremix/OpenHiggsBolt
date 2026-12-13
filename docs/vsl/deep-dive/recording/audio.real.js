@@ -23,7 +23,7 @@ const REC = process.env.REC === '1';
       await scrollSide(-1500); await r.wait(500);
     }],
     3: ['suno_generate_player', async () => {
-      await r.click(gen(), 600); await page.locator('audio').first().waitFor({ state: 'attached', timeout: 300000 }); await r.wait(2500); await r.mark('audio_result'); await r.shot('audio_result');
+      const before = await page.locator('audio').count(); await r.click(gen(), 600); await page.waitForFunction((n) => document.querySelectorAll('audio').length > n, before, { timeout: 300000 }); await r.wait(2500); await r.mark('audio_result'); await r.shot('audio_result');
       await page.mouse.move(927, 481, { steps: 24 }); await r.wait(300); await page.mouse.click(927, 481); await r.wait(3500); await r.shot('audio_playing');
       const mute = page.locator('button').filter({ has: page.locator('svg') }).nth(0); await page.mouse.move(626, 481, { steps: 14 }); await r.wait(900);
       await page.mouse.move(900, 425, { steps: 14 }); await page.mouse.click(1000, 425); await r.wait(1500);
