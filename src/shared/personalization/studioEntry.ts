@@ -57,6 +57,7 @@ export type PersonalizationOriginStudio =
   | 'cinema'
   | 'marketing'
   | 'recast'
+  | 'edit'
   | 'ai-influencer'
   | 'vfx-studio'
   | 'thumbnail-studio'
@@ -65,10 +66,13 @@ export type PersonalizationOriginStudio =
   | 'workflows'
   | 'agents'
   | 'design-agent'
+  | 'motion-director'
   | 'apps'
   | 'social-publishing'
   | 'brand-studio'
   | 'photo-studio'
+  | 'go-ai-studio'
+  | 'zackd'
   | 'academy'
   | 'demo-personalization';
 

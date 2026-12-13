@@ -4,6 +4,9 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ClippingStudio from './ClippingStudio.jsx';
 import CinemaStudio from './CinemaStudio.jsx';
+import LayersStudio from './LayersStudio.jsx';
+import EditStudio from './edit/EditStudio.jsx';
+import { SocialPublishProvider } from '@/components/SocialPublishProvider';
 import { scopedPersistKey } from '../persistKey.js';
 
 // The studio components expect a global i18n `t` from the app shell.
@@ -146,5 +149,32 @@ describe('studio → Personalization Modal hand-off', () => {
     expect(capturedOptions.media.url).toBe('https://cdn.example.test/reference.png');
     expect(typeof capturedOptions.studioProjectId).toBe('string');
     expect(capturedOptions.studioProjectId.length).toBeGreaterThan(0);
+  });
+
+  it('LayersStudio offers the toolbar control but no source while the demo image is showing', async () => {
+    const { container, root } = mount(
+      <SocialPublishProvider>
+        <LayersStudio apiKey="fake-key" renderPersonalizeAction={renderPersonalizeAction} />
+      </SocialPublishProvider>,
+    );
+    roots.push({ container, root });
+    await flush();
+
+    expect(container.querySelector(`#${TOOLBAR_TRIGGER_ID}`)).not.toBeNull();
+    expect(toolbarOptions.originStudio).toBe('layers');
+    expect(toolbarOptions.media.url).toBeNull();
+  });
+
+  it('EditStudio offers the toolbar control inside an open tool', async () => {
+    window.history.replaceState(null, '', '/studio/edit/background-remover');
+    const { container, root } = mount(
+      <EditStudio apiKey="fake-key" renderPersonalizeAction={renderPersonalizeAction} />,
+    );
+    roots.push({ container, root });
+    await flush();
+
+    expect(container.querySelector(`#${TOOLBAR_TRIGGER_ID}`)).not.toBeNull();
+    expect(toolbarOptions.originStudio).toBe('edit');
+    expect(toolbarOptions.media.url).toBeNull();
   });
 });
