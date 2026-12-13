@@ -12,9 +12,9 @@ const ROWS = 50;
  *   create:(c:object)=>void, showAll?:boolean, setShowAll?:()=>void, labelOf?:(c:object)=>string }} o
  */
 export function renderPersonalPagesCard(o) {
-  const card = el('section', 'flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5');
+  const card = el('section', 'flex flex-col gap-5 rounded-3xl border border-white/10 bg-panel-bg p-6 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)]');
   card.setAttribute('data-outreach-personal-pages', '');
-  card.append(el('h3', 'text-base font-extrabold', 'Personal pages'), el('p', 'text-xs text-white/50', 'A personal page for a prospect is made in Video Pages from the facts you approved in the Review card. It is saved as a draft: nothing is published or sent from here. To publish it, open it in Video Pages.'));
+  card.append(el('h3', 'text-lg font-semibold text-white', 'Personal pages'), el('p', 'rounded-2xl bg-white/[0.04] px-4 py-2.5 text-sm text-white/60 -mt-2', 'A personal page for a prospect is made in Video Pages from the facts you approved in the Review card. It is saved as a draft: nothing is published or sent from here. To publish it, open it in Video Pages.'));
   if (!o.available) card.appendChild(el('p', 'text-xs text-amber-200', o.unavailableReason || 'Personal pages need the Video Pages tools of the app and are not available here.'));
   const contacts = o.contacts || [];
   if (!contacts.length) { card.appendChild(el('p', 'text-sm text-white/55', 'Add prospects first.')); return card; }
@@ -25,7 +25,7 @@ export function renderPersonalPagesCard(o) {
     const has = !!c.page?.url; const approved = ['approved', 'overridden'].includes(o.factsStatusOf(c)); const busy = o.busy.has(id);
     const status = el('span', `min-w-0 flex-1 ${has ? 'text-emerald-200' : 'text-white/55'}`, describePage(c.page)); row.appendChild(status);
     if (has) { const a = el('a', 'text-primary underline', 'Open'); a.href = c.page.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; row.appendChild(a); }
-    const b = el('button', 'rounded-[10px] border border-white/[0.08] px-3 py-1.5 text-xs font-bold text-white/70 hover:bg-white/[0.06] hover:text-white disabled:opacity-40', busy ? 'Making…' : has ? 'Update personal page' : 'Create personal page');
+    const b = el('button', 'rounded-full border border-white/[0.08] bg-transparent px-3 py-1.5 text-xs font-bold text-white/70 transition-colors hover:border-white/[0.18] hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-40', busy ? 'Making…' : has ? 'Update personal page' : 'Create personal page');
     b.type = 'button'; b.setAttribute('data-create-personal-page', id); b.disabled = busy || !o.available || !approved;
     b.title = !approved ? 'Approve this prospect’s business facts in the Review card first' : 'Makes a draft page; nothing is published or sent';
     b.addEventListener('click', () => o.create(c)); row.appendChild(b);

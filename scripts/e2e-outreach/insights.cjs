@@ -32,7 +32,8 @@ async function approveAnn(s) {
     const counts = { Opened: await stat('Opened'), Played: await stat('Played'), Finished: await stat('Finished'), Clicked: await stat('Clicked'), Form: await stat('Sent the form'), Prospects: await stat('Prospects') };
     check(tag + 'Engagement counts match the stand-in rows (3 opened, 2 played, 1 finished, 1 clicked, 1 form, 5 prospects)', JSON.stringify(counts) === JSON.stringify({ Opened: '3', Played: '2', Finished: '1', Clicked: '1', Form: '1', Prospects: '5' }), JSON.stringify(counts));
     const order = await eng.locator('[data-engagement-row]').evaluateAll((r) => r.map((x) => x.getAttribute('data-engagement-row')));
-    check(tag + 'Engagement ranks most active first (Ann), no-activity last', order[0] === 'cann' && ['ccara', 'celi'].includes(order[order.length - 1]), order.join(','));
+    const scores = await eng.locator('[data-engagement-row]').evaluateAll((r) => r.map((x) => Number(x.querySelectorAll('span')[1].textContent)));
+    check(tag + 'Engagement ranks by score (a form submission outranks more plays), no-activity last', order[0] === 'cdev' && scores.every((v, i) => i === 0 || scores[i - 1] >= v) && ['ccara', 'celi'].includes(order[order.length - 1]), order.join(',') + ' ' + scores.join(','));
     check(tag + 'no-activity prospects say so', /No activity/.test(await eng.locator('[data-engagement-row="celi"]').innerText()));
     const [dl] = await Promise.all([s.page.waitForEvent('download', { timeout: 5000 }).catch(() => null), eng.locator('button:has-text("Download engagement")').click()]);
     let csv = ''; if (dl) csv = require('fs').readFileSync(await dl.path(), 'utf8');
@@ -79,23 +80,37 @@ async function approveAnn(s) {
     await L.shotCard(s, '[data-outreach-bulk-run]', 'bulk-run-done', view);
     await s.ctx.close();
 
-    // Thumbnails on (default): drawing + upload cannot work against the stand-in, so prospects fail; Retry failed appears; nothing crashes.
+    // Thumbnails on (default), storage stand-in working: real canvas drawing in the browser, stand-in upload.
     s = await L.openStudio(b, { view, draft: campaignDraft(), rpcRows: [] });
     await L.gotoStep(s, 'Generate & share'); await s.page.waitForTimeout(800);
     blk = s.frame.locator('[data-outreach-bulk-run]');
-    await blk.locator('[data-bulk-start]').click(); await s.page.waitForTimeout(6000);
+    await blk.locator('[data-bulk-start]').click();
+    await s.frame.locator('[data-bulk-progress]:has-text("5 of 5 done")').waitFor({ timeout: 40000 }).catch(() => {});
+    d = await draftOf(s);
+    check(tag + 'bulk with thumbnails: 5 of 5 done, every link got a thumbnail url (drawn in the browser, uploaded to the stand-in storage)', /5 of 5 done/.test(await s.frame.locator('[data-bulk-progress]').innerText()) && d.campaign.links.every((l) => /^https:\/\/sb\.standin\.test\/storage\/v1\/object\/public\/uploads\//.test(l.thumbnailUrl || '')), JSON.stringify(d.campaign.links.map((l) => l.thumbnailUrl)).slice(0, 300));
+    check(tag + 'uploads went to the stand-in storage only', (s.state.uploads || 0) >= 1 && s.state.blocked.every((x) => /^api /.test(x)), JSON.stringify(s.state.blocked));
+    await s.ctx.close();
+
+    // Storage refuses: prospects fail with a reason, Retry failed appears, nothing crashes.
+    s = await L.openStudio(b, { view, draft: campaignDraft(), rpcRows: [], storageFail: true });
+    await L.gotoStep(s, 'Generate & share'); await s.page.waitForTimeout(800);
+    blk = s.frame.locator('[data-outreach-bulk-run]');
+    await blk.locator('[data-bulk-start]').click();
+    await s.frame.locator('[data-bulk-retry]').waitFor({ timeout: 60000 }).catch(() => {});
     blk = s.frame.locator('[data-outreach-bulk-run]');
     const txt = await blk.innerText();
     check(tag + 'failures are listed by name with a reason; Retry failed (n) shows', (await blk.locator('[data-bulk-failures]').count()) === 1 && (await blk.locator('[data-bulk-retry]').count()) === 1, txt);
-    const failCount = await blk.locator('[data-bulk-retry]').innerText();
+    check(tag + 'the failure reason says what went wrong (upload), not a generic message', /Upload|upload|storage/.test(await blk.locator('[data-bulk-failures]').innerText()), await blk.locator('[data-bulk-failures]').innerText());
     await L.shotCard(s, '[data-outreach-bulk-run]', 'bulk-run-failed', view);
-    await blk.locator('[data-bulk-retry]').click(); await s.page.waitForTimeout(6000);
-    check(tag + 'Retry failed runs again and counts stay consistent', /\d of 5 done/.test(await s.frame.locator('[data-bulk-progress]').innerText()), await s.frame.locator('[data-outreach-bulk-run]').innerText());
-    check(tag + 'no page errors in thumbnail failure path', s.state.errors.length === 0, s.state.errors.join('|'));
+    await blk.locator('[data-bulk-retry]').click(); await s.page.waitForTimeout(500);
+    check(tag + 'Retry failed starts a run again (Cancel shows while it works)', (await s.frame.locator('[data-bulk-cancel]').count()) === 1);
+    await s.frame.locator('[data-bulk-retry]').waitFor({ timeout: 60000 }).catch(() => {});
+    check(tag + 'Retry failed runs again and counts stay consistent', /0 of 5 done, 5 failed|\d of 5 done/.test(await s.frame.locator('[data-bulk-progress]').innerText()), await s.frame.locator('[data-outreach-bulk-run]').innerText());
+    check(tag + 'no page errors in the upload failure path', s.state.errors.length === 0, s.state.errors.join('|'));
     await s.ctx.close();
 
     // Cancel + Continue: slow stand-in page maker, so the run can be stopped part-way.
-    s = await L.openStudio(b, { view, draft: campaignDraft() });
+    s = await L.openStudio(b, { view, draft: campaignDraft(), research: L.researchStandin });
     await approveAnn(s);
     await s.page.evaluate(() => { window.__ovPageDelay = 700; });
     await L.gotoStep(s, 'Generate & share'); await s.page.waitForTimeout(600);
@@ -115,7 +130,7 @@ async function approveAnn(s) {
     check(tag + 'Continue finishes the queue without redoing finished prospects (Ann is made at most once)', calls.filter((x) => x === 'Ann').length <= 1, JSON.stringify(calls));
     blk = s.frame.locator('[data-outreach-bulk-run]');
     check(tag + 'after Continue the run is complete (some failures allowed: facts not approved for the others)', /of 5 done/.test(await blk.locator('[data-bulk-progress]').innerText()), await blk.innerText());
-    check(tag + 'no page was published: stand-in host answers published:false and studio records draft pages only', (await draftOf(s)).contacts.every((c) => !c.page || c.page.published !== true));
+    check(tag + 'no page was published: stand-in host answers published:false and studio records draft pages only', (await draftOf(s)).contacts.every((c) => !c.page || c.page.status === 'draft'));
     await s.ctx.close();
 
     // Add the next stage: 35 prospects, stage 30 -> 5 deferred -> Add the next stage.
@@ -127,13 +142,13 @@ async function approveAnn(s) {
     check(tag + '35 prospects: first stage says 5 wait for the next stage, Start (30)', /5 more wait for the next stage/.test(await s.frame.locator('[data-outreach-bulk]').innerText()) && /Start \(30\)/.test(await blk.locator('[data-bulk-start]').innerText()));
     await blk.locator('[data-bulk-start]').click(); await s.page.waitForTimeout(2500);
     blk = s.frame.locator('[data-outreach-bulk-run]');
-    check(tag + 'stage 1 done: 30 of 35 done, Add the next stage appears', /30 of 35 done/.test(await blk.locator('[data-bulk-progress]').innerText()) && (await blk.locator('[data-bulk-raise]').count()) === 1, await blk.innerText());
+    check(tag + 'stage 1 done: 30 of 30 done and 5 wait for the next stage, Add the next stage appears', /30 of 30 done\. 5 wait for the next stage/.test(await blk.locator('[data-bulk-progress]').innerText()) && (await blk.locator('[data-bulk-raise]').count()) === 1, await blk.innerText());
     await blk.locator('[data-bulk-raise]').click(); await s.page.waitForTimeout(2500);
     check(tag + 'Add the next stage finishes the remaining 5 (35 of 35 done), earlier results kept', /35 of 35 done/.test(await s.frame.locator('[data-bulk-progress]').innerText()), await s.frame.locator('[data-outreach-bulk-run]').innerText());
     await s.ctx.close();
 
     // Resume after reload: interrupt mid-run by reloading.
-    s = await L.openStudio(b, { view, draft: campaignDraft() });
+    s = await L.openStudio(b, { view, draft: campaignDraft(), research: L.researchStandin });
     await approveAnn(s);
     await s.page.evaluate(() => { window.__ovPageDelay = 1500; });
     await L.gotoStep(s, 'Generate & share'); await s.page.waitForTimeout(500);
@@ -163,7 +178,7 @@ async function approveAnn(s) {
     check(tag + 'the variant carries no email address or phone number from research', !/hello@|813 555|@acme/.test(JSON.stringify(sent[0].variant)), JSON.stringify(sent[0].variant).slice(0, 300));
     d = await draftOf(s);
     const ann = d.contacts.find((c) => c.id === 'cann');
-    check(tag + 'the prospect keeps its page link as a draft (published false) and the row offers Open + Update', ann.page && ann.page.url && ann.page.published === false && /Update personal page/.test(await s.frame.locator('[data-personal-page-row="cann"]').innerText()), JSON.stringify(ann.page));
+    check(tag + 'the prospect keeps its page link as a draft (status draft) and the row offers Open + Update', ann.page && ann.page.url && ann.page.status === 'draft' && /Update personal page/.test(await s.frame.locator('[data-personal-page-row="cann"]').innerText()), JSON.stringify(ann.page));
     await L.shotCard(s, '[data-outreach-personal-pages]', 'personal-pages-created', view);
     // host refuses -> message, no crash
     await s.page.evaluate(() => { window.__ovCreatePageFail = 'Stand-in host says no'; });
@@ -181,7 +196,7 @@ async function approveAnn(s) {
     s = await L.openStudio(b, { view, draft: campaignDraft() });
     await s.page.evaluate(() => { delete window.__ovCreatePersonalPage; delete window.__ovPageInteractions; });
     await L.gotoStep(s, 'Prospects'); await L.gotoStep(s, 'Generate & share'); await s.page.waitForTimeout(600);
-    check(tag + 'without the host tools the card says pages are not available and buttons are disabled', /not available/.test(await s.frame.locator('[data-outreach-personal-pages]').innerText()) && (await s.frame.locator('[data-create-personal-page="cann"]').isDisabled()) && /not available here/.test(await s.frame.locator('[data-outreach-interactions]').innerText()));
+    check(tag + 'without the host tools the card says pages are not available and buttons are disabled', /not available/.test(await s.frame.locator('[data-outreach-personal-pages]').innerText()) && (await s.frame.locator('[data-create-personal-page="cann"]').isDisabled()) && /not available yet/i.test(await s.frame.locator('[data-outreach-interactions]').innerText()));
     await s.ctx.close();
   }
   await b.close();

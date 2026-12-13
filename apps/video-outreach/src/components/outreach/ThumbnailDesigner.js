@@ -414,6 +414,8 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   }
   if (draft.video?.url) {
     video = el('video'); video.muted = true; video.playsInline = true; video.preload = 'auto';
+    // Same as the picture grabber (thumbnail.js): without this a video on another address taints the canvas, and the Layouts tab's preview/check cannot export its pictures.
+    video.crossOrigin = 'anonymous';
     video.addEventListener('loadedmetadata', seekPreview, { once: true });
     video.addEventListener('seeked', draw);
     video.addEventListener('timeupdate', () => { draw(); if (T.thumbSettings(t()).type === 'gif' && video.currentTime >= loopStart + T.GIF_SECONDS) video.currentTime = loopStart; });

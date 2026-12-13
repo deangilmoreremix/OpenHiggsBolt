@@ -10,7 +10,7 @@ const names = (d) => (d.contacts || []).map((c) => c.firstName);
   for (const view of ['desktop', 'phone']) {
     const tag = `[${view}] `;
     // ---------- duplicate notice, saved-profile chips, Review card ----------
-    let s = await L.openStudio(b, { view, research: L.researchStandin });
+    let d; let s = await L.openStudio(b, { view, research: L.researchStandin });
     await L.gotoStep(s, 'Prospects'); await s.page.waitForTimeout(800);
     const f = s.frame;
     const notice = f.locator('[data-outreach-duplicates]');
@@ -33,7 +33,7 @@ const names = (d) => (d.contacts || []).map((c) => c.firstName);
     s = await L.openStudio(b, { view });
     await L.gotoStep(s, 'Prospects'); await s.page.waitForTimeout(800);
     await s.frame.locator('[data-outreach-dup-merge]').click(); await s.page.waitForTimeout(500);
-    let d = await draftOf(s);
+    d = await draftOf(s);
     check(tag + 'Merge into one leaves 4 prospects, Ann kept', d.contacts.length === 4 && names(d).includes('Ann') && !names(d).includes('Bob'), JSON.stringify(names(d)));
     check(tag + 'notice gone after merge', (await s.frame.locator('[data-outreach-duplicates]').count()) === 0);
     await s.ctx.close();
@@ -57,6 +57,35 @@ const names = (d) => (d.contacts || []).map((c) => c.firstName);
     await L.gotoStep(s, 'Prospects'); await s.page.waitForTimeout(800);
     const devChip = await s.frame.locator('[data-outreach-review-badges="ccara"]').count();
     check(tag + 'device-local profile (maybe another person\'s) gets no Saved profile chip', devChip === 0, `badge count ${devChip}`);
+    await s.ctx.close();
+
+    // ---------- Review card ----------
+    s = await L.openStudio(b, { view });
+    await L.gotoStep(s, 'Prospects'); await s.page.waitForTimeout(1500);
+    const rv = s.frame.locator('[data-outreach-review]');
+    const item = (id, k) => rv.locator(`[data-outreach-review-item="${id}:${k}"]`);
+    check(tag + 'Review card lists all 5 prospects with 6 items each', (await rv.locator('[data-outreach-review-row]').count()) === 5 && (await rv.locator('[data-outreach-review-item]').count()) === 30);
+    check(tag + 'starts at 0 of 5 fully reviewed', /0 of 5 prospects fully reviewed/.test(await rv.innerText()));
+    check(tag + 'script and message start as Needs review; business facts without research are Missing (exception)', /Needs review/.test(await item('cdev', 'script').innerText()) && /Needs review/.test(await item('cdev', 'message').innerText()) && /Missing|Exception/i.test(await item('cdev', 'facts').innerText()), await item('cdev', 'facts').innerText());
+    await item('cdev', 'script').click(); await s.page.waitForTimeout(300);
+    check(tag + 'clicking an item approves it and the summary counts it', /Approved/.test(await item('cdev', 'script').innerText()) && /1 approved/.test(await rv.innerText()), await rv.innerText());
+    d = await draftOf(s);
+    check(tag + 'the approval is saved in the draft, tied to the prospect and the text it covered', Object.keys(d.reviews || {}).length === 1 && JSON.stringify(d.reviews).includes('script'), JSON.stringify(d.reviews).slice(0, 200));
+    await item('cdev', 'script').click(); await s.page.waitForTimeout(300);
+    check(tag + 'clicking again takes the approval back', /Needs review/.test(await item('cdev', 'script').innerText()) && /0 approved/.test(await rv.innerText()));
+    await item('celi', 'facts').click(); await s.page.waitForTimeout(400);
+    check(tag + 'a missing item asks why (prompt) and becomes Overridden with the reason kept', /Overridden/.test(await item('celi', 'facts').innerText()) && /Go ahead without it/.test(s.state.lastDialog || '') && JSON.stringify((await draftOf(s)).reviews).includes('stand-in reason'), (s.state.lastDialog || '') + JSON.stringify((await draftOf(s)).reviews).slice(0, 200));
+    await rv.locator('[data-outreach-review-approve-all]').click(); await s.page.waitForTimeout(400);
+    const sumTxt = (await rv.innerText()).match(/(\d+) of 5 prospects fully reviewed · (\d+) approved · (\d+) need review · (\d+) missing · (\d+) overridden/);
+    check(tag + 'Approve everything that is there approves what exists and leaves missing items missing', !!sumTxt && Number(sumTxt[2]) > 0 && Number(sumTxt[3]) === 0 && Number(sumTxt[4]) > 0 && Number(sumTxt[5]) === 1, sumTxt && sumTxt[0]);
+    const syncState = await rv.locator('[data-outreach-review-sync]').getAttribute('data-outreach-review-sync');
+    check(tag + 'sync status line is shown (value recorded, the account store is a stand-in)', !!syncState, String(syncState));
+    await L.shotCard(s, '[data-outreach-review]', 'review-card', view);
+    check(tag + 'row chips show reviewed counts', /\d\/6 reviewed/.test(await s.frame.locator('[data-outreach-review-badges="cdev"]').innerText()), await s.frame.locator('[data-outreach-review-badges="cdev"]').innerText().catch(() => 'none'));
+    await L.reopen(s); await L.gotoStep(s, 'Prospects'); await s.page.waitForTimeout(1500);
+    check(tag + 'approvals survive a reload', /Approved/.test(await s.frame.locator('[data-outreach-review-item="cdev:script"]').innerText()) && /Overridden/.test(await s.frame.locator('[data-outreach-review-item="celi:facts"]').innerText()));
+    check(tag + 'no horizontal overflow with the Review card', Object.values(await L.noOverflow(s)).every((v) => v <= 1), JSON.stringify(await L.noOverflow(s)));
+    check(tag + 'no page errors (review)', s.state.errors.length === 0, s.state.errors.join('|'));
     await s.ctx.close();
 
     // ---------- research: saved website not read again; Details + Website insights ----------

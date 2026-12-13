@@ -175,8 +175,22 @@ const STATES = ['implemented-not-runtime-verified', 'runtime-verified-standin', 
 const WORKER_REDEPLOY = 'The worker must be redeployed with the structured-fact extractor, and a real site must return the field, before this can work live.';
 const STATE_OVERRIDES = {
   // Real pixels exist in the repo (docs/outreach/samples/personalized-thumbnails-standin.png), drawn from stand-in pictures: not a real business, not production.
-  'VO-T10': ['runtime-verified-standin', 'docs/outreach/samples/personalized-thumbnails-standin.png'],
-  'VO-T12': ['runtime-verified-standin', 'docs/outreach/samples/personalized-thumbnails-standin.png'],
+  'VO-T10': ['runtime-verified-standin', 'docs/outreach/browser-results/thumbnails.json'],
+  'VO-T12': ['runtime-verified-standin', 'docs/outreach/browser-results/thumbnails.json'],
+  // Real headless Chromium against the built studio, stand-in host/Supabase/research/pictures (scripts/e2e-outreach/README.md). Not production, not a real business.
+  'VO-P13': ['runtime-verified-standin', 'docs/outreach/browser-results/prospects.json'],
+  'VO-P14': ['runtime-verified-standin', 'docs/outreach/browser-results/prospects.json'],
+  'VO-P15': ['runtime-verified-standin', 'docs/outreach/browser-results/prospects.json'],
+  'VO-P17': ['runtime-verified-standin', 'docs/outreach/browser-results/insights.json'],
+  'VO-L16': ['runtime-verified-standin', 'docs/outreach/browser-results/insights.json'],
+  'VO-C17': ['runtime-verified-standin', 'docs/outreach/browser-results/insights.json'],
+  'VO-C18': ['runtime-verified-standin', 'docs/outreach/browser-results/insights.json'],
+  'VO-C19': ['runtime-verified-standin', 'docs/outreach/browser-results/insights.json'],
+  'VO-C20': ['runtime-verified-standin', 'docs/outreach/browser-results/insights.json'],
+  'VO-T11': ['runtime-verified-standin', 'docs/outreach/browser-results/thumbnails.json'],
+  'VO-T13': ['runtime-verified-standin', 'docs/outreach/browser-results/thumbnails.json'],
+  'VO-T14': ['runtime-verified-standin', 'docs/outreach/browser-results/thumbnails.json'],
+  'VO-V17': ['runtime-verified-standin', 'docs/outreach/browser-results/thumbnails.json'],
   // Need something unapplied.
   'VO-P16': ['deployment-blocked', 'Migration 20261211090000_outreach_reviews.sql is not applied.'],
   'VO-L17': ['deployment-blocked', 'Migration 20261213000000_outreach_prospect_page_link.sql is not applied.'],

@@ -138,7 +138,7 @@ export function createLayoutsPane({ draft, setThumb, getWho, contacts, assetsFor
   });
   zipBtn.addEventListener('click', async () => {
     if (!last) return;
-    const { createZip, safeFileName, downloadBlob } = await import('../../lib/outreach/zipStore.js');
+    const [{ createZip, safeFileName }, { downloadBlob }] = await Promise.all([import('../../lib/outreach/zipStore.js'), import('../../lib/outreach/qrPack.js')]); // downloadBlob lives in qrPack.js, not zipStore.js
     const files = [];
     for (let k = 0; k < last.plan.length; k += 1) {
       const r = last.out[last.indexOf[k]]; if (!r?.blob) continue;

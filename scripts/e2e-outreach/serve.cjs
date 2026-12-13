@@ -10,7 +10,8 @@ http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x'); let p = decodeURIComponent(u.pathname);
   let file;
   if (p === '/harness.html') file = path.join(__dirname, 'harness.html');
-  else if (p.startsWith('/standin/')) file = path.join(process.env.OV_ASSETS || '/tmp/claude-0/s/071577131382/scratchpad/ovassets', p.slice(9));
+  else if (p.startsWith('/mediapipe/')) file = path.join(__dirname, '../../public/mediapipe', p.slice(11)); // the host app's own model files
+  else if (p.startsWith('/standin/')) file = path.join(process.env.OV_ASSETS || path.join(__dirname, 'assets'), p.slice(9));
   else if (p.startsWith('/video-outreach-app/')) file = path.join(BUILD, p.slice('/video-outreach-app/'.length));
   else if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
   else { res.writeHead(404); return res.end('not found'); }

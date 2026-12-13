@@ -126,7 +126,9 @@ const RECORDER_STYLES = `
   .rec-btn:disabled { opacity: .5; cursor: default; }
   .rec-keys { font-size: 11px; color: var(--muted); }
   @media (max-width: 900px) {
-    .rec-main { flex-direction: column; }
+    /* On a phone the page scrolls (modal-body): the stage and the side panel keep their own height instead of being squeezed over the record bar. */
+    .recorder-container { flex: none; min-height: auto; }
+    .rec-main { flex: none; flex-direction: column; }
     .rec-side { width: auto; max-height: none; }
     .preview-viewport { width: 100%; }
     .rec-bar { grid-template-columns: 1fr; justify-items: center; }

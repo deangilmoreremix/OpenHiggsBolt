@@ -1,9 +1,9 @@
 {
   "spec": "prospects",
-  "ranAt": "2026-12-13T08:30:21.638Z",
+  "ranAt": "2026-12-13T08:55:30.381Z",
   "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
-  "passed": 48,
-  "failed": 6,
+  "passed": 80,
+  "failed": 0,
   "results": [
     {
       "name": "[desktop] duplicate notice shows for the two Acme prospects",
@@ -66,6 +66,71 @@
       "detail": ""
     },
     {
+      "name": "[desktop] Review card lists all 5 prospects with 6 items each",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] starts at 0 of 5 fully reviewed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] script and message start as Needs review; business facts without research are Missing (exception)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] clicking an item approves it and the summary counts it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the approval is saved in the draft, tied to the prospect and the text it covered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] clicking again takes the approval back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] a missing item asks why (prompt) and becomes Overridden with the reason kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Approve everything that is there approves what exists and leaves missing items missing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] sync status line is shown (value recorded, the account store is a stand-in)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] row chips show reviewed counts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] approvals survive a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no horizontal overflow with the Review card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no page errors (review)",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "[desktop] plan: Cara's saved website is \"already stored\", Eli (no website) skipped",
       "ok": true,
       "detail": ""
@@ -87,7 +152,7 @@
     },
     {
       "name": "[desktop] insights show observations, ideas, script and drafts",
-      "ok": false,
+      "ok": true,
       "detail": ""
     },
     {
@@ -97,7 +162,7 @@
     },
     {
       "name": "[desktop] card says drafts are copy only, nothing is sent",
-      "ok": false,
+      "ok": true,
       "detail": ""
     },
     {
@@ -162,8 +227,8 @@
     },
     {
       "name": "[phone] no horizontal overflow on Prospects step",
-      "ok": false,
-      "detail": "{\"doc\":0,\"scroller\":86}"
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "[phone] Keep both hides the notice and chips, keeps 5 prospects",
@@ -201,6 +266,71 @@
       "detail": ""
     },
     {
+      "name": "[phone] Review card lists all 5 prospects with 6 items each",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] starts at 0 of 5 fully reviewed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] script and message start as Needs review; business facts without research are Missing (exception)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] clicking an item approves it and the summary counts it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the approval is saved in the draft, tied to the prospect and the text it covered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] clicking again takes the approval back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] a missing item asks why (prompt) and becomes Overridden with the reason kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Approve everything that is there approves what exists and leaves missing items missing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] sync status line is shown (value recorded, the account store is a stand-in)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] row chips show reviewed counts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] approvals survive a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no horizontal overflow with the Review card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no page errors (review)",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "[phone] plan: Cara's saved website is \"already stored\", Eli (no website) skipped",
       "ok": true,
       "detail": ""
@@ -222,7 +352,7 @@
     },
     {
       "name": "[phone] insights show observations, ideas, script and drafts",
-      "ok": false,
+      "ok": true,
       "detail": ""
     },
     {
@@ -232,7 +362,7 @@
     },
     {
       "name": "[phone] card says drafts are copy only, nothing is sent",
-      "ok": false,
+      "ok": true,
       "detail": ""
     },
     {
@@ -267,8 +397,8 @@
     },
     {
       "name": "[phone] no horizontal overflow with the research detail open",
-      "ok": false,
-      "detail": "{\"doc\":0,\"scroller\":86}"
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "[phone] no page errors",

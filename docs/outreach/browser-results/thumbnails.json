@@ -1,0 +1,319 @@
+{
+  "spec": "thumbnails",
+  "ranAt": "2026-12-13T09:00:20.310Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 62,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[desktop] editor toolbar has Thumbnail and Personalize tools",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] designer has Thumbnail / Edit Preview / Edit Styles / Layouts tabs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Layouts pane is visible and the other panes are hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] designer fits the screen (no horizontal overflow)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] turning layouts on is saved on the campaign (email.thumb.composed.on)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] variations select saves 2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] clicking a look toggles aria-pressed and is saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] fit \"Show the whole picture\" is pressed and saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] \"One font for everyone\" reveals the font list and a note",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Preview draws 2 variations as real pictures (960x540) with a quality line",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] each preview has a quality verdict",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Check all 5 prospects reports counts (10 thumbnails for 2 variations)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Download all (zip) is enabled after a check",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] zip downloads as thumbnails.zip with content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Done closes the designer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] reopened designer keeps layouts on, 2 variations, contain fit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Escape closes the designer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no page errors (designer)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] nothing left the machine (designer)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Personalize opens with all 5 prospects listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] status line counts ready prospects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Personalize fits the screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] switching Personalize on is saved and fills the source video from the current video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] a default text is saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] a prospect-specific value is saved for Ann only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] row shows where the value comes from",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Preview shows a timeline of Ann's words with times",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] with the source video set (https) every enabled prospect is Ready and the preview has a video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Add the personal text to the video: overlays are added and the campaign must be regenerated (3 s video is long enough)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Escape closes Personalize",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no page errors (personalize)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] editor toolbar has Thumbnail and Personalize tools",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] designer has Thumbnail / Edit Preview / Edit Styles / Layouts tabs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Layouts pane is visible and the other panes are hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] designer fits the screen (no horizontal overflow)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] turning layouts on is saved on the campaign (email.thumb.composed.on)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] variations select saves 2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] clicking a look toggles aria-pressed and is saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] fit \"Show the whole picture\" is pressed and saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] \"One font for everyone\" reveals the font list and a note",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Preview draws 2 variations as real pictures (960x540) with a quality line",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] each preview has a quality verdict",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Check all 5 prospects reports counts (10 thumbnails for 2 variations)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Download all (zip) is enabled after a check",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] zip downloads as thumbnails.zip with content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Done closes the designer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] reopened designer keeps layouts on, 2 variations, contain fit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Escape closes the designer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no page errors (designer)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] nothing left the machine (designer)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Personalize opens with all 5 prospects listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] status line counts ready prospects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Personalize fits the screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] switching Personalize on is saved and fills the source video from the current video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] a default text is saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] a prospect-specific value is saved for Ann only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] row shows where the value comes from",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Preview shows a timeline of Ann's words with times",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] with the source video set (https) every enabled prospect is Ready and the preview has a video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Add the personal text to the video: overlays are added and the campaign must be regenerated (3 s video is long enough)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Escape closes Personalize",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no page errors (personalize)",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

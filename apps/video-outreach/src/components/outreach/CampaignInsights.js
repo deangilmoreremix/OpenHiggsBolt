@@ -8,11 +8,13 @@ import { buildEngagement, rankEngagement, engagementCsv, summarizeEngagement } f
 import { STAGES, planStage, readinessFor, readinessInputsFromDraft, summarizeReadiness, readinessCsv, READINESS_FIELDS } from '../../lib/outreach/bulkCampaign.js';
 
 const el = (tag, cls = '', txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
-const btn = (label, onClick) => { const b = el('button', 'rounded-[10px] border border-white/[0.08] px-3 py-1.5 text-xs font-bold text-white/70 hover:bg-white/[0.06] hover:text-white', label); b.type = 'button'; b.addEventListener('click', onClick); return b; };
+const btn = (label, onClick) => { // The studio's outlined pill button (same look as button() in OutreachStudio.js).
+const b = el('button', 'rounded-full border border-white/[0.08] bg-transparent px-3 py-1.5 text-xs font-bold text-white/70 transition-colors hover:border-white/[0.18] hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-40', label); b.type = 'button'; b.addEventListener('click', onClick); return b; };
 const shell = (title, sub, attr) => {
-  const card = el('section', 'flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5');
+  // Same card as card() in OutreachStudio.js (rounded-3xl panel, title, tinted one-line intro).
+  const card = el('section', 'flex flex-col gap-5 rounded-3xl border border-white/10 bg-panel-bg p-6 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)]');
   card.setAttribute(attr, '');
-  card.append(el('h3', 'text-base font-extrabold', title), el('p', 'text-xs text-white/50', sub));
+  card.append(el('h3', 'text-lg font-semibold text-white', title), el('p', 'rounded-2xl bg-white/[0.04] px-4 py-2.5 text-sm text-white/60 -mt-2', sub));
   return card;
 };
 const stat = (label, value) => { const d = el('div', 'rounded-xl border border-white/10 px-3 py-2'); d.append(el('div', 'text-lg font-extrabold tabular-nums', String(value)), el('div', 'text-[11px] text-white/50', label)); return d; };

@@ -3312,7 +3312,10 @@ export function OutreachStudio() {
       links: [link], contactOf, assetsOf: thumbAssetsFor(B), settings: T.thumbSettings(draft.email.thumb), text: draft.email.thumbText, fallbacks: draft.fallbacks,
       videoUrl: draft.video.url, duration: draft.video.duration || 0, upload: uploadWithRetry, T,
     });
-    return res.links[0] || null;
+    const made = res.links[0] || null;
+    // Say why (a picture that failed to draw or upload), not just that nothing came back.
+    if (!made?.thumbnailUrl) throw new Error(res.problems?.[0]?.issues?.[0]?.message || 'The thumbnail could not be made');
+    return made;
   }
 
   async function downloadThumbnail(l, btn, isGif, url = l.thumbnailUrl, suffix = 'thumbnail') {

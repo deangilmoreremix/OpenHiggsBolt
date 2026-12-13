@@ -19,12 +19,14 @@ const PROSPECTS = [
   { id: 'celi', firstName: 'Eli', lastName: 'Fox', email: 'eli@fox-studio.example', company: 'Fox Studio', jobTitle: 'Designer', website: '' },
 ].map((c) => ({ address: '', backgroundImage: '', linkedin: '', ...c }));
 
-const VIDEO = { url: `${BASE}/standin/v.webm`, duration: 3, hasAudio: true, type: 'upload', width: 640, height: 360 };
+// An https address like a real uploaded video; the route below answers it from assets/v.webm (with Range support so <video> can seek).
+const CDN = 'https://cdn.standin.test';
+const VIDEO = { url: `${CDN}/v.webm`, duration: 3, hasAudio: true, type: 'upload', width: 640, height: 360 };
 
 function baseDraft(extra = {}) {
   return {
     version: 1, video: VIDEO, sourceVideo: VIDEO,
-    voice: { mode: 'stock', cloneVoiceId: '', stockVoice: 'Wise_Woman', consent: null, fallbackUrl: `${BASE}/standin/fallback.mp3`, fallbackDuration: 2 },
+    voice: { mode: 'stock', cloneVoiceId: '', stockVoice: 'Wise_Woman', consent: null, fallbackUrl: `${CDN}/fallback.mp3`, fallbackDuration: 2 },
     greeting: 'Hi {{firstname}}!', header: 'Hi {{firstname}}, I made this for you', message: 'Excited to show how we can help {{company}}.',
     fallbacks: { firstname: 'there', company: 'your company' },
     cta: { enabled: true, label: 'Schedule a demo', url: 'https://cal.com/standin/demo', live: false, abTest: false, labelB: '' },
@@ -86,7 +88,7 @@ const manyContacts = (n) => Array.from({ length: n }, (_, i) => ({ id: 'cm' + i,
 
 const onboardingDone = { step: 6, completedAt: '2026-12-01T10:00:00.000Z', firstVideo: 'later' };
 
-async function openStudio(browser, { view = 'desktop', draft = baseDraft(), saved = null, fresh = true, rpcRows = [], research = null, events = null, hostFail = '' } = {}) {
+async function openStudio(browser, { view = 'desktop', draft = baseDraft(), saved = null, fresh = true, rpcRows = [], storageFail = false, research = null, events = null, hostFail = '' } = {}) {
   const ctx = await browser.newContext({ viewport: VIEWS[view], acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const state = { blocked: [], researchCalls: [], rpc: [], errors: [], consoleErrors: [], clipboard: [] };
@@ -105,15 +107,29 @@ async function openStudio(browser, { view = 'desktop', draft = baseDraft(), save
   // Network: serve the stand-in assets and the studio locally, answer the service calls with stand-ins, abort everything else.
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, async (route) => {
     const url = new URL(route.request().url());
+    if (url.hostname === 'cdn.standin.test') {
+      const name = url.pathname.slice(1); const dir = process.env.OV_ASSETS || path.join(__dirname, 'assets');
+      const file = path.join(dir, name);
+      const body = fs.existsSync(file) ? fs.readFileSync(file) : Buffer.alloc(64);
+      const type = name.endsWith('.webm') ? 'video/webm' : name.endsWith('.png') ? 'image/png' : 'audio/mpeg';
+      const range = /bytes=(\d*)-(\d*)/.exec(route.request().headers().range || '');
+      const base = { 'access-control-allow-origin': '*', 'accept-ranges': 'bytes', 'content-type': type };
+      if (range) { const a = Number(range[1] || 0); const z = Math.min(body.length - 1, range[2] ? Number(range[2]) : body.length - 1); return route.fulfill({ status: 206, headers: { ...base, 'content-range': `bytes ${a}-${z}/${body.length}` }, body: body.subarray(a, z + 1) }); }
+      return route.fulfill({ status: 200, headers: base, body });
+    }
     if (url.hostname === 'sb.standin.test') {
       state.rpc.push(url.pathname + (route.request().postData() ? ' ' + route.request().postData() : ''));
+      // STAND-IN storage: an upload is answered with ok (or 500 when storageFail), and a public url serves the small PNG.
+      if (/\/storage\/v1\/object\/public\//.test(url.pathname)) return route.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(process.env.OV_ASSETS || path.join(__dirname, 'assets'), 'logo.png')) });
+      if (/\/storage\/v1\/object\//.test(url.pathname)) { state.uploads = (state.uploads || 0) + 1; return route.fulfill(storageFail ? { status: 500, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ message: 'stand-in storage refused the upload' }) } : { status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ Key: 'standin', Id: 'standin' }) }); }
       if (/rpc\/video_events_by_contact/.test(url.pathname)) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(rpcRows) });
       return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' });
     }
+    // STAND-IN pictures: any /img/ path of a prospect's (fake .example) site answers with a small PNG.
+    if (/\.example$/.test(url.hostname) && /^\/img\//.test(url.pathname)) return route.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(process.env.OV_ASSETS || path.join(__dirname, 'assets'), 'logo.png')) });
     state.blocked.push(url.host + url.pathname);
     return route.abort();
   });
-  await ctx.route('**/standin/fallback.mp3', (r) => r.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.alloc(64) }));
   await ctx.route('**/api/personalization/discover-assets**', async (route) => {
     const req = route.request(); state.researchCalls.push([req.method(), req.url(), req.postData() || '']);
     if (research) return research(route, state);
