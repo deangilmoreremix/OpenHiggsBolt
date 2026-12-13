@@ -18,7 +18,9 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const pz = path.join(root, 'src/shared/personalization');
+// The modal lives in a different folder in each of the two repositories.
+const pz = ['src/shared/personalization', 'src/features/personalization/shared/personalization'].map((d) => path.join(root, d)).find((d) => fs.existsSync(d));
+if (!pz) { console.error('Cannot find the personalization folder'); process.exit(2); }
 const esbuild = require('esbuild');
 const { chromium } = require('playwright');
 
@@ -75,18 +77,23 @@ await esbuild.build({
   }],
 });
 
-const browser = await chromium.launch();
+// Use the bundled browser; where the installed Playwright expects a different build, fall back to a Chromium already on the machine.
+const browser = await chromium.launch().catch(async (err) => {
+  const exe = process.env.CHROMIUM_PATH || ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'].find((p) => fs.existsSync(p));
+  if (!exe) throw err;
+  return chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
+});
 const page = await browser.newPage({ viewport: { width: 1200, height: 400 } });
 const problems = [];
 page.on('pageerror', (e) => problems.push(`page error: ${String(e).slice(0, 200)}`));
 await page.goto('file://' + path.join(work, 'index.html'));
-await page.waitForFunction(() => typeof window.record === 'function');
+await page.waitForFunction(() => typeof globalThis.record === 'function');
 const ok = (cond, msg) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}`); if (!cond) problems.push(msg); };
 
 const frames = {};
 for (const [name, weight, style] of FONTS) {
   const key = `${name} ${weight} ${style}`;
-  const r = await page.evaluate(([n, w, s]) => window.record(n, w, s), [name, weight, style]);
+  const r = await page.evaluate(([n, w, s]) => globalThis.record(n, w, s), [name, weight, style]);
   const file = path.join(work, key.replace(/\W+/g, '_') + '.webm');
   fs.writeFileSync(file, Buffer.from(r.webm, 'base64'));
   const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name,width,height', '-of', 'json', file]).toString()).streams[0];
