@@ -36,4 +36,4 @@ async function open({ name, width = 1280, height = 720, args = [], baseURL, cook
   return { page, ctx, caption, finish };
 }
 const json = (route, obj, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(obj) });
-module.exports = { open, json, OUT_DIR, LABEL };
+module.exports = { open, json, OUT_DIR, LABEL, bannerInit };
