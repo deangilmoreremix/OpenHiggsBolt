@@ -10,6 +10,8 @@ import { Image, Wand2, Loader2, Globe, User, ChevronDown, ChevronUp, RefreshCw, 
 import { ImageGallery, MuapiImageStream, ImageEditor } from '@/shared/components/ImageGen'
 import { PublishStep } from '@/components/SocialPublishProvider'
 import { VideoPageStep } from '@/components/VideoPageStep'
+import ThumbnailDesigner from '@/components/social-publishing/thumbnail/designer/ThumbnailDesigner'
+import type { DesignerResult } from '@/components/social-publishing/thumbnail/designer/ThumbnailDesigner'
 import { AssistStep } from '@/components/AiAssistantProvider'
 import type { GeneratedImage, GenerationRequest, SizePreset } from '@/shared/components/ImageGen'
 import { SIZE_PRESETS, QUALITY_PRESETS } from '@/shared/components/ImageGen'
@@ -22,6 +24,7 @@ import { supabase } from '@/shared/api/supabase'
 import { readStoryboardHandoff, clearStoryboardHandoff } from '@/shared/crossStudio'
 import { enhancePrompt } from '@/shared/api/openai'
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider'
+import { saveCompletedToAccount } from '@/lib/accountGenerations.js'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const SESSION_ID_KEY = 'thumbnail_studio_session_id'
@@ -251,16 +254,22 @@ async function loadCommunityGallery(): Promise<GeneratedImage[]> {
 function loadLocal(): GeneratedImage[] {
   try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]') } catch { return [] }
 }
-function saveLocal(images: GeneratedImage[]) {
-  localStorage.setItem(LOCAL_KEY, JSON.stringify(images.slice(0, 100)))
+/** Saves the gallery. When the browser is full the previous gallery stays exactly as it was, and false says nothing new was kept. */
+function saveLocal(images: GeneratedImage[]): boolean {
+  try {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(images.slice(0, 100)))
+    return true
+  } catch {
+    return false
+  }
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function ThumbnailStudio({ apiKey, templateData, renderPersonalizeAction }: { apiKey?: string; templateData?: { prompt?: string; tags?: string[]; [key: string]: any }; renderPersonalizeAction?: (options: unknown) => React.ReactNode }) {
+export default function ThumbnailStudio({ apiKey, templateData, renderPersonalizeAction }: { apiKey?: string; templateData?: { prompt?: string; tags?: string[]; [key: string]: any }; renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode }) {
   const { requireEntitlement } = useSmartVideoAccess();
 
   // Tabs
-  const [activeTab, setActiveTab] = useState<'generate' | 'mine' | 'community'>('generate')
+  const [activeTab, setActiveTab] = useState<'generate' | 'design' | 'mine' | 'community'>('generate')
 
   // Generate form
   const [prompt, setPrompt] = useState('')
@@ -320,6 +329,7 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
   const [activeRequest, setActiveRequest] = useState<GenerationRequest | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
   const [error, setError] = useState('')
+  const [storageFull, setStorageFull] = useState(false)
 
   // Gallery
   const [myImages, setMyImages] = useState<GeneratedImage[]>(loadLocal)
@@ -360,7 +370,10 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
   }, [activeTab, communityImages.length])
 
   // Persist local gallery
-  useEffect(() => { saveLocal(myImages) }, [myImages])
+  useEffect(() => {
+    if (saveLocal(myImages)) setStorageFull(false)
+    else setStorageFull(true)
+  }, [myImages])
 
   // Close model dropdown on outside click / Escape
   useEffect(() => {
@@ -439,6 +452,8 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
       isPublic,
     }))
     setMyImages(prev => [...tagged, ...prev])
+    // Also keep them in the account's Library (links that are not https, such as blob: previews, are skipped)
+    void saveCompletedToAccount('thumbnail-studio', { outputs: tagged.map(img => img.url), type: 'image', model: tagged[0]?.model, prompt })
     // Save to Supabase, surfacing failures without breaking the local gallery
     const results = await Promise.allSettled(tagged.map(img => saveToSupabase(img)))
     if (results.some(r => r.status === 'rejected')) {
@@ -523,21 +538,19 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
    * the same rule Vibe Motion and AI Influencer follow.
    */
   const personalizeMediaUrl = lastImageUrl || myImages[0]?.url || null
-  const studioPersonalizeOptions = personalizeMediaUrl
-    ? {
-        originStudio: 'thumbnail-studio' as const,
-        studioProjectId: `${selectedModel} : ${selectedSize.ratio} : ${personalizeMediaUrl.split('/').pop() || 'no-image'}`,
-        title: 'My thumbnail',
-        category: 'thumbnail-studio',
-        media: {
-          mediaType: 'image' as const,
-          url: personalizeMediaUrl,
-          poster: null,
-          aspectRatio: selectedSize.ratio,
-        },
-        prompt: { text: buildPrompt(), model: selectedModel, modelName: MODELS.find(m => m.value === selectedModel)?.label },
-      }
-    : null
+  const studioPersonalizeOptions = {
+      originStudio: 'thumbnail-studio' as const,
+      studioProjectId: `${selectedModel} : ${selectedSize.ratio} : ${personalizeMediaUrl?.split('/').pop() || 'no-image'}`,
+      title: 'My thumbnail',
+      category: 'thumbnail-studio',
+      media: {
+        mediaType: 'image' as const,
+        url: personalizeMediaUrl || null,
+        poster: null,
+        aspectRatio: selectedSize.ratio,
+      },
+      prompt: { text: buildPrompt(), model: selectedModel, modelName: MODELS.find(m => m.value === selectedModel)?.label },
+    }
 
   const handleReuse = useCallback((img: GeneratedImage) => {
     setPrompt(img.prompt)
@@ -555,6 +568,25 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
       return prev.filter(img => img.id !== id)
     })
   }, [])
+
+  // A design made in the free browser designer joins the same gallery as the AI thumbnails (private by default, never shared automatically).
+  const handleFreeDesignDone = useCallback((result: DesignerResult) => {
+    const format: GeneratedImage['format'] = /jpeg/.test(result.type) ? 'jpeg' : /webp/.test(result.type) ? 'webp' : 'png'
+    const img: GeneratedImage = {
+      id: `${Date.now()}-free`,
+      url: result.dataUrl,
+      prompt: 'Free thumbnail made in the browser',
+      model: 'free-designer',
+      quality: 'high',
+      format,
+      aspectRatio: SIZE_PRESETS.find(p => Math.abs(p.width / p.height - result.width / result.height) < 0.02)?.ratio ?? selectedSize.ratio,
+      width: result.width, height: result.height,
+      isPublic: false, sessionId: sessionId.current,
+      createdAt: new Date().toISOString(),
+    }
+    setMyImages(prev => [img, ...prev])
+    setActiveTab('mine')
+  }, [selectedSize.ratio])
 
   const handleTogglePublic = useCallback(async (id: string, pub: boolean) => {
     setMyImages(prev => prev.map(img => img.id === id ? { ...img, isPublic: pub } : img))
@@ -580,7 +612,7 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
           </span>
         </div>
         <div className="flex items-center gap-1 p-1 rounded-lg" style={{ background: 'rgba(255,255,255,0.05)' }}>
-          {(['generate', 'mine', 'community'] as const).map(tab => (
+          {(['generate', 'design', 'mine', 'community'] as const).map(tab => (
             <button data-help="thumbnail view"
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -589,7 +621,7 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
             >
               {tab === 'mine' && <User size={10} />}
               {tab === 'community' && <Globe size={10} />}
-              {tab}{tab === 'mine' && myImages.length > 0 ? ` (${myImages.length})` : ''}
+              {tab === 'design' ? 'Design free' : tab}{tab === 'mine' && myImages.length > 0 ? ` (${myImages.length})` : ''}
             </button>
           ))}
         </div>
@@ -908,10 +940,9 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
               }
             </button>
 
-            {/* Shared Personalization trigger — appears only when there is
-                source media to hand over (PersonalizeStep renders nothing
-                without `media.url`). */}
-            {studioPersonalizeOptions && renderPersonalizeAction?.(studioPersonalizeOptions)}
+            {/* Shared Personalization trigger — always visible; disabled with a
+                hint until there is source media to hand over. */}
+            {studioPersonalizeOptions && renderPersonalizeAction?.(studioPersonalizeOptions, { placement: 'toolbar' })}
 
             {/* Multi-turn refinement */}
             {lastImageUrl && myImages.length > 0 && (
@@ -974,6 +1005,11 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
         {/* ── MY GALLERY TAB ── */}
         {activeTab === 'mine' && (
           <div className="p-4">
+            {storageFull && (
+              <div role="alert" data-testid="gallery-storage-full" className="mb-3 p-3 rounded-xl text-xs" style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.25)', color: '#fbbf24' }}>
+                This browser has no room left to keep your newest thumbnails, so they will be gone when you close this page. Download the ones you want now. Earlier saved thumbnails were left untouched.
+              </div>
+            )}
             {shareNotice && (
               <div
                 onClick={() => setShareNotice(null)}
@@ -991,6 +1027,21 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
               onTogglePublic={handleTogglePublic}
               emptyMessage="No thumbnails yet"
               emptyAction={{ label: 'Generate your first thumbnail', onClick: () => setActiveTab('generate') }}
+            />
+          </div>
+        )}
+
+        {/* ── DESIGN FREE TAB: the same browser designer as Social Publishing. No AI model, no credits. ── */}
+        {activeTab === 'design' && (
+          <div className="max-w-4xl mx-auto p-6 space-y-3">
+            <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+              Design a thumbnail right here in your browser with 30 personalized templates, your video&apos;s best frames and a quality check. It is free and uses no AI credits. It is saved to Mine and stays private until you share it.
+            </p>
+            <ThumbnailDesigner
+              aspectRatio={selectedSize.ratio}
+              headline=""
+              onDone={handleFreeDesignDone}
+              onCancel={() => setActiveTab('generate')}
             />
           </div>
         )}

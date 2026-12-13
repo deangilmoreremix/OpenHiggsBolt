@@ -118,8 +118,10 @@ class H(BaseHTTPRequestHandler):
 def test_bytes_fetched_counts_real_response_bytes(monkeypatch):
     server = HTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    real = crawler_mod.validate_url
-    monkeypatch.setattr(crawler_mod, "validate_url", lambda u: u if u.startswith("http://127.0.0.1:") else real(u))
+    real = crawler_mod.validate_url_pinned
+    # Allow only the loopback fixture itself; every other hop uses the real check (the fetch is pinned to a validated address).
+    monkeypatch.setattr(crawler_mod, "validate_url_pinned",
+                        lambda u: (u, "127.0.0.1", "127.0.0.1") if u.startswith("http://127.0.0.1:") else real(u))
     c = ScraplingCrawler(CrawlConfig())
     base = f"http://127.0.0.1:{server.server_port}"
     assert c._fetch_sync(base + "/a") is not None

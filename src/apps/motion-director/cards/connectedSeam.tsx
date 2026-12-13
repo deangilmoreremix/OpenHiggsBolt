@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import type { CardDef } from "./types";
 import { ClipBody, FilmContext } from "../preview/clipBody";
 import { WINDOW_SOURCES, seamLook, stageRect, type SeamKind } from "../lib/seams";
+import { motionTokens } from "./motionTokens";
 
 interface Props {
   kind?: SeamKind;
@@ -14,6 +15,8 @@ interface Props {
   dir?: 1 | -1;
   accent?: string;
   page?: string;
+  /** The film's motion voice (lib/motionPreset): the curve of the generic in-out styles. */
+  motion?: string;
 }
 
 /**
@@ -22,7 +25,7 @@ interface Props {
  * or blurs them. The incoming clip on the shots track starts `half` frames into its own motion, so the film
  * continues exactly where the seam leaves it. Without the two clips (deleted in the workbench) it draws nothing.
  */
-const ConnectedSeam: React.FC<Props> = ({ kind = "flash", outId, inId, half = 8, dir = 1, accent, page }) => {
+const ConnectedSeam: React.FC<Props> = ({ kind = "flash", outId, inId, half = 8, dir = 1, accent, page, motion }) => {
   const frame = useCurrentFrame();
   const film = useContext(FilmContext);
   if (!film) return null;
@@ -33,7 +36,7 @@ const ConnectedSeam: React.FC<Props> = ({ kind = "flash", outId, inId, half = 8,
   const inCard = inc && film.cards[inc.cardId];
   if (!out || !inc || !outCard || !inCard) return null;
   const length = Math.max(2, half * 2);
-  const look = seamLook(kind, (frame + 0.5) / length, { dir, accent, page, stage: stageRect(film.project.width, film.project.height), from: WINDOW_SOURCES[out.cardId] });
+  const look = seamLook(kind, (frame + 0.5) / length, { dir, accent, page, stage: stageRect(film.project.width, film.project.height), from: WINDOW_SOURCES[out.cardId], ...(motion ? { ease: motionTokens(motion).seamEase } : {}) });
   const seamStart = inc.start - half;
   return (
     <AbsoluteFill style={{ background: page ?? "#000", overflow: "hidden" }}>

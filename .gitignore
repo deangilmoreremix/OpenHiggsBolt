@@ -87,6 +87,7 @@ supabase/.temp/
 # Built by scripts/build-fast-discovery.mjs (runs in prebuild)
 netlify/lib/fast-discovery.cjs
 netlify/lib/motion-capture.cjs
+netlify/lib/motion-director.cjs
 /public/motion-studio/sources/
 
 # Video Pages e2e scratch output

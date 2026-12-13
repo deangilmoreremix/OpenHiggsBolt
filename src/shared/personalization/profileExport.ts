@@ -27,6 +27,8 @@ export function profileRows(profile: BeamBusinessProfile | null | undefined): Ro
   for (const c of profile.ctas ?? []) add('call_to_action', c.text, `${c.intent}: ${c.url}`, c)
   for (const t of profile.testimonials ?? []) add('testimonial', t.text, t.author, t)
   for (const s of profile.selling_points ?? []) add('selling_point', s.text, s.kind, s)
+  for (const f of profile.faqs ?? []) add('faq', f.question, f.answer, f)
+  for (const e of profile.events ?? []) add('event', e.name, [e.start_date, e.location].filter(Boolean).join(' · '), e)
   for (const h of profile.opening_hours ?? []) add('hours', h.day, [h.open, h.close].filter(Boolean).join('–'), h)
   for (const l of profile.locations ?? []) add('location', l.name || l.address, [l.address, l.phone].filter(Boolean).join(' · '), l)
   return rows

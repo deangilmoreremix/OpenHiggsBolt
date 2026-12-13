@@ -4,29 +4,29 @@
   "route": "/studio/apps",
   "description": "The Reseller Studio marketplace: browse the collection of ready-made AI apps, open live demos, read deployment guides, get the source code, deploy to Vercel and follow the launch walkthrough. Also shows the two reseller packages.",
   "shortDescription": "Browse the SmartVideo GO AI app collection, try live demos, open deployment guides and source code, and compare the reseller packages.",
-  "fullDescription": "SmartVideo GO AI Apps is the reseller marketplace page, the 'AI Apps' tab of the studios (route /studio/apps). Its top section introduces the reseller program and links to the Reseller Deployment Center. Under 'Choose How You Build' it shows two packages: 'DIY App Builder' ($197 one-time) and 'Apps + Training' ($597 one-time), each with a button that opens Stripe Checkout in a new tab, plus an upgrade button for the $400 difference. 'How It Works' explains the three steps (Choose Your App, Customize & Build, Launch Your Business) and links to the 'Reseller Setup Walkthrough'. Below that, 'The Application Collection' lists app cards you can search and filter by category. Each card can offer 'Try Live Demo', 'Deployment Guide', 'Source Code', 'Deploy on Vercel' and 'Learn How to Launch This App'. This studio does not generate media; it is a catalogue and a route to deployment and training.",
+  "fullDescription": "SmartVideo GO AI Apps is the reseller marketplace page, the 'AI Apps' tab of the studios (route /studio/apps). Its top section introduces the reseller program and links to the Reseller Deployment Center.\n\nUnder 'Choose How You Build' it shows two packages: 'DIY App Builder' ($197 one-time) and 'Apps + Training' ($597 one-time). Each has a button that opens Stripe Checkout in a new tab. There is also an upgrade button for the $400 difference.\n\n'How It Works' explains the three steps: Choose Your App, Customize & Build, and Launch Your Business. It also links to the 'Reseller Setup Walkthrough'.\n\nBelow that, 'The Application Collection' lists app cards you can search and filter by category. Each card can offer 'Try Live Demo', 'Deployment Guide', 'Source Code', 'Deploy on Vercel' and 'Learn How to Launch This App'.\n\nThis studio does not generate media. It is a catalog and a route to deployment and training.",
   "keyFeatures": [
-    "Searchable and filterable catalogue of apps (categories: Image, Video, Business, Productivity, Audio, Creative, Real Estate, Design, Lifestyle, Marketing)",
-    "'Try Live Demo' opens a working demo in a new tab",
-    "'Deployment Guide' links to the app's section in the Reseller Deployment Center",
-    "'Source Code' opens the app's GitHub repository",
-    "'Deploy on Vercel' starts a Vercel import for apps that are deployable templates",
-    "'Learn How to Launch This App' opens the app's workshop in the Reseller Academy",
-    "Two package cards: 'DIY App Builder' and 'Apps + Training', with Stripe Checkout links",
-    "'Upgrade to Apps + Training for $400' button",
-    "'Reseller Setup Walkthrough' link to /academy/reseller/launch"
+    "Searchable and filterable catalog of apps (categories: Image, Video, Business, Productivity, Audio, Creative, Real Estate, Design, Lifestyle, Marketing)",
+    "'Try Live Demo' opens a working demo in a new tab.",
+    "'Deployment Guide' links to the app's section in the Reseller Deployment Center.",
+    "'Source Code' opens the app's GitHub repository.",
+    "'Deploy on Vercel' starts a Vercel import for apps that are deployable templates.",
+    "'Learn How to Launch This App' opens the app's workshop in the Reseller Academy.",
+    "Two package cards: 'DIY App Builder' and 'Apps + Training', with Stripe Checkout links.",
+    "'Upgrade to Apps + Training for $400' button.",
+    "'Reseller Setup Walkthrough' link to /academy/reseller/launch."
   ],
   "howToUse": "Open /studio/apps, search or filter for an app, then use the buttons on its card: 'Try Live Demo', 'Deployment Guide', 'Source Code', 'Deploy on Vercel' or 'Learn How to Launch This App'. Use 'Reseller Setup Walkthrough' for the full guided course.",
   "howToSteps": [
     "Open SmartVideo GO AI Apps at /studio/apps (choose the 'AI Apps' tab in the studio list). The top of the page shows the 'SMARTVIDEO AI APPS RESELLER PROGRAM' banner with the headline 'Your Apps. Your Brand. Your Business.'. The button 'Open the Reseller Deployment Center' opens the full deployment documentation at /reseller/deployment.",
     "Read the two package cards under 'Choose How You Build': 'DIY App Builder' ($197, one-time, button 'Get All Apps') and 'Apps + Training' ($597, one-time, marked 'Most complete', button 'Get All Apps + Training'). Each card lists four features. A package button opens Stripe Checkout in a new tab; the page notes that your purchase is verified server-side before access is granted.",
-    "If you already own 'DIY App Builder' and want the training, sign in and click 'Upgrade to Apps + Training for $400' under the cards. The button then shows 'Redirecting to secure checkout…' and takes you to checkout in the same tab. If you already have the training it says 'You already have the Apps + Training package, so there is nothing to upgrade.'; if the upgrade does not apply to your account it explains that it is only for owners of the DIY App Builder package; if checkout is not set up it shows 'Checkout is not configured yet. Purchases stay unavailable until verified Stripe products are linked.'; any other failure (including being signed out) shows 'The upgrade could not be started. Please try again in a moment.'",
+    "If you already own 'DIY App Builder' and want the training, sign in and click 'Upgrade to Apps + Training for $400' under the cards. The button then shows 'Redirecting to secure checkout…' and takes you to checkout in the same tab.\n\nIf you already have the training, it says 'You already have the Apps + Training package, so there is nothing to upgrade.' If the upgrade does not apply to your account, it explains that it is only for owners of the DIY App Builder package. If checkout is not set up, it shows 'Checkout is not configured yet. Purchases stay unavailable until verified Stripe products are linked.'\n\nAny other failure, including being signed out, shows 'The upgrade could not be started. Please try again in a moment.'",
     "Scroll to 'How It Works' for the three steps: 'Choose Your App', 'Customize & Build' and 'Launch Your Business'. Under them, click 'Reseller Setup Walkthrough' to open the guided course at /academy/reseller/launch. The course page asks you to sign in and is available to accounts with the Apps + Training package; other accounts see a locked panel.",
-    "To browse the collection, go to 'The Application Collection'. Type in the box 'Search SmartVideo GO AI Apps...' to search app names, descriptions and categories (the list updates after a short pause), and click a category button to filter: All, Image, Video, Business, Productivity, Audio, Creative, Real Estate, Design, Lifestyle or Marketing (a 'Collaboration' button also appears if the site is set up with a Collaboration Suite address). A line in the form 'Showing N of M applications' shows how many apps match out of the whole catalogue. If nothing matches you see 'No apps found matching your criteria.'.",
+    "To browse the collection, go to 'The Application Collection'. Type in the box 'Search SmartVideo GO AI Apps...' to search app names, descriptions and categories. The list updates after a short pause.\n\nClick a category button to filter. The categories are All, Image, Video, Business, Productivity, Audio, Creative, Real Estate, Design, Lifestyle and Marketing. A 'Collaboration' button also appears if the site is set up with a Collaboration Suite address.\n\nA line in the form 'Showing N of M applications' shows how many apps match out of the whole catalog. If nothing matches, you see 'No apps found matching your criteria.'",
     "Look at an app card: it shows a preview picture, the category, the name and a short description. Click the preview picture (or 'Try Live Demo') to open the working demo in a new tab. Cards without a hosted demo have no 'Try Live Demo' button. If a preview picture cannot load, a letter tile is shown instead.",
     "Click 'Deployment Guide' on a card to open that app's instructions in the Reseller Deployment Center (/reseller/deployment, jumping to the app's section).",
-    "Click 'Source Code' to open the app's GitHub repository in a new tab. If an app has no published repository the button is greyed out and its tooltip reads 'Repository not yet published'. A small 'GitHub' link at the bottom of the card goes to the same repository.",
-    "Click 'Deploy on Vercel' to start importing the app's repository into your own Vercel account in a new tab. Only apps that are published as deployable templates have this button active; on the others it is greyed out and the tooltip reads 'Deploy unavailable — this app's source repository is not published as a deployable template.'",
+    "Click 'Source Code' to open the app's GitHub repository in a new tab. If an app has no published repository the button is grayed out and its tooltip reads 'Repository not yet published'. A small 'GitHub' link at the bottom of the card goes to the same repository.",
+    "Click 'Deploy on Vercel' to start importing the app's repository into your own Vercel account in a new tab. Only apps that are published as deployable templates have this button active. On the others it is grayed out, and the tooltip reads 'Deploy unavailable — this app's source repository is not published as a deployable template.'",
     "Click 'Learn How to Launch This App' to open that app's guided launch workshop in the Reseller Academy (/academy/reseller/apps/<app id>). Like the walkthrough, it asks you to sign in and needs the Apps + Training package; other accounts see a locked panel.",
     "For a complete beginner-to-launch route, follow 'Reseller Setup Walkthrough' (/academy/reseller/launch) alongside the 'Deployment Guide' of the app you picked."
   ],
@@ -41,14 +41,14 @@
     "Use the category buttons first, then the search box, to narrow a long list.",
     "Open 'Try Live Demo' before anything else to see what an app does.",
     "Read the app's 'Deployment Guide' before you click 'Deploy on Vercel'.",
-    "If 'Deploy on Vercel' is greyed out, use 'Source Code' and the 'Deployment Guide' instead.",
+    "If 'Deploy on Vercel' is grayed out, use 'Source Code' and the 'Deployment Guide' instead.",
     "The 'Reseller Setup Walkthrough' course is the guided route from choosing an app to launch.",
     "The 'GitHub' link at the bottom of a card and 'Source Code' go to the same repository."
   ],
   "bestPractices": [
     "Pick one app first and follow its guide to the end before adding more.",
     "Check the package cards to decide between self-guided ('DIY App Builder') and guided ('Apps + Training').",
-    "Sign in with the same account you used to buy, so access to the walkthrough and workshops can be recognised.",
+    "Sign in with the same account you used to buy, so access to the walkthrough and workshops can be recognized.",
     "Use the Reseller Deployment Center for the full setup steps."
   ],
   "inputs": [
@@ -65,24 +65,24 @@
       "name": "Search text",
       "description": "A search box with the placeholder 'Search SmartVideo GO AI Apps...'. It matches app names, descriptions and categories.",
       "required": false,
-      "whenToUse": "To find an app by name or topic",
+      "whenToUse": "To find an app by name or topic.",
       "restrictions": "The list updates after a short pause in typing."
     },
     {
       "name": "Category button",
       "description": "Buttons for All, Image, Video, Business, Productivity, Audio, Creative, Real Estate, Design, Lifestyle and Marketing. The selected button shows a check mark.",
       "required": false,
-      "whenToUse": "To show only one category",
+      "whenToUse": "To show only one category.",
       "restrictions": "One category at a time. A line like 'Showing N of M applications' reports the match count."
     }
   ],
   "generationModes": [
-    "Catalogue browsing",
-    "Package comparison and checkout links"
+    "Catalog browsing",
+    "Package comparison and checkout links."
   ],
   "modeExplanations": [
     {
-      "mode": "Catalogue browsing",
+      "mode": "Catalog browsing",
       "description": "Search and filter app cards, then use each card's buttons."
     },
     {
@@ -91,12 +91,12 @@
     }
   ],
   "modelCapabilities": "Not applicable: this studio does not generate images, video or audio.",
-  "modelExplanations": "Not applicable: this studio has no model selector. Each app in the catalogue is a separate application with its own demo and source.",
+  "modelExplanations": "Not applicable: this studio has no model selector. Each app in the catalog is a separate application with its own demo and source.",
   "advancedFeatures": [
-    "Per-app deployment guide deep link",
-    "Vercel import for deployable apps",
+    "Per-app deployment guide deep link.",
+    "Vercel import for deployable apps.",
     "Per-app launch workshop",
-    "Upgrade path from DIY App Builder to Apps + Training"
+    "Upgrade path from DIY App Builder to Apps + Training."
   ],
   "advancedFeatureExplanations": [
     {
@@ -109,7 +109,7 @@
       "feature": "Deploy on Vercel",
       "explanation": "Opens Vercel's import page with the app's GitHub repository filled in, in a new tab.",
       "useCase": "Putting your own copy of an app online.",
-      "restrictions": "Active only for apps verified as deployable public templates; otherwise greyed out with an explanation."
+      "restrictions": "Active only for apps verified as deployable public templates; otherwise grayed out with an explanation."
     },
     {
       "feature": "Learn How to Launch This App",
@@ -142,9 +142,9 @@
     {
       "feature": "Source Code",
       "explanation": "Link to the app's GitHub repository.",
-      "whyToUse": "Get the files to customise and deploy.",
+      "whyToUse": "Get the files to customize and deploy.",
       "inputRequired": "None",
-      "restrictions": "Greyed out ('Repository not yet published') when no repository exists."
+      "restrictions": "Grayed out ('Repository not yet published') when no repository exists."
     },
     {
       "feature": "Deploy on Vercel",
@@ -169,7 +169,7 @@
     }
   ],
   "outputs": [
-    "Links to live demos, deployment guides, source repositories, Vercel import and Academy workshops"
+    "Links to live demos, deployment guides, source repositories, Vercel import and Academy workshops."
   ],
   "outputDetails": [
     {
@@ -180,26 +180,26 @@
         "Deployment Guide",
         "Source Code",
         "Deploy on Vercel",
-        "Learn How to Launch This App"
+        "Learn How to Launch This App."
       ]
     }
   ],
   "limitations": [
-    "This studio does not generate media; it is a catalogue and entry point.",
+    "This studio does not generate media; it is a catalog and entry point.",
     "'Deploy on Vercel' is available only for apps published as deployable templates.",
     "'Try Live Demo' is shown only for apps that have a hosted demo.",
-    "'Source Code' is greyed out for apps without a published repository.",
+    "'Source Code' is grayed out for apps without a published repository.",
     "The 'Reseller Setup Walkthrough' and the per-app workshops need sign-in and training access; other accounts see a locked panel.",
     "Purchases open Stripe Checkout in a new tab; access is granted only after the payment is verified server-side."
   ],
   "limitationDetails": [
     {
-      "limitation": "Deploy on Vercel not available for every app",
-      "impact": "The button is greyed out and its tooltip explains the app is not published as a deployable template.",
+      "limitation": "Deploy on Vercel not available for every app.",
+      "impact": "The button is grayed out and its tooltip explains the app is not published as a deployable template.",
       "workaround": "Use 'Source Code' and the 'Deployment Guide' to set it up another way."
     },
     {
-      "limitation": "No live demo on some cards",
+      "limitation": "No live demo on some cards.",
       "impact": "'Try Live Demo' is missing.",
       "workaround": "Use 'Deployment Guide' and 'Source Code'."
     },
@@ -211,7 +211,7 @@
   ],
   "troubleshooting": [
     "Search shows nothing: click 'All' and clear the search box.",
-    "'Deploy on Vercel' greyed out: the app is not published as a deployable template.",
+    "'Deploy on Vercel' grayed out: the app is not published as a deployable template.",
     "Upgrade message says it is not available: it is only for owners of the DIY App Builder package; sign in with the account you bought with.",
     "'The upgrade could not be started': try again in a moment, and make sure you are signed in."
   ],
@@ -224,28 +224,28 @@
       ]
     },
     {
-      "issue": "'Deploy on Vercel' is greyed out",
+      "issue": "'Deploy on Vercel' is grayed out.",
       "steps": [
         "Hover over it to read the reason.",
         "Use 'Source Code' and 'Deployment Guide' to deploy another way."
       ]
     },
     {
-      "issue": "'Source Code' is greyed out",
+      "issue": "'Source Code' is grayed out.",
       "steps": [
         "The tooltip reads 'Repository not yet published'.",
         "Use the 'Deployment Guide' for that app."
       ]
     },
     {
-      "issue": "The Reseller Setup Walkthrough or a workshop shows a locked panel",
+      "issue": "The Reseller Setup Walkthrough or a workshop shows a locked panel.",
       "steps": [
         "Sign in with the account that bought the package.",
         "The course needs the Apps + Training package; owners of 'DIY App Builder' can use 'Upgrade to Apps + Training for $400'."
       ]
     },
     {
-      "issue": "The upgrade button shows a message instead of redirecting",
+      "issue": "The upgrade button shows a message instead of redirecting.",
       "steps": [
         "Read the message under the button.",
         "If it says the checkout is not configured yet or the upgrade could not be started, try again in a moment."
@@ -254,12 +254,12 @@
   ],
   "commonProblems": [
     {
-      "problem": "A card has no 'Try Live Demo' button",
+      "problem": "A card has no 'Try Live Demo' button.",
       "whyItHappens": "That app has no hosted demo listed.",
       "howToFix": "Open its 'Deployment Guide' or 'Source Code'."
     },
     {
-      "problem": "Clicking 'Source Code' does nothing",
+      "problem": "Clicking 'Source Code' does nothing.",
       "whyItHappens": "No repository is published for that app, so the button is disabled.",
       "howToFix": "Use the 'Deployment Guide'."
     },
@@ -269,7 +269,7 @@
       "howToFix": "Use 'Try Live Demo' or the card text."
     },
     {
-      "problem": "A Collaboration card has only a demo link",
+      "problem": "A Collaboration card has only a demo link.",
       "whyItHappens": "Collaboration cards are link-only entries that appear only when the site is configured with a Collaboration Suite address; they have no deployment guide, workshop or Vercel button.",
       "howToFix": "Use 'Try Live Demo'."
     }
@@ -342,7 +342,7 @@
   "faqs": [
     {
       "question": "What is SmartVideo GO AI Apps?",
-      "answer": "The reseller marketplace page at /studio/apps: a catalogue of ready-made AI apps with demos, deployment guides, source code links and launch workshops, plus the two reseller packages."
+      "answer": "The reseller marketplace page at /studio/apps: a catalog of ready-made AI apps with demos, deployment guides, source code links and launch workshops, plus the two reseller packages."
     },
     {
       "question": "What do the two packages cost?",
@@ -358,10 +358,10 @@
     },
     {
       "question": "What does 'Source Code' do?",
-      "answer": "It opens the app's GitHub repository in a new tab. It is greyed out when no repository is published."
+      "answer": "It opens the app's GitHub repository in a new tab. It is grayed out when no repository is published."
     },
     {
-      "question": "Why is 'Deploy on Vercel' greyed out?",
+      "question": "Why is 'Deploy on Vercel' grayed out?",
       "answer": "It is active only for apps whose repository is published as a deployable template. For the others the tooltip says 'Deploy unavailable — this app's source repository is not published as a deployable template.'"
     },
     {
@@ -378,7 +378,7 @@
     },
     {
       "question": "Does this studio generate images or video?",
-      "answer": "No. It is a catalogue and entry point to the apps, guides and training."
+      "answer": "No. It is a catalog and entry point to the apps, guides and training."
     },
     {
       "question": "How does payment work?",
@@ -386,14 +386,14 @@
     }
   ],
   "whenToUse": [
-    "Looking for a ready-made AI app to resell or customise",
-    "Finding deployment instructions or source code for an app",
-    "Comparing the DIY and training packages",
-    "Starting the reseller launch walkthrough"
+    "Looking for a ready-made AI app to resell or customize.",
+    "Finding deployment instructions or source code for an app.",
+    "Comparing the DIY and training packages.",
+    "Starting the reseller launch walkthrough."
   ],
   "whenToUseAnother": [
-    "Use Image Studio, Video Studio and the other studios to create media directly",
-    "Use the Academy (/academy) for general studio lessons"
+    "Use Image Studio, Video Studio and the other studios to create media directly.",
+    "Use the Academy (/academy) for general studio lessons."
   ],
   "bestFor": "People who want to launch their own AI software business from ready-made apps.",
   "targetCustomers": [
@@ -409,19 +409,19 @@
     "Launch workshops"
   ],
   "businessValue": "Gives resellers a single place to see the apps, their setup guides and the training route.",
-  "competitivePositioning": "A catalogue tied directly to deployment documentation, source code links and a guided course.",
+  "competitivePositioning": "A catalog tied directly to deployment documentation, source code links and a guided course.",
   "relatedStudios": [],
   "relatedStudioGuidance": [
     {
       "studio": "Reseller Deployment Center (/reseller/deployment)",
       "relationship": "Full deployment documentation",
-      "whenToMove": "When you click 'Deployment Guide' or want the whole setup process",
+      "whenToMove": "When you click 'Deployment Guide' or want the whole setup process.",
       "why": "Every card's 'Deployment Guide' deep-links into it. The page's description covers buying the packages, downloading source code, setting up one shared customer-owned Supabase project with separate schemas per app, and deploying every app to your own Vercel account."
     },
     {
       "studio": "Reseller Setup Walkthrough (/academy/reseller/launch)",
       "relationship": "Guided course",
-      "whenToMove": "When you want step-by-step launch guidance",
+      "whenToMove": "When you want step-by-step launch guidance.",
       "why": "Linked from this page under 'How It Works'."
     }
   ],
@@ -462,9 +462,9 @@
   },
   "notConfirmed": [
     "Real amounts charged by the two Stripe checkout links and the $400 upgrade (the page shows $197, $597 and $400 as text; the Stripe products were not inspected)",
-    "Whether the live demos, preview pictures and GitHub repositories linked from each card are currently online",
+    "Whether the live demos, preview pictures and GitHub repositories linked from each card are currently online.",
     "What the Reseller Deployment Center and the Academy walkthrough and workshops contain in detail (only their page files and metadata were read)",
-    "Which apps are deployable to Vercel beyond the list in src/data/resellerDestinations.json",
+    "Which apps are deployable to Vercel beyond the list in src/data/resellerDestinations.json.",
     "Whether the 'Collaboration' category appears on the live site (it depends on a site setting that is not visible in this repo)",
     "Who can reach the training pages in practice (the code requires the Apps + Training entitlement; how entitlements are granted after payment is handled by the Stripe webhook, which was not read)"
   ],
@@ -498,7 +498,7 @@
         "If the repository is published, it opens the app's GitHub repository in a new tab.",
         "Download or copy the files from the repository to customize and deploy the app."
       ],
-      "tip": "If \"Source Code\" is greyed out, its repository is not yet published. Hover over it to see \"Repository not yet published\".",
+      "tip": "If \"Source Code\" is grayed out, its repository is not yet published. Hover over it to see \"Repository not yet published\".",
       "notConfirmed": [
         "How to download or copy files from GitHub was not described in the code, so step 3 is general guidance."
       ]
@@ -510,7 +510,7 @@
         "If the button is active, click it to open Vercel's import page for that app's repository in a new tab.",
         "Finish the import on the Vercel page, using your own Vercel account."
       ],
-      "tip": "If the button is greyed out, the app is not a deployable template. Use \"Source Code\" or \"Deployment Guide\" instead.",
+      "tip": "If the button is grayed out, the app is not a deployable template. Use \"Source Code\" or \"Deployment Guide\" instead.",
       "notConfirmed": [
         "The import steps on Vercel's site were not checked, so step 3 is general guidance."
       ]
@@ -558,7 +558,7 @@
       "steps": [
         "Find the app card and look at 'Deploy on Vercel'.",
         "If the button is active, click 'Deploy on Vercel'. Vercel's import page opens in a new tab with the app's GitHub repository filled in.",
-        "If the button is greyed out, hover over it to read the reason: the app's repository is not published as a deployable template.",
+        "If the button is grayed out, hover over it to read the reason: the app's repository is not published as a deployable template.",
         "Finish the import on Vercel's page."
       ],
       "tip": "Only apps verified as deployable public templates have an active 'Deploy on Vercel' button.",

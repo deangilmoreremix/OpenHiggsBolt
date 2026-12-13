@@ -8,10 +8,17 @@ import type { DirectionOptions, DirectorPalette, DirectorPlan } from './director
 import type { SiteCapture } from './directorClient';
 import { planToProject, type FilmCapture } from './buildFilm';
 import { brandFor } from './filmPipeline';
+import { pickMotionPreset, presetText } from './motionPreset';
+import { buildCatalogue, peoplePictureUrls } from './pictureCatalogue';
+import { assignPictures } from './assignPictures';
+import { isBrandScene } from './directorPlan';
+import { motionCardId, resolveMotionTemplate } from '@/data/motionRecipeCatalog';
 
 export interface Styleframe {
   direction: string;
   frames: string[];
+  /** 'storyboard': stills of the storyboard's own recipe shots; otherwise a direction's brand scenes. */
+  kind?: 'storyboard';
 }
 
 const HUB_SEC = 3;
@@ -46,7 +53,7 @@ export function styleframeProject(palette: DirectorPalette, title: string, captu
       { kind: 'shot', recipeId: 'brand/logo-reveal', durationSec: LOGO_SEC, headline: capture?.content?.ctas?.[0] ?? '', caption: '', transition: 'cut' },
     ],
   } as DirectorPlan;
-  const project = planToProject(plan, { aspectRatio: '16:9', capture: capture ? captureFor(capture) : null, brand: brandFor(plan, capture) });
+  const project = planToProject(plan, { aspectRatio: '16:9', capture: capture ? captureFor(capture) : null, brand: brandFor(plan, capture), motion: pickMotionPreset({ text: presetText(capture ?? { title }), accent: palette.accent }).id });
   const fps = project.fps;
   const at = opts.opening ? Math.round(OPEN_SEC * fps) : 0;
   const frames = [at + Math.round(HUB_SEC * fps * 0.8), at + Math.round(HUB_SEC * fps) + Math.round(LOGO_SEC * fps * 0.6)];
@@ -90,4 +97,79 @@ export async function renderStyleframes(opts: { options: DirectionOptions; captu
     opts.signal?.removeEventListener('abort', stop);
   }
   return out;
+}
+
+/** How many of the storyboard's recipe shots are shown as stills. */
+export const STORYBOARD_STILLS = 3;
+
+/**
+ * Upstream stage 1.4–1.6: the styleframes are frames of the film itself. The storyboard's first recipe shots
+ * (not brand scenes or title cards) are built as a short film with the site's own pictures for each scene, in
+ * the storyboard's palette and the film's motion voice, and one still is taken from the middle of each shot.
+ */
+export function storyboardStyleframeProject(plan: DirectorPlan, capture: SiteCapture | null, opts: { people?: 'show' | 'hide' } = {}) {
+  const picks = plan.scenes
+    .map((scene, index) => ({ scene, index }))
+    .filter(({ scene }) => scene.kind === 'shot' && !isBrandScene(scene.recipeId) && Boolean(resolveMotionTemplate(scene.recipeId)))
+    .slice(0, STORYBOARD_STILLS);
+  if (!picks.length) return null;
+  const mini = { ...plan, scenes: picks.map(({ scene }) => ({ ...scene, transition: 'cut' as const })) } as DirectorPlan;
+  const film = capture ? captureFor(capture) : null;
+  // Before the person has answered the people question, the stills leave people and testimonials out (the build's default).
+  const people = opts.people ?? 'hide';
+  if (film && capture && people === 'hide') {
+    const hidden = peoplePictureUrls(capture);
+    film.crops = film.crops.filter((u) => !hidden.has(u));
+  }
+  if (film && capture) film.scenes = assignPictures(mini, buildCatalogue(capture), { people }).map((p) => (p.ids.length ? { screens: p.screens, crops: p.crops } : undefined));
+  const project = planToProject(mini, {
+    aspectRatio: '16:9',
+    capture: film,
+    brand: brandFor(mini, capture),
+    motion: pickMotionPreset({ text: presetText(capture ?? { title: plan.title }), accent: plan.palette.accent }).id,
+  });
+  const clips = project.tracks.flatMap((t) => t.clips).sort((a, b) => a.start - b.start);
+  const frames: number[] = [];
+  const labels: string[] = [];
+  for (const { scene } of picks) {
+    const template = resolveMotionTemplate(scene.recipeId);
+    const cardId = template ? motionCardId(template) : '';
+    const clip = clips.find((c) => c.cardId === cardId && !frames.some((f) => f >= c.start && f < c.start + c.duration));
+    if (!clip) continue;
+    frames.push(clip.start + Math.floor(clip.duration * 0.55));
+    labels.push(template?.nameEn ?? scene.recipeId);
+  }
+  return frames.length ? { project, frames, labels } : null;
+}
+
+/** Render the storyboard's stills (object URLs; the caller revokes them). Best effort: [] when nothing could be drawn. */
+export async function renderStoryboardStyleframes(opts: { plan: DirectorPlan; capture: SiteCapture | null; signal?: AbortSignal; budgetMs?: number }): Promise<Styleframe[]> {
+  const built = storyboardStyleframeProject(opts.plan, opts.capture);
+  if (!built) return [];
+  let render: typeof import('../webRenderer').renderStillOnWebExport;
+  try {
+    render = (await import('../webRenderer')).renderStillOnWebExport;
+  } catch {
+    return [];
+  }
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), opts.budgetMs ?? 25_000);
+  const stop = () => timeout.abort();
+  opts.signal?.addEventListener('abort', stop);
+  const urls: string[] = [];
+  try {
+    for (const f of built.frames) {
+      if (timeout.signal.aborted) break;
+      try {
+        const still = await render(built.project, f, timeout.signal, 0.35);
+        urls.push(URL.createObjectURL(still.blob));
+      } catch {
+        break;
+      }
+    }
+  } finally {
+    clearTimeout(timer);
+    opts.signal?.removeEventListener('abort', stop);
+  }
+  return urls.length ? [{ direction: built.labels.slice(0, urls.length).join(' · '), frames: urls, kind: 'storyboard' }] : [];
 }

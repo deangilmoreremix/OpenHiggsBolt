@@ -3,11 +3,11 @@
   "name": "Video Studio",
   "route": "/studio/video",
   "shortDescription": "Create AI video from a prompt, a still image, start and end frames, references or an existing video. Choose a model, then a video mode, duration, aspect ratio and resolution in the prompt bar and click Generate.",
-  "fullDescription": "Video Studio has a gallery of your videos on top and a prompt bar at the bottom. In the prompt bar you add reference media (images, videos, audio, depending on the model), type a prompt, open the Model picker (tabs All, Text to Video, Image to Video, Video Tools), and then use the controls that the selected model provides: a video-mode button (From prompt, Animate image, Start & end frames, Use references, Edit video, Extend video, Transfer motion), a Speed button (some models), a Settings button (Quality and a Generation service choice under Advanced, plus model options such as Seed or Generate audio), Aspect Ratio, Duration, Resolution, and Effect. Only the controls that apply to the chosen model and mode are shown. A Draw button lets you sketch a reference image. Seedance and Veo have extra video tools in the Model picker (continue a result, remove watermark, create a 4K copy).",
+  "fullDescription": "Video Studio has a gallery of your videos on top and a prompt bar at the bottom. In the prompt bar you add reference media, which can be images, videos or audio depending on the model. You type a prompt and open the Model picker, which has the tabs All, Text to Video, Image to Video and Video Tools. Then you use the controls that the selected model provides.\n\nThe possible controls are a video-mode button, a Speed button, a Settings button, Aspect Ratio, Duration, Resolution and Effect. The video-mode button offers From prompt, Animate image, Start & end frames, Use references, Edit video, Extend video and Transfer motion. The Speed button appears on some models. The Settings button holds Quality and a Generation service choice under Advanced. It also holds model options such as Seed or Generate audio.\n\nOnly the controls that apply to the chosen model and mode are shown. A Draw button lets you sketch a reference image. Seedance and Veo have extra video tools in the Model picker. These tools continue a result, remove a watermark or create a 4K copy.",
   "keyFeatures": [
     "Model picker with tabs All, Text to Video, Image to Video, Video Tools, provider icons and Search models...",
     "Video-mode menu per model family: From prompt, Animate image, Start & end frames, Use references, Edit video, Extend video, Transfer motion",
-    "Reference uploads for images (10MB each), videos (50MB each) and audio (50MB each) where the model accepts them; drag-and-drop works on the upload buttons and on the whole studio; Library lets you pick saved files",
+    "Reference uploads for images (10MB each), videos (50MB each) and audio (50MB each) where the model accepts them. Drag-and-drop works on the upload buttons and on the whole studio. Library lets you pick saved files.",
     "Per-model Settings: Quality, Generation service (Standard, Pro, Fast and so on) and options such as Seed, Generate audio",
     "Seedance video tools (Continue a Seedance 2.0 result, Remove watermark) and Veo video tools (Continue Veo 3.1, Create a 4K copy) inside the Model picker",
     "Extend button on Seedance 2.0 results in the gallery (an arrow button, tooltip 'Extend this video using Seedance 2.0 Extend')",
@@ -16,8 +16,8 @@
   "howToSteps": [
     "Open Video Studio from the studio tab bar (tab 'Video Studio') or go to /studio/video.",
     "Click the model button in the prompt bar. In the Model list use the tabs All, Text to Video, Image to Video or Video Tools, the provider icons (or All Providers) and the Search models... box, then click a model.",
-    "If a video-mode button appears next to the model button, click it (header 'Video mode') and choose what you want to do: From prompt, Animate image, Start & end frames, Use references, Edit video, Extend video or Transfer motion. Each item has a one-line description.",
-    "Add the media the mode needs using the upload buttons in the prompt bar (hover for tooltips such as 'Upload start frame', 'Upload end frame', 'Upload up to N reference images', 'Upload up to N reference videos'). Images must be under 10MB; videos and audio under 50MB. You can also pick saved files with Library.",
+    "If a video-mode button appears next to the model button, click it (header 'Video mode'). Then choose what you want to do. The choices are From prompt, Animate image, Start & end frames, Use references, Edit video, Extend video and Transfer motion. Each item has a one-line description.",
+    "Add the media the mode needs using the upload buttons in the prompt bar. Hover over a button for tooltips such as 'Upload start frame', 'Upload end frame', 'Upload up to N reference images' and 'Upload up to N reference videos'. Images must be under 10MB, and videos and audio must be under 50MB. You can also pick saved files with Library.",
     "Type your prompt. The placeholder tells you what to write: for example 'Describe the video you want to create', 'Describe how to edit the video', or 'Describe the motion (optional)'.",
     "Set the options that are shown: Speed (if shown), Settings (Quality, Generation service under Advanced, and model options), Aspect Ratio, Effect, Duration and Resolution. Buttons that do not apply to the model are not shown.",
     "Click Generate. The button shows 'Generating...' and is disabled until the video returns (or while an upload is running).",
@@ -139,7 +139,7 @@
   "advancedFeatureExplanations": [
     {
       "feature": "Video tools in the Model picker",
-      "explanation": "Under 'Seedance video tools': 'Continue a Seedance 2.0 result' and 'Remove watermark'. Under 'Veo video tools' (help text 'Use a completed Veo 3.1 video.'): 'Continue Veo 3.1', which needs a 720p video made first with Veo 3.1 Standard or Fast, and 'Create a 4K copy', which needs a video made first with Veo 3.1 Standard or Fast. When no compatible result exists the message 'Choose a compatible <family> result to continue.' appears.",
+      "explanation": "Under 'Seedance video tools' you find 'Continue a Seedance 2.0 result' and 'Remove watermark'. Under 'Veo video tools' (help text 'Use a completed Veo 3.1 video.') you find 'Continue Veo 3.1' and 'Create a 4K copy'. 'Continue Veo 3.1' needs a 720p video made first with Veo 3.1 Standard or Fast. 'Create a 4K copy' needs a video made first with Veo 3.1 Standard or Fast. When no compatible result exists, the message 'Choose a compatible <family> result to continue.' appears.",
       "useCase": "Post-process results",
       "restrictions": "Continue tools need a source video generated earlier"
     },
@@ -182,7 +182,7 @@
   "outputs": [
     "Video in the gallery",
     "Fullscreen video player",
-    "Downloaded .mp4"
+    "A downloaded .mp4 file"
   ],
   "outputDetails": [
     {
@@ -199,38 +199,38 @@
     }
   ],
   "limitations": [
-    "Generation needs your own MuAPI key",
-    "Upload limits: images 10MB, videos 50MB, audio 50MB",
-    "Durations, resolutions, aspect ratios and reference counts depend on the model",
-    "No cost estimate is shown in this screen",
-    "Gallery history lives in this browser and keeps the newest 30 videos",
+    "Generation needs your own MuAPI key.",
+    "Upload limits: images 10MB, videos 50MB, audio 50MB.",
+    "Durations, resolutions, aspect ratios and reference counts depend on the model.",
+    "No cost estimate is shown in this screen.",
+    "Gallery history lives in this browser and keeps the newest 30 videos.",
     "One video is made per Generate click (there is no batch stepper in this studio)"
   ],
   "limitationDetails": [
     {
-      "limitation": "MuAPI key required",
+      "limitation": "MuAPI key required.",
       "impact": "Generate fails",
-      "workaround": "Open the API keys settings and check your MuAPI key"
+      "workaround": "Open the API keys settings and check your MuAPI key."
     },
     {
-      "limitation": "Upload size limits",
+      "limitation": "Upload size limits.",
       "impact": "Larger files are rejected with '<label> exceeds <limit>MB limit.' (images: 'Image exceeds 10MB limit.')",
-      "workaround": "Compress or trim the file"
+      "workaround": "Compress or trim the file."
     },
     {
       "limitation": "Model-specific controls",
-      "impact": "A control you expect may be missing",
-      "workaround": "Switch model or mode"
+      "impact": "A control you expect may be missing.",
+      "workaround": "Switch model or mode."
     },
     {
       "limitation": "Browser-stored gallery (newest 30)",
-      "impact": "Older videos drop out of the gallery and it may not follow you to another browser",
-      "workaround": "Download videos you need"
+      "impact": "Older videos drop out of the gallery and it may not follow you to another browser.",
+      "workaround": "Download videos you need."
     }
   ],
   "troubleshootingSteps": [
     {
-      "issue": "A message appears when I click Generate",
+      "issue": "A message appears when I click Generate.",
       "steps": [
         "Read it: it names the missing item, for example 'Please upload a video first.' or 'Please upload a reference image for motion control.'",
         "Add it and click Generate again.",
@@ -238,7 +238,7 @@
       ]
     },
     {
-      "issue": "Upload rejected or failed",
+      "issue": "Upload rejected or failed.",
       "steps": [
         "Check size (image 10MB, video/audio 50MB) and file type.",
         "Wait for the current upload to finish ('Wait for the current upload to finish, then add these files again.')."
@@ -251,7 +251,7 @@
       ]
     },
     {
-      "issue": "No video URL returned by API",
+      "issue": "No video URL returned by API.",
       "steps": [
         "Try again, or choose another model or settings."
       ]
@@ -259,14 +259,14 @@
   ],
   "commonProblems": [
     {
-      "problem": "I cannot find the motion control category",
-      "whyItHappens": "Motion tools are modes and Video Tools, not a separate category",
-      "howToFix": "Open the model, then use the mode button and choose Transfer motion, or use the Video Tools tab"
+      "problem": "I cannot find the motion control category.",
+      "whyItHappens": "Motion tools are modes and Video Tools, not a separate category.",
+      "howToFix": "Open the model, then use the mode button and choose Transfer motion, or use the Video Tools tab."
     },
     {
-      "problem": "The duration or resolution button is missing",
-      "whyItHappens": "The model does not offer it in this mode",
-      "howToFix": "Choose another model or mode"
+      "problem": "The duration or resolution button is missing.",
+      "whyItHappens": "The model does not offer it in this mode.",
+      "howToFix": "Choose another model or mode."
     }
   ],
   "exampleWorkflows": [
@@ -358,7 +358,7 @@
     },
     {
       "question": "Where are my videos?",
-      "answer": "In the gallery in this browser (newest 30); use Download to save a .mp4."
+      "answer": "In the gallery in this browser, which keeps the newest 30. Use Download to save an .mp4 file."
     },
     {
       "question": "Do I need an API key?",
@@ -370,9 +370,9 @@
     "Animating stills, transferring motion, editing or extending clips"
   ],
   "whenToUseAnother": [
-    "Use Edit Studio for single-purpose tools such as Watermark Remover or Face Swap cards",
-    "Use Image Studio for stills",
-    "Use Lip Sync for talking footage"
+    "Use Edit Studio for single-purpose tools such as Watermark Remover or Face Swap cards.",
+    "Use Image Studio for stills.",
+    "Use Lip Sync for talking footage."
   ],
   "bestFor": "Creators making short AI video.",
   "targetCustomers": [
@@ -400,13 +400,13 @@
       "studio": "Image Studio",
       "relationship": "Create the first frame",
       "whenToMove": "You need a still to animate",
-      "why": "Image Studio generates stills"
+      "why": "Image Studio generates stills."
     },
     {
       "studio": "Edit Studio",
       "relationship": "Single tools",
       "whenToMove": "You need one task such as watermark removal",
-      "why": "Edit Studio has tool cards"
+      "why": "Edit Studio has tool cards."
     }
   ],
   "academyGuidance": [
@@ -433,7 +433,7 @@
     "components/StandaloneShell.js"
   ],
   "description": "Create AI video from a prompt, a still image, start and end frames, references or an existing video. Choose a model, then a video mode, duration, aspect ratio and resolution in the prompt bar and click Generate.",
-  "howToUse": "Open Video Studio from the studio tab bar (tab 'Video Studio') or go to /studio/video. Click the model button in the prompt bar. In the Model list use the tabs All, Text to Video, Image to Video or Video Tools, the provider icons (or All Providers) and the Search models... box, then click a model. If a video-mode button appears next to the model button, click it (header 'Video mode') and choose what you want to do: From prompt, Animate image, Start & end frames, Use references, Edit video, Extend video or Transfer motion. Each item has a one-line description.",
+  "howToUse": "Open Video Studio from the studio tab bar (tab 'Video Studio') or go to /studio/video. Click the model button in the prompt bar. In the Model list, use the tabs All, Text to Video, Image to Video or Video Tools. You can also use the provider icons (or All Providers) and the Search models... box. Then click a model.\n\nIf a video-mode button appears next to the model button, click it (header 'Video mode'). Then choose what you want to do. The choices are From prompt, Animate image, Start & end frames, Use references, Edit video, Extend video and Transfer motion. Each item has a one-line description.",
   "inputs": [
     "Prompt",
     "Reference images",
@@ -477,9 +477,9 @@
   },
   "notConfirmed": [
     "Credit or price per video (no cost estimate in this studio's code)",
-    "Which durations, resolutions, aspect ratios and reference counts each model accepts: they come from model definitions and the MuAPI service at run time, so the guide describes them generally",
-    "Typical generation time and server-side limits (queueing, length caps, content filters) enforced only on MuAPI",
-    "What the Generation service names (Standard, Pro, VIP, Mini, Spicy and so on) cost or change beyond the short descriptions in the UI",
+    "Which durations, resolutions, aspect ratios and reference counts each model accepts: they come from model definitions and the MuAPI service at run time, so the guide describes them generally.",
+    "Typical generation time and server-side limits (queueing, length caps, content filters) enforced only on MuAPI.",
+    "What the Generation service names (Standard, Pro, VIP, Mini, Spicy and so on) cost or change beyond the short descriptions in the UI.",
     "Whether a paid plan or access level is required to use the studio (no entitlement check found in the studio component; the shell may gate access)"
   ],
   "featureDirections": [

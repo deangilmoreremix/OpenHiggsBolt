@@ -140,6 +140,7 @@ export default function EditStudio({
   onGenerationEnd,
   onGenerationComplete,
   onGenerationError,
+  renderPersonalizeAction,
 }) {
   const [slug, setSlug] = useState(() => readSlugFromLocation() || (getEditToolBySlug(initialTool) ? initialTool : null));
 
@@ -185,6 +186,7 @@ export default function EditStudio({
           onGenerationEnd={onGenerationEnd}
           onGenerationComplete={onGenerationComplete}
           onGenerationError={onGenerationError}
+          renderPersonalizeAction={renderPersonalizeAction}
         />
       ) : (
         <EditToolGallery onOpen={navigate} />

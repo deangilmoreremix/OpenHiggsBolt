@@ -18,7 +18,13 @@ export const DATA_RULES = [
   'Text drawn inside a captured page is kept as the site shows it.',
 ];
 
-export function buildDesignSpec(plan: DirectorPlan, capture: SiteCapture | null, prompt = ''): DesignSpec {
+/** What the person said about people and testimonials, recorded with the data rules (and read by review D2). */
+export const PEOPLE_RULE = {
+  show: 'People and testimonials: shown, as the person confirmed.',
+  hide: 'People and testimonials: left out, as the person chose.',
+} as const;
+
+export function buildDesignSpec(plan: DirectorPlan, capture: SiteCapture | null, prompt = '', people?: 'show' | 'hide'): DesignSpec {
   let at = 0;
   const scenes = plan.scenes.map((scene, i) => {
     const row = { n: i + 1, start: Number(at.toFixed(2)), durationSec: scene.durationSec, kind: scene.kind, recipeId: scene.recipeId, line: sceneLine(scene, at) };
@@ -39,7 +45,7 @@ export function buildDesignSpec(plan: DirectorPlan, capture: SiteCapture | null,
       motion: (({ id, label, mainFrames, easing, overshoot, squash }) => ({ id, label, mainFrames, easing, overshoot, squash }))(pickMotionPreset({ text: presetText(capture ?? { title: plan.title }), accent: plan.palette.accent })),
     },
     scenes,
-    dataRules: DATA_RULES,
+    dataRules: people ? [...DATA_RULES, PEOPLE_RULE[people]] : DATA_RULES,
   };
 }
 

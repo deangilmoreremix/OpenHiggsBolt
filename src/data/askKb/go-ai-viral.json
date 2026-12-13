@@ -4,7 +4,7 @@
   "route": "/studio/go-ai-viral",
   "description": "A browsable feed of viral AI image and video prompts from public X posts, with search, filters and one-click sending to another studio.",
   "shortDescription": "Browse a feed of viral AI image and video prompts, copy them, or send them straight to another studio.",
-  "fullDescription": "GO-Viral shows a feed of AI image and video prompts discovered from public X (Twitter) posts. Each record keeps its original author, source link, preview and recommended model, and credits ImgLume as the curator. The studio has three header buttons (Feed, Video Prompts, Academy), a left sidebar with search, sort, category, model, view and (for video prompts) availability and language filters, and cards that open a detail window with the full prompt. From a card or the detail window you can copy the prompt, open the original post, or send the prompt to another studio. GO-Viral is sold separately: accounts without it see a locked screen with an 'Unlock GO-Viral' button, and every other studio stays open. Browsing the feed itself does not use your MuAPI key. The Feed is read from a public prompt dataset hosted online and cached by the app for about five minutes; the Video Prompts view is read from a dataset file that ships with the app.",
+  "fullDescription": "GO-Viral shows a feed of AI image and video prompts discovered from public X (Twitter) posts. Each record keeps its original author, source link, preview and recommended model. It credits ImgLume as the curator.\n\nThe studio has three header buttons: Feed, Video Prompts and Academy. A left sidebar has search, sort, category, model and view filters. For video prompts it also has availability and language filters. Cards open a detail window with the full prompt. From a card or the detail window you can copy the prompt, open the original post, or send the prompt to another studio.\n\nGO-Viral is sold separately. Accounts without it see a locked screen with an 'Unlock GO-Viral' button, and every other studio stays open. Browsing the feed itself does not use your MuAPI key. The Feed is read from a public prompt dataset hosted online and cached by the app for about five minutes. The Video Prompts view is read from a dataset file that ships with the app.",
   "keyFeatures": [
     "Feed view of image and video prompts with preview media",
     "Video Prompts view with its own filters (Availability, Source Language)",
@@ -42,7 +42,7 @@
     "Switch to the list layout under 'View' to see more rows at once.",
     "In 'Video Prompts' view 'With video + prompt' is selected by default; it keeps only items that have both a video and a prompt.",
     "Check the 'Original Source' block in the detail window to credit the author when you reuse an idea.",
-    "After 'Open in Studio', check the receiving studio's settings: GO-Viral packages the prompt, a title, an aspect ratio (16:9 for a video prompt, 1:1 for an image prompt) and a preview reference, and each studio uses only what it supports."
+    "After 'Open in Studio', check the receiving studio's settings. GO-Viral packages the prompt, a title, an aspect ratio and a preview reference. The aspect ratio is 16:9 for a video prompt and 1:1 for an image prompt. Each studio uses only what it supports."
   ],
   "bestPractices": [
     "Start broad with a category, then add a search term.",
@@ -220,12 +220,12 @@
       "workaround": "Click 'Unlock GO-Viral' to see the options; other studios keep working."
     },
     {
-      "limitation": "Feed content changes",
+      "limitation": "Feed content changes.",
       "impact": "Items, previews and counts depend on the data available when you open the studio.",
       "workaround": "Click 'Retry' if loading fails."
     },
     {
-      "limitation": "Only the prompt is transferred",
+      "limitation": "Only the prompt is transferred.",
       "impact": "The receiving studio uses only the hand-off data it supports (for example the prompt text); its other settings keep their defaults.",
       "workaround": "Review the settings in the target studio."
     }
@@ -246,27 +246,27 @@
       ]
     },
     {
-      "issue": "The feed shows an error with a Retry button",
+      "issue": "The feed shows an error with a Retry button.",
       "steps": [
         "Click 'Retry'.",
         "If it keeps failing, reload the page and try again later."
       ]
     },
     {
-      "issue": "No prompts match",
+      "issue": "No prompts match.",
       "steps": [
         "Click 'Clear all filters' (or set Categories to 'All categories' and Recommended Model to 'All models').",
         "Clear the Search box."
       ]
     },
     {
-      "issue": "Preview picture is missing on a card",
+      "issue": "Preview picture is missing on a card.",
       "steps": [
         "Preview images come from outside sources and can be unavailable; open 'View Prompt' to read the text anyway."
       ]
     },
     {
-      "issue": "A studio I opened did not generate anything",
+      "issue": "A studio I opened did not generate anything.",
       "steps": [
         "GO-Viral only passes the prompt; click the generate button in that studio.",
         "If generation is blocked there, check that studio's keys and settings."
@@ -275,12 +275,12 @@
   ],
   "commonProblems": [
     {
-      "problem": "Academy button shows an empty area",
+      "problem": "Academy button shows an empty area.",
       "whyItHappens": "This studio has no Academy content of its own.",
       "howToFix": "Use the main Academy at /academy for lessons."
     },
     {
-      "problem": "Cannot find an image/video filter",
+      "problem": "Cannot find an image/video filter.",
       "whyItHappens": "The sidebar has no media-type buttons.",
       "howToFix": "Use 'Video Prompts' for video items and the 'Feed' for the general list."
     },
@@ -388,8 +388,8 @@
     "Sending a prompt to Image, Thumbnail, AI Influencer, Marketing, Video or Cinema Studio"
   ],
   "whenToUseAnother": [
-    "Use Image Studio or Video Studio to generate",
-    "Use Storyboard to plan a multi-scene video"
+    "Use Image Studio or Video Studio to generate.",
+    "Use Storyboard to plan a multi-scene video."
   ],
   "bestFor": "Creators who want proven prompt ideas and a quick route from a prompt to a studio.",
   "targetCustomers": [

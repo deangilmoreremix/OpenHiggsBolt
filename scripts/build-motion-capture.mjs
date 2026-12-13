@@ -13,10 +13,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const requireFromRoot = createRequire(path.join(root, 'package.json'))
 const esbuild = createRequire(requireFromRoot.resolve('tsx/package.json'))('esbuild')
 
-const outfile = path.join(root, 'netlify/lib/motion-capture.cjs')
-
+// The capture worker, and the director worker (`motion-studio-director-background`, src/server/motionDirectorWorker.ts).
+for (const [entry, out] of [
+  ['src/server/motionCaptureWorker.ts', 'netlify/lib/motion-capture.cjs'],
+  ['src/server/motionDirectorWorker.ts', 'netlify/lib/motion-director.cjs'],
+]) {
+const outfile = path.join(root, out)
 await esbuild.build({
-  entryPoints: [path.join(root, 'src/server/motionCaptureWorker.ts')],
+  entryPoints: [path.join(root, entry)],
   outfile,
   bundle: true,
   platform: 'node',
@@ -28,3 +32,4 @@ await esbuild.build({
 })
 
 console.log(`[build-motion-capture] wrote ${path.relative(root, outfile)}`)
+}

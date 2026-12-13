@@ -11,7 +11,7 @@
  * src/shared/personalization/__tests__/sharedDiscovery.test.tsx.
  */
 
-import { describe, expect, it, afterEach, vi } from 'vitest'
+import { describe, expect, it, afterEach, beforeAll, vi } from 'vitest'
 import { createElement, act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
@@ -22,7 +22,14 @@ vi.mock('next/navigation', () => ({
 }))
 
 import { DemoPersonalizeProvider } from '@/shared/personalization/DemoPersonalizeProvider'
+import { loadPersonalizationModal } from '@/shared/personalization/lazyModal'
 import FreeDiscoveryDemo from '../FreeDiscoveryDemo'
+
+// The provider loads the modal on first open (lazyModal.tsx); load it up front
+// so the modal renders synchronously in these tests, as the sibling suites do.
+beforeAll(async () => {
+  await loadPersonalizationModal()
+})
 
 const mounted: Root[] = []
 

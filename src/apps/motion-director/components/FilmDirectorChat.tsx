@@ -1,6 +1,8 @@
 'use client';
 
-import { audioReport, measureRenderedAudio } from '../lib/renderedAudio';
+import { audioReport, beatLine, measureRenderedFilm } from '../lib/renderedAudio';
+import { RemotionProjectButton } from './RemotionProjectButton';
+import { OUTPUT_AUDIO_OFFSET_F } from '../lib/buildFilm';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Player, type PlayerRef } from '@remotion/player';
 import { semantic } from '@/shared/styles/designTokens';
@@ -8,6 +10,7 @@ import { ActivityList, ChatBubble, PlanCard } from '@/apps/design-agent/ui';
 import { sceneDetail } from '../lib/coCreate';
 import { motionTemplateTitle, resolveMotionTemplate, type MotionTemplate } from '@/data/motionRecipeCatalog';
 import { BRAND_SCENES, isBrandScene } from '../lib/directorPlan';
+import { isBroll, type BrollClip } from '../lib/broll';
 import { MainComposition } from '../preview/Composition';
 import { explainExportProblem } from '../lib/exportErrors';
 import { isMusicTrack, projectDuration, projectEndFrame, type ProjectData } from '../types';
@@ -18,7 +21,7 @@ import { estimateExportSec } from '../lib/exportCost';
 import { drawsSampleScreen, isProductTextureShot } from '../lib/productShots';
 import { RecipePreview } from './RecipePreview';
 import type { SiteCapture } from '../lib/directorClient';
-import { buildCatalogue } from '../lib/pictureCatalogue';
+import { buildCatalogue, peoplePictureUrls } from '../lib/pictureCatalogue';
 import { assignPictures } from '../lib/assignPictures';
 import type { FilmChatMessage, FilmDirector } from './useFilmDirector';
 import type { FilmStep, FilmStepState } from '../lib/filmSteps';
@@ -100,7 +103,12 @@ export const FilmResultCard: React.FC<{ project: ProjectData; onOpenWorkbench?: 
       setVersions((v) => [...v.filter((x) => x.noMusic !== withoutMusic), { url, noMusic: withoutMusic, draft }]);
       onRendered?.();
       // Measure the sound of the file that was just made (the preview cannot show clipping).
-      void measureRenderedAudio(result.blob).then((stats) => stats && setAudioNote(audioReport(stats)));
+      // With music, the cuts are also checked against the beat the file really carries (final-review A9).
+      const cuts = withoutMusic || !hasMusic ? [] : (project.tracks.find((tr) => tr.name === t('track.shots'))?.clips ?? []).slice(1).map((c) => c.start / project.fps);
+      void measureRenderedFilm(result.blob, { cutSec: cuts, fps: project.fps, offsetFrames: OUTPUT_AUDIO_OFFSET_F }).then((m) => {
+        if (!m) return;
+        setAudioNote([...audioReport(m.stats), ...(m.beat ? [beatLine(m.beat)] : [])]);
+      });
       return true;
     } catch (error) {
       const cancelled = abort.current?.signal.aborted;
@@ -218,6 +226,7 @@ export const FilmResultCard: React.FC<{ project: ProjectData; onOpenWorkbench?: 
             {openLabel}
           </button>
         )}
+        <RemotionProjectButton project={project} style={choiceStyle(false)} />
         {render.status === 'running' && (
           <span className="text-[11px]" style={{ color: semantic.textSecondary }} data-testid="film-render-status">
             Rendering in this tab with the Remotion web renderer — keep it open.{render.etaMs ? ` ${formatEta(render.etaMs)}.` : ''}
@@ -286,7 +295,7 @@ export const FilmDirectorChat: React.FC<FilmDirectorChatProps> = ({ director, hi
   const shown = hideOwnMessages ? history : [...history, ...messages];
   const plan = storyboard?.plan;
   // The pictures each scene will show (the same assignment the build uses), for the storyboard thumbnails.
-  const scenePictures = useMemo(() => (plan && storyboard?.capture ? assignPictures(plan, buildCatalogue(storyboard.capture)) : []), [plan, storyboard?.capture]);
+  const scenePictures = useMemo(() => (plan && storyboard?.capture ? assignPictures(plan, buildCatalogue(storyboard.capture), { people: storyboard.people ?? 'hide' }) : []), [plan, storyboard?.capture, storyboard?.people]);
   const videos = storyboard?.videos ?? [];
   /** Attached videos sit just before the closing scene, where the build places them. */
   const withVideos = <T,>(steps: T[]): Array<T | { key: string; label: string; detail: string }> => {
@@ -366,10 +375,49 @@ export const FilmDirectorChat: React.FC<FilmDirectorChatProps> = ({ director, hi
           </button>
         </div>
       )}
+      {stage === 'plan' && director.storyboard?.capture && peoplePictureUrls(director.storyboard.capture).size > 0 && (
+        <div className="flex flex-col gap-2 rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid var(--border-color)' }} data-testid="film-people">
+          <span className="text-[11px]" style={{ color: semantic.textMuted }}>
+            This site shows people or what customers said about it. Show them in the film? (Left out unless you say so.)
+          </span>
+          <div className="flex gap-2">
+            {(['hide', 'show'] as const).map((v) => (
+              <button key={v} type="button" onClick={() => director.setPeople(v)} className="px-3 py-1.5 rounded-lg text-xs" style={choiceStyle((director.storyboard?.people ?? 'hide') === v)} data-testid={`film-people-${v}`}>
+                {v === 'hide' ? 'Leave them out' : 'Show people and testimonials'}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {stage === 'plan' && director.storyboard && (
+        <div className="flex flex-col gap-2 rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid var(--border-color)' }} data-testid="film-broll">
+          <span className="text-[11px]" style={{ color: semantic.textMuted }}>
+            {director.storyboard.plan.scenes.some(isBroll)
+              ? `Stock B-roll: ${director.storyboard.plan.scenes.filter(isBroll).length} short cutaway${director.storyboard.plan.scenes.filter(isBroll).length === 1 ? '' : 's'} from Pexels between your site's shots. Swap or remove each one below.`
+              : 'Stock B-roll: none in this film. Short stock cutaways from Pexels can go between your site\'s shots (one per 15 seconds at most).'}
+          </span>
+          <div className="flex gap-2">
+            {([true, false] as const).map((on) => (
+              <button
+                key={String(on)}
+                type="button"
+                disabled={director.brollBusy}
+                onClick={() => void director.setBroll(on)}
+                className="px-3 py-1.5 rounded-lg text-xs"
+                style={choiceStyle(director.storyboard!.plan.scenes.some(isBroll) === on)}
+                data-testid={`film-broll-${on ? 'on' : 'off'}`}
+              >
+                {on ? 'B-roll on' : 'B-roll off'}
+              </button>
+            ))}
+            {director.brollBusy && <span className="text-[11px] self-center" style={{ color: semantic.textMuted }} role="status">Finding clips…</span>}
+          </div>
+        </div>
+      )}
       {(stage === 'direction' || stage === 'plan') && director.styleframes.length > 0 && (
         <div className="flex flex-col gap-2 rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid var(--border-color)' }} data-testid="film-styleframes">
           <span className="text-[11px]" style={{ color: semantic.textMuted }}>
-            {stage === 'plan' ? 'Styleframes of the chosen direction (the opening, your site, the close), before any video is made:' : "The options as frames (a real page and the closing logo in each direction's colours):"}
+            {stage === 'plan' ? (director.styleframes[0]?.kind === 'storyboard' ? "Styleframes of your storyboard's first shots, with your site's pictures, before any video is made:" : 'Styleframes of the chosen direction (the opening, your site, the close), before any video is made:') : "The options as frames (a real page and the closing logo in each direction's colours):"}
           </span>
           <div className="flex flex-wrap gap-3">
             {director.styleframes.map((sf, i) => (
@@ -414,6 +462,13 @@ export const FilmDirectorChat: React.FC<FilmDirectorChatProps> = ({ director, hi
               detail: [sceneDetail(scene, startSec), !scene.asset && onSite && 'shows your site', template && storyboard?.capture && drawsSampleScreen(template) && 'sample screen + your page beside it'].filter(Boolean).join(' · '),
               media: template ? (
                 <StoryboardShot recipe={template} site={scenePictures[i]?.crops[0] ?? scenePictures[i]?.screens[0] ?? sitePicture(storyboard?.capture, i)} />
+              ) : isBroll(scene) && scene.broll?.url ? (
+                <BrollTile
+                  clip={scene.broll}
+                  busy={director.brollBusy || stage !== 'plan'}
+                  onSwap={() => void director.swapBrollAt(i)}
+                  onRemove={() => void director.removeBrollAt(i)}
+                />
               ) : (
                 // A title card shows its words on the film's colours, so it is not an empty tile beside a shot preview.
                 <div
@@ -441,6 +496,29 @@ const sitePicture = (capture: SiteCapture | null | undefined, i: number): string
   if (!capture) return null;
   const pool = [...(capture.assets ?? []).map((a) => a.url), ...(capture.crops ?? []), ...(capture.page?.url ? [capture.page.url] : [])].filter(Boolean);
   return pool.length ? pool[i % pool.length] : null;
+};
+
+/** A stock B-roll row: the clip's poster (plays on hover), its search words and credit, and Swap / Remove. */
+const BrollTile: React.FC<{ clip: BrollClip; busy: boolean; onSwap: () => void; onRemove: () => void }> = ({ clip, busy, onSwap, onRemove }) => {
+  const [hover, setHover] = React.useState(false);
+  return (
+    <div className="flex flex-col gap-1" data-testid="broll-tile">
+      <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ aspectRatio: '16 / 9', borderRadius: 8, overflow: 'hidden', background: '#000' }}>
+        {hover ? (
+          <video src={clip.url} muted autoPlay loop playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        ) : (
+          <img src={clip.poster || undefined} alt={`Stock clip: ${clip.query}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        )}
+      </div>
+      <span className="text-[10px]" style={{ color: semantic.textMuted }}>
+        "{clip.query}" · {clip.credit.author || 'Pexels'} on Pexels
+      </span>
+      <div className="flex gap-1">
+        <button type="button" disabled={busy} onClick={onSwap} className="px-2 py-1 rounded-md text-[11px]" style={choiceStyle(false)} data-testid="broll-swap">Swap</button>
+        <button type="button" disabled={busy} onClick={onRemove} className="px-2 py-1 rounded-md text-[11px]" style={choiceStyle(false)} data-testid="broll-remove">Remove</button>
+      </div>
+    </div>
+  );
 };
 
 /** A storyboard row: the recipe's motion preview (plays on hover) with the site picture it will carry. */

@@ -1,3 +1,4 @@
+import { analyzeDrums, syncReport } from './beatSync';
 /**
  * Upstream measures the sound of the RENDERED file, not the preview (final-review A6): is it clipping,
  * and is anything audible? This reads the exported MP4's audio track in the browser and reports it.
@@ -46,19 +47,63 @@ export function audioReport(stats: AudioStats): string[] {
   return lines;
 }
 
-/** Decode the audio of an exported MP4. Null when the browser cannot (no audio track, no AudioContext). */
-export async function measureRenderedAudio(blob: Blob): Promise<AudioStats | null> {
+/** The rendered file's cuts against the beat it really carries (final-review A9): measured on the export, not the plan. */
+export interface BeatCheck {
+  cuts: number;
+  within: number;
+  worstFrames: number;
+  bpm: number;
+}
+
+/**
+ * Pure: the beat grid found in the rendered mix and how many cuts sit within `tolerance` frames of it. The
+ * file's audio runs `offsetFrames` late (encoder priming, lib/buildFilm OUTPUT_AUDIO_OFFSET_F), so the beats
+ * found are moved back by that much before they are compared with the picture's cuts.
+ */
+export function beatCheck(mono: ArrayLike<number>, sampleRate: number, cutSec: readonly number[], fps: number, offsetFrames: number, tolerance = 3): BeatCheck | null {
+  const drums = analyzeDrums(mono, sampleRate);
+  if (drums.beats.length < 4 || !cutSec.length) return null;
+  const beats = drums.beats.map((b) => b - offsetFrames / fps);
+  return { ...syncReport(cutSec, beats, fps, tolerance), bpm: Math.round(drums.bpm) };
+}
+
+/** The chat line for a beat check. */
+export const beatLine = (b: BeatCheck): string =>
+  `${b.within === b.cuts ? '✓' : '?'} In the rendered file, ${b.within} of ${b.cuts} cuts sit within 3 frames of the music's beat (${b.bpm} BPM; worst miss ${b.worstFrames} frames).`;
+
+/** Decode an exported file's audio: the channels and their rate, or null when the browser cannot. */
+async function decodeAudio(blob: Blob): Promise<{ channels: Float32Array[]; sampleRate: number } | null> {
   try {
     const Ctx = (globalThis as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext }).AudioContext ?? (globalThis as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctx) return null;
     const ctx = new Ctx();
     try {
       const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
-      return audioStats(Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i)), buffer.sampleRate);
+      return { channels: Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i)), sampleRate: buffer.sampleRate };
     } finally {
       void ctx.close();
     }
   } catch {
     return null;
   }
+}
+
+/** Measure an exported film's sound and, when it has music and cuts, its cuts against the beat. */
+export async function measureRenderedFilm(blob: Blob, opts: { cutSec?: readonly number[]; fps?: number; offsetFrames?: number } = {}): Promise<{ stats: AudioStats; beat: BeatCheck | null } | null> {
+  const audio = await decodeAudio(blob);
+  if (!audio) return null;
+  const stats = audioStats(audio.channels, audio.sampleRate);
+  let beat: BeatCheck | null = null;
+  if (opts.cutSec?.length) {
+    const n = Math.min(audio.channels.reduce((m, c) => Math.max(m, c.length), 0), audio.sampleRate * 90);
+    const mono = new Float32Array(n);
+    for (const ch of audio.channels) for (let i = 0; i < Math.min(n, ch.length); i++) mono[i] += ch[i] / audio.channels.length;
+    beat = beatCheck(mono, audio.sampleRate, opts.cutSec, opts.fps ?? 30, opts.offsetFrames ?? 0);
+  }
+  return { stats, beat };
+}
+
+/** Decode the audio of an exported MP4 and measure it. Null when the browser cannot (no audio track, no AudioContext). */
+export async function measureRenderedAudio(blob: Blob): Promise<AudioStats | null> {
+  return (await measureRenderedFilm(blob))?.stats ?? null;
 }

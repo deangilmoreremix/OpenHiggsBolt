@@ -4,7 +4,7 @@
   "route": "/photo-studio",
   "description": "Place your own product image into one of 30 studio-style scenes (6 categories with 5 styles each) and optionally save the result under one of your brands.",
   "shortDescription": "Pick a category and a style, add a product image, and generate a styled product photo.",
-  "fullDescription": "Photo Studio makes product photography from your own product picture. The page is titled 'Photo Studio' with the line 'Place your product in 30 studio-grade scenes — 6 categories × 5 styles'. You choose one of six categories (General, Beauty, Fashion, Food & Beverage, Home & Living and Tech & Hardware), then one of five style buttons in that category, supply a product image by pasting its address in the 'Product image URL' box or by clicking 'Upload', and click 'Generate photoshoot'. The studio creates one image, shows it in a panel headed with the style and category, and lists it under 'Recent photoshoots'. A brand drop-down at the top right (it starts on 'No brand') attaches the photo to a brand: the brand's colors, imagery style and logo guide the scene. Photo Studio lives inside the Brand Studio frame with the same left menu. Generating needs sign-in with SmartVideo GO access and a MuAPI key saved in Settings.",
+  "fullDescription": "Photo Studio makes product photography from your own product picture. The page is titled 'Photo Studio' with the line 'Place your product in 30 studio-grade scenes — 6 categories × 5 styles'. You choose one of six categories: General, Beauty, Fashion, Food & Beverage, Home & Living or Tech & Hardware. Then you choose one of five style buttons in that category.\n\nNext, supply a product image. You can paste its address in the 'Product image URL' box or click 'Upload'. Then click 'Generate photoshoot'. The studio creates one image, shows it in a panel headed with the style and category, and lists it under 'Recent photoshoots'.\n\nA brand drop-down at the top right (it starts on 'No brand') attaches the photo to a brand. The brand's colors, imagery style and logo guide the scene. Photo Studio lives inside the Brand Studio frame with the same left menu. Generating needs sign-in with SmartVideo GO access and a MuAPI key saved in Settings.",
   "keyFeatures": [
     "Six category buttons with five style buttons each (30 styles in total, counted from the code); each style button shows its default aspect ratio",
     "Required product photo: 'Product image URL' box or 'Upload' button (PNG, JPEG or WebP)",
@@ -76,19 +76,19 @@
       "name": "Brand (drop-down)",
       "description": "A drop-down at the top right that starts on 'No brand' and lists your brands.",
       "required": false,
-      "whenToUse": "To save the result under a brand, guide the scene with its palette, imagery style and logo, and see that brand's history",
+      "whenToUse": "To save the result under a brand, guide the scene with its palette, imagery style and logo, and see that brand's history.",
       "restrictions": "The logo is used as an extra reference only if it is a PNG, JPG or WebP address; if the logo cannot be read, the photo is made from the product image alone."
     },
     {
       "name": "Category",
       "description": "Six buttons: General, Beauty, Fashion, Food & Beverage, Home & Living and Tech & Hardware.",
       "required": false,
-      "whenToUse": "To choose the type of product shot",
+      "whenToUse": "To choose the type of product shot.",
       "restrictions": "Changing the category clears the selected style and aspect."
     },
     {
       "name": "Style",
-      "description": "Five style buttons per category. General: Studio white, Lifestyle natural, Dark dramatic, Gradient modern, Paper set; Beauty: Marble clean, Water splash, Ingredient flat lay, Soft pastel, Magazine editorial; Fashion: Editorial studio, Urban street, Minimalist void, Golden hour, Monochrome; Food & Beverage: Top-down marble, Rustic wood, Ingredient scatter, Restaurant plated, Bright studio; Home & Living: Scandi living, Warm kitchen, Plant-filled, Gallery white, Cozy evening; Tech & Hardware: White studio iso, Dark techy, In-use lifestyle, Minimalist desk, Blueprint.",
+      "description": "Each category has five style buttons. General: Studio white, Lifestyle natural, Dark dramatic, Gradient modern and Paper set. Beauty: Marble clean, Water splash, Ingredient flat lay, Soft pastel and Magazine editorial.\n\nFashion: Editorial studio, Urban street, Minimalist void, Golden hour and Monochrome. Food & Beverage: Top-down marble, Rustic wood, Ingredient scatter, Restaurant plated and Bright studio. Home & Living: Scandi living, Warm kitchen, Plant-filled, Gallery white and Cozy evening. Tech & Hardware: White studio iso, Dark techy, In-use lifestyle, Minimalist desk and Blueprint.",
       "required": true,
       "whenToUse": "Always",
       "restrictions": "'Generate photoshoot' is disabled until a style is selected."
@@ -97,28 +97,28 @@
       "name": "Product image",
       "description": "A URL box with the placeholder 'Product image URL' and an 'Upload' button (PNG, JPEG or WebP).",
       "required": true,
-      "whenToUse": "Always: the photo is built around this product",
+      "whenToUse": "Always: the photo is built around this product.",
       "restrictions": "Needs a web address that can be opened publicly, or an uploaded file. 'Upload' needs a MuAPI key."
     },
     {
       "name": "Aspect",
       "description": "A drop-down: 'Preset' followed by the style's default ratio, or 1:1, 4:5, 16:9, 9:16.",
       "required": false,
-      "whenToUse": "To override the style's default shape",
+      "whenToUse": "To override the style's default shape.",
       "restrictions": "Resets to the preset when you change category or style."
     },
     {
       "name": "Resolution",
       "description": "A drop-down with 1k, 2k (default) and 4k.",
       "required": false,
-      "whenToUse": "To trade detail against cost or speed",
+      "whenToUse": "To trade detail against cost or speed.",
       "restrictions": "What each size costs is set by MuAPI and is not shown here."
     },
     {
       "name": "Extra direction",
       "description": "A text box with the placeholder 'Extra direction (optional)'.",
       "required": false,
-      "whenToUse": "To add a request to the scene, such as props or mood",
+      "whenToUse": "To add a request to the scene, such as props or mood.",
       "restrictions": "None shown."
     }
   ],
@@ -143,7 +143,7 @@
   "advancedFeatureExplanations": [
     {
       "feature": "Brand-guided scenes",
-      "explanation": "With a brand selected, its primary colors and imagery style are added to the prompt to influence the backdrop and props (not the product itself), and its logo is sent as a second reference when it is a PNG, JPG or WebP address.",
+      "explanation": "With a brand selected, its primary colors and imagery style are added to the prompt. They influence the backdrop and props, not the product itself. The brand's logo is sent as a second reference when it is a PNG, JPG or WebP address.",
       "useCase": "On-brand product photos.",
       "restrictions": "If the logo cannot be read, the shot is retried with only the product image."
     },
@@ -232,12 +232,12 @@
       "workaround": "Sign in with an account that has access."
     },
     {
-      "limitation": "MuAPI key required",
+      "limitation": "MuAPI key required.",
       "impact": "The page shows 'Add your MuAPI key in Settings to generate.' and the generate and upload buttons are disabled.",
       "workaround": "Save your MuAPI key in Settings and reload the page."
     },
     {
-      "limitation": "Public product link",
+      "limitation": "Public product link.",
       "impact": "A link the service cannot open will not work as the starting image; generation then fails with an error message.",
       "workaround": "Use a direct, public image address or upload the file."
     },
@@ -255,7 +255,7 @@
   ],
   "troubleshootingSteps": [
     {
-      "issue": "'Generate photoshoot' is greyed out",
+      "issue": "'Generate photoshoot' is greyed out.",
       "steps": [
         "Click one style button.",
         "Paste a product image address or click 'Upload'.",
@@ -272,21 +272,21 @@
       ]
     },
     {
-      "issue": "An upgrade window opens",
+      "issue": "An upgrade window opens.",
       "steps": [
         "Photo generation needs SmartVideo GO access.",
         "Sign in with the right account or follow the upgrade window."
       ]
     },
     {
-      "issue": "Recent photoshoots is empty",
+      "issue": "Recent photoshoots is empty.",
       "steps": [
         "Select the brand in the drop-down at the top right, or 'No brand' for photos saved without a brand.",
         "Photos only appear once they have been saved."
       ]
     },
     {
-      "issue": "The product does not look like my picture",
+      "issue": "The product does not look like my picture.",
       "steps": [
         "Check that the link opens the image directly in a browser without login.",
         "Use a clear, well-lit image on a plain background."
@@ -295,17 +295,17 @@
   ],
   "commonProblems": [
     {
-      "problem": "Style buttons changed and my choice vanished",
+      "problem": "Style buttons changed and my choice vanished.",
       "whyItHappens": "Changing the category clears the style.",
       "howToFix": "Click a style again."
     },
     {
-      "problem": "Photos from another brand do not show",
+      "problem": "Photos from another brand do not show.",
       "whyItHappens": "Recent photoshoots lists only the selected brand's photos, or those with no brand.",
       "howToFix": "Choose the matching brand in the drop-down."
     },
     {
-      "problem": "No download button",
+      "problem": "No download button.",
       "whyItHappens": "The result panel offers 'Open' and 'Animate'.",
       "howToFix": "Click 'Open' and save the image from the new tab."
     }
@@ -382,7 +382,7 @@
     },
     {
       "question": "How many styles does each category have?",
-      "answer": "Five. General: Studio white, Lifestyle natural, Dark dramatic, Gradient modern, Paper set; Beauty: Marble clean, Water splash, Ingredient flat lay, Soft pastel, Magazine editorial; Fashion: Editorial studio, Urban street, Minimalist void, Golden hour, Monochrome; Food & Beverage: Top-down marble, Rustic wood, Ingredient scatter, Restaurant plated, Bright studio; Home & Living: Scandi living, Warm kitchen, Plant-filled, Gallery white, Cozy evening; Tech & Hardware: White studio iso, Dark techy, In-use lifestyle, Minimalist desk, Blueprint."
+      "answer": "Five. General: Studio white, Lifestyle natural, Dark dramatic, Gradient modern and Paper set. Beauty: Marble clean, Water splash, Ingredient flat lay, Soft pastel and Magazine editorial.\n\nFashion: Editorial studio, Urban street, Minimalist void, Golden hour and Monochrome. Food & Beverage: Top-down marble, Rustic wood, Ingredient scatter, Restaurant plated and Bright studio. Home & Living: Scandi living, Warm kitchen, Plant-filled, Gallery white and Cozy evening. Tech & Hardware: White studio iso, Dark techy, In-use lifestyle, Minimalist desk and Blueprint."
     },
     {
       "question": "Do I have to choose a style?",
@@ -414,14 +414,14 @@
     }
   ],
   "whenToUse": [
-    "Creating product photography from your own product picture",
-    "Trying different photo styles for one product",
-    "Saving product photos under a brand"
+    "Creating product photography from your own product picture.",
+    "Trying different photo styles for one product.",
+    "Saving product photos under a brand."
   ],
   "whenToUseAnother": [
-    "Use Brand Studio for campaign concepts and platform creatives",
-    "Use Image Studio for free-form images",
-    "Use Thumbnail Studio for thumbnails"
+    "Use Brand Studio for campaign concepts and platform creatives.",
+    "Use Image Studio for free-form images.",
+    "Use Thumbnail Studio for thumbnails."
   ],
   "bestFor": "Sellers and marketers who have a product picture and want it shown in a chosen studio style.",
   "targetCustomers": [
@@ -446,13 +446,13 @@
     {
       "studio": "Brand Studio",
       "relationship": "Same menu and frame",
-      "whenToMove": "When you need campaign concepts or brand details",
+      "whenToMove": "When you need campaign concepts or brand details.",
       "why": "Brand Studio holds the brands you pick here."
     },
     {
       "studio": "Image Studio",
       "relationship": "General images",
-      "whenToMove": "When you want full control over prompts and models",
+      "whenToMove": "When you want full control over prompts and models.",
       "why": "Photo Studio has no model controls and always starts from your product image."
     }
   ],
@@ -489,9 +489,9 @@
   },
   "notConfirmed": [
     "Cost of one photoshoot or of 4k versus 1k output (not shown in this repo's UI; MuAPI bills it)",
-    "How long a photoshoot takes",
-    "MuAPI's own limits on product image size and model availability for nano-banana-2-edit",
-    "How long generated image addresses stay valid",
+    "How long a photoshoot takes.",
+    "MuAPI's own limits on product image size and model availability for nano-banana-2-edit.",
+    "How long generated image addresses stay valid.",
     "How the MuAPI key is entered in Settings (the Settings window source was not read)",
     "Whether the brand drop-down lists brands created on the older in-memory path (it reads the database store)"
   ],

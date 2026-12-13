@@ -291,3 +291,27 @@ if (process.argv.includes('--check')) {
   fs.writeFileSync(target, next);
   console.log('help index:', JSON.stringify(out.meta));
 }
+
+/* ------------------- step-by-step directions for the panel (no AI call) ------------------- */
+// The assistant panel shows each studio's steps directly, from this file. It is loaded on demand.
+const stepsTarget = path.join(ROOT, 'src/data/studioSteps.json');
+const stepsOut: Record<string, unknown> = {};
+for (const s of kb) {
+  const id = String(s.id);
+  const askPath = path.join(ASK_KB_DIR, `${id}.json`);
+  const ask = fs.existsSync(askPath) ? JSON.parse(fs.readFileSync(askPath, 'utf8')) : {};
+  stepsOut[id] = {
+    name: String(s.name),
+    howToSteps: (s.howToSteps as string[] | undefined) ?? [],
+    featureDirections: ask.featureDirections ?? [],
+    advancedFeatureDirections: ask.advancedFeatureDirections ?? [],
+  };
+}
+const stepsNext = JSON.stringify(stepsOut) + '\n';
+if (process.argv.includes('--check')) {
+  const current = fs.existsSync(stepsTarget) ? fs.readFileSync(stepsTarget, 'utf8') : '';
+  if (current !== stepsNext) { console.error('studioSteps.json is stale. Run: npm run build:help-index'); process.exit(2); }
+} else {
+  fs.writeFileSync(stepsTarget, stepsNext);
+  console.log('studio steps:', Object.keys(stepsOut).length, 'studios');
+}

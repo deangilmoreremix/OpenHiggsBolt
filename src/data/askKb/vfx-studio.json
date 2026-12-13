@@ -3,7 +3,7 @@
   "name": "VFX Studio",
   "route": "/studio/vfx-studio",
   "shortDescription": "Turn one image into a short video with a chosen AI effect, camera move or VFX preset from a picture catalogue.",
-  "fullDescription": "The studio page is titled AI VFX Studio. You add one source image, pick an effect card from the catalogue (three categories: AI Effects with 64 cards, Motion Controls with 47 and VFX with 9, counted from effectCatalog.ts), optionally describe the subject in a text box, choose Aspect, Duration, Size and Quality, and click Generate. The result is a short video that you can download, copy as a URL, post to social, add to a Video Page, enhance or regenerate. The effect list is a fixed catalogue of named presets: the preset name decides the look and anything you type is added on top. Generation needs your own MuAPI key and the studio's server routes also check for SmartVideo GO access.",
+  "fullDescription": "The studio page is titled AI VFX Studio. You add one source image and pick an effect card from the catalogue. The catalogue has three categories: AI Effects with 64 cards, Motion Controls with 47 and VFX with 9. These counts come from effectCatalog.ts.\n\nYou can also describe the subject in a text box. Then you choose Aspect, Duration, Size and Quality, and click Generate. The result is a short video. You can download it, copy it as a URL, post it to social, add it to a Video Page, enhance it or regenerate it.\n\nThe effect list is a fixed catalogue of named presets. The preset name decides the look, and anything you type is added on top. Generation needs your own MuAPI key. The studio's server routes also check for SmartVideo GO access.",
   "keyFeatures": [
     "Effect catalogue with three category tabs showing their counts (AI Effects 64, Motion Controls 47, VFX 9) and a Search effects box that filters the open tab",
     "Effect cards with preview pictures; click a card to select it",
@@ -15,10 +15,10 @@
     "Your settings and last effect are remembered in this browser, and a running generation is picked up again after a page refresh",
     "Prompt and aspect ratio can arrive from a Storyboard hand-off or from a landing-page template"
   ],
-  "howToUse": "Open VFX Studio from the studio list (/studio/vfx-studio). Add an image with the Add image square (or paste an image URL), pick an effect card in one of the category tabs, optionally type a short description of the subject, choose the four settings, then click Generate ✨. When the video is ready use Download or the other buttons beside it.",
+  "howToUse": "Open VFX Studio from the studio list (/studio/vfx-studio). Add an image with the Add image square, or paste an image URL. Pick an effect card in one of the category tabs. Optionally type a short description of the subject, and choose the four settings. Then click Generate ✨. When the video is ready, use Download or the other buttons beside it.",
   "howToSteps": [
     "Open VFX Studio from the studio list. The page shows the AI VFX Studio banner, an input panel and, below it, the effect cards.",
-    "Click the Add image square on the left of the input panel and choose a JPEG, PNG or WebP image (you can also drag a file onto the square). Alternatively paste an https:// link whose path ends in .jpg, .jpeg, .png or .webp into the …or paste an image URL (https://) and press Enter box and press Enter.",
+    "Click the Add image square on the left of the input panel and choose a JPEG, PNG or WebP image. You can also drag a file onto the square. Alternatively, paste an https:// link into the \"…or paste an image URL (https://) and press Enter\" box and press Enter. The path of the link must end in .jpg, .jpeg, .png or .webp.",
     "Wait until the image shows in the square. The Remove image button (an x on its corner) clears it if you picked the wrong one.",
     "Choose a category tab: AI Effects, Motion Controls or VFX (each tab shows its card count). Use Search effects... to find a card by name in the open tab; if nothing matches, the page says No effects match with your search text.",
     "Click an effect card. The panel then shows Effect: followed by the card name.",
@@ -26,7 +26,7 @@
     "Choose Aspect, Duration, Size and Quality in the row under the input.",
     "Click Generate ✨ (the button reads Generating… while it runs). If no MuAPI key is set, the studio asks for it and starts the generation once you add it. A window titled Generating your video... shows a progress bar and the Request ID; you can click Cancel in the input panel to stop waiting.",
     "When the window says Your video is ready!, click Download to save the MP4, or Close to look at the result panel below the input. The × in the window's corner closes it and clears the result.",
-    "In the result panel you can click Copy URL, Post to social, Add to Video Page, Enhance, Regenerate (run the same settings again) or New Video (clear the image, effect, prompt and result and start over)."
+    "In the result panel you can click Copy URL, Post to social, Add to Video Page, Enhance, Regenerate or New Video. Regenerate runs the same settings again. New Video clears the image, effect, prompt and result so you can start over."
   ],
   "gettingStarted": [
     "Open VFX Studio from the studio list.",
@@ -119,7 +119,7 @@
       "useCase": "Dramatic effects on a subject."
     }
   ],
-  "modelCapabilities": "The studio sends your image, the chosen preset name, the optional prompt and the four settings to its own /api/vfx routes, which call MuAPI's effect-generation endpoint, and polls every 5 seconds until the video is ready (it gives up after about 15 minutes). The preset list is fixed in the app (effectCatalog.ts); there is no model picker.",
+  "modelCapabilities": "The studio sends your image, the chosen preset name, the optional prompt and the four settings to its own /api/vfx routes. These routes call MuAPI's effect-generation endpoint. The studio then polls every 5 seconds until the video is ready, and it gives up after about 15 minutes. The preset list is fixed in the app (effectCatalog.ts). There is no model picker.",
   "modelExplanations": "There is no model selector in this studio. Each card is a named preset; the preset name tells the service which look to apply, and any text you type is added on top.",
   "advancedFeatures": [
     "Remembered settings (last category, effect, image, prompt and options are kept in this browser)",
@@ -219,27 +219,27 @@
   ],
   "limitationDetails": [
     {
-      "limitation": "One source image per video",
+      "limitation": "One source image per video.",
       "impact": "Videos cannot be used as input.",
       "workaround": "Export a frame from your video as an image and use that."
     },
     {
-      "limitation": "Fixed set of effects",
+      "limitation": "Fixed set of effects.",
       "impact": "You cannot define your own preset; you can only add a short prompt.",
       "workaround": "Use Video Studio for free-form video generation."
     },
     {
-      "limitation": "Duration 5s or 10s; Size 480p or 720p",
+      "limitation": "Duration 5s or 10s; Size 480p or 720p.",
       "impact": "Longer or higher-resolution output is not offered.",
       "workaround": "Use other studios for longer clips."
     },
     {
-      "limitation": "Image upload is limited to JPEG, PNG or WebP up to 10 MB",
+      "limitation": "Image upload is limited to JPEG, PNG or WebP up to 10 MB.",
       "impact": "Other formats or larger files are rejected with a message.",
       "workaround": "Convert or shrink the picture first."
     },
     {
-      "limitation": "Generation needs your own MuAPI key and SmartVideo GO access",
+      "limitation": "Generation needs your own MuAPI key and SmartVideo GO access.",
       "impact": "Without a key generation does not start; without access the studio's server routes refuse the request.",
       "workaround": "Add your key in the API keys settings and check that your account has SmartVideo GO access."
     },
@@ -249,7 +249,7 @@
       "workaround": "Wait a minute and try again."
     },
     {
-      "limitation": "Cancel is best effort",
+      "limitation": "Cancel is best effort.",
       "impact": "Cancel stops the studio waiting and discards the result, but MuAPI exposes no cancel call, so a job may still finish on its side.",
       "workaround": "Cancel early only when you do not need the result."
     }
@@ -268,7 +268,7 @@
       ]
     },
     {
-      "issue": "Image URL rejected",
+      "issue": "Image URL rejected.",
       "steps": [
         "The link must start with http:// or https:// and end in .jpg, .jpeg, .png or .webp.",
         "If the message says 'Invalid image URL', download the picture and upload it with Add image."
@@ -282,7 +282,7 @@
       ]
     },
     {
-      "issue": "Generation is blocked or does not start",
+      "issue": "Generation is blocked or does not start.",
       "steps": [
         "If generation is blocked, open the API keys settings and check your MuAPI key.",
         "Check that your account has SmartVideo GO access.",
@@ -290,7 +290,7 @@
       ]
     },
     {
-      "issue": "Generation failed or timed out",
+      "issue": "Generation failed or timed out.",
       "steps": [
         "Read the Error message in the progress window and click Close.",
         "Try again with Regenerate, or choose a different image or effect.",
@@ -300,17 +300,17 @@
   ],
   "commonProblems": [
     {
-      "problem": "The effect does not look like the card preview",
+      "problem": "The effect does not look like the card preview.",
       "whyItHappens": "The result depends on your image; the preview is a sample.",
       "howToFix": "Use a clearer image with a centered subject and try again."
     },
     {
-      "problem": "The prompt box seems to change nothing",
+      "problem": "The prompt box seems to change nothing.",
       "whyItHappens": "The preset name decides the look; the prompt is only added on top.",
       "howToFix": "Use the prompt to name the subject, and choose a different card for a different look."
     },
     {
-      "problem": "The studio shows my last settings",
+      "problem": "The studio shows my last settings.",
       "whyItHappens": "The studio remembers category, effect, prompt and options in this browser.",
       "howToFix": "Click New Video (after a result) or change the values by hand."
     }
@@ -434,10 +434,10 @@
     "Make quick stylised clips for social media"
   ],
   "whenToUseAnother": [
-    "Use Video Studio for free-form video generation from a prompt",
-    "Use Cinema Studio for camera-driven shots with more control",
-    "Use Image Studio to create or edit the source image first",
-    "Use Storyboard to plan several scenes"
+    "Use Video Studio for free-form video generation from a prompt.",
+    "Use Cinema Studio for camera-driven shots with more control.",
+    "Use Image Studio to create or edit the source image first.",
+    "Use Storyboard to plan several scenes."
   ],
   "bestFor": "Creators and marketers who want fast, preset-driven effect clips from a single image.",
   "targetCustomers": [
@@ -544,12 +544,12 @@
     "Generation failed or timed out: Read the Error message in the progress window and click Close."
   ],
   "limitations": [
-    "One source image per video",
-    "Fixed set of effects",
-    "Duration 5s or 10s; Size 480p or 720p",
-    "Image upload is limited to JPEG, PNG or WebP up to 10 MB",
-    "Generation needs your own MuAPI key and SmartVideo GO access",
-    "The progress percentage is an estimate, not a measured value"
+    "One source image per video.",
+    "Fixed set of effects.",
+    "Duration 5s or 10s; Size 480p or 720p.",
+    "Image upload is limited to JPEG, PNG or WebP up to 10 MB.",
+    "Generation needs your own MuAPI key and SmartVideo GO access.",
+    "The progress percentage is an estimate, not a measured value."
   ],
   "description": "Turn one image into a short video with a chosen AI effect, camera move or VFX preset from a picture catalogue.",
   "verification": {
@@ -564,9 +564,9 @@
     "Typical generation time (the studio waits up to about 15 minutes; actual duration depends on MuAPI)",
     "Whether a cancelled job is still billed by MuAPI (the code says the stop is best effort and billing happens on completion)",
     "How each of the 120 effect presets looks (names are fixed in the catalogue; the visual result is decided by MuAPI)",
-    "Which model MuAPI uses behind the effect-generation endpoint",
+    "Which model MuAPI uses behind the effect-generation endpoint.",
     "What the Post to social, Enhance and Personalize windows offer (separate components)",
-    "The exact wording shown when the rate limit or access check refuses a request"
+    "The exact wording shown when the rate limit or access check refuses a request."
   ],
   "featureDirections": [
     {

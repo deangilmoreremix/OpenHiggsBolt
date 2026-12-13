@@ -143,7 +143,7 @@ export default function WorkflowStory() {
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Workflow</p>
           <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">From idea to shipped campaign in one loop.</h2>
-          <p className="mt-5 text-lg leading-8 text-white/60">Plan the concept, generate the assets, refine the edit, publish the campaign, and learn from analytics without switching tools.</p>
+          <p className="mt-5 text-lg leading-8 text-white/60">Plan the concept, generate the assets, and refine the edit. Then publish the campaign and learn from analytics, all without switching tools.</p>
           {pinned && (
             <p className="mt-8 text-xs font-semibold uppercase tracking-[0.3em] text-white/35" aria-hidden="true">
               Step {active + 1} / {STEPS.length}

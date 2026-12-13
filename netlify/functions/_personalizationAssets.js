@@ -650,6 +650,7 @@ export async function discoverBusinessAssetsFreeFirst({
   websiteUrl,
   maxPages = DEFAULT_MAX_PAGES,
   maxImages = DEFAULT_MAX_IMAGES,
+  // Paid scraping is never used unless a caller passes allowPaidFallback === true explicitly.
   allowPaidFallback = false,
 } = {}) {
   const startedAt = Date.now();

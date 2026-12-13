@@ -11,7 +11,7 @@
     "Aspect ratio 9:16, 3:4, 4:3, 16:9 or 1:1; resolution 720p or 1080p; duration 4 to 15 seconds",
     "Opens the finished ad full screen and keeps results in a gallery with Download, Post to social and Delete"
   ],
-  "howToUse": "1. Open Marketing Studio at /studio/marketing (the \"Marketing Studio\" tab in the studio tab bar). The controls are in the bar at the bottom of the page. 2. Type your ad script in the large text box (placeholder \"Describe your ad script... Use @image1 for product, @image2 for avatar.\"). Use @image1 to refer to the product image and @image2 to refer to the avatar image. 3. Upload your product image with the first round button in the row of upload buttons (tooltip \"Upload Product\"). You can click it to choose a file or drag an image onto it. A product image is required. 4. Optional: add an avatar. Either upload your own image with the second round button (tooltip \"Upload Avatar\"), or click the avatar button (it shows \"Select Avatar\" at first) and pick a preset from \"Avatar Presets\". Hover over a preset and click the magnifier (\"Enlarge preview\") to see it larger, then click \"Select Avatar\". 5. Optional: add up to six reference images with the third round button (tooltip \"Upload References\"); you can select several files at once. They appear as small round thumbnails above the text box; hover over one and click its x to remove it. 6. Optional: instead of uploading, click \"Saved\" to reuse images you uploaded or generated before. The first pick fills the product slot, the next the avatar slot, then the references. 7. Click the format button (it shows \"UGC\" at first) and choose a preset from \"Video Format Presets\": UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot. 8. Choose the aspect ratio (9:16 at first, \"Aspect Ratio\" list), the resolution (1080p at first, \"Resolution\" list: 720p or 1080p) and the duration (5s at first, \"Duration\" list: 4s to 15s). 9. Click \"Launch\". The button shows \"Generating...\" while the ad is made. 10. When it is ready the video opens full screen; click outside it or the close button to return to the page. The ad is also added at the top of the gallery, where hover shows the actions: copy prompt, \"Download\", Post to social, an AI assist star and \"Delete\".",
+  "howToUse": "1. Open Marketing Studio at /studio/marketing (the \"Marketing Studio\" tab in the studio tab bar). The controls are in the bar at the bottom of the page. 2. Type your ad script in the large text box (placeholder \"Describe your ad script... Use @image1 for product, @image2 for avatar.\"). Use @image1 to refer to the product image and @image2 to refer to the avatar image. 3. Upload your product image with the first round button in the row of upload buttons (tooltip \"Upload Product\"). You can click it to choose a file or drag an image onto it. A product image is required.\n\n4. Optional: add an avatar. You can upload your own image with the second round button (tooltip \"Upload Avatar\"). Or you can click the avatar button (it shows \"Select Avatar\" at first) and pick a preset from \"Avatar Presets\". Hover over a preset and click the magnifier (\"Enlarge preview\") to see it larger, then click \"Select Avatar\". 5. Optional: add up to six reference images with the third round button (tooltip \"Upload References\"). You can select several files at once. They appear as small round thumbnails above the text box. Hover over one and click its x to remove it. 6. Optional: instead of uploading, click \"Saved\" to reuse images you uploaded or generated before. The first pick fills the product slot, the next fills the avatar slot, and the rest fill the references.\n\n7. Click the format button (it shows \"UGC\" at first) and choose a preset from \"Video Format Presets\": UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot. 8. Choose the aspect ratio (9:16 at first, \"Aspect Ratio\" list), the resolution (1080p at first, \"Resolution\" list: 720p or 1080p) and the duration (5s at first, \"Duration\" list: 4s to 15s). 9. Click \"Launch\". The button shows \"Generating...\" while the ad is made. 10. When it is ready, the video opens full screen. Click outside it or use the close button to return to the page. The ad is also added at the top of the gallery. Hover over it to see the actions: copy prompt, \"Download\", Post to social, an AI assist star and \"Delete\".",
   "inputs": [
     "Ad script",
     "Product image",
@@ -47,12 +47,12 @@
     "Video ad"
   ],
   "limitations": [
-    "Product image and script are required",
-    "Reference image count",
+    "Product image and script are required.",
+    "Reference image count.",
     "Duration range",
     "Resolution choices",
     "Browser-only gallery",
-    "Upload errors are popups"
+    "Upload errors are popups."
   ],
   "troubleshooting": [
     "Popup says \"Please enter an ad script.\": Type your script into the large text box.",
@@ -86,16 +86,16 @@
     "verifiedBy": "Code review (LLM-assisted)"
   },
   "shortDescription": "Write an ad script, add your product image (and optionally an avatar), pick a format, and launch a short video ad.",
-  "fullDescription": "Marketing Studio generates a short video ad. You type an ad script, upload a product image (required), and optionally add an avatar (your own image or one of eight presets) and up to six reference images. You also choose a video format preset (UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot), an aspect ratio, a resolution (720p or 1080p) and a duration between 4 and 15 seconds. Click \"Launch\" and the finished video opens full screen and is added to the gallery on the same page, where you can download it, post it to social or delete it.",
+  "fullDescription": "Marketing Studio generates a short video ad. You type an ad script and upload a product image, which is required. You can also add an avatar, either your own image or one of eight presets. You can add up to six reference images as well.\n\nYou also choose a video format preset (UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot), an aspect ratio, a resolution (720p or 1080p) and a duration between 4 and 15 seconds. Click \"Launch\". The finished video opens full screen and is added to the gallery on the same page. There you can download it, post it to social or delete it.",
   "whenToUse": [
-    "You want a short video ad from a script and a product image",
-    "You want a presenter avatar in the ad",
-    "You want to try different ad styles"
+    "You want a short video ad from a script and a product image.",
+    "You want a presenter avatar in the ad.",
+    "You want to try different ad styles."
   ],
   "whenToUseAnother": [
-    "Use Video Studio for general video generation with model choice",
-    "Use Lip Sync Studio to make an avatar speak recorded audio",
-    "Use Image Studio to create or edit the product picture first"
+    "Use Video Studio for general video generation with model choice.",
+    "Use Lip Sync Studio to make an avatar speak recorded audio.",
+    "Use Image Studio to create or edit the product picture first."
   ],
   "bestFor": "Marketers and sellers who need quick short ad videos from a product image.",
   "featureExplanations": [
@@ -147,21 +147,21 @@
       "name": "Avatar image",
       "description": "Your own image (second round button) or a preset from \"Avatar Presets\".",
       "required": false,
-      "whenToUse": "When the ad should show a person",
+      "whenToUse": "When the ad should show a person.",
       "restrictions": "Presets: Priya, Elena, Kai, Sora, Minji, Margot, Niko, Jin."
     },
     {
       "name": "Reference images",
       "description": "Extra images uploaded with the third round button.",
       "required": false,
-      "whenToUse": "For extra scenes, props or style",
+      "whenToUse": "For extra scenes, props or style.",
       "restrictions": "Up to six; extra files are ignored."
     },
     {
       "name": "Video format",
       "description": "A preset chosen from \"Video Format Presets\".",
       "required": false,
-      "whenToUse": "To set the ad style",
+      "whenToUse": "To set the ad style.",
       "restrictions": "UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot. Default UGC."
     },
     {
@@ -205,7 +205,7 @@
     "Click the format button (it shows \"UGC\" at first) and choose a preset from \"Video Format Presets\": UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot.",
     "Choose the aspect ratio (9:16 at first, \"Aspect Ratio\" list), the resolution (1080p at first, \"Resolution\" list: 720p or 1080p) and the duration (5s at first, \"Duration\" list: 4s to 15s).",
     "Click \"Launch\". The button shows \"Generating...\" while the ad is made and is disabled until it finishes.",
-    "When it is ready the video opens full screen with a \"Video Page\" button; click outside the video or the close button to return to the page. The ad is also added at the top of the gallery. Click a card to open it full screen; hover over it to see the actions: copy prompt, \"Download\", Post to social, a Video Page button, an AI assist star and \"Delete\" (which asks you to confirm)."
+    "When it is ready, the video opens full screen with a \"Video Page\" button. Click outside the video or use the close button to return to the page. The ad is also added at the top of the gallery. Click a card to open it full screen. Hover over it to see the actions: copy prompt, \"Download\", Post to social, a Video Page button, an AI assist star and \"Delete\", which asks you to confirm."
   ],
   "advancedFeatureExplanations": [
     {
@@ -293,17 +293,17 @@
   ],
   "commonProblems": [
     {
-      "problem": "The avatar does not appear where I expected",
+      "problem": "The avatar does not appear where I expected.",
       "whyItHappens": "Images are numbered product, avatar, references. Without an avatar the numbering shifts.",
       "howToFix": "Add the avatar, or adjust the @image numbers in your script."
     },
     {
-      "problem": "I added more than six references",
+      "problem": "I added more than six references.",
       "whyItHappens": "Only six are kept.",
       "howToFix": "Remove one first."
     },
     {
-      "problem": "The \"Select Avatar\" button label confuses me",
+      "problem": "The \"Select Avatar\" button label confuses me.",
       "whyItHappens": "The same words are the placeholder on the avatar button and the confirm button in the enlarged preview.",
       "howToFix": "The avatar button opens the list; the one in the preview chooses that avatar."
     }
@@ -324,7 +324,7 @@
       ]
     },
     {
-      "issue": "An image will not upload",
+      "issue": "An image will not upload.",
       "steps": [
         "Check that it is a JPG, PNG or WEBP under 10MB.",
         "Try again, or choose it from \"Saved\"."
@@ -339,7 +339,7 @@
       ]
     },
     {
-      "issue": "I cannot remove a reference image",
+      "issue": "I cannot remove a reference image.",
       "steps": [
         "Hover over its small round thumbnail above the text box.",
         "Click the x that appears on the thumbnail."
@@ -348,12 +348,12 @@
   ],
   "limitationDetails": [
     {
-      "limitation": "Product image and script are required",
+      "limitation": "Product image and script are required.",
       "impact": "Launching without them shows a popup (\"Please enter an ad script.\" or \"Please upload a product image.\").",
       "workaround": "Fill both and click \"Launch\" again."
     },
     {
-      "limitation": "Reference image count",
+      "limitation": "Reference image count.",
       "impact": "At most six reference images are kept.",
       "workaround": "Remove one before adding another."
     },
@@ -373,7 +373,7 @@
       "workaround": "Download ads you want to keep."
     },
     {
-      "limitation": "Upload errors are popups",
+      "limitation": "Upload errors are popups.",
       "impact": "A failed upload shows a browser popup with the reason (for example file too large or invalid type).",
       "workaround": "Use JPG, PNG or WEBP under 10MB."
     }
@@ -382,20 +382,20 @@
     {
       "studio": "Image Studio",
       "relationship": "Creates product pictures",
-      "whenToMove": "When you need a product image first",
-      "why": "Marketing Studio needs a product image"
+      "whenToMove": "When you need a product image first.",
+      "why": "Marketing Studio needs a product image."
     },
     {
       "studio": "Lip Sync Studio",
       "relationship": "Makes a face speak audio",
-      "whenToMove": "When you need an avatar to say recorded words",
-      "why": "Marketing Studio does not take an audio file"
+      "whenToMove": "When you need an avatar to say recorded words.",
+      "why": "Marketing Studio does not take an audio file."
     },
     {
       "studio": "Video Studio",
       "relationship": "General video generation",
-      "whenToMove": "When you want to choose the model",
-      "why": "Marketing Studio has no model picker"
+      "whenToMove": "When you want to choose the model.",
+      "why": "Marketing Studio has no model picker."
     }
   ],
   "academyGuidance": [
@@ -521,12 +521,12 @@
   },
   "notConfirmed": [
     "Which paid plan unlocks Marketing Studio (no plan check is made in the studio component)",
-    "Credit or price cost of an ad at each resolution and duration",
+    "Credit or price cost of an ad at each resolution and duration.",
     "Typical generation time (the studio polls the service for a long time but the real time depends on the service)",
     "What the 720p and 1080p backends do differently beyond resolution (they are separate MuAPI endpoints)",
-    "What the preset sample videos contain beyond their names",
+    "What the preset sample videos contain beyond their names.",
     "What the personalize action next to the product slot looks like and does (it is supplied by the app outside this studio)",
-    "Whether the service always honours @image numbering in the script"
+    "Whether the service always honours @image numbering in the script."
   ],
   "featureDirections": [
     {

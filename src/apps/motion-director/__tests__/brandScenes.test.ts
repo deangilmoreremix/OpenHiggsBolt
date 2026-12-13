@@ -37,6 +37,16 @@ describe('brand scenes', () => {
     expect(byId['brand-logo-reveal']).toMatchObject({ logo: 'https://img/logo.png', name: 'Acme', cta: 'Start now', url: 'acme.com' });
   });
 
+  it('three feature zooms on one row of headings (connections.com: sections at y 1227 ×3) look at three different parts of the page', () => {
+    const rowCapture = { ...capture, sections: [1227, 1227, 1227], pageH: 1746, sectionNames: ['Identify & Secure', 'Initiate & Relieve', 'Assess & Lead'] };
+    const plan: DirectorPlan = { title: 't', summary: '', palette, scenes: [scene('brand/url-scan'), scene('brand/feature-zoom', 'shot', 'One'), scene('brand/feature-zoom', 'shot', 'Two'), scene('brand/feature-zoom', 'shot', 'Three'), scene('', 'title', 'End')] };
+    const project = planToProject(plan, { aspectRatio: '16:9', capture: rowCapture });
+    const zooms = project.tracks.flatMap((t) => t.clips).filter((c) => c.cardId === 'brand-feature-zoom');
+    expect(zooms).toHaveLength(3);
+    expect(new Set(zooms.map((z) => z.props.focusY)).size).toBe(3);
+    expect(zooms.map((z) => z.props.label)).toEqual(['Identify & Secure', 'Initiate & Relieve', 'Assess & Lead']);
+  });
+
   it('keeps picked-recipes films free of other recipes but lets brand scenes frame them', () => {
     const picks = MOTION_TEMPLATES.slice(0, 2);
     const plan: DirectorPlan = { title: 't', summary: '', palette, scenes: [scene('brand/url-scan'), scene(picks[0].id), scene('brand/hub'), scene(picks[1].id), scene('brand/logo-reveal')] };

@@ -73,7 +73,9 @@ _PUBLIC_CDN_EXCEPTIONS = [
 # ── IPv6 private / reserved ranges ───────────────────────────────────────────
 
 _PRIVATE_IPV6_NETS = [
+    ipaddress.ip_network("::/128"),           # unspecified (connects to this host)
     ipaddress.ip_network("::1/128"),          # loopback
+    ipaddress.ip_network("100::/64"),         # discard-only
     ipaddress.ip_network("fe80::/10"),        # link-local
     ipaddress.ip_network("fc00::/7"),         # unique-local
     ipaddress.ip_network("ff00::/8"),         # multicast
@@ -145,8 +147,8 @@ def is_blocked_address(address: str) -> bool:
     return _is_blocked_ipv4(address) or _is_blocked_ipv6(address)
 
 
-def validate_url(url: str) -> str:
-    """Validate and normalize a URL for scraping. Raises SSRFError on unsafe targets."""
+def _validate(url: str) -> tuple[str, str, list[str]]:
+    """Validate a URL once. Returns (url, hostname, the public addresses the host name resolved to). Raises SSRFError on unsafe targets."""
     if not url or not isinstance(url, str):
         raise SSRFError("A URL is required")
     url = url.strip()
@@ -187,12 +189,17 @@ def validate_url(url: str) -> str:
     try:
         import socket
         addr_info = socket.getaddrinfo(hostname, None)
+        addresses: list[str] = []
         for family, _, _, _, sockaddr in addr_info:
             ip = sockaddr[0]
             if is_blocked_address(ip):
                 raise SSRFError(
                     f"Destination rejected: resolved IP '{ip}' is not a public destination"
                 )
+            if ip not in addresses:
+                addresses.append(ip)
+        if not addresses:
+            raise SSRFError(f"Destination rejected: could not resolve host '{hostname}'")
     except socket.gaierror:
         raise SSRFError(f"Destination rejected: could not resolve host '{hostname}'")
     except SSRFError:
@@ -201,7 +208,19 @@ def validate_url(url: str) -> str:
         # Non-DNS errors: fail closed.
         raise SSRFError(f"Destination rejected: could not validate host '{hostname}'")
 
-    return url
+    return url, hostname, addresses
+
+
+def validate_url(url: str) -> str:
+    """Validate and normalize a URL for scraping. Raises SSRFError on unsafe targets."""
+    return _validate(url)[0]
+
+
+def validate_url_pinned(url: str) -> tuple[str, str, str]:
+    """Validate a URL and return (url, hostname, address) from ONE name lookup. The caller connects to that address, so the
+    connection cannot land somewhere the check did not see (a second lookup could return a different, private address)."""
+    checked, hostname, addresses = _validate(url)
+    return checked, hostname, addresses[0]
 
 
 def validate_redirect(location: str, current_url: str) -> Optional[str]:
@@ -258,6 +277,19 @@ _CHALLENGE_TITLES = (
     "human verification",
 )
 _BLOCK_PHRASES = (
+    "unauthorized",
+    "authentication required",
+    "login to view",
+    "enable javascript and cookies",
+    "403 forbidden",
+    "error 403",
+    "error 429",
+    "429 too many",
+    "request blocked",
+    "access blocked",
+    "cloudflare ray id",
+    "attention required",
+    "checking your browser",
     "access denied",
     "verify you are human",
     "verify that you are human",
@@ -276,6 +308,10 @@ _BLOCK_PHRASES = (
     "forbidden",
 )
 _AUTH_PHRASES = ("sign in to continue", "log in to continue", "login to continue", "login to view", "log in to view", "authentication required", "unauthorized")
+# Titles that only ever name a block page: they count at any page size (a real page is never titled "Access Denied").
+_ALWAYS_BLOCK_TITLES = ("just a moment", "attention required", "access denied", "403 forbidden", "429 too many requests", "are you a robot", "pardon our interruption", "checking your browser")
+# Markup a challenge page carries; a normal page can include some (a contact form with a CAPTCHA), so they count only on a page with almost no content.
+_BLOCK_MARKERS = ("cf-chl", "challenge-platform", "cf-browser-verification", "g-recaptcha", "h-captcha", "px-captcha")
 _CAPTCHA_WIDGETS = ("g-recaptcha", "h-captcha", "cf-turnstile", "recaptcha/api", "hcaptcha.com", "challenges.cloudflare.com/turnstile")
 
 _SCRIPT_STYLE = re.compile(r"<(script|style|noscript)\b[^>]*>.*?</\1\s*>", re.I | re.S)
@@ -306,6 +342,8 @@ def detect_challenge(page_html: str, status: Optional[int] = None) -> Optional[s
     for marker in _STRONG_MARKERS:
         if marker in low and size < 3000:
             return f"challenge-marker:{marker.strip('/\"= ')}"
+    if title and any(title.startswith(t) for t in _ALWAYS_BLOCK_TITLES):
+        return f"challenge-title:{title[:40]}"
     if title and size < SHORT_BODY_CHARS:
         for t in _CHALLENGE_TITLES:
             if title.startswith(t) or (t in title and "cloudflare" in title):
@@ -318,7 +356,7 @@ def detect_challenge(page_html: str, status: Optional[int] = None) -> Optional[s
     if block_status and size < SHORT_BODY_CHARS and any(p in tl for p in _BLOCK_PHRASES + _AUTH_PHRASES):
         return f"http-{status}-block-page"
     if size < TINY_BODY_CHARS:
-        if any(w in low for w in _CAPTCHA_WIDGETS):
+        if any(w in low for w in _CAPTCHA_WIDGETS) or any(w in low for w in _BLOCK_MARKERS):
             return "captcha-widget-on-empty-page"
         if any(p in tl for p in _BLOCK_PHRASES):
             return "block-phrase-on-empty-page"

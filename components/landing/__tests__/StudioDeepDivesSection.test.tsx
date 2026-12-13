@@ -39,6 +39,6 @@ describe('StudioDeepDivesSection', () => {
 
   it('is honest that the recordings use sample content', () => {
     render(<StudioDeepDivesSection />);
-    expect(screen.getByText(/sample prompts, sample names and data/i)).toBeTruthy();
+    expect(screen.getByText(/sample prompts, names and data/i)).toBeTruthy();
   });
 });

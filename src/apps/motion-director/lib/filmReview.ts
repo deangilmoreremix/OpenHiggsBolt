@@ -7,7 +7,7 @@
 import { MOTION_TEMPLATES } from '@/data/motionRecipeCatalog';
 import type { ProjectData } from '../types';
 import { filmRuleViolations, rulesOf } from './shotRules';
-import { reviewAgainstSpec } from './designSpec';
+import { PEOPLE_RULE, reviewAgainstSpec } from './designSpec';
 import { SFX_PEAKS } from '../demosrc/_generated/sfxPeaks';
 
 export interface ReviewItem {
@@ -89,7 +89,7 @@ export function reviewFilm(project: ProjectData): ReviewItem[] {
   items.push({ code: 'F2', ok: twice.length === 0, text: twice.length ? `The same line is said again: "${String(twice[0].c.props.text).replace(/\*/g, '')}" at ${twice.map((x) => sec(x.c.start, fps)).join(', ')}.` : 'No tagline or caption is said twice.' });
 
   // Sound coverage: a stretch of more than 3 s with no sound at all reads as a mute segment.
-  const sounds = clips.filter((c) => c.cardId === 'audio-clip' || c.cardId === 'video-clip').map((c) => [c.start, c.start + c.duration] as const).sort((a, b) => a[0] - b[0]);
+  const sounds = clips.filter((c) => c.cardId === 'audio-clip' || (c.cardId === 'video-clip' && !c.props.muted)).map((c) => [c.start, c.start + c.duration] as const).sort((a, b) => a[0] - b[0]);
   const end = Math.max(0, ...clips.map((c) => c.start + c.duration));
   let covered = 0;
   let gap: [number, number] | null = null;
@@ -112,7 +112,8 @@ export function reviewFilm(project: ProjectData): ReviewItem[] {
   // D2 / P3: what the film says about people and about the product, from the words on screen.
   const words = onScreenWords(clips);
   const brief = (project.spec?.brief ?? '').toLowerCase();
-  const asked = /\b(?:people|person|team|faces?|staff|photos?|images?|customers?|testimonials?)\b/.test(brief);
+  // Asked: the brief mentions people, or the person answered the people-and-testimonials question with "show".
+  const asked = /\b(?:people|person|team|faces?|staff|photos?|images?|customers?|testimonials?)\b/.test(brief) || (project.spec?.dataRules ?? []).includes(PEOPLE_RULE.show);
   const named = words.filter((w) => NAMED_PERSON.test(w));
   items.push({
     code: 'D2',

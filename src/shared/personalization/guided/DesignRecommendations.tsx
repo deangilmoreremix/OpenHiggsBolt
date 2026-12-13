@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { isRemotionDesignTemplateSupported } from '../templates'
-import { DESIGN_GOALS, recommendDesigns, type DesignGoalId, type GoalSuggestion } from '../templates/recommendations'
+import { DESIGN_GOALS, recommendDesigns, type BusinessHint, type DesignGoalId, type GoalSuggestion } from '../templates/recommendations'
 import { designDescription } from '../templates/designDescription'
 import type { RemotionDesignTemplate } from '../templates/types'
 import type { PreviewAspectRatio } from '../preview/types'
@@ -24,6 +24,7 @@ export function DesignRecommendations({
   onSelectLayout,
   suggestion,
   addCheck,
+  business,
 }: {
   designs: readonly RemotionDesignTemplate[]
   aspectRatio: PreviewAspectRatio
@@ -37,6 +38,8 @@ export function DesignRecommendations({
   addCheck?: (design: RemotionDesignTemplate) => { ok: boolean; reason?: string }
   /** Preselects the goal and says why (only from facts we actually have). */
   suggestion?: GoalSuggestion
+  /** The business's own category and tone, to nudge designs that suit it. */
+  business?: BusinessHint | null
 }): React.JSX.Element {
   // Follows the suggestion until the customer picks a goal themselves.
   const [pickedGoal, setPickedGoal] = useState<DesignGoalId | null>(null)
@@ -54,8 +57,9 @@ export function DesignRecommendations({
     () => recommendDesigns({
       designs, aspectRatio, goal, available,
       isSupported: (d) => isRemotionDesignTemplateSupported(d.id, aspectRatio).supported,
+      business,
     }),
-    [designs, aspectRatio, goal, available],
+    [designs, aspectRatio, goal, available, business],
   )
   return (
     <div data-testid="design-recommendations" style={{ marginBottom: 12 }}>

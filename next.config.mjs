@@ -152,6 +152,10 @@ const nextConfig = {
     }
     return config;
   },
+  // The SmartDownloader studio used to live at /studio/media-hub; keep old links and bookmarks working.
+  async redirects() {
+    return [{ source: '/studio/media-hub', destination: '/studio/smartdownloader', permanent: true }];
+  },
   // SmartWarmupAI studio: client-side routes of the embedded dashboard (public/smartwarmupai-app) serve its own index.html, and Help
   // pages (public/smartwarmupai-help/**/index.html) resolve their directory URLs. Real files always win (afterFiles).
   async rewrites() {
