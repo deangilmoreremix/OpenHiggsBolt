@@ -13,6 +13,7 @@ import type { PronunciationDict } from '../localAI/voice/pronunciation'
 import { TranscriptVariableEditor } from './TranscriptVariableEditor'
 import { LipSyncPanel } from './LipSyncPanel'
 import { DubPanel } from './DubPanel'
+import { silenceTracks } from './mixMute'
 
 const DEFAULT_SCRIPT = 'Hi {{first_name}}, I made this video for {{business_name}}.'
 const MODEL_MB = 93
@@ -58,7 +59,9 @@ function useVideoSeconds(url: string | undefined): number | null {
 }
 
 export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
-  const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
+  const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo, updatePreviewComposition } = useDemoPersonalize()
+  const mixRef = useRef(previewSettings?.audioTracks)
+  mixRef.current = previewSettings?.audioTracks
   const { engine, state, ensure } = useLocalVoice()
   const [open, setOpen] = useState(defaultOpen)
   const [script, setScript] = useState(draft?.script ?? DEFAULT_SCRIPT)
@@ -219,7 +222,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
           </p>
           <p style={{ ...hintStyle, margin: 0 }}>Synthetic voice: the audio is AI generated and sounds like the chosen voice, not the person in your video. Voice cloning is not done by this local voice; the dubbing step below clones the voice in your video through the provider, with your confirmation.</p>
           {result && !result.preview && <LipSyncPanel audio={speechBlob} sampleAudio={!!result.preview} stale={stale} speechSec={result.durationSec} videoSec={videoSec} />}
-          <DubPanel videoSec={videoSec} audio={result && !result.preview ? speechBlob : null} sampleAudio={!!result?.preview} stale={stale} speechSec={result?.durationSec} />
+          <DubPanel videoSec={videoSec} audio={result && !result.preview ? speechBlob : null} sampleAudio={!!result?.preview} stale={stale} speechSec={result?.durationSec} onPersonalizedApplied={() => silenceTracks(() => mixRef.current, updatePreviewComposition, (mixRef.current ?? []).filter((t) => t.kind === 'voiceover').map((t) => t.id))} />
           <TranscriptVariableEditor profile={profile} />
         </div>
       )}
