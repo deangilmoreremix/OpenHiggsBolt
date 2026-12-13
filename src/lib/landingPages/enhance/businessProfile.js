@@ -214,9 +214,15 @@ function extraItem(raw, prefix, ctx) {
  * Every item of the worker-only lists, in one place: `fn(item, key)` maps each. Used by approval and by the refresh
  * merges so a decision on a selling point, call to action, video or extra fact is handled like one on a product.
  */
+export const WORKER_FACT_LISTS = Object.freeze(['sellingPoints', 'ctas', 'videos', 'ratings', 'events', 'team', 'headlines', 'industryHints']);
+export const WORKER_FACT_LIMITS = Object.freeze({ ratings: 10, events: 20, team: 30, headlines: 12, industryHints: 12 });
+const numOrNull = (v, max = 1e9) => { const n = typeof v === 'number' ? v : Number(String(v ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) && n >= 0 && n <= max && String(v ?? '').trim() !== '' ? n : null; };
+/** A rating label such as "4.6 out of 5"; shared with the saved-profile sanitizer so both agree. */
+export const ratingLabel = (value, best, reviewCount) => `${value} out of ${best || 5}${reviewCount ? ` (${reviewCount} reviews)` : ''}`;
+export { numOrNull as cleanRatingNumber };
 function mapWorkerItems(profile, fn) {
   const out = { ...profile };
-  ['sellingPoints', 'ctas', 'videos'].forEach((k) => { if (Array.isArray(profile[k])) out[k] = profile[k].map((it) => fn(it, k)); });
+  [...WORKER_FACT_LISTS].forEach((k) => { if (Array.isArray(profile[k])) out[k] = profile[k].map((it) => fn(it, k)); });
   if (profile.extras && typeof profile.extras === 'object') {
     out.extras = { ...profile.extras };
     EXTRA_LISTS.forEach((k) => { if (Array.isArray(profile.extras[k])) out.extras[k] = profile.extras[k].map((it) => fn(it, `extras.${k}`)); });
@@ -342,6 +348,37 @@ export function normalizeDiscovery(raw, opts = {}) {
   const videos = toList(bp.videos).map((v) => httpsUrl(typeof v === 'string' ? v : rec(v).url)).filter(Boolean)
     .filter((u, i, all) => all.indexOf(u) === i).slice(0, 12)
     .map((url) => ({ id: `vid-${hashId(url)}`, url, approved: false, rights: 'unreviewed', provenance: factOf(url, ctx) }));
+  // Published ratings, events, team members (name and role only), headlines and industry hints: shown and approvable, never turned into claims.
+  const dedupe = (list, limit) => list.filter(Boolean).filter((it, i, all) => all.findIndex((o) => o.id === it.id) === i).slice(0, limit);
+  const provOf = (r, label) => factOf(label, { ...ctx, sourceUrl: httpsUrl(r.sourceUrl) || ctx.sourceUrl, ...itemProv(r) });
+  const ratings = dedupe(toList(bp.ratings).map((x) => {
+    const r = rec(x); const value = numOrNull(r.value, 1000);
+    if (value === null) return null;
+    const best = numOrNull(r.best, 1000) || 5;
+    if (value > best) return null;
+    const reviewCount = numOrNull(r.reviewCount ?? r.ratingCount, 1e8);
+    const itemName = clip(r.itemName, 120); const sourceName = clip(r.sourceName, 60);
+    const publishedBy = r.publishedBy === 'third_party' ? 'third_party' : 'site';
+    return { id: `rate-${hashId(`${r.kind}|${itemName}|${value}|${best}|${reviewCount}|${sourceName}`.toLowerCase())}`, label: ratingLabel(value, best, reviewCount), kind: clip(r.kind, 30), value, best, ...(numOrNull(r.worst, 1000) !== null ? { worst: numOrNull(r.worst, 1000) } : {}), ...(reviewCount !== null ? { reviewCount } : {}), itemName, sourceName, publishedBy, date: isoDate(r.date), approved: false, provenance: provOf(r, ratingLabel(value, best, reviewCount)) };
+  }), WORKER_FACT_LIMITS.ratings);
+  const events = dedupe(toList(bp.events).map((x) => {
+    const r = rec(x); const name = clip(r.name, 120);
+    if (!name) return null;
+    const startDate = isoDate(r.startDate);
+    return { id: `event-${hashId(`${name}|${startDate}`.toLowerCase())}`, name, startDate, endDate: isoDate(r.endDate), location: clip(r.location, 120), url: httpsUrl(r.url), description: clip(r.description, 300), status: clip(r.status, 30), approved: false, provenance: provOf(r, name) };
+  }), WORKER_FACT_LIMITS.events);
+  const team = dedupe(toList(bp.team).map((x) => {
+    const r = rec(x); const name = clip(r.name, 100);
+    return name ? { id: `team-${hashId(`${name}|${clip(r.role, 100)}`.toLowerCase())}`, name, role: clip(r.role, 100), approved: false, provenance: provOf(r, name) } : null;
+  }), WORKER_FACT_LIMITS.team);
+  const headlines = dedupe(toList(bp.headlines).map((x) => {
+    const r = rec(x); const text = clip(r.text, 160);
+    return text ? { id: `head-${hashId(text.toLowerCase())}`, text, subtext: clip(r.subtext, 200), kind: clip(r.kind, 20), approved: false, provenance: provOf(r, text) } : null;
+  }), WORKER_FACT_LIMITS.headlines);
+  const industryHints = dedupe(toList(bp.industryHints).map((x) => {
+    const r = rec(x); const value = clip(r.value, 60);
+    return value ? { id: `hint-${hashId(value.toLowerCase())}`, value, label: clip(r.label, 80) || value, kind: clip(r.kind, 20), approved: false, provenance: provOf(r, value) } : null;
+  }), WORKER_FACT_LIMITS.industryHints);
   const socialProfiles = Object.fromEntries(Object.entries(rec(bp.socialProfiles)).map(([k, v]) => [clip(k, 30).toLowerCase(), httpsUrl(v)]).filter(([k, v]) => k && v).slice(0, 12));
   const brandBp = rec(bp.brand);
   const brandText = (v, n) => clip(v, n);
@@ -378,7 +415,7 @@ export function normalizeDiscovery(raw, opts = {}) {
     business,
     products, services, offers, testimonials, faqs, locations,
     assets: allAssets,
-    sellingPoints, ctas, videos, socialProfiles,
+    sellingPoints, ctas, videos, socialProfiles, ratings, events, team, headlines, industryHints,
     extras: { jobs: extraList(extras.jobs, 'job'), menuItems: extraList(extras.menuItems, 'menu'), listings: extraList(extras.listings, 'listing'), credentials: extraList(extras.credentials, 'cred') },
     workerMeta: { contentHash: clip(workerMeta.contentHash, 40), extractedAt: clip(workerMeta.extractedAt, 40), extractionMethod: clip(workerMeta.extractionMethod, 40), multiLocation: !!workerMeta.multiLocation },
     brand: {

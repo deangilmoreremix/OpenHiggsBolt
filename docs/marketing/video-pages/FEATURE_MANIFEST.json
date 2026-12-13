@@ -37,8 +37,8 @@
       "title": "Complete Business Profile",
       "area": "Discovery",
       "status": "partial",
-      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js, workerProfile.js, savedProfile.js (selling points, calls to action, social links, brand wording and fonts, extra facts and worker meta are saved and shown for review, each with its source and its own tick)",
-      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, workerFactsPersist.test.js, workerFactsReview.test.tsx, workerFactsBridge.test.ts",
+      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js, workerProfile.js, savedProfile.js (selling points, calls to action, social links, brand wording and fonts, extra facts, worker meta, published ratings, events, team names and roles, headlines and industry hints are saved and shown for review, each with its source and its own tick)",
+      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, workerFactsPersist.test.js, workerFactsPhase26.test.js, workerFactsReview.test.tsx, workerFactsBridge.test.ts",
       "verification": "unit+dom+browser",
       "limitation": "Checked against the worker's own extractor output (a fixture), not a live complete-profile run. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
       "advertisable": false

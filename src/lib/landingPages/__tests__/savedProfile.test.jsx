@@ -96,7 +96,7 @@ describe('sanitizeSavedProfile', () => {
     p.evil = { x: 1 }; p.__proto__ = { polluted: true }; p.business.name.extra = 'x'; p.business.secretNotes = 'x';
     p.assets[0].apiKey = 'sk-1'; p.assets[0].provenance.token = 't'; p.testimonials[0].privateNote = 'n'; p.products[0].cost = 5; p.brand.secret = 's';
     const s = sanitizeSavedProfile(p);
-    expect(keysOf(s)).toEqual(['approvedExtras', 'approvedFields', 'assets', 'brand', 'business', 'coverage', 'ctas', 'discoveredAt', 'extras', 'faqs', 'id', 'jobId', 'locationId', 'locations', 'manual', 'offers', 'products', 'revision', 'schemaVersion', 'scope', 'sellingPoints', 'services', 'socialProfiles', 'testimonials', 'videos', 'warnings', 'website']);
+    expect(keysOf(s)).toEqual(['approvedExtras', 'approvedFields', 'assets', 'brand', 'business', 'coverage', 'ctas', 'discoveredAt', 'events', 'extras', 'faqs', 'headlines', 'id', 'industryHints', 'jobId', 'locationId', 'locations', 'manual', 'offers', 'products', 'ratings', 'revision', 'schemaVersion', 'scope', 'sellingPoints', 'services', 'socialProfiles', 'team', 'testimonials', 'videos', 'warnings', 'website']);
     expect(keysOf(s.business)).toEqual(['address', 'description', 'email', 'hours', 'industry', 'name', 'phone', 'tagline']);
     expect(keysOf(s.business.name)).toEqual(['confidence', 'kind', 'method', 'observedAt', 'sourceUrl', 'value']);
     expect(keysOf(s.brand)).toEqual(['colors', 'fonts', 'logoId', 'tone']);

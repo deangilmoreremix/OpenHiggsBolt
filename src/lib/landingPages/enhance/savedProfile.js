@@ -15,7 +15,7 @@
  */
 import {
   PROFILE_SCHEMA_VERSION, DISCOVERY_SCOPES, PROFILE_LIMITS, ASSET_CATEGORIES, RIGHTS, FACT_METHODS,
-  EXTRA_LISTS, MAX_EXTRA_ITEMS, isExtraApprovalId, extraApprovalValue,
+  EXTRA_LISTS, MAX_EXTRA_ITEMS, WORKER_FACT_LIMITS, ratingLabel, cleanRatingNumber, isExtraApprovalId, extraApprovalValue,
   makeFact, normalizeAsset, normalizeWebsite, hashId,
   clipText as clip, cleanHttpsUrl, cleanHex, cleanPhone, cleanEmail, cleanMoney, cleanCurrency, cleanIsoDate,
 } from './businessProfile.js';
@@ -204,6 +204,53 @@ function extraItem(raw, prefix) {
 }
 const EXTRA_PREFIX = { jobs: 'job', menuItems: 'menu', listings: 'listing', credentials: 'cred' };
 
+/** A rating exactly as the site published it: numbers, the source it came from, who published it. Never a claim. */
+function rating(raw) {
+  const r = rec(raw);
+  if (markedPrivate(r)) return null;
+  const value = cleanRatingNumber(r.value, 1000); const best = cleanRatingNumber(r.best, 1000) || 5;
+  if (value === null || value > best) return null;
+  const reviewCount = cleanRatingNumber(r.reviewCount, 1e8); const worst = cleanRatingNumber(r.worst, 1000);
+  const label = ratingLabel(value, best, reviewCount);
+  return {
+    id: idOf(r.id, 'rate', `${value}|${best}|${reviewCount}|${r.itemName}`), label, kind: clip(r.kind, 30), value, best, ...(worst !== null ? { worst } : {}), ...(reviewCount !== null ? { reviewCount } : {}),
+    itemName: clip(r.itemName, 120), sourceName: clip(r.sourceName, 60), publishedBy: r.publishedBy === 'third_party' ? 'third_party' : 'site', date: cleanIsoDate(r.date), ...flags(r), provenance: provenance(r.provenance, label),
+  };
+}
+
+function event(raw) {
+  const r = rec(raw);
+  if (markedPrivate(r)) return null;
+  const name = clip(r.name, 120);
+  if (!name) return null;
+  return { id: idOf(r.id, 'event', `${name}|${cleanIsoDate(r.startDate)}`), name, startDate: cleanIsoDate(r.startDate), endDate: cleanIsoDate(r.endDate), location: clip(r.location, 120), url: safeProfileUrl(r.url), description: clip(r.description, 300), status: clip(r.status, 30), ...flags(r), provenance: provenance(r.provenance, name) };
+}
+
+/** A team member: name and role only. Nothing else about the person is kept. */
+function teamMember(raw) {
+  const r = rec(raw);
+  if (markedPrivate(r)) return null;
+  const name = clip(r.name, 100);
+  if (!name) return null;
+  return { id: idOf(r.id, 'team', `${name}|${clip(r.role, 100)}`), name, role: clip(r.role, 100), ...flags(r), provenance: provenance(r.provenance, name) };
+}
+
+function headline(raw) {
+  const r = rec(raw);
+  if (markedPrivate(r)) return null;
+  const text = clip(r.text, 160);
+  if (!text) return null;
+  return { id: idOf(r.id, 'head', text.toLowerCase()), text, subtext: clip(r.subtext, 200), kind: clip(r.kind, 20), ...flags(r), provenance: provenance(r.provenance, text) };
+}
+
+function industryHint(raw) {
+  const r = rec(raw);
+  if (markedPrivate(r)) return null;
+  const value = clip(r.value, 60);
+  if (!value) return null;
+  return { id: idOf(r.id, 'hint', value.toLowerCase()), value, label: clip(r.label, 80) || value, kind: clip(r.kind, 20), ...flags(r), provenance: provenance(r.provenance, value) };
+}
+
 /** Social links: a short lower-case network name and an https address. */
 function socialProfiles(raw) {
   return Object.fromEntries(Object.entries(rec(raw)).slice(0, MAX_SOCIAL * 3)
@@ -274,6 +321,11 @@ export function sanitizeSavedProfile(raw, { minRevision = 0 } = {}) {
     ctas: rebuild(r.ctas, MAX_CTAS, cta),
     videos: rebuild(r.videos, MAX_VIDEOS, video),
     socialProfiles: socialProfiles(r.socialProfiles),
+    ratings: rebuild(r.ratings, WORKER_FACT_LIMITS.ratings, rating),
+    events: rebuild(r.events, WORKER_FACT_LIMITS.events, event),
+    team: rebuild(r.team, WORKER_FACT_LIMITS.team, teamMember),
+    headlines: rebuild(r.headlines, WORKER_FACT_LIMITS.headlines, headline),
+    industryHints: rebuild(r.industryHints, WORKER_FACT_LIMITS.industryHints, industryHint),
     extras: Object.fromEntries(EXTRA_LISTS.map((k) => [k, rebuild(rec(r.extras)[k], MAX_EXTRA_ITEMS, (x) => extraItem(x, EXTRA_PREFIX[k]))])),
     ...(workerMeta(r.workerMeta) ? { workerMeta: workerMeta(r.workerMeta) } : {}),
     manual: Object.fromEntries(Object.entries(rec(r.manual)).slice(0, MAX_MANUAL * 2).filter(([k, v]) => v === true && MANUAL_PATH.test(k)).slice(0, MAX_MANUAL).map(([k]) => [k, true])),
@@ -288,7 +340,7 @@ export function sanitizeSavedProfile(raw, { minRevision = 0 } = {}) {
   return fitToSize(out);
 }
 
-const WORKER_LISTS = ['sellingPoints', 'ctas', 'videos', ...EXTRA_LISTS.map((k) => `extras.${k}`)];
+const WORKER_LISTS = ['sellingPoints', 'ctas', 'videos', 'ratings', 'events', 'team', 'headlines', 'industryHints', ...EXTRA_LISTS.map((k) => `extras.${k}`)];
 const listOf = (out, key) => (key.startsWith('extras.') ? out.extras?.[key.slice(7)] : out[key]) || [];
 
 // Items go in this order when the profile is too big: what the owner has not approved first, the owner's decisions last.

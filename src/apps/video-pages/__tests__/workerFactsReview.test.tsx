@@ -89,3 +89,36 @@ describe('Video Pages review: worker facts', () => {
     expect(h.querySelector('[data-business-profile-review]')).toBeTruthy()
   })
 })
+
+describe('Video Pages review: ratings, events, team, headlines, industry hints', () => {
+  const SRC = { source_url: 'https://joes.example/about', method: 'structured-data', confidence: 0.8 }
+  const extra = {
+    ratings: [{ kind: 'aggregate', rating_value: 4.6, best_rating: 5, review_count: 120, ...SRC }],
+    events: [{ name: 'Pizza night', start_date: '2026-12-20', ...SRC }],
+    team_members: [{ name: 'Joe Rossi', role: 'Owner', ...SRC }],
+    headlines: [{ text: 'Wood-fired since 1999', ...SRC }],
+    industry_hints: [{ value: 'restaurant', label: 'Restaurant', ...SRC }],
+  }
+  beforeEach(() => { current = sanitizeSavedProfile(normalizeDiscovery({ status: 'complete', result: { depth: 'complete_profile', businessProfile: { ...bp, ...extra } } }, { websiteUrl: 'https://joes.example', scope: 'complete_profile', now: '2026-12-02T00:00:00.000Z' })) })
+  it('shows each with a source link, labels ratings as published by the site, ticks nothing', () => {
+    const h = mount()
+    const titles = [...h.querySelectorAll('[data-worker-facts] details > summary')].map((s) => s.textContent || '')
+    ;['Published ratings', 'Events', 'Team members', 'Headlines', 'Industry hints'].forEach((t) => expect(titles.some((x) => x.startsWith(t))).toBe(true))
+    const rating = h.querySelector('[data-worker-fact^="rate-"]')!
+    expect(rating.textContent).toMatch(/4\.6 out of 5/)
+    expect(rating.querySelector('[data-rating-label]')!.textContent).toMatch(/Published by the site/)
+    expect(rating.querySelector('a')!.getAttribute('href')).toBe('https://joes.example/about')
+    expect((rating.querySelector('input') as HTMLInputElement).checked).toBe(false)
+  })
+  it('only ticked items reach the approved view', () => {
+    mount()
+    const v0 = approvedView(current)
+    ;['ratings', 'events', 'team', 'headlines', 'industryHints'].forEach((k) => expect(v0[k]).toEqual([]))
+    click(box('Use rating: 4.6 out of 5 (120 reviews)'))
+    click(box('Use team member: Joe Rossi'))
+    const v = approvedView(current)
+    expect(v.ratings).toHaveLength(1); expect(v.team).toHaveLength(1); expect(v.events).toEqual([])
+    click(box('Use team member: Joe Rossi'))
+    expect(approvedView(current).team).toEqual([])
+  })
+})

@@ -40,6 +40,7 @@ export function approvedView(profile: any) {
   return {
     ...profile, business, ...pub, brand,
     sellingPoints: ticked(profile.sellingPoints), ctas: ticked(profile.ctas),
+    ratings: ticked(profile.ratings), events: ticked(profile.events), team: ticked(profile.team), headlines: ticked(profile.headlines), industryHints: ticked(profile.industryHints),
     videos: ticked(profile.videos).filter((v: any) => ['owned', 'licensed'].includes(v.rights)),
     socialProfiles: Object.fromEntries(Object.entries(profile.socialProfiles || {}).filter(([k]) => okExtra.has(`social.${k}`))),
     extras,
@@ -143,6 +144,11 @@ export function WorkerFacts({ profile, onChange }: { profile: any; onChange: (ne
   const points: any[] = profile?.sellingPoints || []
   const ctas: any[] = profile?.ctas || []
   const videos: any[] = profile?.videos || []
+  const ratings: any[] = profile?.ratings || []
+  const events: any[] = profile?.events || []
+  const team: any[] = profile?.team || []
+  const headlines: any[] = profile?.headlines || []
+  const hints: any[] = profile?.industryHints || []
   const social = Object.entries(profile?.socialProfiles || {}) as [string, string][]
   const tagline = profile?.business?.tagline?.value
   const brandRows = BRAND_ROWS.map((r) => ({ ...r, value: Array.isArray(profile?.brand?.[r.key]) ? profile.brand[r.key].join(', ') : String(profile?.brand?.[r.key] || '') }))
@@ -150,7 +156,7 @@ export function WorkerFacts({ profile, onChange }: { profile: any; onChange: (ne
   const extras = EXTRA_GROUPS.map((g) => ({ ...g, items: (profile?.extras?.[g.key] || []) as any[] })).filter((g) => g.items.length)
   const websiteSource = { sourceUrl: profile?.website, method: 'worker', kind: 'observed' }
   const meta = profile?.workerMeta
-  if (!points.length && !ctas.length && !videos.length && !social.length && !brandRows.length && !extras.length && !meta) return null
+  if (!points.length && !ratings.length && !events.length && !team.length && !headlines.length && !hints.length && !ctas.length && !videos.length && !social.length && !brandRows.length && !extras.length && !meta) return null
 
   return (
     <div data-worker-facts className="grid gap-3 min-w-0">
@@ -182,6 +188,38 @@ export function WorkerFacts({ profile, onChange }: { profile: any; onChange: (ne
               <div data-usable={ready ? 'true' : 'false'} className={`text-[10px] ${ready ? 'text-emerald-300' : 'text-white/40'}`}>{ready ? 'Ready to use' : it.approved ? 'Confirm your rights to use it' : 'Not approved'}</div>
             </>, (on) => toggleItem('videos', it.id, on), !!it.rejected)
           })}</ul>
+        </Disclosure>
+      ) : null}
+      {ratings.length ? (
+        <Disclosure title="Published ratings" hint={`${ratings.length}`}>
+          <p className="text-[11px] text-white/40 mb-2">Ratings exactly as the website publishes them. They are shown here for you to check and are never turned into claims on your page by themselves.</p>
+          <ul className="grid gap-2">{ratings.map((it) => row(it.id, it.id, !!it.approved, `Use rating: ${it.label}`, <>
+            {text(it.label, [it.itemName, it.kind].filter(Boolean).join(' · ') || undefined)}
+            <span data-rating-label className="text-[10px] text-amber-200/80">{it.publishedBy === 'third_party' ? `Published by ${it.sourceName || 'a third party'}, not checked by us` : 'Published by the site, not checked by us'}</span>
+            <SourceLink f={it.provenance} />
+          </>, (on) => toggleItem('ratings', it.id, on)))}</ul>
+        </Disclosure>
+      ) : null}
+      {events.length ? (
+        <Disclosure title="Events" hint={`${events.length}`}>
+          <ul className="grid gap-2">{events.map((it) => row(it.id, it.id, !!it.approved, `Use event: ${it.name}`, <>{text(it.name, [it.startDate, it.location, it.status].filter(Boolean).join(' · ') || undefined)}{it.url ? <a href={it.url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-white/60 underline break-all">{it.url}</a> : null}<SourceLink f={it.provenance} /></>, (on) => toggleItem('events', it.id, on)))}</ul>
+        </Disclosure>
+      ) : null}
+      {team.length ? (
+        <Disclosure title="Team members" hint={`${team.length}`}>
+          <p className="text-[11px] text-white/40 mb-2">Name and role only, as listed on the website. Tick only people who are happy to be named.</p>
+          <ul className="grid gap-2">{team.map((it) => row(it.id, it.id, !!it.approved, `Use team member: ${it.name}`, <>{text(it.name, it.role || undefined)}<SourceLink f={it.provenance} /></>, (on) => toggleItem('team', it.id, on)))}</ul>
+        </Disclosure>
+      ) : null}
+      {headlines.length ? (
+        <Disclosure title="Headlines" hint={`${headlines.length}`}>
+          <ul className="grid gap-2">{headlines.map((it) => row(it.id, it.id, !!it.approved, `Use headline: ${it.text}`, <>{text(it.text, it.subtext || undefined)}<SourceLink f={it.provenance} /></>, (on) => toggleItem('headlines', it.id, on)))}</ul>
+        </Disclosure>
+      ) : null}
+      {hints.length ? (
+        <Disclosure title="Industry hints" hint={`${hints.length}`}>
+          <p className="text-[11px] text-white/40 mb-2">What kind of business the website suggests this is. It does not change your industry unless you type it.</p>
+          <ul className="grid gap-2">{hints.map((it) => row(it.id, it.id, !!it.approved, `Use industry hint: ${it.label}`, <>{text(it.label, it.kind || undefined)}<SourceLink f={it.provenance} /></>, (on) => toggleItem('industryHints', it.id, on)))}</ul>
         </Disclosure>
       ) : null}
       {social.length ? (
