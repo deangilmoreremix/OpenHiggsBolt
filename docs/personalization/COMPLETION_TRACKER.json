@@ -2171,7 +2171,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "Available, missing and needs-approval are listed.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/businessOverview.test.ts::says what is available, what is missing and what still needs a person’s approval"
+        "src/shared/personalization/__tests__/businessOverview.test.ts::says what is available, what is missing and what still needs a person\u2019s approval"
       ],
       "entryPoint": [
         "businessOverview",
@@ -2914,7 +2914,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "A service gets its own photo, alternatives, and nothing from another service.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service’s photo"
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service\u2019s photo"
       ],
       "entryPoint": [
         "buildPlan",
@@ -3802,7 +3802,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "A tone is read from the business's own words and the words used are shown; nothing is guessed from nothing.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/brandTone.test.ts::reads a luxury tone from the business’s own words and shows the words it used"
+        "src/shared/personalization/__tests__/brandTone.test.ts::reads a luxury tone from the business\u2019s own words and shows the words it used"
       ],
       "entryPoint": [
         "classifyTone"
@@ -6379,7 +6379,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "The product's other photos are offered as alternatives.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::offers the product’s other photos as alternatives"
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::offers the product\u2019s other photos as alternatives"
       ],
       "entryPoint": [
         "alternatives"
@@ -6721,7 +6721,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::uses the business’s own product names as a reason"
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::uses the business\u2019s own product names as a reason"
       ],
       "entryPoint": [
         "productNames",
@@ -9078,7 +9078,7 @@
       "acceptanceCriteria": null,
       "behaviorTest": [
         "src/shared/personalization/__tests__/foundContent.test.tsx::tells the person when the website may be a different business, and stays quiet when it cannot tell",
-        "src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::asks for permission before a customer’s words can be applied, and reports the confirmation"
+        "src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::asks for permission before a customer\u2019s words can be applied, and reports the confirmation"
       ],
       "entryPoint": [
         "different",
@@ -9705,7 +9705,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business’s"
+        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business\u2019s"
       ],
       "entryPoint": [
         "photos",
@@ -10348,7 +10348,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business’s"
+        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business\u2019s"
       ],
       "entryPoint": [
         "bulk-status"
@@ -10834,7 +10834,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-02",
@@ -10863,7 +10863,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-03",
@@ -10893,7 +10893,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-04",
@@ -10922,7 +10922,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-05",
@@ -10951,7 +10951,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-06",
@@ -10980,7 +10980,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-07",
@@ -11009,7 +11009,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-08",
@@ -11038,7 +11038,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-09",
@@ -11067,7 +11067,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-10",
@@ -11097,7 +11097,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-11",
@@ -11127,7 +11127,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-12",
@@ -11158,7 +11158,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Two devices are simulated against a stand-in for the server that applies the same revision rules; two real signed-in browsers have not been compared.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-13",
@@ -11189,7 +11189,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-14",
@@ -11219,7 +11219,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-15",
@@ -11249,7 +11249,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-16",
@@ -11279,7 +11279,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-17",
@@ -11311,7 +11311,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-18",
@@ -11345,7 +11345,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-19",
@@ -11374,7 +11374,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-20",
@@ -11403,7 +11403,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-21",
@@ -11434,7 +11434,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-22",
@@ -11465,7 +11465,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-23",
@@ -11494,7 +11494,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-24",
@@ -11524,7 +11524,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-25",
@@ -11553,7 +11553,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-26",
@@ -11575,7 +11575,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller’s approvals only (the user id comes from auth, never from the request)"
+        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller\u2019s approvals only (the user id comes from auth, never from the request)"
       ],
       "entryPoint": [
         "user_A",
@@ -11583,7 +11583,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Row-level isolation in the database is written into the migrations and the route always uses the signed-in account; two real accounts have not been compared against the live database.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-27",
@@ -11601,7 +11601,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller’s approvals only (the user id comes from auth, never from the request)",
+        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller\u2019s approvals only (the user id comes from auth, never from the request)",
         "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::an approval belongs to one business: it does not approve another"
       ],
       "entryPoint": [
@@ -11609,7 +11609,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Row-level isolation in the database is written into the migrations and the route always uses the signed-in account; two real accounts have not been compared against the live database.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-28",
@@ -11640,7 +11640,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "The shared files are identical in both repos for these paths; remix-new-editor runs the same tests but has not been run against its own deployed server.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-15-01",
