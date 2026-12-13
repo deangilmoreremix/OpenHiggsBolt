@@ -12,7 +12,7 @@ interface Sourced { value?: Maybe<string>; source_url?: Maybe<string> }
 interface NamedItem { name?: Maybe<string> }
 
 /** Every extracted fact says where it came from (page URL), how, and how sure the heuristic is (not a probability). */
-export interface Sourcing { source_url: string; method?: string; confidence?: number }
+export interface Sourcing { source_url: string; method?: string; confidence?: number; /** The customer corrected this row by hand. `edited_from` is the website's own wording. */ edited?: boolean; edited_from?: string }
 export interface ProfileProduct extends NamedItem, Sourcing {
   description?: Maybe<string>; price?: Maybe<string>; image_url?: Maybe<string>
   /** Only what the page published; absent means not published. */
@@ -52,6 +52,7 @@ export interface BeamBusinessProfile {
   name?: Maybe<string>
   category?: Maybe<string>
   address?: Maybe<string>
+  website?: Maybe<string>
   phone?: Maybe<Sourced>
   email?: Maybe<Sourced>
   social_profiles?: Maybe<Record<string, string>>
@@ -66,6 +67,8 @@ export interface BeamBusinessProfile {
   events?: Maybe<ProfileEvent[]>
   opening_hours?: Maybe<ProfileHours[]>
   history?: Maybe<ProfileHistory[]>
+  /** Which top-level facts the customer corrected by hand (about_text, slogan, headline). */
+  edited_fields?: Maybe<string[]>
   locations?: Maybe<ProfileLocation[]>
   videos?: Maybe<string[]>
   about_text?: Maybe<string>

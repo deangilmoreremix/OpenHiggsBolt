@@ -92,6 +92,28 @@ describe('FoundContentTabs', () => {
     expect(screen.queryByTestId('identity-check')).toBeNull()
   })
 
+  it('lets the customer correct a found fact by hand and saves it against the website\u2019s own wording', () => {
+    const onEdit = vi.fn()
+    render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} onEdit={onEdit} />)
+    fireEvent.click(screen.getAllByTestId('found-row-edit')[0])
+    const input = screen.getByTestId('found-row-edit-input') as HTMLInputElement
+    expect(input.value).toBe('Green tea')
+    fireEvent.change(input, { target: { value: 'Sencha' } })
+    fireEvent.click(screen.getByTestId('found-row-edit-save'))
+    expect(onEdit).toHaveBeenCalledWith({ kind: 'product', original: 'Green tea', value: 'Sencha' })
+  })
+
+  it('says a row was edited by hand, and offers no Edit when the step does not allow it', () => {
+    const edited = { ...profile, products: [{ name: 'Sencha', edited: true, edited_from: 'Green tea', source_url: S }] } as BeamBusinessProfile
+    const { rerender } = render(<FoundContentTabs profile={edited} photos={photos} photoCount={0} onApply={vi.fn()} onEdit={vi.fn()} />)
+    expect(screen.getByText(/edited by you/)).toBeTruthy()
+    fireEvent.click(screen.getAllByTestId('found-row-edit')[0])
+    fireEvent.change(screen.getByTestId('found-row-edit-input'), { target: { value: 'Gyokuro' } })
+    fireEvent.keyDown(screen.getByTestId('found-row-edit-input'), { key: 'Enter' })
+    rerender(<FoundContentTabs profile={edited} photos={photos} photoCount={0} onApply={vi.fn()} />)
+    expect(screen.queryByTestId('found-row-edit')).toBeNull()
+  })
+
   it('features a product or service in the video through the shared selection', () => {
     render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Feature Green tea' }))
