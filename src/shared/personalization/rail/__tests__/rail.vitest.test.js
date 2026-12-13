@@ -22,16 +22,26 @@ beforeEach(() => {
 afterEach(() => { stopPersonalizeRails(); vi.useRealTimers(); document.body.innerHTML = ''; });
 
 describe('3D carousel hit-testing', () => {
-  it('lifts the tab and the compare bar a pixel forward so a zoomed video cannot swallow the click', async () => {
+  it('lifts the tab and the compare bar a pixel forward, on the card before opening and again after the stage closes', async () => {
     document.body.innerHTML = CARD();
     startPersonalizeRails({ store, onPreviewApprove: vi.fn(), onPractice: vi.fn() });
     await tick();
     const rail = document.querySelector('[data-pz-rail]');
     expect(rail.style.transform).toContain('translateZ(1px)');
+    const barOnCard = document.querySelector('[data-pz-viewbar]');
+    expect(barOnCard).not.toBeNull();
+    expect(barOnCard.style.transform).toContain('translateZ(1px)');
+    expect(barOnCard.style.transform).toContain('translateX(-50%)');
     rail.querySelector('button').click();
     await tick();
-    const bar = [...document.querySelectorAll('[data-pz-stage-root] *, [data-pz-frame] *')].find((e) => e.style.transform.includes('translateX(-50%)'));
-    if (bar) expect(bar.style.transform).toContain('translateZ(1px)');
+    expect(document.querySelector('[data-pz-stage-root]')).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await tick();
+    expect(document.querySelector('[data-pz-stage-root]')).toBeNull();
+    const barBack = document.querySelector('[data-pz-viewbar]');
+    expect(barBack).not.toBeNull();
+    expect(barBack.style.transform).toContain('translateZ(1px)');
+    expect(barBack.closest('[data-pz-frame]')).not.toBeNull();
   });
 });
 

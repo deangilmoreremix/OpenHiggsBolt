@@ -34,6 +34,8 @@ const FIELDS = [
 
 let uid = 0;
 
+const LIFT_Z = 'translateZ(1px)';
+const BAR_TRANSFORM = `translateX(-50%) ${LIFT_Z}`;
 const UNITLESS = new Set(['lineHeight', 'fontWeight', 'opacity', 'zIndex', 'flex']);
 const css = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' && !UNITLESS.has(k) ? `${v}px` : v]));
 
@@ -54,8 +56,9 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   let prevOverflow = '';
   let pausedCard = null; // the card's own video, paused while the stage plays the same clip
 
-  // translateZ lifts the tab (and the compare bar) in front of the card video in 3D carousels (e.g. the coverflow reel), where a hover zoom on the video would otherwise win the hit test and swallow the click. No visual change in a flat page.
-  const root = el('div', { position: 'absolute', zIndex: '30', display: 'flex', pointerEvents: 'none', transform: 'translateZ(1px)' });
+  // LIFT_Z puts the tab (and the compare bar) a pixel in front of the card video in the landing page's 3D coverflow reel, where a hover zoom on the video would otherwise win the hit test and swallow the click.
+  // It only works while the reel's `preserve-3d` chain stays unflattened (an `overflow`, `filter` or `opacity < 1` on an ancestor between the reel and this frame would turn it into a no-op), and under a small `perspective()` it scales the tab very slightly, so "no visual change" is approximate. In a flat page it does nothing.
+  const root = el('div', { position: 'absolute', zIndex: '30', display: 'flex', pointerEvents: 'none', transform: LIFT_Z });
   root.setAttribute('data-pz-rail', '');
 
   // ---- tab (collapsed state) ------------------------------------------------
@@ -156,7 +159,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // Before / After / Split bar: floats on the video while the panel is closed, so the
   // visitor can compare the original clip with their personalized one.
   const bar = el('div', {
-    position: 'absolute', top: '8px', left: '50%', transform: 'translateX(-50%) translateZ(1px)', zIndex: '30', display: 'none',
+    position: 'absolute', top: '8px', left: '50%', transform: BAR_TRANSFORM, zIndex: '30', display: 'none',
     background: C.modal, border: `1px solid ${C.borderStrong}`, borderRadius: '999px', padding: '3px', gap: '3px',
   });
   bar.setAttribute('data-pz-viewbar', '');
@@ -297,7 +300,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     panel.style.display = 'none';
     root.appendChild(panel);
     frame.appendChild(bar);
-    Object.assign(bar.style, { left: '50%', transform: 'translateX(-50%) translateZ(1px)' });
+    Object.assign(bar.style, { left: '50%', transform: BAR_TRANSFORM });
     if (focus) tab.focus();
   }
 
