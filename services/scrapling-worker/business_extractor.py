@@ -429,6 +429,36 @@ def _cards_from_page(page: Selector, url: str) -> list[dict]:
     return []
 
 
+_GENERIC_TYPES = {"localbusiness", "organization", "corporation", "thing", "place", "store", "professionalservice", "homeandconstructionbusiness", "organization", "website", "webpage"}
+
+
+def _business_category(node: dict, kinds: set[str]) -> str | None:
+    """The kind of business the page's structured data states: an explicit category, else its most specific type ("Plumber" from a Plumber node)."""
+    for key in ("category", "additionalType"):
+        value = _s(node.get(key))
+        if value and not value.startswith("http"):
+            return value[:60]
+    raw = node.get("@type")
+    for t in (raw if isinstance(raw, list) else [raw]):
+        t = _s(t)
+        if t and t.lower().replace(" ", "") not in _GENERIC_TYPES:
+            return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", t.split("/")[-1].split(":")[-1]).strip()[:60] or None
+    return None
+
+
+def _specialties(node: dict, url: str, into: list, seen: set) -> None:
+    """What the business says it knows about and where it works, word for word, as selling points of kind specialty and service_area."""
+    for key, kind in (("knowsAbout", "specialty"), ("areaServed", "service_area")):
+        values = [v if isinstance(v, str) else (v.get("name") if isinstance(v, dict) else None) for v in _as_list(node.get(key))]
+        names = [_s(v) for v in values if _s(v)]
+        if not names or len(into) >= 24:
+            continue
+        text = ("Serves " + ", ".join(names[:6])) if kind == "service_area" else ", ".join(names[:8])
+        if text.lower() not in seen:
+            seen.add(text.lower())
+            into.append(SellingPoint(text=text[:180], kind=kind, source_url=url, method="json-ld", confidence=0.8))
+
+
 def _selling_points(page: Selector, url: str, seen: set[str], into: list[SellingPoint]) -> None:
     for el in page.css("h1, h2, h3, p, li"):
         for sentence in re.split(r"(?<=[.!?])\s+", el.get_all_text(strip=True)):
@@ -718,6 +748,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     brand = BrandProfile(source_url=website_url, confidence=0.6)
     seen_sell: set[str] = set()
     seen_faq: set[str] = set()
+    special_seen: set[str] = set()
+    json_ld_about: tuple[str, str] | None = None
     seen_hist: set[str] = set()
     seen_people: set[str] = set()
     brand_touched = False
@@ -740,6 +772,12 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                 addr, city = _address(node.get("address"))
                 tel, mail = _s(node.get("telephone")), _s(node.get("email"))
                 profile.name = profile.name or _s(node.get("name"))
+                if not profile.category:
+                    profile.category = _business_category(node, kinds)
+                _specialties(node, url, profile.selling_points, special_seen)
+                desc = _s(node.get("description"))
+                if desc and len(desc) >= 30 and not json_ld_about:
+                    json_ld_about = (desc[:600], url)
                 if addr and not profile.address:
                     profile.address, profile.city = addr, city
                 if tel and not profile.phone:
@@ -926,6 +964,9 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     for offer in profile.offers:
         if offer.season is None:
             offer.season = _season_of(offer.text)
+    if profile.about_text is None and json_ld_about:
+        # What the business wrote about itself in its structured data beats the first paragraph of a page that happens to be first.
+        profile.about_text, profile.about_source_url = json_ld_about
     if profile.about_text is None and pages:
         first = next(iter(pages.values()))
         try:

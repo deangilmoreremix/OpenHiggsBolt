@@ -175,7 +175,7 @@ class Offer(BaseModel):
 
 class SellingPoint(BaseModel):
     text: str
-    kind: str  # guarantee | credential | experience | ownership | award | other
+    kind: str  # guarantee | credential | experience | ownership | award | specialty | service_area | other
     source_url: str
     method: str  # page-text
     confidence: float

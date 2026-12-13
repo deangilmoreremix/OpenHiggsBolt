@@ -59,6 +59,9 @@ function download(name: string, mime: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+// What each selling-point kind means, in plain words.
+const KIND_NOTE: Record<string, string> = { specialty: 'specialty', service_area: 'area they serve', ownership: 'ownership', credential: 'credential', experience: 'experience', award: 'award', guarantee: 'guarantee' }
+
 export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount, onApply, client, onApplyClient, assets, saved, discovering, photosTabAlways, initialTab }: Props) {
   const [picked, setPicked] = usePlanSelection()
   const [used, setUsed] = useState<Set<string>>(new Set())
@@ -185,7 +188,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
             {(profile.selling_points ?? []).length > 0 && (
               <FoundGroup title="Why choose them" count={(profile.selling_points ?? []).length}>
                 {(profile.selling_points ?? []).slice(0, 8).map((w, i) => (
-                  <FoundRow key={`w${i}`} edit={editFor('selling_point', w, w.text, 'selling point')} value={w.text} note={`${w.kind}; stated by the business`} sourceUrl={w.source_url} actions={[use(`w${i}`, w.text, { kind: 'selling_point', fact: w })]} />
+                  <FoundRow key={`w${i}`} edit={editFor('selling_point', w, w.text, 'selling point')} value={w.text} note={`${KIND_NOTE[w.kind] ?? w.kind}; stated by the business`} sourceUrl={w.source_url} actions={[use(`w${i}`, w.text, { kind: 'selling_point', fact: w })]} />
                 ))}
               </FoundGroup>
             )}
