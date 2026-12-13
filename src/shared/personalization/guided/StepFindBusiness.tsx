@@ -21,6 +21,7 @@ import { SuggestedReplacementsPanel } from '../SuggestedReplacementsPanel'
 import { diffProfiles, isProfileStale } from '../savedProfile'
 import { ResumeProjectBanner } from '../ResumeProjectBanner'
 import { foundSocialLinks } from './foundSocialLinks'
+import { verifyBusinessIdentity } from '../businessIdentity'
 
 // Simple mode has no client-asset section cards on screen, so the grid shows
 // its own drop zones; dropping an asset imports it into that section.
@@ -517,6 +518,7 @@ export function StepFindBusiness({
             {showFoundTabs && (
               <div style={{ ...panelStyle, border: `1px solid ${C.cyanBorder}`, minWidth: 0 }}>
                 <FoundContentTabs
+                  identity={!isAnonymous && selectedBusiness && discoveredProfile ? verifyBusinessIdentity({ name: selectedBusiness.name, phone: selectedBusiness.phone, address: selectedBusiness.address, city: selectedBusiness.city }, discoveredProfile) : null}
                   profile={isAnonymous ? null : discoveredProfile}
                   photoCount={discoveredCount}
                   photosTabAlways={discoveredAssets.length > 0}

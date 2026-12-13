@@ -153,6 +153,11 @@ Matrix of all personalization features, their modes, AI credit requirements, pro
 | bulk-approvals-sync | Bulk approvals that follow your account | both | No | Server | implemented | unit-tested | supabase/migrations/20261211000000_personalization_bulk_approvals.sql |
 | dub-video-in-modal | Dub the video into another language | both | Yes | Server | implemented | unit-tested | src/shared/personalization/dubJob.ts |
 | worker-compute-budget | Worker compute budget and usage | both | No | Server | implemented | unit-tested | services/scrapling-worker/app.py |
+| business-history-discovery | Business History Discovery | advanced | No | Server | implemented | unit-tested | services/scrapling-worker/business_extractor.py |
+| business-identity-verification | Business Identity Verification | advanced | No | Server | implemented | unit-tested | src/shared/personalization/businessIdentity.ts |
+| brand-background-color-discovery | Page Background Colour Discovery | advanced | No | Server | implemented | unit-tested | services/scrapling-worker/brand_style.py |
+| seasonal-offer-tagging | Seasonal Offer Tagging | advanced | No | Server | implemented | unit-tested | services/scrapling-worker/business_extractor.py |
+| item-demo-video-association | Product and Service Demo Videos | advanced | No | Server | implemented | unit-tested | services/scrapling-worker/business_extractor.py |
 
 ## Summary Counts
 

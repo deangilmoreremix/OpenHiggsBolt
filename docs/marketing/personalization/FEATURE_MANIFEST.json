@@ -4094,19 +4094,169 @@
       ],
       "statusNote": "Built and covered by 7 unit tests. Not yet run on a deployed worker. The total is per worker process and resets when it scales to zero; it is a guard, not a billing record.",
       "verification": "unit-tested"
+    },
+    {
+      "id": "business-history-discovery",
+      "category": "Intelligent Business Research",
+      "name": "Business History Discovery",
+      "headline": "Their own words about when and how they started",
+      "description": "Reads a founding year, \"family owned\" or years in business only from what the site states (JSON-LD foundingDate or a sentence on the home, about or story page), kept word for word with its source.",
+      "customerBenefit": "Add a real \"since 1987\" line to a video without writing it yourself.",
+      "useCases": [
+        "e-commerce video",
+        "catalog showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/business_extractor.py",
+        "src/shared/personalization/businessOverview.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "Reads a founding year, \"family owned\" or years in business only from what the site states (JSON-LD foundingDate or a sentence on the home, about or story page), kept word for word with its source.",
+      "salesPageCopy": "Product names, prices and images \u2014 pulled from the business's site and ready for your video.",
+      "verifiedMetrics": [],
+      "statusNote": "Unit-tested only (worker tests including product benefits); not run on a live site. Product benefits are read only from the list under a heading such as \"Benefits\" on a page about exactly one product, never from the homepage, a multi-product page, or JSON-LD (schema.org has no product-benefits field). Needs the redeployed worker to appear in Deep/Complete runs.",
+      "verification": "unit-tested",
+      "limitations": "Never calculated or inferred; a year in the future is dropped; blog and other pages are not read for it. Worker 2026.12.14 is not deployed yet."
+    },
+    {
+      "id": "business-identity-verification",
+      "category": "Intelligent Business Research",
+      "name": "Business Identity Verification",
+      "headline": "Check the website is the business you picked",
+      "description": "Compares the picked business record (name, phone, address, city) with what the website states and says confirmed, likely, unknown or mismatch, with the signals used.",
+      "customerBenefit": "Avoid building a video around a different business that shares a name.",
+      "useCases": [
+        "e-commerce video",
+        "catalog showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/businessIdentity.ts",
+        "src/shared/personalization/guided/FoundContentTabs.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "Compares the picked business record (name, phone, address, city) with what the website states and says confirmed, likely, unknown or mismatch, with the signals used.",
+      "salesPageCopy": "Product names, prices and images \u2014 pulled from the business's site and ready for your video.",
+      "verifiedMetrics": [],
+      "statusNote": "Unit-tested only (worker tests including product benefits); not run on a live site. Product benefits are read only from the list under a heading such as \"Benefits\" on a page about exactly one product, never from the homepage, a multi-product page, or JSON-LD (schema.org has no product-benefits field). Needs the redeployed worker to appear in Deep/Complete runs.",
+      "verification": "unit-tested",
+      "limitations": "Shown only when a business was picked from search. A site that states nothing to compare gives \"unknown\", not a warning."
+    },
+    {
+      "id": "brand-background-color-discovery",
+      "category": "Automatic Brand Intelligence",
+      "name": "Page Background Colour Discovery",
+      "headline": "Their page background shown with their other brand colours",
+      "description": "Reads the colour the site's CSS gives the page itself (html, body or :root) and shows it beside the brand colours.",
+      "customerBenefit": "Match a dark or light page style without sampling a screenshot.",
+      "useCases": [
+        "e-commerce video",
+        "catalog showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/brand_style.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "Reads the colour the site's CSS gives the page itself (html, body or :root) and shows it beside the brand colours.",
+      "salesPageCopy": "Product names, prices and images \u2014 pulled from the business's site and ready for your video.",
+      "verifiedMetrics": [],
+      "statusNote": "Unit-tested only (worker tests including product benefits); not run on a live site. Product benefits are read only from the list under a heading such as \"Benefits\" on a page about exactly one product, never from the homepage, a multi-product page, or JSON-LD (schema.org has no product-benefits field). Needs the redeployed worker to appear in Deep/Complete runs.",
+      "verification": "unit-tested",
+      "limitations": "Only a stated hex colour is read; gradients and images give nothing. Worker 2026.12.14 is not deployed yet."
+    },
+    {
+      "id": "seasonal-offer-tagging",
+      "category": "Marketing and Sales Intelligence",
+      "name": "Seasonal Offer Tagging",
+      "headline": "Offers labelled with the season they name",
+      "description": "Tags an offer with the season or holiday its own words name (Black Friday, winter, back to school) and shows it on the offer.",
+      "customerBenefit": "Pick the right promotion for the time of year.",
+      "useCases": [
+        "e-commerce video",
+        "catalog showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/business_extractor.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "Tags an offer with the season or holiday its own words name (Black Friday, winter, back to school) and shows it on the offer.",
+      "salesPageCopy": "Product names, prices and images \u2014 pulled from the business's site and ready for your video.",
+      "verifiedMetrics": [],
+      "statusNote": "Unit-tested only (worker tests including product benefits); not run on a live site. Product benefits are read only from the list under a heading such as \"Benefits\" on a page about exactly one product, never from the homepage, a multi-product page, or JSON-LD (schema.org has no product-benefits field). Needs the redeployed worker to appear in Deep/Complete runs.",
+      "verification": "unit-tested",
+      "limitations": "Taken from the offer text only; nothing is inferred from dates. Worker 2026.12.14 is not deployed yet."
+    },
+    {
+      "id": "item-demo-video-association",
+      "category": "Product and Service Intelligence",
+      "name": "Product and Service Demo Videos",
+      "headline": "Demo videos tied to the product or service they show",
+      "description": "When a product or service has its own page, the videos that page publishes (video tags, YouTube, Vimeo) are linked to that item and noted in the list.",
+      "customerBenefit": "Find a real demo for the product you feature.",
+      "useCases": [
+        "e-commerce video",
+        "catalog showcase"
+      ],
+      "modes": [
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/business_extractor.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "When a product or service has its own page, the videos that page publishes (video tags, YouTube, Vimeo) are linked to that item and noted in the list.",
+      "salesPageCopy": "Product names, prices and images \u2014 pulled from the business's site and ready for your video.",
+      "verifiedMetrics": [],
+      "statusNote": "Unit-tested only (worker tests including product benefits); not run on a live site. Product benefits are read only from the list under a heading such as \"Benefits\" on a page about exactly one product, never from the homepage, a multi-product page, or JSON-LD (schema.org has no product-benefits field). Needs the redeployed worker to appear in Deep/Complete runs.",
+      "verification": "unit-tested",
+      "limitations": "Only on a page about exactly one item; never searched for elsewhere. Worker 2026.12.14 is not deployed yet."
     }
   ],
   "summary": {
-    "totalFeatures": 135,
-    "implemented": 135,
+    "totalFeatures": 140,
+    "implemented": 140,
     "productionVerified": 0,
-    "unitTested": 64,
+    "unitTested": 69,
     "builtNotTested": 22,
     "existingNotReverified": 49,
     "aiCreditsRequired": 5,
-    "serverProcessingRequired": 85,
+    "serverProcessingRequired": 90,
     "simpleMode": 91,
-    "advancedMode": 129,
+    "advancedMode": 134,
     "bothModes": 85
   },
   "statusPolicy": "'implemented' means the code exists. `verification` says how far it has been checked: existing-not-reverified (already on main, not re-checked by this work), built (code exists, no test recorded in its note), unit-tested (automated tests pass), production-verified (run on the deployed app or worker; set by hand only). Right now 0 features are production-verified. See statusNote for what each one was and was not checked against."
