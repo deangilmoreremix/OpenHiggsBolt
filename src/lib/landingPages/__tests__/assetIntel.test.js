@@ -6,8 +6,8 @@ import { checkPage } from '../enhance/qualityGate.js';
 
 /** RGBA pixels from a function (x, y) -> [r, g, b, a]. */
 const px = (w, h, f) => { const d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) d.set(f(x / w, y / h), (y * w + x) * 4); return d; };
-const photoA = (u, v) => { const l = 255 * (0.5 + 0.5 * Math.sin(u * 9) * Math.cos(v * 5)); return [l, l * 0.8, 255 - l, 255]; };
-const photoB = (u, v) => { const l = 255 * (0.5 + 0.5 * Math.cos(u * 3 + 1) * Math.sin(v * 11)); return [l, 255 - l, l * 0.5, 255]; };
+const photoA = (u, v) => { const l = 128 + 110 * Math.sin(u * 7 + v * 3) * Math.cos(v * 9 - u * 2); return [l, l * 0.8, 255 - l, 255]; };
+const photoB = (u, v) => { const l = 128 + 110 * Math.cos(u * 11 - v * 4) * Math.sin(v * 6 + u * 5 + 1); return [l, 255 - l, l * 0.5, 255]; };
 
 describe('perceptual hash (VP-027)', () => {
   it('gives the same picture at two sizes (nearly) the same hash, and different pictures different ones', () => {

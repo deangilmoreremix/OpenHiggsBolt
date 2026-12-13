@@ -33,10 +33,10 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 ## Brand
 
 - **VP-023 Automatic Logo Import** (implemented)
-- **VP-024 Logo Variations** (implemented)
-- **VP-025 Brand Color Import** (partial; Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. Colours come from the complete-profile read only.)
+- **VP-024 Logo Variations** (implemented; Transparency and brightness are measured only for pictures the browser is allowed to read (uploads, or sites that allow CORS); others are reported as unreadable. Verified with jsdom and mocked canvas, not in a real browser.)
+- **VP-025 Brand Color Import** (partial; Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. Colours come from the complete-profile read, and can also be suggested from the logo and pictures in the browser (assetIntel.suggestBrandColours; jsdom-tested only).)
 - **VP-026 Brand Typography Import** (partial; Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. Fonts come from the complete-profile read only.)
-- **VP-027 Brand Imagery Library** (partial; Assets live on the page; a library shared across pages is not built.)
+- **VP-027 Brand Imagery Library** (partial; Pictures are ranked and checked per page (size, shape, near-duplicates); measurements are not stored with the profile and a library shared across pages is not built.)
 - **VP-028 Brand Messaging** (implemented)
 - **VP-029 Brand Tone Suggestions** (implemented)
 - **VP-030 Automatic Theme Recommendations** (implemented)
@@ -55,7 +55,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-040 Section Visibility Controls** (implemented; Device rules use CSS; personal-link, token and date rules are evaluated at render.)
 - **VP-041 Advanced Image Positioning** (implemented)
 - **VP-042 Layout Quality Checker** (implemented)
-- **VP-043 Accessibility Checker** (implemented; Automated checks do not replace a manual accessibility review.)
+- **VP-043 Accessibility Checker** (implemented; Automated checks do not replace a manual accessibility review. Native checks, not axe-core. Layout-dependent rules (clipping, overflow) only run in a real browser preview; verified with jsdom.)
 - **VP-044 Prepublication Checklist** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
 
 ## Personalization
@@ -167,7 +167,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-127 Lazy Video Loading** (partial; Helpers exist; the video player keeps its existing metadata preload.)
 - **VP-128 Responsive Images** (partial; Opt-in per image; only for hosts that really resize.)
 - **VP-129 Adaptive Page Layouts** (existing)
-- **VP-130 Page Speed Diagnostics** (implemented; Measures the editor page in your browser; not a lab benchmark.)
+- **VP-130 Page Speed Diagnostics** (implemented; Measures the editor page in your browser; not a lab benchmark. Safari reports no LCP or INP. Verified with a mocked PerformanceObserver, not in a real browser.)
 - **VP-131 Automatic Draft Recovery** (implemented)
 - **VP-132 Broken Asset Detection** (implemented)
-- **VP-133 Reduced Motion Support** (partial; Applied to the new interactive layer; older design animations are unchanged.)
+- **VP-133 Reduced Motion Support** (partial; Applied to the new interactive layer; older design animations are unchanged (the quality check now warns when a page animates with no reduced-motion rule).)

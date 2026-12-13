@@ -268,10 +268,10 @@
       "title": "Logo Variations",
       "area": "Brand",
       "status": "implemented",
-      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (rankLogoVariants)",
-      "tests": "enhanceProfile.test.js",
+      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (rankLogoVariants), enhance/assetIntel.js (measureImage: transparency and brightness read in the browser), AssetChecks.tsx",
+      "tests": "enhanceProfile.test.js, assetIntel.test.js, assetChecks.test.tsx",
       "verification": "unit+dom",
-      "limitation": "",
+      "limitation": "Transparency and brightness are measured only for pictures the browser is allowed to read (uploads, or sites that allow CORS); others are reported as unreadable. Verified with jsdom and mocked canvas, not in a real browser.",
       "advertisable": false
     },
     {
@@ -280,9 +280,9 @@
       "area": "Brand",
       "status": "partial",
       "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (pickPalette, contrast-checked), workerProfile.js",
-      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js",
+      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js, assetIntel.test.js",
       "verification": "unit+dom+browser",
-      "limitation": "Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. Colours come from the complete-profile read only.",
+      "limitation": "Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. Colours come from the complete-profile read, and can also be suggested from the logo and pictures in the browser (assetIntel.suggestBrandColours; jsdom-tested only).",
       "advertisable": false
     },
     {
@@ -301,10 +301,10 @@
       "title": "Brand Imagery Library",
       "area": "Brand",
       "status": "partial",
-      "source": "config.imports.profile.assets, BusinessProfileReview.tsx",
-      "tests": "enhanceProfile.test.js",
+      "source": "config.imports.profile.assets, BusinessProfileReview.tsx, enhance/assetIntel.js (rankAssetsForRole, dHash near-duplicates, cropToAspect), profilePatch.js (gallery order), AssetChecks.tsx",
+      "tests": "enhanceProfile.test.js, assetIntel.test.js, assetChecks.test.tsx",
       "verification": "unit+dom",
-      "limitation": "Assets live on the page; a library shared across pages is not built.",
+      "limitation": "Pictures are ranked and checked per page (size, shape, near-duplicates); measurements are not stored with the profile and a library shared across pages is not built.",
       "advertisable": false
     },
     {
@@ -477,10 +477,10 @@
       "title": "Accessibility Checker",
       "area": "Editor",
       "status": "implemented",
-      "source": "enhance/qualityGate.js (auditDocument), QualityPanel.tsx",
-      "tests": "enhanceQuality.test.js, qualityPublish.test.tsx",
+      "source": "enhance/qualityGate.js (auditDocument), enhance/a11yAudit.js (keyboard, forms, reduced motion, clipped text, anchors), QualityPanel.tsx",
+      "tests": "enhanceQuality.test.js, a11yAndVitals.test.js, qualityPublish.test.tsx",
       "verification": "unit+dom+browser",
-      "limitation": "Automated checks do not replace a manual accessibility review.",
+      "limitation": "Automated checks do not replace a manual accessibility review. Native checks, not axe-core. Layout-dependent rules (clipping, overflow) only run in a real browser preview; verified with jsdom.",
       "advertisable": true
     },
     {
@@ -1434,10 +1434,10 @@
       "title": "Page Speed Diagnostics",
       "area": "Performance",
       "status": "implemented",
-      "source": "enhance/performance.js (measureDiagnostics), QualityPanel.tsx",
-      "tests": "enhanceCampaign.test.js, qualityPublish.test.tsx",
+      "source": "enhance/performance.js (measureDiagnostics, observeVitals: LCP, CLS, INP via PerformanceObserver), QualityPanel.tsx",
+      "tests": "enhanceCampaign.test.js, a11yAndVitals.test.js, assetChecks.test.tsx, qualityPublish.test.tsx",
       "verification": "unit+dom+browser",
-      "limitation": "Measures the editor page in your browser; not a lab benchmark.",
+      "limitation": "Measures the editor page in your browser; not a lab benchmark. Safari reports no LCP or INP. Verified with a mocked PerformanceObserver, not in a real browser.",
       "advertisable": true
     },
     {
@@ -1467,10 +1467,10 @@
       "title": "Reduced Motion Support",
       "area": "Performance",
       "status": "partial",
-      "source": "interactive.js (prefersReducedMotion), puck-enhance.css",
-      "tests": "videoPagesRender.test.jsx",
+      "source": "interactive.js (prefersReducedMotion), puck-enhance.css, enhance/a11yAudit.js (auditMotion flags pages that animate with no prefers-reduced-motion rule)",
+      "tests": "videoPagesRender.test.jsx, a11yAndVitals.test.js",
       "verification": "unit+dom",
-      "limitation": "Applied to the new interactive layer; older design animations are unchanged.",
+      "limitation": "Applied to the new interactive layer; older design animations are unchanged (the quality check now warns when a page animates with no reduced-motion rule).",
       "advertisable": false
     },
     {

@@ -265,7 +265,7 @@ export function rankAssetsForRole(assets, role, { profile = null, measured = {} 
   const dupOf = new Map();
   groups.forEach((g) => { const keep = scored.find((s) => g.includes(s.id)); g.forEach((id) => { if (id !== keep.id) dupOf.set(id, keep.id); }); });
   scored.forEach((s) => { if (dupOf.has(s.id)) { s.duplicateOf = dupOf.get(s.id); s.warnings.push('Looks the same as a better picture already ranked above it.'); } });
-  const ranked = [...scored].sort((x, y) => (Number(y.usable) - Number(x.usable)) || (Number(!x.duplicateOf) - Number(!y.duplicateOf)) || (y.score - x.score) || (x.order - y.order));
+  const ranked = [...scored].sort((x, y) => (Number(y.usable) - Number(x.usable)) || (Number(!y.duplicateOf) - Number(!x.duplicateOf)) || (y.score - x.score) || (x.order - y.order));
   return ranked.map(({ order, ...rest }) => rest);
 }
 
