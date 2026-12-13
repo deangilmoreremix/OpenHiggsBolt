@@ -11,7 +11,6 @@ import { fromWorker } from './planScenarioHarness'
 import { discoveredVariables } from '../../profileSuggestions'
 import { profileFromClient, resolveTemplate, validateTemplates } from '../../registry/variableRegistry'
 import { suggestSpeechScripts } from '../../speechScripts'
-import { parsePronunciations } from '../../guided/SpokenPersonalizationPanel'
 import { applyPronunciations } from '../../localAI/voice/pronunciation'
 
 const NOW = new Date('2026-12-13T00:00:00Z')
@@ -82,7 +81,7 @@ describe('Scenario D: the business\'s own words reach the spoken line', () => {
   it('pronunciation entries the customer wrote are applied to the line before it is spoken', () => {
     const { profile } = spoken(plumber)
     const text = resolveTemplate('Welcome to {{businessName}}.', profile).text
-    const said = applyPronunciations(text, parsePronunciations('Riverside = river side'))
+    const said = applyPronunciations(text, { Riverside: 'river side' })
     expect(said).toContain('river side Plumbing')
     expect(text).toContain('Riverside Plumbing')
   })
