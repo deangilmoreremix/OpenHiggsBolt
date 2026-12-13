@@ -19,7 +19,7 @@ code:
 Turns one video into a personalized thumbnail per contact, rendered in the browser (Canvas, the existing GIF encoder and a worker). Thirty data-driven templates cover website, greeting, industry, before/after, offer, QR and animated looks. Missing details (logo, screenshot, name) are left off; nothing is invented and no `{{token}}` is ever drawn. A design-quality score (not a click-rate prediction) lists readability, contrast and safe-area problems.
 
 ## Where in the app
-- Thumbnail Designer (Publish > Thumbnail > Design): Personalize, Video frames, Play button, Checks and Export tabs, plus Saved designs.
+- Thumbnail Designer (Publish > Thumbnail > Design): Personalize, Video frames, Play button, Checks and Export tabs, plus Saved designs. A new design opens on Personalize, which has two views: 1. Choose a layout (search, categories, suggestions and all 30 templates in a scrolling box) and 2. Contact details (the fields and pictures). Reopening a saved design opens on Layers.
 - Thumbnail Studio: a **Design free** tab opens the same designer. A finished design is added to Mine as a private picture (model shown as `free-designer`); nothing is sent to the community gallery and no AI model is called. If the browser's storage is full the picture stays for the session instead of failing the save.
 - Video Outreach: look picker, A/B looks, bulk "make the missing", retry failed, zip download, GIF and still for email.
 
