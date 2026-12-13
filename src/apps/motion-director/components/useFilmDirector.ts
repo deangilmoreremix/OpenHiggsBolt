@@ -21,8 +21,9 @@ import {
   type FilmTemplateChoice,
 } from '../lib/filmChat';
 import { videoSceneSec } from '../lib/buildFilm';
-import { askDirector, captureSite, DirectorError, requestBrief, requestDirections, requestMapping, requestFinalReview, fetchReferenceFrames, type GuidedContext, type SiteCapture } from '../lib/directorClient';
+import { askDirector, captureSite, DirectorError, fetchBroll, requestBrief, requestDirections, requestMapping, requestFinalReview, fetchReferenceFrames, type GuidedContext, type SiteCapture } from '../lib/directorClient';
 import type { DirectionOptions, DirectorBrief, DirectorPlan, MappingRow } from '../lib/directorPlan';
+import { brollCredits, brollQueries, fillBroll, isBroll, placeBroll, removeBroll, swapBroll } from '../lib/broll';
 import { renderStoryboardStyleframes, renderStyleframes, type Styleframe } from '../lib/styleframes';
 import { applyReviewFixes, finalReviewLines, reviewShots, reviewStillApplies, runFinalReview } from '../lib/finalReview';
 import { ACCEPT_RE, YOU_DECIDE_RE, briefMessage, briefText, directionMessage, directionText, mappingMessage, mappingText, pickDirection, sceneLine } from '../lib/coCreate';
@@ -103,6 +104,8 @@ export interface FilmSettings {
   media: MediaAttachment[];
   /** Shots picked in the Templates picker; added to any named in chat. */
   pickedRecipes: MotionTemplate[];
+  /** Stock B-roll cutaways (default on). */
+  broll?: boolean;
 }
 
 export interface BuiltFilm {
@@ -171,6 +174,8 @@ export function useFilmDirector(opts: {
   const runRef = useRef<ProductionRun | null>(null);
   // Checkpoints (P6): the run, the request, the approved storyboard and the shots already adapted are stored after every stage and every adapted shot.
   const sbRef = useRef<StoryboardResult | null>(null);
+  /** The person's B-roll choice on the storyboard (null until they make one); a revised storyboard keeps it. */
+  const brollPref = useRef<boolean | null>(null);
   const adaptedRef = useRef<AdaptedShot[]>([]);
   const checkpointRef = useRef<() => void>(() => undefined);
   /** A run found in storage that was interrupted, and what resuming it would do. */
@@ -308,6 +313,7 @@ export function useFilmDirector(opts: {
             reservedSec: videos.reduce((sum, v) => sum + v.sec, 0),
             cancelled: () => !live(),
             media,
+            broll: brollPref.current ?? s.broll !== false,
             // Stage 0 and 1 outputs are recorded the moment they exist, so later stages (and a reload) can use them.
             onBrief: (b) => live() && upd((r) => startStage(completeStage(r, { stage: 'brief', productName: b.productName, kind: b.kind, features: b.features, objective: b.objective }, { kind: b.kind, features: b.features.length, missing: b.missing }), 'direction')),
             onDirection: (d) => {
@@ -831,6 +837,7 @@ export function useFilmDirector(opts: {
           ...(qa.review ? reviewSummary(qa.review) : []),
           ...(fixed.length ? ['Fixed before showing you:', ...fixed.map((f) => `- ${f}`)] : []),
           runRef.current && runRef.current.stages.build.status !== 'completed' ? `Build check: ${runRef.current.stages.build.note ?? 'not clean'}.` : '',
+          ...(brollCredits(storyboard.plan).length ? ['Stock footage:', ...brollCredits(storyboard.plan).map((c) => `- ${c}`)] : []),
           'Play it here, render the MP4, or open it in the Motion Workbench to edit shots, copy, timing and sound.',
         ].filter(Boolean).join('\n'),
       );
@@ -1061,6 +1068,7 @@ export function useFilmDirector(opts: {
 
   const reset = useCallback(() => {
     gen.current++;
+    brollPref.current = null;
     // A switch of session ends the work for the old one: no more adaptation calls or frame checks on its prompt.
     buildController.current?.abort();
     clearCheckpoint();
@@ -1092,7 +1100,56 @@ export function useFilmDirector(opts: {
     : steps;
   /** The answer to "show people and testimonials?" on the storyboard; the build uses it. */
   const setPeople = useCallback((people: 'show' | 'hide') => setStoryboard((sb) => (sb ? { ...sb, people } : sb)), []);
-  return { messages, stage, activity, steps: shownSteps, run, status: run ? finalStatus(run, curFp()) : null, storyboard, film, styleframes, setPeople, send, chooseTemplate, coCreate, approve, revise, markDelivered, stop, reset, resumeOffer, resumeRun, discardRun };
+  /** Stock B-roll on the storyboard: Swap a clip for the next result, Remove one, or turn them all on / off. */
+  const [brollBusy, setBrollBusy] = useState(false);
+  const editBroll = useCallback(
+    async (change: (plan: DirectorPlan, sb: StoryboardResult) => Promise<DirectorPlan> | DirectorPlan) => {
+      const sb = sbRef.current ?? storyboard;
+      if (!sb || stage !== 'plan') return;
+      setBrollBusy(true);
+      try {
+        const plan = await change(sb.plan, sb);
+        setStoryboard((cur) => (cur ? { ...cur, plan } : cur));
+      } catch (error) {
+        say('assistant', `Stock B-roll: ${error instanceof Error ? error.message : 'that did not work'}. The storyboard is unchanged.`);
+      } finally {
+        setBrollBusy(false);
+      }
+    },
+    [storyboard, stage, say],
+  );
+  const orientation = (): 'landscape' | 'portrait' | 'square' => {
+    const ar = pending.current?.req.aspectRatio ?? opts.settings().aspectRatio;
+    return ar === '9:16' ? 'portrait' : ar === '1:1' ? 'square' : 'landscape';
+  };
+  const swapBrollAt = useCallback((i: number) => editBroll(async (plan) => {
+    const next = await swapBroll(plan, i, (q, pick) => fetchBroll(q, pick, orientation()));
+    if (next === plan) say('assistant', 'There is no other stock clip for those words; the scene keeps its clip.');
+    return next;
+  }), [editBroll, say]);
+  const removeBrollAt = useCallback((i: number) => editBroll((plan) => removeBroll(plan, i)), [editBroll]);
+  const setBroll = useCallback((on: boolean) => {
+    brollPref.current = on;
+    return editBroll(async (plan, sb) => {
+      const filmSec = plan.scenes.reduce((n, sc) => n + sc.durationSec, 0);
+      if (!on) {
+        let out = plan;
+        for (let i = out.scenes.length - 1; i >= 0; i--) if (isBroll(out.scenes[i])) out = removeBroll(out, i);
+        return out;
+      }
+      const placed = placeBroll(plan, { enabled: true, queries: sb.brief ? brollQueries(sb.brief) : [], filmSec });
+      // A cutaway is a new scene: its seconds come from the scenes either side, so the film keeps its length.
+      const room = placed.scenes.map((sc, i) => ({ sc, i })).filter(({ sc }) => isBroll(sc) && !sc.broll?.url);
+      let shared = placed;
+      for (const { i } of room) {
+        const scenes = shared.scenes.map((x) => ({ ...x }));
+        for (const j of [i - 1, i + 1]) if (scenes[j]) scenes[j].durationSec = Math.max(1.5, Math.round((scenes[j].durationSec - scenes[i].durationSec / 2) * 100) / 100);
+        shared = { ...shared, scenes };
+      }
+      return fillBroll(shared, (q, pick) => fetchBroll(q, pick, orientation()), { sitePage: Boolean(sb.capture?.page?.url && !sb.capture.partial) });
+    });
+  }, [editBroll]);
+  return { messages, stage, activity, steps: shownSteps, run, status: run ? finalStatus(run, curFp()) : null, storyboard, film, styleframes, setPeople, swapBrollAt, removeBrollAt, setBroll, brollBusy, send, chooseTemplate, coCreate, approve, revise, markDelivered, stop, reset, resumeOffer, resumeRun, discardRun };
 }
 
 export type FilmDirector = ReturnType<typeof useFilmDirector>;

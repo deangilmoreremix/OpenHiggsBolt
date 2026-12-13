@@ -436,10 +436,11 @@ export function planToProject(
     }
     const frames = Math.max(2, Math.round(durations[i] * FPS));
     // A recipe that cannot be drawn is shown as a title card, never dropped: the film keeps its length, seams and sound.
-    const undrawable = scene.kind !== 'title' && !isBrandScene(scene.recipeId) && (() => {
+    // A stock B-roll scene whose clip was never found is shown as a title card too.
+    const undrawable = scene.kind !== 'title' && (scene.recipeId === 'brand/broll' ? !scene.broll?.url : !isBrandScene(scene.recipeId) && (() => {
       const found = resolveMotionTemplate(scene.recipeId);
       return !found || !CARDS[motionCardId(found)];
-    })();
+    })());
     if (scene.kind === 'title' || undrawable) {
       sfx.push(pinSfx('text/typewriter-hit-soft', at + 8, { tailMs: 250, volume: 0.4, label: 'Stamp', intent: { action: 'stamp', anchor: 'title', need: 'optional' } }));
       shots.push(
@@ -453,7 +454,10 @@ export function planToProject(
           ...voice,
         }, { label: scene.headline.replace(/\*/g, '').slice(0, 24) }),
       );
-    } else if (isBrandScene(scene.recipeId)) {
+    } else if (scene.recipeId === 'brand/broll' && scene.broll?.url) {
+      // Stock B-roll: the clip, muted (the film's music and the seam's sound carry it), with the scene's caption.
+      shots.push(clip('video-clip', at, frames, { file: scene.broll.url, fit: 'cover', muted: true, caption: scene.caption, ink: '#ffffff', accent: palette.accent, credit: `Stock video by ${scene.broll.credit.author || 'a Pexels contributor'} on Pexels: ${scene.broll.credit.pexelsUrl}` }, { label: `B-roll · ${scene.broll.query}`.slice(0, 32) }));
+    } else if (isBrandScene(scene.recipeId) && scene.recipeId !== 'brand/broll') {
       const page = screens[0] ?? crops[0] ?? '';
       const look = { bg: palette.background, ink: palette.text, accent: palette.accent, ...(opts.brand?.font ? { font: opts.brand.font } : {}), ...voice };
       const title = scene.headline.replace(/\*/g, '');
