@@ -27,5 +27,5 @@ export const NO_MEDIA_OUTPUT = {
   smartwarmupai: 'email accounts and campaigns',
   agentsdr: 'leads and outreach',
   apps: 'the reseller program and app listings',
-  'media-hub': 'downloads to the user\'s own device',
+  'smartdownloader': 'downloads to the user\'s own device',
 };

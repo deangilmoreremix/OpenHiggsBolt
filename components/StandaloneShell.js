@@ -63,7 +63,7 @@ const ZackDStudio = dynamic(() => import('../src/apps/zackd/ZackD'), { ssr: fals
 const VideoOutreachStudio = dynamic(() => import('../src/apps/video-outreach/VideoOutreachStudio'), { ssr: false });
 const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/ThumbnailStudio'), { ssr: false });
 const LibraryStudio = dynamic(() => import('../src/apps/library/Library'), { ssr: false });
-const MediaHubStudio = dynamic(() => import('../src/apps/media-hub/MediaHub'), { ssr: false });
+const SmartDownloaderStudio = dynamic(() => import('../src/apps/smartdownloader/SmartDownloader'), { ssr: false });
 const AgentSDRStudio = dynamic(() => import('../src/apps/agentsdr/AgentSDR'), { ssr: false });
 
 // ── Shared Personalization Modal trigger ─────────────────────────────────────
@@ -165,7 +165,7 @@ const TABS = [
   { id: 'thumbnail-studio', label: 'Thumbnail Studio' },
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
   { id: 'go-ai-viral', label: 'GO-Viral' },
-  { id: 'media-hub', label: 'SmartDownloader' },
+  { id: 'smartdownloader', label: 'SmartDownloader' },
   { id: 'video-outreach', label: 'Video Outreach' },
   { id: 'apps', label: 'AI Apps' },
 ];
@@ -196,7 +196,7 @@ const SLUG_TO_TAB = {
   'vfx-studio': 'vfx-studio',
   smartwarmupai: 'smartwarmupai',
   agentsdr: 'agentsdr',
-  'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', 'media-hub': 'media-hub', library: 'library', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
+  'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', library: 'library', 'smartdownloader': 'smartdownloader', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
   'muapi-studio': 'muapi-studio',
   'ai-influencer': 'ai-influencer',
   // Publishing is a modal opened from each image/video studio now; old links land in Image Studio.
@@ -1035,7 +1035,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {activeTab === 'storyboard' && <MemoryRouter initialEntries={['/']}><Storyboard apiKey={apiKey} templateData={templateData} /></MemoryRouter>}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
          {activeTab === 'library' && <LibraryStudio />}
-         {activeTab === 'media-hub' && <MediaHubStudio />}
+         {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}
          {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}
          {activeTab === 'video-outreach' && <VideoOutreachStudio />}
          {activeTab === 'thumbnail-studio' && <ThumbnailStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} />}

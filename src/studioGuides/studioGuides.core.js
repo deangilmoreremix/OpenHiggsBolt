@@ -27,7 +27,7 @@ const CATEGORY_BY_STUDIO = {
   'vfx-studio': 'Video', 'go-ai-viral': 'Video', 'motion-director': 'Video', 'motion-control': 'Video', zackd: 'Video',
   apps: 'Generate', 'muapi-studio': 'Generate',
   marketing: 'Brand', 'social-publishing': 'Brand', 'brand-studio': 'Brand', 'video-pages': 'Brand',
-  'media-hub': 'Video', 'caption-studio': 'Video', 'video-outreach': 'Brand', recipes: 'Generate',
+  'smartdownloader': 'Video', 'caption-studio': 'Video', 'video-outreach': 'Brand', recipes: 'Generate',
   agents: 'Agents', 'design-agent': 'Agents', workflows: 'Agents', smartwarmupai: 'Agents', agentsdr: 'Agents',
 };
 

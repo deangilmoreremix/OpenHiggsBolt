@@ -33,5 +33,5 @@ The Live column records the smoke run against a deployed gateway with a real key
 | `muapi-studio` | not exposed | Embeds the vendored muapi.ai studio in the browser with the user's own MuAPI key; the same models are reachable through the generation tools and search_models. | n/a |
 | `smartwarmupai` | not exposed | Embedded dashboard and Help site running on recorded demo data; it has no generation to expose. | n/a |
 | `agentsdr` | not exposed | Framed external app (SmartAgentSDR, built on AgentSDR) with its own service, sign-in and data; it generates no media to expose. | n/a |
-| `media-hub` | not exposed | Own app (VidBee media hub) with its own host; not exposed yet. | n/a |
+| `smartdownloader` | not exposed | Own app (VidBee media hub) with its own host; not exposed yet. | n/a |
 | `video-outreach` | not exposed | Campaign and recipient manager (own /api/outreach routes); it generates nothing itself, so nothing to expose. | n/a |
