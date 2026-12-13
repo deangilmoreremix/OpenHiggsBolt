@@ -100,6 +100,7 @@ import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord, DiscoveryDepth } from './types'
 import { businessContentFromBeamProfile, clientPatchForFact, type ApplicableFact, type BeamBusinessProfile } from './beamProfileContent'
 import { importedAssetName } from './profileSuggestions'
+import { combineSameSite } from './profileMerge'
 import { assetsFromRefs, hostOf, refsFromAssets, restoreAssetRefs, restoreProfile, snapshotForSave, type RequestScope, type SavedBusinessProfile } from './savedProfile'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
@@ -1776,6 +1777,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [rawDiscoveredProfile])
   // The profile object last put on screen from a saved business (not from a new discovery).
   const restoredProfileRef = useRef<BeamBusinessProfile | null>(null)
+  const currentProfileRef = useRef<BeamBusinessProfile | null>(null)
+  currentProfileRef.current = rawDiscoveredProfile
   /** What the run that produced `discoveredProfile` was asked to read, so a filtered run is saved as filtered. */
   const discoveredScopeRef = useRef<RequestScope>({})
   /** The depth the run that produced `discoveredProfile` was asked for. The selector can be changed afterwards, and that must not relabel a finished run when it is saved. */
@@ -5259,7 +5262,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
                 live(mergeBeamProfileIntoClientForm)(statusData?.result?.businessProfile)
                 live((scope: RequestScope) => { discoveredScopeRef.current = scope })(askedScope)
                 live((depth: DiscoveryDepth) => { discoveredDepthRef.current = depth })(discoveryDepth)
-                live(setDiscoveredProfile)(statusData?.result?.businessProfile ?? null)
+                live(setDiscoveredProfile)(combineSameSite(currentProfileRef.current, statusData?.result?.businessProfile ?? null))
                 if (finalAssets.length > 0) {
                   setFoundAssets(finalAssets)
                   setStatus('reviewing')
