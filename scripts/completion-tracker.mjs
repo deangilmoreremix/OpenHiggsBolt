@@ -85,7 +85,10 @@ const ASSERTION = /\bexpect\s*\(|\bassert\b|\.toBe|\.toEqual|\.toThrow|\.toMatch
 function checkRef(ref, entryPoints, problems, id) {
   const sep = ref.indexOf('::');
   if (sep < 0) return problems.push(`${id}: test ref "${ref}" must look like path::test title`);
-  const file = path.join(root, ref.slice(0, sep));
+  // Test paths are written for the canonical repository; the other repository keeps the same files under its own modal folder.
+  let rel = ref.slice(0, sep);
+  if (!fs.existsSync(path.join(root, rel)) && rel.startsWith('src/shared/personalization/')) rel = rel.replace('src/shared/personalization/', 'src/features/personalization/shared/personalization/');
+  const file = path.join(root, rel);
   const title = ref.slice(sep + 2);
   const body = findTestBody(file, title);
   if (body == null) return problems.push(`${id}: test not found: ${ref}`);
@@ -124,8 +127,11 @@ export function check({ release = false } = {}) {
       for (const ref of e.behaviorTest ?? []) checkRef(ref, e.entryPoint, problems, id);
       if (!e.lastVerifiedCommit) problems.push(`${id}: ${e.verification} needs lastVerifiedCommit`);
       else {
-        try { execFileSync('git', ['cat-file', '-e', `${e.lastVerifiedCommit}^{commit}`], { cwd: root, stdio: 'ignore' }); }
-        catch { problems.push(`${id}: lastVerifiedCommit ${e.lastVerifiedCommit} is not a commit in this repository`); }
+        // The commit that last verified a row is in the canonical repository (OpenHiggsBolt); the other repository cannot see it.
+        if (fs.existsSync(path.join(root, 'src/shared/personalization'))) {
+          try { execFileSync('git', ['cat-file', '-e', `${e.lastVerifiedCommit}^{commit}`], { cwd: root, stdio: 'ignore' }); }
+          catch { problems.push(`${id}: lastVerifiedCommit ${e.lastVerifiedCommit} is not a commit in this repository`); }
+        }
       }
     }
     if (NEEDS_EVIDENCE_FILE.has(e.verification)) {

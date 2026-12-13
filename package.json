@@ -13,6 +13,7 @@
     "apps/cutai/frontend"
   ],
   "scripts": {
+    "check:personalization-tracker": "node scripts/completion-tracker.mjs check",
     "dev": "node scripts/dev-prod.js",
     "build": "next build",
     "typecheck": "tsc --noEmit",
