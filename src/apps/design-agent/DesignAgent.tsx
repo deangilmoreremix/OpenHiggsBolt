@@ -11,6 +11,7 @@ import { VideoPageStep } from '@/components/VideoPageStep'
 import { AssistStep } from '@/components/AiAssistantProvider'
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider'
 import { getUploadLimit, isAllowedUploadMimeType } from '@/lib/uploadConfig'
+import { saveCompletedToAccount } from '@/lib/accountGenerations.js'
 
 type AgentMode = 'agent' | 'generate' | 'edit'
 type ActivityStatus = 'running' | 'done' | 'error'
@@ -529,7 +530,11 @@ export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templ
         } else if (event?.type === 'tool_result') {
           const label = String(event?.payload?.name || 'AI tool').replace(/_/g, ' ')
           setActivity(previous => upsertActivity(previous, label, 'done'))
-          if (event?.payload?.asset) streamedAssets.push(mapAsset(event.payload.asset))
+          if (event?.payload?.asset) {
+            const asset = mapAsset(event.payload.asset)
+            streamedAssets.push(asset)
+            void saveCompletedToAccount('design-agent', { url: asset.url, type: asset.type, model: 'design-agent', prompt: asset.name })
+          }
         } else if (event?.type === 'error' && event?.payload?.message) {
           errorMessage = event.payload.message
           setActivity(previous => upsertActivity(previous, errorMessage, 'error'))
