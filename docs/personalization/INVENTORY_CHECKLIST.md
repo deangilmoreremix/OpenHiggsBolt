@@ -24,7 +24,7 @@ Totals: {'built + unit-tested': 339, 'built, no matching test found': 59, "not S
 | Automatic Content Classification | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
 | Incremental Discovery | built + unit-tested (behaviour asserted in a worker test) | worker/crawler.py on_progress; app.py status partial results | worker/tests/test_website_discovery.py |
 | Shared Website Crawls | built + unit-tested | worker/app.py shared crawl | worker/tests/test_shared_crawl.py |
-| Duplicate Page Detection | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_shared_crawl.py |
+| Duplicate Page Detection | built + unit-tested (behaviour asserted in a worker test) | worker/crawler.py canonical_page_url, _unique_pages, _seen_content | worker/tests/test_website_discovery.py |
 | WWW and Bare-Domain Discovery | built + unit-tested (name words found in code and in a test) | app/websiteClassification.ts | worker/tests/test_www_sitemaps_and_stylesheets.py |
 | Discovery Category Selection | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
 | Custom Discovery Limits | built + unit-tested (behaviour asserted in a worker test) | worker/app.py effective_max_pages; crawler max_pages / max_assets | worker/tests/test_website_discovery.py |
