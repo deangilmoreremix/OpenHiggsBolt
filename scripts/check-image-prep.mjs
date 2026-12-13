@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const pz = path.join(root, 'src/shared/personalization');
+// The modal lives under a different folder in each of the two repositories.
+const pz = ['src/shared/personalization', 'src/features/personalization/shared/personalization'].map((p) => path.join(root, p)).find((p) => fs.existsSync(p));
 const esbuild = require('esbuild');
 const { chromium } = require('playwright');
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'image-prep-'));
@@ -86,15 +87,16 @@ await esbuild.build({
   }],
 });
 
-const browser = await chromium.launch();
+// A repository that pins another Playwright version may not find the browser that is installed; CHROMIUM_PATH points at it.
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const page = await browser.newPage();
 const problems = [];
 const network = [];
 page.on('pageerror', (e) => problems.push(`page error: ${String(e).slice(0, 200)}`));
 page.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) network.push(r.url()); });
 await page.goto('file://' + path.join(work, 'index.html'));
-await page.waitForFunction(() => typeof window.run === 'function');
-const r = await page.evaluate(() => window.run());
+await page.waitForFunction(() => typeof globalThis.run === 'function');
+const r = await page.evaluate(() => globalThis.run());
 const version = browser.version();
 await browser.close();
 fs.rmSync(work, { recursive: true, force: true });
