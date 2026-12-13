@@ -17,17 +17,17 @@ Totals: {'built + unit-tested': 339, 'built, no matching test found': 59, "not S
 | Multi-Page Crawling | built + unit-tested | worker/crawler.py | worker/tests/test_crawl_integration.py |
 | JavaScript Website Discovery | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_render_guard.py |
 | Automatic Sitemap Discovery | built + unit-tested | worker/crawler.py | worker/tests/test_sitemap_sections.py |
-| Intelligent Website Navigation | built + unit-tested | worker/crawler.py _score_links | worker/tests/test_crawl_integration.py |
+| Intelligent Website Navigation | built + unit-tested (behaviour asserted in a worker test) | worker/crawler.py _score_links | worker/tests/test_website_discovery.py |
 | Adaptive Element Recognition | built + unit-tested | worker/adaptive_store.py | worker/tests/test_adaptive_elements.py, test_adaptive_store.py |
-| Structured Data Extraction | built, no matching test found | worker/business_extractor.py | — |
-| Website Metadata Extraction | built, no matching test found | worker/security.py | — |
+| Structured Data Extraction | built + unit-tested (behaviour asserted in a worker test) | worker/business_extractor.py json_ld_nodes | worker/tests/test_website_discovery.py |
+| Website Metadata Extraction | built + unit-tested (behaviour asserted in a worker test) | worker/business_extractor.py (og:site_name, description, theme-color, h1) | worker/tests/test_website_discovery.py |
 | Automatic Content Classification | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Incremental Discovery | built, no matching test found | worker/crawler.py | — |
+| Incremental Discovery | built + unit-tested (behaviour asserted in a worker test) | worker/crawler.py on_progress; app.py status partial results | worker/tests/test_website_discovery.py |
 | Shared Website Crawls | built + unit-tested | worker/app.py shared crawl | worker/tests/test_shared_crawl.py |
 | Duplicate Page Detection | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_shared_crawl.py |
 | WWW and Bare-Domain Discovery | built + unit-tested (name words found in code and in a test) | app/websiteClassification.ts | worker/tests/test_www_sitemaps_and_stylesheets.py |
 | Discovery Category Selection | built + unit-tested (name words found in code and in a test) | worker/crawler.py | worker/tests/test_security.py |
-| Custom Discovery Limits | built, no matching test found | app/discoveryCompleteness.ts | — |
+| Custom Discovery Limits | built + unit-tested (behaviour asserted in a worker test) | worker/app.py effective_max_pages; crawler max_pages / max_assets | worker/tests/test_website_discovery.py |
 | Discovery Source Tracking | built + unit-tested (name words found in code and in a test) | app/PersonalizationModal.tsx | worker/tests/test_extraction_gaps.py |
 
 ## 2 Advanced Business Asset Finder

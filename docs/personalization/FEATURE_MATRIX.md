@@ -158,6 +158,7 @@ Matrix of all personalization features, their modes, AI credit requirements, pro
 | brand-background-color-discovery | Page Background Colour Discovery | advanced | No | Server | implemented | unit-tested | services/scrapling-worker/brand_style.py |
 | seasonal-offer-tagging | Seasonal Offer Tagging | advanced | No | Server | implemented | unit-tested | services/scrapling-worker/business_extractor.py |
 | item-demo-video-association | Product and Service Demo Videos | advanced | No | Server | implemented | unit-tested | services/scrapling-worker/business_extractor.py |
+| duplicate-page-detection | Duplicate Page Detection | both | No | Server | implemented | unit-tested | services/scrapling-worker/crawler.py |
 
 ## Summary Counts
 

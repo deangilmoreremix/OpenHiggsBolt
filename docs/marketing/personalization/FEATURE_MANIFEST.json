@@ -4244,20 +4244,50 @@
       "statusNote": "Unit-tested only (worker tests including product benefits); not run on a live site. Product benefits are read only from the list under a heading such as \"Benefits\" on a page about exactly one product, never from the homepage, a multi-product page, or JSON-LD (schema.org has no product-benefits field). Needs the redeployed worker to appear in Deep/Complete runs.",
       "verification": "unit-tested",
       "limitations": "Only on a page about exactly one item; never searched for elsewhere. Worker 2026.12.14 is not deployed yet."
+    },
+    {
+      "id": "duplicate-page-detection",
+      "category": "Advanced Website Discovery",
+      "name": "Duplicate Page Detection",
+      "headline": "Each page is read once, however it is linked",
+      "description": "Addresses that differ only by http or https, a leading www, a trailing slash, an index file, a fragment, tracking parameters or parameter order count as one page, and two addresses that return the same text are read once, so the page budget goes to different pages.",
+      "customerBenefit": "Deep and complete discovery reach more of the site instead of spending pages on repeats.",
+      "useCases": [
+        "local service video",
+        "e-commerce video"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": true,
+      "status": "implemented",
+      "sourceFiles": [
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/tests/test_website_discovery.py"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "landingPageCopy": "Each page is read once, however it is linked, so a deep read covers more of the site.",
+      "salesPageCopy": "Deep discovery reaches more of a business's site instead of reading the same page twice.",
+      "verifiedMetrics": [],
+      "statusNote": "Unit-tested only (worker tests, faked HTTP); not run on a live site. Needs worker build 2026.12.15 or later, which is not deployed yet.",
+      "verification": "unit-tested"
     }
   ],
   "summary": {
-    "totalFeatures": 140,
-    "implemented": 140,
+    "totalFeatures": 141,
+    "implemented": 141,
     "productionVerified": 0,
-    "unitTested": 69,
+    "unitTested": 70,
     "builtNotTested": 22,
     "existingNotReverified": 49,
     "aiCreditsRequired": 5,
-    "serverProcessingRequired": 90,
-    "simpleMode": 91,
-    "advancedMode": 134,
-    "bothModes": 85
+    "serverProcessingRequired": 91,
+    "simpleMode": 92,
+    "advancedMode": 135,
+    "bothModes": 86
   },
   "statusPolicy": "'implemented' means the code exists. `verification` says how far it has been checked: existing-not-reverified (already on main, not re-checked by this work), built (code exists, no test recorded in its note), unit-tested (automated tests pass), production-verified (run on the deployed app or worker; set by hand only). Right now 0 features are production-verified. See statusNote for what each one was and was not checked against."
 }
