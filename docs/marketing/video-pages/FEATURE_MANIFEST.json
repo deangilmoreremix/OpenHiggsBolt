@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 58,
-    "existing": 12,
-    "partial": 64,
+    "implemented": 60,
+    "existing": 11,
+    "partial": 63,
     "depends": 0,
     "not_built": 0
   },
@@ -685,11 +685,11 @@
       "id": "VP-062",
       "title": "Interactive Transcript",
       "area": "Interactive video",
-      "status": "existing",
-      "source": "existing transcript with click-to-seek",
-      "tests": "existing tests",
-      "verification": "existing",
-      "limitation": "",
+      "status": "implemented",
+      "source": "puck/components.jsx (VideoPlayer), puck/interactiveLayer.jsx (Transcript), puck/transcriptField.jsx, puck/slotFields.js, enhance/interactive.js (parseVtt, activeTranscriptIndex)",
+      "tests": "connectedFeatures.test.jsx, connectedGolden.test.jsx, e2e connected-features.cjs",
+      "verification": "unit+dom",
+      "limitation": "Paste or upload WebVTT (or reuse the subtitles file) in the Hero's video fields; the published player shows a clickable, keyboard-reachable transcript that seeks and highlights the spoken line. Not clickable inside the editor preview (Puck's editing overlay). Verified in a real browser (editor, save, reopen, published page, phone width) against a stand-in backend only: in-memory Supabase REST server, signed-out Clerk, owner routes answered in the browser.",
       "advertisable": false
     },
     {
@@ -752,10 +752,10 @@
       "title": "Advanced Playback Controls",
       "area": "Interactive video",
       "status": "implemented",
-      "source": "src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js",
-      "tests": "videoPagesRender.test.jsx",
+      "source": "src/lib/landingPages/puck/interactiveLayer.jsx, enhance/interactive.js (speed, Picture-in-Picture, quality choices), puck/interactiveLayer.jsx (PlayerBar), puck/slotFields.js (viewerExtras, viewerQualities)",
+      "tests": "videoPagesRender.test.jsx, connectedFeatures.test.jsx, e2e connected-features.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "",
+      "limitation": "Quality choices are extra renditions of the same video the owner lists (one per line); there is no adaptive streaming (HLS levels). Speed was already in the player. Verified in a real browser (editor, save, reopen, published page, phone width) against a stand-in backend only: in-memory Supabase REST server, signed-out Clerk, owner routes answered in the browser.",
       "advertisable": true
     },
     {
@@ -796,10 +796,10 @@
       "title": "Lead Qualification Questions",
       "area": "Leads",
       "status": "implemented",
-      "source": "src/lib/landingPages/enhance/formRules.js, puck/components.jsx (LeadFormBody), QualificationPanel.tsx",
-      "tests": "QualificationLeads.test.tsx",
+      "source": "src/lib/landingPages/enhance/formRules.js, puck/components.jsx (LeadFormBody), QualificationPanel.tsx, puck/components.jsx (LeadFormBody asks config.qualification questions), formRules.js (qualificationQuestions, publicQualification), app/p/[slug]/page.tsx",
+      "tests": "QualificationLeads.test.tsx, connectedFeatures.test.jsx, connectedGolden.test.jsx, e2e connected-features.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "",
+      "limitation": "The questions chosen in Form and scoring are asked on the public form after the form's own boxes (a key the form already asks is not repeated); the scoring rules stay on the server. A question mark and other punctuation in a label is dropped from the stored answer key (the lead route rejects such keys). Verified in a real browser (editor, save, reopen, published page, phone width) against a stand-in backend only: in-memory Supabase REST server, signed-out Clerk, owner routes answered in the browser.",
       "advertisable": true
     },
     {
@@ -1400,11 +1400,11 @@
       "id": "VP-127",
       "title": "Lazy Video Loading",
       "area": "Performance",
-      "status": "partial",
-      "source": "enhance/performance.js (videoPreload, observeNear)",
-      "tests": "enhanceCampaign.test.js",
+      "status": "implemented",
+      "source": "enhance/performance.js (videoPreload, observeNear), puck/components.jsx (VideoPlayer, ImageScope/VideoRegistry)",
+      "tests": "connectedFeatures.test.jsx, enhanceCampaign.test.js, e2e connected-features.cjs",
       "verification": "unit+dom",
-      "limitation": "Helpers exist; the video player keeps its existing metadata preload.",
+      "limitation": "The first player on a page loads its metadata at once; every later one uses preload none until it is within 300 px of the screen or played. The poster is only what the page provides. Measured on the network in Chromium: Verified in a real browser (editor, save, reopen, published page, phone width) against a stand-in backend only: in-memory Supabase REST server, signed-out Clerk, owner routes answered in the browser.",
       "advertisable": false
     },
     {

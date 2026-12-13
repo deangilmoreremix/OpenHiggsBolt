@@ -6,6 +6,8 @@
  *   bakedPlay  the design's own picture already shows a play button (no second one is drawn over it)
  * Labels contain "picture" / "video you made" so withImagePickers() swaps in the library-aware fields.
  */
+import { transcriptField } from './transcriptField.jsx';
+
 export const slotFields = () => ({
   slotImage: { type: 'text', label: 'Picture in the video slot (e.g. a personalized image; use {{custom3}} to show each contact\'s own picture)' },
   slotVideo: { type: 'text', label: 'Video in the video slot (a video you made)' },
@@ -21,7 +23,10 @@ export const slotFields = () => ({
   viewerBranching: { type: 'textarea', label: 'Choose-your-path clips (advanced; JSON {"start":"a","nodes":[{"id","title","url","choices":[{"label","to"}]}]}, empty = off)' },
   viewerPlaylist: { type: 'textarea', label: 'Playlist of clips (advanced; JSON list of {"title","url"}, empty = off)' },
   viewerExtras: { type: 'radio', label: 'Speed menu and Picture-in-Picture button under the video', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] },
+  viewerTranscriptShow: { type: 'radio', label: 'Clickable transcript under the video (uses the WebVTT text below, else the subtitles file above)', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] },
+  viewerTranscript: transcriptField('Transcript (paste WebVTT or upload a .vtt file)'),
+  viewerQualities: { type: 'textarea', label: 'Quality choices (optional, one per line: 720p | https://… the same video in another size; the video above stays the first choice)' },
   bakedPlay: { type: 'radio', label: "The design's picture already shows a play button", options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] },
 });
 
-export const SLOT_DEFAULTS = { slotImage: '', slotVideo: '', bakedPlay: 'no', viewerStart: 0, viewerEnd: 0, viewerPosterAt: 0, viewerSubtitles: '', viewerOverlay: '', viewerCtaAt: 0, viewerCtaLabel: '', viewerCtaUrl: '', viewerCues: '', viewerBranching: '', viewerPlaylist: '', viewerExtras: 'no' };
+export const SLOT_DEFAULTS = { slotImage: '', slotVideo: '', bakedPlay: 'no', viewerStart: 0, viewerEnd: 0, viewerPosterAt: 0, viewerSubtitles: '', viewerOverlay: '', viewerCtaAt: 0, viewerCtaLabel: '', viewerCtaUrl: '', viewerCues: '', viewerBranching: '', viewerPlaylist: '', viewerExtras: 'no', viewerTranscript: '', viewerTranscriptShow: 'yes', viewerQualities: '' };

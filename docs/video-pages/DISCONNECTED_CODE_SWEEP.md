@@ -15,7 +15,7 @@ dynamic access (`obj[name]`). Every finding was therefore read and triaged by ha
 | Check | Findings | After triage |
 |---|---|---|
 | Exports never imported anywhere | 55 | 1 deleted earlier (`setPagePublished`), the rest kept with a reason (below) |
-| Exports used only by tests | 25 | 2 connected, 5 are real disconnected features inside files another agent owns (reported), rest are test hooks/utilities |
+| Exports used only by tests | 25, now 20 | 2 connected earlier; the 5 real disconnected features (`parseVtt`, `activeTranscriptIndex`, `qualityOptions`, `videoPreload`, `observeNear`) are now connected (section 8 to 10); the rest are test hooks/utilities |
 | Files nothing imports | 0 | none |
 | React components never rendered | 0 | none |
 | Hooks never called | 0 | none |
@@ -66,20 +66,51 @@ A page with an empty config or an old shape (no `config.puck`) opened to "Someth
 while the public page rendered it (the public route completes the config). `PageEditor.tsx` now starts from `startingPuck(config)` (saved data, else the same complete
 starter content the public page uses). Test: `startingPuck.test.ts`. Browser proof: scenarios-i-compat ("editor: Old shape no puck / Old empty config opens").
 
+### 8. Connected: interactive transcript (VP-062) in the Puck video player
+`parseVtt` / `activeTranscriptIndex` only served the legacy renderer. Now every Puck block that has a video slot (Hero and the design heroes) has two fields:
+"Clickable transcript under the video: Yes/No" and "Transcript (paste WebVTT or upload a .vtt file)" (`puck/transcriptField.jsx`: paste box, "Upload a .vtt file", a count of the lines understood).
+`VideoPlayer` (`puck/components.jsx`) parses the text (or, when the owner chose Yes and pasted nothing, the subtitles file it already fetches) and renders `Transcript`
+(`puck/interactiveLayer.jsx`): one button per line, the spoken line gets `aria-current` and a highlight (from `timeupdate`), click or tap seeks (and plays), ArrowUp/ArrowDown/Home/End move between
+lines with one tab stop, lines are at least 44 px tall, the box scrolls on its own and is as wide as the video. Pages that never set it render byte for byte as before
+(`connectedGolden.test.jsx`: 44 hashes of forms and starter pages written with the previous commit). A click on a line is also counted as a `seek` (`componentId: transcript`).
+Same component in the editor preview and on `/p/[slug]` (the transcript text is in the server HTML). In the editor preview the lines cannot be clicked (Puck's editing overlay covers every block).
+
+### 9. Connected: lazy video loading (VP-127) and quality choices (VP-068)
+`videoPreload` / `observeNear` are now used by `VideoPlayer`: the first player of a page (render order, `VideoRegistry` next to `ImageScope`) keeps `preload=metadata`; every later one renders `preload=none`
+(also in the server HTML) and switches to metadata when `IntersectionObserver` reports it within 300 px of the screen, or when it is played; without `IntersectionObserver` it loads at once.
+Measured in Chromium (`connected-features.cjs`): a video 700 px below the screen made no request to its file, and the request fired when it came near (desktop and phone). The poster is only what the page provides
+(the spec's far video has one). Limit: the first video on a page loads its metadata even if a long page pushes it far down.
+Speed and Picture in Picture already had a control ("Speed menu and Picture-in-Picture button", `viewerExtras`). `qualityOptions` had none: a new "Quality choices" field takes extra renditions of the same video
+(`720p | https://...`, one per line), the player shows a Quality menu (Original first) and switching keeps the position and play state. There is no adaptive streaming (no HLS levels), so a single MP4 shows no menu.
+
+### 10. Connected: "Form and scoring" questions reach the public form (was open finding A)
+Least risky way: `app/p/[slug]/page.tsx` hands the browser only `publicQualification(cfg.qualification)` (the questions: `fields` plus any `presets`, scoring rules removed; checked: the rule text is not in the page HTML).
+`LeadFormBody` appends the enabled questions after the form's own boxes unless the form already asks the same key (`withQualification`); the form's own boxes are never changed. Constraint checks are the existing ones
+(`validateAnswers`: required, choice must be one of the options, email, phone), the select stores the option VALUE (what the scoring rules compare against), checkbox questions render as a checkbox. The personalizer form is left alone.
+The editor preview reads the same questions from the page's saved config. Existing forms without qualification config are identical (golden hashes). Browser proof: question asked on desktop and phone, answers stored and scored in the Leads tab (55 = 30 + 25).
+
+### 11. Real bug found and fixed while connecting 10: answers to a question with punctuation in its label were silently dropped
+The lead route (`server/pages.js` `FIELD_KEY`) only keeps keys of letters, digits, space, `_ . -`. The form saves answers under the upper-cased label, so "When do you want to start?" (a preset) was dropped with no error:
+the timeframe answer never reached the database, so a scoring rule on it never matched (the unit test of finding 5 used the `?` key, which the real route would have rejected; the same loss existed for the older per-form
+qualification option and any custom box labelled like "Company's size"). `tokenAnswers` now stores the key through `storableKey` (other characters become a space: `WHEN DO YOU WANT TO START`); labels that already fit are unchanged;
+`answersByRuleKey` looks for the stored form first. Found by the browser spec (the stored lead had no timeframe). Tests: `connectedFeatures.test.jsx`, `QualificationLeads.test.tsx`.
+
+### 12. `businessProfile.publishable`: not dead, now also enforced at publish
+`publishable` is the first line of `approvedView`, which every non-test caller of `buildProposals` and `applySiteProfile` goes through (BusinessProfilePanel x3, `applySiteProfile`); `profileGate.test.js` scans the sources to keep it so,
+and shows the unconfirmed quote and the third-party picture never get written. The old sweep line "used by tests only" was out of date (the scanner no longer lists it). The gap that remained: text typed or pasted onto a page was never compared with the profile.
+`checkPage` (`enhance/qualityGate.js`, run by the editor's Publish and by the server's `assertPublishable`, which now passes `config.businessProfile`) raises a CRITICAL `unconfirmed-quote` when a customer quote from the
+website that `publishable` does not release (not approved, or no explicit permission) appears word for word (10+ characters) on the page: the server answers 422 `PUBLISH_BLOCKED`. Pictures were already covered there
+(`rejected-asset` critical, `unreviewed-rights` warning, by design the owner may use a picture and confirm it later). Tests: `profileGate.test.js`. Not browser-tested.
+
 ## Open findings (not fixed, with reason)
 
-### A. "Form and scoring" panel questions never reach the public form
-`QualificationPanel` writes `config.qualification.fields` / `presets` ("Choose the questions on your form"). The public form reads its boxes from the Puck form
-component props (`fields`, `formFields`, `formOptions.qualification`), so only `qualification.rules` (scoring, shown in the Leads tab) is consumed.
-Connecting the questions needs a product decision (which Puck form receives them, answer value = option value or label) and touches `src/lib/landingPages/puck/**`,
-which another agent is editing. Scoring was made to work with the answers the form really stores (finding 5). Needs an owner decision.
+### A. (closed) "Form and scoring" panel questions never reached the public form: see 10 and 11.
 
-### B. Real disconnected features that live in files I must not edit (reported to the other agent)
-- `parseVtt`, `activeTranscriptIndex` (`enhance/interactive.js`): transcript with highlighted line (VP-062) is implemented only for the legacy renderer; no Puck block reads it.
-- `qualityOptions` (`enhance/interactive.js`): quality selector options; no player UI.
-- `videoPreload`, `observeNear` (`enhance/performance.js`): lazy video loading (VP-127) is tested but not wired into the Puck Hero/video component.
-- `publishable` (`enhance/businessProfile.js`): used by tests only.
-`scripts/video-pages-features.mjs` status values were not changed; the evidence above is the report.
+### B. (closed) Disconnected features: transcript, lazy video, quality choices and `publishable`: see 8, 9 and 12.
+`scripts/video-pages-features.mjs`: VP-062 was `existing` ("existing transcript with click-to-seek", which was true only for the legacy renderer, not for Puck pages) and VP-127 `partial`; both are now `implemented`
+with the stand-in limitation text; VP-068 and VP-072 got their new evidence. Evidence: `docs/video-pages/browser-results/results-scenarios-connected-features.json` (53 checks) and the vitest files named above.
+Stand-ins (same as every other spec): in-memory Supabase REST server, signed-out Clerk, owner routes answered in the browser, 6 second test clip, touch emulation in desktop Chromium. Not covered: real phones, Safari/Firefox,
+production, the real database, a real signed-in editor save.
 
 ### C. Kept on purpose (not dead)
 - `templates.js` legacy renderer helpers (`applyTemplate`, `parseTranscript`, `formatTranscript`, `moveItem`, `formatDuration`, `tokensUsed`, `blend`) and `siteIcons.icon`: mirror of the

@@ -42,10 +42,19 @@
 /* Under the video: speed, picture-in-picture, chapters, playlist */
 .pk-vbar { display: grid; gap: 8px; margin-top: 8px; font-size: 14px; }
 .pk-vctl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.pk-vctl-speed { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.pk-vctl-speed, .pk-vctl-quality { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .pk-vctl select, .pk-vctl-pip { min-height: 44px; padding: 6px 12px; border: 1px solid var(--pk-line, currentColor); border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .pk-chapters ol, .pk-playlist ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pk-chapters button, .pk-playlist button { min-height: 44px; padding: 6px 14px; border: 1px solid var(--pk-line, currentColor); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; opacity: .85; }
+/* Interactive transcript (VP-062): one button per WebVTT line, the spoken line highlighted, a box that scrolls on its own so a long transcript never stretches the page. */
+.pk-transcript { margin-top: 8px; border: 1px solid var(--pk-line, currentColor); border-radius: 12px; overflow: hidden; max-width: 100%; }
+.pk-transcript-title { margin: 0; padding: 10px 14px 6px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+.pk-transcript-list { margin: 0; padding: 0 6px 8px; list-style: none; max-height: 220px; overflow-y: auto; overscroll-behavior: contain; position: relative; }
+.pk-transcript-line { display: flex; gap: 10px; align-items: baseline; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 14px; line-height: 1.4; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.pk-transcript-line:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.pk-transcript-line:focus-visible { outline: 2px solid var(--pk-accent, #2563eb); outline-offset: -2px; }
+.pk-transcript-line.is-active { background: var(--pk-accent, #2563eb); color: var(--pk-on-accent, #fff); font-weight: 600; }
+.pk-transcript-time { flex: none; font-variant-numeric: tabular-nums; opacity: .7; min-width: 3ch; }
 .pk-chapters button span { font-variant-numeric: tabular-nums; opacity: .7; }
 .pk-chapters button[aria-current="true"], .pk-playlist button[aria-current="true"] { background: var(--pk-accent, #2563eb); border-color: var(--pk-accent, #2563eb); color: var(--pk-on-accent, #fff); opacity: 1; }
 

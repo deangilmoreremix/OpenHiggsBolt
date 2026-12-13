@@ -170,3 +170,31 @@ export function isDuplicateSubmission(recent, candidate, { windowMs = 60_000 } =
 /** A fresh opaque id for one form instance (browser or test). */
 export const newSubmissionId = (rand = () => globalThis.crypto.getRandomValues(new Uint8Array(12))) => Array.from(rand(), (b) => b.toString(16).padStart(2, '0')).join('');
 export const SUBMISSION_ID_RE = /^[a-f0-9]{24}$/;
+
+// ---------------------------------------------------------------------------------------------------------------
+// the "Form and scoring" panel's questions on the public form
+
+/**
+ * The questions the owner switched on in the "Form and scoring" panel (`config.qualification.fields`, plus any preset key listed in
+ * `presets`), cleaned the way the form needs them. Scoring rules are NOT part of the result.
+ */
+export function qualificationQuestions(q) {
+  const cfg = q && typeof q === 'object' ? q : {};
+  const own = Array.isArray(cfg.fields) ? cfg.fields : [];
+  const have = new Set(own.map((f) => String(f?.key || '')));
+  const presets = (Array.isArray(cfg.presets) ? cfg.presets : []).filter((k) => Object.prototype.hasOwnProperty.call(QUALIFICATION_PRESETS, k) && !have.has(k)).map((k) => QUALIFICATION_PRESETS[k]);
+  return normalizeFields([...own, ...presets]);
+}
+
+/** What the public page may carry to the browser: the questions only. The owner's scoring rules never leave the server. */
+export function publicQualification(q) {
+  const fields = qualificationQuestions(q);
+  return fields.length ? { fields } : null;
+}
+
+/** The form's own boxes followed by the qualification questions it does not already ask (matched by key). The form's boxes are never changed or reordered. */
+export function withQualification(fields, q) {
+  const asked = new Set((fields || []).map((f) => String(f.key)));
+  const extra = qualificationQuestions(q).filter((f) => !asked.has(f.key));
+  return extra.length ? [...fields, ...extra] : fields;
+}

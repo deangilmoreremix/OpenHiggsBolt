@@ -6,6 +6,7 @@ import { fetchPageStats, getFormSettings, listPageLeads, saveFormSettings, testF
 import { cell } from '@/src/lib/landingPages/csv.js'
 import { QUALIFICATION_PRESETS, sanitizeAttribution, scoreLead, sourceBucket } from '@/src/lib/landingPages/enhance/formRules.js'
 import { leadFieldTokens } from '@/src/lib/landingPages/optin/leadClient.js'
+import { storableKey } from '@/src/lib/landingPages/leadPipeline.js'
 import QualificationPanel from './QualificationPanel'
 import Disclosure from './Disclosure'
 import { ui } from './ui'
@@ -48,7 +49,7 @@ export function answersByRuleKey(rules: Rules | undefined, answers: Record<strin
     if (!key || out[key] !== undefined) return
     const def = known.find((f) => f && f.key === key)
     const token = def?.label ? (leadFieldTokens([{ label: def.label }]) as string[])[0] : ''
-    const hit = [token, key.toUpperCase()].find((k) => k && (answers || {})[k] !== undefined)
+    const hit = [token, storableKey(token), key.toUpperCase()].find((k) => k && (answers || {})[k] !== undefined)
     if (hit) out[key] = answers[hit]
   })
   return out

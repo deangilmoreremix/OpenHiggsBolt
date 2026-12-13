@@ -201,14 +201,19 @@ export function EndScreen({ cues, choices, nextTitle, hasNext, fill, Link, run, 
 }
 
 /** Below the video: speed menu, Picture-in-Picture (only where the browser has it), chapters and the playlist. */
-export function PlayerBar({ chapters, current, onSeek, speed, rate, onRate, pip, onPip, list, index, onPick, fill }) {
+export function PlayerBar({ chapters, current, onSeek, speed, rate, onRate, pip, onPip, list, index, onPick, fill, qualities = [], quality = 0, onQuality }) {
   return (
     <div className="pk-vbar">
-      {speed || pip ? (
+      {speed || pip || qualities.length ? (
         <div className="pk-vctl">
           {speed ? (
             <label className="pk-vctl-speed"><span>Speed</span>
               <select value={String(rate)} onChange={(e) => onRate(Number(e.target.value))}>{PLAYBACK_RATES.map((r) => <option key={r} value={String(r)}>{`${r}×`}</option>)}</select>
+            </label>
+          ) : null}
+          {qualities.length ? (
+            <label className="pk-vctl-quality"><span>Quality</span>
+              <select value={String(quality)} onChange={(e) => onQuality?.(Number(e.target.value))}>{qualities.map((q) => <option key={q.index} value={String(q.index)}>{q.label}</option>)}</select>
             </label>
           ) : null}
           {pip ? <button type="button" className="pk-vctl-pip" onClick={onPip}>Picture in picture</button> : null}
@@ -225,5 +230,46 @@ export function PlayerBar({ chapters, current, onSeek, speed, rate, onRate, pip,
         </nav>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Clickable transcript under the video (WebVTT lines). Each line is a real button that seeks the video to that moment; the line
+ * being spoken is highlighted (aria-current) and kept in view inside the box. Keyboard: Tab enters the list at the current line,
+ * Up/Down/Home/End move between lines, Enter or Space seeks. Works on a phone: the box is as wide as the video and scrolls on its own.
+ */
+export function Transcript({ items, active, onSeek, fill = (x) => x }) {
+  const box = useRef(null);
+  const [focused, setFocused] = useState(-1);
+  const stop = items.length ? Math.max(0, active) : -1;
+  const tabbable = focused >= 0 && focused < items.length ? focused : stop;
+  useEffect(() => {
+    const el = box.current;
+    if (!el || active < 0 || el.contains(document.activeElement)) return;
+    const line = el.querySelector('[aria-current="true"]');
+    if (line) el.scrollTop = Math.max(0, line.offsetTop - el.offsetTop - (el.clientHeight - line.offsetHeight) / 2);
+  }, [active]);
+  const onKey = (e) => {
+    const move = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    const to = move ? Math.max(0, Math.min(items.length - 1, tabbable + move)) : e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    setFocused(to);
+    box.current?.querySelectorAll('button')[to]?.focus();
+  };
+  return (
+    <section className="pk-transcript" aria-label="Transcript">
+      <h3 className="pk-transcript-title">Transcript</h3>
+      <ol className="pk-transcript-list" ref={box} onKeyDown={onKey}>
+        {items.map((it, i) => (
+          <li key={i}>
+            <button type="button" className={`pk-transcript-line${i === active ? ' is-active' : ''}`} data-t={it.t} aria-current={i === active ? 'true' : undefined} tabIndex={i === tabbable ? 0 : -1}
+              onFocus={() => setFocused(i)} onClick={() => onSeek(it.t)}>
+              <span className="pk-transcript-time">{clock(it.t)}</span> <span className="pk-transcript-text">{fill(it.text)}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

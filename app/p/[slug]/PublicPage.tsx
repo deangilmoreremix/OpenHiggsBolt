@@ -15,7 +15,7 @@ import { sanitizePuck } from '@/src/lib/landingPages/templates.js'
 import { makeSubmissionId, leadMeta } from '@/src/lib/landingPages/puck/leadMeta.js'
 
 type PublicPageProps = {
-  page: { id: string; title: string; video_url: string; poster_url: string | null; duration: number | null }
+  page: { id: string; title: string; video_url: string; poster_url: string | null; duration: number | null; qualification?: { fields: unknown[] } }
   data: any
   contactId: string | null
   tokens: Record<string, string>

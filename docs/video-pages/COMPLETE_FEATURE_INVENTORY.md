@@ -80,20 +80,20 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-059 Interactive Service Hotspots** (implemented)
 - **VP-060 Timed Lead Forms** (implemented)
 - **VP-061 Video Chapters** (implemented)
-- **VP-062 Interactive Transcript** (existing)
+- **VP-062 Interactive Transcript** (implemented; Paste or upload WebVTT (or reuse the subtitles file) in the Hero's video fields; the published player shows a clickable, keyboard-reachable transcript that seeks and highlights the spoken line. Not clickable inside the editor preview (Puck's editing overlay). Verified in a real browser (editor, save, reopen, published page, phone width) against a stand-in backend only: in-memory Supabase REST server, signed-out Clerk, owner routes answered in the browser.)
 - **VP-063 Video End Screens** (implemented)
 - **VP-064 Interactive Questions** (implemented; Answers are not stored until the server records interaction events.)
 - **VP-065 Branching Video Experiences** (implemented)
 - **VP-066 Video Playlist Sections** (implemented)
 - **VP-067 Picture-in-Picture Playback** (implemented; Shown only where the browser supports it; the jsdom test cannot exercise the real button.)
-- **VP-068 Advanced Playback Controls** (implemented)
+- **VP-068 Advanced Playback Controls** (implemented; Quality choices are extra renditions of the same video the owner lists (one per line); there is no adaptive streaming (HLS levels). Speed was already in the player. Verified in a real browser (editor, save, reopen, published page, phone width) against a stand-in backend only: in-memory Supabase REST server, signed-out Clerk, owner routes answered in the browser.)
 
 ## Leads
 
 - **VP-069 Conditional Form Fields** (implemented)
 - **VP-070 Multi-Step Lead Forms** (implemented)
 - **VP-071 Progressive Profiling** (partial; The rule exists; the form does not yet skip fields it already knows.)
-- **VP-072 Lead Qualification Questions** (implemented)
+- **VP-072 Lead Qualification Questions** (implemented; The questions chosen in Form and scoring are asked on the public form after the form's own boxes (a key the form already asks is not repeated); the scoring rules stay on the server. A question mark and other punctuation in a label is dropped from the stored answer key (the lead route rejects such keys). Verified in a real browser (editor, save, reopen, published page, phone width) against a stand-in backend only: in-memory Supabase REST server, signed-out Clerk, owner routes answered in the browser.)
 - **VP-073 Rule-Based Lead Scoring** (implemented; Measures match with your own criteria, not purchase likelihood.)
 - **VP-074 Lead Magnet Delivery** (implemented)
 - **VP-075 Interactive Video Forms** (implemented)
@@ -164,7 +164,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 
 - **VP-125 Automatic Image Optimization** (implemented; On request for a picked picture; never automatic.)
 - **VP-126 Lazy Image Loading** (implemented)
-- **VP-127 Lazy Video Loading** (partial; Helpers exist; the video player keeps its existing metadata preload.)
+- **VP-127 Lazy Video Loading** (implemented; The first player on a page loads its metadata at once; every later one uses preload none until it is within 300 px of the screen or played. The poster is only what the page provides. Measured on the network in Chromium: Verified in a real browser (editor, save, reopen, published page, phone width) against a stand-in backend only: in-memory Supabase REST server, signed-out Clerk, owner routes answered in the browser.)
 - **VP-128 Responsive Images** (partial; Opt-in per image; only for hosts that really resize.)
 - **VP-129 Adaptive Page Layouts** (existing)
 - **VP-130 Page Speed Diagnostics** (implemented; Measures the editor page in your browser; not a lab benchmark. Safari reports no LCP or INP. Verified with a mocked PerformanceObserver, not in a real browser.)

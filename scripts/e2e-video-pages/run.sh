@@ -31,3 +31,5 @@ for spec in discovery profile-persist editor interactive publish analytics draft
 node "$HERE/studio.cjs" || echo "studio.cjs reported failures"
 # owner-scenario specs A-J (docs/video-pages/ACCEPTANCE_SCENARIOS.md): cross-feature flows against the same stand-ins
 for spec in a-flow b-isolation de-leads-analytics c-mobile j-failure i-compat; do CLIP="$CLIP" node "$HERE/scenarios-$spec.cjs" || echo "scenarios-$spec.cjs reported failures"; done
+# connected features: transcript (VP-062), lazy video + speed/quality (VP-127/068), "Form and scoring" questions on the public form; editor -> save -> reopen -> published -> phone
+CLIP="$CLIP" node "$HERE/connected-features.cjs" || echo "connected-features.cjs reported failures"

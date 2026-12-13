@@ -185,6 +185,7 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
     else if (kind === 'cue' || kind === 'answer') track('cue_click', { componentId: `${kind === 'answer' ? 'answer' : 'cue'}-${id || 'x'}`.slice(0, 60) });
     else if (kind === 'form_open') track('form_start', { componentId: `video-form-${id || 'x'}`.slice(0, 60), value: 1 });
     else if (kind === 'chapter') track('seek', { componentId: `chapter-${id || 'x'}`.slice(0, 60) });
+    else if (kind === 'transcript') track('seek', { componentId: 'transcript' });
     else if (kind === 'branch' || kind === 'playlist') track('seek', { clipId: id });
     else if (kind === 'proposal') track('cue_click', { componentId: `proposal-v${Math.max(1, Math.min(99, Number(detail?.version) || 1))}` });
   });

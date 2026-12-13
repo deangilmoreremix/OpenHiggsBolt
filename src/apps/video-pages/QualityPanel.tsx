@@ -65,19 +65,19 @@ export function qualitySummary(report: QualityReport | null | undefined) {
 }
 
 /** Run the data checks (and the rendered-page audit when a preview document is available). */
-export function runQuality({ data, page, templateId, imports, doc }: { data: any; page: any; templateId: string; imports?: any[]; doc?: Document | null }): QualityReport {
-  const base = checkPage({ puck: data, page: page || {}, templateId, imports: imports || [] })
+export function runQuality({ data, page, templateId, imports, profile, doc }: { data: any; page: any; templateId: string; imports?: any[]; profile?: any; doc?: Document | null }): QualityReport {
+  const base = checkPage({ puck: data, page: page || {}, templateId, imports: imports || [], profile: profile || null })
   if (!doc) return base
   try { return mergeReports(base, auditDocument(doc, doc.defaultView || undefined)) } catch { return base }
 }
 
 /** Hook form for a parent that wants the live report/summary without rendering the panel. */
-export function useQuality(opts: { getData: () => any; page: any; templateId: string; imports?: any[]; previewDocument?: () => Document | null }) {
+export function useQuality(opts: { getData: () => any; page: any; templateId: string; imports?: any[]; profile?: any; previewDocument?: () => Document | null }) {
   const [report, setReport] = useState<QualityReport | null>(null)
   const ref = useRef(opts); ref.current = opts
   const run = useCallback(() => {
     const o = ref.current
-    const r = runQuality({ data: o.getData(), page: o.page, templateId: o.templateId, imports: withMeasurements(o.imports), doc: o.previewDocument?.() })
+    const r = runQuality({ data: o.getData(), page: o.page, templateId: o.templateId, imports: withMeasurements(o.imports), profile: o.profile, doc: o.previewDocument?.() })
     setReport(r); return r
   }, [])
   return { report, run, summary: qualitySummary(report) }
@@ -111,7 +111,7 @@ const SEV = {
   info: { label: 'Tips', Icon: Info, cls: 'text-sky-300' },
 } as const
 
-type Props = { getData: () => any; page: any; templateId: string; imports?: any[]; previewDocument?: () => Document | null; onFix?: (componentId: string) => void
+type Props = { getData: () => any; page: any; templateId: string; imports?: any[]; profile?: any; previewDocument?: () => Document | null; onFix?: (componentId: string) => void
   /** Critical issues the server found when it refused to publish (PUBLISH_BLOCKED). Shown with the page's own results, with the same fix links. */
   serverIssues?: QualityIssue[]
   /** Called when the owner runs the checks again, so the parent can drop the server's list. */
@@ -127,8 +127,8 @@ export function mergeServerIssues(report: QualityReport | null, serverIssues: Qu
   return { ...(report || {}), issues: [...base, ...extra] }
 }
 
-export default function QualityPanel({ getData, page, templateId, imports, previewDocument, onFix, serverIssues, onRecheck }: Props) {
-  const { report: localReport, run } = useQuality({ getData, page, templateId, imports, previewDocument })
+export default function QualityPanel({ getData, page, templateId, imports, profile, previewDocument, onFix, serverIssues, onRecheck }: Props) {
+  const { report: localReport, run } = useQuality({ getData, page, templateId, imports, profile, previewDocument })
   const report = useMemo(() => mergeServerIssues(localReport, serverIssues), [localReport, serverIssues])
   const summary = qualitySummary(report)
   const [broken, setBroken] = useState<{ url: string; status: string }[] | null>(null)

@@ -126,7 +126,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
 
   const togglePublish = async () => {
     if (!published) {
-      const report = runQuality({ data: data.current, page, templateId: page.config?.template || '', imports: profile?.assets || [], doc: previewDocument() })
+      const report = runQuality({ data: data.current, page, templateId: page.config?.template || '', imports: profile?.assets || [], profile, doc: previewDocument() })
       const gate = qualitySummary(report)
       if (gate.blocking) { setNote({ kind: 'error', text: `Fix before publishing: ${gate.text}. Open "Quality check" below.` }); return }
       const samples = sampleSections(data.current, tpl.puckData, tpl.sampleTypes || [])
@@ -193,7 +193,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             <AiRewritePanel getData={() => data.current} applyData={applyData} context={`${title} (${page.config?.template || ''})`} />
             <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(withNextRevision(p, Math.max(Number(profile?.revision) || 0, Number(page.config?.profileRevision) || 0))); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} />
             <Disclosure title="Quality check" open={qualityOpen} onToggle={setQualityOpen}>
-              <QualityPanel getData={() => data.current} page={page} templateId={page.config?.template || ''} imports={profile?.assets || []} previewDocument={previewDocument} onFix={(id: string) => { selectBlock.current?.(id) }} serverIssues={serverIssues} onRecheck={() => setServerIssues([])} />
+              <QualityPanel getData={() => data.current} page={page} templateId={page.config?.template || ''} imports={profile?.assets || []} profile={profile} previewDocument={previewDocument} onFix={(id: string) => { selectBlock.current?.(id) }} serverIssues={serverIssues} onRecheck={() => setServerIssues([])} />
             </Disclosure>
             <Disclosure title="Publish settings" open={publishOpen} onToggle={setPublishOpen}>
               <PublishPanel page={{ ...page, title, published, slug: claimed || undefined, config: { ...page.config, publish } }} publish={publish} onChange={(next: any) => { setPublish(next); setDirty(true) }} origin={origin} serverErrors={serverErrors} onClearError={clearServerError} dirty={dirty} />

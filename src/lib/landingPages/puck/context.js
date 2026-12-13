@@ -25,3 +25,13 @@ export function useImageIndex() {
   if (!reg.has(id)) reg.set(id, reg.size);
   return reg.get(id);
 }
+
+/** Counts the video players of one page in render order (the first loads its metadata at once, later ones wait until they are near the screen). */
+export const VideoRegistry = createContext(/** @type {Map<string, number>|null} */ (null));
+export function useVideoIndex() {
+  const reg = useContext(VideoRegistry);
+  const id = useId();
+  if (!reg) return -1;
+  if (!reg.has(id)) reg.set(id, reg.size);
+  return reg.get(id);
+}

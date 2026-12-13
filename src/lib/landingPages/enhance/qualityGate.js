@@ -15,6 +15,7 @@ import { PUBLIC_TOKEN_KEYS, contrastRatio, getTemplate, safeUrl } from '../templ
 import { componentsOf } from './profilePatch.js';
 import { auditExtras } from './a11yAudit.js';
 import { groupNearDuplicates } from './assetIntel.js';
+import { publishable } from './businessProfile.js';
 
 export const SEVERITY = Object.freeze({ critical: 'critical', warning: 'warning', info: 'info' });
 const OWN_TOKENS = new Set(['sender', 'brand', 'duration']);
@@ -55,13 +56,32 @@ export function importsOnPage(puck, imports) {
   return out;
 }
 
+/**
+ * Quotes of the saved business profile that `publishable` does not release (not approved, or no explicit permission) and that appear word for
+ * word in a text of the page. Only quotes of 10 or more characters count, so a short phrase the owner wrote himself is never mistaken for one.
+ */
+export function unapprovedQuotesOnPage(puck, profile) {
+  const all = Array.isArray(profile?.testimonials) ? profile.testimonials : [];
+  if (!all.length) return [];
+  const ok = new Set(publishable(profile).testimonials.map((t) => t.id));
+  const norm = (v) => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const held = all.filter((t) => !ok.has(t.id) && norm(t.quote).length >= 10);
+  if (!held.length) return [];
+  const out = [];
+  componentsOf(puck).forEach((c) => {
+    const texts = [...strings(c.props)].map(([, v]) => norm(v));
+    held.forEach((t) => { if (texts.some((x) => x.includes(norm(t.quote)))) out.push({ id: t.id, componentId: c.props?.id }); });
+  });
+  return out;
+}
+
 const titleOf = (c) => String(c.props?.title || c.props?.headline || c.props?.heading || c.type).replace(/\[\[|\]\]/g, '').slice(0, 50);
 
 /**
- * @param {{ puck: object, page?: {video_url?:string, poster_url?:string, title?:string}, templateId?: string, imports?: object[], now?: number }} input
+ * @param {{ puck: object, page?: {video_url?:string, poster_url?:string, title?:string}, templateId?: string, imports?: object[], profile?: object | null, now?: number }} input
  * @returns {{ issues: object[], critical: object[], warnings: object[], ok: boolean }}
  */
-export function checkPage({ puck, page = {}, templateId = '', imports = [] } = {}) {
+export function checkPage({ puck, page = {}, templateId = '', imports = [], profile = null } = {}) {
   const issues = [];
   const comps = componentsOf(puck);
   if (!puck || !Array.isArray(puck.content) || !comps.length) {
@@ -126,6 +146,8 @@ export function checkPage({ puck, page = {}, templateId = '', imports = [] } = {
     if (im.rights === 'rejected') issues.push(issue(SEVERITY.critical, 'rejected-asset', 'A picture you rejected is still on the page.', { componentId: im.path?.split('#')[0] }));
     else if (im.rights !== 'owned' && im.rights !== 'licensed') issues.push(issue(SEVERITY.warning, 'unreviewed-rights', 'A picture or quote taken from a website has not been confirmed as yours to use.', { componentId: im.path?.split('#')[0] }));
   });
+  // ---- customer quotes taken from the website: only those the owner approved AND confirmed permission for (businessProfile.publishable)
+  unapprovedQuotesOnPage(puck, profile).forEach((q) => issues.push(issue(SEVERITY.critical, 'unconfirmed-quote', 'A customer quote taken from your website is on the page, but you have not confirmed you may use it. Confirm permission in the business profile, or remove the quote.', { componentId: q.componentId })));
   // ---- picture quality (only for pictures that carry measurements: width/height from the scan, hash from "Check pictures")
   const onPage = importsOnPage(puck, imports).filter((im) => im && im.type !== 'video');
   onPage.filter((im) => im.width > 0 && im.height > 0 && Math.max(im.width, im.height) < 480).forEach((im) => issues.push(issue(SEVERITY.warning, 'low-resolution', `A picture on the page is small (${im.width}x${im.height}) and may look blurry.`, { componentId: im.path?.split('#')[0] })));

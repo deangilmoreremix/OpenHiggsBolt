@@ -128,4 +128,9 @@ describe('scoring rules see the answers the public form really stores (label tok
     expect(withField?.score).toBe(55)
     expect(leadScore(rules as never, { NAME: 'x' })?.score).toBe(10)
   })
+  it('and the answer as the lead route really stores it: the question mark of the label is dropped (it would be rejected otherwise)', () => {
+    const rules = [{ id: 'a', key: 'timeframe', op: 'equals', value: 'asap', points: 40 }]
+    expect(leadScore(rules as never, { 'WHEN DO YOU WANT TO START': 'asap' })?.score).toBe(40)
+    expect(leadScore(rules as never, { 'WHEN DO YOU WANT TO START': 'month' })?.score).toBe(0)
+  })
 })
