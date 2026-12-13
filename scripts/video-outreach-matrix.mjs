@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Single source of truth for the 104 Video Outreach enhancement items (VO-P01 ... VO-O14).
+// Single source of truth for the Video Outreach enhancement items: the original 104 (VO-P01 ... VO-O14) plus 24 added on 2026-12-13 for the Outreach profile, approval, thumbnail, page, bulk and engagement work.
 // Generates docs/video-outreach/FEATURE_MATRIX.md and docs/marketing/video-outreach/FEATURE_MANIFEST.json,
 // and checks that every referenced file exists. `--check` writes nothing and exits 1 on any problem.
 //
@@ -11,6 +11,13 @@
 //   not_implemented  : not built in this work (stated in `gap`)
 // `verified` says how far the evidence goes: 'unit' (pure logic), 'component' (jsdom UI), 'contract' (fixture shaped like the worker contract,
 // NOT real worker output). No item has live-deployment evidence; see docs/video-outreach/BENCHMARK.md.
+//
+// Verification state (a second, separate axis, added 2026-12-13; it never promotes anything on its own):
+//   implemented-not-runtime-verified : code plus unit / jsdom tests only. This is the default for every item.
+//   runtime-verified-standin         : drawn or run in a real browser against stand-in data (not a real business, not production). Needs a file in the repo.
+//   production-verified              : proven live on a deployment. Needs `PROD_EVIDENCE[id]` to name a file in the repo. There is none today.
+//   deployment-blocked               : cannot work end to end until something unapplied is done (a migration, a preview deploy, a worker redeploy).
+//   not-built                        : not built.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -21,6 +28,7 @@ const PANEL = `${A}components/outreach/ResearchPanel.js`;
 const STUDIO = `${A}components/OutreachStudio.js`;
 const T = 'tests/outreach/research/';
 const t = (...n) => n.map((x) => `${T}${x}.vitest.test.ts`);
+const rt = (...n) => n.map((x) => `tests/outreach/review/${x}.vitest.test.ts`);
 const WORKER = ['services/scrapling-worker/business_extractor.py', 'services/scrapling-worker/structured_facts.py'];
 const WTEST = ['services/scrapling-worker/tests/test_business_extractor.py', 'services/scrapling-worker/tests/test_structured_facts.py'];
 
@@ -88,8 +96,8 @@ const rows = [
   ['VO-T05', 'Service thumbnails', 'Thumbnails', 'new', [`${R}thumbs.js`, PANEL, STUDIO], t('thumbs', 'panel'), 'Research card > asset list > Use on thumbnail', 'component', 'Same as products, for service pictures.'],
   ['VO-T06', 'Website thumbnails', 'Thumbnails', 'enhanced', [`${A}lib/outreach/draft.js`, 'app/api/outreach/site-shot/route.ts'], ['tests/outreach-site-shot-page.vitest.test.ts', ...t('apply')], 'Thumbnail uses the chosen page capture', 'unit', ''],
   ['VO-T07', 'Personalized GIFs', 'Thumbnails', 'existing', [`${A}lib/outreach/thumbnail.js`], [], 'Thumbnail settings', 'unit', 'Unchanged. It picks up the new logo and tokens through the existing path.'],
-  ['VO-T08', 'Bulk thumbnails', 'Thumbnails', 'existing', [STUDIO], [], 'Make thumbnails for N prospects', 'unit', 'Unchanged.'],
-  ['VO-T09', 'Preview and approval', 'Thumbnails', 'existing', [STUDIO], [], 'Thumbnail settings preview', 'unit', 'Unchanged.'],
+  ['VO-T08', 'Bulk thumbnails', 'Thumbnails', 'existing', [STUDIO], [], 'Make thumbnails for N prospects', 'unit', 'The existing bulk run is unchanged. Picture-layout thumbnails (VO-T14) add a second, separate bulk path.'],
+  ['VO-T09', 'Preview and approval', 'Thumbnails', 'existing', [STUDIO], [], 'Thumbnail settings preview', 'unit', 'The existing preview is unchanged. The Layouts tab adds a quality check (VO-T13).'],
   // ---- Landing pages
   ['VO-L01', 'Personalized headlines', 'Landing pages', 'enhanced', [`${A}lib/outreach/landingPage.js`, PANEL], t('landing'), 'Page links carry city and industry; company and name already did', 'unit', ''],
   ['VO-L02', 'Automatic prospect branding', 'Landing pages', 'partial', [`${A}lib/outreach/pageProfile.js`, `${A}components/outreach/ScenesPanel.js`], [`${T}scenes.vitest.test.ts`, `${T}scenespanel.vitest.test.ts`], 'Pictures in the video and on the page > On their video page > Their brand colour and logo', 'unit', 'The page is drawn by the watch page, which lives in remix-new-editor (ported there and tested). OpenHiggsBolt has no watch page: here the setting, the per-prospect values and the safety checks are built and tested.'],
@@ -133,10 +141,57 @@ const rows = [
   ].map(([id, name]) => [id, name, 'Opportunities', 'new', [`${R}opportunities.js`, `${R}profile.js`, ...WORKER], [...t('structured', 'opportunities'), ...WTEST], 'Research card details > Ideas', 'contract', 'Built on dishes, job posts and questions the site publishes in its own structured data; a page of that kind without such data still only says a page exists. Fixtures, not a live site.']),
   ['VO-O06', 'Real estate opportunity', 'Opportunities', 'new', [`${R}opportunities.js`, `${R}profile.js`, ...WORKER], [`${T}structured.vitest.test.ts`, ...WTEST], 'Research card details > Ideas', 'contract', 'Only when the site\u2019s own listing data was read. Tested with fixtures shaped like the worker output, not a live site.'],
   ['VO-O13', 'Credibility opportunity', 'Opportunities', 'new', [`${R}opportunities.js`, `${R}profile.js`, ...WORKER], [`${T}structured.vitest.test.ts`, ...WTEST], 'Research card details > Ideas', 'contract', 'Awards, memberships and a published rating, only as the business itself publishes them, and worded as theirs, never yours.'],
+  // ---- 2026-12-13 phase: Outreach profiles, approvals, website insights, thumbnails, face framing, per-prospect pages, bulk, engagement
+  ['VO-P13', 'Saved business profiles for prospects', 'Prospect Intelligence', 'new', [`${A}lib/outreach/review/registry.js`, `${A}lib/outreach/review/savedBusiness.js`, `${A}lib/outreach/review/business.js`, `${A}components/outreach/ReviewPanel.js`], rt('saved', 'panel'), 'Prospects step > "saved profile" chip on each prospect row; a saved Video Pages business answers a Quick research without a new read', 'component', 'Keyed by website domain (or name and address). Reads a business profile the signed-in person already saved in Video Pages; it does not create one. Kept on this device; the account copy needs the unapplied reviews migration.'],
+  ['VO-P14', 'Duplicate business check', 'Prospect Intelligence', 'new', [`${A}lib/outreach/review/dedupe.js`, `${A}lib/outreach/review/merge.js`, `${A}components/outreach/ReviewPanel.js`], [...rt('dedupe', 'merge', 'panel'), 'tests/outreach/merge.vitest.test.ts'], 'Prospects step > duplicate-business notice (merge / skip / keep both)', 'component', 'Never blocks. Distinct branches and people are not merged by the rules (tested). Matching quality on real prospect lists has not been measured.'],
+  ['VO-P15', 'Per-prospect approvals', 'Prospect Intelligence', 'new', [`${A}lib/outreach/review/approvals.js`, `${A}components/outreach/ReviewPanel.js`], rt('approvals', 'panel'), 'Prospects step > Review card (facts, pictures, script, thumbnail, message, page)', 'component', 'An approval is tied to the profile revision: a refresh makes it "needs review" again. Kept on this device (IndexedDB). Approving sends, publishes and generates nothing.'],
+  ['VO-P16', 'Approvals synced to the account', 'Prospect Intelligence', 'new', [`${A}lib/outreach/review/sync.js`, `${A}lib/outreach/review/remote.js`, 'supabase/migrations/20261211090000_outreach_reviews.sql'], rt('sync'), 'Review card status line ("Not synced yet" until the tables exist)', 'unit', 'Tested against a fake store only. The tables do not exist anywhere until migration 20261211090000_outreach_reviews.sql is applied; until then the studio keeps the device copy and says so.'],
+  ['VO-P17', 'Website insights', 'Prospect Intelligence', 'new', [`${R}siteObservations.js`, `${R}facts.js`, `${A}components/outreach/WebsiteInsights.js`], [`${T}siteinsights.vitest.test.ts`, `${T}websiteinsights.vitest.test.tsx`], 'Research card details > Website insights and drafts', 'component', 'Plain statements of what the scanned pages show, each with its page. "Not found" means not found on the pages read; unknown coverage is shown as not checked. No traffic, ranking or revenue figure anywhere.'],
+  ['VO-P18', 'Worker business profile mapping (shared)', 'Prospect Intelligence', 'new', ['src/lib/landingPages/enhance/workerProfile.js', 'src/shared/profileBridge/profileBridge.ts', 'src/lib/outreach/profileContext.ts'], ['src/lib/landingPages/__tests__/workerProfileMapping.test.js', 'src/shared/profileBridge/__tests__/workerFactsBridge.test.ts', 'src/lib/landingPages/__tests__/workerFactsPersist.test.js'], 'Automatic (Video Pages and Outreach read the same mapped profile)', 'contract', 'Mapped from a fixture shaped like the extractor’s output (beamWorkerComplete.json). A complete_profile read of a real business has not been seen live.'],
+  ['VO-O15', 'Video ideas from website observations', 'Opportunities', 'new', [`${R}siteOpportunities.js`, `${R}siteObservations.js`], [`${T}siteinsights.vitest.test.ts`], 'Research card details > Website insights and drafts > Ideas', 'unit', 'Each idea cites the observation it comes from. These are suggestions, not predicted results.'],
+  ['VO-S13', 'Personalized recording script', 'Scripts', 'new', [`${R}scriptPrep.js`, `${A}components/outreach/WebsiteInsights.js`], [`${T}scriptmessages.vitest.test.ts`], 'Research card details > Website insights and drafts > Recording script', 'unit', 'Uses approved and typed facts only; a gap is shown as a gap, not filled with a guess. Not scrolled into the teleprompter automatically.'],
+  ['VO-S14', 'Message drafts: copy and export only', 'Scripts', 'new', [`${R}messagePack.js`, `${R}exportItems.js`, `${A}components/outreach/WebsiteInsights.js`], [`${T}scriptmessages.vitest.test.ts`, `${T}noautosend.vitest.test.ts`], 'Research card details > Website insights and drafts > Copy / Download', 'unit', 'Copy to clipboard and download as text or CSV (formula-safe). Nothing is sent; no mail service is contacted (tested).'],
+  ['VO-S15', 'Face framing in the recorder', 'Scripts', 'new', [`${A}lib/recorder/faceFrame.js`, `${A}lib/recorder/effects.js`, `${A}lib/recorder/mediapipeAssets.js`, `${A}components/modals/RecorderModal.jsx`], ['tests/outreach/faceFrame.vitest.test.ts', 'tests/outreach/recorder-effects-frame.vitest.test.ts'], 'Recorder setup panel', 'unit', 'The crop maths is tested with synthetic masks. It reuses the Selfie Segmenter already used for background blur; a real camera, a real person and the on-device model were not run in this work. Left uncropped if no mask is available.'],
+  ['VO-T10', 'Picture-layout thumbnails', 'Thumbnails', 'new', [`${A}lib/outreach/thumb/layouts.js`, `${A}lib/outreach/thumb/compose.js`, `${A}lib/outreach/thumb/render.js`, `${A}components/outreach/ThumbnailLayoutsPane.js`], ['tests/outreach/thumb-compose-bulk.vitest.test.ts', 'tests/outreach/thumb-math.vitest.test.ts'], 'Thumbnail designer > Layouts tab', 'component', 'Off unless switched on. Four layouts were drawn with stand-in pictures: docs/outreach/samples/personalized-thumbnails-standin.png (real pixels, which jsdom cannot produce). The script that made the sample is not committed, so it cannot be re-run from this repository, and no real prospect, logo or site was used.'],
+  ['VO-T11', 'Brand fonts on thumbnails (open-font mapping)', 'Thumbnails', 'new', [`${A}lib/outreach/thumb/fonts.js`, `${A}lib/outreach/thumb/fontLoader.js`], ['tests/outreach/thumb-fonts-plan.vitest.test.ts'], 'Thumbnail designer > Layouts tab > Brand font', 'unit', 'A site’s font name is mapped to a bundled open-licence font or the closest bundled look, and labelled "similar to". A proprietary font is never loaded or copied. Mapping is by name; no real site’s fonts were checked.'],
+  ['VO-T12', 'Fit text and pictures to the thumbnail', 'Thumbnails', 'new', [`${A}lib/outreach/thumb/fitText.js`, `${A}lib/outreach/thumb/cropMath.js`], ['tests/outreach/thumb-math.vitest.test.ts'], 'Automatic in the Layouts tab', 'component', 'Long text shrinks and wraps; round and square picture crops appear in the stand-in sample above (one tile has an over-long line). Not rechecked by eye for every font.'],
+  ['VO-T13', 'Thumbnail quality check', 'Thumbnails', 'new', [`${A}lib/outreach/thumb/quality.js`, `${A}components/outreach/ThumbnailLayoutsPane.js`], ['tests/outreach/thumb-compose-bulk.vitest.test.ts', 'tests/outreach/thumb-bridge.vitest.test.ts'], 'Layouts tab > Quality check', 'unit', 'Rule-based checks tested on synthetic input. Not a judgement of whether a thumbnail is persuasive.'],
+  ['VO-T14', 'Bulk layout thumbnails and variations', 'Thumbnails', 'new', [`${A}lib/outreach/thumb/bulk.js`, `${A}lib/outreach/thumb/bulk.worker.js`, `${A}lib/outreach/thumb/plan.js`, `${A}lib/outreach/thumb/variants.js`, `${A}lib/outreach/thumb/studioBridge.js`], ['tests/outreach/thumb-compose-bulk.vitest.test.ts', 'tests/outreach/thumb-bridge.vitest.test.ts'], 'Thumbnail designer > Layouts tab > bulk check and download; Generate and share', 'unit', 'Drawn in this browser and uploaded with the studio’s uploader; no paid generation. Never run on hundreds of real prospects; time per thumbnail is not measured.'],
+  ['VO-V15', 'Presenter-over-website layouts', 'Backgrounds', 'new', [`${A}lib/outreach/siteLayouts.js`, STUDIO], ['tests/outreach/site-experience.vitest.test.ts'], 'Background > Layout (bubble, window, side by side, stacked)', 'unit', 'Preview styles are tested as values; the layouts were not looked at in a real browser. The recorded video itself is unchanged.'],
+  ['VO-V16', 'Choose which page of their website to show', 'Backgrounds', 'new', [`${A}lib/outreach/siteLayouts.js`, STUDIO], ['tests/outreach/site-experience.vitest.test.ts'], 'Background > Page shown for this prospect', 'unit', 'Offers the home page and any product or service page the scan found on the prospect’s own site. A page that needs a login cannot be captured: the fallback is used.'],
+  ['VO-V17', 'Per-prospect text on the video', 'Backgrounds', 'new', [`${A}lib/outreach/experience.js`, `${A}components/outreach/PersonalizedPanel.js`], ['tests/outreach/site-experience.vitest.test.ts'], 'Video step > Personalize (name, logo, headline, call to action, pictures)', 'component', 'Prepares one source video for many prospects; the text travels in each prospect’s link. The existing player draws it; it was not looked at in a real browser. Voice and lip-sync stay behind their own buttons.'],
+  ['VO-L16', 'Personal page per prospect (draft only)', 'Landing pages', 'new', [`${A}lib/outreach/personalPage.js`, `${A}lib/outreach/hostBridge.js`, `${A}components/outreach/PersonalPages.js`, `${A}components/outreach/BulkAndPages.js`, 'src/lib/outreach/personalPageHost.ts'], ['tests/outreach/bulk/personalPage.vitest.test.ts', 'tests/outreach/bulk/personalPageHost.vitest.test.ts'], 'Generate and share > Personal pages > Create personal page', 'unit', 'Asks Video Pages to make a DRAFT from approved facts only; never publishes or sends. Tested with a fake host; no page was created in a real Video Pages session.'],
+  ['VO-L17', 'Prospect page link saved on the prospect', 'Landing pages', 'new', [`${A}lib/outreach/prospectPage.js`, 'supabase/migrations/20261213000000_outreach_prospect_page_link.sql'], ['tests/outreach/bulk/prospectPage.vitest.test.ts'], 'Automatic after Create personal page', 'unit', 'Needs migration 20261213000000_outreach_prospect_page_link.sql (not applied). Until then the prospect is saved without the five page columns and the link stays in the browser draft.'],
+  ['VO-C17', 'Bulk campaign runs (staged)', 'Campaign', 'new', [`${A}lib/outreach/bulkCampaign.js`, `${A}lib/outreach/bulkDriver.js`, `${A}lib/outreach/bulkSteps.js`, `${A}components/outreach/BulkAndPages.js`], ['tests/outreach/bulk/bulkCampaign.vitest.test.ts', 'tests/outreach/bulk/bulkDriver.vitest.test.ts', 'tests/outreach/bulk/bulkSteps.vitest.test.ts', 'tests/outreach/bulk/noPaidNoSend.vitest.test.ts'], 'Generate and share > bulk card (Start / Continue / Cancel / Retry failed / next stage)', 'unit', 'Stages 30, 100, 250, 500 (hard maximum 500). Only simulated timing exists (docs/outreach/BULK_BENCHMARK.md); real per-prospect time, rate limits and browser limits at 250 or 500 are unmeasured. Never sends, publishes or pays (tested).'],
+  ['VO-C18', 'Readiness table and CSV', 'Campaign', 'new', [`${A}lib/outreach/bulkCampaign.js`, `${A}components/outreach/CampaignInsights.js`], ['tests/outreach/bulk/bulkCampaign.vitest.test.ts', 'tests/outreach/bulk/campaignInsights.vitest.test.ts'], 'Generate and share > bulk card > readiness and CSV', 'component', 'Shows what each prospect still lacks; the CSV is formula-safe.'],
+  ['VO-C19', 'Engagement analytics', 'Campaign', 'new', [`${A}lib/outreach/engagement.js`, `${A}components/outreach/CampaignInsights.js`, `${A}components/outreach/BulkAndPages.js`], ['tests/outreach/bulk/engagement.vitest.test.ts', 'tests/outreach/bulk/campaignInsights.vitest.test.ts', 'tests/outreach/bulk/insightsWiring.vitest.test.ts'], 'Generate and share > Engagement card', 'unit', 'Counts only what was recorded, with fixed scoring rules; no reply or purchase prediction. Page-visit details need the Video Pages events table and a host that can read it, otherwise the card says "not available yet". Never seen with real visitor data.'],
+  ['VO-C20', 'Suggested follow-up text (copy only)', 'Campaign', 'new', [`${A}lib/outreach/followUpText.js`, STUDIO], ['tests/outreach/bulk/insightsWiring.vitest.test.ts'], 'Follow-up list > Copy suggested follow-up', 'unit', 'Written from what was recorded. Copy only; nothing is sent.'],
 ];
 
 const STATUSES = ['existing', 'enhanced', 'new', 'partial', 'not_implemented'];
-const items = rows.map(([id, name, category, status, impl, tests, ui, verified, gap]) => ({ id, name, category, status, impl, tests, ui, verified, gap }));
+
+// Verification state (see the header). Default for every item is implemented-not-runtime-verified; only the exceptions are listed here.
+const STATES = ['implemented-not-runtime-verified', 'runtime-verified-standin', 'production-verified', 'deployment-blocked', 'not-built'];
+const WORKER_REDEPLOY = 'The worker must be redeployed with the structured-fact extractor, and a real site must return the field, before this can work live.';
+const STATE_OVERRIDES = {
+  // Real pixels exist in the repo (docs/outreach/samples/personalized-thumbnails-standin.png), drawn from stand-in pictures: not a real business, not production.
+  'VO-T10': ['runtime-verified-standin', 'docs/outreach/samples/personalized-thumbnails-standin.png'],
+  'VO-T12': ['runtime-verified-standin', 'docs/outreach/samples/personalized-thumbnails-standin.png'],
+  // Need something unapplied.
+  'VO-P16': ['deployment-blocked', 'Migration 20261211090000_outreach_reviews.sql is not applied.'],
+  'VO-L17': ['deployment-blocked', 'Migration 20261213000000_outreach_prospect_page_link.sql is not applied.'],
+  'VO-O06': ['deployment-blocked', WORKER_REDEPLOY],
+  'VO-O07': ['deployment-blocked', WORKER_REDEPLOY],
+  'VO-O11': ['deployment-blocked', WORKER_REDEPLOY],
+  'VO-O12': ['deployment-blocked', WORKER_REDEPLOY],
+  'VO-O13': ['deployment-blocked', WORKER_REDEPLOY],
+};
+// production-verified needs a file in the repo that shows it. Nothing for Outreach has one.
+const PROD_EVIDENCE = {};
+const items = rows.map(([id, name, category, status, impl, tests, ui, verified, gap]) => {
+  const [state, stateEvidence] = STATE_OVERRIDES[id] || ['implemented-not-runtime-verified', ''];
+  return { id, name, category, status, impl, tests, ui, verified, gap, state, stateEvidence };
+});
 items.sort((a, b) => a.id.localeCompare(b.id));
 
 const problems = [];
@@ -145,17 +200,21 @@ for (const it of items) {
   if (ids.has(it.id)) problems.push(`duplicate id ${it.id}`);
   ids.add(it.id);
   if (!STATUSES.includes(it.status)) problems.push(`${it.id}: bad status ${it.status}`);
+  if (!STATES.includes(it.state)) problems.push(`${it.id}: bad verification state ${it.state}`);
+  if (it.state === 'production-verified' && !(PROD_EVIDENCE[it.id] && fs.existsSync(path.join(root, PROD_EVIDENCE[it.id])))) problems.push(`${it.id}: production-verified needs an evidence file in the repo`);
+  if (it.state === 'runtime-verified-standin' && !(/\.(png|json|md)$/.test(it.stateEvidence) && fs.existsSync(path.join(root, it.stateEvidence)))) problems.push(`${it.id}: runtime-verified-standin needs an evidence file in the repo`);
   for (const f of [...it.impl, ...it.tests]) if (!fs.existsSync(path.join(root, f))) problems.push(`${it.id}: missing file ${f}`);
   if (['new', 'enhanced', 'partial'].includes(it.status) && !it.tests.length) problems.push(`${it.id}: ${it.status} needs test evidence`);
   if (it.status === 'partial' && !it.gap) problems.push(`${it.id}: partial must state what is missing`);
   if (it.status === 'not_implemented' && it.tests.length) problems.push(`${it.id}: not_implemented must not list tests`);
 }
-const expected = { P: 12, B: 12, V: 14, S: 12, T: 9, L: 15, C: 16, O: 14 };
+const expected = { P: 18, B: 12, V: 17, S: 15, T: 14, L: 17, C: 20, O: 15 };
 for (const [k, n] of Object.entries(expected)) { const c = items.filter((i) => i.id.startsWith(`VO-${k}`)).length; if (c !== n) problems.push(`VO-${k}: expected ${n} items, found ${c}`); }
-if (items.length !== 104) problems.push(`expected 104 items, found ${items.length}`);
+if (items.length !== 128) problems.push(`expected 128 items (104 original + 24 added 2026-12-13), found ${items.length}`);
 
 const count = (s) => items.filter((i) => i.status === s).length;
 const summary = Object.fromEntries(STATUSES.map((s) => [s, count(s)]));
+const stateSummary = Object.fromEntries(STATES.map((s) => [s, items.filter((i) => i.state === s).length]));
 const md = [
   '# Video Outreach enhancement matrix',
   '',
@@ -163,11 +222,15 @@ const md = [
   '',
   `**${items.length} items.** ${STATUSES.map((s) => `${summary[s]} ${s.replace('_', ' ')}`).join(', ')}.`,
   '',
+  `**Verification state:** ${STATES.map((s) => `${stateSummary[s]} ${s}`).join(', ')}.`,
+  '',
+  'Verification state, from weakest to strongest claim: `implemented-not-runtime-verified` (code and unit / simulated-browser tests only; the default), `runtime-verified-standin` (drawn or run in a real browser against stand-in data, with a file in the repo; not a real business, not production), `production-verified` (proven live; needs an evidence file; **none today**), `deployment-blocked` (cannot work end to end until an unapplied migration, preview deploy or worker redeploy is done), `not-built`. The original 104 rows keep their ids and meaning; 24 rows added on 2026-12-13 continue the numbering (VO-P13 ... VO-P18, VO-O15, VO-S13 ... VO-S15, VO-T10 ... VO-T14, VO-V15 ... VO-V17, VO-L16, VO-L17, VO-C17 ... VO-C20).',
+  '',
   '"Evidence" is how far the test goes: `unit` is pure logic, `component` is the screen in a simulated browser, `contract` means a fixture shaped like the worker\'s documented output (not real worker output). **No item has live deployment evidence.** See BENCHMARK.md.',
   '',
-  '| ID | Item | Status | Evidence | Where in the app | Missing / limits |',
-  '|---|---|---|---|---|---|',
-  ...items.map((i) => `| ${i.id} | ${i.name} | ${i.status.replace('_', ' ')} | ${i.verified || '-'} | ${i.ui || '-'} | ${i.gap || ''} |`),
+  '| ID | Item | Status | Verification | Evidence | Where in the app | Missing / limits |',
+  '|---|---|---|---|---|---|---|',
+  ...items.map((i) => `| ${i.id} | ${i.name} | ${i.status.replace('_', ' ')} | ${i.state}${i.stateEvidence ? ` (${i.stateEvidence})` : ''} | ${i.verified || '-'} | ${i.ui || '-'} | ${i.gap || ''} |`),
   '',
 ].join('\n');
 
@@ -175,11 +238,12 @@ const manifest = {
   manifestVersion: '1.0',
   application: 'OpenHiggsBolt',
   featureArea: 'video-outreach-enhancements',
-  note: 'VO ids are traceability ids for the enhancement spec. Counts here are items by status, not a marketing feature count. Nothing here has been verified on a live deployment.',
+  note: 'VO ids are traceability ids for the enhancement spec. Counts here are items by status, not a marketing feature count. Nothing here has been verified on a live deployment (see each feature\'s verification field).',
   summary,
+  verificationSummary: stateSummary,
   features: items.map((i) => ({
-    id: i.id, name: i.name, category: i.category, status: i.status, evidence: i.verified || null,
-    aiCreditsRequired: false, serverProcessingRequired: /^VO-(P0[1-9]|P1|B|O|C(0[1-3]|1[1-6]))/.test(i.id),
+    id: i.id, name: i.name, category: i.category, status: i.status, verification: i.state, verificationEvidence: i.stateEvidence || null, evidence: i.verified || null,
+    aiCreditsRequired: false, serverProcessingRequired: /^VO-(P0[1-9]|P1[0-2]|P18|B|O|C(0[1-3]|1[1-6]))/.test(i.id),
     sourceFiles: i.impl, tests: i.tests, screenshots: [], demoVideos: [], verifiedMetrics: [],
     limits: i.gap || null,
   })),

@@ -497,3 +497,266 @@ See `DEPLOYMENT_AND_ROLLBACK.md`. In short: revert the merge; new `config` keys 
 ## 15. Not modified
 
 `remix-new-editor` was not modified, cloned into, or deployed to by this work. No duplicate discovery worker was created. Everything above is a plan to be executed after OpenHiggsBolt is reviewed.
+
+
+---
+
+## 16. Outreach phase (added 2026-12-13): profiles, approvals, thumbnails, pages, bulk, engagement
+
+**Status: not ported.** `remix-new-editor` was not read, modified, cloned into or deployed to by this phase. Nothing here has been verified in production; see `docs/outreach/KNOWN_LIMITATIONS.md` and `docs/video-outreach/FEATURE_MATRIX.md` (per-item verification state) before promising anything.
+
+### 16.1 Ports are rebuilds, not copies
+
+`remix-new-editor` is a **Vite** app (not Next.js). The Outreach studio code under `apps/video-outreach/src` is plain JavaScript and maps by path (table in [`../video-outreach/REMIX_NEW_EDITOR_PORT_GUIDE.md`](../video-outreach/REMIX_NEW_EDITOR_PORT_GUIDE.md): `apps/video-outreach/src/lib/outreach/*` becomes `src/lib/outreach/*`), but everything that touches the host is different: no `app/` routes (routes live under `netlify/functions/_personalization/`), different auth wiring, a different `draft.js`, and its own router and studio catalog. Treat each item as a rebuild against the target's structure and re-run its tests there. Two items cannot be copied at all: the Video Pages screens (`src/apps/video-pages/*`, `src/lib/landingPages/*`) and the Supabase-backed pieces must be matched to whatever the target already has.
+
+**`remix-new-editor` has no Scrapling worker.** The shared website reader is deployed once from OpenHiggsBolt (`services/scrapling-worker/` is canonical) and the target only calls it through `BEAM_DISCOVERY_URL` and `BEAM_DISCOVERY_SECRET`. Do not copy or fork the worker, and do not create a second one. The target must hold the same secret value as the worker (a mismatch is the known failure, see `docs/outreach/SHARED_BACKEND_VERIFICATION.md`).
+
+### 16.2 Canonical commits
+
+Source: OpenHiggsBolt, branch `ccr-1c391769-xzdge2`, tip `a72ffd17a1ee9970bca09c295b4f033f69623e88` at the time of writing (documentation edited afterwards is not in the counts). Port from the tip, and re-run `git log` first: other changes may land after this page.
+
+| Commit | What |
+|---|---|
+| `2fe06c4fda51db73b851c20a44227c0320f34d7b` | Website insights, scripts, messages (copy and export only) |
+| `9d0781cf03500ac28d102a5e9d57506af40dc30b` | Profiles, duplicate checks, approvals; migration `20261211090000_outreach_reviews.sql` |
+| `a0a79494bf26f3fd4df9c05c75b86c70db30fba5` | Per-prospect pages, bulk, engagement, template matching, Create-from; reserved link name `video-outreach-app` |
+| `c331e3b145f1a82099ae39379748650ef1bfcf9d` | Thumbnails, face framing, website backgrounds, per-prospect video overlays |
+| `a72ffd17a1ee9970bca09c295b4f033f69623e88` | Personal page per prospect (draft), bulk buttons, page-visit events; migration `20261213000000_outreach_prospect_page_link.sql` |
+| `08ec62753f4e29d659972bccde632606d7cccc4b` | (Shared, just before) worker profile mapping, complete-profile request, paid fallback opt-in, cancel reaches worker |
+
+### 16.3 Changed files (`git diff --name-status 2fe06c4fd^ HEAD`, 115 files, +8,647 / -106)
+
+A = added, M = modified.
+
+**Outreach components (apps/video-outreach/src/components) (11)**
+
+```
+M apps/video-outreach/src/components/OutreachStudio.js
+M apps/video-outreach/src/components/modals/RecorderModal.jsx
+A apps/video-outreach/src/components/outreach/BulkAndPages.js
+A apps/video-outreach/src/components/outreach/CampaignInsights.js
+A apps/video-outreach/src/components/outreach/PersonalPages.js
+A apps/video-outreach/src/components/outreach/PersonalizedPanel.js
+M apps/video-outreach/src/components/outreach/ResearchPanel.js
+A apps/video-outreach/src/components/outreach/ReviewPanel.js
+M apps/video-outreach/src/components/outreach/ThumbnailDesigner.js
+A apps/video-outreach/src/components/outreach/ThumbnailLayoutsPane.js
+A apps/video-outreach/src/components/outreach/WebsiteInsights.js
+```
+
+**Outreach logic (apps/video-outreach/src/lib/outreach) (12)**
+
+```
+A apps/video-outreach/src/lib/outreach/bulkCampaign.js
+A apps/video-outreach/src/lib/outreach/bulkDriver.js
+A apps/video-outreach/src/lib/outreach/bulkSteps.js
+M apps/video-outreach/src/lib/outreach/draft.js
+A apps/video-outreach/src/lib/outreach/engagement.js
+A apps/video-outreach/src/lib/outreach/experience.js
+A apps/video-outreach/src/lib/outreach/followUpText.js
+A apps/video-outreach/src/lib/outreach/hostBridge.js
+A apps/video-outreach/src/lib/outreach/personalPage.js
+A apps/video-outreach/src/lib/outreach/prospectPage.js
+A apps/video-outreach/src/lib/outreach/siteLayouts.js
+M apps/video-outreach/src/lib/outreach/thumbnail.js
+```
+
+**Research additions (apps/video-outreach/src/lib/outreach/research) (8)**
+
+```
+A apps/video-outreach/src/lib/outreach/research/exportItems.js
+A apps/video-outreach/src/lib/outreach/research/facts.js
+A apps/video-outreach/src/lib/outreach/research/itemShape.js
+A apps/video-outreach/src/lib/outreach/research/messagePack.js
+M apps/video-outreach/src/lib/outreach/research/profile.js
+A apps/video-outreach/src/lib/outreach/research/scriptPrep.js
+A apps/video-outreach/src/lib/outreach/research/siteObservations.js
+A apps/video-outreach/src/lib/outreach/research/siteOpportunities.js
+```
+
+**Profiles, duplicates, approvals (apps/video-outreach/src/lib/outreach/review) (8)**
+
+```
+A apps/video-outreach/src/lib/outreach/review/approvals.js
+A apps/video-outreach/src/lib/outreach/review/business.js
+A apps/video-outreach/src/lib/outreach/review/dedupe.js
+A apps/video-outreach/src/lib/outreach/review/merge.js
+A apps/video-outreach/src/lib/outreach/review/registry.js
+A apps/video-outreach/src/lib/outreach/review/remote.js
+A apps/video-outreach/src/lib/outreach/review/savedBusiness.js
+A apps/video-outreach/src/lib/outreach/review/sync.js
+```
+
+**Thumbnails (apps/video-outreach/src/lib/outreach/thumb) (15)**
+
+```
+A apps/video-outreach/src/lib/outreach/thumb/bulk.js
+A apps/video-outreach/src/lib/outreach/thumb/bulk.worker.js
+A apps/video-outreach/src/lib/outreach/thumb/compose.js
+A apps/video-outreach/src/lib/outreach/thumb/cropMath.js
+A apps/video-outreach/src/lib/outreach/thumb/fitText.js
+A apps/video-outreach/src/lib/outreach/thumb/fontLoader.js
+A apps/video-outreach/src/lib/outreach/thumb/fonts.js
+A apps/video-outreach/src/lib/outreach/thumb/layouts.js
+A apps/video-outreach/src/lib/outreach/thumb/link.js
+A apps/video-outreach/src/lib/outreach/thumb/plan.js
+A apps/video-outreach/src/lib/outreach/thumb/quality.js
+A apps/video-outreach/src/lib/outreach/thumb/render.js
+A apps/video-outreach/src/lib/outreach/thumb/settings.js
+A apps/video-outreach/src/lib/outreach/thumb/studioBridge.js
+A apps/video-outreach/src/lib/outreach/thumb/variants.js
+```
+
+**Recorder (apps/video-outreach/src/lib/recorder) (3)**
+
+```
+M apps/video-outreach/src/lib/recorder/effects.js
+A apps/video-outreach/src/lib/recorder/faceFrame.js
+A apps/video-outreach/src/lib/recorder/mediapipeAssets.js
+```
+
+**Docs and samples (5)**
+
+```
+M docs/marketing/video-pages/FEATURE_MANIFEST.json
+A docs/outreach/BULK_BENCHMARK.md
+A docs/outreach/samples/personalized-thumbnails-standin.png
+M docs/video-pages/COMPLETE_FEATURE_INVENTORY.md
+M docs/video-pages/FEATURE_MATRIX.md
+```
+
+**Scripts (2)**
+
+```
+A scripts/outreach-bulk-benchmark.mjs
+M scripts/video-pages-features.mjs
+```
+
+**Host bridge (src/lib/outreach, src/shared/profileBridge, src/apps/video-outreach) (5)**
+
+```
+M src/apps/video-outreach/VideoOutreachStudio.tsx
+A src/lib/outreach/personalPageHost.ts
+M src/lib/outreach/profileContext.ts
+A src/shared/profileBridge/__tests__/workerFactsBridge.test.ts
+M src/shared/profileBridge/profileBridge.ts
+```
+
+**Video Pages screens (src/apps/video-pages) (4)**
+
+```
+M src/apps/video-pages/BusinessProfileReview.tsx
+A src/apps/video-pages/CreateFromPanel.tsx
+M src/apps/video-pages/LandingPagePickerModal.tsx
+A src/apps/video-pages/__tests__/workerFactsReview.test.tsx
+```
+
+**Video Pages shared logic and tests (src/lib/landingPages) (11)**
+
+```
+A src/lib/landingPages/__tests__/createFrom.test.js
+M src/lib/landingPages/__tests__/savedProfile.test.jsx
+A src/lib/landingPages/__tests__/templateMatch.test.js
+A src/lib/landingPages/__tests__/workerFactsPersist.test.js
+M src/lib/landingPages/api.js
+M src/lib/landingPages/enhance/brand.js
+M src/lib/landingPages/enhance/businessProfile.js
+A src/lib/landingPages/enhance/createFrom.js
+M src/lib/landingPages/enhance/publishing.js
+M src/lib/landingPages/enhance/savedProfile.js
+A src/lib/landingPages/enhance/templateMatch.js
+```
+
+**Migrations (supabase/migrations) (4)**
+
+```
+M supabase/migrations/20261210000000_landing_page_publish.sql
+M supabase/migrations/20261210130000_landing_page_slug_reserved_studios.sql
+A supabase/migrations/20261211090000_outreach_reviews.sql
+A supabase/migrations/20261213000000_outreach_prospect_page_link.sql
+```
+
+**Tests (tests/outreach) (27)**
+
+```
+A tests/outreach/bulk/bulkCampaign.vitest.test.ts
+A tests/outreach/bulk/bulkDriver.vitest.test.ts
+A tests/outreach/bulk/bulkSteps.vitest.test.ts
+A tests/outreach/bulk/campaignInsights.vitest.test.ts
+A tests/outreach/bulk/engagement.vitest.test.ts
+A tests/outreach/bulk/insightsWiring.vitest.test.ts
+A tests/outreach/bulk/noPaidNoSend.vitest.test.ts
+A tests/outreach/bulk/personalPage.vitest.test.ts
+A tests/outreach/bulk/personalPageHost.vitest.test.ts
+A tests/outreach/bulk/prospectPage.vitest.test.ts
+A tests/outreach/faceFrame.vitest.test.ts
+A tests/outreach/recorder-effects-frame.vitest.test.ts
+A tests/outreach/research/noautosend.vitest.test.ts
+A tests/outreach/research/scriptmessages.vitest.test.ts
+A tests/outreach/research/siteinsights.vitest.test.ts
+A tests/outreach/research/websiteinsights.vitest.test.tsx
+A tests/outreach/review/approvals.vitest.test.ts
+A tests/outreach/review/dedupe.vitest.test.ts
+A tests/outreach/review/merge.vitest.test.ts
+A tests/outreach/review/panel.vitest.test.ts
+A tests/outreach/review/saved.vitest.test.ts
+A tests/outreach/review/sync.vitest.test.ts
+A tests/outreach/site-experience.vitest.test.ts
+A tests/outreach/thumb-bridge.vitest.test.ts
+A tests/outreach/thumb-compose-bulk.vitest.test.ts
+A tests/outreach/thumb-fonts-plan.vitest.test.ts
+A tests/outreach/thumb-math.vitest.test.ts
+```
+
+`git diff --stat 08ec62753^ HEAD` (which also includes the shared discovery commit) is 124 files, +9,254 / -168. The shared commit adds `netlify/functions/_personalizationAssets.js`, `netlify/functions/personalizer-api.js` and `netlify/functions/__tests__/personalization-assets-paid-fallback.test.js`, which the target has under its own `netlify/functions/` layout: compare, do not copy.
+
+### 16.4 API contracts
+
+No new HTTP route was added in this phase (`git diff --name-only 08ec62753^ HEAD -- app` is empty). What changed on the wire:
+
+- `POST /api/personalization/discover-assets` (existing): Video Pages and Outreach now send `depth: "complete_profile"` for every scope, with `maxPages` 4 (quick) or 5 (deep); a complete read sends no `maxPages`. The worker returns a business profile only for this depth. Poll `GET /api/personalization/discover-assets/status?jobId=...` every 2 seconds (the worker forgets idle jobs after about 10 seconds).
+- `POST /api/personalization/discover-assets/cancel` (existing): the client now calls it with `{ jobId }` when a person cancels, fire-and-forget with `keepalive`. The route must be owner-scoped (another user's job id answers 404).
+- `POST /api/personalizer/discover-assets` (Netlify function): optional `allowPaidFallback`. Only the boolean `true` opts in. The paid provider also needs `FIRECRAWL_API_KEY`, runs last, and only when fewer than 3 pictures were found. The cache key gains `|paid` when opted in.
+- Existing `POST /api/outreach/site-shot` is unchanged here (its optional same-site `page` was added in an earlier phase).
+- Supabase tables, written through the Clerk token on `anon`/`authenticated`: `outreach_business_profiles` (one row per business per account, keyed `d:<domain>` or `n:<name>|<address>`), `outreach_prospect_reviews` (one row per prospect per campaign), both with a `rev` guard that rejects a non-increasing revision with error `40001` ("stale revision"); and five nullable columns on `outreach_prospects`: `page_id`, `page_contact_id`, `page_url`, `page_status` (`draft`, `approved`, `published`), `page_updated_at`.
+- Host contract used by the studio (`apps/video-outreach/src/lib/outreach/hostBridge.js`, `src/lib/outreach/personalPageHost.ts`): the host exposes a "create a draft personal page from approved facts" call and a "read page interaction events" call. The studio treats both as optional and shows "not available yet" without them. The target must implement them against its own Video Pages, or leave them off.
+
+### 16.5 Migrations (both unapplied; apply BEFORE the code that needs them)
+
+| File | Adds | Needed by | Without it |
+|---|---|---|---|
+| `supabase/migrations/20261211090000_outreach_reviews.sql` | tables `outreach_business_profiles`, `outreach_prospect_reviews`, function `outreach_rev_guard`, two triggers, owner-only policies | VO-P16 account sync of approvals | The studio keeps approvals on the device and says "Not synced yet" |
+| `supabase/migrations/20261213000000_outreach_prospect_page_link.sql` | 5 columns, a check constraint and a partial index on `outreach_prospects` | VO-L17 page link on the prospect | The prospect saves without the columns; the link stays in the browser draft |
+
+Requirements: `outreach_prospects` must already exist (its own migration predates these); the owner convention is `clerk_user_id` = JWT `sub`, the same as `20261118130000_outreach_watch_alerts.sql`; the file 2 constraint requires https page urls. Both are idempotent. Rollback SQL: `docs/outreach/ROLLBACK.md` (file 1's is in its header; file 2's was written for that page and is untested). The reserved link-name list in the Video Pages migrations was edited to add `video-outreach-app`; the **target's** list must be recomputed from the target's own routes (section 6.1), not copied.
+
+### 16.6 Dependencies
+
+**None added.** `git diff 08ec62753^ HEAD -- package.json package-lock.json apps/video-outreach/package.json` is empty. The target must already have what this phase imports: `@mediapipe/tasks-vision` (face framing reuses the recorder's segmenter; `mediapipeAssets.js` uses Vite `?url` imports, which suit the target), and every `@fontsource` / `@fontsource-variable` package named in `apps/video-outreach/src/lib/outreach/thumb/fontLoader.js` (24 packages: caveat, dm-sans, figtree, fraunces, fredoka, inter, lexend, lora, manrope, montserrat, newsreader, nunito, onest, outfit, playfair-display, plus-jakarta-sans, space-grotesk, work-sans, anton, archivo-black, bebas-neue, dm-serif-display, permanent-marker, poppins). Check the target's `package.json` for each before porting the Layouts tab; a missing one needs adding there, so confirm licences are open (SIL OFL) first.
+
+### 16.7 Tests
+
+In OpenHiggsBolt: `tests/outreach/` (review 6 files, bulk 10, research additions 4, thumbnails 4, face framing 2, site experience 1, plus the older research tests), `src/lib/landingPages/__tests__/{createFrom,templateMatch,workerFactsPersist,workerProfileMapping}.test.js`, `src/shared/profileBridge/__tests__/workerFactsBridge.test.ts`, `src/apps/video-pages/__tests__/workerFactsReview.test.tsx`. One run on 2026-12-13 of those suites: 65 files, 720 tests, all passed. Fixture: `src/lib/landingPages/__tests__/fixtures/beamWorkerComplete.json` (shaped like the extractor's output; not a live capture). Command:
+
+```bash
+npx vitest run tests/outreach src/lib/landingPages src/apps/video-pages src/shared/profileBridge
+node scripts/video-outreach-matrix.mjs --check
+node scripts/video-pages-features.mjs --check
+npm run lint && npm run build
+```
+
+Record the target's pre-existing failures before porting so they are not blamed on the port. Simulated timing only: `docs/outreach/BULK_BENCHMARK.md` (`node scripts/outreach-bulk-benchmark.mjs`).
+
+### 16.8 Deployment steps (in order, on staging first)
+
+1. Confirm the shared worker is deployed from OpenHiggsBolt and that `BEAM_DISCOVERY_URL` and `BEAM_DISCOVERY_SECRET` in the target match it. Run one deep read of a public site and expect a review screen, not "could not read that website".
+2. Apply the migrations the chosen features need (16.5) to a **staging** database first; confirm RLS with a second account.
+3. Rebuild the studio pieces in dependency order (16.3 groups: `review/`, `research/` additions, `thumb/`, Outreach logic, components, recorder), merging the target's `draft.js`, `OutreachStudio.js` and `ResearchPanel.js` instead of replacing them. Add the studio's guide under `src/data/askKb/` and run `npm run docs:studios` and `npm run check:docs`, as the target's PR rules require.
+4. Implement or deliberately omit the two host calls (16.4).
+5. Run the tests (16.7), then lint and build, then open a pull request against the target's `develop` branch.
+6. After a preview deploy, run a real-browser pass with a signed-in QA account and save the results in the repository; only then change any row's verification state.
+7. If the worker's structured-fact extractor (`structured_facts.py`) is to be used, redeploy the worker from OpenHiggsBolt and confirm a real site returns the fields; until then VO-O06, O07, O11, O12, O13 stay `deployment-blocked`.
+
+### 16.9 Do not port as complete
+
+Anything marked `implemented-not-runtime-verified` is code with simulated tests. Do not advertise it as live in the target. `production-verified` is currently zero rows.

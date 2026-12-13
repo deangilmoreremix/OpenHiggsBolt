@@ -451,7 +451,70 @@ Built and tested (simulated browser and unit tests, not yet verified on a live d
 
 **Partly built:** the video page for each prospect (brand colour, logo, galleries, background, introduction, proposal and offer) is set up and checked here, but it is drawn by the watch page in remix-new-editor; a business's own custom fonts are shown by name but not used. Nothing has been run against a live worker, and a 100-site benchmark and cost figures have not been run. The worker needs redeploying for the structured menu, job, FAQ, listing and credential fields.
 
-Status of every one of the 104 requested items: [docs/video-outreach/FEATURE_MATRIX.md](docs/video-outreach/FEATURE_MATRIX.md). Inventory, implementation notes, benchmark status and the port guide are in [docs/video-outreach/](docs/video-outreach/). Marketing copy and the feature manifest are in [docs/marketing/video-outreach/](docs/marketing/video-outreach/).
+Status of every one of the 104 requested items, plus 24 added on 2026-12-13 (the sections below): [docs/video-outreach/FEATURE_MATRIX.md](docs/video-outreach/FEATURE_MATRIX.md), with a per-item verification state. Inventory, implementation notes, benchmark status and the port guide are in [docs/video-outreach/](docs/video-outreach/). Marketing copy and the feature manifest are in [docs/marketing/video-outreach/](docs/marketing/video-outreach/).
+
+## SmartVideo Outreach inventory (2026-12-13)
+
+What was added to Video Outreach in the latest phase, and how far each part is proven. **Nothing below has been verified in production, and none of it has been deployed from this branch.** Two items (the thumbnail layouts and text fitting) were drawn in a real browser from stand-in pictures; everything else has unit or simulated-browser tests only.
+
+How to read the status: **Tested in code** = unit or simulated-browser tests pass, never run on a real business or deployment. **Drawn with stand-in data** = real browser pixels from made-up pictures, kept in the repo. **Needs setup** = cannot work end to end until something unapplied is done. Per-item detail with ids: [FEATURE_MATRIX.md](docs/video-outreach/FEATURE_MATRIX.md). Honest limits: [KNOWN_LIMITATIONS.md](docs/outreach/KNOWN_LIMITATIONS.md).
+
+None of these features needs AI credits. None sends a message, publishes a page or starts a paid generation by itself; every one is a button you press.
+
+| Feature | Status | What it does for you | Where | Free technology used | Infrastructure needed |
+|---|---|---|---|---|---|
+| Saved business profiles (VO-P13) | Tested in code | A business you already saved in Video Pages answers a quick research without reading its site again | Prospects step, "saved profile" chip | This browser's storage | A signed-in account with a saved Video Pages profile |
+| Duplicate business check (VO-P14) | Tested in code | Warns when two prospects look like the same business; merge, skip or keep both | Prospects step | Matching on website, name and address | None |
+| Approvals per prospect (VO-P15) | Tested in code | Approve facts, pictures, script, thumbnail, message and page for each prospect; a refresh asks you to look again | Prospects step, Review card | This browser's storage (IndexedDB) | None for the device copy |
+| Approvals synced to your account (VO-P16) | Needs setup | The same approvals follow you to another device | Review card status line | Supabase table | Database migration `20261211090000_outreach_reviews.sql` is written and **not applied**; until then the card says "Not synced yet" |
+| Website insights (VO-P17, VO-O15) | Tested in code | Plain statements of what a prospect's own pages show, each with its page, plus video ideas that cite them | Research card details | The shared website reader | The shared website reader (see below) |
+| Recording script and message drafts (VO-S13, VO-S14) | Tested in code | A personalised script for the teleprompter and message drafts built only from approved facts; copy or download | Research card details | Browser clipboard and file download | None. Copy and export only: nothing is sent |
+| Face framing (VO-S15) | Tested in code | Keeps your head centred and sized while you record | Recorder setup | The on-device person-segmentation model already used for background blur | A camera. Not run with a real camera in this work |
+| Picture-layout thumbnails (VO-T10, VO-T12) | Drawn with stand-in data | Thumbnails with their logo, a product, service or site picture and your face; text shrinks to fit | Thumbnail designer, Layouts tab | Browser canvas | None. Sample: [docs/outreach/samples/personalized-thumbnails-standin.png](docs/outreach/samples/personalized-thumbnails-standin.png) |
+| Brand fonts, quality check, bulk and variations (VO-T11, T13, T14) | Tested in code | Their font name is matched to a similar free font (a proprietary font is never copied); a check flags weak thumbnails; many thumbnails drawn in the browser | Thumbnail designer, Layouts tab | Free open fonts bundled with the app; browser canvas and a background thread | None |
+| Presenter-over-website layouts and page choice (VO-V15, V16) | Tested in code | Show their site as a window, side by side or stacked, and choose which of their pages to show | Background settings | The existing page capture | None |
+| Per-prospect text on the video (VO-V17) | Tested in code | One recording, with each prospect's name, logo, headline and call to action | Video step, Personalize | The existing player | None |
+| Personal page per prospect (VO-L16) | Tested in code | Creates a **draft** Video Pages page from approved facts only | Generate and share, Personal pages | Video Pages | Video Pages. Not published automatically |
+| Page link saved on the prospect (VO-L17) | Needs setup | Remembers each prospect's page | Automatic | Supabase columns | Database migration `20261213000000_outreach_prospect_page_link.sql` is written and **not applied**; until then the link is kept in the browser only |
+| Bulk campaigns (VO-C17, C18) | Tested in code | Run research, thumbnails and pages in stages (30, 100, 250, 500) with cancel, retry, resume and a readiness CSV | Generate and share | Browser only | None. Only simulated timing exists ([BULK_BENCHMARK.md](docs/outreach/BULK_BENCHMARK.md)); real speed is unmeasured |
+| Engagement analytics and follow-up text (VO-C19, C20) | Tested in code | Counts what each prospect's video and page recorded, with fixed rules, and a suggested follow-up you copy | Generate and share | Events your pages already record | Page-visit details need the Video Pages events table; otherwise the card says "not available yet" |
+
+Also in this phase, for Video Pages: Create-from entry points, automatic template matching, and a mapping of the website reader's business profile into Video Pages and Outreach. Tested in code against a fixture; see the Video Pages section and [the shared backend verification](docs/outreach/SHARED_BACKEND_VERIFICATION.md).
+
+**Not proven:** everything with real prospects, real visitors, a real camera, speed at scale, the two migrations, and the page drawn for the prospect (the watch page lives in remix-new-editor).
+
+## Shared business intelligence
+
+Video Outreach, Video Pages and Personalization read a business from its website through one shared discovery service, and a saved result can be reused instead of reading the site again.
+
+**Order of discovery, free first:**
+
+1. A profile you already saved for that business (no new read).
+2. The site's own pages and its sitemap, read with ordinary web requests.
+3. A browser-style read for pages that only appear after scripts run, through the shared website reader (used for deep and complete-profile reads when it is configured).
+4. A paid page-reading provider only if you explicitly allow it for that request **and** a key is configured, and only when the free steps found fewer than three pictures. It is off by default and it is not AI credits.
+
+Pictures, text and contact details are shown with the page they came from, and you approve what is used. No AI credits are needed for discovery. Infrastructure: the shared website reader must be deployed and its shared secret must match the one the app uses.
+
+**What has been seen live (2026-12-10):** the deployed reader answered for `example.com` and `python.org` through the production app. `python.org` returned 10 pictures from 16 pages and the Video Pages review screen opened (10 of 10 checks in `results-discovery-live.json`).
+
+**What has not been seen live:** a complete business profile (name, hours, offers, contacts, catalog) for a real business, the deeper read scopes, and the structured menu, job, FAQ, listing and credential fields. Sites that show a CAPTCHA return a generic error by design. Full list: [SHARED_BACKEND_VERIFICATION.md](docs/outreach/SHARED_BACKEND_VERIFICATION.md).
+
+## Shared free browser technologies
+
+These run inside the customer's browser or on the app's own hosting, cost no AI credits and need no extra services. Each was used by the Outreach work above; the status is that of the feature that uses it.
+
+| Technology | Used for | Status |
+|---|---|---|
+| Canvas 2D | Drawing thumbnails and brand cards | Drawn with stand-in data (thumbnails); brand card tested with a fake canvas |
+| Web Workers | Drawing many thumbnails without freezing the page | Tested in code |
+| IndexedDB and local storage | Approvals, saved setups, bulk run records, drafts | Tested in code |
+| Clipboard and file download | Copying scripts, messages and follow-ups; exporting CSV | Tested in code |
+| Open fonts bundled with the app | Matching a site's font to a similar free one | Tested in code |
+| On-device person segmentation (already in the recorder) | Face framing | Maths tested; not run with a camera |
+| Existing page capture route | Their site as a background | Existing; unchanged |
+
+Nothing in this table was added as a new package: `package.json` and the lockfile are unchanged in this phase.
 
 ## Studio Deep Dives
 
