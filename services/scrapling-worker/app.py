@@ -32,6 +32,7 @@ from schemas import (
     DiscoveredAsset,
     BusinessProfile,
     BrandProfile,
+    JobUsage,
 )
 from crawler import ScraplingCrawler, CrawlConfig, CrawlResult
 from security import SSRFError, validate_url
@@ -137,6 +138,7 @@ async def discover_status(job_id: str):
         checkpoint_available=job.get("checkpoint_available", False),
         result=job.get("result"),
         error=job.get("error"),
+        usage=(job.get("result") or {}).get("usage"),
     )
 
 
@@ -184,6 +186,13 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
             duration_ms=result.duration_ms or elapsed_ms,
             cache_hit=result.cache_hit,
             error=result.error,
+            blocked_reason=result.blocked_reason,
+            usage=JobUsage(
+                pages_crawled=result.pages_crawled,
+                bytes_fetched=result.bytes_fetched,
+                duration_ms=result.duration_ms or elapsed_ms,
+                pages_blocked=result.pages_blocked,
+            ),
         )
 
         if job["status"] != "cancelled":  # keep an accepted cancellation; the partial result is still stored

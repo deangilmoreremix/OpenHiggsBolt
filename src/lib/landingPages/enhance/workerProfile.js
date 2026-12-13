@@ -22,8 +22,11 @@ export function workerMethod(m) {
   switch (str(m).toLowerCase()) {
     case 'json-ld': case 'microdata': return 'structured-data';
     case 'mailto': case 'tel': case 'page-text': case 'obfuscated-decoded': return 'page-text';
-    case 'meta-tag': return 'meta-tag';
+    case 'meta-tag': case 'opengraph': return 'meta-tag';
     case 'css': return 'css';
+    // Phase 26 markup methods (site_signals.py): all read from the page's own visible HTML.
+    case 'details-summary': case 'question-heading': case 'team-section': case 'html-h1': case 'hero-section':
+    case 'anchor-text': case 'booking-platform': case 'cta-class': return 'page-text';
     default: return 'worker';
   }
 }
@@ -51,7 +54,7 @@ const sourced = (it, extra = {}) => {
 /** Fonts from the worker's `typography` (one comma separated string of CSS family names). */
 const fontList = (t) => str(t).split(',').map((f) => f.replace(/^["'\s]+|["'\s]+$/g, '')).filter(Boolean);
 
-const isWorkerShaped = (bp) => ['opening_hours', 'about_text', 'social_profiles', 'multi_location', 'content_hash', 'extraction_method', 'selling_points', 'menu_items'].some((k) => k in bp)
+const isWorkerShaped = (bp) => ['opening_hours', 'about_text', 'social_profiles', 'multi_location', 'content_hash', 'extraction_method', 'selling_points', 'menu_items', 'team_members', 'industry_hints'].some((k) => k in bp)
   || (bp.phone && typeof bp.phone === 'object') || (bp.email && typeof bp.email === 'object') || (bp.brand && 'source_url' in rec(bp.brand))
   || list(bp.products).some((p) => rec(p).source_url !== undefined) || list(bp.services).some((p) => rec(p).source_url !== undefined)
   || list(bp.ctas).length > 0 || list(bp.videos).length > 0;
@@ -59,7 +62,7 @@ const isWorkerShaped = (bp) => ['opening_hours', 'about_text', 'social_profiles'
 /**
  * @param {object} bp the worker's business_profile (snake_case) or any already-camelCase profile
  * @returns {object} a profile normalizeDiscovery can read; extra keys: `_prov` (per scalar field), `sellingPoints`,
- *   `ctas`, `videos`, `socialProfiles`, `extras`, `workerMeta`, and `brand` carrying slogan/headline/messaging/tone
+ *   `ctas`, `videos`, `socialProfiles`, `ratings`, `events`, `team`, `headlines`, `industryHints`, `extras`, `workerMeta`, and `brand` carrying slogan/headline/messaging/tone
  */
 export function adaptWorkerProfile(bp) {
   const src = rec(bp);
@@ -91,7 +94,7 @@ export function adaptWorkerProfile(bp) {
   const offerRows = list(src.offers).map((o) => ({ ...rec(o), name: rec(o).text, validThrough: rec(o).valid_until, ...sourced(o) }));
   brandOffers.forEach((t) => { if (!offerRows.some((o) => o.text === t)) offerRows.push({ name: t, text: t, sourceUrl: str(brand.source_url), confidence: num(brand.confidence) }); });
   out.offers = offerRows;
-  out.faqs = list(src.faqs).map((f) => ({ q: rec(f).question, a: rec(f).answer, sourceUrl: rec(f).source_url }));
+  out.faqs = list(src.faqs).map((f) => ({ q: rec(f).question, a: rec(f).answer, ...sourced(f) }));
   out.locations = list(src.locations).map((l) => ({ ...rec(l), sourceUrl: rec(l).source_url }));
 
   const points = list(src.selling_points).map((s) => ({ text: rec(s).text, kind: rec(s).kind, ...sourced(s, { method: 'page-text' }) }));
@@ -100,11 +103,26 @@ export function adaptWorkerProfile(bp) {
   });
   out.sellingPoints = points;
 
-  const ctas = list(src.ctas).map((c) => ({ url: rec(c).url, text: rec(c).text, intent: rec(c).intent, ...sourced(c) }));
+  const ctas = list(src.ctas).map((c) => ({ url: rec(c).url, text: rec(c).text, intent: rec(c).intent, ...sourced(c, { method: rec(c).method ? workerMethod(rec(c).method) : 'page-text' }) }));
   [[brand.booking_links, 'booking'], [brand.cta_links, 'other']].forEach(([urls, intent]) => list(urls).map(str).filter(Boolean).forEach((u) => {
     if (!ctas.some((c) => c.url === u)) ctas.push({ url: u, text: '', intent, sourceUrl: str(brand.source_url), method: 'worker', confidence: num(brand.confidence) });
   }));
   out.ctas = ctas;
+
+  // Phase 26 (needs the redeployed worker; absent keys give empty lists). Every row keeps sourceUrl/method/confidence.
+  out.ratings = list(src.ratings).map((r) => ({
+    kind: str(rec(r).kind), value: num(rec(r).rating_value), best: num(rec(r).best_rating), worst: num(rec(r).worst_rating),
+    reviewCount: num(rec(r).review_count), ratingCount: num(rec(r).rating_count), itemName: str(rec(r).item_name), itemType: str(rec(r).item_type),
+    author: str(rec(r).author), text: str(rec(r).text), date: str(rec(r).date), sourceName: str(rec(r).source_name),
+    publishedBy: str(rec(r).published_by) || 'site', ...sourced(r),
+  })).filter((r) => r.value !== null);
+  out.events = list(src.events).map((e) => ({
+    name: str(rec(e).name), startDate: str(rec(e).start_date), endDate: str(rec(e).end_date), location: str(rec(e).location),
+    url: str(rec(e).url), description: str(rec(e).description), status: str(rec(e).status), ...sourced(e),
+  })).filter((e) => e.name);
+  out.team = list(src.team_members).map((m) => ({ name: str(rec(m).name), role: str(rec(m).role), profileUrl: str(rec(m).profile_url), ...sourced(m) })).filter((m) => m.name);
+  out.headlines = list(src.headlines).map((h) => ({ text: str(rec(h).text), subtext: str(rec(h).subtext), kind: str(rec(h).kind), ...sourced(h) })).filter((h) => h.text);
+  out.industryHints = list(src.industry_hints).map((h) => ({ value: str(rec(h).value), label: str(rec(h).label) || str(rec(h).value), kind: str(rec(h).kind), ...sourced(h) })).filter((h) => h.value);
 
   out.videos = list(src.videos).map(str).filter(Boolean);
   out.socialProfiles = rec(src.social_profiles);

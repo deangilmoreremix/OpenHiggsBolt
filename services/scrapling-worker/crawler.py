@@ -27,6 +27,7 @@ import hashlib
 import json
 import os
 import re
+import threading
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -37,6 +38,7 @@ from security import (
     SSRFError,
     is_blocked_address,
     is_blocked_hostname,
+    detect_challenge,
     is_captcha_or_block,
     validate_redirect,
     validate_url,
@@ -44,6 +46,7 @@ from security import (
 from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, ProductCatalogItem
 from business_extractor import associate_assets, extract_business_profile
 from structured_facts import structured_facts
+from site_signals import extract_site_signals, merge_rows
 from robots import RobotsRules, robots_from_response
 from sitemap import parse_sitemap
 import brand_style
@@ -84,6 +87,9 @@ class CrawlResult:
     cache_hit: bool = False
     error: Optional[str] = None
     checkpoint_id: Optional[str] = None
+    bytes_fetched: int = 0
+    pages_blocked: int = 0
+    blocked_reason: Optional[str] = None
 
 
 class ScraplingCrawler:
@@ -103,6 +109,9 @@ class ScraplingCrawler:
         self._pages: dict[str, str] = {}
         self._throttle_s = 0.0  # extra delay added after the site answered 429/503
         self._retry_after: float | None = None
+        self._bytes_fetched = 0  # usage metering: response bytes read for this job
+        self._bytes_lock = threading.Lock()
+        self._challenges: dict[str, str] = {}  # url -> why a non-200 response was a real challenge/block page
 
 
     # ── Lifecycle ──────────────────────────────────────────────────────────
@@ -327,11 +336,23 @@ class ScraplingCrawler:
             return result
         homepage_html = await self._fetch(website_url)
         if homepage_html is None:
-            result.error = "Homepage could not be fetched"
+            if website_url in self._challenges:
+                result.blocked_reason = self._challenges[website_url]
+                result.pages_blocked = 1
+                result.error = "Site blocks automated access (CAPTCHA / auth wall)"
+            else:
+                result.error = "Homepage could not be fetched"
+            result.bytes_fetched = self._bytes_fetched
+            result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
             return result
 
-        if is_captcha_or_block(homepage_html):
+        homepage_block = detect_challenge(homepage_html, 200)
+        if homepage_block:
+            result.blocked_reason = homepage_block
+            result.pages_blocked = 1
             result.error = "Site blocks automated access (CAPTCHA / auth wall)"
+            result.bytes_fetched = self._bytes_fetched
+            result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
             return result
 
         self._visited.add(website_url)
@@ -396,7 +417,8 @@ class ScraplingCrawler:
                 html = await self._fetch(url)
                 if html is None:
                     return
-                if is_captcha_or_block(html):
+                if detect_challenge(html, 200):
+                    result.pages_blocked += 1
                     return
                 self._visited.add(url)
                 result.pages_crawled += 1
@@ -440,6 +462,13 @@ class ScraplingCrawler:
             profile = extract_business_profile(self._pages, website_url)
             for _field, _rows in structured_facts(self._pages).items():
                 setattr(profile, _field, _rows)
+            try:  # Phase 26 signals: additive, and never allowed to fail the crawl
+                signals = extract_site_signals(self._pages)
+                profile.faqs = merge_rows("faqs", profile.faqs, signals.pop("faqs", []))
+                for _field, _rows in signals.items():
+                    setattr(profile, _field, _rows)
+            except Exception:  # noqa: BLE001
+                pass
             self._merge_shopify_products(profile)
             associate_assets(result.assets, profile)
             if self.config.depth == "complete_profile":
@@ -452,6 +481,7 @@ class ScraplingCrawler:
                 self._merge_logos(result)
 
         result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
+        result.bytes_fetched = self._bytes_fetched
         self._save_checkpoint(result)
         return result
 
@@ -562,6 +592,10 @@ class ScraplingCrawler:
             self._throttle_s = min(self._throttle_s + 1.0, 5.0)
             time.sleep(wait)
             status, body = self._http_get(url, html_only=True)
+        if status != 200 and status is not None and body:
+            reason = detect_challenge(body, status)
+            if reason:
+                self._challenges[url] = reason
         return body if status == 200 else None
 
     def _http_get(self, url: str, max_bytes: int | None = None, html_only: bool = False) -> tuple[int | None, str]:
@@ -595,6 +629,8 @@ class ScraplingCrawler:
                             body.extend(chunk)
                             if len(body) > limit:
                                 break
+                        with self._bytes_lock:
+                            self._bytes_fetched += min(len(body), limit)
                         return resp.status_code, bytes(body[:limit]).decode(resp.encoding or "utf-8", errors="replace")
         except Exception:
             return None, ""

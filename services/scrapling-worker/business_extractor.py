@@ -135,11 +135,30 @@ def _hours(node: dict, url: str) -> list[BusinessHours]:
     return out
 
 
+_BOOKING_HOSTS = ("calendly.com", "opentable.com", "resy.com", "booksy.com", "acuityscheduling.com", "setmore.com", "vagaro.com",
+                  "fresha.com", "mindbodyonline.com", "simplybook.me", "tock.com", "squareup.com/appointments", "square.site", "bookeo.com",
+                  "tripadvisor.com/booking", "thefork.com", "zocdoc.com", "schedulicity.com")
+_CTA_CLASS = re.compile(r"(?:^|[\s_-])(cta|btn-primary|button-primary|hero-btn|hero-button)(?:$|[\s_-])", re.I)
+
+
 def _cta_intent(text: str, href: str) -> str | None:
     hay = f"{text} {urlparse(href).path}"
     for intent, rx in _CTA_INTENTS:
         if rx.search(hay):
             return intent
+    return None
+
+
+def _cta_classify(text: str, href: str, css_class: str) -> tuple[str, str] | None:
+    """(intent, method) for a link, or None when it is not a call to action. Wording wins; then a known booking platform; then an explicit CTA class."""
+    intent = _cta_intent(text, href)
+    if intent:
+        return intent, "anchor-text"
+    host = (urlparse(href).hostname or "").lower().removeprefix("www.")
+    if any(host == h or host.endswith("." + h) or (h in f"{host}{urlparse(href).path}") for h in _BOOKING_HOSTS):
+        return "booking", "booking-platform"
+    if css_class and _CTA_CLASS.search(css_class):
+        return "other", "cta-class"
     return None
 
 
@@ -359,11 +378,13 @@ def extract_business_profile(pages: dict[str, str], website_url: str) -> Busines
             if urlparse(href).scheme not in ("http", "https") or href in seen_cta:
                 continue
             text = el.get_all_text(strip=True)[:80]
-            intent = _cta_intent(text, href)
-            if intent and text and len(profile.ctas) < 30:
+            found = _cta_classify(text, href, el.attrib.get("class", ""))
+            if found and text and len(profile.ctas) < 30:
+                intent, cta_method = found
                 seen_cta.add(href)
-                profile.ctas.append(CallToAction(url=href, text=text, intent=intent, source_url=url,
-                                                 confidence=0.7 if (urlparse(href).hostname or "").lower() == host else 0.5))
+                base_conf = 0.7 if (urlparse(href).hostname or "").lower() == host else 0.5
+                profile.ctas.append(CallToAction(url=href, text=text, intent=intent, source_url=url, method=cta_method,
+                                                 confidence=base_conf if cta_method == "anchor-text" else min(base_conf, 0.5)))
 
         # Brand messaging from the homepage only (first page).
         if url == next(iter(pages)):
