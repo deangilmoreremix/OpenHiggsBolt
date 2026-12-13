@@ -74,7 +74,15 @@ exports.start = async (name, opts = {}) => {
   page.on('response', async (x) => { if (/estimate[-_]cost/.test(x.url())) { try { const j = await x.json(); state.lastEst = { model: modelOf(x.url()), usd: Number(j.cost ?? j.estimated_cost), t: Date.now() }; } catch (e) {} } });
   let manualSpent = false;
   // Thumbnail Studio calls https://api.muapi.ai directly from the browser; send it through the local authenticated proxy too
-  await page.route('https://api.muapi.ai/api/v1/**', (route) => route.continue({ url: route.request().url().replace('https://api.muapi.ai/api/v1/', ORIGIN + '/api/v1/') }));
+  // route.continue() can't change protocol (https -> http), so fetch the local proxy ourselves and fulfill the page's request.
+  const CORS = { 'access-control-allow-origin': ORIGIN, 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-credentials': 'true' };
+  await page.route('https://api.muapi.ai/api/v1/**', async (route) => {
+    const rq = route.request();
+    if (rq.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    const headers = { ...rq.headers() }; for (const h of ['host', 'content-length', 'origin', 'referer']) delete headers[h];
+    const res = await ctx.request.fetch(rq.url().replace('https://api.muapi.ai/api/v1/', ORIGIN + '/api/v1/'), { method: rq.method(), headers, data: rq.postDataBuffer() || undefined, failOnStatusCode: false, timeout: 120000 });
+    return route.fulfill({ status: res.status(), headers: { ...res.headers(), ...CORS }, body: await res.body() });
+  });
   await page.route(/\/api(\/api)?\/v1\//, async (route) => {
     const rq = route.request(); const u = rq.url();
     if (rq.method() === 'POST' && !/estimate[-_]cost|upload|library|auth|account|history|predictions/.test(u)) {
