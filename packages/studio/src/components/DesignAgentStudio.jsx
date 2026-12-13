@@ -49,7 +49,7 @@ class DesignAgentErrorBoundary extends ErrorBoundary {
 // Dynamically import the actual DesignAgent component from src/apps/design-agent
 const DesignAgent = dynamic(() => import('../../../../src/apps/design-agent/DesignAgent.tsx'), { ssr: false });
 
-function DesignAgentStudio({ apiKey, isHeaderVisible, onToggleHeader, onRequestApiKey, templateData }) {
+function DesignAgentStudio({ apiKey, isHeaderVisible, onToggleHeader, onRequestApiKey, templateData, renderPersonalizeAction }) {
   const [userData, setUserData] = useState(null);
 
   useEffect(() => {
@@ -83,6 +83,7 @@ function DesignAgentStudio({ apiKey, isHeaderVisible, onToggleHeader, onRequestA
             templateData={templateData}
             isHeaderVisible={isHeaderVisible}
             onToggleHeader={onToggleHeader}
+            renderPersonalizeAction={renderPersonalizeAction}
           />
         </Suspense>
       </div>

@@ -4,7 +4,7 @@ area: studio
 status: live
 added: 2026-12-13
 pr: deangilmoreremix/OpenHiggsBolt#pending
-route: Studio > (Image, Video, AI Clipping, Motion Control, Lip Sync, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer) > prompt bar > Personalize
+route: Studio > (Image, Video, AI Clipping, Motion Control, Lip Sync, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize
 code:
   - src/shared/personalization/studioEntry.ts
   - components/PersonalizeVideoAction.js
@@ -13,6 +13,13 @@ code:
   - packages/studio/src/components/VideoStudio.jsx
   - src/apps/vfx-studio/components/VfxInputBar.tsx
   - src/apps/thumbnail-studio/ThumbnailStudio.tsx
+  - packages/studio/src/components/edit/EditToolPlayground.jsx
+  - packages/studio/src/components/LayersStudio.jsx
+  - src/apps/storyboard/pages/StoryboardPlanner.tsx
+  - src/apps/motion-director/pages/MotionStudioEntry.tsx
+  - src/apps/go-ai-studio/GoAiStudio.tsx
+  - src/apps/zackd/ZackD.jsx
+  - app/(brand-studio)/photo-studio/page.tsx
 ---
 
 ## What it does
@@ -23,6 +30,8 @@ With nothing to personalize yet it is greyed out and its tooltip says to upload 
 
 ## Where in the app
 The prompt bar of each studio. Image and Video Studio hand over the uploaded reference first, otherwise the newest result.
+
+Not included: AI Apps (a marketplace with no prompt bar or media), Audio, Workflows, Agents, SmartWarmupAI, SmartAgentSDR, SmartDownloader, GO-Viral and Video Outreach.
 
 ## Depends on
 The shared Personalization window (`useStudioPersonalize`). No new service. Studios call
