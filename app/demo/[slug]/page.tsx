@@ -27,8 +27,12 @@ const RASTER_POSTER = /\.(jpe?g|png|webp|avif|gif)(\?|#|$)/i;
  * Related-card thumbnail. Many demos (all the MiniMax H3 ones) only have a generated SVG gradient as a poster,
  * which looks empty, so those show a real frame of the clip instead; the clip only plays while the card is hovered or focused.
  */
+/** Plays the card's preview clip (if it has one) while the card is hovered or focused; keyboard focus lands on the card button, so the handlers live there. */
+const previewVideo = (card: HTMLElement) => card.querySelector<HTMLVideoElement>('video[data-related-thumb="video"]');
+const playPreview = (card: HTMLElement) => { void previewVideo(card)?.play().catch(() => {}); };
+const stopPreview = (card: HTMLElement) => { const v = previewVideo(card); if (v) { v.pause(); v.currentTime = 0.5; } };
+
 function RelatedThumb({ item }: { item: VideoDemo }) {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   const hasRealPoster = !!item.posterSrc && RASTER_POSTER.test(item.posterSrc);
   if (hasRealPoster || !item.videoSrc) {
     return item.posterSrc ? (
@@ -37,11 +41,8 @@ function RelatedThumb({ item }: { item: VideoDemo }) {
       <div className="flex h-full items-center justify-center text-white/40">No preview</div>
     );
   }
-  const play = () => { void videoRef.current?.play().catch(() => {}); };
-  const stop = () => { const v = videoRef.current; if (v) { v.pause(); v.currentTime = 0.5; } };
   return (
     <video
-      ref={videoRef}
       src={`${item.videoSrc}#t=0.5`}
       poster={item.posterSrc || undefined}
       muted
@@ -52,10 +53,6 @@ function RelatedThumb({ item }: { item: VideoDemo }) {
       tabIndex={-1}
       data-related-thumb="video"
       className="h-full w-full object-cover"
-      onMouseEnter={play}
-      onMouseLeave={stop}
-      onFocus={play}
-      onBlur={stop}
     />
   );
 }
@@ -283,6 +280,10 @@ function DemoDetailPageInner() {
                     key={`${item.sourceRepo}|${item.slug}`}
                     type="button"
                     onClick={() => router.push(`/demo/${item.slug}`)}
+                    onMouseEnter={(e) => playPreview(e.currentTarget)}
+                    onMouseLeave={(e) => stopPreview(e.currentTarget)}
+                    onFocus={(e) => playPreview(e.currentTarget)}
+                    onBlur={(e) => stopPreview(e.currentTarget)}
                     className="rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-left transition hover:border-white/20 hover:bg-white/[0.06]"
                     aria-label={`View related demo: ${item.title}`}
                   >

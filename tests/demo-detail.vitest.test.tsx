@@ -161,6 +161,30 @@ describe('DemoDetailPage', () => {
   });
 });
 
+describe('related card preview playback', () => {
+  it('plays the preview clip when the card button gets keyboard focus and pauses on blur', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => Promise.resolve());
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const { container } = render(
+      <Wrapper>
+        <DemoDetailPage />
+      </Wrapper>,
+    );
+    await waitFor(() => {
+      expect(container.querySelector('button[aria-label^="View related demo"] video[data-related-thumb="video"]')).not.toBeNull();
+    });
+    const card = container.querySelector('button[aria-label^="View related demo"] video[data-related-thumb="video"]')!.closest('button') as HTMLButtonElement;
+    play.mockClear();
+    pause.mockClear();
+    act(() => card.focus());
+    expect(play).toHaveBeenCalledTimes(1);
+    act(() => card.blur());
+    expect(pause).toHaveBeenCalled();
+    play.mockRestore();
+    pause.mockRestore();
+  });
+});
+
 describe('pickRelatedDemos', () => {
   const base = { sourceRepo: 'a', category: 'Commercial', aspectRatio: '16:9', videoSrc: '/v.webm', posterSrc: '/p.jpg', tags: [] } as any;
   const mk = (slug: string, over: object = {}) => ({ ...base, slug, title: slug, ...over });
