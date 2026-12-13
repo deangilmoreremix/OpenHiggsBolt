@@ -1,6 +1,6 @@
 """Two fixture websites, read through the real crawl, whose output is saved for the modal's scenario tests.
 
-  python3 tests/scenario_sites.py            rewrite src/shared/personalization/__tests__/fixtures/{plumber,tea-shop}-worker.json
+  python3 tests/scenario_sites.py            rewrite the modal's __tests__/fixtures/{plumber,tea-shop}-worker.json
 
 tests/test_scenario_fixtures_current.py fails when a saved file no longer matches what the crawler produces, so a scenario test never
 runs against output the worker can no longer return.
@@ -15,7 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import crawler as crawler_mod  # noqa: E402
 from crawler import CrawlConfig, ScraplingCrawler  # noqa: E402
 
-FIXTURES = Path(__file__).resolve().parents[3] / "src/shared/personalization/__tests__/fixtures"
+_ROOT = Path(__file__).resolve().parents[3]
+# The modal lives in a different folder in each of the two repositories.
+FIXTURES = next(d for d in (_ROOT / "src/shared/personalization/__tests__/fixtures", _ROOT / "src/features/personalization/shared/personalization/__tests__/fixtures") if d.parent.exists())
 
 
 def ld(*nodes):
