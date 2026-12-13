@@ -22,13 +22,13 @@ export function historyItemToEntry(item) {
   if (!url) return null;
   const prompt = item.output?.inputs?.prompt;
   return {
-    id: `muapi:${item.request_id}`,
-    source: 'muapi',
+    id: `older:${item.request_id}`,
+    source: 'older',
     url,
     type: typeOfUrl(url),
     prompt: typeof prompt === 'string' ? prompt : '',
     model: item.model || '',
-    studio: 'muapi',
+    studio: 'library',
     created_at: item.created_at,
   };
 }
