@@ -12241,7 +12241,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Tested with a stand-in model only. The real CLIP model (about 90 MB) was not downloaded or run here, so how well it sorts real photos is unmeasured, and the site must allow its pictures to be read by the browser. The worker still sorts photos from page context; this check only suggests changes.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "bceeb7fd9fb259502d9c7e171cd5b0e9b2809d68"
     },
     {
       "id": "PM-15-15",
