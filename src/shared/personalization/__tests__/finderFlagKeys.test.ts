@@ -11,7 +11,9 @@ describe('flag keys', () => {
   it('stores a chain flag under the website domain, a location flag under name+address, with sensible fallbacks', () => {
     expect(flagKeyFor(shop(), 'is_a_chain')).toBe('domain:joespizza.com')
     expect(flagKeyFor(shop(), 'closed')).toMatch(/^na:/)
-    expect(flagKeyFor(shop({ address: undefined, city: undefined }), 'closed')).toBe('phone:8135550100')
+    // A phone number alone is not identity (one switchboard, several storefronts): it counts only together with the place.
+    expect(flagKeyFor(shop({ address: undefined }), 'closed')).toBe('na:joe s pizza|tampa') // the city stands in for a missing street
+    expect(flagKeyFor(shop({ address: undefined, city: undefined }), 'closed')).toBe('osm:node/1')
     expect(flagKeyFor(shop({ address: undefined, city: undefined, phone: undefined }), 'closed')).toBe('osm:node/1')
     expect(flagKeyFor({ id: 'x9' } as never, 'closed')).toBe('id:x9') // no name at all: still no crash
   })
@@ -22,7 +24,7 @@ describe('flag keys', () => {
   })
   it('a chain flag hides every location of the same website, a closed flag only that location', () => {
     const branchA = shop({ id: 'a', phone: '(813) 555-0100', address: '1 Main St' })
-    const branchB = shop({ id: 'b', phone: '(727) 555-0199', address: '9 Bay Rd', osmId: '2' })
+    const branchB = shop({ id: 'b', phone: '(727) 555-0199', address: '9 Bay Rd', city: 'Orlando', osmId: '2' })
     const chain = { business_id: flagKeyFor(branchA, 'is_a_chain'), reason: 'is_a_chain' as const }
     expect(flagMatches(chain, branchB)).toBe(true)
     const closed = { business_id: flagKeyFor(branchA, 'closed'), reason: 'closed' as const }

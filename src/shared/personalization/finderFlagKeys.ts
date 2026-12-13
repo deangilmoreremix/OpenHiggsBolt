@@ -10,7 +10,7 @@
  * The weak name+city key is never used: two unrelated shops with the same name in one town must not merge.
  * Pure (no React), reuses the same identity keys as the finder's duplicate detection and "seen earlier" chips.
  */
-import { identityKeys } from '@/server/businessDiscovery/backfill'
+import { identityKeys, websiteIdentity } from '@/server/businessDiscovery/backfill'
 import type { BusinessDiscoveryRecord } from './types'
 import type { FlagReason } from './useFinderContinuity'
 
@@ -24,6 +24,13 @@ export function matchKeysFor(b: Pick<BusinessDiscoveryRecord, 'id'> & Partial<Bu
   const allowed = scope === 'business' ? ['domain:', 'phone:', 'na:', 'osm:'] : ['phone:', 'na:', 'osm:']
   // A record without a name would make the shared key builder throw; real records always have one, but never crash a list over it.
   const keys = identityKeys({ name: '', ...b } as BusinessDiscoveryRecord).filter((k) => allowed.some((p) => k.startsWith(p))).map((k) => k.slice(0, MAX_KEY))
+  // identityKeys now ties a site to one place (`domain:site|city`) so branches stay distinct. A chain flag is about the
+  // whole business, so it must match on the bare site, or flagging the Tampa branch would not hide the one in Orlando.
+  if (scope === 'business') {
+    const site = websiteIdentity(b.website)
+    const bare = keys.filter((k) => !k.startsWith('domain:'))
+    return [...(site ? [`domain:${site}`.slice(0, MAX_KEY)] : []), ...bare, `id:${b.id}`.slice(0, MAX_KEY)]
+  }
   keys.push(`id:${b.id}`.slice(0, MAX_KEY))
   return keys
 }
