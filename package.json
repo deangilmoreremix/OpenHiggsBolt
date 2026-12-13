@@ -1,6 +1,6 @@
 {
   "name": "open-generative-ai",
-  "description": "Open-source alternative to HF AI — AI image, video, cinema and lip sync studio",
+  "description": "Open-source alternative to HF AI \u2014 AI image, video, cinema and lip sync studio",
   "homepage": "https://github.com/Anil-matcha/Open-Generative-AI",
   "private": true,
   "version": "2.0.0",
@@ -43,7 +43,7 @@
     "build:workflow": "npm run build -w workflow-builder",
     "build:agent": "npm run build -w ai-agent",
     "build:studio": "npm run build -w studio",
-    "build:video-outreach": "npm --prefix apps/video-outreach install --legacy-peer-deps --no-audit --no-fund --ignore-scripts && NODE_OPTIONS=--max-old-space-size=8192 vite build -c apps/video-outreach/vite.config.mjs",
+    "build:video-outreach": "npm --prefix apps/video-outreach install --legacy-peer-deps --no-audit --no-fund --ignore-scripts && NODE_OPTIONS=--max-old-space-size=8192 apps/video-outreach/node_modules/.bin/vite build -c apps/video-outreach/vite.config.mjs",
     "build:smartwarmupai": "pnpm run build:smartwarmupai-app && pnpm run build:smartwarmupai-help",
     "build:smartwarmupai-app": "pnpm --dir apps/warmbly-web install --frozen-lockfile && cd apps/warmbly-web && VITE_DEMO=1 VITE_BASE=/smartwarmupai-app/ pnpm exec vite build && rm -rf ../../public/smartwarmupai-app && cp -r dist ../../public/smartwarmupai-app && rm -f ../../public/smartwarmupai-app/_headers ../../public/smartwarmupai-app/_redirects ../../public/smartwarmupai-app/404.html",
     "build:smartwarmupai-help": "npm --prefix apps/smartwarmupai-help ci --no-audit --no-fund && node apps/smartwarmupai-help/build.mjs public/smartwarmupai-help",
@@ -89,7 +89,7 @@
   "build": {
     "appId": "ai.generative.open",
     "productName": "SmartVideo GO",
-    "copyright": "Copyright © 2025",
+    "copyright": "Copyright \u00a9 2025",
     "directories": {
       "output": "release"
     },

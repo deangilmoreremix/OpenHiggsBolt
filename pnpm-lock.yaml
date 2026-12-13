@@ -541,57 +541,7 @@ importers:
         specifier: ^5.4.11
         version: 5.4.21(@types/node@26.6.4)(lightningcss@1.32.0)(terser@5.51.2)
 
-  packages/Open-Poe-AI/packages/agents:
-    dependencies:
-      axios:
-        specifier: ^1.7.0
-        version: 1.20.0
-      next-themes:
-        specifier: ^0.4.6
-        version: 0.4.6(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      react:
-        specifier: '>=18.0.0'
-        version: 19.3.0
-      react-dom:
-        specifier: '>=18.0.0'
-        version: 19.3.0(react@19.3.0)
-      react-hot-toast:
-        specifier: ^2.5.2
-        version: 2.6.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      react-icons:
-        specifier: ^5.0.1
-        version: 5.7.0(react@19.3.0)
-      react-markdown:
-        specifier: ^9.0.0
-        version: 9.1.0(@types/react@19.3.0)(react@19.3.0)
-      react-toastify:
-        specifier: ^11.0.5
-        version: 11.1.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      reactflow:
-        specifier: ^11.11.4
-        version: 11.11.4(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      remark-gfm:
-        specifier: ^4.0.0
-        version: 4.0.1
-    devDependencies:
-      '@babel/cli':
-        specifier: ^7.28.3
-        version: 7.29.7(@babel/core@7.29.7)
-      '@babel/preset-env':
-        specifier: ^7.28.5
-        version: 7.29.7(@babel/core@7.29.7)
-      '@babel/preset-react':
-        specifier: ^7.28.5
-        version: 7.29.7(@babel/core@7.29.7)
-      autoprefixer:
-        specifier: ^10.4.14
-        version: 10.6.1(postcss@8.5.29)
-      postcss:
-        specifier: ^8.4.24
-        version: 8.5.29
-      tailwindcss:
-        specifier: ^3.3.3
-        version: 3.4.19(tsx@4.23.15)(yaml@2.9.1)
+  packages/Open-Poe-AI/packages/agents: {}
 
   packages/studio:
     dependencies:
@@ -7136,12 +7086,6 @@ packages:
   netmask@2.1.2:
     resolution: {integrity: sha512-In/qjEgPWP3EEKRBrATKSHRCcempKN/gUl97rrB1mTreVQfvPGthTJVwNXwbQHtIzzLf1bYyh8M50xpeYk0r6Q==}
     engines: {node: '>= 0.4.0'}
-
-  next-themes@0.4.6:
-    resolution: {integrity: sha512-pZvgD5L0IEvX5/9GWyHMf3m8BKiVQwsCMHfoFosXtXBMnaS0ZnIJ9ST4b4NqLVKDEm8QBxoNNGNaBv2JNF6XNA==}
-    peerDependencies:
-      react: ^16.8 || ^17 || ^18 || ^19 || ^19.0.0-rc
-      react-dom: ^16.8 || ^17 || ^18 || ^19 || ^19.0.0-rc
 
   next@15.5.15:
     resolution: {integrity: sha512-VSqCrJwtLVGwAVE0Sb/yikrQfkwkZW9p+lL/J4+xe+G3ZA+QnWPqgcfH1tDUEuk9y+pthzzVFp4L/U8JerMfMQ==}
@@ -16505,11 +16449,6 @@ snapshots:
   negotiator@0.6.4: {}
 
   netmask@2.1.2: {}
-
-  next-themes@0.4.6(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
-    dependencies:
-      react: 19.3.0
-      react-dom: 19.3.0(react@19.3.0)
 
   next@15.5.15(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
     dependencies:

@@ -5,7 +5,8 @@
   "type": "module",
   "devDependencies": {
     "@tailwindcss/vite": "4.3.2",
-    "tailwindcss": "4.3.2"
+    "tailwindcss": "4.3.2",
+    "vite": "^5.4.21"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.3",

@@ -50,6 +50,9 @@ const gateAllows = (request, token) => {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
+const resolveGateToken = (optionsToken) =>
+  optionsToken ?? process.env.SMARTVID_GATE_TOKEN?.trim() ?? process.env.VIDBEE_GATE_TOKEN?.trim() ?? ''
+
 let defaultServerEntryPromise
 
 /** Load the built TanStack Start handler only when an SSR request needs it. */
@@ -208,7 +211,7 @@ export const createWebServer = (options = {}) => {
     apiUrl: new URL(options.apiUrl ?? process.env.SMARTVID_API_URL_INTERNAL ?? DEFAULT_API_URL),
     basePath: normalizeBasePath(options.basePath ?? process.env.SMARTVID_BASE_PATH),
     clientDirectory: options.clientDirectory ?? DEFAULT_CLIENT_DIRECTORY,
-    gateToken: options.gateToken ?? process.env.SMARTVID_GATE_TOKEN?.trim() ?? '',
+    gateToken: resolveGateToken(options.gateToken),
     serverEntry: options.serverEntry
   }
   return createServer((request, response) => {
