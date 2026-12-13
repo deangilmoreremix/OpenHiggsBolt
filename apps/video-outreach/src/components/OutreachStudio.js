@@ -2425,7 +2425,7 @@ export function OutreachStudio() {
   }
 
   function renderContacts() {
-    const grid = el('div', 'grid gap-5 lg:grid-cols-[1fr_380px]');
+    const grid = el('div', 'grid grid-cols-1 gap-5 lg:grid-cols-[1fr_380px]');
     const main = card('Add contacts', 'Upload a CSV, or add people one at a time. Each contact gets their own link.', 1);
     const nameInput = textInput(draft.name, 'Campaign name, e.g. Cold outreach November');
     nameInput.addEventListener('input', () => { draft.name = nameInput.value; persist(); });
