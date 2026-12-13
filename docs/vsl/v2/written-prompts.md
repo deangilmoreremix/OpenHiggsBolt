@@ -36,3 +36,10 @@ Recorded prompts (17 clips) are shown verbatim from the history record and are n
 
 ## Rule for the edit
 A written prompt is typed into the studio on camera only for the clips in the first table, and the on-screen studio must be the model and settings that match that row's model. The result shown is the existing finished clip. If the owner wants the prompt shown to be the true generating prompt, re-run the clip with the written prompt within the $5 cap (about $1 for each Veo or Kling clip) and use that output instead.
+
+## Clips generated for the recast demo (real prompts, recorded here)
+| Clip | Model | Prompt |
+|---|---|---|
+| Source still (man, full length) | flux-schnell-image | A friendly man in a plain navy t-shirt and dark jeans standing upright in a bright modern office, full body head to toe in frame, facing the camera, relaxed arms at sides, steady wide shot, natural light, photorealistic |
+| Portrait to swap in | flux-schnell-image | Photorealistic portrait of a smiling young woman with long dark hair and a navy blazer, neutral light grey studio background, head and shoulders, front facing |
+| Source video, 5 s, 720p, camera_fixed | seedance-lite-i2v | The man stands in place and waves hello to the camera with his right hand, then gestures naturally while talking, smiling. Camera locked off, completely static, no zoom. |
