@@ -94,6 +94,7 @@ import { DiscoveryDepthControl } from './DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from './BulkDiscoveryPanel'
 import { BusinessPreview } from './guided/BusinessPreview'
 import { diffProfiles, isProfileStale } from './savedProfile'
+import { discoveryJobNote } from './discoveryJobNotes'
 import { rolesOfPreview } from './roleSuggestions'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
@@ -2278,6 +2279,7 @@ function ConfigurationView(props: any) {
     setDiscoveryMaxAssets,
     setDiscoveryDepth,
     discoveryPagesCrawled,
+    discoveryJobFlags,
     discoveredProfile,
     applyProfileFact,
     editProfileFact,
@@ -3854,6 +3856,9 @@ function ConfigurationView(props: any) {
                 >
                   Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}
                 </button>
+              )}
+              {discoveryStatus === 'discovering' && discoveryJobNote(discoveryJobFlags) && (
+                <p data-testid="discovery-job-note-advanced" className="mt-2 text-[11px]" style={{ color: C.muted }}>{discoveryJobNote(discoveryJobFlags)}</p>
               )}
               <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
                 {discoveryStatus === 'discovering' && 'Finding business assets'}

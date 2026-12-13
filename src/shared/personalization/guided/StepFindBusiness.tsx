@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { rolesOfPreview } from '../roleSuggestions'
+import { discoveryJobNote } from '../discoveryJobNotes'
 import { cutoutAssetIds } from '../backgroundRemoval/useAutoCutout'
 import { Building2, Globe, Search, Star } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -102,6 +103,7 @@ export function StepFindBusiness({
     discoveryCategories = [],
     setDiscoveryCategories,
     discoveryPagesCrawled = 0,
+    discoveryJobFlags,
     discoveredProfile = null,
     applyProfileFact,
     savedProfile = null,
@@ -399,6 +401,9 @@ export function StepFindBusiness({
               <button type="button" onClick={cancelDiscovery} style={{ ...secondaryButtonStyle, marginTop: 8 }}>
                 Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}
               </button>
+            )}
+            {discoveryStatus === 'discovering' && discoveryDepth !== 'quick' && discoveryJobNote(discoveryJobFlags) && (
+              <p data-testid="discovery-job-note" style={hintStyle}>{discoveryJobNote(discoveryJobFlags)}</p>
             )}
           </>
         )}

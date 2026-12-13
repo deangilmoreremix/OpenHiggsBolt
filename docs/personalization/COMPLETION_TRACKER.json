@@ -2171,7 +2171,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "Available, missing and needs-approval are listed.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/businessOverview.test.ts::says what is available, what is missing and what still needs a person’s approval"
+        "src/shared/personalization/__tests__/businessOverview.test.ts::says what is available, what is missing and what still needs a person\u2019s approval"
       ],
       "entryPoint": [
         "businessOverview",
@@ -2914,7 +2914,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "A service gets its own photo, alternatives, and nothing from another service.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service’s photo"
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service\u2019s photo"
       ],
       "entryPoint": [
         "buildPlan",
@@ -3802,7 +3802,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "A tone is read from the business's own words and the words used are shown; nothing is guessed from nothing.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/brandTone.test.ts::reads a luxury tone from the business’s own words and shows the words it used"
+        "src/shared/personalization/__tests__/brandTone.test.ts::reads a luxury tone from the business\u2019s own words and shows the words it used"
       ],
       "entryPoint": [
         "classifyTone"
@@ -5512,7 +5512,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes backgrounds, opening and closing scenes from the business’s own photos, and the end screen",
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes backgrounds, opening and closing scenes from the business\u2019s own photos, and the end screen",
         "src/shared/personalization/__tests__/speechScripts.test.ts::writes opening and closing messages only after a tone is chosen"
       ],
       "entryPoint": [
@@ -5544,7 +5544,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes backgrounds, opening and closing scenes from the business’s own photos, and the end screen",
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes backgrounds, opening and closing scenes from the business\u2019s own photos, and the end screen",
         "src/shared/personalization/__tests__/planApply.test.ts::applies each kind of change through the manual controls"
       ],
       "entryPoint": [
@@ -5736,7 +5736,7 @@
       "acceptanceCriteria": null,
       "behaviorTest": [
         "src/shared/personalization/__tests__/personalizationPlan.test.ts::puts the product picked first in scene 1, even when the site lists it later",
-        "src/shared/personalization/__tests__/assetFitPlan.test.ts::picks the opening scene by the video’s shape in the plan, and the reason says how well it fits"
+        "src/shared/personalization/__tests__/assetFitPlan.test.ts::picks the opening scene by the video\u2019s shape in the plan, and the reason says how well it fits"
       ],
       "entryPoint": [
         "scene",
@@ -5766,7 +5766,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::ranks a restaurant’s own kind of video first and leaves unrelated ones out",
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::ranks a restaurant\u2019s own kind of video first and leaves unrelated ones out",
         "src/shared/personalization/preview/__tests__/designSlots.test.ts::gives the primary slot the layer text and the others their brand value"
       ],
       "entryPoint": [
@@ -5897,7 +5897,7 @@
       "acceptanceCriteria": null,
       "behaviorTest": [
         "src/shared/personalization/__tests__/roleSuggestions.test.ts::suggests the logo, a background and a closing image, each with its source page",
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes backgrounds, opening and closing scenes from the business’s own photos, and the end screen"
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes backgrounds, opening and closing scenes from the business\u2019s own photos, and the end screen"
       ],
       "entryPoint": [
         "buildPlan",
@@ -6376,7 +6376,7 @@
       "acceptanceCriteria": null,
       "behaviorTest": [
         "services/scrapling-worker/tests/test_asset_kinds.py::test_relevance_rises_with_a_descriptive_caption_and_the_right_kind_of_page",
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service’s photo"
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service\u2019s photo"
       ],
       "entryPoint": [
         "relevance",
@@ -6507,7 +6507,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "The product's other photos are offered as alternatives.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::offers the product’s other photos as alternatives"
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::offers the product\u2019s other photos as alternatives"
       ],
       "entryPoint": [
         "alternatives"
@@ -6849,7 +6849,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::uses the business’s own product names as a reason"
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::uses the business\u2019s own product names as a reason"
       ],
       "entryPoint": [
         "productNames",
@@ -9206,7 +9206,7 @@
       "acceptanceCriteria": null,
       "behaviorTest": [
         "src/shared/personalization/__tests__/foundContent.test.tsx::tells the person when the website may be a different business, and stays quiet when it cannot tell",
-        "src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::asks for permission before a customer’s words can be applied, and reports the confirmation"
+        "src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::asks for permission before a customer\u2019s words can be applied, and reports the confirmation"
       ],
       "entryPoint": [
         "different",
@@ -9374,26 +9374,37 @@
       "category": "Advanced Mode Enhancements",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/discoveryJobNotes.ts",
+        "src/shared/personalization/guided/StepFindBusiness.tsx",
+        "src/shared/personalization/PersonalizationModal.tsx",
+        "app/api/personalization/discover-assets/status/route.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/discoveryJobNotes.ts",
+        "src/features/personalization/shared/personalization/guided/StepFindBusiness.tsx",
+        "src/features/personalization/shared/personalization/PersonalizationModal.tsx",
+        "netlify/functions/_personalization/app/api/personalization/discover-assets/status/route.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1 and Advanced discovery, under Cancel while a deep crawl runs",
       "scraplingContribution": null,
       "freeApis": [],
       "engineReused": "Existing Personalization Modal",
-      "implementation": "partial",
-      "verification": "unverified",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::shows the sourced profile for review"
+        "src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::explains a shared, partial or saved crawl under Cancel while it runs, and says nothing otherwise",
+        "src/server/__tests__/discoveryJobFlags.test.ts::passes the worker flags on to the modal",
+        "src/shared/personalization/__tests__/discoveryJobNotes.test.ts::explains each flag in plain words and combines them"
       ],
       "entryPoint": [
-        "profile"
+        "discoveryJobNote",
+        "discovery-job-note",
+        "partialResults",
+        "jobFlagsFromStatus"
       ],
       "runtimeEvidence": [],
-      "blocker": "The worker returns partial results and checkpoint flags with the job status; the modal does not yet show them while a run is in progress.",
+      "blocker": "The three flags are only sent by the redeployed worker; with the live (old) worker no note appears.",
       "lastVerifiedCommit": null
     },
     {
@@ -9833,7 +9844,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business’s"
+        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business\u2019s"
       ],
       "entryPoint": [
         "photos",
@@ -10476,7 +10487,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business’s"
+        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business\u2019s"
       ],
       "entryPoint": [
         "bulk-status"
@@ -11703,7 +11714,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller’s approvals only (the user id comes from auth, never from the request)"
+        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller\u2019s approvals only (the user id comes from auth, never from the request)"
       ],
       "entryPoint": [
         "user_A",
@@ -11729,7 +11740,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller’s approvals only (the user id comes from auth, never from the request)",
+        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller\u2019s approvals only (the user id comes from auth, never from the request)",
         "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::an approval belongs to one business: it does not approve another"
       ],
       "entryPoint": [
@@ -11953,7 +11964,7 @@
       "acceptanceCriteria": null,
       "behaviorTest": [
         "src/shared/personalization/__tests__/normalizeImage.test.ts::re-encodes an SVG logo as PNG",
-        "src/shared/personalization/__tests__/imagePrep.test.ts::reads a data URL’s format and file size without decoding it"
+        "src/shared/personalization/__tests__/imagePrep.test.ts::reads a data URL\u2019s format and file size without decoding it"
       ],
       "entryPoint": [
         "normalizeImageDataUrl",
@@ -12143,7 +12154,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/fontWidth.test.ts::widens the box by the font’s factor, keeping the same size and anchor",
+        "src/shared/personalization/__tests__/fontWidth.test.ts::widens the box by the font\u2019s factor, keeping the same size and anchor",
         "src/shared/personalization/__tests__/fontWidth.test.ts::keeps one line where the bundled face keeps one line (the bug: one extra wrapped line)"
       ],
       "entryPoint": [
@@ -12174,7 +12185,7 @@
       "verification": "export_verified",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/fontWidth.test.ts::resolves a layer’s font the way it is drawn: own font, else heading for titles, body for the tagline"
+        "src/shared/personalization/__tests__/fontWidth.test.ts::resolves a layer\u2019s font the way it is drawn: own font, else heading for titles, body for the tagline"
       ],
       "entryPoint": [
         "font"
