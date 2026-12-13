@@ -79,7 +79,9 @@ exports.start = async (name, opts = {}) => {
     if (req.method() === 'POST') { state.n += 1; return json({ request_id: `demo-${state.n}`, status: 'processing' }); }
     return json({ ok: true });
   };
-  // real MuAPI: generation routes are NOT mocked (v2)
+  // real MuAPI: generation routes are NOT mocked (v2). The studio calls the legacy /api/api/v1 path, which has no local
+  // test bypass; send it to /api/v1, the same proxy with the bypass, so the real backend still answers.
+  await page.route('**/api/api/v1/**', (route) => route.continue({ url: route.request().url().replace('/api/api/v1/', '/api/v1/') }));
   await page.route('**/api/assets/library/upload', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ uploadUrl: `${ORIGIN}/__demo_media__/sink`, url: mediaUrl('image', 0), storagePath: 'demo/sample' }) }));
   await page.route(/\/api\/assets\/library(\?.*)?$/, (route) => {
     const m = route.request().method();
