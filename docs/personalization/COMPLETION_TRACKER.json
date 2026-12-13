@@ -2171,7 +2171,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "Available, missing and needs-approval are listed.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/businessOverview.test.ts::says what is available, what is missing and what still needs a person\u2019s approval"
+        "src/shared/personalization/__tests__/businessOverview.test.ts::says what is available, what is missing and what still needs a person’s approval"
       ],
       "entryPoint": [
         "businessOverview",
@@ -2914,7 +2914,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "A service gets its own photo, alternatives, and nothing from another service.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service\u2019s photo"
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service’s photo"
       ],
       "entryPoint": [
         "buildPlan",
@@ -3802,7 +3802,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "A tone is read from the business's own words and the words used are shown; nothing is guessed from nothing.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/brandTone.test.ts::reads a luxury tone from the business\u2019s own words and shows the words it used"
+        "src/shared/personalization/__tests__/brandTone.test.ts::reads a luxury tone from the business’s own words and shows the words it used"
       ],
       "entryPoint": [
         "classifyTone"
@@ -6379,7 +6379,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "The product's other photos are offered as alternatives.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::offers the product\u2019s other photos as alternatives"
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::offers the product’s other photos as alternatives"
       ],
       "entryPoint": [
         "alternatives"
@@ -6533,22 +6533,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/beamProfileContent.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/beamProfileContent.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a %s gets clips made for it",
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a real estate agency gets exactly the two real estate clips in the library"
+      ],
+      "entryPoint": [
+        "recommendTemplates",
+        "level"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -6558,22 +6568,31 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a %s gets clips made for it"
+      ],
+      "entryPoint": [
+        "niche",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -6583,22 +6602,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/guided/businessIndustries.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/guided/businessIndustries.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a %s gets clips made for it",
+        "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a trade with no clip of its own gets a sibling trade clip, labelled as the same kind of work"
+      ],
+      "entryPoint": [
+        "related",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -6608,22 +6637,30 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a trade with no clip of its own gets a sibling trade clip, labelled as the same kind of work"
+      ],
+      "entryPoint": [
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -6633,22 +6670,31 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a %s: the library has no clip made for it, and says so"
+      ],
+      "entryPoint": [
+        "general",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "The demo library has no clip made for trades or professions (plumber, electrician, roofing, cleaning, dentist, accountant): those get none, or only general-purpose clips labelled as not made for them. This is library content, nothing is invented.",
       "lastVerifiedCommit": null
     },
     {
@@ -6658,22 +6704,31 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::uses the business’s own product names as a reason"
+      ],
+      "entryPoint": [
+        "productNames",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -6683,22 +6738,31 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a service promotion clip is offered to a business that lists services"
+      ],
+      "entryPoint": [
+        "serviceNames",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -6708,22 +6772,31 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/guided/businessIndustries.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/guided/businessIndustries.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::prefers promotional clips only for a live offer, not an expired one"
+      ],
+      "entryPoint": [
+        "offer",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -6733,22 +6806,31 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/DemoPersonalizeProvider.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/DemoPersonalizeProvider.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::lets a chosen tone nudge the order and says so"
+      ],
+      "entryPoint": [
+        "tone",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -6758,22 +6840,31 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::says what is missing instead of promising photos the business does not have"
+      ],
+      "entryPoint": [
+        "missing",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -6783,22 +6874,31 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::never offers a presenter: a clip with a person says it is chosen by the user"
+      ],
+      "entryPoint": [
+        "recommendTemplates",
+        "supports"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Roles are judged from the clip description and counts of what was found, not from the clip layers.",
       "lastVerifiedCommit": null
     },
     {
@@ -6808,22 +6908,31 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::ranks the asked-for shape first and says so, and says when a clip is shaped differently"
+      ],
+      "entryPoint": [
+        "wantedAspect",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Shape is only used when a person asks for one, by design.",
       "lastVerifiedCommit": null
     },
     {
@@ -6833,22 +6942,31 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/guided/templateMatch.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/guided/templateMatch.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::is deterministic and respects the limit"
+      ],
+      "entryPoint": [
+        "recommendTemplates",
+        "score"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -6858,22 +6976,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/guided/templateMatch.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/guided/templateMatch.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::every suggestion explains itself and says what the business still lacks",
+        "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::%s: every recommendation names a reason, and a clip that is not made for the business says so"
+      ],
+      "entryPoint": [
+        "reasons",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -6883,22 +7011,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/supabaseProjectPersistence.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/supabaseProjectPersistence.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::every suggestion explains itself and says what the business still lacks",
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::says what is missing instead of promising photos the business does not have"
+      ],
+      "entryPoint": [
+        "missing",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -6908,22 +7046,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/guided/templateMatch.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/guided/templateMatch.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a %s: the library has no clip made for it, and says so",
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a plumber whose service is drain cleaning is still a plumber, not a cleaning company"
+      ],
+      "entryPoint": [
+        "limitations",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "The demo library has no clip made for trades or professions (plumber, electrician, roofing, cleaning, dentist, accountant): those get none, or only general-purpose clips labelled as not made for them. This is library content, nothing is invented.",
       "lastVerifiedCommit": null
     },
     {
@@ -6933,22 +7081,31 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/supabaseProjectPersistence.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/supabaseProjectPersistence.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::lists matching videos for a known business, each with a reason, and does not pick any by itself",
+        "src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::says there is no close match for a business nothing in the library fits"
+      ],
+      "entryPoint": [
+        "recommended"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -6958,22 +7115,31 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/DiscoveryDepthControl.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/DiscoveryDepthControl.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::picking a recommendation sets that demo as the preview video"
+      ],
+      "entryPoint": [
+        "preview",
+        "recommended"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Advanced Mode mounts the same StepChooseVideo (PersonalizationModal), so it shows the same list; a browser check of Advanced Mode is still open.",
       "lastVerifiedCommit": null
     },
     {
