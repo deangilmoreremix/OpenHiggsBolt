@@ -3603,7 +3603,7 @@
       ],
       "engineReused": "Embedded fonts, Remotion",
       "implementation": "implemented_connected",
-      "verification": "behavior_tested",
+      "verification": "export_verified",
       "acceptanceCriteria": "Approved fonts, weight and style reach the preview settings and can be undone; manual fonts are kept.",
       "behaviorTest": [
         "src/shared/personalization/__tests__/planApply.test.ts::applies the weight and style with the font, and undo restores the previous fonts whole"
@@ -3613,10 +3613,11 @@
         "setBrandFonts"
       ],
       "runtimeEvidence": [
-        "docs/personalization/evidence/font-export-check.txt"
+        "docs/personalization/evidence/font-export-check.txt",
+        "docs/personalization/evidence/personalized-export.json"
       ],
-      "blocker": "The font-to-video path is checked in real Chromium (canvas, then a VP8 WebM file, then a frame decoded with ffmpeg: weights and italics change the frame, widths match the font, a one-weight font is not faked bold). The full composition export through the app's export button has not been compared yet.",
-      "lastVerifiedCommit": "e96a66f9"
+      "blocker": "The font-to-video path is checked in real Chromium (canvas, then a VP8 WebM file, then a frame decoded with ffmpeg: weights and italics change the frame, widths match the font, a one-weight font is not faked bold). The full composition export through the app's export button has not been compared yet. Export verified on a fixture business with the real exportPersonalizedVideo in headless Chromium (Oswald vs default font, 1080p H.264 + AAC); not yet a customer export or a headed-browser run.",
+      "lastVerifiedCommit": "c705834f252564abb071306e253cbf99a7f1d1a2"
     },
     {
       "id": "PM-05-16",
@@ -4927,7 +4928,7 @@
       "freeApis": [],
       "engineReused": "buildPlan, applyPlanItems, fontFaces",
       "implementation": "implemented_connected",
-      "verification": "behavior_tested",
+      "verification": "export_verified",
       "acceptanceCriteria": "The site's heading and body fonts are matched to embedded fonts and set, with the weight the site states.",
       "behaviorTest": [
         "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
@@ -4935,9 +4936,11 @@
       "entryPoint": [
         "fonts"
       ],
-      "runtimeEvidence": [],
-      "blocker": "Applied to the preview settings; the encoded-video check of the font path is in docs/personalization/evidence/font-export-check.txt, the full composition export is not compared yet.",
-      "lastVerifiedCommit": "4502950e"
+      "runtimeEvidence": [
+        "docs/personalization/evidence/personalized-export.json"
+      ],
+      "blocker": "Applied to the preview settings; the encoded-video check of the font path is in docs/personalization/evidence/font-export-check.txt, the full composition export is not compared yet. Export verified on a fixture business with the real exportPersonalizedVideo in headless Chromium (Oswald vs default font, 1080p H.264 + AAC); not yet a customer export or a headed-browser run.",
+      "lastVerifiedCommit": "c705834f252564abb071306e253cbf99a7f1d1a2"
     },
     {
       "id": "PM-07-05",
@@ -9322,7 +9325,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Parts come from the video layers, not from looking at the footage. Real-browser use of the picker is not checked here.",
-      "lastVerifiedCommit": "f083887d47645af6988afbac92f51d246107e49f"
+      "lastVerifiedCommit": "c705834f252564abb071306e253cbf99a7f1d1a2"
     },
     {
       "id": "PM-12-23",
@@ -12402,7 +12405,8 @@
         "box"
       ],
       "runtimeEvidence": [
-        "docs/personalization/evidence/font-export-check.txt"
+        "docs/personalization/evidence/font-export-check.txt",
+        "docs/personalization/evidence/personalized-export.json"
       ],
       "blocker": "Proved for brand fonts on a canvas encoded to WebM, not for the full composition through the app's own export.",
       "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
