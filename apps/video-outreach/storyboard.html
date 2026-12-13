@@ -8,8 +8,8 @@
 <script>
   // Runs inside the host app's iframe (same origin). The host owns the Clerk session; the studio reads window.Clerk.
   try { if (window.parent !== window && window.parent.Clerk) Object.defineProperty(window, 'Clerk', { configurable: true, get: () => window.parent.Clerk }); } catch (e) { /* standalone */ }
-  // Storyboard is open to everyone the host lets in; entitlement checks inside the studio defer to the host.
-  window.__ovHostAccess = function () { try { return window.parent !== window; } catch (e) { return false; } };
+  // The host decides who may use the studio (paid access or super user); it sets window.__ovHasStoryboard before this loads.
+  window.__ovHostAccess = function () { try { return window.parent !== window && window.parent.__ovHasStoryboard === true; } catch (e) { return false; } };
 </script>
 </head>
 <body><div id="root"></div><script type="module" src="/storyboard-entry.js"></script></body>

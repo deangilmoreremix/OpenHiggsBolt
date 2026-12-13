@@ -5,6 +5,7 @@
  * Tailwind 4 reset stays away from this page and it reads the Clerk session from this window.
  */
 import { useEffect, useMemo } from 'react'
+import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 
 export const STORYBOARD_APP_URL = '/video-outreach-app/storyboard.html'
 const PREFILL_KEY = 'sv_studio_prefill'
@@ -12,6 +13,14 @@ const PREFILL_KEY = 'sv_studio_prefill'
 type TemplateData = { prompt?: string; [key: string]: unknown }
 
 export default function StoryboardFrame({ apiKey, templateData, onRequestApiKey }: { apiKey?: string; templateData?: TemplateData | null; onRequestApiKey?: () => void }) {
+  // Same rule as every other studio here: paid access or the super user. The studio (iframe) asks this window through
+  // __ovHostAccess; the server routes enforce the purchase too, so this flag is not the security boundary.
+  const { isPaid, isSuperUser, isLoading } = useSmartVideoAccess()
+  const allowed = isPaid || isSuperUser
+  useMemo(() => {
+    if (typeof window !== 'undefined') (window as unknown as { __ovHasStoryboard?: boolean }).__ovHasStoryboard = allowed
+  }, [allowed])
+
   // The studio reads the key from this window (see storyboard-entry.js); set it before the iframe loads.
   useMemo(() => {
     if (apiKey && typeof window !== 'undefined') (window as unknown as { __MUAPI_KEY__?: string }).__MUAPI_KEY__ = apiKey
@@ -30,6 +39,9 @@ export default function StoryboardFrame({ apiKey, templateData, onRequestApiKey 
     host.__ovOpenApiKey = () => onRequestApiKey?.()
     return () => { delete host.__ovOpenApiKey }
   }, [onRequestApiKey])
+
+  // Wait for the access answer so the iframe never loads with a stale "no access".
+  if (isLoading) return <div className="h-full w-full bg-[#050505]" aria-busy="true" data-testid="storyboard-loading" />
 
   return (
     <div className="h-full w-full bg-[#050505]" data-testid="storyboard-studio">
