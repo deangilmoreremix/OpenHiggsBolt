@@ -7146,19 +7146,35 @@
       "description": "Connects the existing dubbing tools to the Personalization Modal.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::on Start, dubs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "dub"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
       "lastVerifiedCommit": null
     },
     {
@@ -7167,19 +7183,35 @@
       "description": "Connects the existing lip-sync tools to the Personalization Modal.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "lip"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
       "lastVerifiedCommit": null
     },
     {
@@ -7188,19 +7220,35 @@
       "description": "Transfers personalized scripts into existing dubbing workflows.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "partial",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address"
+      ],
+      "entryPoint": [
+        "video"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "The dubbing model (video translate) takes a video and a language, not a script, so a personalized script cannot feed it. The script is spoken by the local voice (Scenario D) and the spoken audio goes to lip-sync; this row stays partial for that reason.",
       "lastVerifiedCommit": null
     },
     {
@@ -7209,19 +7257,35 @@
       "description": "Transfers approved personalized audio into existing lip-sync workflows.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "audio"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
       "lastVerifiedCommit": null
     },
     {
@@ -7230,19 +7294,35 @@
       "description": "Transfers the selected source video and language settings into the existing tools.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address"
+      ],
+      "entryPoint": [
+        "language"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
       "lastVerifiedCommit": null
     },
     {
@@ -7251,19 +7331,35 @@
       "description": "Returns completed dubbed videos to the Personalization Modal.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::on Start, dubs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "setPreviewVideo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
       "lastVerifiedCommit": null
     },
     {
@@ -7272,19 +7368,35 @@
       "description": "Returns completed lip-synced videos to the Personalization Modal.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "setPreviewVideo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
       "lastVerifiedCommit": null
     },
     {
@@ -7293,19 +7405,36 @@
       "description": "Supports preview and approval of completed dubbed and lip-synced videos.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::on Start, dubs, puts the result in the preview and offers the original back",
+        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "undo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "The result replaces the preview video and the original can be put back; there is no separate approve button beyond keeping it.",
       "lastVerifiedCommit": null
     },
     {
@@ -7314,19 +7443,37 @@
       "description": "Shows the applicable AI credit requirement before any generation.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::starts nothing until the box is ticked and Start is pressed, and shows the provider estimate",
+        "src/shared/personalization/__tests__/lipSyncJob.test.ts::names credits, the upload, cancel limits and that nothing auto-starts, without inventing a price"
+      ],
+      "entryPoint": [
+        "dub-cost",
+        "credits"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -7335,19 +7482,37 @@
       "description": "Replaces informational notes with functional integrations.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::says what this uses: no credits for the local voice, and that dubbing and lip-sync are separate",
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::on Start, dubs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "spoken-cost",
+        "dub-done"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -7356,19 +7521,37 @@
       "description": "Shows generation progress and supports cancellation where the provider allows it.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/lipSyncJob.test.ts::cancel while the provider is working rejects without waiting for it",
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::stopping rejects at once with DubCancelled"
+      ],
+      "entryPoint": [
+        "cancel",
+        "Cancelled"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Progress is two stages (uploading, generating); the provider reports no percentage.",
       "lastVerifiedCommit": null
     },
     {
@@ -7377,19 +7560,35 @@
       "description": "Aligns replacement audio with the video's timing.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::warns when the speech is longer than the video, offers the speed that fits, and asks before adding it anyway"
+      ],
+      "entryPoint": [
+        "video"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Timing is matched by fitting the whole line to the video length (speed). Word-level timing for replaced words comes from the transcript editor.",
       "lastVerifiedCommit": null
     },
     {
@@ -7398,19 +7597,35 @@
       "description": "Reuses the existing local Kokoro speech generation.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::speaks the line with this business details, shows what was said, and adds it to the audio mix as a voiceover"
+      ],
+      "entryPoint": [
+        "voiceover"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -7419,19 +7634,35 @@
       "description": "Reuses the existing Whisper transcription.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::transcribes the source video URL with the chosen model, and makes a selected word a variable"
+      ],
+      "entryPoint": [
+        "transcribe"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -7440,19 +7671,35 @@
       "description": "Reuses the existing supported translation.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/translatePanel.test.tsx::translates with this business as the profile and shows an editable result"
+      ],
+      "entryPoint": [
+        "business"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Translation covers only the verified language pairs; unsupported pairs are not offered.",
       "lastVerifiedCommit": null
     },
     {
@@ -7461,19 +7708,35 @@
       "description": "Connects discovered product names to the existing spoken variables.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::a tea shop: the product name and its price are available to the line, not the plumber's words"
+      ],
+      "entryPoint": [
+        "productName"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -7482,19 +7745,35 @@
       "description": "Connects discovered service names to the existing spoken variables.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::a service the website lists is spoken by its own name: serviceName"
+      ],
+      "entryPoint": [
+        "serviceName"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -7503,19 +7782,35 @@
       "description": "Connects published offers to the existing spoken variables.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::a published offer is spoken as the website worded it: offer"
+      ],
+      "entryPoint": [
+        "offer"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -7524,19 +7819,35 @@
       "description": "Connects business locations to the existing spoken variables.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::the place the website gives is spoken as the location: location"
+      ],
+      "entryPoint": [
+        "location"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -7545,19 +7856,35 @@
       "description": "Connects approved calls to action to the existing spoken variables.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::what the customer typed beats what the website published"
+      ],
+      "entryPoint": [
+        "callToAction"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -7566,19 +7893,35 @@
       "description": "Fills the existing transcript personalization controls from the business profile.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::transcribes the source video URL with the chosen model, and makes a selected word a variable"
+      ],
+      "entryPoint": [
+        "variable"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Facts reach the same {{variables}} the transcript editor uses; a word is still made a variable by the customer selecting it.",
       "lastVerifiedCommit": null
     },
     {
@@ -7587,19 +7930,35 @@
       "description": "Fills the existing personalized speech controls from the business profile.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::offers lines from the business details to edit, and replaces its own default but not what the person wrote"
+      ],
+      "entryPoint": [
+        "business"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {
@@ -7608,19 +7967,35 @@
       "description": "Connects business profiles to the existing batch speech processing.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "partial",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPlans.test.ts::a business with nothing published gets no invented brand or speech details"
+      ],
+      "entryPoint": [
+        "speech"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Each business gets its own prepared spoken variables with sources; generating audio for every business in one batch is not built (each is spoken when its plan is opened).",
       "lastVerifiedCommit": null
     },
     {
@@ -7629,19 +8004,37 @@
       "description": "Keeps the existing pronunciation controls and speech comparison working.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::passes pronunciation overrides, voice and speed to the engine",
+        "src/shared/personalization/guided/__tests__/speechCompare.test.tsx::starts on A (original) and shows both choices"
+      ],
+      "entryPoint": [
+        "spoken-pron",
+        "compare-a"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "",
       "lastVerifiedCommit": null
     },
     {

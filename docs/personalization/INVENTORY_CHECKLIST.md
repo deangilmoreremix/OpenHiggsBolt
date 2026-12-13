@@ -6,9 +6,9 @@ A row is only "Behavior-tested" when the test it names exists, contains an asser
 
 **431 requirements.**
 
-Implementation: Implemented and connected 190 · Needs review (not yet classified) 241
+Implementation: Implemented and connected 208 · Needs review (not yet classified) 223
 
-Verification: Unverified 241 · Behavior-tested 190
+Verification: Unverified 223 · Behavior-tested 208
 
 
 ## 1. Advanced Website Discovery
@@ -264,24 +264,24 @@ Verification: Unverified 241 · Behavior-tested 190
 
 | ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
 |---|---|---|---|---|---|---|
-| PM-09-01 | Industry-Based Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-02 | Exact Niche Matching | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-03 | Related Niche Matching | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-04 | Parent Industry Matching | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-05 | General Business Matching | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-06 | Product-Based Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-07 | Service-Based Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-08 | Marketing Objective Matching | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-09 | Brand Tone Matching | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-10 | Available Asset Matching | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-11 | Required Role Matching | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-12 | Aspect-Ratio Matching | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-13 | Template Suitability Ranking | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-14 | Recommendation Explanations | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-15 | Missing Asset Identification | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-16 | Unsupported Niche Fallback | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-17 | Simple Mode Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-09-18 | Advanced Mode Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-09-01 | Industry-Based Recommendations | Implemented and connected | Behavior-tested | offered | src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::restaurants, dealerships and online stores get clips made for them; src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a real estate agency gets exactly the two real estate clips in the library | — |
+| PM-09-02 | Exact Niche Matching | Implemented and connected | Behavior-tested | niche, levels | src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::restaurants, dealerships and online stores get clips made for them | — |
+| PM-09-03 | Related Niche Matching | Implemented and connected | Behavior-tested | related, level | src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::restaurants, dealerships and online stores get clips made for them; src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a trade with no clip of its own gets a sibling trade clip, labelled as the same kind of work | — |
+| PM-09-04 | Parent Industry Matching | Implemented and connected | Behavior-tested | parent, level | src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a trade with no clip of its own gets a sibling trade clip, labelled as the same kind of work | — |
+| PM-09-05 | General Business Matching | Implemented and connected | Behavior-tested | general, levels | src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::trades and professions: the library has no clip made for them, and says so | The demo library has no clip made for trades or professions (plumber, electrician, roofing, cleaning, dentist, accountant): those get none, or only general-purpose clips labelled as not made for them. This is library content, nothing is invented. |
+| PM-09-06 | Product-Based Recommendations | Implemented and connected | Behavior-tested | productNames, recommendTemplates | src/shared/personalization/guided/__tests__/templateMatch.test.ts::uses the business’s own product names as a reason | — |
+| PM-09-07 | Service-Based Recommendations | Implemented and connected | Behavior-tested | Service promotion spot, withOffer | src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a service promotion clip is offered to a business that lists services; src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::trades and professions: the library has no clip made for them, and says so | — |
+| PM-09-08 | Marketing Objective Matching | Implemented and connected | Behavior-tested | offer, recommendTemplates | src/shared/personalization/guided/__tests__/templateMatch.test.ts::prefers promotional clips only for a live offer, not an expired one | — |
+| PM-09-09 | Brand Tone Matching | Implemented and connected | Behavior-tested | tone, recommendTemplates | src/shared/personalization/guided/__tests__/templateMatch.test.ts::lets a chosen tone nudge the order and says so | — |
+| PM-09-10 | Available Asset Matching | Implemented and connected | Behavior-tested | missing, recommendTemplates | src/shared/personalization/guided/__tests__/templateMatch.test.ts::says what is missing instead of promising photos the business does not have | — |
+| PM-09-11 | Required Role Matching | Implemented and connected | Behavior-tested | recommendTemplates, supports | src/shared/personalization/guided/__tests__/templateMatch.test.ts::never offers a presenter: a clip with a person says it is chosen by the user | Roles are judged from the clip description and counts of what was found, not from the clip layers. |
+| PM-09-12 | Aspect-Ratio Matching | Implemented and connected | Behavior-tested | wantedAspect, recommendTemplates | src/shared/personalization/guided/__tests__/templateMatch.test.ts::ranks the asked-for shape first and says so, and says when a clip is shaped differently | Shape is only used when a person asks for one, by design. |
+| PM-09-13 | Template Suitability Ranking | Implemented and connected | Behavior-tested | recommendTemplates, score | src/shared/personalization/guided/__tests__/templateMatch.test.ts::is deterministic and respects the limit | — |
+| PM-09-14 | Recommendation Explanations | Implemented and connected | Behavior-tested | reasons | src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::every suggestion explains itself and says what the business still lacks; src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::every trade with no clip of its own still gets the general-purpose clips, honestly labelled | — |
+| PM-09-15 | Missing Asset Identification | Implemented and connected | Behavior-tested | missing, recommendTemplates | src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::every suggestion explains itself and says what the business still lacks; src/shared/personalization/guided/__tests__/templateMatch.test.ts::says what is missing instead of promising photos the business does not have | — |
+| PM-09-16 | Unsupported Niche Fallback | Implemented and connected | Behavior-tested | reasons | src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::trades and professions: the library has no clip made for them, and says so; src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a plumber whose service is drain cleaning is still a plumber, not a cleaning company | The demo library has no clip made for trades or professions (plumber, electrician, roofing, cleaning, dentist, accountant): those get none, or only general-purpose clips labelled as not made for them. This is library content, nothing is invented. |
+| PM-09-17 | Simple Mode Recommendations | Implemented and connected | Behavior-tested | recommended | src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::lists matching videos for a known business, each with a reason, and does not pick any by itself; src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::says there is no close match for a business nothing in the library fits | — |
+| PM-09-18 | Advanced Mode Recommendations | Implemented and connected | Behavior-tested | setPreviewVideo | src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::picking a recommendation sets that demo as the preview video | Advanced Mode mounts the same StepChooseVideo (PersonalizationModal), so it shows the same list; a browser check of Advanced Mode is still open. |
 
 ## 10. Speech, Dubbing and Lip Sync
 
