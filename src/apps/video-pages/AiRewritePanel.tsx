@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Sparkles, Undo2 } from 'lucide-react'
+import { ChevronDown, ChevronRight, Sparkles, Undo2 } from 'lucide-react'
 import { applyChanges, proposeRewrite, sectionList } from '@/src/lib/landingPages/rewrite.js'
 import { ui } from './ui'
 
@@ -54,8 +54,9 @@ export default function AiRewritePanel({ getData, applyData, context }: { getDat
 
   return (
     <div className={ui.panel}>
-      <button type="button" className="flex w-full items-center gap-2 text-left text-sm font-bold text-primary" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <Sparkles size={14} /> Rewrite with AI
+      <button type="button" className={`${ui.summary} w-full text-left`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        {open ? <ChevronDown size={14} className="shrink-0 text-white/50" aria-hidden /> : <ChevronRight size={14} className="shrink-0 text-white/50" aria-hidden />}
+        <Sparkles size={14} aria-hidden /> <span>Rewrite with AI</span>
       </button>
       {open ? (
         <div className="mt-3 flex flex-col gap-3">
@@ -91,7 +92,7 @@ export default function AiRewritePanel({ getData, applyData, context }: { getDat
                   {proposal.skipped ? <span className="text-[11px] text-white/40">{proposal.skipped} text{proposal.skipped === 1 ? '' : 's'} kept as they were (the AI broke a {'{{token}}'} or marker).</span> : null}
                 </div>
               </div>
-            ) : <div className="text-xs text-amber-300">The AI returned nothing usable. Try a different instruction.</div>
+            ) : <div className={ui.warn}>The AI returned nothing usable. Try a different instruction.</div>
           ) : null}
         </div>
       ) : null}

@@ -1,0 +1,84 @@
+{
+  "spec": "features-discovery-live",
+  "labels": "LIVE production discovery (go.smartvid.app + Beam); stand-in for landing-pages only; signed out",
+  "checks": [
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "python.org: the request carries a Beam-backed depth",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "python.org: production accepted the request (202) and the status poll answered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "python.org: the review screen opened with no error banner (took 8s)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004",
+        "VP-005"
+      ],
+      "name": "python.org: pictures found by the live worker appear as reviewable cards (10)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "python.org: the page shows the site name or title found live",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [],
+      "name": "python.org: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "example.com: the request carries a Beam-backed depth",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "example.com: production accepted the request (202) and the status poll answered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "example.com: the review screen opened with no error banner (took 3s)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [],
+      "name": "example.com: no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notTestable": []
+}

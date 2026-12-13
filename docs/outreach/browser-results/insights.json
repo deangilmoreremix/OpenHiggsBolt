@@ -1,0 +1,499 @@
+{
+  "spec": "insights",
+  "ranAt": "2026-12-13T08:56:50.787Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 98,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[desktop] stats were read with the rpc (stand-in), none left the machine",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Engagement card is shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Engagement counts match the stand-in rows (3 opened, 2 played, 1 finished, 1 clicked, 1 form, 5 prospects)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Engagement ranks by score (a form submission outranks more plays), no-activity last",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no-activity prospects say so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Engagement CSV downloads with a header and 5 rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Engagement CSV has no email addresses",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Follow-up card lists prospects with activity first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Copy suggested follow-up puts text for Ann on the clipboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] follow-up copy says nothing was sent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] follow-up text has no unfilled {{tokens}}",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Mark followed up is saved on the campaign link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Readiness card shows ready/missing/blocked counts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] stage select defaults to 30 and everyone fits",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no horizontal overflow on Generate step",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] idle bulk block: Start (5) enabled, no Continue/Cancel/Retry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Make personal pages is a disabled-looking option only when the host cannot",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Start runs all 5 prospects to done",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] after a finished run the button reads Start over (5)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the run recorded script and message draft checks for each prospect (no text kept)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] nothing was sent, published or paid: only local requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] bulk with thumbnails: 5 of 5 done, every link got a thumbnail url (drawn in the browser, uploaded to the stand-in storage)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] uploads went to the stand-in storage only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] failures are listed by name with a reason; Retry failed (n) shows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the failure reason says what went wrong (upload), not a generic message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Retry failed starts a run again (Cancel shows while it works)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Retry failed runs again and counts stay consistent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no page errors in the upload failure path",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] while running: Cancel shows, Start and options are disabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Cancel stops the run: Continue appears, some prospects stopped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Continue finishes the queue without redoing finished prospects (Ann is made at most once)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] after Continue the run is complete (some failures allowed: facts not approved for the others)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no page was published: stand-in host answers published:false and studio records draft pages only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] 35 prospects: first stage says 5 wait for the next stage, Start (30)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] stage 1 done: 30 of 30 done and 5 wait for the next stage, Add the next stage appears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Add the next stage finishes the remaining 5 (35 of 35 done), earlier results kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] after a reload mid-run, the card says the run was interrupted and offers Continue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Personal pages card lists all 5 prospects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] buttons are disabled until facts are approved, with the reason shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] after approving Ann's facts her button is enabled, others stay disabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Create personal page makes a DRAFT (message says not published, lists what was included)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the host was asked once, with Ann's contact and only the approved variant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the variant carries no email address or phone number from research",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the prospect keeps its page link as a draft (status draft) and the row offers Open + Update",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] a host failure shows its message on the row and the studio keeps working",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Page visit events block appears once a prospect has a personal page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Read visit events asks the host and shows the event count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] without the host tools the card says pages are not available and buttons are disabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] stats were read with the rpc (stand-in), none left the machine",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Engagement card is shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Engagement counts match the stand-in rows (3 opened, 2 played, 1 finished, 1 clicked, 1 form, 5 prospects)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Engagement ranks by score (a form submission outranks more plays), no-activity last",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no-activity prospects say so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Engagement CSV downloads with a header and 5 rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Engagement CSV has no email addresses",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Follow-up card lists prospects with activity first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Copy suggested follow-up puts text for Ann on the clipboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] follow-up copy says nothing was sent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] follow-up text has no unfilled {{tokens}}",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Mark followed up is saved on the campaign link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Readiness card shows ready/missing/blocked counts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] stage select defaults to 30 and everyone fits",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no horizontal overflow on Generate step",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] idle bulk block: Start (5) enabled, no Continue/Cancel/Retry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Make personal pages is a disabled-looking option only when the host cannot",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Start runs all 5 prospects to done",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] after a finished run the button reads Start over (5)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the run recorded script and message draft checks for each prospect (no text kept)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] nothing was sent, published or paid: only local requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] bulk with thumbnails: 5 of 5 done, every link got a thumbnail url (drawn in the browser, uploaded to the stand-in storage)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] uploads went to the stand-in storage only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] failures are listed by name with a reason; Retry failed (n) shows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the failure reason says what went wrong (upload), not a generic message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Retry failed starts a run again (Cancel shows while it works)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Retry failed runs again and counts stay consistent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no page errors in the upload failure path",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] while running: Cancel shows, Start and options are disabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Cancel stops the run: Continue appears, some prospects stopped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Continue finishes the queue without redoing finished prospects (Ann is made at most once)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] after Continue the run is complete (some failures allowed: facts not approved for the others)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no page was published: stand-in host answers published:false and studio records draft pages only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] 35 prospects: first stage says 5 wait for the next stage, Start (30)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] stage 1 done: 30 of 30 done and 5 wait for the next stage, Add the next stage appears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Add the next stage finishes the remaining 5 (35 of 35 done), earlier results kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] after a reload mid-run, the card says the run was interrupted and offers Continue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Personal pages card lists all 5 prospects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] buttons are disabled until facts are approved, with the reason shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] after approving Ann's facts her button is enabled, others stay disabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Create personal page makes a DRAFT (message says not published, lists what was included)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the host was asked once, with Ann's contact and only the approved variant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the variant carries no email address or phone number from research",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the prospect keeps its page link as a draft (status draft) and the row offers Open + Update",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] a host failure shows its message on the row and the studio keeps working",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Page visit events block appears once a prospect has a personal page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Read visit events asks the host and shows the event count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] without the host tools the card says pages are not available and buttons are disabled",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

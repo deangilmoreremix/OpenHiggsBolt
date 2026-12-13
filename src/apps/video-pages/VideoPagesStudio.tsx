@@ -18,6 +18,8 @@ export type PageRow = {
   source: Record<string, unknown>
   config: any
   published: boolean
+  /** The link name the server claimed for this page; absent until custom links are switched on and a name is saved. */
+  slug?: string | null
   view_count: number
   created_at: string
   updated_at: string

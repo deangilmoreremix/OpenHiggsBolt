@@ -46,7 +46,7 @@ export async function readJson(req: NextRequest, maxBytes = 300_000): Promise<Re
 }
 
 export function errorResponse(err: unknown) {
-  if (err instanceof HttpError) return NextResponse.json({ error: err.message, code: err.code }, { status: err.status })
+  if (err instanceof HttpError) return NextResponse.json({ error: err.message, code: err.code, ...((err as { extra?: object }).extra || {}) }, { status: err.status })
   console.error('[landing-pages]', err instanceof Error ? err.message : 'unknown error')
   return NextResponse.json({ error: 'Something went wrong', code: 'SERVER_ERROR' }, { status: 500 })
 }

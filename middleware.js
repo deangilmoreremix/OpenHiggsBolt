@@ -1,4 +1,4 @@
-import { withPageTracking } from './lib/pageCsp.js';
+import { withPageTracking, pageKeyOf, isFramedLoad, withFrameAncestors, frameAncestorsLookup } from './lib/pageCsp.js';
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import { shouldBypassClerkForE2e } from './lib/e2eAuthBypass.js';
@@ -142,8 +142,15 @@ const clerkHandler = clerkMiddleware(async (auth, request) => {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-locale', locale);
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
-  return applyResponseHeaders(response, locale, request.nextUrl.pathname);
+  requestHeaders.set('x-pathname', url.pathname); // lets app/p/[slug]/not-found.tsx say why a page is unavailable; always overwritten here, never trusted from the client
+  const response = applyResponseHeaders(NextResponse.next({ request: { headers: requestHeaders } }), locale, request.nextUrl.pathname);
+  // Embedding (VP-110): a /p/<page> loaded in a frame may only be framed by the owner's saved sites.
+  const pageKey = pageKeyOf(url.pathname);
+  if (pageKey && isFramedLoad(request.headers, url.searchParams)) {
+    const frame = await frameAncestorsLookup(url.origin, pageKey);
+    if (frame) response.headers.set('Content-Security-Policy', withFrameAncestors(response.headers.get('Content-Security-Policy') || '', frame));
+  }
+  return response;
 });
 
 // Local-only E2E bypass: must run BEFORE clerkMiddleware, because Clerk issues

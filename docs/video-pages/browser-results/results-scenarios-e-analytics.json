@@ -1,0 +1,120 @@
+{
+  "generatedAt": "2026-12-13T11:39:45.170Z",
+  "scenario": "E",
+  "standIn": [
+    "Supabase REST (stand-in server, in memory)",
+    "shared lead-capture function (stand-in: records the request, delivers nothing)",
+    "Clerk signed out (dummy keys)",
+    "owner API routes answered in the browser from the rows the real public routes stored",
+    "clip served by a Playwright route (cdn.test)"
+  ],
+  "total": 15,
+  "failed": 0,
+  "checks": [
+    {
+      "scenario": "E",
+      "name": "controlled visits: 5 visitors each recorded one view event (by visit)",
+      "tag": "recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "controlled plays: 4 visitors pressed play and 4 play events were recorded",
+      "tag": "recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "controlled completions: 2 visitors watched to the end and 2 complete events were recorded",
+      "tag": "recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "controlled button clicks: 2 visitors clicked \"Book now\" and 2 cta_click events were recorded",
+      "tag": "recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "controlled scrolling: 3 visitors reached the bottom and 3 scroll_100 events were recorded",
+      "tag": "recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "controlled form submits: 3 submits were stored as 3 server-side lead events (one per stored lead)",
+      "tag": "recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "the page totals counted the same visits (views 5+, plays 4, completes 2, button clicks 2, leads 3)",
+      "tag": "recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "watched seconds were recorded as real intervals inside the 6-second clip",
+      "tag": "recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "dashboard stat cards show the recorded totals: views 5, plays 4, completes 2",
+      "tag": "dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "dashboard shows button clicks 2 and leads 3",
+      "tag": "dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "dashboard uses the detailed events: it names visits (not only totals)",
+      "tag": "dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "dashboard source report counts the newsletter visits and the Google visit by name",
+      "tag": "dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "dashboard device report counts the desktop visits",
+      "tag": "dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "dashboard form report: 3 sent",
+      "tag": "dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "E",
+      "name": "the dashboard shows no page errors",
+      "tag": "dashboard",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
