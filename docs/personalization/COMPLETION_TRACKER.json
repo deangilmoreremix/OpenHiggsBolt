@@ -3612,8 +3612,10 @@
         "brandFont",
         "setBrandFonts"
       ],
-      "runtimeEvidence": [],
-      "blocker": "Applied to the preview settings and unit-tested; a real exported video frame has not been compared yet.",
+      "runtimeEvidence": [
+        "docs/personalization/evidence/font-export-check.txt"
+      ],
+      "blocker": "The font-to-video path is checked in real Chromium (canvas, then a VP8 WebM file, then a frame decoded with ffmpeg: weights and italics change the frame, widths match the font, a one-weight font is not faked bold). The full composition export through the app's export button has not been compared yet.",
       "lastVerifiedCommit": "e96a66f9"
     },
     {
