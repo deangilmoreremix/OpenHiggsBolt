@@ -8066,7 +8066,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-02",
@@ -8095,7 +8095,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-03",
@@ -8124,7 +8124,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-04",
@@ -8154,7 +8154,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "The step lists what is missing and blocks approval; the rendered personalized preview of an applied plan has not been compared in a browser.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-05",
@@ -8184,7 +8184,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-06",
@@ -8214,7 +8214,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-07",
@@ -8243,7 +8243,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-08",
@@ -8272,7 +8272,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-09",
@@ -8302,7 +8302,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-10",
@@ -8331,7 +8331,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-11",
@@ -8362,7 +8362,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-12",
@@ -8393,7 +8393,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-13",
@@ -8423,7 +8423,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-14",
@@ -8454,7 +8454,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-15",
@@ -8484,7 +8484,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-16",
@@ -8515,7 +8515,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Photos and text are prepared per business from its own plan; the rendered preview itself has not been compared in a browser.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-01",
@@ -8545,7 +8545,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-02",
@@ -8574,7 +8574,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-03",
@@ -8603,7 +8603,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-04",
@@ -8632,7 +8632,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-05",
@@ -8663,7 +8663,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-06",
@@ -8693,7 +8693,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Depth is the three levels; there is no free numeric link-depth control by design.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-07",
@@ -8722,7 +8722,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-08",
@@ -8755,7 +8755,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "The count is a ceiling the server clamps to 6 to 200; it is applied by the worker, which is not live yet.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-09",
@@ -8785,7 +8785,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-10",
@@ -8815,7 +8815,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-11",
@@ -8845,7 +8845,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-12",
@@ -8875,7 +8875,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-13",
@@ -8905,7 +8905,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-14",
@@ -8935,7 +8935,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-15",
@@ -8965,7 +8965,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-16",
@@ -8995,7 +8995,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-17",
@@ -9026,7 +9026,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-18",
@@ -9055,7 +9055,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-19",
@@ -9087,7 +9087,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Review is by source, a different-business warning and permission prompts; there is no numeric confidence score shown.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-20",
@@ -9118,7 +9118,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-21",
@@ -9148,7 +9148,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-22",
@@ -9207,7 +9207,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Refresh is tested for saved businesses; the single-business Refresh button is covered by the found-card render test only.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-24",
@@ -9237,7 +9237,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-25",
@@ -9296,7 +9296,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-27",
@@ -9326,7 +9326,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Recovery is the status route restarting an interrupted job (twice at most); it needs the redeployed worker to run live.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-28",
@@ -9355,7 +9355,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "Retry is built for the bulk list; a single failed discovery is re-run by searching again.",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-29",
@@ -9385,7 +9385,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-30",
@@ -9414,7 +9414,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-31",
@@ -9444,7 +9444,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-32",
@@ -9476,7 +9476,7 @@
       ],
       "runtimeEvidence": [],
       "blocker": "",
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-13-01",
