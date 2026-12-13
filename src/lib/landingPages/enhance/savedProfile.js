@@ -15,6 +15,7 @@
  */
 import {
   PROFILE_SCHEMA_VERSION, DISCOVERY_SCOPES, PROFILE_LIMITS, ASSET_CATEGORIES, RIGHTS, FACT_METHODS,
+  EXTRA_LISTS, MAX_EXTRA_ITEMS, isExtraApprovalId, extraApprovalValue,
   makeFact, normalizeAsset, normalizeWebsite, hashId,
   clipText as clip, cleanHttpsUrl, cleanHex, cleanPhone, cleanEmail, cleanMoney, cleanCurrency, cleanIsoDate,
 } from './businessProfile.js';
@@ -149,7 +150,71 @@ function brand(raw) {
     fonts: [...new Set(toList(r.fonts).slice(0, 24).map((f) => clip(f, 60)).filter(Boolean))].slice(0, PROFILE_LIMITS.fonts),
     logoId: clip(r.logoId, 80).replace(/[^A-Za-z0-9_.:-]/g, ''),
     tone,
+    // What the worker read about the brand's wording (only keys that have a value, so older profiles keep their shape).
+    ...Object.fromEntries([['slogan', 160], ['headline', 160], ['messaging', 300], ['personality', 120], ['toneOfVoice', 120]].map(([k, n]) => [k, clip(r[k], n)]).filter(([, v]) => v)),
+    ...(toList(r.logoVariantIds).length ? { logoVariantIds: [...new Set(toList(r.logoVariantIds).slice(0, 16).map((i) => clip(i, 80).replace(/[^A-Za-z0-9_.:-]/g, '')).filter(Boolean))].slice(0, 8) } : {}),
+    ...(rec(r.source).sourceUrl && safeProfileUrl(rec(r.source).sourceUrl) ? { source: provenance(r.source, 'brand') } : {}),
   };
+}
+
+
+// Facts only the Beam worker reads (workerProfile.js). Each is rebuilt from an allow-list like everything else: the
+// owner's approval is kept only when it is an explicit `true`, nothing is ever approved here.
+const MAX_SELLING_POINTS = 20;
+const MAX_CTAS = 30;
+const MAX_VIDEOS = 12;
+const MAX_SOCIAL = 12;
+const CTA_INTENTS = ['booking', 'purchase', 'contact', 'quote', 'other'];
+
+function sellingPoint(raw) {
+  const r = rec(raw);
+  if (markedPrivate(r)) return null;
+  const text = clip(r.text, 180);
+  if (!text) return null;
+  return { id: idOf(r.id, 'sell', text.toLowerCase()), text, kind: clip(r.kind, 20) || 'other', ...flags(r), provenance: provenance(r.provenance, text) };
+}
+
+function cta(raw) {
+  const r = rec(raw);
+  if (markedPrivate(r)) return null;
+  const url = safeProfileUrl(r.url);
+  if (!url) return null;
+  return { id: idOf(r.id, 'cta', url), url, text: clip(r.text, 80), intent: CTA_INTENTS.includes(r.intent) ? r.intent : 'other', ...flags(r), provenance: provenance(r.provenance, url) };
+}
+
+/** A video address with the owner's rights decision. A rejected video is never approved. */
+function video(raw) {
+  const r = rec(raw);
+  if (markedPrivate(r)) return null;
+  const url = safeProfileUrl(r.url);
+  if (!url) return null;
+  const rights = RIGHTS.includes(r.rights) ? r.rights : 'unreviewed';
+  const rejected = r.rejected === true || rights === 'rejected';
+  return { id: idOf(r.id, 'vid', url), url, rights, ...(rejected ? { rejected: true } : {}), approved: r.approved === true && !rejected, provenance: provenance(r.provenance, url) };
+}
+
+/** A job, menu item, listing or credential the worker found: a label, a line of detail, an optional link. */
+function extraItem(raw, prefix) {
+  const r = rec(raw);
+  if (markedPrivate(r)) return null;
+  const label = clip(r.label, 120);
+  if (!label) return null;
+  const title = clip(r.title, 120); const name = clip(r.name, 120); const kind = clip(r.kind, 30);
+  return { id: idOf(r.id, prefix, `${prefix}:${label.toLowerCase()}`), label, ...(title ? { title } : {}), ...(name ? { name } : {}), ...(kind ? { kind } : {}), detail: clip(r.detail, 300), url: safeProfileUrl(r.url), ...flags(r), provenance: provenance(r.provenance, label) };
+}
+const EXTRA_PREFIX = { jobs: 'job', menuItems: 'menu', listings: 'listing', credentials: 'cred' };
+
+/** Social links: a short lower-case network name and an https address. */
+function socialProfiles(raw) {
+  return Object.fromEntries(Object.entries(rec(raw)).slice(0, MAX_SOCIAL * 3)
+    .map(([k, v]) => [clip(k, 30).toLowerCase(), safeProfileUrl(v)]).filter(([k, v]) => /^[a-z0-9_-]{1,30}$/.test(k) && v).slice(0, MAX_SOCIAL));
+}
+
+function workerMeta(raw) {
+  const r = rec(raw);
+  const at = typeof r.extractedAt === 'string' && Number.isFinite(Date.parse(r.extractedAt)) ? clip(r.extractedAt, 40) : '';
+  const meta = { contentHash: clip(r.contentHash, 40).replace(/[^A-Za-z0-9_-]/g, ''), extractedAt: at, extractionMethod: clip(r.extractionMethod, 40).replace(/[^A-Za-z0-9_.-]/g, ''), multiLocation: r.multiLocation === true };
+  return meta.contentHash || meta.extractedAt || meta.extractionMethod || meta.multiLocation ? meta : null;
 }
 
 /** The profile saved on a page config: config.businessProfile, or the object an older editor left on config.imports.profile. */
@@ -205,20 +270,34 @@ export function sanitizeSavedProfile(raw, { minRevision = 0 } = {}) {
     locations: rebuild(r.locations, PROFILE_LIMITS.locations, location),
     assets: rebuild(r.assets, PROFILE_LIMITS.assets, asset),
     brand: brand(r.brand),
+    sellingPoints: rebuild(r.sellingPoints, MAX_SELLING_POINTS, sellingPoint),
+    ctas: rebuild(r.ctas, MAX_CTAS, cta),
+    videos: rebuild(r.videos, MAX_VIDEOS, video),
+    socialProfiles: socialProfiles(r.socialProfiles),
+    extras: Object.fromEntries(EXTRA_LISTS.map((k) => [k, rebuild(rec(r.extras)[k], MAX_EXTRA_ITEMS, (x) => extraItem(x, EXTRA_PREFIX[k]))])),
+    ...(workerMeta(r.workerMeta) ? { workerMeta: workerMeta(r.workerMeta) } : {}),
     manual: Object.fromEntries(Object.entries(rec(r.manual)).slice(0, MAX_MANUAL * 2).filter(([k, v]) => v === true && MANUAL_PATH.test(k)).slice(0, MAX_MANUAL).map(([k]) => [k, true])),
     approvedFields: [...new Set(toList(r.approvedFields).slice(0, 40).map((f) => String(f)).filter((f) => /^business\./.test(f) && Object.prototype.hasOwnProperty.call(BUSINESS_FIELDS, f.slice(9))))],
   };
+
+  // Approvals of social links and brand wording survive only while the thing approved is still there.
+  out.approvedExtras = [...new Set(toList(r.approvedExtras).slice(0, 40).map((f) => String(f)).filter((f) => isExtraApprovalId(f) && extraApprovalValue(out, f)))];
 
   const empty = !out.website && !revision && !Object.values(business).some(Boolean) && COLLECTIONS.every((c) => !out[c].length);
   if (empty) return null;
   return fitToSize(out);
 }
 
+const WORKER_LISTS = ['sellingPoints', 'ctas', 'videos', ...EXTRA_LISTS.map((k) => `extras.${k}`)];
+const listOf = (out, key) => (key.startsWith('extras.') ? out.extras?.[key.slice(7)] : out[key]) || [];
+
 // Items go in this order when the profile is too big: what the owner has not approved first, the owner's decisions last.
 const DROP_ORDER = [
   ['assets', (a) => !a.approved && !a.rejected], ['faqs', (x) => !x.approved], ['locations', (x) => !x.approved], ['offers', (x) => !x.approved],
   ['products', (x) => !x.approved], ['services', (x) => !x.approved], ['testimonials', (x) => !x.approved],
+  ...WORKER_LISTS.map((k) => [k, (x) => !x.approved]),
   ['warnings'], ['assets', (a) => a.rejected], ['assets', () => true], ['faqs', () => true], ['locations', () => true], ['offers', () => true], ['products', () => true], ['services', () => true], ['testimonials', () => true],
+  ...WORKER_LISTS.map((k) => [k, () => true]),
 ];
 
 function fitToSize(out) {
@@ -230,11 +309,12 @@ function fitToSize(out) {
   for (const [key, test] of DROP_ORDER) {
     if (bytes <= SAVED_PROFILE_MAX_BYTES) break;
     if (!test) { out[key] = []; bytes = size(); continue; }
+    const items = listOf(out, key);
     while (bytes > SAVED_PROFILE_MAX_BYTES) {
       let at = -1;
-      for (let i = out[key].length - 1; i >= 0; i -= 1) if (test(out[key][i])) { at = i; break; }
+      for (let i = items.length - 1; i >= 0; i -= 1) if (test(items[i])) { at = i; break; }
       if (at < 0) break;
-      out[key].splice(at, 1);
+      items.splice(at, 1);
       bytes = size();
     }
   }

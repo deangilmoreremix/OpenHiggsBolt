@@ -177,5 +177,7 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
     if (rows.length > ROWS && !st.showAll) { const more = button(`Show all ${rows.length}`, { small: true }); more.addEventListener('click', () => { st.showAll = true; rerender(); }); root.appendChild(more); }
     return root;
   }
-  return { render, duplicateNotice, rowBadges, flush, state: st, store };
+  /** The review state of one prospect's business facts: needs_review | approved | exception | overridden (the personal page uses only approved ones). */
+  const factsStatusOf = (c) => statuses(reviews(), contactKey(c), ctxOf(c)).facts;
+  return { render, duplicateNotice, rowBadges, flush, state: st, store, factsStatusOf };
 }

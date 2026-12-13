@@ -37,10 +37,10 @@
       "title": "Complete Business Profile",
       "area": "Discovery",
       "status": "partial",
-      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js",
-      "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
+      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js, workerProfile.js, savedProfile.js (selling points, calls to action, social links, brand wording and fonts, extra facts and worker meta are saved and shown for review, each with its source and its own tick)",
+      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, workerFactsPersist.test.js, workerFactsReview.test.tsx, workerFactsBridge.test.ts",
       "verification": "unit+dom+browser",
-      "limitation": "Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
+      "limitation": "Checked against the worker's own extractor output (a fixture), not a live complete-profile run. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
       "advertisable": false
     },
     {
@@ -81,10 +81,10 @@
       "title": "Business Video Discovery",
       "area": "Discovery",
       "status": "partial",
-      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js",
-      "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
+      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js, savedProfile.js (video addresses the worker found are saved and reviewed with a rights choice)",
+      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, workerFactsPersist.test.js, workerFactsReview.test.tsx",
       "verification": "unit+dom",
-      "limitation": "Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
+      "limitation": "Videos found by the worker are listed unapproved; one is usable only once approved and marked owned or licensed. Verified on the worker's fixture output, not live. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
       "advertisable": false
     },
     {

@@ -181,6 +181,12 @@ function forceUnreviewed(p: Rec): Rec {
 // ---------------------------------------------------------------------------------------------------------------
 // Video Pages -> Personalization
 
+/** Social links the owner ticked in the review (`social.<network>` in approvedExtras). */
+const approvedSocial = (p: Rec): Record<string, string> => {
+  const ok = new Set<string>(list(p.approvedExtras))
+  return Object.fromEntries(Object.entries(rec(p.socialProfiles)).filter(([k, v]) => ok.has(`social.${k}`) && safeUrl(v)).slice(0, 12))
+}
+
 export interface ToBeamOptions {
   /** Keep what an existing profile of the same business already holds (offers, calls to action, social links ...). */
   existing?: BeamBusinessProfile | null
@@ -218,7 +224,14 @@ export function videoPagesToBeam(profileIn: unknown, opts: ToBeamOptions = {}): 
     offers: list(p.offers).filter(approved).map((o) => ({ text: o.name, ...(o.endsAt ? { valid_until: o.endsAt } : {}), ...src(o.provenance) })),
     testimonials: list(p.testimonials).filter((t) => approved(t) && t.permission === 'granted').map((t) => ({ text: t.quote, ...(t.by ? { author: t.by } : {}), ...src(t.provenance) })),
     locations: list(p.locations).filter(approved).map((l) => ({ location_id: l.id, name: l.name, ...(l.address ? { address: l.address } : {}), ...(l.phone ? { phone: l.phone } : {}), ...src(l.provenance) })),
-    videos: list(p.assets).filter((a) => approved(a) && a.type === 'video' && ['owned', 'licensed'].includes(a.rights)).map((a) => a.url).slice(0, MAX_LIST),
+    videos: [...new Set([
+      ...list(p.assets).filter((a) => approved(a) && a.type === 'video' && ['owned', 'licensed'].includes(a.rights)).map((a) => a.url),
+      ...list(p.videos).filter((v) => approved(v) && ['owned', 'licensed'].includes(v.rights)).map((v) => v.url),
+    ])].slice(0, MAX_LIST),
+    // Facts the website reader found: only the ones the owner ticked, each with the page it came from.
+    ...(list(p.sellingPoints).some(approved) ? { selling_points: list(p.sellingPoints).filter(approved).map((x) => ({ text: x.text, kind: x.kind || 'other', ...src(x.provenance) })) } : {}),
+    ...(list(p.ctas).some(approved) ? { ctas: list(p.ctas).filter(approved).map((x) => ({ url: x.url, text: x.text || '', intent: x.intent || 'other', ...src(x.provenance) })) } : {}),
+    ...(Object.keys(approvedSocial(p)).length ? { social_profiles: approvedSocial(p) } : {}),
   }
 
   // Pictures and brand ride in the extension. Approval, rights and permission are kept so nothing is lost for the
@@ -233,7 +246,7 @@ export function videoPagesToBeam(profileIn: unknown, opts: ToBeamOptions = {}): 
     })),
     brand: { colors: p.brand?.colors || [], fonts: p.brand?.fonts || [], logoUrl: logo?.url || '', tone: typeof p.brand?.tone === 'string' ? p.brand.tone : p.brand?.tone?.tone || null },
     approvedFields: [...ok],
-    approvedItems: ['products', 'services', 'offers', 'locations'].flatMap((c) => list(p[c]).filter(approved).map((i) => i.id)).slice(0, 200),
+    approvedItems: ['products', 'services', 'offers', 'locations', 'sellingPoints', 'ctas'].flatMap((c) => list(p[c]).filter(approved).map((i) => i.id)).slice(0, 200),
   }
   return mergeBeamProfiles(opts.existing ?? null, out as BeamBusinessProfile)
 }
@@ -245,6 +258,7 @@ const keyOf = (kind: string, it: Rec): string => {
   const l = (v: unknown) => (typeof v === 'string' ? v.trim().toLowerCase() : '')
   if (kind === 'locations') return l(it.location_id) || l(it.address)
   if (kind === 'offers' || kind === 'testimonials' || kind === 'selling_points') return l(it.text)
+  if (kind === 'ctas') return l(it.url)
   return l(it.name)
 }
 
@@ -262,7 +276,8 @@ export function mergeBeamProfiles(existing: BeamBusinessProfile | null | undefin
   for (const k of ['name', 'category', 'address', 'about_text', 'about_source_url']) if (b[k]) out[k] = b[k]
   for (const k of ['phone', 'email']) if (rec(b[k]).value) out[k] = b[k]
   if (b.brand) out.brand = { ...rec(a.brand), ...rec(b.brand) }
-  for (const k of ['products', 'services', 'offers', 'testimonials', 'locations'] as const) {
+  if (b.social_profiles) out.social_profiles = { ...rec(a.social_profiles), ...rec(b.social_profiles) }
+  for (const k of ['products', 'services', 'offers', 'testimonials', 'locations', 'selling_points', 'ctas'] as const) {
     const have = list(a[k]); const seen = new Set(have.map((it) => keyOf(k, rec(it))))
     const add = list(b[k]).filter((it) => { const key = keyOf(k, rec(it)); return key && !seen.has(key) && seen.add(key) })
     if (have.length || add.length) out[k] = [...have, ...add].slice(0, MAX_LIST)

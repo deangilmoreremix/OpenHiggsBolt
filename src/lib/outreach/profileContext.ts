@@ -17,6 +17,10 @@ export interface OutreachBusinessContext {
   brand: { colors: string[]; logoUrl: string; tagline: string }
   /** Offers the owner approved (Video Pages hand-off only). */
   offers: string[]
+  /** Selling points the owner approved in Video Pages (hand-off only; never what a crawler found and nobody checked). */
+  sellingPoints: string[]
+  /** Calls to action (links the business itself uses) the owner approved in Video Pages. */
+  ctas: { text: string; url: string; intent: string }[]
   freshness: string
   /** ISO date the profile was saved (lets the studio judge freshness itself). */
   savedAt: string
@@ -42,10 +46,16 @@ export function outreachContextFrom(entry: SavedProfileEntry): OutreachBusinessC
   const offers = (Array.isArray(p?.offers) ? p.offers : [])
     .filter((o: any) => o?.text && approvedItems.has(`offer-${hashOffer(o.text)}`))
     .map((o: any) => trim(o.text, 120)).slice(0, 5)
+  const sellingPoints = (Array.isArray(p?.selling_points) ? p.selling_points : [])
+    .filter((x: any) => x?.text && approvedItems.has(`sell-${hashId(trim(x.text, 180).toLowerCase())}`))
+    .map((x: any) => trim(x.text, 180)).slice(0, 5)
+  const ctas = (Array.isArray(p?.ctas) ? p.ctas : [])
+    .filter((x: any) => typeof x?.url === 'string' && /^https:\/\//i.test(x.url) && approvedItems.has(`cta-${hashId(x.url)}`))
+    .map((x: any) => ({ text: trim(x.text, 80), url: x.url, intent: trim(x.intent, 20) || 'other' })).slice(0, 3)
   return {
     host: entry.host, website: entry.website, fields,
     brand: { colors: kit?.colors || [], logoUrl: kit?.logoUrl || '', tagline: kit?.tagline || '' },
-    offers, freshness: describeAge(entry), savedAt: entry.savedAt, stale: entry.stale, deviceLocal: entry.deviceLocal,
+    offers, sellingPoints, ctas, freshness: describeAge(entry), savedAt: entry.savedAt, stale: entry.stale, deviceLocal: entry.deviceLocal,
   }
 }
 

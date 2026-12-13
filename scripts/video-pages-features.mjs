@@ -172,11 +172,11 @@ const T_PROFILE = 'enhanceProfile.test.js, businessProfile.test.tsx';
 export const FEATURES = {
   'VP-001': E('implemented', 'Discovery', DISC_UI + ', LandingPagePickerModal.tsx ("Create from website")', T_PROFILE, 'Verified live on production for a public site (deep read via the shared worker). Sites that block automated access return an error by design; a real small-business site has not been tried.'),
   'VP-002': E('partial', 'Discovery', DISC_UI, T_PROFILE, 'The deep scope works live; the complete-profile scope has not been tried. ' + DISC),
-  'VP-003': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-003': E('partial', 'Discovery', DISC_UI + ', workerProfile.js, savedProfile.js (selling points, calls to action, social links, brand wording and fonts, extra facts and worker meta are saved and shown for review, each with its source and its own tick)', T_PROFILE + ', workerFactsPersist.test.js, workerFactsReview.test.tsx, workerFactsBridge.test.ts', 'Checked against the worker\'s own extractor output (a fixture), not a live complete-profile run. ' + DISC),
   'VP-004': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),
   'VP-005': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),
   'VP-006': E('implemented', 'Discovery', DISC_UI + ' (asset grid, rights, approval)', T_PROFILE, DISC),
-  'VP-007': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),
+  'VP-007': E('partial', 'Discovery', DISC_UI + ', savedProfile.js (video addresses the worker found are saved and reviewed with a rights choice)', T_PROFILE + ', workerFactsPersist.test.js, workerFactsReview.test.tsx', 'Videos found by the worker are listed unapproved; one is usable only once approved and marked owned or licensed. Verified on the worker\'s fixture output, not live. ' + DISC),
   'VP-008': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),
   'VP-009': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),
   'VP-010': E('partial', 'Discovery', DISC_UI, T_PROFILE, DISC),

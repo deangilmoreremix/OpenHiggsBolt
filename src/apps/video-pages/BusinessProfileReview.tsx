@@ -5,6 +5,7 @@ import { Check, X, ShieldCheck, ImageOff } from 'lucide-react'
 import { approveProfile, editBusinessField, publishable, setTestimonialPermission, RIGHTS } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { suggestTone, TONE_GUIDE } from '@/src/lib/landingPages/enhance/brand.js'
 import { ui } from './ui'
+import Disclosure from './Disclosure'
 
 const FIELDS: { key: string; label: string }[] = [
   { key: 'name', label: 'Business name' }, { key: 'tagline', label: 'Tagline' }, { key: 'description', label: 'Description' },
@@ -12,6 +13,13 @@ const FIELDS: { key: string; label: string }[] = [
   { key: 'address', label: 'Address' }, { key: 'hours', label: 'Opening hours' },
 ]
 const RIGHTS_LABEL: Record<string, string> = { unreviewed: 'Not checked yet', owned: 'I own it', licensed: 'I have a licence', third_party: 'Belongs to someone else', rejected: 'Do not use' }
+const BRAND_ROWS: { key: string; label: string }[] = [
+  { key: 'messaging', label: 'Brand messaging' }, { key: 'toneOfVoice', label: 'Tone of voice found on your website' }, { key: 'personality', label: 'Brand personality' },
+  { key: 'headline', label: 'Headline' }, { key: 'slogan', label: 'Slogan' }, { key: 'fonts', label: 'Fonts' },
+]
+const EXTRA_GROUPS: { key: string; title: string }[] = [
+  { key: 'jobs', title: 'Jobs' }, { key: 'menuItems', title: 'Menu items' }, { key: 'listings', title: 'Listings' }, { key: 'credentials', title: 'Credentials and awards' },
+]
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' } }
 
 /** Only what the owner approved (text, items, rights-cleared pictures) may reach a page. */
@@ -21,7 +29,20 @@ export function approvedView(profile: any) {
   const ok = new Set<string>(profile.approvedFields || [])
   const business: Record<string, any> = {}
   Object.keys(profile.business || {}).forEach((k) => { business[k] = ok.has(`business.${k}`) ? profile.business[k] : null })
-  return { ...profile, business, ...pub }
+  // What the worker read beyond the basics: only what the owner ticked (videos also need a rights decision).
+  const okExtra = new Set<string>(profile.approvedExtras || [])
+  const ticked = (l: any) => (Array.isArray(l) ? l.filter((i: any) => i?.approved && !i.rejected && !i.broken) : [])
+  const brand = { ...(profile.brand || {}) }
+  BRAND_ROWS.forEach(({ key }) => { if (!okExtra.has(`brand.${key}`)) delete brand[key] })
+  const extras: Record<string, any[]> = {}
+  Object.keys(profile.extras || {}).forEach((k) => { extras[k] = ticked(profile.extras[k]) })
+  return {
+    ...profile, business, ...pub, brand,
+    sellingPoints: ticked(profile.sellingPoints), ctas: ticked(profile.ctas),
+    videos: ticked(profile.videos).filter((v: any) => ['owned', 'licensed'].includes(v.rights)),
+    socialProfiles: Object.fromEntries(Object.entries(profile.socialProfiles || {}).filter(([k]) => okExtra.has(`social.${k}`))),
+    extras,
+  }
 }
 
 const withItem = (p: any, coll: string, id: string, patch: any) => ({ ...p, [coll]: (p[coll] || []).map((i: any) => (i.id === id ? { ...i, ...patch } : i)) })
@@ -81,6 +102,106 @@ export function Testimonials({ profile, onChange, as: Wrap = 'div' }: { profile:
     </>
   )
   return Wrap === 'fieldset' ? <fieldset className={`${ui.panel} min-w-0`}>{inner}</fieldset> : <div role="group" aria-labelledby="bp-quotes" className={`${ui.panel} min-w-0`}>{inner}</div>
+}
+
+
+/** A source that can be opened: the page the fact was read from. */
+function SourceLink({ f }: { f: any }) {
+  if (!f) return null
+  const h = host(f.sourceUrl)
+  const pct = typeof f.confidence === 'number' ? ` · ${Math.round(f.confidence * 100)}% sure` : ''
+  return (
+    <span className="text-[10px] text-white/40 break-words">
+      {h ? <>from <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">{h}</a></> : 'from your website'}{pct}
+    </span>
+  )
+}
+
+/**
+ * What the website reader found beyond the basics: selling points, calls to action, videos, social links, the brand's
+ * wording and fonts, and other facts (jobs, menu items, listings, credentials). Each fact shows where it came from and
+ * has its own tick; nothing is ticked for the owner.
+ */
+export function WorkerFacts({ profile, onChange }: { profile: any; onChange: (next: any) => void }) {
+  const approvedExtra = new Set<string>(profile?.approvedExtras || [])
+  const setItem = (coll: string, id: string, patch: any) => onChange(coll.startsWith('extras.')
+    ? { ...profile, extras: { ...profile.extras, [coll.slice(7)]: (profile.extras?.[coll.slice(7)] || []).map((i: any) => (i.id === id ? { ...i, ...patch } : i)) } }
+    : withItem(profile, coll, id, patch))
+  const toggleItem = (coll: string, id: string, on: boolean) => (on ? onChange(approveProfile(profile, [id])) : setItem(coll, id, { approved: false }))
+  const toggleExtra = (id: string, on: boolean) => onChange(on ? approveProfile(profile, [id]) : { ...profile, approvedExtras: (profile.approvedExtras || []).filter((x: string) => x !== id) })
+  const setRights = (id: string, rights: string) => setItem('videos', id, { rights, rejected: rights === 'rejected', ...(rights === 'rejected' ? { approved: false } : {}) })
+
+  const row = (key: string, id: string, checked: boolean, label: string, body: ReactNode, onTick: (on: boolean) => void, disabled?: boolean) => (
+    <li key={key} data-worker-fact={id} className="flex items-start gap-3 min-w-0">
+      <input type="checkbox" aria-label={label} className="mt-1" checked={checked} disabled={disabled} onChange={(e) => onTick(e.target.checked)} />
+      <div className="flex-1 min-w-0 grid gap-1">{body}</div>
+    </li>
+  )
+  const text = (t: string, sub?: string) => <><span className="text-xs text-white/80 break-words">{t}</span>{sub ? <span className="text-[11px] text-white/50 break-words">{sub}</span> : null}</>
+
+  const points: any[] = profile?.sellingPoints || []
+  const ctas: any[] = profile?.ctas || []
+  const videos: any[] = profile?.videos || []
+  const social = Object.entries(profile?.socialProfiles || {}) as [string, string][]
+  const tagline = profile?.business?.tagline?.value
+  const brandRows = BRAND_ROWS.map((r) => ({ ...r, value: Array.isArray(profile?.brand?.[r.key]) ? profile.brand[r.key].join(', ') : String(profile?.brand?.[r.key] || '') }))
+    .filter((r) => r.value && !(r.key === 'slogan' && r.value === tagline))
+  const extras = EXTRA_GROUPS.map((g) => ({ ...g, items: (profile?.extras?.[g.key] || []) as any[] })).filter((g) => g.items.length)
+  const websiteSource = { sourceUrl: profile?.website, method: 'worker', kind: 'observed' }
+  const meta = profile?.workerMeta
+  if (!points.length && !ctas.length && !videos.length && !social.length && !brandRows.length && !extras.length && !meta) return null
+
+  return (
+    <div data-worker-facts className="grid gap-3 min-w-0">
+      {points.length ? (
+        <Disclosure title="Selling points" hint={`${points.length}`}>
+          <p className="text-[11px] text-white/40 mb-2">Claims the website makes about the business. Tick only the ones that are true today.</p>
+          <ul className="grid gap-2">{points.map((it) => row(it.id, it.id, !!it.approved, `Use selling point: ${it.text}`, <>{text(it.text, it.kind && it.kind !== 'other' ? it.kind : undefined)}<SourceLink f={it.provenance} /></>, (on) => toggleItem('sellingPoints', it.id, on)))}</ul>
+        </Disclosure>
+      ) : null}
+      {ctas.length ? (
+        <Disclosure title="Calls to action" hint={`${ctas.length}`}>
+          <p className="text-[11px] text-white/40 mb-2">Buttons and links the website uses to send people to the business. They are never put on your page by themselves.</p>
+          <ul className="grid gap-2">{ctas.map((it) => row(it.id, it.id, !!it.approved, `Use link: ${it.text || it.url}`, <>{text(it.text || it.url, `${it.intent} · ${it.url}`)}<SourceLink f={it.provenance} /></>, (on) => toggleItem('ctas', it.id, on)))}</ul>
+        </Disclosure>
+      ) : null}
+      {videos.length ? (
+        <Disclosure title="Videos" hint={`${videos.length}`}>
+          <p className="text-[11px] text-white/40 mb-2">A video can be used only when you approve it and say you own it or have a licence.</p>
+          <ul className="grid gap-3">{videos.map((it) => {
+            const ready = !!it.approved && ['owned', 'licensed'].includes(it.rights) && !it.rejected
+            return row(it.id, it.id, !!it.approved, `Use video: ${host(it.url) || it.url}`, <>
+              {text(it.url)}
+              <SourceLink f={it.provenance} />
+              <label className="grid gap-1"><span className="sr-only">Rights for this video</span>
+                <select className={`${ui.input} min-w-0`} value={it.rights || 'unreviewed'} onChange={(e) => setRights(it.id, e.target.value)}>
+                  {RIGHTS.map((r: string) => <option key={r} value={r}>{RIGHTS_LABEL[r] || r}</option>)}
+                </select>
+              </label>
+              <div data-usable={ready ? 'true' : 'false'} className={`text-[10px] ${ready ? 'text-emerald-300' : 'text-white/40'}`}>{ready ? 'Ready to use' : it.approved ? 'Confirm your rights to use it' : 'Not approved'}</div>
+            </>, (on) => toggleItem('videos', it.id, on), !!it.rejected)
+          })}</ul>
+        </Disclosure>
+      ) : null}
+      {social.length ? (
+        <Disclosure title="Social profiles" hint={`${social.length}`}>
+          <ul className="grid gap-2">{social.map(([k, url]) => row(k, `social.${k}`, approvedExtra.has(`social.${k}`), `Use ${k} profile`, <>{text(k.charAt(0).toUpperCase() + k.slice(1))}<a href={url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-white/60 underline break-all">{url}</a><SourceLink f={websiteSource} /></>, (on) => toggleExtra(`social.${k}`, on)))}</ul>
+        </Disclosure>
+      ) : null}
+      {brandRows.length ? (
+        <Disclosure title="Brand wording and fonts" hint={`${brandRows.length}`}>
+          <p className="text-[11px] text-white/40 mb-2">Read from the website. This does not change the tone you choose for your page.</p>
+          <ul className="grid gap-2">{brandRows.map((r) => row(r.key, `brand.${r.key}`, approvedExtra.has(`brand.${r.key}`), `Use ${r.label.toLowerCase()}`, <><span className={ui.label}>{r.label}</span>{text(r.value)}<SourceLink f={profile?.brand?.source || websiteSource} /></>, (on) => toggleExtra(`brand.${r.key}`, on)))}</ul>
+        </Disclosure>
+      ) : null}
+      {extras.map((g) => (
+        <Disclosure key={g.key} title={g.title} hint={`${g.items.length}`}>
+          <ul className="grid gap-2">{g.items.map((it) => row(it.id, it.id, !!it.approved, `Use ${it.label}`, <>{text(it.label, it.detail || undefined)}{it.url ? <a href={it.url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-white/60 underline break-all">{it.url}</a> : null}<SourceLink f={it.provenance} /></>, (on) => toggleItem(`extras.${g.key}`, it.id, on)))}</ul>
+        </Disclosure>
+      ))}
+      {meta ? <p data-worker-meta className="text-[10px] text-white/40">Read{meta.extractedAt ? ` on ${meta.extractedAt.slice(0, 10)}` : ''}{meta.extractionMethod ? ` with ${meta.extractionMethod}` : ''}{meta.multiLocation ? ' · several branches found' : ''}. This is information only; it is never shown on a page.</p> : null}
+    </div>
+  )
 }
 
 function Draft({ id, label, value, onCommit, area }: { id: string; label: string; value: string; onCommit: (v: string) => void; area?: boolean }) {
@@ -170,6 +291,7 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
       {list('offers', 'Offers', offerFacts)}
       {list('locations', 'Branches', branchFacts)}
       <Testimonials profile={profile} onChange={onChange} as="fieldset" />
+      <WorkerFacts profile={profile} onChange={onChange} />
 
       <fieldset className={`${ui.panel} min-w-0`}>
         <legend className={`${ui.label} px-1`}>Pictures ({(profile.assets || []).length})</legend>

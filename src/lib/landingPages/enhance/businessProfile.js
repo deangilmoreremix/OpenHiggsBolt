@@ -187,6 +187,53 @@ export function dedupeAssets(list) {
 // ---------------------------------------------------------------------------------------------------------------
 // normalising a discovery answer
 
+/** Worker-only lists whose items carry their own `approved` flag (see ITEM_LISTS below). */
+export const EXTRA_LISTS = Object.freeze(['jobs', 'menuItems', 'listings', 'credentials']);
+export const MAX_EXTRA_ITEMS = 12;
+
+/**
+ * One loosely shaped worker fact (a job, menu item, listing or credential: the worker sends plain dicts) as a reviewable
+ * item. `title`, `name`, `text` and `kind` of the worker's own item are kept so older readers still find them.
+ */
+function extraItem(raw, prefix, ctx) {
+  const r = typeof raw === 'string' ? { title: raw } : rec(raw);
+  const title = clip(r.title || r.name, 120);
+  const text = clip(r.text || r.description || r.summary, 300);
+  const kind = clip(r.kind, 30);
+  const label = title || text || kind;
+  if (!label) return null;
+  const detail = clip([title && text && text !== title ? text : '', clip(r.price, 40), clip(r.location || r.city, 80)].filter(Boolean).join(' · '), 300);
+  return {
+    id: `${prefix}-${hashId(`${prefix}:${label.toLowerCase()}`)}`, label, ...(title ? { title } : {}), ...(clip(r.name, 120) ? { name: clip(r.name, 120) } : {}), ...(kind ? { kind } : {}), detail,
+    url: httpsUrl(r.url || r.link), approved: false,
+    provenance: factOf(label, { ...ctx, sourceUrl: httpsUrl(r.sourceUrl || r.source_url) || ctx.sourceUrl, ...itemProv(r) }),
+  };
+}
+
+/**
+ * Every item of the worker-only lists, in one place: `fn(item, key)` maps each. Used by approval and by the refresh
+ * merges so a decision on a selling point, call to action, video or extra fact is handled like one on a product.
+ */
+function mapWorkerItems(profile, fn) {
+  const out = { ...profile };
+  ['sellingPoints', 'ctas', 'videos'].forEach((k) => { if (Array.isArray(profile[k])) out[k] = profile[k].map((it) => fn(it, k)); });
+  if (profile.extras && typeof profile.extras === 'object') {
+    out.extras = { ...profile.extras };
+    EXTRA_LISTS.forEach((k) => { if (Array.isArray(profile.extras[k])) out.extras[k] = profile.extras[k].map((it) => fn(it, `extras.${k}`)); });
+  }
+  return out;
+}
+
+/** The value an approval id of the social links / brand wording stands for (`social.facebook`, `brand.messaging`); '' when there is none. */
+export function extraApprovalValue(profile, id) {
+  const [group, key] = String(id).split('.');
+  if (group === 'social') return clip(rec(profile?.socialProfiles)[key], 2048);
+  if (group === 'brand' && BRAND_APPROVABLE.includes(key)) { const v = rec(profile?.brand)[key]; return Array.isArray(v) ? v.join(', ') : clip(v, 300); }
+  return '';
+}
+export const BRAND_APPROVABLE = Object.freeze(['slogan', 'headline', 'messaging', 'personality', 'toneOfVoice', 'fonts']);
+export const isExtraApprovalId = (id) => /^(social\.[a-z0-9_-]{1,30}|brand\.(slogan|headline|messaging|personality|toneOfVoice|fonts))$/.test(String(id));
+
 const phone = (v) => { const s = clip(v, 40).replace(/[^\d+()\-.\s]/g, '').trim(); return /\d{6,}/.test(s.replace(/\D/g, '')) ? s : ''; };
 const email = (v) => { const s = clip(v, 254); return /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[^\s@<>"']{2,}$/.test(s) ? s.toLowerCase() : ''; };
 const money = (v) => { const n = typeof v === 'number' ? v : Number(String(v ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) && n >= 0 && n < 1e9 && String(v ?? '').trim() !== '' ? n : null; };
@@ -299,6 +346,7 @@ export function normalizeDiscovery(raw, opts = {}) {
   const brandBp = rec(bp.brand);
   const brandText = (v, n) => clip(v, n);
   const extras = rec(bp.extras);
+  const extraList = (v, prefix) => toList(v).map((x) => extraItem(x, prefix, ctx)).filter(Boolean).filter((it, i, all) => all.findIndex((o) => o.id === it.id) === i).slice(0, MAX_EXTRA_ITEMS);
   const workerMeta = rec(bp.workerMeta);
 
   const colorsRaw = [...toList(bp.colors), ...toList(rec(bp.brand).colors), ...(bp.brandColor ? [bp.brandColor] : [])];
@@ -331,7 +379,7 @@ export function normalizeDiscovery(raw, opts = {}) {
     products, services, offers, testimonials, faqs, locations,
     assets: allAssets,
     sellingPoints, ctas, videos, socialProfiles,
-    extras: { jobs: toList(extras.jobs), menuItems: toList(extras.menuItems), listings: toList(extras.listings), credentials: toList(extras.credentials) },
+    extras: { jobs: extraList(extras.jobs, 'job'), menuItems: extraList(extras.menuItems, 'menu'), listings: extraList(extras.listings, 'listing'), credentials: extraList(extras.credentials, 'cred') },
     workerMeta: { contentHash: clip(workerMeta.contentHash, 40), extractedAt: clip(workerMeta.extractedAt, 40), extractionMethod: clip(workerMeta.extractionMethod, 40), multiLocation: !!workerMeta.multiLocation },
     brand: {
       colors, fonts, logoId: logo?.id || '', tone: null,
@@ -340,6 +388,7 @@ export function normalizeDiscovery(raw, opts = {}) {
       logoVariantIds: variantAssets.map((a) => a.id),
       source: brandBp.sourceUrl ? factOf('brand', { ...ctx, sourceUrl: httpsUrl(brandBp.sourceUrl) || ctx.sourceUrl, method: 'worker', confidence: typeof brandBp.confidence === 'number' ? brandBp.confidence : null }) : null,
     },
+    approvedExtras: [],   // ids of the social links and brand wording the owner approved ("social.facebook", "brand.messaging" ...)
     manual: {},   // field path -> true once the owner typed it; refreshes never overwrite these
   };
 }
@@ -355,8 +404,13 @@ export function approveProfile(profile, ids) {
   const want = new Set(toList(ids instanceof Set ? [...ids] : ids));
   const next = JSON.parse(JSON.stringify(profile));
   COLLECTIONS.forEach((c) => { next[c] = toList(next[c]).map((it) => (want.has(it.id) && !it.broken && !it.rejected ? { ...it, approved: true } : it)); });
-  next.approvedFields = [...new Set([...toList(profile.approvedFields), ...[...want].filter((i) => /^business\./.test(i))])];
-  return next;
+  const withWorker = mapWorkerItems(next, (it) => (want.has(it?.id) && !it.broken && !it.rejected ? { ...it, approved: true } : it));
+  withWorker.approvedFields = [...new Set([...toList(profile.approvedFields), ...[...want].filter((i) => /^business\./.test(i))])];
+  // Social links and brand wording: approved only when there is a value to approve.
+  if (profile.approvedExtras !== undefined || [...want].some(isExtraApprovalId)) {
+    withWorker.approvedExtras = [...new Set([...toList(profile.approvedExtras), ...[...want].filter((i) => isExtraApprovalId(i) && extraApprovalValue(profile, i))])];
+  }
+  return withWorker;
 }
 
 /** An owner edit of a business field: marks it manual so a refresh keeps it. */
@@ -443,9 +497,29 @@ export function mergeRefresh(prev, next) {
     const old = new Map(toList(prev[c]).map((i) => [i.id, i]));
     merged[c] = toList(merged[c]).map((i) => (old.has(i.id) ? carryDecisions(i, old.get(i.id), manual, c) : i));
   });
-  merged.approvedFields = toList(prev.approvedFields);
-  merged.revision = (Number(prev.revision) || 0) + 1;
-  return merged;
+  const out = carryWorkerDecisions(prev, merged);
+  out.approvedFields = toList(prev.approvedFields);
+  out.revision = (Number(prev.revision) || 0) + 1;
+  return out;
+}
+
+/** The owner's decisions on selling points, calls to action, videos and extra facts, laid over a fresh read; social links and wording stay ticked only while their value is unchanged. */
+function carryWorkerDecisions(prev, merged) {
+  const old = new Map();
+  mapWorkerItems(prev, (it, k) => { if (it?.id) old.set(`${k}|${it.id}`, it); return it; });
+  const out = mapWorkerItems(merged, (it, k) => {
+    const was = old.get(`${k}|${it?.id}`);
+    if (!was) return it;
+    const next = { ...it, approved: !!was.approved && !was.rejected && !was.broken };
+    if (was.rights) next.rights = was.rights;
+    if (was.rejected) next.rejected = true;
+    return next;
+  });
+  out.approvedExtras = toList(prev.approvedExtras).filter((id) => {
+    const now = extraApprovalValue(merged, id);
+    return !!now && now === extraApprovalValue(prev, id);
+  });
+  return out;
 }
 
 /** The owner's decisions on one item (approval, rights, permission, rejection, a typed name) laid over a freshly read copy of it. */
@@ -481,7 +555,7 @@ export function mergeOwnerDecisions(prev, next) {
     const old = new Map(toList(prev[c]).map((i) => [i.id, i]));
     merged[c] = toList(merged[c]).map((i) => (old.has(i.id) ? carryDecisions(i, old.get(i.id), manual, c) : i));
   });
-  return merged;
+  return carryWorkerDecisions(prev, merged);
 }
 
 const ITEM_WORD = { products: 'product', services: 'service', offers: 'offer', testimonials: 'testimonial', faqs: 'question', locations: 'branch', assets: 'picture' };

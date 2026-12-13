@@ -30,11 +30,13 @@ export function renderEngagementCard(o) {
   const pageIds = [...new Set(contacts.map((c) => c.page?.pageId).filter(Boolean))];
   const pageByContact = {};
   (o.pageRows || []).forEach((r) => { if (r?.contactId) pageByContact[r.contactId] = r; });
-  const { records } = buildEngagement({ videoByContact: o.byContact, pageByContact, pageContactToProspect });
+  const ix = o.interactions || null;
+  // Product and service clicks cannot be told apart yet (the page's components are not read), so componentKinds stays empty.
+  const { records } = buildEngagement({ videoByContact: o.byContact, pageByContact, pageContactToProspect, events: ix?.status === 'ready' ? ix.events : [] });
   const prospects = (o.links || []).map((l) => { const c = contacts.find((x) => String(x.id) === String(l.contactId)) || {}; return { id: String(l.contactId), firstName: c.firstName || '', lastName: c.lastName || '', company: c.company || '', name: l.name || '' }; });
   const sum = summarizeEngagement(Object.values(records), { total: prospects.length });
   const grid = el('div', 'grid grid-cols-2 gap-2 sm:grid-cols-4');
-  [['Opened', sum.opened], ['Played', sum.played], ['Finished', sum.completed], ['Clicked', sum.clicked], ['Sent the form', sum.formSubmitted], ['Came back', sum.returned], ['Booked', sum.booked], ['Prospects', sum.prospects]].forEach(([l, v]) => grid.appendChild(stat(l, v)));
+  [['Opened', sum.opened], ['Played', sum.played], ['Finished', sum.completed], ['Clicked', sum.clicked], ['Sent the form', sum.formSubmitted], ['Came back', sum.returned], ['Booked', sum.booked], ...(ix?.status === 'ready' ? [['Scrolled most of the page', sum.scrolled75]] : []), ['Prospects', sum.prospects]].forEach(([l, v]) => grid.appendChild(stat(l, v)));
   card.appendChild(grid);
   const ranked = rankEngagement(prospects, records);
   const list = el('div', 'flex max-h-80 flex-col divide-y divide-white/5 overflow-y-auto');
@@ -56,7 +58,64 @@ export function renderEngagementCard(o) {
     row.appendChild(more);
   }
   card.appendChild(row);
+  if (ix) card.appendChild(interactionsBlock(ix, pageIds, o));
   return card;
+}
+
+/** Scroll depth, booking and product/service clicks come from the page's recorded visit events. Shown only when the host can read them; otherwise it says so. */
+function interactionsBlock(ix, pageIds, o) {
+  const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 p-3');
+  box.setAttribute('data-outreach-interactions', ix.status);
+  box.appendChild(el('h4', 'text-xs font-bold uppercase tracking-wide text-white/60', 'Page visit events'));
+  if (ix.status === 'unavailable') { box.appendChild(el('p', 'text-xs text-amber-200', `Not available yet: ${ix.reason || 'scroll depth, booking clicks and product or service clicks cannot be read here.'}`)); return box; }
+  if (!pageIds.length) { box.appendChild(el('p', 'text-xs text-white/55', 'Scroll depth and booking clicks appear here once prospects have personal pages and open them.')); return box; }
+  if (ix.status === 'ready') box.appendChild(el('p', 'text-xs text-white/70', `${ix.events.length} visit event${ix.events.length === 1 ? '' : 's'} read (scroll depth, booking clicks, form starts, repeat visits). Product and service clicks are not told apart yet.`));
+  else box.appendChild(el('p', 'text-xs text-white/55', ix.status === 'loading' ? 'Reading visit events…' : 'Read how far each prospect scrolled and whether they clicked to book.'));
+  if (ix.status !== 'loading' && o.loadInteractions) box.appendChild(btn(ix.status === 'ready' ? 'Refresh visit events' : 'Read visit events', () => o.loadInteractions(pageIds)));
+  return box;
+}
+
+const LABEL_STATE = { queued: 'waiting', running: 'working', done: 'done', failed: 'failed', cancelled: 'stopped' };
+
+/**
+ * The run buttons. `b` = { snapshot, actions:{ start, continueRun, cancel, retry, raise }, options:{ thumbnails, pages }, setOption(name, on), pagesReason }.
+ * Everything a run does is local: script and message drafts are checked, thumbnails are drawn here, and personal pages are made as DRAFTS.
+ */
+function bulkRunBlock(b, plan) {
+  const snap = b.snapshot; const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 p-3');
+  box.setAttribute('data-outreach-bulk-run', snap.running ? 'running' : snap.run?.state || 'idle');
+  box.appendChild(el('h4', 'text-xs font-bold uppercase tracking-wide text-white/60', 'Prepare prospects in bulk'));
+  box.appendChild(el('p', 'text-xs text-white/55', 'For each prospect: the script and message drafts are checked for gaps, then the steps below run. Nothing is sent, published or paid for, and no voice or video is generated.'));
+  const opts = el('div', 'flex flex-wrap gap-4 text-xs text-white/80');
+  [['thumbnails', 'Make thumbnails (drawn in this browser)', true], ['pages', 'Make personal pages (drafts only)', !b.pagesReason]].forEach(([name, label, enabled]) => {
+    const l = el('label', `inline-flex items-center gap-1.5 ${enabled ? '' : 'opacity-50'}`); const c = el('input'); c.type = 'checkbox'; c.checked = enabled && !!b.options[name]; c.disabled = snap.running || !enabled;
+    c.setAttribute('data-bulk-option', name); c.addEventListener('change', () => b.setOption(name, c.checked)); l.append(c, el('span', '', label)); opts.appendChild(l);
+  });
+  box.appendChild(opts);
+  if (b.pagesReason) box.appendChild(el('p', 'text-[11px] text-white/45', `Personal pages: ${b.pagesReason}`));
+  if (snap.interrupted) box.appendChild(el('p', 'text-xs text-amber-200', 'A bulk run was interrupted (the page was closed or reloaded). Continue picks up where it stopped; finished prospects are not redone.'));
+  if (snap.run) {
+    const c = snap.counts;
+    const line = el('p', 'text-xs text-white/80', `${c.done} of ${c.total} done${c.failed ? `, ${c.failed} failed` : ''}${c.running ? `, ${c.running} working` : ''}${c.cancelled ? `, ${c.cancelled} stopped` : ''}${c.deferred ? `. ${c.deferred} wait for the next stage` : ''}.`);
+    line.setAttribute('data-bulk-progress', ''); box.appendChild(line);
+    const bar = el('div', 'h-1.5 w-full overflow-hidden rounded-full bg-white/10'); const fill = el('div', 'h-full bg-emerald-400'); fill.style.width = `${c.total ? Math.round((c.done / c.total) * 100) : 0}%`; bar.appendChild(fill); box.appendChild(bar);
+  }
+  const bar = el('div', 'flex flex-wrap gap-2');
+  const add = (label, enabled, fn, attr) => { const x = btn(label, fn); x.disabled = !enabled; x.setAttribute(attr, ''); if (!enabled) x.classList.add('opacity-40'); bar.appendChild(x); };
+  const hasRun = !!snap.run;
+  add(hasRun ? `Start over (${plan.run.length})` : `Start (${plan.run.length})`, snap.canStart && plan.run.length > 0, () => b.actions.start(plan.stage), 'data-bulk-start');
+  if (snap.canContinue) add('Continue', true, () => b.actions.continueRun(), 'data-bulk-continue');
+  if (snap.running) add('Cancel', true, () => b.actions.cancel(), 'data-bulk-cancel');
+  if (snap.canRetry) add(`Retry failed (${snap.counts.failed})`, true, () => b.actions.retry(), 'data-bulk-retry');
+  if (snap.canRaise) add(`Add the next stage (up to ${snap.nextStage})`, true, () => b.actions.raise(), 'data-bulk-raise');
+  box.appendChild(bar);
+  const failed = (snap.run?.items || []).filter((i) => i.status === 'failed').slice(0, 10);
+  if (failed.length) {
+    const ul = el('div', 'flex flex-col gap-0.5 text-[11px] text-red-300'); ul.setAttribute('data-bulk-failures', '');
+    failed.forEach((i) => ul.appendChild(el('span', '', `${b.nameOf?.(i.id) || i.id}: ${i.error || LABEL_STATE.failed}`)));
+    box.appendChild(ul);
+  }
+  return box;
 }
 
 /** @param {{draft:object, contacts:object[], links:object[], origin?:string, stage:number, setStage:(n:number)=>void, downloadText:Function}} o */
@@ -88,6 +147,7 @@ export function renderBulkCard(o) {
     list.appendChild(line);
   });
   card.appendChild(list);
+  if (o.bulk) card.appendChild(bulkRunBlock(o.bulk, plan));
   const links = Object.fromEntries((o.links || []).map((l) => [String(l.contactId), { link: l.link || '', pageUrl: contacts.find((c) => String(c.id) === String(l.contactId))?.page?.url || '' }]));
   card.appendChild(btn('Download links and readiness (CSV)', () => o.downloadText(`readiness-${new Date().toISOString().slice(0, 10)}.csv`, readinessCsv(rows, { links, contacts }))));
   return card;

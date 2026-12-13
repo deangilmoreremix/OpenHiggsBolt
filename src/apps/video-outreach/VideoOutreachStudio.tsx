@@ -12,6 +12,8 @@ import { useEffect, useMemo } from 'react'
 import VideoOutreachPreview from './VideoOutreachPreview'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { outreachBusinessesFor, outreachContextFor } from '@/src/lib/outreach/profileContext'
+import { installPersonalPageHooks } from '@/src/lib/outreach/personalPageHost'
+import { getPage, createPage, addContacts, setContactVariant, removeContact, fetchPageInteractionsResult } from '@/src/lib/landingPages/api.js'
 
 export const VIDEO_OUTREACH_APP_URL = '/video-outreach-app/index.html'
 
@@ -30,6 +32,9 @@ function VideoOutreachFrame({ userId }: { userId: string }) {
     w.__ovSavedBusiness = (website: string) => outreachContextFor(userId, String(website || ''))
     return () => { delete w.__ovSavedBusinesses; delete w.__ovSavedBusiness }
   }, [userId])
+  // "Create personal page" and the page visit events: the studio has no landing-page builder, so it asks this window, which uses the existing
+  // Video Pages client. Pages are created unpublished; nothing here publishes or sends.
+  useEffect(() => installPersonalPageHooks(window, { getPage, createPage, addContacts, setContactVariant, removeContact }, fetchPageInteractionsResult), [])
   return (
     <div className="flex h-full w-full flex-col bg-[#050505]" data-testid="video-outreach-studio">
       {businesses.length ? (

@@ -37,6 +37,7 @@ import { createResearchStore } from '../lib/outreach/research/store.js';
 import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBusiness.js';
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
 import { renderEngagementCard, renderBulkCard } from './outreach/CampaignInsights.js';
+import { createInsightsGlue } from './outreach/BulkAndPages.js';
 import { prospectPageColumns, isMissingPageColumn, PAGE_COLUMNS } from '../lib/outreach/prospectPage.js';
 import { SITE_LAYOUTS, previewStyles, candidatePages } from '../lib/outreach/siteLayouts.js';
 import { experienceVariables } from '../lib/outreach/experience.js';
@@ -1291,16 +1292,22 @@ export function OutreachStudio() {
 
   // Engagement and readiness cards (components/outreach/CampaignInsights.js): counts of recorded activity, and what each prospect still lacks.
   const insightsUi = { stage: 30, pageRows: null };
+  // Personal pages (asked of the host, drafts only), the bulk run buttons and visit events: components/outreach/BulkAndPages.js.
+  let insightsGlueRef = null;
+  const insightsGlue = () => (insightsGlueRef ||= createInsightsGlue({ getDraft: () => draft, persist, rerender: () => render(), research, review, userId, thumbnail: makeThumbnailFor }));
+  cleanups.push(() => insightsGlueRef?.destroy());
   function renderInsights() {
+    const glue = insightsGlue();
     const box = el('div', 'flex flex-col gap-4');
     const downloadCsv = (name, text) => downloadText(name, text);
     box.append(
       renderEngagementCard({
         links: draft.campaign.links, contacts: draft.contacts, byContact: linkStats.byContact, loading: linkStats.loading, pageRows: insightsUi.pageRows, setPageRows: (r) => { insightsUi.pageRows = r; },
         loadPageStats: async (pageId) => (await import('../lib/landingPages/client.js')).fetchContactStats(await ownerClient(), pageId),
-        downloadText: downloadCsv, rerender: () => render(),
+        downloadText: downloadCsv, rerender: () => render(), ...glue.interactions(),
       }),
-      renderBulkCard({ draft, contacts: draft.contacts, links: draft.campaign.links, stage: insightsUi.stage, setStage: (n) => { insightsUi.stage = n; render(); }, downloadText: downloadCsv }),
+      glue.pagesCard(),
+      renderBulkCard({ draft, contacts: draft.contacts, links: draft.campaign.links, stage: insightsUi.stage, setStage: (n) => { insightsUi.stage = n; render(); }, downloadText: downloadCsv, bulk: glue.bulk() }),
     );
     return box;
   }
@@ -3296,6 +3303,16 @@ export function OutreachStudio() {
       if (err?.name === 'AbortError') { busy = ''; persist(); notice = 'Stopped. Contacts done so far keep their thumbnails.'; render(); return; }
       fail(/tainted|SecurityError/i.test(String(err?.message || err?.name)) ? new Error('The browser could not read your video to make thumbnails. Upload the video again and retry.') : err);
     }
+  }
+
+  // One prospect's picture-layout thumbnail for the bulk run: drawn in this browser, uploaded like any picture. No paid generation.
+  async function makeThumbnailFor(link) {
+    const [T, B] = await Promise.all([import('../lib/outreach/thumbnail.js'), import('../lib/outreach/thumb/studioBridge.js')]);
+    const res = await B.makeComposedThumbnails({
+      links: [link], contactOf, assetsOf: thumbAssetsFor(B), settings: T.thumbSettings(draft.email.thumb), text: draft.email.thumbText, fallbacks: draft.fallbacks,
+      videoUrl: draft.video.url, duration: draft.video.duration || 0, upload: uploadWithRetry, T,
+    });
+    return res.links[0] || null;
   }
 
   async function downloadThumbnail(l, btn, isGif, url = l.thumbnailUrl, suffix = 'thumbnail') {

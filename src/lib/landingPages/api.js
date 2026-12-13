@@ -130,3 +130,13 @@ export async function fetchPageInteractions(id, { days = 30 } = {}) {
     return [];
   }
 }
+
+/** Like fetchPageInteractions, but says whether the events table exists: { available, rows } (available:false = not set up yet, or the call failed). */
+export async function fetchPageInteractionsResult(id, { days = 30 } = {}) {
+  try {
+    const out = await call(`/${encodeURIComponent(id)}/interactions?days=${days}`);
+    return { available: out?.available !== false, rows: Array.isArray(out?.rows) ? out.rows : [] };
+  } catch {
+    return { available: false, rows: [] };
+  }
+}
