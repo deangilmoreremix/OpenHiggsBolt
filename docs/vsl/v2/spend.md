@@ -9,3 +9,4 @@
 | 5 | Image Studio recording (real, in local app): perfume bottle prompt | nano-banana | $0.03 | $3.06 |
 | 6 | Audio Studio recording: Suno Create Music (2:06 track) | suno-create-music | $0.10 | $3.16 |
 | 7 | Audio Studio recording: speech line | minimax-speech-2.6-hd | $0.008 | $3.17 |
+| 8 | Video Studio recording: jewelry prompt, 16:9 5s 480p (estimate-cost $0.10; balance drop confirmed $0.10) | seedance-lite-t2v | $0.10 | $3.27 |
