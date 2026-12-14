@@ -77,7 +77,7 @@ async function notifyDiscoveryJobTerminal(job: DiscoveryJobRow, status: 'complet
         ? `Discovery for ${job.website_url} finished successfully`
         : `Discovery for ${job.website_url} failed: ${job.error_message || 'unknown error'}`,
       p_priority: isComplete ? 'normal' : 'high',
-      p_action_url: '/studio/discovery',
+      p_action_url: '/brand-studio',
       p_resource_type: 'discovery_job',
       p_resource_id: job.id,
       p_dedupe: `discovery:${job.id}:${status}`,

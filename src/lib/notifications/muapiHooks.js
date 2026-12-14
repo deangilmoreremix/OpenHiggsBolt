@@ -120,11 +120,15 @@ function wrapMethod(proto, methodName, category) {
     const tabId = inferTabId(model);
     const label = categoryLabel(category);
 
-    // Create an enhanced params that captures the requestId via onRequestId.
+    // Create an enhanced params that captures the requestId via onRequestId,
+    // chaining to the caller's own onRequestId so it still fires.
     let capturedRequestId = null;
     const enhancedParams = {
       ...params,
-      onRequestId: (rid) => { capturedRequestId = rid; },
+      onRequestId: (rid) => {
+        capturedRequestId = rid;
+        if (params && typeof params.onRequestId === 'function') params.onRequestId(rid);
+      },
     };
 
     let result;
