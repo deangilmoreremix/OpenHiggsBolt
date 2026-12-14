@@ -19,6 +19,30 @@ export interface DiscoveryJobRow {
   expires_at: string
 }
 
+/** Emit a notification when a discovery job reaches a terminal state. */
+async function notifyDiscoveryJobTerminal(job: DiscoveryJobRow, status: 'complete' | 'error') {
+  try {
+    const supabase = getSupabaseAdmin()
+    const isComplete = status === 'complete'
+    await supabase.rpc('emit_notification_for', {
+      p_owner: job.clerk_user_id,
+      p_type: isComplete ? 'discovery_completed' : 'discovery_failed',
+      p_category: isComplete ? 'analytics' : 'analytics',
+      p_title: isComplete ? 'Website discovery completed' : 'Website discovery failed',
+      p_summary: isComplete
+        ? `Discovery for ${job.website_url} finished successfully`
+        : `Discovery for ${job.website_url} failed: ${job.error_message || 'unknown error'}`,
+      p_priority: isComplete ? 'normal' : 'high',
+      p_action_url: `/studio/discovery`,
+      p_resource_type: 'discovery_job',
+      p_resource_id: job.id,
+      p_dedupe: `discovery:${job.id}:${status}`,
+    })
+  } catch {
+    // Notification emission is best-effort; must not break job persistence.
+  }
+}
+
 export interface CreateDiscoveryJobInput {
   clerkUserId: string
   websiteUrl: string
@@ -101,6 +125,11 @@ export async function updateDiscoveryJob(id: string, input: UpdateDiscoveryJobIn
   }
   if (!data) {
     throw new Error('Failed to update discovery job: no rows affected')
+  }
+
+  // Emit a notification when the job reaches a terminal state.
+  if (input.status === 'complete' || input.status === 'error') {
+    void notifyDiscoveryJobTerminal(data as DiscoveryJobRow, input.status)
   }
 
   return data as DiscoveryJobRow

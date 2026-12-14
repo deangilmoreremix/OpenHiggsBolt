@@ -27,8 +27,8 @@ const nextConfig = {
     root: rootDir,
     resolveAlias: {
       '@': ['./src', './'],
-      '@/components': ['./components', './src/shared/components'],
-      '@/components/*': ['./components/*', './src/shared/components/*'],
+      '@/components': ['./components', './src/components', './src/shared/components'],
+      '@/components/*': ['./components/*', './src/components/*', './src/shared/components/*'],
       '@/api': ['./src/shared/api'],
       '@/api/*': ['./src/shared/api/*'],
       '@/types': ['./src/types', './src/shared/types'],

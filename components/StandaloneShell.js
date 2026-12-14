@@ -19,6 +19,10 @@ import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider';
 import { useNotification } from '@/components/NotificationProvider';
 import { studioCategory } from '@/lib/notifications/studioEvents';
 import NotificationBell from '@/components/notifications/NotificationBell';
+import { installMuapiHooks } from '@/lib/notifications/muapiHooks';
+
+// Install MuAPI generation hooks once (client side only).
+if (typeof window !== 'undefined') installMuapiHooks();
 import UpgradeModal from '@/access/UpgradeModal';
 import PreviewModeBadge from '@/access/PreviewModeBadge';
 import { getCommonCopy } from '../lib/locales';
@@ -297,10 +301,14 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
     const now = Date.now();
     const id = `notif-${now}-${Math.random()}`;
     const entry = { ...notif, id, expiresAt: now + NOTIFICATION_TTL_MS };
-    setNotifications((previous) => [
-      ...previous.filter((notification) => notification.expiresAt > now),
-      entry,
-    ].slice(-MAX_VISIBLE_NOTIFICATIONS));
+    // Only surface a local toast when the user is away from the page.
+    // When visible, the notification center + Supabase persistence handles it.
+    if (typeof document === 'undefined' || document.hidden) {
+      setNotifications((previous) => [
+        ...previous.filter((notification) => notification.expiresAt > now),
+        entry,
+      ].slice(-MAX_VISIBLE_NOTIFICATIONS));
+    }
     // Flow generation success/failure toast events through the unified system.
     emit('generation:toast', { ...entry, dedupe: id });
   }, [emit]);
@@ -503,7 +511,6 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
           } catch {
             // Notification persistence is optional; local toast still renders.
           }
-        },
         },
         onGenerationError: (errorOrMessage) => {
           const message = typeof errorOrMessage === 'string'
