@@ -14,9 +14,6 @@ vi.mock("../../lib/assetStore.js", () => ({
   deleteAsset: (...a) => deleteAsset(...a),
   onLibraryChanged: () => () => {},
 }));
-vi.mock("../../../../../components/SocialPublishProvider", () => ({
-  PublishStep: () => null,
-}));
 
 import AssetLibraryButton from "../AssetLibraryButton.jsx";
 

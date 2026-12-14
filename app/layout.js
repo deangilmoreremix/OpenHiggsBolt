@@ -4,7 +4,6 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { headers } from 'next/headers';
 import { getLocaleConfig } from '@/lib/locales';
 import GlobalModalDropBridge from '@/components/GlobalModalDropBridge';
-import { NotificationProvider } from '@/components/NotificationProvider';
 import { SmartVideoAccessProvider, NoClerkSmartVideoAccessProvider } from '@/access/SmartVideoAccessProvider';
 
 // Inter, served from the repo instead of downloaded from Google Fonts at build time.
@@ -33,8 +32,6 @@ export const metadata = {
 };
 
 const isClerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
-// Web Push public key, exposed to the browser via a meta tag (never the private key).
-const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '';
 
 export default async function RootLayout({ children }) {
   const headerList = await headers();
@@ -42,9 +39,6 @@ export default async function RootLayout({ children }) {
 
   const tree = (
     <html lang={htmlLang}>
-      <head>
-        {vapidPublicKey && <meta name="vapid-public-key" content={vapidPublicKey} />}
-      </head>
       <body className={inter.variable}>
         <GlobalModalDropBridge />
         {children}
@@ -84,12 +78,12 @@ export default async function RootLayout({ children }) {
       }}
     >
       <AccessProvider>
-        <NotificationProvider>{tree}</NotificationProvider>
+        {tree}
       </AccessProvider>
     </ClerkProvider>
   ) : (
     <AccessProvider>
-      <NotificationProvider>{tree}</NotificationProvider>
+      {tree}
     </AccessProvider>
   );
 

@@ -29,8 +29,8 @@ const nextConfig = {
       // Same reason as the webpack alias below: never resolve onnxruntime-node's native binaries.
       'onnxruntime-node': { browser: './scripts/empty-module.js', default: './scripts/empty-module.js' },
       '@': ['./src', './'],
-      '@/components': ['./components', './src/components', './src/shared/components'],
-      '@/components/*': ['./components/*', './src/components/*', './src/shared/components/*'],
+      '@/components': ['./components', './src/shared/components'],
+      '@/components/*': ['./components/*', './src/shared/components/*'],
       '@/api': ['./src/shared/api'],
       '@/api/*': ['./src/shared/api/*'],
       '@/types': ['./src/types', './src/shared/types'],

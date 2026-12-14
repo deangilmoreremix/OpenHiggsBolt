@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PromptPopover, promptControlClassName } from "./prompt/PromptComposer.jsx";
 import { useLandingPagePicker } from "../../../../src/apps/video-pages/LandingPagePicker";
 import { listAssets, deleteAsset, onLibraryChanged } from "../lib/assetStore.js";
-import { PublishStep } from "../../../../components/SocialPublishProvider";
 
 const KIND_LABELS = { image: "Images", video: "Videos", audio: "Audio" };
 
@@ -20,33 +19,6 @@ function AssetThumb({ asset }) {
     );
   }
   return <img src={asset.url} alt={asset.name || ""} className="w-full h-full object-cover" loading="lazy" />;
-}
-
-async function downloadImage(url, filename) {
-  try {
-    const response = await fetch(url);
-    const blob = await response.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = blobUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(blobUrl);
-  } catch {
-    window.open(url, "_blank");
-  }
-}
-
-async function copyImage(url) {
-  if (!window.isSecureContext || !navigator.clipboard?.write || typeof window.ClipboardItem === "undefined") {
-    throw new Error("Image clipboard access requires HTTPS or localhost.");
-  }
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Image request failed with status ${response.status}.`);
-  const blob = await response.blob();
-  await navigator.clipboard.write([new window.ClipboardItem({ "image/png": blob })]);
 }
 
 /**
@@ -180,61 +152,17 @@ export default function AssetLibraryButton({ kinds = ["image"], onSelect, label 
                   >
                     ×
                   </button>
-                  <div className="absolute bottom-0.5 left-0.5 right-0.5 flex flex-col gap-1">
-                    {(asset.kind === "image" || asset.kind === "video") && (
-                      <button
-                        type="button"
-                        aria-label={`Copy ${asset.kind}`}
-                        title="Copy image"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          copyImage(asset.url).catch(() => {});
-                        }}
-                        className="w-5 h-5 rounded-full bg-black/70 hover:bg-[#22d3ee] hover:text-black text-white text-[10px] leading-none flex items-center justify-center border border-white/20 self-start ml-0.5"
-                      >
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <rect x="9" y="9" width="11" height="11" rx="2" />
-                          <path d="M15 9V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7a2 2 0 002 2h3" />
-                        </svg>
-                      </button>
-                    )}
-                    {(asset.kind === "image" || asset.kind === "video") && (
-                      <button
-                        type="button"
-                        aria-label={`Download ${asset.name || asset.kind}`}
-                        title="Download"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          downloadImage(asset.url, asset.name || `${asset.kind}.bin`);
-                        }}
-                        className="w-5 h-5 rounded-full bg-black/70 hover:bg-[#22d3ee] hover:text-black text-white text-[10px] leading-none flex items-center justify-center border border-white/20 self-start ml-0.5"
-                      >
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                          <path d="M7 10l5 5 5-5M12 15V3" />
-                        </svg>
-                      </button>
-                    )}
-                    {(asset.kind === "image" || asset.kind === "video") && /^https:\/\//i.test(asset.url || "") && (
-                      <button
-                        type="button"
-                        aria-label={`Add ${asset.name || asset.kind} to a Video Page`}
-                        title="Add to Video Page"
-                        onClick={(e) => addToVideoPage(e, asset)}
-                        className="w-full py-0.5 rounded-md bg-black/70 hover:bg-[#22d3ee] hover:text-black text-white text-[9px] font-bold leading-tight border border-white/20"
-                      >
-                        Add to Video Page
-                      </button>
-                    )}
-                    {(asset.kind === "image" || asset.kind === "video") && (
-                      <PublishStep
-                        mediaUrl={asset.url}
-                        mediaType={asset.kind}
-                        title={asset.name || undefined}
-                        className="w-full py-1.5 rounded-md bg-black/70 hover:bg-[#22d3ee] hover:text-black text-white text-[9px] font-bold leading-tight border border-white/20 flex items-center justify-center gap-1"
-                      />
-                    )}
-                  </div>
+                  {(asset.kind === "image" || asset.kind === "video") && /^https:\/\//i.test(asset.url || "") && (
+                    <button
+                      type="button"
+                      aria-label={`Add ${asset.name || asset.kind} to a Video Page`}
+                      title="Add to Video Page"
+                      onClick={(e) => addToVideoPage(e, asset)}
+                      className="absolute bottom-0.5 left-0.5 right-0.5 py-0.5 rounded-md bg-black/70 hover:bg-[#22d3ee] hover:text-black text-white text-[9px] font-bold leading-tight border border-white/20"
+                    >
+                      Add to Video Page
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
