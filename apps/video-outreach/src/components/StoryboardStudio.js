@@ -948,6 +948,15 @@ export function StoryboardStudio(options = {}) {
   }
   cleanups.push(() => clearTimeout(autosaveTimer));
   cleanups.push(() => clearTimeout(cloudTimer));
+  /** Bolt change (also needed in remix-new-editor): writes edits still waiting on the autosave delay to the open project and cancels both timers. */
+  function flushPendingSave() {
+    if (projectName && (autosaveTimer || cloudTimer)) {
+      clearTimeout(autosaveTimer);
+      autosaveTimer = null;
+      writeProject(projectName, getStoryboardState());
+      if (cloudTimer) { clearTimeout(cloudTimer); cloudTimer = null; pushCloud(projectName, { silent: true }); }
+    }
+  }
 
   let typingSnapshot = null;
   let typingTimer = null;
@@ -1277,6 +1286,11 @@ export function StoryboardStudio(options = {}) {
   });
   brief.querySelector('#new-storyboard').addEventListener('click', () => {
     if (frames.some((f) => f.prompt.trim() || f.imageUrl) && typeof window.confirm === 'function' && !window.confirm('Start over? The current frames will be cleared (you can Undo).')) return;
+    // Bolt change (also needed in remix-new-editor): save the open project's last edits, then detach it, so the cleared
+    // board (and the next generated one) can't autosave over it. The new storyboard gets saved under a fresh name.
+    flushPendingSave();
+    projectName = '';
+    projectInput.value = '';
     pushUndo();
     frames.length = 0;
     generatedStoryboard = null;
@@ -1953,12 +1967,7 @@ export function StoryboardStudio(options = {}) {
     }
     // Bolt change (also needed in remix-new-editor): edits still waiting on the autosave delay belong to the project that
     // is open now. Write them before another project replaces the board, or the timer would save them under the new name.
-    if (projectName && (autosaveTimer || cloudTimer)) {
-      clearTimeout(autosaveTimer);
-      autosaveTimer = null;
-      writeProject(projectName, getStoryboardState());
-      if (cloudTimer) { clearTimeout(cloudTimer); cloudTimer = null; pushCloud(projectName, { silent: true }); }
-    }
+    flushPendingSave();
     const localRec = saved[name];
     let remote = null;
     if (cloud.client) {
