@@ -1988,11 +1988,14 @@ export function StoryboardStudio(options = {}) {
     }
     // Bolt change (also needed in remix-new-editor): edits still waiting on the autosave delay belong to the project that
     // is open now. Write them before another project replaces the board, or the timer would save them under the new name.
+    const reopening = name === projectName;
     const flushed = flushPendingSave();
     if (!flushed.ok) return;
-    await flushed.pending;
+    // Only reloading the open project has to wait for the cloud save the flush started (its cloud read would race it), and
+    // only for a few seconds: the cloud request has no timeout of its own.
+    if (reopening && flushed.pending) await Promise.race([flushed.pending, new Promise((resolve) => setTimeout(resolve, 4000))]);
     // Read again: the flush may have just rewritten the open project, and reloading it must get those edits back.
-    const localRec = readProjects()[name];
+    let localRec = readProjects()[name];
     let remote = null;
     if (cloud.client) {
       try { remote = await loadCloudProject(cloud.client, name); } catch (err) {
@@ -2001,6 +2004,9 @@ export function StoryboardStudio(options = {}) {
         setSyncStatus(REASON_TEXT[e.code] || e.message, 'muted');
       }
     }
+    // The board stayed editable during the waits above: write anything typed meanwhile before it is replaced.
+    if (!flushPendingSave().ok) return;
+    localRec = readProjects()[name];
     // The cloud copy wins when there is no local one, or when it was saved later than the local one.
     const useRemote = !!remote && (!localRec || (remote.updatedAt !== localRec.cloudUpdatedAt && isNewer(remote.updatedAt, localRec.updatedAt)));
     if (useRemote) {
