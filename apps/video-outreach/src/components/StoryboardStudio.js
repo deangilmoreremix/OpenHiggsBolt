@@ -1358,7 +1358,16 @@ export function StoryboardStudio(options = {}) {
       premiseEl.focus();
       return;
     }
+    // Bolt change (also needed in remix-new-editor): the brief above belongs to this board, so note the board now, before any wait
+    // (the access check, uploading the reference files). A project opened during a wait must not get this plan.
+    const startedEpoch = boardEpoch;
+    const boardChanged = () => {
+      if (startedEpoch === boardEpoch) return false;
+      showToast('Another storyboard was opened while this one was being prepared, so nothing was planned.', 'warning');
+      return true;
+    };
     if (!(await requireEntitlement())) return;
+    if (boardChanged()) return;
     const hadFrames = frames.some((f) => f.prompt.trim() || f.imageUrl);
     if (hadFrames && typeof window.confirm === 'function' && !window.confirm('Replace the current frames with a new storyboard?')) return;
 
@@ -1374,8 +1383,8 @@ export function StoryboardStudio(options = {}) {
       reference_audios: storyboardAttachments.audios?.length ? await resolveMuapiMediaRefs(storyboardAttachments.audios) : undefined,
     };
 
+    if (boardChanged()) return;
     const previousStage = stage;
-    const startedEpoch = boardEpoch;
     generateBtn.disabled = true;
     generateBtn.innerHTML = '<span class="animate-spin inline-block mr-2">&#9711;</span> Planning...';
     statusEl.textContent = '';

@@ -12,9 +12,10 @@ vi.mock('../../apps/video-outreach/src/lib/loading.js', async (importOriginal) =
   ...(await importOriginal<Record<string, unknown>>()),
   showToast: toast,
 }))
+const ent = vi.hoisted(() => ({ gate: null as null | Promise<boolean> }))
 vi.mock('../../apps/video-outreach/src/lib/clerkEntitlements.js', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  requireEntitlement: async () => true,
+  requireEntitlement: async () => (ent.gate ? ent.gate : true),
 }))
 
 const gtm = vi.hoisted(() => ({ calls: [] as Array<{ onApply: (p: string) => void; base: string }> }))
@@ -673,6 +674,33 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     send.click()
     expect(planOf().frames[0].imageUrl).toBeNull()                           // a URL cannot carry it
     delete (window as unknown as { __ovNavigate?: unknown }).__ovNavigate
+    el.cleanup?.()
+  })
+
+  it('does not plan onto a project that was opened while the plan was waiting for the access check', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Other: { name: 'Other', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'OTHER BOARD', shot: 'Wide' }], brief: { premise: 'other' } },
+    }))
+    vi.stubGlobal('confirm', () => true)
+    let release: (v: boolean) => void = () => {}
+    ent.gate = new Promise<boolean>((resolve) => { release = resolve })
+    const el = await mount()
+    const premise = el.querySelector('#vi-premise') as HTMLTextAreaElement
+    premise.value = 'A 30 second ad for a bakery'
+    premise.dispatchEvent(new Event('input', { bubbles: true }))
+    const gen = [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Generate storyboard') as HTMLButtonElement
+    gen.click()                                   // planning starts and waits on the access check
+    await flush()
+    projectBox(el).value = 'Other'
+    loadButton(el).click()                        // another project is opened meanwhile
+    await flush()
+    release(true)
+    await vi.advanceTimersByTimeAsync(300)
+    await vi.dynamicImportSettled()
+    await vi.advanceTimersByTimeAsync(300)
+    expect(frameBoxes(el).map((t) => t.value)).toEqual(['OTHER BOARD'])
+    expect(toasts().some((t) => t.includes('nothing was planned'))).toBe(true)
+    ent.gate = null
     el.cleanup?.()
   })
 })
