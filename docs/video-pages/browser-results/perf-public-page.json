@@ -5,7 +5,7 @@
   "chromium": "158.0.8127.88",
   "cpus": 4,
   "runsPerProfile": 5,
-  "when": "2026-12-15T19:31:51.120Z",
+  "when": "2026-12-15T19:37:16.791Z",
   "page": {
     "id": "PerfPage0001",
     "blocks": "Hero(video + lead form), 4 text blocks, 12-picture gallery (1600x1067 JPEG q92, generated), second Hero with video + poster far down",
@@ -30,33 +30,33 @@
     "desktop-cold": {
       "summary": {
         "loadMs": {
-          "median": 513.9,
-          "min": 446.6,
-          "max": 681.5,
+          "median": 438,
+          "min": 411,
+          "max": 552.7,
           "runs": 5
         },
         "domContentLoadedMs": {
-          "median": 512.6,
-          "min": 442.2,
-          "max": 544.2,
+          "median": 410.6,
+          "min": 362.7,
+          "max": 444.8,
           "runs": 5
         },
         "ttfbMs": {
-          "median": 34.2,
-          "min": 25.9,
-          "max": 39.3,
+          "median": 23,
+          "min": 18.3,
+          "max": 27,
           "runs": 5
         },
         "fcpMs": {
-          "median": 372,
-          "min": 316,
-          "max": 568,
+          "median": 284,
+          "min": 264,
+          "max": 428,
           "runs": 5
         },
         "lcpMs": {
-          "median": 372,
-          "min": 316,
-          "max": 568,
+          "median": 284,
+          "min": 264,
+          "max": 428,
           "runs": 5
         },
         "cls": {
@@ -66,32 +66,32 @@
           "runs": 5
         },
         "inpMs": {
-          "median": 16,
+          "median": 24,
           "min": 16,
           "max": 32,
           "runs": 5
         },
         "longTaskMsDuringVisit": {
-          "median": 112,
-          "min": 57,
-          "max": 176,
+          "median": 77,
+          "min": 54,
+          "max": 105,
           "runs": 5
         },
         "formFlowMs": {
-          "median": 10098,
-          "min": 192,
-          "max": 10134,
+          "median": 213,
+          "min": 121,
+          "max": 244,
           "runs": 5
         },
         "bytesBeforeScroll": {
           "median": 10881413,
-          "min": 10875381,
+          "min": 10881413,
           "max": 10881413,
           "runs": 5
         },
         "bytesAfterScroll": {
           "median": 12241898,
-          "min": 12235866,
+          "min": 12241898,
           "max": 12241898,
           "runs": 5
         },
@@ -110,44 +110,44 @@
       },
       "firstRun": {
         "name": "desktop-cold",
-        "loadWallMs": 3110,
+        "loadWallMs": 3106,
         "nav": {
-          "ttfb": 36.300000000046566,
-          "dcl": 454.89999999990687,
-          "load": 455,
+          "ttfb": 18.299999999813735,
+          "dcl": 362.6999999997206,
+          "load": 438,
           "transfer": 7959,
           "decoded": 42333
         },
         "vitalsAtLoad": {
-          "lcp": 320,
+          "lcp": 364,
           "cls": 0,
-          "fcp": 320,
+          "fcp": 364,
           "inp": 0,
           "longTasks": 1,
-          "longTaskMs": 85,
+          "longTaskMs": 54,
           "events": 0
         },
         "vitals": {
-          "lcp": 320,
+          "lcp": 364,
           "cls": 0,
-          "fcp": 320,
+          "fcp": 364,
           "inp": 24,
           "interactions": 9,
           "longTasks": 1,
-          "longTaskMs": 85
+          "longTaskMs": 54
         },
-        "formFlowMs": 203,
+        "formFlowMs": 212,
         "beforeScroll": {
           "total": 10881413,
           "requests": 48,
           "byType": {
-            "font": {
-              "requests": 2,
-              "bytes": 96800
-            },
             "style": {
               "requests": 13,
               "bytes": 797669
+            },
+            "font": {
+              "requests": 2,
+              "bytes": 96800
             },
             "image": {
               "requests": 13,
@@ -157,13 +157,13 @@
               "requests": 1,
               "bytes": 42333
             },
-            "media": {
-              "requests": 2,
-              "bytes": 1377368
-            },
             "script": {
               "requests": 16,
               "bytes": 1990999
+            },
+            "media": {
+              "requests": 2,
+              "bytes": 1377368
             },
             "fetch": {
               "requests": 1,
@@ -179,13 +179,13 @@
           "total": 12241898,
           "requests": 51,
           "byType": {
-            "font": {
-              "requests": 2,
-              "bytes": 96800
-            },
             "style": {
               "requests": 13,
               "bytes": 797669
+            },
+            "font": {
+              "requests": 2,
+              "bytes": 96800
             },
             "image": {
               "requests": 13,
@@ -195,13 +195,13 @@
               "requests": 1,
               "bytes": 42333
             },
-            "media": {
-              "requests": 3,
-              "bytes": 2737796
-            },
             "script": {
               "requests": 16,
               "bytes": 1990999
+            },
+            "media": {
+              "requests": 3,
+              "bytes": 2737796
             },
             "fetch": {
               "requests": 3,
@@ -216,18 +216,18 @@
           ]
         },
         "afterPlay": {
-          "heroVideoBytes": 1377368
+          "heroVideoBytes": 1689220
         },
-        "finalTotalBytes": 12241988,
-        "finalRequests": 56,
+        "finalTotalBytes": 12553840,
+        "finalRequests": 57,
         "byType": {
-          "font": {
-            "requests": 2,
-            "bytes": 96800
-          },
           "style": {
             "requests": 13,
             "bytes": 797669
+          },
+          "font": {
+            "requests": 2,
+            "bytes": 96800
           },
           "image": {
             "requests": 13,
@@ -237,20 +237,20 @@
             "requests": 1,
             "bytes": 42333
           },
-          "media": {
-            "requests": 3,
-            "bytes": 2737796
-          },
           "script": {
             "requests": 16,
             "bytes": 1990999
+          },
+          "media": {
+            "requests": 4,
+            "bytes": 3049648
           },
           "fetch": {
             "requests": 8,
             "bytes": 158
           }
         },
-        "jsHeapMB": 10,
+        "jsHeapMB": 11,
         "pageErrors": [],
         "lazyAtLoad": {
           "imgLoading": [
@@ -271,72 +271,72 @@
       },
       "allRuns": [
         {
-          "load": 455,
-          "lcp": 320,
+          "load": 438,
+          "lcp": 364,
           "cls": 0,
           "inp": 24,
-          "bytes": 12241988
+          "bytes": 12553840
         },
         {
-          "load": 446.5999999998603,
-          "lcp": 444,
-          "cls": 0,
-          "inp": 16,
-          "bytes": 12241988
-        },
-        {
-          "load": 607.5999999998603,
-          "lcp": 372,
+          "load": 411,
+          "lcp": 284,
           "cls": 0,
           "inp": 32,
-          "bytes": 12553991
+          "bytes": 12241988
         },
         {
-          "load": 681.5,
-          "lcp": 568,
+          "load": 444.79999999981374,
+          "lcp": 280,
           "cls": 0,
-          "inp": 16,
-          "bytes": 12547959
+          "inp": 32,
+          "bytes": 12241988
         },
         {
-          "load": 513.9000000001397,
-          "lcp": 316,
+          "load": 552.6999999997206,
+          "lcp": 428,
           "cls": 0,
           "inp": 16,
-          "bytes": 12553991
+          "bytes": 12241988
+        },
+        {
+          "load": 435,
+          "lcp": 264,
+          "cls": 0,
+          "inp": 16,
+          "bytes": 12241988
         }
       ]
     },
     "phone-cold-cpu4x": {
       "summary": {
         "loadMs": {
-          "median": 1061.1,
-          "min": 816.6,
-          "max": 1293.7,
+          "median": 1118.9,
+          "min": 954.8,
+          "max": 1275.8,
           "runs": 5
         },
         "domContentLoadedMs": {
-          "median": 995.2,
-          "min": 336.6,
-          "max": 1060.6,
+          "median": 932.8,
+          "min": 876.2,
+          "max": 1064.8,
           "runs": 5
         },
         "ttfbMs": {
-          "median": 27.9,
-          "min": 24.3,
-          "max": 31.1,
+          "median": 20.4,
+          "min": 19.6,
+          "max": 26.1,
           "runs": 5
         },
         "fcpMs": {
-          "median": 492,
-          "min": 416,
-          "max": 704,
+          "median": 460,
+          "min": 312,
+          "max": 856,
           "runs": 5
         },
         "lcpMs": {
-          "median": 1124,
-          "min": 936,
-          "max": 1236,
+          "median": 1028,
+          "min": 996,
+          "max": 1124,
           "runs": 5
         },
         "cls": {
@@ -346,21 +346,21 @@
           "runs": 5
         },
         "inpMs": {
-          "median": 56,
+          "median": 40,
           "min": 40,
-          "max": 72,
+          "max": 48,
           "runs": 5
         },
         "longTaskMsDuringVisit": {
-          "median": 456,
-          "min": 433,
-          "max": 485,
+          "median": 491,
+          "min": 453,
+          "max": 565,
           "runs": 5
         },
         "formFlowMs": {
-          "median": 10286,
-          "min": 10217,
-          "max": 10371,
+          "median": 248,
+          "min": 229,
+          "max": 300,
           "runs": 5
         },
         "bytesBeforeScroll": {
@@ -390,41 +390,37 @@
       },
       "firstRun": {
         "name": "phone-cold-cpu4x",
-        "loadWallMs": 3848,
+        "loadWallMs": 3592,
         "nav": {
-          "ttfb": 27.100000000093132,
-          "dcl": 995.2000000001863,
-          "load": 995.5,
+          "ttfb": 23.399999999906868,
+          "dcl": 914.1000000000931,
+          "load": 1118.8999999999069,
           "transfer": 7959,
           "decoded": 42333
         },
         "vitalsAtLoad": {
-          "lcp": 1160,
+          "lcp": 996,
           "cls": 0,
-          "fcp": 416,
+          "fcp": 320,
           "inp": 0,
           "longTasks": 3,
-          "longTaskMs": 485,
+          "longTaskMs": 491,
           "events": 0
         },
         "vitals": {
-          "lcp": 1160,
+          "lcp": 996,
           "cls": 0,
-          "fcp": 416,
+          "fcp": 320,
           "inp": 40,
           "interactions": 9,
           "longTasks": 3,
-          "longTaskMs": 485
+          "longTaskMs": 491
         },
-        "formFlowMs": 10217,
+        "formFlowMs": 248,
         "beforeScroll": {
           "total": 5235362,
           "requests": 37,
           "byType": {
-            "document": {
-              "requests": 1,
-              "bytes": 42333
-            },
             "font": {
               "requests": 2,
               "bytes": 96800
@@ -432,6 +428,10 @@
             "image": {
               "requests": 2,
               "bytes": 930182
+            },
+            "document": {
+              "requests": 1,
+              "bytes": 42333
             },
             "style": {
               "requests": 13,
@@ -459,10 +459,6 @@
           "total": 12241966,
           "requests": 54,
           "byType": {
-            "document": {
-              "requests": 1,
-              "bytes": 42333
-            },
             "font": {
               "requests": 2,
               "bytes": 96800
@@ -470,6 +466,10 @@
             "image": {
               "requests": 13,
               "bytes": 6576233
+            },
+            "document": {
+              "requests": 1,
+              "bytes": 42333
             },
             "style": {
               "requests": 13,
@@ -498,13 +498,9 @@
         "afterPlay": {
           "heroVideoBytes": 1377368
         },
-        "finalTotalBytes": 12554162,
-        "finalRequests": 69,
+        "finalTotalBytes": 12242113,
+        "finalRequests": 61,
         "byType": {
-          "document": {
-            "requests": 1,
-            "bytes": 42333
-          },
           "font": {
             "requests": 2,
             "bytes": 96800
@@ -513,24 +509,28 @@
             "requests": 13,
             "bytes": 6576233
           },
+          "document": {
+            "requests": 1,
+            "bytes": 42333
+          },
           "style": {
             "requests": 13,
             "bytes": 797669
           },
           "media": {
-            "requests": 4,
-            "bytes": 3049648
+            "requests": 3,
+            "bytes": 2737796
           },
           "script": {
             "requests": 16,
             "bytes": 1990999
           },
           "fetch": {
-            "requests": 20,
-            "bytes": 480
+            "requests": 13,
+            "bytes": 283
           }
         },
-        "jsHeapMB": 13,
+        "jsHeapMB": 12,
         "pageErrors": [],
         "lazyAtLoad": {
           "imgLoading": [
@@ -548,62 +548,59 @@
           "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
           "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
           "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
-          "429 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/lead",
-          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
-          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
           "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat"
         ]
       },
       "allRuns": [
         {
-          "load": 995.5,
-          "lcp": 1160,
+          "load": 1118.8999999999069,
+          "lcp": 996,
           "cls": 0,
           "inp": 40,
-          "bytes": 12554162
+          "bytes": 12242113
         },
         {
-          "load": 1293.6999999999534,
+          "load": 1275.7999999998137,
           "lcp": 1124,
           "cls": 0,
           "inp": 40,
-          "bytes": 12554162
+          "bytes": 12242113
         },
         {
-          "load": 816.5999999998603,
-          "lcp": 936,
+          "load": 954.7999999998137,
+          "lcp": 1088,
           "cls": 0,
-          "inp": 56,
-          "bytes": 12554162
+          "inp": 48,
+          "bytes": 12242113
         },
         {
-          "load": 1061.1000000000931,
-          "lcp": 1236,
+          "load": 1095,
+          "lcp": 996,
           "cls": 0,
-          "inp": 64,
-          "bytes": 12554162
+          "inp": 40,
+          "bytes": 12242113
         },
         {
-          "load": 1175.5,
-          "lcp": 1080,
+          "load": 1171.4000000003725,
+          "lcp": 1028,
           "cls": 0,
-          "inp": 72,
-          "bytes": 12554162
+          "inp": 40,
+          "bytes": 12242113
         }
       ]
     },
     "desktop-warm-second-load": {
       "summary": {
         "loadMs": {
-          "median": 309.2,
-          "min": 224.1,
-          "max": 424,
+          "median": 286.4,
+          "min": 259,
+          "max": 293.6,
           "runs": 3
         },
         "lcpMs": {
-          "median": 208,
+          "median": 204,
           "min": 192,
-          "max": 276,
+          "max": 232,
           "runs": 3
         },
         "bytesBeforeScroll": {
@@ -622,33 +619,33 @@
       "note": "second navigation in the same browser context; responses reported by Playwright include cache hits only when the browser re-requests them",
       "firstRun": {
         "name": "desktop-warm",
-        "loadWallMs": 3026,
+        "loadWallMs": 2910,
         "nav": {
-          "ttfb": 31.899999999906868,
-          "dcl": 266,
-          "load": 424,
+          "ttfb": 15.5,
+          "dcl": 201.89999999990687,
+          "load": 293.59999999962747,
           "transfer": 7959,
           "decoded": 42333
         },
         "vitalsAtLoad": {
-          "lcp": 276,
+          "lcp": 192,
           "cls": 0,
-          "fcp": 276,
+          "fcp": 192,
           "inp": 0,
           "longTasks": 0,
           "longTaskMs": 0,
           "events": 0
         },
         "vitals": {
-          "lcp": 276,
+          "lcp": 192,
           "cls": 0,
-          "fcp": 276,
-          "inp": 24,
-          "interactions": 3,
+          "fcp": 192,
+          "inp": 16,
+          "interactions": 9,
           "longTasks": 0,
           "longTaskMs": 0
         },
-        "formFlowMs": 10146,
+        "formFlowMs": 117,
         "beforeScroll": {
           "total": 10881413,
           "requests": 48,
@@ -728,10 +725,10 @@
           ]
         },
         "afterPlay": {
-          "heroVideoBytes": 1377368
+          "heroVideoBytes": 1689220
         },
-        "finalTotalBytes": 12554048,
-        "finalRequests": 65,
+        "finalTotalBytes": 12553840,
+        "finalRequests": 57,
         "byType": {
           "image": {
             "requests": 13,
@@ -758,8 +755,8 @@
             "bytes": 1990999
           },
           "fetch": {
-            "requests": 16,
-            "bytes": 366
+            "requests": 8,
+            "bytes": 158
           }
         },
         "jsHeapMB": 15,
@@ -777,9 +774,6 @@
           "docHeightPx": 4794
         },
         "failedRequests": [
-          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
-          "429 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/lead",
-          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
           "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
           "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat"
         ]

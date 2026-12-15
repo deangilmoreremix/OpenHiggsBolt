@@ -1,0 +1,152 @@
+{
+  "label": "LOCAL STAND-IN MEASUREMENTS (not production)",
+  "base": "http://127.0.0.1:3113",
+  "editorPath": "/harness-perf-editor",
+  "note": "The studio is mounted by a harness page without sign-in; the page API (/api/landing-pages) and the media library are Playwright routes serving a local page row, so network and database time of the real API are NOT included. What is measured is the browser: loading the studio bundle, opening a page in the visual editor (Puck) and the first edit.",
+  "when": "2026-12-15T19:40:37.210Z",
+  "chromium": "158.0.8127.88",
+  "runs": [
+    {
+      "studioLoadMs": 198,
+      "studioListVisibleMs": 781,
+      "openPageToTitleMs": 412,
+      "openPageToPreviewMs": 479,
+      "titleEditToSaveEnabledMs": 52,
+      "clickBlockToFieldsMs": null,
+      "saveRoundTripMs": 15102,
+      "inpMs": 64,
+      "longTaskMs": 523,
+      "cls": 0,
+      "transferKB": 6823,
+      "jsKB": 5911,
+      "requests": 48,
+      "jsHeapMB": 36,
+      "pageErrors": []
+    },
+    {
+      "studioLoadMs": 362,
+      "studioListVisibleMs": 1452,
+      "openPageToTitleMs": 413,
+      "openPageToPreviewMs": 471,
+      "titleEditToSaveEnabledMs": 50,
+      "clickBlockToFieldsMs": null,
+      "saveRoundTripMs": 15095,
+      "inpMs": 64,
+      "longTaskMs": 545,
+      "cls": 0,
+      "transferKB": 6823,
+      "jsKB": 5911,
+      "requests": 48,
+      "jsHeapMB": 30,
+      "pageErrors": []
+    },
+    {
+      "studioLoadMs": 334,
+      "studioListVisibleMs": 874,
+      "openPageToTitleMs": 395,
+      "openPageToPreviewMs": 451,
+      "titleEditToSaveEnabledMs": 50,
+      "clickBlockToFieldsMs": null,
+      "saveRoundTripMs": 15102,
+      "inpMs": 64,
+      "longTaskMs": 460,
+      "cls": 0,
+      "transferKB": 6823,
+      "jsKB": 5911,
+      "requests": 48,
+      "jsHeapMB": 58,
+      "pageErrors": []
+    },
+    {
+      "studioLoadMs": 160,
+      "studioListVisibleMs": 717,
+      "openPageToTitleMs": 373,
+      "openPageToPreviewMs": 460,
+      "titleEditToSaveEnabledMs": 56,
+      "clickBlockToFieldsMs": null,
+      "saveRoundTripMs": 15105,
+      "inpMs": 64,
+      "longTaskMs": 461,
+      "cls": 0,
+      "transferKB": 6823,
+      "jsKB": 5911,
+      "requests": 48,
+      "jsHeapMB": 36,
+      "pageErrors": []
+    },
+    {
+      "studioLoadMs": 208,
+      "studioListVisibleMs": 743,
+      "openPageToTitleMs": 389,
+      "openPageToPreviewMs": 458,
+      "titleEditToSaveEnabledMs": 54,
+      "clickBlockToFieldsMs": null,
+      "saveRoundTripMs": 15132,
+      "inpMs": 88,
+      "longTaskMs": 526,
+      "cls": 0,
+      "transferKB": 6823,
+      "jsKB": 5911,
+      "requests": 48,
+      "jsHeapMB": 58,
+      "pageErrors": []
+    }
+  ],
+  "summary": {
+    "studioLoadMs": {
+      "median": 208,
+      "min": 160,
+      "max": 362,
+      "runs": 5
+    },
+    "studioListVisibleMs": {
+      "median": 781,
+      "min": 717,
+      "max": 1452,
+      "runs": 5
+    },
+    "openPageToTitleMs": {
+      "median": 395,
+      "min": 373,
+      "max": 413,
+      "runs": 5
+    },
+    "openPageToPreviewMs": {
+      "median": 460,
+      "min": 451,
+      "max": 479,
+      "runs": 5
+    },
+    "titleEditToSaveEnabledMs": {
+      "median": 52,
+      "min": 50,
+      "max": 56,
+      "runs": 5
+    },
+    "clickBlockToFieldsMs": null,
+    "saveRoundTripMs": {
+      "median": 15102,
+      "min": 15095,
+      "max": 15132,
+      "runs": 5
+    },
+    "inpMs": {
+      "median": 64,
+      "min": 64,
+      "max": 88,
+      "runs": 5
+    },
+    "transferKB": {
+      "median": 6823,
+      "min": 6823,
+      "max": 6823,
+      "runs": 5
+    },
+    "jsKB": {
+      "median": 5911,
+      "min": 5911,
+      "max": 5911,
+      "runs": 5
+    }
+  }
+}

@@ -15,7 +15,7 @@ real.forEach((r) => { const f = path.join(ROOT, r); if (!fs.existsSync(f)) retur
 (async () => {
   const rows = [];
   for (const s of samples) {
-    const input = fs.readFileSync(s.file); const meta = await sharp(input).metadata(); const row = { label: s.label, width: meta.width, height: meta.height, format: meta.format, originalBytes: input.length, variants: {} };
+    const input = fs.readFileSync(s.file); let meta; try { meta = await sharp(input).metadata(); } catch (e) { console.log('skipped (not a readable image):', s.label); rows.skipped = (rows.skipped || []).concat(s.label); continue; } const row = { label: s.label, width: meta.width, height: meta.height, format: meta.format, originalBytes: input.length, variants: {} };
     const enc = async (name, fn) => { const t = process.hrtime.bigint(); const b = await fn(); row.variants[name] = { bytes: b.length, savedPct: +(100 * (1 - b.length / input.length)).toFixed(1), encodeMs: Number((process.hrtime.bigint() - t) / 1000000n) }; };
     const fit = (w) => sharp(input).resize({ width: Math.min(w, meta.width), withoutEnlargement: true });
     await enc('webp-q80-same-size', () => sharp(input).webp({ quality: 80 }).toBuffer());
@@ -27,6 +27,6 @@ real.forEach((r) => { const f = path.join(ROOT, r); if (!fs.existsSync(f)) retur
   }
   const best = rows.map((r) => ({ label: r.label, original: r.originalBytes, webp1200: r.variants['webp-q80-max-1200w'].bytes }));
   const sum = (a) => a.reduce((x, y) => x + y, 0);
-  const out = { label: 'LOCAL MEASUREMENT (sharp in the sandbox; not production, not a CDN)', sharp: sharp.versions, when: new Date().toISOString(), rows, totals: { originalBytes: sum(best.map((b) => b.original)), webp1200Bytes: sum(best.map((b) => b.webp1200)), savedPct: +(100 * (1 - sum(best.map((b) => b.webp1200)) / sum(best.map((b) => b.original)))).toFixed(1) } };
+  const out = { skipped: rows.skipped || [], label: 'LOCAL MEASUREMENT (sharp in the sandbox; not production, not a CDN)', sharp: sharp.versions, when: new Date().toISOString(), rows, totals: { originalBytes: sum(best.map((b) => b.original)), webp1200Bytes: sum(best.map((b) => b.webp1200)), savedPct: +(100 * (1 - sum(best.map((b) => b.webp1200)) / sum(best.map((b) => b.original)))).toFixed(1) } };
   fs.writeFileSync(OUT, JSON.stringify(out, null, 2)); console.log('totals', JSON.stringify(out.totals)); console.log('wrote', OUT);
 })();
