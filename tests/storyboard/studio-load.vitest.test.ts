@@ -227,4 +227,21 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     expect(stamp()).toBe(saved)
     el.cleanup?.()
   })
+
+  it('does not recreate the unsaved-board draft after the board is saved under a name', async () => {
+    const el = await mount()
+    ;(el.querySelector('#start-blank') as HTMLButtonElement).click()
+    await flush()
+    const box = frameBoxes(el)[0]
+    box.value = 'SAVED SOON'
+    box.dispatchEvent(new Event('input', { bubbles: true }))   // arms the unnamed-board draft timer
+    projectBox(el).value = 'Named'
+    const save = [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Save') as HTMLButtonElement
+    save.click()                                               // saved inside the 1.5 s autosave delay
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}').Named).toBeTruthy()
+    expect(localStorage.getItem('storyboard_unsaved_draft_v1')).toBeNull()
+    el.cleanup?.()
+    expect(localStorage.getItem('storyboard_unsaved_draft_v1')).toBeNull()
+  })
 })

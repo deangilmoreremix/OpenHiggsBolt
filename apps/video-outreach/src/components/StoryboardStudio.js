@@ -999,6 +999,8 @@ export function StoryboardStudio(options = {}) {
       clearTimeout(autosaveTimer);
       autosaveTimer = setTimeout(() => {
         autosaveTimer = null;
+        // The board may have been saved under a name or replaced by a loaded project since this was armed; a draft then would come back unnamed.
+        if (projectName) return;
         const r = writeDraft(getStoryboardState());
         if (!r.ok) showToast('Could not keep your unsaved storyboard on this device (browser storage is full). Save it under a name to keep it.', 'warning');
         else if (r.stripped) showToast(`Kept your unsaved storyboard without ${r.stripped} large image(s) (browser storage is full). Save it under a name to keep them.`, 'warning');
@@ -1915,6 +1917,8 @@ export function StoryboardStudio(options = {}) {
     if (briefOnly && !Object.values(state.brief || {}).some((v) => typeof v === 'string' && v.trim())) return false;
     if (!keepDraft) clearDraft();
     boardEpoch += 1;
+    clearTimeout(autosaveTimer);   // a pending autosave belongs to the board being replaced
+    autosaveTimer = null;
     // Bolt change (also needed in remix-new-editor): the previous board's frames are not this project's past, and Undo would
     // put them back under this project's name and autosave them over it, so history starts fresh.
     clearTimeout(typingTimer);
@@ -2043,6 +2047,8 @@ export function StoryboardStudio(options = {}) {
     const savedRev = editRev;
     const result = writeProject(name, savedState);
     if (!result.ok) { showToast('Could not save: browser storage is full or blocked. Export JSON instead.', 'error'); return; }
+    clearTimeout(autosaveTimer);   // an unnamed-board draft still waiting must not be written for a board that now has a name
+    autosaveTimer = null;
     autosaveFailed = false;   // this write stored the board, so an earlier failed autosave no longer leaves anything unsaved
     try { localStorage.setItem(LAST_PROJECT_KEY, name); } catch { /* ignore */ }
     refreshProjectList();
