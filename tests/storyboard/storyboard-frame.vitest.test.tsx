@@ -128,6 +128,10 @@ describe('Storyboard frame', () => {
     it('a frame without a usable ratio hands over none, and a 4:3 or junk value is dropped', () => {
       expect(buildStoryboardHandoff('video', { kind: 'frame', imageUrl: 'https://cdn.example/a.png' }).aspectRatio).toBeNull()
       expect(buildStoryboardHandoff('video', { kind: 'frame', imageUrl: 'https://cdn.example/a.png', aspectRatio: '4:3' }).aspectRatio).toBeNull()
+      // 4:5 is kept for Cinema Studio, which offers it, and left out for targets that do not
+      const plan4x5 = { kind: 'plan' as const, plan: { projectName: 'Harbor', aspectRatio: '4:5', frames: [{ prompt: 'x' }] } }
+      expect(buildStoryboardHandoff('cinema', plan4x5).aspectRatio).toBe('4:5')
+      expect(buildStoryboardHandoff('video', { kind: 'frame', imageUrl: 'https://cdn.example/a.png', aspectRatio: '4:5' }).aspectRatio).toBeNull()
     })
 
     it('"Publish" on a frame opens the app\'s social publisher with a web URL, and ignores anything else', () => {

@@ -44,7 +44,8 @@ export const buildStoryboardHandoff = (target: StudioTarget, data: StoryboardSen
     target,
     from: 'storyboard',
     projectName: plan?.projectName || 'Storyboard',
-    aspectRatio: ar === '16:9' || ar === '9:16' || ar === '1:1' ? ar : null,
+    // 4:5 is a storyboard ratio only Cinema Studio can use; the other targets would not know what to do with it.
+    aspectRatio: ar === '16:9' || ar === '9:16' || ar === '1:1' || (ar === '4:5' && target === 'cinema') ? ar : null,
     episodeDuration: safeSeconds(plan?.duration, Math.min(600, shots.reduce((n, x) => n + x.duration, 0))),
     videoUrl: null,
     referenceImageUrl: first,

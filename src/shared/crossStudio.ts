@@ -39,7 +39,8 @@ export interface StudioHandoff {
   /** Source studio identifier, for diagnostics. */
   from: 'storyboard' | 'go-ai-viral' | 'demo-personalization'
   projectName: string
-  aspectRatio: '16:9' | '9:16' | '1:1' | null
+  /** '4:5' is only read by Cinema Studio; the other studios ignore a ratio they do not offer. */
+  aspectRatio: '16:9' | '9:16' | '1:1' | '4:5' | null
   episodeDuration: number
   /** Generated video URL (if any). */
   videoUrl: string | null
