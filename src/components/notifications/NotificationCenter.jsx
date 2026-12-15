@@ -31,18 +31,18 @@ export const CATEGORY_LABELS = {
 };
 
 const CATEGORY_TINT = {
-  leads: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
-  hot_prospects: 'border-purple-500/30 bg-purple-500/10 text-purple-300',
-  video_engagement: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
-  personalization: 'border-purple-500/30 bg-purple-500/10 text-purple-300',
-  video_production: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
-  image_production: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
-  audio: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
-  social: 'border-purple-500/30 bg-purple-500/10 text-purple-300',
-  email_outreach: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
-  analytics: 'border-purple-500/30 bg-purple-500/10 text-purple-300',
-  workflows: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
-  account: 'border-purple-500/30 bg-purple-500/10 text-purple-300',
+  leads: 'border-[#22d3ee]/30 bg-[#22d3ee]/10 text-[#22d3ee]',
+  hot_prospects: 'border-[#a855f7]/30 bg-[#a855f7]/10 text-[#a855f7]',
+  video_engagement: 'border-[#22d3ee]/30 bg-[#22d3ee]/10 text-[#22d3ee]',
+  personalization: 'border-[#a855f7]/30 bg-[#a855f7]/10 text-[#a855f7]',
+  video_production: 'border-[#22d3ee]/30 bg-[#22d3ee]/10 text-[#22d3ee]',
+  image_production: 'border-[#22d3ee]/30 bg-[#22d3ee]/10 text-[#22d3ee]',
+  audio: 'border-[#22d3ee]/30 bg-[#22d3ee]/10 text-[#22d3ee]',
+  social: 'border-[#a855f7]/30 bg-[#a855f7]/10 text-[#a855f7]',
+  email_outreach: 'border-[#22d3ee]/30 bg-[#22d3ee]/10 text-[#22d3ee]',
+  analytics: 'border-[#a855f7]/30 bg-[#a855f7]/10 text-[#a855f7]',
+  workflows: 'border-[#22d3ee]/30 bg-[#22d3ee]/10 text-[#22d3ee]',
+  account: 'border-[#a855f7]/30 bg-[#a855f7]/10 text-[#a855f7]',
   system: 'border-red-500/30 bg-red-500/10 text-red-300',
 };
 
@@ -147,14 +147,14 @@ export default function NotificationCenter({ onClose }) {
         role="dialog"
         aria-modal={true}
         aria-label="Notifications"
-        className={`transition-all duration-300 bg-[#0a0a0a]/90 backdrop-blur-xl border border-white/10 shadow-2xl text-white ${
+        className={`transition-all duration-300 bg-[#0a0a0a]/95 backdrop-blur-xl border border-white/10 shadow-2xl text-white ${
           isPage
             ? 'mx-auto mt-8 mb-12 w-full max-w-5xl px-4 rounded-3xl'
             : 'fixed z-50 bottom-0 left-0 right-0 h-[88vh] rounded-t-3xl border-t md:top-[5rem] md:right-4 md:bottom-auto md:left-auto md:h-auto md:max-h-[80vh] md:w-[440px] md:rounded-2xl md:border md:shadow-2xl'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-white/[0.04]">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-white/[0.03]">
           {view === 'settings' ? (
             <button
               onClick={() => setView('list')}

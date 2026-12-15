@@ -117,7 +117,7 @@ export default function NotificationPreferences() {
           ))}
         </div>
         {error && <p className="text-xs text-red-300">{error}</p>}
-        <button type="button" onClick={save} disabled={saving} className="px-4 py-2 rounded-md bg-cyan-400 text-black font-bold hover:bg-cyan-300 disabled:opacity-50">
+        <button type="button" onClick={save} disabled={saving} className="px-4 py-2 rounded-md bg-[#22d3ee] text-black font-bold hover:bg-[#e5ff33] disabled:opacity-50">
           {saving ? 'Saving…' : 'Save preferences'}
         </button>
       </div>

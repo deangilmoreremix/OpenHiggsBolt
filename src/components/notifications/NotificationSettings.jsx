@@ -179,7 +179,7 @@ export default function NotificationSettings({ onClose }) {
               <Settings2 size={16} className="text-white/50" />
               <div className="text-sm font-semibold text-white">Categories</div>
             </div>
-            <button onClick={() => setDraft((prev) => (prev ? { ...prev, categories: Object.fromEntries(CATEGORIES.map((cat) => [cat, true])) } : null))} className="text-[11px] font-medium text-[#22d3ee] hover:text-[#67e8f9] transition-colors">Enable all</button>
+            <button onClick={() => setDraft((prev) => (prev ? { ...prev, categories: Object.fromEntries(CATEGORIES.map((cat) => [cat, true])) } : null))} className="text-[11px] font-medium text-[#22d3ee] hover:text-[#e5ff33] transition-colors">Enable all</button>
           </div>
           <div className="grid grid-cols-2 gap-3">
             {CATEGORIES.map((cat) => {
