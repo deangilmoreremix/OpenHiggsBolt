@@ -12,6 +12,8 @@ import type { ReactNode } from 'react'
 import { SmartVideoAccessContext } from '@/access/SmartVideoAccessProvider'
 const openPersonalize = vi.hoisted(() => vi.fn())
 vi.mock('@/shared/personalization/DemoPersonalizeProvider', () => ({ useDemoPersonalize: () => ({ openPersonalize }) }))
+vi.mock('@/components/SocialPublishModal', () => ({ default: () => null }))
+import { SocialPublishContext } from '@/components/SocialPublishProvider'
 import { readHandoff, clearHandoffCache } from '@/shared/crossStudio'
 import StoryboardFrame, { STORYBOARD_APP_URL, buildStoryboardPersonalizeSource, buildStoryboardHandoff } from '@/src/apps/storyboard/StoryboardFrame'
 
@@ -126,6 +128,28 @@ describe('Storyboard frame', () => {
     it('a frame without a usable ratio hands over none, and a 4:3 or junk value is dropped', () => {
       expect(buildStoryboardHandoff('video', { kind: 'frame', imageUrl: 'https://cdn.example/a.png' }).aspectRatio).toBeNull()
       expect(buildStoryboardHandoff('video', { kind: 'frame', imageUrl: 'https://cdn.example/a.png', aspectRatio: '4:3' }).aspectRatio).toBeNull()
+    })
+
+    it('"Publish" on a frame opens the app\'s social publisher with a web URL, and ignores anything else', () => {
+      const openPublish = vi.fn()
+      const value = { openPublish, closePublish: vi.fn(), openSocialPublisher: vi.fn() }
+      render(<SmartVideoAccessContext.Provider value={ctx()}><SocialPublishContext.Provider value={value}><StoryboardFrame /></SocialPublishContext.Provider></SmartVideoAccessContext.Provider>)
+      const open = (window as unknown as { __ovOpenPublish?: (o: Record<string, unknown>) => void }).__ovOpenPublish
+      open?.({ mediaUrl: 'https://cdn.example/f1.png', mediaType: 'image', title: 'Harbor' })
+      open?.({ mediaUrl: 'data:image/png;base64,AAAA' })
+      open?.({ mediaUrl: 'javascript:alert(1)' })
+      expect(openPublish).toHaveBeenCalledTimes(1)
+      expect(openPublish).toHaveBeenCalledWith({ mediaUrl: 'https://cdn.example/f1.png', mediaType: 'image', title: 'Harbor' })
+    })
+
+    it('has no publish bridge when the app has no social publisher, and removes it on unmount', () => {
+      renderWith(ctx(), <StoryboardFrame />)
+      expect((window as unknown as { __ovOpenPublish?: unknown }).__ovOpenPublish).toBeUndefined()
+      const value = { openPublish: vi.fn(), closePublish: vi.fn(), openSocialPublisher: vi.fn() }
+      const { unmount } = render(<SmartVideoAccessContext.Provider value={ctx()}><SocialPublishContext.Provider value={value}><StoryboardFrame /></SocialPublishContext.Provider></SmartVideoAccessContext.Provider>)
+      expect(typeof (window as unknown as { __ovOpenPublish?: unknown }).__ovOpenPublish).toBe('function')
+      unmount()
+      expect((window as unknown as { __ovOpenPublish?: unknown }).__ovOpenPublish).toBeUndefined()
     })
 
     it('the storyboard plan opens Cinema Studio with one shot per frame, dropping inline images', () => {

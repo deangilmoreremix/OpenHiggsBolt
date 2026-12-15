@@ -4,8 +4,9 @@
  * `npm run build:video-outreach` into public/video-outreach-app/storyboard.html and shown in a same-origin iframe, so its
  * Tailwind 4 reset stays away from this page and it reads the Clerk session from this window.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
+import { SocialPublishContext } from '@/components/SocialPublishProvider'
 import { useDemoPersonalize } from '@/shared/personalization/DemoPersonalizeProvider'
 import { buildStudioPersonalizeSource, type StudioPersonalizeOptions } from '@/shared/personalization/studioEntry'
 import type { PersonalizationSource } from '@/shared/personalization/types'
@@ -151,6 +152,18 @@ export default function StoryboardFrame({ apiKey, templateData, onRequestApiKey 
     }
     return () => { delete host.__ovSendToStudio }
   }, [])
+
+  // A frame's "Publish" opens the app's social publisher; the studio (storyboard-entry.js) calls this with a web URL.
+  const social = useContext(SocialPublishContext)
+  useEffect(() => {
+    if (!social) return
+    const host = window as unknown as { __ovOpenPublish?: (opts: { mediaUrl?: string; mediaType?: string; title?: string }) => void }
+    host.__ovOpenPublish = (opts) => {
+      if (typeof opts?.mediaUrl !== 'string' || !/^(https?:|blob:)/.test(opts.mediaUrl)) return
+      social.openPublish({ mediaUrl: opts.mediaUrl, mediaType: opts.mediaType === 'video' ? 'video' : 'image', title: opts.title })
+    }
+    return () => { delete host.__ovOpenPublish }
+  }, [social])
 
   const frameRef = useRef<HTMLIFrameElement | null>(null)
 

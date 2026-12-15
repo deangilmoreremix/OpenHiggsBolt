@@ -10,18 +10,40 @@ import { migrateLegacyStoryboards } from './src/lib/storyboardLegacy.js';
 import { muapi } from './src/lib/muapi.js';
 import { showToast } from './src/lib/loading.js';
 import { uploadFileToStorage } from './src/lib/supabase.js';
-import { createHandOff } from './src/lib/storyboardHandoff.js';
+import { createHandOff, durableImage } from './src/lib/storyboardHandoff.js';
+import { SOCIAL_PUBLISH_MODAL } from './src/lib/socialPublishHelpers.js';
 
 // Page navigation goes to the host window (so "Open Video Studio" etc. switch the host's studio tab).
 // The two remix hand-offs have no route here, so they go through the host's own cross-studio hand-off
 // (window.parent.__ovSendToStudio, set by StoryboardFrame): "animate" opens Video Studio with the frame,
 // "cinema-template" opens Cinema Studio with the storyboard's plan.
-const handOff = createHandOff({
+const handOffDeps = {
   hasMuapiKey: () => apiKeyManager.hasMuapiKey(),
   uploadViaMuapi: (file, opts) => muapi.uploadFile(file, opts),
   uploadToStorage: uploadFileToStorage,
   toast: showToast,
-});
+};
+const handOff = createHandOff(handOffDeps);
+
+// A frame's "Publish" button asks for the app's social publisher through window.openModal (socialPublishHelpers.js). There
+// is no modal system in this frame, so that call goes to the host's own publisher (window.parent.__ovOpenPublish, set by
+// StoryboardFrame). The publisher needs a web URL, so an inline (data:) frame is uploaded first, like the hand-offs.
+let publishing = false;
+window.openModal = (id, options = {}) => {
+  if (id !== SOCIAL_PUBLISH_MODAL || publishing) return;
+  const open = window.parent !== window ? window.parent.__ovOpenPublish : null;
+  if (typeof open !== 'function') { showToast('Publishing is not available here.', 'error'); return; }
+  publishing = true;
+  const inline = typeof options.mediaUrl === 'string' && options.mediaUrl.startsWith('data:');
+  if (inline) showToast('Uploading your frame…', 'info');
+  durableImage(options.mediaUrl, handOffDeps)
+    .then((mediaUrl) => {
+      if (!mediaUrl) { showToast('Could not upload this frame for publishing.', 'error'); return; }
+      open({ ...options, mediaUrl });
+    })
+    .catch(() => showToast('Could not open publishing from here.', 'error'))
+    .finally(() => { publishing = false; });
+};
 
 const HANDOFF_PAGES = ['animate', 'cinema-template'];
 window.__ovNavigate = (page, params = {}) => {
