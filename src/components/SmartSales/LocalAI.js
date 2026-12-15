@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-
 /**
- * Local AI mode — browser-based inference using WebLLM / Transformers.js / ONNX Runtime Web / WebGPU.
+ * SmartSales AI — Local AI mode
+ * Browser-based inference using WebLLM / Transformers.js / ONNX Runtime Web.
  * No OpenAI key required, no paid AI requests, no Beam backend.
  */
 

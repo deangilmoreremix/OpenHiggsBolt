@@ -8,9 +8,6 @@ import { ModeSelector } from './ModeSelector';
 import { FreePractice } from './FreePractice';
 import { LocalAI } from './LocalAI';
 import { AdvancedAI } from './AdvancedAI';
-import { SmartSalesAcademy } from './SmartSalesAcademy';
-import { SmartSalesPracticeLibrary } from './SmartSalesPracticeLibrary';
-import { SmartSalesDashboard } from './SmartSalesDashboard';
 
 export function SmartSalesPage() {
   const { isSignedIn, isLoaded } = useAuth();
@@ -36,10 +33,6 @@ export function SmartSalesPage() {
 
   const isSuperUser = Boolean(accessState?.isSuperUser);
   const hasAccess = isSuperUser || Boolean(accessState?.hasSmartSalesAI);
-
-  const handleDenied = () => {
-    openUpgradeModal(ENTITLEMENTS.SMART_SALES_AI);
-  };
 
   if (isLoading || !isSignedIn) {
     return (

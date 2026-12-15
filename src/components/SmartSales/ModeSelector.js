@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-export function ModeSelector({ mode, onModeChange }: { mode: 'free' | 'local' | 'advanced'; onModeChange: (m: 'free' | 'local' | 'advanced') => void }) {
+export function ModeSelector({ mode, onModeChange }: { mode: 'free' | 'local' | 'advanced' | 'academy' | 'library' | 'dashboard'; onModeChange: (m: string) => void }) {
   const modes = [
     {
       id: 'free' as const,
@@ -24,6 +24,27 @@ export function ModeSelector({ mode, onModeChange }: { mode: 'free' | 'local' | 
       subtitle: 'Use your configured OpenAI provider',
       badge: 'OpenAI usage required',
       desc: 'Full Décroche experience: AI-powered conversations, scenario generation, advanced coaching and team management.',
+    },
+    {
+      id: 'academy' as const,
+      title: 'Sales Academy',
+      subtitle: '22 training modules',
+      badge: 'Free to read',
+      desc: 'Beginner to advanced sales training. All lessons work without AI or backend.',
+    },
+    {
+      id: 'library' as const,
+      title: 'Practice Library',
+      subtitle: '25 industries × 12 objections',
+      badge: 'Free to use',
+      desc: 'Scripted branching sales conversations for every industry.',
+    },
+    {
+      id: 'dashboard' as const,
+      title: 'Progress',
+      subtitle: 'Your training history',
+      badge: 'Local only',
+      desc: 'Coaching scores, skill breakdowns, and progress tracking.',
     },
   ];
 
@@ -48,6 +69,9 @@ export function ModeSelector({ mode, onModeChange }: { mode: 'free' | 'local' | 
                 {m.id === 'free' && <span className="text-xs font-bold">🆓</span>}
                 {m.id === 'local' && <span className="text-xs font-bold">💻</span>}
                 {m.id === 'advanced' && <span className="text-xs font-bold">⚡</span>}
+                {m.id === 'academy' && <span className="text-xs font-bold">🎓</span>}
+                {m.id === 'library' && <span className="text-xs font-bold">📚</span>}
+                {m.id === 'dashboard' && <span className="text-xs font-bold">📊</span>}
               </div>
               <span className="ml-2 text-xs font-bold text-white/40 uppercase tracking-wider">{m.badge}</span>
             </div>

@@ -2,6 +2,11 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 
+/**
+ * Advanced AI mode — lazy-loaded iframe to the Décroche Beam backend.
+ * Only starts when user explicitly clicks Advanced AI.
+ */
+
 export function AdvancedAI({ onUpgradeModal }: { onUpgradeModal: (source?: string) => void }) {
   const [iframeSrc, setIframeSrc] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -30,8 +35,6 @@ export function AdvancedAI({ onUpgradeModal }: { onUpgradeModal: (source?: strin
     setError(null);
 
     try {
-      // First, try to wake the Beam backend by fetching its health endpoint.
-      // This is a lazy init: we only do this when the user explicitly clicks Advanced AI.
       const beamUrl = import.meta.env?.VITE_SMARTSALES_BEAM_URL || 'https://smartsales.smartvid.app';
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 10000);
@@ -51,8 +54,6 @@ export function AdvancedAI({ onUpgradeModal }: { onUpgradeModal: (source?: strin
         return;
       }
 
-      // Beam may be scaling from zero; the /health may return non-ok while starting.
-      // Try again once after a short delay.
       await new Promise((r) => setTimeout(r, 3000));
       const res2 = await fetch(`${beamUrl}/health`, {
         method: 'GET',
@@ -84,7 +85,6 @@ export function AdvancedAI({ onUpgradeModal }: { onUpgradeModal: (source?: strin
     setIsLoading(true);
     setError(null);
 
-    // Wake the Beam backend first (lazy init)
     await wakeBeam();
 
     if (beamStatus !== 'awake') {
@@ -100,10 +100,7 @@ export function AdvancedAI({ onUpgradeModal }: { onUpgradeModal: (source?: strin
 
   const handleIframeLoad = useCallback(() => {
     setIsLoading(false);
-    setLoaded(true);
   }, []);
-
-  const [setLoaded] = useState<boolean>(false);
 
   if (error) {
     return (
@@ -203,3 +200,5 @@ export function AdvancedAI({ onUpgradeModal }: { onUpgradeModal: (source?: strin
     </div>
   );
 }
+
+export default AdvancedAI;
