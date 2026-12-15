@@ -8,17 +8,53 @@ import { apiKeyManager } from './src/lib/apiKeyManager.js';
 import { StoryboardStudio } from './src/components/StoryboardStudio.js';
 
 // Page navigation goes to the host window (so "Open Video Studio" etc. switch the host's studio tab).
+// The two remix hand-offs have no route here, so they go through the host's own cross-studio hand-off
+// (window.parent.__ovSendToStudio, set by StoryboardFrame): "animate" opens Video Studio with the frame,
+// "cinema-template" opens Cinema Studio with the storyboard's plan.
 window.__ovNavigate = (page, params = {}) => {
+  try {
+    const send = window.parent !== window ? window.parent.__ovSendToStudio : null;
+    if (typeof send === 'function') {
+      if (page === 'animate') {
+        const frame = JSON.parse(sessionStorage.getItem('storyboard_animate_frame') || 'null');
+        if (frame && frame.imageUrl) { send('video', { kind: 'frame', ...frame }); return; }
+      }
+      if (page === 'cinema-template' && params.storyboard) {
+        send('cinema', { kind: 'plan', plan: JSON.parse(params.storyboard) });
+        return;
+      }
+    }
+  } catch { /* fall through to a normal navigation */ }
   const qs = new URLSearchParams(params).toString();
   const url = `/studio/${String(page || '').replace(/^\/+|\/+$/g, '')}${qs ? `?${qs}` : ''}`;
   try { window.parent.location.assign(url); } catch { window.location.assign(url); }
 };
 
-// The host (StandaloneShell) holds the Muapi key in memory; hand it to the studio without persisting it.
-try {
-  const hostKey = window.parent !== window ? window.parent.__MUAPI_KEY__ : null;
-  if (hostKey && !apiKeyManager.hasKey()) await apiKeyManager.setKey(hostKey, false);
-} catch { /* standalone, or the studio asks for a key itself */ }
+// The host (StandaloneShell) holds the keys: the Muapi key in memory (and Settings), the OpenAI key as plain text in
+// localStorage ('openai_key'), while this manager stores an obfuscated copy, so it cannot read the host's value itself.
+// Hand both over without persisting them, now and whenever the host changes them (a message from StoryboardFrame, or a
+// storage event: the host's Settings popup writes localStorage from the top window, which fires one in this frame).
+async function syncHostKeys() {
+  try {
+    const hostKey = window.parent !== window ? window.parent.__MUAPI_KEY__ : null;
+    if (hostKey && apiKeyManager.getMuapiKey() !== hostKey) await apiKeyManager.setKey(hostKey, false);
+  } catch { /* standalone, or the studio asks for a key itself */ }
+  try {
+    const plain = (localStorage.getItem('openai_key') || '').trim();
+    let ownFormat = false; // this manager's own obfuscated copy decodes by itself, so it needs no bridge
+    try { ownFormat = atob(plain).startsWith('muapi_2024_'); } catch { /* not base64: a plain host key */ }
+    if (plain.length >= 10 && !ownFormat && apiKeyManager.getOpenAIKey() !== plain) await apiKeyManager.setOpenAIKey(plain, false);
+  } catch { /* no usable OpenAI key on the host */ }
+}
+await syncHostKeys();
+window.addEventListener('message', (e) => { if (e.origin === window.location.origin && e.data && e.data.type === 'ov:keys-changed') syncHostKeys(); });
+window.addEventListener('storage', (e) => { if (!e.key || e.key === 'openai_key' || e.key === 'muapi_key') syncHostKeys(); });
 
 const page = StoryboardStudio();
 document.getElementById('root').replaceChildren(page);
+
+// The studio's cleanup flushes edits still waiting on the 1.5 s autosave. The host calls window.__ovCleanup before it
+// removes this frame, and pagehide covers the frame being closed or reloaded.
+let cleaned = false;
+window.__ovCleanup = () => { if (cleaned) return; cleaned = true; try { page.cleanup && page.cleanup(); } catch { /* ignore */ } };
+window.addEventListener('pagehide', () => window.__ovCleanup());

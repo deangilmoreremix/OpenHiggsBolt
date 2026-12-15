@@ -4,14 +4,53 @@
  * `npm run build:video-outreach` into public/video-outreach-app/storyboard.html and shown in a same-origin iframe, so its
  * Tailwind 4 reset stays away from this page and it reads the Clerk session from this window.
  */
-import { useEffect, useMemo } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { useDemoPersonalize } from '@/shared/personalization/DemoPersonalizeProvider'
 import { buildStudioPersonalizeSource, type StudioPersonalizeOptions } from '@/shared/personalization/studioEntry'
 import type { PersonalizationSource } from '@/shared/personalization/types'
+import { emitSendTo, writeHandoff, type HandoffShot, type StudioHandoff, type StudioTarget } from '@/shared/crossStudio'
 
 export const STORYBOARD_APP_URL = '/video-outreach-app/storyboard.html'
 const PREFILL_KEY = 'sv_studio_prefill'
+
+/** What the studio hands over for the two remix actions that have no route here (see storyboard-entry.js). */
+export type StoryboardSendData =
+  | { kind: 'frame'; imageUrl: string; prompt?: string; duration?: number }
+  | { kind: 'plan'; plan: { projectName?: string; aspectRatio?: string; duration?: number; frames?: { prompt?: string; duration?: number; imageUrl?: string | null; sceneNumber?: number | string }[] } }
+
+/** The host's own cross-studio hand-off for them: "animate" goes to Video Studio, the plan goes to Cinema Studio. */
+export const buildStoryboardHandoff = (target: StudioTarget, data: StoryboardSendData): StudioHandoff => {
+  const isHttp = (u?: string | null) => (typeof u === 'string' && /^(https?:|blob:)/.test(u) ? u : undefined)
+  const frames = data.kind === 'frame'
+    ? [{ prompt: data.prompt, duration: data.duration, imageUrl: data.imageUrl }]
+    : (Array.isArray(data.plan?.frames) ? data.plan.frames : [])
+  const shots: HandoffShot[] = frames.map((f, i) => ({
+    scene: String(('sceneNumber' in f && f.sceneNumber) || i + 1),
+    prompt: String(f.prompt ?? ''),
+    duration: Number(f.duration) || 5,
+    frameUrl: isHttp(f.imageUrl),
+    characterNames: [],
+  }))
+  const plan = data.kind === 'plan' ? data.plan : null
+  const ar = plan?.aspectRatio
+  const first = shots.find((x) => x.frameUrl)?.frameUrl ?? null
+  return {
+    version: 1,
+    target,
+    from: 'storyboard',
+    projectName: plan?.projectName || 'Storyboard',
+    aspectRatio: ar === '16:9' || ar === '9:16' || ar === '1:1' ? ar : null,
+    episodeDuration: plan?.duration ?? shots.reduce((n, x) => n + x.duration, 0),
+    videoUrl: null,
+    referenceImageUrl: first,
+    characterNames: [],
+    shots,
+    combinedPrompt: shots.map((x) => x.prompt).filter(Boolean).join('\n\n'),
+    firstFrameUrl: first,
+    createdAt: new Date().toISOString(),
+  }
+}
 
 type TemplateData = { prompt?: string; [key: string]: unknown }
 
@@ -95,12 +134,40 @@ export default function StoryboardFrame({ apiKey, templateData, onRequestApiKey 
     return () => { delete host.__ovOpenPersonalize }
   }, [openPersonalize])
 
+  // "Animate" on a frame and "Use in a Cinema template" have no route in this app: the studio calls this instead
+  // (storyboard-entry.js), and the hand-off is the same one the other studios read on mount.
+  useEffect(() => {
+    const host = window as unknown as { __ovSendToStudio?: (target: StudioTarget, data: StoryboardSendData) => void }
+    host.__ovSendToStudio = (target, data) => {
+      writeHandoff(buildStoryboardHandoff(target, data))
+      emitSendTo(target)
+    }
+    return () => { delete host.__ovSendToStudio }
+  }, [])
+
+  const frameRef = useRef<HTMLIFrameElement | null>(null)
+
+  // A key added or replaced in the host's popup after the studio loaded: tell the studio to pick it up.
+  useEffect(() => {
+    frameRef.current?.contentWindow?.postMessage({ type: 'ov:keys-changed' }, window.location.origin)
+  }, [apiKey])
+
+  // Leaving the tab within the autosave delay must not lose the last edits: run the studio's cleanup (it saves what is
+  // pending) before the frame is removed. A layout effect so the frame's window is still there.
+  useLayoutEffect(() => {
+    const frame = frameRef.current
+    return () => {
+      try { (frame?.contentWindow as unknown as { __ovCleanup?: () => void } | null)?.__ovCleanup?.() } catch { /* cross-origin or already gone */ }
+    }
+  }, [isLoading])
+
   // Wait for the access answer so the iframe never loads with a stale "no access".
   if (isLoading) return <div className="h-full w-full bg-[#050505]" aria-busy="true" data-testid="storyboard-loading" />
 
   return (
     <div className="h-full w-full bg-[#050505]" data-testid="storyboard-studio">
       <iframe
+        ref={frameRef}
         title="Storyboard Studio"
         src={STORYBOARD_APP_URL}
         className="h-full w-full border-0"

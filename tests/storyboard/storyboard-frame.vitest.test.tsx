@@ -12,7 +12,8 @@ import type { ReactNode } from 'react'
 import { SmartVideoAccessContext } from '@/access/SmartVideoAccessProvider'
 const openPersonalize = vi.hoisted(() => vi.fn())
 vi.mock('@/shared/personalization/DemoPersonalizeProvider', () => ({ useDemoPersonalize: () => ({ openPersonalize }) }))
-import StoryboardFrame, { STORYBOARD_APP_URL, buildStoryboardPersonalizeSource } from '@/src/apps/storyboard/StoryboardFrame'
+import { readHandoff, clearHandoffCache } from '@/shared/crossStudio'
+import StoryboardFrame, { STORYBOARD_APP_URL, buildStoryboardPersonalizeSource, buildStoryboardHandoff } from '@/src/apps/storyboard/StoryboardFrame'
 
 type Ctx = NonNullable<import('react').ContextType<typeof SmartVideoAccessContext>>
 const ctx = (over: Partial<Ctx> = {}): Ctx => ({
@@ -102,6 +103,55 @@ describe('Storyboard frame', () => {
       expect(openPersonalize.mock.calls[0][0].onComplete).toBe(onComplete)
       unmount()
       expect(host().__ovOpenPersonalize).toBeUndefined()
+    })
+  })
+
+  describe('Host handoffs, key changes and cleanup', () => {
+    const send = () => (window as unknown as { __ovSendToStudio?: (t: string, d: unknown) => void }).__ovSendToStudio
+    beforeEach(() => { clearHandoffCache(); localStorage.clear() })
+
+    it('"Animate" on a frame opens Video Studio with the frame as its first frame, and fires the host event', () => {
+      renderWith(ctx(), <StoryboardFrame />)
+      const heard = vi.fn()
+      window.addEventListener('storyboard:send-to', heard)
+      send()?.('video', { kind: 'frame', imageUrl: 'https://cdn.example/f1.png', prompt: 'Pan across the harbor', duration: 4 })
+      window.removeEventListener('storyboard:send-to', heard)
+      expect((heard.mock.calls[0][0] as CustomEvent).detail).toEqual({ target: 'video' })
+      const h = readHandoff('video')
+      expect(h?.firstFrameUrl).toBe('https://cdn.example/f1.png')
+      expect(h?.shots[0]).toMatchObject({ prompt: 'Pan across the harbor', duration: 4 })
+    })
+
+    it('the storyboard plan opens Cinema Studio with one shot per frame, dropping inline images', () => {
+      const h = buildStoryboardHandoff('cinema', { kind: 'plan', plan: { projectName: 'Harbor', aspectRatio: '9:16', duration: 9, frames: [
+        { prompt: 'Dawn', duration: 4, imageUrl: 'data:image/png;base64,AAAA' }, { prompt: 'Noon', duration: 5, imageUrl: 'https://cdn.example/f2.png' }] } })
+      expect(h).toMatchObject({ target: 'cinema', from: 'storyboard', projectName: 'Harbor', aspectRatio: '9:16', episodeDuration: 9, firstFrameUrl: 'https://cdn.example/f2.png' })
+      expect(h.shots.map((x) => x.frameUrl)).toEqual([undefined, 'https://cdn.example/f2.png'])
+      expect(h.combinedPrompt).toBe('Dawn\n\nNoon')
+    })
+
+    it('removes the send-to bridge on unmount', () => {
+      const { unmount } = renderWith(ctx(), <StoryboardFrame />)
+      expect(send()).toBeTypeOf('function')
+      unmount()
+      expect(send()).toBeUndefined()
+    })
+
+    it('tells the studio to re-read the keys when the host key changes', () => {
+      const { rerender } = renderWith(ctx(), <StoryboardFrame apiKey="key-one-1234" />)
+      const win = (screen.getByTitle('Storyboard Studio') as HTMLIFrameElement).contentWindow as Window
+      const post = vi.spyOn(win, 'postMessage')
+      rerender(<SmartVideoAccessContext.Provider value={ctx()}><StoryboardFrame apiKey="key-two-5678" /></SmartVideoAccessContext.Provider>)
+      expect(post).toHaveBeenCalledWith({ type: 'ov:keys-changed' }, window.location.origin)
+    })
+
+    it('runs the studio cleanup (saving pending edits) before the frame is removed', () => {
+      const { unmount } = renderWith(ctx(), <StoryboardFrame />)
+      const win = (screen.getByTitle('Storyboard Studio') as HTMLIFrameElement).contentWindow as unknown as { __ovCleanup?: () => void }
+      const cleanupSpy = vi.fn()
+      win.__ovCleanup = cleanupSpy
+      unmount()
+      expect(cleanupSpy).toHaveBeenCalledTimes(1)
     })
   })
 })
