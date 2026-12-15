@@ -993,6 +993,7 @@ export function StoryboardStudio(options = {}) {
   let autosaveFailed = false;
   /** How many times each project name has been deleted, so a save that was in flight at the time can tell. */
   const deletedCount = new Map();
+  const pushSeq = new Map();   // per project name: which cloud push started last (see the compensating delete in pushCloud)
   /** Bumped on every edit, so a cloud save can tell whether the board changed while it was in flight. */
   let editRev = 0;
   /** Bolt change (also needed in remix-new-editor): bumped whenever another project or a new storyboard replaces the board, so a planning request started on the old one can tell its result is stale. */
@@ -1219,17 +1220,24 @@ export function StoryboardStudio(options = {}) {
         referenceImages: refs,
       });
       if (!url) throw new Error('No image was returned');
-      frame.imageUrl = url;
+      // Bolt change (also needed in remix-new-editor): Undo/Redo replace the frame objects with copies, so the finished image goes to
+      // the frame that is on the board now (matched by id), or autosave and Animate/Publish would never see it.
+      const live = frames.find((f) => f.id === frame.id) || frame;
+      live.imageUrl = url;
+      live.status = 'done';
       frame.status = 'done';
+      paintImage(live);
       renderTimelineStrip();
       registerGeneration('storyboard', 'image', url, { prompt, model: selectedModel || '', parameters: { shot: frame.shot, aspect_ratio: selectedAr } });
       scheduleAutosave();
     } catch (err) {
+      const live = frames.find((f) => f.id === frame.id) || frame;
       frame.status = 'failed';
-      showToast(`Frame ${frames.indexOf(frame) + 1}: ${err.message}`, 'error');
+      live.status = 'failed';
+      showToast(`Frame ${frames.indexOf(live) + 1}: ${err.message}`, 'error');
       throw err;
     } finally {
-      paintImage(frame);
+      paintImage(frames.find((f) => f.id === frame.id) || frame);
     }
   }
 
@@ -1260,8 +1268,9 @@ export function StoryboardStudio(options = {}) {
     let cursor = 0;
     const worker = async () => {
       while (cursor < list.length && !generation.stop) {
-        const frame = list[cursor++];
-        if (!frames.includes(frame)) { generation.skipped += 1; continue; }
+        const queued = list[cursor++];
+        const frame = frames.find((f) => f.id === queued.id);   // Undo may have swapped the object, so match by id
+        if (!frame) { generation.skipped += 1; continue; }
         try {
           await withRetry(() => generateFrame(frame));
           generation.done += 1;
@@ -2010,6 +2019,8 @@ export function StoryboardStudio(options = {}) {
   async function pushCloud(name, { silent = false, force = false, snapshot: given = null, snapshotRev: givenRev = null } = {}) {
     if (!cloud.client) return { ok: false, reason: cloud.reason };
     const deletions = deletedCount.get(name) || 0;
+    const seq = (pushSeq.get(name) || 0) + 1;
+    pushSeq.set(name, seq);
     if (name.length > MAX_CLOUD_NAME) {
       setSyncStatus(`Name too long to sync (max ${MAX_CLOUD_NAME})`, 'error');
       return { ok: false, reason: 'name' };
@@ -2025,8 +2036,19 @@ export function StoryboardStudio(options = {}) {
       const res = await saveCloudProject(cloud.client, name, snapshot, { expectedUpdatedAt: cloud.remoteStamp.get(name) || null, force });
       // Bolt change (also needed in remix-new-editor): a project deleted while this save was in flight must not come back through it.
       if ((deletedCount.get(name) || 0) !== deletions) {
-        // The save landed on the server after the delete, so take that copy out again.
-        try { await deleteCloudProject(cloud.client, name); } catch { /* the next list shows it if this fails */ }
+        // A save for this name that started after the delete owns the row now; taking it out would delete that newer work.
+        if (pushSeq.get(name) !== seq) return { ok: false, reason: 'deleted' };
+        // The save landed on the server after the delete, so take exactly that revision out again.
+        try {
+          await deleteCloudProject(cloud.client, name, { updatedAt: res.updatedAt });
+        } catch {
+          // Still on the account: keep it listed so Delete can be pressed again, and say so instead of claiming it is gone.
+          cloud.remoteStamp.set(name, res.updatedAt);
+          cloud.names.set(name, { name, updated_at: res.updatedAt, frame_count: res.frameCount });
+          refreshProjectList();
+          setSyncStatus(`Could not remove "${name}" from your account. Press Delete again.`, 'error');
+          return { ok: false, reason: 'deleted' };
+        }
         cloud.names.delete(name); cloud.remoteStamp.delete(name);
         setSyncStatus(`Deleted "${name}"`, 'muted');
         return { ok: false, reason: 'deleted' };

@@ -199,9 +199,12 @@ export async function saveCloudProject(client, name, state, { expectedUpdatedAt 
   return { updatedAt: data.updated_at, strippedImages, frameCount };
 }
 
-export async function deleteCloudProject(client, name) {
+export async function deleteCloudProject(client, name, { updatedAt = null } = {}) {
   const n = assertName(name);
-  const { error } = await client.from(CLOUD_TABLE).delete().eq('name', n);
+  // Bolt change (also needed in remix-new-editor): `updatedAt` limits the delete to that one revision, so a newer save is left alone.
+  let q = client.from(CLOUD_TABLE).delete().eq('name', n);
+  if (updatedAt) q = q.eq('updated_at', updatedAt);
+  const { error } = await q;
   if (error) throw toCloudError(error);
 }
 

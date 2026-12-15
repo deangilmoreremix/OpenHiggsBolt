@@ -23,14 +23,24 @@ vi.mock('../../apps/video-outreach/src/lib/uiIntegration.js', async (importOrigi
   openGTMPromptModal: (_app: string, onApply: (p: string) => void, ctx?: { basePrompt?: string }) => { gtm.calls.push({ onApply, base: ctx?.basePrompt ?? '' }) },
 }))
 
-const cloudApi = vi.hoisted(() => ({ save: null as null | ((...a: unknown[]) => Promise<unknown>), deleted: [] as unknown[] }))
+const engine = vi.hoisted(() => ({ generate: null as null | ((...a: unknown[]) => Promise<string>) }))
+vi.mock('../../apps/video-outreach/src/lib/storyboardEngine.js', async (importOriginal) => {
+  const real = await importOriginal<Record<string, (...a: unknown[]) => unknown>>()
+  return { ...real, generateFrameImage: (...a: unknown[]) => (engine.generate ? engine.generate(...a) : real.generateFrameImage(...a)) }
+})
+
+const cloudApi = vi.hoisted(() => ({ save: null as null | ((...a: unknown[]) => Promise<unknown>), deleted: [] as unknown[], deleteFails: false, deleteArgs: [] as unknown[] }))
 vi.mock('../../apps/video-outreach/src/lib/storyboardCloud.js', async (importOriginal) => {
   const real = await importOriginal<Record<string, (...a: unknown[]) => unknown>>()
   return {
     ...real,
     listCloudProjects: async () => [],
     saveCloudProject: (...a: unknown[]) => (cloudApi.save ? cloudApi.save(...a) : real.saveCloudProject(...a)),
-    deleteCloudProject: async (_client: unknown, name: unknown) => { cloudApi.deleted.push(name) },
+    deleteCloudProject: async (_client: unknown, name: unknown, opts: unknown) => {
+      cloudApi.deleteArgs.push(opts)
+      if (cloudApi.deleteFails) throw new Error('network down')
+      cloudApi.deleted.push(name)
+    },
   }
 })
 
@@ -341,6 +351,100 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     const second = await openGtm()
     expect(second.base).toContain('BETA')
     expect(second.base).not.toContain('OLD CONCEPT')
+    el.cleanup?.()
+  })
+
+  it('keeps a project listed and says so when taking out its late cloud copy fails', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Stuck: { name: 'Stuck', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'STUCK', shot: 'Wide' }], brief: { premise: 'x' } },
+    }))
+    let finishSave: (v: unknown) => void = () => {}
+    cloudApi.save = () => new Promise((resolve) => { finishSave = resolve })
+    cloudApi.deleteFails = true
+    cloudApi.deleteArgs.length = 0
+    vi.stubGlobal('confirm', () => true)
+    const el = await mount(async () => ({ client: {}, reason: 'ready' }))
+    await flush()
+    projectBox(el).value = 'Stuck'
+    loadButton(el).click()
+    await flush()
+    const button = (label: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === label) as HTMLButtonElement
+    button('Save').click()
+    await flush()
+    button('Delete').click()
+    await flush()
+    finishSave({ updatedAt: '2026-03-03T00:00:00.000Z', frameCount: 1 })
+    await vi.advanceTimersByTimeAsync(100)
+    // only the revision that save wrote is targeted, and the failure is reported, not hidden
+    expect(cloudApi.deleteArgs).toContainEqual({ updatedAt: '2026-03-03T00:00:00.000Z' })
+    expect(el.querySelector('#sync-status')?.textContent).toContain('Could not remove "Stuck"')
+    expect(el.querySelector('#sync-status')?.textContent).not.toContain('Deleted')
+    expect(el.querySelector('#storyboard-project-list')?.innerHTML ?? document.querySelector('#storyboard-project-list')?.innerHTML).toContain('Stuck')
+    cloudApi.save = null
+    cloudApi.deleteFails = false
+    cloudApi.deleted.length = 0
+    el.cleanup?.()
+  })
+
+  it('leaves the cloud row alone when a newer save for the same name started after the delete', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Again: { name: 'Again', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'AGAIN', shot: 'Wide' }], brief: { premise: 'x' } },
+    }))
+    const finishers: Array<(v: unknown) => void> = []
+    cloudApi.save = () => new Promise((resolve) => { finishers.push(resolve) })
+    cloudApi.deleted.length = 0
+    vi.stubGlobal('confirm', () => true)
+    const el = await mount(async () => ({ client: {}, reason: 'ready' }))
+    await flush()
+    projectBox(el).value = 'Again'
+    loadButton(el).click()
+    await flush()
+    const button = (label: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === label) as HTMLButtonElement
+    button('Save').click()                       // first save, in flight
+    await flush()
+    button('Delete').click()
+    await flush()
+    projectBox(el).value = 'Again'
+    button('Save').click()                       // the user saves the board still on screen again
+    await flush()
+    expect(finishers.length).toBe(2)
+    finishers[0]({ updatedAt: '2026-04-04T00:00:00.000Z', frameCount: 1 })   // the first, older save lands
+    await vi.advanceTimersByTimeAsync(100)
+    expect(cloudApi.deleted).not.toContain('Again')   // it would have deleted the newer save's row
+    cloudApi.save = null
+    el.cleanup?.()
+  })
+
+  it('puts an image that finishes after Undo on the frame that is on the board now', async () => {
+    const { apiKeyManager } = await import('../../apps/video-outreach/src/lib/apiKeyManager.js')
+    vi.spyOn(apiKeyManager, 'hasMuapiKey').mockReturnValue(true)
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Gen: { name: 'Gen', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'ORIGINAL', shot: 'Wide' }], brief: { premise: 'x' } },
+    }))
+    let finishImage: (u: string) => void = () => {}
+    engine.generate = () => new Promise((resolve) => { finishImage = resolve })
+    const el = await mount()
+    projectBox(el).value = 'Gen'
+    loadButton(el).click()
+    await flush()
+    const box = frameBoxes(el)[0]
+    box.value = 'EDITED'
+    box.dispatchEvent(new Event('input', { bubbles: true }))
+    await vi.advanceTimersByTimeAsync(1500)       // the edit becomes its own undo step
+    ;(el.querySelector('button[aria-label="Generate frame 1"]') as HTMLButtonElement).click()
+    await flush()
+    const undo = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Undo')) as HTMLButtonElement
+    undo.click()                                   // replaces the frame objects while the image is still being made
+    await flush()
+    finishImage('https://img.test/late.png')
+    await vi.advanceTimersByTimeAsync(100)
+    const saved = JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}')
+    el.querySelector<HTMLElement>('button[aria-label="Generate frame 1"]')
+    await vi.advanceTimersByTimeAsync(3000)        // autosave
+    const after = JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}')
+    expect(JSON.stringify(after.Gen ?? saved.Gen)).toContain('https://img.test/late.png')
+    engine.generate = null
+    vi.restoreAllMocks()
     el.cleanup?.()
   })
 })
