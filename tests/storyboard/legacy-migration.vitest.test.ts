@@ -67,4 +67,19 @@ describe('legacy Storyboard projects', () => {
   it('skips a project with neither shots nor a brief', () => {
     expect(legacyToRecord({ projectName: 'x' })).toBeNull()
   })
+
+  it('imports a project literally named __proto__ under a safe name', () => {
+    localStorage.setItem(LEGACY_KEY, JSON.stringify({ projectId: 'p', projectName: '__proto__', brief: 'odd name', shots: [{ scene: 'x' }], projects: [] }))
+    expect(migrateLegacyStoryboards(localStorage)).toBe(1)
+    const stored = projects()
+    expect(Object.keys(stored)).toEqual(['Imported storyboard __proto__'])
+    expect(stored['Imported storyboard __proto__'].frames[0].prompt).toBe('x')
+  })
+
+  it('keeps old shot and episode lengths finite, positive and at most ten minutes', () => {
+    const r = legacyToRecord({ brief: 'b', episodeDuration: 99999, shots: [{ scene: 'a', duration: -3 }, { scene: 'b', duration: Infinity }, { scene: 'c', duration: Number.NaN }, { scene: 'd', duration: 99999 }, { scene: 'e', duration: 2.5 }] })
+    expect(r?.frames.map((f: { duration: number }) => f.duration)).toEqual([3, 3, 3, 600, 2.5])
+    expect(r?.brief.duration).toBe(600)
+    expect(legacyToRecord({ brief: 'b', episodeDuration: -5, shots: [] })?.brief.duration).toBeUndefined()
+  })
 })

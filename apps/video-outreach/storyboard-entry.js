@@ -9,39 +9,20 @@ import { StoryboardStudio } from './src/components/StoryboardStudio.js';
 import { migrateLegacyStoryboards } from './src/lib/storyboardLegacy.js';
 import { muapi } from './src/lib/muapi.js';
 import { showToast } from './src/lib/loading.js';
+import { uploadFileToStorage } from './src/lib/supabase.js';
+import { createHandOff } from './src/lib/storyboardHandoff.js';
 
 // Page navigation goes to the host window (so "Open Video Studio" etc. switch the host's studio tab).
 // The two remix hand-offs have no route here, so they go through the host's own cross-studio hand-off
 // (window.parent.__ovSendToStudio, set by StoryboardFrame): "animate" opens Video Studio with the frame,
 // "cinema-template" opens Cinema Studio with the storyboard's plan.
-// Frames drawn by OpenAI are inline (data:) images; the other studios need a web URL, so they are uploaded first.
-async function durableImage(url) {
-  if (typeof url !== 'string' || !url.startsWith('data:')) return url || null;
-  try {
-    const blob = await (await fetch(url)).blob();
-    return await muapi.uploadFile(new File([blob], 'storyboard-frame.png', { type: blob.type || 'image/png' }));
-  } catch {
-    return null; // the prompt still goes along; the user is told below
-  }
-}
-async function handOff(send, target, data) {
-  const inline = data.kind === 'frame' ? [data.imageUrl] : (data.plan.frames || []).map((f) => f.imageUrl);
-  const needsUpload = inline.some((u) => typeof u === 'string' && u.startsWith('data:'));
-  if (needsUpload) showToast('Uploading your frames…', 'info');
-  let lost = 0;
-  if (data.kind === 'frame') {
-    data.imageUrl = await durableImage(data.imageUrl);
-    if (!data.imageUrl) lost += 1;
-  } else {
-    for (const f of data.plan.frames || []) {
-      const before = f.imageUrl;
-      f.imageUrl = await durableImage(before);
-      if (before && !f.imageUrl) lost += 1;
-    }
-  }
-  if (lost) showToast(`${lost} frame image${lost > 1 ? 's' : ''} could not be uploaded, so only the text was sent.`, 'warning');
-  send(target, data);
-}
+const handOff = createHandOff({
+  hasMuapiKey: () => apiKeyManager.hasMuapiKey(),
+  uploadViaMuapi: (file, opts) => muapi.uploadFile(file, opts),
+  uploadToStorage: uploadFileToStorage,
+  toast: showToast,
+});
+
 const HANDOFF_PAGES = ['animate', 'cinema-template'];
 window.__ovNavigate = (page, params = {}) => {
   if (HANDOFF_PAGES.includes(page)) {
@@ -80,7 +61,7 @@ function dropSessionKey(kind) {
     sessionStorage.removeItem(`${kind}_key_hash`);
   } catch { /* storage unavailable */ }
 }
-async function syncHostKeys() {
+async function doSyncHostKeys() {
   try {
     const hostKey = window.parent !== window ? window.parent.__MUAPI_KEY__ : null;
     if (hostKey) { if (apiKeyManager.getMuapiKey() !== hostKey) await apiKeyManager.setKey(hostKey, false); }
@@ -94,6 +75,9 @@ async function syncHostKeys() {
     else if (plain.length >= 10 && !ownFormat && apiKeyManager.getOpenAIKey() !== plain) await apiKeyManager.setOpenAIKey(plain, false);
   } catch { /* no usable OpenAI key on the host */ }
 }
+// One sync at a time: a drop must not be overtaken by a set that is still hashing its key.
+let syncChain = Promise.resolve();
+const syncHostKeys = () => (syncChain = syncChain.then(doSyncHostKeys, doSyncHostKeys));
 await syncHostKeys();
 window.addEventListener('message', (e) => { if (e.origin === window.location.origin && e.data && e.data.type === 'ov:keys-changed') syncHostKeys(); });
 window.addEventListener('storage', (e) => { if (!e.key || e.key === 'openai_key' || e.key === 'muapi_key') syncHostKeys(); });

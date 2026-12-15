@@ -8,6 +8,9 @@ export const MIGRATED_FLAG = 'storyboard_context_migrated_v1';
 
 const asArray = (v) => (Array.isArray(v) ? v : []);
 
+/** A length in seconds from old saved data: finite, positive and at most ten minutes, otherwise the fallback. */
+const seconds = (v, fallback) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(n, 600) : fallback; };
+
 /** One legacy project -> the studio's saved-project record, or null when it holds nothing worth importing. */
 export function legacyToRecord(p) {
   const shots = asArray(p.shots);
@@ -23,14 +26,14 @@ export function legacyToRecord(p) {
       sceneNumber: i + 1,
       shotNumber: 1,
       prompt: String(s?.scene || ''),
-      duration: Number(s?.duration) || 3,
+      duration: seconds(s?.duration, 3),
       imageUrl: s?.frameUrl || null,
       shot: s?.camera?.shotType || 'Wide Shot',
       cameraMovement: s?.camera?.movement || 'Static',
       status: s?.frameUrl ? 'done' : 'idle',
     })),
     selectedAr: ar,
-    brief: { subject: p.projectName || '', premise: brief, storyBible: bible, aspectRatio: ar, duration: Number(p.episodeDuration) || undefined },
+    brief: { subject: p.projectName || '', premise: brief, storyBible: bible, aspectRatio: ar, duration: seconds(p.episodeDuration, undefined) },
   };
 }
 
@@ -49,9 +52,10 @@ export function migrateLegacyStoryboards(storage) {
     all.forEach((p, i) => {
       const record = legacyToRecord(p);
       if (!record) return;
-      const base = String(p.projectName || '').trim() || `Imported storyboard ${i + 1}`;
+      let base = String(p.projectName || '').trim() || `Imported storyboard ${i + 1}`;
+      if (base === '__proto__') base = 'Imported storyboard __proto__'; // as a key it would hit the prototype setter and vanish
       let name = base;
-      for (let n = 2; projects[name]; n += 1) name = `${base} (imported${n > 2 ? ` ${n}` : ''})`;
+      for (let n = 2; Object.prototype.hasOwnProperty.call(projects, name); n += 1) name = `${base} (imported${n > 2 ? ` ${n}` : ''})`;
       projects[name] = { ...record, name, updatedAt: new Date().toISOString() };
       added += 1;
     });
