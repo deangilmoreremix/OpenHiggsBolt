@@ -59,7 +59,7 @@ async function main() {
     // The owner API, answered by the REAL server functions as the signed-in owner.
     await ctx.route(/\/api\//, async (route) => {
       const req = route.request(); const u = new URL(req.url()); const m = req.method(); const pth = u.pathname;
-      if (pth === '/api/assets/library') return json(route, { assets: [] });
+      if (pth === '/api/assets/library') return json(route, { assets: u.searchParams.get('kind') === 'video' ? [{ id: 'lib1', kind: 'video', url: 'https://cdn.test/library-clip.mp4', name: 'Library clip' }, { id: 'lib2', kind: 'video', url: 'http://cdn.test/insecure.mp4', name: 'Insecure clip' }] : [] });
       if (pth === '/api/personalization/leads') return json(route, { leads: CUSTOMERS.map(lead) });
       if (pth === '/api/personalization/project') return json(route, { projects: CUSTOMERS.filter((n) => n !== 'Gamma Gym').map(projectFor) });
       const mm = pth.match(/^\/api\/landing-pages\/([^/]+)\/(.+)$/); if (!mm) return json(route, { connected: false, groups: [] });
@@ -120,6 +120,13 @@ async function main() {
       assert(await rowOf(cp(), 'Gamma').locator('input[type=checkbox]').count() === 0, 'Gamma has an approve box');
       const acme = rowOf(cp(), 'Acme'); await acme.locator('summary', { hasText: 'Review' }).click();
       const t = await acme.innerText(); assert(/Headline: .*video for Acme Bakery/.test(t) && /Picture:/.test(t) && /Button destinations stay as you set them/.test(t), t.slice(0, 400));
+    });
+    await check(['VP-118', 'VP-056'], 'library videos are offered for each contact but never matched by themselves; readiness does not change until one is picked; an http video is not offered', async () => {
+      const sel = cp().locator('select[aria-label="Video for Acme Bakery"]'); await sel.waitFor({ timeout: 8000 });
+      const opts = await sel.locator('option').allInnerTexts(); eq(opts, ['No video', 'Library clip'], 'options');
+      for (const c of ['Acme Bakery', 'Beta Cafe', 'Gamma Gym']) eq(await cp().locator(`select[aria-label="Video for ${c}"]`).inputValue(), '', `${c} has no video picked`);
+      assert(/2 of 3 personal pages are complete/.test(await p.locator('body').innerText()), 'readiness changed');
+      assert(!/No contact for this video/.test(await cp().innerText()), 'noise about a video with no company');
     });
     await shot(p, 'auth-review-desktop', { fullPage: true });
 

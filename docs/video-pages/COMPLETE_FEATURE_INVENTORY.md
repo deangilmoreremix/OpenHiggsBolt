@@ -92,7 +92,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 
 - **VP-069 Conditional Form Fields** (implemented)
 - **VP-070 Multi-Step Lead Forms** (implemented)
-- **VP-071 Progressive Profiling** (partial; The rule exists; the form does not yet skip fields it already knows.)
+- **VP-071 Progressive Profiling** (partial; Boxes a personal link already answers (name, company and similar) are hidden and still sent with the lead (puck/components.jsx); an anonymous visitor is asked everything. Read from the code; not yet shown in a browser.)
 - **VP-072 Lead Qualification Questions** (implemented; The questions chosen in Form and scoring are asked on the public form after the form's own boxes (a key the form already asks is not repeated); the scoring rules stay on the server. A question mark and other punctuation in a label is dropped from the stored answer key (the lead route rejects such keys). Verified in a real browser (editor, save, reopen, published page, phone width) against a stand-in backend only: in-memory Supabase REST server, signed-out Clerk, owner routes answered in the browser.)
 - **VP-073 Rule-Based Lead Scoring** (implemented; Measures match with your own criteria, not purchase likelihood.)
 - **VP-074 Lead Magnet Delivery** (implemented)
@@ -152,7 +152,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-115 Bulk Business Import** (partial; Works from your saved customers; no spreadsheet-of-businesses importer.)
 - **VP-116 Bulk Business Profile Reuse** (implemented)
 - **VP-117 Bulk Page Preparation** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
-- **VP-118 Bulk Video Assignment** (implemented)
+- **VP-118 Bulk Video Assignment** (implemented; Library videos are manual-only: the owner picks one per contact, because a library video carries no business and is never matched by company. A video made for a specific company still matches automatically.)
 - **VP-119 Bulk Personalized Links** (implemented)
 - **VP-120 Campaign Readiness Report** (implemented)
 - **VP-121 Batch Progress** (implemented)

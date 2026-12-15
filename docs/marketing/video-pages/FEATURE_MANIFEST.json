@@ -788,7 +788,7 @@
       "source": "enhance/formRules.js (profileFields)",
       "tests": "enhanceFormsSales.test.js",
       "verification": "unit+dom+browser",
-      "limitation": "The rule exists; the form does not yet skip fields it already knows.",
+      "limitation": "Boxes a personal link already answers (name, company and similar) are hidden and still sent with the lead (puck/components.jsx); an anonymous visitor is asked everything. Read from the code; not yet shown in a browser.",
       "advertisable": false
     },
     {
@@ -1302,10 +1302,10 @@
       "title": "Bulk Video Assignment",
       "area": "Campaigns",
       "status": "implemented",
-      "source": "src/lib/landingPages/enhance/variants.js, src/lib/landingPages/enhance/campaign.js, src/apps/video-pages/CampaignPanel.tsx (assignVideos)",
+      "source": "src/lib/landingPages/enhance/variants.js, src/lib/landingPages/enhance/campaign.js, src/apps/video-pages/CampaignPanel.tsx (assignVideos), ContactsTab.tsx + useLibraryVideos.ts (the owner's library videos are offered in the real studio)",
       "tests": "CampaignPanel.test.tsx, enhanceCampaign.test.js",
       "verification": "unit+dom",
-      "limitation": "",
+      "limitation": "Library videos are manual-only: the owner picks one per contact, because a library video carries no business and is never matched by company. A video made for a specific company still matches automatically.",
       "advertisable": false
     },
     {
