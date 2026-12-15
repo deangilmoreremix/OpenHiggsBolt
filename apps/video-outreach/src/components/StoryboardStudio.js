@@ -1322,6 +1322,7 @@ export function StoryboardStudio(options = {}) {
     updateProgress();
     if (generation.stop) showToast('Stopped. Finished frames are kept.', 'info');
     else if (!generation.failedIds.length && generation.done === 0 && generation.skipped > 0) showToast('Nothing was added to this board: its frames were removed or replaced while they were being made.', 'info');
+    else if (!generation.failedIds.length && generation.skipped > 0) showToast(`${generation.done} frame(s) generated; ${generation.skipped} not added because the board changed while they were being made.`, 'warning');
     else if (!generation.failedIds.length) showToast('All frames generated', 'success');
     else showToast(`${generation.failedIds.length} frame(s) failed. Use "Retry failed".`, 'warning');
   }
@@ -1386,7 +1387,7 @@ export function StoryboardStudio(options = {}) {
     if (hadFrames && typeof window.confirm === 'function' && !window.confirm('Replace the current frames with a new storyboard?')) return;
 
     // Bolt change (also needed in remix-new-editor): take the reference files of this brief now, and look at the board again before
-    // each upload, so a project opened during the import or an earlier upload never has its media sent for this plan.
+    // each file, so a project opened during the import or an earlier upload never has its media sent for this plan.
     const refs = {
       images: [...(storyboardAttachments.images || [])],
       videos: [...(storyboardAttachments.videos || [])],
@@ -1399,8 +1400,11 @@ export function StoryboardStudio(options = {}) {
     const uploaded = {};
     for (const kind of ['images', 'videos', 'audios']) {
       if (!refs[kind].length) continue;
-      if (boardChanged()) return;
-      uploaded[kind] = await resolveMuapiMediaRefs(refs[kind]);
+      uploaded[kind] = [];
+      for (const ref of refs[kind]) {   // one file at a time, so a replaced board stops the rest
+        if (boardChanged()) return;
+        uploaded[kind].push(...await resolveMuapiMediaRefs([ref]));
+      }
     }
     const request = {
       ...b,
@@ -2125,7 +2129,12 @@ export function StoryboardStudio(options = {}) {
             try {
               cloud.names = new Map((await listCloudProjects(cloud.client)).map((r) => [r.name, r]));
               listed = cloud.names.get(name) || null;
-            } catch { /* the next refresh will show it */ }
+            } catch {
+              // The list could not be read, so it is not known whether the row is still there: keep what is known and say so.
+              refreshProjectList();
+              setSyncStatus(`Could not confirm that "${name}" was removed from your account. Press Delete again.`, 'error');
+              return { ok: false, reason: 'deleted' };
+            }
             if (listed !== null) {
               if (listed) cloud.remoteStamp.set(name, listed.updated_at); else cloud.remoteStamp.delete(name);
               refreshProjectList();

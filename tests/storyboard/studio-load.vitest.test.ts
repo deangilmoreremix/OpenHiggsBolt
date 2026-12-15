@@ -31,7 +31,7 @@ vi.mock('../../apps/video-outreach/src/lib/muapiStudioMedia.js', async (importOr
   ...(await importOriginal<Record<string, unknown>>()),
   ingestStudioUpload: async (file: { name: string }) => ({ url: `https://x/${file.name}`, assetId: file.name }),
   resolveMuapiMediaRefs: async (refs: unknown[]) => {
-    media.resolved.push(refs)
+    media.resolved.push(...refs)
     if (media.gate) await media.gate
     return refs.map((r) => (r as { url: string }).url)
   },
@@ -55,12 +55,12 @@ vi.mock('../../apps/video-outreach/src/lib/storyboardEngine.js', async (importOr
   return { ...real, generateFrameImage: (...a: unknown[]) => (engine.generate ? engine.generate(...a) : real.generateFrameImage(...a)) }
 })
 
-const cloudApi = vi.hoisted(() => ({ save: null as null | ((...a: unknown[]) => Promise<unknown>), deleted: [] as unknown[], deleteFails: false, deleteResult: undefined as number | undefined, listRows: [] as Array<{ name: string; updated_at: string }>, deleteArgs: [] as unknown[] }))
+const cloudApi = vi.hoisted(() => ({ save: null as null | ((...a: unknown[]) => Promise<unknown>), deleted: [] as unknown[], deleteFails: false, deleteResult: undefined as number | undefined, listRows: [] as Array<{ name: string; updated_at: string }>, listFails: false, deleteArgs: [] as unknown[] }))
 vi.mock('../../apps/video-outreach/src/lib/storyboardCloud.js', async (importOriginal) => {
   const real = await importOriginal<Record<string, (...a: unknown[]) => unknown>>()
   return {
     ...real,
-    listCloudProjects: async () => cloudApi.listRows,
+    listCloudProjects: async () => { if (cloudApi.listFails) throw new Error('offline'); return cloudApi.listRows },
     saveCloudProject: (...a: unknown[]) => (cloudApi.save ? cloudApi.save(...a) : real.saveCloudProject(...a)),
     deleteCloudProject: async (_client: unknown, name: unknown, opts: unknown) => {
       cloudApi.deleteArgs.push(opts)
@@ -94,6 +94,15 @@ beforeEach(() => {
 })
 afterEach(() => {
   ent.gate = null
+  engine.generate = null
+  cloudApi.save = null
+  cloudApi.deleteResult = undefined
+  cloudApi.listRows = []
+  cloudApi.listFails = false
+  cloudApi.deleteFails = false
+  cloudApi.deleted.length = 0
+  cloudApi.deleteArgs.length = 0
+  history.calls.length = 0
   media.gate = null
   media.resolved.length = 0
   document.body.innerHTML = ''
@@ -512,6 +521,59 @@ describe('Storyboard studio: Load while waiting on the network', () => {
   })
 
 
+  it('says how many frames were not added when some of the queue finished and some were removed', async () => {
+    const { apiKeyManager } = await import('../../apps/video-outreach/src/lib/apiKeyManager.js')
+    vi.spyOn(apiKeyManager, 'hasMuapiKey').mockReturnValue(true)
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Part: { name: 'Part', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ id: 'p1', prompt: 'ONE', shot: 'Wide' }, { id: 'p2', prompt: 'TWO', shot: 'Wide' }], brief: { premise: 'a' } },
+    }))
+    const finish: Array<(u: string) => void> = []
+    engine.generate = () => new Promise((resolve) => { finish.push(resolve as (u: string) => void) })
+    vi.stubGlobal('confirm', () => true)
+    const el = await mount()
+    projectBox(el).value = 'Part'
+    loadButton(el).click()
+    await flush()
+    ;[...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Generate all frames')!.click()
+    await flush()
+    ;(el.querySelectorAll('button[aria-label="Delete frame"]')[1] as HTMLButtonElement).click()   // frame 2 is removed while it is being made
+    await flush()
+    toast.mockClear()
+    finish.splice(0).forEach((f) => f('https://img.test/x.png'))
+    await vi.advanceTimersByTimeAsync(400)
+    expect(toasts().some((t) => t.includes('All frames generated'))).toBe(false)
+    expect(toasts().some((t) => t.includes('1 frame(s) generated; 1 not added'))).toBe(true)
+    el.cleanup?.()
+  })
+
+  it('does not claim the project changed, and keeps the known stamp, when the account list cannot be read after a scoped delete', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Blind: { name: 'Blind', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'BLIND', shot: 'Wide' }], brief: { premise: 'x' } },
+    }))
+    let finishSave: (v: unknown) => void = () => {}
+    cloudApi.save = () => new Promise((resolve) => { finishSave = resolve })
+    cloudApi.deleteResult = 0
+    vi.stubGlobal('confirm', () => true)
+    const el = await mount(async () => ({ client: {}, reason: 'ready' }))
+    await flush()
+    projectBox(el).value = 'Blind'
+    loadButton(el).click()
+    await flush()
+    const button = (label: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === label) as HTMLButtonElement
+    button('Save').click()
+    await flush()
+    button('Delete').click()
+    await flush()
+    cloudApi.listFails = true                      // the account list cannot be read once the delete has run
+    finishSave({ updatedAt: '2026-06-06T00:00:00.000Z', frameCount: 1 })
+    await vi.advanceTimersByTimeAsync(100)
+    const status = el.querySelector('#sync-status')?.textContent ?? ''
+    expect(status).toContain('Could not confirm')
+    expect(status).not.toContain('changed on your account')
+    expect(status).not.toMatch(/^Deleted/)
+    el.cleanup?.()
+  })
+
   it('puts an image that finishes after Undo on the frame that is on the board now', async () => {
     const { apiKeyManager } = await import('../../apps/video-outreach/src/lib/apiKeyManager.js')
     vi.spyOn(apiKeyManager, 'hasMuapiKey').mockReturnValue(true)
@@ -767,7 +829,7 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     el.cleanup?.()
   })
 
-  it('does not upload the reference files of a board that was replaced while an earlier upload ran', async () => {
+  it('does not upload the rest of the reference files once the board was replaced during an upload', async () => {
     localStorage.setItem('storyboard_projects_v1', JSON.stringify({
       Other: { name: 'Other', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'OTHER BOARD', shot: 'Wide' }], brief: { premise: 'other' } },
     }))
@@ -776,6 +838,7 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     media.gate = new Promise<void>((resolve) => { release = resolve })
     const el = await mount()
     await media.onUpload?.('images', { name: 'a.png' })
+    await media.onUpload?.('images', { name: 'c.png' })
     await media.onUpload?.('videos', { name: 'b.mp4' })
     const premise = el.querySelector('#vi-premise') as HTMLTextAreaElement
     premise.value = 'A 30 second ad for a bakery'
@@ -790,7 +853,7 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     await flush()
     release()
     await vi.advanceTimersByTimeAsync(300)
-    expect(media.resolved).toHaveLength(1)        // the video file was never sent
+    expect(media.resolved).toHaveLength(1)        // only the first file was sent: not the second image, not the video
     expect(frameBoxes(el).map((t) => t.value)).toEqual(['OTHER BOARD'])
     expect(toasts().some((t) => t.includes('nothing was planned'))).toBe(true)
     el.cleanup?.()
