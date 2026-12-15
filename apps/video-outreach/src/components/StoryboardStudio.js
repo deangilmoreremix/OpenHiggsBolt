@@ -79,6 +79,7 @@ const LAYOUTS = [
 const MAX_RETRIES = 3;
 const RETRY_BASE_DELAY = 1000;
 const GENERATION_CONCURRENCY = 2;
+const NEWER_PUSH_WAIT_MS = 4000;
 const CLOUD_AUTOSAVE_MS = 8000;
 const PROJECTS_KEY = 'storyboard_projects_v1';
 const LAST_PROJECT_KEY = 'storyboard_last_project';
@@ -1212,6 +1213,8 @@ export function StoryboardStudio(options = {}) {
       throw new Error('missing API key');
     }
 
+    const modelAtStart = selectedModel;   // the history entry must show what this request used, not what the controls say when it ends
+    const arAtStart = selectedAr;
     const epoch = boardEpoch;   // a board replaced by a load or Start over is not the board this request was made for
     frame.status = 'generating';
     inFlight.add(frame.id);
@@ -1235,10 +1238,10 @@ export function StoryboardStudio(options = {}) {
       // the frame that is on the board now (matched by id), or autosave and Animate/Publish would never see it.
       const live = epoch === boardEpoch ? frames.find((f) => f.id === frame.id) : null;
       // The image was paid for, so it stays in the generation history; it is only not put on a board it does not belong to.
-      registerGeneration('storyboard', 'image', url, { prompt, model: selectedModel || '', parameters: { shot: frame.shot, aspect_ratio: selectedAr } });
+      registerGeneration('storyboard', 'image', url, { prompt, model: modelAtStart || '', parameters: { shot: frame.shot, aspect_ratio: arAtStart } });
       if (!live) {
         showToast('That frame was removed while its image was being made. The image is kept in your generation history.', 'info');
-        return;
+        return 'discarded';
       }
       live.imageUrl = url;
       live.status = 'done';
@@ -1254,8 +1257,12 @@ export function StoryboardStudio(options = {}) {
       throw err;
     } finally {
       inFlight.delete(frame.id);
-      const shown = epoch === boardEpoch ? frames.find((f) => f.id === frame.id) : null;
-      if (shown) paintImage(shown);
+      const onBoard = frames.find((f) => f.id === frame.id);
+      if (onBoard) {
+        // A frame brought back by Undo after the board was replaced can still say "generating" for a request that is over.
+        if (epoch !== boardEpoch && onBoard.status === 'generating') onBoard.status = onBoard.imageUrl ? 'done' : 'idle';
+        paintImage(onBoard);
+      }
     }
   }
 
@@ -1292,8 +1299,9 @@ export function StoryboardStudio(options = {}) {
         const frame = queueEpoch === boardEpoch ? frames.find((f) => f.id === queued.id) : null;
         if (!frame) { generation.skipped += 1; continue; }
         try {
-          await withRetry(() => generateFrame(frame));
-          generation.done += 1;
+          const outcome = await withRetry(() => generateFrame(frame));
+          if (outcome === 'discarded') generation.skipped += 1;   // paid for and kept in history, but on no board: not a finished frame
+          else generation.done += 1;
         } catch {
           generation.failedIds.push(frame.id);
         }
@@ -1301,13 +1309,16 @@ export function StoryboardStudio(options = {}) {
       }
     };
     await Promise.all(Array.from({ length: Math.min(concurrency, list.length) }, worker));
-    list.forEach((f) => { if (f.status === 'queued') { f.status = f.imageUrl ? 'done' : 'idle'; paintImage(f); } });
+    // The frames on the board now (Undo may have swapped the objects), not the ones the queue started with.
+    const queuedIds = new Set(list.map((f) => f.id));
+    frames.forEach((f) => { if (queuedIds.has(f.id) && f.status === 'queued') { f.status = f.imageUrl ? 'done' : 'idle'; paintImage(f); } });
 
     generation.running = false;
     genAllBtn.textContent = 'Generate all frames';
     genAllBtn.setAttribute('aria-label', 'Generate all frames');
     updateProgress();
     if (generation.stop) showToast('Stopped. Finished frames are kept.', 'info');
+    else if (!generation.failedIds.length && generation.done === 0 && generation.skipped > 0) showToast('Nothing was added to this board: its frames were removed or replaced while they were being made.', 'info');
     else if (!generation.failedIds.length) showToast('All frames generated', 'success');
     else showToast(`${generation.failedIds.length} frame(s) failed. Use "Retry failed".`, 'warning');
   }
@@ -2076,19 +2087,32 @@ export function StoryboardStudio(options = {}) {
         // A save for this name that started after the delete owns the row if it lands; taking it out would delete that newer work.
         // Wait for it: if it fails or is declined, this revision is still the deleted project's and goes after all.
         if (pushSeq.get(name) !== seq) {
-          const newer = await pushLatest.get(name)?.catch(() => null);
+          // Bounded: a hung or prompting newer push must not keep the deleted revision on the account. The delete below is limited to
+          // this revision, so it is safe even if the newer push lands afterwards.
+          let timer;
+          const newer = await Promise.race([
+            pushLatest.get(name)?.catch(() => null),
+            new Promise((resolve) => { timer = setTimeout(() => resolve(null), NEWER_PUSH_WAIT_MS); }),
+          ]);
+          clearTimeout(timer);
           if (newer?.ok) return { ok: false, reason: 'deleted' };
         }
         // The save landed on the server after the delete, so take exactly that revision out again.
         try {
           const removed = await deleteCloudProject(cloud.client, name, { updatedAt: res.updatedAt });
           if (removed === 0) {
-            // Nothing matched: the row changed after this save, so it is not ours to remove. Re-read the list so it is tracked.
-            try { cloud.names = new Map((await listCloudProjects(cloud.client)).map((r) => [r.name, r])); } catch { /* the next refresh will show it */ }
-            cloud.remoteStamp.delete(name);
-            refreshProjectList();
-            setSyncStatus(`"${name}" changed on your account while it was being removed. Press Delete again if you still want it gone.`, 'error');
-            return { ok: false, reason: 'deleted' };
+            // Nothing matched: either the row changed after this save (not ours to remove) or it is already gone. Re-read the list to tell.
+            let listed;
+            try {
+              cloud.names = new Map((await listCloudProjects(cloud.client)).map((r) => [r.name, r]));
+              listed = cloud.names.get(name) || null;
+            } catch { /* the next refresh will show it */ }
+            if (listed !== null) {
+              if (listed) cloud.remoteStamp.set(name, listed.updated_at); else cloud.remoteStamp.delete(name);
+              refreshProjectList();
+              setSyncStatus(`"${name}" changed on your account while it was being removed. Press Delete again if you still want it gone.`, 'error');
+              return { ok: false, reason: 'deleted' };
+            }
           }
         } catch {
           // Still on the account: keep it listed so Delete can be pressed again, and say so instead of claiming it is gone.
