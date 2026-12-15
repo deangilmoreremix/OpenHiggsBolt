@@ -6,21 +6,52 @@ import './src/styles/outline-buttons.css';
 import './src/styles/studio-tooltip.css';
 import { apiKeyManager } from './src/lib/apiKeyManager.js';
 import { StoryboardStudio } from './src/components/StoryboardStudio.js';
+import { migrateLegacyStoryboards } from './src/lib/storyboardLegacy.js';
+import { muapi } from './src/lib/muapi.js';
+import { showToast } from './src/lib/loading.js';
 
 // Page navigation goes to the host window (so "Open Video Studio" etc. switch the host's studio tab).
 // The two remix hand-offs have no route here, so they go through the host's own cross-studio hand-off
 // (window.parent.__ovSendToStudio, set by StoryboardFrame): "animate" opens Video Studio with the frame,
 // "cinema-template" opens Cinema Studio with the storyboard's plan.
+// Frames drawn by OpenAI are inline (data:) images; the other studios need a web URL, so they are uploaded first.
+async function durableImage(url) {
+  if (typeof url !== 'string' || !url.startsWith('data:')) return url || null;
+  try {
+    const blob = await (await fetch(url)).blob();
+    return await muapi.uploadFile(new File([blob], 'storyboard-frame.png', { type: blob.type || 'image/png' }));
+  } catch {
+    return null; // the prompt still goes along; the user is told below
+  }
+}
+async function handOff(send, target, data) {
+  const inline = data.kind === 'frame' ? [data.imageUrl] : (data.plan.frames || []).map((f) => f.imageUrl);
+  const needsUpload = inline.some((u) => typeof u === 'string' && u.startsWith('data:'));
+  if (needsUpload) showToast('Uploading your frames…', 'info');
+  let lost = 0;
+  if (data.kind === 'frame') {
+    data.imageUrl = await durableImage(data.imageUrl);
+    if (!data.imageUrl) lost += 1;
+  } else {
+    for (const f of data.plan.frames || []) {
+      const before = f.imageUrl;
+      f.imageUrl = await durableImage(before);
+      if (before && !f.imageUrl) lost += 1;
+    }
+  }
+  if (lost) showToast(`${lost} frame image${lost > 1 ? 's' : ''} could not be uploaded, so only the text was sent.`, 'warning');
+  send(target, data);
+}
 window.__ovNavigate = (page, params = {}) => {
   try {
     const send = window.parent !== window ? window.parent.__ovSendToStudio : null;
     if (typeof send === 'function') {
       if (page === 'animate') {
         const frame = JSON.parse(sessionStorage.getItem('storyboard_animate_frame') || 'null');
-        if (frame && frame.imageUrl) { send('video', { kind: 'frame', ...frame }); return; }
+        if (frame && frame.imageUrl) { handOff(send, 'video', { kind: 'frame', ...frame }); return; }
       }
       if (page === 'cinema-template' && params.storyboard) {
-        send('cinema', { kind: 'plan', plan: JSON.parse(params.storyboard) });
+        handOff(send, 'cinema', { kind: 'plan', plan: JSON.parse(params.storyboard) });
         return;
       }
     }
@@ -49,6 +80,9 @@ async function syncHostKeys() {
 await syncHostKeys();
 window.addEventListener('message', (e) => { if (e.origin === window.location.origin && e.data && e.data.type === 'ov:keys-changed') syncHostKeys(); });
 window.addEventListener('storage', (e) => { if (!e.key || e.key === 'openai_key' || e.key === 'muapi_key') syncHostKeys(); });
+
+// Storyboards saved by the previous planner become projects in this studio (once; the old copy is kept).
+migrateLegacyStoryboards(localStorage);
 
 const page = StoryboardStudio();
 document.getElementById('root').replaceChildren(page);
