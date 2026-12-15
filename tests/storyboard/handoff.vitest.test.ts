@@ -76,6 +76,16 @@ describe('createHandOff', () => {
     expect(d.toast).toHaveBeenCalledWith(expect.stringContaining('could not be uploaded'), 'warning')
     expect(send).toHaveBeenCalledWith('video', expect.objectContaining({ imageUrl: null, prompt: 'Pan' }))
   })
+  it('a plan has an overall deadline: frames still waiting when it passes are sent as text only', async () => {
+    const d = deps({ totalMs: 60000, uploadViaMuapi: vi.fn(() => new Promise(() => {})) }); const send = vi.fn()
+    const run = createHandOff(d)(send, 'cinema', { kind: 'plan', plan: { frames: [{ imageUrl: PNG, prompt: 'a' }, { imageUrl: PNG, prompt: 'b' }, { imageUrl: PNG, prompt: 'c' }] } })
+    await vi.advanceTimersByTimeAsync(60000 + 100)
+    await run
+    expect(d.uploadViaMuapi).toHaveBeenCalledTimes(2)   // 45 s + the 15 s left; the third is never tried
+    const frames = send.mock.calls[0][1].plan.frames
+    expect(frames.map((f: { imageUrl: unknown }) => f.imageUrl)).toEqual([null, null, null])
+    expect(d.toast).toHaveBeenCalledWith('3 frame images could not be uploaded, so only the text was sent.', 'warning')
+  })
   it('ignores a second hand-off while the first is uploading, then allows the next', async () => {
     let release: (u: string) => void = () => {}
     const d = deps({ uploadViaMuapi: vi.fn(() => new Promise<string>((r) => { release = r })) }); const send = vi.fn()

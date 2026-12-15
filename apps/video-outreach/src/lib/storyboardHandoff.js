@@ -3,6 +3,8 @@
 // Kept free of the studio's own imports so it can be tested with fake uploaders.
 
 export const UPLOAD_TIMEOUT_MS = 45000;
+/** The whole hand-off (every frame together) gets this long; frames still waiting after it are sent as text only. */
+export const HANDOFF_TOTAL_MS = 90000;
 
 /** A data: URL as a File, without fetch (no network, works wherever File does). */
 export function dataUrlToFile(url, name = 'storyboard-frame.png') {
@@ -15,7 +17,8 @@ export function dataUrlToFile(url, name = 'storyboard-frame.png') {
   return new File([bytes], name, { type });
 }
 
-// Rejects (and aborts the request) when `start` has not settled in `ms`, so one hung upload cannot stall a hand-off.
+// Rejects when `start` has not settled in `ms`, so one hung upload cannot stall a hand-off. The signal reaches MuAPI uploads;
+// the app-storage upload cannot be cancelled (its helper takes no signal), so after a timeout it may still finish in the background.
 function withTimeout(start, ms) {
   return new Promise((resolve, reject) => {
     const ctl = new AbortController();
@@ -31,14 +34,15 @@ function withTimeout(start, ms) {
  * A web URL for one frame image: a data: URL is uploaded (MuAPI when the user has a MuAPI key, otherwise the app's own
  * storage, so an OpenAI-only user keeps their images); anything else is returned as is. null when the upload fails.
  */
-export async function durableImage(url, deps) {
+export async function durableImage(url, deps, budgetMs = Infinity) {
   if (typeof url !== 'string' || !url.startsWith('data:')) return url || null;
+  if (budgetMs <= 0) return null;
   try {
     const file = dataUrlToFile(url);
     const viaMuapi = deps.hasMuapiKey();
     const out = await withTimeout(
       (signal) => (viaMuapi ? deps.uploadViaMuapi(file, { signal }) : deps.uploadToStorage(file)),
-      deps.timeoutMs ?? UPLOAD_TIMEOUT_MS,
+      Math.max(1, Math.min(deps.timeoutMs ?? UPLOAD_TIMEOUT_MS, budgetMs)),
     );
     return typeof out === 'string' && out ? out : null;
   } catch {
@@ -56,13 +60,15 @@ export function createHandOff(deps) {
       const inline = data.kind === 'frame' ? [data.imageUrl] : (data.plan.frames || []).map((f) => f.imageUrl);
       if (inline.some((u) => typeof u === 'string' && u.startsWith('data:'))) deps.toast('Uploading your frames…', 'info');
       let lost = 0;
+      const deadline = Date.now() + (deps.totalMs ?? HANDOFF_TOTAL_MS);
+      const left = () => deadline - Date.now();
       if (data.kind === 'frame') {
-        data.imageUrl = await durableImage(data.imageUrl, deps);
+        data.imageUrl = await durableImage(data.imageUrl, deps, left());
         if (!data.imageUrl) lost += 1;
       } else {
         for (const f of data.plan.frames || []) {
           const before = f.imageUrl;
-          f.imageUrl = await durableImage(before, deps);
+          f.imageUrl = await durableImage(before, deps, left());
           if (before && !f.imageUrl) lost += 1;
         }
       }

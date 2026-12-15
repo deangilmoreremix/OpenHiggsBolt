@@ -948,16 +948,26 @@ export function StoryboardStudio(options = {}) {
   }
   cleanups.push(() => clearTimeout(autosaveTimer));
   cleanups.push(() => clearTimeout(cloudTimer));
-  /** Bolt change (also needed in remix-new-editor): writes edits still waiting on the autosave delay to the open project and cancels both timers. */
+  /**
+   * Bolt change (also needed in remix-new-editor): writes edits still waiting on the autosave delay to the open project and
+   * cancels both timers. Returns false when the browser would not store them, so the caller can keep the board instead of
+   * discarding it. `pending` settles when a cloud save started here has finished.
+   */
   function flushPendingSave() {
+    const out = { ok: true, pending: null };
     if (projectName && (autosaveTimer || cloudTimer)) {
       clearTimeout(autosaveTimer);
       autosaveTimer = null;
-      writeProject(projectName, getStoryboardState());
-      if (cloudTimer) { clearTimeout(cloudTimer); cloudTimer = null; pushCloud(projectName, { silent: true }); }
+      const result = writeProject(projectName, getStoryboardState());
+      if (!result.ok) {
+        out.ok = false;
+        showToast('Could not save your latest edits (browser storage is full or blocked), so the board was left as it is.', 'error');
+        return out;
+      }
+      if (cloudTimer) { clearTimeout(cloudTimer); cloudTimer = null; out.pending = Promise.resolve(pushCloud(projectName, { silent: true })).catch(() => {}); }
     }
+    return out;
   }
-
   let typingSnapshot = null;
   let typingTimer = null;
   function commitTypingSnapshot() {
@@ -1288,7 +1298,7 @@ export function StoryboardStudio(options = {}) {
     if (frames.some((f) => f.prompt.trim() || f.imageUrl) && typeof window.confirm === 'function' && !window.confirm('Start over? The current frames will be cleared (you can Undo).')) return;
     // Bolt change (also needed in remix-new-editor): save the open project's last edits, then detach it, so the cleared
     // board (and the next generated one) can't autosave over it. The new storyboard gets saved under a fresh name.
-    flushPendingSave();
+    if (!flushPendingSave().ok) return;
     projectName = '';
     projectInput.value = '';
     pushUndo();
@@ -1969,8 +1979,11 @@ export function StoryboardStudio(options = {}) {
     }
     // Bolt change (also needed in remix-new-editor): edits still waiting on the autosave delay belong to the project that
     // is open now. Write them before another project replaces the board, or the timer would save them under the new name.
-    flushPendingSave();
-    const localRec = saved[name];
+    const flushed = flushPendingSave();
+    if (!flushed.ok) return;
+    await flushed.pending;
+    // Read again: the flush may have just rewritten the open project, and reloading it must get those edits back.
+    const localRec = readProjects()[name];
     let remote = null;
     if (cloud.client) {
       try { remote = await loadCloudProject(cloud.client, name); } catch (err) {
