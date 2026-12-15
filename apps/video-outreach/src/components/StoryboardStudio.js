@@ -1382,16 +1382,32 @@ export function StoryboardStudio(options = {}) {
     const hadFrames = frames.some((f) => f.prompt.trim() || f.imageUrl);
     if (hadFrames && typeof window.confirm === 'function' && !window.confirm('Replace the current frames with a new storyboard?')) return;
 
+    // Bolt change (also needed in remix-new-editor): take the reference files of this brief now, and look at the board again before
+    // each upload, so a project opened during the import or an earlier upload never has its media sent for this plan.
+    const refs = {
+      images: [...(storyboardAttachments.images || [])],
+      videos: [...(storyboardAttachments.videos || [])],
+      audios: [...(storyboardAttachments.audios || [])],
+    };
+    const modelAtStart = selectedModel;
+    const thumbnailAtStart = customThumbnailUrl;
+    if (boardChanged()) return;
     const { resolveMuapiMediaRefs } = await import('../lib/muapiStudioMedia.js');
+    const uploaded = {};
+    for (const kind of ['images', 'videos', 'audios']) {
+      if (!refs[kind].length) continue;
+      if (boardChanged()) return;
+      uploaded[kind] = await resolveMuapiMediaRefs(refs[kind]);
+    }
     const request = {
       ...b,
       // The description is enough on its own: a missing title comes from its first sentence.
       subject: b.subject.trim() || firstSentence(b.premise),
-      model: selectedModel,
-      customThumbnailUrl: customThumbnailUrl || undefined,
-      reference_images: storyboardAttachments.images?.length ? await resolveMuapiMediaRefs(storyboardAttachments.images) : undefined,
-      reference_videos: storyboardAttachments.videos?.length ? await resolveMuapiMediaRefs(storyboardAttachments.videos) : undefined,
-      reference_audios: storyboardAttachments.audios?.length ? await resolveMuapiMediaRefs(storyboardAttachments.audios) : undefined,
+      model: modelAtStart,
+      customThumbnailUrl: thumbnailAtStart || undefined,
+      reference_images: uploaded.images,
+      reference_videos: uploaded.videos,
+      reference_audios: uploaded.audios,
     };
 
     if (boardChanged()) return;

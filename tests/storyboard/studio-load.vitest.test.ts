@@ -18,6 +18,25 @@ vi.mock('../../apps/video-outreach/src/lib/clerkEntitlements.js', async (importO
   requireEntitlement: async () => (ent.gate ? ent.gate : true),
 }))
 
+const media = vi.hoisted(() => ({
+  onUpload: null as null | ((key: string, file: unknown) => Promise<void>),
+  resolved: [] as unknown[][],
+  gate: null as null | Promise<void>,
+}))
+vi.mock('../../apps/video-outreach/src/lib/attachmentToolbar.js', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  createAttachmentToolbar: (opts: { onUpload: (key: string, file: unknown) => Promise<void> }) => { media.onUpload = opts.onUpload },
+}))
+vi.mock('../../apps/video-outreach/src/lib/muapiStudioMedia.js', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  ingestStudioUpload: async (file: { name: string }) => ({ url: `https://x/${file.name}`, assetId: file.name }),
+  resolveMuapiMediaRefs: async (refs: unknown[]) => {
+    media.resolved.push(refs)
+    if (media.gate) await media.gate
+    return refs.map((r) => (r as { url: string }).url)
+  },
+}))
+
 const gtm = vi.hoisted(() => ({ calls: [] as Array<{ onApply: (p: string) => void; base: string }> }))
 vi.mock('../../apps/video-outreach/src/lib/uiIntegration.js', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -74,6 +93,9 @@ beforeEach(() => {
   vi.stubGlobal('indexedDB', { open: () => ({}) })
 })
 afterEach(() => {
+  ent.gate = null
+  media.gate = null
+  media.resolved.length = 0
   document.body.innerHTML = ''
   vi.unstubAllGlobals()
   vi.useRealTimers()
@@ -709,7 +731,35 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     await vi.advanceTimersByTimeAsync(300)
     expect(frameBoxes(el).map((t) => t.value)).toEqual(['OTHER BOARD'])
     expect(toasts().some((t) => t.includes('nothing was planned'))).toBe(true)
-    ent.gate = null
+    el.cleanup?.()
+  })
+
+  it('does not upload the reference files of a board that was replaced while an earlier upload ran', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Other: { name: 'Other', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'OTHER BOARD', shot: 'Wide' }], brief: { premise: 'other' } },
+    }))
+    vi.stubGlobal('confirm', () => true)
+    let release: () => void = () => {}
+    media.gate = new Promise<void>((resolve) => { release = resolve })
+    const el = await mount()
+    await media.onUpload?.('images', { name: 'a.png' })
+    await media.onUpload?.('videos', { name: 'b.mp4' })
+    const premise = el.querySelector('#vi-premise') as HTMLTextAreaElement
+    premise.value = 'A 30 second ad for a bakery'
+    premise.dispatchEvent(new Event('input', { bubbles: true }))
+    const gen = [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Generate storyboard') as HTMLButtonElement
+    gen.click()
+    await vi.advanceTimersByTimeAsync(300)
+    await vi.dynamicImportSettled()
+    await vi.advanceTimersByTimeAsync(300)        // the image upload is now running
+    projectBox(el).value = 'Other'
+    loadButton(el).click()                        // another project is opened meanwhile
+    await flush()
+    release()
+    await vi.advanceTimersByTimeAsync(300)
+    expect(media.resolved).toHaveLength(1)        // the video file was never sent
+    expect(frameBoxes(el).map((t) => t.value)).toEqual(['OTHER BOARD'])
+    expect(toasts().some((t) => t.includes('nothing was planned'))).toBe(true)
     el.cleanup?.()
   })
 
