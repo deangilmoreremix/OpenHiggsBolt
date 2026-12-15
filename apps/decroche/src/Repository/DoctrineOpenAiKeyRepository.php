@@ -8,7 +8,8 @@ use App\Entity\OpenAiKeySetting;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
- * The one key-setting row: id 1, created on the first save and deleted by Clear.
+ * One encrypted OpenAI key per customer/workspace. id 1 with null customer_id preserves
+ * standalone-installation compatibility (single company instance).
  */
 final class DoctrineOpenAiKeyRepository implements OpenAiKeyRepository
 {
@@ -16,24 +17,32 @@ final class DoctrineOpenAiKeyRepository implements OpenAiKeyRepository
     {
     }
 
-    public function findEncrypted(): ?string
+    public function findEncrypted(?string $customerId = null): ?string
     {
-        $setting = $this->em->find(OpenAiKeySetting::class, 1);
+        $setting = $this->em->getRepository(OpenAiKeySetting::class)
+            ->findOneBy(['customerId' => $customerId]);
 
         return null === $setting ? null : $setting->encryptedKey();
     }
 
-    public function saveEncrypted(string $encrypted): void
+    public function saveEncrypted(string $encrypted, ?string $customerId = null): void
     {
-        $setting = $this->em->find(OpenAiKeySetting::class, 1) ?? new OpenAiKeySetting();
+        $setting = $this->em->getRepository(OpenAiKeySetting::class)
+            ->findOneBy(['customerId' => $customerId]);
+
+        if (null === $setting) {
+            $setting = new OpenAiKeySetting($customerId);
+        }
         $setting->store($encrypted);
         $this->em->persist($setting);
         $this->em->flush();
     }
 
-    public function clear(): void
+    public function clear(?string $customerId = null): void
     {
-        $setting = $this->em->find(OpenAiKeySetting::class, 1);
+        $setting = $this->em->getRepository(OpenAiKeySetting::class)
+            ->findOneBy(['customerId' => $customerId]);
+
         if (null === $setting) {
             return;
         }

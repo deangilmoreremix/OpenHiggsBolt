@@ -168,7 +168,111 @@ Progress bands (verified requirements / total requirements):
 
 ---
 
-## Notes / blockers
+## Phase 28 — SmartSales AI Free Browser Tools & Cost Optimization (New Requirements)
+
+### Phase 28.1 — Audit existing free technologies
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-01 | Audit kokoro-js 1.2.1 + Transformers.js + onnxruntime-web + WebGPU + native IndexedDB + MediaRecorder | `package.json`, `src/shared/personalization/localAI/`, `src/shared/captionStudio/` | Confirm existing deps + locate implementations | Implemented (audit) | kokoro-js 1.2.1 present; Transformers.js 3.8.1 present; onnxruntime-web present; native IndexedDB via kv.ts; MediaRecorder in talkingPhoto.ts | None |
+| P28-02 | Document existing vs needed vs new implementation | `SMARTSALES_IMPLEMENTATION_TRACKER.md` | Review audit report | Implemented | Audit complete — no SmartSales code exists; building blocks identified | None |
+
+### Phase 28.2 — Three training modes (Free / Local AI / Advanced)
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-03 | SmartSales studio shell at /smartsales with mode selector (Free/Local/Advanced) | `src/components/SmartSales/SmartSalesPage.js` | Next.js build; browser navigation | Not started | (none) | Not built |
+| P28-04 | FREE PRACTICE mode — no key, no Beam, scripted branching, browser voice/speech, local scoring | `src/components/SmartSales/FreePractice.js` | Browser test; zero OpenAI/Beam requests | Not started | (none) | Not built |
+| P28-05 | LOCAL AI mode — browser inference, WebGPU/WASM, device detection, model management | `src/components/SmartSales/LocalAI.js` | Browser test; no automatic downloads | Not started | (none) | Not built |
+| P28-06 | ADVANCED AI mode — iframe to decroche on Beam, customer-funded provider | `src/components/SmartSales/AdvancedAI.js` | Beam iframe loads; entitlement check | Not started | (none) | Not built |
+| P28-07 | Mode selector UI with clear indicators (credits required / runs on device / OpenAI required) | `src/components/SmartSales/ModeSelector.js` | UI review | Not started | (none) | Not built |
+
+### Phase 28.3 — Free voice generation
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-08 | Shared voice provider interface (Kokoro.js + SpeechSynthesis + Pocket TTS) | `src/components/SmartSales/VoiceProvider.js` | Browser test; voice preview works | Not started | kokoro-js 1.2.1 in deps | Not built |
+| P28-09 | Male/female voice selection, speed, pitch, volume, language, accents | `src/components/SmartSales/VoiceProvider.js` | UI review | Not started | (none) | Not built |
+| P28-10 | Model download progress, caching, cancel, offline reuse | `src/components/SmartSales/VoiceProvider.js` | Browser test | Not started | (none) | Not built |
+
+### Phase 28.4 — Free speech recognition
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-11 | Shared transcription provider (Web Speech API / webkitSpeechRecognition + text fallback) | `src/components/SmartSales/SpeechRecognition.js` | Browser test; live/interim/final transcript | Not started | Web Speech API available in browsers | Not built |
+| P28-12 | Microphone selection/permission, volume meter, silence detection, auto speech-end | `src/components/SmartSales/SpeechRecognition.js` | Browser test | Not started | (none) | Not built |
+
+### Phase 28.5 — Free audio processing
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-13 | Microphone/speaker test, waveform, volume, noise suppression, echo cancellation, AGC | `src/components/SmartSales/AudioRecorder.js` | Browser test | Not started | MediaRecorder/Web Audio available | Not built |
+| P28-14 | Recording start/stop/pause/resume, playback, download, delete | `src/components/SmartSales/AudioRecorder.js` | Browser test | Not started | (none) | Not built |
+
+### Phase 28.6 — Free sales performance analysis
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-15 | Browser coaching engine: WPM, talk/listen ratio, interruptions, filler words, questions, objections, closing, next-steps | `src/components/SmartSales/CoachingEngine.js` | Browser test; math/keyword scoring | Not started | (none) | Not built |
+| P28-16 | Evidence per score; measured vs estimated clearly distinguished | `src/components/SmartSales/CoachingEngine.js` | Code review | Not started | (none) | Not built |
+
+### Phase 28.7 — Free interactive sales simulator
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-17 | Branching conversation simulator with 25 industries + 12 objection categories | `src/components/SmartSales/PracticeSimulator.js` | Browser test; branching works | Not started | (none) | Not built |
+| P28-18 | Difficulty levels (beginner/intermediate/advanced), data-driven scenarios | `src/components/SmartSales/PracticeSimulator.js` | Browser test | Not started | (none) | Not built |
+
+### Phase 28.8 — Optional local AI engine
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-19 | Local model manager (WebLLM/Transformers.js/ONNX/WebGPU/WASM) with download manager | `src/components/SmartSales/LocalAI.js` | Browser test; no auto-download | Not started | Transformers.js + onnxruntime-web in deps | Not built |
+| P28-20 | User consent before download; Web Workers; graceful scripted fallback | `src/components/SmartSales/LocalAI.js` | Browser test | Not started | (none) | Not built |
+
+### Phase 28.9 — Free training storage (IndexedDB)
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-21 | IndexedDB storage for sessions, transcripts, scores, training history, quiz results | `src/components/SmartSales/Storage.js` | Browser test; namespace by customer | Not started | idb-keyval 6.3.0 in deps; native IndexedDB in kv.ts | Not built |
+| P28-22 | Delete sessions, clear history, export/import, quota warnings | `src/components/SmartSales/Storage.js` | Browser test | Not started | (none) | Not built |
+
+### Phase 28.10 — Free coaching reports
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-23 | Dashboard with performance score, skill breakdown, filler word chart, progress over time | `src/components/SmartSales/SmartSalesDashboard.js` | Browser test; Chart.js or print-to-PDF | Not started | No Chart.js in deps; will use print-to-PDF | Not built |
+| P28-24 | PDF download, transcript download, CSV export, print report | `src/components/SmartSales/SmartSalesReports.js` | Browser test; valid PDF | Not started | No jsPDF; browser print-to-PDF | Not built |
+
+### Phase 28.11 — Sales academy (22 modules)
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-25 | 22-module training academy with lesson/objective/example/script/mistakes/exercise/quiz/completion | `src/components/SmartSales/SmartSalesAcademy.js` | Browser test; all modules render | Not started | (none) | Not built |
+| P28-26 | Beginner/intermediate/advanced paths; progress persisted locally | `src/components/SmartSales/SmartSalesAcademy.js` | Browser test | Not started | (none) | Not built |
+
+### Phase 28.12 — Industry practice library (25 industries)
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-27 | 25 industry scenarios + 12 objection categories, filterable | `src/components/SmartSales/SmartSalesPracticeLibrary.js` | Browser test | Not started | (none) | Not built |
+
+### Phase 28.13 — Cross-studio integration
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-28 | Connect to Lead Finder, Scrapling, Personalization modal, Video Outreach, Smart Speech | `src/components/SmartSales/` + main-app APIs | Build + test | Not started | (none) | Not built |
+| P28-29 | Practice Selling This Video / Generate Sales Pitch / Practice Handling Objections actions | `src/components/SmartSales/` | Browser test | Not started | (none) | Not built |
+
+### Phase 28.14 — Beam cost optimization
+
+| ID | Description | Impl file | Test / verification | Status | Evidence | Blocker |
+|----|-------------|-----------|---------------------|--------|----------|---------|
+| P28-30 | Lazy Beam init — only wake for Advanced AI; zero Beam requests in free modes | `src/components/SmartSales/AdvancedAI.js` + studio shell | Browser network inspection | Not started | beam.yaml scale-to-zero already set | Not built |
+| P28-31 | No artificial heartbeats; evaluate 60/120/300s keep-warm; measure cold start | `apps/decroche/beam.yaml` + BEAM_DEPLOY.md | Measure; document | Not started | (none) | Not measured |
+| P28-32 | Cost comparison (original vs optimized) with real measurements | `docs/SMARTSALES_AI_COSTS.md` | Do not invent savings | Not started | (none) | Not measured |
+
+---
 
 - **No PHP runtime on this host:** `php`, `composer`, `docker`, `brew`, and `apt` are all absent. `php -l`, `composer install`, `bin/console lint:container/twig/yaml`, and `bin/phpunit` cannot run here. All BYOK/migration/boot verification is therefore **unverified at runtime**. To verify: bring up a machine with PHP 8.2+ + Composer, `cd apps/decroche && composer install && php -l src/Ai/*.php src/Controller/SettingsController.php migrations/Version20261215000000.php && bin/console lint:container && bin/console lint:twig && bin/phpunit`.
 - **Entrypoint fixed:** no longer `exit 1` on empty `AI_API_KEY`; instance boots and AI features fail gracefully with a notice (Phase 5, unverified at runtime).

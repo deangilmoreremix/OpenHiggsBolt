@@ -8,6 +8,10 @@ export const ENTITLEMENTS = {
   VIDEO_OUTREACH: 'video_outreach',
   /** SmartAgentSDR is sold as its own Stripe product; a purchase is recorded under this key. */
   SMART_AGENT_SDR: 'smart_agent_sdr',
+  /** SmartVideo AI Editor is sold as its own add-on; a purchase is recorded under this key. */
+  AI_EDITOR: 'ai_editor',
+  /** SmartSales AI is sold as its own add-on; a purchase is recorded under this key. */
+  SMART_SALES_AI: 'smartsalesai',
   FOUNDERS: 'founders',
 } as const;
 
@@ -27,6 +31,8 @@ export interface UserEntitlements {
   go_viral_ai?: boolean;
   video_outreach?: boolean;
   smart_agent_sdr?: boolean;
+  ai_editor?: boolean;
+  smartsalesai?: boolean;
   founders?: boolean;
 }
 
@@ -113,6 +119,26 @@ export function hasSmartAgentSdr(entitlements: UserEntitlements, status?: string
   return entitlements.smart_agent_sdr === true;
 }
 
+/**
+ * SmartVideo AI Editor is sold as its own add-on. Only a purchase recorded as `ai_editor`
+ * with a qualifying status unlocks it: no other purchase, and not base SmartVideo GO access,
+ * does. (The super user is handled by the callers.)
+ */
+export function hasAiEditor(entitlements: UserEntitlements, status?: string): boolean {
+  if (!isQualifyingStatus(status)) return false;
+  return entitlements.ai_editor === true;
+}
+
+/**
+ * SmartSales AI is sold as its own product. Only a purchase recorded as `smartsalesai`
+ * with a qualifying status unlocks it: no other purchase, and not base SmartVideo GO access,
+ * does. (The super user is handled by the callers.)
+ */
+export function hasSmartSalesAI(entitlements: UserEntitlements, status?: string): boolean {
+  if (!isQualifyingStatus(status)) return false;
+  return entitlements.smartsalesai === true;
+}
+
 export interface AccessState {
   clerkUserId: string;
   email: string;
@@ -123,6 +149,8 @@ export interface AccessState {
   hasSmartVideoViral: boolean;
   hasVideoOutreach: boolean;
   hasSmartAgentSdr: boolean;
+  hasAiEditor: boolean;
+  hasSmartSalesAI: boolean;
   isSuperUser: boolean;
 }
 

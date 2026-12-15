@@ -33,11 +33,21 @@ regenerate them from `public/brand/logo.svg` if an orange mark must not remain.
 
 ## Required environment
 
-Décroche needs **a language-model key** or nothing works: the container
-entrypoint exits with `AI_API_KEY is empty` when it is missing. Use a Hugging
-Face token (`hf_…`, "Make calls to Inference Providers" ticked) or any
-OpenAI-compatible provider key (then also set `AI_BASE_URL` and the three
-model vars). See the upstream README's *Configuration* section.
+Décroche boots without any model key: the container no longer exits when
+`AI_API_KEY` is empty. Provider mode is controlled by `AI_PROVIDER_MODE`:
+
+- **byok (default):** the customer supplies their own OpenAI key in Settings
+  (**/settings/ai-key**). `AI_API_KEY` is never used as a fallback, so missing
+  customer credentials disable AI actions instead of creating platform costs.
+  Set `AI_API_KEY=` (empty) and `AI_PROVIDER_MODE=byok`.
+- **platform:** the server-side provider key is required. Set
+  `AI_API_KEY=<your-token>` and `AI_PROVIDER_MODE=platform`.
+- **disabled:** no provider requests at all. Set `AI_PROVIDER_MODE=disabled`;
+  free browser features still work.
+
+Use a Hugging Face token (`hf_…`, "Make calls to Inference Providers" ticked)
+or any OpenAI-compatible provider key (then also set `AI_BASE_URL` and the
+three model vars). See the upstream README's *Configuration* section.
 
 `OPENAI_ENCRYPTION_KEY` is **base64 of 32 bytes** and encrypts the OpenAI key
 that a manager saves in Settings (AES-256-GCM). It is required to save a key
@@ -50,27 +60,24 @@ php -r 'echo base64_encode(random_bytes(32)), "\n";'
 Back it up with the instance's other secrets: if it is lost, a stored key
 cannot be decrypted (clear it in Settings, or redeploy with the same key).
 It is separate from `AI_API_KEY`: a key saved in Settings overrides
-`AI_API_KEY` for model calls, and `AI_API_KEY` is the fallback when no key is
-stored. The container still requires `AI_API_KEY` to be non-empty at boot, as
-before, so keep a real fallback key set (the stored key is used instead when
-present).
+`AI_API_KEY` for model calls in platform mode, and in BYOK mode the stored key
+is the only key used.
 
 ## Settings (bring your own key)
 
 A manager can save an OpenAI key at **/settings/ai-key** (the "OpenAI key"
 section on /settings links to it). The form takes the key, encrypts it with
-AES-256-GCM using `OPENAI_ENCRYPTION_KEY`, and stores one row in
-`openai_key_settings`; "Show" posts it back once with `Cache-Control: no-store`,
-and "Clear saved key" deletes the row. While a key is stored, every decroche
-model call (persona, coach, writer, website analysis) uses it instead of
-`AI_API_KEY`; with none stored, the app uses `AI_API_KEY` exactly as before.
-Keys are validated (at least 8 characters, surrounding whitespace/quotes
+AES-256-GCM using `OPENAI_ENCRYPTION_KEY`, and stores one row per
+customer/workspace in `openai_key_settings`; "Clear saved key" deletes the row.
+While a key is stored, every decroche model call (persona, coach, writer,
+website analysis) uses it instead of `AI_API_KEY`; with none stored in BYOK
+mode, AI actions are disabled with a configuration notice (the container still
+runs). Keys are validated (at least 8 characters, surrounding whitespace/quotes
 stripped) and are never logged. The page is manager-only (`/settings` access).
 
-The Docker entrypoint still exits when `AI_API_KEY` is empty, so keep
-`AI_API_KEY` set as the fallback (or a real key) even when a stored key is
-used; otherwise the container does not start. The first boot runs the
-migration that creates `openai_key_settings`.
+The container boots with an empty `AI_API_KEY` in BYOK mode, so the first boot
+runs the migration that creates `openai_key_settings` even when no platform key
+is set. `AI_API_KEY` is only required in platform mode.
 
 ## Deploy command (run from `apps/decroche`)
 
@@ -79,7 +86,8 @@ beam deploy --dockerfile Dockerfile --name decroche --port 80 \
   --cpu 2 --memory 8192 --cpu-tier shared \
   --scale-to-zero --min-replicas 0 --max-replicas 1 --keep-warm-seconds 300 \
   --disk decroche-data:/var/decroche:10Gi \
-  --env AI_API_KEY=hf_your_token \
+  --env AI_API_KEY= \
+  --env AI_PROVIDER_MODE=byok \
   --env OPENAI_ENCRYPTION_KEY=BASE64_OF_32_BYTES \
   --env DEFAULT_URI=https://YOUR-BEAM-URL \
   --env MCP_ALLOWED_HOSTS=localhost,127.0.0.1,YOUR-BEAM-HOST \
@@ -123,10 +131,12 @@ beam deploy --dockerfile Dockerfile --name decroche --port 80 \
   --cpu 2 --memory 8192 --cpu-tier shared \
   --scale-to-zero --min-replicas 0 --max-replicas 1 --keep-warm-seconds 300 \
   --disk decroche-data:/var/decroche:10Gi \
-  --env AI_API_KEY=hf_your_token \
+  --env AI_API_KEY= \
+  --env AI_PROVIDER_MODE=byok \
   --env OPENAI_ENCRYPTION_KEY=BASE64_OF_32_BYTES \
   --env DEFAULT_URI=https://YOUR-BEAM-URL \
-  --env MCP_ALLOWED_HOSTS=localhost,127.0.0.1,YOUR-BEAM-HOST
+  --env MCP_ALLOWED_HOSTS=localhost,127.0.0.1,YOUR-BEAM-HOST \
+  --env SOURCE_URL=https://github.com/mbetixio/decroche
 
 # Stop the running deployment (find the id with `beam deployment list`):
 beam deployment stop <deployment-id>
@@ -164,11 +174,40 @@ beam deployment stop <deployment-id>
   writable (the container runs as root); the boot logs show the database created
   and migrated and the voice cache pruned. Without the disk this state would live
   in the writable layer and be lost on redeploy.
-- **The API key is a placeholder right now.** The live instance was deployed with
-  `AI_API_KEY=REPLACE_WITH_HF_OR_OPENAI_KEY` (a real key was not available), so the
-  site boots and the onboarding renders, but every model-backed feature — drawing
-  a call, the client's replies, the debrief, the website analysis — fails until a
-  real key is set. Redeploy with a real `AI_API_KEY` to make it functional.
+- **Boot without a platform key.** The container boots with `AI_API_KEY` empty
+  in BYOK mode (the default). The entrypoint no longer exits on a missing key;
+  it logs a warning and AI-backed features fail gracefully until a customer key
+  is saved in Settings. `AI_API_KEY` is only required in platform mode.
+- **The public URL is reissued on every deploy.** Beam assigns a fresh
+  `<stub-id>-80.app.beam.cloud` host and stops the previous revision, so any
+  value baked into `DEFAULT_URI` / `MCP_ALLOWED_HOSTS` goes stale the moment you
+  redeploy. For stable call links and a stable MCP endpoint, put the instance
+  behind a custom domain and set those two variables to it.
+- **`http://` redirects (Beam TLS termination).** Beam terminates TLS at its
+  edge and forwards plain HTTP to the container, so Symfony builds redirects from
+  the in-container scheme: `GET /` returns `302 → http://<host>/login`. Telling
+  Symfony to trust the proxy does not help, because FrankenPHP (Caddy) rewrites
+  `X-Forwarded-Proto` to the scheme it actually served. Setting
+  `TRUSTED_PROXIES=0.0.0.0/0` and `CADDY_GLOBAL_OPTIONS=trusted_proxies …` were
+  both tried; this Caddy build (in `frankenphp:1.13.5`) answers
+  `unrecognized global option: trusted_proxies` and the container crash-loops
+  (HTTP 503), so that option was removed. `/welcome`, `/login` and every other
+  page serve correctly over HTTPS; only the first hop from `/` is `http`. Fix it
+  properly with a custom domain (Caddy then owns TLS and the scheme) or by
+  shipping a Caddyfile that enables trusted proxies on a newer Caddy.
+- **Runs only on demand (scale-to-zero).** `--scale-to-zero --min-replicas 0
+  --keep-warm-seconds 300`: there is no always-on replica; the container starts on
+  the first request after idle and stops 5 minutes after the last one, so it is
+  not running (or billed) while nobody uses it. Cold start can take several
+  seconds (migration + voice prune + Pocket TTS reload). Use
+  `--keep-warm-seconds 0` to stop as soon as it is idle.
+- **One instance maximum.** SQLite, the in-process call state and the single
+  Pocket TTS server cannot be shared across replicas, so `--max-replicas 1`
+  (never scale out beyond one).
+- **Persistence works.** The `--disk decroche-data:/var/decroche:10Gi` mount is
+  writable (the container runs as root); the boot logs show the database created
+  and migrated and the voice cache pruned. Without the disk this state would live
+  in the writable layer and be lost on redeploy.
 - **Voices.** Kyutai Pocket TTS downloads its model (~700 MB) into
   `/var/decroche/hf` on first use; on a fresh disk the first call pays that
   download. Until it answers, Microsoft Edge voices (`edge-tts`) take over, and

@@ -29,14 +29,17 @@ service:
   # EXPOSE 80), so Beam routes the public URL to container port 80.
   port: 80
 
-# Environment. AI_API_KEY is the one required value (see BEAM_DEPLOY.md); the
-# rest tune the advertised URL, the MCP host allow-list and the trust of beam's
-# TLS edge. NOTE: DEFAULT_URI / MCP_ALLOWED_HOSTS hold a *deploy-specific* host
-# because Beam issues a new public URL on every deploy — re-pin them (or use a
-# custom domain) after each redeploy, or generate-absolute-link features and the
-# public MCP endpoint will point at a host that no longer exists.
+# Environment. AI_API_KEY is needed only in platform mode; in BYOK mode (the
+# default) the customer supplies their own OpenAI key in Settings and the
+# container boots with an empty AI_API_KEY. The rest tune the advertised URL,
+# the MCP host allow-list and the trust of beam's TLS edge. NOTE: DEFAULT_URI /
+# MCP_ALLOWED_HOSTS hold a *deploy-specific* host because Beam issues a new
+# public URL on every deploy — re-pin them (or use a custom domain) after each
+# redeploy, or generate-absolute-link features and the public MCP endpoint will
+# point at a host that no longer exists.
 env:
-  AI_API_KEY: "REPLACE_WITH_HF_OR_OPENAI_KEY" # required; container exits if empty
+  AI_API_KEY: "" # only used in platform mode; leave empty in BYOK mode
+  AI_PROVIDER_MODE: "byok" # byok | platform | disabled; default byok
   DEFAULT_URI: "https://REPLACE_WITH_CURRENT_BEAM_URL"
   MCP_ALLOWED_HOSTS: "localhost,127.0.0.1,REPLACE_WITH_CURRENT_BEAM_HOST"
   TRUSTED_PROXIES: "0.0.0.0/0"

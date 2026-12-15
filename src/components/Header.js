@@ -36,6 +36,7 @@ export function Header(navigate) {
         { label: t('nav.cinema'),  page: 'cinema' },
         { label: t('nav.workflows'), page: 'workflows' },
         { label: t('nav.agents'),  page: 'agents' },
+        { label: t('nav.smartsales'), page: 'smartsales' },
     ];
 
     items.forEach(({ label, page }, idx) => {

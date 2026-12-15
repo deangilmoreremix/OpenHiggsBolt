@@ -135,32 +135,26 @@ final class SettingsController extends AbstractController
     }
 
     /**
-     * The instance's OpenAI key for BYOK: save it (encrypted), show it once, or clear it. With no stored key, model
-     * calls use AI_API_KEY (see App\Ai\OpenAiKeyResolver).
+     * The instance's OpenAI key for BYOK: save it (encrypted), or clear it. With no stored key, model
+     * calls use AI_API_KEY only in platform mode; in BYOK mode AI actions are disabled until a customer
+     * key is configured (see App\Ai\OpenAiKeyResolver).
+     *
+     * The key is scoped to the current company so unrelated customers sharing a hosted instance each
+     * have their own credentials.
      */
     #[Route('/ai-key', name: 'settings_ai_key', methods: ['GET', 'POST'])]
     public function openAiKey(Request $request, OpenAiKeyResolver $resolver): Response
     {
+        $customerId = (string) $this->companies->get()->id;
+
         if ($request->isMethod('POST')) {
             if (!$this->isCsrfTokenValid('settings-ai-key', $request->request->getString('_token'))) {
                 throw new BadRequestHttpException('Invalid CSRF token.');
             }
 
             $action = $request->request->getString('action');
-            if ('show' === $action) {
-                $response = $this->render('settings/ai_key.html.twig', [
-                    'hasStored' => $resolver->hasStored(),
-                    'masked' => null,
-                    'stored' => $resolver->stored(),
-                    'encryptionError' => $resolver->encryptionError(),
-                ]);
-                // The key is in this response only: do not let a cache keep it.
-                $response->headers->set('Cache-Control', 'no-store');
-
-                return $response;
-            }
             if ('clear' === $action) {
-                $resolver->clear();
+                $resolver->clear($customerId);
                 $this->addFlash('success', 'settings.ai_key.cleared');
 
                 return $this->redirectToRoute('settings_ai_key');
@@ -172,7 +166,7 @@ final class SettingsController extends AbstractController
             }
 
             try {
-                $resolver->save($request->request->getString('key'));
+                $resolver->save($request->request->getString('key'), $customerId);
                 $this->addFlash('success', 'settings.ai_key.saved');
             } catch (OpenAiKeyException $e) {
                 $this->addFlash('error', $e->getMessage());
@@ -182,10 +176,11 @@ final class SettingsController extends AbstractController
         }
 
         return $this->render('settings/ai_key.html.twig', [
-            'hasStored' => $resolver->hasStored(),
-            'masked' => $resolver->masked(),
+            'hasStored' => $resolver->hasStored($customerId),
+            'masked' => $resolver->masked($customerId),
             'stored' => null,
             'encryptionError' => $resolver->encryptionError(),
+            'customerId' => $customerId,
         ]);
     }
 

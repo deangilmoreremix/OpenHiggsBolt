@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Repository;
 
 /**
- * The instance's single OpenAI key, as its encrypted form. The settings page saves or clears the one row (id 1).
+ * One encrypted OpenAI key per customer/workspace. id 1 with null customer_id preserves
+ * standalone-installation compatibility (single company instance).
  */
 interface OpenAiKeyRepository
 {
-    public function findEncrypted(): ?string;
+    public function findEncrypted(?string $customerId = null): ?string;
 
-    public function saveEncrypted(string $encrypted): void;
+    public function saveEncrypted(string $encrypted, ?string $customerId = null): void;
 
-    public function clear(): void;
+    public function clear(?string $customerId = null): void;
 }
