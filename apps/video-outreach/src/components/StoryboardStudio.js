@@ -935,6 +935,8 @@ export function StoryboardStudio(options = {}) {
   let cloudTimer = null;
   /** Bumped on every edit, so a cloud save can tell whether the board changed while it was in flight. */
   let editRev = 0;
+  /** Bolt change (also needed in remix-new-editor): bumped whenever another project or a new storyboard replaces the board, so a planning request started on the old one can tell its result is stale. */
+  let boardEpoch = 0;
   function scheduleAutosave() {
     editRev += 1;
     if (!projectName) return;
@@ -1265,6 +1267,7 @@ export function StoryboardStudio(options = {}) {
     };
 
     const previousStage = stage;
+    const startedEpoch = boardEpoch;
     generateBtn.disabled = true;
     generateBtn.innerHTML = '<span class="animate-spin inline-block mr-2">&#9711;</span> Planning...';
     statusEl.textContent = '';
@@ -1275,6 +1278,11 @@ export function StoryboardStudio(options = {}) {
     boardHeading.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     try {
       const result = await generateStoryboardFromIntent(request, { generateImages: false });
+      if (startedEpoch !== boardEpoch) {
+        // Another project (or a new storyboard) took over the board while this was planning: do not put the plan on it.
+        showToast('Planning finished after you opened another storyboard, so its result was discarded.', 'warning');
+        return;
+      }
       generatedStoryboard = result;
       if (hadFrames) pushUndo();
       replaceFrames(result.frames);
@@ -1284,6 +1292,7 @@ export function StoryboardStudio(options = {}) {
       }
     } catch (err) {
       showToast('Could not plan the storyboard: ' + err.message, 'error');
+      if (startedEpoch !== boardEpoch) return;
       statusEl.textContent = 'Could not plan the storyboard: ' + err.message;
       if (hadFrames) { renderFrames(); } else { setStage(previousStage === 'board' ? 'board' : 'describe', { editing: true }); renderFrames(); }
     } finally {
@@ -1302,6 +1311,7 @@ export function StoryboardStudio(options = {}) {
     if (!flushPendingSave().ok) return;
     projectName = '';
     projectInput.value = '';
+    boardEpoch += 1;
     pushUndo();
     frames.length = 0;
     generatedStoryboard = null;
@@ -1829,6 +1839,7 @@ export function StoryboardStudio(options = {}) {
     // import creates them, so those load too (back to the describe step) instead of failing silently.
     const briefOnly = !state.frames.length;
     if (briefOnly && !Object.values(state.brief || {}).some((v) => typeof v === 'string' && v.trim())) return false;
+    boardEpoch += 1;
     pushUndo();
     frames.length = 0;
     frames.push(...state.frames.map((f) => createFrame({ ...f, status: f.imageUrl ? 'done' : 'idle' })));
