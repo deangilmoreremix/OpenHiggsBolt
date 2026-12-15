@@ -104,7 +104,7 @@ export default function NotificationSettings({ onClose }) {
         </p>
 
         <section className="space-y-3">
-          <div className="flex items-center justify-between p-3 rounded-lg border border-white/[0.06] bg-white/4">
+          <div className="flex items-center justify-between p-3 rounded-lg border border-white/[0.06] bg-white/5">
             <div className="flex items-center gap-2.5">
               <BellOff size={18} className="text-white/50" />
               <div>
@@ -116,7 +116,7 @@ export default function NotificationSettings({ onClose }) {
               <span className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transform transition-transform ${draft.in_app ? 'translate-x-4' : 'translate-x-0.5'}`} />
             </button>
           </div>
-          <div className="flex items-center justify-between p-3 rounded-lg border border-white/[0.06] bg-white/4">
+          <div className="flex items-center justify-between p-3 rounded-lg border border-white/[0.06] bg-white/5">
             <div className="flex items-center gap-2.5">
               <Bell size={18} className="text-white/50" />
               <div>
@@ -128,7 +128,7 @@ export default function NotificationSettings({ onClose }) {
               <span className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transform transition-transform ${draft.push ? 'translate-x-4' : 'translate-x-0.5'}`} />
             </button>
           </div>
-          <div className="flex items-center justify-between p-3 rounded-lg border border-white/[0.06] bg-white/4">
+          <div className="flex items-center justify-between p-3 rounded-lg border border-white/[0.06] bg-white/5">
             <div className="flex items-center gap-2.5">
               <Mail size={18} className="text-white/50" />
               <div>
@@ -143,7 +143,7 @@ export default function NotificationSettings({ onClose }) {
         </section>
 
         <section className="space-y-3">
-          <div className="flex items-center justify-between p-3 rounded-lg border border-white/[0.06] bg-white/4">
+          <div className="flex items-center justify-between p-3 rounded-lg border border-white/[0.06] bg-white/5">
             <div className="flex items-center gap-2.5">
               <Clock size={18} className="text-white/50" />
               <div>
@@ -156,7 +156,7 @@ export default function NotificationSettings({ onClose }) {
             </button>
           </div>
           {quietEnabled && (
-            <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border border-white/[0.06] bg-white/4">
+            <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border border-white/[0.06] bg-white/5">
               <label className="block text-[11px] font-bold uppercase tracking-tighter text-white/40">
                 Start
                 <input type="time" value={draft.quiet_hours?.start || ''} onChange={(e) => setDraft((prev) => prev ? ({ ...prev, quiet_hours: { ...(prev.quiet_hours || {}), start: e.target.value } }) : null)} className="mt-2 w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-[12px] text-white focus:outline-none focus:border-[#22d3ee]" />
@@ -167,7 +167,7 @@ export default function NotificationSettings({ onClose }) {
               </label>
             </div>
           )}
-          <div className="p-3 rounded-lg border border-white/[0.06] bg-white/4">
+          <div className="p-3 rounded-lg border border-white/[0.06] bg-white/5">
             <label className="block text-[11px] font-bold uppercase tracking-tighter text-white/40 mb-2">Do not disturb until</label>
             <input type="datetime-local" value={draft.dnd_until ? String(draft.dnd_until).slice(0, 16) : ''} onChange={(e) => setDraft((prev) => (prev ? { ...prev, dnd_until: e.target.value } : null))} className="w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-[12px] text-white placeholder:text-white/30 focus:outline-none focus:border-[#22d3ee]" />
           </div>
@@ -185,7 +185,7 @@ export default function NotificationSettings({ onClose }) {
             {CATEGORIES.map((cat) => {
               const enabled = draft.categories[cat] !== false;
               return (
-                <label key={cat} className="flex items-center justify-between p-2 rounded-md border border-white/[0.06] bg-white/4 cursor-pointer hover:bg-white/5 transition-colors">
+                <label key={cat} className="flex items-center justify-between p-2 rounded-md border border-white/[0.06] bg-white/5 cursor-pointer hover:bg-white/5 transition-colors">
                   <span className={`text-sm ${enabled ? 'text-white' : 'text-white/40'}`}>{CATEGORY_LABELS[cat]}</span>
                   <button role="switch" aria-checked={enabled} onClick={() => toggleCategory(cat)} className={`relative flex h-4 w-7 shrink-0 items-center rounded-full border border-white/20 p-0.5 transition-colors ${enabled ? 'bg-[#22d3ee] border-[#22d3ee]' : 'bg-white/5'}`}>
                     <span className={`inline-block h-3 w-3 rounded-full bg-white shadow-sm transform transition-transform ${enabled ? 'translate-x-3' : 'translate-x-0.5'}`} />

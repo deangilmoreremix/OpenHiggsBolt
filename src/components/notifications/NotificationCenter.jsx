@@ -295,7 +295,7 @@ export default function NotificationCenter({ onClose }) {
                 <ul role="list" className="divide-y divide-white/[0.03]">
                   {filtered.map((n) => {
                     const unread = !n.read_at;
-                    const tint = CATEGORY_TINT[n.category] || 'border-gray-500/30 bg-gray-500/10 text-gray-300';
+                    const tint = CATEGORY_TINT[n.category] || 'border-white/10 bg-white/5 text-white/40';
                     const label = CATEGORY_LABELS[n.category] || n.category;
                     const dot = PRIORITY_DOT[n.priority];
                     return (
