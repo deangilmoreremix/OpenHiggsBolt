@@ -1,0 +1,135 @@
+{
+  "id": "brand-campaign",
+  "title": "Make an on-brand campaign with a thumbnail and post",
+  "goal": "You end up with campaign pictures built from your brand's website, a short product video ad, a thumbnail, and a post published to your connected social accounts.",
+  "bestFor": "Small business owners and marketers who have a website and want matching campaign material and a social post.",
+  "whatYouNeed": [
+    "The full address of your brand's website, starting with http:// or https://.",
+    "Your MuAPI key saved in Settings, and to be signed in with SmartVideo GO access.",
+    "A product photo (JPG, PNG or WEBP, up to 10 MB) and a short ad script.",
+    "For posting: at least one social account to connect, and optionally your own OpenAI key (needed for AI writing and for generating a cover in the Publish window, not for publishing)."
+  ],
+  "studios": [
+    "brand-studio",
+    "marketing",
+    "thumbnail-studio",
+    "social-publishing"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "studio": "brand-studio",
+      "action": "Create your brand and campaign pictures in Brand Studio.",
+      "buttons": [
+        "Analyze",
+        "Save",
+        "New Campaign",
+        "Generate 4 Concepts",
+        "Generate N asset(s)",
+        "Edit",
+        "Open"
+      ],
+      "details": "Brand Studio is one application at /brand-studio (it also holds Photo Studio and Animate, which you do not need here). Paste your website in the box showing https://your-brand.com and click Analyze. Review the Brand DNA and click Save. Click New Campaign, choose a goal card, then Generate 4 Concepts. Pick a concept, tick the platforms and click the Generate button. Click a finished card's Edit to change the text. If you see 'Payment required to analyze brands', your access is not active.",
+      "result": "A saved brand profile, up to four concepts and a set of platform pictures under Generated Assets.",
+      "handoff": "Open a picture in the asset editor and click Open, which shows the image in a new browser tab, then save it from there to your device. Cards have no download button. You can use this picture as your product image in the next step."
+    },
+    {
+      "n": 2,
+      "studio": "marketing",
+      "action": "Turn your product picture into a short video ad in Marketing Studio.",
+      "buttons": [
+        "Upload Product",
+        "Select Avatar",
+        "Video Format Presets",
+        "Launch",
+        "Download"
+      ],
+      "details": "Open /studio/marketing. Type your ad script (use @image1 for the product and @image2 for the avatar) and upload your product image with the first round button, tooltip Upload Product. A product image and a script are both required. Optional: add an avatar or reference pictures, or click Saved to reuse earlier ones. Choose a format such as UGC, then aspect ratio, resolution and duration. Click Launch and wait for Generating... to end.",
+      "result": "A video ad that opens full screen and is added to the top of the Marketing gallery (kept in this browser).",
+      "handoff": "Click Download on the card to keep the video, or leave it in the gallery. You will open Post to social on this same card in the last step."
+    },
+    {
+      "n": 3,
+      "studio": "thumbnail-studio",
+      "action": "Make a thumbnail or cover picture in Thumbnail Studio.",
+      "buttons": [
+        "✦ Generate",
+        "✎ Edit image",
+        "Generate Thumbnail",
+        "Download"
+      ],
+      "details": "Open /studio/thumbnail-studio. In DESCRIBE YOUR THUMBNAIL, write what the picture should show (a template chip such as Tech gives a starter, and clicking one replaces your text). Choose a STYLE and a CANVAS SIZE that matches where you post. To start from your brand picture, click ✎ Edit image and upload it (JPG, PNG or WebP, up to 10 MB), then describe the change. The painted mask is not sent, so describe the change in words. Click Generate Thumbnail.",
+      "result": "One to four thumbnails in the mine tab (up to 100 kept in this browser) and in your Library.",
+      "handoff": "Click Download on a thumbnail to keep it. Below the Generate Thumbnail button, once you have a thumbnail, the Post to social button posts the newest one as an image post. For the video ad, go back to step 2's gallery."
+    },
+    {
+      "n": 4,
+      "studio": "social-publishing",
+      "action": "Publish your ad or thumbnail from the Post to social window.",
+      "buttons": [
+        "Post to social",
+        "Write Post",
+        "Continue",
+        "Connect",
+        "Refresh",
+        "Publish"
+      ],
+      "details": "Social publishing is a window, not a studio page. Click Post to social on the ad card (Marketing Studio) or below the Generate Thumbnail button once a thumbnail exists (Thumbnail Studio). On Write, type a Post topic and click Write Post (needs your OpenAI key), or type the text yourself, and fill Title (required for YouTube). Click Continue past the optional Thumbnail step. On Destinations pick a platform, click Connect, sign in in the new tab, click Refresh and tick the account. Check Review & Publish, then click Publish. Use Retry for any failure.",
+      "result": "A post on each selected account. Each destination shows its status, and View opens the live post."
+    }
+  ],
+  "checkpoints": [
+    "After step 1, the Brand DNA shows your real name, colours and logo, and you clicked Save.",
+    "After step 2, the ad plays and has been downloaded or is in the gallery.",
+    "After step 3, the thumbnail matches the size of the platform you will post to.",
+    "Before publishing, Review & Publish shows no Fix this before publishing list and the right media is in Preview."
+  ],
+  "troubleshooting": [
+    {
+      "problem": "Analyze says 'Payment required to analyze brands'.",
+      "fix": "Your account does not have the access that brand analysis needs. Sign in with an account that has SmartVideo GO access."
+    },
+    {
+      "problem": "Brand Studio asset cards have no download button.",
+      "fix": "Click Edit on the card, then Open, and save the picture from the new tab."
+    },
+    {
+      "problem": "Launch says 'Please upload a product image.' or 'Please enter an ad script.'",
+      "fix": "Add both a product image and a script, then click Launch again."
+    },
+    {
+      "problem": "Write Post shows 'Add your OpenAI key to use AI writing'.",
+      "fix": "Add your OpenAI key in Settings, or type the post text by hand. Publishing itself does not need that key."
+    },
+    {
+      "problem": "YouTube or TikTok is missing on Destinations.",
+      "fix": "They accept video only, so they are hidden for images. Post the video ad from Marketing Studio instead."
+    }
+  ],
+  "relatedJourneys": [],
+  "sourceFiles": [
+    "src/data/askKb/brand-studio.json",
+    "src/data/askKb/marketing.json",
+    "src/data/askKb/thumbnail-studio.json",
+    "src/data/askKb/social-publishing.json",
+    "app/(brand-studio)/asset/[id]/edit/page.tsx",
+    "app/(brand-studio)/animate/page.tsx",
+    "packages/studio/src/components/MarketingStudio.jsx",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/lib/assetStore.js",
+    "src/apps/thumbnail-studio/ThumbnailStudio.tsx",
+    "src/shared/components/ImageGen/ImageEditor.tsx",
+    "components/SocialPublishProvider.tsx",
+    "components/social-publishing/steps/ThumbnailStep.tsx",
+    "components/social-publishing/thumbnail/ReferenceUploadZone.tsx",
+    "components/StandaloneShell.js"
+  ],
+  "notConfirmed": [
+    "Whether pictures made in Brand Studio ever appear in the shared Library or Saved list. No code saving them there was found, so this journey uses Open and save.",
+    "No automatic hand-off exists from Marketing Studio or Thumbnail Studio into the Publish window other than the Post to social button; whether a Thumbnail Studio image can be attached directly as the cover of the video post was not found (the window's Thumbnail step generates its own cover and needs your OpenAI key).",
+    "Credit or price cost of Analyze, concepts, assets, the ad, thumbnails and publishing (the window shows only an estimate).",
+    "Which plan is needed for Marketing Studio and Thumbnail Studio beyond the SmartVideo GO access check.",
+    "How @image1 and @image2 are numbered when no avatar is added.",
+    "Per-platform requirements such as Instagram Business accounts and verified YouTube channels are enforced by the platforms, not confirmed in code here."
+  ]
+}

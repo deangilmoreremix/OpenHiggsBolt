@@ -35,13 +35,19 @@ The help assistant (previously "Ask SmartVideo") is now named **Ask GO AI**. Whe
 Studio shell (`StandaloneShell`, with the active tab id), Brand Studio and Photo Studio (own layout), Academy pages. The studio id maps to a deep dive with `deepDiveForStudio` (`smartdownloader` → `media`, `video-outreach` → `outreach`, and so on).
 
 ## How to test
-`node node_modules/vitest/dist/cli.js run tests/help-agent-panel.vitest.test.tsx tests/help-natural-language.vitest.test.ts tests/help-search.vitest.test.ts tests/help-index-fresh.vitest.test.ts tests/how-to-create.vitest.test.tsx`. In a studio, open Ask GO AI and press play on the video at the top. Then ask "how do I use <feature>" to check the answer comes from that studio's directions.
+`node node_modules/vitest/dist/cli.js run tests/studio-journeys.vitest.test.ts tests/help-agent-panel.vitest.test.tsx tests/help-natural-language.vitest.test.ts tests/help-search.vitest.test.ts tests/help-index-fresh.vitest.test.ts tests/how-to-create.vitest.test.tsx`. In a studio, open Ask GO AI and press play on the video at the top. Then ask "how do I use <feature>" to check the answer comes from that studio's directions.
 
 ## The studio guide (same layout as Ask SmartVideo)
 
 The start screen shows the open studio's guide straight away, with no AI call and no OpenAI key: the question prompts, the studio's how-to video, then **"<studio> guide · N features"** with a **Full guide** link to `/studios/<slug>/`, the studio's one-line description and its how-to steps. Every feature is a collapsed card. Opening one shows what it is, **Why use it**, **What you need**, **Limits**, the numbered **Steps**, a **Tip**, any "Not confirmed" note, and two links: **Feature guide** (the matching section of the public guide page) and **Open <studio>**. The guide gives way to the conversation after the first question; **Clear** brings it back.
 
 The data is `src/data/studioSteps.json`. `scripts/build-help-index.ts` generates it from the knowledge files with the same builder as the `/studios` pages, so feature anchors and screenshots match (`--check` fails when it is stale), and the panel loads it the first time it opens.
+
+## Make a video (walkthroughs across studios)
+
+Under the studio guide, **Make a video** lists eight walkthroughs that chain studios to finish one piece of content: turn a photo into a video clip, make a talking video, make a product ad, make short videos for TikTok, Reels and Shorts, make a short film, make an on-brand campaign, repurpose a video you already have, and send personalised video outreach. Each opens in place with its goal, what you need, then a step per studio (the exact buttons, the result, and how to carry it into the next studio), checkpoints and troubleshooting, with an "Open <studio>" link on each step. No AI call or key is needed.
+
+The content is `src/data/askJourneys/<id>.json`. Each was written from the studio knowledge files and checked against the code: its `sourceFiles` list the files read, and `notConfirmed` lists what could not be verified (shown in the panel as "Not confirmed" and left out of the search index). `scripts/build-help-index.ts` generates `src/data/studioJourneys.json` for the panel and adds three index chunks per walkthrough (overview, steps, checkpoints and troubleshooting), so the AI can answer "walk me through ..." questions; `--check` fails when either is stale. Where two studios have no direct handoff, the walkthrough says so and uses download then upload.
 
 ## Without an OpenAI key
 

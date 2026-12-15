@@ -273,6 +273,41 @@ for (const file of fs.readdirSync(ASK_KB_DIR).filter((f) => f.endsWith('.json'))
   }
 }
 
+/* ------------------------- journeys: end-to-end "Make a video" walkthroughs ------------------------- */
+/**
+ * src/data/askJourneys/*.json — each chains several studios to finish one video. Indexed so the assistant can answer
+ * "walk me through ..." questions; `notConfirmed` stays out of the text, like the directions above.
+ */
+interface JourneyStep { n: number; studio: string; action: string; buttons?: string[]; details?: string; result?: string; handoff?: string }
+interface Journey {
+  id: string; title: string; goal: string; bestFor?: string; whatYouNeed?: string[]; studios: string[]; steps: JourneyStep[];
+  checkpoints?: string[]; troubleshooting?: { problem: string; fix: string }[]; relatedJourneys?: string[]; sourceFiles?: string[]; notConfirmed?: string[];
+}
+const JOURNEYS_DIR = path.join(ROOT, 'src/data/askJourneys');
+const journeys: Journey[] = fs.existsSync(JOURNEYS_DIR)
+  ? fs.readdirSync(JOURNEYS_DIR).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(JOURNEYS_DIR, f), 'utf8')) as Journey)
+  : [];
+const journeyStudioIds = new Set(kb.map((s) => String(s.id)));
+for (const j of journeys) {
+  if (!j.id || !j.title || !j.steps?.length || !j.studios?.length) throw new Error(`journey ${j.id}: missing id, title, steps or studios`);
+  for (const id of [...j.studios, ...j.steps.map((x) => x.studio)]) if (!journeyStudioIds.has(id)) throw new Error(`journey ${j.id}: unknown studio "${id}"`);
+  const first = String(kb.find((s) => s.id === j.studios[0])?.route ?? '/studio');
+  const base = { kind: 'studio' as const, studioId: j.studios[0], url: first };
+  push({
+    ...base, id: `journey:${j.id}:overview`, title: `Walkthrough: ${j.title}`,
+    text: `Walkthrough: ${j.title}. Goal: ${j.goal}${j.bestFor ? `\nBest for: ${j.bestFor}` : ''}\nStudios in order: ${j.studios.map((id) => String(kb.find((s) => s.id === id)?.name ?? id)).join(', ')}.${j.whatYouNeed?.length ? `\nWhat you need:\n${j.whatYouNeed.map((x) => `- ${x}`).join('\n')}` : ''}`,
+  });
+  push({
+    ...base, id: `journey:${j.id}:steps`, title: `Walkthrough: ${j.title} — Steps`,
+    text: `Walkthrough: ${j.title} (steps).\n${j.steps.map((x) => `${x.n}. ${String(kb.find((s) => s.id === x.studio)?.name ?? x.studio)}: ${x.action}${x.buttons?.length ? ` Buttons: ${x.buttons.join(', ')}.` : ''}${x.details ? ` ${x.details}` : ''}${x.result ? ` Result: ${x.result}` : ''}${x.handoff ? ` Next: ${x.handoff}` : ''}`).join('\n')}`,
+  });
+  const help = [
+    j.checkpoints?.length ? `Check before moving on:\n${j.checkpoints.map((x) => `- ${x}`).join('\n')}` : '',
+    j.troubleshooting?.length ? `If something goes wrong:\n${j.troubleshooting.map((x) => `- ${x.problem} ${x.fix}`).join('\n')}` : '',
+  ].filter(Boolean).join('\n');
+  if (help) push({ ...base, id: `journey:${j.id}:help`, title: `Walkthrough: ${j.title} — Checkpoints and troubleshooting`, text: `Walkthrough: ${j.title} (help).\n${help}` });
+}
+
 /* ------------------------------ safety + output ------------------------------ */
 const SECRET = /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{10,}|\bwhsec_[A-Za-z0-9]{10,}|\beyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}|\bghp_[A-Za-z0-9]{20,}/;
 const bad = chunks.filter((c) => SECRET.test(c.text));
@@ -351,4 +386,15 @@ if (process.argv.includes('--check')) {
 } else {
   fs.writeFileSync(stepsTarget, stepsNext);
   console.log('studio steps:', Object.keys(stepsOut).length, 'studios');
+}
+
+/* ------------------- the journeys for the panel's "Make a video" section (no AI call) ------------------- */
+const journeysTarget = path.join(ROOT, 'src/data/studioJourneys.json');
+const journeysNext = JSON.stringify(journeys) + '\n';
+if (process.argv.includes('--check')) {
+  const current = fs.existsSync(journeysTarget) ? fs.readFileSync(journeysTarget, 'utf8') : '';
+  if (current !== journeysNext) { console.error('studioJourneys.json is stale. Run: npm run build:help-index'); process.exit(2); }
+} else {
+  fs.writeFileSync(journeysTarget, journeysNext);
+  console.log('journeys:', journeys.length);
 }

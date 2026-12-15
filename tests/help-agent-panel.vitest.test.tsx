@@ -223,6 +223,40 @@ describe('studio guide (the Ask SmartVideo layout)', () => {
   });
 });
 
+describe('"Make a video" walkthroughs (the Ask SmartVideo journeys)', () => {
+  const open = async (props: { studioId?: string } = {}) => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }));
+    render(<HelpAgent {...props} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    return screen.findByTestId('help-journeys');
+  };
+
+  it('lists every walkthrough under "Make a video" on the start screen, with no AI call', async () => {
+    const { default: journeys } = await import('@/data/studioJourneys.json');
+    const section = await open();
+    expect(section.textContent).toMatch(/Make a video/);
+    expect(within(section).getAllByTestId('help-journey')).toHaveLength((journeys as unknown[]).length);
+    const posts = fetchMock.mock.calls.filter(([, init]) => init && (init as RequestInit).method === 'POST');
+    expect(posts).toHaveLength(0);
+  });
+
+  it('a walkthrough shows its goal, what you need, each step with its studio and buttons, and how to carry the result on', async () => {
+    const section = await open();
+    const card = within(section).getAllByTestId('help-journey').find((c) => /photo into an animated video clip/i.test(c.textContent ?? '')) as HTMLElement;
+    expect(card).toBeTruthy();
+    for (const t of ['What you need', 'Step 1 ·', 'Step 2 ·', 'Result:', 'Next:', 'Check before moving on']) expect(card.textContent, t).toContain(t);
+    expect(await within(card).findByRole('link', { name: 'Open Image Studio' })).toBeTruthy();
+    expect(within(card).getByRole('link', { name: 'Open Image Studio' }).getAttribute('href')).toBe('/studio/image');
+  });
+
+  it('does not offer to open the studio you are already in', async () => {
+    const section = await open({ studioId: 'image' });
+    const card = within(section).getAllByTestId('help-journey').find((c) => /photo into an animated video clip/i.test(c.textContent ?? '')) as HTMLElement;
+    await within(card).findByRole('link', { name: /Open Video Studio/ });
+    expect(within(card).queryByRole('link', { name: 'Open Image Studio' })).toBeNull();
+  });
+});
+
 describe('back and forth', () => {
   it('keeps the conversation: the second question is sent with the first exchange', async () => {
     let answers = 0;

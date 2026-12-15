@@ -203,6 +203,87 @@ export function StudioGuide({ guides, studioId }: { guides: GuideMap | null; stu
   );
 }
 
+/** An end-to-end "Make a video" walkthrough that chains studios (src/data/askJourneys, generated into studioJourneys.json). */
+export type JourneyStep = { n: number; studio: string; action: string; buttons?: string[]; details?: string; result?: string; handoff?: string };
+export type Journey = {
+  id: string; title: string; goal: string; bestFor?: string; whatYouNeed?: string[]; studios: string[]; steps: JourneyStep[];
+  checkpoints?: string[]; troubleshooting?: { problem: string; fix: string }[]; notConfirmed?: string[];
+};
+let journeysPromise: Promise<Journey[]> | null = null;
+export function loadJourneys(): Promise<Journey[]> {
+  if (!journeysPromise) {
+    journeysPromise = import('@/data/studioJourneys.json')
+      .then((m) => (m.default as unknown) as Journey[])
+      .catch((e) => { journeysPromise = null; throw e; });
+  }
+  return journeysPromise;
+}
+
+/** One walkthrough, collapsed to its title: the goal, what you need, then each step with its buttons, result and how to carry it to the next studio. */
+export function JourneyCard({ journey, guides, studioId = null }: { journey: Journey; guides: GuideMap | null; studioId?: string | null }) {
+  return (
+    <details className="rounded-xl border px-3 py-2" style={{ borderColor: 'rgba(34,211,238,0.3)', background: 'rgba(34,211,238,0.05)' }} data-testid="help-journey">
+      <summary className="cursor-pointer text-xs font-semibold text-white">{journey.title}</summary>
+      <div className="space-y-2 pt-2 text-xs" style={{ color: semantic.textSecondary }}>
+        <p style={{ color: 'rgba(255,255,255,0.9)' }}>{journey.goal}</p>
+        {journey.bestFor && <p><span className="font-semibold" style={{ color: colors.primary }}>Best for: </span>{journey.bestFor}</p>}
+        {journey.whatYouNeed && journey.whatYouNeed.length > 0 && (
+          <div>
+            <p className="font-semibold" style={{ color: colors.primary }}>What you need</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">{journey.whatYouNeed.map((x, i) => <li key={i}>{x}</li>)}</ul>
+          </div>
+        )}
+        <ol className="space-y-2.5">
+          {journey.steps.map((st) => {
+            const g = guides?.[st.studio];
+            return (
+              <li key={st.n} className="rounded-lg border p-2" style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
+                <p className="font-semibold text-white">Step {st.n} · {g?.name ?? st.studio}</p>
+                <p className="pt-0.5" style={{ color: 'rgba(255,255,255,0.9)' }}>{st.action}</p>
+                {st.buttons && st.buttons.length > 0 && (
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {st.buttons.map((b) => <span key={b} className="rounded-md px-1.5 py-0.5 text-[11px]" style={{ background: 'rgba(255,255,255,0.08)', color: '#fff' }}>{b}</span>)}
+                  </div>
+                )}
+                {st.details && <p className="pt-1">{st.details}</p>}
+                {st.result && <p className="pt-1"><span className="font-semibold" style={{ color: colors.primary }}>Result: </span>{st.result}</p>}
+                {st.handoff && <p className="pt-1"><span className="font-semibold" style={{ color: colors.primary }}>Next: </span>{st.handoff}</p>}
+                {g?.openUrl && st.studio !== studioId && <a href={g.openUrl} className="mt-1.5 inline-block rounded-full border px-2.5 py-1 text-[11px]" style={mutedLink}>Open {g.name}</a>}
+              </li>
+            );
+          })}
+        </ol>
+        {journey.checkpoints && journey.checkpoints.length > 0 && (
+          <div>
+            <p className="font-semibold" style={{ color: colors.primary }}>Check before moving on</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">{journey.checkpoints.map((x, i) => <li key={i}>{x}</li>)}</ul>
+          </div>
+        )}
+        {journey.troubleshooting && journey.troubleshooting.length > 0 && (
+          <div>
+            <p className="font-semibold" style={{ color: colors.primary }}>If something goes wrong</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">{journey.troubleshooting.map((x, i) => <li key={i}><span className="text-white">{x.problem}</span> {x.fix}</li>)}</ul>
+          </div>
+        )}
+        {journey.notConfirmed && journey.notConfirmed.length > 0 && <p className="italic">Not confirmed: {journey.notConfirmed.join(' ')}</p>}
+      </div>
+    </details>
+  );
+}
+
+/** "Make a video": the walkthroughs, under the studio guide on the start screen. */
+export function JourneyList({ journeys, guides, studioId = null }: { journeys: Journey[]; guides: GuideMap | null; studioId?: string | null }) {
+  if (!journeys.length) return null;
+  return (
+    <section data-testid="help-journeys" aria-label="Make a video">
+      <h3 className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: semantic.textLabel }}>Make a video</h3>
+      <div className="flex flex-col gap-1.5 pt-1.5">
+        {journeys.map((j) => <JourneyCard key={j.id} journey={j} guides={guides} studioId={studioId} />)}
+      </div>
+    </section>
+  );
+}
+
 /**
  * "Watch how to use this studio": the studio's own videos, shown at the top of the assistant only while the visitor
  * is on that studio: the full deep dive, plus the short demo when the studio has one (a switch picks between them).
@@ -300,6 +381,7 @@ export default function HelpAgent({
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [guides, setGuides] = useState<GuideMap | null>(null);
+  const [journeys, setJourneys] = useState<Journey[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -318,6 +400,7 @@ export default function HelpAgent({
     if (!open) return;
     let live = true;
     loadGuides().then((g) => { if (live) setGuides(g); }).catch(() => { /* the chat still works without the guides */ });
+    loadJourneys().then((j) => { if (live) setJourneys(j); }).catch(() => { /* the guides still show without the walkthroughs */ });
     return () => { live = false; };
   }, [open]);
   const restored = useRef(false);
@@ -452,6 +535,7 @@ export default function HelpAgent({
                 </div>
                 {(dive || demo || related.length > 0) && <div className="mt-4"><HowToVideo dive={dive} demo={demo} related={related} /></div>}
                 {studioId && <div className="mt-3"><StudioGuide guides={guides} studioId={studioId} /></div>}
+                {journeys.length > 0 && <div className="mt-4"><JourneyList journeys={journeys} guides={guides} studioId={studioId} /></div>}
               </div>
             )}
             {msgs.map((m, i) => (
