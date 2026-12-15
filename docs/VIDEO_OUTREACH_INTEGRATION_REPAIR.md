@@ -62,7 +62,7 @@ None.
 - Real Chromium against the built bundle in the iframe harness (stand-in host page, user, network and a 3 s test-pattern video; see `scripts/e2e-outreach/README.md`):
   - `templates30`: 18/18. All 30 styles listed and numbered, each draws a non-blank picture different from the classic look and from every other style; QR style message before links and real QR after; a real JPEG (59 KB) and a real GIF (871 KB) downloaded and checked by file signature.
   - `pages`: 24/24 on desktop and phone. Hand-off request contents, saved page kept as a draft master page, survives a refresh, cancel keeps it, a host error is shown, Personalized images request/response; no unhandled JS errors.
-  - Existing suites re-run for regressions: see the tracker (VO-FIX-030).
+  - Existing suites re-run on the final build: prospects 80/80, insights 98/98, thumbnails 62/62, recorder 24/24.
 - Screenshots: `docs/outreach/screenshots/template-*.png` (one per style), `pages-host-saved-*.png`. Results JSON: `docs/outreach/browser-results/`. No screen recordings were made.
 
 ## Known limitations and remaining blockers

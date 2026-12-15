@@ -8,18 +8,40 @@
  * page. The iframe reads the signed-in Clerk session from this window (see apps/video-outreach/index.html).
  * The API routes enforce the purchase too, so this screen is not the security boundary.
  */
-import { useEffect, useMemo, useRef } from 'react'
+import { Component, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import VideoOutreachPreview from './VideoOutreachPreview'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { outreachBusinessesFor, outreachContextFor } from '@/src/lib/outreach/profileContext'
 import { installPersonalPageHooks } from '@/src/lib/outreach/personalPageHost'
-import { createVideoPagesBridge, createPersonalizationBridge, installStudioHostHooks } from '@/src/lib/outreach/studioHost'
+import { createVideoPagesBridge, createPersonalizationBridge, installStudioHostHooks, type OpenPersonalizationRequest } from '@/src/lib/outreach/studioHost'
 import { useStudioPersonalize, type StudioPersonalizeOptions } from '@/src/shared/personalization/studioEntry'
 import { useLandingPagePicker } from '@/src/apps/video-pages/LandingPagePicker'
 import { normalizeCustomer } from '@/src/lib/landingPages/customerProfile.js'
 import { getPage, createPage, addContacts, setContactVariant, removeContact, fetchPageInteractionsResult } from '@/src/lib/landingPages/api.js'
 
 export const VIDEO_OUTREACH_APP_URL = '/video-outreach-app/index.html'
+
+function PersonalizationBridgeHost() {
+  const { open: openPersonalize, isOpen } = useStudioPersonalize()
+  const openRef = useRef(openPersonalize)
+  openRef.current = openPersonalize
+  const bridge = useMemo(() => createPersonalizationBridge({ open: (a) => openRef.current(a as unknown as StudioPersonalizeOptions) }), [])
+  const wasOpen = useRef(false)
+  useEffect(() => { if (isOpen) bridge.notifyOpened(); if (wasOpen.current && !isOpen) bridge.notifyClosed(); wasOpen.current = isOpen }, [isOpen, bridge])
+  useEffect(() => {
+    const w = window as unknown as Record<string, unknown>
+    w.__ovOpenPersonalization = (req: OpenPersonalizationRequest) => bridge.open(req)
+    return () => { delete w.__ovOpenPersonalization; bridge.dispose() }
+  }, [bridge])
+  return null
+}
+
+class PersonalizationBridgeBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch(error: Error) { console.warn('[video-outreach] Personalized Images is not available here:', error.message) }
+  render() { return this.state.failed ? null : this.props.children }
+}
 
 function VideoOutreachFrame({ userId }: { userId: string }) {
   // The studio asks the host whether this user may use it (it has no entitlement of its own here).
@@ -44,17 +66,10 @@ function VideoOutreachFrame({ userId }: { userId: string }) {
   const { open: openPicker } = useLandingPagePicker()
   const openPickerRef = useRef(openPicker)
   openPickerRef.current = openPicker
-  // "Personalized Images": the same way, over the host's one Personalization Modal (useStudioPersonalize), never a second modal.
-  const { open: openPersonalize, isOpen: personalizeOpen } = useStudioPersonalize()
-  const openPersonalizeRef = useRef(openPersonalize)
-  openPersonalizeRef.current = openPersonalize
-  const personalization = useMemo(() => createPersonalizationBridge({ open: (a) => openPersonalizeRef.current(a as unknown as StudioPersonalizeOptions) }), [])
-  const wasOpen = useRef(false)
-  useEffect(() => { if (personalizeOpen) personalization.notifyOpened(); if (wasOpen.current && !personalizeOpen) personalization.notifyClosed(); wasOpen.current = personalizeOpen }, [personalizeOpen, personalization])
   useEffect(() => {
     const bridge = createVideoPagesBridge({ openPicker: (r) => openPickerRef.current(r), normalizeCustomer })
-    return installStudioHostHooks(window as unknown as Record<string, unknown>, bridge, personalization)
-  }, [personalization])
+    return installStudioHostHooks(window as unknown as Record<string, unknown>, bridge)
+  }, [])
   return (
     <div className="flex h-full w-full flex-col bg-[#050505]" data-testid="video-outreach-studio">
       {businesses.length ? (
@@ -66,6 +81,8 @@ function VideoOutreachFrame({ userId }: { userId: string }) {
           <span className="text-white/40">Already read and saved for you, so these websites are not read again.</span>
         </div>
       ) : null}
+      {/* "Personalized Images": the same way, over the host's one Personalization Modal. Without the host's provider (it throws) this renders nothing and the studio simply has no such tool. */}
+      <PersonalizationBridgeBoundary><PersonalizationBridgeHost /></PersonalizationBridgeBoundary>
       <iframe
         title="Video Outreach"
         src={VIDEO_OUTREACH_APP_URL}

@@ -1,6 +1,6 @@
 {
   "spec": "insights",
-  "ranAt": "2026-12-13T08:56:50.787Z",
+  "ranAt": "2026-12-15T19:56:33.996Z",
   "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
   "passed": 98,
   "failed": 0,
