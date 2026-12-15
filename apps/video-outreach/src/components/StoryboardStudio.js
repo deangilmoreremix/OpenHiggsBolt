@@ -143,6 +143,8 @@ function createUndoRedo() {
       undoStack.push(current);
       return redoStack.pop();
     },
+    /** Forget all history (a different project was opened, so the old frames are not this board's past). */
+    clear() { undoStack.length = 0; redoStack.length = 0; },
     canUndo: () => undoStack.length > 0,
     canRedo: () => redoStack.length > 0,
   };
@@ -213,7 +215,7 @@ function dropInlineImages(frames) {
     let next = f;
     if (isInline(f.imageUrl)) { stripped += 1; next = { ...next, imageUrl: null, status: 'idle' }; }
     // Uploaded reference images can be inline too; a reference with no usable address is dropped.
-    const refs = Array.isArray(f.referenceImages) ? f.referenceImages.filter((r) => !(isInline(r?.url) || isInline(r?.thumbnail))) : f.referenceImages;
+    const refs = Array.isArray(f.referenceImages) ? f.referenceImages.filter((r) => r && !(isInline(r.url) || isInline(r.thumbnail))) : f.referenceImages;
     if (Array.isArray(f.referenceImages) && refs.length !== f.referenceImages.length) { stripped += f.referenceImages.length - refs.length; next = { ...next, referenceImages: refs }; }
     return next;
   });
@@ -1910,7 +1912,12 @@ export function StoryboardStudio(options = {}) {
     if (briefOnly && !Object.values(state.brief || {}).some((v) => typeof v === 'string' && v.trim())) return false;
     if (!keepDraft) clearDraft();
     boardEpoch += 1;
-    pushUndo();
+    // Bolt change (also needed in remix-new-editor): the previous board's frames are not this project's past, and Undo would
+    // put them back under this project's name and autosave them over it, so history starts fresh.
+    clearTimeout(typingTimer);
+    typingSnapshot = null;
+    undoRedo.clear();
+    updateUndoRedoButtons();
     frames.length = 0;
     frames.push(...state.frames.map((f) => createFrame({ ...f, status: f.imageUrl ? 'done' : 'idle' })));
     if (state.layout) { layout = state.layout; layoutSelect.value = layout; }
@@ -1921,8 +1928,10 @@ export function StoryboardStudio(options = {}) {
       updateModelBtnIcon();
     }
     if (state.selectedAr) { selectedAr = state.selectedAr; container.querySelector('#ar-btn-label').textContent = selectedAr; }
-    if (state.settings) Object.assign(settings, state.settings);
-    writeBrief({ ...(state.brief || {}), stylePreset: state.selectedStyle || state.brief?.stylePreset, lightingPreset: state.selectedLighting || state.brief?.lightingPreset, colorGrade: state.selectedColor || state.brief?.colorGrade });
+    // Bolt change (also needed in remix-new-editor): a record that leaves a field out (older saves, the legacy import) must not
+    // inherit the previous project's settings, audience, call to action or story notes, so those start from their defaults.
+    Object.assign(settings, { negativePrompt: '', seed: -1, guidanceScale: undefined, steps: undefined, usePreviousFrame: false }, state.settings || {});
+    writeBrief({ subject: '', premise: '', targetAudience: '', cta: '', storyBible: '', ...(state.brief || {}), stylePreset: state.selectedStyle || state.brief?.stylePreset, lightingPreset: state.selectedLighting || state.brief?.lightingPreset, colorGrade: state.selectedColor || state.brief?.colorGrade });
     refreshSettingsPanel();
     renumberFrames(frames);
     setStage(briefOnly ? 'describe' : 'board');

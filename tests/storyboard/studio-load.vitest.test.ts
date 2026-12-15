@@ -138,4 +138,32 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     expect(JSON.stringify(JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}').Harbor)).toContain('EDITED TWICE')
     el.cleanup?.()
   })
+
+  it('starts a loaded project with fresh undo history and its own defaults', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      A: { name: 'A', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'BOARD A', shot: 'Wide' }], brief: { premise: 'a', cta: 'Buy A now', targetAudience: 'Gen Z' }, settings: { negativePrompt: 'blurry', seed: 7 } },
+      B: { name: 'B', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'BOARD B', shot: 'Wide' }], brief: { premise: 'b' } },
+    }))
+    const el = await mount()
+    const field = (id: string) => (el.querySelector(id) as HTMLInputElement).value
+    projectBox(el).value = 'A'
+    loadButton(el).click()
+    await flush()
+    expect(field('#vi-cta')).toBe('Buy A now')
+    projectBox(el).value = 'B'
+    loadButton(el).click()
+    await flush()
+    expect(frameBoxes(el)[0].value).toBe('BOARD B')
+    // B leaves the call to action and audience out, so A's must not carry over
+    expect(field('#vi-cta')).toBe('')
+    expect(field('#vi-targetAudience')).toBe('')
+    // Undo has nothing to go back to, and B is not overwritten with A's frames
+    const undo = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Undo')) as HTMLButtonElement
+    expect(undo).toBeTruthy()
+    undo.click()
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(frameBoxes(el)[0].value).toBe('BOARD B')
+    expect(JSON.stringify(JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}').B)).not.toContain('BOARD A')
+    el.cleanup?.()
+  })
 })
