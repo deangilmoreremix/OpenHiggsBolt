@@ -16,7 +16,7 @@ const PREFILL_KEY = 'sv_studio_prefill'
 
 /** What the studio hands over for the two remix actions that have no route here (see storyboard-entry.js). */
 export type StoryboardSendData =
-  | { kind: 'frame'; imageUrl: string; prompt?: string; duration?: number }
+  | { kind: 'frame'; imageUrl: string; prompt?: string; duration?: number; aspectRatio?: string }
   | { kind: 'plan'; plan: { projectName?: string; aspectRatio?: string; duration?: number; frames?: { prompt?: string; duration?: number; imageUrl?: string | null; sceneNumber?: number | string }[] } }
 
 /** The host's own cross-studio hand-off for them: "animate" goes to Video Studio, the plan goes to Cinema Studio. */
@@ -36,7 +36,7 @@ export const buildStoryboardHandoff = (target: StudioTarget, data: StoryboardSen
     characterNames: [],
   }))
   const plan = data.kind === 'plan' ? data.plan : null
-  const ar = plan?.aspectRatio
+  const ar = data.kind === 'frame' ? data.aspectRatio : plan?.aspectRatio
   const first = shots.find((x) => x.frameUrl)?.frameUrl ?? null
   return {
     version: 1,

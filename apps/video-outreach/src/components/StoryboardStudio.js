@@ -1621,6 +1621,8 @@ export function StoryboardStudio(options = {}) {
         imageUrl: frame.imageUrl,
         prompt: [frame.prompt, frame.cameraMovement && frame.cameraMovement !== 'Static' ? `${frame.cameraMovement} camera move` : ''].filter(Boolean).join('. '),
         duration: frame.duration,
+        // Bolt change (also needed in remix-new-editor): the storyboard's ratio, so the video is not made in another shape.
+        aspectRatio: selectedAr,
       }));
     } catch {
       showToast('Could not pass the frame along (browser storage is blocked).', 'error');

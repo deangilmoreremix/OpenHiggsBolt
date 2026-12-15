@@ -114,12 +114,18 @@ describe('Storyboard frame', () => {
       renderWith(ctx(), <StoryboardFrame />)
       const heard = vi.fn()
       window.addEventListener('storyboard:send-to', heard)
-      send()?.('video', { kind: 'frame', imageUrl: 'https://cdn.example/f1.png', prompt: 'Pan across the harbor', duration: 4 })
+      send()?.('video', { kind: 'frame', imageUrl: 'https://cdn.example/f1.png', prompt: 'Pan across the harbor', duration: 4, aspectRatio: '9:16' })
       window.removeEventListener('storyboard:send-to', heard)
       expect((heard.mock.calls[0][0] as CustomEvent).detail).toEqual({ target: 'video' })
       const h = readHandoff('video')
       expect(h?.firstFrameUrl).toBe('https://cdn.example/f1.png')
+      expect(h?.aspectRatio).toBe('9:16')
       expect(h?.shots[0]).toMatchObject({ prompt: 'Pan across the harbor', duration: 4 })
+    })
+
+    it('a frame without a usable ratio hands over none, and a 4:3 or junk value is dropped', () => {
+      expect(buildStoryboardHandoff('video', { kind: 'frame', imageUrl: 'https://cdn.example/a.png' }).aspectRatio).toBeNull()
+      expect(buildStoryboardHandoff('video', { kind: 'frame', imageUrl: 'https://cdn.example/a.png', aspectRatio: '4:3' }).aspectRatio).toBeNull()
     })
 
     it('the storyboard plan opens Cinema Studio with one shot per frame, dropping inline images', () => {
