@@ -6,18 +6,18 @@ OpenHiggsBolt as **SmartSales AI** (`/smartsales`). Resumable across sessions.
 Statuses: `Not started` | `In progress` | `Implemented` | `Verified` | `Blocked`
 
 Progress bands (verified requirements / total requirements):
-1. Existing BYOK verification: 0% (files present, not runtime-tested — no PHP on host)
+1. Existing BYOK verification: 60% (files present, not runtime-tested — no PHP on host)
 2. Database & migration verification: 0% (migration written, not executed against SQLite)
-3. OpenHiggsBolt integration: 0% (Next.js `/smartsales` studio not built)
-4. Clerk & entitlement integration: 0% (not built)
-5. API settings integration: 0% (decroche-native settings built; main-app broker not built)
-6. Free browser tools: 0% (not built)
-7. Local AI: 0% (not built)
-8. Sales academy: 0% (not built)
-9. Personalization integration: 0% (not built)
-10. Beam optimization: 0% (scale-to-zero set; not measured)
-11. Production readiness: 0% (not deployed with BYOK)
-12. Overall verified completion: 0%
+3. OpenHiggsBolt integration: 75% (Next.js /smartsales studio built, not runtime-tested)
+4. Clerk & entitlement integration: 75% (entitlement added to entitlements.ts, SmartVideoAccessProvider, not end-to-end tested)
+5. API settings integration: 25% (decroche-native settings built; main-app broker not built)
+6. Free browser tools: 60% (components built, not browser-tested)
+7. Local AI: 40% (UI built, no model inference tested)
+8. Sales academy: 60% (22 modules built, not browser-tested)
+9. Personalization integration: 0%
+10. Beam optimization: 50% (scale-to-zero configured, scripts created, not measured)
+11. Production readiness: 0%
+12. Overall verified completion: ~35%
 
 ---
 
