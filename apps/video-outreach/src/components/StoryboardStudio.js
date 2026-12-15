@@ -869,7 +869,7 @@ export function StoryboardStudio(options = {}) {
     neg.className = FIELD_CLASS;
     neg.placeholder = 'e.g. blurry, text, watermark, extra fingers';
     neg.value = settings.negativePrompt;
-    neg.oninput = () => { settings.negativePrompt = neg.value; };
+    neg.oninput = () => { settings.negativePrompt = neg.value; scheduleAutosave(); };
     row('Negative prompt', neg);
     const slider = (key, label, min, max, step, fallback) => {
       const wrap = document.createElement('div');
@@ -881,11 +881,11 @@ export function StoryboardStudio(options = {}) {
       const out = document.createElement('span');
       out.className = 'text-xs text-primary tabular-nums w-10 text-right';
       out.textContent = settings[key] ?? 'auto';
-      input.oninput = () => { settings[key] = Number(input.value); out.textContent = input.value; };
+      input.oninput = () => { settings[key] = Number(input.value); out.textContent = input.value; scheduleAutosave(); };
       const reset = document.createElement('button');
       reset.type = 'button'; reset.className = 'min-h-[32px] px-2 text-[10px] text-muted hover:text-white';
       reset.textContent = 'auto';
-      reset.onclick = () => { settings[key] = undefined; out.textContent = 'auto'; };
+      reset.onclick = () => { settings[key] = undefined; out.textContent = 'auto'; scheduleAutosave(); };
       wrap.append(input, out, reset);
       row(label, wrap);
     };
@@ -897,9 +897,9 @@ export function StoryboardStudio(options = {}) {
       const seed = document.createElement('input');
       seed.type = 'number'; seed.min = -1; seed.className = FIELD_CLASS;
       seed.value = settings.seed;
-      seed.oninput = () => { const v = parseInt(seed.value, 10); settings.seed = Number.isFinite(v) ? v : -1; };
+      seed.oninput = () => { const v = parseInt(seed.value, 10); settings.seed = Number.isFinite(v) ? v : -1; scheduleAutosave(); };
       const dice = makeBtn('🎲', { title: 'Random seed', aria: 'Random seed' });
-      dice.onclick = () => { settings.seed = Math.floor(Math.random() * 2147483647); seed.value = settings.seed; };
+      dice.onclick = () => { settings.seed = Math.floor(Math.random() * 2147483647); seed.value = settings.seed; scheduleAutosave(); };
       wrap.append(seed, dice);
       row('Seed (-1 = random)', wrap);
     }
@@ -907,7 +907,7 @@ export function StoryboardStudio(options = {}) {
     const prev = document.createElement('label');
     prev.className = 'flex items-center gap-2 text-xs text-white cursor-pointer';
     prev.innerHTML = `<input type="checkbox" class="accent-primary" ${settings.usePreviousFrame ? 'checked' : ''}/> Use the previous frame as a reference (keeps characters consistent; frames then generate one at a time)`;
-    prev.querySelector('input').onchange = (e) => { settings.usePreviousFrame = e.target.checked; };
+    prev.querySelector('input').onchange = (e) => { settings.usePreviousFrame = e.target.checked; scheduleAutosave(); };
     settingsBody.appendChild(prev);
   }
   refreshSettingsPanel();
