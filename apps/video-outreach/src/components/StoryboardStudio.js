@@ -195,7 +195,9 @@ function readDraft() {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
     if (!draftHasContent(d)) return null;
     // An old draft is dropped rather than shown to whoever opens the studio next on this browser.
-    if (!(Date.now() - Date.parse(d.updatedAt) < DRAFT_MAX_AGE_MS)) { localStorage.removeItem(DRAFT_KEY); return null; }
+    // A record without a readable date was not written by writeDraft, so it is dropped with the expired ones.
+    const written = Date.parse(d.updatedAt);
+    if (Number.isNaN(written) || !(Date.now() - written < DRAFT_MAX_AGE_MS)) { localStorage.removeItem(DRAFT_KEY); return null; }
     return d;
   } catch { return null; }
 }
@@ -213,9 +215,14 @@ function writeDraft(state) {
     // Storage is full: keep the text and drop the large inline images rather than lose everything.
     let stripped = 0;
     try {
+      const isInline = (u) => typeof u === 'string' && u.startsWith('data:');
       const lean = { ...record, frames: record.frames.map((f) => {
-        if (typeof f.imageUrl === 'string' && f.imageUrl.startsWith('data:')) { stripped += 1; return { ...f, imageUrl: null, status: 'idle' }; }
-        return f;
+        let out = f;
+        if (isInline(f.imageUrl)) { stripped += 1; out = { ...out, imageUrl: null, status: 'idle' }; }
+        // Uploaded reference images can be inline too; a reference with no usable address is dropped.
+        const refs = Array.isArray(f.referenceImages) ? f.referenceImages.filter((r) => !(isInline(r?.url) || isInline(r?.thumbnail))) : f.referenceImages;
+        if (Array.isArray(f.referenceImages) && refs.length !== f.referenceImages.length) { stripped += f.referenceImages.length - refs.length; out = { ...out, referenceImages: refs }; }
+        return out;
       }) };
       lean.droppedImages = stripped;
       localStorage.setItem(DRAFT_KEY, JSON.stringify(lean));
