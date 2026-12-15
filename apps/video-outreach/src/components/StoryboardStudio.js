@@ -956,14 +956,15 @@ export function StoryboardStudio(options = {}) {
   function flushPendingSave() {
     const out = { ok: true, pending: null };
     if (projectName && (autosaveTimer || cloudTimer)) {
-      clearTimeout(autosaveTimer);
-      autosaveTimer = null;
       const result = writeProject(projectName, getStoryboardState());
       if (!result.ok) {
+        // The timers stay armed, so trying again (or the autosave) still sees these edits as unsaved.
         out.ok = false;
         showToast('Could not save your latest edits (browser storage is full or blocked), so the board was left as it is.', 'error');
         return out;
       }
+      clearTimeout(autosaveTimer);
+      autosaveTimer = null;
       if (cloudTimer) { clearTimeout(cloudTimer); cloudTimer = null; out.pending = Promise.resolve(pushCloud(projectName, { silent: true })).catch(() => {}); }
     }
     return out;
@@ -1823,7 +1824,11 @@ export function StoryboardStudio(options = {}) {
   };
 
   function applyLoaded(state) {
-    if (!state || !Array.isArray(state.frames) || !state.frames.length) return false;
+    if (!state || !Array.isArray(state.frames)) return false;
+    // Bolt change (also needed in remix-new-editor): Save allows a project with a brief and no frames yet, and the legacy
+    // import creates them, so those load too (back to the describe step) instead of failing silently.
+    const briefOnly = !state.frames.length;
+    if (briefOnly && !Object.values(state.brief || {}).some((v) => typeof v === 'string' && v.trim())) return false;
     pushUndo();
     frames.length = 0;
     frames.push(...state.frames.map((f) => createFrame({ ...f, status: f.imageUrl ? 'done' : 'idle' })));
@@ -1839,7 +1844,7 @@ export function StoryboardStudio(options = {}) {
     writeBrief({ ...(state.brief || {}), stylePreset: state.selectedStyle || state.brief?.stylePreset, lightingPreset: state.selectedLighting || state.brief?.lightingPreset, colorGrade: state.selectedColor || state.brief?.colorGrade });
     refreshSettingsPanel();
     renumberFrames(frames);
-    setStage('board');
+    setStage(briefOnly ? 'describe' : 'board');
     renderFrames();
     return true;
   }
@@ -2012,7 +2017,7 @@ export function StoryboardStudio(options = {}) {
       return;
     }
     if (localRec) {
-      applyLoaded(localRec);
+      if (!applyLoaded(localRec)) { showToast(`"${name}" on this device could not be read.`, 'error'); return; }
       projectName = name;
       projectInput.value = name;
       if (remote) cloud.remoteStamp.set(name, remote.updatedAt);
