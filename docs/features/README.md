@@ -28,9 +28,11 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Sign-in, sign-up, password reset and signed-out pages look | landing | live | /sign-in, /sign-up, /forgot-password, /signed-out | 2026-12-09 | [page](landing/auth-pages-look.md) |
 | Studio deep dives (landing page) | landing | live | Landing page > Deep dives (below Studio demos), deep link /#deep-dive-<studio id> | 2026-12-03 | [page](landing/studio-deep-dives.md) |
 | UGC gallery (landing page) | landing | live | / (landing page, industry sections: "UGC & Creator Ads") | 2026-12-02 | [page](landing/ugc-gallery.md) |
+| White Label page | landing | beta | /white-label (public; linked from the landing header and its "All studios" menu) | 2026-12-13 | [page](landing/white-label-page.md) |
 | A plan per business for the chosen video | personalization | beta | Personalization window > Find business > Bulk > Review personalization plans | 2026-12-10 | [page](personalization/bulk-business-plans.md) |
 | Advanced media viewer and viewing-only picture tools in the personalization modal | personalization | live | Personalize a video > Step 2 (demo and template players), Step 4 (Preview and approve), result screen | 2026-12-09 | [page](personalization/advanced-media-viewer.md) |
 | Animation library (Personalization Step 4) | personalization | beta | Personalize a video > Step 4 (Preview and approve) > Add designs > Animation library | 2026-12-10 | [page](personalization/animation-library.md) |
+| Batch spoken lines from each business's own facts | personalization | beta | Personalization window > options > Batch spoken lines | 2026-12-13 | [page](personalization/batch-lines-from-saved-facts.md) |
 | Brand discovery from business websites (images, colours, page text) | personalization | live | Personalize a video > Step 1 Find your business > Find My Brand; Step 3 Personalize > Brand colors | 2026-11-04 | [page](personalization/brand-discovery-from-websites.md) |
 | Brand fonts and tone for the video | personalization | beta | Personalization window > Personalize > Prepare this video from the website | 2026-12-10 | [page](personalization/brand-fonts-and-tone.md) |
 | Bulk approvals that follow your account | personalization | beta | Personalization window > Find business > Bulk > Review personalization plans | 2026-12-11 | [page](personalization/bulk-approvals-sync.md) |
@@ -39,6 +41,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Business plan preview and image fit | personalization | beta | Personalization window > Find a business > bulk review > Preview on video | 2026-12-11 | [page](personalization/business-plan-preview.md) |
 | Captions in the personalization editor (Caption Studio) | personalization | live | Personalize > Step 3 Personalize > Captions (optional); Personalize > Advanced Editing > Step 4 Preview and approve > Captions | 2026-11-23 | [page](personalization/captions-studio.md) |
 | Changing the video keeps your choices | personalization | beta | Personalization window > Personalize (after choosing a different video) | 2026-12-11 | [page](personalization/video-change-notice.md) |
+| Check photos on this device | personalization | beta | Personalization window > Simple mode > Find your business > Photos | 2026-12-13 | [page](personalization/photo-check.md) |
 | Crop a found photo to the video's shape | personalization | beta | Personalization window > Find business > open a photo | 2026-12-11 | [page](personalization/crop-to-video-shape.md) |
 | Deep Discovery and Complete Business Profile | personalization | beta | Personalization > Advanced or Simple > Client > Website > Quick / Deep / Complete profile | 2026-12-09 | [page](personalization/deep-discovery.md) |
 | Design fixes from the template sweep (KPI figures, light logos, sparse brands) | personalization | live | Personalize this demo > Step 4 > Designs | 2026-11-23 | [page](personalization/design-fixes-and-kpi-figures.md) |
@@ -46,12 +49,14 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | For this video (role table and end screen) | personalization | beta | Personalization > Personalize > For this video | 2026-12-10 | [page](personalization/for-this-video.md) |
 | Free branded render for visitors, and AI generation on your own keys | personalization | live | Personalize a video > Step 4 (Preview and approve) > Render branded video / Generate with AI | 2026-11-23 | [page](personalization/free-branded-render-and-ai-keys.md) |
 | Free local personalization tools | personalization | beta | Personalization window > editor step (Advanced editing) > "What to personalize" | 2026-12-02 | [page](personalization/local-personalization-tools.md) |
+| History, background colour, seasonal offers, demo videos and identity check | personalization | beta | Personalization window > Simple mode > Find your business | 2026-12-13 | [page](personalization/inventory-gap-facts.md) |
 | Hover help and Help drawer in the personalization window | personalization | beta | Personalization window > hover or focus any button, tab or field | 2026-12-11 | [page](personalization/hover-help.md) |
 | Landing page from a business profile | personalization | beta | Personalization > Preview and approve > Create landing page | 2026-12-10 | [page](personalization/landing-page-from-profile.md) |
 | Match lips to the spoken line | personalization | beta | Personalization window > Personalize > Spoken personalization > Match lips to this speech | 2026-12-11 | [page](personalization/lip-sync-from-modal.md) |
 | Opening and closing scenes (Personalization Step 4) | personalization | live | Personalize a video > Step 4 (Preview and approve) > Opening and closing scenes | 2026-11-20 | [page](personalization/opening-and-closing-scenes.md) |
 | Per-business photo choices in a campaign | personalization | beta | Personalization window > Find business > Bulk | 2026-12-10 | [page](personalization/bulk-photo-preparation.md) |
 | Personalized thumbnails | personalization | beta | Thumbnail Studio > Design free; Studio result > Publish > Thumbnail > Design > Personalize; Video Outreach > Thumbnails | 2026-12-10 | [page](personalization/personalized-thumbnails.md) |
+| Pick the photo for each part of the video | personalization | beta | Personalization window > "For this video" | 2026-12-13 | [page](personalization/scene-photo-picker.md) |
 | Prepare this video from the business's website | personalization | beta | Personalization > Personalize > Prepare this video from the business's website | 2026-12-10 | [page](personalization/prepare-video-from-website.md) |
 | Published reviews and stories, used only with permission | personalization | beta | Personalization window > Business profile | 2026-12-10 | [page](personalization/published-reviews.md) |
 | Recommended videos for this business | personalization | beta | Personalization window > Your video | 2026-12-10 | [page](personalization/recommended-videos-for-business.md) |
@@ -81,6 +86,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Motion Director stock B-roll | studio | live | go.smartvid.app > Motion Director > storyboard (Stock B-roll panel, B-roll rows) | 2026-12-13 | [page](studio/motion-director-broll.md) |
 | Motion Director storyboard styleframes | studio | live | Studio > Motion Director > storyboard (before "Make the film") | 2026-12-11 | [page](studio/motion-director-storyboard-styleframes.md) |
 | Motion Studio and Vibe Motion removed | studio | live | /studio (tab row) | 2026-12-03 | [page](studio/motion-studio-vibe-motion-removed.md) |
+| Personalize button in every studio's prompt bar | studio | live | Studio > (Image, Video, AI Clipping, Motion Control, Lip Sync, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize | 2026-12-13 | [page](studio/prompt-bar-personalize-button.md) |
 | Public studio guides (/studios) | studio | beta | /studios (hub) and /studios/<studio> (one guide per studio); public, no sign-in | 2026-12-08 | [page](studio/studio-guides.md) |
 | Saved assets library | studio | live | Any image or video studio > Library / Saved button in the prompt bar | 2026-11-07 | [page](studio/saved-assets-library.md) |
 | SmartAgentSDR | studio | live | Studio tab bar > SmartAgentSDR (frames https://agentsdr.smartvid.app) | 2026-12-07 | [page](studio/smartagentsdr.md) |
@@ -89,5 +95,10 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Storyboard — Send to lock and exact Fit | studio | beta | Studio > Storyboard > planner | 2026-11-30 | [page](studio/storyboard-generation-lock-and-fit.md) |
 | Studio demo videos | studio | beta | Internal tooling (no in-app route). Output lands in video/studio-demos/out/ | 2026-11-29 | [page](studio/studio-demo-videos.md) |
 | Video Outreach | studio | live | Studio tab bar > Video Outreach (/studio/video-outreach) | 2026-12-02 | [page](studio/video-outreach.md) |
+| Video Outreach - saved profiles, duplicates, approvals and website insights | studio | beta | Video Outreach > Prospects step (saved-profile chips, duplicate notice, Review card, Research > Website insights) | 2026-12-11 | [page](studio/video-outreach-prospect-review.md) |
+| Video Outreach - scripts, messages, personal pages, bulk campaigns and engagement | studio | beta | Video Outreach > Script and message steps; Generate and share > bulk card, Personal pages, Engagement | 2026-12-11 | [page](studio/video-outreach-scripts-pages-and-bulk.md) |
+| Video Outreach - thumbnails, website backgrounds, per-prospect video text and face framing | studio | beta | Video Outreach > Thumbnail designer > Layouts; Video step > Personalize; Recorder setup panel | 2026-12-11 | [page](studio/video-outreach-thumbnails-and-video-text.md) |
+| Video Outreach prospect research | studio | beta | Video Outreach > Prospects > Research | 2026-12-09 | [page](studio/video-outreach-research.md) |
 | Video Pages | studio | live | any studio's result > Add to Video Page; Video Pages window > My pages | 2026-11-25 | [page](studio/video-pages.md) |
+| Video Pages - Create from website | studio | beta | Video Pages > Choose a landing page > Create from website | 2026-12-11 | [page](studio/video-pages-create-from-website.md) |
 | Zack D Studio | studio | live | Studio > Zack D Studio | 2026-11-11 | [page](studio/zack-d-studio.md) |

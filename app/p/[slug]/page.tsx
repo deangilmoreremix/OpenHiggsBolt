@@ -1,9 +1,19 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
+import { cache } from 'react'
+import { headers } from 'next/headers'
 import PublicPage from './PublicPage'
-import { getContactTokens, getPublishedPage } from '@/src/lib/landingPages/server/pages.js'
-import { sanitizeConfig, fillTokens } from '@/src/lib/landingPages/templates.js'
+import { getContactTokens } from '@/src/lib/landingPages/server/pages.js'
+import { getContactVariant } from '@/src/lib/landingPages/server/contactVariant.js'
+import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
+import { publicExperiment, runningExperiment } from '@/src/lib/landingPages/enhance/experiments.js'
+import { loadPublicPage } from '@/src/lib/landingPages/server/publicAccess.js'
+import { signedInUser } from '@/src/lib/landingPages/server/http'
+import { buildMetadata, scheduleState, sanitizePublish } from '@/src/lib/landingPages/enhance/publishing.js'
+import { sanitizeConfig, sanitizePuck, tokensFromQuery } from '@/src/lib/landingPages/templates.js'
+import { filterHiddenSections } from '@/src/lib/landingPages/puck/visibilityRules.js'
 import { CONTACT_ID_RE } from '@/src/lib/landingPages/ids.js'
+import { publicQualification } from '@/src/lib/landingPages/enhance/formRules.js'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,27 +22,41 @@ type Props = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
-async function load(slug: string) {
-  const { createServerClient } = await import('@/lib/supabase')
-  const db = createServerClient()
-  const page = await getPublishedPage(db, slug)
-  return { db, page }
+/** The signed-in viewer (only the owner matters: private pages). Anonymous when Clerk cannot say. */
+async function viewerId() {
+  try { return await signedInUser() } catch { return null }
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+/** One lookup per request, shared by generateMetadata and the page. Resolves a page id or a custom link name. */
+const load = cache(async (key: string) => {
+  const { createServerClient } = await import('@/lib/supabase')
+  const db = createServerClient()
+  const viewer = await viewerId()
+  return { db, ...(await loadPublicPage(db, key, viewer)) }
+})
+
+async function originOf() {
+  const h = await headers()
+  const host = (h.get('x-forwarded-host') || h.get('host') || '').split(',')[0].trim()
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return ''
+  const proto = (h.get('x-forwarded-proto') || (/^(localhost|127\.)/.test(host) ? 'http' : 'https')).split(',')[0].trim()
+  return /^https?$/.test(proto) ? `${proto}://${host}` : ''
+}
+
+const NOT_AVAILABLE: Metadata = { title: 'Page not available', robots: { index: false, follow: false } }
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params
+  const sp = await searchParams
   try {
-    const { page } = await load(slug)
+    const { page, decision } = await load(slug)
     if (!page) return { title: 'Page not found', robots: { index: false } }
-    const cfg = sanitizeConfig(page.config)
-    const title = fillTokens(page.title || 'Video', {}) || 'Video'
-    const description = String(cfg.subhead || '').slice(0, 200) || undefined
-    return {
-      title,
-      description,
-      openGraph: { title, description, type: 'video.other', ...(page.poster_url ? { images: [page.poster_url] } : {}) },
-      twitter: { card: page.poster_url ? 'summary_large_image' : 'summary', title, description },
-    }
+    if (!decision.allowed) return NOT_AVAILABLE
+    const personal = typeof sp.c === 'string' && CONTACT_ID_RE.test(sp.c)
+    const meta = buildMetadata(page, { personal, origin: await originOf() }) as Metadata
+    // The owner can preview a page that is not live (private, scheduled, ended): search engines must never keep it.
+    if (scheduleState(sanitizePublish(page.config?.publish)) !== 'live') meta.robots = { index: false, follow: false }
+    return meta
   } catch {
     return { title: 'Video' }
   }
@@ -48,13 +72,41 @@ export default async function Page({ params, searchParams }: Props) {
   } catch {
     notFound()
   }
-  const { db, page } = loaded
+  const { db, page, decision } = loaded
   if (!page) notFound()
+  if (!decision.allowed) {
+    // Scheduled, ended, or private for this viewer. An ended page may send visitors to the owner's own https link;
+    // otherwise app/p/[slug]/not-found.tsx explains it. Never a 500.
+    if (decision.reason === 'expired' && decision.fallbackUrl) redirect(decision.fallbackUrl)
+    notFound()
+  }
   const cfg = sanitizeConfig(page.config)
   if (!cfg.puck) notFound()
   const raw = typeof sp.c === 'string' ? sp.c : ''
   const contactId = CONTACT_ID_RE.test(raw) ? raw : null
   const tokens = contactId ? await getContactTokens(db, page.id, contactId) : {}
-  const pub = { id: page.id, title: page.title, video_url: page.video_url, poster_url: page.poster_url ?? null, duration: page.duration ?? null }
-  return <PublicPage page={pub} data={cfg.puck} contactId={contactId} tokens={tokens} />
+  // Privacy: sections hidden for this viewer (personal link, company, city, field or date rules) are removed here, before
+  // the data is serialized to the browser, so their text cannot be read from the HTML. Device rules stay CSS-only (nothing
+  // private). The route is force-dynamic, so date windows are decided per request and never frozen into a cached page.
+  // URL tokens (?firstname=) count like on the client; a contact's saved values win.
+  const query = new URLSearchParams()
+  for (const [k, v] of Object.entries(sp)) if (typeof v === 'string') query.set(k, v)
+  // Per-contact variant (approved headline, pictures, products, services, offer, button text) is applied to this contact's
+  // copy BEFORE hiding sections, on the server only, so it is never in the generic page or another contact's HTML. Anything
+  // stale, invalid or oversized falls back to the generic page.
+  let puck = cfg.puck
+  if (contactId) {
+    try {
+      const variant = await getContactVariant(db, page.id, contactId)
+      if (variant) puck = sanitizePuck(applyVariantToPuck(cfg.puck, variant).data) || cfg.puck
+    } catch { puck = cfg.puck }
+  }
+  const data = filterHiddenSections(puck, { tokens: { ...tokensFromQuery(query.toString()), ...tokens }, personalLink: !!contactId, now: Date.now() })
+  // A running A/B test: the HTML holds only the original page. The browser gets arm ids and weights (never the words), picks its
+  // arm and fetches that one arm's changes. Personal links are never part of a test.
+  const ab = contactId || scheduleState(sanitizePublish(page.config?.publish)) !== 'live' ? null : publicExperiment(runningExperiment(cfg.experiments))
+  // The form questions from "Form and scoring" go to the browser; the scoring rules stay on the server.
+  const qualification = publicQualification(cfg.qualification)
+  const pub = { id: page.id, title: page.title, video_url: page.video_url, poster_url: page.poster_url ?? null, duration: page.duration ?? null, ...(qualification ? { qualification } : {}) }
+  return <PublicPage page={pub} data={data} contactId={contactId} tokens={tokens} ab={ab} />
 }

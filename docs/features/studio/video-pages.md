@@ -17,6 +17,30 @@ code:
   - components/StandaloneShell.js
   - components/VideoPageStep.tsx
   - components/__tests__/VideoPageStep.test.tsx
+  - src/lib/landingPages/enhance/businessProfile.js
+  - src/lib/landingPages/enhance/qualityGate.js
+  - src/lib/landingPages/enhance/publishing.js
+  - src/lib/landingPages/enhance/analyticsModel.js
+  - src/lib/landingPages/enhance/campaign.js
+  - src/lib/landingPages/enhance/library.js
+  - src/lib/landingPages/puck/interactiveLayer.jsx
+  - src/apps/video-pages/BusinessProfilePanel.tsx
+  - src/apps/video-pages/QualityPanel.tsx
+  - src/apps/video-pages/PublishPanel.tsx
+  - src/apps/video-pages/CampaignPanel.tsx
+  - src/apps/video-pages/LibraryPanel.tsx
+  - src/apps/video-pages/MyTemplates.tsx
+  - src/apps/video-pages/InsightsPanel.tsx
+  - scripts/video-pages-features.mjs
+  - src/apps/video-pages/useBusinessDiscovery.ts
+  - src/apps/video-pages/BusinessProfileReview.tsx
+  - src/lib/landingPages/enhance/createFrom.js
+  - src/lib/landingPages/enhance/interactive.js
+  - src/lib/landingPages/enhance/formRules.js
+  - src/lib/landingPages/enhance/qualityGate.js
+  - docs/video-pages/FEATURE_MATRIX.md
+  - docs/video-pages/IMPLEMENTATION_GUIDE.md
+  - scripts/e2e-video-pages/README.md
 ---
 
 ## What it does
@@ -41,3 +65,35 @@ Supabase tables and RPCs behind `src/lib/landingPages/api.js` (pages, contacts, 
 - **GO AI Studio** (`src/apps/go-ai-studio/GenerationsPanel.tsx`): every finished hosted picture or video card has an icon "Add to Video Page" button (studio `muapi-studio`). Audio, unfinished, failed and non-https results have none.
 - **Video Studio page** (`src/apps/video-studio/pages/VideoGenerate.tsx`) has the button next to "Post to social".
 - **Phones**: result cards hide their hover buttons below `md` and use the "⋯" menu (`MobileGenerationActions`). That menu now takes a `videoPage` prop and lists "Add to Video Page" for a hosted result, in Image, Video, Cinema, Marketing, Lip Sync, Body Swap, Motion Control, Vibe Motion, AI Clipping and AI Influencer.
+
+## Saved sections, My templates and proposal acceptance (VP-038, VP-039, VP-089)
+- **Design tab → "Saved sections and templates".** Pick a section of the page, name it and save it; "Add to this page" puts a copy at the end (drag it in the Outline). Saving under the same name updates it and raises its version. "Save as template" keeps the whole design.
+- **Picker → "My templates"** appears next to the design tabs once you have a template. Choosing one needs a video first, then opens the editor on a copy with new ids.
+- **Private and bounded.** Kept per signed-in owner in this browser (50 sections, 30 templates). Credential-like settings, tracking ids and addresses that carry a secret are removed on save and again on read. A template leaves out the link name and publish settings, website details, A/B tests, the video, contacts and leads. Words you typed are kept, so read them first.
+- **Proposal acceptance** is a section (Sections → "Proposal acceptance"). The visitor types a name and ticks the box; the lead holds `ACKNOWLEDGED BY`, `ACKNOWLEDGED AT`, `PROPOSAL VERSION`, `PROPOSAL TEXT ID` and a notice that it is not a legally binding signature. Raise the version when you change the text. Nothing is sent from the editor preview.
+
+## Enhancements VP-001..VP-134
+
+Full status (implemented / existing / partial / depends / not_built) is in `docs/video-pages/FEATURE_MATRIX.md`, generated from `scripts/video-pages-features.mjs`; check with `npm run check:video-pages-manifest`. New logic is in `src/lib/landingPages/enhance/`, new panels are mounted inside the existing Design, Personal links, Leads and Analytics tabs. Server wiring (publish rules at the public link, server drafts, interaction events, lead de-duplication storage, per-contact variants) is deferred; see `docs/video-pages/IMPLEMENTATION_GUIDE.md`.
+
+
+## Enhancement groups and honest verification status (extension)
+
+The 134 items VP-001..VP-134 fall into groups. Status words below come from `docs/video-pages/FEATURE_MATRIX.md` (58 implemented, 12 existing, 64 partial, 0 not built at the time of writing). "Browser" in that matrix means exercised in a real browser against stand-in data (`scripts/e2e-video-pages/`: dummy Clerk keys, a fake Supabase REST server); it is not a production check.
+
+| Group | Where | Status |
+|---|---|---|
+| Create from website (VP-001..013) | Picker > "Create from website" | Mixed. Picture discovery and review are implemented and were read live on production for two public sites (python.org, example.com) through the shared worker. Business text fields (name, hours, offers), a real small-business site and the complete-profile scope have not been seen live, so most of these rows are `partial`. See [Create from website](video-pages-create-from-website.md). |
+| Page building and quality (VP-014..044) | Editor > Design tab: Business profile, Quality check, Version history | Mostly implemented with unit, DOM and browser tests. Saved sections, templates, draft saving, version history and the prepublication checklist are `partial` (browser-local; server drafts are deferred). |
+| Personalization (VP-045..056) | Personal links tab | Existing headline, video and per-prospect preview are regression-tested; logo, colour, hero, gallery, offer and CTA personalization are `partial` (per-contact variants need server wiring). |
+| Interactive video (VP-057..068) | Editor > interactive layer (`src/lib/landingPages/puck/interactiveLayer.jsx`) | Timed CTAs, hotspots, chapters, end screens, questions, branching, playlists, picture-in-picture and playback controls are implemented. Real `<video>` playback of chapters, a timed button, hotspot and end screen is exercised by `scripts/e2e-video-pages/interactive.cjs` with a generated clip. Interaction events are not stored by the server yet. |
+| Lead forms (VP-069..080) | Leads tab and the public page form | Conditional fields, multi-step forms, qualification, rule-based scoring and thank-you pages are implemented; lead de-duplication and source attribution storage are `partial` (deferred server work). |
+| Offers and proposals (VP-081..090) | Sections | Pricing, countdown, checkout buttons, calculator and proposal acceptance are implemented; sales-letter, demo and proposal page kits are `partial`. |
+| Analytics and testing (VP-091..104) | Analytics tab | CTA performance, funnel, form abandonment, A/B testing and recommendations are implemented; watch time, drop-off, scroll, device and source analytics are `partial` until interaction events reach the server. |
+| Publishing, bulk, performance (VP-105..134) | Publish panel, Campaign panel | Bulk links, readiness report, retry, export and image optimization are implemented; publish rules at the public link (slug, schedule, expiry, private) are `partial` because enforcement at the public route is deferred. |
+
+Nothing in the matrix is production-verified end to end. Do not describe a `partial` item as finished.
+
+## Stand-in demo videos
+
+Short recordings of Create from website, the quality check, an interactive video and the lead form, recorded in a real browser against stand-in data (not production), are listed in `docs/marketing/demos/README.md` (recorded by `scripts/e2e-demos/`).

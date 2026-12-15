@@ -1,0 +1,141 @@
+{
+  "generatedAt": "2026-12-13T11:39:45.169Z",
+  "scenario": "D",
+  "standIn": [
+    "Supabase REST (stand-in server, in memory)",
+    "shared lead-capture function (stand-in: records the request, delivers nothing)",
+    "Clerk signed out (dummy keys)",
+    "owner API routes answered in the browser from the rows the real public routes stored",
+    "clip served by a Playwright route (cdn.test)"
+  ],
+  "total": 18,
+  "failed": 0,
+  "checks": [
+    {
+      "scenario": "D",
+      "name": "every visitor loaded the page with no page error",
+      "tag": "public",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "three form submissions (one of them double-clicked) stored exactly three lead records in the database",
+      "tag": "record",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "each lead holds the typed answers and a stable submission id; the double click made no second record",
+      "tag": "record",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "attribution: campaign tags and the referring host are stored with the lead; no path, query or address",
+      "tag": "attribution",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "a direct visitor carries a landing path but no campaign (nothing is invented)",
+      "tag": "attribution",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "the personal link visitor’s lead is tied to that contact; the others are direct",
+      "tag": "record",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "the same e-mail from a new visit is stored as its own lead (nothing silently dropped or merged)",
+      "tag": "dedup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "delivery: each stored lead was handed to the delivery function once, with page, kind and answers (the double click made no second delivery)",
+      "tag": "delivery",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "delivery carries the personal-link contact id only for the personal-link lead",
+      "tag": "delivery",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "the visitor saw a thank-you after sending (3 of 3 forms)",
+      "tag": "public",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "Leads tab: the three leads from the database are listed with their names",
+      "tag": "owner",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "Leads tab: the lead count reads 3",
+      "tag": "owner",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "Leads tab: the lead that came through the personal link is matched to Maya",
+      "tag": "owner",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "Leads tab: the repeat e-mail is flagged (\"Same e-mail sent 1 time before\")",
+      "tag": "dedup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "Leads tab: the owner’s scoring rules score each lead (company 30 + name 25 = 55 of 55 for the first)",
+      "tag": "scoring",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "Leads tab: the source column shows where each lead came from (newsletter / email)",
+      "tag": "attribution",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "Leads tab shows no page errors",
+      "tag": "owner",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "D",
+      "name": "failed delivery: the lead is still stored in the database and the visitor still sees the thank-you",
+      "tag": "delivery",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

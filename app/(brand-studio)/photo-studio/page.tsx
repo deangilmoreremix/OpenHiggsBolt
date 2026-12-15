@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Upload, Download, Loader2, Film, Camera } from 'lucide-react';
 import { panels, buttons, semantic, optionStyle } from '@/shared/styles/designTokens';
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider';
-import PersonalizeVideoAction from '@/components/PersonalizeVideoAction';
+import { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
 import type { StudioPersonalizeOptions } from '@/shared/personalization/studioEntry';
 import { PHOTO_CATEGORIES, findPhotoStyle } from '@/src/lib/brandStudio/photoPresets';
 import { studio, store, useHasMuapiKey } from '@/src/lib/brandStudio/client';
@@ -77,16 +77,14 @@ export default function PhotoStudioPage() {
 
   const sourceMediaUrl = result?.imageUrl || history[0]?.image_url || null;
   const sourceLabel = result ? result.styleLabel : (history[0]?.style || 'Generated photo');
-  const studioPersonalizeOptions: StudioPersonalizeOptions | null = sourceMediaUrl
-    ? {
+  const studioPersonalizeOptions: StudioPersonalizeOptions = {
         originStudio: 'photo-studio',
-        studioProjectId: `${brandId || 'no-brand'} : ${categoryId} : ${sourceMediaUrl.split('/').pop()}`,
+        studioProjectId: `${brandId || 'no-brand'} : ${categoryId} : ${sourceMediaUrl?.split('/').pop() || 'no-photo'}`,
         title: sourceLabel,
         category: 'photo-studio',
         media: { mediaType: 'image', url: sourceMediaUrl, poster: null, aspectRatio: '1:1' },
         prompt: { text: found?.style.label || sourceLabel },
-      }
-    : null;
+      };
 
   return (
     <div className="p-6">
@@ -101,11 +99,6 @@ export default function PhotoStudioPage() {
               <option value="">No brand</option>
               {brandRows.map((b) => <option key={b.id} value={b.id}>{b.brand_name || b.url}</option>)}
             </select>
-            {studioPersonalizeOptions && (
-              <PersonalizeVideoAction options={studioPersonalizeOptions} className="px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-[10px] font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors">
-                Personalize
-              </PersonalizeVideoAction>
-            )}
           </div>
         </div>
 
@@ -166,10 +159,16 @@ export default function PhotoStudioPage() {
         </div>
 
         {!hasKey && <p className="mb-3 text-sm" style={{ color: semantic.error }}>Add your MuAPI key in Settings to generate.</p>}
-        <button data-action="generate" onClick={generate} disabled={loading || !styleId || !productUrl || !hasKey} className="mb-6 px-6 py-2.5 rounded-lg font-semibold flex items-center gap-2 disabled:opacity-50" style={buttons.primary}>
-          {loading ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />}
-          Generate photoshoot
-        </button>
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <button data-action="generate" onClick={generate} disabled={loading || !styleId || !productUrl || !hasKey} className="px-6 py-2.5 rounded-lg font-semibold flex items-center gap-2 disabled:opacity-50" style={buttons.primary}>
+            {loading ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />}
+            Generate photoshoot
+          </button>
+          {/* Always visible; disabled with a hint until there is a photo to personalize. */}
+          <PersonalizeToolbarAction options={studioPersonalizeOptions} className="px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-[10px] font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors" disabledClassName="opacity-50 cursor-not-allowed">
+            Personalize
+          </PersonalizeToolbarAction>
+        </div>
         {error && <div className="mb-6 p-3 rounded-lg text-sm" style={{ background: semantic.errorBg, border: `1px solid ${semantic.errorBorder}`, color: semantic.error }}>{error}</div>}
 
         {result && (

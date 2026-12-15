@@ -8,7 +8,7 @@ import StoryboardPlanner from './pages/StoryboardPlanner'
 import ShotEditor from './pages/ShotEditor'
 import SceneAnalysis from './pages/SceneAnalysis'
 
-function StoryboardPlannerWithTemplate({ templateData }: { templateData?: { prompt?: string; [key: string]: any } }) {
+function StoryboardPlannerWithTemplate({ templateData, renderPersonalizeAction }: { templateData?: { prompt?: string; [key: string]: any }; renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode }) {
   const { brief, setBrief } = useStoryboard()
 
   useEffect(() => {
@@ -17,10 +17,10 @@ function StoryboardPlannerWithTemplate({ templateData }: { templateData?: { prom
     setBrief(templateData.prompt)
   }, [templateData, brief, setBrief])
 
-  return <StoryboardPlanner />
+  return <StoryboardPlanner renderPersonalizeAction={renderPersonalizeAction} />
 }
 
-export default function StoryboardApp({ apiKey, templateData }: { apiKey?: string; templateData?: { prompt?: string; [key: string]: any } }) {
+export default function StoryboardApp({ apiKey, templateData, renderPersonalizeAction }: { apiKey?: string; templateData?: { prompt?: string; [key: string]: any }; renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode }) {
   // The shared storyboard API client reads the key from the global
   // window.__MUAPI_KEY__ / localStorage 'muapi_key' source. Sync the global
   // key passed down by StandaloneShell so shot generation is authenticated
@@ -37,10 +37,10 @@ export default function StoryboardApp({ apiKey, templateData }: { apiKey?: strin
         {/* Fill the shell's overflow-hidden content area; each page scrolls its own body. */}
         <div className="h-full flex flex-col overflow-hidden text-white">
           <Routes>
-            <Route path="/" element={<StoryboardPlannerWithTemplate templateData={templateData} />} />
+            <Route path="/" element={<StoryboardPlannerWithTemplate templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} />} />
             <Route path="/shots/:sceneId" element={<ShotEditor />} />
             <Route path="/analysis/:sceneId" element={<SceneAnalysis />} />
-            <Route path="*" element={<StoryboardPlannerWithTemplate templateData={templateData} />} />
+            <Route path="*" element={<StoryboardPlannerWithTemplate templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} />} />
           </Routes>
         </div>
       </StoryboardProvider>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Outreach browser-check host (STAND-IN)</title>
+<style>html,body{height:100%;margin:0;background:#050505}#wrap{display:flex;flex-direction:column;height:100%}iframe{flex:1;border:0;width:100%}</style>
+<script>
+// STAND-IN HOST. The real host is src/apps/video-outreach/VideoOutreachStudio.tsx. Everything below is a test double:
+// the signed-in user, the saved business profiles, the Video Pages hook and the page-visit events. window.__ovStandin
+// records every call so the specs can assert on what the studio asked the host to do.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var log = { createPage: [], interactions: [] };
+  window.__ovStandin = log;
+  window.__ovHasVideoOutreach = true;
+  window.Clerk = { loaded: true, user: { id: 'user_standin', firstName: 'Stand-in' }, session: { getToken: function () { return Promise.resolve('standin-token'); } }, addListener: function () {} };
+  window.__ovSavedBusinesses = function () { return (window.__ovSaved || []); };
+  window.__ovSavedBusiness = function (website) {
+    var host = String(website || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '').toLowerCase();
+    return (window.__ovSaved || []).find(function (b) { return b.host === host; }) || null;
+  };
+  window.__ovSaved = [{
+    host: 'saved-bakery.example', website: 'https://saved-bakery.example/',
+    fields: { my_company: 'Saved Bakery (stand-in)', my_website: 'https://saved-bakery.example/', my_industry: 'Bakery', my_phone: '+1 555 0100', my_email: 'hi@saved-bakery.example' },
+    brand: { colors: ['#aa3300'], logoUrl: 'https://saved-bakery.example/logo.png', tagline: 'Fresh daily' },
+    offers: [], sellingPoints: [], ctas: [], freshness: 'saved 2 days ago', savedAt: new Date(Date.now() - 2 * 864e5).toISOString(), stale: false, deviceLocal: false,
+  }];
+  window.__ovCreatePersonalPage = function (input) {
+    log.createPage.push(input);
+    var n = log.createPage.length;
+    var failFor = window.__ovCreatePageFail; // a message (fail every call) or an array of contact first names to fail
+    var who = input && input.contact && input.contact.firstname;
+    if (failFor && (typeof failFor === 'string' || (Array.isArray(failFor) && failFor.indexOf(who) >= 0))) return new Promise(function (_, rej) { setTimeout(function () { rej(new Error(typeof failFor === 'string' ? failFor : 'stand-in host refused ' + who)); }, window.__ovPageDelay || 0); });
+    return new Promise(function (res) { setTimeout(res, window.__ovPageDelay || 0); }).then(function () { return ({ pageId: 'StandinPg' + n, masterPageId: 'StandinMaster1', contactId: 'standin' + n + 'abcdef', url: 'https://host.standin.test/p/StandinMaster1?c=standin' + n + 'abcdef', published: false }); });
+  };
+  window.__ovPageInteractions = function (id, days) { log.interactions.push([id, days]); return Promise.resolve({ available: true, rows: window.__ovEvents || [] }); };
+})();
+</script></head>
+<body><div id="wrap"><iframe id="studio" title="Video Outreach" src="/video-outreach-app/index.html" allow="camera; microphone; display-capture; clipboard-write; autoplay; fullscreen"></iframe></div></body></html>

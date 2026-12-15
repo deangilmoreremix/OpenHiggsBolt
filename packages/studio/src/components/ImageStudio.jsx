@@ -1330,7 +1330,9 @@ export default function ImageStudio({
       title: "Image Studio image",
       media: {
         mediaType: "image",
-        url: uploadedImageUrls[0] ?? null,
+        // An uploaded reference wins; otherwise personalize the latest result,
+        // so the prompt-bar button works right after a text-to-image run.
+        url: uploadedImageUrls[0] ?? history[0]?.url ?? null,
         poster: null,
         aspectRatio: selectedAr,
       },
@@ -1340,7 +1342,7 @@ export default function ImageStudio({
         modelName: selectedModelDisplayName,
       },
     }),
-    [selectedModelId, selectedModelDisplayName, selectedAr, uploadedImageUrls, prompt],
+    [selectedModelId, selectedModelDisplayName, selectedAr, uploadedImageUrls, history, prompt],
   );
   const currentMode = imageMode ? "i2i" : "t2i";
   const selectedVariant = imageModelCatalog.variantById.get(selectedModelId);
@@ -2208,6 +2210,8 @@ export default function ImageStudio({
                   })
                 }
               />
+              {/* Always-visible Personalize control, like Draw / Recipes / Library. */}
+              {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
             </PromptControls>
 
             {/* Generate button */}

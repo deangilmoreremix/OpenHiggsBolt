@@ -1137,18 +1137,12 @@ export function useFilmDirector(opts: {
         for (let i = out.scenes.length - 1; i >= 0; i--) if (isBroll(out.scenes[i])) out = removeBroll(out, i);
         return out;
       }
-      const placed = placeBroll(plan, { enabled: true, queries: sb.brief ? brollQueries(sb.brief) : [], filmSec });
-      // A cutaway is a new scene: its seconds come from the scenes either side, so the film keeps its length.
-      const room = placed.scenes.map((sc, i) => ({ sc, i })).filter(({ sc }) => isBroll(sc) && !sc.broll?.url);
-      let shared = placed;
-      for (const { i } of room) {
-        const scenes = shared.scenes.map((x) => ({ ...x }));
-        for (const j of [i - 1, i + 1]) if (scenes[j]) scenes[j].durationSec = Math.max(1.5, Math.round((scenes[j].durationSec - scenes[i].durationSec / 2) * 100) / 100);
-        shared = { ...shared, scenes };
-      }
-      return fillBroll(shared, (q, pick) => fetchBroll(q, pick, orientation()), { sitePage: Boolean(sb.capture?.page?.url && !sb.capture.partial) });
+      // A cutaway is a new scene: its seconds come from the other scenes' slack, so the film keeps its length.
+      const placed = placeBroll(plan, { enabled: true, queries: sb.brief ? brollQueries(sb.brief) : [], filmSec, fitted: true });
+      if (!placed.scenes.some(isBroll)) say('assistant', 'Stock B-roll: this film has no spare seconds for a cutaway without cutting a shot short, so it stays without.');
+      return fillBroll(placed, (q, pick) => fetchBroll(q, pick, orientation()), { sitePage: Boolean(sb.capture?.page?.url && !sb.capture.partial) });
     });
-  }, [editBroll]);
+  }, [editBroll, say]);
   return { messages, stage, activity, steps: shownSteps, run, status: run ? finalStatus(run, curFp()) : null, storyboard, film, styleframes, setPeople, swapBrollAt, removeBrollAt, setBroll, brollBusy, send, chooseTemplate, coCreate, approve, revise, markDelivered, stop, reset, resumeOffer, resumeRun, discardRun };
 }
 
