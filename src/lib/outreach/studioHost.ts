@@ -218,7 +218,7 @@ export function createPersonalizationBridge(deps: PersonalizationDeps): Personal
 }
 
 /** Puts the hooks on the host window; returns a function that removes them. */
-export function installStudioHostHooks(win: any, bridge: VideoPagesBridge, personalization?: PersonalizationBridge): () => void {
+export function installStudioHostHooks(win: Record<string, unknown>, bridge: VideoPagesBridge, personalization?: PersonalizationBridge): () => void {
   win.__ovBridgeVersion = OV_BRIDGE_VERSION
   win.__ovOpenVideoPages = (req: OpenVideoPagesRequest) => bridge.open(req)
   if (personalization) win.__ovOpenPersonalization = (req: OpenPersonalizationRequest) => personalization.open(req)

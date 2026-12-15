@@ -53,7 +53,7 @@ function VideoOutreachFrame({ userId }: { userId: string }) {
   useEffect(() => { if (personalizeOpen) personalization.notifyOpened(); if (wasOpen.current && !personalizeOpen) personalization.notifyClosed(); wasOpen.current = personalizeOpen }, [personalizeOpen, personalization])
   useEffect(() => {
     const bridge = createVideoPagesBridge({ openPicker: (r) => openPickerRef.current(r), normalizeCustomer })
-    return installStudioHostHooks(window, bridge, personalization)
+    return installStudioHostHooks(window as unknown as Record<string, unknown>, bridge, personalization)
   }, [personalization])
   return (
     <div className="flex h-full w-full flex-col bg-[#050505]" data-testid="video-outreach-studio">
