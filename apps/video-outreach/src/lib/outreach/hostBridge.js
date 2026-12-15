@@ -18,3 +18,7 @@ export const hostPageInteractions = (win) => hostHook('__ovPageInteractions', wi
 // window.__ovOpenVideoPages(request) -> Promise<{ status:'saved'|'cancelled', campaignId, prospectId, page:{id,url,published}|null }>
 //   the host's completed Video Pages window (Puck editor, full template library, saved pages, personal links). The page stays a DRAFT.
 export const hostOpenVideoPages = (win) => hostHook('__ovOpenVideoPages', win);
+
+// window.__ovOpenPersonalization(request) -> Promise<{ status:'completed'|'cancelled', campaignId, prospectId, images:[https], videos:[https], projectId }>
+//   the host's complete Personalization Modal (image templates, brand assets, background removal, editing, export).
+export const hostOpenPersonalization = (win) => hostHook('__ovOpenPersonalization', win);

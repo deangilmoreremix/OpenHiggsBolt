@@ -35,8 +35,8 @@ import { createResearchPanel } from './outreach/ResearchPanel.js';
 import { createReviewPanel } from './outreach/ReviewPanel.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBusiness.js';
-import { hostOpenVideoPages } from '../lib/outreach/hostBridge.js';
-import { openHostVideoPages } from '../lib/outreach/hostPages.js';
+import { hostOpenVideoPages, hostOpenPersonalization } from '../lib/outreach/hostBridge.js';
+import { openHostVideoPages, openHostPersonalization } from '../lib/outreach/hostPages.js';
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
 import { renderEngagementCard, renderBulkCard } from './outreach/CampaignInsights.js';
 import { createInsightsGlue } from './outreach/BulkAndPages.js';
@@ -1369,7 +1369,7 @@ export function OutreachStudio() {
     brandMark.append(logo, el('span', 'text-[15px] font-extrabold', 'SmartVideo'), el('span', 'text-white/25', '/'), el('span', 'min-w-0 truncate text-sm font-semibold text-white/70', draft.name || 'Untitled dynamic video'));
     bar.appendChild(brandMark);
     bar.appendChild(el('span', 'mx-2 h-6 w-px bg-white/10'));
-    const TOOL_LABELS = { captions: 'Captions', language: 'Language', script: 'Script', trim: 'Edit', thumbnail: 'Thumbnail', personalize: 'Personalize', link: 'Copy link', preview: 'Preview', checks: 'Browser check' };
+    const TOOL_LABELS = { captions: 'Captions', language: 'Language', script: 'Script', trim: 'Edit', thumbnail: 'Thumbnail', personalize: 'Personalize', images: 'Personalized images', link: 'Copy link', preview: 'Preview', checks: 'Browser check' };
     const tool = (key, k, tip, onClick, { active = false, disabled = false } = {}) => {
       const b = el('button', `inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors disabled:opacity-30 ${active ? 'border-primary/40 bg-primary/[0.1] text-white' : 'border-transparent text-white/70 hover:border-white/15 hover:text-white'}`);
       b.type = 'button'; b.innerHTML = `${icon(k)}<span>${TOOL_LABELS[key] || tip}</span>`; b.title = tip; b.setAttribute('aria-label', tip); b.disabled = disabled;
@@ -1387,6 +1387,8 @@ export function OutreachStudio() {
     tool('trim', 'cut', 'Edit: cut, look, background, audio, captions, text, B-roll, chapters', flip('trim'), { active: editorTool === 'trim', disabled: !has });
     tool('thumbnail', 'image', 'Thumbnail for your emails', openThumbnails);
     tool('personalize', 'eye', 'Personalize one video for each prospect: names, logos, pictures, headline, call to action', openPersonalized, { disabled: !has });
+    // Inside the host app: the complete Personalization Modal (image templates, brand assets, background removal, editing, export).
+    if (hostOpenPersonalization()) tool('images', 'image', 'Personalized images: the full image designer, with your brand and each prospect\u2019s business', openPersonalizedImages, { disabled: !has });
     const live = draft.campaign?.links?.[0];
     tool('link', 'link', live ? 'Copy a prospect link' : 'Links are made when you generate', async () => {
       try { await navigator.clipboard.writeText(live.pageLink || live.link); notice = 'Link copied.'; } catch { notice = 'Copy failed.'; }
@@ -3345,11 +3347,13 @@ export function OutreachStudio() {
         extras.settings = { ...extras.settings, template: look };
         const site = extras.image || T.thumbBackground(settings, siteShotFor(c));
         const logo = T.thumbLogo(settings, logoFor(c));
-        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}|${extras.settings.fontFamily || ''}${extras.settings.template ? `|${extras.settings.template}|${[c.firstName, c.lastName, c.company, c.website || ''].join('~')}` : ''}`;
+        const baseKey = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}|${extras.settings.fontFamily || ''}${extras.settings.template ? `|${extras.settings.template}|${[c.firstName, c.lastName, c.company, c.website || ''].join('~')}` : ''}`;
+        const needsLink = !!(await T.templateBridge()).outreachTemplates().find((t) => t.id === look)?.needsLink;
+        const key = needsLink ? `${baseKey}|${links[i].link || ''}` : baseKey;
         if (!made.has(key)) {
           setBusy(`Making ${still ? 'thumbnails' : 'GIF thumbnails'} ${i + 1} of ${links.length}…`);
           // A GIF also gets its first frame as a still, for Outlook on Windows (which shows only that frame).
-          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: extras.settings, seconds: duration, signal, contact: c });
+          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: extras.settings, seconds: duration, signal, contact: c, landingUrl: links[i].link || '' });
           const stamp = `${Date.now().toString(36)}-${(globalThis.crypto?.randomUUID?.() || String(Math.random()).slice(2)).replace(/-/g, "").slice(0, 16)}`; // random: a public thumbnail address must not be guessable
           const mainUrl = await uploadWithRetry(new File([set.main], `thumb-${stamp}.${still ? 'jpg' : 'gif'}`, { type: set.main.type }));
           const stillUrl = set.still ? await uploadWithRetry(new File([set.still], `thumb-${stamp}-still.jpg`, { type: 'image/jpeg' })) : mainUrl;
@@ -3453,6 +3457,19 @@ export function OutreachStudio() {
       setScenes: (patch) => { const n = S.normalizeScenes(draft.scenes); draft.scenes = S.normalizeScenes({ ...n, ...Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, { ...n[k], ...v }])) }); draft.campaign = null; persist(); },
       onClose: () => render(),
     });
+  }
+
+  // Personalized Images (the host's Personalization Modal). Whatever the user finishes is kept per prospect on this campaign; nothing is sent.
+  let hostImagesOpen = false;
+  async function openPersonalizedImages() {
+    if (hostImagesOpen) return;
+    hostImagesOpen = true;
+    try {
+      const r = await openHostPersonalization({ host: hostOpenPersonalization(), draft, selectedId: [...research.selected][0] || '' });
+      if (!r.ok) notice = r.reason;
+      else if (r.status === 'completed') { persist(); notice = `${r.images.length + r.videos.length} personalized ${r.images.length + r.videos.length === 1 ? 'file' : 'files'} saved on this campaign.`; }
+    } finally { hostImagesOpen = false; }
+    render();
   }
 
   // The thumbnail designer (src/components/outreach/ThumbnailDesigner.js): from the editor toolbar and the Email card.

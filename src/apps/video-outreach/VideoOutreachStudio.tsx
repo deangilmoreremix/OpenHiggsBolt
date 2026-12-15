@@ -13,7 +13,8 @@ import VideoOutreachPreview from './VideoOutreachPreview'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { outreachBusinessesFor, outreachContextFor } from '@/src/lib/outreach/profileContext'
 import { installPersonalPageHooks } from '@/src/lib/outreach/personalPageHost'
-import { createVideoPagesBridge, installStudioHostHooks } from '@/src/lib/outreach/studioHost'
+import { createVideoPagesBridge, createPersonalizationBridge, installStudioHostHooks } from '@/src/lib/outreach/studioHost'
+import { useStudioPersonalize, type StudioPersonalizeOptions } from '@/src/shared/personalization/studioEntry'
 import { useLandingPagePicker } from '@/src/apps/video-pages/LandingPagePicker'
 import { normalizeCustomer } from '@/src/lib/landingPages/customerProfile.js'
 import { getPage, createPage, addContacts, setContactVariant, removeContact, fetchPageInteractionsResult } from '@/src/lib/landingPages/api.js'
@@ -43,10 +44,17 @@ function VideoOutreachFrame({ userId }: { userId: string }) {
   const { open: openPicker } = useLandingPagePicker()
   const openPickerRef = useRef(openPicker)
   openPickerRef.current = openPicker
+  // "Personalized Images": the same way, over the host's one Personalization Modal (useStudioPersonalize), never a second modal.
+  const { open: openPersonalize, isOpen: personalizeOpen } = useStudioPersonalize()
+  const openPersonalizeRef = useRef(openPersonalize)
+  openPersonalizeRef.current = openPersonalize
+  const personalization = useMemo(() => createPersonalizationBridge({ open: (a) => openPersonalizeRef.current(a as unknown as StudioPersonalizeOptions) }), [])
+  const wasOpen = useRef(false)
+  useEffect(() => { if (personalizeOpen) personalization.notifyOpened(); if (wasOpen.current && !personalizeOpen) personalization.notifyClosed(); wasOpen.current = personalizeOpen }, [personalizeOpen, personalization])
   useEffect(() => {
     const bridge = createVideoPagesBridge({ openPicker: (r) => openPickerRef.current(r), normalizeCustomer })
-    return installStudioHostHooks(window, bridge)
-  }, [])
+    return installStudioHostHooks(window, bridge, personalization)
+  }, [personalization])
   return (
     <div className="flex h-full w-full flex-col bg-[#050505]" data-testid="video-outreach-studio">
       {businesses.length ? (

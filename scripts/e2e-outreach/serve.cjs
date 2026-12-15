@@ -3,7 +3,7 @@
 // src/apps/video-outreach/VideoOutreachStudio.tsx does, with in-page stand-ins for the host hooks. No network leaves the machine.
 //   OV_BUILD=<dir> PORT=3222 node scripts/e2e-outreach/serve.cjs
 const http = require('http'); const fs = require('fs'); const path = require('path');
-const BUILD = process.env.OV_BUILD || '/tmp/claude-0/s/071577131382/scratchpad/ovbuild';
+const BUILD = process.env.OV_BUILD || '/tmp/ovbuild';
 const PORT = Number(process.env.PORT || 3222);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.png': 'image/png', '.webm': 'video/webm', '.mp4': 'video/mp4', '.svg': 'image/svg+xml' };
 http.createServer((req, res) => {

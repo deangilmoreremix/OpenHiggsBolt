@@ -82,3 +82,49 @@ describe('studio host bridge: opening, results, cleanup', () => {
     await expect(b.open({})).rejects.toThrow(/not available/)
   })
 })
+
+import { createPersonalizationBridge, sanitizePersonalizeMedia, OPEN_GRACE_MS, type PersonalizeOpenArgs } from '@/src/lib/outreach/studioHost'
+
+describe('studio host bridge: Personalized Images', () => {
+  const vid = { url: 'https://cdn.x.co/a.mp4', mediaType: 'video', duration: 27 }
+  it('refuses media without a permanent https link, with the reason', () => {
+    expect(() => sanitizePersonalizeMedia({ url: 'blob:x' })).toThrow(/permanent https/)
+    expect(() => sanitizePersonalizeMedia(null)).toThrow(/permanent https/)
+    expect(sanitizePersonalizeMedia({ ...vid, aspectRatio: '16:9', poster: 'http://insecure' })).toEqual({ mediaType: 'video', url: vid.url, duration: 27, aspectRatio: '16:9' })
+  })
+  it('keys the saved design to the campaign and prospect, and returns only https outputs', async () => {
+    let a!: PersonalizeOpenArgs
+    const b = createPersonalizationBridge({ open: (x) => { a = x } })
+    const p = b.open({ campaignId: 'c1', prospectId: 'p1', media: vid })
+    expect(a.studioProjectId).toBe('outreach-c1-p1'); expect(a.originStudio).toBe('video-outreach')
+    b.notifyOpened()
+    a.onComplete({ outputs: { images: ['https://cdn.x.co/i.png', 'javascript:alert(1)', 'blob:zzz'], videos: [] }, projectId: 'proj_1' })
+    b.notifyClosed()
+    expect(await p).toEqual({ status: 'completed', campaignId: 'c1', prospectId: 'p1', images: ['https://cdn.x.co/i.png'], videos: [], projectId: 'proj_1' })
+    expect(b.isOpen()).toBe(false)
+  })
+  it('closing without finishing is a cancel; a second open is refused while one is up', async () => {
+    const b = createPersonalizationBridge({ open: () => {} })
+    const p = b.open({ media: vid })
+    await expect(b.open({ media: vid })).rejects.toThrow(/already open/)
+    b.notifyOpened(); b.notifyClosed()
+    expect(await p).toMatchObject({ status: 'cancelled', images: [] })
+  })
+  it('frees the caller when the host refuses to show the modal (e.g. not entitled)', async () => {
+    vi.useFakeTimers()
+    const b = createPersonalizationBridge({ open: async () => undefined })
+    const p = b.open({ media: vid })
+    await vi.advanceTimersByTimeAsync(OPEN_GRACE_MS + 50)
+    expect(await p).toMatchObject({ status: 'cancelled' })
+    expect(b.isOpen()).toBe(false)
+    vi.useRealTimers()
+  })
+  it('reports an opener failure and unmount cleanup', async () => {
+    const bad = createPersonalizationBridge({ open: () => { throw new Error('nope') } })
+    await expect(bad.open({ media: vid })).rejects.toThrow('nope')
+    const b = createPersonalizationBridge({ open: () => {} })
+    const p = b.open({ media: vid }); b.dispose()
+    expect(await p).toMatchObject({ status: 'cancelled' })
+    await expect(b.open({ media: vid })).rejects.toThrow(/not available/)
+  })
+})

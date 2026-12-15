@@ -69,6 +69,7 @@ export type PersonalizationOriginStudio =
   | 'motion-director'
   | 'apps'
   | 'social-publishing'
+  | 'video-outreach'
   | 'brand-studio'
   | 'photo-studio'
   | 'go-ai-studio'

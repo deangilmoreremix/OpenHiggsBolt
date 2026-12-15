@@ -31,6 +31,21 @@
     if (failFor && (typeof failFor === 'string' || (Array.isArray(failFor) && failFor.indexOf(who) >= 0))) return new Promise(function (_, rej) { setTimeout(function () { rej(new Error(typeof failFor === 'string' ? failFor : 'stand-in host refused ' + who)); }, window.__ovPageDelay || 0); });
     return new Promise(function (res) { setTimeout(res, window.__ovPageDelay || 0); }).then(function () { return ({ pageId: 'StandinPg' + n, masterPageId: 'StandinMaster1', contactId: 'standin' + n + 'abcdef', url: 'https://host.standin.test/p/StandinMaster1?c=standin' + n + 'abcdef', published: false }); });
   };
+  // STAND-IN for the host's Video Pages window (the real one is src/lib/outreach/studioHost.ts over the Puck picker): records the request and
+  // answers 'saved' (a draft page), 'cancelled', or an error, as window.__ovVideoPagesMode says.
+  window.__ovBridgeVersion = 1; log.openPages = [];
+  window.__ovOpenVideoPages = function (req) {
+    log.openPages.push(req);
+    var mode = window.__ovVideoPagesMode || 'saved';
+    if (mode === 'error') return Promise.reject(new Error('Video Pages is already open'));
+    if (mode === 'cancelled') return Promise.resolve({ status: 'cancelled', campaignId: req.campaignId || '', prospectId: req.prospectId || '', page: null });
+    return Promise.resolve({ status: 'saved', campaignId: req.campaignId || '', prospectId: req.prospectId || '', page: { id: 'StandinPuckPage1', url: 'https://go.standin.test/v/StandinPuckPage1', published: false } });
+  };
+  log.openPersonalization = [];
+  window.__ovOpenPersonalization = function (req) {
+    log.openPersonalization.push(req);
+    return Promise.resolve({ status: 'completed', campaignId: req.campaignId || '', prospectId: req.prospectId || '', images: ['https://cdn.standin.test/personalized-1.png'], videos: [], projectId: 'standin_proj_1' });
+  };
   window.__ovPageInteractions = function (id, days) { log.interactions.push([id, days]); return Promise.resolve({ available: true, rows: window.__ovEvents || [] }); };
 })();
 </script></head>

@@ -67,7 +67,18 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   removeLogo.setAttribute('aria-label', 'Remove the logo'); removeLogo.setAttribute('data-thumb-logo-remove', '');
   removeLogo.addEventListener('click', () => { setThumb({ logoMode: 'none' }); paintControls(); loadImages(); });
   stage.append(canvas, removeLogo);
+  const qrImages = new Map();   // prospect link -> QR picture (null while it is being made)
+  const qrFor = (link) => {
+    if (qrImages.has(link)) return qrImages.get(link);
+    qrImages.set(link, null);
+    bridge.makeQrDataUrl(link, 480).then((u) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('The QR code picture did not load.')); im.src = u; }))
+      .then((im) => { qrImages.set(link, im); draw(); })
+      .catch((err) => { qrImages.delete(link); setTemplateNote(err?.message || 'The QR code could not be made.'); });
+    return null;
+  };
   const note = el('p', 'text-[11px] text-white/45', contacts[0] === SAMPLE ? 'This preview uses a sample prospect (Mike at Acme). Add your prospects to see theirs.' : 'GIFs play 3 seconds of your video in a loop. Most email apps show them; Outlook on Windows shows the first frame.');
+  const baseNote = note.textContent;
+  const setTemplateNote = (msg) => { note.textContent = msg || baseNote; note.className = msg ? 'text-[11px] text-amber-300' : 'text-[11px] text-white/45'; note.setAttribute('role', msg ? 'alert' : 'note'); };
 
   const section = (label, ...kids) => { const s = el('div', 'flex flex-col gap-2'); s.appendChild(el('div', 'text-xs font-bold uppercase tracking-wider text-white/50', label)); s.append(...kids); return s; };
   const row = () => el('div', 'flex flex-wrap items-center gap-2');
@@ -335,10 +346,10 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     if (gone) return;
     // the display fonts load once; repaint when they arrive so the preview matches the export
     if (B.whenTemplateFontsReady) fontsOff = B.whenTemplateFontsReady(() => { if (!gone) draw(); }) || null;
-    B.outreachTemplates().forEach((tp) => { const o = el('option', 'bg-neutral-900', `${tp.number}. ${tp.name}`); o.value = tp.id; lookSel.appendChild(o); });
+    B.outreachTemplates().forEach((tp) => { const o = el('option', 'bg-neutral-900', `${tp.number}. ${tp.name}${tp.needsLink ? ' (needs prospect links)' : ''}`); o.value = tp.id; lookSel.appendChild(o); });
     lookSel.value = T.thumbSettings(t()).template;
     draw();
-  }).catch(() => { lookSel.disabled = true; });
+  }).catch((err) => { lookSel.disabled = true; setTemplateNote(`The thumbnail styles could not load: ${err?.message || 'check your connection and reload'}.`); });
   lookSel.addEventListener('change', () => { setThumb({ template: lookSel.value }); lockStyles(); draw(); });
   // A/B: a second look; half of the prospects (chosen by a fixed rule from their id) get it, and the Generated videos list compares the two.
   const abSel = el('select', 'min-w-0 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white');
@@ -434,8 +445,19 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     const progress = s.type === 'gif' && video ? Math.max(0, Math.min(1, (video.currentTime - loopStart) / T.GIF_SECONDS)) : 0;
     if (s.template) {
       if (bridge) {
-        try { bridge.drawOutreachTemplate(canvas.getContext('2d'), { templateId: s.template, contact: who, headline: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, width: canvas.width, height: canvas.height, durationSeconds: s.duration.show ? (draft.video?.duration || 0) : 0, showPlay: s.play.show }, progress); return; } catch { /* fall back to the classic look */ }
-      } else { T.templateBridge().then((b) => { bridge = b; draw(); }).catch(() => {}); }
+        try {
+          const link = (draft.campaign?.links || []).find((l) => String(l.contactId) === String(who.id))?.link || '';
+          const need = bridge.outreachTemplates().find((t) => t.id === s.template)?.needsLink;
+          const qr = need && link ? qrFor(link) : null;
+          if (need && link && !qr) return;   // the QR picture is still being made; draw() runs again when it is ready
+          bridge.drawOutreachTemplate(canvas.getContext('2d'), { templateId: s.template, contact: who, qr, landingUrl: link, headline: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, width: canvas.width, height: canvas.height, durationSeconds: s.duration.show ? (draft.video?.duration || 0) : 0, showPlay: s.play.show }, progress);
+          setTemplateNote('');
+          return;
+        } catch (err) {
+          // Said out loud: a style that cannot be drawn is never silently swapped for the classic look.
+          setTemplateNote(err?.message || 'This style could not be drawn.');
+        }
+      } else { T.templateBridge().then((b) => { bridge = b; draw(); }).catch((err) => setTemplateNote(`The thumbnail styles could not load: ${err?.message || 'check your connection and reload'}.`)); }
     }
     T.drawThumbnail(canvas.getContext('2d'), { frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), play: s.play, progress, textColor: s.textColor, bannerColor: s.bannerColor, duration: s.duration, seconds: draft.video?.duration || 0 });
   };

@@ -1,0 +1,129 @@
+{
+  "spec": "pages",
+  "ranAt": "2026-12-15T19:51:10.864Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 24,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[desktop] Apply template opens the host Video Pages once (not the studio’s own older chooser)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] it hands over the campaign video and id",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] it hands over every prospect that has a name or business (5)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the saved page is remembered as the campaign master page, as a draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the user is told it is a draft and nothing was published or sent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] after a refresh the page is still associated with the campaign",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Edit page opens it again; cancel keeps the saved page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] a host error is shown to the user",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the Personalized images tool is offered next to Personalize (the overlay panel stays)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] it opens the host modal with the campaign video and id",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the finished picture is kept on the campaign (https only)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no unhandled JavaScript errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Apply template opens the host Video Pages once (not the studio’s own older chooser)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] it hands over the campaign video and id",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] it hands over every prospect that has a name or business (5)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the saved page is remembered as the campaign master page, as a draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the user is told it is a draft and nothing was published or sent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] after a refresh the page is still associated with the campaign",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Edit page opens it again; cancel keeps the saved page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] a host error is shown to the user",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the Personalized images tool is offered next to Personalize (the overlay panel stays)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] it opens the host modal with the campaign video and id",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the finished picture is kept on the campaign (https only)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no unhandled JavaScript errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

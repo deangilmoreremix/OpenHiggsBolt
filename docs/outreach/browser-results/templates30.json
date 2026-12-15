@@ -1,0 +1,99 @@
+{
+  "spec": "templates30",
+  "ranAt": "2026-12-15T19:39:37.577Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 18,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[desktop, no links yet] the Look list offers all 30 styles (plus the classic look)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, no links yet] styles are numbered 1 to 30",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, no links yet] QR style says it needs the prospect links (no silent fallback)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, no links yet] no style reported an error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, no links yet] every drawn style is a real picture (not blank)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, no links yet] every drawn style differs from the classic look (the preview is the template, not a fallback)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, no links yet] every style draws a different picture",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, no links yet] no unhandled JavaScript errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, links made] the Look list offers all 30 styles (plus the classic look)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, links made] styles are numbered 1 to 30",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, links made] no style reported an error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, links made] every drawn style is a real picture (not blank)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, links made] every drawn style differs from the classic look (the preview is the template, not a fallback)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, links made] every style draws a different picture",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, links made] QR style draws once the prospect links exist",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, links made] real still downloads with the right file signature (thumbnail-Ann.jpg, 59073 bytes)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, links made] real GIF downloads with the right file signature (thumbnail-Ann.gif, 870853 bytes)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop, links made] no unhandled JavaScript errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

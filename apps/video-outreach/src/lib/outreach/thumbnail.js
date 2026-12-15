@@ -336,10 +336,10 @@ export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes
  * One contact's thumbnail(s). For a GIF also the first frame as a JPEG (`still`), for Outlook on Windows, which
  * shows only a GIF's first frame. Returns { main, still } (still is null for a still thumbnail).
  */
-export async function renderThumbnailSet({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null }) {
-  const main = await renderThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact });
+export async function renderThumbnailSet({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null, landingUrl = '' }) {
+  const main = await renderThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact, landingUrl });
   if (settings.type === 'static') return { main, still: null };
-  const still = await renderThumbnail({ frames: frames.slice(0, 1), siteUrl, logoUrl, text, settings: { ...settings, type: 'static' }, seconds, contact });
+  const still = await renderThumbnail({ frames: frames.slice(0, 1), siteUrl, logoUrl, text, settings: { ...settings, type: 'static' }, seconds, contact, landingUrl });
   return { main, still };
 }
 
@@ -352,8 +352,8 @@ export const loadOnce = (load) => {
 /** The template engine, loaded only when a template look is chosen. A failed load is retried on the next call, so one network blip does not break template looks until a reload. */
 export const templateBridge = loadOnce(() => import('../../features/personalization/components/social-publishing/thumbnail/designer/personalized/index.ts'));
 
-export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null }) {
-  if (settings.template && contact) return renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact });
+export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null, landingUrl = '' }) {
+  if (settings.template && contact) return renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact, landingUrl });
   const [site, logo] = await Promise.all([
     siteUrl ? loadImage(siteUrl).catch(() => null) : null,
     settings.logo && logoUrl ? loadImage(logoUrl).catch(() => null) : null,
@@ -376,21 +376,33 @@ export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings
   return encodeGif(rgba, width, height, GIF_FPS, { signal });
 }
 
+/** The QR picture of `link` for a style that carries one, else null. Throws the bridge's QrLinkMissingError when the style needs a link and there is none. */
+export async function qrPictureFor(B, templateId, link) {
+  const tp = B.outreachTemplates().find((t) => t.id === templateId);
+  if (!tp?.needsLink) return null;
+  if (!/^https:\/\//i.test(String(link || ''))) throw new B.QrLinkMissingError();
+  const dataUrl = await B.makeQrDataUrl(link, 480);
+  if (!dataUrl) throw new Error('The prospect link could not be turned into a QR code.');
+  return loadImage(dataUrl);
+}
+
 /** The same output as renderThumbnail (a JPEG still or a GIF) drawn with one of the 30 templates. */
-async function renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact }) {
+async function renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact, landingUrl = '' }) {
   const B = await templateBridge();
   await B.ensureTemplateFonts?.(); // stills and GIFs use the same display fonts as the preview
   const [site, logo] = await Promise.all([
     siteUrl ? loadImage(siteUrl).catch(() => null) : null,
     settings.logo && logoUrl ? loadImage(logoUrl).catch(() => null) : null,
   ]);
+  // The QR code style carries the prospect's own link as a QR picture. Without that link it throws a clear message (never a card with no QR).
+  const qr = await qrPictureFor(B, settings.template, landingUrl);
   const still = settings.type === 'static';
   const width = still ? THUMB_W : GIF_W;
   const height = still ? THUMB_H : GIF_H;
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: !still });
-  const input = { templateId: settings.template, contact, headline: text || '', site, logo, width, height, durationSeconds: settings.duration?.show ? seconds : 0, showPlay: settings.play?.show !== false };
+  const input = { qr, landingUrl, templateId: settings.template, contact, headline: text || '', site, logo, width, height, durationSeconds: settings.duration?.show ? seconds : 0, showPlay: settings.play?.show !== false };
   if (still) {
     B.drawOutreachTemplate(ctx, { ...input, frame: frames[0] }, 0);
     return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the thumbnail.'))), 'image/jpeg', 0.86));
