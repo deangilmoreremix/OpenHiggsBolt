@@ -86,7 +86,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
       : 0,
     brand: facts ? colorsUnique.length + [brand?.heading_font, brand?.body_font, brand?.headline, brand?.slogan, brand?.tagline, brand?.messaging, brand?.tone_of_voice].filter(Boolean).length : 0,
     contact: facts && profile ? info.length + (profile.locations ?? []).length + hours.length + (profile.people ?? []).length + (profile.history ?? []).length + (profile.about_text ? 1 : 0) : 0,
-    reviews: facts && profile ? (profile.testimonials ?? []).length + (profile.faqs ?? []).length + (profile.events ?? []).length + (profile.rating_summary ? 1 : 0) : 0,
+    reviews: facts && profile ? (profile.testimonials ?? []).length + (profile.faqs ?? []).length + (profile.unanswered_questions ?? []).length + (profile.events ?? []).length + (profile.rating_summary ? 1 : 0) : 0,
   }
   const tabs = (Object.keys(LABEL) as FoundTabId[]).filter((id) => counts[id] > 0 || (id === 'photos' && photosTabAlways))
   const [chosen, setChosen] = useState<FoundTabId | null>(initialTab ?? null)
@@ -310,6 +310,13 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
               <FoundGroup title="Questions they answer" count={(profile.faqs ?? []).length}>
                 {(profile.faqs ?? []).slice(0, 6).map((f, i) => (
                   <FoundRow key={`q${i}`} edit={onEdit ? { value: f.answer, label: `answer to: ${f.question}`, edited: Boolean(f.edited), onSave: (v: string) => onEdit({ kind: 'faq_answer', original: f.question, value: v }) } : undefined} value={f.question} note={f.answer.length > 120 ? `${f.answer.slice(0, 120)}…` : f.answer} sourceUrl={f.source_url} />
+                ))}
+              </FoundGroup>
+            )}
+            {(profile.unanswered_questions ?? []).length > 0 && (
+              <FoundGroup title="Questions found, answers needed" count={(profile.unanswered_questions ?? []).length}>
+                {(profile.unanswered_questions ?? []).slice(0, 6).map((q, i) => (
+                  <FoundRow key={`uq${i}`} edit={onEdit ? { value: '', label: `answer to: ${q.question}`, onSave: (v: string) => onEdit({ kind: 'faq_answer', original: q.question, value: v }) } : undefined} value={q.question} note="Question found, answer needed. The website does not show one, and we do not write one for you." sourceUrl={q.source_url} />
                 ))}
               </FoundGroup>
             )}

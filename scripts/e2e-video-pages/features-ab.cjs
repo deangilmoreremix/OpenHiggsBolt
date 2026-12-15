@@ -28,7 +28,8 @@ function check(name, ok, detail = '', tag = '') { results.push({ vp: ['VP-103'],
 // The same split as src/lib/landingPages/enhance/analyticsModel.js assignVariant (copied so the spec checks the browser against an independent run).
 const hash32 = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0; h ^= h >>> 16; return h >>> 0; };
 const expected = (session, exp, arms) => { const total = arms.reduce((s, a) => s + a.weight, 0); let x = (hash32(`${exp}:${session}`) / 0x100000000) * total; for (const a of arms) { if (x < a.weight) return a.id; x -= a.weight; } return arms[arms.length - 1].id; };
-const sessionFor = (want, exp, arms, from = 0) => { for (let i = from; i < from + 5000; i += 1) { const s = `abvisit${String(i).padStart(6, '0')}x`; if (expected(s, exp, arms) === want) return s; } throw new Error('no session found'); };
+// the arm is keyed by the browser's stable first-party visitor id (localStorage vp-vid), not by the visit id
+const vidFor = (want, exp, arms, from = 0) => { for (let i = from; i < from + 5000; i += 1) { const s = `abvisitor${String(i).padStart(6, '0')}abcdefgh`; if (expected(s, exp, arms) === want) return s; } throw new Error('no visitor id found'); };
 
 const PAGE = `abt${Date.now().toString(36)}`; const EXP = 'headline1';
 const ORIGINAL = 'Original headline for the test'; const ARM_H = 'Book in two minutes flat'; const ARM_BTN = 'Book now please'; const ORIG_BTN = 'Start the usual way';
@@ -36,11 +37,11 @@ let ip = 0;
 const HERO = { variant: 'copy-video-form', eyebrow: '', headline: ORIGINAL, subhead: 'Watch the video.', bullets: [], chip: '', photo: '', slotImage: '', slotVideo: '', bakedPlay: 'no', viewerStart: 0, viewerEnd: 0, viewerPosterAt: 0, viewerSubtitles: '', viewerOverlay: '', viewerCtaAt: 0, viewerCtaLabel: '', viewerCtaUrl: '', viewerCues: '', viewerBranching: '', viewerPlaylist: '', viewerExtras: 'no', showForm: 'yes', formTitle: 'Talk to us', formSubtitle: '', formFields: [{ key: 'name', label: 'Your Name', type: 'text', required: true }, { key: 'email', label: 'Your Email', type: 'email', required: true }], submitLabel: 'Send', privacy: '', buttons: [] };
 const pageRow = (experiments) => ({ id: PAGE, clerk_user_id: 'user_x', title: 'AB page', video_url: 'https://cdn.test/clip.webm', poster_url: null, duration: 6, source: {}, config: { ...JSON.parse(JSON.stringify(seedJson.pages.StartPage01.config)), experiments, puck: { content: [{ type: 'Hero', props: { id: 'hero-ab1', ...HERO } }, { type: 'TextBlock', props: { id: 'TextBlock-ab1', eyebrow: '', title: 'More', text: 'Lorem ipsum. '.repeat(40), align: 'center' } }, { type: 'CtaBar', props: { id: 'CtaBar-ab1', text: '', label: ORIG_BTN, url: 'https://example.com/go', icon: '', icons: [] } }], root: { props: { design: 'clean', accent: '#2563eb', background: '#ffffff', text: '#0f172a', surface: '' } }, zones: {} } }, published: true, view_count: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
 
-async function mk(b, { dnt = false, session = '', frames = false, size = [1280, 900] } = {}) {
+async function mk(b, { dnt = false, vid = '', frames = false, size = [1280, 900] } = {}) {
   const ctx = await b.newContext({ viewport: { width: size[0], height: size[1] }, extraHTTPHeaders: { 'x-forwarded-for': `10.77.${Math.floor(ip / 250)}.${ip++ % 250}`, ...(dnt ? { DNT: '1' } : {}) } });
   await ctx.addCookies([{ name: '__client_uat', value: '0', url: BASE }, { name: '__clerk_db_jwt', value: 'dev', url: BASE }]);
   if (dnt) await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'doNotTrack', { get: () => '1', configurable: true }); });
-  if (session) await ctx.addInitScript(([k, v]) => { try { if (!sessionStorage.getItem(k)) sessionStorage.setItem(k, v); } catch { /* none */ } }, [`vp-s-${PAGE}`, session]);
+  if (vid) await ctx.addInitScript((v) => { try { if (!localStorage.getItem('vp-vid')) localStorage.setItem('vp-vid', v); } catch { /* none */ } }, vid);
   if (frames) await ctx.addInitScript(([o, a, bb]) => {
     window.__frames = []; const t0 = performance.now();
     (function loop() { const m = document.querySelector('main[data-pk-main]'); if (m) window.__frames.push({ vis: getComputedStyle(m).visibility, orig: m.innerText.includes(o) || m.textContent.includes(o), arm: m.textContent.includes(a) || m.textContent.includes(bb) }); if (performance.now() - t0 < 9000) requestAnimationFrame(loop); })();
@@ -66,6 +67,8 @@ async function open(p, qs = '') {
 }
 const armShown = (p) => p.evaluate(([o, a]) => { const t = document.querySelector('main[data-pk-main]').textContent; return t.includes(a) ? 'b' : t.includes(o) ? 'a' : '?'; }, [ORIGINAL, ARM_H]);
 const sessionOf = (p) => p.evaluate((k) => sessionStorage.getItem(k), `vp-s-${PAGE}`);
+const vidOf = (p) => p.evaluate(() => localStorage.getItem('vp-vid'));
+const armAttr = (p) => p.evaluate(() => document.querySelector('main[data-pk-main]')?.getAttribute('data-ab-arm') || '');
 const flush = (p) => p.evaluate(() => window.dispatchEvent(new Event('pagehide')));
 const exposures = async () => (await state()).interactions.filter((r) => r.page_id === PAGE && r.kind === 'ab_exposure');
 
@@ -118,14 +121,14 @@ const exposures = async () => (await state()).interactions.filter((r) => r.page_
     const N = Number(process.env.AB_VISITORS || 40); const seen = { a: 0, b: 0 }; const mismatch = []; let armRequestsInA = 0; let leak = '';
     if (run('split')) {
       for (let i = 0; i < N; i += 1) {
-        const p = await mk(b); await open(p); const shown = await armShown(p); const s = await sessionOf(p); seen[shown] = (seen[shown] || 0) + 1;
-        if (shown !== expected(s, exp.id, armsW)) mismatch.push(`${s}:${shown}`);
+        const p = await mk(b); await open(p); const shown = await armShown(p); const s = await vidOf(p); seen[shown] = (seen[shown] || 0) + 1;
+        if (shown !== expected(s, exp.id, armsW) || (await armAttr(p)) !== shown) mismatch.push(`${s}:${shown}`);
         if (shown === 'a') { armRequestsInA += p.api.filter((x) => /\/arm\?/.test(x.url)).length; if (!leak) { const content = await p.content(); if ([ARM_H, ARM_BTN].some((m) => content.includes(m))) leak = 'arm words in the DOM of a visitor in the original'; } }
         await flush(p); await wait(700); await p.context().close();
       }
       const shareA = seen.a / N;
       check(`${N} fresh visitors split about 70/30 (original ${seen.a}, version B ${seen.b})`, shareA >= 0.5 && shareA <= 0.9 && seen.b >= 3, JSON.stringify(seen));
-      check('the version each visitor saw equals the split computed independently from their visit id', mismatch.length === 0, mismatch.slice(0, 3).join(' '));
+      check('the version each visitor saw (and the data-ab-arm on the page) equals the split computed independently from their stored visitor id', mismatch.length === 0, mismatch.slice(0, 3).join(' '));
       check('a visitor in the original never fetches the other version and has none of its words in the page', armRequestsInA === 0 && !leak, `${armRequestsInA} ${leak}`);
       await wait(1500);
       const ex = await exposures();
@@ -134,9 +137,13 @@ const exposures = async () => (await state()).interactions.filter((r) => r.page_
     }
 
     // ------------------------------------------------------------------------------------------ sticky + no flash + leak for a visitor in version B
-    const bSession = sessionFor('b', exp.id, armsW, 100000);
+    const bVid = vidFor('b', exp.id, armsW, 100000); let bSession = '';
     if (run('sticky')) {
-      const p = await mk(b, { session: bSession, frames: true }); await open(p);
+      const p = await mk(b, { vid: bVid, frames: true });
+      // what the page looks like at the moment the first view beacons leave: the arm must already be in the DOM
+      const atView = []; await p.route(/\/api\/landing-pages\/[^/]+\/events/, async (route) => { const body = route.request().postData() || ''; if (/"kind":"view"/.test(body)) atView.push({ attr: await p.evaluate(() => document.querySelector('main[data-pk-main]')?.getAttribute('data-ab-arm') || ''), headline: await p.evaluate(() => document.querySelector('main[data-pk-main]')?.textContent.includes('Book in two minutes flat')), body }); await route.continue(); });
+      await open(p); bSession = await sessionOf(p);
+      check('the page names the visitor’s arm (data-ab-arm) and the stored visitor id is the one the split used', (await armAttr(p)) === 'b' && (await vidOf(p)) === bVid, `${await armAttr(p)} ${await vidOf(p)}`);
       check('a visitor whose visit id falls in version B sees its headline and button text', (await armShown(p)) === 'b' && (await p.locator('text=' + ARM_BTN).count()) >= 1 && (await p.locator('a.pk-ctabar[href="https://example.com/go"]').count()) === 1, await armShown(p));
       check('the button keeps its destination; only the words changed', (await p.locator('a.pk-ctabar', { hasText: ARM_BTN }).getAttribute('href')) === 'https://example.com/go');
       await wait(600); const frames = await p.evaluate(() => window.__frames);
@@ -146,7 +153,17 @@ const exposures = async () => (await state()).interactions.filter((r) => r.page_
       const mine = (await exposures()).filter((r) => r.session_id === bSession);
       check('three reloads in one visit recorded exactly one exposure, for version B and this test', mine.length === 1 && mine[0].variant === 'b' && mine[0].detail.experimentId === exp.id, JSON.stringify(mine.map((r) => [r.variant, r.detail.experimentId])));
       const views = (await state()).interactions.filter((r) => r.page_id === PAGE && r.session_id === bSession && r.kind === 'view');
-      check('events after the arm is applied carry it (the first view is sent before the arm is known; the views after each reload are marked version B)', views.length >= 2 && views.slice(1).every((r) => r.variant === 'b'), JSON.stringify(views.map((r) => r.variant)));
+      check('the FIRST view (and every view after a reload) is recorded with version B', views.length >= 2 && views.every((r) => r.variant === 'b'), JSON.stringify(views.map((r) => r.variant)));
+      check('when each view beacon left the browser the page was already showing version B (data-ab-arm and its headline)', atView.length >= 2 && atView.every((x) => x.attr === 'b' && x.headline === true), JSON.stringify(atView.map((x) => [x.attr, x.headline])));
+      check('the coarse view and the detailed view both name the arm only where the schema allows (variant on the detailed one, no visitor id anywhere on the wire)', atView.every((x) => !x.body.includes(bVid)), '');
+      const evs = (await state()).interactions.filter((r) => r.page_id === PAGE && r.session_id === bSession);
+      check('later events (scroll, play, form start) carry version B too', evs.filter((r) => r.kind !== 'ab_exposure').length >= 2 && evs.every((r) => r.variant === 'b'), JSON.stringify(evs.map((r) => [r.kind, r.variant])));
+      // a NEW visit by the same browser (visit id gone, visitor id kept) gets the same arm and records a fresh exposure
+      await p.evaluate(() => sessionStorage.clear()); await p.reload({ waitUntil: 'domcontentloaded' });
+      await p.waitForFunction(() => { const m = document.querySelector('main[data-pk-main]'); return m && getComputedStyle(m).visibility !== 'hidden'; }, null, { timeout: 30000 });
+      const sess2 = await sessionOf(p); await flush(p); await wait(1500);
+      const again = (await exposures()).filter((r) => r.session_id === sess2);
+      check('a returning browser (new visit, same stored visitor id) gets version B again and records its own exposure', (await armShown(p)) === 'b' && sess2 !== bSession && again.length === 1 && again[0].variant === 'b', `${sess2} ${bSession} ${JSON.stringify(again.map((r) => r.variant))}`);
       // convert: send the form from this visit
       const f = p.locator('form.pk-form').first(); await f.scrollIntoViewIfNeeded();
       const email = `ab.${Date.now().toString(36)}@example.org`;
@@ -164,10 +181,10 @@ const exposures = async () => (await state()).interactions.filter((r) => r.page_
     if (run('dnt')) {
       const before = (await state()).interactions.filter((r) => r.page_id === PAGE).length; const eventsBefore = (await state()).events.length;
       const p = await mk(b, { dnt: true, frames: true }); await open(p); await wait(2500);
-      const hasSession = await p.evaluate((k) => !!sessionStorage.getItem(k), `vp-s-${PAGE}`); await flush(p); await wait(1500);
+      const hasSession = await p.evaluate((k) => !!sessionStorage.getItem(k) || !!localStorage.getItem('vp-vid'), `vp-s-${PAGE}`); await flush(p); await wait(1500);
       const frames = await p.evaluate(() => window.__frames);
       check('Do Not Track: the visitor sees the original page', (await armShown(p)) === 'a' && (await p.locator('a.pk-ctabar', { hasText: ORIG_BTN }).count()) === 1);
-      check('Do Not Track: nothing is sent, no version is fetched and no visit id is made', p.api.filter((x) => x.method === 'POST' || /\/arm\?/.test(x.url)).length === 0 && !hasSession && (await state()).interactions.filter((r) => r.page_id === PAGE).length === before && (await state()).events.length === eventsBefore, JSON.stringify(p.api.slice(0, 3)));
+      check('Do Not Track: nothing is sent, no version is fetched and no visit id or visitor id is made', p.api.filter((x) => x.method === 'POST' || /\/arm\?/.test(x.url)).length === 0 && !hasSession && (await state()).interactions.filter((r) => r.page_id === PAGE).length === before && (await state()).events.length === eventsBefore, JSON.stringify(p.api.slice(0, 3)));
       check('Do Not Track: the original is never painted wrongly (no arm words in any frame)', frames.every((f) => !f.arm), '');
       await p.context().close();
     }

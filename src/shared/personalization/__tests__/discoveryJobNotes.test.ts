@@ -22,4 +22,13 @@ describe('discovery job notes', () => {
     expect(all).toMatch(/read so far/i)
     expect(all).toMatch(/Progress is saved/i)
   })
+
+  it('says the read is restarting, in plain words and without naming the provider', () => {
+    const flags = jobFlagsFromStatus({ status: 'running', restarting: true })
+    expect(flags.restarting).toBe(true)
+    const note = discoveryJobNote(flags) as string
+    expect(note).toMatch(/restarting the website read/i)
+    expect(note).not.toMatch(/beam|scrapling|worker/i)
+    expect(jobFlagsFromStatus({ restarting: 'yes' })).toEqual(NO_JOB_FLAGS)
+  })
 })

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
 import { beamToVideoPages, videoPagesToBeam, mergeBeamProfiles, brandKitFromBeam } from '../profileBridge'
-import { findSavedProfile, savedProfilesFor, saveProfileToClients, importForVideoPages, describeAge } from '../savedProfileStore'
+import { findSavedProfile, savedProfilesFor, saveProfileToClients, importForVideoPages, describeAge, claimDeviceLocalProfile, DEVICE_LOCAL_LABEL } from '../savedProfileStore'
 import { outreachContextFor, outreachBusinessesFor } from '@/src/lib/outreach/profileContext'
 import { approveProfile, setTestimonialPermission, hashId } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { sanitizeSavedProfile } from '@/src/lib/landingPages/enhance/savedProfile.js'
@@ -242,5 +242,43 @@ describe('nothing from the profile reaches a public page', () => {
     localStorage.clear()
     saveProfileToClients('user_1', beamToVideoPages(beam, OPTS))
     expect(Object.keys(localStorage)).toEqual(['smartvideo_clients'])
+  })
+})
+
+describe('strict saved-profile mode: device-local profiles can be claimed, other owners never', () => {
+  beforeEach(() => localStorage.clear())
+  const snap = (extra: Record<string, unknown> = {}) => ({ schemaVersion: 1, savedAt: OPTS.savedAt, depth: 'deep', host: 'acme.example', profile: { name: 'Acme', products: [{ name: 'x', source_url: S }] } as any, ...extra })
+  const seedClient = (extra: Record<string, unknown> = {}) => createClient({ businessName: 'Acme', website: 'acme.example', savedProfile: snap(extra) as any })
+
+  it('is strict by default: a profile with no owner is not offered, and with the option it is labelled device-local', () => {
+    seedClient()
+    expect(savedProfilesFor('user_1')).toEqual([])
+    expect(savedProfilesFor('user_1', { includeDeviceLocal: true })[0]).toMatchObject({ deviceLocal: true })
+    expect(DEVICE_LOCAL_LABEL).toBe('Saved on this device (not synced)')
+  })
+  it('claim stamps ownerId, keeps the content and time, and the profile is then offered strictly with no device label', () => {
+    const c = seedClient()
+    expect(claimDeviceLocalProfile('user_1', c.id)).toEqual({ ok: true, claimed: true })
+    const saved = (loadClients().find((x) => x.id === c.id) as any).savedProfile
+    expect(saved).toMatchObject({ ownerId: 'user_1', savedAt: OPTS.savedAt, host: 'acme.example', depth: 'deep' })
+    expect(saved.profile).toEqual(snap().profile)
+    expect(savedProfilesFor('user_1')[0]).toMatchObject({ clientId: c.id, deviceLocal: false })
+    expect(claimDeviceLocalProfile('user_1', c.id)).toEqual({ ok: true, claimed: false })   // claiming twice changes nothing
+  })
+  it('never claims or offers a profile stamped for a different owner', () => {
+    const c = seedClient({ ownerId: 'user_2' })
+    expect(claimDeviceLocalProfile('user_1', c.id)).toEqual({ ok: false, reason: 'other-owner' })
+    expect((loadClients()[0] as any).savedProfile.ownerId).toBe('user_2')
+    expect(savedProfilesFor('user_1', { includeDeviceLocal: true })).toEqual([])
+    expect(findSavedProfile('user_1', 'acme.example', { includeDeviceLocal: true })).toBeNull()
+  })
+  it('claim needs a signed-in user and an existing saved profile', () => {
+    const c = seedClient()
+    expect(claimDeviceLocalProfile('', c.id)).toEqual({ ok: false, reason: 'no-user' })
+    expect(claimDeviceLocalProfile(null, c.id)).toEqual({ ok: false, reason: 'no-user' })
+    expect(claimDeviceLocalProfile('user_1', 'client-missing')).toEqual({ ok: false, reason: 'not-found' })
+    const bare = createClient({ businessName: 'No profile', website: 'other.example' })
+    expect(claimDeviceLocalProfile('user_1', bare.id)).toEqual({ ok: false, reason: 'not-found' })
+    expect((loadClients().find((x) => x.id === c.id) as any).savedProfile.ownerId).toBeUndefined()
   })
 })

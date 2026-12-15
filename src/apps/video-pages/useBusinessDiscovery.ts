@@ -17,8 +17,17 @@ export const clearDiscoveryCache = () => cache.clear()
 const friendly = (status: number, body: any) => {
   if (status === 401) return 'Please sign in to read your website.'
   if (status === 403) return 'Your account does not have access to this yet. Contact your administrator.'
+  if (status === 404) return 'That read was lost. Please start it again.'
   return typeof body?.error === 'string' && body.error ? body.error : `We could not read that website (HTTP ${status}).`
 }
+/**
+ * The message for a failed read. Only a message the server wrote for a known failure (its code starts with DISCOVERY_: a site that
+ * blocks automated readers, a read that timed out, a lost read) is shown; anything else is the generic line, so worker text never reaches the page.
+ */
+export const failureMessage = (body: any): string =>
+  typeof body?.errorMessage === 'string' && body.errorMessage && typeof body?.errorCode === 'string' && body.errorCode.startsWith('DISCOVERY_')
+    ? body.errorMessage
+    : 'We could not read that website. Check the address and try again.'
 const readJson = async (res: Response) => { try { return await res.json() } catch { return {} } }
 const wait = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, reject) => {
   if (signal.aborted) { reject(new DOMException('Aborted', 'AbortError')); return }
@@ -49,6 +58,8 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: Discovery
   const [profile, setProfile] = useState<any>(null)
   const [error, setError] = useState('')
   const [partial, setPartial] = useState(false)
+  /** True while the server is starting the read again after it lost it, so the page can say so instead of looking stuck. */
+  const [restarting, setRestarting] = useState(false)
   const seq = useRef(0)
   const current = useRef(makeRequestToken('', 0))
   const abort = useRef<AbortController | null>(null)
@@ -64,7 +75,7 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: Discovery
     }
     abort.current?.abort(); abort.current = null
     seq.current += 1; current.current = makeRequestToken('', seq.current)
-    setStatus((s) => (s === 'discovering' ? 'idle' : s)); setPartial(false)
+    setStatus((s) => (s === 'discovering' ? 'idle' : s)); setPartial(false); setRestarting(false)
   }, [])
 
   const run = useCallback(async (website: string, scope: DiscoveryScope, force: boolean) => {
@@ -86,7 +97,7 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: Discovery
     const stale = () => isStaleRequest(token, current.current)
     const previousRevision = cached?.revision || 0
     const build = (raw: any, extra: any = {}) => normalizeDiscovery(raw, { websiteUrl: site.url, scope, previousRevision, ...extra })
-    setError(''); setStatus('discovering'); setPartial(false)
+    setError(''); setStatus('discovering'); setPartial(false); setRestarting(false)
     if (force) setProfile(null)
     try {
       const res = await fetch('/api/personalization/discover-assets', {
@@ -113,6 +124,7 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: Discovery
         const sdata = await readJson(sres)
         if (stale()) return
         const js = typeof sdata?.status === 'string' ? sdata.status : 'unknown'
+        setRestarting(js !== 'complete' && js !== 'error' && sdata?.restarting === true)
         if (js === 'complete') {
           activeJob.current = ''; const done = build(sdata, { jobId }); cache.set(key, done)
           setProfile(done); setPartial(false); setStatus('reviewing'); return
@@ -121,14 +133,14 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: Discovery
           activeJob.current = ''
           const salvaged = Array.isArray(sdata?.result?.discoveredAssets) ? sdata.result.discoveredAssets : []
           if (salvaged.length) { setProfile(build(sdata, { jobId })); setPartial(false); setError('Some pictures could not be checked. The rest are ready to review.'); setStatus('reviewing'); return }
-          throw new Error('We could not read that website. Check the address and try again.')
+          throw new Error(failureMessage(sdata))
         }
       }
       throw new Error('Reading the website is taking too long. Try again in a moment.')
     } catch (err) {
       if (stale() || (err as any)?.name === 'AbortError') return
       setError(err instanceof Error ? err.message : 'We could not read that website.')
-      setPartial(false); setStatus('error')
+      setPartial(false); setRestarting(false); setStatus('error')
     }
   }, [pollMs, maxPolls])
 
@@ -142,5 +154,5 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 60 }: Discovery
   }, [run])
   useEffect(() => () => { abort.current?.abort() }, [])
 
-  return { status, profile, error, partial, start, cancel, refresh }
+  return { status, profile, error, partial, restarting, start, cancel, refresh }
 }

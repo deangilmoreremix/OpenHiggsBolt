@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sanitizeEvent, dedupeEvents, visitorSummary, funnel, mergeIntervals, watchedIntervals, retentionCurve, biggestDropOff, ctaPerformance, formReport, scrollDepth, deviceReport, sourceReport, assignVariant, wilson, abReport, recommendations, trackingAllowed, EVENT_KINDS, SERVER_ONLY_KINDS } from '../enhance/analyticsModel.js';
+import { cueReport, cuesInPuck, formFieldAbandonment, fieldComponent, parseFieldComponent, sanitizeEvent, dedupeEvents, visitorSummary, funnel, mergeIntervals, watchedIntervals, retentionCurve, biggestDropOff, ctaPerformance, formReport, scrollDepth, deviceReport, sourceReport, assignVariant, wilson, abReport, recommendations, trackingAllowed, EVENT_KINDS, SERVER_ONLY_KINDS } from '../enhance/analyticsModel.js';
 
 let n = 0;
 const ev = (session, kind, ts, extra = {}) => ({ eventId: `e${(n += 1)}`, session, kind, ts, ...extra });
@@ -182,5 +182,71 @@ describe('cue click rate when shown and field-level form drop-off', () => {
     expect(skew.forms[0]).toMatchObject({ sent: 1, stopped: 0 });
     expect(formFieldReport([e('c2aaaaaa', 'form_start', 9000, { componentId: 'form-1', value: 1 }), e('c2aaaaaa', 'lead', 1000)]).forms[0]).toMatchObject({ sent: 0, stopped: 1 });
     expect(formFieldReport([]).forms).toEqual([]);
+  });
+});
+
+describe('cue click rate (shown vs clicked) and field-level form abandonment (names and counts)', () => {
+  const cues = [{ id: 'c1', type: 'cta', label: 'Book now' }, { id: 'h1', type: 'hotspot', label: 'Pricing' }, { id: 'f1', type: 'form', label: 'Your details' }, { id: 'q1', type: 'question', label: 'Which?' }];
+  it('reports shown, clicked-when-shown and the rate per cue, null (never a guess) when nothing was shown', () => {
+    const rows = [
+      ...['a', 'b', 'c', 'd'].map((s) => ev(s, 'cue_shown', 1, { componentId: 'cue-c1' })),
+      ev('a', 'cue_click', 2, { componentId: 'cue-c1' }), ev('a', 'cue_click', 3, { componentId: 'cue-c1' }),
+      ev('z', 'cue_click', 2, { componentId: 'cue-c1' }),                       // a click with no recorded "shown": counted as a click, not in the rate
+      ev('a', 'cue_shown', 1, { componentId: 'cue-h1' }), ev('b', 'cue_shown', 1, { componentId: 'cue-h1' }),
+      ev('a', 'cue_shown', 1, { componentId: 'cue-f1' }),
+      ev('a', 'cue_shown', 1, { componentId: 'cue-q1' }), ev('a', 'cue_click', 4, { componentId: 'answer-q1' }),
+      ev('a', 'cue_click', 5, { componentId: 'cue-orphan' }),
+      ev('a', 'cta_click', 5, { componentId: 'video-button' }),                   // a cue button also fires this: not listed on its own when never shown
+    ];
+    const r = cueReport(rows, { cues });
+    const get = (id) => r.find((x) => x.componentId === id);
+    expect(get('cue-c1')).toMatchObject({ type: 'cta', label: 'Book now', shown: 4, clickedWhenShown: 1, clicks: 3, clickRate: 25 });
+    expect(get('cue-h1')).toMatchObject({ type: 'hotspot', shown: 2, clickedWhenShown: 0, clickRate: 0 });
+    expect(get('cue-f1')).toMatchObject({ type: 'form', auto: true, shown: 1 });
+    expect(get('cue-q1')).toMatchObject({ type: 'question', shown: 1, clickedWhenShown: 1, clickRate: 100 });
+    expect(get('cue-orphan')).toMatchObject({ shown: 0, clicks: 1, clickRate: null });
+    expect(get('video-button')).toBeUndefined();
+    expect(cueReport([])).toEqual([]);
+    expect(cueReport([ev('a', 'view', 1), ev('a', 'play', 2)])).toEqual([]);
+  });
+  it('lists the legacy timed button when it was shown, and de-duplicates by event id', () => {
+    const one = ev('a', 'cue_shown', 1, { componentId: 'video-button' });
+    const r = cueReport([one, one, ev('a', 'cta_click', 2, { componentId: 'video-button' }), ev('b', 'cue_shown', 1, { componentId: 'video-button' })]);
+    expect(r).toEqual([expect.objectContaining({ componentId: 'video-button', type: 'cta', shown: 2, clickedWhenShown: 1, clickRate: 50 })]);
+  });
+  it('reads the cue ids and labels from the saved design, tolerating junk', () => {
+    const puck = { content: [{ type: 'Hero', props: { cues: JSON.stringify([{ id: 'c1', type: 'cta', label: 'Book', start: 2, action: { kind: 'link', value: 'https://x.io' } }, { type: 'nope' }]) } }], zones: { z: [{ props: { cues: 'not json' } }] } };
+    expect(cuesInPuck(puck)).toEqual([{ id: 'c1', type: 'cta', label: 'Book' }]);
+    expect(cuesInPuck(null)).toEqual([]);
+  });
+  it('builds and parses box-name component ids; anything else is not one', () => {
+    expect(fieldComponent(2, 'E-mail Address')).toBe('ff-2-e_mail_address');
+    expect(fieldComponent(0, 'x')).toBe(''); expect(fieldComponent(1, '9lives')).toBe(''); expect(fieldComponent(1, '')).toBe('');
+    expect(parseFieldComponent('ff-2-email')).toEqual({ form: 'form-2', field: 'email' });
+    ['form-1', 'ff-1-', 'ff-x-email', 'ff-1-Email', 'ff-1-a@b.co', null].forEach((id) => expect(parseFieldComponent(id)).toBeNull());
+  });
+  const ff = (s, ts, name, form = 1) => ev(s, 'form_start', ts, { componentId: `ff-${form}-${name}` });
+  it('names the LAST box touched by visits that left a started form, with counts; senders are not abandonment', () => {
+    const rows = [
+      ev('a', 'view', 1), ff('a', 2, 'name'), ff('a', 3, 'email'), ff('a', 4, 'phone'),                    // left at phone
+      ev('b', 'view', 1), ff('b', 2, 'name'), ff('b', 3, 'email'),                                          // left at email
+      ev('c', 'view', 1), ff('c', 2, 'name'), ff('c', 3, 'email'), ff('c', 4, 'phone'), ff('c', 5, 'email'), // went back: left at email
+      ev('d', 'view', 1), ff('d', 2, 'name'), ff('d', 3, 'email'), ev('d', 'lead', 9),                      // sent
+      ev('e', 'view', 1), ev('e', 'form_start', 2, { componentId: 'form-1', value: 1 }),                    // only box numbers: not in this report
+      ev('x', 'view', 1), ff('x', 2, 'name', 2),                                                            // a second form
+    ];
+    const r = formFieldAbandonment(rows);
+    expect(r.forms.map((f) => f.componentId)).toEqual(['form-1', 'form-2']);
+    const f1 = r.forms[0];
+    expect(f1).toMatchObject({ visits: 4, sent: 1, left: 3 });
+    expect(f1.fields.map((x) => [x.field, x.touched, x.leftHere, x.leftHereRate])).toEqual([['email', 4, 2, 66.7], ['phone', 2, 1, 33.3], ['name', 4, 0, 0]]);
+    expect(r.forms[1]).toMatchObject({ visits: 1, left: 1 });
+    expect(JSON.stringify(r)).not.toMatch(/@|typed/);
+  });
+  it('is empty (no invented numbers) when no box-name events exist; a lead just before the first touch still counts as sent', () => {
+    expect(formFieldAbandonment([])).toEqual({ forms: [] });
+    expect(formFieldAbandonment([ev('a', 'view', 1), ev('a', 'form_start', 2, { componentId: 'form-1', value: 3 })])).toEqual({ forms: [] });
+    const skew = formFieldAbandonment([ev('a', 'lead', 1000), ff('a', 1500, 'email')]);
+    expect(skew.forms[0]).toMatchObject({ visits: 1, sent: 1, left: 0 });
   });
 });

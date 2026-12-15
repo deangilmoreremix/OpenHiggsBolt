@@ -83,7 +83,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
             {!reading && !draft ? <SavedProfileOffer website={site} onUse={(p, _k, note) => { setDraft(p); setMessage(note) }} /> : null}
             {message && !profile ? <div role="status" className="text-xs text-primary font-bold">{message}</div> : null}
             {discovery.status === 'error' ? <div role="alert" className={ui.error}>{discovery.error}</div> : null}
-            {reading || discovery.partial ? <div role="status" className="text-xs text-white/50">Reading your website{draft ? ` (${draft.assets.length} pictures so far)` : ''}…</div> : null}
+            {reading || discovery.partial ? <div role="status" className="text-xs text-white/50">{discovery.restarting ? 'Restarting the website read. This can take a little longer' : <>Reading your website{draft ? ` (${draft.assets.length} pictures so far)` : ''}</>}…</div> : null}
             {draft ? <BusinessProfileReview profile={draft} onChange={setDraft} busy={reading || discovery.partial} approveLabel="Save these details to this page" onApprove={(p: any) => { onProfile(p); setDraft(null) }} /> : null}
           </div>
         ) : null}

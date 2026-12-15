@@ -281,7 +281,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
               <div className="grid gap-4">
                 {discovery.status === 'discovering' || discovery.partial ? (
                   <div role="status" data-reading className={`${ui.panel} flex items-center gap-3 text-xs text-white/70`}>
-                    <span>Reading your website{siteProfile ? ` (${siteProfile.assets.length} pictures so far)` : ''}…</span>
+                    <span data-restarting={discovery.restarting ? 'true' : undefined}>{discovery.restarting ? 'Restarting the website read. This can take a little longer' : <>Reading your website{siteProfile ? ` (${siteProfile.assets.length} pictures so far)` : ''}</>}…</span>
                     <button type="button" className={ui.ghost} onClick={() => { discovery.cancel(); setSiteStep('form') }}>Cancel</button>
                   </div>
                 ) : null}

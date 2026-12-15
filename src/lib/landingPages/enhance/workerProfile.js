@@ -54,7 +54,7 @@ const sourced = (it, extra = {}) => {
 /** Fonts from the worker's `typography` (one comma separated string of CSS family names). */
 const fontList = (t) => str(t).split(',').map((f) => f.replace(/^["'\s]+|["'\s]+$/g, '')).filter(Boolean);
 
-const isWorkerShaped = (bp) => ['opening_hours', 'about_text', 'social_profiles', 'multi_location', 'content_hash', 'extraction_method', 'selling_points', 'menu_items', 'team_members', 'industry_hints'].some((k) => k in bp)
+const isWorkerShaped = (bp) => ['opening_hours', 'about_text', 'social_profiles', 'multi_location', 'content_hash', 'extraction_method', 'selling_points', 'menu_items', 'team_members', 'industry_hints', 'unanswered_questions'].some((k) => k in bp)
   || (bp.phone && typeof bp.phone === 'object') || (bp.email && typeof bp.email === 'object') || (bp.brand && 'source_url' in rec(bp.brand))
   || list(bp.products).some((p) => rec(p).source_url !== undefined) || list(bp.services).some((p) => rec(p).source_url !== undefined)
   || list(bp.ctas).length > 0 || list(bp.videos).length > 0;
@@ -95,6 +95,9 @@ export function adaptWorkerProfile(bp) {
   brandOffers.forEach((t) => { if (!offerRows.some((o) => o.text === t)) offerRows.push({ name: t, text: t, sourceUrl: str(brand.source_url), confidence: num(brand.confidence) }); });
   out.offers = offerRows;
   out.faqs = list(src.faqs).map((f) => ({ q: rec(f).question, a: rec(f).answer, ...sourced(f) }));
+  // Questions the site published with NO answer text ("question found, answer needed"). Kept apart from `faqs`: no answer is invented or
+  // guessed, and none of these can reach a page. Needs the redeployed worker; absent key = empty list.
+  out.openQuestions = list(src.unanswered_questions).map((f) => ({ question: str(rec(f).question), ...sourced(f) })).filter((f) => f.question);
   out.locations = list(src.locations).map((l) => ({ ...rec(l), sourceUrl: rec(l).source_url }));
 
   const points = list(src.selling_points).map((s) => ({ text: rec(s).text, kind: rec(s).kind, ...sourced(s, { method: 'page-text' }) }));

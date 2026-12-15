@@ -8,7 +8,7 @@ vi.mock('@clerk/nextjs', () => ({ useUser: () => ({ user: clerk.user }) }))
 import { SavedProfileOffer, SaveToClients } from '../SavedProfileBridge'
 import { beamToVideoPages } from '@/src/shared/profileBridge/profileBridge'
 import { saveProfileToClients } from '@/src/shared/profileBridge/savedProfileStore'
-import { loadClients } from '@/src/shared/personalization/clientProfile'
+import { createClient, loadClients } from '@/src/shared/personalization/clientProfile'
 import { approveProfile } from '@/src/lib/landingPages/enhance/businessProfile.js'
 
 const S = 'https://acme.example/'
@@ -43,6 +43,27 @@ describe('SavedProfileOffer', () => {
     const b = render(<SavedProfileOffer website="other.example" onUse={() => {}} />); expect(b.container.innerHTML).toBe(''); b.unmount()
     clerk.user = null
     const c = render(<SavedProfileOffer website="acme.example" onUse={() => {}} />); expect(c.container.innerHTML).toBe('')
+  })
+})
+
+describe('SavedProfileOffer: device-local profiles', () => {
+  const deviceLocal = () => createClient({ businessName: 'Acme Plumbing', website: 'acme.example', savedProfile: { schemaVersion: 1, savedAt: new Date().toISOString(), depth: 'deep', host: 'acme.example', profile: { name: 'Acme Plumbing', products: [{ name: 'Faucet', source_url: S }] } as any } })
+  it('labels it "Saved on this device (not synced)" and "Claim for my account" stamps the owner and removes the label', () => {
+    const c = deviceLocal()
+    render(<SavedProfileOffer website="acme.example" onUse={() => {}} />)
+    expect(document.body.textContent).toMatch(/Saved on this device \(not synced\)/)
+    fireEvent.click(screen.getByRole('button', { name: 'Claim for my account' }))
+    expect((loadClients().find((x) => x.id === c.id) as any).savedProfile.ownerId).toBe('user_1')
+    expect(document.body.textContent).not.toMatch(/not synced/)
+    expect(screen.queryByRole('button', { name: 'Claim for my account' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Use saved profile' })).toBeTruthy()
+  })
+  it('offers nothing, and no claim, for a profile stamped for another user', () => {
+    const c = deviceLocal()
+    const raw = JSON.parse(localStorage.getItem('smartvideo_clients')!); raw[c.id].savedProfile.ownerId = 'user_2'; localStorage.setItem('smartvideo_clients', JSON.stringify(raw))
+    const r = render(<SavedProfileOffer website="acme.example" onUse={() => {}} />)
+    expect(r.container.innerHTML).toBe('')
+    expect(screen.queryByRole('button', { name: 'Claim for my account' })).toBeNull()
   })
 })
 

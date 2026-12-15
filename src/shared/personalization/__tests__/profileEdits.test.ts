@@ -98,3 +98,27 @@ describe('profile edits', () => {
     expect(applyProfileEdits(p, [])!.edited_originals).toBeUndefined()
   })
 })
+
+describe('questions found with no answer', () => {
+  const SU = 'https://x.example/faq'
+  const withOpen: BeamBusinessProfile = { ...base, unanswered_questions: [{ question: 'Do you deliver?', source_url: SU, method: 'json-ld', confidence: 0.95 }] }
+  it('without an edit they stay open and no answer text appears anywhere', () => {
+    const out = applyProfileEdits(withOpen, [{ kind: 'product', original: 'Green tea', value: 'Sencha' }])!
+    expect(out.unanswered_questions).toEqual(withOpen.unanswered_questions)
+    expect(out.faqs).toEqual(base.faqs)
+  })
+  it('the customer typing an answer turns the question into their own edited answer, with the website as the question\'s source', () => {
+    const out = applyProfileEdits(withOpen, [{ kind: 'faq_answer', original: 'Do you deliver?', value: 'Yes, within 5 miles.' }])!
+    expect(out.unanswered_questions).toEqual([])
+    expect(out.faqs!.map((f) => f.question)).toEqual(['Open Sundays?', 'Do you deliver?'])
+    expect(out.faqs![1]).toMatchObject({ answer: 'Yes, within 5 miles.', source_url: SU, edited: true, edited_from: 'Do you deliver?', method: 'edited' })
+    // Applying the same edits again to the result is stable (the question is now an edited FAQ, not open).
+    expect(applyProfileEdits(out, [{ kind: 'faq_answer', original: 'Do you deliver?', value: 'Yes, within 5 miles.' }])!.faqs).toEqual(out.faqs)
+  })
+  it('an edit for a question the site has since answered does not add a duplicate', () => {
+    const answered = { ...withOpen, faqs: [...base.faqs!, { question: 'Do you deliver?', answer: 'The site says no.', source_url: SU }] }
+    const out = applyProfileEdits(answered, [{ kind: 'faq_answer', original: 'Do you deliver?', value: 'Mine' }])!
+    expect(out.faqs!.filter((f) => f.question === 'Do you deliver?')).toHaveLength(1)
+  })
+})
+

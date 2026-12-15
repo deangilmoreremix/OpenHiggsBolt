@@ -2,7 +2,7 @@
 
 import { useId, useMemo } from 'react'
 import {
-  abReport, biggestDropOff, ctaPerformance, deviceReport, formFieldReport, formReport, funnel, mergeIntervals, recommendations, retentionCurve, scrollDepth, sourceReport,
+  abReport, biggestDropOff, cueReport, ctaPerformance, cuesInPuck, deviceReport, formFieldAbandonment, formFieldReport, formReport, funnel, mergeIntervals, recommendations, retentionCurve, scrollDepth, sourceReport,
 } from '@/src/lib/landingPages/enhance/analyticsModel.js'
 import { ui } from './ui'
 
@@ -110,8 +110,9 @@ export default function InsightsPanel({ stats, events, config, duration }: { sta
     const len = duration && duration > 0 ? duration : Math.ceil(Math.max(0, ...sessionsWatch.flat().map((i) => i.to)))
     const retention = len > 0 ? retentionCurve(sessionsWatch, len, len > 120 ? 10 : 5) : { sessions: 0, points: [] }
     const forms = formReport(rows); const formFields = formFieldReport(rows); const scroll = scrollDepth(rows); const devices = deviceReport(rows)
-    return { fun, retention, drop: biggestDropOff(retention), forms, formFields, scroll, devices, sources: sourceReport(rows), cta: ctaPerformance(rows) }
-  }, [hasEvents, rows, duration])
+    const cues = cueReport(rows, { cues: cuesInPuck(config?.puck) }); const fieldAbandon = formFieldAbandonment(rows)
+    return { fun, retention, drop: biggestDropOff(retention), forms, formFields, cues, fieldAbandon, scroll, devices, sources: sourceReport(rows), cta: ctaPerformance(rows) }
+  }, [hasEvents, rows, duration, config?.puck])
 
   const tips = useMemo(() => {
     if (model) return recommendations({ funnelReport: model.fun, retention: model.retention, forms: model.forms, scroll: model.scroll, devices: model.devices })
@@ -188,6 +189,26 @@ export default function InsightsPanel({ stats, events, config, duration }: { sta
               )) : <p className="text-xs text-white/40">No form progress recorded yet. It shows once visitors start filling in the form.</p>}
               <p className="text-[11px] text-white/40">A box is counted when a visitor clicks or taps into it. Only the box number is kept, never what was typed.</p>
             </div>
+            <div className="flex flex-col gap-2" aria-label="Last box touched before leaving the form">
+              <div className={ui.label}>Last box touched before leaving</div>
+              {model.fieldAbandon.forms.length ? model.fieldAbandon.forms.map((f: any, n: number) => (
+                <div key={f.componentId} className="flex flex-col gap-2">
+                  <p className="text-xs text-white/70">{`${model.fieldAbandon.forms.length > 1 ? `Form ${n + 1}: ` : ''}${f.visits} visit${f.visits === 1 ? '' : 's'} touched a box, ${f.sent} sent it, ${f.left} left without sending.`}</p>
+                  <DataTable caption={`Last box touched before leaving form ${n + 1}`} head={['Box name', 'Visits that touched it', 'Left here without sending', 'Share of those who left']} rows={f.fields.map((x: any) => [x.field, x.touched, x.leftHere, pct(x.leftHereRate)])} />
+                </div>
+              )) : <p className="text-xs text-white/40" role="note">No box names recorded yet. They appear once visitors start filling in a form.</p>}
+              <p className="text-[11px] text-white/40">Only the name of each box and counts are kept, never what was typed.</p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2" aria-label="Interactive video cues">
+            <div className={ui.label}>Interactive video cues</div>
+            {model.cues.length ? (
+              <>
+                <DataTable caption="Cue click rate" head={['Cue', 'Type', 'Shown to', 'Clicked', 'Click rate when shown']} rows={model.cues.map((c: any) => [c.label ? `${c.label} (${c.id})` : c.id, c.type || 'cue', c.shown, c.clickedWhenShown, c.auto ? 'opens by itself' : c.shown ? pct(c.clickRate) : 'not tracked'])} />
+                <p className="text-[11px] text-white/40">Shown to = visits where the timed button, hotspot or question appeared. Clicked = those visits that used it. Forms open on their own, so see where visitors stop in the form above.</p>
+              </>
+            ) : <p className="text-xs text-white/40" role="note">No timed buttons, hotspots or questions have been shown to visitors yet, so there is no click rate to report.</p>}
           </div>
 
           <div className="flex flex-col gap-2">
@@ -216,6 +237,8 @@ export default function InsightsPanel({ stats, events, config, duration }: { sta
             if (!hasEvents) return <p key={e.id} className="text-xs text-white/50">{e.name || e.id}: results need detailed visit events, which are not collected yet.</p>
             const rep = (abReport as any)(rows, { experimentId: e.id, experiments, arms: e.arms, goal: GOAL_KIND[e.goal] || 'lead' }) as { arms: any[]; winner: string | null; note: string }
             const label = (id: string) => e.arms.find((a: any) => a.id === id)?.label || id
+            const none = rep.arms.every((a: any) => a.exposures === 0)
+            if (none) return <p key={e.id} className="text-xs text-white/50" role="note">{e.name || e.id}: no visitors have been given a version yet, so there are no results to show.</p>
             return (
               <div key={e.id} className="flex flex-col gap-1">
                 <div className="text-xs font-bold text-white">{e.name || e.id}</div>

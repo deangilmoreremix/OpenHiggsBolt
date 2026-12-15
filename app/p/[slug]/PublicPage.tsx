@@ -32,6 +32,11 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
   // who cannot be tested (Do Not Track, opt-out, personal link) or any failure shows the original straight away.
   const testing = !!ab && !contactId
   const [armReady, setArmReady] = useState(!testing)
+  // The arm this visitor was given (empty for the original, for visitors who cannot be tested, and for any failure). It is in the
+  // rendered page (data-ab-arm) BEFORE the first 'view' beacon is sent: the view goes out from an effect that runs after this
+  // state has been committed, so the first view already names the arm.
+  const [armId, setArmId] = useState('')
+  const viewPending = useRef(false)
   const [data, setData] = useState<any>(serverData)
   useEffect(() => { setData(serverData) }, [serverData])
   // URL tokens (?firstname=Ann) are read after mount so the server and first client render match.
@@ -42,16 +47,19 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
     if (new URLSearchParams(window.location.search).get('embed') === '1') document.documentElement.classList.add('vp-embed')
     // Do Not Track / Global Privacy Control / opt-out: nothing is collected or sent (the page itself works the same).
     if (!trackingEnabled(window)) { setArmReady(true); return }
-    void recordPageEvent(page.id, { kind: 'view', contactId })
+    // With a test running the first view waits for the arm (see the effect below); otherwise it goes out at once, as always.
+    const deferView = testing && !!ab
+    viewPending.current = deferView
+    if (!deferView) void recordPageEvent(page.id, { kind: 'view', contactId })
     // Anonymous detail events (scroll, buttons, watched seconds, form start ...) for the Insights panel; failures are silent.
-    const tracker = createTracker({ pageId: page.id, contactId, send: (body: any, opts: any) => recordPageInteractions(page.id, body, opts) })
+    const tracker = createTracker({ pageId: page.id, contactId, deferView, send: (body: any, opts: any) => recordPageInteractions(page.id, body, opts) })
     trackerRef.current = tracker
     let live = true
     let failsafe: ReturnType<typeof setTimeout> | undefined
     if (testing && ab) {
       const arm = tracker.assign(ab)
       const control = ab.arms[0]?.id
-      const show = (armId: string) => { if (!live) return; live = false; if (armId) tracker.exposure(ab.id, armId); setArmReady(true) }
+      const show = (id: string) => { if (!live) return; live = false; if (id) { tracker.exposure(ab.id, id); setArmId(id) } setArmReady(true) }
       failsafe = setTimeout(() => { if (live) { live = false; setArmReady(true) } }, 2500)   // too slow: the original, and no exposure
       if (!arm || arm === control) show(arm)
       else {
@@ -73,6 +81,16 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
     const heat = createHeatCollector({ send: (events: unknown[]) => void recordPageHeat(page.id, { session, events, contactId }) })
     return () => { stopArm(); heat.stop(); tracker.stop(); trackerRef.current = null }
   }, [page.id, contactId])   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The first view of a tested page: sent once the visitor's arm (or the original) is rendered, with the arm named on the event.
+  useEffect(() => {
+    if (!armReady || !viewPending.current) return
+    viewPending.current = false
+    const tr = trackerRef.current
+    if (!tr?.enabled) return
+    void recordPageEvent(page.id, { kind: 'view', contactId })
+    tr.view()
+  }, [armReady, armId])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // A click on one of the page's own buttons counts as a button click in the page totals (the same ones the video button
   // already counts), not only in the per-button heat data. Video buttons are excluded: onCta counts those.
@@ -132,7 +150,7 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
     <PageContext.Provider value={ctx}>
       <a className="pk-skip" href="#pk-main" onClick={(e) => { const el = document.getElementById('pk-main'); if (el) { e.preventDefault(); el.focus(); el.scrollIntoView() } }}>Skip to content</a>
       {testing ? <noscript><style>{'[data-pk-main]{visibility:visible!important}'}</style></noscript> : null}
-      <main id="pk-main" tabIndex={-1} data-pk-main data-ab={testing ? (armReady ? 'ready' : 'pending') : undefined} style={testing && !armReady ? { visibility: 'hidden' } : undefined}>
+      <main id="pk-main" tabIndex={-1} data-pk-main data-ab={testing ? (armReady ? 'ready' : 'pending') : undefined} data-ab-arm={testing && armReady && armId ? armId : undefined} style={testing && !armReady ? { visibility: 'hidden' } : undefined}>
         <Render config={puckConfig as any} data={data} />
       </main>
     </PageContext.Provider>

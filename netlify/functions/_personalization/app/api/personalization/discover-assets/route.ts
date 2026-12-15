@@ -21,6 +21,7 @@ import {
   type BeamDiscoveryRequest,
 } from '../../../../src/server/discoveryBeamClient'
 import { normalizeBeamResult } from '../../../../src/server/discoveryBeamPoll'
+import { classifyDiscoveryFailure } from '../../../../src/server/discoveryErrors'
 
 export const dynamic = "force-dynamic";
 
@@ -606,6 +607,10 @@ export async function GET(req: NextRequest) {
       // Beam unreachable: fall back to the stored job row (may be stale).
       console.error('[discover-assets] Beam status poll failed:', beamStatus.error)
     } else {
+      // The worker's own error text becomes a code and a customer message; it is never passed through as is.
+      const failure = beamStatus.status === 'error'
+        ? classifyDiscoveryFailure({ error: beamStatus.error, blockedReason: beamStatus.result?.blocked_reason })
+        : null
       // Update the local job row to reflect Beam progress.
       if (beamStatus.status === 'complete' || beamStatus.status === 'error') {
         await withDbTimeout(updateDiscoveryJob(job.id, {
@@ -617,8 +622,8 @@ export async function GET(req: NextRequest) {
             beamStatus: beamStatus.status,
             pagesCrawled: beamStatus.pages_discovered,
           },
-          errorCode: beamStatus.error ? 'BEAM_ERROR' : undefined,
-          errorMessage: beamStatus.error || undefined,
+          errorCode: failure?.code,
+          errorMessage: failure?.message,
           expectedStatus: job.status as 'queued' | 'running',
         })).catch(() => undefined)
       }
@@ -639,8 +644,8 @@ export async function GET(req: NextRequest) {
           beamStatus: beamStatus.status,
           provider: 'scrapling_beam',
         },
-        errorCode: beamStatus.error ? 'BEAM_ERROR' : undefined,
-        errorMessage: beamStatus.error || undefined,
+        errorCode: failure?.code,
+        errorMessage: failure?.message,
       })
     }
   }

@@ -11,6 +11,7 @@ http.createServer((req, res) => {
     const wantObject = (req.headers.accept || '').includes('pgrst.object');
     const eq = (k) => { const v = url.searchParams.get(k); return v && v.startsWith('eq.') ? decodeURIComponent(v.slice(3)) : null; };
     if (url.pathname === '/__state') return send(200, state);
+    if (url.pathname === '/__reset' && req.method === 'POST') { Object.keys(state).forEach((k) => { if (Array.isArray(state[k])) state[k].length = 0; else Object.keys(state[k]).forEach((x) => delete state[k][x]); }); return send(200, { ok: true }); } // benchmarks start every scenario from an empty stand-in
     if (url.pathname === '/__mode' && req.method === 'POST') { Object.assign(modes, JSON.parse(body || '{}')); return send(200, modes); }
     // The shared lead-capture function the lead route hands each stored lead to for delivery (webhooks, e-mail, ESP). Stand-in: it only records what it was sent.
     if (url.pathname === '/functions/v1/lead-capture' && req.method === 'POST') { const b = JSON.parse(body || '{}'); state.captures.push(b); return modes.capture === 'fail' ? send(500, { ok: false }) : send(200, { ok: true }); }
@@ -100,4 +101,4 @@ http.createServer((req, res) => {
     if (url.pathname === '/rest/v1/rpc/landing_page_stats') return send(200, [{ views: 12, plays: 7, completes: 3, cta_clicks: 2, leads: 1, unique_contacts: 2, likes: 4 }]);
     return send(404, { message: 'not handled ' + url.pathname });
   });
-}).listen(54399, '127.0.0.1', () => console.log('fake supabase on 54399'));
+}).listen(Number(process.env.FAKE_PORT) || 54399, '127.0.0.1', () => console.log('fake supabase on ' + (process.env.FAKE_PORT || 54399)));

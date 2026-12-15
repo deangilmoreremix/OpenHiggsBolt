@@ -45,3 +45,20 @@ describe('what a site publishes about itself becomes sourced facts and evidence-
     const merged = mergeProfiles(p, p); expect(merged.faqs).toHaveLength(1); expect(merged.menuItems).toHaveLength(1)
   })
 })
+
+describe('questions the site published with no answer (unanswered_questions)', () => {
+  const open = withSignals({ unanswered_questions: [{ question: 'Do you deliver?', source_url: `${SITE}/faq`, method: 'json-ld', confidence: 0.95 }] })
+  it('arrive as question-only facts with their page, and no answer is made up', () => {
+    expect(open.faqs).toHaveLength(1)
+    expect(open.faqs[0].value.question).toBe('Do you deliver?')
+    expect(open.faqs[0].value.answer).toBeUndefined()
+    expect(open.faqs[0].sourceUrl).toBe(`${SITE}/faq`)
+    expect(validateProfile(open)).toEqual([])
+  })
+  it('the FAQ idea says "question found, answer needed" for them, and not for answered ones', () => {
+    const text = (p: unknown) => suggestOpportunities(p as never, { now: Date.parse('2026-12-01') }).find((o: { id: string }) => o.id === 'VO-O12').evidence[0].text
+    expect(text(open)).toBe('FAQ: Do you deliver? (question found, answer needed)')
+    expect(text(withSignals({ faqs: [{ question: 'Do you deliver?', answer: 'Yes.', source_url: `${SITE}/faq` }] }))).toBe('FAQ: Do you deliver?')
+  })
+})
+

@@ -6,11 +6,12 @@
  *   savedProfilesFor(ownerId, ...)   the saved profiles this signed-in user may reuse (read only)
  *   findSavedProfile(ownerId, site)  the one for a website host, or null
  *   saveProfileToClients(...)        "Save to my clients": the Video Pages profile written as a saved client
+ *   claimDeviceLocalProfile(...)     "Claim for my account": stamp a device-local profile with this user's id (explicit button only)
  *
  * Ownership. Saved clients live in this browser and have no user key of their own, so each snapshot carries
  * `ownerId` (the signed-in user's id). A snapshot is offered only when its ownerId is this user's. A snapshot with no
  * ownerId (saved before owners were recorded) is "device-local": it is offered only with `includeDeviceLocal` and is
- * labelled as such. Another owner's snapshot, a snapshot for another website host, a snapshot with another schema
+ * labelled DEVICE_LOCAL_LABEL and can be claimed. Another owner's snapshot, a snapshot for another website host, a snapshot with another schema
  * version or no signed-in user: nothing. Reading never writes; nothing here touches a server.
  */
 import { createClient, loadClients, saveClient } from '@/src/shared/personalization/clientProfile'
@@ -46,6 +47,10 @@ export function describeAge(e: Pick<SavedProfileEntry, 'ageDays' | 'stale'>): st
   const when = !Number.isFinite(d) ? 'a while ago' : d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`
   return e.stale ? `Saved ${when}. It may be out of date.` : `Saved ${when}.`
 }
+
+/** The label for a profile with no recorded owner. Shown wherever one is offered. */
+export const DEVICE_LOCAL_LABEL = 'Saved on this device (not synced)'
+export const CLAIM_LABEL = 'Claim for my account'
 
 const websiteOfClient = (c: Partial<ClientProfile>): string => (typeof c.website === 'string' ? c.website : '')
 
@@ -119,6 +124,29 @@ export function saveProfileToClients(ownerId: string | null | undefined, vpProfi
       website: (vpProfile as any).website, brandDescription: c.about_text || '', savedProfile: snapshot,
     })
     return { ok: true, clientId: created.id, created: true }
+  } catch {
+    return { ok: false, reason: 'storage' }
+  }
+}
+
+export type ClaimResult = { ok: true; claimed: boolean } | { ok: false; reason: 'no-user' | 'not-found' | 'other-owner' | 'storage' }
+
+/**
+ * "Claim for my account": stamp a device-local saved profile (one with no recorded owner) with this signed-in user's id, so it is
+ * offered to them without the device-local label from then on. Only the owner field changes; the snapshot's content, time and depth
+ * stay as they were. It never takes a profile that is stamped for a different owner (`other-owner`), and an already-mine profile is
+ * left alone (`claimed: false`). Called only by an explicit button press.
+ */
+export function claimDeviceLocalProfile(ownerId: string | null | undefined, clientId: string): ClaimResult {
+  const owner = typeof ownerId === 'string' ? ownerId.trim() : ''
+  if (!owner) return { ok: false, reason: 'no-user' }
+  try {
+    const client = loadClients().find((c) => c.id === clientId)
+    const snap = client?.savedProfile
+    if (!client || !snap || typeof snap !== 'object') return { ok: false, reason: 'not-found' }
+    if (snap.ownerId) return snap.ownerId === owner ? { ok: true, claimed: false } : { ok: false, reason: 'other-owner' }
+    saveClient({ ...client, savedProfile: { ...snap, ownerId: owner } })
+    return { ok: true, claimed: true }
   } catch {
     return { ok: false, reason: 'storage' }
   }

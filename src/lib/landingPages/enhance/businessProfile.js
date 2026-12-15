@@ -214,8 +214,8 @@ function extraItem(raw, prefix, ctx) {
  * Every item of the worker-only lists, in one place: `fn(item, key)` maps each. Used by approval and by the refresh
  * merges so a decision on a selling point, call to action, video or extra fact is handled like one on a product.
  */
-export const WORKER_FACT_LISTS = Object.freeze(['sellingPoints', 'ctas', 'videos', 'ratings', 'events', 'team', 'headlines', 'industryHints']);
-export const WORKER_FACT_LIMITS = Object.freeze({ ratings: 10, events: 20, team: 30, headlines: 12, industryHints: 12 });
+export const WORKER_FACT_LISTS = Object.freeze(['sellingPoints', 'ctas', 'videos', 'ratings', 'events', 'team', 'headlines', 'industryHints', 'openQuestions']);
+export const WORKER_FACT_LIMITS = Object.freeze({ ratings: 10, events: 20, team: 30, headlines: 12, industryHints: 12, openQuestions: 20 });
 const numOrNull = (v, max = 1e9) => { const n = typeof v === 'number' ? v : Number(String(v ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) && n >= 0 && n <= max && String(v ?? '').trim() !== '' ? n : null; };
 /** A rating label such as "4.6 out of 5"; shared with the saved-profile sanitizer so both agree. */
 export const ratingLabel = (value, best, reviewCount) => `${value} out of ${best || 5}${reviewCount ? ` (${reviewCount} reviews)` : ''}`;
@@ -379,6 +379,11 @@ export function normalizeDiscovery(raw, opts = {}) {
     const r = rec(x); const value = clip(r.value, 60);
     return value ? { id: `hint-${hashId(value.toLowerCase())}`, value, label: clip(r.label, 80) || value, kind: clip(r.kind, 20), approved: false, provenance: provOf(r, value) } : null;
   }), WORKER_FACT_LIMITS.industryHints);
+  // A question the site published with no answer. Never approvable as a fact and never published: the owner writes the answer themselves.
+  const openQuestions = dedupe(toList(bp.openQuestions).map((x) => {
+    const r = rec(x); const question = clip(r.question, 200);
+    return question ? { id: `oq-${hashId(question.toLowerCase())}`, question, approved: false, provenance: provOf(r, question) } : null;
+  }), WORKER_FACT_LIMITS.openQuestions);
   const socialProfiles = Object.fromEntries(Object.entries(rec(bp.socialProfiles)).map(([k, v]) => [clip(k, 30).toLowerCase(), httpsUrl(v)]).filter(([k, v]) => k && v).slice(0, 12));
   const brandBp = rec(bp.brand);
   const brandText = (v, n) => clip(v, n);
@@ -415,7 +420,7 @@ export function normalizeDiscovery(raw, opts = {}) {
     business,
     products, services, offers, testimonials, faqs, locations,
     assets: allAssets,
-    sellingPoints, ctas, videos, socialProfiles, ratings, events, team, headlines, industryHints,
+    sellingPoints, ctas, videos, socialProfiles, ratings, events, team, headlines, industryHints, openQuestions,
     extras: { jobs: extraList(extras.jobs, 'job'), menuItems: extraList(extras.menuItems, 'menu'), listings: extraList(extras.listings, 'listing'), credentials: extraList(extras.credentials, 'cred') },
     workerMeta: { contentHash: clip(workerMeta.contentHash, 40), extractedAt: clip(workerMeta.extractedAt, 40), extractionMethod: clip(workerMeta.extractionMethod, 40), multiLocation: !!workerMeta.multiLocation },
     brand: {

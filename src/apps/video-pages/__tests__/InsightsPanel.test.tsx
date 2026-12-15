@@ -107,10 +107,63 @@ describe('cue click rate and where visitors stop in the form', () => {
     const rowsText = within(table).getAllByRole('row').map((r) => r.textContent)
     expect(rowsText.some((t) => /Box 1.*4.*1/.test(t || ''))).toBe(true)
     expect(rowsText.some((t) => /Box 2.*3.*2/.test(t || ''))).toBe(true)
-    expect(screen.getByText(/never what was typed/)).toBeTruthy()
+    expect(screen.getAllByText(/never what was typed/).length).toBeGreaterThan(0)
   })
   it('says nothing was recorded yet when no form was started', () => {
     render(<InsightsPanel stats={stats} events={sessions()} />)
     expect(screen.getByText(/No form progress recorded yet/)).toBeTruthy()
+  })
+})
+
+describe('cue click rate, last box touched, and the A/B empty state (real recorded events only)', () => {
+  const viewer = (s: string, ts = 1) => ev(s, 'view', ts)
+  const puck = { content: [{ type: 'Hero', props: { cues: JSON.stringify([{ id: 'c1', type: 'cta', label: 'Book a call', start: 2, action: { kind: 'link', value: 'https://x.io/a' } }, { id: 'f1', type: 'form', label: 'Your details', start: 4 }]) } }] }
+  it('lists each cue with how many visits it was shown to, how many used it, and the rate; forms say they open by themselves', () => {
+    const rows: any[] = []
+    for (let i = 0; i < 4; i += 1) { const s = `c${i}${'k'.repeat(5)}`; rows.push(viewer(s), ev(s, 'cue_shown', 2, { componentId: 'cue-c1' }), ev(s, 'cue_shown', 3, { componentId: 'cue-f1' })); if (i === 0) rows.push(ev(s, 'cue_click', 4, { componentId: 'cue-c1' })) }
+    render(<InsightsPanel stats={stats} events={rows} config={{ puck }} />)
+    const table = screen.getByRole('table', { name: 'Cue click rate' })
+    const cta = within(table).getByText('Book a call (c1)').closest('tr') as HTMLElement
+    expect(cta.textContent).toMatch(/cta.*4.*1.*25%/)
+    const form = within(table).getByText('Your details (f1)').closest('tr') as HTMLElement
+    expect(form.textContent).toMatch(/opens by itself/)
+  })
+  it('says honestly that nothing was shown when no cue event exists (no placeholder numbers)', () => {
+    render(<InsightsPanel stats={stats} events={sessions()} config={{ puck }} />)
+    expect(screen.getByText(/No timed buttons, hotspots or questions have been shown to visitors yet/)).toBeTruthy()
+    expect(screen.queryByRole('table', { name: 'Cue click rate' })).toBeNull()
+  })
+  it('shows which box was touched last by visits that left the form, by name, with counts and no typed text', () => {
+    const rows: any[] = []
+    const ff = (s: string, ts: number, name: string) => ev(s, 'form_start', ts, { componentId: `ff-1-${name}` })
+    ;[['name', 'email'], ['name', 'email'], ['name', 'email', 'phone'], ['name']].forEach((path, i) => { const s = `ab${i}${'q'.repeat(5)}`; rows.push(viewer(s)); path.forEach((n, j) => rows.push(ff(s, 2 + j, n))) })
+    const sent = `sent${'q'.repeat(5)}`; rows.push(viewer(sent), ff(sent, 2, 'name'), ff(sent, 3, 'email'), ev(sent, 'lead', 9))
+    render(<InsightsPanel stats={stats} events={rows} />)
+    expect(screen.getByText(/5 visits touched a box, 1 sent it, 4 left without sending/)).toBeTruthy()
+    const table = screen.getByRole('table', { name: 'Last box touched before leaving form 1' })
+    const body = within(table).getAllByRole('row').slice(1).map((r) => Array.from(r.querySelectorAll('th,td')).map((c) => c.textContent))
+    expect(body).toEqual([['email', '4', '2', '50%'], ['name', '5', '1', '25%'], ['phone', '1', '1', '25%']])
+    expect(screen.getByText(/Only the name of each box and counts are kept/)).toBeTruthy()
+  })
+  it('says no box names were recorded when only box numbers exist', () => {
+    render(<InsightsPanel stats={stats} events={[viewer('z1zzzzz'), ev('z1zzzzz', 'form_start', 2, { componentId: 'form-1', value: 1 })]} />)
+    expect(screen.getByText(/No box names recorded yet/)).toBeTruthy()
+  })
+  it('A/B: a running test with no recorded exposures shows an empty state, not a table of zeros', () => {
+    const arms = [{ id: 'orig', label: 'Original', weight: 50 }, { id: 'new1', label: 'New headline', weight: 50 }]
+    render(<InsightsPanel stats={stats} events={sessions()} config={{ experiments: [{ id: 'exp1', name: 'Headline test', goal: 'lead', arms }] }} />)
+    expect(screen.getByText(/Headline test: no visitors have been given a version yet/)).toBeTruthy()
+    expect(screen.queryByRole('table', { name: 'Results for Headline test' })).toBeNull()
+  })
+  it('A/B: reads the recorded exposures and leads per arm', () => {
+    const arms = [{ id: 'orig', label: 'Original', weight: 50 }, { id: 'new1', label: 'New headline', weight: 50 }]
+    const rows: any[] = []
+    for (let i = 0; i < 10; i += 1) { const s = `o${i}${'p'.repeat(5)}`; rows.push(viewer(s), ev(s, 'ab_exposure', 2, { variant: 'orig', experimentId: 'exp1' })); if (i < 1) rows.push(ev(s, 'lead', 3)) }
+    for (let i = 0; i < 10; i += 1) { const s = `n${i}${'p'.repeat(5)}`; rows.push(viewer(s), ev(s, 'ab_exposure', 2, { variant: 'new1', experimentId: 'exp1' })); if (i < 3) rows.push(ev(s, 'lead', 3)) }
+    render(<InsightsPanel stats={stats} events={rows} config={{ experiments: [{ id: 'exp1', name: 'Headline test', goal: 'lead', arms }] }} />)
+    const t = screen.getByRole('table', { name: 'Results for Headline test' })
+    const r = within(t).getAllByRole('row').slice(1).map((x) => Array.from(x.querySelectorAll('th,td')).slice(0, 4).map((c) => c.textContent))
+    expect(r).toEqual([['Original', '10', '1', '10%'], ['New headline', '10', '3', '30%']])
+    expect(screen.getByText(/Not enough data yet/)).toBeTruthy()
   })
 })

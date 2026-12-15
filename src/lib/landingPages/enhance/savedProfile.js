@@ -243,6 +243,15 @@ function headline(raw) {
   return { id: idOf(r.id, 'head', text.toLowerCase()), text, subtext: clip(r.subtext, 200), kind: clip(r.kind, 20), ...flags(r), provenance: provenance(r.provenance, text) };
 }
 
+/** A question the site published with no answer: the question and where it was found, never an answer. */
+function openQuestion(raw) {
+  const r = rec(raw);
+  if (markedPrivate(r)) return null;
+  const question = clip(r.question, 200);
+  if (!question) return null;
+  return { id: idOf(r.id, 'oq', question.toLowerCase()), question, ...flags(r), approved: false, provenance: provenance(r.provenance, question) };
+}
+
 function industryHint(raw) {
   const r = rec(raw);
   if (markedPrivate(r)) return null;
@@ -326,6 +335,7 @@ export function sanitizeSavedProfile(raw, { minRevision = 0 } = {}) {
     team: rebuild(r.team, WORKER_FACT_LIMITS.team, teamMember),
     headlines: rebuild(r.headlines, WORKER_FACT_LIMITS.headlines, headline),
     industryHints: rebuild(r.industryHints, WORKER_FACT_LIMITS.industryHints, industryHint),
+    openQuestions: rebuild(r.openQuestions, WORKER_FACT_LIMITS.openQuestions, openQuestion),
     extras: Object.fromEntries(EXTRA_LISTS.map((k) => [k, rebuild(rec(r.extras)[k], MAX_EXTRA_ITEMS, (x) => extraItem(x, EXTRA_PREFIX[k]))])),
     ...(workerMeta(r.workerMeta) ? { workerMeta: workerMeta(r.workerMeta) } : {}),
     manual: Object.fromEntries(Object.entries(rec(r.manual)).slice(0, MAX_MANUAL * 2).filter(([k, v]) => v === true && MANUAL_PATH.test(k)).slice(0, MAX_MANUAL).map(([k]) => [k, true])),
@@ -340,7 +350,7 @@ export function sanitizeSavedProfile(raw, { minRevision = 0 } = {}) {
   return fitToSize(out);
 }
 
-const WORKER_LISTS = ['sellingPoints', 'ctas', 'videos', 'ratings', 'events', 'team', 'headlines', 'industryHints', ...EXTRA_LISTS.map((k) => `extras.${k}`)];
+const WORKER_LISTS = ['sellingPoints', 'ctas', 'videos', 'ratings', 'events', 'team', 'headlines', 'industryHints', 'openQuestions', ...EXTRA_LISTS.map((k) => `extras.${k}`)];
 const listOf = (out, key) => (key.startsWith('extras.') ? out.extras?.[key.slice(7)] : out[key]) || [];
 
 // Items go in this order when the profile is too big: what the owner has not approved first, the owner's decisions last.

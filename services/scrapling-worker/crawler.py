@@ -47,7 +47,7 @@ from security import (
     validate_url_pinned,
 )
 from typing import Callable
-from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, FaqItem, ProductCatalogItem, PublishedEvent
+from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, FaqItem, FaqQuestion, ProductCatalogItem, PublishedEvent
 from asset_intel import describe_asset, score_asset
 from adaptive_store import flush_store, load_store
 from business_extractor import associate_assets, extract_business_profile, restrict_profile
@@ -632,15 +632,23 @@ class ScraplingCrawler:
 
     def _merge_site_signals(self, profile: BusinessProfile, structured_faqs: list[dict]) -> None:
         """One FAQ list and one events list: what the extractor found, the schema.org facts and the Phase 26 signals, one row per
-        question or event (the higher-confidence row wins). A FAQ row with no answer is left out (the profile's FAQ needs both)."""
+        question or event (the higher-confidence row wins). A FAQ row with no answer never enters `faqs` (it needs both); it goes to
+        `unanswered_questions` instead, so the customer can see the question was found and supply the answer. No answer text is invented."""
         signals = extract_site_signals(self._pages)
-        faq_rows = merge_rows(
-            "faqs", [f.model_dump() for f in profile.faqs], structured_faqs, signals.pop("faqs", []),
-        )
+        all_rows = [f.model_dump() for f in profile.faqs] + list(structured_faqs) + list(signals.pop("faqs", []))
+        # Split BEFORE merging: a high-confidence question with no answer must not displace a lower-confidence row that has one.
+        faq_rows = merge_rows("faqs", [r for r in all_rows if r.get("answer")])
         profile.faqs = [
             FaqItem(question=r["question"], answer=r["answer"], source_url=r["source_url"], method=r.get("method") or "page-markup",
                     confidence=r.get("confidence") if r.get("confidence") is not None else 0.5)
-            for r in faq_rows if r.get("question") and r.get("answer")
+            for r in faq_rows if r.get("question")
+        ]
+        answered = {f.question.strip().lower() for f in profile.faqs}
+        open_rows = merge_rows("faqs", [r for r in all_rows if r.get("question") and not r.get("answer") and r.get("source_url")])
+        profile.unanswered_questions = [
+            FaqQuestion(question=r["question"].strip(), source_url=r["source_url"], method=r.get("method") or "page-markup",
+                        confidence=r.get("confidence") if r.get("confidence") is not None else 0.5)
+            for r in open_rows if r["question"].strip().lower() not in answered
         ]
         event_rows = merge_rows("events", [e.model_dump() for e in profile.events], signals.pop("events", []))
         events: list[PublishedEvent] = []

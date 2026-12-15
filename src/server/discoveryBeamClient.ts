@@ -105,7 +105,18 @@ export function isBeamTransportError(b: BeamJobStatus | { error: string }): b is
   return !('job_id' in b)
 }
 
-/** True when the Beam worker is configured and reachable for configuration. */
+/** An aborted call (our own timeout) is `BEAM_TIMEOUT`; every other failure to reach the worker is `BEAM_UNREACHABLE`. Mapped to customer wording by `classifyDiscoveryFailure`. */
+function transportErrorCode(err: unknown): string {
+  if (err instanceof Error && (err.name === 'AbortError' || err.name === 'TimeoutError')) return 'BEAM_TIMEOUT'
+  return `BEAM_UNREACHABLE: ${err instanceof Error ? err.message : 'unknown'}`
+}
+
+/** True when the worker no longer knows the job (`BEAM_404`): it restarted and held no checkpoint. Resubmitting the same request is safe. */
+export function isBeamJobNotFound(b: unknown): boolean {
+  return Boolean(b) && typeof b === 'object' && !('job_id' in (b as object)) && (b as { error?: unknown }).error === 'BEAM_404'
+}
+
+/** True when the worker is configured and reachable for configuration. */
 export function isBeamConfigured(): boolean {
   return Boolean(BEAM_URL && INTERNAL_SECRET)
 }
@@ -146,10 +157,7 @@ export async function startBeamDiscovery(
     const data = (await response.json()) as { job_id?: string; status?: string; error?: string }
     return { jobId: data.job_id || '', error: data.error }
   } catch (err) {
-    return {
-      jobId: '',
-      error: `BEAM_UNREACHABLE: ${err instanceof Error ? err.message : 'unknown'}`,
-    }
+    return { jobId: '', error: transportErrorCode(err) }
   }
 }
 
@@ -180,9 +188,7 @@ export async function getBeamJobStatus(
     }
     return (await response.json()) as BeamJobStatus
   } catch (err) {
-    return {
-      error: `BEAM_UNREACHABLE: ${err instanceof Error ? err.message : 'unknown'}`,
-    }
+    return { error: transportErrorCode(err) }
   }
 }
 

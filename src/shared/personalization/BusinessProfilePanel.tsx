@@ -195,6 +195,11 @@ export function BusinessProfilePanel({ profile, saved, onApply, assets, client, 
           <Row key={`q${i}`} id={`q${i}`} label={f.question} src={f} note={f.answer.length > 120 ? `${f.answer.slice(0, 120)}…` : f.answer} />
         ))}
       </Section>
+      <Section title="Questions found, answers needed" count={(profile.unanswered_questions ?? []).length}>
+        {(profile.unanswered_questions ?? []).slice(0, 6).map((q, i) => (
+          <Row key={`uq${i}`} id={`uq${i}`} label={q.question} src={q} note="Question found, answer needed. The website does not show one." />
+        ))}
+      </Section>
       <Section title="Published events" count={(profile.events ?? []).length}>
         {(profile.events ?? []).slice(0, 6).map((e, i) => (
           <Row key={`e${i}`} id={`e${i}`} label={e.name} src={e} note={[e.start_date, e.location].filter(Boolean).join(' · ') || 'date not stated'} />

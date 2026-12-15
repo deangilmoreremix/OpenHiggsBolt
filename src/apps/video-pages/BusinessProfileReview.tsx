@@ -126,6 +126,7 @@ export function WorkerFacts({ profile, onChange }: { profile: any; onChange: (ne
   const ratings: any[] = profile?.ratings || []
   const events: any[] = profile?.events || []
   const team: any[] = profile?.team || []
+  const openQuestions: any[] = profile?.openQuestions || []
   const headlines: any[] = profile?.headlines || []
   const hints: any[] = profile?.industryHints || []
   const social = Object.entries(profile?.socialProfiles || {}) as [string, string][]
@@ -135,7 +136,7 @@ export function WorkerFacts({ profile, onChange }: { profile: any; onChange: (ne
   const extras = EXTRA_GROUPS.map((g) => ({ ...g, items: (profile?.extras?.[g.key] || []) as any[] })).filter((g) => g.items.length)
   const websiteSource = { sourceUrl: profile?.website, method: 'worker', kind: 'observed' }
   const meta = profile?.workerMeta
-  if (!points.length && !ratings.length && !events.length && !team.length && !headlines.length && !hints.length && !ctas.length && !videos.length && !social.length && !brandRows.length && !extras.length && !meta) return null
+  if (!points.length && !ratings.length && !openQuestions.length && !events.length && !team.length && !headlines.length && !hints.length && !ctas.length && !videos.length && !social.length && !brandRows.length && !extras.length && !meta) return null
 
   return (
     <div data-worker-facts className="grid gap-3 min-w-0">
@@ -177,6 +178,14 @@ export function WorkerFacts({ profile, onChange }: { profile: any; onChange: (ne
             <span data-rating-label className="text-[10px] text-amber-200/80">{it.publishedBy === 'third_party' ? `Published by ${it.sourceName || 'a third party'}, not checked by us` : 'Published by the site, not checked by us'}</span>
             <SourceLink f={it.provenance} />
           </>, (on) => toggleItem('ratings', it.id, on)))}</ul>
+        </Disclosure>
+      ) : null}
+      {openQuestions.length ? (
+        <Disclosure title="Questions found, answers needed" hint={`${openQuestions.length}`}>
+          <p className="text-[11px] text-white/40 mb-2">The website asks these questions but does not show an answer. We have not written one for you. Add your own answer when you build the page.</p>
+          <ul className="grid gap-2">{openQuestions.map((it) => (
+            <li key={it.id} data-open-question className="grid gap-0.5">{text(it.question, 'Question found, answer needed')}<SourceLink f={it.provenance} /></li>
+          ))}</ul>
         </Disclosure>
       ) : null}
       {events.length ? (

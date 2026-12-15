@@ -198,6 +198,15 @@ class FaqItem(BaseModel):
     confidence: float
 
 
+class FaqQuestion(BaseModel):
+    """A question the site publishes (FAQPage / Question markup) with NO answer text. Kept apart from FaqItem so an answer is never invented
+    and every consumer of `faqs` can keep relying on `answer`. The customer supplies the answer in review."""
+    question: str
+    source_url: str
+    method: str  # json-ld | page-markup
+    confidence: float
+
+
 class PublishedEvent(BaseModel):
     name: str
     start_date: Optional[str] = None  # as the page published it; None = not stated
@@ -302,6 +311,8 @@ class BusinessProfile(BaseModel):
     # Typed FAQs and events (business_extractor + site_signals merged by the crawler) and the site's published average rating.
     rating_summary: Optional[RatingSummary] = None
     faqs: list[FaqItem] = Field(default_factory=list)
+    # Questions the site published with no answer text ("question found, answer needed"). Additive; never holds an answer.
+    unanswered_questions: list[FaqQuestion] = Field(default_factory=list)
     events: list[PublishedEvent] = Field(default_factory=list)
     extraction_method: str = "scrapling_static"
     extracted_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")

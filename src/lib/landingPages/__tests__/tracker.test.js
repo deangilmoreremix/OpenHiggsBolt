@@ -115,8 +115,8 @@ describe('what the page does', () => {
     b.value = 'Dana Secret'; b.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     a.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     tr.flush();
-    expect(all().filter((e) => e.kind === 'form_start').map((e) => [e.componentId, e.value])).toEqual([['form-1', 1], ['form-1', 2]]);
-    expect(JSON.stringify(sent)).not.toMatch(/dana|Secret|EMAIL/i);
+    expect(all().filter((e) => e.kind === 'form_start' && /^form-/.test(e.componentId)).map((e) => [e.componentId, e.value])).toEqual([['form-1', 1], ['form-1', 2]]);
+    expect(JSON.stringify(sent)).not.toMatch(/dana|Secret|example\.com/i);   // the box NAMES are reported (see the field-name tests), never what was typed
   });
   it('records watched intervals (only normal playback), seeks, and closes the open stretch on unload', () => {
     document.body.innerHTML = '<video></video>';
@@ -162,7 +162,7 @@ describe('live A/B test: arm assignment and exposure', () => {
   });
   it('splits fresh visits by the weights', () => {
     const counts = { a: 0, b: 0 };
-    for (let i = 0; i < 400; i += 1) { sessionStorage.clear(); const tr = mk(); counts[tr.assign({ id: 'x1', arms: [{ id: 'a', weight: 75 }, { id: 'b', weight: 25 }] })] += 1; tr.stop(); }
+    for (let i = 0; i < 400; i += 1) { sessionStorage.clear(); localStorage.clear(); const tr = mk(); counts[tr.assign({ id: 'x1', arms: [{ id: 'a', weight: 75 }, { id: 'b', weight: 25 }] })] += 1; tr.stop(); }
     expect(counts.a / 400).toBeGreaterThan(0.65); expect(counts.a / 400).toBeLessThan(0.85);
   });
   it('assigns nothing and sends nothing with Do Not Track, and nothing when the link names its own arm', () => {
@@ -197,6 +197,67 @@ describe('form progress in steps', () => {
     focus(form.querySelector('[name=a]')); focus(form.querySelector('[name=b]'));
     form.innerHTML = '<input name="c">';            // step 2 renders only its own box
     focus(form.querySelector('[name=c]')); tr.flush();
-    expect(all().filter((e) => e.kind === 'form_start').map((e) => e.value)).toEqual([1, 2, 3]);
+    expect(all().filter((e) => e.kind === 'form_start' && /^form-/.test(e.componentId)).map((e) => e.value)).toEqual([1, 2, 3]);
+  });
+});
+
+describe('stable per-visitor arm (first-party id, no fingerprinting)', () => {
+  const exp = { id: 'headline1', arms: [{ id: 'a', weight: 50 }, { id: 'b', weight: 50 }] };
+  it('keeps the same arm for the same browser across new visits (sessionStorage cleared), from a random localStorage id that is never sent', () => {
+    const first = mk(); const arm = first.assign(exp); first.exposure(exp.id, arm); first.flush();
+    const vid = localStorage.getItem('vp-vid');
+    expect(vid).toMatch(/^[a-z0-9]{24}$/);
+    expect(JSON.stringify(sent)).not.toContain(vid);
+    first.stop();
+    for (let i = 0; i < 5; i += 1) { sessionStorage.clear(); const again = mk(); expect(again.assign(exp)).toBe(arm); expect(again.session).not.toBe(first.session); again.stop(); }
+    expect(localStorage.getItem('vp-vid')).toBe(vid);
+  });
+  it('different browsers split by the weights and the id is not derived from the device', () => {
+    const ids = new Set(); const counts = { a: 0, b: 0 };
+    for (let i = 0; i < 300; i += 1) { sessionStorage.clear(); localStorage.clear(); const tr = mk(); counts[tr.assign(exp)] += 1; ids.add(localStorage.getItem('vp-vid')); tr.stop(); }
+    expect(ids.size).toBe(300);
+    expect(counts.a).toBeGreaterThan(110); expect(counts.b).toBeGreaterThan(110);
+  });
+  it('falls back to the visit id when storage is blocked, and creates no id with Do Not Track or an opt-out (an old one is removed)', () => {
+    const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation((k) => { if (k === 'vp-vid') throw new Error('blocked'); return null; });
+    const tr = mk(); expect(['a', 'b']).toContain(tr.assign(exp)); tr.stop(); spy.mockRestore();
+    localStorage.clear(); localStorage.setItem('vp-vid', 'abcdefghij0123456789abcd');
+    localStorage.setItem('vp-optout', '1');
+    const off = mk(); expect(off.enabled).toBe(false); expect(localStorage.getItem('vp-vid')).toBeNull();
+  });
+  it('with deferView the first view is sent only after the arm is applied, and names the arm; all later events carry it', () => {
+    sent = [];
+    const tr = (() => { const win = window; return createTracker({ pageId: 'Page12345A', deferView: true, send: (body, opts) => sent.push({ body, opts }), win, doc: document, setTimer: () => 0, clearTimer: () => {}, now: () => t }); })();
+    live.push(tr);
+    tr.flush(); expect(kinds()).toEqual([]);                       // nothing, not even a view, before the arm is known
+    const arm = tr.assign(exp); tr.exposure(exp.id, arm); tr.view(); tr.view();
+    tr.track('play'); tr.flush();
+    expect(kinds().filter((k) => k === 'view')).toHaveLength(1);
+    expect(all().find((e) => e.kind === 'view')).toMatchObject({ variant: arm });
+    expect(all().find((e) => e.kind === 'play')).toMatchObject({ variant: arm });
+    expect(all().find((e) => e.kind === 'ab_exposure')).toMatchObject({ variant: arm, experimentId: 'headline1' });
+  });
+  it('without deferView (a page with no test) the view is immediate and carries no arm: unchanged behaviour', () => {
+    const tr = mk(); tr.flush();
+    expect(kinds()).toEqual(['view']); expect(all()[0].variant).toBeUndefined();
+  });
+});
+
+describe('form box names (names and counts only)', () => {
+  const focus = (el) => el.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+  const touches = () => all().filter((e) => e.kind === 'form_start' && /^ff-/.test(e.componentId)).map((e) => e.componentId);
+  it('sends the box NAME each time the visitor moves to a different box, never the value, skipping password and nameless boxes', () => {
+    document.body.innerHTML = '<form><input name="Email"><input name="phone"><input type="password" name="pw"><input><textarea name="Your Message!"></textarea></form>';
+    const tr = mk(); const [em, ph, pw, none, msg] = document.querySelectorAll('input, textarea');
+    em.value = 'dana@example.com'; ph.value = '555 0100'; pw.value = 'hunter2'; msg.value = 'Secret note';
+    [em, em, ph, pw, none, msg, em].forEach(focus);
+    tr.flush();
+    expect(touches()).toEqual(['ff-1-email', 'ff-1-phone', 'ff-1-your_message', 'ff-1-email']);
+    expect(JSON.stringify(sent)).not.toMatch(/dana|555|hunter|Secret|pw/i);
+  });
+  it('is capped so one visit cannot flood the table', () => {
+    document.body.innerHTML = `<form>${Array.from({ length: 60 }, (_, i) => `<input name="f${i}">`).join('')}</form>`;
+    const tr = mk(); document.querySelectorAll('input').forEach(focus); tr.flush();
+    expect(touches().length).toBe(40);
   });
 });

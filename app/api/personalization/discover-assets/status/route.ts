@@ -6,8 +6,10 @@ import {
 } from '@/server/discoveryJobs'
 import { withDbTimeout, DiscoveryDbTimeoutError, DISCOVERY_BUSY_MESSAGE } from '@/server/dbTimeout'
 import { buildDiscoveryJobResponse } from '@/server/discoveryJobResponse'
-import { getBeamJobStatus, isBeamConfigured, isBeamTransportError, startBeamDiscovery } from '@/server/discoveryBeamClient'
+import { getBeamJobStatus, isBeamConfigured, isBeamJobNotFound, isBeamTransportError, startBeamDiscovery } from '@/server/discoveryBeamClient'
 import { normalizeBeamResult } from '@/server/discoveryBeamPoll'
+import { classifyDiscoveryFailure, discoveryFailure } from '@/server/discoveryErrors'
+import { beamRequestFromTelemetry, resubmitLostBeamJob } from '@/server/discoveryBeamResume'
 
 export const dynamic = "force-dynamic";
 
@@ -68,15 +70,18 @@ export async function GET(req: NextRequest) {
         partialResults: beam.partial_results === true,
         checkpointAvailable: beam.checkpoint_available === true,
         sharedCrawl: beam.shared_crawl === true,
+        restarting: false,
       }
       if (beam.status === 'complete' || beam.status === 'error') {
+        // The worker's own error text (a robots.txt refusal, a CAPTCHA wall, a time limit) becomes a code and a customer message here.
+        const failure = beam.status === 'error' ? classifyDiscoveryFailure({ error: beam.error, blockedReason: beam.result?.blocked_reason }) : null
         const updated = await updateDiscoveryJob(job.id, {
           status: beam.status === 'complete' ? 'complete' : 'error',
           completedAt: new Date().toISOString(),
           finalResult: normalizeBeamResult(beam.result) ?? undefined,
           telemetry: progress,
-          errorCode: beam.status === 'error' ? 'BEAM_ERROR' : undefined,
-          errorMessage: beam.status === 'error' ? (beam.error || 'Deep discovery failed') : undefined,
+          errorCode: failure?.code,
+          errorMessage: failure?.message,
           expectedStatus: job.status as 'queued' | 'running',
         })
         const current = updated ?? (await getDiscoveryJobForUser(job.id, jobOwnerId))
@@ -93,8 +98,8 @@ export async function GET(req: NextRequest) {
             completedAt: new Date().toISOString(),
             finalResult: normalizeBeamResult(beam.result) ?? undefined,
             telemetry: progress,
-            errorCode: 'BEAM_INTERRUPTED',
-            errorMessage: 'Discovery was interrupted and could not be resumed. The pages found so far are kept. Try again.',
+            errorCode: 'DISCOVERY_INTERRUPTED',
+            errorMessage: discoveryFailure('DISCOVERY_INTERRUPTED').message,
             expectedStatus: job.status as 'queued' | 'running',
           })
           const current = updated ?? (await getDiscoveryJobForUser(job.id, jobOwnerId))
@@ -102,21 +107,8 @@ export async function GET(req: NextRequest) {
         }
         let resumed = progress as Record<string, unknown>
         if (beam.status === 'interrupted' && resumes < 2) {
-          const depth: 'deep' | 'complete_profile' = telemetry?.['depth'] === 'complete_profile' ? 'complete_profile' : 'deep'
-          const restart = await startBeamDiscovery({
-            website_url: job.website_url,
-            depth,
-            max_pages: typeof telemetry?.['maxPages'] === 'number' ? (telemetry['maxPages'] as number) : undefined,
-            max_assets: typeof telemetry?.['maxAssets'] === 'number' ? (telemetry['maxAssets'] as number) : undefined,
-            categories: Array.isArray(telemetry?.['categories']) ? (telemetry['categories'] as string[]) : undefined,
-            profile_sections: Array.isArray(telemetry?.['profileSections']) ? (telemetry['profileSections'] as string[]) : undefined,
-            include_assets: telemetry?.['includeAssets'] === false ? false : undefined,
-            include_sections: Array.isArray(telemetry?.['includeSections']) ? (telemetry['includeSections'] as string[]) : undefined,
-            exclude_sections: Array.isArray(telemetry?.['excludeSections']) ? (telemetry['excludeSections'] as string[]) : undefined,
-            cache_reuse: true,
-            job_id: beamJobId,
-          }, jobId)
-          if (!restart.error) resumed = { ...progress, beamResumes: resumes + 1 }
+          const restart = await startBeamDiscovery(beamRequestFromTelemetry(job.website_url, telemetry, beamJobId), jobId)
+          if (!restart.error) resumed = { ...progress, beamResumes: resumes + 1, restarting: true }
         }
         await updateDiscoveryJob(job.id, { status: 'running', telemetry: resumed }).catch(() => undefined)
         // Assets found so far, shown while the crawl is still going.
@@ -124,9 +116,35 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({
           ...buildDiscoveryJobResponse({ ...job, status: 'running', telemetry_json: resumed } as typeof job),
           status: 'running',
+          restarting: resumed['restarting'] === true,
           partialAssets: Array.isArray(partialAssets) ? partialAssets : [],
         })
       }
+    } else if (isBeamJobNotFound(beam)) {
+      // The worker no longer knows this job (it scaled to zero or restarted and kept no checkpoint). Start the same request again, a bounded
+      // number of times, and tell the caller it is restarting. The count lives in the job's telemetry, so a second tab cannot exceed it.
+      const outcome = await resubmitLostBeamJob({ websiteUrl: job.website_url, telemetry, beamJobId, correlationId: jobId, startBeam: startBeamDiscovery })
+      if (outcome.kind === 'gave_up') {
+        const failure = discoveryFailure('DISCOVERY_JOB_LOST')
+        const updated = await updateDiscoveryJob(job.id, {
+          status: 'error',
+          completedAt: new Date().toISOString(),
+          telemetry: outcome.telemetry,
+          errorCode: failure.code,
+          errorMessage: failure.message,
+          expectedStatus: job.status as 'queued' | 'running',
+        })
+        const current = updated ?? (await getDiscoveryJobForUser(job.id, jobOwnerId))
+        if (current) return NextResponse.json(buildDiscoveryJobResponse(current))
+        return NextResponse.json({ error: failure.message, errorCode: failure.code }, { status: 502 })
+      }
+      await updateDiscoveryJob(job.id, { status: 'running', telemetry: outcome.telemetry }).catch(() => undefined)
+      return NextResponse.json({
+        ...buildDiscoveryJobResponse({ ...job, status: 'running', telemetry_json: outcome.telemetry } as typeof job),
+        status: 'running',
+        restarting: outcome.kind === 'restarted',
+        partialAssets: [],
+      })
     }
     // Beam unreachable: fall through to the stored row.
   }

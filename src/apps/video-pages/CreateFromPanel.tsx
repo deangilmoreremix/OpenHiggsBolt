@@ -6,7 +6,7 @@
  */
 import { useMemo, useState } from 'react'
 import { useUser } from '@clerk/nextjs'
-import { savedProfilesFor, importForVideoPages } from '@/src/shared/profileBridge/savedProfileStore'
+import { savedProfilesFor, importForVideoPages, claimDeviceLocalProfile, DEVICE_LOCAL_LABEL, CLAIM_LABEL } from '@/src/shared/profileBridge/savedProfileStore'
 import { SOURCES, listSourceItems, restrictProfile, prospectsFromDraftText, profileForProspect, suggestedObjective } from '@/src/lib/landingPages/enhance/createFrom.js'
 import { ui } from './ui'
 
@@ -18,7 +18,9 @@ export default function CreateFromPanel({ source, onReady }: { source: string; o
   const [itemId, setItemId] = useState('')
   const [prospectId, setProspectId] = useState('')
   const [msg, setMsg] = useState('')
-  const entries = useMemo(() => (user?.id ? savedProfilesFor(user.id, { includeDeviceLocal: true }) : []), [user?.id])
+  const [claimed, setClaimed] = useState(0)   // bumped after a claim so the list is read again, now without the device label
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const entries = useMemo(() => (user?.id ? savedProfilesFor(user.id, { includeDeviceLocal: true }) : []), [user?.id, claimed])
   const prospects = useMemo(() => { try { return prospectsFromDraftText(window.localStorage.getItem(DRAFT_KEY)) } catch { return [] } }, [])
   const entry = entries.find((e) => e.clientId === clientId) || null
   const reviewProfile = useMemo(() => (entry ? importForVideoPages(entry)?.profile ?? null : null), [entry])
@@ -58,9 +60,15 @@ export default function CreateFromPanel({ source, onReady }: { source: string; o
           <label className="grid gap-1"><span className={ui.label}>Saved business</span>
             <select className={ui.input} value={clientId} onChange={(e) => { setClientId(e.target.value); setItemId('') }}>
               <option value="">Choose a business</option>
-              {entries.map((e) => <option key={e.clientId} value={e.clientId}>{e.clientName}</option>)}
+              {entries.map((e) => <option key={e.clientId} value={e.clientId}>{e.clientName}{e.deviceLocal ? ` (${DEVICE_LOCAL_LABEL.toLowerCase()})` : ''}</option>)}
             </select>
           </label>
+          {entry?.deviceLocal ? (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-white/70">
+              <span>{DEVICE_LOCAL_LABEL}.</span>
+              <button type="button" data-claim-saved-profile className={ui.ghost} onClick={() => { const r = claimDeviceLocalProfile(user?.id, entry.clientId); if (r.ok) setClaimed((n) => n + 1); else setMsg(r.reason === 'other-owner' ? 'That profile belongs to another account.' : 'We could not claim this profile.') }}>{CLAIM_LABEL}</button>
+            </div>
+          ) : null}
           {source !== 'brand-kit' && entry ? (
             items.length ? (
               <label className="grid gap-1"><span className={ui.label}>{source === 'offer' ? 'Offer' : source === 'product' ? 'Product' : 'Service'}</span>

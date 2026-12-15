@@ -109,3 +109,22 @@ describe('what a run asked for', () => {
     expect(coversRequest(saved, {})).toBe(false)
   })
 })
+
+describe('savedProfile: questions found with no answer', () => {
+  it('keeps sourced ones, drops ones with no source page, and never invents an answer', () => {
+    const clean = sanitizeProfile({ name: 'Acme', unanswered_questions: [{ question: 'Open Sundays?', ...src }, { question: 'No source?' }] })!
+    expect(clean.unanswered_questions).toEqual([{ question: 'Open Sundays?', ...src }])
+    expect(JSON.stringify(clean.unanswered_questions)).not.toMatch(/answer/)
+  })
+  it('a refresh diff counts them per question', () => {
+    const a = { name: 'Acme', unanswered_questions: [{ question: 'A?', ...src }] }
+    const b = { name: 'Acme', unanswered_questions: [{ question: 'A?', ...src }, { question: 'B?', ...src }] }
+    expect(diffProfiles(a, b)).toEqual([{ section: 'unanswered_questions', added: 1, removed: 0 }])
+  })
+  it('records who saved it (ownerId) and snapshotForSave passes it through', () => {
+    const snap = snapshotProfile(profile as never, 'deep', 'https://acme.example', new Date('2026-12-01T00:00:00Z'), undefined, undefined, 'user_1')!
+    expect(snap.ownerId).toBe('user_1')
+    expect(snapshotForSave(profile as never, null, 'deep', 'https://acme.example', null, new Date('2026-12-01T00:00:00Z'), undefined, undefined, 'user_1')!.ownerId).toBe('user_1')
+    expect(snapshotProfile(profile as never, 'deep', 'https://acme.example')!.ownerId).toBeUndefined()
+  })
+})
