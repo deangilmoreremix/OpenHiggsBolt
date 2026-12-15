@@ -182,26 +182,45 @@ function readProjects() {
 // Bolt change (also needed in remix-new-editor): a board nobody has named yet used to vanish when the studio was left
 // (switching tabs unmounts it). The last unnamed board is kept in one separate device slot and restored on the next open.
 const DRAFT_KEY = 'storyboard_unsaved_draft_v1';
+const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+/** True when the brief holds something the user typed (the style presets alone do not count). */
+function briefHasText(brief) {
+  return ['subject', 'premise', 'targetAudience', 'cta', 'storyBible'].some((k) => typeof brief?.[k] === 'string' && brief[k].trim());
+}
+function draftHasContent(state) {
+  return !!(state && Array.isArray(state.frames) && (state.frames.length || briefHasText(state.brief)));
+}
 function readDraft() {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
-    return d && Array.isArray(d.frames) && d.frames.length ? d : null;
+    if (!draftHasContent(d)) return null;
+    // An old draft is dropped rather than shown to whoever opens the studio next on this browser.
+    if (!(Date.now() - Date.parse(d.updatedAt) < DRAFT_MAX_AGE_MS)) { localStorage.removeItem(DRAFT_KEY); return null; }
+    return d;
   } catch { return null; }
 }
 function clearDraft() {
   try { localStorage.removeItem(DRAFT_KEY); } catch { /* storage blocked */ }
 }
+/** Returns { ok, stripped }: ok is false when nothing could be kept, stripped counts inline images left out to fit. */
 function writeDraft(state) {
-  if (!state.frames.length) { clearDraft(); return; }
-  const record = { ...state, cloudUpdatedAt: null, updatedAt: new Date().toISOString() };
+  if (!draftHasContent(state)) { clearDraft(); return { ok: true, stripped: 0 }; }
+  const record = { ...state, cloudUpdatedAt: null, updatedAt: new Date().toISOString(), droppedImages: 0 };
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(record));
+    return { ok: true, stripped: 0 };
   } catch {
     // Storage is full: keep the text and drop the large inline images rather than lose everything.
+    let stripped = 0;
     try {
-      const lean = { ...record, frames: record.frames.map((f) => (typeof f.imageUrl === 'string' && f.imageUrl.startsWith('data:') ? { ...f, imageUrl: null, status: 'idle' } : f)) };
+      const lean = { ...record, frames: record.frames.map((f) => {
+        if (typeof f.imageUrl === 'string' && f.imageUrl.startsWith('data:')) { stripped += 1; return { ...f, imageUrl: null, status: 'idle' }; }
+        return f;
+      }) };
+      lean.droppedImages = stripped;
       localStorage.setItem(DRAFT_KEY, JSON.stringify(lean));
-    } catch { /* nothing more to try */ }
+      return { ok: true, stripped };
+    } catch { return { ok: false, stripped: 0 }; }
   }
 }
 
@@ -969,7 +988,12 @@ export function StoryboardStudio(options = {}) {
     editRev += 1;
     if (!projectName) {
       clearTimeout(autosaveTimer);
-      autosaveTimer = setTimeout(() => { autosaveTimer = null; writeDraft(getStoryboardState()); }, 1500);
+      autosaveTimer = setTimeout(() => {
+        autosaveTimer = null;
+        const r = writeDraft(getStoryboardState());
+        if (!r.ok) showToast('Could not keep your unsaved storyboard on this device (browser storage is full). Save it under a name to keep it.', 'warning');
+        else if (r.stripped) showToast(`Kept your unsaved storyboard without ${r.stripped} large image(s) (browser storage is full). Save it under a name to keep them.`, 'warning');
+      }, 1500);
       return;
     }
     clearTimeout(autosaveTimer);
@@ -2026,6 +2050,14 @@ export function StoryboardStudio(options = {}) {
   const CLOUD_READ_TIMED_OUT = Symbol('cloud read timed out');
 
   async function loadByName(name) {
+    // Bolt change (also needed in remix-new-editor): the waits below leave the board editable. If the open project was
+    // replaced meanwhile, or an unnamed board was started and edited (nothing flushes that one), applying this load would
+    // silently overwrite newer work, so it is dropped instead.
+    const startProject = projectName;
+    const startEpoch = boardEpoch;
+    const startRev = editRev;
+    const boardMoved = () => projectName !== startProject || boardEpoch !== startEpoch || (!projectName && editRev !== startRev);
+    const droppedLoad = () => showToast(`The board changed while "${name}" was loading, so it was not opened. Click Load again to open it.`, 'warning');
     if (!(await requireEntitlement())) return;
     await ensureCloud();
     const saved = readProjects();
@@ -2063,6 +2095,7 @@ export function StoryboardStudio(options = {}) {
       } finally { clearTimeout(timer); }
     }
     // The board stayed editable during the waits above: write anything typed meanwhile before it is replaced.
+    if (boardMoved()) { droppedLoad(); return; }
     if (!flushPendingSave().ok) return;
     localRec = readProjects()[name];
     // The cloud copy wins when there is no local one, or when it was saved later than the local one.
@@ -2103,6 +2136,7 @@ export function StoryboardStudio(options = {}) {
       if (!r.ok) throw new Error('not found');
       const data = await r.json();
       clearTimeout(serverTimer);
+      if (boardMoved()) { droppedLoad(); return; }
       // Edits typed while that request was out belong to the project still open: write them before it is replaced.
       if (!flushPendingSave().ok) return;
       if (applyLoaded(data)) { projectName = name; projectInput.value = name; showToast(`Loaded "${name}"`, 'success'); return; }
@@ -2246,7 +2280,9 @@ export function StoryboardStudio(options = {}) {
   // unless this open was started from another studio's brief.
   if (!deepLinkPrompt && !frames.length) {
     const draft = readDraft();
-    if (draft && applyLoaded(draft, { keepDraft: true })) showToast('Restored your unsaved storyboard. Save it under a name to keep it.', 'info');
+    if (draft && applyLoaded(draft, { keepDraft: true })) {
+      showToast(draft.droppedImages ? `Restored your unsaved storyboard, but ${draft.droppedImages} large image(s) could not be kept. Save it under a name to keep the rest.` : 'Restored your unsaved storyboard. Save it under a name to keep it.', draft.droppedImages ? 'warning' : 'info');
+    }
   }
 
   // Focusable so End / PageDown / Space scroll the page after a click on empty space.
