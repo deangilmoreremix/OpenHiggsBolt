@@ -289,6 +289,8 @@ export function StoryboardStudio(options = {}) {
   let selectedLighting = intent.lightingPreset || 'None';
   let selectedColor = intent.colorGrade || 'None';
   let layout = 'horizontal';
+  /** What the board looks like when the studio opens, for a loaded record that leaves these out. */
+  const openingBoard = { layout, selectedModel, selectedModelName, selectedAr };
   let projectName = '';
   /** Cloud sync state. `client` is null whenever sync is unavailable; `reason` says why. */
   const cloud = { client: null, reason: 'checking', names: new Map(), remoteStamp: new Map(), conflictBlocked: new Set() };
@@ -1919,8 +1921,10 @@ export function StoryboardStudio(options = {}) {
     if (briefOnly && !Object.values(state.brief || {}).some((v) => typeof v === 'string' && v.trim())) return false;
     if (!keepDraft) clearDraft();
     boardEpoch += 1;
-    clearTimeout(autosaveTimer);   // a pending autosave belongs to the board being replaced
+    clearTimeout(autosaveTimer);   // pending autosaves belong to the board being replaced
     autosaveTimer = null;
+    clearTimeout(cloudTimer);
+    cloudTimer = null;
     // Bolt change (also needed in remix-new-editor): the previous board's frames are not this project's past, and Undo would
     // put them back under this project's name and autosave them over it, so history starts fresh.
     clearTimeout(typingTimer);
@@ -1929,18 +1933,19 @@ export function StoryboardStudio(options = {}) {
     updateUndoRedoButtons();
     frames.length = 0;
     frames.push(...state.frames.map((f) => createFrame({ ...f, status: f.imageUrl ? 'done' : 'idle' })));
-    if (state.layout) { layout = state.layout; layoutSelect.value = layout; }
-    if (state.selectedModel) {
-      selectedModel = state.selectedModel;
-      selectedModelName = state.selectedModelName || getModelById(selectedModel)?.name || selectedModelName;
-      container.querySelector('#model-btn-label').textContent = selectedModelName;
-      updateModelBtnIcon();
-    }
-    if (state.selectedAr) { selectedAr = state.selectedAr; container.querySelector('#ar-btn-label').textContent = selectedAr; }
+    layout = state.layout || openingBoard.layout;
+    layoutSelect.value = layout;
+    selectedModel = state.selectedModel || openingBoard.selectedModel;
+    selectedModelName = state.selectedModel ? (state.selectedModelName || getModelById(selectedModel)?.name || selectedModelName) : openingBoard.selectedModelName;
+    container.querySelector('#model-btn-label').textContent = selectedModelName;
+    updateModelBtnIcon();
+    selectedAr = state.selectedAr || openingBoard.selectedAr;
+    container.querySelector('#ar-btn-label').textContent = selectedAr;
     // Bolt change (also needed in remix-new-editor): a record that leaves a field out (older saves, the legacy import) must not
-    // inherit the previous project's settings, audience, call to action or story notes, so those start from their defaults.
+    // inherit the previous project's settings, audience, call to action, story notes, video type, tone, length, frame count, layout,
+    // model or aspect ratio, so those start from what the studio opened with.
     Object.assign(settings, { negativePrompt: '', seed: -1, guidanceScale: undefined, steps: undefined, usePreviousFrame: false }, state.settings || {});
-    writeBrief({ subject: '', premise: '', targetAudience: '', cta: '', storyBible: '', ...(state.brief || {}), stylePreset: state.selectedStyle || state.brief?.stylePreset, lightingPreset: state.selectedLighting || state.brief?.lightingPreset, colorGrade: state.selectedColor || state.brief?.colorGrade });
+    writeBrief({ subject: '', premise: '', targetAudience: '', cta: '', storyBible: '', videoType: intent.videoType, tone: intent.tone, duration: intent.duration || 60, frameCount: clampFrameCount(intent.frameCount), ...(state.brief || {}), stylePreset: state.selectedStyle || state.brief?.stylePreset, lightingPreset: state.selectedLighting || state.brief?.lightingPreset, colorGrade: state.selectedColor || state.brief?.colorGrade });
     refreshSettingsPanel();
     renumberFrames(frames);
     setStage(briefOnly ? 'describe' : 'board');
@@ -2015,7 +2020,13 @@ export function StoryboardStudio(options = {}) {
     try {
       const res = await saveCloudProject(cloud.client, name, snapshot, { expectedUpdatedAt: cloud.remoteStamp.get(name) || null, force });
       // Bolt change (also needed in remix-new-editor): a project deleted while this save was in flight must not come back through it.
-      if ((deletedCount.get(name) || 0) !== deletions) return { ok: false, reason: 'deleted' };
+      if ((deletedCount.get(name) || 0) !== deletions) {
+        // The save landed on the server after the delete, so take that copy out again.
+        try { await deleteCloudProject(cloud.client, name); } catch { /* the next list shows it if this fails */ }
+        cloud.names.delete(name); cloud.remoteStamp.delete(name);
+        setSyncStatus(`Deleted "${name}"`, 'muted');
+        return { ok: false, reason: 'deleted' };
+      }
       cloud.remoteStamp.set(name, res.updatedAt);
       cloud.names.set(name, { name, updated_at: res.updatedAt, frame_count: res.frameCount });
       cloud.conflictBlocked.delete(name);
@@ -2029,6 +2040,7 @@ export function StoryboardStudio(options = {}) {
     } catch (err) {
       const e = toCloudError(err);
       if (e.code === 'conflict') {
+        if ((deletedCount.get(name) || 0) !== deletions) { setSyncStatus(`Deleted "${name}"`, 'muted'); return { ok: false, reason: 'deleted' }; }
         if (!silent && typeof window.confirm === 'function' && window.confirm('This storyboard was changed on another device. Overwrite the cloud copy with this version?')) {
           return pushCloud(name, { silent, force: true, snapshot, snapshotRev });
         }

@@ -17,13 +17,14 @@ vi.mock('../../apps/video-outreach/src/lib/clerkEntitlements.js', async (importO
   requireEntitlement: async () => true,
 }))
 
-const cloudApi = vi.hoisted(() => ({ save: null as null | ((...a: unknown[]) => Promise<unknown>) }))
+const cloudApi = vi.hoisted(() => ({ save: null as null | ((...a: unknown[]) => Promise<unknown>), deleted: [] as unknown[] }))
 vi.mock('../../apps/video-outreach/src/lib/storyboardCloud.js', async (importOriginal) => {
   const real = await importOriginal<Record<string, (...a: unknown[]) => unknown>>()
   return {
     ...real,
     listCloudProjects: async () => [],
     saveCloudProject: (...a: unknown[]) => (cloudApi.save ? cloudApi.save(...a) : real.saveCloudProject(...a)),
+    deleteCloudProject: async (_client: unknown, name: unknown) => { cloudApi.deleted.push(name) },
   }
 })
 
@@ -276,7 +277,35 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     finishSave({ updatedAt: '2026-02-02T00:00:00.000Z', frameCount: 1 })   // the save response arrives late
     await vi.advanceTimersByTimeAsync(100)
     expect(JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}').Doomed).toBeUndefined()
+    // the row the late save wrote on the server is taken out again
+    expect(cloudApi.deleted).toContain('Doomed')
     cloudApi.save = null
+    cloudApi.deleted.length = 0
+    el.cleanup?.()
+  })
+
+  it('starts a loaded project from the opening video type, tone, length, frame count and aspect ratio when its record leaves them out', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Full: { name: 'Full', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'FULL', shot: 'Wide' }], selectedAr: '4:5', layout: 'vertical',
+        brief: { premise: 'p', videoType: 'tutorial', tone: 'playful', duration: 120, frameCount: 9 } },
+      Bare: { name: 'Bare', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'BARE', shot: 'Wide' }], brief: { premise: 'q' } },
+    }))
+    const el = await mount()
+    const field = (id: string) => (el.querySelector(id) as HTMLInputElement).value
+    const opening = { videoType: field('#vi-videoType'), tone: field('#vi-tone'), duration: field('#vi-duration'), frameCount: field('#vi-frameCount'), ar: el.querySelector('#ar-btn-label')?.textContent, layout: (el.querySelector('select[aria-label="Layout"]') as HTMLSelectElement | null)?.value }
+    projectBox(el).value = 'Full'
+    loadButton(el).click()
+    await flush()
+    expect(field('#vi-duration')).toBe('120')
+    expect(el.querySelector('#ar-btn-label')?.textContent).toBe('4:5')
+    projectBox(el).value = 'Bare'
+    loadButton(el).click()
+    await flush()
+    expect(field('#vi-videoType')).toBe(opening.videoType)
+    expect(field('#vi-tone')).toBe(opening.tone)
+    expect(field('#vi-duration')).toBe(opening.duration)
+    expect(field('#vi-frameCount')).toBe(opening.frameCount)
+    expect(el.querySelector('#ar-btn-label')?.textContent).toBe(opening.ar)
     el.cleanup?.()
   })
 })
