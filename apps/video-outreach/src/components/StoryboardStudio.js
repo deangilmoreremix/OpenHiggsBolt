@@ -636,7 +636,7 @@ export function StoryboardStudio(options = {}) {
   const addFrameBtn = makeBtn('+ Add frame');
   const undoBtn = makeBtn('↶ Undo', { title: 'Undo (Ctrl+Z)' });
   const redoBtn = makeBtn('↷ Redo', { title: 'Redo (Ctrl+Shift+Z)' });
-  const layoutSelect = makeSelect(LAYOUTS, layout, (v) => { layout = v; renderFrames(); }, 'Layout');
+  const layoutSelect = makeSelect(LAYOUTS, layout, (v) => { layout = v; renderFrames(); scheduleAutosave(); }, 'Layout');
   editRow.append(addFrameBtn, undoBtn, redoBtn, layoutSelect);
 
   const genAllBtn = document.createElement('button');
@@ -689,6 +689,7 @@ export function StoryboardStudio(options = {}) {
           container.querySelector('#ar-btn-label').textContent = selectedAr;
           updateModelBtnIcon();
           refreshSettingsPanel();
+          scheduleAutosave();
           closeDropdown();
         },
       });
