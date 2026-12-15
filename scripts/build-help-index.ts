@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODULES } from '../src/content/resellerAcademy';
 import { STUDIO_INTENTS, TRACK_INTENTS, RESELLER_MODULE_INTENTS } from '../src/data/helpIntents';
+import { buildGuides } from '../src/studioGuides/studioGuides.core.js';
 import { ACADEMY_STUDIO_GUIDES, academyStudioUrl, academyTrackUrl, getStudioGuide } from '../src/data/academyStudioGuides';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -296,15 +297,51 @@ if (process.argv.includes('--check')) {
 // The assistant panel shows each studio's steps directly, from this file. It is loaded on demand.
 const stepsTarget = path.join(ROOT, 'src/data/studioSteps.json');
 const stepsOut: Record<string, unknown> = {};
+// The panel's per-studio guide. Slugs, feature anchors and screenshots come from the same builder as the public
+// /studios pages, so "Feature guide" links land on the right section.
+const shotsByStudio = JSON.parse(rd('src/studioGuides/shots.json')) as Record<string, { features?: Record<string, { src: string }> }>;
+type DirectionIn = { feature: string; steps?: string[]; tip?: string; notConfirmed?: string | string[] };
+const askByStudio: Record<string, Record<string, unknown>> = {};
+for (const s of kb) {
+  const askPath = path.join(ASK_KB_DIR, `${String(s.id)}.json`);
+  if (fs.existsSync(askPath)) askByStudio[String(s.id)] = JSON.parse(fs.readFileSync(askPath, 'utf8'));
+}
+const media = Object.fromEntries(Object.keys(shotsByStudio).map((id) => [id, { featureShots: shotsByStudio[id].features ?? {} }]));
+const guidesById = Object.fromEntries(
+  (buildGuides(askByStudio, { includeUnlisted: true }, media) as { studioId: string; slug: string; features: { id: string; name: string; definition: string; whyToUse: string; inputRequired: string; restrictions: string; screenshot?: string }[] }[]).map((g) => [g.studioId, g]),
+);
+const text = (v: unknown) => (Array.isArray(v) ? v.join(' ') : v ? String(v) : '');
 for (const s of kb) {
   const id = String(s.id);
-  const askPath = path.join(ASK_KB_DIR, `${id}.json`);
-  const ask = fs.existsSync(askPath) ? JSON.parse(fs.readFileSync(askPath, 'utf8')) : {};
+  const ask = askByStudio[id] ?? {};
+  const guide = guidesById[id];
+  const directions = new Map<string, DirectionIn>();
+  for (const d of [...((ask.featureDirections as DirectionIn[]) ?? []), ...((ask.advancedFeatureDirections as DirectionIn[]) ?? [])]) directions.set(d.feature, d);
+  const features = (guide?.features ?? []).map((f) => {
+    const d = directions.get(f.name);
+    return {
+      id: f.id, name: f.name, definition: f.definition, whyToUse: f.whyToUse, inputRequired: f.inputRequired, restrictions: f.restrictions,
+      ...(f.screenshot ? { screenshot: f.screenshot } : {}),
+      steps: d?.steps ?? [], ...(d?.tip ? { tip: d.tip } : {}), ...(d?.notConfirmed ? { notConfirmed: text(d.notConfirmed) } : {}),
+    };
+  });
+  // Advanced features are listed after the main ones, in the same card format.
+  for (const a of ((ask.advancedFeatureExplanations as { feature: string; explanation?: string; useCase?: string; restrictions?: string }[]) ?? [])) {
+    const d = directions.get(a.feature);
+    features.push({
+      id: `advanced-${a.feature.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`, name: a.feature, definition: a.explanation ?? '', whyToUse: a.useCase ?? '', inputRequired: '', restrictions: a.restrictions ?? '',
+      steps: d?.steps ?? [], ...(d?.tip ? { tip: d.tip } : {}), ...(d?.notConfirmed ? { notConfirmed: text(d.notConfirmed) } : {}),
+    } as (typeof features)[number]);
+  }
+  const route = String(s.route ?? '');
   stepsOut[id] = {
     name: String(s.name),
+    slug: guide?.slug ?? '',
+    shortDescription: String(s.shortDescription ?? ''),
+    // Windows (Video Pages, Social Publishing) open from another studio, so they have no screen of their own to open.
+    ...(route && s.kind !== 'window' ? { openUrl: route } : {}),
     howToSteps: (s.howToSteps as string[] | undefined) ?? [],
-    featureDirections: ask.featureDirections ?? [],
-    advancedFeatureDirections: ask.advancedFeatureDirections ?? [],
+    features,
   };
 }
 const stepsNext = JSON.stringify(stepsOut) + '\n';
