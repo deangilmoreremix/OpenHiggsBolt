@@ -2060,7 +2060,18 @@ export function StoryboardStudio(options = {}) {
     const boardMoved = () => projectName !== startProject || boardEpoch !== startEpoch || (!projectName && editRev !== startRev);
     const droppedLoad = () => showToast(`The board changed while "${name}" was loading, so it was not opened. Click Load again to open it.`, 'warning');
     if (!(await requireEntitlement())) return;
-    await ensureCloud();
+    // Bolt change (also needed in remix-new-editor): the account connection (sign-in and the project list) has no timeout of
+    // its own. Give it the same 10 s as the account read, then carry on with the copy on this device.
+    let cloudInitTimedOut = false;
+    {
+      let initTimer;
+      const state = await Promise.race([
+        ensureCloud().then(() => 'ready', () => 'ready'),
+        new Promise((resolve) => { initTimer = setTimeout(() => resolve('timeout'), CLOUD_READ_TIMEOUT_MS); }),
+      ]);
+      clearTimeout(initTimer);
+      cloudInitTimedOut = state === 'timeout';
+    }
     const saved = readProjects();
     if (!name) {
       const names = [...new Set([...cloud.names.keys(), ...Object.keys(saved)])];
@@ -2078,8 +2089,9 @@ export function StoryboardStudio(options = {}) {
     // Read again: the flush may have just rewritten the open project, and reloading it must get those edits back.
     let localRec = readProjects()[name];
     let remote = null;
-    let cloudTimedOut = false;
-    if (cloud.client) {
+    let cloudTimedOut = cloudInitTimedOut;
+    // A connection that already timed out would only make the account read wait its own 10 s for nothing.
+    if (cloud.client && !cloudInitTimedOut) {
       // The account read has no timeout of its own and the board stays editable meanwhile, so give up after a while and
       // use the copy on this device.
       let timer;
