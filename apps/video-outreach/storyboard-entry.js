@@ -45,6 +45,8 @@ window.openModal = (id, options = {}) => {
     .finally(() => { publishing = false; });
 };
 
+// "cinema-template" goes to the host in memory and handOff() uploads inline (data:) frame images first, so the studio need not strip them.
+window.__ovHandOffUploadsImages = true;
 const HANDOFF_PAGES = ['animate', 'cinema-template'];
 window.__ovNavigate = (page, params = {}) => {
   if (HANDOFF_PAGES.includes(page)) {

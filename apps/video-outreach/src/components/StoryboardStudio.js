@@ -2309,8 +2309,11 @@ export function StoryboardStudio(options = {}) {
       window.useStoryboardInTemplate(payload);
       return;
     }
-    // Inline images can be megabytes; the template only needs the text plan in the URL.
-    const light = { ...payload, frames: payload.frames.map((f) => ({ ...f, imageUrl: /^data:/.test(f.imageUrl || '') ? null : f.imageUrl })) };
+    // Inline images can be megabytes; when the plan travels in the URL the template only needs the text. Bolt change (also needed in
+    // remix-new-editor): a host that hands the plan over in memory and uploads inline images itself (window.__ovHandOffUploadsImages)
+    // gets them, so Cinema receives the reference image of an OpenAI-generated storyboard too.
+    const keepInline = window.__ovHandOffUploadsImages === true;
+    const light = keepInline ? payload : { ...payload, frames: payload.frames.map((f) => ({ ...f, imageUrl: /^data:/.test(f.imageUrl || '') ? null : f.imageUrl })) };
     showToast('Storyboard attached. Pick a Cinema template with a scene builder and your frames become its scenes.', 'success', 9000);
     navigate('cinema-template', { storyboard: JSON.stringify(light) });
   };

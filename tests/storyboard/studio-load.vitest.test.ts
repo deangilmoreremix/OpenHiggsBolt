@@ -652,4 +652,27 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     vi.restoreAllMocks()
     el.cleanup?.()
   })
+
+  it('sends inline frame images to the host hand-off, and strips them only when the plan travels in the URL', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Send: { name: 'Send', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'WITH IMAGE', shot: 'Wide', imageUrl: 'data:image/png;base64,AAAA', status: 'done' }], brief: { premise: 'x' } },
+    }))
+    const nav = vi.fn()
+    vi.stubGlobal('__ovNavigate', nav)
+    ;(window as unknown as { __ovNavigate: unknown }).__ovNavigate = nav
+    const el = await mount()
+    projectBox(el).value = 'Send'
+    loadButton(el).click()
+    await flush()
+    const send = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Send to video studio')) as HTMLButtonElement
+    const planOf = () => JSON.parse(nav.mock.calls[nav.mock.calls.length - 1][1].storyboard)
+    ;(window as unknown as { __ovHandOffUploadsImages?: boolean }).__ovHandOffUploadsImages = true
+    send.click()
+    expect(planOf().frames[0].imageUrl).toBe('data:image/png;base64,AAAA')   // the host uploads it before sending on
+    ;(window as unknown as { __ovHandOffUploadsImages?: boolean }).__ovHandOffUploadsImages = false
+    send.click()
+    expect(planOf().frames[0].imageUrl).toBeNull()                           // a URL cannot carry it
+    delete (window as unknown as { __ovNavigate?: unknown }).__ovNavigate
+    el.cleanup?.()
+  })
 })
