@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { BookmarkPlus, LayoutTemplate, Plus, Trash2 } from 'lucide-react'
 import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
 import { createLibraryStore, importSection, listPageSections, makeSavedSection, makeSavedTemplate, missingTypes, LIBRARY_LIMITS, TEMPLATE_LEAVES_OUT } from '@/src/lib/landingPages/enhance/library.js'
+import { createKitStore, makeSavedKit, kitForPage, applySavedKit } from '@/src/lib/landingPages/enhance/brandKits.js'
 import { ui } from './ui'
 
 const KNOWN_TYPES = Object.keys((puckConfig as any).components || {})
@@ -17,11 +18,14 @@ export function useLibraryStore(ownerId: string): LibraryStore | null {
   return useMemo(() => (ownerId && typeof window !== 'undefined' ? createLibraryStore(window.localStorage, ownerId) : null), [ownerId])
 }
 
-type Props = { ownerId: string; getData: () => any; getConfig: () => any; applyData: (next: any) => void }
+type Props = { ownerId: string; getData: () => any; getConfig: () => any; applyData: (next: any) => void; brandKit?: any; onBrandKit?: (kit: any) => void }
 
 /** Saved sections (reuse one block on another page) and templates (reuse a whole design). Both stay in this browser, private to the signed-in owner. */
-export default function LibraryPanel({ ownerId, getData, getConfig, applyData }: Props) {
+export default function LibraryPanel({ ownerId, getData, getConfig, applyData, brandKit, onBrandKit }: Props) {
   const store = useLibraryStore(ownerId)
+  const kitStore = useMemo(() => (ownerId && typeof window !== 'undefined' ? createKitStore(window.localStorage, ownerId) : null), [ownerId])
+  const [kits, setKits] = useState<any[]>([])
+  const [kitName, setKitName] = useState('')
   const [lib, setLib] = useState<any>({ sections: [], templates: [] })
   const [pageSections, setPageSections] = useState<any[]>([])
   const [pick, setPick] = useState('0')
@@ -29,7 +33,7 @@ export default function LibraryPanel({ ownerId, getData, getConfig, applyData }:
   const [tplName, setTplName] = useState('')
   const [note, setNote] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
 
-  const refresh = useCallback(() => { if (store) setLib(store.read()); setPageSections(listPageSections(getData(), labelFor)) }, [store, getData])
+  const refresh = useCallback(() => { if (store) setLib(store.read()); if (kitStore) setKits(kitStore.read()); setPageSections(listPageSections(getData(), labelFor)) }, [store, kitStore, getData])
   useEffect(() => { refresh() }, [refresh])
 
   if (!store) return <div className={`${ui.panel} text-xs text-white/50`}>Sign in to keep your own sections and templates.</div>
@@ -55,6 +59,25 @@ export default function LibraryPanel({ ownerId, getData, getConfig, applyData }:
     if (!w.ok) { setNote({ kind: 'error', text: w.error }); return }
     setLib(w.library); setTplName('')
     setNote({ kind: 'ok', text: `${w.replaced ? 'Updated' : 'Saved'} template “${r.template.name}”. Find it under “My templates” when you create a page.` })
+  }
+  const saveKit = () => {
+    if (!kitStore) return
+    const r = makeSavedKit({ kit: brandKit, name: kitName })
+    if (!r.ok) { setNote({ kind: 'error', text: r.error }); return }
+    const w = kitStore.save(r.kit)
+    if (!w.ok) { setNote({ kind: 'error', text: w.error }); return }
+    setKits(w.kits); setKitName('')
+    setNote({ kind: 'ok', text: `${w.replaced ? 'Updated' : 'Saved'} brand kit “${r.kit.name}”. Use it on any of your pages.` })
+  }
+  const applyKit = (k: any) => {
+    const data = getData()
+    applyData({ ...data, root: { ...(data?.root || {}), props: applySavedKit(data?.root?.props, k) } })
+    onBrandKit?.(kitForPage(k))
+    setNote({ kind: 'ok', text: `Applied “${k.name}”: its colour and fonts are on this page. Save the page to keep them.` })
+  }
+  const delKit = (id: string) => {
+    const r = kitStore?.remove(id)
+    if (r?.ok) { setKits(r.kits); setNote(null) } else if (r) setNote({ kind: 'error', text: r.error })
   }
   const del = (kind: 'section' | 'template', id: string) => {
     const r = kind === 'section' ? store.removeSection(id) : store.removeTemplate(id)
@@ -119,6 +142,32 @@ export default function LibraryPanel({ ownerId, getData, getConfig, applyData }:
             ))}
           </ul>
         ) : <p className="text-xs text-white/40 mt-3">No templates yet. They appear under “My templates” when you create a page.</p>}
+      </section>
+
+      <section aria-labelledby="lib-kit">
+        <h3 id="lib-kit" className={ui.label}>My brand kits</h3>
+        <p className="text-xs text-white/50 mt-1 mb-2">Keep this page&apos;s colours, fonts, logo and tone as a kit and apply it to another page. Only you can see these, in this browser.</p>
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="grid gap-1 text-[11px] text-white/50">Kit name
+            <input className={ui.input} value={kitName} maxLength={LIBRARY_LIMITS.name} placeholder="e.g. Joe's Pizza brand" aria-label="Brand kit name" onChange={(e) => setKitName(e.target.value)} />
+          </label>
+          <button type="button" className={ui.ghost} onClick={saveKit}><BookmarkPlus size={14} /> Save brand kit</button>
+        </div>
+        {kits.length ? (
+          <ul className="mt-3 grid gap-2">
+            {kits.map((k: any) => (
+              <li key={k.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2 text-xs">
+                <span className="flex gap-1" aria-hidden="true">{k.kit.colors.slice(0, 4).map((c: string) => <span key={c} className="inline-block w-3 h-3 rounded-full border border-white/20" style={{ background: c }} />)}</span>
+                <span className="font-bold text-white">{k.name}</span>
+                <span className="text-white/40">version {k.version}</span>
+                <span className="ml-auto flex items-center gap-2">
+                  <button type="button" className={ui.ghost} onClick={() => applyKit(k)} aria-label={`Use ${k.name} on this page`}><Plus size={14} /> Use on this page</button>
+                  <button type="button" className={ui.danger} onClick={() => delKit(k.id)} aria-label={`Delete brand kit ${k.name}`}><Trash2 size={14} /></button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-xs text-white/40 mt-3">No brand kits yet.</p>}
       </section>
     </div>
   )

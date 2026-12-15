@@ -200,7 +200,7 @@ export const FEATURES = {
   'VP-028': E('implemented', 'Brand', BRAND + ' (brandKitFrom)', 'enhanceProfile.test.js'),
   'VP-029': E('implemented', 'Brand', BRAND + ' (inferTone, TONE_GUIDE)', 'enhanceProfile.test.js'),
   'VP-030': E('implemented', 'Brand', BRAND + ' (recommendTheme)', 'enhanceProfile.test.js'),
-  'VP-031': E('partial', 'Brand', BRAND + ', config.brandKit', 'enhanceProfile.test.js', 'The kit is saved on the page and applied from it; reusing it on a new page is not wired.'),
+  'VP-031': E('partial', 'Brand', BRAND + ', config.brandKit, enhance/brandKits.js, LibraryPanel.tsx ("My brand kits": save the page\'s kit, use it on another page)', 'enhanceProfile.test.js, brandKits.test.js, LibraryPanel.test.tsx', 'Kits are kept in this browser for the signed-in owner (like saved sections), so they do not follow the owner to another device. Checked in a real browser on the library panel (desktop and phone) with a stand-in owner; not yet in the full editor signed in.'),
   'VP-032': E('implemented', 'Brand', 'BusinessProfilePanel.tsx (refresh, diffProfiles, mergeRefresh)', 'businessProfile.test.tsx, enhanceProfile.test.js', 'Refresh needs the discovery service for live data.'),
   'VP-033': E('existing', 'Editor', 'Puck viewport controls', 'existing editor tests', '', 'existing'),
   'VP-034': E('existing', 'Editor', 'Puck undo/redo', 'existing editor tests', '', 'existing'),

@@ -345,10 +345,10 @@
       "title": "Reusable Page Brand Kits",
       "area": "Brand",
       "status": "partial",
-      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx, config.brandKit",
-      "tests": "enhanceProfile.test.js",
+      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx, config.brandKit, enhance/brandKits.js, LibraryPanel.tsx (\"My brand kits\": save the page's kit, use it on another page)",
+      "tests": "enhanceProfile.test.js, brandKits.test.js, LibraryPanel.test.tsx",
       "verification": "unit+dom",
-      "limitation": "The kit is saved on the page and applied from it; reusing it on a new page is not wired.",
+      "limitation": "Kits are kept in this browser for the signed-in owner (like saved sections), so they do not follow the owner to another device. Checked in a real browser on the library panel (desktop and phone) with a stand-in owner; not yet in the full editor signed in.",
       "advertisable": false
     },
     {

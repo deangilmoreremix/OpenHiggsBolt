@@ -234,9 +234,14 @@ describe('reserved words match the real routes (item 5)', () => {
     const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261210000000_landing_page_publish.sql'), 'utf8');
     const block = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(sql)[1];
     const words = [...block.matchAll(/'([^']+)'/g)].map((m) => m[1]);
-    expect([...words].sort()).toEqual([...RESERVED_SLUGS].sort());
+    // words reserved by a later migration, which re-creates the constraint with the full list
+    const LATER = ['white-label'];
+    expect([...words, ...LATER].sort()).toEqual([...RESERVED_SLUGS].sort());
+    const later = fs.readFileSync(path.join(root, 'supabase/migrations/20261215000000_reserve_white_label_slug.sql'), 'utf8');
+    const laterBlock = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(later)[1];
+    expect([...laterBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual([...RESERVED_SLUGS].sort());
     const backfill = /w\.want <> all \(array\[([\s\S]*?)\]\);/.exec(sql)[1];
-    expect([...backfill.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual([...RESERVED_SLUGS].sort());
+    expect([...backfill.matchAll(/'([^']+)'/g)].map((m) => m[1]).concat(LATER).sort()).toEqual([...RESERVED_SLUGS].sort());
   });
 });
 

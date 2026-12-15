@@ -40,7 +40,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-028 Brand Messaging** (implemented)
 - **VP-029 Brand Tone Suggestions** (implemented)
 - **VP-030 Automatic Theme Recommendations** (implemented)
-- **VP-031 Reusable Page Brand Kits** (partial; The kit is saved on the page and applied from it; reusing it on a new page is not wired.)
+- **VP-031 Reusable Page Brand Kits** (partial; Kits are kept in this browser for the signed-in owner (like saved sections), so they do not follow the owner to another device. Checked in a real browser on the library panel (desktop and phone) with a stand-in owner; not yet in the full editor signed in.)
 - **VP-032 Brand Profile Refresh** (implemented; Refresh needs the discovery service for live data.)
 
 ## Editor

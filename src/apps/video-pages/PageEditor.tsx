@@ -202,7 +202,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
               <VersionHistory versions={history.versions} onDelete={(v: any) => { void history.remove(v).then((ok) => { if (!ok) setNote({ kind: 'error', text: 'Could not delete that version. Try again.' }) }) }} onRestore={(v: any) => { history.resolve(v).then((r) => { applyData(r.puck); if (r.title) setTitle(r.title) }).catch(() => setNote({ kind: 'error', text: 'Could not load that version. Try again.' })) }} />
             </Disclosure>
             <Disclosure title="Saved sections and templates">
-              <LibraryPanel ownerId={userId} getData={() => data.current} getConfig={() => ({ ...page.config, puck: data.current, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(profile ? { businessProfile: profile } : {}), ...(brandKit ? { brandKit } : {}) })} applyData={applyData} />
+              <LibraryPanel ownerId={userId} getData={() => data.current} getConfig={() => ({ ...page.config, puck: data.current, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(profile ? { businessProfile: profile } : {}), ...(brandKit ? { brandKit } : {}) })} applyData={applyData} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} />
             </Disclosure>
             </div>
             <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh' }}>
