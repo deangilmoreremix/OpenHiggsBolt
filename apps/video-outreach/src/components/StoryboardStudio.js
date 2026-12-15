@@ -1078,11 +1078,14 @@ export function StoryboardStudio(options = {}) {
   }
   // Bolt change (also needed in remix-new-editor): ids of frames whose image request is running right now.
   const inFlight = new Set();
+  // Bolt change (also needed in remix-new-editor): ids of frames still waiting in the running "Generate all" queue. A copy made with Duplicate
+  // carries "queued" under a new id the queue does not know, so only these ids keep that status.
+  const waitingIds = new Set();
   function replaceFrames(next) {
     // A copy (Duplicate) or an Undo/Redo snapshot can carry "generating"/"queued" for a request that is not running for that frame,
     // which would leave it stuck on "Generating..." with its button disabled. Only frames really in flight keep that status.
     next.forEach((f) => {
-      if ((f.status === 'generating' && !inFlight.has(f.id)) || (f.status === 'queued' && !generation.running)) f.status = f.imageUrl ? 'done' : 'idle';
+      if ((f.status === 'generating' && !inFlight.has(f.id)) || (f.status === 'queued' && !waitingIds.has(f.id))) f.status = f.imageUrl ? 'done' : 'idle';
       else if (inFlight.has(f.id)) f.status = 'generating';   // an older snapshot of a frame that is being made right now
     });
     frames.length = 0;
@@ -1290,7 +1293,7 @@ export function StoryboardStudio(options = {}) {
     generation.failedIds = [];
     genAllBtn.textContent = 'Stop';
     genAllBtn.setAttribute('aria-label', 'Stop generating');
-    list.forEach((f) => { if (!inFlight.has(f.id)) { f.status = 'queued'; paintImage(f); } });
+    list.forEach((f) => { if (!inFlight.has(f.id)) { f.status = 'queued'; waitingIds.add(f.id); paintImage(f); } });
     updateProgress();
 
     const concurrency = settings.usePreviousFrame ? 1 : GENERATION_CONCURRENCY;
@@ -1298,6 +1301,7 @@ export function StoryboardStudio(options = {}) {
     const worker = async () => {
       while (cursor < list.length && !generation.stop) {
         const queued = list[cursor++];
+        waitingIds.delete(queued.id);
         // Undo may have swapped the object, so match by id; a load or Start over replaced the board, so the rest of the queue is dropped.
         const frame = queueEpoch === boardEpoch ? frames.find((f) => f.id === queued.id) : null;
         if (!frame) { generation.skipped += 1; continue; }
@@ -1313,6 +1317,7 @@ export function StoryboardStudio(options = {}) {
     };
     await Promise.all(Array.from({ length: Math.min(concurrency, list.length) }, worker));
     // The frames on the board now (Undo may have swapped the objects), not the ones the queue started with.
+    waitingIds.clear();
     const queuedIds = new Set(list.map((f) => f.id));
     frames.forEach((f) => { if (queuedIds.has(f.id) && f.status === 'queued') { f.status = f.imageUrl ? 'done' : 'idle'; paintImage(f); } });
 

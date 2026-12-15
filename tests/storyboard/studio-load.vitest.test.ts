@@ -521,6 +521,32 @@ describe('Storyboard studio: Load while waiting on the network', () => {
   })
 
 
+  it('does not leave a copy of a queued frame stuck on Queued after the queue ends', async () => {
+    const { apiKeyManager } = await import('../../apps/video-outreach/src/lib/apiKeyManager.js')
+    vi.spyOn(apiKeyManager, 'hasMuapiKey').mockReturnValue(true)
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Copy: { name: 'Copy', updatedAt: '2026-01-01T00:00:00.000Z', frames: [1, 2, 3, 4].map((n) => ({ id: `c${n}`, prompt: `COPY${n}`, shot: 'Wide' })), brief: { premise: 'x' } },
+    }))
+    const finish: Array<(u: string) => void> = []
+    engine.generate = () => new Promise((resolve) => { finish.push(resolve as (u: string) => void) })
+    const el = await mount()
+    projectBox(el).value = 'Copy'
+    loadButton(el).click()
+    await flush()
+    ;[...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Generate all frames')!.click()
+    await flush()
+    // frame 4 is still waiting in the queue: copy it
+    ;(el.querySelectorAll('button[aria-label="Duplicate frame"]')[3] as HTMLButtonElement).click()
+    await flush()
+    for (let i = 0; i < 12; i += 1) { finish.splice(0).forEach((f) => f('https://img.test/x.png')); await vi.advanceTimersByTimeAsync(200) }
+    const copy = el.querySelector('button[aria-label="Generate frame 5"]') as HTMLButtonElement
+    expect(copy.disabled).toBe(false)
+    expect(copy.textContent).not.toContain('Queued')
+    engine.generate = null
+    vi.restoreAllMocks()
+    el.cleanup?.()
+  })
+
   it('says how many frames were not added when some of the queue finished and some were removed', async () => {
     const { apiKeyManager } = await import('../../apps/video-outreach/src/lib/apiKeyManager.js')
     vi.spyOn(apiKeyManager, 'hasMuapiKey').mockReturnValue(true)
