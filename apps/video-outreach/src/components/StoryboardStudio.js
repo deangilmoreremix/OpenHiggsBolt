@@ -197,12 +197,27 @@ function readDraft() {
     // An old draft is dropped rather than shown to whoever opens the studio next on this browser.
     // A record without a readable date was not written by writeDraft, so it is dropped with the expired ones.
     const written = Date.parse(d.updatedAt);
-    if (Number.isNaN(written) || !(Date.now() - written < DRAFT_MAX_AGE_MS)) { localStorage.removeItem(DRAFT_KEY); return null; }
+    // A date more than a minute ahead of this clock (clock change or a hand-edited record) would never expire, so it is dropped too.
+    if (Number.isNaN(written) || written > Date.now() + 60000 || !(Date.now() - written < DRAFT_MAX_AGE_MS)) { localStorage.removeItem(DRAFT_KEY); return null; }
     return d;
   } catch { return null; }
 }
 function clearDraft() {
   try { localStorage.removeItem(DRAFT_KEY); } catch { /* storage blocked */ }
+}
+/** Storage-full fallback shared by drafts and named projects: frames without their inline (data:) images and inline reference images. */
+function dropInlineImages(frames) {
+  let stripped = 0;
+  const isInline = (u) => typeof u === 'string' && u.startsWith('data:');
+  const out = frames.map((f) => {
+    let next = f;
+    if (isInline(f.imageUrl)) { stripped += 1; next = { ...next, imageUrl: null, status: 'idle' }; }
+    // Uploaded reference images can be inline too; a reference with no usable address is dropped.
+    const refs = Array.isArray(f.referenceImages) ? f.referenceImages.filter((r) => !(isInline(r?.url) || isInline(r?.thumbnail))) : f.referenceImages;
+    if (Array.isArray(f.referenceImages) && refs.length !== f.referenceImages.length) { stripped += f.referenceImages.length - refs.length; next = { ...next, referenceImages: refs }; }
+    return next;
+  });
+  return { frames: out, stripped };
 }
 /** Returns { ok, stripped }: ok is false when nothing could be kept, stripped counts inline images left out to fit. */
 function writeDraft(state) {
@@ -213,18 +228,9 @@ function writeDraft(state) {
     return { ok: true, stripped: 0 };
   } catch {
     // Storage is full: keep the text and drop the large inline images rather than lose everything.
-    let stripped = 0;
     try {
-      const isInline = (u) => typeof u === 'string' && u.startsWith('data:');
-      const lean = { ...record, frames: record.frames.map((f) => {
-        let out = f;
-        if (isInline(f.imageUrl)) { stripped += 1; out = { ...out, imageUrl: null, status: 'idle' }; }
-        // Uploaded reference images can be inline too; a reference with no usable address is dropped.
-        const refs = Array.isArray(f.referenceImages) ? f.referenceImages.filter((r) => !(isInline(r?.url) || isInline(r?.thumbnail))) : f.referenceImages;
-        if (Array.isArray(f.referenceImages) && refs.length !== f.referenceImages.length) { stripped += f.referenceImages.length - refs.length; out = { ...out, referenceImages: refs }; }
-        return out;
-      }) };
-      lean.droppedImages = stripped;
+      const { frames, stripped } = dropInlineImages(record.frames);
+      const lean = { ...record, frames, droppedImages: stripped };
       localStorage.setItem(DRAFT_KEY, JSON.stringify(lean));
       return { ok: true, stripped };
     } catch { return { ok: false, stripped: 0 }; }
@@ -244,17 +250,8 @@ function writeProject(name, state) {
     clearDraft();
     return { ok: true, stripped: 0 };
   } catch {
-    let stripped = 0;
-    const lean = {
-      ...record,
-      frames: record.frames.map((f) => {
-        if (typeof f.imageUrl === 'string' && f.imageUrl.startsWith('data:')) {
-          stripped += 1;
-          return { ...f, imageUrl: null, status: 'idle' };
-        }
-        return f;
-      }),
-    };
+    const { frames, stripped } = dropInlineImages(record.frames);
+    const lean = { ...record, frames };
     try {
       attempt(lean);
       clearDraft();
