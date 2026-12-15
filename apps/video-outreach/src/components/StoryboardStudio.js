@@ -214,9 +214,9 @@ function dropInlineImages(frames) {
   const out = frames.map((f) => {
     let next = f;
     if (isInline(f.imageUrl)) { stripped += 1; next = { ...next, imageUrl: null, status: 'idle' }; }
-    // Uploaded reference images can be inline too; a reference with no usable address is dropped.
-    const refs = Array.isArray(f.referenceImages) ? f.referenceImages.filter((r) => r && !(isInline(r.url) || isInline(r.thumbnail))) : f.referenceImages;
-    if (Array.isArray(f.referenceImages) && refs.length !== f.referenceImages.length) { stripped += f.referenceImages.length - refs.length; next = { ...next, referenceImages: refs }; }
+    // Uploaded reference images can be inline too: one with no usable address is dropped, one whose address is fine keeps it and shows that address as its thumbnail.
+    const refs = Array.isArray(f.referenceImages) ? f.referenceImages.filter((r) => r && !isInline(r.url)).map((r) => (isInline(r.thumbnail) ? { ...r, thumbnail: r.url } : r)) : f.referenceImages;
+    if (Array.isArray(f.referenceImages)) { stripped += f.referenceImages.filter((r) => r && isInline(r.url)).length + f.referenceImages.filter((r) => !r).length; next = { ...next, referenceImages: refs }; }
     return next;
   });
   return { frames: out, stripped };
@@ -1009,7 +1009,10 @@ export function StoryboardStudio(options = {}) {
     autosaveTimer = setTimeout(() => {
       // A finished write is no longer pending; leaving the timer id behind made a later flush rewrite the unchanged copy with a fresh date.
       autosaveTimer = null;
-      autosaveFailed = !writeProject(projectName, getStoryboardState()).ok;
+      const r = writeProject(projectName, getStoryboardState());
+      autosaveFailed = !r.ok;
+      if (!r.ok) showToast('Could not save your latest edits on this device (browser storage is full or blocked). Save or export the board to keep them.', 'warning');
+      else if (r.stripped) showToast(`Saved "${projectName}" without ${r.stripped} large image(s) (browser storage is full). Export a PDF to keep them.`, 'warning');
     }, 1500);
     // The cloud copy follows a few seconds later, and only for a project the user has saved or loaded.
     clearTimeout(cloudTimer);
@@ -2010,7 +2013,7 @@ export function StoryboardStudio(options = {}) {
       // Only write the uploaded snapshot back if nothing changed while the request was in flight.
       // Otherwise the device already has (or is about to write) newer edits, and replacing them with
       // the older uploaded content would lose them; its next write carries the new timestamp anyway.
-      if (editRev === snapshotRev) writeProject(name, { ...snapshot, cloudUpdatedAt: res.updatedAt });
+      if (editRev === snapshotRev && writeProject(name, { ...snapshot, cloudUpdatedAt: res.updatedAt }).ok && name === projectName) autosaveFailed = false;
       setSyncStatus(`☁ Synced ${clock()}`, 'ok');
       refreshProjectList();
       return { ok: true, strippedImages: res.strippedImages };
@@ -2040,6 +2043,7 @@ export function StoryboardStudio(options = {}) {
     const savedRev = editRev;
     const result = writeProject(name, savedState);
     if (!result.ok) { showToast('Could not save: browser storage is full or blocked. Export JSON instead.', 'error'); return; }
+    autosaveFailed = false;   // this write stored the board, so an earlier failed autosave no longer leaves anything unsaved
     try { localStorage.setItem(LAST_PROJECT_KEY, name); } catch { /* ignore */ }
     refreshProjectList();
     const local = result.stripped ? `Saved "${name}" on this device without ${result.stripped} large image(s). Export a PDF to keep them.` : `Saved "${name}"`;

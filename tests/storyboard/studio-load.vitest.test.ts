@@ -166,4 +166,65 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     expect(JSON.stringify(JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}').B)).not.toContain('BOARD A')
     el.cleanup?.()
   })
+
+  it('keeps a remote reference image when storage is full and only its thumbnail is inline', async () => {
+    const big = 'data:image/png;base64,' + 'A'.repeat(50)
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Ref: { name: 'Ref', updatedAt: '2026-01-01T00:00:00.000Z', brief: { premise: 'x' }, frames: [{
+        prompt: 'WITH REFS', shot: 'Wide',
+        referenceImages: [{ url: 'https://cdn.example/a.png', thumbnail: big }, { url: big, thumbnail: big }],
+      }] },
+    }))
+    const el = await mount()
+    projectBox(el).value = 'Ref'
+    loadButton(el).click()
+    await flush()
+    // the browser refuses any save that still carries inline image data
+    const real = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+      if (k === 'storyboard_projects_v1' && v.includes('data:image')) throw new Error('QuotaExceededError')
+      return real.call(this, k, v)
+    })
+    const box = frameBoxes(el)[0]
+    box.value = 'EDITED WITH REFS'
+    box.dispatchEvent(new Event('input', { bubbles: true }))
+    await vi.advanceTimersByTimeAsync(2000)
+    const saved = JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}').Ref
+    expect(saved.frames[0].prompt).toBe('EDITED WITH REFS')
+    expect(saved.frames[0].referenceImages).toEqual([{ url: 'https://cdn.example/a.png', thumbnail: 'https://cdn.example/a.png' }])
+    expect(toasts().some((m) => m.includes('without 1 large image'))).toBe(true)
+    vi.restoreAllMocks()
+    el.cleanup?.()
+  })
+
+  it('a successful manual Save clears the failed-autosave marker, so the next Load does not rewrite the copy', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Harbor: { name: 'Harbor', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'DEVICE COPY', shot: 'Wide' }], brief: { premise: 'x' } },
+    }))
+    const el = await mount()
+    projectBox(el).value = 'Harbor'
+    loadButton(el).click()
+    await flush()
+    const real = Storage.prototype.setItem
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+      if (k === 'storyboard_projects_v1') throw new Error('QuotaExceededError')
+      return real.call(this, k, v)
+    })
+    const box = frameBoxes(el)[0]
+    box.value = 'EDITED'
+    box.dispatchEvent(new Event('input', { bubbles: true }))
+    await vi.advanceTimersByTimeAsync(2000)      // the autosave fails
+    spy.mockRestore()                            // storage works again
+    const save = [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Save') as HTMLButtonElement
+    save.click()
+    await vi.advanceTimersByTimeAsync(100)
+    const stamp = () => JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}').Harbor.updatedAt
+    const saved = stamp()
+    expect(JSON.stringify(JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}').Harbor)).toContain('EDITED')
+    await vi.advanceTimersByTimeAsync(3000)
+    loadButton(el).click()
+    await flush()
+    expect(stamp()).toBe(saved)
+    el.cleanup?.()
+  })
 })
