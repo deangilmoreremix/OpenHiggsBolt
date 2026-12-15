@@ -2060,7 +2060,8 @@ export function StoryboardStudio(options = {}) {
     }
     if (cloudTimedOut) { showToast(`Your account did not answer in time, so "${name}" could not be loaded. Try again in a moment.`, 'warning'); return; }
     try {
-      const r = await fetch('/api/storyboard/' + encodeURIComponent(name));
+      // Bounded like the account read above, so a stuck optional server copy cannot hold the load.
+      const r = await fetch('/api/storyboard/' + encodeURIComponent(name), typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? { signal: AbortSignal.timeout(CLOUD_READ_TIMEOUT_MS) } : undefined);
       if (!r.ok) throw new Error('not found');
       const data = await r.json();
       // Edits typed while that request was out belong to the project still open: write them before it is replaced.
