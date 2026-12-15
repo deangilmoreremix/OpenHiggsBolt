@@ -28,10 +28,11 @@ Three host adapters stand in for remix-only modules: `lib/router.js` (navigation
 
 ## Parity with remix
 
-The storyboard bundle is built from remix's own files: the studio, its engine, cloud, timeline and intent store, the GTM Boost, template-generator, caption and thumbnail-designer trees, and the API-key, history, entitlement and chrome libs are byte-identical to remix, except for the files listed here.
+The storyboard bundle is built from remix's own files: the studio, its engine, cloud, timeline and intent store, the GTM Boost, template-generator, caption and thumbnail-designer trees, and the API-key, history, entitlement and chrome libs are byte-identical to remix, except for the files and the one edit listed here.
 
 - **Endpoints:** the same set as remix: `muapi-proxy` and `storage-delete` (Supabase edge functions, identical in both repos), `supabase-token` (Netlify; Bolt's copy is older but storyboard only needs `sub`) and the `storyboard_projects` table.
 - **Intentionally different:** `lib/router.js`, `lib/routeUrl.js`, `lib/studioRoutes.js`, `lib/thumbnails.js` (Bolt asset paths), `lib/clerkInit.js`, `lib/clerkEntitlements.js` (adds the host access flag), `components/AuthModal.js` and `features/personalization/mount.jsx` (adapters), and the landing-page, content-library, outreach and publishing files (`lib/landingPages/*`, `lib/contentLibrary.js`, `lib/outreach/*`, `lib/editor/publish/publishClient.js`), which are coupled to Bolt's database (it has no `video_campaign_recipients` table), so the Video Pages button opens Bolt's own landing-page picker.
+- **One edit to remix's code:** `StoryboardStudio.js` `loadByName` writes edits still waiting on the autosave delay before another project replaces the board (a Codex review found it saved them under the new project's name). The same fix is needed in remix-new-editor.
 - **Access:** the host passes the paid or super-user flag; the gate is client-side only.
 
 The old planner's "Send to" lock and "Fit" are gone from the menu.

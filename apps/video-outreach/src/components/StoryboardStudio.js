@@ -1951,6 +1951,14 @@ export function StoryboardStudio(options = {}) {
       showToast(names.length ? `Type a project name. Saved: ${names.slice(0, 5).join(', ')}` : 'No saved storyboards yet.', 'warning');
       return;
     }
+    // Bolt change (also needed in remix-new-editor): edits still waiting on the autosave delay belong to the project that
+    // is open now. Write them before another project replaces the board, or the timer would save them under the new name.
+    if (projectName && (autosaveTimer || cloudTimer)) {
+      clearTimeout(autosaveTimer);
+      autosaveTimer = null;
+      writeProject(projectName, getStoryboardState());
+      if (cloudTimer) { clearTimeout(cloudTimer); cloudTimer = null; pushCloud(projectName, { silent: true }); }
+    }
     const localRec = saved[name];
     let remote = null;
     if (cloud.client) {
