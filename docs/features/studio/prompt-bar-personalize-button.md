@@ -3,7 +3,7 @@ name: Personalize button in every studio's prompt bar
 area: studio
 status: live
 added: 2026-12-13
-pr: deangilmoreremix/OpenHiggsBolt#pending
+pr: deangilmoreremix/OpenHiggsBolt#385
 route: Studio > (Image, Video, AI Clipping, Motion Control, Lip Sync, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize
 code:
   - src/shared/personalization/studioEntry.ts
