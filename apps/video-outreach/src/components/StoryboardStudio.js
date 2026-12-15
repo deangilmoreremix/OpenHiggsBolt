@@ -179,6 +179,32 @@ function readProjects() {
   }
 }
 
+// Bolt change (also needed in remix-new-editor): a board nobody has named yet used to vanish when the studio was left
+// (switching tabs unmounts it). The last unnamed board is kept in one separate device slot and restored on the next open.
+const DRAFT_KEY = 'storyboard_unsaved_draft_v1';
+function readDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    return d && Array.isArray(d.frames) && d.frames.length ? d : null;
+  } catch { return null; }
+}
+function clearDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch { /* storage blocked */ }
+}
+function writeDraft(state) {
+  if (!state.frames.length) { clearDraft(); return; }
+  const record = { ...state, cloudUpdatedAt: null, updatedAt: new Date().toISOString() };
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(record));
+  } catch {
+    // Storage is full: keep the text and drop the large inline images rather than lose everything.
+    try {
+      const lean = { ...record, frames: record.frames.map((f) => (typeof f.imageUrl === 'string' && f.imageUrl.startsWith('data:') ? { ...f, imageUrl: null, status: 'idle' } : f)) };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(lean));
+    } catch { /* nothing more to try */ }
+  }
+}
+
 /** Save a named project. Falls back to dropping inline (data:) images when storage is full. */
 function writeProject(name, state) {
   const projects = readProjects();
@@ -189,6 +215,7 @@ function writeProject(name, state) {
   };
   try {
     attempt(record);
+    clearDraft();
     return { ok: true, stripped: 0 };
   } catch {
     let stripped = 0;
@@ -204,6 +231,7 @@ function writeProject(name, state) {
     };
     try {
       attempt(lean);
+      clearDraft();
       return { ok: true, stripped };
     } catch (err) {
       return { ok: false, error: err };
@@ -939,7 +967,11 @@ export function StoryboardStudio(options = {}) {
   let boardEpoch = 0;
   function scheduleAutosave() {
     editRev += 1;
-    if (!projectName) return;
+    if (!projectName) {
+      clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(() => { autosaveTimer = null; writeDraft(getStoryboardState()); }, 1500);
+      return;
+    }
     clearTimeout(autosaveTimer);
     autosaveTimer = setTimeout(() => writeProject(projectName, getStoryboardState()), 1500);
     // The cloud copy follows a few seconds later, and only for a project the user has saved or loaded.
@@ -1311,6 +1343,7 @@ export function StoryboardStudio(options = {}) {
     if (!flushPendingSave().ok) return;
     projectName = '';
     projectInput.value = '';
+    clearDraft();
     boardEpoch += 1;
     pushUndo();
     frames.length = 0;
@@ -1833,12 +1866,13 @@ export function StoryboardStudio(options = {}) {
     updateUndoRedoButtons();
   };
 
-  function applyLoaded(state) {
+  function applyLoaded(state, { keepDraft = false } = {}) {
     if (!state || !Array.isArray(state.frames)) return false;
     // Bolt change (also needed in remix-new-editor): Save allows a project with a brief and no frames yet, and the legacy
     // import creates them, so those load too (back to the describe step) instead of failing silently.
     const briefOnly = !state.frames.length;
     if (briefOnly && !Object.values(state.brief || {}).some((v) => typeof v === 'string' && v.trim())) return false;
+    if (!keepDraft) clearDraft();
     boardEpoch += 1;
     pushUndo();
     frames.length = 0;
@@ -2202,6 +2236,13 @@ export function StoryboardStudio(options = {}) {
   // First paint. The story brief sits above the frames, and the board reflects the saved/last state.
   renderFrames();
   setStage('describe');
+  // Bolt change (also needed in remix-new-editor): bring back the unnamed board left behind when the studio was last closed,
+  // unless this open was started from another studio's brief.
+  if (!deepLinkPrompt && !frames.length) {
+    const draft = readDraft();
+    if (draft && applyLoaded(draft, { keepDraft: true })) showToast('Restored your unsaved storyboard. Save it under a name to keep it.', 'info');
+  }
+
   // Focusable so End / PageDown / Space scroll the page after a click on empty space.
   container.tabIndex = -1;
   container.style.outline = 'none';
@@ -2216,6 +2257,7 @@ export function StoryboardStudio(options = {}) {
       writeProject(projectName, getStoryboardState());
     }
     if (cloudTimer && projectName) { clearTimeout(cloudTimer); cloudTimer = null; pushCloud(projectName, { silent: true }); }
+    if (!projectName) { clearTimeout(autosaveTimer); writeDraft(getStoryboardState()); }
     if (outsideClickHandler) document.removeEventListener('click', outsideClickHandler);
     generation.stop = true;
     cleanups.splice(0).forEach((fn) => { try { fn(); } catch { /* ignore */ } });
