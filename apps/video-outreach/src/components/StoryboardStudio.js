@@ -1894,7 +1894,7 @@ export function StoryboardStudio(options = {}) {
    * Push the current storyboard to the account. `silent` (autosave) never asks
    * questions: if the cloud copy changed elsewhere it just pauses and says so.
    */
-  async function pushCloud(name, { silent = false, force = false } = {}) {
+  async function pushCloud(name, { silent = false, force = false, snapshot: given = null, snapshotRev: givenRev = null } = {}) {
     if (!cloud.client) return { ok: false, reason: cloud.reason };
     if (name.length > MAX_CLOUD_NAME) {
       setSyncStatus(`Name too long to sync (max ${MAX_CLOUD_NAME})`, 'error');
@@ -1903,8 +1903,10 @@ export function StoryboardStudio(options = {}) {
     setSyncStatus('☁ Syncing…');
     // One snapshot is both uploaded and written locally, so the device copy that gets the
     // new server timestamp is always the exact content the account now holds.
-    const snapshot = getStoryboardState();
-    const snapshotRev = editRev;
+    // Bolt change (also needed in remix-new-editor): Save passes the board it saved on this device, so a board replaced while the
+    // account copy is still starting up cannot be uploaded under this project's name.
+    const snapshot = given || getStoryboardState();
+    const snapshotRev = givenRev ?? editRev;
     try {
       const res = await saveCloudProject(cloud.client, name, snapshot, { expectedUpdatedAt: cloud.remoteStamp.get(name) || null, force });
       cloud.remoteStamp.set(name, res.updatedAt);
@@ -1921,7 +1923,7 @@ export function StoryboardStudio(options = {}) {
       const e = toCloudError(err);
       if (e.code === 'conflict') {
         if (!silent && typeof window.confirm === 'function' && window.confirm('This storyboard was changed on another device. Overwrite the cloud copy with this version?')) {
-          return pushCloud(name, { silent, force: true });
+          return pushCloud(name, { silent, force: true, snapshot, snapshotRev });
         }
         cloud.conflictBlocked.add(name);
         setSyncStatus('Cloud copy changed elsewhere. Press Save to choose.', 'error');
@@ -1939,7 +1941,9 @@ export function StoryboardStudio(options = {}) {
     const name = projectInput.value.trim() || `Storyboard ${new Date().toLocaleDateString()}`;
     projectInput.value = projectName = name;
     clearTimeout(cloudTimer);
-    const result = writeProject(name, getStoryboardState());
+    const savedState = getStoryboardState();
+    const savedRev = editRev;
+    const result = writeProject(name, savedState);
     if (!result.ok) { showToast('Could not save: browser storage is full or blocked. Export JSON instead.', 'error'); return; }
     try { localStorage.setItem(LAST_PROJECT_KEY, name); } catch { /* ignore */ }
     refreshProjectList();
@@ -1953,7 +1957,7 @@ export function StoryboardStudio(options = {}) {
 
     await ensureCloud();
     cloud.conflictBlocked.delete(name);
-    const cloudResult = cloud.client ? await pushCloud(name) : { ok: false, reason: cloud.reason };
+    const cloudResult = cloud.client ? await pushCloud(name, { snapshot: savedState, snapshotRev: savedRev }) : { ok: false, reason: cloud.reason };
     if (cloudResult.ok) {
       const note = cloudResult.strippedImages ? ` ${cloudResult.strippedImages} generated image(s) stay on this device only; regenerate them elsewhere.` : '';
       showToast(`Saved "${name}" to this device and your account.${note}`, cloudResult.strippedImages ? 'warning' : 'success');
