@@ -1,0 +1,789 @@
+{
+  "label": "LOCAL STAND-IN MEASUREMENTS (not production)",
+  "base": "http://127.0.0.1:3113",
+  "node": "v22.23.5",
+  "chromium": "158.0.8127.88",
+  "cpus": 4,
+  "runsPerProfile": 5,
+  "when": "2026-12-15T19:31:51.120Z",
+  "page": {
+    "id": "PerfPage0001",
+    "blocks": "Hero(video + lead form), 4 text blocks, 12-picture gallery (1600x1067 JPEG q92, generated), second Hero with video + poster far down",
+    "heroClipBytes": 1360428,
+    "farClipBytes": 1360428,
+    "galleryJpegBytes": [
+      465091,
+      478587,
+      491368,
+      498577,
+      507378,
+      504331,
+      517784,
+      524840,
+      527041,
+      526266,
+      534209,
+      535670
+    ]
+  },
+  "profiles": {
+    "desktop-cold": {
+      "summary": {
+        "loadMs": {
+          "median": 513.9,
+          "min": 446.6,
+          "max": 681.5,
+          "runs": 5
+        },
+        "domContentLoadedMs": {
+          "median": 512.6,
+          "min": 442.2,
+          "max": 544.2,
+          "runs": 5
+        },
+        "ttfbMs": {
+          "median": 34.2,
+          "min": 25.9,
+          "max": 39.3,
+          "runs": 5
+        },
+        "fcpMs": {
+          "median": 372,
+          "min": 316,
+          "max": 568,
+          "runs": 5
+        },
+        "lcpMs": {
+          "median": 372,
+          "min": 316,
+          "max": 568,
+          "runs": 5
+        },
+        "cls": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "runs": 5
+        },
+        "inpMs": {
+          "median": 16,
+          "min": 16,
+          "max": 32,
+          "runs": 5
+        },
+        "longTaskMsDuringVisit": {
+          "median": 112,
+          "min": 57,
+          "max": 176,
+          "runs": 5
+        },
+        "formFlowMs": {
+          "median": 10098,
+          "min": 192,
+          "max": 10134,
+          "runs": 5
+        },
+        "bytesBeforeScroll": {
+          "median": 10881413,
+          "min": 10875381,
+          "max": 10881413,
+          "runs": 5
+        },
+        "bytesAfterScroll": {
+          "median": 12241898,
+          "min": 12235866,
+          "max": 12241898,
+          "runs": 5
+        },
+        "requestsBeforeScroll": {
+          "median": 48,
+          "min": 48,
+          "max": 48,
+          "runs": 5
+        },
+        "requestsAfterScroll": {
+          "median": 51,
+          "min": 51,
+          "max": 51,
+          "runs": 5
+        }
+      },
+      "firstRun": {
+        "name": "desktop-cold",
+        "loadWallMs": 3110,
+        "nav": {
+          "ttfb": 36.300000000046566,
+          "dcl": 454.89999999990687,
+          "load": 455,
+          "transfer": 7959,
+          "decoded": 42333
+        },
+        "vitalsAtLoad": {
+          "lcp": 320,
+          "cls": 0,
+          "fcp": 320,
+          "inp": 0,
+          "longTasks": 1,
+          "longTaskMs": 85,
+          "events": 0
+        },
+        "vitals": {
+          "lcp": 320,
+          "cls": 0,
+          "fcp": 320,
+          "inp": 24,
+          "interactions": 9,
+          "longTasks": 1,
+          "longTaskMs": 85
+        },
+        "formFlowMs": 203,
+        "beforeScroll": {
+          "total": 10881413,
+          "requests": 48,
+          "byType": {
+            "font": {
+              "requests": 2,
+              "bytes": 96800
+            },
+            "style": {
+              "requests": 13,
+              "bytes": 797669
+            },
+            "image": {
+              "requests": 13,
+              "bytes": 6576233
+            },
+            "document": {
+              "requests": 1,
+              "bytes": 42333
+            },
+            "media": {
+              "requests": 2,
+              "bytes": 1377368
+            },
+            "script": {
+              "requests": 16,
+              "bytes": 1990999
+            },
+            "fetch": {
+              "requests": 1,
+              "bytes": 11
+            }
+          },
+          "galleryImagesLoaded": 12,
+          "galleryImagesTotal": 12,
+          "farVideoRequests": 0,
+          "heroVideoBytes": 1377368
+        },
+        "afterScroll": {
+          "total": 12241898,
+          "requests": 51,
+          "byType": {
+            "font": {
+              "requests": 2,
+              "bytes": 96800
+            },
+            "style": {
+              "requests": 13,
+              "bytes": 797669
+            },
+            "image": {
+              "requests": 13,
+              "bytes": 6576233
+            },
+            "document": {
+              "requests": 1,
+              "bytes": 42333
+            },
+            "media": {
+              "requests": 3,
+              "bytes": 2737796
+            },
+            "script": {
+              "requests": 16,
+              "bytes": 1990999
+            },
+            "fetch": {
+              "requests": 3,
+              "bytes": 68
+            }
+          },
+          "galleryImagesLoaded": 12,
+          "farVideoBytes": 1360428,
+          "videoPreloadAfter": [
+            "metadata",
+            "metadata"
+          ]
+        },
+        "afterPlay": {
+          "heroVideoBytes": 1377368
+        },
+        "finalTotalBytes": 12241988,
+        "finalRequests": 56,
+        "byType": {
+          "font": {
+            "requests": 2,
+            "bytes": 96800
+          },
+          "style": {
+            "requests": 13,
+            "bytes": 797669
+          },
+          "image": {
+            "requests": 13,
+            "bytes": 6576233
+          },
+          "document": {
+            "requests": 1,
+            "bytes": 42333
+          },
+          "media": {
+            "requests": 3,
+            "bytes": 2737796
+          },
+          "script": {
+            "requests": 16,
+            "bytes": 1990999
+          },
+          "fetch": {
+            "requests": 8,
+            "bytes": 158
+          }
+        },
+        "jsHeapMB": 10,
+        "pageErrors": [],
+        "lazyAtLoad": {
+          "imgLoading": [
+            "eager",
+            "lazy"
+          ],
+          "videoPreload": [
+            "metadata",
+            "none"
+          ],
+          "farVideoPoster": true,
+          "docHeightPx": 4794
+        },
+        "failedRequests": [
+          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
+          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat"
+        ]
+      },
+      "allRuns": [
+        {
+          "load": 455,
+          "lcp": 320,
+          "cls": 0,
+          "inp": 24,
+          "bytes": 12241988
+        },
+        {
+          "load": 446.5999999998603,
+          "lcp": 444,
+          "cls": 0,
+          "inp": 16,
+          "bytes": 12241988
+        },
+        {
+          "load": 607.5999999998603,
+          "lcp": 372,
+          "cls": 0,
+          "inp": 32,
+          "bytes": 12553991
+        },
+        {
+          "load": 681.5,
+          "lcp": 568,
+          "cls": 0,
+          "inp": 16,
+          "bytes": 12547959
+        },
+        {
+          "load": 513.9000000001397,
+          "lcp": 316,
+          "cls": 0,
+          "inp": 16,
+          "bytes": 12553991
+        }
+      ]
+    },
+    "phone-cold-cpu4x": {
+      "summary": {
+        "loadMs": {
+          "median": 1061.1,
+          "min": 816.6,
+          "max": 1293.7,
+          "runs": 5
+        },
+        "domContentLoadedMs": {
+          "median": 995.2,
+          "min": 336.6,
+          "max": 1060.6,
+          "runs": 5
+        },
+        "ttfbMs": {
+          "median": 27.9,
+          "min": 24.3,
+          "max": 31.1,
+          "runs": 5
+        },
+        "fcpMs": {
+          "median": 492,
+          "min": 416,
+          "max": 704,
+          "runs": 5
+        },
+        "lcpMs": {
+          "median": 1124,
+          "min": 936,
+          "max": 1236,
+          "runs": 5
+        },
+        "cls": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "runs": 5
+        },
+        "inpMs": {
+          "median": 56,
+          "min": 40,
+          "max": 72,
+          "runs": 5
+        },
+        "longTaskMsDuringVisit": {
+          "median": 456,
+          "min": 433,
+          "max": 485,
+          "runs": 5
+        },
+        "formFlowMs": {
+          "median": 10286,
+          "min": 10217,
+          "max": 10371,
+          "runs": 5
+        },
+        "bytesBeforeScroll": {
+          "median": 5235362,
+          "min": 5235362,
+          "max": 5235362,
+          "runs": 5
+        },
+        "bytesAfterScroll": {
+          "median": 12241966,
+          "min": 12241966,
+          "max": 12241966,
+          "runs": 5
+        },
+        "requestsBeforeScroll": {
+          "median": 37,
+          "min": 37,
+          "max": 37,
+          "runs": 5
+        },
+        "requestsAfterScroll": {
+          "median": 54,
+          "min": 54,
+          "max": 54,
+          "runs": 5
+        }
+      },
+      "firstRun": {
+        "name": "phone-cold-cpu4x",
+        "loadWallMs": 3848,
+        "nav": {
+          "ttfb": 27.100000000093132,
+          "dcl": 995.2000000001863,
+          "load": 995.5,
+          "transfer": 7959,
+          "decoded": 42333
+        },
+        "vitalsAtLoad": {
+          "lcp": 1160,
+          "cls": 0,
+          "fcp": 416,
+          "inp": 0,
+          "longTasks": 3,
+          "longTaskMs": 485,
+          "events": 0
+        },
+        "vitals": {
+          "lcp": 1160,
+          "cls": 0,
+          "fcp": 416,
+          "inp": 40,
+          "interactions": 9,
+          "longTasks": 3,
+          "longTaskMs": 485
+        },
+        "formFlowMs": 10217,
+        "beforeScroll": {
+          "total": 5235362,
+          "requests": 37,
+          "byType": {
+            "document": {
+              "requests": 1,
+              "bytes": 42333
+            },
+            "font": {
+              "requests": 2,
+              "bytes": 96800
+            },
+            "image": {
+              "requests": 2,
+              "bytes": 930182
+            },
+            "style": {
+              "requests": 13,
+              "bytes": 797669
+            },
+            "media": {
+              "requests": 2,
+              "bytes": 1377368
+            },
+            "script": {
+              "requests": 16,
+              "bytes": 1990999
+            },
+            "fetch": {
+              "requests": 1,
+              "bytes": 11
+            }
+          },
+          "galleryImagesLoaded": 1,
+          "galleryImagesTotal": 12,
+          "farVideoRequests": 0,
+          "heroVideoBytes": 1377368
+        },
+        "afterScroll": {
+          "total": 12241966,
+          "requests": 54,
+          "byType": {
+            "document": {
+              "requests": 1,
+              "bytes": 42333
+            },
+            "font": {
+              "requests": 2,
+              "bytes": 96800
+            },
+            "image": {
+              "requests": 13,
+              "bytes": 6576233
+            },
+            "style": {
+              "requests": 13,
+              "bytes": 797669
+            },
+            "media": {
+              "requests": 3,
+              "bytes": 2737796
+            },
+            "script": {
+              "requests": 16,
+              "bytes": 1990999
+            },
+            "fetch": {
+              "requests": 6,
+              "bytes": 136
+            }
+          },
+          "galleryImagesLoaded": 12,
+          "farVideoBytes": 1360428,
+          "videoPreloadAfter": [
+            "metadata",
+            "metadata"
+          ]
+        },
+        "afterPlay": {
+          "heroVideoBytes": 1377368
+        },
+        "finalTotalBytes": 12554162,
+        "finalRequests": 69,
+        "byType": {
+          "document": {
+            "requests": 1,
+            "bytes": 42333
+          },
+          "font": {
+            "requests": 2,
+            "bytes": 96800
+          },
+          "image": {
+            "requests": 13,
+            "bytes": 6576233
+          },
+          "style": {
+            "requests": 13,
+            "bytes": 797669
+          },
+          "media": {
+            "requests": 4,
+            "bytes": 3049648
+          },
+          "script": {
+            "requests": 16,
+            "bytes": 1990999
+          },
+          "fetch": {
+            "requests": 20,
+            "bytes": 480
+          }
+        },
+        "jsHeapMB": 13,
+        "pageErrors": [],
+        "lazyAtLoad": {
+          "imgLoading": [
+            "eager",
+            "lazy"
+          ],
+          "videoPreload": [
+            "metadata",
+            "none"
+          ],
+          "farVideoPoster": true,
+          "docHeightPx": 10593
+        },
+        "failedRequests": [
+          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
+          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
+          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
+          "429 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/lead",
+          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
+          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
+          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat"
+        ]
+      },
+      "allRuns": [
+        {
+          "load": 995.5,
+          "lcp": 1160,
+          "cls": 0,
+          "inp": 40,
+          "bytes": 12554162
+        },
+        {
+          "load": 1293.6999999999534,
+          "lcp": 1124,
+          "cls": 0,
+          "inp": 40,
+          "bytes": 12554162
+        },
+        {
+          "load": 816.5999999998603,
+          "lcp": 936,
+          "cls": 0,
+          "inp": 56,
+          "bytes": 12554162
+        },
+        {
+          "load": 1061.1000000000931,
+          "lcp": 1236,
+          "cls": 0,
+          "inp": 64,
+          "bytes": 12554162
+        },
+        {
+          "load": 1175.5,
+          "lcp": 1080,
+          "cls": 0,
+          "inp": 72,
+          "bytes": 12554162
+        }
+      ]
+    },
+    "desktop-warm-second-load": {
+      "summary": {
+        "loadMs": {
+          "median": 309.2,
+          "min": 224.1,
+          "max": 424,
+          "runs": 3
+        },
+        "lcpMs": {
+          "median": 208,
+          "min": 192,
+          "max": 276,
+          "runs": 3
+        },
+        "bytesBeforeScroll": {
+          "median": 10881413,
+          "min": 10881413,
+          "max": 10881413,
+          "runs": 3
+        },
+        "requestsBeforeScroll": {
+          "median": 48,
+          "min": 48,
+          "max": 48,
+          "runs": 3
+        }
+      },
+      "note": "second navigation in the same browser context; responses reported by Playwright include cache hits only when the browser re-requests them",
+      "firstRun": {
+        "name": "desktop-warm",
+        "loadWallMs": 3026,
+        "nav": {
+          "ttfb": 31.899999999906868,
+          "dcl": 266,
+          "load": 424,
+          "transfer": 7959,
+          "decoded": 42333
+        },
+        "vitalsAtLoad": {
+          "lcp": 276,
+          "cls": 0,
+          "fcp": 276,
+          "inp": 0,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "events": 0
+        },
+        "vitals": {
+          "lcp": 276,
+          "cls": 0,
+          "fcp": 276,
+          "inp": 24,
+          "interactions": 3,
+          "longTasks": 0,
+          "longTaskMs": 0
+        },
+        "formFlowMs": 10146,
+        "beforeScroll": {
+          "total": 10881413,
+          "requests": 48,
+          "byType": {
+            "image": {
+              "requests": 13,
+              "bytes": 6576233
+            },
+            "document": {
+              "requests": 1,
+              "bytes": 42333
+            },
+            "style": {
+              "requests": 13,
+              "bytes": 797669
+            },
+            "font": {
+              "requests": 2,
+              "bytes": 96800
+            },
+            "media": {
+              "requests": 2,
+              "bytes": 1377368
+            },
+            "script": {
+              "requests": 16,
+              "bytes": 1990999
+            },
+            "fetch": {
+              "requests": 1,
+              "bytes": 11
+            }
+          },
+          "galleryImagesLoaded": 12,
+          "galleryImagesTotal": 12,
+          "farVideoRequests": 0,
+          "heroVideoBytes": 1377368
+        },
+        "afterScroll": {
+          "total": 12241898,
+          "requests": 51,
+          "byType": {
+            "image": {
+              "requests": 13,
+              "bytes": 6576233
+            },
+            "document": {
+              "requests": 1,
+              "bytes": 42333
+            },
+            "style": {
+              "requests": 13,
+              "bytes": 797669
+            },
+            "font": {
+              "requests": 2,
+              "bytes": 96800
+            },
+            "media": {
+              "requests": 3,
+              "bytes": 2737796
+            },
+            "script": {
+              "requests": 16,
+              "bytes": 1990999
+            },
+            "fetch": {
+              "requests": 3,
+              "bytes": 68
+            }
+          },
+          "galleryImagesLoaded": 12,
+          "farVideoBytes": 1360428,
+          "videoPreloadAfter": [
+            "metadata",
+            "metadata"
+          ]
+        },
+        "afterPlay": {
+          "heroVideoBytes": 1377368
+        },
+        "finalTotalBytes": 12554048,
+        "finalRequests": 65,
+        "byType": {
+          "image": {
+            "requests": 13,
+            "bytes": 6576233
+          },
+          "document": {
+            "requests": 1,
+            "bytes": 42333
+          },
+          "style": {
+            "requests": 13,
+            "bytes": 797669
+          },
+          "font": {
+            "requests": 2,
+            "bytes": 96800
+          },
+          "media": {
+            "requests": 4,
+            "bytes": 3049648
+          },
+          "script": {
+            "requests": 16,
+            "bytes": 1990999
+          },
+          "fetch": {
+            "requests": 16,
+            "bytes": 366
+          }
+        },
+        "jsHeapMB": 15,
+        "pageErrors": [],
+        "lazyAtLoad": {
+          "imgLoading": [
+            "eager",
+            "lazy"
+          ],
+          "videoPreload": [
+            "metadata",
+            "none"
+          ],
+          "farVideoPoster": true,
+          "docHeightPx": 4794
+        },
+        "failedRequests": [
+          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
+          "429 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/lead",
+          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
+          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat",
+          "500 http://127.0.0.1:3113/api/landing-pages/PerfPage0001/heat"
+        ]
+      }
+    }
+  }
+}

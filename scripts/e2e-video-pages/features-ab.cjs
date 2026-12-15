@@ -141,7 +141,7 @@ const exposures = async () => (await state()).interactions.filter((r) => r.page_
     if (run('sticky')) {
       const p = await mk(b, { vid: bVid, frames: true });
       // what the page looks like at the moment the first view beacons leave: the arm must already be in the DOM
-      const atView = []; await p.route(/\/api\/landing-pages\/[^/]+\/events/, async (route) => { const body = route.request().postData() || ''; if (/"kind":"view"/.test(body)) atView.push({ attr: await p.evaluate(() => document.querySelector('main[data-pk-main]')?.getAttribute('data-ab-arm') || ''), headline: await p.evaluate(() => document.querySelector('main[data-pk-main]')?.textContent.includes('Book in two minutes flat')), body }); await route.continue(); });
+      const atView = []; await p.route(/\/api\/landing-pages\/[^/]+\/events/, async (route) => { const body = route.request().postData() || ''; if (/"kind":"view"/.test(body)) { try { atView.push({ attr: await p.evaluate(() => document.querySelector('main[data-pk-main]')?.getAttribute('data-ab-arm') || ''), headline: await p.evaluate(() => document.querySelector('main[data-pk-main]')?.textContent.includes('Book in two minutes flat')), body }); } catch { /* page navigating away: this beacon is not sampled */ } } await route.continue().catch(() => {}); });
       await open(p); bSession = await sessionOf(p);
       check('the page names the visitor’s arm (data-ab-arm) and the stored visitor id is the one the split used', (await armAttr(p)) === 'b' && (await vidOf(p)) === bVid, `${await armAttr(p)} ${await vidOf(p)}`);
       check('a visitor whose visit id falls in version B sees its headline and button text', (await armShown(p)) === 'b' && (await p.locator('text=' + ARM_BTN).count()) >= 1 && (await p.locator('a.pk-ctabar[href="https://example.com/go"]').count()) === 1, await armShown(p));
@@ -164,6 +164,7 @@ const exposures = async () => (await state()).interactions.filter((r) => r.page_
       const sess2 = await sessionOf(p); await flush(p); await wait(1500);
       const again = (await exposures()).filter((r) => r.session_id === sess2);
       check('a returning browser (new visit, same stored visitor id) gets version B again and records its own exposure', (await armShown(p)) === 'b' && sess2 !== bSession && again.length === 1 && again[0].variant === 'b', `${sess2} ${bSession} ${JSON.stringify(again.map((r) => r.variant))}`);
+      bSession = sess2;   // the form below is sent from this (new) visit
       // convert: send the form from this visit
       const f = p.locator('form.pk-form').first(); await f.scrollIntoViewIfNeeded();
       const email = `ab.${Date.now().toString(36)}@example.org`;

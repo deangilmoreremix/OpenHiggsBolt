@@ -117,7 +117,7 @@ describe('cue click rate and where visitors stop in the form', () => {
 
 describe('cue click rate, last box touched, and the A/B empty state (real recorded events only)', () => {
   const viewer = (s: string, ts = 1) => ev(s, 'view', ts)
-  const puck = { content: [{ type: 'Hero', props: { cues: JSON.stringify([{ id: 'c1', type: 'cta', label: 'Book a call', start: 2, action: { kind: 'link', value: 'https://x.io/a' } }, { id: 'f1', type: 'form', label: 'Your details', start: 4 }]) } }] }
+  const puck = { content: [{ type: 'Hero', props: { viewerCues: JSON.stringify([{ id: 'c1', type: 'cta', label: 'Book a call', start: 2, action: { kind: 'link', value: 'https://x.io/a' } }, { id: 'f1', type: 'form', label: 'Your details', start: 4 }]) } }] }
   it('lists each cue with how many visits it was shown to, how many used it, and the rate; forms say they open by themselves', () => {
     const rows: any[] = []
     for (let i = 0; i < 4; i += 1) { const s = `c${i}${'k'.repeat(5)}`; rows.push(viewer(s), ev(s, 'cue_shown', 2, { componentId: 'cue-c1' }), ev(s, 'cue_shown', 3, { componentId: 'cue-f1' })); if (i === 0) rows.push(ev(s, 'cue_click', 4, { componentId: 'cue-c1' })) }

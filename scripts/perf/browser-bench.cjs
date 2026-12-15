@@ -78,7 +78,7 @@ const VITALS_INIT = () => {
 const typeOf = (rt, url) => (rt === 'media' || /\.webm|\.mp4/.test(url) ? 'media' : rt === 'image' ? 'image' : rt === 'script' ? 'script' : rt === 'stylesheet' ? 'style' : rt === 'font' ? 'font' : rt === 'document' ? 'document' : rt === 'fetch' || rt === 'xhr' ? 'fetch' : 'other');
 
 async function measureOnce(browser, assets, { name, size, mobile, cpu, warm }) {
-  const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
+  const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}), extraHTTPHeaders: { 'x-forwarded-for': `10.88.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` } }); // fresh client address per run: the lead route rate-limits one address
   await ctx.addCookies([{ name: '__client_uat', value: '0', url: BASE }, { name: '__clerk_db_jwt', value: 'dev', url: BASE }]);
   await ctx.addInitScript(VITALS_INIT); await ctx.route(/clerk\.accounts\.dev|clerk\.go\.smartvid|challenges\.cloudflare/, (r) => r.abort());
   await ctx.route(/^https:\/\/(example\.com|calendly\.com)\b/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>stub</title>' }));
@@ -87,7 +87,7 @@ async function measureOnce(browser, assets, { name, size, mobile, cpu, warm }) {
   const res = []; const stage = { s: 'load' };
   p.on('response', async (r) => { const rq = r.request(); let n = 0; try { const h = r.headers(); n = Number(h['content-length']) || (await r.body()).length; } catch { n = 0; } res.push({ url: rq.url(), t: typeOf(rq.resourceType(), rq.url()), n, status: r.status(), stage: stage.s, fromCache: r.fromServiceWorker() }); });
   const errs = []; p.on('pageerror', (e) => { if (!/Clerk/.test(String(e))) errs.push(String(e).slice(0, 160)); });
-  const go = async () => { stage.s = 'load'; await p.goto(`${BASE}/p/${PAGE}`, { waitUntil: 'load', timeout: 120000 }); await p.waitForSelector('.pk-page', { timeout: 60000 }); await p.waitForLoadState('networkidle').catch(() => {}); await wait(1500); };
+  let first = true; const go = async () => { stage.s = 'load'; if (first) await p.goto(`${BASE}/p/${PAGE}`, { waitUntil: 'load', timeout: 120000 }); else await p.reload({ waitUntil: 'load', timeout: 120000 }); first = false; await p.waitForSelector('.pk-page', { state: 'attached', timeout: 60000 }); await p.waitForLoadState('networkidle').catch(() => {}); await wait(1500); };
   if (warm) { await go(); res.length = 0; for (const k of Object.keys(served)) delete served[k]; }
   const t0 = Date.now(); await go(); const loadWall = Date.now() - t0;
   const nav = await p.evaluate(() => { const n = performance.getEntriesByType('navigation')[0]; return n ? { ttfb: n.responseStart, dcl: n.domContentLoadedEventEnd, load: n.loadEventEnd, transfer: n.transferSize, decoded: n.decodedBodySize } : null; });

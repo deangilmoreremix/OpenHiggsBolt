@@ -215,7 +215,7 @@ describe('cue click rate (shown vs clicked) and field-level form abandonment (na
     expect(r).toEqual([expect.objectContaining({ componentId: 'video-button', type: 'cta', shown: 2, clickedWhenShown: 1, clickRate: 50 })]);
   });
   it('reads the cue ids and labels from the saved design, tolerating junk', () => {
-    const puck = { content: [{ type: 'Hero', props: { cues: JSON.stringify([{ id: 'c1', type: 'cta', label: 'Book', start: 2, action: { kind: 'link', value: 'https://x.io' } }, { type: 'nope' }]) } }], zones: { z: [{ props: { cues: 'not json' } }] } };
+    const puck = { content: [{ type: 'Hero', props: { viewerCues: JSON.stringify([{ id: 'c1', type: 'cta', label: 'Book', start: 2, action: { kind: 'link', value: 'https://x.io' } }, { type: 'nope' }]) } }], zones: { z: [{ props: { viewerCues: 'not json' } }] } };
     expect(cuesInPuck(puck)).toEqual([{ id: 'c1', type: 'cta', label: 'Book' }]);
     expect(cuesInPuck(null)).toEqual([]);
   });

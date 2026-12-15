@@ -252,6 +252,8 @@ export function formFieldAbandonment(rowsIn) {
  * clicked (or answered) it, and the click rate. The rate is null while nothing was recorded as shown, never a guess. A click
  * from a visit with no recorded "shown" is counted in `clicks` but not in the rate. `cues` (optional, from the page config:
  * [{ id, type, label }]) adds the cue's type and label; ids unknown to it are still reported by id.
+ * @param {any[]} rowsIn
+ * @param {{ cues?: { id: string, type?: string, label?: string }[] }} [o]
  * @returns {{ id: string, componentId: string, type: string, label: string, shown: number, clickedWhenShown: number, clicks: number, clickRate: number|null, auto: boolean }[]}
  */
 export function cueReport(rowsIn, { cues = [] } = {}) {
@@ -276,12 +278,13 @@ export function cueReport(rowsIn, { cues = [] } = {}) {
 
 /** The video cues saved in a page's design ({ id, type, label } only), so the cue report can name them. Never throws. */
 export function cuesInPuck(puck) {
+  /** @type {{ id: string, type: string, label: string }[]} */
   const out = []; const seen = new Set();
   const walk = (node, depth) => {
     if (!node || typeof node !== 'object' || depth > 12 || out.length >= 60) return;
     if (Array.isArray(node)) { node.forEach((n) => walk(n, depth + 1)); return; }
     Object.entries(node).forEach(([k, v]) => {
-      if (k === 'cues') {
+      if (k === 'viewerCues' || k === 'cues') {
         let list = v; if (typeof v === 'string') { try { list = JSON.parse(v); } catch { list = []; } }
         sanitizeCues(list).forEach((c) => { if (!seen.has(c.id)) { seen.add(c.id); out.push({ id: c.id, type: c.type, label: c.label }); } });
       } else walk(v, depth + 1);

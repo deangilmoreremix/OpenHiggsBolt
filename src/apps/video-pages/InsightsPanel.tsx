@@ -110,7 +110,7 @@ export default function InsightsPanel({ stats, events, config, duration }: { sta
     const len = duration && duration > 0 ? duration : Math.ceil(Math.max(0, ...sessionsWatch.flat().map((i) => i.to)))
     const retention = len > 0 ? retentionCurve(sessionsWatch, len, len > 120 ? 10 : 5) : { sessions: 0, points: [] }
     const forms = formReport(rows); const formFields = formFieldReport(rows); const scroll = scrollDepth(rows); const devices = deviceReport(rows)
-    const cues = cueReport(rows, { cues: cuesInPuck(config?.puck) }); const fieldAbandon = formFieldAbandonment(rows)
+    const cues: any[] = cueReport(rows, { cues: cuesInPuck(config?.puck) }); const fieldAbandon = formFieldAbandonment(rows)
     return { fun, retention, drop: biggestDropOff(retention), forms, formFields, cues, fieldAbandon, scroll, devices, sources: sourceReport(rows), cta: ctaPerformance(rows) }
   }, [hasEvents, rows, duration, config?.puck])
 

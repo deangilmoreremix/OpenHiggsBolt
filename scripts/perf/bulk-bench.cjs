@@ -139,7 +139,7 @@ if (process.argv[2] === '--child') {
 const state = () => new Promise((res, rej) => http.get(BASE + '/__state', (r) => { let b = ''; r.on('data', (d) => (b += d)); r.on('end', () => res(JSON.parse(b))); }).on('error', rej));
 const runChild = (cfg, { killAt } = {}) => new Promise((resolve) => {
   const file = path.join(os.tmpdir(), `bulkb-${process.pid}-${Math.random().toString(36).slice(2, 7)}.json`); cfg.result = file;
-  const ch = spawn(process.execPath, [__filename, '--child', JSON.stringify(cfg)], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], env: { ...process.env, ...(cfg.env || {}) } });
+  const ch = spawn(process.execPath, ['--import', path.join(__dirname, 'jsx-register.mjs'), '--no-warnings', __filename, '--child', JSON.stringify(cfg)], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], env: { ...process.env, ...(cfg.env || {}) } });
   let killed = false;
   if (killAt) ch.on('message', async () => { // wait until `killAt` records exist on the stand-in, then SIGKILL (a closed or crashed tab)
     for (;;) { const s = await state(); const k = killAt.what === 'contacts' ? Object.keys(s.contacts).length : 0; if (k >= killAt.count) break; await sleep(5); }

@@ -17,7 +17,8 @@ import { assertPublishable, assertPublishSettings } from './publishGate.js';
 import { assertSlugAllowed, isMissingSlugColumn, isSlugConflict, markSlugColumnMissing, markSlugColumnPresent, slugColumnKnownMissing, slugKey, slugOfConfig, SLUG_TAKEN_MESSAGE } from './slugs.js';
 
 export const OWNER_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at';
-export const PUBLIC_COLUMNS = 'id, title, video_url, poster_url, duration, config, updated_at';
+// `published` must stay in this list: accessFor() treats a row without it as unpublished and every non-owner would get a 404.
+export const PUBLIC_COLUMNS = 'id, title, video_url, poster_url, duration, config, published, updated_at';
 
 export { HttpError };
 const bad = (code, message) => new HttpError(400, code, message);

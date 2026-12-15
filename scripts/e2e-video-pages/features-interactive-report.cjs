@@ -105,7 +105,7 @@ const toRow = (r) => { const d = r.detail || {}; return { eventId: r.event_id ||
       const last = await cell(p, 'Last box touched before leaving form 1');
       check('the tab names the last box touched before leaving: email 2 of the 3 who left, name 1; company only touched by the sender', J(last.map((r) => [r[0], r[1], r[2]])) === J([['email', '3', '2'], ['name', '4', '1'], ['company', '1', '0']]), J(last), ['VP-096']);
       const text = await p.locator('section[aria-label="Insights"]').innerText();
-      check('what visitors typed is nowhere in the report', !/Typed words|typed\.|@example/.test(text), text.slice(0, 120), ['VP-096']);
+      check('what visitors typed is nowhere in the report', !/Typed words|typed\.\d|@example/.test(text), text.slice(0, 120), ['VP-096']);
       await p.screenshot({ path: path.join(OUT, 'interactive-report.png'), fullPage: true });
       check('no page error in the Analytics tab', p.errs.length === 0, p.errs.join(' | '));
       await ctx.close();

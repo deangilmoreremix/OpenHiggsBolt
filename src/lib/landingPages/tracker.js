@@ -108,9 +108,9 @@ export function captureAttribution(pageId, win = globalThis.window, doc = global
 
 /**
  * @param {{ pageId: string, contactId?: string|null, send: (body:{session:string,events:object[],contactId:string|null}, opts:{beacon:boolean}) => void,
- *           win?: any, doc?: any, setTimer?: any, clearTimer?: any, now?: () => number }} o
+ *           win?: any, doc?: any, setTimer?: any, clearTimer?: any, now?: () => number, deferView?: boolean }} o
  * @returns {{ session: string, attribution: object, track: (kind:string, extra?:object) => void, interaction: (kind:string, detail?:object) => void, flush: () => void, stop: () => void, enabled: boolean,
- *           assign: (experiment:{id:string,arms:{id:string,weight:number}[]}) => string, exposure: (experimentId:string, arm:string) => void, arm: string }}
+ *           assign: (experiment:{id:string,arms:{id:string,weight:number}[]}) => string, exposure: (experimentId:string, arm:string) => void, view: () => void, arm: string }}
  */
 export function createTracker({ pageId, contactId = null, send, win = globalThis.window, doc = globalThis.document, setTimer = setInterval, clearTimer = clearInterval, now = () => Date.now(), deferView = false } = {}) {
   const off = { enabled: false, session: '', attribution: {}, arm: '', track() {}, interaction() {}, assign: () => '', exposure() {}, view() {}, flush() {}, stop() {} };
