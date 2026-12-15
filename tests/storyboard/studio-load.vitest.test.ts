@@ -29,7 +29,7 @@ vi.mock('../../apps/video-outreach/src/lib/storyboardEngine.js', async (importOr
   return { ...real, generateFrameImage: (...a: unknown[]) => (engine.generate ? engine.generate(...a) : real.generateFrameImage(...a)) }
 })
 
-const cloudApi = vi.hoisted(() => ({ save: null as null | ((...a: unknown[]) => Promise<unknown>), deleted: [] as unknown[], deleteFails: false, deleteArgs: [] as unknown[] }))
+const cloudApi = vi.hoisted(() => ({ save: null as null | ((...a: unknown[]) => Promise<unknown>), deleted: [] as unknown[], deleteFails: false, deleteResult: undefined as number | undefined, deleteArgs: [] as unknown[] }))
 vi.mock('../../apps/video-outreach/src/lib/storyboardCloud.js', async (importOriginal) => {
   const real = await importOriginal<Record<string, (...a: unknown[]) => unknown>>()
   return {
@@ -40,6 +40,7 @@ vi.mock('../../apps/video-outreach/src/lib/storyboardCloud.js', async (importOri
       cloudApi.deleteArgs.push(opts)
       if (cloudApi.deleteFails) throw new Error('network down')
       cloudApi.deleted.push(name)
+      return cloudApi.deleteResult
     },
   }
 })
@@ -410,8 +411,72 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     expect(finishers.length).toBe(2)
     finishers[0]({ updatedAt: '2026-04-04T00:00:00.000Z', frameCount: 1 })   // the first, older save lands
     await vi.advanceTimersByTimeAsync(100)
-    expect(cloudApi.deleted).not.toContain('Again')   // it would have deleted the newer save's row
+    expect(cloudApi.deleted).not.toContain('Again')   // it waits for the newer save instead of deleting its row
+    finishers[1]({ updatedAt: '2026-04-05T00:00:00.000Z', frameCount: 1 })   // the newer save lands: its row is kept
+    await vi.advanceTimersByTimeAsync(100)
+    expect(cloudApi.deleted).not.toContain('Again')
     cloudApi.save = null
+    el.cleanup?.()
+  })
+
+  it('still takes the deleted revision out when the newer save for the same name fails', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Retry: { name: 'Retry', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'RETRY', shot: 'Wide' }], brief: { premise: 'x' } },
+    }))
+    const calls: Array<{ resolve: (v: unknown) => void; reject: (e: unknown) => void }> = []
+    cloudApi.save = () => new Promise((resolve, reject) => { calls.push({ resolve, reject }) })
+    cloudApi.deleted.length = 0
+    vi.stubGlobal('confirm', () => true)
+    const el = await mount(async () => ({ client: {}, reason: 'ready' }))
+    await flush()
+    projectBox(el).value = 'Retry'
+    loadButton(el).click()
+    await flush()
+    const button = (label: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === label) as HTMLButtonElement
+    button('Save').click()
+    await flush()
+    button('Delete').click()
+    await flush()
+    projectBox(el).value = 'Retry'
+    button('Save').click()
+    await flush()
+    calls[0].resolve({ updatedAt: '2026-05-05T00:00:00.000Z', frameCount: 1 })
+    await vi.advanceTimersByTimeAsync(100)
+    expect(cloudApi.deleted).not.toContain('Retry')                 // waiting on the newer save
+    calls[1].reject(Object.assign(new Error('offline'), { code: 'error' }))   // it never lands
+    await vi.advanceTimersByTimeAsync(100)
+    expect(cloudApi.deleted).toContain('Retry')                     // so the deleted revision does not stay on the account
+    cloudApi.save = null
+    cloudApi.deleted.length = 0
+    el.cleanup?.()
+  })
+
+  it('does not report Deleted when the scoped delete matched no row', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Moved: { name: 'Moved', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'MOVED', shot: 'Wide' }], brief: { premise: 'x' } },
+    }))
+    let finishSave: (v: unknown) => void = () => {}
+    cloudApi.save = () => new Promise((resolve) => { finishSave = resolve })
+    cloudApi.deleteResult = 0
+    vi.stubGlobal('confirm', () => true)
+    const el = await mount(async () => ({ client: {}, reason: 'ready' }))
+    await flush()
+    projectBox(el).value = 'Moved'
+    loadButton(el).click()
+    await flush()
+    const button = (label: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === label) as HTMLButtonElement
+    button('Save').click()
+    await flush()
+    button('Delete').click()
+    await flush()
+    finishSave({ updatedAt: '2026-06-06T00:00:00.000Z', frameCount: 1 })
+    await vi.advanceTimersByTimeAsync(100)
+    const status = el.querySelector('#sync-status')?.textContent ?? ''
+    expect(status).toContain('changed on your account')
+    expect(status).not.toMatch(/^Deleted/)
+    cloudApi.save = null
+    cloudApi.deleteResult = undefined
+    cloudApi.deleted.length = 0
     el.cleanup?.()
   })
 
@@ -502,6 +567,87 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     finishImage('https://img.test/one.png')
     await vi.advanceTimersByTimeAsync(100)
     expect((el.querySelector('button[aria-label="Generate frame 1"]') as HTMLButtonElement).textContent).toContain('Regenerate')
+    engine.generate = null
+    vi.restoreAllMocks()
+    el.cleanup?.()
+  })
+
+  it('starts a loaded project from the opening style, lighting and colour grade when its record leaves them out', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Styled: { name: 'Styled', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'S', shot: 'Wide' }], selectedStyle: 'Noir', brief: { premise: 'p', lightingPreset: 'Golden Hour', colorGrade: 'Teal & Orange' } },
+      Plain: { name: 'Plain', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'P', shot: 'Wide' }], brief: { premise: 'q' } },
+    }))
+    const el = await mount()
+    const val = (id: string) => (el.querySelector(id) as HTMLSelectElement).value
+    const opening = { style: val('#vi-stylePreset'), lighting: val('#vi-lightingPreset'), color: val('#vi-colorGrade') }
+    projectBox(el).value = 'Styled'
+    loadButton(el).click()
+    await flush()
+    expect(val('#vi-stylePreset')).toBe('Noir')
+    expect(val('#vi-lightingPreset')).toBe('Golden Hour')
+    expect(val('#vi-colorGrade')).toBe('Teal & Orange')
+    projectBox(el).value = 'Plain'
+    loadButton(el).click()
+    await flush()
+    expect(val('#vi-stylePreset')).toBe(opening.style)
+    expect(val('#vi-lightingPreset')).toBe(opening.lighting)
+    expect(val('#vi-colorGrade')).toBe(opening.color)
+    el.cleanup?.()
+  })
+
+  it('does not put an image on a board that replaced the one it was made for, even when frame ids survive', async () => {
+    const { apiKeyManager } = await import('../../apps/video-outreach/src/lib/apiKeyManager.js')
+    vi.spyOn(apiKeyManager, 'hasMuapiKey').mockReturnValue(true)
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      One: { name: 'One', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ id: 'shared-id', prompt: 'ONE', shot: 'Wide' }], brief: { premise: 'a' } },
+      Two: { name: 'Two', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ id: 'shared-id', prompt: 'TWO', shot: 'Wide' }], brief: { premise: 'b' } },
+    }))
+    let finishImage: (u: string) => void = () => {}
+    engine.generate = () => new Promise((resolve) => { finishImage = resolve })
+    const el = await mount()
+    projectBox(el).value = 'One'
+    loadButton(el).click()
+    await flush()
+    ;(el.querySelector('button[aria-label="Generate frame 1"]') as HTMLButtonElement).click()
+    await flush()
+    projectBox(el).value = 'Two'
+    loadButton(el).click()
+    await flush()
+    finishImage('https://img.test/for-one.png')
+    await vi.advanceTimersByTimeAsync(100)
+    expect(el.querySelector('img[src="https://img.test/for-one.png"]')).toBeNull()
+    expect((el.querySelector('button[aria-label="Generate frame 1"]') as HTMLButtonElement).textContent).not.toContain('Regenerate')
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(localStorage.getItem('storyboard_projects_v1') || '').not.toContain('for-one.png')
+    engine.generate = null
+    vi.restoreAllMocks()
+    el.cleanup?.()
+  })
+
+  it('stops a Generate all queue when another project is loaded, even when frame ids survive', async () => {
+    const { apiKeyManager } = await import('../../apps/video-outreach/src/lib/apiKeyManager.js')
+    vi.spyOn(apiKeyManager, 'hasMuapiKey').mockReturnValue(true)
+    const ids = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6']
+    const mk = (n: string) => ({ name: n, updatedAt: '2026-01-01T00:00:00.000Z', frames: ids.map((id) => ({ id, prompt: `${n} ${id}`, shot: 'Wide' })), brief: { premise: n } })
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({ QA: mk('QA'), QB: mk('QB') }))
+    const pending: Array<(u: string) => void> = []
+    engine.generate = () => new Promise((resolve) => { pending.push(resolve) })
+    const el = await mount()
+    projectBox(el).value = 'QA'
+    loadButton(el).click()
+    await flush()
+    const genAll = [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Generate all frames') as HTMLButtonElement
+    genAll.click()
+    await flush()
+    const started = pending.length
+    expect(started).toBeGreaterThan(0)
+    expect(started).toBeLessThan(ids.length)
+    projectBox(el).value = 'QB'
+    loadButton(el).click()
+    await flush()
+    pending.splice(0).forEach((done, i) => done(`https://img.test/q${i}.png`))
+    await vi.advanceTimersByTimeAsync(200)
+    expect(pending.length).toBe(0)                  // no further request was started for the new board
     engine.generate = null
     vi.restoreAllMocks()
     el.cleanup?.()

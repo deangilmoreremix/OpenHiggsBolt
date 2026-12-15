@@ -290,7 +290,7 @@ export function StoryboardStudio(options = {}) {
   let selectedColor = intent.colorGrade || 'None';
   let layout = 'horizontal';
   /** What the board looks like when the studio opens, for a loaded record that leaves these out. */
-  const openingBoard = { layout, selectedModel, selectedModelName, selectedAr };
+  const openingBoard = { layout, selectedModel, selectedModelName, selectedAr, stylePreset: selectedStyle, lightingPreset: selectedLighting, colorGrade: selectedColor };
   let projectName = '';
   /** Cloud sync state. `client` is null whenever sync is unavailable; `reason` says why. */
   const cloud = { client: null, reason: 'checking', names: new Map(), remoteStamp: new Map(), conflictBlocked: new Set() };
@@ -993,6 +993,7 @@ export function StoryboardStudio(options = {}) {
   let autosaveFailed = false;
   /** How many times each project name has been deleted, so a save that was in flight at the time can tell. */
   const deletedCount = new Map();
+  const pushLatest = new Map();   // per project name: the promise of the newest cloud push
   const pushSeq = new Map();   // per project name: which cloud push started last (see the compensating delete in pushCloud)
   /** Bumped on every edit, so a cloud save can tell whether the board changed while it was in flight. */
   let editRev = 0;
@@ -1211,6 +1212,7 @@ export function StoryboardStudio(options = {}) {
       throw new Error('missing API key');
     }
 
+    const epoch = boardEpoch;   // a board replaced by a load or Start over is not the board this request was made for
     frame.status = 'generating';
     inFlight.add(frame.id);
     paintImage(frame);
@@ -1231,23 +1233,29 @@ export function StoryboardStudio(options = {}) {
       if (!url) throw new Error('No image was returned');
       // Bolt change (also needed in remix-new-editor): Undo/Redo replace the frame objects with copies, so the finished image goes to
       // the frame that is on the board now (matched by id), or autosave and Animate/Publish would never see it.
-      const live = frames.find((f) => f.id === frame.id) || frame;
+      const live = epoch === boardEpoch ? frames.find((f) => f.id === frame.id) : null;
+      // The image was paid for, so it stays in the generation history; it is only not put on a board it does not belong to.
+      registerGeneration('storyboard', 'image', url, { prompt, model: selectedModel || '', parameters: { shot: frame.shot, aspect_ratio: selectedAr } });
+      if (!live) {
+        showToast('That frame was removed while its image was being made. The image is kept in your generation history.', 'info');
+        return;
+      }
       live.imageUrl = url;
       live.status = 'done';
       frame.status = 'done';
       paintImage(live);
       renderTimelineStrip();
-      registerGeneration('storyboard', 'image', url, { prompt, model: selectedModel || '', parameters: { shot: frame.shot, aspect_ratio: selectedAr } });
       scheduleAutosave();
     } catch (err) {
-      const live = frames.find((f) => f.id === frame.id) || frame;
+      const live = epoch === boardEpoch ? frames.find((f) => f.id === frame.id) : null;
       frame.status = 'failed';
-      live.status = 'failed';
-      showToast(`Frame ${frames.indexOf(live) + 1}: ${err.message}`, 'error');
+      if (live) live.status = 'failed';
+      showToast(live ? `Frame ${frames.indexOf(live) + 1}: ${err.message}` : `A frame that was removed failed: ${err.message}`, 'error');
       throw err;
     } finally {
       inFlight.delete(frame.id);
-      paintImage(frames.find((f) => f.id === frame.id) || frame);
+      const shown = epoch === boardEpoch ? frames.find((f) => f.id === frame.id) : null;
+      if (shown) paintImage(shown);
     }
   }
 
@@ -1263,6 +1271,7 @@ export function StoryboardStudio(options = {}) {
 
   /** Generate a list of frames with limited concurrency. Failures are collected, not thrown. */
   async function runQueue(list) {
+    const queueEpoch = boardEpoch;
     generation.running = true;
     generation.stop = false;
     generation.total = list.length;
@@ -1279,7 +1288,8 @@ export function StoryboardStudio(options = {}) {
     const worker = async () => {
       while (cursor < list.length && !generation.stop) {
         const queued = list[cursor++];
-        const frame = frames.find((f) => f.id === queued.id);   // Undo may have swapped the object, so match by id
+        // Undo may have swapped the object, so match by id; a load or Start over replaced the board, so the rest of the queue is dropped.
+        const frame = queueEpoch === boardEpoch ? frames.find((f) => f.id === queued.id) : null;
         if (!frame) { generation.skipped += 1; continue; }
         try {
           await withRetry(() => generateFrame(frame));
@@ -1971,7 +1981,7 @@ export function StoryboardStudio(options = {}) {
     // inherit the previous project's settings, audience, call to action, story notes, video type, tone, length, frame count, layout,
     // model or aspect ratio, so those start from what the studio opened with.
     Object.assign(settings, { negativePrompt: '', seed: -1, guidanceScale: undefined, steps: undefined, usePreviousFrame: false }, state.settings || {});
-    writeBrief({ subject: '', premise: '', targetAudience: '', cta: '', storyBible: '', videoType: intent.videoType, tone: intent.tone, duration: intent.duration || 60, frameCount: clampFrameCount(intent.frameCount), ...Object.fromEntries(Object.entries(state.brief || {}).filter(([, v]) => v != null)), stylePreset: state.selectedStyle || state.brief?.stylePreset, lightingPreset: state.selectedLighting || state.brief?.lightingPreset, colorGrade: state.selectedColor || state.brief?.colorGrade });
+    writeBrief({ subject: '', premise: '', targetAudience: '', cta: '', storyBible: '', videoType: intent.videoType, tone: intent.tone, duration: intent.duration || 60, frameCount: clampFrameCount(intent.frameCount), ...Object.fromEntries(Object.entries(state.brief || {}).filter(([, v]) => v != null)), stylePreset: state.selectedStyle || state.brief?.stylePreset || openingBoard.stylePreset, lightingPreset: state.selectedLighting || state.brief?.lightingPreset || openingBoard.lightingPreset, colorGrade: state.selectedColor || state.brief?.colorGrade || openingBoard.colorGrade });
     refreshSettingsPanel();
     renumberFrames(frames);
     setStage(briefOnly ? 'describe' : 'board');
@@ -2029,7 +2039,12 @@ export function StoryboardStudio(options = {}) {
    * Push the current storyboard to the account. `silent` (autosave) never asks
    * questions: if the cloud copy changed elsewhere it just pauses and says so.
    */
-  async function pushCloud(name, { silent = false, force = false, snapshot: given = null, snapshotRev: givenRev = null } = {}) {
+  function pushCloud(name, opts = {}) {
+    const run = pushCloudNow(name, opts);
+    pushLatest.set(name, run);   // pushCloudNow has already taken its sequence number, so this is the newest push for the name
+    return run;
+  }
+  async function pushCloudNow(name, { silent = false, force = false, snapshot: given = null, snapshotRev: givenRev = null } = {}) {
     if (!cloud.client) return { ok: false, reason: cloud.reason };
     const deletions = deletedCount.get(name) || 0;
     const seq = (pushSeq.get(name) || 0) + 1;
@@ -2049,11 +2064,23 @@ export function StoryboardStudio(options = {}) {
       const res = await saveCloudProject(cloud.client, name, snapshot, { expectedUpdatedAt: cloud.remoteStamp.get(name) || null, force });
       // Bolt change (also needed in remix-new-editor): a project deleted while this save was in flight must not come back through it.
       if ((deletedCount.get(name) || 0) !== deletions) {
-        // A save for this name that started after the delete owns the row now; taking it out would delete that newer work.
-        if (pushSeq.get(name) !== seq) return { ok: false, reason: 'deleted' };
+        // A save for this name that started after the delete owns the row if it lands; taking it out would delete that newer work.
+        // Wait for it: if it fails or is declined, this revision is still the deleted project's and goes after all.
+        if (pushSeq.get(name) !== seq) {
+          const newer = await pushLatest.get(name)?.catch(() => null);
+          if (newer?.ok) return { ok: false, reason: 'deleted' };
+        }
         // The save landed on the server after the delete, so take exactly that revision out again.
         try {
-          await deleteCloudProject(cloud.client, name, { updatedAt: res.updatedAt });
+          const removed = await deleteCloudProject(cloud.client, name, { updatedAt: res.updatedAt });
+          if (removed === 0) {
+            // Nothing matched: the row changed after this save, so it is not ours to remove. Re-read the list so it is tracked.
+            try { cloud.names = new Map((await listCloudProjects(cloud.client)).map((r) => [r.name, r])); } catch { /* the next refresh will show it */ }
+            cloud.remoteStamp.delete(name);
+            refreshProjectList();
+            setSyncStatus(`"${name}" changed on your account while it was being removed. Press Delete again if you still want it gone.`, 'error');
+            return { ok: false, reason: 'deleted' };
+          }
         } catch {
           // Still on the account: keep it listed so Delete can be pressed again, and say so instead of claiming it is gone.
           cloud.remoteStamp.set(name, res.updatedAt);
