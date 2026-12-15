@@ -42,39 +42,56 @@ async function handOff(send, target, data) {
   if (lost) showToast(`${lost} frame image${lost > 1 ? 's' : ''} could not be uploaded, so only the text was sent.`, 'warning');
   send(target, data);
 }
+const HANDOFF_PAGES = ['animate', 'cinema-template'];
 window.__ovNavigate = (page, params = {}) => {
-  try {
-    const send = window.parent !== window ? window.parent.__ovSendToStudio : null;
-    if (typeof send === 'function') {
+  if (HANDOFF_PAGES.includes(page)) {
+    // These two only ever go through the host's hand-off. If that cannot complete, say so; never fall back to a page
+    // load, which would put the whole plan (prompts, image URLs) in the address bar and land on a route that is not a studio.
+    try {
+      const send = window.parent !== window ? window.parent.__ovSendToStudio : null;
+      if (typeof send !== 'function') throw new Error('no host');
       if (page === 'animate') {
         const frame = JSON.parse(sessionStorage.getItem('storyboard_animate_frame') || 'null');
-        if (frame && frame.imageUrl) { handOff(send, 'video', { kind: 'frame', ...frame }); return; }
+        if (!frame || !frame.imageUrl) throw new Error('no frame');
+        handOff(send, 'video', { kind: 'frame', ...frame }).catch(handOffFailed);
+      } else {
+        handOff(send, 'cinema', { kind: 'plan', plan: JSON.parse(params.storyboard) }).catch(handOffFailed);
       }
-      if (page === 'cinema-template' && params.storyboard) {
-        handOff(send, 'cinema', { kind: 'plan', plan: JSON.parse(params.storyboard) });
-        return;
-      }
-    }
-  } catch { /* fall through to a normal navigation */ }
+    } catch { handOffFailed(); }
+    return;
+  }
   const qs = new URLSearchParams(params).toString();
   const url = `/studio/${String(page || '').replace(/^\/+|\/+$/g, '')}${qs ? `?${qs}` : ''}`;
   try { window.parent.location.assign(url); } catch { window.location.assign(url); }
 };
+function handOffFailed() { showToast('Could not open the other studio from here. Your storyboard is unchanged.', 'error'); }
 
 // The host (StandaloneShell) holds the keys: the Muapi key in memory (and Settings), the OpenAI key as plain text in
 // localStorage ('openai_key'), while this manager stores an obfuscated copy, so it cannot read the host's value itself.
 // Hand both over without persisting them, now and whenever the host changes them (a message from StoryboardFrame, or a
 // storage event: the host's Settings popup writes localStorage from the top window, which fires one in this frame).
+// This studio has no key entry of its own (its prompt opens the host's popup), so the host is the single source of truth:
+// a key the host no longer has is dropped here too. Only this frame's session copy and cache are cleared, never
+// clearKey()/clearOpenAIKey(), which would also delete the host's own localStorage values.
+function dropSessionKey(kind) {
+  try {
+    apiKeyManager._cache[kind] = { key: null, hash: null };
+    sessionStorage.removeItem(`${kind}_key`);
+    sessionStorage.removeItem(`${kind}_key_hash`);
+  } catch { /* storage unavailable */ }
+}
 async function syncHostKeys() {
   try {
     const hostKey = window.parent !== window ? window.parent.__MUAPI_KEY__ : null;
-    if (hostKey && apiKeyManager.getMuapiKey() !== hostKey) await apiKeyManager.setKey(hostKey, false);
+    if (hostKey) { if (apiKeyManager.getMuapiKey() !== hostKey) await apiKeyManager.setKey(hostKey, false); }
+    else if (window.parent !== window) dropSessionKey('muapi');
   } catch { /* standalone, or the studio asks for a key itself */ }
   try {
     const plain = (localStorage.getItem('openai_key') || '').trim();
     let ownFormat = false; // this manager's own obfuscated copy decodes by itself, so it needs no bridge
     try { ownFormat = atob(plain).startsWith('muapi_2024_'); } catch { /* not base64: a plain host key */ }
-    if (plain.length >= 10 && !ownFormat && apiKeyManager.getOpenAIKey() !== plain) await apiKeyManager.setOpenAIKey(plain, false);
+    if (!plain) dropSessionKey('openai');
+    else if (plain.length >= 10 && !ownFormat && apiKeyManager.getOpenAIKey() !== plain) await apiKeyManager.setOpenAIKey(plain, false);
   } catch { /* no usable OpenAI key on the host */ }
 }
 await syncHostKeys();
@@ -90,5 +107,8 @@ document.getElementById('root').replaceChildren(page);
 // The studio's cleanup flushes edits still waiting on the 1.5 s autosave. The host calls window.__ovCleanup before it
 // removes this frame, and pagehide covers the frame being closed or reloaded.
 let cleaned = false;
-window.__ovCleanup = () => { if (cleaned) return; cleaned = true; try { page.cleanup && page.cleanup(); } catch { /* ignore */ } };
+window.__ovCleanup = () => { if (cleaned) return; try { page.cleanup && page.cleanup(); cleaned = true; } catch { /* ignore */ } };
 window.addEventListener('pagehide', () => window.__ovCleanup());
+// The cleanup above removed the studio's listeners and timers. A page restored from the back-forward cache would show
+// a studio that no longer saves, so start it again from the saved copy.
+window.addEventListener('pageshow', (e) => { if (e.persisted && cleaned) window.location.reload(); });

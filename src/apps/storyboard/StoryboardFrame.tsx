@@ -20,6 +20,9 @@ export type StoryboardSendData =
   | { kind: 'plan'; plan: { projectName?: string; aspectRatio?: string; duration?: number; frames?: { prompt?: string; duration?: number; imageUrl?: string | null; sceneNumber?: number | string }[] } }
 
 /** The host's own cross-studio hand-off for them: "animate" goes to Video Studio, the plan goes to Cinema Studio. */
+/** A shot or episode length from the studio: finite, positive, and no longer than ten minutes. */
+const safeSeconds = (v: unknown, fallback: number) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(n, 600) : fallback }
+
 export const buildStoryboardHandoff = (target: StudioTarget, data: StoryboardSendData): StudioHandoff => {
   const isHttp = (u?: string | null) => (typeof u === 'string' && /^(https?:|blob:)/.test(u) ? u : undefined)
   const frames = data.kind === 'frame'
@@ -28,7 +31,7 @@ export const buildStoryboardHandoff = (target: StudioTarget, data: StoryboardSen
   const shots: HandoffShot[] = frames.map((f, i) => ({
     scene: String(('sceneNumber' in f && f.sceneNumber) || i + 1),
     prompt: String(f.prompt ?? ''),
-    duration: Number(f.duration) || 5,
+    duration: safeSeconds(f.duration, 5),
     frameUrl: isHttp(f.imageUrl),
     characterNames: [],
   }))
@@ -41,7 +44,7 @@ export const buildStoryboardHandoff = (target: StudioTarget, data: StoryboardSen
     from: 'storyboard',
     projectName: plan?.projectName || 'Storyboard',
     aspectRatio: ar === '16:9' || ar === '9:16' || ar === '1:1' ? ar : null,
-    episodeDuration: plan?.duration ?? shots.reduce((n, x) => n + x.duration, 0),
+    episodeDuration: safeSeconds(plan?.duration, Math.min(600, shots.reduce((n, x) => n + x.duration, 0))),
     videoUrl: null,
     referenceImageUrl: first,
     characterNames: [],
@@ -107,7 +110,11 @@ export default function StoryboardFrame({ apiKey, templateData, onRequestApiKey 
 
   // The studio reads the key from this window (see storyboard-entry.js); set it before the iframe loads.
   useMemo(() => {
-    if (apiKey && typeof window !== 'undefined') (window as unknown as { __MUAPI_KEY__?: string }).__MUAPI_KEY__ = apiKey
+    if (typeof window === 'undefined') return
+    const w = window as unknown as { __MUAPI_KEY__?: string }
+    // A key the user removed must not linger here: the studio and the host's own resolvers both read this.
+    if (apiKey) w.__MUAPI_KEY__ = apiKey
+    else delete w.__MUAPI_KEY__
   }, [apiKey])
 
   // A template's prompt becomes the brief: the studio picks up staged prefill when it mounts.

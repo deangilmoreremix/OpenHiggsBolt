@@ -130,6 +130,21 @@ describe('Storyboard frame', () => {
       expect(h.combinedPrompt).toBe('Dawn\n\nNoon')
     })
 
+    it('clears the in-memory key when the host key is removed', () => {
+      const { rerender } = renderWith(ctx(), <StoryboardFrame apiKey="key-one-1234" />)
+      expect(host().__MUAPI_KEY__).toBe('key-one-1234')
+      rerender(<SmartVideoAccessContext.Provider value={ctx()}><StoryboardFrame apiKey="" /></SmartVideoAccessContext.Provider>)
+      expect(host().__MUAPI_KEY__).toBeUndefined()
+    })
+
+    it('keeps shot and episode lengths finite, positive and at most ten minutes', () => {
+      const h = buildStoryboardHandoff('cinema', { kind: 'plan', plan: { duration: 99999, frames: [{ prompt: 'a', duration: -3 }, { prompt: 'b', duration: 99999 }, { prompt: 'c', duration: Number.NaN }, { prompt: 'd', duration: 2.5 }] } })
+      expect(h.shots.map((x) => x.duration)).toEqual([5, 600, 5, 2.5])
+      expect(h.episodeDuration).toBe(600)
+      const open = buildStoryboardHandoff('cinema', { kind: 'plan', plan: { duration: -1, frames: [{ prompt: 'a', duration: 4 }] } })
+      expect(open.episodeDuration).toBe(4)
+    })
+
     it('removes the send-to bridge on unmount', () => {
       const { unmount } = renderWith(ctx(), <StoryboardFrame />)
       expect(send()).toBeTypeOf('function')
