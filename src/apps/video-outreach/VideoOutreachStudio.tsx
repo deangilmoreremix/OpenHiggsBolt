@@ -8,11 +8,14 @@
  * page. The iframe reads the signed-in Clerk session from this window (see apps/video-outreach/index.html).
  * The API routes enforce the purchase too, so this screen is not the security boundary.
  */
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import VideoOutreachPreview from './VideoOutreachPreview'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { outreachBusinessesFor, outreachContextFor } from '@/src/lib/outreach/profileContext'
 import { installPersonalPageHooks } from '@/src/lib/outreach/personalPageHost'
+import { createVideoPagesBridge, installStudioHostHooks } from '@/src/lib/outreach/studioHost'
+import { useLandingPagePicker } from '@/src/apps/video-pages/LandingPagePicker'
+import { normalizeCustomer } from '@/src/lib/landingPages/customerProfile.js'
 import { getPage, createPage, addContacts, setContactVariant, removeContact, fetchPageInteractionsResult } from '@/src/lib/landingPages/api.js'
 
 export const VIDEO_OUTREACH_APP_URL = '/video-outreach-app/index.html'
@@ -35,6 +38,15 @@ function VideoOutreachFrame({ userId }: { userId: string }) {
   // "Create personal page" and the page visit events: the studio has no landing-page builder, so it asks this window, which uses the existing
   // Video Pages client. Pages are created unpublished; nothing here publishes or sends.
   useEffect(() => installPersonalPageHooks(window, { getPage, createPage, addContacts, setContactVariant, removeContact }, fetchPageInteractionsResult), [])
+  // "Pages" / "Choose landing page" / "Edit page": the studio asks this window to open the completed Video Pages window (Puck editor, the whole
+  // template library, saved pages, personal links) through the host's one picker provider, instead of its own older copy of the picker.
+  const { open: openPicker } = useLandingPagePicker()
+  const openPickerRef = useRef(openPicker)
+  openPickerRef.current = openPicker
+  useEffect(() => {
+    const bridge = createVideoPagesBridge({ openPicker: (r) => openPickerRef.current(r), normalizeCustomer })
+    return installStudioHostHooks(window, bridge)
+  }, [])
   return (
     <div className="flex h-full w-full flex-col bg-[#050505]" data-testid="video-outreach-studio">
       {businesses.length ? (

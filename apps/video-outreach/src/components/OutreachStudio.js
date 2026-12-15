@@ -35,6 +35,8 @@ import { createResearchPanel } from './outreach/ResearchPanel.js';
 import { createReviewPanel } from './outreach/ReviewPanel.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBusiness.js';
+import { hostOpenVideoPages } from '../lib/outreach/hostBridge.js';
+import { openHostVideoPages } from '../lib/outreach/hostPages.js';
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
 import { renderEngagementCard, renderBulkCard } from './outreach/CampaignInsights.js';
 import { createInsightsGlue } from './outreach/BulkAndPages.js';
@@ -1437,9 +1439,10 @@ export function OutreachStudio() {
     const tplName = draft.page ? (designs.list.find((t) => t.id === draft.page.template)?.name || 'Your landing page') : '';
     apply.innerHTML = `<span class="flex-1 truncate text-center">${draft.page ? '' : 'Apply template…'}</span><span class="text-primary">${icon('plus', 18)}</span>`;
     if (draft.page) apply.firstChild.textContent = `Template: ${tplName}${draft.page.editor ? ' (edited)' : ''}`;
+    else if (draft.hostPage) apply.firstChild.textContent = `Video Pages: ${draft.hostPage.published ? 'published' : 'saved as a draft'}`;
     apply.addEventListener('click', chooseLandingPage);
     tpl.appendChild(apply);
-    if (draft.page) { const ed = el('button', 'self-start text-xs font-semibold text-primary hover:underline', 'Edit page'); ed.type = 'button'; ed.addEventListener('click', openPageEditor); tpl.appendChild(ed); }
+    if (draft.page || draft.hostPage) { const ed = el('button', 'self-start text-xs font-semibold text-primary hover:underline', 'Edit page'); ed.type = 'button'; ed.addEventListener('click', openPageEditor); tpl.appendChild(ed); }
 
     // Customize: what the page says, its button, calendar and transcript.
     const cz = el('div', 'flex flex-col gap-4');
@@ -3078,7 +3081,24 @@ export function OutreachStudio() {
   }
 
   // The landing page chooser (src/components/landing/TemplateChooser.js): your designs, or the plain video page.
+  // Inside the host app (OpenHiggsBolt) the completed Video Pages window opens instead (Puck editor, the whole template library, saved pages).
+  // Remix itself has no host hook, so there this studio's own chooser below stays. An error is shown, never swallowed.
+  let hostPagesOpen = false;
+  async function openHostPages() {
+    if (hostPagesOpen) return true;
+    const host = hostOpenVideoPages();
+    if (!host) return false;
+    hostPagesOpen = true;
+    try {
+      const r = await openHostVideoPages({ host, draft, logoFor: (c) => logoFor(c), selectedId: [...research.selected][0] || '' });
+      if (!r.ok) notice = r.reason; else if (r.status === 'saved') { persist(); notice = r.page?.published ? 'Page saved in Video Pages.' : 'Page saved in Video Pages as a draft. Nothing is published or sent.'; }
+    } finally { hostPagesOpen = false; }
+    render();
+    return true;
+  }
+
   async function chooseLandingPage() {
+    if (await openHostPages()) return;
     if (!designs.loaded) await loadDesigns();
     const page = draft.page;
     const { openTemplateChooser } = await import('./landing/TemplateChooser.js');
@@ -3096,7 +3116,8 @@ export function OutreachStudio() {
     });
   }
 
-  function openPageEditor() {
+  async function openPageEditor() {
+    if (await openHostPages()) return;
     if (!draft.page) return;
     const template = draft.page.template;
     import('../lib/landingPages/pickerModal.js').then(({ openLandingPagePicker }) => openLandingPagePicker({

@@ -14,3 +14,7 @@ export function hostHook(name, win = globalThis.window) {
 
 export const hostCreatePersonalPage = (win) => hostHook('__ovCreatePersonalPage', win);
 export const hostPageInteractions = (win) => hostHook('__ovPageInteractions', win);
+
+// window.__ovOpenVideoPages(request) -> Promise<{ status:'saved'|'cancelled', campaignId, prospectId, page:{id,url,published}|null }>
+//   the host's completed Video Pages window (Puck editor, full template library, saved pages, personal links). The page stays a DRAFT.
+export const hostOpenVideoPages = (win) => hostHook('__ovOpenVideoPages', win);
