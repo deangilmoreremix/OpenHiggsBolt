@@ -1187,7 +1187,8 @@ export function StoryboardStudio(options = {}) {
     } else {
       ref.imageArea.innerHTML = '<span class="text-muted text-xs">No image yet</span>';
     }
-    ref.genBtn.disabled = frame.status === 'generating';
+    // Bolt change (also needed in remix-new-editor): a queued frame is about to be made by the queue, so a click would pay for it twice.
+    ref.genBtn.disabled = frame.status === 'generating' || frame.status === 'queued';
     ref.genBtn.textContent = frame.status === 'generating' ? 'Generating...' : (frame.imageUrl ? 'Regenerate' : 'Generate frame');
   }
 
@@ -1204,6 +1205,8 @@ export function StoryboardStudio(options = {}) {
 
   /** Make one frame's image. Throws on failure (after marking the frame failed). */
   async function generateFrame(frame) {
+    // Bolt change (also needed in remix-new-editor): never start a second paid request for a frame that is already being made.
+    if (inFlight.has(frame.id)) return 'busy';
     if (!frame.prompt.trim()) {
       showToast('Describe this frame first.', 'warning');
       throw new Error('empty prompt');
@@ -1287,7 +1290,7 @@ export function StoryboardStudio(options = {}) {
     generation.failedIds = [];
     genAllBtn.textContent = 'Stop';
     genAllBtn.setAttribute('aria-label', 'Stop generating');
-    list.forEach((f) => { f.status = 'queued'; paintImage(f); });
+    list.forEach((f) => { if (!inFlight.has(f.id)) { f.status = 'queued'; paintImage(f); } });
     updateProgress();
 
     const concurrency = settings.usePreviousFrame ? 1 : GENERATION_CONCURRENCY;
@@ -1300,7 +1303,7 @@ export function StoryboardStudio(options = {}) {
         if (!frame) { generation.skipped += 1; continue; }
         try {
           const outcome = await withRetry(() => generateFrame(frame));
-          if (outcome === 'discarded') generation.skipped += 1;   // paid for and kept in history, but on no board: not a finished frame
+          if (outcome === 'discarded' || outcome === 'busy') generation.skipped += 1;   // paid for and kept in history, but on no board: not a finished frame
           else generation.done += 1;
         } catch {
           generation.failedIds.push(frame.id);

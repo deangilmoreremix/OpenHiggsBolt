@@ -604,6 +604,39 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     el.cleanup?.()
   })
 
+  it('never starts a second request for a frame that is queued or already being made', async () => {
+    const { apiKeyManager } = await import('../../apps/video-outreach/src/lib/apiKeyManager.js')
+    vi.spyOn(apiKeyManager, 'hasMuapiKey').mockReturnValue(true)
+    const frames = [1, 2, 3, 4, 5, 6].map((n) => ({ prompt: `ZQX${n}`, shot: 'Wide' }))
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Twice: { name: 'Twice', updatedAt: '2026-01-01T00:00:00.000Z', frames, brief: { premise: 'x' } },
+    }))
+    const started: string[] = []
+    const finish: Array<(u: string) => void> = []
+    engine.generate = (prompt: unknown) => new Promise((resolve) => { started.push(String(prompt)); finish.push(resolve as (u: string) => void) })
+    const el = await mount()
+    projectBox(el).value = 'Twice'
+    loadButton(el).click()
+    await flush()
+    const genBtn = (n: number) => el.querySelector(`button[aria-label="Generate frame ${n}"]`) as HTMLButtonElement
+    genBtn(1).click()                              // frame 1 is being made on its own
+    await flush()
+    const all = [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Generate all frames') as HTMLButtonElement
+    all.click()                                    // then the whole board is queued
+    await flush()
+    const queuedFrame = [6, 5, 4].map(genBtn).find((b) => b.textContent?.includes('Generate frame') && b.disabled)
+    expect(queuedFrame?.disabled).toBe(true)       // a frame waiting in the queue cannot be started by hand
+    queuedFrame?.click()
+    await flush()
+    for (let i = 0; i < 12; i += 1) { finish.splice(0).forEach((f) => f('https://img.test/x.png')); await vi.advanceTimersByTimeAsync(200) }
+    for (const n of [1, 2, 3, 4, 5, 6]) {
+      expect(started.filter((p) => p.includes(`ZQX${n}`)).length).toBe(1)
+    }
+    engine.generate = null
+    vi.restoreAllMocks()
+    el.cleanup?.()
+  })
+
   it('starts a loaded project from the opening style, lighting and colour grade when its record leaves them out', async () => {
     localStorage.setItem('storyboard_projects_v1', JSON.stringify({
       Styled: { name: 'Styled', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'S', shot: 'Wide' }], selectedStyle: 'Noir', brief: { premise: 'p', lightingPreset: 'Golden Hour', colorGrade: 'Teal & Orange' } },
