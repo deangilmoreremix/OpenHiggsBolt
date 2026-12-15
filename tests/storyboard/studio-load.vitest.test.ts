@@ -108,4 +108,34 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     expect(toasts().some((m) => m.includes('No saved storyboard named "Ghost"'))).toBe(true)
     el.cleanup?.()
   })
+
+  it('does not rewrite an unchanged project when Load follows a finished autosave', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Harbor: { name: 'Harbor', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'DEVICE COPY', shot: 'Wide' }], brief: { premise: 'x' } },
+    }))
+    const el = await mount()
+    projectBox(el).value = 'Harbor'
+    loadButton(el).click()
+    await flush()
+    const box = frameBoxes(el)[0]
+    box.value = 'EDITED ONCE'
+    box.dispatchEvent(new Event('input', { bubbles: true }))
+    await vi.advanceTimersByTimeAsync(2000)   // the autosave has run
+    const stamp = () => JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}').Harbor.updatedAt
+    const saved = stamp()
+    expect(saved).not.toBe('2026-01-01T00:00:00.000Z')
+    await vi.advanceTimersByTimeAsync(3000)
+    loadButton(el).click()                    // reload with nothing new to save
+    await flush()
+    expect(stamp()).toBe(saved)
+    // an edit made after that is still written by the next Load
+    const again = frameBoxes(el)[0]
+    again.value = 'EDITED TWICE'
+    again.dispatchEvent(new Event('input', { bubbles: true }))
+    await vi.advanceTimersByTimeAsync(0)
+    loadButton(el).click()
+    await flush()
+    expect(JSON.stringify(JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}').Harbor)).toContain('EDITED TWICE')
+    el.cleanup?.()
+  })
 })

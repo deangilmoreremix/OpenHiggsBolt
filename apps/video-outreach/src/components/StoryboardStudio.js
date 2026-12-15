@@ -985,6 +985,8 @@ export function StoryboardStudio(options = {}) {
 
   let autosaveTimer = null;
   let cloudTimer = null;
+  /** Set when the autosave could not store the device copy, so a later flush still sees the edits as unsaved. */
+  let autosaveFailed = false;
   /** Bumped on every edit, so a cloud save can tell whether the board changed while it was in flight. */
   let editRev = 0;
   /** Bolt change (also needed in remix-new-editor): bumped whenever another project or a new storyboard replaces the board, so a planning request started on the old one can tell its result is stale. */
@@ -1002,7 +1004,11 @@ export function StoryboardStudio(options = {}) {
       return;
     }
     clearTimeout(autosaveTimer);
-    autosaveTimer = setTimeout(() => writeProject(projectName, getStoryboardState()), 1500);
+    autosaveTimer = setTimeout(() => {
+      // A finished write is no longer pending; leaving the timer id behind made a later flush rewrite the unchanged copy with a fresh date.
+      autosaveTimer = null;
+      autosaveFailed = !writeProject(projectName, getStoryboardState()).ok;
+    }, 1500);
     // The cloud copy follows a few seconds later, and only for a project the user has saved or loaded.
     clearTimeout(cloudTimer);
     if (cloud.client && !cloud.conflictBlocked.has(projectName)) {
@@ -1018,7 +1024,7 @@ export function StoryboardStudio(options = {}) {
    */
   function flushPendingSave() {
     const out = { ok: true, pending: null };
-    if (projectName && (autosaveTimer || cloudTimer)) {
+    if (projectName && (autosaveTimer || cloudTimer || autosaveFailed)) {
       const result = writeProject(projectName, getStoryboardState());
       if (!result.ok) {
         // The timers stay armed, so trying again (or the autosave) still sees these edits as unsaved.
@@ -1028,6 +1034,7 @@ export function StoryboardStudio(options = {}) {
       }
       clearTimeout(autosaveTimer);
       autosaveTimer = null;
+      autosaveFailed = false;
       if (cloudTimer) { clearTimeout(cloudTimer); cloudTimer = null; out.pending = Promise.resolve(pushCloud(projectName, { silent: true })).catch(() => {}); }
     }
     return out;
@@ -2184,7 +2191,7 @@ export function StoryboardStudio(options = {}) {
       return;
     }
     removeLocalProject(name);
-    if (name === projectName) { projectName = ''; clearTimeout(autosaveTimer); clearTimeout(cloudTimer); }
+    if (name === projectName) { projectName = ''; autosaveFailed = false; clearTimeout(autosaveTimer); clearTimeout(cloudTimer); }
     refreshProjectList();
     showToast(`Deleted "${name}".`, 'success');
   };
@@ -2311,7 +2318,7 @@ export function StoryboardStudio(options = {}) {
     commitTypingSnapshot();
     // Leaving within the autosave delay must not lose the last edits: write the device copy now,
     // then (if the account copy was waiting too) push the same state.
-    if (projectName && (autosaveTimer || cloudTimer)) {
+    if (projectName && (autosaveTimer || cloudTimer || autosaveFailed)) {
       clearTimeout(autosaveTimer);
       writeProject(projectName, getStoryboardState());
     }
