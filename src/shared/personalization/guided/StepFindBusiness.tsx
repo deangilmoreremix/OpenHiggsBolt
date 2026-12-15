@@ -88,6 +88,7 @@ export function StepFindBusiness({
     discoveryStatus,
     discoveryError,
     discoveredAssets = [],
+    businessLoadSummary = null,
     toggleDiscoveredAssetSelection,
     rejectDiscoveredAsset,
     updateDiscoveredAssetCategory,
@@ -141,7 +142,11 @@ export function StepFindBusiness({
   const discoveredLogos = discoveredAssets.filter(
     (asset) => !asset.rejected && asset.category === 'logo'
   )
-  const logoCount = discoveredLogos.length
+  // The best logo and photos are placed on the video automatically once a search finishes, which removes them from this list. They were still FOUND,
+  // so the readiness lines count them too (otherwise a search that found and placed a logo reports "No logo found yet").
+  const placedLogo = businessLoadSummary?.logo ? 1 : 0
+  const placedPhotos = businessLoadSummary?.photos ?? 0
+  const logoCount = discoveredLogos.length + placedLogo
   const cutoutIds = cutoutAssetIds(discoveredAssets)
   const selectedDiscoveredCount = discoveredAssets.filter(
     (asset) => asset.selected && !asset.rejected
@@ -150,10 +155,10 @@ export function StepFindBusiness({
   // A visitor who is not signed in can still use the photos in this video; only saving them to the library needs an account.
   const signInNeeded = Boolean(discoveryError && /authentication required|please sign in/i.test(discoveryError))
   const showFoundTabs = discoveredCount > 0 || discoveredAssets.some((a) => a.rejected) || discoveryStatus === 'discovering' || (!isAnonymous && Boolean(discoveredProfile))
-  const nonLogoCount = discoveredAssets.filter((a) => !a.rejected && a.category !== 'logo').length
+  const nonLogoCount = discoveredAssets.filter((a) => !a.rejected && a.category !== 'logo').length + placedPhotos
   const ready: ReadyItem[] = [
-    { label: 'Logos', count: logoCount, none: 'No logo found yet' },
-    { label: 'Photos', count: nonLogoCount, none: 'No photos found yet' },
+    { label: 'Logos', count: logoCount, none: 'No logo found yet', placed: placedLogo },
+    { label: 'Photos', count: nonLogoCount, none: 'No photos found yet', placed: placedPhotos },
     ...(!isAnonymous && discoveredProfile
       ? [
           { label: 'Services & products', count: (discoveredProfile.services ?? []).length + (discoveredProfile.products ?? []).length, none: 'No services published' },

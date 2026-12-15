@@ -9,7 +9,7 @@ import { C, badgeStyle, panelStyle, secondaryButtonStyle, softPanelStyle } from 
 import { SocialIcons, type SocialLinks } from '../SocialIcons'
 import { displayUrl } from '../displayUrl'
 
-export interface ReadyItem { label: string; count: number; /** Said plainly when nothing was found: not an error. */ none: string }
+export interface ReadyItem { label: string; count: number; /** Said plainly when nothing was found: not an error. */ none: string; /** How many of the count were already placed on the video automatically. */ placed?: number }
 
 interface Props {
   name: string
@@ -96,7 +96,7 @@ export function FoundBusinessCard({
           {ready.map((r) => (
             <li key={r.label} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', fontSize: 13, color: r.count > 0 ? C.text : C.muted2 }}>
               {r.count > 0 ? <Check size={14} color={C.green} aria-hidden /> : <span aria-hidden style={{ width: 14, textAlign: 'center' }}>–</span>}
-              <span>{r.count > 0 ? `${r.label} ${r.count}` : r.none}</span>
+              <span>{r.count > 0 ? `${r.label} ${r.count}` : r.none}{r.placed ? <span style={{ color: C.muted2 }}>{` · ${r.placed} already placed on your video`}</span> : null}</span>
             </li>
           ))}
         </ul>
