@@ -7,6 +7,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { claimLocalHistory, listAccountGenerations, deleteAccountGeneration, saveGenerationToAccount } from '../../lib/accountGenerations.js';
 import { listMuapiHistory, mergeLibrary } from '../../lib/muapiHistory.js';
+import { PublishStep } from '@/components/SocialPublishProvider';
+import { VideoPageStep } from '@/components/VideoPageStep';
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -16,6 +18,17 @@ const FILTERS = [
 ];
 
 const MAX_OLDER = 500; // keeps a very large account from freezing the page
+
+// Copies an image to the clipboard. Needs HTTPS/localhost and a CORS-enabled image host.
+async function copyImage(url) {
+  if (!window.isSecureContext || !navigator.clipboard?.write || typeof window.ClipboardItem === 'undefined') {
+    throw new Error('Image clipboard access requires HTTPS or localhost.');
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Image request failed with status ${response.status}.`);
+  const blob = await response.blob();
+  await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+}
 
 export default function Library({ apiKey = '' }) {
   const [items, setItems] = useState(null);
@@ -122,6 +135,34 @@ export default function Library({ apiKey = '' }) {
                     : <button onClick={() => remove(item.url)} className="hover:text-red-300">Remove</button>}
                 </span>
               </div>
+              {(item.type === 'image' || item.type === 'video') && (
+                <div className="mt-2 flex items-center gap-1.5">
+                  {item.type === 'image' && (
+                    <button
+                      type="button"
+                      title="Copy image"
+                      onClick={() => copyImage(item.url).catch(() => setError('Could not copy the image. Copying needs HTTPS or localhost, and an image host that allows it.'))}
+                      className="flex-1 py-1 rounded-md border border-white/10 bg-white/5 text-[10px] font-bold text-white/70 hover:text-white hover:bg-white/10"
+                    >
+                      Copy image
+                    </button>
+                  )}
+                  <PublishStep
+                    mediaUrl={item.url}
+                    mediaType={item.type}
+                    title={item.prompt ? item.prompt.slice(0, 50) : undefined}
+                    className="flex-1 py-1 rounded-md border border-white/10 bg-white/5 text-[10px] font-bold text-white/70 hover:text-white hover:bg-white/10 inline-flex items-center justify-center gap-1"
+                  />
+                  <VideoPageStep
+                    mediaUrl={item.url}
+                    mediaType={item.type}
+                    title={item.prompt}
+                    studio={item.studio || undefined}
+                    label="Video Page"
+                    className="flex-1 py-1 rounded-md border border-white/10 bg-white/5 text-[10px] font-bold text-white/70 hover:text-white hover:bg-white/10"
+                  />
+                </div>
+              )}
             </figcaption>
           </figure>
         ))}
