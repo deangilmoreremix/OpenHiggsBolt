@@ -989,6 +989,8 @@ export function StoryboardStudio(options = {}) {
   let cloudTimer = null;
   /** Set when the autosave could not store the device copy, so a later flush still sees the edits as unsaved. */
   let autosaveFailed = false;
+  /** How many times each project name has been deleted, so a save that was in flight at the time can tell. */
+  const deletedCount = new Map();
   /** Bumped on every edit, so a cloud save can tell whether the board changed while it was in flight. */
   let editRev = 0;
   /** Bolt change (also needed in remix-new-editor): bumped whenever another project or a new storyboard replaces the board, so a planning request started on the old one can tell its result is stale. */
@@ -1998,6 +2000,7 @@ export function StoryboardStudio(options = {}) {
    */
   async function pushCloud(name, { silent = false, force = false, snapshot: given = null, snapshotRev: givenRev = null } = {}) {
     if (!cloud.client) return { ok: false, reason: cloud.reason };
+    const deletions = deletedCount.get(name) || 0;
     if (name.length > MAX_CLOUD_NAME) {
       setSyncStatus(`Name too long to sync (max ${MAX_CLOUD_NAME})`, 'error');
       return { ok: false, reason: 'name' };
@@ -2011,6 +2014,8 @@ export function StoryboardStudio(options = {}) {
     const snapshotRev = givenRev ?? editRev;
     try {
       const res = await saveCloudProject(cloud.client, name, snapshot, { expectedUpdatedAt: cloud.remoteStamp.get(name) || null, force });
+      // Bolt change (also needed in remix-new-editor): a project deleted while this save was in flight must not come back through it.
+      if ((deletedCount.get(name) || 0) !== deletions) return { ok: false, reason: 'deleted' };
       cloud.remoteStamp.set(name, res.updatedAt);
       cloud.names.set(name, { name, updated_at: res.updatedAt, frame_count: res.frameCount });
       cloud.conflictBlocked.delete(name);
@@ -2209,6 +2214,7 @@ export function StoryboardStudio(options = {}) {
       showToast(`"${name}" is in your account, but sync is unavailable right now (${REASON_TEXT[cloud.reason] || 'try again shortly'}). Nothing was deleted.`, 'warning');
       return;
     }
+    deletedCount.set(name, (deletedCount.get(name) || 0) + 1);
     removeLocalProject(name);
     if (name === projectName) { projectName = ''; autosaveFailed = false; clearTimeout(autosaveTimer); clearTimeout(cloudTimer); }
     refreshProjectList();

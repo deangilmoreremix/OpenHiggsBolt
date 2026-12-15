@@ -17,6 +17,16 @@ vi.mock('../../apps/video-outreach/src/lib/clerkEntitlements.js', async (importO
   requireEntitlement: async () => true,
 }))
 
+const cloudApi = vi.hoisted(() => ({ save: null as null | ((...a: unknown[]) => Promise<unknown>) }))
+vi.mock('../../apps/video-outreach/src/lib/storyboardCloud.js', async (importOriginal) => {
+  const real = await importOriginal<Record<string, (...a: unknown[]) => unknown>>()
+  return {
+    ...real,
+    listCloudProjects: async () => [],
+    saveCloudProject: (...a: unknown[]) => (cloudApi.save ? cloudApi.save(...a) : real.saveCloudProject(...a)),
+  }
+})
+
 type Studio = HTMLElement & { cleanup?: () => void }
 const noCloud = async () => ({ client: null, reason: 'not_configured' })
 
@@ -243,5 +253,30 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     expect(localStorage.getItem('storyboard_unsaved_draft_v1')).toBeNull()
     el.cleanup?.()
     expect(localStorage.getItem('storyboard_unsaved_draft_v1')).toBeNull()
+  })
+
+  it('does not bring a project back when its cloud save finishes after the project was deleted', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Doomed: { name: 'Doomed', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'GONE SOON', shot: 'Wide' }], brief: { premise: 'x' } },
+    }))
+    let finishSave: (v: unknown) => void = () => {}
+    cloudApi.save = () => new Promise((resolve) => { finishSave = resolve })
+    vi.stubGlobal('confirm', () => true)
+    const el = await mount(async () => ({ client: {}, reason: 'ready' }))
+    await flush()
+    projectBox(el).value = 'Doomed'
+    loadButton(el).click()
+    await flush()
+    const button = (label: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === label) as HTMLButtonElement
+    button('Save').click()                       // the cloud save starts and stays in flight
+    await flush()
+    button('Delete').click()
+    await flush()
+    expect(JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}').Doomed).toBeUndefined()
+    finishSave({ updatedAt: '2026-02-02T00:00:00.000Z', frameCount: 1 })   // the save response arrives late
+    await vi.advanceTimersByTimeAsync(100)
+    expect(JSON.parse(localStorage.getItem('storyboard_projects_v1') || '{}').Doomed).toBeUndefined()
+    cloudApi.save = null
+    el.cleanup?.()
   })
 })
