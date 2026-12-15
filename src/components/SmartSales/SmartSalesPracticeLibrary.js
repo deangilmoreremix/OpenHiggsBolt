@@ -72,10 +72,6 @@ export function SmartSalesPracticeLibrary({ onPractice }: { onPractice?: (payloa
     return [i.name, i.description, i.buyer, i.offer, ...i.painPoints].join(' ').toLowerCase().includes(q);
   });
 
-  const updateFilterUI = useCallback(() => {
-    // handled via controlled inputs below
-  }, []);
-
   const resetFilters = useCallback(() => {
     setState({
       search: '',
@@ -204,62 +200,61 @@ export function SmartSalesPracticeLibrary({ onPractice }: { onPractice?: (payloa
                   </div>
                 </div>
               </div>
+              <div className="mt-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-white/50 mb-1">Results</p>
+                <p className="text-sm text-a400">{visible.length} of {INDUSTRIES.length} industries</p>
+              </div>
             </div>
 
-            <div className="mt-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-white/50 mb-1">Results</p>
-              <p className="text-sm text-a400">{visible.length} of {INDUSTRIES.length} industries</p>
-            </div>
-          </div>
-
-          {/* Cards */}
-          <div className="flex-1 min-w-0">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {visible.map((ind) => {
-                const selected = state.selectedIndustryId === ind.id;
-                return (
-                  <button
-                    key={ind.id}
-                    onClick={() => selectIndustry(ind.id)}
-                    className={`group relative rounded-xl border p-4 transition-colors ${
-                      selected
-                        ? 'bg-white/5 border-primary shadow-[0_0_20px_rgba(217,255,0,0.15)]'
-                        : 'border-white/10 hover:border-white/20 hover:bg-white/5'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between mb-3">
-                      <h3 className="text-lg font-bold text-white">{ind.name}</h3>
-                      <span className={`px-2 py-0.5 rounded text-xs font-bold ${
-                        ind.difficulty === 'beginner' ? 'bg-green-500/20 text-green-400' :
-                        ind.difficulty === 'intermediate' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400'
-                      }`}>
-                        {DIFFICULTY_LABELS[ind.difficulty]}
-                      </span>
-                    </div>
-                    <p className="text-sm text-a400 mb-3 line-clamp-2">{ind.offer}</p>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs text-white/60">{ind.buyer}</span>
-                      <span className="text-xs text-white/60">{STAGE_LABELS[ind.stage]}</span>
-                    </div>
-                    <div className="mt-auto pt-3 border-t border-white/10">
-                      <button
-                        onClick={() => {
-                          selectIndustry(ind.id);
-                          onPractice?.({ industryId: ind.id, objectionId: ind.painPoints[0], difficulty: ind.difficulty, stage: ind.stage });
-                        }}
-                        className="w-full py-2 rounded-lg bg-primary text-black font-semibold text-sm hover:bg-primary/90 transition-colors"
-                      >
-                        {selected ? 'Selected' : 'Practise this scenario'}
-                      </button>
-                    </div>
-                  </button>
-                );
-              })}
-              {visible.length === 0 && (
-                <div className="flex flex-col items-center justify-center py-20 text-a400">
-                  <p>No industries match your filters.</p>
-                </div>
-              )}
+            {/* Cards */}
+            <div className="flex-1 min-w-0">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {visible.map((ind) => {
+                  const selected = state.selectedIndustryId === ind.id;
+                  return (
+                    <button
+                      key={ind.id}
+                      onClick={() => selectIndustry(ind.id)}
+                      className={`group relative rounded-xl border p-4 transition-colors ${
+                        selected
+                          ? 'bg-white/5 border-primary shadow-[0_0_20px_rgba(217,255,0,0.15)]'
+                          : 'border-white/10 hover:border-white/20 hover:bg-white/5'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between mb-3">
+                        <h3 className="text-lg font-bold text-white">{ind.name}</h3>
+                        <span className={`px-2 py-0.5 rounded text-xs font-bold ${
+                          ind.difficulty === 'beginner' ? 'bg-green-500/20 text-green-400' :
+                          ind.difficulty === 'intermediate' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400'
+                        }`}>
+                          {DIFFICULTY_LABELS[ind.difficulty]}
+                        </span>
+                      </div>
+                      <p className="text-sm text-a400 mb-3 line-clamp-2">{ind.offer}</p>
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-xs text-white/60">{ind.buyer}</span>
+                        <span className="text-xs text-white/60">{STAGE_LABELS[ind.stage]}</span>
+                      </div>
+                      <div className="mt-auto pt-3 border-t border-white/10">
+                        <button
+                          onClick={() => {
+                            selectIndustry(ind.id);
+                            onPractice?.({ industryId: ind.id, objectionId: ind.painPoints[0], difficulty: ind.difficulty, stage: ind.stage });
+                          }}
+                          className="w-full py-2 rounded-lg bg-primary text-black font-semibold text-sm hover:bg-primary/90 transition-colors"
+                        >
+                          {selected ? 'Selected' : 'Practise this scenario'}
+                        </button>
+                      </div>
+                    </button>
+                  );
+                })}
+                {visible.length === 0 && (
+                  <div className="flex flex-col items-center justify-center py-20 text-a400">
+                    <p>No industries match your filters.</p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

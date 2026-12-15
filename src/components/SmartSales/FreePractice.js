@@ -421,3 +421,5 @@ export function FreePractice() {
     </div>
   );
 }
+
+export default FreePractice;

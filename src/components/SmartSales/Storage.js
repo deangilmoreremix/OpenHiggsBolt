@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * IndexedDB storage for SmartSales free mode.
- * Namespaced by authenticated customer identity. Fail-soft if IndexedDB unavailable.
- * Never stores provider API keys.
+ * SmartSales AI — IndexedDB storage for free mode.
+ * Namespaced by authenticated customer identity.
+ * Never stores provider API keys in IndexedDB or localStorage.
  */
 
 const DB_NAME = 'smartsales-v1';

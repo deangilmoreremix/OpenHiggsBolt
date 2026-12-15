@@ -7,7 +7,6 @@ export function SmartSalesDashboard({ onPractice }: { onPractice?: (payload: any
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    // Load persisted practice data from localStorage
     try {
       const raw = localStorage.getItem('smartsales.practices.v1');
       if (raw) {
@@ -20,7 +19,7 @@ export function SmartSalesDashboard({ onPractice }: { onPractice?: (payload: any
 
   const totalCalls = practices.length;
   const avgScore = practices.length > 0 ? Math.round(practices.reduce((sum, p) => sum + p.score, 0) / practices.length) : 0;
-  const totalMinutes = practices.length > 0 ? Math.round(practices.reduce((sum, p) => sum + (p.score > 0 ? 5 : 0), 0)) : 0; // placeholder
+  const totalMinutes = practices.length > 0 ? Math.round(practices.reduce((sum, p) => sum + (p.score > 0 ? 5 : 0), 0)) : 0;
 
   const skillBreakdown = [
     { name: 'Discovery', score: 72 },
@@ -162,7 +161,7 @@ export function SmartSalesDashboard({ onPractice }: { onPractice?: (payload: any
                     a.download = 'smartsales-practices.json';
                     a.click();
                     URL.revokeObjectURL(url);
-                  }
+                  }}
                   className="px-4 py-2 text-sm text-white/80 hover:text-white transition-colors"
                 >
                   Export CSV
