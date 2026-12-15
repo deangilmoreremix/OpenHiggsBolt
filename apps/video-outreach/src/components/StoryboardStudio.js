@@ -1988,6 +1988,9 @@ export function StoryboardStudio(options = {}) {
     }
   };
 
+  const CLOUD_READ_TIMEOUT_MS = 10000;
+  const CLOUD_READ_TIMED_OUT = Symbol('cloud read timed out');
+
   async function loadByName(name) {
     if (!(await requireEntitlement())) return;
     await ensureCloud();
@@ -2008,12 +2011,22 @@ export function StoryboardStudio(options = {}) {
     // Read again: the flush may have just rewritten the open project, and reloading it must get those edits back.
     let localRec = readProjects()[name];
     let remote = null;
+    let cloudTimedOut = false;
     if (cloud.client) {
-      try { remote = await loadCloudProject(cloud.client, name); } catch (err) {
+      // The account read has no timeout of its own and the board stays editable meanwhile, so give up after a while and
+      // use the copy on this device.
+      let timer;
+      try {
+        const got = await Promise.race([
+          loadCloudProject(cloud.client, name),
+          new Promise((resolve) => { timer = setTimeout(() => resolve(CLOUD_READ_TIMED_OUT), CLOUD_READ_TIMEOUT_MS); }),
+        ]);
+        if (got === CLOUD_READ_TIMED_OUT) { cloudTimedOut = true; setSyncStatus('Your account did not answer in time', 'error'); } else remote = got;
+      } catch (err) {
         const e = toCloudError(err);
         if (e.code !== 'error') { cloud.client = null; cloud.reason = e.code; }
         setSyncStatus(REASON_TEXT[e.code] || e.message, 'muted');
-      }
+      } finally { clearTimeout(timer); }
     }
     // The board stayed editable during the waits above: write anything typed meanwhile before it is replaced.
     if (!flushPendingSave().ok) return;
@@ -2045,10 +2058,13 @@ export function StoryboardStudio(options = {}) {
       showToast(`Loaded "${name}"`, 'success');
       return;
     }
+    if (cloudTimedOut) { showToast(`Your account did not answer in time, so "${name}" could not be loaded. Try again in a moment.`, 'warning'); return; }
     try {
       const r = await fetch('/api/storyboard/' + encodeURIComponent(name));
       if (!r.ok) throw new Error('not found');
       const data = await r.json();
+      // Edits typed while that request was out belong to the project still open: write them before it is replaced.
+      if (!flushPendingSave().ok) return;
       if (applyLoaded(data)) { projectName = name; projectInput.value = name; showToast(`Loaded "${name}"`, 'success'); return; }
     } catch { /* fall through */ }
     showToast(`No saved storyboard named "${name}".`, 'warning');
