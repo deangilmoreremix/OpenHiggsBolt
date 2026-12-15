@@ -233,25 +233,29 @@
       "feature": "Redo and per-item Generate",
       "explanation": "Each character sheet, keyframe and clip card has its own Generate or Redo button; clip cards also have Redo keyframe.",
       "useCase": "Fixing one item without regenerating everything.",
-      "restrictions": "Disabled while another job is running or without a MuAPI key."
+      "restrictions": "Disabled while another job is running or without a MuAPI key.",
+      "inputRequired": "A saved MuAPI key. A clip also needs its keyframe first; without it you see \"Generate the keyframe first.\""
     },
     {
       "feature": "Advanced menu",
       "explanation": "Four checkboxes: keep the clips' own sound, mix in the narration and music, trim each clip to its planned 2-4 s length, and add character descriptions to the image prompts.",
       "useCase": "Control what goes into the final cut and how consistent the characters look.",
-      "restrictions": "Applies to the next render or the next image generation."
+      "restrictions": "Applies to the next render or the next image generation.",
+      "inputRequired": "Nothing to open it. To mix in narration or music, generate them first; that option turns itself on once either one exists."
     },
     {
       "feature": "Burn captions into the video",
       "explanation": "Paid animated captions with a chosen language and theme.",
       "useCase": "Viral-style captions",
-      "restrictions": "Needs narration mixed into the rendered cut."
+      "restrictions": "Needs narration mixed into the rendered cut.",
+      "inputRequired": "A saved MuAPI key, generated narration, and a final cut rendered with the narration mixed in. Otherwise the button stays off or shows a message."
     },
     {
       "feature": "Recovery of running generations",
       "explanation": "If you reload while a generation is running, the studio resumes waiting for it and shows 'Recovered a generation that was still running'.",
       "useCase": "Not losing a paid clip after closing the page.",
-      "restrictions": "Only for generations started within the last hour."
+      "restrictions": "Only for generations started within the last hour.",
+      "inputRequired": "The same browser and the same MuAPI key you started the generation with. Nothing else to do."
     }
   ],
   "outputDetails": [

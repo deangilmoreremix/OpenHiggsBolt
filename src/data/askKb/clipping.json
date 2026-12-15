@@ -206,13 +206,15 @@
       "feature": "Coordinates Only",
       "explanation": "Switch it on before clicking Generate to get a Highlights Timeline instead of rendered clips.",
       "useCase": "Marking moments for manual editing.",
-      "restrictions": "No downloadable clips in this mode."
+      "restrictions": "No downloadable clips in this mode.",
+      "inputRequired": "A source video, added by upload (MP4, WebM or MOV up to 50 MB), a pasted http(s) link, or Saved. You also need to be signed in with your MuAPI key set."
     },
     {
       "feature": "Saved library",
       "explanation": "Saved opens Your library with Videos so you can reuse an earlier upload or generated video as the source.",
       "useCase": "Re-clipping a video with different settings.",
-      "restrictions": "Only shown while no source video is set."
+      "restrictions": "Only shown while no source video is set.",
+      "inputRequired": "You must be signed in and have a video saved earlier, from an upload or a generation in any studio. Only videos are listed."
     }
   ],
   "outputDetails": [
@@ -608,7 +610,7 @@
         "The chosen video becomes the source video.",
         "Click \"Generate\"."
       ],
-      "tip": "",
+      "tip": "Saved disappears once a source video is set. Click the x (Clear video) on the preview to bring it back and pick a different video.",
       "notConfirmed": [
         "How to clear the current source video so that \"Saved\" appears again was not checked."
       ]

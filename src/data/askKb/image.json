@@ -139,25 +139,29 @@
       "feature": "Draw to Edit",
       "explanation": "Opens a canvas ('DRAW TO EDIT'). Click Upload Media or Create blank, then draw, type text or insert an image on it. Choose Nano Banana 2 or Nano Banana Pro (Nano Banana Pro is selected first). Write a prompt (placeholder 'Describe what you want to generate…'). Pick an aspect ratio (16:9, 9:16, 4:3, 3:4, 1:1 or Auto) and click Generate Image. Auto sends 1:1. The drawing is flattened and sent as the reference image.",
       "useCase": "Sketch-to-image edits",
-      "restrictions": "Uses one of two fixed models and makes one image per click. The result is added to the gallery with the label 'Draw to Edit with <model>'. A 'Generations complete!' alert appears and the window closes."
+      "restrictions": "Uses one of two fixed models and makes one image per click. The result is added to the gallery with the label 'Draw to Edit with <model>'. A 'Generations complete!' alert appears and the window closes.",
+      "inputRequired": "A picture to upload, or start from a blank canvas, plus a prompt describing the change. Your saved MuAPI key must be set, because the drawing is uploaded and sent to the model."
     },
     {
       "feature": "Recipes",
       "explanation": "Opens the Skills hub at /studio/skills. Choosing a recipe there and sending it to Image Studio fills in the model, prompt, aspect ratio, resolution and any reference images.",
       "useCase": "Start from a ready-made prompt recipe.",
-      "restrictions": "Some recipes switch on a Grok Edit mode that shows a request_id box and an optional mask URL box above the prompt bar."
+      "restrictions": "Some recipes switch on a Grok Edit mode that shows a request_id box and an optional mask URL box above the prompt bar.",
+      "inputRequired": "Nothing to prepare first: pick a recipe on the Skills page and click Open in Studio. You still need your saved MuAPI key to generate, and some recipes ask for reference images or a request_id."
     },
     {
       "feature": "Library",
       "explanation": "Pick an image you uploaded or generated earlier in any studio. For models that take one reference image the pick replaces the current one; for multi-image models it is added.",
       "useCase": "Reuse files without uploading again.",
-      "restrictions": "Appears as the Library button in the prompt bar."
+      "restrictions": "Appears as the Library button in the prompt bar.",
+      "inputRequired": "You must be signed in and have saved something earlier, because the Library lists your own uploads and generations. If it is empty it says 'Nothing saved yet.'"
     },
     {
       "feature": "PARAMS",
       "explanation": "A popover of extra settings listed by the selected model (for example width and height on some models). A few models list a Seed field there.",
       "useCase": "Fine-tune a specific model",
-      "restrictions": "Only shown when the model has extra settings; the fields differ per model."
+      "restrictions": "Only shown when the model has extra settings; the fields differ per model.",
+      "inputRequired": "Choose a model first, since the PARAMS button only appears for models with extra settings. Nothing else is needed; the fields start with the model's defaults."
     }
   ],
   "featureExplanations": [

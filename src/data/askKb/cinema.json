@@ -212,31 +212,36 @@
       "feature": "Camera settings panel",
       "explanation": "A full-screen panel with scrolling Camera, Lens, Focal length and Aperture columns; the summary button on the bar shows the current choice.",
       "useCase": "Fine control of the cinematic look.",
-      "restrictions": "Camera and lens columns show small pictures; changes apply to the next \"Shoot\"."
+      "restrictions": "Camera and lens columns show small pictures; changes apply to the next \"Shoot\".",
+      "inputRequired": "Nothing to prepare: the panel opens with defaults (Modular 8K Digital, Creative Tilt Lens, 35 mm, f/1.4). You only need a scene description to click \"Shoot\"."
     },
     {
       "feature": "Library",
       "explanation": "The \"Library\" button opens your saved uploads and generations (shared across studios) so you can reuse an image as the reference.",
       "useCase": "Reuse images from other studios.",
-      "restrictions": "Images only."
+      "restrictions": "Images only.",
+      "inputRequired": "At least one image already saved in your Library from an earlier upload or generation in any studio."
     },
     {
       "feature": "Storyboard hand-off",
       "explanation": "When the Storyboard studio sends a shot here, the studio fills in the prompt, the reference image and the aspect ratio automatically.",
       "useCase": "Move a storyboard shot into a cinematic still.",
-      "restrictions": "Only works for a hand-off sent from Storyboard; the aspect ratio is applied only if it is 1:1, 16:9, 9:16, 21:9 or 4:5."
+      "restrictions": "Only works for a hand-off sent from Storyboard; the aspect ratio is applied only if it is 1:1, 16:9, 9:16, 21:9 or 4:5.",
+      "inputRequired": "A shot sent from the Storyboard studio to Cinema Studio; the prompt, reference image and aspect ratio come from that hand-off."
     },
     {
       "feature": "Copy image",
       "explanation": "The copy-image icon on a gallery card copies the picture to the clipboard.",
       "useCase": "Paste a result into another app.",
-      "restrictions": "Needs HTTPS or localhost; otherwise an error message is shown."
+      "restrictions": "Needs HTTPS or localhost; otherwise an error message is shown.",
+      "inputRequired": "A finished image card in the gallery, and Cinema Studio opened on a secure page (HTTPS or localhost)."
     },
     {
       "feature": "Recipes and templates",
       "explanation": "A Skills recipe chosen in the Skills hub, or a template opened from the landing page, can fill in the scene text, the aspect ratio and the resolution when the studio opens. A banner shows when a template is applied.",
       "useCase": "Start from a ready-made scene.",
-      "restrictions": "Only the text, aspect ratio and resolution are filled in; camera settings are not changed."
+      "restrictions": "Only the text, aspect ratio and resolution are filled in; camera settings are not changed.",
+      "inputRequired": "A recipe chosen in the Skills area, or a template opened from the landing page. You do not need to type anything first."
     }
   ],
   "outputDetails": [
@@ -613,7 +618,7 @@
         "Check the \"Aspect Ratio\" button; it is changed only when the shot uses 1:1, 16:9, 9:16, 21:9 or 4:5.",
         "Edit the prompt if needed, then click \"Shoot\"."
       ],
-      "tip": "",
+      "tip": "The prompt box gets the storyboard's combined prompt (or the project name if there is none), so trim it to the shot you want before you click \"Shoot\".",
       "notConfirmed": [
         "The control in the Storyboard studio that sends a shot was not in the files checked, so its label is not quoted.",
         "The code also accepts hand-offs from GO-Viral; this entry covers the Storyboard path only."

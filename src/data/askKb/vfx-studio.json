@@ -134,37 +134,43 @@
       "feature": "Storyboard hand-off",
       "explanation": "If you used Send to in Storyboard and chose VFX Studio, the combined scene prompt (or project name) fills the prompt box and the aspect ratio is copied.",
       "useCase": "Continue a storyboard as an effect clip.",
-      "restrictions": "Only prompt and aspect ratio are used; you still add an image and pick an effect."
+      "restrictions": "Only prompt and aspect ratio are used; you still add an image and pick an effect.",
+      "inputRequired": "A storyboard with a scene prompt or project name, sent with 'Send to' and VFX Studio. You still add your own image (JPEG, PNG or WebP, up to 10 MB) and choose an effect."
     },
     {
       "feature": "Landing-page template",
       "explanation": "Opening VFX Studio from a template fills the prompt and, if present, the aspect ratio.",
       "useCase": "Start from a template idea.",
-      "restrictions": "You still add an image and pick an effect."
+      "restrictions": "You still add an image and pick an effect.",
+      "inputRequired": "Open VFX Studio from a landing-page template. You still add your own image (JPEG, PNG or WebP, up to 10 MB) and choose an effect."
     },
     {
       "feature": "Post to social",
       "explanation": "Opens the Publish to social window with the finished video.",
       "useCase": "Publish the result.",
-      "restrictions": "Opens the Publish to social window; what it offers is defined by the Social Publishing component, see its guide."
+      "restrictions": "Opens the Publish to social window; what it offers is defined by the Social Publishing component, see its guide.",
+      "inputRequired": "A finished video in the result area. The button only appears once the video is ready, and it shows YouTube, Instagram and TikTok icons."
     },
     {
       "feature": "Enhance",
       "explanation": "Button next to the result that opens the AI assistant with the video.",
       "useCase": "Improve or continue with the finished video.",
-      "restrictions": "Exact assistant options not verified."
+      "restrictions": "Exact assistant options not verified.",
+      "inputRequired": "A finished video in the result area. The button only appears once the video is ready."
     },
     {
       "feature": "Add to Video Page",
       "explanation": "Button next to the result that opens the Video Pages picker with the finished video attached.",
       "useCase": "Put the clip on a landing page",
-      "restrictions": "Needs a hosted https video link"
+      "restrictions": "Needs a hosted https video link",
+      "inputRequired": "A finished video whose link starts with https. If the result is stored only in your browser, the button is greyed out and its hover text says to save or upload it first."
     },
     {
       "feature": "Personalize",
       "explanation": "When an image is loaded, a Personalize button appears next to the Effect: line and hands the image to the personalization window.",
       "useCase": "Personalize the source image",
-      "restrictions": "The personalization window is a separate component"
+      "restrictions": "The personalization window is a separate component",
+      "inputRequired": "An image loaded in the input bar (added, dropped or pasted as a link). Without an image the button does not appear."
     }
   ],
   "featureExplanations": [

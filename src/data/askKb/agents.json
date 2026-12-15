@@ -129,13 +129,15 @@
       "feature": "Create Agent",
       "explanation": "The inline form creates a plain system-prompt-driven agent (skill list is sent empty) and then opens its chat page at /agents/<agent id>. The full create page at /agents/create is from the ai-agent package and may offer more.",
       "useCase": "A personal assistant with your own rules.",
-      "restrictions": "Inline form: Name and System Prompt are required."
+      "restrictions": "Inline form: Name and System Prompt are required.",
+      "inputRequired": "A name and a System Prompt (the role and rules you want the agent to follow), with your API key set up. Description and Welcome Message are optional."
     },
     {
       "feature": "My Chats",
       "explanation": "Lists conversations with agent name, title and 'N msgs'; click to reopen.",
       "useCase": "Continue previous work",
-      "restrictions": "Needs a loaded list"
+      "restrictions": "Needs a loaded list",
+      "inputRequired": "At least one earlier chat with an agent, and your API key set up so the list can load. Until then the tab shows 'No chats yet'."
     }
   ],
   "featureExplanations": [

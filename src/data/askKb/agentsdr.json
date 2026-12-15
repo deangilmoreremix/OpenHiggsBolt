@@ -158,61 +158,82 @@
     {
       "feature": "Enrichment tables",
       "explanation": "Fill in missing details on leads from the providers you connect; supported providers are listed inside the app.",
-      "whyToUse": "Personalize outreach with accurate details."
+      "whyToUse": "Personalize outreach with accurate details.",
+      "useCase": "Fill in gaps such as a work email or job title so your outreach can be more personal.",
+      "inputRequired": "Leads in a table and your own key for at least one enrichment provider, added in Settings.",
+      "restrictions": "Enrichment does nothing until you add your own provider keys. Up to 17 providers are supported."
     },
     {
       "feature": "AI CRM",
       "explanation": "Classifies replies and drafts answers into the Action required queue. It needs your OpenRouter key.",
-      "whyToUse": "Answer faster while keeping a person in charge of what is sent."
+      "whyToUse": "Answer faster while keeping a person in charge of what is sent.",
+      "useCase": "Saves time reading and answering replies, while a person still approves each one.",
+      "inputRequired": "Your OpenRouter key, added in Settings under AI provider, and a connected channel so replies arrive.",
+      "restrictions": "No AI drafts are created without your OpenRouter key. Drafts wait in Action required for approval unless a sequence has automatic sending on."
     },
     {
       "feature": "MCP server and public API",
       "explanation": "Lets your own tools read and act on your workspace; found under Developers in the app.",
-      "whyToUse": "Connect SmartAgentSDR to other systems you use."
+      "whyToUse": "Connect SmartAgentSDR to other systems you use.",
+      "useCase": "Connect SmartAgentSDR to your AI assistant or other systems so they can read and act on your workspace.",
+      "inputRequired": "For an assistant, open SmartAgentSDR from SmartVideo in that browser first. For other tools, an API key from Settings, API keys, which needs the integrations permission.",
+      "restrictions": "There is no separate login, so assistants need a SmartVideo session first. A key's scopes limit what it can do."
     }
   ],
   "featureExplanations": [
     {
       "feature": "Leads",
       "explanation": "A lead database under CRM. Add people by hand or import a CSV or XLSX file, and keep a Do Not Contact list.",
-      "whyToUse": "Keep every prospect in one place before you contact anyone."
+      "whyToUse": "Keep every prospect in one place before you contact anyone.",
+      "inputRequired": "SmartAgentSDR on your account, then people to add: type them in or have a CSV or XLSX file ready.",
+      "restrictions": "Imports take CSV or XLSX files only. Each account has its own private workspace, so your leads are not shared with anyone else."
     },
     {
       "feature": "Sequences and Funnel",
       "explanation": "Build multi-step outreach with follow-ups under CRM, Sequences, and see where each lead is in the Funnel.",
-      "whyToUse": "Follow up consistently without sending each message by hand."
+      "whyToUse": "Follow up consistently without sending each message by hand.",
+      "inputRequired": "Leads in your workspace and a connected sending account (a Google Workspace mailbox, or Unipile for LinkedIn and WhatsApp) before a sequence can send.",
+      "restrictions": "Sending follows your mailbox's limits and the rules of LinkedIn and WhatsApp. People marked Do Not Contact are skipped on every channel."
     },
     {
       "feature": "Email, LinkedIn and WhatsApp outreach",
       "explanation": "Send from the accounts you connect: a Google Workspace mailbox for email, and Unipile for LinkedIn and WhatsApp.",
       "whyToUse": "Reach prospects on the channel they use, from your own identity.",
-      "restrictions": "LinkedIn and WhatsApp open in a new tab when the app is framed."
+      "restrictions": "LinkedIn and WhatsApp open in a new tab when the app is framed.",
+      "inputRequired": "A Google Workspace mailbox for email, and a Unipile account for LinkedIn and WhatsApp, both connected in Settings, plus leads to contact."
     },
     {
       "feature": "Tables and Prospecting",
       "explanation": "Under Data, Tables enrich leads from the providers you connect, and Prospecting helps find new ones.",
       "whyToUse": "Fill in missing details so outreach can be personal.",
-      "inputRequired": "Your own provider keys."
+      "inputRequired": "Your own provider keys.",
+      "restrictions": "Enrichment only works with providers whose keys you have added; up to 17 are supported. Which Prospecting sources are available depends on how the site is set up."
     },
     {
       "feature": "Analytics",
       "explanation": "A dashboard of how your outreach is performing.",
-      "whyToUse": "See what is working before you scale a sequence."
+      "whyToUse": "See what is working before you scale a sequence.",
+      "inputRequired": "Outreach that has already run, so there are replies, meetings and customers to compare."
     },
     {
       "feature": "Human approval",
       "explanation": "AI-drafted replies wait in Action required until a person approves them.",
-      "whyToUse": "Keep control of what is sent in your name."
+      "whyToUse": "Keep control of what is sent in your name.",
+      "inputRequired": "AI-drafted replies waiting in Action required. Drafts need your OpenRouter key added in Settings, under AI provider.",
+      "restrictions": "Without your OpenRouter key no AI drafts are created. A sequence with automatic sending turned on does not wait for approval."
     },
     {
       "feature": "Do Not Contact",
       "explanation": "Mark people so sequences skip them.",
-      "whyToUse": "Stay within your consent and compliance rules."
+      "whyToUse": "Stay within your consent and compliance rules.",
+      "inputRequired": "The person's record in Leads, or a list you mark before importing."
     },
     {
       "feature": "Locked preview",
       "explanation": "Without the add-on, the tab shows the real app's menu with sample data; clicking opens the unlock offer.",
-      "whyToUse": "See what you would get before buying."
+      "whyToUse": "See what you would get before buying.",
+      "inputRequired": "Just be signed in to SmartVideo. The preview shows when SmartAgentSDR is not part of your account.",
+      "restrictions": "It uses sample data only. Any action opens the unlock offer instead of running, so you cannot add leads or send anything."
     }
   ],
   "outputDetails": [

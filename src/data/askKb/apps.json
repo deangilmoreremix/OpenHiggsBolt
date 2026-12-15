@@ -103,25 +103,29 @@
       "feature": "Deployment Guide",
       "explanation": "Opens the Reseller Deployment Center at the section for that app.",
       "useCase": "Following setup steps for one app.",
-      "restrictions": "Opens /reseller/deployment in the same tab."
+      "restrictions": "Opens /reseller/deployment in the same tab.",
+      "inputRequired": "Nothing. You do not need to sign in to open the Reseller Deployment Center."
     },
     {
       "feature": "Deploy on Vercel",
       "explanation": "Opens Vercel's import page with the app's GitHub repository filled in, in a new tab.",
       "useCase": "Putting your own copy of an app online.",
-      "restrictions": "Active only for apps verified as deployable public templates; otherwise grayed out with an explanation."
+      "restrictions": "Active only for apps verified as deployable public templates; otherwise grayed out with an explanation.",
+      "inputRequired": "A Vercel account, and an app whose repository is published as a deployable template. Otherwise the button is grayed out."
     },
     {
       "feature": "Learn How to Launch This App",
       "explanation": "Opens that app's workshop in the Reseller Academy.",
       "useCase": "Guided launch for one app.",
-      "restrictions": "The Academy page requires sign-in and training access."
+      "restrictions": "The Academy page requires sign-in and training access.",
+      "inputRequired": "Sign in and have the Apps + Training package. Signed-out visitors are sent to sign in, and other accounts see a locked panel."
     },
     {
       "feature": "Upgrade to Apps + Training for $400",
       "explanation": "Starts a secure checkout for the $400 difference when you own the DIY App Builder package.",
       "useCase": "Adding the training later.",
-      "restrictions": "Only for owners of the DIY App Builder package; you must be signed in. Other accounts see an explanatory message. Checkout opens in the same tab."
+      "restrictions": "Only for owners of the DIY App Builder package; you must be signed in. Other accounts see an explanatory message. Checkout opens in the same tab.",
+      "inputRequired": "Be signed in, using the account that owns the DIY App Builder package."
     }
   ],
   "featureExplanations": [
@@ -550,7 +554,7 @@
         "The Reseller Deployment Center opens in the same tab, at that app's section.",
         "Follow the setup steps for that app."
       ],
-      "tip": "",
+      "tip": "Read the app's Deployment Guide before you click 'Deploy on Vercel', so you know what the app needs.",
       "notConfirmed": []
     },
     {
@@ -574,7 +578,7 @@
         "The app's workshop opens in the Reseller Academy.",
         "Sign in if the page asks you to. The workshop needs sign-in and training access."
       ],
-      "tip": "",
+      "tip": "Sign in with the same account you used to buy, so the Academy can recognize your access.",
       "notConfirmed": [
         "What an account without training access sees on the workshop page was not fully checked. Signed-out visitors are sent to sign-in."
       ]

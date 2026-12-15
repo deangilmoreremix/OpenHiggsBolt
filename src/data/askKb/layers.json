@@ -141,25 +141,29 @@
       "feature": "Layer Carousel",
       "explanation": "After decomposition, step through layers, hide/show one, view only the active layer (Solo Active) or all (Stack Mode), save one or Download All.",
       "useCase": "Review and export layers",
-      "restrictions": "Layers are PNG; they disappear when you upload or pick a new image with Saved. Download All with no layers downloads the current image instead."
+      "restrictions": "Layers are PNG; they disappear when you upload or pick a new image with Saved. Download All with no layers downloads the current image instead.",
+      "inputRequired": "An image on the canvas (a sample is loaded by default, or upload one up to 20MB or pick from Saved), your MuAPI key set, and a finished Separate layers run."
     },
     {
       "feature": "Lasso edit / Regional edit",
       "explanation": "Mark an area (a freehand outline for Lasso edit, a box for Regional edit), then type a prompt in the floating bar and press Enter. The area is sent to the layer service as a <bbox> region with your prompt and the result is shown as layers in the Layer Carousel.",
       "useCase": "Change only part of the image.",
-      "restrictions": "Needs a prompt ('Please enter a prompt for the selected region.'). A failure shows 'Edit failed: ...'."
+      "restrictions": "Needs a prompt ('Please enter a prompt for the selected region.'). A failure shows 'Edit failed: ...'.",
+      "inputRequired": "An image on the canvas, your MuAPI key set, a marked area (freehand outline or box), and a prompt typed in the floating bar."
     },
     {
       "feature": "Marker pen / Eraser / Shapes",
       "explanation": "Draw on a transparent overlay with preset colors, size slider (2 to 40), undo/redo and Clear.",
       "useCase": "Annotate; Shapes drags also mark regions for decomposition.",
-      "restrictions": "The drawing overlay is not exported by the Color Grading Download."
+      "restrictions": "The drawing overlay is not exported by the Color Grading Download.",
+      "inputRequired": "Only an image on the canvas. A sample image is loaded by default, or you can upload your own (up to 20MB) or pick one from Saved."
     },
     {
       "feature": "Color Grading",
       "explanation": "Seven collapsible sections, each with Reset; footer has reset-all, Download, Post to social and an Add to Video Page button.",
       "useCase": "Finish a look",
-      "restrictions": "If the image host blocks canvas access, Download falls back to the original file and Post to social posts the original image."
+      "restrictions": "If the image host blocks canvas access, Download falls back to the original file and Post to social posts the original image.",
+      "inputRequired": "An image on the canvas. A sample is loaded by default, or upload your own (up to 20MB) or pick one from Saved. The sliders themselves need nothing else."
     }
   ],
   "featureExplanations": [
@@ -599,7 +603,7 @@
         "Wait for \"Expanding borders (x%)...\" to finish.",
         "Review the wider image on the canvas; it replaces the previous image."
       ],
-      "tip": "",
+      "tip": "There are no settings, so click once and check the result. Each result replaces the canvas image with no undo, so running it again expands the already widened picture further.",
       "notConfirmed": [
         "The knowledge file mentions four corner arrows; the code shows four corner labels in the preview card. I did not confirm whether they can be clicked or set a direction."
       ]

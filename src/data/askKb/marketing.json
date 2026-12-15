@@ -212,19 +212,22 @@
       "feature": "@image placeholders",
       "explanation": "Write @image1 for the product and @image2 for the avatar in the script.",
       "useCase": "Point to the exact image in the script.",
-      "restrictions": "Images are numbered in the order product, avatar, references; a missing avatar shifts later images up."
+      "restrictions": "Images are numbered in the order product, avatar, references; a missing avatar shifts later images up.",
+      "inputRequired": "A product image (required) and a script that uses @image1 and @image2. Add an avatar or reference images if you want to point to them."
     },
     {
       "feature": "Saved",
       "explanation": "The \"Saved\" button opens your saved uploads and generations (shared across studios) and reuses an image.",
       "useCase": "Reuse images from other studios.",
-      "restrictions": "Images only; fills product, then avatar, then references (up to six)."
+      "restrictions": "Images only; fills product, then avatar, then references (up to six).",
+      "inputRequired": "At least one image already saved from an earlier upload or generation in any studio."
     },
     {
       "feature": "Avatar preview",
       "explanation": "Enlarge a preset, step through presets with the arrows and click \"Select Avatar\".",
       "useCase": "Compare avatars before choosing.",
-      "restrictions": "Custom uploaded avatars can be enlarged with \"Enlarge selected avatar\" but do not have arrows."
+      "restrictions": "Custom uploaded avatars can be enlarged with \"Enlarge selected avatar\" but do not have arrows.",
+      "inputRequired": "Nothing to upload to browse the built-in presets. To enlarge your own avatar, upload or pick one first."
     }
   ],
   "outputDetails": [

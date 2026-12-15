@@ -152,19 +152,22 @@
       "feature": "Open in Studio / Create This Style",
       "explanation": "Opens an 'Open in...' window listing target studios. Choosing one stores a hand-off and switches to that studio, which pre-fills its prompt.",
       "useCase": "Turning a found prompt into your own generation.",
-      "restrictions": "Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio, Marketing Studio; video prompts offer Video Studio and Cinema Studio."
+      "restrictions": "Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio, Marketing Studio; video prompts offer Video Studio and Cinema Studio.",
+      "inputRequired": "A prompt card you like, with access to GO-Viral. To generate in the studio you pick, you then need whatever that studio needs, such as its own keys."
     },
     {
       "feature": "Personalize This Demo",
       "explanation": "Opens the shared personalization window for the record's own media.",
       "useCase": "Making a personalized version of a demo.",
-      "restrictions": "Uses the record's own image or video; details are handled by the personalization window."
+      "restrictions": "Uses the record's own image or video; details are handled by the personalization window.",
+      "inputRequired": "A demo card that shows its own image or video. The personalization window opens with that demo as its starting point."
     },
     {
       "feature": "View details",
       "explanation": "Opens the item's own demo page.",
       "useCase": "Seeing the item on its own page.",
-      "restrictions": "Leaves the studio view."
+      "restrictions": "Leaves the studio view.",
+      "inputRequired": "Nothing to prepare. Just click the button on any card; no generation or key is involved."
     }
   ],
   "featureExplanations": [
@@ -520,7 +523,7 @@
         "In the \"Open in...\" window, click the studio you want to send the prompt to.",
         "To close without sending, click \"Cancel\"."
       ],
-      "tip": "",
+      "tip": "After choosing a studio, check its settings. GO-Viral sends the prompt, a title, an aspect ratio (16:9 for video, 1:1 for image) and a preview reference, and each studio uses only what it supports.",
       "notConfirmed": [
         "The studio list depends on the prompt type. Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio. Video prompts offer Video Studio, Cinema Studio, VFX Studio, Clipping Studio, Lip Sync and Recast.",
         "The knowledge file says the picker needs \"A record\". The code opens it from a prompt card or the details window, so the steps follow the code."
@@ -550,7 +553,7 @@
         "The personalization window opens with that demo's own image or video.",
         "Follow the steps in that window to make your version."
       ],
-      "tip": "",
+      "tip": "Choose the demo closest to what you want, because the window starts from that demo's own media and prompt. Click 'View Prompt' first to read it.",
       "notConfirmed": [
         "The steps inside the personalization window were not in the files checked."
       ]
@@ -562,7 +565,7 @@
         "The item's own demo page opens.",
         "Use your browser's Back button to return."
       ],
-      "tip": "",
+      "tip": "It opens in the same tab, so use your browser's Back button to return to the studio.",
       "notConfirmed": []
     }
   ]

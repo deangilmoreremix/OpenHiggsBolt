@@ -247,19 +247,22 @@
       "feature": "Persona ID and Persona Model",
       "explanation": "Type a persona or cloned voice ID into Persona ID and pick style_persona or voice_persona in Persona Model. The model hint says voice_persona is for IDs from Suno Voice Cloning and needs model V5 or V5_5 (V5 is the default).",
       "useCase": "Singing a new song with a cloned voice.",
-      "restrictions": "Suno Create Music, Remix Music and Extend Music."
+      "restrictions": "Suno Create Music, Remix Music and Extend Music.",
+      "inputRequired": "A persona ID or cloned voice ID, for example from Suno Voice Cloning. Both fields are optional, and a Suno music model must be chosen. For voice_persona the Model field must be V5 or V5_5."
     },
     {
       "feature": "Negative Tags",
       "explanation": "List styles or traits to exclude.",
       "useCase": "Removing instruments or genres you do not want.",
-      "restrictions": "Suno music models"
+      "restrictions": "Suno music models",
+      "inputRequired": "A Suno music model chosen, with its required fields such as Style filled in, and a short list of styles to avoid. The field itself is optional."
     },
     {
       "feature": "Estimated cost",
       "explanation": "A line labeled 'Estimated cost' above Generate Track; it recalculates about half a second after settings change and shows the estimate as a dollar amount.",
       "useCase": "Checking price before generating",
-      "restrictions": "Shows a dash when no estimate is available (for example without a key)"
+      "restrictions": "Shows a dash when no estimate is available (for example without a key)",
+      "inputRequired": "A saved MuAPI key and a chosen audio model. Without a key the line shows a dash instead of an amount."
     }
   ],
   "featureExplanations": [

@@ -224,42 +224,48 @@
       "explanation": "Text like {{firstname|there}} is replaced with the viewer's name when a personal link carries it, and falls back to the text after the bar when it does not.",
       "whyToUse": "Greet each viewer by name.",
       "inputRequired": "A personal link with the contact's details.",
-      "restrictions": "Public fields are firstname, lastname, company, companylogo, role, city and custom1 to custom3."
+      "restrictions": "Public fields are firstname, lastname, company, companylogo, role, city and custom1 to custom3.",
+      "useCase": "Greet each viewer by name or company on one shared page, instead of building a separate page for every person."
     },
     {
       "feature": "Sample content warning",
       "explanation": "Before publishing, the studio counts sections that still use the design's made-up names, quotes and numbers and asks you to confirm.",
       "whyToUse": "Avoid sending a page with placeholder content.",
       "inputRequired": "None",
-      "restrictions": "The warning is a prompt, not a block."
+      "restrictions": "The warning is a prompt, not a block.",
+      "useCase": "Catches made-up names, quotes and numbers left over from the design before your page goes public."
     },
     {
       "feature": "Rewrite with AI",
       "explanation": "Rewrites the words only (headlines, buttons, text, names, quotes, numbers) for the whole page or one section. You tick the changes to keep, click Apply, and can Undo last rewrite. Click Save afterwards.",
       "whyToUse": "Adapt a design to your offer quickly.",
       "inputRequired": "Your OpenAI key; an optional instruction.",
-      "restrictions": "Sections, layout, links, images and form fields are untouched; a text that loses a token marker is kept as it was."
+      "restrictions": "Sections, layout, links, images and form fields are untouched; a text that loses a token marker is kept as it was.",
+      "useCase": "Change the tone or audience of the page text without retyping it, for the whole page or just one section."
     },
     {
       "feature": "Heat maps",
       "explanation": "On Analytics: Clicks, Scroll depth, Video watched and Personal links, filtered by device and by the last 7, 30 or 90 days.",
       "whyToUse": "See what visitors do on the page.",
       "inputRequired": "A published page with visitors.",
-      "restrictions": "A spot or second appears only when at least 3 different visitors reached it; the editor preview is not counted."
+      "restrictions": "A spot or second appears only when at least 3 different visitors reached it; the editor preview is not counted.",
+      "useCase": "See where visitors click, how far they scroll and where they stop watching, so you know what to improve."
     },
     {
       "feature": "MailerLite sync",
       "explanation": "Paste a MailerLite API token (stored encrypted), pick an optional group and click Send; each contact with an email is sent with their personal link in a custom field called video page url.",
       "whyToUse": "Use personal links in your email campaigns.",
       "inputRequired": "A MailerLite API token and contacts with emails.",
-      "restrictions": "MailerLite rate limits can stop a send part-way; the message says to try the rest in a minute."
+      "restrictions": "MailerLite rate limits can stop a send part-way; the message says to try the rest in a minute.",
+      "useCase": "Put each contact's personal link into your MailerLite emails so every subscriber gets their own page."
     },
     {
       "feature": "Where leads go",
       "explanation": "On the Leads tab, send each lead to up to three https webhook addresses and use Test webhook to check.",
       "whyToUse": "Pass leads to your own tools.",
       "inputRequired": "A webhook address",
-      "restrictions": "Email and list delivery are not offered here, only webhooks."
+      "restrictions": "Email and list delivery are not offered here, only webhooks.",
+      "useCase": "Pass each new lead straight to your own tool as soon as someone fills in the form on your page."
     }
   ],
   "featureExplanations": [

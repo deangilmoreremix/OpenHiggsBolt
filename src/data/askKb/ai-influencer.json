@@ -110,31 +110,36 @@
       "feature": "Shuffle",
       "explanation": "Picks a random tile in every group in one click.",
       "useCase": "Exploring looks quickly.",
-      "restrictions": "Overwrites all your current selections (use 'Reset' to go back to first options). The random choice can include 'None' on limb groups."
+      "restrictions": "Overwrites all your current selections (use 'Reset' to go back to first options). The random choice can include 'None' on limb groups.",
+      "inputRequired": "Nothing to prepare, Shuffle works on its own. To turn the new mix into an image you then need your own MuAPI key saved."
     },
     {
       "feature": "Hand-off from GO-Viral / Storyboard",
       "explanation": "When the studio is opened from GO-Viral or Storyboard it can pre-fill the extra-details text and set the aspect ratio to one of 3:4, 1:1, 9:16 or 16:9.",
       "useCase": "Starting from a prompt you found elsewhere.",
-      "restrictions": "Only the text and aspect ratio are transferred; the tiles stay as they were."
+      "restrictions": "Only the text and aspect ratio are transferred; the tiles stay as they were.",
+      "inputRequired": "A prompt sent from GO-Viral or Storyboard. Only a ratio of 3:4, 1:1, 9:16 or 16:9 is applied. To generate you also need your MuAPI key saved."
     },
     {
       "feature": "Template pre-fill",
       "explanation": "When opened from a landing-page template, the prompt text and aspect ratio can be filled in and a 'Template loaded' banner with a 'Clear' button appears.",
       "useCase": "Create-this-style flows.",
-      "restrictions": "Clear removes the banner state."
+      "restrictions": "Clear removes the banner state.",
+      "inputRequired": "A landing-page template opened with 'Create This Style', with AI Influencer chosen as the studio. To generate you also need your MuAPI key saved."
     },
     {
       "feature": "Skills recipe pre-fill",
       "explanation": "When the studio is opened from a recipe in the Skills browser, the recipe's first step fills the extra-details text and can set the aspect ratio.",
       "useCase": "Starting from a ready-made prompt recipe.",
-      "restrictions": "Only the text and aspect ratio are filled; the tiles stay as they were."
+      "restrictions": "Only the text and aspect ratio are filled; the tiles stay as they were.",
+      "inputRequired": "A recipe in the Skills browser, opened with 'Open in Studio'. To generate you also need your MuAPI key saved."
     },
     {
       "feature": "Result buttons",
       "explanation": "Under the preview, Save downloads a .webp. Post to social opens the publishing dialog. The star button opens the shared assistant. Video Page opens the Video Pages picker with the image attached. Personalize hands the image to the personalization window. Landing page puts it on a landing page.",
       "useCase": "Use the portrait elsewhere",
-      "restrictions": "The content of the dialogs they open belongs to other components."
+      "restrictions": "The content of the dialogs they open belongs to other components.",
+      "inputRequired": "A generated character showing in the preview. The buttons act on the image shown, so you can also pick an older one in the Generated column first."
     }
   ],
   "featureExplanations": [
@@ -567,7 +572,7 @@
         "Click 'Personalize' to open the personalization window, or 'Landing page' to put the image on a landing page.",
         "Click the star icon to open the AI assistant with the image."
       ],
-      "tip": "",
+      "tip": "Click 'Save' on any image you want to keep before leaving. The Generated column is not kept after a reload.",
       "notConfirmed": [
         "The star icon has no text label. 'Personalize' and 'Landing page' are added by the app shell, so they show only where it provides them.",
         "The dialogs these buttons open belong to other components and were not checked."

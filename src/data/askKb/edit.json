@@ -123,25 +123,29 @@
       "feature": "Per-tool address",
       "explanation": "Opening a tool changes the address to /studio/edit/<tool-name>; the browser Back button returns to the gallery.",
       "useCase": "Bookmark or share a specific tool.",
-      "restrictions": "Only valid tool and app names open. An unknown name shows the gallery."
+      "restrictions": "Only valid tool and app names open. An unknown name shows the gallery.",
+      "inputRequired": "Just a tool open in the gallery. To come back later you need the full address, which ends in /studio/edit/ followed by the tool's name."
     },
     {
       "feature": "Use as input",
       "explanation": "Adds a result to the first upload box of the matching kind (image, video or audio) and shows 'Added as input.'",
       "useCase": "Chain two passes of the same tool.",
-      "restrictions": "Only appears when the tool has an upload box of that type."
+      "restrictions": "Only appears when the tool has an upload box of that type.",
+      "inputRequired": "A finished result of the same kind (image, video or audio) as one of the tool's upload boxes."
     },
     {
       "feature": "This session",
       "explanation": "After a second run a strip of thumbnails appears under the Result panel; click one to view that run.",
       "useCase": "Compare variations",
-      "restrictions": "Kept only while the tool is open. It is not a saved history."
+      "restrictions": "Kept only while the tool is open. It is not a saved history.",
+      "inputRequired": "At least two runs of the same tool in the same visit."
     },
     {
       "feature": "Add to Video Page",
       "explanation": "Image and video results have an Add to Video Page button that opens the Video Pages picker with that result attached.",
       "useCase": "Put a result on a landing page.",
-      "restrictions": "Needs a hosted https result link. Otherwise the button is disabled."
+      "restrictions": "Needs a hosted https result link. Otherwise the button is disabled.",
+      "inputRequired": "A finished image or video result whose link starts with https. Audio results do not get this button."
     }
   ],
   "featureExplanations": [
@@ -673,7 +677,7 @@
         "Click \"Generate\" and wait while the \"Generating…\" timer counts up.",
         "Click \"Download\" to save the clip."
       ],
-      "tip": "",
+      "tip": "Pick the model first, then set Settings: changing the model resets Settings to that model's defaults.",
       "notConfirmed": [
         "The options under \"Settings\" depend on the chosen model."
       ]
@@ -729,7 +733,7 @@
         "Click \"Generate\" and wait for the result.",
         "Click \"Download\" to save the cleaned video."
       ],
-      "tip": "",
+      "tip": "Under the video box you can also paste a video link or pick a saved video, instead of uploading from your computer.",
       "notConfirmed": []
     },
     {
@@ -742,7 +746,7 @@
         "For an image model, click \"Upload image\" in the image box, then add the photo that has the face you want to replace.",
         "Click \"Generate\" and then \"Download\" the result."
       ],
-      "tip": "",
+      "tip": "Choose the model first. The video model and the image model ask for different upload boxes, so check which boxes are marked * after you pick.",
       "notConfirmed": [
         "On image models the box label may read \"Reference image\" rather than \"Face image\". Check the label on screen."
       ]
@@ -757,7 +761,7 @@
         "Describe the scene in the \"Prompt\" box. The placeholder reads \"Describe the product scene\".",
         "Click \"Generate\" and then \"Download\" the result."
       ],
-      "tip": "",
+      "tip": "The Prompt box is the scene description, so say where you want the product to sit. Click \"Use as input\" under a result to run a second pass on it.",
       "notConfirmed": [
         "Whether the prompt box is required depends on the model. I confirmed the label for the first model only."
       ]
@@ -787,7 +791,7 @@
         "Describe the change in the \"Prompt\" box, for example clothes or lighting.",
         "Click \"Generate\", then \"Download\" the result or \"Use as input\" to keep editing it."
       ],
-      "tip": "",
+      "tip": "Click \"Use as input\" under a result to put it back in the image box and make another edit on top of it.",
       "notConfirmed": [
         "Which edit models show a \"Mask image\" box or a required prompt depends on the model."
       ]
@@ -802,7 +806,7 @@
         "If a \"Reference image\" box appears, add an image there. If a \"Prompt\" box appears, describe the edit.",
         "Click \"Generate\" and then \"Download\" the result."
       ],
-      "tip": "",
+      "tip": "Pick the model first: it decides whether the Reference image and Prompt boxes appear. You can paste a video link and click \"Add\" instead of uploading.",
       "notConfirmed": [
         "Which edit models show a \"Prompt\" box or a \"Reference image\" box depends on the model."
       ]
@@ -817,7 +821,7 @@
         "If the \"Mode\" field is shown under \"Settings\", choose the mode you want.",
         "Click \"Generate\" and then \"Download\" the result."
       ],
-      "tip": "",
+      "tip": "The Mode setting starts on motion transfer; the other choice is objects swap. The Prompt box here is optional extra direction.",
       "notConfirmed": [
         "The \"Mode\" options are stored as motion_transfer and objects_swap. The labels on screen may differ.",
         "On the video-to-video motion model the boxes may read \"Source video\" and \"Character image\" instead."
@@ -833,7 +837,7 @@
         "If the model asks for source files, add them to the boxes shown, such as \"Source audio\".",
         "Click \"Generate\", play the result in the audio player, and click \"Download\" to save it."
       ],
-      "tip": "",
+      "tip": "Read the grey hint in the Prompt box: it comes from the chosen model and tells you what to write. Upload boxes show only for models that take source files.",
       "notConfirmed": [
         "Whether a \"Prompt\" box appears depends on the model."
       ]
@@ -981,7 +985,7 @@
         "Or use your browser's Back button to return to the gallery.",
         "To bookmark or share a tool, copy the address while that tool is open."
       ],
-      "tip": "",
+      "tip": "Copy the address while the tool is open to bookmark it; opening it later goes straight to that tool. Anyone you share it with still needs their own MuAPI key to generate.",
       "notConfirmed": []
     },
     {
@@ -1002,7 +1006,7 @@
         "A strip of thumbnails titled \"This session\" appears under the \"Result\" panel.",
         "Click a thumbnail to view that run in the \"Result\" panel."
       ],
-      "tip": "",
+      "tip": "Click \"Download\" on any result you want to keep. The strip is cleared when you leave the tool.",
       "notConfirmed": [
         "Whether the strip is cleared when you leave the tool was not checked in code."
       ]

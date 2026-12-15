@@ -214,25 +214,29 @@
       "feature": "CTR prompt engine",
       "explanation": "Before each generation the studio takes your text (or the enhanced version) and appends a fixed block of click-through-rate cues. The cues are a single dominant subject, high contrast, emotional expression, a curiosity gap, composition for small previews, a text-safe area, YouTube framing and professional lighting. A generic thumbnail style phrase is added as well.",
       "useCase": "Thumbnails that read well at small sizes in a feed.",
-      "restrictions": "Automatic; there is no on/off button."
+      "restrictions": "Automatic; there is no on/off button.",
+      "inputRequired": "Just a description of your thumbnail; Generate stays disabled while the box is empty. Generating also needs your MuAPI key and SmartVideo GO access."
     },
     {
       "feature": "AI enhance prompt",
       "explanation": "The wand button in the description box rewrites your description. The result shows as 'Enhanced:' and is used instead of your raw text.",
       "useCase": "Turning a short idea into a fuller prompt.",
-      "restrictions": "The button is disabled while the box is empty. If enhancement fails, nothing is shown and your own text is used."
+      "restrictions": "The button is disabled while the box is empty. If enhancement fails, nothing is shown and your own text is used.",
+      "inputRequired": "A short idea typed in the description box. The wand button stays disabled until there is some text."
     },
     {
       "feature": "GO-Viral hand-off",
       "explanation": "If you open Thumbnail Studio from GO-Viral (an image prompt's 'Open in...' list), the studio pre-fills the description with the hand-off text. A landing-page template can also pre-fill the description and a matching style.",
       "useCase": "Turning a viral prompt into a thumbnail.",
-      "restrictions": "Only the description is pre-filled; check the other settings yourself."
+      "restrictions": "Only the description is pre-filled; check the other settings yourself.",
+      "inputRequired": "An image prompt sent from GO-Viral with 'Open in...' (or a landing-page template). You still choose the style, size and model yourself."
     },
     {
       "feature": "Share to community",
       "explanation": "When on, each generated image is saved to the public gallery table. In the mine tab you can switch an image with 'Make private' or 'Make public'. Images are written to that table either way and are marked public or private.",
       "useCase": "Contributing to or hiding from the community tab.",
-      "restrictions": "If saving to the community fails, a notice says 'Some thumbnails saved locally but could not be shared to the community.' and your local images are kept."
+      "restrictions": "If saving to the community fails, a notice says 'Some thumbnails saved locally but could not be shared to the community.' and your local images are kept.",
+      "inputRequired": "Thumbnails you generate. The switch is under 'Advanced options', on by default, and is read when you click Generate."
     }
   ],
   "featureExplanations": [

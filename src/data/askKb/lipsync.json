@@ -195,19 +195,22 @@
       "feature": "Library",
       "explanation": "The \"Library\" button opens your saved uploads and generations (shared by all studios) and lets you reuse one as the image, video or audio.",
       "useCase": "Reuse a file you already uploaded in another studio.",
-      "restrictions": "The Library shows one list of your uploads, filtered to the types this mode accepts."
+      "restrictions": "The Library shows one list of your uploads, filtered to the types this mode accepts.",
+      "inputRequired": "You must be signed in and have saved files earlier. Make sure the Library list matches your mode: an image plus audio in Portrait Image mode, or a video plus audio in Video mode."
     },
     {
       "feature": "Drag and drop",
       "explanation": "Drag a file onto the matching upload button, or drop files onto the studio.",
       "useCase": "Faster than the file picker.",
-      "restrictions": "Dropped audio fills the audio slot; a dropped video switches to Video mode and a dropped image switches to Portrait Image mode."
+      "restrictions": "Dropped audio fills the audio slot; a dropped video switches to Video mode and a dropped image switches to Portrait Image mode.",
+      "inputRequired": "A file of an accepted type: an image (JPG, PNG or WEBP, under 10MB), a video (MP4, WEBM or MOV, under 50MB), or audio (MP3, WAV or WEBM, under 10MB)."
     },
     {
       "feature": "Post to social",
       "explanation": "The Post to social button on a gallery card opens the social posting dialog for that video.",
       "useCase": "Publish a finished video.",
-      "restrictions": "Appears when you hover over a result card (on small screens use the card's actions menu)."
+      "restrictions": "Appears when you hover over a result card (on small screens use the card's actions menu).",
+      "inputRequired": "A finished lip sync video in the results. In the posting dialog you need at least one connected social account and one destination selected."
     }
   ],
   "outputDetails": [

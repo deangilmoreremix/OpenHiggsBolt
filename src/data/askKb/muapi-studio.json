@@ -172,29 +172,42 @@
     {
       "feature": "Per-model options",
       "explanation": "Each model shows its own settings, such as aspect ratio, resolution, duration or reference inputs. Settings the studio does not recognise appear under Additional Parameters.",
-      "whyToUse": "Get the result you want without trial and error."
+      "whyToUse": "Get the result you want without trial and error.",
+      "useCase": "Tune the result to what that model can do, such as shape, quality, length or reference inputs.",
+      "inputRequired": "A model chosen, a prompt if it needs one, and a reference file or link for models that take them.",
+      "restrictions": "Generate stays off while a required prompt is empty or an input is marked red. Upload limits: video 50 MB, pictures and audio 10 MB; use a link for bigger files."
     },
     {
       "feature": "Enhance",
       "explanation": "The Enhance button beside the prompt section switches on an enhanced version of your prompt, shown as Enhanced Prompt under the box. That version is what is sent.",
-      "whyToUse": "Give a short prompt more detail."
+      "whyToUse": "Give a short prompt more detail.",
+      "useCase": "Add quality wording to a short prompt without typing it yourself.",
+      "inputRequired": "A model with a prompt box and some prompt text typed in.",
+      "restrictions": "It only adds a fixed ending (highly detailed, professional quality, 8k resolution, masterpiece); it does not rewrite your idea. Models without a prompt box do not show the button."
     },
     {
       "feature": "Add to Video Page",
       "explanation": "A finished picture or video on a hosted link gets an Add to Video Page button on its card.",
-      "whyToUse": "Send a result straight to the Video Pages flow."
+      "whyToUse": "Send a result straight to the Video Pages flow.",
+      "useCase": "Put a finished picture or video on a landing page without downloading and uploading it again.",
+      "inputRequired": "A finished picture or video run whose result is on a hosted https link.",
+      "restrictions": "Only pictures and videos get the button, not audio or 3D. A result that is not on a hosted https link does not show it."
     }
   ],
   "featureExplanations": [
     {
       "feature": "Estimated price",
       "explanation": "Each model row shows its price ('from' when it varies, or Dynamic when no price is listed). Beside Generate you see a ~price for the run you have set up. Finished runs show their cost on the card.",
-      "whyToUse": "Plan batches and avoid surprises."
+      "whyToUse": "Plan batches and avoid surprises.",
+      "inputRequired": "A model picked and its options filled in. The ~price appears beside Generate once the studio has an estimate for that setup.",
+      "restrictions": "The ~price only shows when an estimate above zero comes back; otherwise nothing is shown. It is an estimate, and the finished card shows the cost of the run."
     },
     {
       "feature": "Generations panel",
       "explanation": "Your runs are read from your MuAPI history, so they follow your key. You can filter, search, retry, reuse a prompt or hide a run.",
-      "whyToUse": "Reopen and compare earlier results."
+      "whyToUse": "Reopen and compare earlier results.",
+      "inputRequired": "Your saved MuAPI key, because the list follows the key, and at least one earlier run.",
+      "restrictions": "Retry shows on finished or failed cards; Reuse prompt only on finished ones. Delete hides a run in this browser only; it stays in your MuAPI history."
     }
   ],
   "outputDetails": [

@@ -227,25 +227,29 @@
       "feature": "Seed",
       "explanation": "A number box in the advanced popover; -1 means random and sends no seed.",
       "useCase": "Trying to reproduce a result.",
-      "restrictions": "Not guaranteed to give an identical video."
+      "restrictions": "Not guaranteed to give an identical video.",
+      "inputRequired": "The usual reference video and at least one character image, plus the seed number you want to try. Leave it at -1 if you do not need to repeat a result."
     },
     {
       "feature": "High Bitrate",
       "explanation": "Switch in the advanced popover for the 2.5 models (including Intl and Spicy): Enhanced video encoding fidelity.",
       "useCase": "Higher encoding quality",
-      "restrictions": "2.5 models only"
+      "restrictions": "2.5 models only",
+      "inputRequired": "A Seedance 2.5 model selected (the default one counts), plus the usual reference video and at least one character image."
     },
     {
       "feature": "Quality",
       "explanation": "High (highest cinematic detail and motion consistency, the default) or Basic (faster generation, standard resolution) for Seedance 2.0 Motion Control.",
       "useCase": "Faster Basic runs or highest detail with High.",
-      "restrictions": "Seedance 2.0 Motion Control only."
+      "restrictions": "Seedance 2.0 Motion Control only.",
+      "inputRequired": "Seedance 2.0 Motion Control selected, plus the usual reference video and at least one character image (up to 9 images on this model)."
     },
     {
       "feature": "Generate Audio",
       "explanation": "Toggle in the bottom bar.",
       "useCase": "Getting sound with the video.",
-      "restrictions": "Off by default"
+      "restrictions": "Off by default",
+      "inputRequired": "Only the usual reference video and at least one character image. No audio file is needed."
     }
   ],
   "outputDetails": [

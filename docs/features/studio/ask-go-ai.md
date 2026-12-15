@@ -35,11 +35,13 @@ The help assistant (previously "Ask SmartVideo") is now named **Ask GO AI**. Whe
 Studio shell (`StandaloneShell`, with the active tab id), Brand Studio and Photo Studio (own layout), Academy pages. The studio id maps to a deep dive with `deepDiveForStudio` (`smartdownloader` → `media`, `video-outreach` → `outreach`, and so on).
 
 ## How to test
-`node node_modules/vitest/dist/cli.js run tests/studio-journeys.vitest.test.ts tests/help-agent-panel.vitest.test.tsx tests/help-natural-language.vitest.test.ts tests/help-search.vitest.test.ts tests/help-index-fresh.vitest.test.ts tests/how-to-create.vitest.test.tsx`. In a studio, open Ask GO AI and press play on the video at the top. Then ask "how do I use <feature>" to check the answer comes from that studio's directions.
+`node node_modules/vitest/dist/cli.js run tests/studio-cards-complete.vitest.test.ts tests/studio-journeys.vitest.test.ts tests/help-agent-panel.vitest.test.tsx tests/help-natural-language.vitest.test.ts tests/help-search.vitest.test.ts tests/help-index-fresh.vitest.test.ts tests/how-to-create.vitest.test.tsx`. In a studio, open Ask GO AI and press play on the video at the top. Then ask "how do I use <feature>" to check the answer comes from that studio's directions.
 
 ## The studio guide (same layout as Ask SmartVideo)
 
 The start screen shows the open studio's guide straight away, with no AI call and no OpenAI key: the question prompts, the studio's how-to video, then **"<studio> guide · N features"** with a **Full guide** link to `/studios/<slug>/`, the studio's one-line description and its how-to steps. Every feature is a collapsed card. Opening one shows what it is, **Why use it**, **What you need**, **Limits**, the numbered **Steps**, a **Tip**, any "Not confirmed" note, and two links: **Feature guide** (the matching section of the public guide page) and **Open <studio>**. The guide gives way to the conversation after the first question; **Clear** brings it back.
+
+Every one of the 268 cards in the 31 studio guides has what it is, why to use it, what you need, steps and a tip, and an overview image of its studio (`tests/studio-cards-complete.vitest.test.ts` keeps it that way). The two exceptions are the Limits of two SmartAgentSDR cards (Analytics, Do Not Contact), which are not documented anywhere in this repo, and SmartAgentSDR's images, because the embedded app has no screenshot or video frame here. Advanced features carry their own "What you need" field in `advancedFeatureExplanations`.
 
 The data is `src/data/studioSteps.json`. `scripts/build-help-index.ts` generates it from the knowledge files with the same builder as the `/studios` pages, so feature anchors and screenshots match (`--check` fails when it is stale), and the panel loads it the first time it opens.
 

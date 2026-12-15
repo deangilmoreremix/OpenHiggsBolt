@@ -104,14 +104,19 @@
     {
       "feature": "Dashboard / Help switch",
       "explanation": "Moves between the dashboard and the Help site without leaving the studio. Shown only when the Help site is built.",
-      "whyToUse": "Look something up and go straight back."
+      "whyToUse": "Look something up and go straight back.",
+      "useCase": "Look something up in the Help site and go straight back to the dashboard.",
+      "inputRequired": "Nothing to prepare. The Help site just needs to be built for your site.",
+      "restrictions": "The switch only appears when the Help site has been built; otherwise you see only the dashboard."
     }
   ],
   "featureExplanations": [
     {
       "feature": "Demo data",
       "explanation": "Every request is answered from recorded data and changes stay in memory, so nothing is sent.",
-      "whyToUse": "Explore safely."
+      "whyToUse": "Explore safely.",
+      "inputRequired": "Nothing to connect. The SmartWarmupAI dashboard just needs to have been built for your site.",
+      "restrictions": "It runs on recorded sample data and changes stay in memory only, so nothing is sent or saved to a real account."
     }
   ],
   "outputDetails": [

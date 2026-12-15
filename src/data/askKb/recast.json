@@ -187,25 +187,29 @@
       "feature": "Library",
       "explanation": "The \"Library\" button opens an \"Asset Library\" with \"Videos\", \"Images\" and \"Results\" tabs listing files you uploaded or generated in this studio on this browser. Click \"Use\" to select one, click an item's preview to enlarge it, or use the trash icon to remove it.",
       "useCase": "Reuse a previous clip, character or result.",
-      "restrictions": "Keeps up to 30 per tab in this browser (local storage, not tied to your account); the trash icon (\"Delete from Library\") removes an entry. Files picked through \"Saved\" are not added to it."
+      "restrictions": "Keeps up to 30 per tab in this browser (local storage, not tied to your account); the trash icon (\"Delete from Library\") removes an entry. Files picked through \"Saved\" are not added to it.",
+      "inputRequired": "At least one video, image or result already uploaded or generated in this studio on this browser; the tabs are empty until then."
     },
     {
       "feature": "Saved",
       "explanation": "The \"Saved\" button opens your saved uploads and generations (shared across all studios).",
       "useCase": "Reuse files from other studios.",
-      "restrictions": "Videos and Images tabs."
+      "restrictions": "Videos and Images tabs.",
+      "inputRequired": "At least one video or image already saved from an earlier upload or generation in any studio."
     },
     {
       "feature": "Results as source",
       "explanation": "In \"Library\" > \"Results\" click \"Use\" to load a previous result as the source video.",
       "useCase": "Chain swaps.",
-      "restrictions": "Result must still be available at its link."
+      "restrictions": "Result must still be available at its link.",
+      "inputRequired": "A finished Recast result in the Library's Results tab, so generate one first."
     },
     {
       "feature": "Drag and drop",
       "explanation": "Drag a video or image onto the matching button, or onto the studio.",
       "useCase": "Faster than the file picker.",
-      "restrictions": "Dropped files go to the matching slot by type (only video and image files are used). Each upload is still checked for size and type."
+      "restrictions": "Dropped files go to the matching slot by type (only video and image files are used). Each upload is still checked for size and type.",
+      "inputRequired": "A video file (MP4, WEBM or MOV, up to 50MB) and/or an image file (JPG, PNG or WEBP, up to 10MB) on your computer."
     }
   ],
   "outputDetails": [
@@ -533,7 +537,7 @@
         "Click the button titled \"Download\" to save the result as bodyswap followed by its id, with an .mp4 extension.",
         "To remove a result, click the button titled \"Delete\" and confirm \"Are you sure you want to delete this generated item?\"."
       ],
-      "tip": "",
+      "tip": "Deleting a card only removes it from the gallery. The result stays in Library under Results, so you can still reuse it as a source video.",
       "notConfirmed": [
         "The knowledge file says the gallery keeps the 30 most recent results; the code has a 30-item limit on a list, but I did not confirm that it is this gallery."
       ]

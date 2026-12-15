@@ -124,25 +124,29 @@
       "feature": "Manual account ID",
       "explanation": "Paste a known account_id under Add account manually (account ID) and click Add to add it as a destination.",
       "useCase": "An account that is already connected elsewhere.",
-      "restrictions": "The ID must be valid for the platform you selected."
+      "restrictions": "The ID must be valid for the platform you selected.",
+      "inputRequired": "The account ID of an account already connected elsewhere, for the platform tile you have open. The Add button stays greyed out until the box has text. Publishing also needs your MuAPI key."
     },
     {
       "feature": "Per-account settings",
       "explanation": "Open the arrow on an account card to set the options that platform supports (for example Privacy, Category, Tags and Made for kids for YouTube).",
       "useCase": "Different visibility per account.",
-      "restrictions": "No scheduling, location or alt text field exists; only the listed options are sent."
+      "restrictions": "No scheduling, location or alt text field exists; only the listed options are sent.",
+      "inputRequired": "An account card on the Destinations step. Choose a platform first, then connect an account or add one by its ID so the card appears."
     },
     {
       "feature": "Retry",
       "explanation": "A failed account shows a Retry button that sends the post to that account again; if MuAPI already accepted the post it reads Check again and only re-checks the result.",
       "useCase": "Recover from a temporary failure.",
-      "restrictions": "Only for failed accounts."
+      "restrictions": "Only for failed accounts.",
+      "inputRequired": "An account that failed after you clicked Publish. The result is shown in the publish results list, where Retry or Check again appears."
     },
     {
       "feature": "Disconnect",
       "explanation": "Open an account's settings and click Disconnect to remove the connection.",
       "useCase": "Remove an old account.",
-      "restrictions": "You must reconnect to use it again."
+      "restrictions": "You must reconnect to use it again.",
+      "inputRequired": "A connected account that has an account ID, and your MuAPI key saved. Without the key nothing happens when you click Disconnect."
     }
   ],
   "featureExplanations": [

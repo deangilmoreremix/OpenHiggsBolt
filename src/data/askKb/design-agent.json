@@ -149,19 +149,22 @@
       "feature": "Plan approval",
       "explanation": "Go-AI can propose a plan before spending credits. The 'GO-AI EXECUTION PLAN' card lists steps with tool names, credits and dependencies, and shows 'N steps · M credits'.",
       "useCase": "Controlling cost",
-      "restrictions": "Approve & Generate and Reject / Revise are disabled while busy."
+      "restrictions": "Approve & Generate and Reject / Revise are disabled while busy.",
+      "inputRequired": "A request sent to Go-AI that it answers with a plan, with your API key set up and SmartVideo GO access active. Reject / Revise puts 'Revise the plan: ' in the message box for you to finish."
     },
     {
       "feature": "Brand Kit",
       "explanation": "When 'Use Brand Kit' is ticked, logo, colors, fonts, tone and style are appended to each message; unset fields are sent as 'not set'.",
       "useCase": "Consistent branding",
-      "restrictions": "Stored in this browser"
+      "restrictions": "Stored in this browser",
+      "inputRequired": "Nothing is required. Have your logo link (or asset label), colors, fonts, tone and style ready to type in; you can fill in only some of them."
     },
     {
       "feature": "Image actions",
       "explanation": "In the viewer for an image: Edit with Go-AI, Upscale, Remove BG and Vectorize close the viewer, attach only that image, switch to edit mode and prefill a prompt; Enhance opens the assistant enhance step.",
       "useCase": "Post-processing results",
-      "restrictions": "Image assets only"
+      "restrictions": "Image assets only",
+      "inputRequired": "An image result opened in the viewer. For Edit with Go-AI, know what you want changed; the other buttons prefill their own prompt, which you still send."
     }
   ],
   "featureExplanations": [
@@ -498,7 +501,7 @@
         "Type your request in the prompt box and click Send.",
         "To remove the template, click the x on its chip."
       ],
-      "tip": "",
+      "tip": "You can click Send with only a template picked and nothing typed. The chip clears after each send, so pick the template again for your next request. The search looks in names and descriptions.",
       "notConfirmed": [
         "The search box text and the chip's remove label come from the knowledge file and were not confirmed in code.",
         "The number of templates (30 in the knowledge file) was not re-counted."

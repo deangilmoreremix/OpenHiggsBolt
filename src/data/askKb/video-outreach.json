@@ -662,7 +662,8 @@
       "feature": "Bulk export for other tools",
       "explanation": "Download the mail-merge .csv, the .csv of links and the share pack (.zip) to use the links and emails in other tools.",
       "useCase": "Send many personalized emails through a mail-merge tool.",
-      "restrictions": "SmartVideo does not send the emails. You send them from your own mailbox or tool."
+      "restrictions": "SmartVideo does not send the emails. You send them from your own mailbox or tool.",
+      "inputRequired": "A campaign you have already generated. The export buttons only appear after you click Generate campaign."
     }
   ],
   "academyGuidance": [

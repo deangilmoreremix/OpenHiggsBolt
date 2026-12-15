@@ -164,31 +164,36 @@
       "feature": "Per-platform progress",
       "explanation": "While assets are created each ticked platform shows 'Queued...', 'Generating...', 'Done' or a 'Failed:' message; two platforms run at a time.",
       "useCase": "Knowing which platform failed.",
-      "restrictions": "The page lists generated assets after the run ends."
+      "restrictions": "The page lists generated assets after the run ends.",
+      "inputRequired": "A campaign page with at least one platform ticked, the brand loaded, and your MuAPI key saved. Otherwise the Generate button stays disabled."
     },
     {
       "feature": "Asset editor",
       "explanation": "Click an asset card to edit its headline, body and call to action, place each block in one of nine positions, set size, alignment, colors and font, and swap, clean or upload the image. 'Save' stores your changes.",
       "useCase": "Polishing a creative before use.",
-      "restrictions": "'Swap image', 'Clean background' and 'Upload' need a MuAPI key. The editor shows a preview; use 'Open' to open the image itself in a new tab."
+      "restrictions": "'Swap image', 'Clean background' and 'Upload' need a MuAPI key. The editor shows a preview; use 'Open' to open the image itself in a new tab.",
+      "inputRequired": "A generated asset on a campaign page. To swap, clean or upload an image you also need your MuAPI key, and uploads must be PNG, JPG or WebP."
     },
     {
       "feature": "Animate",
       "explanation": "The 'Animate' page (menu entry under 'Tools', or the 'Animate' button in the asset editor) turns a campaign asset, a photoshoot or an uploaded or linked image into a short clip.",
       "useCase": "Motion versions of a creative.",
-      "restrictions": "Clip length is 3 to 12 seconds (5 by default) and resolution 480p (default), 720p or 1080p. It needs a MuAPI key."
+      "restrictions": "Clip length is 3 to 12 seconds (5 by default) and resolution 480p (default), 720p or 1080p. It needs a MuAPI key.",
+      "inputRequired": "A source image: a campaign asset, a photoshoot, or an image link or upload (PNG, JPG or WebP). You also need your MuAPI key saved."
     },
     {
       "feature": "Photo Studio shortcut",
       "explanation": "The 'Photo Studio' link under a brand opens Photo Studio with that brand selected.",
       "useCase": "Product photos tied to a brand.",
-      "restrictions": "Photo Studio is a separate page and guide."
+      "restrictions": "Photo Studio is a separate page and guide.",
+      "inputRequired": "A brand already created in Brand Studio, so its page and its Photo Studio link exist. Then you add a product image there."
     },
     {
       "feature": "Personalize",
       "explanation": "A 'Personalize' button on the Brand DNA page opens the shared personalization window using the brand's screenshot.",
       "useCase": "Personalizing from the brand image.",
-      "restrictions": "Shown only when the brand has a screenshot."
+      "restrictions": "Shown only when the brand has a screenshot.",
+      "inputRequired": "A brand that has a screenshot. The button only appears on the Brand DNA page when one exists."
     }
   ],
   "featureExplanations": [
@@ -668,7 +673,7 @@
         "Photo Studio opens with this brand already selected.",
         "Make your product photos in Photo Studio."
       ],
-      "tip": "",
+      "tip": "Photos made this way are saved under that brand, so they show up later in Photo Studio's 'Recent photoshoots' for the same brand.",
       "notConfirmed": [
         "Photo Studio's own steps are outside this entry and were not checked."
       ]

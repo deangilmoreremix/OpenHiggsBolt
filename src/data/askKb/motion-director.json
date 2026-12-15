@@ -164,31 +164,36 @@
       "feature": "Work it out together",
       "explanation": "The director reads your site, runs a Product check, offers visual directions as frames, maps features to shots, and only then writes the storyboard.",
       "useCase": "Steer a film step by step.",
-      "restrictions": "Needs your OpenAI key; without it the Ink Press template is used."
+      "restrictions": "Needs your OpenAI key; without it the Ink Press template is used.",
+      "inputRequired": "A film request typed in the film chat (add your site link to use its real pages) and your OpenAI key saved in SmartVideo GO Settings."
     },
     {
       "feature": "Revise",
       "explanation": "While the storyboard card is open every message you type revises it (name shots to swap, a new length or new copy). Questions about the storyboard are answered by the director.",
       "useCase": "Change the plan before building.",
-      "restrictions": "A message that plainly starts a different film starts a new one."
+      "restrictions": "A message that plainly starts a different film starts a new one.",
+      "inputRequired": "An open storyboard card, so the director must have written the storyboard first, and the change you want in plain words."
     },
     {
       "feature": "Render without music",
       "explanation": "Renders the film with its sound effects but without the music bed. Render both versions makes the two files one after the other.",
       "useCase": "Add your own music later.",
-      "restrictions": "Shown only when the film has a music track."
+      "restrictions": "Shown only when the film has a music track.",
+      "inputRequired": "A finished film that has a music track; the button does not appear without one."
     },
     {
       "feature": "Design spec",
       "explanation": "A Markdown file describing the film's design decisions, offered as Design spec after an MP4 is rendered.",
       "useCase": "Keep a record of the look.",
-      "restrictions": "Only for films that carry a spec."
+      "restrictions": "Only for films that carry a spec.",
+      "inputRequired": "A finished film that carries a design spec and an MP4 you have already rendered."
     },
     {
       "feature": "Motion Workbench",
       "explanation": "Editor opened with Open in Motion Workbench: library tabs (Templates, My Motion Recipes, Media, Sound), preview, timeline, inspector, Undo/Redo, Export JSON, Import, Reset to sample and the Edit agent chat. Its export button reads Export video.",
       "useCase": "Fine editing after generation.",
-      "restrictions": "Opening it while an MP4 is rendering asks first, because leaving cancels the render."
+      "restrictions": "Opening it while an MP4 is rendering asks first, because leaving cancels the render.",
+      "inputRequired": "A film built in the chat, so its result card is showing. The workbench opens from that card."
     }
   ],
   "featureExplanations": [

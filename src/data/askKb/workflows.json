@@ -112,25 +112,29 @@
       "feature": "Publish / Unpublish",
       "explanation": "The Publish button in the canvas top bar saves the workflow and toggles whether it is published; a toast says 'Published successfully' or 'Unpublished successfully'. Published workflows are what the Community tab lists.",
       "useCase": "Sharing a finished workflow",
-      "restrictions": "Shown only on workflows you own."
+      "restrictions": "Shown only on workflows you own.",
+      "inputRequired": "A workflow you own, open on the canvas. Publishing saves it first."
     },
     {
       "feature": "Duplicate",
       "explanation": "On a workflow you do not own the canvas is locked (the lock button shows 'This workflow can't be edited.') and the top bar shows Duplicate instead of Publish and Run All. Duplicate creates your own copy and opens it.",
       "useCase": "Customizing a template",
-      "restrictions": "Not shown on workflows you own."
+      "restrictions": "Not shown on workflows you own.",
+      "inputRequired": "A workflow you do not own, open on the canvas. You do not need to prepare anything else."
     },
     {
       "feature": "Zen mode",
       "explanation": "The expand icon (title 'Enter Zen Mode') hides the top bar and shows a floating control with a back arrow, Play, Builder and Exit Zen.",
       "useCase": "More room for the canvas or results.",
-      "restrictions": "None"
+      "restrictions": "None",
+      "inputRequired": "A workflow open in the studio, in either the Playground or the Full Workflow view."
     },
     {
       "feature": "Settings menu (Make Template, Category)",
       "explanation": "A Settings button appears in the canvas top bar only when the server flags your account to see it. It offers Make Template (or Undo Template when already a template) and Category, which opens 'Edit Workflow Category' with a Save Category button.",
       "useCase": "Organizing templates",
-      "restrictions": "Not shown to most accounts; what enables it is decided on the server."
+      "restrictions": "Not shown to most accounts; what enables it is decided on the server.",
+      "inputRequired": "An account the server allows to see Settings, and a workflow you own open on the canvas."
     }
   ],
   "featureExplanations": [
@@ -538,7 +542,7 @@
         "Use the floating control at the top: the back arrow goes to All Workflows, Play opens the playground, and Builder opens the builder.",
         "Click Exit Zen to bring the top bar back."
       ],
-      "tip": "",
+      "tip": "Use Play and Builder in the floating control to switch views without leaving Zen mode, and click Exit Zen to bring the top bar back.",
       "notConfirmed": []
     },
     {
@@ -550,7 +554,7 @@
         "In the Edit Workflow Category window, type a name in the box marked Enter category....",
         "Click Save Category."
       ],
-      "tip": "",
+      "tip": "Make Template saves the workflow first and shows the same \"Published successfully\" message as Publish, so check that the item now reads Undo Template.",
       "notConfirmed": [
         "Whether a given account sees the Settings button depends on a server flag that was not traced."
       ]

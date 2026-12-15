@@ -185,43 +185,50 @@
       "feature": "OpenAI Images frame engine",
       "explanation": "Switch FRAME ENGINE to OpenAI Images in Shot Editor to draw frames with an OpenAI image model using your own OpenAI key from Settings.",
       "useCase": "Detailed frames, edits and sketch guidance.",
-      "restrictions": "Needs an OpenAI key in Settings and an active plan. Up to 4 reference images (sketch and character images) are sent with a frame."
+      "restrictions": "Needs an OpenAI key in Settings and an active plan. Up to 4 reference images (sketch and character images) are sent with a frame.",
+      "inputRequired": "Your own OpenAI API key saved in Settings, and a scene that has text (the frame button is disabled for an empty scene)."
     },
     {
       "feature": "Edit a frame",
       "explanation": "With OpenAI Images and an existing frame, type a change in the Change this frame box and click Edit; the frame is changed in place.",
       "useCase": "Small changes such as time of day or an added object.",
-      "restrictions": "OpenAI Images only."
+      "restrictions": "OpenAI Images only.",
+      "inputRequired": "A shot that already has a frame, OpenAI Images selected under FRAME ENGINE, and a short change typed in the box, such as \"make it night\"."
     },
     {
       "feature": "Sketch",
       "explanation": "Upload a rough sketch or reference image for one scene; the prompt tells the model to follow its composition.",
       "useCase": "Control the layout of a frame.",
-      "restrictions": "OpenAI Images only; image file up to 2.5 MB; not saved with the project."
+      "restrictions": "OpenAI Images only; image file up to 2.5 MB; not saved with the project.",
+      "inputRequired": "A rough drawing or reference picture saved as an image file of 2.5 MB or less, and OpenAI Images selected under FRAME ENGINE."
     },
     {
       "feature": "Export GIF",
       "explanation": "Combines the generated frames into a looping animated GIF (640 pixels on the long side), one image per scene that has a frame.",
       "useCase": "A quick shareable animatic.",
-      "restrictions": "At least one frame is needed. seconds per frame of 0 uses each scene's own length, kept between 0.3 and 5 seconds. A typed value is used as entered, up to 60 seconds."
+      "restrictions": "At least one frame is needed. seconds per frame of 0 uses each scene's own length, kept between 0.3 and 5 seconds. A typed value is used as entered, up to 60 seconds.",
+      "inputRequired": "At least one shot with a generated frame; the button stays greyed out until you have one."
     },
     {
       "feature": "Send to",
       "explanation": "Hands the scenes, prompts, frames and (if generated) the storyboard video to Video Studio, Cinema Studio or VFX Studio.",
       "useCase": "Continue the project in another studio.",
-      "restrictions": "Needs at least one scene."
+      "restrictions": "Needs at least one scene.",
+      "inputRequired": "At least one scene in the storyboard. Frames and the storyboard video are passed along only if you have already made them."
     },
     {
       "feature": "Script import",
       "explanation": "The Script button opens an Import script dialog. Paste a script or upload Final Draft (.fdx), Fountain (.fountain) or plain text; each scene becomes shots with suggested framing, camera moves and timing, and character names are added to the Characters list.",
       "useCase": "Start from an existing screenplay instead of typing scenes.",
-      "restrictions": "Files over 2 MB are refused. The shots are added after your existing ones."
+      "restrictions": "Files over 2 MB are refused. The shots are added after your existing ones.",
+      "inputRequired": "A script to paste into the \"Script text\" box, or a .fdx, .fountain, .txt or .md file of 2 MB or less."
     },
     {
       "feature": "Animatic and Deck",
       "explanation": "Animatic plays the scenes as a timed slideshow of their frames. Deck downloads a print-ready pitch deck as an HTML file named after the project (open it and save as PDF).",
       "useCase": "Present the board without leaving the studio.",
-      "restrictions": "Both need at least one scene."
+      "restrictions": "Both need at least one scene.",
+      "inputRequired": "At least one scene; the animatic shows the generated frames, so make frames first if you want pictures in it."
     }
   ],
   "featureExplanations": [

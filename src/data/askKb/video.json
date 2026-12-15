@@ -141,19 +141,22 @@
       "feature": "Video tools in the Model picker",
       "explanation": "Under 'Seedance video tools' you find 'Continue a Seedance 2.0 result' and 'Remove watermark'. Under 'Veo video tools' (help text 'Use a completed Veo 3.1 video.') you find 'Continue Veo 3.1' and 'Create a 4K copy'. 'Continue Veo 3.1' needs a 720p video made first with Veo 3.1 Standard or Fast. 'Create a 4K copy' needs a video made first with Veo 3.1 Standard or Fast. When no compatible result exists, the message 'Choose a compatible <family> result to continue.' appears.",
       "useCase": "Post-process results",
-      "restrictions": "Continue tools need a source video generated earlier"
+      "restrictions": "Continue tools need a source video generated earlier",
+      "inputRequired": "A finished video from the matching family, made earlier in this studio: Seedance 2.0 for the Seedance tools, or Veo 3.1 Standard or Fast for the Veo tools (720p for Continue Veo 3.1)."
     },
     {
       "feature": "Extend",
       "explanation": "Gallery button on Seedance 2.0 results (an arrow, tooltip 'Extend this video using Seedance 2.0 Extend') that opens the extend tool for that video.",
       "useCase": "Make a longer clip",
-      "restrictions": "Seedance 2.0 results only"
+      "restrictions": "Seedance 2.0 results only",
+      "inputRequired": "A finished Seedance 2.0 video in your gallery, and an idea of what should happen next to type into the prompt box."
     },
     {
       "feature": "Draw",
       "explanation": "Shown when the model takes images: opens Draw to Edit, where you sketch or upload an image and generate a picture with Nano Banana Pro or Nano Banana 2. The result is added to the studio as a reference image instead of the gallery.",
       "useCase": "Sketch a first frame",
-      "restrictions": "Result is added as a reference image; if the current mode has no free image slot the message 'The selected source does not accept images.' appears"
+      "restrictions": "Result is added as a reference image; if the current mode has no free image slot the message 'The selected source does not accept images.' appears",
+      "inputRequired": "A model that accepts image references, so the Draw button shows, with a free image slot. Start from an upload or a blank canvas, and have your saved MuAPI key set."
     }
   ],
   "featureExplanations": [
