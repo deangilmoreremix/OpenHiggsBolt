@@ -1074,7 +1074,15 @@ export function StoryboardStudio(options = {}) {
     undoRedo.push(snapshotFrames(frames));
     updateUndoRedoButtons();
   }
+  // Bolt change (also needed in remix-new-editor): ids of frames whose image request is running right now.
+  const inFlight = new Set();
   function replaceFrames(next) {
+    // A copy (Duplicate) or an Undo/Redo snapshot can carry "generating"/"queued" for a request that is not running for that frame,
+    // which would leave it stuck on "Generating..." with its button disabled. Only frames really in flight keep that status.
+    next.forEach((f) => {
+      if ((f.status === 'generating' && !inFlight.has(f.id)) || (f.status === 'queued' && !generation.running)) f.status = f.imageUrl ? 'done' : 'idle';
+      else if (inFlight.has(f.id)) f.status = 'generating';   // an older snapshot of a frame that is being made right now
+    });
     frames.length = 0;
     frames.push(...next);
     renumberFrames(frames);
@@ -1204,6 +1212,7 @@ export function StoryboardStudio(options = {}) {
     }
 
     frame.status = 'generating';
+    inFlight.add(frame.id);
     paintImage(frame);
     try {
       const idx = frames.indexOf(frame);
@@ -1237,6 +1246,7 @@ export function StoryboardStudio(options = {}) {
       showToast(`Frame ${frames.indexOf(live) + 1}: ${err.message}`, 'error');
       throw err;
     } finally {
+      inFlight.delete(frame.id);
       paintImage(frames.find((f) => f.id === frame.id) || frame);
     }
   }

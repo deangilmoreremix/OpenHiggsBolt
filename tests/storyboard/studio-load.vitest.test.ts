@@ -476,4 +476,34 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     expect(field('#vi-frameCount')).toBe(opening.frameCount)
     el.cleanup?.()
   })
+
+  it('does not leave a duplicate of a frame that is being generated stuck on Generating', async () => {
+    const { apiKeyManager } = await import('../../apps/video-outreach/src/lib/apiKeyManager.js')
+    vi.spyOn(apiKeyManager, 'hasMuapiKey').mockReturnValue(true)
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Dup: { name: 'Dup', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'ONE', shot: 'Wide' }], brief: { premise: 'x' } },
+    }))
+    let finishImage: (u: string) => void = () => {}
+    engine.generate = () => new Promise((resolve) => { finishImage = resolve })
+    const el = await mount()
+    projectBox(el).value = 'Dup'
+    loadButton(el).click()
+    await flush()
+    ;(el.querySelector('button[aria-label="Generate frame 1"]') as HTMLButtonElement).click()
+    await flush()
+    expect((el.querySelector('button[aria-label="Generate frame 1"]') as HTMLButtonElement).disabled).toBe(true)
+    ;(el.querySelector('button[aria-label="Duplicate frame"]') as HTMLButtonElement).click()
+    await flush()
+    const copy = el.querySelector('button[aria-label="Generate frame 2"]') as HTMLButtonElement
+    expect(copy.disabled).toBe(false)
+    expect(copy.textContent).not.toContain('Generating')
+    // the original still shows that it is being made, then finishes normally
+    expect((el.querySelector('button[aria-label="Generate frame 1"]') as HTMLButtonElement).disabled).toBe(true)
+    finishImage('https://img.test/one.png')
+    await vi.advanceTimersByTimeAsync(100)
+    expect((el.querySelector('button[aria-label="Generate frame 1"]') as HTMLButtonElement).textContent).toContain('Regenerate')
+    engine.generate = null
+    vi.restoreAllMocks()
+    el.cleanup?.()
+  })
 })
