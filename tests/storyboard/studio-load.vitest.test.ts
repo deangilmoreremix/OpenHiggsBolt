@@ -447,4 +447,33 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     vi.restoreAllMocks()
     el.cleanup?.()
   })
+
+  it('does not carry the previous model or brief values into a record with an unknown model id or null fields', async () => {
+    const { t2iModels } = await import('../../apps/video-outreach/src/lib/models.js')
+    const other = (t2iModels as Array<{ id: string; name: string }>)[t2iModels.length - 1]
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Known: { name: 'Known', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'K', shot: 'Wide' }], selectedModel: other.id, selectedModelName: other.name,
+        brief: { premise: 'p', videoType: 'tutorial', tone: 'playful', duration: 120, frameCount: 9 } },
+      Odd: { name: 'Odd', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'O', shot: 'Wide' }], selectedModel: 'model-that-no-longer-exists',
+        brief: { premise: 'q', videoType: null, tone: null, duration: null, frameCount: null } },
+    }))
+    const el = await mount()
+    const field = (id: string) => (el.querySelector(id) as HTMLInputElement).value
+    const label = () => el.querySelector('#model-btn-label')?.textContent
+    const opening = { model: label(), videoType: field('#vi-videoType'), tone: field('#vi-tone'), duration: field('#vi-duration'), frameCount: field('#vi-frameCount') }
+    projectBox(el).value = 'Known'
+    loadButton(el).click()
+    await flush()
+    expect(label()).toBe(other.name)
+    expect(field('#vi-duration')).toBe('120')
+    projectBox(el).value = 'Odd'
+    loadButton(el).click()
+    await flush()
+    expect(label()).toBe(opening.model)
+    expect(field('#vi-videoType')).toBe(opening.videoType)
+    expect(field('#vi-tone')).toBe(opening.tone)
+    expect(field('#vi-duration')).toBe(opening.duration)
+    expect(field('#vi-frameCount')).toBe(opening.frameCount)
+    el.cleanup?.()
+  })
 })

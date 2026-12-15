@@ -1948,8 +1948,11 @@ export function StoryboardStudio(options = {}) {
     frames.push(...state.frames.map((f) => createFrame({ ...f, status: f.imageUrl ? 'done' : 'idle' })));
     layout = state.layout || openingBoard.layout;
     layoutSelect.value = layout;
-    selectedModel = state.selectedModel || openingBoard.selectedModel;
-    selectedModelName = state.selectedModel ? (state.selectedModelName || getModelById(selectedModel)?.name || selectedModelName) : openingBoard.selectedModelName;
+    // A model id this build no longer knows (renamed or removed) goes back to the opening model, both id and label, instead of
+    // keeping the id and showing the previous project's model name.
+    const knownModel = state.selectedModel ? getModelById(state.selectedModel) : null;
+    selectedModel = knownModel ? state.selectedModel : openingBoard.selectedModel;
+    selectedModelName = knownModel ? (state.selectedModelName || knownModel.name || openingBoard.selectedModelName) : openingBoard.selectedModelName;
     container.querySelector('#model-btn-label').textContent = selectedModelName;
     updateModelBtnIcon();
     selectedAr = state.selectedAr || openingBoard.selectedAr;
@@ -1958,7 +1961,7 @@ export function StoryboardStudio(options = {}) {
     // inherit the previous project's settings, audience, call to action, story notes, video type, tone, length, frame count, layout,
     // model or aspect ratio, so those start from what the studio opened with.
     Object.assign(settings, { negativePrompt: '', seed: -1, guidanceScale: undefined, steps: undefined, usePreviousFrame: false }, state.settings || {});
-    writeBrief({ subject: '', premise: '', targetAudience: '', cta: '', storyBible: '', videoType: intent.videoType, tone: intent.tone, duration: intent.duration || 60, frameCount: clampFrameCount(intent.frameCount), ...(state.brief || {}), stylePreset: state.selectedStyle || state.brief?.stylePreset, lightingPreset: state.selectedLighting || state.brief?.lightingPreset, colorGrade: state.selectedColor || state.brief?.colorGrade });
+    writeBrief({ subject: '', premise: '', targetAudience: '', cta: '', storyBible: '', videoType: intent.videoType, tone: intent.tone, duration: intent.duration || 60, frameCount: clampFrameCount(intent.frameCount), ...Object.fromEntries(Object.entries(state.brief || {}).filter(([, v]) => v != null)), stylePreset: state.selectedStyle || state.brief?.stylePreset, lightingPreset: state.selectedLighting || state.brief?.lightingPreset, colorGrade: state.selectedColor || state.brief?.colorGrade });
     refreshSettingsPanel();
     renumberFrames(frames);
     setStage(briefOnly ? 'describe' : 'board');
