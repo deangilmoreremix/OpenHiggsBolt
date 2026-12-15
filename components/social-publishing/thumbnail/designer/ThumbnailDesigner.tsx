@@ -35,6 +35,8 @@ export interface DesignerResult {
   scaledDown: boolean;
   /** The layered design, to be kept so it can be edited again. */
   project: DesignProject;
+  /** The animated GIF (and its still JPEG) made with "Create GIF" for exactly this design; absent when none was made, or the design changed after it. */
+  gif?: { gif: Blob; still: Blob };
 }
 
 export interface ThumbnailDesignerProps {
@@ -312,6 +314,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
     } catch { if (mounted.current) setMessage('That video frame could not be used.'); }
   }, [addNew, editBackground]);
   const gifGen = useRef(0);
+  const madeGif = useRef<{ key: string; gif: Blob; still: Blob } | null>(null); // the latest "Create GIF" result, kept only while the design is unchanged
   const chooseGifFrames = useCallback(async (urls: string[]) => {
     const gen = gifGen.current;
     const loaded = await Promise.all(urls.map(async (u) => [u, await loadImage(u)] as const));
@@ -374,7 +377,8 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       const file = new File([result.blob], `thumbnail-${Date.now()}.${result.type === 'image/png' ? 'png' : result.type === 'image/webp' ? 'webp' : 'jpg'}`, { type: result.type });
       const mb = (file.size / (1024 * 1024)).toFixed(2);
       if (mounted.current) setExported(`${result.width} × ${result.height}, ${result.type === 'image/png' ? 'PNG' : result.type === 'image/webp' ? 'WebP' : 'JPEG'}${result.fellBackFrom ? ' (this browser cannot make WebP, so a JPEG was made)' : ''}, ${mb} MB${result.scaledDown ? ' (made smaller to fit 2 MB)' : ''}`);
-      onDone({ file, dataUrl: result.dataUrl, type: result.type, width: result.width, height: result.height, scaledDown: result.scaledDown, project: p });
+      const g = madeGif.current && madeGif.current.key === JSON.stringify(p) ? { gif: madeGif.current.gif, still: madeGif.current.still } : undefined;
+      onDone({ file, dataUrl: result.dataUrl, type: result.type, width: result.width, height: result.height, scaledDown: result.scaledDown, project: p, ...(g ? { gif: g } : {}) });
     } catch (err) {
       if (mounted.current) setMessage(err instanceof Error && !/tainted|insecure/i.test(err.message) ? err.message : 'The thumbnail could not be exported. A picture in it may come from a site that blocks editing; upload it as a photo instead.');
     } finally {
@@ -496,7 +500,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       </div>
 
       <SavedDesignsPanel project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setTab(p.layers.length > 0 ? 'layers' : 'personalize'); }} />
-      <ExportPanel videoFrames={gifFrames} project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} pictureProblem={gifPictureProblem} />
+      <ExportPanel onGif={(r) => { madeGif.current = { key: JSON.stringify(projectRef.current), gif: r.gif, still: r.still }; }} videoFrames={gifFrames} project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} pictureProblem={gifPictureProblem} />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={project} assets={assets} />
         <div className="min-w-[200px] flex-1 space-y-2">

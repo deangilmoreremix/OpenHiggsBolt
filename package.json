@@ -48,6 +48,8 @@
     "build:workflow": "npm run build -w workflow-builder",
     "build:agent": "npm run build -w ai-agent",
     "build:studio": "npm run build -w studio",
+    "check:video-outreach-sync": "node scripts/sync-video-outreach.mjs check",
+    "sync:video-outreach": "node scripts/sync-video-outreach.mjs write",
     "build:video-outreach": "npm --prefix apps/video-outreach install --legacy-peer-deps --no-audit --no-fund --ignore-scripts && NODE_OPTIONS=--max-old-space-size=8192 vite build -c apps/video-outreach/vite.config.mjs",
     "build:warmup-pages": "node scripts/build-warmup-pages.mjs",
     "build:smartwarmupai": "pnpm run build:smartwarmupai-app && pnpm run build:smartwarmupai-help",

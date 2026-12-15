@@ -6,10 +6,12 @@
  *
  * It runs in a same-origin iframe: the app brings its own Tailwind 4 reset, and the iframe keeps that away from this
  * page. The iframe reads the signed-in Clerk session from this window (see apps/video-outreach/index.html).
+ * The studio opens the app's finished Video Pages, Personalization and Thumbnail Designer windows through VideoOutreachHostModals.
  * The API routes enforce the purchase too, so this screen is not the security boundary.
  */
-import { useEffect, useMemo } from 'react'
+import { Component, useEffect, useMemo, type ReactNode } from 'react'
 import VideoOutreachPreview from './VideoOutreachPreview'
+import VideoOutreachHostModals from './VideoOutreachHostModals'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { outreachBusinessesFor, outreachContextFor } from '@/src/lib/outreach/profileContext'
 import { installPersonalPageHooks } from '@/src/lib/outreach/personalPageHost'
@@ -46,6 +48,8 @@ function VideoOutreachFrame({ userId }: { userId: string }) {
           <span className="text-white/40">Already read and saved for you, so these websites are not read again.</span>
         </div>
       ) : null}
+      {/* The app's finished windows (Video Pages, Personalization, Thumbnail Designer) that the studio opens through window.__ovOpen*. */}
+      <HostModalsBoundary><VideoOutreachHostModals /></HostModalsBoundary>
       <iframe
         title="Video Outreach"
         src={VIDEO_OUTREACH_APP_URL}
@@ -54,6 +58,14 @@ function VideoOutreachFrame({ userId }: { userId: string }) {
       />
     </div>
   )
+}
+
+/** The host windows need the app's providers. If they are missing the studio must still work (with its own simpler panels), so a failure here renders nothing. */
+class HostModalsBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch(err: unknown) { console.warn('Video Outreach host windows are unavailable:', err instanceof Error ? err.message : err) }
+  render() { return this.state.failed ? null : this.props.children }
 }
 
 export default function VideoOutreachStudio() {

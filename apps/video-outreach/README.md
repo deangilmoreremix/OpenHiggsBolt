@@ -11,3 +11,24 @@ The full Video Outreach studio from `deangilmoreremix/remix-new-editor`, built a
 - Build: `pnpm run build:video-outreach` writes `public/video-outreach-app/` (git-ignored; part of `prebuild`).
 - It runs in a same-origin iframe and reads the host's Clerk session (`index.html`).
 - Backend: it uses the same Supabase project / `/api/outreach/*`, `/api/personalization/*` endpoints as remix-new-editor.
+
+## Keeping the copy in step with remix-new-editor
+
+`src/lib/landingPages` and the page-design CSS (`styles/page-editor`, `styles/site`) are **mirrored** from remix-new-editor: the
+Video Pages picker loads its 76 designs, extensions and CSS with `import.meta.glob`, so a partial copy silently shows 1 design with blank previews.
+Every other copied file that differs from remix (adapters, host-owned changes) is listed in `sync.config.json` and locked in `sync.lock.json`.
+
+```bash
+npm run check:video-outreach-sync                       # exit 1 on drift (needs a remix checkout: REMIX_EDITOR_DIR or ../remix-new-editor)
+npm run sync:video-outreach                             # copy mirror trees + any files they now import from remix
+node scripts/sync-video-outreach.mjs accept             # after reviewing host-owned files against remix
+```
+
+Without a remix checkout (Netlify) the check only verifies the lock and the mirror trees are present.
+
+## The app's finished windows (Pages, Personalized images, Personalized thumbnails)
+
+The toolbar buttons open the host's completed windows instead of re-implementing them: `hostBridge.js` calls
+`window.__ovOpenVideoPages / __ovOpenMyPages / __ovOpenPersonalization / __ovOpenThumbnailDesigner`, installed by
+`src/apps/video-outreach/VideoOutreachHostModals.tsx` (logic in `src/lib/outreach/hostModalHooks.ts`). Studio side: `components/outreach/HostWindows.js`.
+If the host is missing (standalone), the studio falls back to its own simpler panels.

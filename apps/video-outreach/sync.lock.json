@@ -1,0 +1,322 @@
+{
+  "note": "Written by scripts/sync-video-outreach.mjs. Do not edit by hand.",
+  "pulled": [
+    "lib/notifications/badge.js",
+    "lib/notifications/bus.js",
+    "lib/notifications/categories.js",
+    "lib/notifications/crossTab.js",
+    "lib/notifications/index.js",
+    "lib/notifications/offlineQueue.js",
+    "lib/notifications/permission.js",
+    "lib/notifications/prefs.js",
+    "lib/notifications/sound.js",
+    "lib/notifications/store.js",
+    "lib/notifications/vibrate.js"
+  ],
+  "hostOwned": {
+    "cinegen/lib/cloud/projects.ts": {
+      "remix": "9e8c91bc3b08ba5c7b2049622443f3df9c9eed78",
+      "studio": "be04741e513e6de86dc75d295891ee06896e9fd2"
+    },
+    "cinegen/lib/hyperframes/overlay.ts": {
+      "remix": "bf84dff588253546fd9c66714866e7b1d6b81379",
+      "studio": "7d7d3233006875fd8d8ae75bb100edd880ee2af8"
+    },
+    "cinegen/lib/occ/mg-templates.ts": {
+      "remix": "832ae8f49c2d054835e85740c1575a86015c0550",
+      "studio": "7901efcf0313caf7e29968a4775f9d9ff360aebd"
+    },
+    "components/LandingPagesStudio.js": {
+      "remix": "3de524d4cb91d054c9a8ed2905f3c2596a9605b0",
+      "studio": "9c608982ff8f6caa86c5ab29c47eb265a2d6358d"
+    },
+    "components/OutreachStudio.js": {
+      "remix": "83ea21b690d2b9eee96020a779be4ff6112bb070",
+      "studio": "3a2acb39c307c12e8cd04ecab8b5fbd912f8320a"
+    },
+    "components/UpgradePrompt.js": {
+      "remix": "66a6a9b6709c504451bebba01b034fb1452a3a8c",
+      "studio": "19aa24c48efeaa1ef71cb7b56c82458599f8ef12"
+    },
+    "components/modals/BaseModal.jsx": {
+      "remix": "7389d7207cc4d8314c9a59b609136e35aebe3005",
+      "studio": "2ccae341f2b047594d1338ae57ae81e708172c2a"
+    },
+    "components/modals/BrandKitModal.js": {
+      "remix": "4276f62d2e0644cc652d137f80c477681346fd95",
+      "studio": "2aec1b8428c82cfa4bd157d639983156fbd64b23"
+    },
+    "components/modals/RecorderModal.jsx": {
+      "remix": "d23c30af2dc0a85be60ee5b02d7698f35cf24c09",
+      "studio": "a3c250acae5ef0c29361981ea6ca69326c694f9a"
+    },
+    "components/modals/modal-styles.css": {
+      "remix": "dceb1e491fb12d6192dafe345ab02272d58aba24",
+      "studio": "dd6b1ff7adb0c856a8a747b3b6915b4fec581cf5"
+    },
+    "components/outreach/EditorTools.js": {
+      "remix": "14c532cb251e769334ce16a7376f98c87893b6d8",
+      "studio": "629eecc8d2565a674e14e064f29b2968fdeda2f8"
+    },
+    "components/outreach/OutreachWelcome.js": {
+      "remix": "277d39eb8495e8e232b70565841507f4a9d670db",
+      "studio": "72b028be164689caf32d023be2578117597a033e"
+    },
+    "components/outreach/ResearchPanel.js": {
+      "remix": "5993117b1836e0507c0d3899a31280a921702d52",
+      "studio": "bb241a64fc363128111e62b2e9de8da64fe3c9f1"
+    },
+    "components/outreach/ThumbnailDesigner.js": {
+      "remix": "158eb668b10302c90aa612ee71718718d66fbdc2",
+      "studio": "25524a7466ef27434a01e23039558caf217cf81b"
+    },
+    "components/personalize/tokenSchema.js": {
+      "remix": "6c5eecef3b421a8be1eb47ef1a7c15f83c23b859",
+      "studio": "60311b468535fc4a318048b2325f8af2ecc6a64d"
+    },
+    "features/personalization/components/social-publishing/thumbnail/designer/personalized/data.ts": {
+      "remix": "0ddf5d115cfba824b0993c556849f89b79f3ee3e",
+      "studio": "c8fe3cb9a115b79e6849c6e827229ffa6a9e151c"
+    },
+    "features/personalization/components/social-publishing/thumbnail/designer/personalized/index.ts": {
+      "remix": "ab65845b5baf2f4522367f74a22157f3a3503e0b",
+      "studio": "fa10d1bce61b983376ba1b3fea5150f8a35d8de7"
+    },
+    "features/personalization/components/social-publishing/thumbnail/designer/personalized/quality.ts": {
+      "remix": "2ca23c54ca2cb0ecdbacb62b8238f96373ffeb38",
+      "studio": "ddee82ead1516d2519b6ea7d30ada9e7278da1df"
+    },
+    "features/personalization/components/social-publishing/thumbnail/designer/personalized/savedDesigns.ts": {
+      "remix": "64325b8d35ec08a9f14a62473c34fa9eac62e9bb",
+      "studio": "043fba4f78629998112a63983a72902d93abeb5c"
+    },
+    "features/personalization/components/social-publishing/thumbnail/designer/personalized/videoFrames.ts": {
+      "remix": "f799a1ae33d95d2dbb6132ab6130622f1cd8d0f3",
+      "studio": "f52e5e1db8e5c75d9e4fa1ee46b3aa3b7a65b16b"
+    },
+    "features/personalization/shared/personalization/preview/audioMix.ts": {
+      "remix": "40927aa6b124bd78fffbeb770092cd991282cb2e",
+      "studio": "74d658f226962f18d4cc2142708206e9cfe5a027"
+    },
+    "features/personalization/shared/personalization/preview/captions.ts": {
+      "remix": "d8236ea9cd6cad68bc27b324be9415d2d869e294",
+      "studio": "e55e99b2c528b5354806f9ce2662479821f74365"
+    },
+    "features/personalization/shared/personalization/preview/cutout/cutoutSettings.ts": {
+      "remix": "e817407a6f135274a60eb26537f34447f90fdd68",
+      "studio": "505636f37e6aa84d8d47c1ed2d4d37d7430a3828"
+    },
+    "features/personalization/shared/personalization/preview/effects.ts": {
+      "remix": "f44d7be28013c13944120cab73f8f1315a0304bc",
+      "studio": "fde96d04c1147b40b5945d66d5808dcb88c8ed39"
+    },
+    "features/personalization/shared/personalization/preview/placement/types.ts": {
+      "remix": "d5c2391512783135749886df7c4e2d8fdd9d3203",
+      "studio": "45a65242da8fdc4bc4f0bb3cfa843ab728a9f3b7"
+    },
+    "features/personalization/shared/personalization/preview/types.ts": {
+      "remix": "de120f95d3d73841b99436bd6e0afaa15d1d7484",
+      "studio": "469887ec547d184c7f4ba6a040745aced869fe5b"
+    },
+    "features/personalization/shared/personalization/templates/designs/shared.tsx": {
+      "remix": "cec6df969a40bc2023acbd4f834e506c1041591b",
+      "studio": "56b1c10c69d10ae0a6711c1a848984b4482a7995"
+    },
+    "features/personalization/shared/personalization/templates/index.ts": {
+      "remix": "707e2c07d575355496028801e2f1ed1627358ac9",
+      "studio": "ba34bd488c239b527bb78cd05ef954d2e0e72fcb"
+    },
+    "features/personalization/shared/personalization/templates/typography.ts": {
+      "remix": "a942f3bb68f14c8a61c4bfc64342f78a9508f738",
+      "studio": "253fc1c5f130bb71f9185f5f4e2c6f0361304012"
+    },
+    "lib/accountHistory.js": {
+      "remix": "224937289fcd6618da34c38968a714a2f5243cd1",
+      "studio": "e87a3569a5f0689234b80acf12314a516ac05e59"
+    },
+    "lib/apiKeyManager.js": {
+      "remix": "6a642d799d2d8c0484463d86786d564e26e09142",
+      "studio": "b5d5a106283fba1826635a2e672299cb23f95c2b"
+    },
+    "lib/brandKit.js": {
+      "remix": "e939fa3364de32466710871311f020910f91279c",
+      "studio": "75676bd1eb90503147b1e0810d37ea03d537fe71"
+    },
+    "lib/brandKitDeep.js": {
+      "remix": "9285919a10c6c2e540b620a5deb36f864f362dc6",
+      "studio": "5fc4145d5ef0ec52e0b9cce7383889ad0e3e5cc1"
+    },
+    "lib/captionStudio/fonts/captionFonts.js": {
+      "remix": "776c20b79cd7b591548248ff5acd082c1fad36e7",
+      "studio": "a63ccfb267b1c296609ee376e75110401e692b2c"
+    },
+    "lib/captionStudio/transcribeClient.js": {
+      "remix": "6fffbe076927da6f7c6ec89e727fbb967e247726",
+      "studio": "41d6ff675076228f2c3917a1cfa6e92f62452f0b"
+    },
+    "lib/clerkEntitlements.js": {
+      "remix": "61d8513d2310287cdd8d43fc542efb3902fb141f",
+      "studio": "dc9da9fab3a62336d9e1f71ff6b815d4c349e299"
+    },
+    "lib/clerkInit.js": {
+      "remix": "b15bf9692c2c94a37889daf3ae191264b54a7e57",
+      "studio": "54d02f810daee051222e8b190e572949d4ca2125"
+    },
+    "lib/contentLibrary.js": {
+      "remix": "a348063aad261805310ecb8ec27801f34991df92",
+      "studio": "51a584d0b87efe3d582bd198519d653bba53cf3e"
+    },
+    "lib/editor/personalize/emailMergeLink.js": {
+      "remix": "b7e151e3a2490aa89afb489457d5b654c253f756",
+      "studio": "d059d021f3ccec10907935db2cb3477436e16654"
+    },
+    "lib/editor/personalize/emailProviders.json": {
+      "remix": "8a739f527bfed3558f8707fc6f71482a3406e87e",
+      "studio": "c1febf93d8fb728bee20cf8dc34465e3efe002eb"
+    },
+    "lib/editor/projectLibrary/tabsData.js": {
+      "remix": "297fac0cedaec153e863db25a52f3eb6cc1a26c5",
+      "studio": "6626d088bcd53d832027c246ab7bec343cb19ad0"
+    },
+    "lib/editor/publish/publishClient.js": {
+      "remix": "69a4ec3e1ff4696dcf8e56dcb5c60c7b07f61248",
+      "studio": "a4e23084ac6a713585f14151f5cdadcdb9ca0700"
+    },
+    "lib/editor/remotion/codePreviewClient.js": {
+      "remix": "7d9af89c23c156cd8ac280cb29142b8c4cc8e7e6",
+      "studio": "d9746cf81e0b4f4935305a7e8390be3418e66961"
+    },
+    "lib/editor/remotion/exportClient.js": {
+      "remix": "fae0bfd20388d42a5d0782722ab0941a91515a5b",
+      "studio": "4fda549ad1cef188cbe6cba9e871154987fa8e98"
+    },
+    "lib/generationHistory.js": {
+      "remix": "25131ec9ea0de8b6a23973b38094f81a1eb247cb",
+      "studio": "397886a50db118426d7d2b6942b763c6c4ada41e"
+    },
+    "lib/muapi.js": {
+      "remix": "a8342fad3beaa078e73999870eca970107b53141",
+      "studio": "70991039cb480af06c600bb2a06b22dd854c06f4"
+    },
+    "lib/outreach/audioQuality.js": {
+      "remix": "0d45b64bb2f3e3b20581a91de131b62b4ef29777",
+      "studio": "7ea218dacea1ab2af510b1740fa7e8f44bdcc368"
+    },
+    "lib/outreach/brandCardImage.js": {
+      "remix": "09a5f0917b60eef1d5468364c7aee1b9d0b52bca",
+      "studio": "d390201dd449a393c3bd7f6814dccccd6ad8fd8e"
+    },
+    "lib/outreach/draft.js": {
+      "remix": "837630003a5722698442cb6d7f827ac1ff1351e2",
+      "studio": "f436ab7b08832625c83c08dd5a4f39d5ef5e2ee0"
+    },
+    "lib/outreach/editTools.js": {
+      "remix": "74292222973c9faff9f53acc9bf54abc6acff8a9",
+      "studio": "7d08e9168382854ae53fe357c46b7b8e0d29afbf"
+    },
+    "lib/outreach/focusTrap.js": {
+      "remix": "470e8b6e7d45c52d7cc2085329cdbd9d185963ef",
+      "studio": "716ac8e5c100adda302d59f923164b647f625ae8"
+    },
+    "lib/outreach/lipsync.js": {
+      "remix": "31a0d277ebeae4ee3e34460ce9a3f8b0a2025f7a",
+      "studio": "c387203f4689f76699cce4278f2f352c8fb5eb7d"
+    },
+    "lib/outreach/mediaTools.js": {
+      "remix": "d248d0e02a0eb9033bdae796bd34c9f60ae6de2c",
+      "studio": "c155859bedbdb10a03686fc57caf8dc2c4779790"
+    },
+    "lib/outreach/modelManager.js": {
+      "remix": "d3d51ff05c82784f31bd07a63ba3556397513cd2",
+      "studio": "237dfc7b6ceb11dde8f5b4e53f27fce9b993b1c0"
+    },
+    "lib/outreach/prospectPage.js": {
+      "remix": "f097130709d7e81485d54bb09e5dd74935247583",
+      "studio": "0bb9b8fc4546442f50e4ca2877cb2e68f170d84f"
+    },
+    "lib/outreach/qrPack.js": {
+      "remix": "eee7a2166ead6210ff71c92393d53a64baa418b4",
+      "studio": "0d56634b37dbc682c854c5d5e8100914bfa78a31"
+    },
+    "lib/outreach/research/pictures.js": {
+      "remix": "a598ec89ce1ee627bc299e5f5466d36290524937",
+      "studio": "bfb59c428c6ca2cd04c91814f9b127e4fce23145"
+    },
+    "lib/outreach/research/profile.js": {
+      "remix": "9df1b2eb2532f43e15c675f71f76fe0b2e41519e",
+      "studio": "0be140609274c1a7764e96a03b032d435daff04a"
+    },
+    "lib/outreach/research/thumbs.js": {
+      "remix": "9fdcb97f562ee4a4a0ab68eaba68f379619f7dda",
+      "studio": "a17a743adcd0b90d056baf776a5811186b508d2d"
+    },
+    "lib/outreach/thumbnail.js": {
+      "remix": "4645a93edc4ce93efeddfef3383b01ac81f5b971",
+      "studio": "a97f0efae0b3f856abe255c4a998400b62fbc24d"
+    },
+    "lib/push/pushCard.js": {
+      "remix": "0cfe022a58563b26cca8530362db8a4a2de5e7fe",
+      "studio": "9bf744d40d9cda3072844f013b21a4249cead8e3"
+    },
+    "lib/recorder/effects.js": {
+      "remix": "45708e0ff7448d6a899819136301b6f481367709",
+      "studio": "8db585cc3b6e763b900497f26875edf1c04723bd"
+    },
+    "lib/recorder/teleprompter.js": {
+      "remix": "0a94124ec31f20e7c897e6664ebea90fa6cd0891",
+      "studio": "991323eddcbaf857abaa27fcac96e9952d67f8af"
+    },
+    "lib/resultActions/minimalProject.js": {
+      "remix": "2eefee1e4e3a008cc1ef6bc3a423e1494aa13e60",
+      "studio": "1361ce1e68bfa78de870cec99d44c97acfa6d3ba"
+    },
+    "lib/routeUrl.js": {
+      "remix": "9118b560e4c9595242005f985c1a4eda65c08bdc",
+      "studio": "7ddf4dab4c129950153ce550e008eafbf2cb4494"
+    },
+    "lib/router.js": {
+      "remix": "caf50df3eb25781b6a469799025ecd9ae9107836",
+      "studio": "8ec9eb8e0f891e4d6533664cba5578dfe250c381"
+    },
+    "lib/studioChrome.js": {
+      "remix": "ba422743da7cffd4551b7d8db3d4b1f29d9b390f",
+      "studio": "023b559c00bf7d02b45267875cf655b10c20953b"
+    },
+    "lib/studioRoutes.js": {
+      "remix": "a5ce7231e96f82a7cc38b04cb971d81dca6f7ca0",
+      "studio": "41fb7670e958623c518efdafa8f865c15d38964a"
+    },
+    "lib/supabase.js": {
+      "remix": "80d1683306db5b1941bca92d721fa5b2451ed260",
+      "studio": "85aa64fcfa8114f4ad4e3771364517b36284b6d3"
+    },
+    "lib/thumbnails.js": {
+      "remix": "13c3d0e47950ac083dcd184f1d778d48409f2739",
+      "studio": "405684263634e036397deac6782db82d1cd41901"
+    },
+    "openchatcut/editor/projectTypes.ts": {
+      "remix": "391c4a483d17f9b37e99fe93bd413559982c7280",
+      "studio": "3954a7672ddb31c45c37767ee27b94f9058f1bc5"
+    },
+    "styles/global.css": {
+      "remix": "af487bc7b559eda8e639443b0899094200abb859",
+      "studio": "f7a4d4b0dedd12b745139d69526fb302595121b0"
+    },
+    "styles/media-detail.css": {
+      "remix": "43b29a59932cf70e5125bfa31d774b250731c48f",
+      "studio": "c23194f1b1859678fbe6dc04f581e07ac4f952f9"
+    },
+    "styles/template-generator.css": {
+      "remix": "7fee0ae5ab7fd16e6af7bbd6f896f7cbd7048feb",
+      "studio": "9b1d01bf3bd1c80cdc6fc90715e205a9b508ea1e"
+    },
+    "styles/thumbnail-studio.css": {
+      "remix": "aab1a9d72f382fd6af2faa584fd450a700c0dca1",
+      "studio": "a824dd784f956fcb240863ac561eaba207b15806"
+    },
+    "utils/jsx.js": {
+      "remix": "53e66eefbed99503660d2ecf9eb818ee7a377980",
+      "studio": "592a103841133ce16ad8482dfbd53da26acd97c5"
+    }
+  }
+}

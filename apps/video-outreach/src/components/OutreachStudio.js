@@ -38,6 +38,7 @@ import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBu
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
 import { renderEngagementCard, renderBulkCard } from './outreach/CampaignInsights.js';
 import { createInsightsGlue } from './outreach/BulkAndPages.js';
+import { createHostWindows, applyHostThumbs } from './outreach/HostWindows.js';
 import { prospectPageColumns, isMissingPageColumn, PAGE_COLUMNS } from '../lib/outreach/prospectPage.js';
 import { SITE_LAYOUTS, previewStyles, candidatePages } from '../lib/outreach/siteLayouts.js';
 import { experienceVariables } from '../lib/outreach/experience.js';
@@ -1367,7 +1368,7 @@ export function OutreachStudio() {
     brandMark.append(logo, el('span', 'text-[15px] font-extrabold', 'SmartVideo'), el('span', 'text-white/25', '/'), el('span', 'min-w-0 truncate text-sm font-semibold text-white/70', draft.name || 'Untitled dynamic video'));
     bar.appendChild(brandMark);
     bar.appendChild(el('span', 'mx-2 h-6 w-px bg-white/10'));
-    const TOOL_LABELS = { captions: 'Captions', language: 'Language', script: 'Script', trim: 'Edit', thumbnail: 'Thumbnail', personalize: 'Personalize', link: 'Copy link', preview: 'Preview', checks: 'Browser check' };
+    const TOOL_LABELS = { captions: 'Captions', language: 'Language', script: 'Script', trim: 'Edit', pages: 'Pages', images: 'Personalized images', thumbnail: hostWindows.available.thumbnails() ? 'Personalized thumbnails' : 'Thumbnail', personalize: 'Text overlays', link: 'Copy link', preview: 'Preview', checks: 'Browser check' };
     const tool = (key, k, tip, onClick, { active = false, disabled = false } = {}) => {
       const b = el('button', `inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors disabled:opacity-30 ${active ? 'border-primary/40 bg-primary/[0.1] text-white' : 'border-transparent text-white/70 hover:border-white/15 hover:text-white'}`);
       b.type = 'button'; b.innerHTML = `${icon(k)}<span>${TOOL_LABELS[key] || tip}</span>`; b.title = tip; b.setAttribute('aria-label', tip); b.disabled = disabled;
@@ -1383,7 +1384,9 @@ export function OutreachStudio() {
     tool('language', 'globe', `Language: ${draft.language || 'English'}`, flip('language'), { active: editorTool === 'language' });
     tool('script', 'doc', 'Script and teleprompter', flip('script'), { active: editorTool === 'script' });
     tool('trim', 'cut', 'Edit: cut, look, background, audio, captions, text, B-roll, chapters', flip('trim'), { active: editorTool === 'trim', disabled: !has });
-    tool('thumbnail', 'image', 'Thumbnail for your emails', openThumbnails);
+    tool('pages', 'doc', 'Video Pages: choose a design, edit it, save and publish, with your video and prospects in it', openPages, { disabled: !has });
+    tool('images', 'image', 'Personalized images: templates, business profile, logos, brand colours, website pictures', openPersonalImages, { disabled: !has });
+    tool('thumbnail', 'image', hostWindows.available.thumbnails() ? 'Personalized thumbnails: 30 templates for each prospect' : 'Thumbnail for your emails', openThumbnails);
     tool('personalize', 'eye', 'Personalize one video for each prospect: names, logos, pictures, headline, call to action', openPersonalized, { disabled: !has });
     const live = draft.campaign?.links?.[0];
     tool('link', 'link', live ? 'Copy a prospect link' : 'Links are made when you generate', async () => {
@@ -2779,7 +2782,7 @@ export function OutreachStudio() {
       }));
       draft.campaign = {
         id, url, publishedAt: new Date().toISOString(), ...(page ? { page } : {}),
-        links: carryFollowUps(draft.campaign?.links, rebuilt), // "followed up" marks survive a retry
+        links: applyHostThumbs(carryFollowUps(draft.campaign?.links, rebuilt), draft.email?.hostThumbs), // "followed up" marks and thumbnails made in the Personalized thumbnails designer survive a retry
       };
       persist();
       campaigns.loaded = false; // refresh the Campaigns list next time it opens
@@ -3145,6 +3148,22 @@ export function OutreachStudio() {
       row.appendChild(edit);
     }
     wrap.appendChild(row);
+    // Video Pages: the app's finished window (every design, search, the Puck editor, save, publish, a link per prospect).
+    if (hostWindows.available.pages()) {
+      const vp = el('div', 'flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-2.5');
+      vp.setAttribute('data-outreach-video-pages', '');
+      const info = el('div', 'min-w-0 flex-1');
+      const saved = draft.videoPage;
+      info.append(el('div', 'text-sm font-bold', 'Video Pages'), el('div', 'truncate text-[11px] text-secondary', saved ? `Saved ${saved.published ? 'and published' : 'as a draft'}: ${saved.url}` : 'Browse every design, search, edit it with the visual editor, save, publish and get a link for each prospect.'));
+      const open = button('Open Video Pages', { small: true, primary: !saved });
+      open.setAttribute('data-outreach-open-video-pages', ''); open.disabled = !!busy || !draft.video?.url;
+      open.addEventListener('click', openPages);
+      const mine = button('My pages', { small: true });
+      mine.setAttribute('data-outreach-my-video-pages', '');
+      mine.addEventListener('click', () => hostWindows.openMyPages());
+      vp.append(info, open, mine);
+      wrap.appendChild(vp);
+    }
     const live = livePage();
     if (live && page) {
       const links = el('div', 'flex flex-wrap items-center gap-3 px-1');
@@ -3271,6 +3290,15 @@ export function OutreachStudio() {
     return B.assetsForProspect({ contact: c, siteShot: siteShotFor(c), logo: logoFor(c), rec, profile });
   };
 
+  // The app's finished windows (components/outreach/HostWindows.js). The picture helper module loads once, so the prospect list can fill in logos and site pictures at once.
+  let studioBridge = null;
+  import('../lib/outreach/thumb/studioBridge.js').then((m) => { studioBridge = m; }).catch(() => {});
+  const hostWindows = createHostWindows({
+    getDraft: () => draft, persist, render: () => render(), say: (m) => { notice = m; render(); },
+    assetsFor: (c) => (studioBridge ? thumbAssetsFor(studioBridge)(c) : {}), siteShotFor, logoFor,
+    upload: uploadToStorage, legacyThumbnails: () => openQuickThumbnails(),
+  });
+
   // `only`: contact ids to make a thumbnail for (everyone else keeps theirs).
   let failedThumbs = [];
   async function makeThumbnails({ onProgress = () => {}, only = null, missingOnly = false } = {}) {
@@ -3309,6 +3337,7 @@ export function OutreachStudio() {
         if (signal.aborted) throw Object.assign(new Error('stopped'), { name: 'AbortError' });
         if (only && !only.includes(String(links[i].contactId))) continue;
         if (missingOnly && links[i].thumbnailUrl) continue;
+        if (links[i].thumbVariant === 'host-designer' && !(only && only.includes(String(links[i].contactId)))) continue; // a thumbnail designed by hand in the Personalized thumbnails designer is never replaced by the bulk run
         onProgress(0.15 + (0.85 * i) / links.length);
         const c = contactOf(links[i]);
         try {
@@ -3423,6 +3452,10 @@ export function OutreachStudio() {
   }
 
   // Personalize (src/components/outreach/PersonalizedPanel.js): per-prospect overlay fields on one source video. The text travels in each prospect's link.
+  // The app's finished windows (Video Pages, Personalization, Thumbnail Designer), opened through the host bridge: components/outreach/HostWindows.js.
+  async function openPages() { if (!(await hostWindows.openPages())) return chooseLandingPage(); }
+  async function openPersonalImages() { if (!(await hostWindows.openImages())) { notice = 'Personalized images open inside the SmartVideo app. Open Video Outreach from the app to use them.'; render(); } }
+
   async function openPersonalized() {
     const [{ openPersonalizedPanel }, B, S] = await Promise.all([import('./outreach/PersonalizedPanel.js'), import('../lib/outreach/thumb/studioBridge.js'), import('../lib/outreach/scenes.js')]);
     const picturesOf = (c) => { const a = thumbAssetsFor(B)(c); return { logo: a.logoUrl, productImage: a.productUrl, serviceImage: a.serviceUrl, businessBackground: siteShotFor(c) }; };
@@ -3436,6 +3469,10 @@ export function OutreachStudio() {
 
   // The thumbnail designer (src/components/outreach/ThumbnailDesigner.js): from the editor toolbar and the Email card.
   async function openThumbnails() {
+    if (hostWindows.openThumbnails()) return; // the app's Thumbnail Designer (30 templates); the quick designer is offered inside
+    return openQuickThumbnails();
+  }
+  async function openQuickThumbnails() {
     const { openThumbnailDesigner } = await import('./outreach/ThumbnailDesigner.js');
     const links = draft.campaign?.links || [];
     const B = await import('../lib/outreach/thumb/studioBridge.js');

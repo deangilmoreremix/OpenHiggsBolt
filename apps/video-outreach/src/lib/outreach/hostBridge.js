@@ -14,3 +14,15 @@ export function hostHook(name, win = globalThis.window) {
 
 export const hostCreatePersonalPage = (win) => hostHook('__ovCreatePersonalPage', win);
 export const hostPageInteractions = (win) => hostHook('__ovPageInteractions', win);
+
+// The app's finished windows (src/apps/video-outreach/VideoOutreachHostModals.tsx, hooks in src/lib/outreach/hostModalHooks.ts). Each returns
+// a Promise that settles when the window closes: with the result, or null when it was closed without one. A missing function means the
+// studio is not inside the app (or the app is older): callers keep their own in-studio window as the fallback and say so.
+//   window.__ovOpenVideoPages({ video, contacts, preselect })  -> { id, url, published, page, contacts } | null
+//   window.__ovOpenMyPages()                                    reopen / edit / publish a saved page
+//   window.__ovOpenPersonalization({ media, title, projectId }) -> completion | null
+//   window.__ovOpenThumbnailDesigner({ personalization, videoUrl, aspectRatio, headline, initialProject }) -> { dataUrl, type, width, height, project, file } | null
+export const hostOpenVideoPages = (win) => hostHook('__ovOpenVideoPages', win);
+export const hostOpenMyPages = (win) => hostHook('__ovOpenMyPages', win);
+export const hostOpenPersonalization = (win) => hostHook('__ovOpenPersonalization', win);
+export const hostOpenThumbnailDesigner = (win) => hostHook('__ovOpenThumbnailDesigner', win);
