@@ -2093,15 +2093,21 @@ export function StoryboardStudio(options = {}) {
       return;
     }
     if (cloudTimedOut) { showToast(`Your account did not answer in time, so "${name}" could not be loaded. Try again in a moment.`, 'warning'); return; }
+    // Bounded like the account read above, in every browser (a manual timer instead of AbortSignal.timeout), so a stuck
+    // optional server copy cannot hold the load. The timer also covers reading the body.
+    const serverAbort = new AbortController();
+    let serverTimedOut = false;
+    const serverTimer = setTimeout(() => { serverTimedOut = true; serverAbort.abort(); }, CLOUD_READ_TIMEOUT_MS);
     try {
-      // Bounded like the account read above, so a stuck optional server copy cannot hold the load.
-      const r = await fetch('/api/storyboard/' + encodeURIComponent(name), typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? { signal: AbortSignal.timeout(CLOUD_READ_TIMEOUT_MS) } : undefined);
+      const r = await fetch('/api/storyboard/' + encodeURIComponent(name), { signal: serverAbort.signal });
       if (!r.ok) throw new Error('not found');
       const data = await r.json();
+      clearTimeout(serverTimer);
       // Edits typed while that request was out belong to the project still open: write them before it is replaced.
       if (!flushPendingSave().ok) return;
       if (applyLoaded(data)) { projectName = name; projectInput.value = name; showToast(`Loaded "${name}"`, 'success'); return; }
-    } catch { /* fall through */ }
+    } catch { /* fall through */ } finally { clearTimeout(serverTimer); }
+    if (serverTimedOut) { showToast(`The server did not answer in time, so "${name}" could not be loaded. Try again in a moment.`, 'warning'); return; }
     showToast(`No saved storyboard named "${name}".`, 'warning');
   }
 
