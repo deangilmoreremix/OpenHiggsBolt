@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODULES } from '../src/content/resellerAcademy';
 import { STUDIO_INTENTS, TRACK_INTENTS, RESELLER_MODULE_INTENTS } from '../src/data/helpIntents';
+import { deepDiveForStudio } from '../src/data/studioDeepDives';
 import { buildGuides } from '../src/studioGuides/studioGuides.core.js';
 import { ACADEMY_STUDIO_GUIDES, academyStudioUrl, academyTrackUrl, getStudioGuide } from '../src/data/academyStudioGuides';
 
@@ -345,6 +346,16 @@ const media = Object.fromEntries(Object.keys(shotsByStudio).map((id) => [id, { f
 const guidesById = Object.fromEntries(
   (buildGuides(askByStudio, { includeUnlisted: true }, media) as { studioId: string; slug: string; features: { id: string; name: string; definition: string; whyToUse: string; inputRequired: string; restrictions: string; screenshot?: string }[] }[]).map((g) => [g.studioId, g]),
 );
+const publicImages = new Set(JSON.parse(rd('src/studioGuides/publicImages.json')) as string[]);
+// A studio's overview image, for cards with no screenshot of their own: its screenshot, else a frame of its how-to video.
+const overviewImage = (id: string): string | undefined => {
+  const DIVE_ALIAS: Record<string, string> = { 'caption-studio': 'caption', recipes: 'skills' };
+  const shot = (shotsByStudio[id] as { hero?: string } | undefined)?.hero ?? `/studio-guides/shots/${id}.jpg`;
+  if (publicImages.has(shot)) return shot;
+  const dive = deepDiveForStudio(DIVE_ALIAS[id] ?? id);
+  if (dive && publicImages.has(`/studio-guides/${dive.id}.jpg`)) return `/studio-guides/${dive.id}.jpg`;
+  return dive?.posterSrc;
+};
 const text = (v: unknown) => (Array.isArray(v) ? v.join(' ') : v ? String(v) : '');
 for (const s of kb) {
   const id = String(s.id);
@@ -356,15 +367,16 @@ for (const s of kb) {
     const d = directions.get(f.name);
     return {
       id: f.id, name: f.name, definition: f.definition, whyToUse: f.whyToUse, inputRequired: f.inputRequired, restrictions: f.restrictions,
-      ...(f.screenshot ? { screenshot: f.screenshot } : {}),
+      ...((f.screenshot ?? overviewImage(id)) ? { screenshot: f.screenshot ?? overviewImage(id) } : {}),
       steps: d?.steps ?? [], ...(d?.tip ? { tip: d.tip } : {}), ...(d?.notConfirmed ? { notConfirmed: text(d.notConfirmed) } : {}),
     };
   });
   // Advanced features are listed after the main ones, in the same card format.
-  for (const a of ((ask.advancedFeatureExplanations as { feature: string; explanation?: string; useCase?: string; restrictions?: string }[]) ?? [])) {
+  for (const a of ((ask.advancedFeatureExplanations as { feature: string; explanation?: string; useCase?: string; inputRequired?: string; restrictions?: string }[]) ?? [])) {
     const d = directions.get(a.feature);
     features.push({
-      id: `advanced-${a.feature.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`, name: a.feature, definition: a.explanation ?? '', whyToUse: a.useCase ?? '', inputRequired: '', restrictions: a.restrictions ?? '',
+      id: `advanced-${a.feature.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`, name: a.feature, definition: a.explanation ?? '', whyToUse: a.useCase ?? '', inputRequired: a.inputRequired ?? '', restrictions: a.restrictions ?? '',
+      ...(overviewImage(id) ? { screenshot: overviewImage(id) } : {}),
       steps: d?.steps ?? [], ...(d?.tip ? { tip: d.tip } : {}), ...(d?.notConfirmed ? { notConfirmed: text(d.notConfirmed) } : {}),
     } as (typeof features)[number]);
   }
