@@ -1327,7 +1327,7 @@ export function StoryboardStudio(options = {}) {
     updateProgress();
     if (generation.stop) showToast('Stopped. Finished frames are kept.', 'info');
     else if (!generation.failedIds.length && generation.done === 0 && generation.skipped > 0) showToast('Nothing was added to this board: its frames were removed or replaced while they were being made.', 'info');
-    else if (!generation.failedIds.length && generation.skipped > 0) showToast(`${generation.done} frame(s) generated; ${generation.skipped} not added because the board changed while they were being made.`, 'warning');
+    else if (!generation.failedIds.length && generation.skipped > 0) showToast(`${generation.done} frame(s) generated; ${generation.skipped} not added (the board changed while they were being made, or they were already being made).`, 'warning');
     else if (!generation.failedIds.length) showToast('All frames generated', 'success');
     else showToast(`${generation.failedIds.length} frame(s) failed. Use "Retry failed".`, 'warning');
   }
