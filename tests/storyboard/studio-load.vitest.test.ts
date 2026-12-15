@@ -17,6 +17,12 @@ vi.mock('../../apps/video-outreach/src/lib/clerkEntitlements.js', async (importO
   requireEntitlement: async () => true,
 }))
 
+const gtm = vi.hoisted(() => ({ calls: [] as Array<{ onApply: (p: string) => void; base: string }> }))
+vi.mock('../../apps/video-outreach/src/lib/uiIntegration.js', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  openGTMPromptModal: (_app: string, onApply: (p: string) => void, ctx?: { basePrompt?: string }) => { gtm.calls.push({ onApply, base: ctx?.basePrompt ?? '' }) },
+}))
+
 const cloudApi = vi.hoisted(() => ({ save: null as null | ((...a: unknown[]) => Promise<unknown>), deleted: [] as unknown[] }))
 vi.mock('../../apps/video-outreach/src/lib/storyboardCloud.js', async (importOriginal) => {
   const real = await importOriginal<Record<string, (...a: unknown[]) => unknown>>()
@@ -306,6 +312,35 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     expect(field('#vi-duration')).toBe(opening.duration)
     expect(field('#vi-frameCount')).toBe(opening.frameCount)
     expect(el.querySelector('#ar-btn-label')?.textContent).toBe(opening.ar)
+    el.cleanup?.()
+  })
+
+  it('does not carry a GTM concept from one project to the next', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      A: { name: 'A', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'ALPHA scene', shot: 'Wide' }], brief: { premise: 'a' } },
+      B: { name: 'B', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'BETA scene', shot: 'Wide' }], brief: { premise: 'b' } },
+    }))
+    gtm.calls.length = 0
+    const el = await mount()
+    const openGtm = async () => {
+      ;(el.querySelector('[data-enhance="gtm"]') as HTMLElement).click()
+      await vi.dynamicImportSettled()
+      await vi.advanceTimersByTimeAsync(50)
+      return gtm.calls[gtm.calls.length - 1]
+    }
+    projectBox(el).value = 'A'
+    loadButton(el).click()
+    await flush()
+    const first = await openGtm()
+    expect(first.base).toContain('ALPHA')
+    first.onApply('OLD CONCEPT FOR A')            // GTM Boost applied to project A
+    expect((await openGtm()).base).toBe('OLD CONCEPT FOR A')
+    projectBox(el).value = 'B'
+    loadButton(el).click()
+    await flush()
+    const second = await openGtm()
+    expect(second.base).toContain('BETA')
+    expect(second.base).not.toContain('OLD CONCEPT')
     el.cleanup?.()
   })
 })

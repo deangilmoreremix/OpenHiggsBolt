@@ -1393,6 +1393,7 @@ export function StoryboardStudio(options = {}) {
     clearDraft();
     boardEpoch += 1;
     pushUndo();
+    enhancedConcept = '';   // Bolt change (also needed in remix-new-editor): the GTM concept belonged to the board being cleared
     frames.length = 0;
     generatedStoryboard = null;
     renderFrames();
@@ -1931,6 +1932,9 @@ export function StoryboardStudio(options = {}) {
     typingSnapshot = null;
     undoRedo.clear();
     updateUndoRedoButtons();
+    // Bolt change (also needed in remix-new-editor): a GTM concept applied to the previous project belongs to it, so it must not
+    // be prepended to this project's frames when they are generated.
+    enhancedConcept = '';
     frames.length = 0;
     frames.push(...state.frames.map((f) => createFrame({ ...f, status: f.imageUrl ? 'done' : 'idle' })));
     layout = state.layout || openingBoard.layout;
