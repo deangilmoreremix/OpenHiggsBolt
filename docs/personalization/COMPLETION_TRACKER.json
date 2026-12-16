@@ -11293,28 +11293,48 @@
       "category": "Persistent Business Intelligence and Approval Synchronization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/BusinessProfilePanel.tsx"
+        "src/shared/personalization/BusinessProfilePanel.tsx",
+        "src/shared/personalization/DemoPersonalizeProvider.tsx",
+        "src/shared/personalization/supabaseProjectPersistence.ts",
+        "src/shared/personalization/planUiStore.ts",
+        "scripts/check-reload-persistence.mts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/BusinessProfilePanel.tsx"
+        "src/features/personalization/shared/personalization/BusinessProfilePanel.tsx",
+        "src/features/personalization/shared/personalization/DemoPersonalizeProvider.tsx",
+        "src/features/personalization/shared/personalization/supabaseProjectPersistence.ts",
+        "src/features/personalization/shared/personalization/planUiStore.ts",
+        "scripts/check-reload-persistence.mts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Personalize, Continue with your last project (after reopening the modal)",
       "scraplingContribution": null,
       "freeApis": [],
       "engineReused": "Existing Personalization Modal",
       "implementation": "implemented_connected",
-      "verification": "behavior_tested",
-      "acceptanceCriteria": null,
+      "verification": "browser_verified",
+      "acceptanceCriteria": "Select a product, approve the plan and its footage, reload, press Continue: the video's text and price, brand fonts and colours, library pictures, approved footage, headline, call to action, business details and the chosen product all come back; a second discovery run keeps them.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::approve, save, reload: the approval is still there for the same plan"
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::approve, save, reload: the approval is still there for the same plan",
+        "src/shared/personalization/__tests__/DemoPersonalizePersistence.test.tsx::Continue brings back the business details and the chosen product, even when the business was never saved as a client",
+        "src/shared/personalization/__tests__/DemoPersonalizePersistence.test.tsx::clearing an empty mode (the modal does it on every mount) does not remove the Continue offer",
+        "src/shared/personalization/__tests__/projectReloadFields.test.ts::round-trips both"
       ],
       "entryPoint": [
         "saveReviews",
-        "loadReviews"
+        "loadReviews",
+        "resumeLastProject",
+        "resumableProject",
+        "planSelection"
       ],
-      "runtimeEvidence": [],
-      "blocker": "",
-      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
+      "runtimeEvidence": [
+        "docs/personalization/evidence/reload/reload-persistence.log",
+        "docs/personalization/evidence/reload/01-before-reload.png",
+        "docs/personalization/evidence/reload/02-after-reload-offer.png",
+        "docs/personalization/evidence/reload/03-after-continue.png",
+        "docs/personalization/evidence/reload/04-after-rediscovery.png"
+      ],
+      "blocker": "Browser-verified in headless Chromium with the real modal and a stateful stand-in for the project route (component level: a fixture shop, faked network, no live server). Found content (photos, services, offers) is kept only when the business is saved with Save this business. Approved footage is kept as a reference and is brought in again with one press. Two real accounts on the real server (cross-account isolation) were not exercised: the check proves a different browser profile sees nothing, and server-side isolation rests on the saved-project RPC and RLS, read but not tested here.",
+      "lastVerifiedCommit": "26316c70"
     },
     {
       "id": "PM-14-11",
