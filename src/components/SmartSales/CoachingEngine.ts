@@ -103,7 +103,7 @@ export function formatTime(ms: number): string {
 }
 const clamp = (n: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
 const round1 = (n: number) => Math.round(n * 10) / 10;
-const tokens = (t: string) => (t.toLowerCase().match(/[a-z0-9$']+/g) || []);
+const tokens = (t: string): string[] => (t.toLowerCase().match(/[a-z0-9$']+/g) || []);
 const wordCount = (t: string) => tokens(t).length;
 
 function snippet(text: string, index: number, len: number, radius = 36): string {

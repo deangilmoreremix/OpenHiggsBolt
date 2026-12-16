@@ -183,7 +183,7 @@ describe('studio guide (the Ask SmartVideo layout)', () => {
 
   it('every studio has a guide with a page to open and steps on every feature', async () => {
     const data = (await import('@/data/studioSteps.json')).default as Record<string, { slug: string; features: { steps: string[] }[] }>;
-    expect(Object.keys(data)).toHaveLength(31);
+    expect(Object.keys(data)).toHaveLength(32);
     for (const [id, g] of Object.entries(data)) {
       expect(g.slug, id).toBeTruthy();
       expect(g.features.length, id).toBeGreaterThan(0);

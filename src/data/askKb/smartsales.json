@@ -219,6 +219,16 @@
       ],
       "tip": "Free Practice needs no key.",
       "notConfirmed": ""
+    },
+    {
+      "feature": "Academy and Library",
+      "steps": [
+        "Open the Academy tab and pick one of the 22 modules.",
+        "Read the lesson, then finish its exercise and knowledge check.",
+        "Open the Practice Library, choose an industry and an objection, and start a scripted practice conversation."
+      ],
+      "tip": "Progress is saved on this device for your account.",
+      "notConfirmed": ""
     }
   ],
   "advancedFeatureDirections": [
