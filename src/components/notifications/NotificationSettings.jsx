@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useNotification } from '@/components/NotificationProvider';
-import { CATEGORY_LABELS } from './NotificationCenter';
+import { CATEGORY_LABELS } from './categories';
 import { Bell, BellOff, Check, Clock, Mail, Settings2, X } from 'lucide-react';
 
 const CATEGORIES = Object.keys(CATEGORY_LABELS);

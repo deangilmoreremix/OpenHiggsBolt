@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNotification } from '@/components/NotificationProvider';
 import { supabase } from '@/lib/supabase';
-import { CATEGORY_LABELS } from './NotificationCenter';
+import { CATEGORY_LABELS } from './categories';
 
 const CATEGORIES = Object.keys(CATEGORY_LABELS);
 
