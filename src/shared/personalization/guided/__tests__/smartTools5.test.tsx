@@ -9,6 +9,8 @@ vi.mock('../../DemoPersonalizeProvider', () => ({ useDemoPersonalize: () => ctx 
 vi.mock('../../localAI/engine', () => ({ isModelCached: vi.fn(async () => true), modelInfo: vi.fn(), cancelLocalAI: vi.fn(), grabFramePixels: vi.fn(), detectObjects: vi.fn(), translateTexts: vi.fn() }))
 const audio = vi.hoisted(() => ({ decodeMediaAudio: vi.fn() }))
 vi.mock('../../intelligence/audioIntel', async () => ({ ...(await vi.importActual<object>('../../intelligence/audioIntel')), ...audio }))
+const vad = vi.hoisted(() => ({ runSileroVad: vi.fn() }))
+vi.mock('../../intelligence/sileroVad', () => vad)
 const seek = vi.hoisted(() => vi.fn())
 vi.mock('../../preview/PreviewControls', () => ({ seekPreviewTo: seek }))
 import { SafeZoneControls, SilenceControls } from '../SmartTools'
@@ -100,5 +102,27 @@ describe('SilenceControls', () => {
     const el = setup(false)
     click(el.querySelector('[data-testid="silence-copy"]')); await flush()
     expect((writeText.mock.calls as unknown as string[][])[0]![0]).toMatch(/Total saved: 5 s/)
+  })
+
+  it('asks before the speech check, and only ever removes pauses that overlap detected speech', async () => {
+    audio.decodeMediaAudio.mockResolvedValue({ samples: new Float32Array(10), sampleRate: 16000 })
+    vad.runSileroVad.mockResolvedValue({ speechSpans: [{ startMs: 10500, endMs: 11000, confidence: 0.9 }], confidence: 0.8 })
+    const el = setup(true)
+    click(el.querySelector('[data-testid="silence-vad"]'))
+    expect(vad.runSileroVad).not.toHaveBeenCalled()
+    expect(el.querySelector('[data-testid="silence-consent"]')!.textContent).toMatch(/about 2 MB.*huggingface\.co.*not uploaded/)
+    click(el.querySelector('[data-testid="silence-consent-yes"]')); await flush()
+    expect(vad.runSileroVad).toHaveBeenCalledWith(expect.any(Float32Array), 16000, 0.3, expect.anything())
+    expect(getVideoAnalysis()!.silence!.regions.map((r) => r.id)).toEqual(['a'])    // 'b' had speech in it
+    expect(el.querySelector('[data-testid="silence-note"]')!.textContent).toMatch(/1 pause removed because speech was heard there.*can miss quiet or noisy speech/)
+    expect(el.querySelector('[data-testid="silence-vad"]')).toBeNull()               // already checked
+  })
+
+  it('reports a sound that could not be read instead of a made-up result', async () => {
+    audio.decodeMediaAudio.mockResolvedValue(null)
+    const el = setup(true)
+    click(el.querySelector('[data-testid="silence-vad"]')); click(el.querySelector('[data-testid="silence-consent-yes"]')); await flush()
+    expect(el.querySelector('[data-testid="smart-job-error"]')!.textContent).toMatch(/could not be read/)
+    expect(getVideoAnalysis()!.silence!.regions).toHaveLength(2)
   })
 })

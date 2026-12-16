@@ -1,15 +1,16 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, CheckCircle2, CircleHelp, Loader2, Share2, XCircle } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { buildPreviewInput } from './buildPreviewInput'
 import { isAddedImageLayer } from '../preview/presets'
 import { suggestCopy } from '../copy/copyVariants'
+import { SocialPublishContext } from '@/components/SocialPublishProvider'
 import { analyzePixels, buildAssetReport, type AssetInput, type AssetReport } from '../intelligence/imageIntel'
 import { loadPixels } from '../intelligence/pixelLoader'
 import { analyzeAudioSamples, decodeMediaAudio, recommendGain } from '../intelligence/audioIntel'
-import { addRegion, cutListCsv, cutListText, detectRegions, removeRegion, savedSeconds, updateRegion } from '../intelligence/silenceIntel'
+import { addRegion, cutListCsv, cutListText, detectRegions, protectSpeech, removeRegion, savedSeconds, updateRegion } from '../intelligence/silenceIntel'
 import { rmsEnvelope } from '../intelligence/dspModules'
 import { deleteBoundary, detectSceneCuts, moveBoundary, recommendOverlayWindow, recommendTiming, scenesFromCuts } from '../intelligence/sceneDetect'
 import { probeVideo, sampleVideo } from '../intelligence/videoIntel'
@@ -601,6 +602,7 @@ export function FinalChecksPanel({ inputProps, quality, advanced = false, mediaU
   const { previewSettings, assets, discoveredAssets = [] } = useDemoPersonalize()
   const analysis = useVideoAnalysis(inputProps?.videoUrl && !inputProps.isImageSource ? inputProps.videoUrl : null)
   const [shareNote, setShareNote] = useState<string | null>(null)
+  const publish = useContext(SocialPublishContext)
   const brand = inputProps?.brand ?? { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null }
   const layers = (previewSettings?.layers ?? []).filter((l) => l.visible)
   const texts = [...layers.map((l) => l.text ?? ''), brand.businessName, brand.headline, brand.offer, brand.cta].filter(Boolean)
@@ -654,6 +656,10 @@ export function FinalChecksPanel({ inputProps, quality, advanced = false, mediaU
       <div style={{ marginTop: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         <button type="button" data-testid="final-share" onClick={() => void share()} style={{ ...small, display: 'inline-flex', alignItems: 'center', gap: 5 }}><Share2 size={12} /> Share or copy link</button>
         {shareNote && <span data-testid="final-share-note" style={hintStyle}>{shareNote}</span>}
+        <button type="button" data-testid="final-publish" disabled={!mediaUrl || !publish || !result.ready}
+          title={!mediaUrl ? 'Create the video first' : !publish ? 'Social publishing is not available here' : !result.ready ? 'Fix the items above first' : ''}
+          onClick={() => publish?.openPublish({ mediaUrl: mediaUrl!, mediaType: 'video', personalization: { ...brand }, title: brand.businessName || undefined, caption: description || [brand.headline, brand.cta].filter(Boolean).join(' — ') || undefined })}
+          style={{ ...small, opacity: !mediaUrl || !publish || !result.ready ? 0.5 : 1 }}>Send to social publishing</button>
       </div>
       <TokenFixer />
       <ThumbnailPanel inputProps={inputProps} />
@@ -1216,7 +1222,9 @@ export function BackgroundPresets({ url }: { url: string }): React.JSX.Element {
 
 /** Long pauses as editable suggestions. Nothing is cut here: the list (and its saved time) is for trimming in an editor. */
 export function SilenceControls({ analysis, advanced, url }: { analysis: VideoAnalysis; advanced: boolean; url: string }): React.JSX.Element | null {
+  const job = useJob()
   const fps = useDemoPersonalize().previewSettings?.fps ?? 30
+  const [ask, setAsk] = useState(false)
   const [note, setNote] = useState<string | null>(null)
   const [minMs, setMinMs] = useState(600)
   const [thr, setThr] = useState(-26)
@@ -1230,6 +1238,19 @@ export function SilenceControls({ analysis, advanced, url }: { analysis: VideoAn
     const a = document.createElement('a'); const href = URL.createObjectURL(new Blob([cutListCsv(sil.regions)], { type: 'text/csv' }))
     a.href = href; a.download = 'pauses.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(href), 1000)
   }
+  const refine = () => { setAsk(false); void job.run(async (signal, progress) => {
+    progress(0, 2, 'Listening for speech…')
+    // The speech model is only loaded now, after the customer agreed, so nothing is fetched or bundled up front.
+    const [{ runSileroVad }, dec] = await Promise.all([import('../intelligence/sileroVad'), decodeMediaAudio(url, { signal, maxSeconds: 300 })])
+    if (!dec) throw new Error('The sound could not be read, so speech could not be checked.')
+    progress(1, 2, 'Checking each pause for speech…')
+    const r = await runSileroVad(dec.samples, dec.sampleRate, 0.3, signal)
+    if (signal.aborted) return
+    const before = sil.regions.length
+    const kept = protectSpeech(sil.regions, r.speechSpans)
+    set(kept, true)
+    setNote(`Speech check done: ${before - kept.length} pause${before - kept.length === 1 ? '' : 's'} removed because speech was heard there. It can miss quiet or noisy speech, so listen before you trim.`)
+  }) }
   const total = savedSeconds(sil.regions)
   return (
     <div data-testid="silence" style={{ display: 'grid', gap: 6 }}>
@@ -1255,6 +1276,7 @@ export function SilenceControls({ analysis, advanced, url }: { analysis: VideoAn
         <button type="button" data-testid="silence-copy" disabled={!sil.regions.length} onClick={() => void copy()} style={small}>Copy list</button>
         <button type="button" data-testid="silence-download" disabled={!sil.regions.length} onClick={download} style={small}>Download .csv</button>
         {advanced && <button type="button" data-testid="silence-add" onClick={() => set(addRegion(sil.regions, 0, 1000, dur))} style={small}>Add a pause</button>}
+        {advanced && !sil.speechProtected && <button type="button" data-testid="silence-vad" disabled={job.busy} onClick={() => setAsk(true)} style={small}>Check pauses for speech</button>}
       </div>
       {advanced && (
         <div style={{ display: 'grid', gap: 4 }}>
@@ -1262,6 +1284,9 @@ export function SilenceControls({ analysis, advanced, url }: { analysis: VideoAn
           {sliderRow('Quiet level', 'silence-thr', thr, -40, -12, 1, (v) => redetect(minMs, v), ' dB')}
         </div>
       )}
+      {ask && <div data-testid="silence-consent" style={{ ...hintStyle, color: C.text }}>This runs a small speech-detection model (Silero, MIT, about 2 MB) on this device so pauses with speech in them are removed from the list. If it is not already in the app, it is downloaded once from huggingface.co. Your audio is not uploaded.{' '}
+        <button type="button" data-testid="silence-consent-yes" onClick={refine} style={{ ...small, minHeight: 26 }}>Check pauses</button>{' '}<button type="button" onClick={() => setAsk(false)} style={{ ...small, minHeight: 26 }}>Not now</button></div>}
+      <JobStatus job={job} />
       {note && <p data-testid="silence-note" style={{ ...hintStyle, margin: 0, color: C.text }}>{note}</p>}
     </div>
   )

@@ -18,6 +18,7 @@ const engine = vi.hoisted(() => ({
   detectObjects: vi.fn(async () => [{ label: 'bottle', score: 0.9, box: { xmin: 200, ymin: 100, xmax: 400, ymax: 500 } }]),
 }))
 vi.mock('../../localAI/engine', () => engine)
+import { SocialPublishContext } from '@/components/SocialPublishProvider'
 import { AssetIntelligencePanel, FinalChecksPanel, TranscriptToolsPanel, VideoCheckPanel } from '../SmartTools'
 
 beforeAll(() => { (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true })
@@ -53,6 +54,29 @@ describe('TranscriptToolsPanel', () => {
   it('renders nothing without captions', () => {
     Object.assign(ctx, { previewSettings: createDefaultPreviewSettings() })
     expect(mount(<TranscriptToolsPanel />).innerHTML).toBe('')
+  })
+})
+
+describe('FinalChecksPanel publishing handoff', () => {
+  const quality = { report: { issues: [], blocksExport: false }, sampling: 'idle' } as never
+  const brand = { businessName: 'Acme', headline: 'Hi', offer: '', cta: 'Call', phone: '', website: '', logoUrl: 'x', productUrl: null, serviceUrl: null }
+  const inp = { videoUrl: 'blob:v', isImageSource: false, posterUrl: null, brand } as never
+  const setup = (opts: { mediaUrl?: string | null; provider?: boolean }) => {
+    Object.assign(ctx, { previewSettings: createDefaultPreviewSettings(), assets: {}, discoveredAssets: [] })
+    const openPublish = vi.fn()
+    const node = <FinalChecksPanel inputProps={inp} quality={quality} mediaUrl={opts.mediaUrl} />
+    const el = mount(opts.provider === false ? node : <SocialPublishContext.Provider value={{ openPublish } as never}>{node}</SocialPublishContext.Provider>)
+    return { el, openPublish, btn: () => el.querySelector('[data-testid="final-publish"]') as HTMLButtonElement }
+  }
+  it('is disabled until the video exists, and without the publishing provider', () => {
+    expect(setup({ mediaUrl: null }).btn().disabled).toBe(true)
+    expect(setup({ mediaUrl: 'https://v/final.mp4', provider: false }).btn().disabled).toBe(true)
+  })
+  it('hands the finished video to the existing publishing modal', () => {
+    const { btn, openPublish } = setup({ mediaUrl: 'https://v/final.mp4' })
+    expect(btn().disabled).toBe(false)
+    click(btn())
+    expect(openPublish).toHaveBeenCalledWith(expect.objectContaining({ mediaUrl: 'https://v/final.mp4', mediaType: 'video', title: 'Acme' }))
   })
 })
 
