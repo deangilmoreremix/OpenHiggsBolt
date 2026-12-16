@@ -116,3 +116,6 @@ playwright/demo-media/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# render harness scratch (copied assets)
+/tools/postmill-render-harness/_assets/

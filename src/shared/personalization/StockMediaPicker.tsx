@@ -5,12 +5,14 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { C } from './guided/tokens'
 import { searchOpenverse, creditLine, type OpenverseItem } from './openverseMedia'
+import { OpenverseAudioPicker, type AudioImport } from './OpenverseAudioPicker'
+import { provenanceFromOpenverse, type AssetProvenance } from './assetProvenance'
 
 type Item = { id: string; name: string; thumb: string; src: string; kind: 'images' | 'videos'; credit: string; link: string; openverse?: OpenverseItem }
 type Source = 'pexels' | 'openverse'
 const PHOTO_TIMEOUT_MS = 30_000
 
-export function StockMediaPicker({ videos, disabled, onUrl, onFiles, style, onCredit }: {
+export function StockMediaPicker({ videos, disabled, onUrl, onFiles, style, onCredit, audio, onAudio }: {
   /** Also offer stock videos (when the zone accepts video). */
   videos: boolean
   disabled?: boolean
@@ -18,9 +20,13 @@ export function StockMediaPicker({ videos, disabled, onUrl, onFiles, style, onCr
   onFiles: (files: FileList | null) => void
   style?: CSSProperties
   /** Openverse picks: the credit line to show with the media (null for CC0/public domain) and the full provenance. */
-  onCredit?: (line: string | null, item: OpenverseItem) => void
+  onCredit?: (line: string | null, item: OpenverseItem, provenance: AssetProvenance) => void
+  /** Offer Openverse audio (music, sound effects, ambient). The host stores the file and the provenance. */
+  audio?: boolean
+  onAudio?: (r: AudioImport) => void | Promise<void>
 }) {
   const [open, setOpen] = useState(false)
+  const [audioOpen, setAudioOpen] = useState(false)
   const [source, setSource] = useState<Source>('pexels')
   const [kind, setKind] = useState<'images' | 'videos'>('images')
   const [note, setNote] = useState<string | null>(null)
@@ -55,7 +61,7 @@ export function StockMediaPicker({ videos, disabled, onUrl, onFiles, style, onCr
   const add = useCallback(async (item: Item) => {
     if (item.openverse) {
       if (!item.openverse.commercialOk) { setNote('This image is licensed for non-commercial use only, so it cannot be used in business videos. Pick another.'); return }
-      onCredit?.(creditLine(item.openverse), item.openverse)
+      onCredit?.(creditLine(item.openverse), item.openverse, provenanceFromOpenverse(item.openverse))
     }
     setNote(null)
     if (item.kind === 'images') {
@@ -87,6 +93,20 @@ export function StockMediaPicker({ videos, disabled, onUrl, onFiles, style, onCr
         style={{ minHeight: 34, marginTop: 8, borderColor: 'rgba(255,255,255,.22)', background: 'transparent', color: 'rgba(255,255,255,.8)', cursor: disabled ? 'not-allowed' : 'pointer', ...style }}>
         ▦ Free stock · Pexels &amp; Openverse
       </button>
+      {audio && onAudio && (
+        <>
+          <button type="button" data-testid="pz-audio-open" disabled={disabled} onClick={() => setAudioOpen(true)}
+            className="w-full rounded-[10px] border text-[10px] font-extrabold uppercase tracking-wide disabled:opacity-50"
+            style={{ minHeight: 34, marginTop: 8, borderColor: 'rgba(255,255,255,.22)', background: 'transparent', color: 'rgba(255,255,255,.8)', cursor: disabled ? 'not-allowed' : 'pointer', ...style }}>
+            ♪ Free audio · Openverse
+          </button>
+          {audioOpen && (
+            <div data-testid="pz-audio-dialog" onClick={(e) => { if (e.target === e.currentTarget) setAudioOpen(false) }} style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.7)', display: 'grid', placeItems: 'center', padding: 16 }}>
+              <OpenverseAudioPicker onClose={() => setAudioOpen(false)} onImport={onAudio} />
+            </div>
+          )}
+        </>
+      )}
       {open && (
         <div role="dialog" aria-label="Free stock" data-testid="pz-stock-dialog" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false) }}
           style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.7)', display: 'grid', placeItems: 'center', padding: 16 }}>

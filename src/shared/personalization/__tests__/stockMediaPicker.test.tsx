@@ -87,6 +87,6 @@ describe('StockMediaPicker', () => {
     fireEvent.click(screen.getAllByTestId('pz-stock-item')[0])
     const first = openverseCommercial.results[0]
     await waitFor(() => expect(onUrl).toHaveBeenCalledWith(first.url))
-    expect(onCredit).toHaveBeenCalledWith(first.attribution, expect.objectContaining({ id: first.id, credit: first.creator, license: first.license, licenseUrl: first.license_url }))
+    expect(onCredit).toHaveBeenCalledWith(first.attribution, expect.objectContaining({ id: first.id, credit: first.creator, license: first.license, licenseUrl: first.license_url }), expect.objectContaining({ assetId: first.id, creator: first.creator, creditLine: first.attribution }))
   })
 })
