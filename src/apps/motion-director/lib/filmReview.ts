@@ -1,3 +1,4 @@
+import { isFootage } from './footage';
 /**
  * The final review of a built film (upstream references/final-review.md), the part a program can
  * check: each item has the checklist's code, passes or fails, and names the second it is about.
@@ -89,7 +90,7 @@ export function reviewFilm(project: ProjectData): ReviewItem[] {
   items.push({ code: 'F2', ok: twice.length === 0, text: twice.length ? `The same line is said again: "${String(twice[0].c.props.text).replace(/\*/g, '')}" at ${twice.map((x) => sec(x.c.start, fps)).join(', ')}.` : 'No tagline or caption is said twice.' });
 
   // Sound coverage: a stretch of more than 3 s with no sound at all reads as a mute segment.
-  const sounds = clips.filter((c) => c.cardId === 'audio-clip' || (c.cardId === 'video-clip' && !c.props.muted)).map((c) => [c.start, c.start + c.duration] as const).sort((a, b) => a[0] - b[0]);
+  const sounds = clips.filter((c) => c.cardId === 'audio-clip' || (isFootage(c.cardId) && !c.props.muted)).map((c) => [c.start, c.start + c.duration] as const).sort((a, b) => a[0] - b[0]);
   const end = Math.max(0, ...clips.map((c) => c.start + c.duration));
   let covered = 0;
   let gap: [number, number] | null = null;
@@ -124,7 +125,7 @@ export function reviewFilm(project: ProjectData): ReviewItem[] {
   items.push({ code: 'P3', ok: claims.length === 0, text: claims.length ? `A claim on screen the brief did not give ("${claims[0].slice(0, 60)}"): check the site really says it.` : 'No numbers, rankings or guarantees that the brief did not give.' });
 
   // A8: with music, deliver it with and without.
-  if (clips.some((c) => c.cardId === 'audio-clip' && !/sfxlib/.test(String(c.props.file)))) items.push({ code: 'A8', ok: true, text: 'Render both the version with music and the one without.' });
+  if (clips.some((c) => c.cardId === 'audio-clip' && !/sfxlib/.test(String(c.props.file)) && !c.props.sfxSource)) items.push({ code: 'A8', ok: true, text: 'Render both the version with music and the one without.' });
   return [...items, ...reviewAgainstSpec(project)];
 }
 

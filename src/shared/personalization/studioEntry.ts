@@ -74,6 +74,12 @@ export type PersonalizationOriginStudio =
   | 'go-ai-studio'
   | 'zackd'
   | 'academy'
+  | 'audio'
+  | 'smartwarmupai'
+  | 'agentsdr'
+  | 'go-ai-viral'
+  | 'smartdownloader'
+  | 'video-outreach'
   | 'demo-personalization';
 
 /** The media a studio hands to the modal. */

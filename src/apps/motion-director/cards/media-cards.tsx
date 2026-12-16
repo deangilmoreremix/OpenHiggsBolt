@@ -41,7 +41,9 @@ const VideoClip: React.FC<{
         playbackRate={speed}
         muted={muted}
         volume={volume}
-        style={{ width: "100%", height: "100%", objectFit: fit as React.CSSProperties["objectFit"] }}
+        // @remotion/media draws to a canvas: the fit goes in its own prop (a style objectFit is ignored).
+        objectFit={fit === "cover" ? "cover" : "contain"}
+        style={{ width: "100%", height: "100%" }}
       />
       {caption ? (
         <div

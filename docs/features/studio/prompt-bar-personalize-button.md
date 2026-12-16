@@ -1,14 +1,22 @@
 ---
-name: Personalize button in every studio's prompt bar
+name: Personalize button in every studio
 area: studio
 status: live
 added: 2026-12-13
 pr: deangilmoreremix/OpenHiggsBolt#385
-route: Studio > (Image, Video, AI Clipping, Motion Control, Lip Sync, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize
+route: Studio > (Audio, Workflows, Agents, SmartWarmupAI, SmartAgentSDR, GO-Viral, SmartDownloader, Video Outreach, AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, Lip Sync, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize
 code:
   - src/shared/personalization/studioEntry.ts
   - components/PersonalizeVideoAction.js
   - components/StandaloneShell.js
+  - components/LatestCreationPersonalize.jsx
+  - src/shared/personalization/latestCreation.ts
+  - src/shared/personalization/__tests__/latestCreation.test.ts
+  - src/shared/personalization/__tests__/LatestCreationPersonalize.test.tsx
+  - e2e/marketing-demos/studios/personalize-all-studios.demo.spec.ts
+  - packages/studio/src/components/edit/EditStudio.jsx
+  - app/(brand-studio)/brand-studio/page.tsx
+  - e2e/marketing-demos/studios/personalize-toolbar.demo.spec.ts
   - packages/studio/src/components/ImageStudio.jsx
   - packages/studio/src/components/VideoStudio.jsx
   - src/apps/vfx-studio/components/VfxInputBar.tsx
@@ -31,12 +39,25 @@ With nothing to personalize yet it is greyed out and its tooltip says to upload 
 ## Where in the app
 The prompt bar of each studio. Image and Video Studio hand over the uploaded reference first, otherwise the newest result.
 
-Not included: AI Apps (a marketplace with no prompt bar or media), Audio, Workflows, Agents, SmartWarmupAI, SmartAgentSDR, SmartDownloader, GO-Viral and Video Outreach.
+Studios with no prompt bar (Audio, Workflows, Agents, SmartWarmupAI, SmartAgentSDR, GO-Viral, SmartDownloader, Video Outreach,
+AI Apps) show ONE Personalize button in the app header, left of the balance pill, with the same cyan-outlined look
+(`LatestCreationPersonalize`, rendered by `StandaloneShell`). The Brand Studio landing ("New Brand") page shows it under the form,
+and Edit Studio's tool gallery (before a tool is open) shows it next to the category filters, via
+`renderPersonalizeAction(options, { placement: 'toolbar', latest: true })`.
+
+What it hands over: the newest saved image or video (account library via `listAccountGenerations()` plus this browser's
+`liveStudioHistory()`), mapped by `latestCreationToPersonalizeOptions` with `originStudio` = the studio and
+`studioProjectId` = `latest-creation:<id>`. Audio items are skipped. With nothing saved it stays visible but disabled, and the
+tooltip says to create something in an image or video studio first. Not done: handing over a studio's own media (GO-Viral video,
+Video Outreach output, SmartDownloader download). Workflows' full-screen editor hides the app header, so the button is not shown there.
+
+The toolbar button is deliberately compact (icon + label, `px-2`) and Image/Video Studio use their `compact` pill variants for
+the neighbouring controls, so it stays on the same row as the other controls at desktop width instead of wrapping.
 
 ## Depends on
 The shared Personalization window (`useStudioPersonalize`). No new service. Studios call
 `renderPersonalizeAction(options, { placement: 'toolbar' })`; the app shell supplies the button.
 
 ## How to test
-Image Studio: generate an image with no upload, then click Personalize in the prompt bar. Unit tests:
+Image Studio: generate an image with no upload, then click Personalize in the prompt bar. Click-through (local, mocked MuAPI, see docs/e2e-auth-bypass.md): `npx playwright test -c playwright.studio-demos.config.ts personalize-toolbar`. Unit tests:
 `src/shared/personalization/__tests__/PersonalizeToolbarButton.test.tsx`, `packages/studio/src/components/StudioPersonalizeHandoff.test.jsx`.

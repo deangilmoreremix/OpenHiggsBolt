@@ -134,91 +134,104 @@
       "explanation": "Opens the hosted demo of the app in a new tab.",
       "whyToUse": "See the app working before you decide.",
       "inputRequired": "None",
-      "restrictions": "Shown only on cards with a hosted demo."
+      "restrictions": "Shown only on cards with a hosted demo.",
+      "details": "'Try Live Demo' is a button on an app card. Click it and the app's hosted demo opens in a new tab. You can also click the preview picture on the card to open the same demo. Use it to see how the app works before you decide to set it up.\n\nYou do not need to prepare anything. The button appears only on cards that have a hosted demo. If a card has no such button, that app has no demo listed. In that case, open its 'Deployment Guide' or 'Source Code' instead. Open the demo first, before you read the guides, so you know what the app does."
     },
     {
       "feature": "Deployment Guide",
       "explanation": "Link to the app's deployment instructions.",
       "whyToUse": "Know how to set the app up.",
       "inputRequired": "None",
-      "restrictions": "None shown."
+      "restrictions": "None shown.",
+      "details": "'Deployment Guide' is a link on an app card. Click it to open the Reseller Deployment Center at /reseller/deployment. The page jumps to the section for that app. It holds the instructions for setting the app up.\n\nUse it when you want to know how to get an app running. You do not need to prepare anything, and no limit is shown for it. Read the guide before you click 'Deploy on Vercel'. If 'Deploy on Vercel' or 'Source Code' is grayed out, the guide is the route to follow. For the full setup steps in one place, use the Reseller Deployment Center."
     },
     {
       "feature": "Source Code",
       "explanation": "Link to the app's GitHub repository.",
       "whyToUse": "Get the files to customize and deploy.",
       "inputRequired": "None",
-      "restrictions": "Grayed out ('Repository not yet published') when no repository exists."
+      "restrictions": "Grayed out ('Repository not yet published') when no repository exists.",
+      "details": "'Source Code' is a button on an app card. Click it to open the app's GitHub repository in a new tab. A small 'GitHub' link at the bottom of the card goes to the same repository.\n\nUse it to get the files so you can customize and deploy the app. You do not need to prepare anything. If an app has no published repository, the button is grayed out. Its tooltip reads 'Repository not yet published'. Clicking it then does nothing. In that case, use the 'Deployment Guide' to see how to set the app up."
     },
     {
       "feature": "Deploy on Vercel",
       "explanation": "Vercel import link for the repository.",
       "whyToUse": "Quick hosting setup.",
       "inputRequired": "A Vercel account",
-      "restrictions": "Only for deployable templates."
+      "restrictions": "Only for deployable templates.",
+      "details": "'Deploy on Vercel' is a button on an app card. Click it to start importing the app's repository into your own Vercel account. The import opens in a new tab. It is the quickest way to get hosting set up for an app.\n\nYou need a Vercel account. The button is active only for apps published as deployable templates. On the others it is grayed out. The tooltip reads 'Deploy unavailable — this app's source repository is not published as a deployable template.' If that happens, use 'Source Code' and the 'Deployment Guide' instead. Read the guide before you click the button."
     },
     {
       "feature": "Learn How to Launch This App",
       "explanation": "Link to the app's Reseller Academy workshop.",
       "whyToUse": "Step-by-step launch help.",
       "inputRequired": "Sign-in and training access",
-      "restrictions": "Access is decided on the Academy page."
+      "restrictions": "Access is decided on the Academy page.",
+      "details": "'Learn How to Launch This App' is a link on an app card. Click it to open that app's guided launch workshop in the Reseller Academy, at /academy/reseller/apps/<app id>. It gives step-by-step help for launching that one app.\n\nYou need to sign in and have training access. Like the walkthrough, it needs the Apps + Training package. Signed-out visitors are asked to sign in. Other accounts see a locked panel. Access is decided on the Academy page. Sign in with the same account you used to buy, so your access can be recognized."
     },
     {
       "feature": "Package cards",
       "explanation": "'DIY App Builder' ($197 one-time) and 'Apps + Training' ($597 one-time). Their feature lists are shown on the cards.",
       "whyToUse": "Choose self-guided or guided.",
       "inputRequired": "None",
-      "restrictions": "The package buttons open Stripe Checkout in a new tab; the price text shown is what the page displays, and the checkout page sets the actual charge."
+      "restrictions": "The package buttons open Stripe Checkout in a new tab; the price text shown is what the page displays, and the checkout page sets the actual charge.",
+      "details": "Under 'Choose How You Build', two package cards are shown. 'DIY App Builder' costs $197 one-time and is self-guided. 'Apps + Training' costs $597 one-time and adds instructor-led training and launch walkthroughs. Each card lists its features. The buttons are 'Get All Apps' and 'Get All Apps + Training'. They open Stripe Checkout in a new tab.\n\nUse the cards to choose between self-guided and guided. You need no input to read them. The prices shown are the page text. The checkout page sets the actual charge. Your purchase is verified server-side before access is granted."
     },
     {
       "feature": "Search apps",
       "explanation": "The box 'Search SmartVideo GO AI Apps...' above the collection filters the cards as you type. It looks at each app's name, description and category.",
       "whyToUse": "Find an app by name or by what it does.",
       "inputRequired": "None.",
-      "restrictions": "The list updates after a short pause of about a third of a second. If nothing matches, the page shows 'No apps found matching your criteria.'"
+      "restrictions": "The list updates after a short pause of about a third of a second. If nothing matches, the page shows 'No apps found matching your criteria.'",
+      "details": "The box 'Search SmartVideo GO AI Apps...' sits above the collection. Type in it and the app cards filter as you go. It looks at each app's name, description and category. This helps you find an app by name or by what it does.\n\nYou do not need to prepare anything. The list updates after a short pause of about a third of a second, so wait a moment after you type. If nothing matches, the page shows 'No apps found matching your criteria.' For a long list, use the category buttons first and then the search box to narrow it down."
     },
     {
       "feature": "Category filter and result count",
       "explanation": "Below the search box, category buttons (All, Image, Video, Business, Productivity, Audio, Creative, Real Estate, Design, Lifestyle, Marketing) show one kind of app. The chosen button shows a check mark, and a line reads 'Showing N of M applications'.",
       "whyToUse": "Browse only the kind of app you care about.",
       "inputRequired": "None.",
-      "restrictions": "One category at a time. A 'Collaboration' button appears only when the site is set up with a Collaboration Suite address."
+      "restrictions": "One category at a time. A 'Collaboration' button appears only when the site is set up with a Collaboration Suite address.",
+      "details": "Below the search box, category buttons show one kind of app. They are All, Image, Video, Business, Productivity, Audio, Creative, Real Estate, Design, Lifestyle and Marketing. The chosen button shows a check mark. A line reads 'Showing N of M applications', so you can see how many match.\n\nUse it to browse only the kind of app you care about. You do not need to prepare anything. You can pick one category at a time. A 'Collaboration' button appears only when the site is set up with a Collaboration Suite address. Combine a category with the search box to narrow the list further."
     },
     {
       "feature": "App card preview and details",
       "explanation": "Each app card shows a preview picture, the category in small capitals, the app name and a two-line description. While the picture loads a spinner shows; if it cannot load, a tile with the app's first letter appears. Clicking the picture opens the live demo when one exists.",
       "whyToUse": "Recognize an app quickly before using its buttons.",
       "inputRequired": "None.",
-      "restrictions": "Cards without a hosted demo have no clickable picture. A small footer link on each card goes to the source code, and is greyed out with 'Repository not yet published' when none exists."
+      "restrictions": "Cards without a hosted demo have no clickable picture. A small footer link on each card goes to the source code, and is greyed out with 'Repository not yet published' when none exists.",
+      "details": "Each app card shows a preview picture, the category in small capitals, the app name and a two-line description. While the picture loads, a spinner shows. If it cannot load, a tile with the app's first letter appears. Click the picture to open the live demo when one exists.\n\nUse the card to recognize an app quickly before you use its buttons. You do not need to prepare anything. Cards without a hosted demo have no clickable picture. A small footer link on each card goes to the source code. It is grayed out with 'Repository not yet published' when no repository exists."
     },
     {
       "feature": "Reseller Deployment Center button",
       "explanation": "At the top, the button 'Open the Reseller Deployment Center' opens the full deployment documentation at /reseller/deployment. It sits under the banner 'Your Apps. Your Brand. Your Business.'",
       "whyToUse": "Read how to buy, set up and deploy the apps in one place.",
       "inputRequired": "None; you do not need to sign in to open it.",
-      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "At the top of the page, the button 'Open the Reseller Deployment Center' opens the full deployment documentation at /reseller/deployment. It sits under the banner 'Your Apps. Your Brand. Your Business.' Click it to read about buying, setting up and deploying the apps in one place.\n\nYou do not need to prepare anything, and you do not need to sign in to open it. No separate limit was found beyond what the studio already checks. Use it when you want the complete setup steps. It is also where each app's 'Deployment Guide' link leads."
     },
     {
       "feature": "How It Works steps",
       "explanation": "The 'How It Works' section shows three steps: 'Choose Your App', 'Customize & Build' and 'Launch Your Business'. Each has a short explanation of what to do at that stage.",
       "whyToUse": "Understand the path from picking an app to starting a service.",
       "inputRequired": "None.",
-      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "The 'How It Works' section shows three steps: 'Choose Your App', 'Customize & Build' and 'Launch Your Business'. Each step has a short explanation of what to do at that stage. Read them in order, from picking an app to starting a service.\n\nUse it to understand the path before you buy or build. You do not need to prepare anything, and no separate limit was found. Under the steps, the 'Reseller Setup Walkthrough' link takes you to a guided course. The section is a guide only. The app cards in 'The Application Collection' are where you act on each step."
     },
     {
       "feature": "Reseller Setup Walkthrough",
       "explanation": "Under 'How It Works', the 'Reseller Setup Walkthrough' link opens a guided course at /academy/reseller/launch. It takes you from setup to launch.",
       "whyToUse": "Follow a guided course instead of figuring it out alone.",
       "inputRequired": "Sign in with an account that has the Apps + Training package.",
-      "restrictions": "Signed-out visitors are sent to sign in. Accounts without training access see a locked panel, and a panel saying access is pending when access cannot be checked."
+      "restrictions": "Signed-out visitors are sent to sign in. Accounts without training access see a locked panel, and a panel saying access is pending when access cannot be checked.",
+      "details": "Under 'How It Works', the 'Reseller Setup Walkthrough' link opens a guided course at /academy/reseller/launch. The course takes you from setup to launch. Follow it alongside the 'Deployment Guide' of the app you picked.\n\nUse it when you want guidance instead of working it out alone. You need to sign in with an account that has the Apps + Training package. Signed-out visitors are sent to sign in. Accounts without training access see a locked panel. If access cannot be checked, a panel says access is pending. Sign in with the account you used to buy."
     },
     {
       "feature": "Cards that only open an app",
       "explanation": "Some cards, such as SmartAgentSDR (and the Collaboration entries when the site is set up for them), are link-only. They show only the 'Try Live Demo' button and have no Deployment Guide, Source Code, Deploy or launch buttons.",
       "whyToUse": "Know why a card has fewer buttons than the others.",
       "inputRequired": "None.",
-      "restrictions": "Link-only cards are not part of the reseller package, so guides, source code and the launch course do not apply to them."
+      "restrictions": "Link-only cards are not part of the reseller package, so guides, source code and the launch course do not apply to them.",
+      "details": "Some cards, such as SmartAgentSDR, are link-only. The Collaboration entries are also link-only when the site is set up for them. These cards show only the 'Try Live Demo' button. They have no Deployment Guide, Source Code, Deploy or launch buttons.\n\nThis explains why a card has fewer buttons than the others. You do not need to prepare anything. Link-only cards are not part of the reseller package. So guides, source code and the launch course do not apply to them. Use 'Try Live Demo' to open the app."
     }
   ],
   "outputs": [

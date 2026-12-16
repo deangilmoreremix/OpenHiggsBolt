@@ -2,7 +2,7 @@
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../_shared/clerkAuth.js', () => ({ withClerkAuth: (fn) => fn }));
-const { handle, ownsPath, MAX_PATHS } = await import('../storage-delete.js');
+const { handle, ownsPath, MAX_PATHS } = await import('../storage-delete.mjs');
 
 const ENV = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'service-key' };
 const ME = 'user_3MfT6NOVQzLHoTpgEs1zJZkaFmX';

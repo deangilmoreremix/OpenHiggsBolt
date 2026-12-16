@@ -271,84 +271,96 @@
       "explanation": "The fields under Audio Model are created from the selected model's definition: text boxes, toggles, sliders, dropdowns and audio upload boxes.",
       "whyToUse": "You only see settings that apply to the model you chose.",
       "inputRequired": "Audio Model",
-      "restrictions": "Fields named 'model' are not shown, so the Suno version stays at its default (V5). Only a field called prompt gets the large text area. Other text fields are single-line boxes."
+      "restrictions": "Fields named 'model' are not shown, so the Suno version stays at its default (V5). Only a field called prompt gets the large text area. Other text fields are single-line boxes.",
+      "details": "The settings panel on the left is built from the model you pick. The fields under Audio Model are created from that model's definition. You see text boxes, toggles, sliders, dropdowns and audio upload boxes, and only the ones that apply. When you pick another model, the fields change.\n\nThis keeps the form simple, because you see only settings that apply to the model you chose. The only input is the Audio Model. Fields named 'model' are not shown, so the Suno version stays at its default (V5). Only a field called prompt gets the large text area. Other text fields are single-line boxes, even when they expect longer text."
     },
     {
       "feature": "Built-in audio player",
       "explanation": "After generation the result appears under 'Now Playing' with Play/Pause, a seek bar with elapsed and total time, a Mute/Unmute button, a volume slider and a Save button.",
       "whyToUse": "Listen and download without leaving the studio.",
       "inputRequired": "A finished generation",
-      "restrictions": "Save tries to download an .mp3 file. If the download fetch fails, it opens the audio in a new tab."
+      "restrictions": "Save tries to download an .mp3 file. If the download fetch fails, it opens the audio in a new tab.",
+      "details": "When a track is ready, it appears under 'Now Playing'. The player has Play/Pause, a seek bar with elapsed and total time, a Mute/Unmute button, a volume slider and a Save button. You press the round Play button to listen and click the bar to jump to a point.\n\nUse it to listen and download without leaving the studio. You need a finished generation. Save tries to download an .mp3 file. If the download fetch fails, it opens the audio in a new tab, and you can save it from there. The volume slider appears when you hover over the speaker button."
     },
     {
       "feature": "Generation History",
       "explanation": "A grid titled 'Generation History (N)' shows up to 30 of your latest results; click a card to play it again.",
       "whyToUse": "Compare takes and return to an earlier one.",
       "inputRequired": "At least one finished generation.",
-      "restrictions": "Stored in the browser (local storage) per key. It is not a cloud library."
+      "restrictions": "Stored in the browser (local storage) per key. It is not a cloud library.",
+      "details": "Generation History is a grid at the bottom of the page, titled 'Generation History (N)'. It shows up to 30 of your latest results. You click a card to play it again, so you do not have to generate the track a second time.\n\nIt helps you compare takes and return to an earlier one. You need at least one finished generation. The history is stored in your browser, in local storage, per key. It is not a cloud library. If you clear browser data or use another browser, the history will not be there, so use Save for any track you want to keep."
     },
     {
       "feature": "Audio uploads",
       "explanation": "Click an upload box or drag a file into it; the studio uploads it and uses the returned link as the model input. Dropping an audio file onto the studio also fills the first audio field of the current model.",
       "whyToUse": "Remix, extend, add vocals or clone a voice from your own audio.",
       "inputRequired": "An audio file",
-      "restrictions": "10 MB, and mp3, wav or webm audio, according to the upload contract."
+      "restrictions": "10 MB, and mp3, wav or webm audio, according to the upload contract.",
+      "details": "Some models need a source track. You click an upload box or drag a file into it. The studio uploads the file and uses the returned link as the model input. The box says 'Upload audio track' and shows the file name and 'Ready to generate' when done. Click Clear to remove it. Dropping an audio file onto the studio also fills the first audio field of the current model.\n\nUse it to remix, extend, add vocals or clone a voice from your own audio. You need an audio file. The limit is 10 MB, and only mp3, wav or webm audio is accepted. The box hint mentions M4A and 20MB, but m4a files are refused."
     },
     {
       "feature": "Audio Model picker",
       "explanation": "The 'Audio Model' dropdown at the top of the left panel lists every music, speech and sound model, each with a one-line description. The chosen model's description is shown below under 'Description'.",
       "whyToUse": "Choose what kind of audio you create.",
       "inputRequired": "Nothing. Suno Create Music is chosen at first.",
-      "restrictions": "The fields below the dropdown change with the model. Changing the model keeps values you already typed for fields it shares."
+      "restrictions": "The fields below the dropdown change with the model. Changing the model keeps values you already typed for fields it shares.",
+      "details": "The 'Audio Model' dropdown sits at the top of the left panel. It lists every music, speech and sound model, each with a one-line description. The description of the chosen model is shown below under 'Description'. Suno Create Music is chosen at first.\n\nUse it to choose what kind of audio you create. You do not need to enter anything before you use it. The fields below the dropdown change with the model. Changing the model resets the form to that model's defaults, but it keeps values you already typed for fields that have the same name. Read the description first to check the model fits your task."
     },
     {
       "feature": "Prompt box and example prompts",
       "explanation": "Models with a prompt field show a large box. Its hint text is the model's own description, and some models show clickable example chips below it that fill the box.",
       "whyToUse": "Write lyrics or a description, or start from an example.",
       "inputRequired": "A model with a prompt field.",
-      "restrictions": "Only a field named prompt gets the large box. Clicking an example chip replaces the text. Chips are cut to about 35 characters."
+      "restrictions": "Only a field named prompt gets the large box. Clicking an example chip replaces the text. Chips are cut to about 35 characters.",
+      "details": "Models with a prompt field show a large text box. Its hint text is the model's own description. For Suno music models it describes the exact lyrics that will be sung. For speech models it is the text to speak. Some models show clickable example chips below the box that fill it for you.\n\nUse it to write lyrics or a description, or to start from an example. You need a model with a prompt field. Only a field named prompt gets the large box. Clicking an example chip replaces the text you typed. The chips are cut to about 35 characters. Some models list character limits in their hints."
     },
     {
       "feature": "Dropdowns, toggles and sliders",
       "explanation": "Settings appear as toggle switches, dropdown lists ('Select option') and sliders showing a value with its min and max. A small help text may appear under a field.",
       "whyToUse": "Fine-tune the sound.",
       "inputRequired": "A model that offers them.",
-      "restrictions": "Fields differ per model. A dropdown opens a list; click an item to pick it. Number sliders move in steps and show their current value."
+      "restrictions": "Fields differ per model. A dropdown opens a list; click an item to pick it. Number sliders move in steps and show their current value.",
+      "details": "Settings appear as toggle switches, dropdown lists ('Select option') and sliders. A slider shows its current value with its min and max. A small help text may appear under a field. A dropdown opens a list, and you click an item to pick it. Number sliders move in steps.\n\nUse them to fine-tune the sound. Examples include Instrumental, Vocal Gender, Style Weight, Speed and Emotion. You need a model that offers them. The fields differ per model, so a setting you saw on one model may not exist on another. For Suno models, turn Instrumental off if you want your Prompt sung as lyrics."
     },
     {
       "feature": "Track title and file name",
       "explanation": "Many models have a Title field. The title names the result in the player and in Generation History, and the Save button uses it for the downloaded file.",
       "whyToUse": "Keep your tracks easy to recognise.",
       "inputRequired": "A model with a Title field (optional).",
-      "restrictions": "Without a title the studio uses the prompt, then 'Generated <model name>'. The download is an mp3 named after the title with spaces turned into underscores, or generated_audio.mp3."
+      "restrictions": "Without a title the studio uses the prompt, then 'Generated <model name>'. The download is an mp3 named after the title with spaces turned into underscores, or generated_audio.mp3.",
+      "details": "Many models have a Title field. The title names the result in the player and in Generation History. The Save button also uses it for the downloaded file. A placeholder example is 'Peaceful Piano Meditation'.\n\nUse it to keep your tracks easy to recognise. The field is optional and exists only on models that have a Title field. Without a title, the studio uses the prompt, then 'Generated <model name>'. The download is an mp3 named after the title with spaces turned into underscores, or generated_audio.mp3. Suno Add Vocals and Suno Add Instrumental require a title."
     },
     {
       "feature": "Generate Track button",
       "explanation": "The Generate Track button below the settings starts creation. While it runs it reads 'Generating Audio...' and the right side shows 'Generating Soundtrack'.",
       "whyToUse": "Create the audio.",
       "inputRequired": "A saved key and the model's required fields.",
-      "restrictions": "If a required field is empty, you see 'Please complete the required field: <field name>'. The button is disabled while generating. If no audio link comes back you see 'No audio URL returned by the API.'"
+      "restrictions": "If a required field is empty, you see 'Please complete the required field: <field name>'. The button is disabled while generating. If no audio link comes back you see 'No audio URL returned by the API.'",
+      "details": "The Generate Track button sits below the settings and starts creation. While it runs, it reads 'Generating Audio...' and the right side shows 'Generating Soundtrack'. You wait until the player appears. Check the Estimated cost line above the button first.\n\nUse it to create the audio. You need a saved key and the model's required fields. If a required field is empty, you see 'Please complete the required field: <field name>'. For Suno Create Music, that field is Style. The button is disabled while generating. If no audio link comes back, you see 'No audio URL returned by the API.'"
     },
     {
       "feature": "New Generation button",
       "explanation": "On the result screen a 'New Generation' button next to the green 'Success' badge returns you to the settings.",
       "whyToUse": "Try another version.",
       "inputRequired": "A finished track.",
-      "restrictions": "Your settings stay, so uploaded files do not need to be added again."
+      "restrictions": "Your settings stay, so uploaded files do not need to be added again.",
+      "details": "On the result screen, a 'New Generation' button sits next to the green 'Success' badge. Clicking it returns you to the settings. Your parameters stay in place, so you can adjust them and try again.\n\nUse it to try another version of a track. You need a finished track first. Because your settings stay, uploaded files do not need to be added again. Change only what you want to improve, such as the style or a slider. The earlier result stays in Generation History, so you can compare the new take with the old one."
     },
     {
       "feature": "Saved settings",
       "explanation": "The studio remembers your model, field values, history and last result in this browser.",
       "whyToUse": "Come back later and carry on.",
       "inputRequired": "Nothing to set up.",
-      "restrictions": "Stored in this browser only, and saved a moment after each change. History keeps the latest 30 results."
+      "restrictions": "Stored in this browser only, and saved a moment after each change. History keeps the latest 30 results.",
+      "details": "The studio remembers your work in this browser. It keeps your model, your field values, your history and your last result. It saves a moment after each change, so you do not have to press anything.\n\nUse it to come back later and carry on. Nothing needs to be set up. Remember that the data is stored in this browser only. It will not follow you to another device or browser. History keeps the latest 30 results. If you want to keep a track for good, click Save in the player to download it."
     },
     {
       "feature": "Template loaded bar",
       "explanation": "When the studio opens from a style page with a prompt, a 'Template loaded' bar with a Clear button appears above the prompt box.",
       "whyToUse": "Start from a ready style.",
       "inputRequired": "Opening the studio from a style page.",
-      "restrictions": "Only the prompt is filled from the template. Clear removes the template."
+      "restrictions": "Only the prompt is filled from the template. Clear removes the template.",
+      "details": "When the studio opens from a style page that includes a prompt, a 'Template loaded' bar appears above the prompt box. It has a Clear button. You can use the prompt as it is, edit it, or click Clear to remove the template.\n\nUse it to start from a ready style instead of a blank box. You need to open the studio from a style page. Only the prompt is filled from the template. Other fields, such as Style for Suno Create Music, still need your input. Choose the Audio Model and fill the required fields before you click Generate Track."
     }
   ],
   "outputs": [

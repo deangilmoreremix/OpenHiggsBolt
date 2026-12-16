@@ -6,7 +6,7 @@
   "whatYouNeed": [
     "A MuAPI key saved in the app's Settings (Cinema Studio, Audio Studio and Edit Studio all ask for it to generate).",
     "A story or idea of a few lines, ideally one line per scene.",
-    "Optional: a reference image of a character (PNG, JPEG or WebP) for Storyboard, or an audio file for Audio Studio (mp3, wav or webm, up to 10 MB).",
+    "Optional: a reference image for a Storyboard frame (upload, library or Pexels), or an audio file for Audio Studio (mp3, wav or webm, up to 10 MB).",
     "Be signed in, so your pictures and results are kept in the shared Library."
   ],
   "studios": [
@@ -19,17 +19,16 @@
     {
       "n": 1,
       "studio": "storyboard",
-      "action": "Plan your story as scenes in Storyboard.",
+      "action": "Plan your story as frames in Storyboard.",
       "buttons": [
-        "Brief → scenes",
-        "Add Character",
-        "Shot Editor",
-        "Frame",
-        "Send to"
+        "Generate storyboard",
+        "Generate all frames",
+        "Save",
+        "Send to video studio"
       ],
-      "details": "Open /studio/storyboard. Type your story in CREATIVE BRIEF, one line per scene, pick ASPECT RATIO and CLIP LENGTH, then click Brief → scenes (click it once only, each click adds the scenes again). Optional: add a character with Add Character. Open Shot Editor and click Frame on a scene to draw its still picture. Your project is kept in this browser only.",
-      "result": "A storyboard project with scenes, optional characters and optional frames, saved in this browser.",
-      "handoff": "Click Send to (top right of the Storyboard page) and choose Cinema Studio. It switches to Cinema Studio and fills the prompt with all your scenes joined together, uses the first scene frame (or the first character reference image) as the reference image, and copies the aspect ratio if Cinema offers it. Send to is greyed out while a generation runs or when there are no scenes."
+      "details": "Open /studio/storyboard. Type your story in the box under 'Describe your storyboard' and click 'Generate storyboard'. Leave 'Also generate frame images' ticked to draw each frame, or untick it to plan first. Optional: open 'Customize (type, tone, length, frames, characters, style)' before you generate. Edit any frame on the board, and click 'Generate all frames' if you want the pictures. Type a Project name and click Save to keep it. Your project is kept in this browser, and in your account when you are signed in.",
+      "result": "A storyboard of 3 to 12 frames with shot, camera move, length and, if you drew them, a picture each, saved under your Project name.",
+      "handoff": "Click 'Send to video studio ▸' (top right of the board). It opens Cinema Studio with all your frame descriptions joined together as the prompt, uses the first frame picture as the reference image, and copies the aspect ratio if Cinema offers it. A frame that is still an inline picture is uploaded first ('Uploading your frame…'). If you see 'Could not open the other studio from here. Your storyboard is unchanged.', try again."
     },
     {
       "n": 2,
@@ -76,19 +75,19 @@
     }
   ],
   "checkpoints": [
-    "After step 1, every scene has the right text and the scene lengths match the CLIP LENGTH (use Fit to if a warning shows).",
+    "After step 1, every frame has the description you want and the Seconds add up to the length you need (the Timeline strip shows the total).",
     "After step 2, the Cinema picture shows your reference image and matches the one scene you want.",
     "After step 3, you can hear the track in Now Playing and have downloaded or saved it.",
     "After step 4, the clip plays in the Result panel and is downloaded before you leave the tool."
   ],
   "troubleshooting": [
     {
-      "problem": "Send to is greyed out in Storyboard.",
-      "fix": "Add at least one scene, and wait for any running frame or storyboard video to finish."
+      "problem": "'Send to video studio' says it could not open the other studio.",
+      "fix": "Wait for any 'Uploading your frame…' message to finish and click it again. Your storyboard is unchanged."
     },
     {
       "problem": "Cinema Studio opened with a very long prompt.",
-      "fix": "The prompt is every scene joined together. Delete everything except the scene you want to shoot, then click Shoot."
+      "fix": "The prompt is every frame joined together. Delete everything except the frame you want to shoot, then click Shoot."
     },
     {
       "problem": "Generate in Edit Studio or Shoot says to add a key.",
@@ -106,12 +105,12 @@
   "relatedJourneys": [],
   "sourceFiles": [
     "src/data/askKb/storyboard.json",
+    "apps/video-outreach/src/components/StoryboardStudio.js",
+    "apps/video-outreach/storyboard-entry.js",
+    "src/apps/storyboard/StoryboardFrame.tsx",
     "src/data/askKb/cinema.json",
     "src/data/askKb/audio.json",
     "src/data/askKb/edit.json",
-    "src/apps/storyboard/pages/StoryboardPlanner.tsx",
-    "src/apps/storyboard/pages/ShotEditor.tsx",
-    "src/apps/storyboard/SendToMenu.tsx",
     "src/shared/crossStudio.ts",
     "packages/studio/src/storyboardHandoff.js",
     "packages/studio/src/components/CinemaStudio.jsx",
@@ -129,7 +128,7 @@
     "Whether Edit Studio's Image to Video models can use a separate audio track depends on the model chosen; which models show an Audio box was not enumerated.",
     "Credit or price cost of frames, shots, tracks and clips, and how long each takes.",
     "Which plan is needed for Storyboard frames and whether the Library button and Saved list always show brand new results (saving is best effort).",
-    "What the Storyboard Generate Storyboard video, and the Send to Video Studio and VFX Studio targets, do after hand-off (not part of this journey).",
-    "How Storyboard character reference images influence a frame was not traced."
+    "What Cinema Studio does with the hand-off beyond the prompt, reference image and aspect ratio (read from the hand-off, not run).",
+    "How a Storyboard frame's reference image influences the drawn frame was not traced."
   ]
 }

@@ -31,84 +31,96 @@
       "explanation": "The default view lists every available card in a grid. The buttons All, Visual, Motion, Social and Edit show only the cards in that category. Each card shows its title, a Recipe or Workflow tag, a two-line description and its category.",
       "whyToUse": "Find a starting point quickly by the kind of content you want to make.",
       "inputRequired": "none",
-      "restrictions": "The registry file lists 60 usable cards (45 Recipes and 15 Workflows). Edit currently holds 1 Recipe, so it looks nearly empty; some other cards are hidden and never shown."
+      "restrictions": "The registry file lists 60 usable cards (45 Recipes and 15 Workflows). Edit currently holds 1 Recipe, so it looks nearly empty; some other cards are hidden and never shown.",
+      "details": "The Skills view is the default view. It lists every available card in a grid. The buttons All, Visual, Motion, Social and Edit show only the cards in that category. Each card shows its title, a Recipe or Workflow tag, a two-line description and its category.\n\nUse it to find a starting point quickly by the kind of content you want to make. You do not need to enter anything. The registry lists 60 usable cards, which are 45 Recipes and 15 Workflows. Edit currently holds 1 Recipe, so it looks nearly empty. Some other cards are hidden and never shown."
     },
     {
       "feature": "Recipe cards and Open in Studio",
       "explanation": "Click Open in Studio on a Recipe card. The page remembers the recipe in your browser and sends you to /studio/ followed by the studio the card belongs to (image, video, marketing, clipping or ai-influencer in the current list). That studio then reads the remembered recipe and fills in its prompt and settings.",
       "whyToUse": "Start from a proven prompt and only replace the parts that are specific to you.",
       "inputRequired": "None on this page. You finish the details in the studio.",
-      "restrictions": "Studios that do not read a remembered recipe will open without it. Image Studio fills the prompt, aspect ratio and model when it finds the model in its list. Required inputs without a default appear as a bracketed label such as [Label] that you replace yourself."
+      "restrictions": "Studios that do not read a remembered recipe will open without it. Image Studio fills the prompt, aspect ratio and model when it finds the model in its list. Required inputs without a default appear as a bracketed label such as [Label] that you replace yourself.",
+      "details": "On a Recipe card, you click 'Open in Studio'. The page remembers the recipe in your browser and sends you to the studio the card belongs to. In the current list that is image, video, marketing, clipping or ai-influencer. The studio then reads the remembered recipe and fills in its prompt and settings.\n\nUse it to start from a proven prompt and replace only the parts that are specific to you. You need nothing on this page, because you finish the details in the studio. Studios that do not read a remembered recipe open without it. Required inputs without a default appear as a bracketed label such as [Label] that you replace yourself."
     },
     {
       "feature": "Workflow cards and the Run workflow window",
       "explanation": "Run workflow opens a window titled with the workflow name. The window shows one field per input, and a required input is marked with *. It also shows a numbered list of steps with a status for each (pending, running, done or error). Below that are a cost note, a Close button and a Run workflow button.\n\nText inputs may start with a default value. Image and video inputs have a file chooser and a field to paste a URL instead. Picked files are uploaded first.",
       "whyToUse": "Produce a chained result, such as a styled image and then a video from it, without switching studios.",
       "inputRequired": "Every input marked * must be filled before Run workflow is enabled. The button is also disabled while a run is going or a file is uploading.",
-      "restrictions": "Running needs your API key in Settings; without it the window shows a message asking you to add the key. Each run can spend credits."
+      "restrictions": "Running needs your API key in Settings; without it the window shows a message asking you to add the key. Each run can spend credits.",
+      "details": "'Run workflow' opens a window titled with the workflow name. It shows one field per input, and a required input is marked with *. It also shows a numbered list of steps with a status for each, a cost note, a 'Close' button and a 'Run workflow' button. Image and video inputs have a file chooser and a field to paste a URL.\n\nUse it to produce a chained result, such as a styled image and then a video from it, without switching studios. Every input marked * must be filled first. The button is also disabled while a run is going or a file is uploading. Running needs your API key in Settings, and each run can spend credits."
     },
     {
       "feature": "Approval step",
       "explanation": "Some workflows (UGC Ads Workflow is one) contain a step named Review and approve. The run pauses there, shows the previous output, and waits for you to click Approve and continue or Stop.",
       "whyToUse": "Check an intermediate image before paying for the video that is made from it.",
       "inputRequired": "your decision",
-      "restrictions": "Stop ends the run at that point. Closing the window also stops the run."
+      "restrictions": "Stop ends the run at that point. Closing the window also stops the run.",
+      "details": "Some workflows, such as UGC Ads Workflow, contain a step named 'Review and approve'. The run pauses there and shows the previous output. It then waits for you to click 'Approve and continue' or 'Stop'.\n\nUse it to check an intermediate image before you pay for the video that is made from it. It needs only your decision. 'Stop' ends the run at that point. Closing the window also stops the run, and it counts as Stop for a step that is waiting for approval."
     },
     {
       "feature": "Cost note",
       "explanation": "Under the steps, a box says how many images, videos or clip sets the workflow will generate. If you have an API key, the page asks for a live estimate and shows Estimated cost per run; while it asks it shows Estimating cost... If no estimate is available it shows a rough note (about $0.02-0.10 per image, about $0.75 per 5 s video, and clipping is billed by video length). The box turns amber and says Each run spends credits from your account when the workflow makes a video.",
       "whyToUse": "Know roughly what a run will cost before you start.",
       "inputRequired": "API key for the live estimate.",
-      "restrictions": "The rough note is a fallback from measured runs, not a price guarantee. Clipping workflows never get a live estimate."
+      "restrictions": "The rough note is a fallback from measured runs, not a price guarantee. Clipping workflows never get a live estimate.",
+      "details": "Under the steps, a box says how many images, videos or clip sets the workflow will generate. If you have an API key, the page asks for a live estimate and shows 'Estimated cost per run'. While it asks, it shows 'Estimating cost...'. If no estimate is available, it shows a rough note: about $0.02-0.10 per image and about $0.75 per 5 s video. Clipping is billed by video length.\n\nUse it to know roughly what a run will cost before you start. The live estimate needs your API key. The rough note is a fallback from measured runs, not a price guarantee. Clipping workflows never get a live estimate. The box turns amber when a run spends credits."
     },
     {
       "feature": "Prompt Library",
       "explanation": "Switch to Prompt Library to see prompt cards. You can filter them with the buttons All, Visual, Motion, Social, Edit and Workflow. Each card shows its title, a category tag and the model name. It also shows the prompt text, and you can click the text or press Show Full to read all of it. Small chips show settings such as resolution and aspect ratio.\n\nEnhance copies the prompt text and briefly changes to Copied!.",
       "whyToUse": "Copy a model-specific prompt formula and paste it into a studio.",
       "inputRequired": "none",
-      "restrictions": "Enhance only copies text; it does not send the prompt anywhere. Prompts contain placeholders in double curly braces that you replace yourself."
+      "restrictions": "Enhance only copies text; it does not send the prompt anywhere. Prompts contain placeholders in double curly braces that you replace yourself.",
+      "details": "The Prompt Library is a second view. You switch to it to see prompt cards. You can filter them with the buttons All, Visual, Motion, Social, Edit and Workflow. Each card shows its title, a category tag, the model name and the prompt text. Click the text or press 'Show Full' to read all of it. Small chips show settings such as resolution and aspect ratio. 'Enhance' copies the prompt text and briefly changes to 'Copied!'.\n\nUse it to copy a model-specific prompt formula and paste it into a studio. It needs no input. 'Enhance' only copies text and sends it nowhere. Prompts contain placeholders in double curly braces that you replace yourself."
     },
     {
       "feature": "Recipes button",
       "explanation": "In Image Studio, the Recipes button in the prompt bar opens this page at /studio/skills. The page is not a tab in the main studio list.",
       "whyToUse": "Find ready-made recipes and workflows from where you create.",
       "inputRequired": "None.",
-      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "In Image Studio, the 'Recipes' button in the prompt bar opens this page at /studio/skills. You click it from where you create, and the page opens. The page is not a tab in the main studio list.\n\nUse it to find ready-made recipes and workflows without leaving your normal flow. You need nothing else. From there you can pick a Recipe and send it back to a studio, or run a Workflow. If you cannot find the page in the studio list, go back to Image Studio and use the button, or type the address directly."
     },
     {
       "feature": "Skills and Prompt Library switch",
       "explanation": "Two round buttons at the top, Skills and Prompt Library, switch the view. Skills shows recipe and workflow cards. Prompt Library shows copyable prompts.",
       "whyToUse": "Move between ready-to-run items and plain prompts.",
       "inputRequired": "None.",
-      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "Two round buttons at the top, 'Skills' and 'Prompt Library', switch the view. 'Skills' shows Recipe and Workflow cards. 'Prompt Library' shows copyable prompts. You click one to change views.\n\nUse the switch to move between ready-to-run items and plain prompts. You need nothing to prepare. Choose Skills when you want a studio filled in for you or a chained run. Choose Prompt Library when you only want text to copy and adapt in your own words. The category buttons work in both views, but Workflow is an extra filter only in the Prompt Library."
     },
     {
       "feature": "Workflow inputs",
       "explanation": "A workflow's window shows one field for each input. Text inputs are single-line boxes that may start with a default value. Image and video inputs have a file chooser plus a box with the hint '...or paste a URL'. Inputs marked * are required.",
       "whyToUse": "Give the workflow your own subject, logo or source clip.",
       "inputRequired": "Values for the required inputs, and an image or video file or link where needed.",
-      "restrictions": "Run workflow stays off until every required input is filled, and while a run or an upload is going. 'Uploading...' shows while a file uploads; a failed upload shows 'Upload failed:' and the reason."
+      "restrictions": "Run workflow stays off until every required input is filled, and while a run or an upload is going. 'Uploading...' shows while a file uploads; a failed upload shows 'Upload failed:' and the reason.",
+      "details": "A workflow's window shows one field for each input. Text inputs are single-line boxes that may start with a default value. Image and video inputs have a file chooser plus a box with the hint '...or paste a URL'. Inputs marked * are required.\n\nUse them to give the workflow your own subject, logo or source clip. You need values for the required inputs, and an image or video file or link where needed. 'Run workflow' stays off until every required input is filled, and while a run or an upload is going. 'Uploading...' shows while a file uploads. A failed upload shows 'Upload failed:' and the reason."
     },
     {
       "feature": "Step list and progress",
       "explanation": "Under the inputs, the window lists the workflow's numbered steps, each with a status: pending, running, done or error. Steps are called things like 'Plan', 'Source file' or 'Review and approve'. Short notes and errors appear under a step.",
       "whyToUse": "See which step is running and where a problem happened.",
       "inputRequired": "A workflow window; the list shows before you run.",
-      "restrictions": "Steps run one after another in order. If a step fails it shows the error in red and the run stops. Without an API key the window shows 'Add your SmartVideo Go API key in Settings to run this workflow.'"
+      "restrictions": "Steps run one after another in order. If a step fails it shows the error in red and the run stops. Without an API key the window shows 'Add your SmartVideo Go API key in Settings to run this workflow.'",
+      "details": "Under the inputs, the window lists the workflow's numbered steps. Each has a status: pending, running, done or error. Steps are called things like 'Plan', 'Source file' or 'Review and approve'. Short notes and errors appear under a step.\n\nUse the list to see which step is running and where a problem happened. The list shows before you run, so you can read the plan first. Steps run one after another in order. If a step fails, it shows the error in red and the run stops. Without an API key, the window shows 'Add your SmartVideo Go API key in Settings to run this workflow.'"
     },
     {
       "feature": "Step results and Open / download",
       "explanation": "When a step makes an image or video, a preview appears under that step. Videos have play controls. A link 'Open / download' under each preview opens the file in a new tab.",
       "whyToUse": "Check each result and save it.",
       "inputRequired": "A step that has finished.",
-      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "When a step makes an image or video, a preview appears under that step. Videos have play controls. A link 'Open / download' under each preview opens the file in a new tab.\n\nUse it to check each result and save it. You need a step that has finished. Steps that only plan or fetch a file, such as 'Plan' or 'Source file', do not generate anything. The guide gives no separate limit for this feature. Save the files you want before you close the window, because closing ends the run."
     },
     {
       "feature": "Closing and stopping a run",
       "explanation": "The Close button, the x at the top right, the Escape key and a click outside the window all close it. Closing while a run is going stops the run, and counts as Stop for a step waiting for approval.",
       "whyToUse": "Cancel a run you do not want to continue.",
       "inputRequired": "An open workflow window.",
-      "restrictions": "Steps that have not started will not run once the window is closed."
+      "restrictions": "Steps that have not started will not run once the window is closed.",
+      "details": "The 'Close' button, the x at the top right, the Escape key and a click outside the window all close it. Closing while a run is going stops the run. It also counts as 'Stop' for a step that is waiting for approval.\n\nUse it to cancel a run you do not want to continue. You only need an open workflow window. Steps that have not started will not run once the window is closed. If you want the full result, keep the window open until every step shows done."
     }
   ],
   "howToUse": "Open a studio such as Image Studio and click Recipes in the prompt bar (or go to /studio/skills). Choose Skills or Prompt Library, narrow the list with the category buttons, then use Open in Studio on a Recipe or Run workflow on a Workflow. For a workflow, fill in the inputs, read the cost note and click Run workflow.",

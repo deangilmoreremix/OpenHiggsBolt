@@ -35,9 +35,9 @@ describe('every studio guide card is complete', () => {
     expect(missing.sort()).toEqual([...NO_DOCUMENTED_LIMIT].sort());
   });
 
-  it('every card has an image except in the embedded Agent SDR app, which has no screenshot or video frame', () => {
+  it('every card has an image (its own screenshot, else a frame of its studio\'s how-to video)', () => {
     const missing = all.filter(([, g]) => g.features.some((c) => !filled(c.screenshot))).map(([id]) => id);
-    expect(missing).toEqual(['agentsdr']);
+    expect(missing).toEqual([]);
   });
 
   it('documents the controls of every studio, not only a few headline features', () => {

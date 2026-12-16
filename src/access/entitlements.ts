@@ -18,6 +18,8 @@ export const ENTITLEMENTS = {
   SMART_SALES_PRO: 'smart_sales_pro',
   /** SmartSales AI Advanced is sold as its own add-on; a purchase is recorded under this key. */
   SMART_SALES_ADVANCED: 'smart_sales_advanced',
+  /** SmartWarmupAI is sold as its own Stripe product (yearly or monthly). */
+  SMART_WARMUP: 'smart_warmup',
   FOUNDERS: 'founders',
 } as const;
 
@@ -42,6 +44,7 @@ export interface UserEntitlements {
   smart_sales_essential?: boolean;
   smart_sales_pro?: boolean;
   smart_sales_advanced?: boolean;
+  smart_warmup?: boolean;
   founders?: boolean;
 }
 
