@@ -2,7 +2,7 @@
 // src/lib/outreach/rnnoiseEngine.js
 //
 // RNNoise (a small trained noise-suppression network from Xiph.Org / Mozilla, BSD-3-Clause) as a plain WebAssembly module with no
-// glue code. The binary is public/models/rnnoise/rnnoise.wasm (see docs/slices/rnnoise.md for its licences, size and checksum).
+// glue code. The binary is public/media/models/rnnoise/rnnoise.wasm (see docs/slices/rnnoise.md for its licences, size and checksum).
 // This file imports nothing so the same code runs in an AudioWorklet while recording, in the browser for the post-recording
 // clean-up, and in Node for the unit tests. RNNoise works on 480-sample frames (10 ms) of 48 kHz mono sound.
 

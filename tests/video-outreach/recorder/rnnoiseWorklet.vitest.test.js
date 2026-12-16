@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { noisyClip, rmsOver, db } from '../outreach/rnnoiseFixture.js';
 
-const WASM = fs.readFileSync(path.resolve(process.cwd(), 'public/models/rnnoise/rnnoise.wasm'));
+const WASM = fs.readFileSync(path.resolve(process.cwd(), 'public/media/models/rnnoise/rnnoise.wasm'));
 
 async function loadProcessor() {
   let Registered;

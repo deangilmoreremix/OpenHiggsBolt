@@ -1,12 +1,12 @@
 // @vitest-environment node
-// The real RNNoise WebAssembly module (public/models/rnnoise/rnnoise.wasm) run on a generated noisy speech-like clip.
+// The real RNNoise WebAssembly module (public/media/models/rnnoise/rnnoise.wasm) run on a generated noisy speech-like clip.
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { RnnoiseEngine, denoiseSamples, cleanAmount, FRAME } from '@vo/lib/outreach/rnnoiseEngine.js';
 import { noisyClip, rmsOver, db } from './rnnoiseFixture.js';
 
-const WASM = fs.readFileSync(path.resolve(process.cwd(), 'public/models/rnnoise/rnnoise.wasm'));
+const WASM = fs.readFileSync(path.resolve(process.cwd(), 'public/media/models/rnnoise/rnnoise.wasm'));
 let clip;
 beforeAll(() => { clip = noisyClip({ seconds: 8, seed: 7, noiseRms: 0.02 }); });
 const run = async (amount) => denoiseSamples(clip.mix, await RnnoiseEngine.create(WASM), { amount });

@@ -11,7 +11,7 @@ import { RnnoiseEngine, denoiseSamples, cleanAmount, RATE } from './rnnoiseEngin
 
 export { cleanAmount, RATE };
 export const RNNOISE = Object.freeze({
-  file: 'models/rnnoise/rnnoise.wasm',
+  file: 'media/models/rnnoise/rnnoise.wasm',
   bytes: 152656,
   label: 'RNNoise (Xiph.Org)',
   licence: 'BSD-3-Clause (RNNoise); Apache-2.0 (the WebAssembly build); MIT (the package it was taken from)',
@@ -26,7 +26,7 @@ export const agreedToDownload = (storage = browserStorage()) => { try { return s
 export const rememberAgreement = (storage = browserStorage()) => { try { storage?.setItem(CONSENT_KEY, '1'); return true; } catch { return false; } };
 
 // The studio is built with base /video-outreach-app/ and no public folder of its own, so the model is served from the host app's
-// public/models/rnnoise folder at the site root (the same way the MediaPipe model is served from /mediapipe).
+// public/media/models/rnnoise folder at the site root (the same way the MediaPipe model is served from /mediapipe).
 export const modelUrl = () => `/${RNNOISE.file}`;
 
 /** Can this browser run the model at all? (WebAssembly; the live option also needs AudioWorklet, checked there.) */
