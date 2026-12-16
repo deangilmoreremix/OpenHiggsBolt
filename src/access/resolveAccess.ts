@@ -7,6 +7,10 @@ import {
   hasVideoOutreach,
   hasSmartAgentSdr,
   hasSmartSalesAI,
+  hasAiEditor,
+  hasSmartSalesEssential,
+  hasSmartSalesPro,
+  hasSmartSalesAdvanced,
   isSuperUserEmail,
   isQualifyingStatus,
   type AccessState,
@@ -155,6 +159,10 @@ export async function resolveSmartVideoAccess(): Promise<AccessResult> {
       hasVideoOutreach: outreachAccess,
       hasSmartAgentSdr: smartAgentSdrAccess,
       hasSmartSalesAI: smartSalesAiAccess,
+      hasAiEditor: isSuperUser || hasAiEditor(entitlements, data?.status),
+      hasSmartSalesEssential: isSuperUser || hasSmartSalesEssential(entitlements, data?.status),
+      hasSmartSalesPro: isSuperUser || hasSmartSalesPro(entitlements, data?.status),
+      hasSmartSalesAdvanced: isSuperUser || hasSmartSalesAdvanced(entitlements, data?.status),
       isSuperUser,
     },
   };
@@ -204,6 +212,10 @@ export async function resolveSmartVideoAccessForUser(clerkUserId: string): Promi
     hasVideoOutreach: outreachAccess,
     hasSmartAgentSdr: smartAgentSdrAccess,
     hasSmartSalesAI: smartSalesAiAccess,
+    hasAiEditor: isSuperUser || hasAiEditor(entitlements, data?.status),
+    hasSmartSalesEssential: isSuperUser || hasSmartSalesEssential(entitlements, data?.status),
+    hasSmartSalesPro: isSuperUser || hasSmartSalesPro(entitlements, data?.status),
+    hasSmartSalesAdvanced: isSuperUser || hasSmartSalesAdvanced(entitlements, data?.status),
     isSuperUser,
   };
 }

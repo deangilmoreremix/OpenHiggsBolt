@@ -86,6 +86,10 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
         hasVideoOutreach: false,
         hasSmartAgentSdr: false,
         hasAiEditor: false,
+        hasSmartSalesAI: false,
+        hasSmartSalesEssential: false,
+        hasSmartSalesPro: false,
+        hasSmartSalesAdvanced: false,
         isSuperUser: false,
       },
     };
