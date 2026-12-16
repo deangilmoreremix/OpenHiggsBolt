@@ -108,4 +108,5 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Video Outreach video upload limit and progress | studio | live | Video Outreach > Record step (record, upload, or edit a video) | 2026-12-16 | [page](studio/video-outreach-video-upload.md) |
 | Video Pages | studio | live | any studio's result > Add to Video Page; Video Pages window > My pages | 2026-11-25 | [page](studio/video-pages.md) |
 | Video Pages - Create from website | studio | beta | Video Pages > Choose a landing page > Create from website | 2026-12-11 | [page](studio/video-pages-create-from-website.md) |
+| Video Pages visual cue editor | studio | beta | Video Pages > My pages > open a page > select a section with a video > Interactive moments | 2026-12-16 | [page](studio/video-page-cue-editor.md) |
 | Zack D Studio | studio | live | Studio > Zack D Studio | 2026-11-11 | [page](studio/zack-d-studio.md) |

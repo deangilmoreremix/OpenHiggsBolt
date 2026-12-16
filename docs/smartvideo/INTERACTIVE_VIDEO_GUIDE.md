@@ -2,7 +2,7 @@
 
 How to add timed buttons, hotspots, chapters, questions, in-video forms, end screens, branching clips, playlists, a clickable transcript, speed control and Picture-in-Picture to the video on a published Video Page. Checked against the source files at the end.
 
-**Status:** the player supports all of it; the editor is still **partial**: there is no visual timeline, so cues, branching and playlists are typed as JSON into advanced text boxes in the page editor. Per `docs/video-pages/IMPLEMENTATION_PROGRESS.md` the timed buttons, hotspots, timed forms, chapters, end screens, playlist, questions, branching, clickable transcript, Picture-in-Picture and playback controls are "partially working": they were run in real Chromium (desktop 1500 px and a 390 px phone width) against a stand-in backend (`scripts/e2e-video-pages/features-interactive-verify.cjs`, results in `docs/video-pages/browser-results/results-interactive-verify.json`). That run covered questions, branching, playlist, transcript, cue re-arming on seek, replay, and editor save then reload. Nothing was tested on production, against a real database, Firefox or Safari.
+**Status:** implemented, with a **visual editor for timed moments** (cues) and **JSON boxes for branching and playlists**. The player supports all of it. Timed moments are authored on a timeline inside the video section's fields; the same JSON stays under "Advanced (JSON)". Branching clips and the playlist are still typed as JSON in advanced text boxes. Per `docs/video-pages/IMPLEMENTATION_PROGRESS.md`: timed buttons, hotspots, timed forms, chapters, end screens, playlist, Picture-in-Picture and playback controls are "partially working" (run in real Chromium against a stand-in backend); the transcript, questions and branching are "implemented, not verified" (unit and simulated-browser tests only). Nothing was tested on production, Firefox or Safari. `scripts/e2e-video-pages/features-interactive-verify.cjs` (browser verification of questions, branching, playlist and transcript).
 
 ## What it does
 
@@ -21,16 +21,16 @@ Also: a **branching** set of clips (choices jump to another clip), a **playlist*
 
 ## Where in the app
 
-Video Pages page editor (open from "Add to Video Page" on any studio result, or Video Pages > My pages), then the video slot's fields on any design with a video card. The fields are labelled: "Interactive moments", "Choose-your-path clips", "Playlist of clips", "Speed menu and Picture-in-Picture", "Clickable transcript", "Transcript (paste WebVTT or upload a .vtt file)", and "Quality choices".
+Video Pages page editor (open from "Add to Video Page" on any studio result, or Video Pages > My pages), then the video slot's fields on any design with a video card. The fields are labelled: "Interactive moments" (the timeline editor), "Choose-your-path clips", "Playlist of clips", "Speed menu and Picture-in-Picture", "Clickable transcript", "Transcript (paste WebVTT or upload a .vtt file)", and "Quality choices".
 
 ## Steps
 
 1. Create a page with a video and open the video card's fields.
-2. For timed items, paste a JSON list into "Interactive moments". Example shape: `[{"type":"cta","start":5,"label":"Book a call","action":{"kind":"link","value":"https://example.com"}}]`. `action.kind` is `link` (https, mailto, tel), `scroll` (a `#anchor`) or `seek` (seconds). A question can add `"choices":["A","B"]`, `"consent":"text"` or `"answer":"none"`.
+2. For timed items, use "Interactive moments": click the strip to choose a time, pick a type (button, hotspot, form, question, chapter, end screen) and press "Add at playhead". Select a bar to edit its text, link (`https`, `mailto:`, `tel:`), `#anchor` or seek time, and its start and end seconds. Drag a bar to retime it and its edges to resize; click the preview to place a hotspot; with a bar focused, Arrow Left/Right moves it by 0.1 s (Shift: 1 s, Alt: the end). The text under "Advanced (JSON)" is the same data and can still be edited by hand, for example `[{"type":"cta","start":5,"label":"Book a call","action":{"kind":"link","value":"https://example.com"}}]`. `action.kind` is `link` (https, mailto, tel), `scroll` (a `#anchor`) or `seek` (seconds). A question can add `"choices":["A","B"]`, `"consent":"text"` or `"answer":"none"` (choices are typed as lines in the editor; consent has its own box).
 3. For branching, paste `{"start":"a","nodes":[{"id":"a","title":"...","url":"https://.../a.mp4","choices":[{"label":"...","to":"b"}]}]}`. For a playlist, a list of `{"title","url"}`.
 4. For a transcript, paste WebVTT, or upload a `.vtt`, and set "Clickable transcript" to Yes. With no pasted text it is built from the subtitles file instead.
 5. Set "Speed menu and Picture-in-Picture" to Yes to show those controls under the video.
-6. Publish. Items that do not validate are silently dropped by the player, so preview the page and test each cue.
+6. Publish. The player still drops a moment that does not validate (for example a button with no safe link). The editor marks such a bar with "!", says why under its fields, and counts them in the status line, so you see it before publishing. Branching and playlist JSON are not checked in the editor: preview the page and test them.
 
 ## What the visitor experiences (checked in Chromium)
 
@@ -44,7 +44,7 @@ Video Pages page editor (open from "Add to Video Page" on any studio result, or 
 
 ## Limits
 
-- At most 24 cues per video. Label 80 characters.
+- At most 24 cues per video (the editor stops adding at 24). Label 80 characters. Times are rounded to 0.1 s.
 - Branching: at most 12 clips and 4 choices per clip; every clip must be an https video file (`.mp4`, `.webm`, `.mov`, `.m4v`) and reachable from the first clip; loops are rejected unless the choice is marked `restart` back to the first clip. If the graph is invalid, branching is not shown.
 - Playlist: at most 12 clips, https video files only.
 - Questions: up to 6 choices (60 characters each), answers up to 500 characters, at most 12 saved keys per lead. Saved through the page's lead route (`lead-generator`), so answers appear in the Leads tab. Storage was checked against the stand-in database only, **not a real database**; the Leads tab itself was not re-run.
@@ -58,7 +58,7 @@ Video Pages page editor (open from "Add to Video Page" on any studio result, or 
 - Picture-in-Picture is detected and the button is shown only where the browser and the video allow it. It must be started from a click.
 - **HLS (`.m3u8`):** Safari and iOS play it natively; elsewhere the player loads hls.js (Apache-2.0) on demand, only for pages that really have an HLS video, with one retry and one recovery before showing "This video could not be played." Verified in Chromium with the hls.js path forced (28/28). Not verified in Safari or Firefox.
 - Reduced motion is honoured when the visitor prefers it.
-- Tested: Chromium (desktop and 390 px width). Not tested: Firefox, Safari, a real phone.
+- Tested: Chromium. Not tested: Firefox, Safari. The timeline editor was driven with a mouse in Chromium (desktop and a 390 px emulated phone); real touch dragging, Firefox and Safari are not tested.
 
 ## Free APIs and AI credits
 
@@ -68,4 +68,4 @@ Video Pages page editor (open from "Add to Video Page" on any studio result, or 
 
 ## Source
 
-`src/lib/landingPages/enhance/interactive.js` (cue model, limits, branching validation, playlists, transcript parsing, Picture-in-Picture helpers), `src/lib/landingPages/puck/interactiveLayer.jsx`, `src/lib/landingPages/puck/components.jsx` (video player), `src/lib/landingPages/puck/slotFields.js` (editor fields), `src/lib/landingPages/puck/hlsSource.js`, `scripts/e2e-video-pages/features-interactive-verify.cjs` (the browser checks), `docs/video-pages/IMPLEMENTATION_PROGRESS.md` (VP-057 to VP-068 status), `docs/smartvideo/SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_TRACKER.md` (section K).
+`src/lib/landingPages/enhance/interactive.js` (cue model, limits, branching validation, playlists, transcript parsing, Picture-in-Picture helpers), `src/lib/landingPages/enhance/cueModel.js` (timeline editing helpers), `src/lib/landingPages/puck/cueEditorField.jsx` (the timeline editor), `src/lib/landingPages/puck/interactiveLayer.jsx`, `src/lib/landingPages/puck/components.jsx` (video player), `src/lib/landingPages/puck/slotFields.js` (editor fields), `src/lib/landingPages/puck/hlsSource.js`, `docs/video-pages/IMPLEMENTATION_PROGRESS.md` (VP-057 to VP-068 status), `docs/smartvideo/SMARTVIDEO_OUTREACH_PAGES_IMPLEMENTATION_TRACKER.md` (section K). `scripts/e2e-video-pages/features-interactive-verify.cjs` (browser verification of questions, branching, playlist and transcript).

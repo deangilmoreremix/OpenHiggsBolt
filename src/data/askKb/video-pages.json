@@ -8,6 +8,7 @@
   "keyFeatures": [
     "77 landing page designs, each fully editable, with search and category chips (All, SaaS & outreach, Local business, Property & travel, Home services, Health, beauty & kids, Other)",
     "Pick the video or picture from your library, upload a file or paste an https link.",
+    "Interactive video moments: select a section with a video and use the Interactive moments timeline to add timed buttons, hotspots, chapters, a form, a question or an end screen. Drag bars to retime, click the preview to place a hotspot, and use the arrow keys for 0.1 s steps. The JSON stays under Advanced (JSON).",
     "Visual editor: click text to edit, add, remove and reorder sections, change images and links.",
     "Choose images from the image library inside the editor.",
     "Personalize for: tick customers from the Personalization window. Their logo, colors, name and details are written into the page, and each customer gets one personal link.",

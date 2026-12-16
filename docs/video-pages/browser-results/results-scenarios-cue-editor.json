@@ -1,0 +1,280 @@
+{
+  "generatedAt": "2026-12-16T07:14:57.549Z",
+  "scenario": "Visual cue editor",
+  "standIn": [
+    "Supabase REST (stand-in server, in memory, not Postgres)",
+    "Clerk signed out (dummy keys)",
+    "owner API routes answered in the browser (save keeps the exact body the real editor sent)",
+    "video served by a Playwright route (cdn.test), 6 second test clip"
+  ],
+  "total": 38,
+  "failed": 0,
+  "checks": [
+    {
+      "scenario": "Visual cue editor",
+      "name": "editor: the Hero shows the visual cue editor (preview, strip, add controls) in place of a JSON box",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "editor: in the real side panel the editor does not overflow sideways",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "editor: the JSON is still there, under \"Advanced (JSON)\"",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "editor: the preview video loaded and the strip knows its length (6.0 s)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "editor: the strip, the add controls and the bars have accessible names",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "editor: clicking the strip seeks the playhead and the preview video to 1.0 s",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "add: \"Add at playhead\" adds a button at 1.0 s with a 5 s window, stored in the same JSON shape",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "add: the new bar is on the strip, named for screen readers, and the status says \"1 moment\"",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "edit: text, link and end time are written to the JSON",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "drag: dragging the bar right by one second retimes it (+1.0 s) and keeps its length",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "drag: dragging the right handle shortens the window by about 0.5 s without moving the start",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "drag: dragging past the end of the video stops at the clip length (6.0 s) and keeps the length",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "keyboard: three Arrow Left presses on a focused bar move it by 0.3 s",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "keyboard: Shift + Arrow Left moves it by 1 s",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "keyboard: Alt + Arrow Right lengthens the window by 0.1 s",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "edit: typing Start 2 and End 4 sets exactly 2.0 to 4.0 (this is the cue the published page is checked against)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "hotspot: clicking the preview sets its position (x 0.25, y 0.75)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "overlap: two cues that share time sit on separate rows of the strip, both reachable",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "invalid link: a visible error explains the accepted forms, and the bar is flagged",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "Advanced JSON: broken JSON shows a visible error and turns the visual editing off",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "Advanced JSON: typing valid JSON updates the strip at once (2 bars) and clears the error",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "save: the page sent to the server holds the Hero's cues as the same JSON text (button 2.0-4.0 s, hotspot)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "save: the older page's hand-typed cue is untouched (extra property kept)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "editor: no page error while editing and saving",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "reopen: both bars are on the strip with their saved text and times",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "reopen: the Advanced JSON equals what was saved",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "reopen: the older page's hand-typed cue shows as a chapter bar",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "published: before the video plays no button is shown",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "published: the button appears when the video reaches 2.0 s (cue start)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "published: and is gone again after 4.0 s (cue end)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "published: seeking back into the window shows the button with href https://example.com/demo",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "published: no page error",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "reduced motion: with prefers-reduced-motion the bars have no transition",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "phone (390 px): Puck hides its right-hand field sidebar at this width (existing behaviour), so no section field is reachable there",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "narrow (300 px): the editor has no sideways overflow and the strip fits inside it",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "narrow: bars are at least 28 px tall and buttons at least 36 px tall (touch targets)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "narrow: a touch tap on a bar selects it and shows its fields",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Visual cue editor",
+      "name": "narrow: a touch drag on the bar retimes it by about -0.5 s",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
