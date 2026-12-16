@@ -105,6 +105,7 @@ import { downloadImagesForImport, PUBLIC_DOWNLOAD_ROUTE } from './importDownload
 import { assignImportedAssets } from './assignImported'
 import { businessContentFromBeamProfile, clientPatchForFact, type ApplicableFact, type BeamBusinessProfile } from './beamProfileContent'
 import { importedAssetName } from './profileSuggestions'
+import { sanitizeApprovedFootage, type ApprovedFootage } from './discoveredVideos'
 import { combineSameSite } from './profileMerge'
 import { jobFlagsFromStatus, NO_JOB_FLAGS, type DiscoveryJobFlags } from './discoveryJobNotes'
 import { assetsFromRefs, hostOf, refsFromAssets, restoreAssetRefs, restoreProfile, snapshotForSave, type RequestScope, type SavedBusinessProfile } from './savedProfile'
@@ -439,6 +440,7 @@ function sourcePreviewDefaults(source: PersonalizationSource): PersonalizationPr
 interface PersistedPreviewState {
   previewSettings?: unknown
   previewVideo?: unknown
+  approvedFootage?: unknown
   guidedStep?: unknown
   viewMode?: unknown
   advancedTab?: unknown
@@ -1133,6 +1135,9 @@ export type DemoPersonalizeContextValue = {
   previewSettings: PersonalizationPreviewSettings
   previewVideo: PreviewVideoRef | null
   setPreviewVideo: (video: PreviewVideoRef | null) => void
+  /** The discovered business video the customer approved for the source-footage role (a reference; see discoveredVideos.ts). */
+  approvedFootage: ApprovedFootage | null
+  setApprovedFootage: (approval: ApprovedFootage | null) => void
   setPreviewLayout: (layout: PreviewLayoutId) => void
   updatePreviewLayer: (layerId: string, patch: Partial<PreviewLayer>) => void
   /** Restacks the video's layers: the order given is the new order of `previewSettings.layers` (later = drawn above). */
@@ -1955,6 +1960,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const previewSettingsRef = useRef(previewSettings)
   previewSettingsRef.current = previewSettings
   const [previewVideo, setPreviewVideo] = useState<PreviewVideoRef | null>(null)
+  const [approvedFootage, setApprovedFootage] = useState<ApprovedFootage | null>(null)
 
   // ── Full Body Recast (Advanced Editing tab) ────────────────────────────────
   // The video shown before a recast was applied, so "Use original video" can
@@ -2307,6 +2313,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setGuidedStepState(1)
     setPreviewSettings(sourcePreviewDefaults(source))
     setPreviewVideo(null)
+    setApprovedFootage(null)
     setPreviewApproved(false)
     setApprovalStale(false)
     const intent = initialIntentRef.current
@@ -2524,6 +2531,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     aiAssistState: {},
     previewSettings,
     previewVideo: previewVideo && previewVideo.url && !previewVideo.url.startsWith('blob:') ? previewVideo : null,
+    approvedFootage,
     guidedStep,
     viewMode,
     ...((result?.metadata as Record<string, unknown> | undefined)?.layersMissing === true ? { layersMissing: true } : {}),
@@ -2545,6 +2553,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     genOptions,
     previewSettings,
     previewVideo,
+    approvedFootage,
     guidedStep,
     viewMode,
   ])
@@ -2613,6 +2622,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       writePreviewStorage(source.id, previewUserScope, {
         previewSettings,
         previewVideo: previewVideo && previewVideo.url && !previewVideo.url.startsWith('blob:') ? previewVideo : null,
+        approvedFootage,
         guidedStep,
         viewMode,
         advancedTab,
@@ -2621,7 +2631,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       })
     }, 800)
     return () => clearTimeout(timer)
-  }, [previewSettings, previewVideo, guidedStep, viewMode, advancedTab, advancedSections, motionTemplate, source?.id, access, previewUserScope])
+  }, [previewSettings, previewVideo, approvedFootage, guidedStep, viewMode, advancedTab, advancedSections, motionTemplate, source?.id, access, previewUserScope])
 
   // Cancel pending project persistence and release every still-owned blob URL
   // on unmount
@@ -2661,6 +2671,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     )
     const storedVideo = stored.previewVideo
     setPreviewVideo(restorablePreviewVideo(storedVideo))
+    setApprovedFootage(sanitizeApprovedFootage(stored.approvedFootage))
     const storedStep = stored.guidedStep
     setGuidedStepState(
       typeof storedStep === 'number' && storedStep >= 1 && storedStep <= 4
@@ -2822,6 +2833,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         ? entry.previewVideo
         : stored?.previewVideo
     setPreviewVideo(restorablePreviewVideo(storedVideo))
+    setApprovedFootage(sanitizeApprovedFootage(entry.approvedFootage !== undefined && entry.approvedFootage !== null ? entry.approvedFootage : stored?.approvedFootage))
     const storedStep =
       typeof entry.guidedStep === 'number' ? entry.guidedStep : stored?.guidedStep
     setGuidedStepState(
@@ -7326,6 +7338,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     previewSettings,
     previewVideo,
     setPreviewVideo,
+    approvedFootage,
+    setApprovedFootage,
     setPreviewLayout,
     updatePreviewLayer,
     reorderPreviewLayers,
