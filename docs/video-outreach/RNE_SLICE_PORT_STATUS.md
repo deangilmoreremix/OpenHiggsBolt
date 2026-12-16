@@ -5,13 +5,13 @@ checked against the code here first. Nothing was deployed and no live database w
 
 | Slice | Result here | Where |
 |---|---|---|
-| RNNoise noise removal | Ported. Recorder switch off by default; Edit > Audio strength and before/after; finishing pass. wasm is `public/media/models/rnnoise/` (under `media` so it cannot clash with a page slug) | `lib/outreach/rnnoise*.js`, `lib/recorder/rnnoise*.js` |
-| Recorder and background controls | Ported (frame rate, presenter window, video background, softness, shadow, brightness, position, compare). Built-in backgrounds were already present | `lib/recorder/*`, `RecorderModal.jsx` |
+| RNNoise noise removal | Ported. Recorder switch off by default; Edit > Audio strength and before/after; finishing pass. wasm is `public/media/models/rnnoise/` (under `media` so it cannot clash with a page slug) | `lib/outreach/rnnoise.js`, `rnnoiseEngine.js`, `lib/recorder/rnnoise.worklet.js`, `rnnoiseStream.js` |
+| Recorder and background controls | Ported (frame rate, presenter window, video background, softness, shadow, brightness, position, compare). Built-in backgrounds were already present | `lib/recorder/*`, `components/modals/RecorderModal.jsx` |
 | Editing tools | Ported: split, reorder, delete part, join, freeze frame, speed, bass/treble, frame stepping | `lib/outreach/finishFilters.js`, `editTools.js`, `EditorTools.js` |
 | Free local voiceovers | Ported on the existing Kokoro engine | `lib/outreach/localVoiceover.js`, `LocalVoicePanel.js` |
-| Local writer + facts check | Ported (SmolLM2). Written for transformers 4.3.1; this repo pins 3.8.1 | `lib/outreach/localWriter*.js`, `lib/local-ai/*` |
+| Local writer + facts check | Ported (SmolLM2). Written for transformers 4.3.1; this repo pins 3.8.1 | `lib/outreach/localWriter.js`, `localLlm.js`, `src/lib/localInferenceClient.js`, `src/lib/localModels.js` |
 | Campaign tiers, review, approved-only export | Ported | `lib/outreach/campaignReview.js`, `CampaignReviewPanel.js` |
-| Engagement report, thumbnail clicks | Ported. Click recording on a public watch page is not, because this repo has no watch page | `EngagementReport.js`, `publishClient.js` |
+| Engagement report, thumbnail clicks | Ported. Click recording on a public watch page is not, because this repo has no watch page | `EngagementReport.js`, `lib/editor/publish/publishClient.js` |
 | Research sync | Not ported: this repo already syncs approvals (`lib/outreach/review/*`, `20261211090000_outreach_reviews.sql`) | n/a |
 | Openverse and Wikimedia Commons | Ported (Netlify proxies `openverse.mjs`, `wikimedia.mjs`). Freesound not added: terms | `lib/openMediaApi.js` |
 | Interactive layer, multi-step forms | Already present here (`enhance/interactive.js`, `puck/interactiveLayer.jsx`, `enhance/formRules.js`) | n/a |
