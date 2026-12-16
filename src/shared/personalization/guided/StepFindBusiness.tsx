@@ -15,7 +15,7 @@ import { DiscoveryDepthControl } from '../DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from '../BulkDiscoveryPanel'
 import { BusinessPreview } from './BusinessPreview'
 import { FoundBusinessCard, type ReadyItem } from './FoundBusinessCard'
-import { BusinessDetailsCard } from '../FinderEnhancements'
+import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote } from '../FinderEnhancements'
 import { FoundBusinessRow } from './FoundBusinessRow'
 import { isExpired } from '../beamProfileContent'
 import { PhotoCheck } from './PhotoCheck'
@@ -79,6 +79,9 @@ export function StepFindBusiness({
     businessSearchMode,
     businessSearchResults = [],
     businessSearchError,
+    businessEnhancing = false,
+    importBusinessRecords,
+    businessSearchQuery,
     selectedBusiness,
     editProfileFact,
     businessResearch,
@@ -319,6 +322,13 @@ export function StepFindBusiness({
           <p style={{ margin: '10px 0 0', color: C.danger, fontSize: 11 }}>{businessSearchError}</p>
         )}
 
+        <EnhancingNote enhancing={businessEnhancing} />
+        {importBusinessRecords && businessSearchResults.length > 0 && (
+          <div style={{ marginTop: 8 }}>
+            <CsvImportButton onImport={importBusinessRecords} category={businessSearchQuery?.niche} />
+          </div>
+        )}
+
         {businessSearchResults.length > 0 && (
           <>
             <ul data-testid="business-results" style={{ listStyle: 'none', margin: '12px 0 0', padding: 0 }}>
@@ -338,6 +348,7 @@ export function StepFindBusiness({
                   ownership={business.ownership}
                   active={selectedBusiness?.id === business.id}
                   onUse={() => selectBusiness(business)}
+                  extra={<BusinessEnrichmentDetail business={business} />}
                 />
               ))}
             </ul>

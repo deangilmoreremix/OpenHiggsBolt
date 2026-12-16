@@ -4,6 +4,8 @@ import type { BusinessDiscoveryRecord, OwnershipType } from '@/server/businessDi
 import { getNicheMapping, getSupportedNiches } from '@/server/businessDiscovery'
 import { createStageDeadline, withDeadline, DeadlineExceededError, ROUTE_DEADLINE_MS } from '@/server/businessDiscovery/deadline'
 import { runBackfill, planBackfillStages, mergeDuplicates, BACKFILL_TARGET } from '@/server/businessDiscovery/backfill'
+import { withWebsiteType } from '@/server/businessDiscovery/websiteType'
+import { mapsSourceEnabled } from '@/server/businessDiscovery/googleMapsProvider'
 import { clientIpFromHeaders } from '@/server/clientIp'
 import { logPersonalization, createCorrelationId } from '@/server/personalizationLog'
 import { rateLimit, rateLimit429, resolveRateLimitKey } from '@/lib/rateLimit'
@@ -66,7 +68,11 @@ const ERROR_CODES = {
 const RESUME_MAX_RECORDS = 150
 const RESUME_STRING_FIELDS = [
   'id', 'source', 'osmType', 'osmId', 'name', 'category', 'address', 'city', 'region', 'postalCode', 'country',
-  'phone', 'email', 'website', 'facebook', 'instagram', 'openingHours', 'websiteStatus', 'verificationStatus',
+  'phone', 'email', 'website', 'facebook', 'instagram', 'whatsapp', 'youtube', 'linkedin', 'tiktok', 'openingHours',
+  // Read by ownership classification / chain exclusion: dropping them would let a chain location pass as independent
+  // on a continuation, and would lose the social icons the first pass showed.
+  'operator', 'brand', 'network',
+  'websiteStatus', 'verificationStatus',
 ] as const
 
 /**
@@ -175,7 +181,7 @@ function processDiscoveryBatch(
   // scoreAndSort assigns every score field itself; enriching again would just
   // recompute identical values (the double-source pattern behind the old
   // "displayed score ≠ ranked score" bug).
-  const enriched = scoreAndSort(pool)
+  const enriched = withWebsiteType(scoreAndSort(pool))
   return { enriched, stats: buildStats(classified, excluded.length, pool) }
 }
 
@@ -441,7 +447,8 @@ export async function POST(req: NextRequest) {
 
     // Check cache
     const cacheKey = createCacheKey(niche, location, boundedRadius)
-    const cached = businessDiscoveryCache.get(cacheKey)
+    // A resume request carries on a search the cache only holds the short first pass of, so it never reads the cache.
+    const cached = resume ? undefined : businessDiscoveryCache.get(cacheKey)
     if (cached) {
       logPersonalization({
         route: '/api/personalization/find-businesses',
@@ -459,6 +466,7 @@ export async function POST(req: NextRequest) {
         providerUsed: 'OPENSTREETMAP',
         durationMs: 0,
         cached: true,
+        ...(mapsSourceEnabled() ? { enhanceAvailable: true } : {}),
       })
     }
 
@@ -786,8 +794,12 @@ export async function POST(req: NextRequest) {
 
     const durationMs = Date.now() - startTime
 
-    // Cache results
-    businessDiscoveryCache.set(cacheKey, limited, CACHE_TTL_MS)
+    // Cache results. Not a resume (its records come from the caller, so they must not be served to anyone else) and
+    // not a time-boxed partial list (a later search should run in full, or continue, rather than get the short one).
+    // Nor an under-target list whose backfill was enabled but skipped for lack of time (no meta, no cursor): caching it
+    // would pin the short answer for an hour with no way to continue.
+    const backfillSkippedForBudget = body?.backfill !== false && enriched.length < backfillTarget && !backfillMeta
+    if (!resume && !backfillMeta?.resume && !backfillSkippedForBudget) businessDiscoveryCache.set(cacheKey, limited, CACHE_TTL_MS)
 
     logPersonalization({
       route: '/api/personalization/find-businesses',
@@ -826,6 +838,7 @@ export async function POST(req: NextRequest) {
         correlationId,
         ...(backfillMeta ? { backfill: backfillMeta } : {}),
         ...(partial ? { partial } : {}),
+        ...(mapsSourceEnabled() ? { enhanceAvailable: true } : {}),
       },
       { headers: { 'x-correlation-id': correlationId } },
     )

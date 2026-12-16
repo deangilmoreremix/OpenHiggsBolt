@@ -5,7 +5,7 @@
  * and the "social page only" note are the ones the search always showed; only the look changed.
  */
 import { Clock, Globe, Mail, Phone } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { C, secondaryButtonStyle } from './tokens'
 import { ownershipBadgeStyle, ownershipLabel } from '../ownershipBadge'
 import { displayHost } from '../displayUrl'
@@ -25,6 +25,8 @@ interface Props {
   openingHours?: string
   /** Profile links the listing publishes; only valid profile addresses are drawn. */
   socialLinks?: SocialLinks
+  /** Extra detail under the chips (the enrichment line SmartVideo AI adds to a result). */
+  extra?: ReactNode
   /** True when only a social page is listed, so the site has to be looked up. */
   socialOnly?: boolean
   ownership?: BusinessOwnership
@@ -45,7 +47,7 @@ export function hoursLabel(raw?: string): string | undefined {
   return t.length > 34 ? `${t.slice(0, 33).trimEnd()}…` : t
 }
 
-export function FoundBusinessRow({ name, category, place, phone, website, address, email, openingHours, socialLinks, socialOnly, ownership, active, onUse }: Props) {
+export function FoundBusinessRow({ name, category, place, phone, website, address, email, openingHours, socialLinks, socialOnly, ownership, active, onUse, extra }: Props) {
   const initials = (name || '?').split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
   const sub = [category, place].filter(Boolean).join(' · ')
   const hours = hoursLabel(openingHours)
@@ -69,6 +71,7 @@ export function FoundBusinessRow({ name, category, place, phone, website, addres
             {hasSocial && <SocialIcons size={14} name={name} links={socialLinks ?? {}} />}
           </div>
         )}
+        {extra}
         {socialOnly && <div style={{ color: C.muted2, fontSize: 11, marginTop: 4 }}>Social page only — we'll look for its website</div>}
       </div>
       <button

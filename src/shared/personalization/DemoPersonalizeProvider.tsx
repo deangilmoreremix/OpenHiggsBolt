@@ -99,6 +99,7 @@ import { fitToModel, optionsForGeneration, resolveModelCapabilities, resolveAsse
 import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord, DiscoveryDepth } from './types'
 import { businessAddressLine, usableOpeningHours } from './businessProof'
+import { mergeEnhancement } from './finderEnhancement'
 import { businessContentFromBeamProfile, clientPatchForFact, type ApplicableFact, type BeamBusinessProfile } from './beamProfileContent'
 import { importedAssetName } from './profileSuggestions'
 import { combineSameSite } from './profileMerge'
@@ -968,6 +969,10 @@ export type DemoPersonalizeContextValue = {
     error?: string
   }
   findBusinesses: (niche: string, location: string, radiusMiles: number) => Promise<void>
+  /** True while optional Google Maps details are being added to the current results. */
+  businessEnhancing: boolean
+  /** Merges extra records (for example an imported CSV) into the current results; returns how many were added or enriched. */
+  importBusinessRecords: (records: BusinessDiscoveryRecord[]) => number
   selectBusiness: (business: BusinessDiscoveryRecord) => void
   /** Client-form fields still holding a value the business finder filled in. */
   autoFilledKeys: Set<AutoFillKey>
@@ -1825,6 +1830,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   // Business search state
   const [businessSearchMode, setBusinessSearchMode] = useState<'idle' | 'searching' | 'results' | 'selected' | 'error'>('idle')
+  const [businessEnhancing, setBusinessEnhancing] = useState(false)
   const [businessSearchResults, setBusinessSearchResults] = useState<BusinessDiscoveryRecord[]>([])
   const [businessSearchError, setBusinessSearchError] = useState<string | null>(null)
   const [businessSearchQuery, setBusinessSearchQuery] = useState<{ niche: string; location: string; radiusMiles: number } | null>(null)
@@ -2204,6 +2210,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     businessSearchRequestRef.current += 1
     setSelectedBusiness(null)
     setBusinessSearchResults([])
+    setBusinessEnhancing(false)
     setBusinessSearchQuery(null)
     setBusinessSearchError(null)
     setBusinessLoadSummary(null)
@@ -4835,6 +4842,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const searchSession = businessSessionRef.current
     const searchRequest = ++businessSearchRequestRef.current
     const stale = () => searchSession !== businessSessionRef.current || searchRequest !== businessSearchRequestRef.current
+    setBusinessEnhancing(false)
     setBusinessSearchError(null)
     setBusinessSearchMode('searching')
     setBusinessSearchQuery({ niche, location, radiusMiles })
@@ -4895,12 +4903,42 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         break // a network error in the continuation keeps the results already shown
        }
       }
+      // Optional enhancement: the server advertises it only when the Google Maps source is switched on. It adds
+      // details to the list already on screen and can never remove or replace a result; any failure is silent.
+      if (data?.enhanceAvailable === true && !stale()) {
+        setBusinessEnhancing(true)
+        try {
+          const enh = await fetch('/api/personalization/find-businesses/enhance', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ niche, location }),
+            credentials: 'same-origin',
+          })
+          if (enh.ok && !stale()) {
+            const extra = await enh.json().catch(() => null)
+            const added = Array.isArray(extra?.businesses) ? (extra.businesses as BusinessDiscoveryRecord[]) : []
+            if (added.length > 0 && !stale()) setBusinessSearchResults((prev) => mergeEnhancement(prev, added))
+          }
+        } catch {
+          // keep the results already shown
+        } finally {
+          if (!stale()) setBusinessEnhancing(false)
+        }
+      }
     } catch (err) {
       if (stale()) return
       const message = err instanceof Error ? err.message : 'Business search failed'
       setBusinessSearchError(message)
       setBusinessSearchMode('error')
     }
+  }, [])
+
+  const importBusinessRecords = useCallback((records: BusinessDiscoveryRecord[]): number => {
+    if (records.length === 0) return 0
+    setBusinessSearchResults((prev) => mergeEnhancement(prev, records))
+    setBusinessSearchMode((m) => (m === 'idle' || m === 'error' ? 'results' : m))
+    setBusinessSearchError(null)
+    return records.length
   }, [])
 
   const resolveBusinessWebsite = useCallback(async (business: BusinessDiscoveryRecord): Promise<string | null> => {
@@ -5511,6 +5549,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     businessSearchRequestRef.current += 1
     setBusinessSearchMode('idle')
     setBusinessSearchResults([])
+    setBusinessEnhancing(false)
     setBusinessSearchError(null)
     setBusinessSearchQuery(null)
     setSelectedBusiness(null)
@@ -7103,6 +7142,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     selectedBusiness,
     businessResearch,
     findBusinesses,
+    businessEnhancing,
+    importBusinessRecords,
     selectBusiness,
     autoFilledKeys,
     businessLoadSummary,
