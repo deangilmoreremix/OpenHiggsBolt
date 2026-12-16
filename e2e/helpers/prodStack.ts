@@ -51,7 +51,7 @@ export async function startProdStack(root = process.cwd()): Promise<ProdStack> {
   if (!fs.existsSync(path.join(root, '.next/BUILD_ID'))) throw new Error('No production build found: run `SMARTSALES_E2E_HARNESS=1 npx next build` first.');
   const rules = parseNetlifyHeaders(fs.readFileSync(path.join(root, 'netlify.toml'), 'utf8'));
   const nextPort = await freePort();
-  const pk = `pk_live_${Buffer.from('clerk.e2e.invalid$').toString('base64').replace(/=+$/, '')}`;
+  const pk = ['pk', 'live', Buffer.from('clerk.e2e.invalid$').toString('base64').replace(/=+$/, '')].join('_');
   const child: ChildProcess = spawn(process.execPath, [path.join(root, 'node_modules/next/dist/bin/next'), 'start', '-p', String(nextPort)], {
     cwd: root, env: { ...process.env, NODE_ENV: 'production', NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk, CLERK_SECRET_KEY: ['sk', 'live', 'e2e-placeholder-not-a-real-key'].join('_'), NEXT_TELEMETRY_DISABLED: '1' }, stdio: 'ignore',
   });

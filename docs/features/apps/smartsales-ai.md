@@ -62,6 +62,13 @@ Clerk organizations are not mapped: one Clerk user is one workspace.
 ## How to test
 `npx vitest run tests/smartsales`. Manually: open the studio signed in with `smartsalesai`, confirm the network tab shows no request to the pod until **Start Advanced AI** is clicked.
 
+## Local AI in the production build
+- **Runtime files**: `scripts/copy-smartsales-ort.mjs` (part of `prebuild`) copies the ONNX Runtime `.mjs`/`.wasm` into `public/smartsales-ort/<onnxruntime-web version>/` (git-ignored). `ortWasmPaths()` (`src/lib/smartsales/browserAI/workers.ts`) points the three model workers there in production; the version comes from `next.config.mjs` (`NEXT_PUBLIC_SMARTSALES_ORT_VERSION`). `netlify.toml` serves that folder with a one-year immutable cache (the version is in the path). No request goes to a CDN.
+- **WebGPU**: a software adapter (SwiftShader, `isFallbackAdapter`) is declined: it ran a reply in about 2.4 minutes against about 7 s on WASM. If a real-looking WebGPU fails to start, the panel says so and offers the CPU (q8) download, which needs its own consent. Nothing ever switches to a paid provider.
+- **Errors**: `browserAI/errors.ts` turns missing runtime files, network failures, out-of-memory and missing model files into plain sentences; practice continues with the scripted customer.
+- **Speech**: no-speech shows a hint and stops after three silent rounds; network / speech-service outages switch to on-device Whisper when it is loaded; a microphone disconnected mid-recording keeps the take and shows a notice.
+- **Test-only page**: `app/e2e-smartsales` mounts the real page without Clerk for `e2e/smartsales-production.spec.ts` and `e2e/smartsales-speech.spec.ts`. It exists only in a build made with `SMARTSALES_E2E_HARNESS=1` (404 otherwise; `tests/smartsales/e2eHarnessGate.vitest.test.ts`). Run: `SMARTSALES_E2E_HARNESS=1 npx next build && npx playwright test -c playwright.smartsales-prod.config.ts`.
+
 ## Cross-studio workflows
 Other studios hand a business to SmartSales AI for rehearsal. Every action is **practice only: no email, call, text or outreach is ever sent to the business**, and none of them starts a discovery request; they use what the studio already holds in memory. All are gated by the `smartsalesai` entitlement (`requireEntitlement`; without it the shared upgrade modal opens and nothing is saved or opened).
 - **Practice Sales Call**: on each Lead Finder result row and saved lead, and on the found-business card once a Scrapling website profile or Asset Finder results exist (`PracticeCallAction`). Hidden until the card has a business name. Link: `/studio/smartsales?intent=practice&source=leadfinder|scrapling|assetfinder&businessId=…&businessName=…`.

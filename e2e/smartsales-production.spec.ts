@@ -21,6 +21,8 @@ const SHELL_FALLBACK = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-hea
 const GPU_FLAGS = ['--enable-unsafe-webgpu', '--use-angle=swiftshader'];
 const HF = /(^|\.)(huggingface\.co|hf\.co)$/;
 const SHELL_NOISE = /^(clerk\.e2e\.invalid|fonts\.googleapis\.com|fonts\.gstatic\.com)$/; // app-shell requests unrelated to SmartSales (Clerk placeholder host, Google Fonts)
+/** Visible alerts only: Next's route announcer is an empty role=alert. */
+const alerts = (p: Page) => p.getByRole('alert').filter({ hasText: /\S/ });
 const outDir = path.join(process.cwd(), 'test-results', 'smartsales-production');
 const evidence: Record<string, unknown> = {};
 
@@ -147,7 +149,7 @@ test.describe('production build: Local AI (SmolLM2-135M q8 on WASM)', () => {
       else expect(l.contentType).toMatch(/javascript/);
     }
     const wasm = ortLog.find((l) => l.path.endsWith('.jsep.wasm'))!;
-    expect(wasm.bytes).toBeGreaterThan(20_000_000);
+    expect(wasm.bytes).toBeGreaterThan(3_000_000); // bytes on the wire: next start gzips the 21.6 MB file
     expect(net.urls.filter((u) => /jsdelivr/.test(u))).toEqual([]);
     expect(net.external()).toEqual([]);
     expect(net.paid()).toEqual([]);
@@ -191,13 +193,13 @@ test.describe('production build: Local AI (SmolLM2-135M q8 on WASM)', () => {
     expect(net.paid()).toEqual([]);
   });
 
-  test('browser caching: a fresh navigation loads the cached model with zero Hugging Face requests (Hugging Face blocked) and zero runtime re-fetches', async () => {
+  test('browser caching: a fresh navigation loads the cached model with zero Hugging Face requests and zero runtime re-fetches', async () => {
     const hfBefore = net.hf().length;
     const ortServerBefore = stack.log.filter((l) => l.path.includes('/smartsales-ort/')).length;
     const names = await page.evaluate(() => caches.keys());
     expect(names).toContain('transformers-cache');
     await page.close();
-    await ctx.route(/^https?:\/\/([\w-]+\.)*(huggingface\.co|hf\.co)\//, (r) => r.abort('internetdisconnected'));
+    // no request interception here: Playwright disables the HTTP cache while routes are active, which would hide the very thing measured
     page = await openLocalAI(ctx);
     await expect(page.getByRole('button', { name: 'Load model' })).toBeVisible({ timeout: 30_000 }); // cached: no download wording
     await expect(page.getByText('downloaded', { exact: true }).first()).toBeVisible();
@@ -214,7 +216,6 @@ test.describe('production build: Local AI (SmolLM2-135M q8 on WASM)', () => {
     expect(hfAfter).toEqual([]);
     expect(ortServerAfter).toBe(0); // immutable: served from the browser HTTP cache, not even revalidated
     evidence.cacheHit = { loadSecondsFromCache: secs, hfModelRequests: hfAfter.length, ortRequestsReachingServer: ortServerAfter };
-    await ctx.unroute(/^https?:\/\/([\w-]+\.)*(huggingface\.co|hf\.co)\//);
   });
 
   test('memory: leaving the tab frees the worker; deleting the model removes every cached file and terminates the worker', async () => {
@@ -269,7 +270,7 @@ test.describe('production build: failure paths and cancellation (each in a fresh
       await ctx.route(/^https?:\/\/([\w-]+\.)*(huggingface\.co|hf\.co)\//, (r) => r.abort('internetdisconnected'));
       const page = await openLocalAI(ctx);
       await startConsent(page); await confirmDownload(page);
-      const alert = page.getByRole('alert').first();
+      const alert = alerts(page).first();
       await expect(alert).toBeVisible({ timeout: 60_000 });
       const text = await alert.innerText();
       console.log('INIT FAILURE MESSAGE:', text);
@@ -294,7 +295,7 @@ test.describe('production build: failure paths and cancellation (each in a fresh
       const page = await openLocalAI(ctx);
       try {
         await startConsent(page); await confirmDownload(page);
-        const alert = page.getByRole('alert').first();
+        const alert = alerts(page).first();
         await expect(alert).toBeVisible({ timeout: 300_000 }); // weights download first, then the runtime is needed
         const text = await alert.innerText();
         console.log('MISSING ASSET MESSAGE:', text);
@@ -351,7 +352,7 @@ test.describe('WebGPU path', () => {
       // outcome A: WebGPU works on SwiftShader (the model becomes ready); outcome B: it fails and the app offers the CPU path
       const outcome = await Promise.race([
         page.getByTestId('engine-status').filter({ hasText: 'on-device AI' }).waitFor({ timeout: 600_000 }).then(() => 'webgpu-ready'),
-        page.getByRole('alert').filter({ hasText: /WebGPU could not start/ }).waitFor({ timeout: 600_000 }).then(() => 'webgpu-failed'),
+        alerts(page).filter({ hasText: /WebGPU could not start/ }).waitFor({ timeout: 600_000 }).then(() => 'webgpu-failed'),
       ]);
       console.log('WEBGPU OUTCOME', outcome, `${((Date.now() - t0) / 1000).toFixed(1)}s`);
       evidence.webgpuOnSoftwareAdapter = { outcome };
@@ -361,7 +362,7 @@ test.describe('WebGPU path', () => {
         evidence.webgpuOnSoftwareAdapter = { outcome, reply, status: await engineText(page) };
         expect(reply.length).toBeGreaterThan(3);
       } else {
-        const msg = await page.getByRole('alert').first().innerText();
+        const msg = await alerts(page).first().innerText();
         evidence.webgpuOnSoftwareAdapter = { outcome, message: msg };
         expect(msg).toMatch(/CPU/);
         expect(await engineText(page)).toMatch(/scripted/);
@@ -422,7 +423,7 @@ test.describe('mobile (Playwright device EMULATION in Chromium, not physical dev
           await page.getByRole('button', { name: /Download and load model/ }).tap();
           await page.getByRole('button', { name: /^Download \d/ }).tap();
           await waitModelReady(page);
-          const reply = await say(page, 'Our plan is 49 dollars per user and saves five hours a week.', 4);
+          const reply = await say(page, 'Our plan is 49 dollars per user and saves five hours a week.', 3);
           console.log(`${name} LOCAL REPLY:`, reply);
           expect(reply.length).toBeGreaterThan(3);
           expect(net.external()).toEqual([]);

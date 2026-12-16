@@ -173,7 +173,7 @@ function LocalAIInner({ customerId }: { customerId: string }) {
             </div>
           )}
           {llm.phase === 'loading' && <p>Loading the model into memory...</p>}
-          {llm.phase === 'error' && <p role="alert" className="text-red-300">The model could not run: {llm.error}. Practice continues with built-in scripted replies.</p>}
+          {llm.phase === 'error' && <p role="alert" className="text-red-300">The model could not run: {llm.error?.replace(/\.$/, '')}. Practice continues with built-in scripted replies.</p>}
 
           <div className="flex flex-wrap items-center gap-2">
             {llm.phase !== 'ready' && !busyLoading && llm.phase !== 'consent' && (
