@@ -185,43 +185,50 @@
       "feature": "OpenAI Images frame engine",
       "explanation": "Switch FRAME ENGINE to OpenAI Images in Shot Editor to draw frames with an OpenAI image model using your own OpenAI key from Settings.",
       "useCase": "Detailed frames, edits and sketch guidance.",
-      "restrictions": "Needs an OpenAI key in Settings and an active plan. Up to 4 reference images (sketch and character images) are sent with a frame."
+      "restrictions": "Needs an OpenAI key in Settings and an active plan. Up to 4 reference images (sketch and character images) are sent with a frame.",
+      "inputRequired": "Your own OpenAI API key saved in Settings, and a scene that has text (the frame button is disabled for an empty scene)."
     },
     {
       "feature": "Edit a frame",
       "explanation": "With OpenAI Images and an existing frame, type a change in the Change this frame box and click Edit; the frame is changed in place.",
       "useCase": "Small changes such as time of day or an added object.",
-      "restrictions": "OpenAI Images only."
+      "restrictions": "OpenAI Images only.",
+      "inputRequired": "A shot that already has a frame, OpenAI Images selected under FRAME ENGINE, and a short change typed in the box, such as \"make it night\"."
     },
     {
       "feature": "Sketch",
       "explanation": "Upload a rough sketch or reference image for one scene; the prompt tells the model to follow its composition.",
       "useCase": "Control the layout of a frame.",
-      "restrictions": "OpenAI Images only; image file up to 2.5 MB; not saved with the project."
+      "restrictions": "OpenAI Images only; image file up to 2.5 MB; not saved with the project.",
+      "inputRequired": "A rough drawing or reference picture saved as an image file of 2.5 MB or less, and OpenAI Images selected under FRAME ENGINE."
     },
     {
       "feature": "Export GIF",
       "explanation": "Combines the generated frames into a looping animated GIF (640 pixels on the long side), one image per scene that has a frame.",
       "useCase": "A quick shareable animatic.",
-      "restrictions": "At least one frame is needed. seconds per frame of 0 uses each scene's own length, kept between 0.3 and 5 seconds. A typed value is used as entered, up to 60 seconds."
+      "restrictions": "At least one frame is needed. seconds per frame of 0 uses each scene's own length, kept between 0.3 and 5 seconds. A typed value is used as entered, up to 60 seconds.",
+      "inputRequired": "At least one shot with a generated frame; the button stays greyed out until you have one."
     },
     {
       "feature": "Send to",
       "explanation": "Hands the scenes, prompts, frames and (if generated) the storyboard video to Video Studio, Cinema Studio or VFX Studio.",
       "useCase": "Continue the project in another studio.",
-      "restrictions": "Needs at least one scene."
+      "restrictions": "Needs at least one scene.",
+      "inputRequired": "At least one scene in the storyboard. Frames and the storyboard video are passed along only if you have already made them."
     },
     {
       "feature": "Script import",
       "explanation": "The Script button opens an Import script dialog. Paste a script or upload Final Draft (.fdx), Fountain (.fountain) or plain text; each scene becomes shots with suggested framing, camera moves and timing, and character names are added to the Characters list.",
       "useCase": "Start from an existing screenplay instead of typing scenes.",
-      "restrictions": "Files over 2 MB are refused. The shots are added after your existing ones."
+      "restrictions": "Files over 2 MB are refused. The shots are added after your existing ones.",
+      "inputRequired": "A script to paste into the \"Script text\" box, or a .fdx, .fountain, .txt or .md file of 2 MB or less."
     },
     {
       "feature": "Animatic and Deck",
       "explanation": "Animatic plays the scenes as a timed slideshow of their frames. Deck downloads a print-ready pitch deck as an HTML file named after the project (open it and save as PDF).",
       "useCase": "Present the board without leaving the studio.",
-      "restrictions": "Both need at least one scene."
+      "restrictions": "Both need at least one scene.",
+      "inputRequired": "At least one scene; the animatic shows the generated frames, so make frames first if you want pictures in it."
     }
   ],
   "featureExplanations": [
@@ -259,6 +266,69 @@
       "whyToUse": "Check progress before exporting.",
       "inputRequired": "none",
       "restrictions": "Reached with the Analysis button."
+    },
+    {
+      "feature": "Projects",
+      "explanation": "The PROJECT bar at the top of the Storyboard page has a drop-down to switch between projects, a \"New\" button and a \"Delete\" button. Each entry shows the project name and its scene count, such as \"My Animated Series (4 scenes)\".",
+      "whyToUse": "Keep several stories apart without losing any of them.",
+      "inputRequired": "Nothing to start. A first project, \"Project 1\", is created for you.",
+      "restrictions": "Projects and everything in them are saved in this browser automatically, so a different browser or device will not show them. \"Delete\" asks you to confirm and cannot be undone. The bar is locked while a storyboard video is being made."
+    },
+    {
+      "feature": "Aspect ratio and clip length",
+      "explanation": "In \"1. Project & Creative Brief\", two button rows set the shape and the length of the storyboard: ASPECT RATIO (16:9 or 9:16) and CLIP LENGTH (5s or 10s). They apply to the whole project.",
+      "whyToUse": "Match the board to where the video will be shown and decide how long the final clip should be.",
+      "inputRequired": "A project open on the Storyboard page.",
+      "restrictions": "Only 16:9 and 9:16 are offered, and only 5s or 10s for the clip length (the video request accepts nothing else). The ratio also shapes the frame thumbnails and every frame you draw."
+    },
+    {
+      "feature": "Scene list and Fit to clip length",
+      "explanation": "\"2. Scenes\" lists every scene with a number or its frame picture and its seconds. A \"Quick-add a scene...\" box with an \"Add\" button adds one line, and a total such as \"6.0s of shots / 10s clip\" is shown beside the title.",
+      "whyToUse": "See at a glance whether your scenes add up to the clip length and fix it in one click.",
+      "inputRequired": "At least one scene (use Brief → scenes, Quick-add, Script or the Shot Editor).",
+      "restrictions": "A scene added with Quick-add starts at 3 seconds. If the total differs from the clip length, a yellow note appears with a \"Fit to 5s\" or \"Fit to 10s\" button. Every scene keeps at least half a second, so many scenes in a short clip can still stay over."
+    },
+    {
+      "feature": "Scene cards in the Shot Editor",
+      "explanation": "The \"Shot Editor\" page lists each scene as a card. An \"Add a Scene\" box (\"Describe the visual composition of this scene...\" with a DURATION (S) field and an \"Add Scene\" button) creates new ones. On each card you can rewrite the scene text, set its seconds, drag it to reorder, tag characters and remove it.",
+      "whyToUse": "Fine-tune the story beat by beat after the first split of your brief.",
+      "inputRequired": "A project; scene text for new scenes.",
+      "restrictions": "Seconds go from 0 to 10 in half-second steps. The \"Add Scene\" button stays disabled while the description is empty. Removing a scene uses the trash icon (\"Remove scene\") and has no confirmation question. The drag handle also works with the keyboard."
+    },
+    {
+      "feature": "Frame model picker",
+      "explanation": "At the top right of the Shot Editor, a model button opens a list of image models for MuAPI frames. It has provider icons on the left (with an ALL tab), a \"Search models...\" box and a scrollable list. Clicking a model selects it and closes the list.",
+      "whyToUse": "Choose which image model draws your scene frames.",
+      "inputRequired": "Frame engine set to MuAPI (the default) and a MuAPI key in Settings to draw frames.",
+      "restrictions": "The list is a fixed set of 11 image models; a default is preselected. When no model matches your search, the list says \"No models found.\" The choice is remembered in this browser. It does not apply to the OpenAI Images engine, which has its own model list."
+    },
+    {
+      "feature": "Scene frame (Frame and Regenerate)",
+      "explanation": "Each scene card in the Shot Editor has a \"Frame\" button that draws one still picture for that scene. Once a frame exists, the button reads \"Regenerate\". The picture replaces the number in the card's small preview box and the Storyboard page list.",
+      "whyToUse": "See each scene as a picture before you render the video.",
+      "inputRequired": "Scene text, a MuAPI key saved in Settings (or an OpenAI key if the OpenAI engine is chosen).",
+      "restrictions": "The button is disabled while the scene text is empty or a frame is being drawn. Tagged characters' reference images are sent along so they look the same. Camera choices are added to the prompt. A red message under the card shows \"Frame generation failed\" or the reason."
+    },
+    {
+      "feature": "Export JSON and PDF",
+      "explanation": "The top bar of the Storyboard page has \"JSON\" and \"PDF\" buttons. JSON saves the whole project (name, scenes, characters, ratio, clip length) as a file. PDF opens a print-ready page where you choose Save as PDF.",
+      "whyToUse": "Keep a copy of the board or share it with people who do not use the studio.",
+      "inputRequired": "At least one scene.",
+      "restrictions": "Both buttons are disabled until the project has a scene. If the browser blocks the print window, the page is downloaded as an HTML file instead."
+    },
+    {
+      "feature": "Share a frame",
+      "explanation": "Hover over a scene's small frame picture in the Shot Editor to show two round icons: one posts the frame to a social network (\"Post this to a social network\") and one adds it to a Video Page.",
+      "whyToUse": "Send a finished frame straight to a post or a page without downloading it first.",
+      "inputRequired": "A scene with a drawn frame.",
+      "restrictions": "The icons appear only on scenes that already have a frame, and only while you hover. For images, the share icon shows Instagram."
+    },
+    {
+      "feature": "Personalize",
+      "explanation": "At the right of the Storyboard page's top bar, a Personalize button hands your work to the personalization window. It uses the storyboard video if you made one, otherwise the first scene that has a frame.",
+      "whyToUse": "Adapt the board's picture or video with the shared personalization tool.",
+      "inputRequired": "A finished storyboard video or at least one scene frame.",
+      "restrictions": "With nothing to send, the control disables itself. It uses the project's aspect ratio and, for a video, its clip length."
     }
   ],
   "outputs": [
@@ -766,6 +836,122 @@
       ],
       "tip": "Check the \"Frames\" count before you export; it shows how many scenes have a frame.",
       "notConfirmed": []
+    },
+    {
+      "feature": "Projects",
+      "steps": [
+        "Look at the PROJECT bar at the top of the Storyboard page.",
+        "Open the drop-down and choose the project you want to work on.",
+        "Click \"New\" to start an empty project.",
+        "Type a PROJECT NAME in the first section so you can tell projects apart.",
+        "To remove one, switch to it, click \"Delete\" and confirm the pop-up question."
+      ],
+      "tip": "Name each project as soon as you create it. An unnamed one shows as \"Untitled\" in the list.",
+      "notConfirmed": [
+        "Whether projects are also kept on your account or only in this browser beyond what the code shows."
+      ]
+    },
+    {
+      "feature": "Aspect ratio and clip length",
+      "steps": [
+        "Open the Storyboard page.",
+        "In ASPECT RATIO, click 16:9 for wide or 9:16 for tall.",
+        "In CLIP LENGTH, click 5s or 10s.",
+        "Check the line in \"2. Scenes\" that compares your scene seconds with the clip length."
+      ],
+      "tip": "Choose the clip length before you add scene times, so the total matches without extra fixing.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Scene list and Fit to clip length",
+      "steps": [
+        "Type a scene in \"Quick-add a scene...\" and press Enter or click \"Add\".",
+        "Read the total next to \"2. Scenes\".",
+        "If the yellow note appears, click the \"Fit to\" button to scale all scene lengths so they add up.",
+        "Click \"Shot Editor\" to change one scene's seconds by hand instead."
+      ],
+      "tip": "The same warning and button also appear above \"Generate Storyboard\", so you can fix the timing right before you render.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Scene cards in the Shot Editor",
+      "steps": [
+        "Click \"Shot Editor\" on the Storyboard page.",
+        "To add a scene, describe it in the box, set DURATION (S) and click \"Add Scene\".",
+        "Edit any card's text directly and change its seconds in the number box.",
+        "Drag the grip handle on the left of a card to move the scene up or down.",
+        "Click the trash icon on a card to remove it."
+      ],
+      "tip": "Hover the handle: its tip reads \"Drag to reorder\". Reorder first, then draw frames, so the numbers on the cards match the final order.",
+      "notConfirmed": [
+        "Whether a removed scene can be brought back (no undo was found in the code)."
+      ]
+    },
+    {
+      "feature": "Frame model picker",
+      "steps": [
+        "Open the Shot Editor.",
+        "Make sure FRAME ENGINE shows MuAPI.",
+        "Click the model button at the top right.",
+        "Pick a provider tab or type in \"Search models...\".",
+        "Click the model you want, then use \"Frame\" on a scene."
+      ],
+      "tip": "Try a second model on the same scene with \"Regenerate\" to compare looks before you commit to one for the whole board.",
+      "notConfirmed": [
+        "How the models differ in quality or speed (the code does not say)."
+      ]
+    },
+    {
+      "feature": "Scene frame (Frame and Regenerate)",
+      "steps": [
+        "Open the Shot Editor and choose the FRAME ENGINE and model.",
+        "Write or check the scene text.",
+        "Optional: tag characters and open \"Camera\" to set shot details.",
+        "Click \"Frame\" on the card and wait for the spinner to stop.",
+        "Click \"Regenerate\" for another try; it replaces the old picture."
+      ],
+      "tip": "Open \"Camera\" first: a \"Prompt preview\" line shows the exact text that will be sent, characters included.",
+      "notConfirmed": [
+        "How long a frame takes to draw."
+      ]
+    },
+    {
+      "feature": "Export JSON and PDF",
+      "steps": [
+        "Add at least one scene.",
+        "Click \"JSON\" to download the project file.",
+        "Or click \"PDF\" to open the printable storyboard.",
+        "In the print window, choose Save as PDF."
+      ],
+      "tip": "Allow pop-ups for the site if the PDF window does not appear, or open the downloaded HTML file and print from there.",
+      "notConfirmed": [
+        "What the PDF page layout looks like in the print window."
+      ]
+    },
+    {
+      "feature": "Share a frame",
+      "steps": [
+        "Draw a frame for a scene with \"Frame\".",
+        "Hover over the small frame picture on its card.",
+        "Click the share icon to start a social post, or the page icon to use it on a Video Page.",
+        "Follow the window that opens."
+      ],
+      "tip": "Use the share icons on your best frame only; every other scene stays in the board.",
+      "notConfirmed": [
+        "What the Video Page window asks you to fill in."
+      ]
+    },
+    {
+      "feature": "Personalize",
+      "steps": [
+        "Draw a frame for a scene, or generate the storyboard video.",
+        "Click the Personalize button in the top bar.",
+        "Continue in the window that opens."
+      ],
+      "tip": "Make a frame for scene 1 first: it is the one sent when no video exists.",
+      "notConfirmed": [
+        "What the personalization window does after it opens."
+      ]
     }
   ],
   "advancedFeatureDirections": [

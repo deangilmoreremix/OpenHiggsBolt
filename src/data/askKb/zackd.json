@@ -152,6 +152,69 @@
       "whyToUse": "Subtitles or viral-style captions.",
       "inputRequired": "A rendered video. For burned-in captions, narration must be generated and mixed into the cut.",
       "restrictions": "The screen states about $0.20 minimum ($0.005 per second) and 2-3 minutes."
+    },
+    {
+      "feature": "Topic box",
+      "explanation": "The box at the top where you type one curiosity question, for example What happens when you swallow gum? It is the starting point of the whole project.",
+      "whyToUse": "Tell Zack D what the short video should be about.",
+      "inputRequired": "A topic of your own.",
+      "restrictions": "Up to 200 characters. The box is locked while the studio is working. Write script stays disabled until the box has text. Files dropped on it are ignored."
+    },
+    {
+      "feature": "Look picker",
+      "explanation": "A dropdown that sets the visual style of the pictures: Plasticine clay (the default), Translucent glass or Bright toy studio.",
+      "whyToUse": "Give the whole video one consistent picture style.",
+      "inputRequired": "Nothing; a style is already selected.",
+      "restrictions": "The look is used in the prompts for character sheets and keyframes made after you pick it; pictures already generated are not changed."
+    },
+    {
+      "feature": "Narration voice picker",
+      "explanation": "A dropdown listing 13 voices, with Casual Guy selected by default. Others include Deep Voice Man, Friendly Person, Calm Woman, Lively Girl and Sweet Girl 2.",
+      "whyToUse": "Pick the voice that reads your script aloud.",
+      "inputRequired": "Nothing; a voice is preselected.",
+      "restrictions": "Only used when narration is generated. The speed is fixed in the studio and cannot be changed. One voice, male doc fast, is flagged in the code as not verified."
+    },
+    {
+      "feature": "Main action button",
+      "explanation": "One large button runs the next step of the pipeline. Its label changes as you go: Write script, Approve script, Generate N character sheet(s), Generate N keyframe(s), Animate N clip(s), Render final cut, then Render again.",
+      "whyToUse": "Move the project forward one step at a time.",
+      "inputRequired": "A MuAPI key saved in Settings, and the previous step finished.",
+      "restrictions": "Shows Working and is disabled while busy. Without a key it is disabled with the hint Add your MuAPI key in Settings to generate media. A progress line such as Character sheets: 2/5 appears. If some items fail you see N of M failed ... Use Redo to retry them. Items run three at a time."
+    },
+    {
+      "feature": "Result cards and full-screen viewer",
+      "explanation": "Each character sheet, keyframe and clip appears as a card. Hover to play a clip, click to open it large; Esc or the close button closes the viewer.",
+      "whyToUse": "Check each piece closely and fix single items.",
+      "inputRequired": "At least one generated item.",
+      "restrictions": "On a phone the same actions are shown without hovering. Redo and Generate regenerate only that item."
+    },
+    {
+      "feature": "Post to social and Video Page",
+      "explanation": "Under the finished video, Post to social sends it to your social posting tool, and a Video Page step lets you add it to a Video Page. The captioned copy also gets Open / download captioned video.",
+      "whyToUse": "Publish or reuse the finished short.",
+      "inputRequired": "A rendered video and a MuAPI key.",
+      "restrictions": "The label becomes Uploading... while sending, and Post (needs MP4) for a WebM file; WebM is rejected by Instagram and TikTok. Buttons are disabled when busy or no key is saved. Without a key you see Add your API key to upload the video."
+    },
+    {
+      "feature": "History",
+      "explanation": "A History section lists past captioned videos so you can get them back.",
+      "whyToUse": "Find a video you made earlier.",
+      "inputRequired": "At least one captioned video made with burned-in captions.",
+      "restrictions": "Appears only when entries exist, holds at most 30 entries, and is stored in this browser only."
+    },
+    {
+      "feature": "Personalize button",
+      "explanation": "A toolbar button that opens the Personalization window with your newest saved video.",
+      "whyToUse": "Turn a finished short into personalized versions.",
+      "inputRequired": "A saved History video with a hosted link.",
+      "restrictions": "Inactive when no saved video has a hosted (non-temporary) link, which in practice means a burned-captions copy."
+    },
+    {
+      "feature": "Saved project and New project",
+      "explanation": "Your topic, script and pictures are saved automatically in this browser. New project clears them and starts over. If a template was used, a banner reads Template loaded: followed by its title and can be cleared.",
+      "whyToUse": "Come back later without losing work, or start fresh.",
+      "inputRequired": "Nothing.",
+      "restrictions": "Saved in this browser only, separately for each API key. New project asks Start a new project? The current one will be cleared from this browser. The rendered video itself is not kept when you reload."
     }
   ],
   "inputDetails": [
@@ -233,25 +296,29 @@
       "feature": "Redo and per-item Generate",
       "explanation": "Each character sheet, keyframe and clip card has its own Generate or Redo button; clip cards also have Redo keyframe.",
       "useCase": "Fixing one item without regenerating everything.",
-      "restrictions": "Disabled while another job is running or without a MuAPI key."
+      "restrictions": "Disabled while another job is running or without a MuAPI key.",
+      "inputRequired": "A saved MuAPI key. A clip also needs its keyframe first; without it you see \"Generate the keyframe first.\""
     },
     {
       "feature": "Advanced menu",
       "explanation": "Four checkboxes: keep the clips' own sound, mix in the narration and music, trim each clip to its planned 2-4 s length, and add character descriptions to the image prompts.",
       "useCase": "Control what goes into the final cut and how consistent the characters look.",
-      "restrictions": "Applies to the next render or the next image generation."
+      "restrictions": "Applies to the next render or the next image generation.",
+      "inputRequired": "Nothing to open it. To mix in narration or music, generate them first; that option turns itself on once either one exists."
     },
     {
       "feature": "Burn captions into the video",
       "explanation": "Paid animated captions with a chosen language and theme.",
       "useCase": "Viral-style captions",
-      "restrictions": "Needs narration mixed into the rendered cut."
+      "restrictions": "Needs narration mixed into the rendered cut.",
+      "inputRequired": "A saved MuAPI key, generated narration, and a final cut rendered with the narration mixed in. Otherwise the button stays off or shows a message."
     },
     {
       "feature": "Recovery of running generations",
       "explanation": "If you reload while a generation is running, the studio resumes waiting for it and shows 'Recovered a generation that was still running'.",
       "useCase": "Not losing a paid clip after closing the page.",
-      "restrictions": "Only for generations started within the last hour."
+      "restrictions": "Only for generations started within the last hour.",
+      "inputRequired": "The same browser and the same MuAPI key you started the generation with. Nothing else to do."
     }
   ],
   "outputDetails": [
@@ -665,6 +732,110 @@
         "The voice \"male doc fast\" is labelled \"Upstream default (not verified on MuAPI)\" in the code, so its results were not confirmed.",
         "The length of the music is set by the code to the video length plus 5 seconds; the final result was not checked on a live account."
       ]
+    },
+    {
+      "feature": "Topic box",
+      "steps": [
+        "Click the topic box.",
+        "Type one curiosity question.",
+        "Click Write script.",
+        "Review the script that appears before approving it."
+      ],
+      "tip": "Keep it to one question; the box holds only 200 characters.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Look picker",
+      "steps": [
+        "Open the Look dropdown.",
+        "Choose Plasticine clay, Translucent glass or Bright toy studio.",
+        "Continue with the main button to make character sheets and keyframes."
+      ],
+      "tip": "Choose the look before generating character sheets, not after.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Narration voice picker",
+      "steps": [
+        "Open the Narration voice dropdown.",
+        "Choose a voice.",
+        "Continue with the main button until narration is made."
+      ],
+      "tip": "If a voice does not sound right, switch to a verified one such as the default Casual Guy.",
+      "notConfirmed": [
+        "How each voice sounds; the code only lists names."
+      ]
+    },
+    {
+      "feature": "Main action button",
+      "steps": [
+        "Type a topic and click Write script.",
+        "Click Approve script when you are happy with it.",
+        "Click the Generate and Animate buttons as they appear.",
+        "Click Render final cut.",
+        "Use Render again to redo the final cut."
+      ],
+      "tip": "If some items fail, retry only those with Redo instead of repeating the whole step.",
+      "notConfirmed": [
+        "How long each step takes and what it costs."
+      ]
+    },
+    {
+      "feature": "Result cards and full-screen viewer",
+      "steps": [
+        "Click a card to open the viewer.",
+        "Use the overlay buttons to copy the prompt or Download the file.",
+        "Click Redo, or Generate, to remake only that item.",
+        "Press Esc or the close button to leave."
+      ],
+      "tip": "Open the viewer before the final render to catch weak keyframes.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Post to social and Video Page",
+      "steps": [
+        "Render the final cut.",
+        "Click Post to social, or use Add to Video Page.",
+        "Wait while it says Uploading...",
+        "Use Open / download captioned video to save the captioned copy."
+      ],
+      "tip": "If you see Post (needs MP4), use the captioned copy or a different render first.",
+      "notConfirmed": [
+        "What happens inside the social tool after posting."
+      ]
+    },
+    {
+      "feature": "History",
+      "steps": [
+        "Make a video with burned-in captions.",
+        "Scroll to History.",
+        "Open or download an earlier entry."
+      ],
+      "tip": "Download videos you care about; History lives only in this browser.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Personalize button",
+      "steps": [
+        "Create a video with burned-in captions so it appears in History.",
+        "Click Personalize in the toolbar.",
+        "Continue in the Personalization window."
+      ],
+      "tip": "Check History first; if it is empty the button will not work.",
+      "notConfirmed": [
+        "What the Personalization window does after opening."
+      ]
+    },
+    {
+      "feature": "Saved project and New project",
+      "steps": [
+        "Work as usual; progress is saved by itself.",
+        "Reopen the studio on the same browser to continue.",
+        "Click New project and confirm to start over.",
+        "Click the clear control on the Template loaded banner to drop the template."
+      ],
+      "tip": "Download your final video before closing; it is not restored on reload.",
+      "notConfirmed": []
     }
   ],
   "advancedFeatureDirections": [

@@ -67,6 +67,48 @@
       "whyToUse": "Copy a model-specific prompt formula and paste it into a studio.",
       "inputRequired": "none",
       "restrictions": "Enhance only copies text; it does not send the prompt anywhere. Prompts contain placeholders in double curly braces that you replace yourself."
+    },
+    {
+      "feature": "Recipes button",
+      "explanation": "In Image Studio, the Recipes button in the prompt bar opens this page at /studio/skills. The page is not a tab in the main studio list.",
+      "whyToUse": "Find ready-made recipes and workflows from where you create.",
+      "inputRequired": "None.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+    },
+    {
+      "feature": "Skills and Prompt Library switch",
+      "explanation": "Two round buttons at the top, Skills and Prompt Library, switch the view. Skills shows recipe and workflow cards. Prompt Library shows copyable prompts.",
+      "whyToUse": "Move between ready-to-run items and plain prompts.",
+      "inputRequired": "None.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+    },
+    {
+      "feature": "Workflow inputs",
+      "explanation": "A workflow's window shows one field for each input. Text inputs are single-line boxes that may start with a default value. Image and video inputs have a file chooser plus a box with the hint '...or paste a URL'. Inputs marked * are required.",
+      "whyToUse": "Give the workflow your own subject, logo or source clip.",
+      "inputRequired": "Values for the required inputs, and an image or video file or link where needed.",
+      "restrictions": "Run workflow stays off until every required input is filled, and while a run or an upload is going. 'Uploading...' shows while a file uploads; a failed upload shows 'Upload failed:' and the reason."
+    },
+    {
+      "feature": "Step list and progress",
+      "explanation": "Under the inputs, the window lists the workflow's numbered steps, each with a status: pending, running, done or error. Steps are called things like 'Plan', 'Source file' or 'Review and approve'. Short notes and errors appear under a step.",
+      "whyToUse": "See which step is running and where a problem happened.",
+      "inputRequired": "A workflow window; the list shows before you run.",
+      "restrictions": "Steps run one after another in order. If a step fails it shows the error in red and the run stops. Without an API key the window shows 'Add your SmartVideo Go API key in Settings to run this workflow.'"
+    },
+    {
+      "feature": "Step results and Open / download",
+      "explanation": "When a step makes an image or video, a preview appears under that step. Videos have play controls. A link 'Open / download' under each preview opens the file in a new tab.",
+      "whyToUse": "Check each result and save it.",
+      "inputRequired": "A step that has finished.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+    },
+    {
+      "feature": "Closing and stopping a run",
+      "explanation": "The Close button, the x at the top right, the Escape key and a click outside the window all close it. Closing while a run is going stops the run, and counts as Stop for a step waiting for approval.",
+      "whyToUse": "Cancel a run you do not want to continue.",
+      "inputRequired": "An open workflow window.",
+      "restrictions": "Steps that have not started will not run once the window is closed."
     }
   ],
   "howToUse": "Open a studio such as Image Studio and click Recipes in the prompt bar (or go to /studio/skills). Choose Skills or Prompt Library, narrow the list with the category buttons, then use Open in Studio on a Recipe or Run workflow on a Workflow. For a workflow, fill in the inputs, read the cost note and click Run workflow.",
@@ -530,6 +572,75 @@
       "notConfirmed": [
         "The {{...}} placeholder format was taken from the knowledge file; the prompt data itself was not checked."
       ]
+    },
+    {
+      "feature": "Recipes button",
+      "steps": [
+        "Open Image Studio",
+        "Click Recipes in the prompt bar",
+        "Choose Skills or Prompt Library at the top of the page"
+      ],
+      "tip": "You can also type /studio/skills in the address bar to go straight to the page.",
+      "notConfirmed": [
+        "Whether other studios have a Recipes button."
+      ]
+    },
+    {
+      "feature": "Skills and Prompt Library switch",
+      "steps": [
+        "Open the Recipes page",
+        "Click Skills for recipes and workflows",
+        "Click Prompt Library for prompt cards",
+        "Use the category buttons under the switch to narrow the cards"
+      ],
+      "tip": "The Skills view opens first.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Workflow inputs",
+      "steps": [
+        "Click Run workflow on a workflow card",
+        "Fill each field, using * as your guide",
+        "For a picture or clip, choose a file or paste a link",
+        "Check the cost note, then click Run workflow"
+      ],
+      "tip": "A text default that you leave in place counts as your answer, so change it if it does not fit.",
+      "notConfirmed": [
+        "Upload size and file type limits for these file choosers."
+      ]
+    },
+    {
+      "feature": "Step list and progress",
+      "steps": [
+        "Open a workflow and read the numbered steps",
+        "Click Run workflow",
+        "Watch each status change from pending to running to done",
+        "Read any red error line if a step fails"
+      ],
+      "tip": "Add your API key in Settings before the first run so the first step can start.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Step results and Open / download",
+      "steps": [
+        "Run the workflow",
+        "Look at the preview under each finished step",
+        "Click 'Open / download' to open or save the file"
+      ],
+      "tip": "Download from the new tab before you close the window if you want to keep a file.",
+      "notConfirmed": [
+        "How long the result links stay available."
+      ]
+    },
+    {
+      "feature": "Closing and stopping a run",
+      "steps": [
+        "Press Escape, click Close, or click the x",
+        "Reopen Run workflow to start again",
+        "Check results first, since the preview disappears with the window"
+      ],
+      "tip": "Keep the window open until every step shows done.",
+      "notConfirmed": []
     }
   ]
 }
