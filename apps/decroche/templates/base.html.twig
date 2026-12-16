@@ -6,8 +6,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#14161b" media="(prefers-color-scheme: dark)">
     {# The page's own title (already escaped by its block), then the product's name. #}
     {% set page_title = block('title') is defined and block('title')|trim != '' ? block('title')|trim ~ ' · Décroche' : 'Décroche' %}
     <title>{{ page_title|raw }}</title>

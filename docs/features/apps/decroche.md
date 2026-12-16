@@ -24,7 +24,7 @@ code:
 
 ## What it does
 
-Décroche is a PHP/Symfony 8 sales-call trainer: you talk out loud to an AI client shown on a phone screen, then get graded by a coach agent. Guided onboarding reads your website and writes your offer sheet plus 14–18 call situations; you rehearse them, follow progress, and share a team board. It also exposes an MCP server so an assistant such as Claude can answer on its e-mail thread. This copy is a byte-for-byte vendored fork of the upstream open-source app `mbetixio/decroche` (commit `78d172b1e50d71d16f8e23b9a91592b6baee9bed`, AGPL-3.0-or-later), reskinned to this repo's electric-cyan-on-near-black palette by changing design tokens only — no PHP, Twig or feature code was modified.
+Décroche is a PHP/Symfony 8 sales-call trainer: you talk out loud to an AI client shown on a phone screen, then get graded by a coach agent. Guided onboarding reads your website and writes your offer sheet plus 14–18 call situations; you rehearse them, follow progress, and share a team board. It also exposes an MCP server so an assistant such as Claude can answer on its e-mail thread. This copy is a byte-for-byte vendored fork of the upstream open-source app `mbetixio/decroche` (commit `78d172b1e50d71d16f8e23b9a91592b6baee9bed`, AGPL-3.0-or-later), with upstream's own design (warm paper background, orange-red accent, Space Grotesk / Inter / JetBrains Mono, light and dark) left unchanged.
 
 ## Where in the app
 
@@ -36,7 +36,7 @@ A language-model key, supplied by the customer (BYOK, default), by the platform 
 
 ## SmartSales AI host layer
 
-Hosted for SmartVideo customers as **SmartSales AI** (`/studio/smartsales`, see `docs/features/apps/smartsales-ai.md`). Upstream files stay unmodified in git; `apps/decroche/host/apply.mjs` overlays the multi-tenant layer at image build (38 anchored patches, 48 overlay files): per-customer tenants, SSO exchange from a 60-second signed SmartVideo token, tenant-scoped BYOK key store (AES-256-GCM, allow-listed destinations), `/api/host/*` endpoints, hosted lock on manager registration. Verification evidence and what was *not* verified: `apps/decroche/docs/SMARTSALES_VERIFICATION.md`.
+Hosted for SmartVideo customers as **SmartSales AI** (`/studio/smartsales`, see `docs/features/apps/smartsales-ai.md`). Upstream files stay unmodified in git; `apps/decroche/host/apply.mjs` overlays the multi-tenant layer at image build (37 anchored patches, 51 overlay files): per-customer tenants, SSO exchange from a 60-second signed SmartVideo token, tenant-scoped BYOK key store (AES-256-GCM, allow-listed destinations), `/api/host/*` endpoints, hosted lock on manager registration. Verification evidence and what was *not* verified: `apps/decroche/docs/SMARTSALES_VERIFICATION.md`.
 
 ### Database (SQLite default, PostgreSQL optional)
 
