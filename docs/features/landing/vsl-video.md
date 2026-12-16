@@ -23,6 +23,7 @@ Landing page hero: headline copy, then this video, then the looping animation, t
 ## Depends on
 - `public/vsl/smartvideo-go-vsl.mp4` and `.jpg` (720p). `preload="none"`, so nothing downloads until play.
 - To swap in a re-render: replace the mp4 and poster, then update `seconds` and chapter `startSec` values in `src/data/vslChapters.json`.
+- v2.1 (Dec 16, 2026): the thumbnail, lip sync, motion control, body swap and VFX scenes now show their studio and the finished run in GO AI Studio's history instead of a full-screen clip; joined with OpenMontage's `video_stitch`.
 - v2 (Dec 2026): Parts 1 and 2 (image, video, audio, cinema, thumbnail, lip sync, motion control, body swap, AI influencer, VFX) show real MuAPI output (live recordings plus finished runs from the account history); Vibe Motion, Marketing, Zack D and several mocked result segments were cut; about 12 history clips are used as b-roll. Parts 3 to 6 are unchanged and still use sample results, and the section says so. Build notes and spend ledger: `docs/vsl/v2/`.
 
 ## How to test
