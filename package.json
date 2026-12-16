@@ -18,7 +18,7 @@
     "build": "next build",
     "typecheck": "tsc --noEmit",
     "verify:phantomreach": "node apps/phantomreach-brand/verify-upstream.mjs",
-    "test:phantomreach-gateway": "cd apps/phantomreach-brand/gateway && npm test",
+    "test:phantomreach-gateway": "cd apps/phantomreach-brand/gateway && npm test && node ../theme/build-theme.mjs --check",
     "build:help-index": "tsx scripts/build-help-index.ts",
     "generate:niche-demos": "tsx scripts/generate-niche-demos.ts",
     "test:vfx": "vitest run tests/vfx-service.vitest.test.js tests/vfx-validation.vitest.test.js",
