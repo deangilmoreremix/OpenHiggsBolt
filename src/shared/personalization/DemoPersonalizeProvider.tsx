@@ -100,6 +100,8 @@ import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord, DiscoveryDepth } from './types'
 import { businessAddressLine, usableOpeningHours } from './businessProof'
 import { mergeEnhancement } from './finderEnhancement'
+import { downloadImagesForImport, PUBLIC_DOWNLOAD_ROUTE } from './importDownload'
+import { assignImportedAssets } from './assignImported'
 import { businessContentFromBeamProfile, clientPatchForFact, type ApplicableFact, type BeamBusinessProfile } from './beamProfileContent'
 import { importedAssetName } from './profileSuggestions'
 import { combineSameSite } from './profileMerge'
@@ -446,9 +448,6 @@ function toAdvancedSections(value: unknown): AdvancedEditingSections {
   }
   return next
 }
-/** The download route accepts at most this many URLs per request. */
-const DOWNLOAD_BATCH_SIZE = 20
-
 /**
  * Build the localStorage key for the preview mirror. The key is scoped to the
  * current user so two visitors sharing a browser never see each other's
@@ -4395,57 +4394,36 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const downloadedByUrl = new Map<string, string>()
     let partialDownloadError: string | null = null
 
+    // Images the public route served: it needs no sign-in, so they are never stored (see the upload step).
+    const publicServed = new Set<string>()
     if (remoteItems.length > 0) {
-      // The download route takes at most 20 URLs per request, so a full
-      // import goes out in batches.
-      const urls = remoteItems.map((a) => a.previewUrl)
-      const results: Array<{ ok?: boolean; url?: string; dataUrl?: string }> = []
-      for (let start = 0; start < urls.length; start += DOWNLOAD_BATCH_SIZE) {
-        let downloadRes: Response
-        try {
-          downloadRes = await fetch('/api/personalization/download-image', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ urls: urls.slice(start, start + DOWNLOAD_BATCH_SIZE) }),
-            credentials: 'same-origin',
-          })
-        } catch (err) {
-          setDiscoveryError(err instanceof Error ? err.message : 'Failed to reach download service')
-          setDiscoveryStatus('reviewing')
-          return []
-        }
-
-        if (!downloadRes.ok) {
-          let data: Record<string, unknown>
-          try {
-            data = await downloadRes.json()
-          } catch {
-            data = {}
-          }
-          const status = downloadRes.status
-          if (status === 401) {
-            setDiscoveryError('Authentication required. Please sign in to continue.')
-          } else if (status === 403) {
-            setDiscoveryError('You do not have access to this feature. Contact your administrator.')
-          } else {
-            setDiscoveryError(typeof data?.error === 'string' ? data.error : `Download failed (HTTP ${status})`)
-          }
-          setDiscoveryStatus('reviewing')
-          return []
-        }
-
-        const downloadData = await downloadRes.json()
-        if (Array.isArray(downloadData?.results)) results.push(...downloadData.results)
-      }
+      // Signed-in users download through the personalization route, visitors through the public one
+      // (see importDownload.ts, which also batches to each route's limit).
+      const outcome = await downloadImagesForImport(remoteItems.map((a) => a.previewUrl), { anonymous: access === 'anonymous' })
       const failedDownloads: string[] = []
-      for (const result of results) {
+      for (const result of outcome.results) {
         if (result?.ok && result?.url && result?.dataUrl) {
           downloadedByUrl.set(result.url, result.dataUrl)
+          if (result.route === PUBLIC_DOWNLOAD_ROUTE) publicServed.add(result.url)
         } else if (result?.url) {
           failedDownloads.push(result.url)
         }
       }
-      const importedCount = downloadedByUrl.size + linkedItems.length
+      // An edited image imports from its in-memory edit and needs no download, so it counts as importable.
+      const editedCount = toImport.length - untouched.length
+      if (!outcome.ok) {
+        // A later batch failed. Keep every image that already arrived and count the rest as not downloaded, so
+        // they stay in the review to retry. Only when nothing at all can be imported is the whole import stopped.
+        if (downloadedByUrl.size + linkedItems.length + editedCount === 0) {
+          setDiscoveryError(outcome.error)
+          setDiscoveryStatus('reviewing')
+          return []
+        }
+        for (const item of remoteItems) {
+          if (!downloadedByUrl.has(item.previewUrl) && !failedDownloads.includes(item.previewUrl)) failedDownloads.push(item.previewUrl)
+        }
+      }
+      const importedCount = downloadedByUrl.size + linkedItems.length + editedCount
       if (failedDownloads.length > 0 && importedCount > 0) {
         partialDownloadError = `${failedDownloads.length} of ${untouched.length} assets failed to download. ${importedCount} assets were imported.`
       } else if (failedDownloads.length > 0) {
@@ -4454,6 +4432,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         return []
       }
     }
+
+    // Items whose image the public download route served: nothing can store them (it needs no sign-in).
+    const publicServedIds = new Set(toImport.filter((item) => publicServed.has(item.previewUrl)).map((item) => item.id))
 
     // 2. Build assets: linked website images carry no file; edited and
     // downloaded images carry the bytes to store.
@@ -4504,6 +4485,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         sourceCategory: item.category,
         sourceType: item.sourceType,
         sourceDiscoveredAssetId: item.id,
+        // A downloaded copy nothing will store stays in this tab (see `memoryOnly` in types.ts).
+        ...(blob && (access === 'anonymous' || publicServedIds.has(item.id)) ? { memoryOnly: true } : {}),
       }
       // A linked image's permanent address is its address on the site.
       const asset = blob ? createOwnedAsset(blob, role, shared) : createAssetFromUrl(websiteUrl, role, shared)
@@ -4521,9 +4504,24 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       return next
     })
 
+    // 3b. Importing is only half of "Use N assets": put the best new product picture on the product layer when that slot is
+    // empty, so it is in the video and not just in the library. A picture the customer chose, or a locked or hand-placed
+    // layer, is never replaced.
+    {
+      const quality: Record<string, number> = {}
+      for (const { item } of assetsToCreate) quality[item.id] = (item.qualityScore ?? 0) + (item.relevanceScore ?? 0)
+      setPreviewSettings((prev) => assignImportedAssets(prev, createdAssets, quality).settings)
+    }
+
     // 4. Store the assets that carry bytes; linked website images are ready.
+    // Free (signed-out) visitors cannot store files: a downloaded image stays their in-memory copy (a blob
+    // URL, which the video renderer can read), so there is nothing to upload and no sign-in to ask for.
+    // The same goes for an image the public route served, even when a signed-in session started the import (the
+    // signed-in route refused it): storing needs a verified identity, so it stays an in-memory copy too.
     const uploadErrors: string[] = []
-    const storedAssets = createdAssets.filter((asset) => asset.file)
+    const storedAssets = access === 'anonymous'
+      ? []
+      : createdAssets.filter((asset) => asset.file && !(asset.sourceDiscoveredAssetId && publicServedIds.has(asset.sourceDiscoveredAssetId)))
     for (const asset of storedAssets) {
       try {
         await uploadAsset(asset)
