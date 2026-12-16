@@ -8,6 +8,8 @@ export const ENTITLEMENTS = {
   VIDEO_OUTREACH: 'video_outreach',
   /** SmartAgentSDR is sold as its own Stripe product; a purchase is recorded under this key. */
   SMART_AGENT_SDR: 'smart_agent_sdr',
+  /** SmartWarmupAI is sold as its own Stripe product (yearly or monthly). */
+  SMART_WARMUP: 'smart_warmup',
   FOUNDERS: 'founders',
 } as const;
 
@@ -27,6 +29,7 @@ export interface UserEntitlements {
   go_viral_ai?: boolean;
   video_outreach?: boolean;
   smart_agent_sdr?: boolean;
+  smart_warmup?: boolean;
   founders?: boolean;
 }
 
