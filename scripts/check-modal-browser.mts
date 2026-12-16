@@ -2,10 +2,8 @@
  * Drives the REAL Personalization modal (real provider, real components) in headless Chromium, built by scripts/modal-browser-check.
  * Only the network is faked: /api/personalization/* answer from a saved worker output (a plumber fixture site's crawl) and every remote
  * image address answers with a generated picture. Run: npx tsx scripts/check-modal-browser.mts [--shots <dir>]
- * The page it drives is a build of the CURRENT source, so rebuild after changing the modal (the dist folder is not committed):
- *   npx vite build --config scripts/modal-browser-check/vite.config.mjs
- *   npx tailwindcss -i app/globals.css -o scripts/modal-browser-check/dist/app.css
- * This is a browser run on fixture data: it does not read a real website, spend credits or touch the live worker.
+ * The page it drives is a build of the CURRENT source, so rebuild after changing the modal (dist is not committed):
+ *   bash scripts/build-modal-browser-check.sh
  */
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { execFileSync } from 'node:child_process'
 import { normalizeBeamResult } from '../src/server/discoveryBeamPoll'
