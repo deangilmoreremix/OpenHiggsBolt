@@ -85,7 +85,7 @@ Generated from current code audit of `feat/current-marketing-screenshot-inventor
 - Screenshot: `visual-assets/marketing-current/storyboard/full-page.png`
 - Status: CAPTURED
 - What It Does: Plans a storyboard from a written brief (3 to 12 frames), draws a picture per frame, and lets you edit, reorder, retime and export the board.
-- How To Use: Describe the story, click Generate storyboard, edit the frame cards, Generate all frames, then Save and export or send a frame to Video or Cinema Studio.
+- How To Use: Describe the story, click Generate storyboard, edit the frame cards, Generate all frames, then Save and export. Use a frame card's Animate to send that one frame to Video Studio, or the board-level Send to video studio to send the whole storyboard to Cinema Studio.
 - Example Use Case: Campaign planning, video pre-production, client presentations.
 - GTM / Service Opportunity: Storyboard-as-a-service for agencies.
 - Email Topic: Plan campaigns visually before generating footage.
