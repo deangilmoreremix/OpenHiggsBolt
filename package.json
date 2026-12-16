@@ -18,6 +18,7 @@
     "build": "next build",
     "typecheck": "tsc --noEmit",
     "verify:phantomreach": "node apps/phantomreach-brand/verify-upstream.mjs",
+    "test:phantomreach-free-audit": "cd apps/phantomreach-brand/free-audit && npm install --no-audit --no-fund && npm test",
     "test:phantomreach-gateway": "cd apps/phantomreach-brand/gateway && npm test && node ../theme/build-theme.mjs --check",
     "build:help-index": "tsx scripts/build-help-index.ts",
     "generate:niche-demos": "tsx scripts/generate-niche-demos.ts",

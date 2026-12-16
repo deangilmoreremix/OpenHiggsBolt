@@ -17,6 +17,9 @@ code:
   - apps/phantomreach-brand/theme/build-theme.mjs
   - apps/phantomreach-brand/next.config.js
   - apps/phantomreach-brand/beam/app.py
+  - apps/phantomreach-brand/free-audit/src/audit.mjs
+  - apps/phantomreach-brand/free-audit/src/safeFetch.mjs
+  - apps/phantomreach-brand/free-audit/src/routes.mjs
   - app/api/phantomreach/session/route.ts
   - docs/PHANTOMREACH_DEPLOYMENT.md
   - apps/phantomreach-brand/Dockerfile
@@ -25,13 +28,17 @@ code:
 ## What it does
 Audits a local business from its name: Google Business Profile, reviews, competitors, website speed, tech stack and social presence in one report, with an optional AI-written summary. Reports download as PDF, DOCX, PPTX or XLSX.
 
+It also includes a **free site audit** that needs no API keys: enter any business website (sidebar > Free site audit) and the pod reads its public pages and scores search visibility, social tags, security and the TLS certificate, email domain setup (SPF/DMARC), broken links, accessibility (axe-core), conversion, content and video, brand colours and local business details, with a ranked fix list, a printable report and a JSON download.
+
 ## Where in the app
 Studio menu > Finish > Marketing & Outreach > Phantom Reach. Anyone can open the tab; people without SmartVideo full access see an Unlock button instead of the service.
 
 ## Depends on
 - The vendored PhantomReach service (`apps/phantomreach`, AGPL-3.0, unmodified), hosted as **one Beam pod shared with smartvid.app** behind a Netlify proxy on its own subdomain (`phantomreach.smartvid.app`). It needs a host with a persistent disk (SQLite), so it is not part of the Netlify build. Steps: `docs/PHANTOMREACH_DEPLOYMENT.md`.
 - `PHANTOMREACH_URL` (https origin of the service; also allowed in the CSP `frame-src`) and `PHANTOMREACH_SSO_SECRET` (at least 32 characters, the same value as the Beam secret and as on smartvid.app) on this site. `app/api/phantomreach/session` uses them to sign a 60-second token; the gateway in the pod verifies it. The pod holds no Clerk keys.
-- Upstream's own data-source and AI keys, set once in the service's Settings page. Everyone with access, on both sites, shares one audit history and one set of saved keys.
+- Upstream's data-source keys (Google Places and others), set once in the service's Settings page. Its AI-written summary is different: it reads only environment variables on the pod (`LLM_PROVIDER`, default `anthropic`, plus `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`); a key typed into Settings is tested but not used for it. Everyone with access, on both sites, shares one audit history and one set of saved keys.
+
+- The free site audit (`apps/phantomreach-brand/free-audit`) needs no keys and no extra settings; finished audits are kept 60 days in `/data/free-audits` on the pod's disk and each person sees only their own. `FREE_AUDIT=0` turns it off.
 
 ## Look and feel
 The service is restyled to this app's dark / lime scheme by a stylesheet the gateway injects into every page (`apps/phantomreach-brand/theme`), so the vendored `apps/phantomreach` is never edited. Exported PDF / Word / PowerPoint / Excel reports are not themed; they use the colors under the service's Settings > Report Branding (default: upstream's purple).
@@ -40,6 +47,8 @@ The service is restyled to this app's dark / lime scheme by a stylesheet the gat
 - The overall score is still calculated when most data sources are unavailable (a keyless audit scores about 71/100); the Audit Coverage section says what was actually checked.
 - A few labels come from upstream's hosted edition ("Pro/Agency", "Uses 1 audit credit") and do not apply: there are no credits or plans here.
 
+- The free site audit reads the pages a site serves without running its JavaScript, so sites that draw their content in the browser are only partly visible; it does not measure colour contrast, take screenshots or include Google reviews and competitors. It refuses addresses that point to private or internal networks.
+
 ## How to test
-- `npm run test:phantomreach-gateway` (gateway, token and theme checks), `npm run verify:phantomreach -- <upstream clone>` and `npx vitest run tests/phantomreach`.
+- `npm run test:phantomreach-gateway` (gateway, token and theme checks), `npm run test:phantomreach-free-audit` (the free audit: fetch guard, checks against fixture sites, job store and routes), `npm run verify:phantomreach -- <upstream clone>` and `npx vitest run tests/phantomreach`.
 - With `PHANTOMREACH_URL` or the secret unset the tab says it is not set up; signed out it shows Unlock; as a buyer it frames the service's Audits page.
