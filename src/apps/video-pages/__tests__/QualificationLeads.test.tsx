@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react'
 
 vi.hoisted(() => { (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true })
-const api = vi.hoisted(() => ({ listPageLeads: vi.fn(), fetchPageStats: vi.fn(), getFormSettings: vi.fn(), saveFormSettings: vi.fn(), testFormWebhooks: vi.fn() }))
+const api = vi.hoisted(() => ({ listPageLeads: vi.fn(), listVideoReplies: vi.fn(async () => []), fetchPageStats: vi.fn(), getFormSettings: vi.fn(), saveFormSettings: vi.fn(), testFormWebhooks: vi.fn() }))
 vi.mock('@/src/lib/landingPages/api.js', () => api)
 import LeadsTab, { leadsCsv, leadScore, leadSource } from '../LeadsTab'
 import QualificationPanel, { fieldIssues, fixReferences } from '../QualificationPanel'

@@ -8,6 +8,7 @@ import { withViewerOptions } from './viewerScope.jsx';
 import { withVisibility } from './visibility.jsx';
 import { PackagesCard, CalculatorBlock, Countdown, ProposalAcceptance } from './salesBlocks.jsx';
 import { ProfileCards, ImageGallery } from './profileBlocks.jsx';
+import { videoResponseConfig } from './videoResponse.jsx';
 import { PROFILE_CARD_ROLES } from '../enhance/profileBlocks.js';
 import { FONT_OPTIONS, fontStack } from './fontChoices.js';
 import { ICON_KEYS } from '../siteIcons.js';
@@ -90,6 +91,7 @@ export const puckConfig = {
   },
   categories: {
     sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage', 'PackagesCard', 'CalculatorBlock', 'Countdown', 'ProposalAcceptance', 'ProfileCards', 'ImageGallery'] },
+    replies: { title: 'Visitor replies', components: ['VideoResponse'] },
     extras: { title: 'Design extras', components: Object.keys(EXT_COMPONENTS), defaultExpanded: false },
     cards: { title: 'Cards (drop into a Grid)', components: ['LeadMagnetCard', 'TableCard', 'StatsCard', 'ChecklistCard', 'QuoteCard', 'StepsCard', 'FeaturesCard', 'FaqCard', 'KpiCard', 'ScheduleCard', 'ButtonCard'] },
   },
@@ -216,6 +218,7 @@ export const puckConfig = {
       defaultProps: { title: 'What could you save?', text: '', inputs: [{ key: 'calls', label: 'Calls handled per week', unit: 'calls', min: 0, max: 500, step: 5, default: 100 }, { key: 'minutes', label: 'Minutes saved per call', unit: 'min', min: 0, max: 30, step: 1, default: 5 }], resultLabel: 'Hours saved per month', resultUnit: 'h', decimals: 0, expression: '{"op":"div","args":[{"op":"mul","args":[{"in":"calls"},{"in":"minutes"},4]},60]}', assumptions: 'Four weeks in a month.\nThis is an estimate, not a promise.' },
       render: (p) => <CalculatorBlock {...p} />,
     },
+    VideoResponse: videoResponseConfig,
     ProposalAcceptance: {
       label: 'Proposal acceptance',
       fields: {

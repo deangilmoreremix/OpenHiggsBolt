@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { FIELD_TYPES, MAX_STEPS, QUALIFICATION_PRESETS, SHOW_OPS, normalizeFields, scoreLead, stepsOf } from '@/src/lib/landingPages/enhance/formRules.js'
+import { VIDEO_REPLY_KEY } from '@/src/lib/landingPages/videoResponse.js'
 import { ui } from './ui'
 
 export type FormField = { key: string; label: string; type: string; required?: boolean; step?: number; options?: { label: string; value: string }[]; showIf?: { key: string; op: string; value: string | string[] } }
@@ -85,6 +86,11 @@ export default function QualificationPanel({ form, onChange }: { form: Qualifica
   const addRule = () => {
     if (!fields.length || rules.length >= MAX_RULES) return
     setRules([...rules, { id: uniqueKey('rule', rules.map((r) => r.id)), key: fields[0].key, op: 'equals', value: '', points: 10, reason: '' }])
+  }
+  /** One-click rule: points for a lead that sent a video reply (the Leads tab gives such a lead the answer video_reply = yes). */
+  const addVideoReplyRule = () => {
+    if (rules.length >= MAX_RULES || rules.some((r) => r.key === VIDEO_REPLY_KEY)) return
+    setRules([...rules, { id: uniqueKey('videoreply', rules.map((r) => r.id)), key: VIDEO_REPLY_KEY, op: 'equals', value: 'yes', points: 15, reason: 'Sent a video reply' }])
   }
   const patchRule = (i: number, patch: Partial<ScoringRule>) => setRules(rules.map((r, j) => (j === i ? { ...r, ...patch } : r)))
 
@@ -171,6 +177,7 @@ export default function QualificationPanel({ form, onChange }: { form: Qualifica
           <div key={r.id} className="flex flex-wrap items-center gap-2 text-xs text-white/70">
             <select className={`${ui.input} max-w-[10rem]`} aria-label={`Rule ${i + 1} question`} value={r.key} onChange={(e) => patchRule(i, { key: e.target.value })}>
               {fields.map((f) => <option key={f.key} value={f.key}>{f.label || f.key}</option>)}
+              {r.key === VIDEO_REPLY_KEY ? <option value={VIDEO_REPLY_KEY}>Sent a video reply</option> : null}
             </select>
             <select className={`${ui.input} max-w-[9rem]`} aria-label={`Rule ${i + 1} condition`} value={r.op} onChange={(e) => patchRule(i, { op: e.target.value, value: toValue(e.target.value, valueText(r.value)) })}>
               {SHOW_OPS.map((o: string) => <option key={o} value={o}>{OP_LABEL[o] || o}</option>)}
@@ -181,7 +188,7 @@ export default function QualificationPanel({ form, onChange }: { form: Qualifica
             <button type="button" aria-label={`Remove rule ${i + 1}`} className="text-red-400 hover:text-red-400 px-1" onClick={() => setRules(rules.filter((_, j) => j !== i))}><Trash2 size={14} /></button>
           </div>
         ))}
-        <div><button type="button" className={ui.ghost} disabled={!fields.length || rules.length >= MAX_RULES} onClick={addRule}><Plus size={12} /> Add a scoring rule</button></div>
+        <div className="flex flex-wrap gap-2"><button type="button" className={ui.ghost} disabled={!fields.length || rules.length >= MAX_RULES} onClick={addRule}><Plus size={12} /> Add a scoring rule</button><button type="button" className={ui.ghost} disabled={rules.length >= MAX_RULES || rules.some((r) => r.key === VIDEO_REPLY_KEY)} onClick={addVideoReplyRule}><Plus size={12} /> Points for a video reply</button></div>
       </div>
 
       {fields.length ? (

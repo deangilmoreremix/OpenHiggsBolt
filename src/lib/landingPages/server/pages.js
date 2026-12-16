@@ -14,6 +14,7 @@ import { storeLead } from './leadStore.js';
 import { knownContactId } from './knownContact.js';
 import { sanitizeLeadAttribution } from './attribution.js';
 import { assertPublishable, assertPublishSettings } from './publishGate.js';
+import { scheduleColumns, withScheduleColumns } from './scheduleColumns.js';
 import { assertSlugAllowed, isMissingSlugColumn, isSlugConflict, markSlugColumnMissing, markSlugColumnPresent, slugColumnKnownMissing, slugKey, slugOfConfig, SLUG_TAKEN_MESSAGE } from './slugs.js';
 
 export const OWNER_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at';
@@ -93,7 +94,9 @@ export async function updatePage(db, userId, id, patch = {}) {
     claim = slugOfConfig(row.config);
   }
   if (row.published === true) assertPublishable({ config: row.config ?? current.config, page: { video_url: current.video_url, title: row.title ?? current.title, poster_url: 'poster_url' in row ? row.poster_url : current.poster_url } });
-  const save = (r) => db.from('landing_pages').update(r).eq('id', id).eq('clerk_user_id', userId).select(OWNER_COLUMNS).single();
+  const plainSave = (r) => db.from('landing_pages').update(r).eq('id', id).eq('clerk_user_id', userId).select(OWNER_COLUMNS).single();
+  // A config save also mirrors the go-live / expiry window into its database columns (see scheduleColumns.js).
+  const save = 'config' in patch ? withScheduleColumns(plainSave, scheduleColumns(row.config?.publish)) : plainSave;
   let res;
   if (claim !== undefined && !slugColumnKnownMissing()) {
     // The claim and the save are ONE statement, so a taken name saves nothing and the unique index decides races.

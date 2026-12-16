@@ -7,7 +7,9 @@ import { cell } from '@/src/lib/landingPages/csv.js'
 import { QUALIFICATION_PRESETS, sanitizeAttribution, scoreLead, sourceBucket } from '@/src/lib/landingPages/enhance/formRules.js'
 import { leadFieldTokens } from '@/src/lib/landingPages/optin/leadClient.js'
 import { storableKey } from '@/src/lib/landingPages/leadPipeline.js'
+import { VIDEO_REPLY_KEY, leadHasVideoReply, repliedKeys } from '@/src/lib/landingPages/videoResponse.js'
 import QualificationPanel from './QualificationPanel'
+import VideoRepliesPanel, { type VideoReply } from './VideoRepliesPanel'
 import Disclosure from './Disclosure'
 import { ui } from './ui'
 
@@ -94,6 +96,7 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
   const [query, setQuery] = useState('')
   const [band, setBand] = useState('')
   const [source, setSource] = useState('')
+  const [replies, setReplies] = useState<VideoReply[]>([])
   const rules: Rules | undefined = Array.isArray(config?.qualification?.rules) && config.qualification.rules.length ? config.qualification.rules : undefined
   useEffect(() => {
     let live = true
@@ -104,7 +107,9 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
   }, [pageId])
 
   const qFields = useMemo(() => (Array.isArray(config?.qualification?.fields) ? config.qualification.fields : []) as { key?: string; label?: string }[], [config])
-  const enriched = useMemo(() => (leads || []).map((r) => ({ ...r, src: leadSource(r.answers, r.attribution), sc: leadScore(rules, r.answers, qFields) })), [leads, rules, qFields])
+  // A lead that sent a video reply (same personal link, or same e-mail) counts as `video_reply = yes` for the owner's own scoring rules.
+  const replied = useMemo(() => repliedKeys(replies), [replies])
+  const enriched = useMemo(() => (leads || []).map((r) => { const vr = leadHasVideoReply(r, replied); return { ...r, vr, src: leadSource(r.answers, r.attribution), sc: leadScore(rules, vr ? { ...r.answers, [VIDEO_REPLY_KEY]: 'yes' } : r.answers, qFields) } }), [leads, rules, qFields, replied])
   const sources = useMemo(() => Array.from(new Set(enriched.map((r) => r.src))).sort(), [enriched])
   const shown = useMemo(() => enriched.filter((r) => (!query.trim() || `${r.who} ${Object.values(r.answers).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase())) && (!band || r.sc?.band === band) && (!source || r.src === source)), [enriched, query, band, source])
   const cols = useMemo(() => Array.from(new Set(shown.flatMap((r) => Object.keys(r.answers)))).filter((k) => !ATTRIBUTION_KEY.test(k)).slice(0, 8), [shown])
@@ -147,7 +152,7 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
               <tbody>{shown.map((r) => (
                 <tr key={r.id} className="border-t border-white/5">
                   <td className="px-2 py-1 whitespace-nowrap text-white/40">{new Date(r.createdAt).toLocaleString()}</td>
-                  <td className="px-2 py-1 whitespace-nowrap">{r.who}</td>
+                  <td className="px-2 py-1 whitespace-nowrap">{r.who}{r.vr ? <span className={`${ui.chip} ml-2`}>Video reply</span> : null}</td>
                   <td className="px-2 py-1 whitespace-nowrap text-white/50">{KIND_LABEL[r.kind || 'lead-form'] || r.kind}</td>
                   {rules ? (
                     <td className="px-2 py-1 whitespace-nowrap">
@@ -173,6 +178,7 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
           </div>
         )}
       </section>
+      <VideoRepliesPanel pageId={pageId} onLoaded={setReplies} />
       {config && onConfigChange ? <QualificationPanel form={config.qualification || {}} onChange={(next) => onConfigChange({ ...config, qualification: next })} /> : null}
       <DeliveryCard pageId={pageId} />
     </div>

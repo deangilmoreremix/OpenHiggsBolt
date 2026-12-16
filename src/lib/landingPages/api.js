@@ -37,6 +37,14 @@ export const addVersionRemote = (pageId, { puck, title, label }) => call(`/${enc
 export const getVersionRemote = async (pageId, versionId) => (await call(`/${encodeURIComponent(pageId)}/versions/${encodeURIComponent(versionId)}`)).version;
 export const deleteVersionRemote = (pageId, versionId) => call(`/${encodeURIComponent(pageId)}/versions/${encodeURIComponent(versionId)}`, { method: 'DELETE' });
 
+// video replies (owner): recordings visitors sent through a Video response request. 503 until the migration is applied.
+export const listVideoReplies = async (pageId) => (await call(`/${encodeURIComponent(pageId)}/video-replies`)).replies;
+export const setVideoReplyStatus = (pageId, id, status) => call(`/${encodeURIComponent(pageId)}/video-replies`, { method: 'PATCH', body: { id, status } });
+/** A link that works for 2 minutes, made only when the owner presses play or download. */
+export const signVideoReply = async (pageId, id) => (await call(`/${encodeURIComponent(pageId)}/video-replies`, { method: 'POST', body: { action: 'sign', id } })).url;
+/** Deletes the video file and then the row. */
+export const deleteVideoReply = (pageId, id) => call(`/${encodeURIComponent(pageId)}/video-replies?replyId=${encodeURIComponent(id)}`, { method: 'DELETE' });
+
 // viewers
 /** @param {string} pageId @param {{ kind: string, contactId?: string | null }} event */
 export async function recordPageEvent(pageId, { kind, contactId = null }) {
