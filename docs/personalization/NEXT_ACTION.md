@@ -25,7 +25,22 @@ Branches: OpenHiggsBolt `claude/focused-dirac-7mj9ta` @ 0142ef40 (pushed); remix
 4. `captions/capiteStyles.ts` and `captions/captionStudioBridge.ts` are not used by anything in remix-new-editor either.
 5. Viewer capture/GIF/pop-out (`preview/webStill.ts`, `viewerAdjustStore.ts`) and the transcript-editor A/B compare tests: see above.
 6. Hunks of `PersonalizationModal.tsx` / `DemoPersonalizeProvider.tsx` left unmerged on purpose: branding, theme colours, run notices, share link, the brand-box collapse design change.
-7. Slice 5 (OpenHiggsBolt-only pieces into remix-new-editor: `localAI/runtime/*`, `transcribe.ts`, `soundLibrary.ts`, `useCutoutWarmup.ts`, `maskFile.ts`), then slices 6 and 7 (browser checks, a real exported video, both production builds, docs with real screenshots) are NOT done.
+7. Slice 5 needed no port: each OpenHiggsBolt-only file (`audio/soundLibrary.ts`, `localAI/transcribe.ts`, `backgroundRemoval/useCutoutWarmup.ts`, `localAI/runtime/*`) is OpenHiggsBolt's stand-in for something remix-new-editor already gets from its own app code, and `preview/cutout/maskFile.ts` is called by neither app. `rail/*` and `practice/*` are OpenHiggsBolt page integrations.
+
+## Slice 6 and 7 results (measured this session)
+- Both base branches were merged into both work branches with no conflicts (OpenHiggsBolt `main`, remix-new-editor `develop`); the earlier PRs (OpenHiggsBolt #339, remix-new-editor #502) are merged. No new PR has been opened.
+- OpenHiggsBolt: `tsc --noEmit` exit 0; full modal suite 406 files, 4,488 passed and 1 failed at that run (a "no Frames tab" test that my viewer button's label collided with; fixed by labelling it "Frame tools", re-run green); `next build` exit 0 after fixing a real regression (below).
+- remix-new-editor: `npm run lint` exit 0 (0 errors, 185 warnings, `check:docs` and `docs:studios` up to date), `npm run build` exit 0.
+- Real browser (headless Chromium, fixture business, generated clip): OpenHiggsBolt 39 checks, 0 page errors (new: fixes panel, final checks, frame tools stepping, video check, follow-the-subject, free content); remix-new-editor 30 checks, 0 page errors. The OpenHiggsBolt page had been stale (its built folder predates the port), so the first run of the new checks failed for that reason, not the code; `bash scripts/build-modal-browser-check.sh` rebuilds it.
+- Real export: `scripts/check-personalized-export.mjs` now also exports a 9:16 video from a 4:3 clip with the crop anchored left, right and moving; same-instant frames differ by 76/255 between anchors and the moving crop follows its track. Brand font, accent colour and speech audio checks still pass. Fixture business, not a customer export.
+- Regression found and fixed: `localAI/ml/kokoro.worker.js` (copied in the on-device engine port) imported the ONNX runtime by a nested npm path with Vite-only `?url` imports, so `next build` failed under pnpm/webpack. It now uses `new URL(..., import.meta.url)` on the repo's own `@huggingface/transformers`; both runtime files are emitted into `.next/static/media`. This was on the unmerged branch only.
+- Docs: `docs/features/personalization/review-tools-and-viewer-extras.md`, one manifest entry (unit-tested, with the exact limits), matrix row, regenerated indexes; tracker unchanged and valid (the ported extras are not among its 431 rows).
+
+## Still open (needs you, or not done)
+- Beam redeploy of the worker, then the live checks, the 30- and 100-business campaigns, two real accounts for cross-device and cross-account checks, and live dubbing/lip-sync (paid). All unchanged from before.
+- Not run: caption translation in a real browser; any customer video; the live app.
+- Not ported: see "Intentional differences and not ported" above (speech-mix chain, Free Photo Editor, viewer capture/GIF/pop-out, three SmartTools parts).
+- The skipped tests (OpenHiggsBolt 2, remix-new-editor 10) are unchanged from the earlier review.
 
 ## Other remaining (unchanged)
 Categories 2–7, 9–16 need the same "prove it in the browser/export" pass the directive describes; most are unit-tested but not browser-proven. Demonstration F (real 90 MB photo model) can run only in remix-new-editor once the model download is reachable. External: Beam redeploy, worker secret, compute approval for 30/100 campaigns, two real accounts, paid dubbing/lip-sync.
