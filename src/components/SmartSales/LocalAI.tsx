@@ -1,320 +1,255 @@
 'use client';
 
 /**
- * SmartSales AI — Local AI mode
- * Browser-based inference using WebLLM / Transformers.js / ONNX Runtime Web.
- * No OpenAI key required, no paid AI requests, no Beam backend.
+ * SmartSales AI: Local AI practice mode.
+ * REAL on-device generation (transformers.js in a Web Worker, Hugging Face ONNX weights cached in the browser).
+ * Never calls OpenAI, Beam or any paid AI. The only network traffic is the model download from huggingface.co after explicit consent.
+ * Falls back to a built-in scripted customer on unsupported, low-memory, declined or failed devices.
  */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { fmtBytes } from '@/lib/smartsales/browserAI/capabilities';
+import { buildCoachMessages, buildMessages, cleanReply, INDUSTRIES, OBJECTIONS, type Difficulty, type Persona, type Turn } from '@/lib/smartsales/browserAI/conversation';
+import { downloadBytes, dtypeFor } from '@/lib/smartsales/browserAI/modelRegistry';
+import { SCRIPTED_OPENER, scriptedCoaching, scriptedReply } from '@/lib/smartsales/browserAI/scripted';
+import { useLocalLLM } from './local/useLocalLLM';
+import { MicrophoneControls, useSpeechRecognition } from './SpeechRecognition';
+import { useVoiceOptional, VoiceProvider, VoiceSettings } from './VoiceProvider';
 
-const LOCAL_MODELS = [
-  { id: 'tiny-llama', name: 'TinyLlama 1.1B', size: '~1 GB', description: 'Small instruction model for simple roleplay' },
-  { id: 'phi-2', name: 'Phi-2 2.7B', size: '~1.6 GB', description: 'Microsoft small model, good reasoning' },
-  { id: 'gemma-2b', name: 'Gemma 2B', size: '~1.3 GB', description: 'Google instruction model' },
-];
+const REPLY_TOKENS = 90;
 
-export function LocalAI() {
-  const [model, setModel] = useState<string | null>(null);
-  const [isDownloading, setIsDownloading] = useState(false);
-  const [downloadProgress, setDownloadProgress] = useState(0);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [isListening, setIsListening] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [transcript, setTranscript] = useState('');
-  const [conversation, setConversation] = useState<Array<{ speaker: 'customer' | 'salesperson'; text: string; time: number }>>([]);
-  const [deviceSupport, setDeviceSupport] = useState<{ webgpu: boolean; wasm: boolean }>({ webgpu: false, wasm: true });
+async function runDeterministicCoaching(turns: Turn[]): Promise<Array<[string, string]> | null> {
+  try {
+    // CoachingEngine is owned by another module and may be absent or have a different shape: never let it break the session
+    const mod: any = await import('./CoachingEngine');
+    const fn = mod.analyzeSession ?? mod.coachingEngine?.analyzeSession;
+    if (typeof fn !== 'function') return null;
+    const out = await fn(turns);
+    if (!out || typeof out !== 'object') return null;
+    return Object.entries(out as Record<string, unknown>)
+      .filter(([, v]) => typeof v === 'number' || typeof v === 'string')
+      .slice(0, 10)
+      .map(([k, v]) => [k, typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v)]);
+  } catch { return null; }
+}
 
-  const synthRef = useRef(window.speechSynthesis);
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+function LocalAIInner({ customerId }: { customerId: string }) {
+  const llm = useLocalLLM();
+  const voice = useVoiceOptional();
+  const [persona, setPersona] = useState<Persona>({ industry: INDUSTRIES[0], objection: OBJECTIONS[0], difficulty: 'medium' });
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [input, setInput] = useState('');
+  const [streaming, setStreaming] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [speakReplies, setSpeakReplies] = useState(false);
+  const [coach, setCoach] = useState<{ metrics: Array<[string, string]> | null; text: string; engine: 'local-llm' | 'scripted' } | null>(null);
+  const [coaching, setCoaching] = useState(false);
+  const [showVoice, setShowVoice] = useState(false);
+  const salesTurns = useRef(0);
+  const endRef = useRef<HTMLDivElement>(null);
 
-  // Check device capabilities
-  useEffect(() => {
-    setDeviceSupport({
-      webgpu: typeof navigator !== 'undefined' && 'gpu' in navigator,
-      wasm: typeof WebAssembly !== 'undefined',
-    });
-  }, []);
+  // remember the practice setup per customer (preferences only; no transcripts are stored)
+  const storeKey = `smartsales.localai.persona.${customerId}`;
+  useEffect(() => { try { const p = JSON.parse(localStorage.getItem(storeKey) || 'null'); if (p?.industry) setPersona(p); } catch { /* ignore */ } }, [storeKey]);
+  useEffect(() => { try { localStorage.setItem(storeKey, JSON.stringify(persona)); } catch { /* ignore */ } }, [persona, storeKey]);
+  useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'nearest' }); }, [turns, streaming]);
 
-  // Initialize speech recognition
-  useEffect(() => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      const rec = new SpeechRecognition();
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.lang = 'en-US';
-      rec.onresult = (event) => {
-        let final = '';
-        let interim = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const result = event.results[i];
-          if (result.isFinal) final += result[0].transcript;
-          else interim += result[0].transcript;
-        }
-        setTranscript(final || interim);
-      };
-      rec.onerror = () => setIsListening(false);
-      rec.onend = () => setIsListening(false);
-      recognitionRef.current = rec;
-    }
-  }, []);
+  const append = useCallback((t: Turn) => setTurns((cur) => [...cur, t]), []);
+  const speakMaybe = useCallback((text: string) => { if (speakReplies && voice) void voice.speak(text, { interrupt: true }); }, [speakReplies, voice]);
 
-  useEffect(() => {
-    if (isListening && recognitionRef.current) {
-      try { recognitionRef.current.start(); } catch { setIsListening(false); }
-    } else if (!isListening && recognitionRef.current) {
-      try { recognitionRef.current.stop(); } catch { /* ignore */ }
-    }
-  }, [isListening]);
+  const start = useCallback(() => {
+    salesTurns.current = 0;
+    setCoach(null);
+    const opener = SCRIPTED_OPENER(persona);
+    setTurns([{ speaker: 'customer', text: opener, time: Date.now() }]);
+    speakMaybe(opener);
+  }, [persona, speakMaybe]);
 
-  const speak = useCallback(
-    (text: string) => {
-      if (!synthRef.current) return;
-      synthRef.current.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.onstart = () => setIsSpeaking(true);
-      u.onend = () => setIsSpeaking(false);
-      u.onerror = () => setIsSpeaking(false);
-      utteranceRef.current = u;
-      synthRef.current.speak(u);
-    },
-    []
-  );
-
-  const addSalesperson = useCallback(
-    (text: string) => {
-      setConversation((prev) => [...prev, { speaker: 'salesperson', text, time: Date.now() }]);
-      speak(text);
-    },
-    [speak]
-  );
-
-  const customerSpeak = useCallback(
-    (text: string) => {
-      setConversation((prev) => [...prev, { speaker: 'customer', text, time: Date.now() }]);
-      speak(text);
-    },
-    [speak]
-  );
-
-  const handleSend = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault();
-      const text = transcript.trim();
-      if (!text) return;
-      addSalesperson(text);
-      setTranscript('');
-
-      // Simple local rule-based response (no AI)
-      const lower = text.toLowerCase();
-      let response = 'I understand. Can you tell me more about that?';
-      if (lower.includes('price') || lower.includes('cost')) {
-        response = 'Our pricing starts at $99/month. What budget are you working with?';
-      } else if (lower.includes('yes') || lower.includes('interested')) {
-        response = "Great! Let's schedule a follow-up call.";
-      } else if (lower.includes('no') || lower.includes('not interested')) {
-        response = "I understand. Is there anything else I can help with?";
-      } else if (lower.includes('hello') || lower.includes('hi')) {
-        response = 'Hello! How can I help you today?';
+  const send = useCallback(async (raw: string) => {
+    const text = raw.trim();
+    if (!text || busy) return;
+    setInput('');
+    voice?.cancel();
+    const mine: Turn = { speaker: 'salesperson', text, time: Date.now() };
+    const history = [...turns, mine];
+    setTurns(history);
+    salesTurns.current += 1;
+    setBusy(true);
+    let reply = '';
+    try {
+      if (llm.engine.engine === 'local-llm') {
+        const { messages } = buildMessages(persona, history, { contextTokens: llm.model.contextTokens, reserveForReply: REPLY_TOKENS + 40 });
+        setStreaming('');
+        const r = await llm.generate(messages, { maxNewTokens: REPLY_TOKENS, temperature: 0.7, onToken: (p) => setStreaming((s) => s + p) });
+        reply = cleanReply(r.text);
       }
-      setTimeout(() => customerSpeak(response), 1000);
-    },
-    [transcript, addSalesperson, customerSpeak]
-  );
+    } catch { /* generation failed: the engine flips to scripted via llm.engine; fall through to the scripted reply */ }
+    if (!reply) reply = scriptedReply(persona, text, salesTurns.current);
+    setStreaming('');
+    append({ speaker: 'customer', text: reply, time: Date.now() });
+    setBusy(false);
+    speakMaybe(reply);
+  }, [busy, turns, llm, persona, voice, append, speakMaybe]);
 
-  const toggleListening = useCallback(() => {
-    setIsListening((prev) => !prev);
-  }, []);
+  const recognition = useSpeechRecognition({ onFinal: (t) => setInput((cur) => (cur ? `${cur} ${t}` : t)) });
 
-  const downloadModel = useCallback(async (modelId: string) => {
-    setIsDownloading(true);
-    setDownloadProgress(0);
-    // Simulate download — in production this would load the model via Transformers.js/ONNX
-    for (let i = 0; i <= 100; i += 10) {
-      await new Promise((r) => setTimeout(r, 100));
-      setDownloadProgress(i);
+  const endSession = useCallback(async () => {
+    voice?.cancel();
+    recognition.stop();
+    const sales = turns.filter((t) => t.speaker === 'salesperson');
+    if (!sales.length) return;
+    setCoaching(true);
+    const metrics = await runDeterministicCoaching(turns);
+    let text = '';
+    let engine: 'local-llm' | 'scripted' = 'scripted';
+    if (llm.engine.engine === 'local-llm') {
+      try {
+        const r = await llm.generate(buildCoachMessages(persona, turns), { maxNewTokens: 140, temperature: 0.4 });
+        text = r.text.trim();
+        engine = 'local-llm';
+      } catch { /* fall back */ }
     }
-    setModel(modelId);
-    setIsLoaded(true);
-    setIsDownloading(false);
-  }, []);
+    if (!text) text = scriptedCoaching(sales.map((s) => s.text)).join('\n');
+    setCoach({ metrics, text, engine });
+    setCoaching(false);
+  }, [turns, persona, llm, voice, recognition]);
+
+  const dtype = llm.caps && llm.report?.device ? dtypeFor(llm.report.device, llm.caps) : null;
+  const busyLoading = llm.phase === 'downloading' || llm.phase === 'loading';
+  const supportedForModel = llm.report && llm.report.verdict !== 'unsupported';
 
   return (
-    <div className="flex h-full w-full flex-col bg-[#0b0b0e] text-a100 overflow-hidden">
-      <header className="h-16 border-b border-white/5 flex items-center justify-between px-6 bg-black/30 backdrop-blur bg-opacity-80 z-10">
-        <div className="flex items-center gap-3">
-          <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-black text-xs font-bold">
-            💻
-          </div>
-          <div>
-            <h2 className="text-lg font-bold">Local AI</h2>
-            <p className="text-xs text-a400">Browser-based inference — no AI key required</p>
-          </div>
-        </div>
-      </header>
-
-      <div className="flex-1 overflow-y-auto p-4 md:p-6">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          {/* Left: conversation */}
-          <div className="md:col-span-7 flex flex-col gap-4">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-white/80 uppercase tracking-wider">Local AI conversation</h3>
-              <span className={`text-xs font-bold ${
-                isLoaded ? 'text-green-400' : 'text-a400'
-              }`}>
-                {isLoaded ? 'Model loaded' : 'No model loaded'}
-              </span>
-            </div>
-            <div className="flex-1 min-h-[300px] bg-white/5 border border-white/10 rounded-lg p-4 overflow-y-auto">
-              {conversation.length === 0 && (
-                <div className="text-center text-a400 py-8">
-                  <p>Select and load a model, then start the conversation.</p>
-                  <p className="text-xs text-a500 mt-2">All processing happens on your device.</p>
-                </div>
-              )}
-              {conversation.map((m, i) => (
-                <div key={i} className={`flex gap-3 mb-3 ${m.speaker === 'salesperson' ? 'flex-row-reverse' : ''}`}>
-                  <div
-                    className={`max-w-[80%] p-3 rounded-lg ${
-                      m.speaker === 'salesperson'
-                        ? 'bg-primary text-black text-right ml-auto'
-                        : 'bg-white/10 text-white/90 mr-auto'
-                    }`}
-                  >
-                    {m.text}
-                    <span className="text-xs text-a500 block mt-1">{new Date(m.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Right: controls */}
-          <div className="md:col-span-5 flex flex-col gap-4">
-            {/* Model selection */}
-            <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-              <h4 className="text-sm font-bold text-white mb-3">Model</h4>
-              <div className="space-y-2">
-                {LOCAL_MODELS.map((m) => (
-                  <button
-                    key={m.id}
-                    onClick={() => downloadModel(m.id)}
-                    disabled={isDownloading}
-                    className={`w-full text-left rounded-lg p-3 text-sm transition-colors ${
-                      model === m.id
-                        ? 'bg-primary text-black border border-primary'
-                        : 'bg-white/5 border border-white/10 text-a100 hover:bg-white/10'
-                    }`}
-                  >
-                    <div className="flex justify-between">
-                      <span>{m.name}</span>
-                      <span className="text-xs text-a500">{m.size}</span>
-                    </div>
-                    <p className="text-xs text-a500 mt-1">{m.description}</p>
-                    {isDownloading && model === m.id && (
-                      <div className="mt-2">
-                        <div className="w-full bg-white/10 rounded-full h-1.5">
-                          <div className="h-1.5 rounded-full bg-primary" style={{ width: `${downloadProgress}%` }}></div>
-                        </div>
-                        <p className="text-xs text-a400 mt-1">Downloading model…</p>
-                      </div>
-                    )}
-                  </button>
-                ))}
-              </div>
-              {isLoaded && (
-                <p className="text-xs text-green-400 mt-2">Model ready on your device</p>
-              )}
-              {!isLoaded && !isDownloading && (
-                <p className="text-xs text-a400 mt-2">Select a model to download and run locally.</p>
-              )}
-            </div>
-
-            {/* Device capabilities */}
-            <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-              <h4 className="text-sm font-bold text-white mb-3">Device capabilities</h4>
-              <div className="flex gap-2">
-                <span className={`px-2 py-1 rounded text-xs font-bold ${
-                  deviceSupport.webgpu ? 'bg-green-500/20 text-green-400' : 'bg-white/5 text-a400'
-                }`}>
-                  WebGPU: {deviceSupport.webgpu ? 'Yes' : 'No'}
-                </span>
-                <span className={`px-2 py-1 rounded text-xs font-bold ${
-                  deviceSupport.wasm ? 'bg-green-500/20 text-green-400' : 'bg-white/5 text-a400'
-                }`}>
-                  WASM: {deviceSupport.wasm ? 'Yes' : 'No'}
-                </span>
-              </div>
-            </div>
-
-            {/* Conversation controls */}
-            <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-              <h4 className="text-sm font-bold text-white mb-3">Conversation</h4>
-              <div className="flex gap-2 mb-3">
-                <button
-                  onClick={toggleListening}
-                  className={`flex-1 py-2 rounded-lg font-medium transition-colors ${
-                    isListening
-                      ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                      : 'bg-white/5 border border-white/10 text-a100 hover:bg-white/10'
-                  }`}
-                >
-                  {isListening ? '⏹ Stop listening' : '🎤 Start listening'}
-                </button>
-                <button
-                  onClick={handleSend}
-                  disabled={!transcript.trim() || !isLoaded}
-                  className="px-4 py-2 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors bg-primary text-black hover:bg-primary/90"
-                >
-                  Send
-                </button>
-              </div>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={transcript}
-                  onChange={(e) => setTranscript(e.target.value)}
-                  placeholder="Type your response…"
-                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-a100 focus:border-primary"
-                />
-              </div>
-              {isListening && <p className="text-xs text-green-400 mt-1">Listening… speak now.</p>}
-            </div>
-
-            {/* Voice settings */}
-            <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-              <h4 className="text-sm font-bold text-white mb-3">Voice settings</h4>
-              <div className="flex gap-2 mb-3">
-                <select
-                  value=""
-                  className="flex-1 bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-a100"
-                >
-                  <option value="">Default voice</option>
-                  {typeof window !== 'undefined' &&
-                    window.speechSynthesis.getVoices().map((v) => (
-                      <option key={v.name} value={v.name}>
-                        {v.name} ({v.lang})
-                      </option>
-                    ))}
-                </select>
-              </div>
-              <div className="flex items-center gap-2">
-                <label className="text-xs text-a400">Speed</label>
-                <input
-                  type="range"
-                  min="0.5"
-                  max="2"
-                  step="0.1"
-                  value={1}
-                  className="flex-1 accent-primary"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+    <div className="space-y-4" data-testid="local-ai">
+      <div role="status" className="rounded border border-green-600/40 bg-green-50 px-3 py-2 text-sm text-green-900" data-testid="local-ai-banner">
+        Runs on this device — no AI credits used
       </div>
+
+      {llm.report && (
+        <section aria-label="Device compatibility" className="rounded-lg border p-3 text-sm" data-testid="compat-report">
+          <div className="flex items-center gap-2 font-medium">
+            <span className={`rounded px-2 py-0.5 text-xs text-white ${llm.report.verdict === 'supported' ? 'bg-green-600' : llm.report.verdict === 'slow' ? 'bg-amber-600' : 'bg-red-600'}`} data-testid="compat-verdict">{llm.report.verdict}</span>
+            <span>{llm.report.headline}</span>
+          </div>
+          <ul className="mt-1 list-disc pl-5 opacity-80">{llm.report.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+        </section>
+      )}
+
+      {supportedForModel && (
+        <section aria-label="AI model" className="space-y-2 rounded-lg border p-3 text-sm">
+          <div className="font-medium">On-device model</div>
+          <div className="space-y-1" role="radiogroup" aria-label="Model">
+            {llm.models.map((m) => {
+              const size = dtype ? fmtBytes(downloadBytes(m, dtype)) : '';
+              const low = llm.caps?.deviceMemoryGB != null && llm.caps.deviceMemoryGB < m.minMemoryGB;
+              return (
+                <label key={m.id} className="flex items-start gap-2">
+                  <input type="radio" name="llm-model" checked={llm.modelId === m.id} disabled={busyLoading} onChange={() => llm.selectModel(m.id)} />
+                  <span>
+                    <span className="font-medium">{m.label}</span> <span className="opacity-70">{size} {dtype}</span>
+                    {llm.cached[m.id] && <span className="ml-2 rounded bg-green-100 px-1.5 text-xs text-green-800">downloaded</span>}
+                    {llm.recommended?.id === m.id && <span className="ml-2 rounded bg-blue-100 px-1.5 text-xs text-blue-800">recommended</span>}
+                    {low && <span className="ml-2 text-xs text-amber-700">needs about {m.minMemoryGB} GB memory</span>}
+                    <span className="block text-xs opacity-70">{m.description}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+
+          {llm.phase === 'consent' && llm.consent && (
+            <div role="alertdialog" aria-label="Confirm model download" className="space-y-2 rounded border border-amber-500 bg-amber-50 p-3" data-testid="consent-dialog">
+              <p>{llm.consent.message}</p>
+              <p className="text-xs opacity-80">From: {llm.consent.hosts.join(', ')} · Stored in this browser · You can delete it any time.</p>
+              <div className="flex gap-2">
+                <button type="button" className="rounded bg-black px-3 py-1 text-white" disabled={!llm.consent.quotaOk} onClick={() => void llm.confirmConsent()}>Download {llm.consent.sizeLabel}</button>
+                <button type="button" className="rounded border px-3 py-1" onClick={llm.declineConsent}>Use scripted practice instead</button>
+              </div>
+            </div>
+          )}
+
+          {llm.phase === 'downloading' && (
+            <div className="space-y-1" data-testid="download-progress">
+              <progress className="w-full" value={Math.round(llm.progress * 100)} max={100} aria-label="Model download progress" />
+              <div className="flex items-center justify-between"><span>{Math.round(llm.progress * 100)}% ({fmtBytes(llm.bytesDownloaded)})</span><button type="button" className="rounded border px-3 py-1" onClick={llm.cancelDownload}>Cancel download</button></div>
+            </div>
+          )}
+          {llm.phase === 'loading' && <p>Loading the model into memory...</p>}
+          {llm.phase === 'error' && <p role="alert" className="text-red-700">The model could not run: {llm.error}. Practice continues with built-in scripted replies.</p>}
+
+          <div className="flex flex-wrap items-center gap-2">
+            {llm.phase !== 'ready' && !busyLoading && llm.phase !== 'consent' && (
+              <button type="button" className="rounded bg-black px-3 py-1 text-white" onClick={() => void llm.requestLoad()}>{llm.cached[llm.modelId] ? 'Load model' : 'Download and load model'}</button>
+            )}
+            {llm.cached[llm.modelId] && !busyLoading && <button type="button" className="rounded border px-3 py-1" onClick={() => void llm.deleteModel()}>Delete downloaded model</button>}
+            {llm.storageUsed != null && <span className="text-xs opacity-60">Browser storage in use: {fmtBytes(llm.storageUsed)}</span>}
+          </div>
+        </section>
+      )}
+
+      <div className="text-sm" data-testid="engine-status">
+        Replies by: <strong>{llm.engine.engine === 'local-llm' ? `${llm.model.label} (on-device AI)` : 'built-in scripted customer'}</strong>
+        <span className="opacity-70"> · {llm.engine.reason}</span>
+        {llm.lastStats && llm.engine.engine === 'local-llm' && <span className="opacity-70"> · {llm.lastStats.tokensPerSec} tokens/s</span>}
+      </div>
+
+      <section aria-label="Practice setup" className="grid gap-2 sm:grid-cols-3 text-sm">
+        <label className="space-y-1"><span>Industry</span>
+          <select className="w-full rounded border px-2 py-1" value={persona.industry} onChange={(e) => setPersona({ ...persona, industry: e.target.value })}>{INDUSTRIES.map((i) => <option key={i}>{i}</option>)}</select></label>
+        <label className="space-y-1"><span>Main objection</span>
+          <select className="w-full rounded border px-2 py-1" value={persona.objection} onChange={(e) => setPersona({ ...persona, objection: e.target.value })}>{OBJECTIONS.map((o) => <option key={o}>{o}</option>)}</select></label>
+        <label className="space-y-1"><span>Difficulty</span>
+          <select className="w-full rounded border px-2 py-1" value={persona.difficulty} onChange={(e) => setPersona({ ...persona, difficulty: e.target.value as Difficulty })}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+      </section>
+
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="rounded bg-black px-3 py-1 text-sm text-white" onClick={start} disabled={busy}>{turns.length ? 'Restart call' : 'Start call'}</button>
+        {turns.some((t) => t.speaker === 'salesperson') && <button type="button" className="rounded border px-3 py-1 text-sm" onClick={() => void endSession()} disabled={busy || coaching}>End call and get coaching</button>}
+        <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={speakReplies} onChange={(e) => setSpeakReplies(e.target.checked)} /> Speak customer replies</label>
+        <button type="button" className="rounded border px-3 py-1 text-sm" onClick={() => setShowVoice((s) => !s)}>{showVoice ? 'Hide voice settings' : 'Voice settings'}</button>
+      </div>
+      {showVoice && <VoiceSettings />}
+
+      <section aria-label="Conversation" className="max-h-80 space-y-2 overflow-y-auto rounded-lg border p-3" data-testid="conversation">
+        {!turns.length && <p className="text-sm opacity-70">Press Start call. The customer ({customerId}) will pick up.</p>}
+        {turns.map((t, i) => (
+          <div key={i} className={`text-sm ${t.speaker === 'salesperson' ? 'text-right' : ''}`}>
+            <span className="text-xs opacity-60">{t.speaker === 'salesperson' ? 'You' : 'Customer'}</span>
+            <div className={`inline-block max-w-[85%] rounded-lg px-3 py-1.5 ${t.speaker === 'salesperson' ? 'bg-blue-600 text-white' : 'bg-black/5'}`} data-testid={`turn-${t.speaker}`}>{t.text}</div>
+          </div>
+        ))}
+        {busy && (
+          <div className="text-sm"><span className="text-xs opacity-60">Customer</span>
+            <div className="inline-block max-w-[85%] rounded-lg bg-black/5 px-3 py-1.5" data-testid="streaming-reply">{streaming || 'thinking...'}</div>
+          </div>
+        )}
+        <div ref={endRef} />
+      </section>
+
+      {turns.length > 0 && (
+        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
+          <input aria-label="Your reply" className="flex-1 rounded border px-2 py-1" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type your reply or use the microphone" disabled={busy} />
+          <button type="submit" className="rounded bg-black px-3 py-1 text-sm text-white" disabled={busy || !input.trim()}>Send</button>
+          {busy && llm.engine.engine === 'local-llm' && <button type="button" className="rounded border px-3 py-1 text-sm" onClick={llm.interrupt}>Stop</button>}
+        </form>
+      )}
+      {turns.length > 0 && <MicrophoneControls recognition={recognition} onTranscript={undefined} />}
+
+      {(coaching || coach) && (
+        <section aria-label="Coaching" className="space-y-2 rounded-lg border p-3 text-sm" data-testid="coaching">
+          <div className="font-medium">Coaching {coach && <span className="text-xs font-normal opacity-60">({coach.engine === 'local-llm' ? 'on-device AI' : 'built-in rules'})</span>}</div>
+          {coaching && <p>Reviewing your call on this device...</p>}
+          {coach?.metrics && <dl className="grid grid-cols-2 gap-x-4 gap-y-0.5 sm:grid-cols-3">{coach.metrics.map(([k, v]) => <div key={k} className="flex justify-between gap-2"><dt className="opacity-70">{k}</dt><dd>{v}</dd></div>)}</dl>}
+          {coach && <p className="whitespace-pre-wrap">{coach.text}</p>}
+        </section>
+      )}
     </div>
   );
+}
+
+export function LocalAI({ customerId }: { customerId: string }) {
+  // a VoiceProvider higher up is reused (shared voice choice); otherwise this view brings its own
+  const ambient = useVoiceOptional();
+  const inner = useMemo(() => <LocalAIInner customerId={customerId} />, [customerId]);
+  return ambient ? inner : <VoiceProvider>{inner}</VoiceProvider>;
 }
 
 export default LocalAI;
