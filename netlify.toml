@@ -618,6 +618,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/openverse/*"
+  to = "/.netlify/functions/openverse/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/timeline-script"
   to = "/.netlify/functions/timeline-script"
   status = 200
