@@ -35,6 +35,10 @@ The ISC license requires this notice to be kept with copies of the covered mater
 
 `apps/agentsdr/` contains AgentSDR from https://github.com/Kandid-ai/AgentSDR, licensed under the MIT License (copy in `apps/agentsdr/LICENSE`). See `apps/agentsdr/UPSTREAM.md`.
 
+## PhantomReach (shown in the app as Phantom Reach)
+
+`apps/phantomreach/` contains PhantomReach from https://github.com/calesthio/PhantomReach, licensed under the GNU Affero General Public License v3.0 (copy in `apps/phantomreach/LICENSE`). It is vendored unmodified; see `apps/phantomreach/UPSTREAM.md`. Because the licence is AGPL-3.0, the source of the running service is this repository's `apps/phantomreach` folder, and the Phantom Reach tab links to it.
+
 ## Embedded caption and brand fonts
 
 The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts from Fontsource packages as data inside the app, so previews and exports make no font request. Each font keeps its own licence (SIL Open Font License 1.1, except Permanent Marker, Apache-2.0), named in the first line of its file in `src/shared/captionStudio/fonts/data/`. Added in this release with `scripts/build-caption-fonts.mjs`: Lora, Manrope, Figtree, Fraunces, Lexend, Nunito, Onest, DM Sans, Newsreader, Work Sans, Caveat, Fredoka, Baloo 2, Be Vietnam Pro, Cormorant Garamond, DM Serif Display and Patrick Hand. A website's own font files are never downloaded or reused: a website's font only decides which embedded font is nearest.
