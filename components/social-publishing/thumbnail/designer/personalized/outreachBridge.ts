@@ -30,6 +30,8 @@ export interface OutreachDraw {
   /** Show the play button (the designer's "play button" switch). */
   showPlay?: boolean
   brandColor?: string
+  /** The CSS family of an uploaded brand font ("Brand Acme"); it must already be registered (loadBrandFont / restoreBrandFonts). Empty = the template's own fonts. */
+  brandFont?: string
 }
 
 /**
@@ -53,7 +55,7 @@ export function outreachData(i: OutreachDraw): ThumbData {
   return {
     firstName: first, lastName: last, fullName: [first, last].filter(Boolean).join(' '), businessName: (i.contact.company || '').trim(),
     website, domain: domainOf(website), industry: (i.contact.industry || '').trim(), location: (i.contact.city || '').trim(), headline: '', subtitle: '', greeting: '', offer: '', cta: '', landingUrl: '', durationSeconds: i.durationSeconds ?? null,
-    brandColor: /^#[0-9a-f]{6}$/i.test(i.brandColor || '') ? (i.brandColor as string) : '', accentColor: '', brandFont: '',
+    brandColor: /^#[0-9a-f]{6}$/i.test(i.brandColor || '') ? (i.brandColor as string) : '', accentColor: '', brandFont: /^Brand [\w ]{1,30}$/.test(i.brandFont || '') ? (i.brandFont as string) : '',
     logoUrl: i.logo ? KEYS.logo : '', screenshotUrl: i.site ? KEYS.site : '', presenterUrl: i.frame ? KEYS.frame : '', contactPhotoUrl: '',
     photoUrls: [], productUrls: [], serviceUrls: [], beforeUrl: '', afterUrl: '', qrUrl: i.qr ? KEYS.qr : '', isSample: false, custom: {},
   } as ThumbData

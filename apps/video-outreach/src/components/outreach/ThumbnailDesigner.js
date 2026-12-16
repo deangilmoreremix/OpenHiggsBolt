@@ -12,6 +12,7 @@ import { rankFrames, sampleTimes } from '../../lib/outreach/thumbnailPick.js';
 import { PERF_PRESETS, chosenPreset } from '../../lib/outreach/perfPresets.js';
 import { trapFocus } from '../../lib/outreach/focusTrap.js';
 import { createLayoutsPane } from './ThumbnailLayoutsPane.js';
+import { importBrandFont, forgetBrandFont, fallbackNotice } from '../../lib/outreach/thumb/uploadedFont.js';
 
 const el = (tag, cls = '', txt) => {
   const n = document.createElement(tag);
@@ -302,6 +303,48 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   const bannerColor = colour('Banner colour', 'bannerColor');
   const colourRow = row(); colourRow.append(textColor.w, bannerColor.w);
 
+  // Brand font: a font file you may use, loaded in this browser only. Waited for before the preview or any export draws, so both look the same.
+  const fontOk = el('input', 'h-4 w-4'); fontOk.type = 'checkbox'; fontOk.id = 'thumb-font-licence'; fontOk.setAttribute('data-thumb-font-licence', '');
+  const fontOkLbl = el('label', 'flex items-center gap-2 text-xs text-white/75'); fontOkLbl.htmlFor = fontOk.id; fontOkLbl.append(fontOk, el('span', '', 'I confirm I have the right to use this font file'));
+  const fontFile = el('input', 'sr-only'); fontFile.type = 'file'; fontFile.accept = '.woff,.woff2,.ttf,.otf'; fontFile.setAttribute('aria-label', 'Upload brand font'); fontFile.setAttribute('data-thumb-font-file', '');
+  const fontBtn = el('button', `${PLAIN} rounded-full`, 'Upload brand font'); fontBtn.type = 'button'; fontBtn.setAttribute('data-thumb-font-upload', '');
+  const fontRemove = el('button', 'text-xs font-semibold text-primary hover:underline', 'Remove brand font'); fontRemove.type = 'button'; fontRemove.setAttribute('data-thumb-font-remove', ''); fontRemove.hidden = true;
+  const fontNote = el('p', 'text-[11px] text-white/50'); fontNote.setAttribute('data-thumb-font-status', ''); fontNote.setAttribute('role', 'status');
+  const fontRow = row(); fontRow.append(fontBtn, fontRemove);
+  let fontProblem = '';
+  const paintFont = () => {
+    const bf = T.thumbSettings(t()).brandFont;
+    fontRemove.hidden = !bf;
+    fontNote.className = `text-[11px] ${fontProblem ? 'text-amber-300' : 'text-white/50'}`;
+    fontNote.textContent = fontProblem || (bf ? `Every thumbnail uses “${bf.name}”. The font file stays in this browser; on another computer upload it again.` : 'Optional. WOFF, WOFF2, TTF or OTF, up to 3 MB. Without one, thumbnails use the default font.');
+  };
+  // Load the saved font (from this browser's copy) and repaint when it is ready; say so, visibly, when it cannot be used.
+  const refreshFont = async () => {
+    const bf = T.thumbSettings(t()).brandFont;
+    const r = await T.ensureBrandFont(bf, { bridge: T.templateBridge });
+    if (gone) return;
+    fontProblem = r.ok ? '' : fallbackNotice(r.reason);
+    paintFont(); draw(); if (gallery.open) drawCards();
+  };
+  fontBtn.addEventListener('click', () => { if (!fontOk.checked) { fontProblem = 'Tick the box to confirm you may use this font, then choose the file.'; paintFont(); fontOk.focus(); return; } fontFile.click(); });
+  fontFile.addEventListener('change', async () => {
+    const f = fontFile.files?.[0]; fontFile.value = '';
+    if (!f) return;
+    fontProblem = ''; fontNote.textContent = 'Loading the font…';
+    try {
+      const r = await importBrandFont(f, { confirmed: fontOk.checked, bridge: T.templateBridge });
+      setThumb({ brandFont: { family: r.family, name: r.name } });
+      fontProblem = r.kept ? '' : 'The font works now but could not be kept in this browser, so you will need to upload it again after closing the page.';
+    } catch (err) { fontProblem = `${err?.message || 'The font could not be loaded.'} The default font is used.`; }
+    paintFont(); draw(); if (gallery.open) drawCards();
+  });
+  fontRemove.addEventListener('click', async () => {
+    const bf = T.thumbSettings(t()).brandFont;
+    setThumb({ brandFont: null }); fontProblem = '';
+    if (bf) await forgetBrandFont(bf.family);
+    paintFont(); draw(); if (gallery.open) drawCards();
+  });
+
   // Prospect preview + download.
   const whoSel = el('select', 'min-w-0 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white');
   whoSel.setAttribute('aria-label', 'Preview for');
@@ -343,7 +386,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
       const id = card.getAttribute('data-thumb-card'); const cv = card.querySelector('canvas'); const cx = cv.getContext('2d');
       try {
         if (bridge.templateNeedsQr(id) && !(qrImg && link)) { cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = '#1f2937'; cx.fillRect(0, 0, cv.width, cv.height); cx.fillStyle = '#e5e7eb'; cx.font = '12px sans-serif'; cx.textAlign = 'center'; cx.fillText('Needs the personal link', cv.width / 2, cv.height / 2); return; }
-        bridge.drawOutreachTemplate(cx, { templateId: id, contact: who, headline: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, qr: qrImg, width: cv.width, height: cv.height, durationSeconds: 0, showPlay: s.play.show }, 0);
+        bridge.drawOutreachTemplate(cx, { templateId: id, contact: who, headline: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, qr: qrImg, width: cv.width, height: cv.height, durationSeconds: 0, showPlay: s.play.show, brandFont: T.readyFamily(s.brandFont) }, 0);
         card.removeAttribute('data-thumb-failed');
       } catch (err) { card.setAttribute('data-thumb-failed', String(err?.message || err)); }
     });
@@ -423,6 +466,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     section('Text and banner colours', colourRow),
     section('Play button', playRow),
     section('Timestamp badge', durRow),
+    section('Brand font', fontOkLbl, fontRow, fontFile, fontNote),
   );
   // Layouts tab: product / service / website pictures, brand fonts, variations and the quality check (ThumbnailLayoutsPane.js).
   let layoutsPane = null;
@@ -479,13 +523,13 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
         if (bridge.templateNeedsQr(s.template) && !(qrImg && qrLinkFor(who))) say(`${[who.firstName, who.company].filter(Boolean).join(' at ') || 'This prospect'} has no personal link yet, so the QR code style cannot be drawn. Showing the classic look. Generate the links first.`);
         else {
           try {
-            bridge.drawOutreachTemplate(canvas.getContext('2d'), { templateId: s.template, contact: who, headline: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, qr: qrImg, width: canvas.width, height: canvas.height, durationSeconds: s.duration.show ? (draft.video?.duration || 0) : 0, showPlay: s.play.show }, progress);
+            bridge.drawOutreachTemplate(canvas.getContext('2d'), { templateId: s.template, contact: who, headline: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, qr: qrImg, width: canvas.width, height: canvas.height, durationSeconds: s.duration.show ? (draft.video?.duration || 0) : 0, showPlay: s.play.show, brandFont: T.readyFamily(s.brandFont) }, progress);
             say(''); return;
           } catch (err) { say(`This style could not be drawn: ${err?.message || err}. Showing the classic look.`); }
         }
       } else { T.templateBridge().then((b) => { bridge = b; draw(); }).catch(lookFailed); }
     } else say('');
-    T.drawThumbnail(canvas.getContext('2d'), { frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), play: s.play, progress, textColor: s.textColor, bannerColor: s.bannerColor, duration: s.duration, seconds: draft.video?.duration || 0 });
+    T.drawThumbnail(canvas.getContext('2d'), { frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), play: s.play, progress, textColor: s.textColor, bannerColor: s.bannerColor, duration: s.duration, seconds: draft.video?.duration || 0, brandFamily: T.readyFamily(s.brandFont) });
   };
   const loadImg = (src, set) => { if (!src) { set(null); draw(); return; } const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => { set(img); draw(); if (gallery.open) drawCards(); }; img.onerror = () => { set(null); draw(); }; img.src = src; };
   function loadImages() {
@@ -561,6 +605,8 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   showTab('main');
   loadImages();
   releaseFocus = trapFocus(overlay);
+  paintFont();
+  if (T.thumbSettings(t()).brandFont) void refreshFont();
   draw();
   return { close };
 }

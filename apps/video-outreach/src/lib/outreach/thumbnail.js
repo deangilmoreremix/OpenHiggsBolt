@@ -5,6 +5,7 @@
 // "Hi Mike, this is for you". Drawn on a canvas in the browser, saved as JPEG.
 import { fillTemplate, contactValues } from './draft.js';
 import { composedSettings } from './thumb/settings.js';
+import { cleanBrandFont, ensureBrandFont, readyFamily } from './thumb/uploadedFont.js';
 
 export const THUMB_W = 960;
 export const THUMB_H = 540;
@@ -57,6 +58,8 @@ export function thumbSettings(t = {}) {
     // Edit Styles: the words' colour, the banner behind them, and the duration badge (bottom-right).
     // Picture layouts, brand fonts and variations (thumb/): off unless switched on in the designer.
     composed: composedSettings(t.composed),
+    // An uploaded brand font ({ family, name }); its file is kept in this browser (thumb/uploadedFont.js), never in the campaign draft.
+    brandFont: cleanBrandFont(t.brandFont),
     textColor: hex(t.textColor, '#ffffff'),
     bannerColor: hex(t.bannerColor, '#000000'),
     duration: {
@@ -136,9 +139,10 @@ const cover = (ctx, img, x, y, w, h, alignTop = false) => {
  */
 /** Fonts every computer already has. A prospect's own font is used only when it is one of these; any other would need a font file we do not have the right to load. */
 export const SAFE_FONTS = Object.freeze(['Arial', 'Helvetica', 'Georgia', 'Times New Roman', 'Verdana', 'Trebuchet MS', 'Tahoma', 'Courier New', 'Palatino', 'Impact']);
+export { ensureBrandFont, readyFamily };
 export const safeFontFamily = (name) => { const n = String(name || '').trim().toLowerCase(); return SAFE_FONTS.find((f) => f.toLowerCase() === n) || ''; };
 
-export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '', width = THUMB_W, height = THUMB_H, play = thumbSettings().play, progress = 0, textColor = '#ffffff', bannerColor = '#000000', duration = null, seconds = 0, fontFamily = '' }) {
+export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '', width = THUMB_W, height = THUMB_H, play = thumbSettings().play, progress = 0, textColor = '#ffffff', bannerColor = '#000000', duration = null, seconds = 0, fontFamily = '', brandFamily = '' }) {
   ctx.fillStyle = '#0b0b0f';
   ctx.fillRect(0, 0, width, height);
   if (site) {
@@ -168,7 +172,7 @@ export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '',
   const logoBox = logo ? drawLogo(ctx, logo, width, height) : 0;
   if (text) {
     const size = Math.round(height * 0.085);
-    ctx.font = `800 ${size}px ${safeFontFamily(fontFamily) ? `"${safeFontFamily(fontFamily)}", ` : ''}Inter, system-ui, -apple-system, sans-serif`;
+    ctx.font = `800 ${size}px ${/^Brand [\w ]{1,30}$/.test(brandFamily) ? `"${brandFamily}", ` : ''}${safeFontFamily(fontFamily) ? `"${safeFontFamily(fontFamily)}", ` : ''}Inter, system-ui, -apple-system, sans-serif`;
     ctx.fillStyle = textColor;
     ctx.textBaseline = 'top';
     const lines = wrapLines((t) => ctx.measureText(t).width, text, width * 0.84 - logoBox, 2);
@@ -354,6 +358,8 @@ export const templateBridge = loadOnce(() => import('../../features/personalizat
 
 export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null, qrLink = '' }) {
   if (settings.template && contact) return renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact, qrLink });
+  // The uploaded brand font must be drawable before anything is drawn (the same wait the preview does), or the export would differ from it.
+  const font = await ensureBrandFont(settings.brandFont, { bridge: templateBridge });
   const [site, logo] = await Promise.all([
     siteUrl ? loadImage(siteUrl).catch(() => null) : null,
     settings.logo && logoUrl ? loadImage(logoUrl).catch(() => null) : null,
@@ -364,7 +370,7 @@ export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: !still });
-  const draw = (frame, progress) => drawThumbnail(ctx, { frame, site, logo, text, width, height, play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds, fontFamily: settings.fontFamily });
+  const draw = (frame, progress) => drawThumbnail(ctx, { frame, site, logo, text, width, height, play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds, fontFamily: settings.fontFamily, brandFamily: font.ok ? font.family : '' });
   if (still) {
     draw(frames[0], 0);
     return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the thumbnail.'))), 'image/jpeg', 0.86));
@@ -380,6 +386,7 @@ export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings
 async function renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact, qrLink = '' }) {
   const B = await templateBridge();
   await B.ensureTemplateFonts?.(); // stills and GIFs use the same display fonts as the preview
+  const font = await ensureBrandFont(settings.brandFont, { bridge: templateBridge }); // ... and the same uploaded brand font
   // A QR style is drawn with a QR of this prospect's own link. With no link it is NOT drawn with a hole where the code goes: say so.
   let qr = null;
   if (B.templateNeedsQr(settings.template)) {
@@ -397,7 +404,7 @@ async function renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, setting
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: !still });
-  const input = { templateId: settings.template, contact, headline: text || '', site, logo, qr, width, height, durationSeconds: settings.duration?.show ? seconds : 0, showPlay: settings.play?.show !== false };
+  const input = { templateId: settings.template, contact, headline: text || '', site, logo, qr, width, height, durationSeconds: settings.duration?.show ? seconds : 0, showPlay: settings.play?.show !== false, brandFont: font.ok ? font.family : '' };
   if (still) {
     B.drawOutreachTemplate(ctx, { ...input, frame: frames[0] }, 0);
     return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the thumbnail.'))), 'image/jpeg', 0.86));

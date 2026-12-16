@@ -1,8 +1,8 @@
 {
   "spec": "thumbnails",
-  "ranAt": "2026-12-16T02:34:36.889Z",
+  "ranAt": "2026-12-16T06:21:44.027Z",
   "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
-  "passed": 62,
+  "passed": 86,
   "failed": 0,
   "results": [
     {
@@ -312,6 +312,126 @@
     },
     {
       "name": "[phone] no page errors (personalize)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] Edit Styles has a Brand font section: a licence tick, an upload button and a status line",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] the default words are drawn (there is ink to measure)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] Upload without the licence tick explains it and opens nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] a file sent without the tick is refused (confirm you may use it) and nothing is saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] a picture renamed as a font is refused with a visible message and the default font is kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] a file over 3 MB is refused with a visible message and the default font is kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] a text file named .ttf is refused with a visible message and the default font is kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] a font with a damaged body is refused with a visible message and the default font is kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] after the refused files the picture is unchanged (same words, same font)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] bulk run without a font made a picture for every prospect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] a real font is accepted and only its name is saved on the campaign (the file stays in this browser)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] the status line names the font",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] the custom font changes the drawn pixels (ink count or width differs from the default font by more than 8%)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] the downloaded picture has the same letters as the preview (ink and width within 12%)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] the downloaded picture is not the default-font one",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] a template look is drawn with the font too (its picture changes when the font is removed)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] bulk export: a picture for every prospect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] bulk export keeps the font: every prospect's picture differs from the default-font run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] the font is not re-uploaded or sent anywhere (only picture uploads left the page)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] after a reload the saved font is used again before the first draw (same letters as before)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] with the font file missing from this device the designer says so and names the fallback (not silent)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] and the picture is drawn in the default font",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] the bulk result line also says the default font was used",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] [brand font] no page errors (brand font)",
       "ok": true,
       "detail": ""
     }

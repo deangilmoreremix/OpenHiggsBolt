@@ -26,13 +26,13 @@ Written at branch tip `a72ffd17a`. Per-item states are in [../video-outreach/FEA
 
 - **Nothing is sent, published or paid for automatically.** Message drafts, scripts and follow-ups are copy or download only; personal pages are drafts; bulk runs never send or publish (tests: `noautosend`, `noPaidNoSend`). There is no email sending from Outreach in this phase.
 - **Bulk speed is unmeasured.** `docs/outreach/BULK_BENCHMARK.md` is a simulation of our own bookkeeping with a fake 2 ms step. It says nothing about real research, thumbnail or page-creation time, service rate limits, browser storage limits, tab throttling or whether Video Pages accepts 500 contacts for one page (its existing cap is 200 per batch). Stages (30, 100, 250, 500) are a safety choice, not a measured capacity; raise a stage only after a supervised real run at the stage below.
-- **Thumbnails:** layouts are off unless switched on. Brand fonts are matched by name to a bundled open font and labelled "similar to"; a business's own or proprietary font is never loaded, so the result can differ from their brand. No accessibility or colour-contrast audit beyond the rule-based quality check. Time per thumbnail is not measured.
+- **Thumbnails:** layouts are off unless switched on. Brand fonts are matched by name to a bundled open font and labelled "similar to"; a business's own font is never fetched from its website, so the automatic result can differ from their brand. You can upload a font file you may use (Edit Styles > Brand font); it applies to the classic and template looks, not to the picture layouts, and is kept in this browser only. No accessibility or colour-contrast audit beyond the rule-based quality check. Time per thumbnail is not measured.
 - **Face framing:** crop maths tested with synthetic masks only; not run with a camera. It depends on the on-device segmentation model the recorder already loads, and leaves the picture uncropped if no mask is available.
 - **Website insights** describe only the pages the scan read. "Not found" means not found there; unknown coverage is reported as not checked. Ideas are suggestions, not predicted outcomes. No traffic, ranking, revenue or reply-rate figure is produced anywhere.
 - **Engagement scoring** uses fixed rules over recorded activity (no prediction). Visitors who opt out or send Do Not Track never reach the numbers, so counts understate real visits.
 - **Duplicate check** uses website domain, name and address. Matching quality on real lists is not measured; it never blocks and never merges without a click.
 - **Approvals** record that a person approved a fact or picture. They do not check legal rights to third-party pictures or quotes.
-- **Existing "not built" items stay not built:** custom (non-open) fonts on the thumbnail, branch pictures tied to branches, a saved segment tag, and a voice actually generated in a test (VO-S09).
+- **Existing "not built" items stay not built:** a brand font attached to a saved prospect profile, branch pictures tied to branches, a saved segment tag, and a voice actually generated in a test (VO-S09).
 
 ## 4. Documentation caveats
 

@@ -3389,7 +3389,13 @@ export function OutreachStudio() {
   const qrLinkOf = (l) => (l && /^https:\/\//i.test(l.pageLink || l.link || '') ? (l.pageLink || l.link) : '');
   async function makeThumbnails({ onProgress = () => {}, only = null, missingOnly = false } = {}) {
     const T = await import('../lib/outreach/thumbnail.js');
-    const settings = T.thumbSettings(draft.email.thumb);
+    const savedSettings = T.thumbSettings(draft.email.thumb);
+    // The uploaded brand font is made drawable once, before any prospect's picture is drawn (so every one of them, and the preview, use it). When it cannot be
+    // loaded the pictures are made in the default font and the result line says so: never silently.
+    const font = await T.ensureBrandFont(savedSettings.brandFont, { bridge: T.templateBridge });
+    const settings = font.ok ? savedSettings : { ...savedSettings, brandFont: null };
+    const { fallbackNotice } = await import('../lib/outreach/thumb/uploadedFont.js');
+    const fontNotice = !font.ok ? ` ${fallbackNotice(font.reason)}` : savedSettings.brandFont && settings.composed?.on ? ' Picture layouts use their own fonts, so your uploaded brand font was not used.' : '';
     abort = new AbortController();
     const signal = abort.signal;
     failedThumbs = only ? failedThumbs.filter((id) => !only.includes(id)) : [];
@@ -3412,7 +3418,7 @@ export function OutreachStudio() {
         });
         draft.campaign.links.splice(0, draft.campaign.links.length, ...res.links);
         persist();
-        busy = ''; abort = null; notice = res.notice; render();
+        busy = ''; abort = null; notice = `${res.notice || ""}${fontNotice}`; render();
         return;
       }
       const still = settings.type === 'static';
@@ -3458,7 +3464,7 @@ export function OutreachStudio() {
       }
       persist();
       busy = ''; abort = null;
-      notice = `Thumbnails ready: ${made.size} ${still ? 'image' : 'GIF'}${made.size === 1 ? '' : 's'} for ${links.length - failedThumbs.length} of ${links.length} contact${links.length === 1 ? '' : 's'}.${failedThumbs.length ? ` ${failedThumbs.length} could not be made: use Retry failed.` : ''}`;
+      notice = `Thumbnails ready: ${made.size} ${still ? 'image' : 'GIF'}${made.size === 1 ? '' : 's'} for ${links.length - failedThumbs.length} of ${links.length} contact${links.length === 1 ? '' : 's'}.${failedThumbs.length ? ` ${failedThumbs.length} could not be made: use Retry failed.` : ''}${fontNotice}`;
       render();
     } catch (err) {
       abort = null;
@@ -3826,7 +3832,7 @@ export function OutreachStudio() {
       const settings = T.thumbSettings(t());
       // A GIF previews its 3 seconds as they'll loop.
       const progress = settings.type === 'gif' && video ? Math.max(0, Math.min(1, (video.currentTime - loopStart) / T.GIF_SECONDS)) : 0;
-      T.drawThumbnail(canvas.getContext('2d'), { frame: video, site: siteImg, logo: settings.logo ? logoImg : null, text: T.thumbnailText(draft.email.thumbText, sample, draft.fallbacks), play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds: draft.video?.duration || 0 });
+      T.drawThumbnail(canvas.getContext('2d'), { frame: video, site: siteImg, logo: settings.logo ? logoImg : null, text: T.thumbnailText(draft.email.thumbText, sample, draft.fallbacks), play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds: draft.video?.duration || 0, brandFamily: T.readyFamily(settings.brandFont) });
     };
     const updateEmail = () => {
       const l = draft.campaign.links.find((x) => x.contactId === sample.id) || draft.campaign.links[0];
@@ -3851,6 +3857,7 @@ export function OutreachStudio() {
     };
     import('../lib/outreach/thumbnail.js').then((mod) => {
       T = mod;
+      if (T.thumbSettings(t()).brandFont) T.ensureBrandFont(T.thumbSettings(t()).brandFont, { bridge: T.templateBridge }).then(() => draw());
       if (draft.video?.url) {
         video = el('video'); video.muted = true; video.playsInline = true; video.preload = 'auto';
         video.addEventListener('loadedmetadata', seekPreview, { once: true });

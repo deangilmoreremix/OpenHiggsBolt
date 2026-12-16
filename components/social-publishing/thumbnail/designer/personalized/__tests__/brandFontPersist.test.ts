@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+const FONT_BYTES = new Uint8Array([0x77, 0x4f, 0x46, 0x32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2])
 class FakeFace { constructor(public family: string, public data: unknown) {} async load() { return this } }
 
 beforeEach(() => {
@@ -12,13 +13,13 @@ beforeEach(() => {
 describe('uploaded brand fonts in saved designs', () => {
   it('saves the font with the design and registers it again after a reload', async () => {
     const added: string[] = []
-    const doc = { fonts: { add: (f: FakeFace) => added.push(f.family) } } as unknown as Document
+    const doc = { fonts: { add: (f: FakeFace) => added.push(f.family), load: async () => [] } } as unknown as Document
     const { loadBrandFont, applyBrandFont } = await import('../brandFont')
     const { saveDesign, listDesigns } = await import('../savedDesigns')
     const { memoryHistoryKV } = await import('../exportHistory')
     const { createProject, makeTextLayer } = await import('../../model')
 
-    const family = await loadBrandFont(new File([new Uint8Array([1, 2, 3, 4])], 'Acme Sans.woff2'), doc)
+    const family = await loadBrandFont(new File([FONT_BYTES], 'Acme Sans.woff2'), doc, { confirmed: true })
     const base = createProject(1280, 720)
     const project = applyBrandFont({ ...base, layers: [makeTextLayer(base, 'headline', 'Hello')] }, family)
     const kv = memoryHistoryKV()

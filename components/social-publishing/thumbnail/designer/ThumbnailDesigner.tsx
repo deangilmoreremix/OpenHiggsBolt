@@ -9,6 +9,7 @@ import {
   type DesignBackground, type DesignProject, type ImageLayer, type ImageRole, type Layer, type MoveDirection, type ShapeType,
 } from './model';
 import { exportProject, type ExportFormat } from './exportImage';
+import { brandFamiliesIn, brandFontReady } from './personalized/brandFont';
 import { renderProject, type RenderAssets } from './render';
 import { MAX_UPLOAD_BYTES, canvasSizeFor, cutOutSubject, fileToDataUrl, loadImage, makeMeasure, naturalSize, plannedBackdrop, plannedLook } from './designerAssets';
 import { chip } from './designerUi';
@@ -126,6 +127,8 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   const [assets, setAssets] = useState<RenderAssets>({});
   const [loadErrors, setLoadErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
+  // An uploaded brand font that is not registered in this page (for example a design reopened without its font file) is drawn in the fallback font: say so.
+  const missingBrandFonts = brandFamiliesIn(project).filter((f) => !brandFontReady(f));
   const [editing, setEditing] = useState(false);
   const [editNote, setEditNote] = useState<string | null>(null);
   const [cutOutBusy, setCutOutBusy] = useState(false);
@@ -371,6 +374,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       if (needed.some((src) => !assets[src])) { setMessage('Wait for the pictures to finish loading, then export again.'); return; }
       const result = await exportProject(p, assets, { format, maxBytes: THUMBNAIL_MAX_BYTES });
       if (!mounted.current) return; // left the designer mid-export: discard the result
+      if (result.fontFallback.length) setMessage(`The brand font ${result.fontFallback.map((f) => f.replace(/^Brand /, '')).join(', ')} could not be loaded, so the default font was used in this picture.`);
       const file = new File([result.blob], `thumbnail-${Date.now()}.${result.type === 'image/png' ? 'png' : result.type === 'image/webp' ? 'webp' : 'jpg'}`, { type: result.type });
       const mb = (file.size / (1024 * 1024)).toFixed(2);
       if (mounted.current) setExported(`${result.width} × ${result.height}, ${result.type === 'image/png' ? 'PNG' : result.type === 'image/webp' ? 'WebP' : 'JPEG'}${result.fellBackFrom ? ' (this browser cannot make WebP, so a JPEG was made)' : ''}, ${mb} MB${result.scaledDown ? ' (made smaller to fit 2 MB)' : ''}`);
@@ -418,6 +422,9 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
         ))}
       </div>
 
+      {missingBrandFonts.length > 0 && (
+        <p role="status" data-testid="brand-font-notice" className="flex items-start gap-2 rounded-lg p-2.5 text-[11px] text-amber-200" style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.25)' }}><AlertCircle size={13} className="mt-0.5 shrink-0" />The brand font {missingBrandFonts.map((f) => f.replace(/^Brand /, '')).join(', ')} is not loaded in this browser, so that text is drawn in the default font. Upload the font file again in Personalize to use it.</p>
+      )}
       {message && (
         <p role="alert" className="flex items-start gap-2 rounded-lg p-2.5 text-[11px] text-amber-200" style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.25)' }}><AlertCircle size={13} className="mt-0.5 shrink-0" />{message}</p>
       )}

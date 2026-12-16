@@ -143,6 +143,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
             <div className="space-y-1.5" data-testid="gif-result">
               <img src={gifUrl} alt="Your animated thumbnail" className="block w-full max-w-[300px] rounded-md" />
               <p className={`text-[10px] ${result.fits ? 'text-emerald-300' : 'text-amber-200'}`}>{result.settings.width}×{result.settings.height}, {result.frames} frames at {result.settings.fps} fps, {result.settings.colors} colours, {mb(result.bytes)}. {result.fits ? `Fits the ${mb(result.maxBytes)} limit.` : `Over the ${mb(result.maxBytes)} limit even at the smallest settings: shorten it or raise the limit.`}</p>
+              {result.fontFallback.length > 0 && <p role="status" className="text-[10px] text-amber-200">The brand font {result.fontFallback.map((f) => f.replace(/^Brand /, '')).join(', ')} could not be loaded, so the default font was used in this GIF.</p>}
               {result.reduced.length > 0 && <p className="text-[10px] text-white/50">Made smaller to fit: {result.reduced.join(', ')}.</p>}
               <div className="flex flex-wrap gap-1.5">
                 <button type="button" onClick={() => download(result.gif, `thumbnail-${Date.now()}.gif`, { kind: 'gif', width: result.settings.width, height: result.settings.height })} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-white/80 hover:bg-white/10" style={chip(false)}><Download size={11} />GIF</button>

@@ -9,6 +9,7 @@ import { animationFrames, type Compiled } from './compile'
 import { degradeSteps, EMAIL_GIF_DEFAULT, EMAIL_GIF_MAX_BYTES, frameCount, type GifSettings } from './gifPlan'
 import type { DesignProject } from '../model'
 import { ensureTemplateFonts } from './templateFonts'
+import { waitForBrandFonts } from './brandFont'
 import type { RenderAssets } from '../render'
 
 export interface GifExportOptions {
@@ -34,6 +35,8 @@ export interface GifExportResult {
   /** Settings that were lowered to fit, for the user to see. */
   reduced: string[]
   attempts: number
+  /** Brand fonts the design names that could not be loaded: those words were drawn in the default font. */
+  fontFallback: string[]
 }
 export interface ExportDeps {
   renderRgba: (project: DesignProject, assets: RenderAssets, width: number, height: number) => Uint8ClampedArray
@@ -66,6 +69,7 @@ export async function exportGif(c: Compiled, assets: RenderAssets, deps: ExportD
     o.signal?.addEventListener('abort', onAbort, { once: true })
     ensureTemplateFonts().then(resolve, resolve).finally(() => o.signal?.removeEventListener('abort', onAbort))
   })
+  const fontFallback = await waitForBrandFonts(c.project) // the GIF uses the same uploaded brand font as the preview
   const start: GifSettings = { ...EMAIL_GIF_DEFAULT, ...o.settings }
   start.height = heightFor(c.project, start.width)
   const maxBytes = o.maxBytes ?? EMAIL_GIF_MAX_BYTES
@@ -100,7 +104,7 @@ export async function exportGif(c: Compiled, assets: RenderAssets, deps: ExportD
   if (o.signal?.aborted) throw aborted()
   const reduced = describeReduction(start, settings)
   if (frameCount(start) > MAX_GIF_FRAMES) reduced.push(`limited to ${MAX_GIF_FRAMES} frames`)
-  return { gif: blob, still, settings, frames: n, bytes: blob.size, maxBytes, fits: blob.size <= maxBytes, reduced, attempts }
+  return { gif: blob, still, settings, frames: n, bytes: blob.size, maxBytes, fits: blob.size <= maxBytes, reduced, attempts, fontFallback }
 }
 
 /** Browser implementations: draw with the same renderer as the editor, encode with the app's worker-backed GIF encoder. */
