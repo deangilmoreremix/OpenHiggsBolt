@@ -6,6 +6,9 @@ import { practiceContext, type PracticeContext } from '@/src/lib/smartsalesConte
 import { AdvancedAI } from './AdvancedAI';
 import { ModeSelector, SMARTSALES_MODES, type SmartSalesMode } from './ModeSelector';
 import SmartSalesSettings from '@/src/apps/smartsales/SmartSalesSettings';
+import { clearBriefing, peekBriefing, type PracticeBriefing } from '@/src/lib/smartsales/briefing';
+import { relevantObjectionIds } from '@/src/lib/smartsales/pitch';
+import { PracticeBriefingPanel } from './PracticeBriefingPanel';
 
 // Everything except Advanced AI runs in the browser. Each panel is loaded on first use and never mounts a frame or contacts the
 // hosted server.
@@ -28,11 +31,22 @@ export interface SmartSalesPageProps {
 const MODE_IDS = new Set<string>(SMARTSALES_MODES.map((m) => m.id));
 const storageKey = (customerId: string) => `smartsales:mode:${customerId}`;
 
-function readDeepLink(search: string): PracticeContext | null {
+type Intent = 'practice' | 'objections' | 'pitch';
+const INTENTS = new Set<string>(['practice', 'objections', 'pitch']);
+
+function readDeepLink(search: string): { context: PracticeContext; intent: Intent } | null {
   const params = new URLSearchParams(search);
-  if (params.get('intent') !== 'practice') return null;
+  const intent = params.get('intent') ?? '';
+  if (!INTENTS.has(intent)) return null;
   const ctx = practiceContext(Object.fromEntries(params.entries()));
-  return ctx.source ? ctx : null;
+  return ctx.source ? { context: ctx, intent: intent as Intent } : null;
+}
+
+/** The briefing a studio saved for this link: only when it is for the same business name, so a stale one never leaks into another practice. */
+function briefingFor(context: PracticeContext): PracticeBriefing | null {
+  const b = peekBriefing();
+  if (!b || !context.businessName || b.businessName.toLowerCase() !== context.businessName.toLowerCase()) return null;
+  return b;
 }
 
 export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initialSearch }: SmartSalesPageProps) {
@@ -40,11 +54,24 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
   const [context, setContext] = useState<PracticeContext>({});
   // Advanced AI is mounted on first visit and then kept (hidden) so switching tabs does not drop a live call.
   const [advancedSeen, setAdvancedSeen] = useState(false);
+  const [briefing, setBriefing] = useState<PracticeBriefing | null>(null);
+  const [showPitch, setShowPitch] = useState(false);
 
   useEffect(() => {
     const link = readDeepLink(initialSearch ?? (typeof window !== 'undefined' ? window.location.search : ''));
     if (link) {
-      setContext(link);
+      const found = briefingFor(link.context);
+      // With a briefing (or an objections/pitch request) the customer lands in Free Practice with the briefing visible. A plain
+      // practice link without one keeps its original behaviour: the Advanced AI tab, still waiting for the click.
+      if (found || link.intent !== 'practice') {
+        const objectionId = link.intent === 'objections' ? link.context.objectionId || (found ? relevantObjectionIds(found)[0] : undefined) : link.context.objectionId;
+        setBriefing(found);
+        setShowPitch(link.intent === 'pitch');
+        setContext(practiceContext({ ...link.context, industryId: link.context.industryId || found?.industryId, objectionId }));
+        setMode('free');
+        return;
+      }
+      setContext(link.context);
       setMode('advanced');
       return;
     }
@@ -77,7 +104,21 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-[#0b0b0e] text-white">
       <ModeSelector mode={mode} onModeChange={choose} />
-      {panel('free', <FreePractice customerId={customerId} context={context} />)}
+      {panel('free', (
+        <>
+          {briefing && (
+            <div className="px-4 pt-4">
+              <PracticeBriefingPanel
+                briefing={briefing}
+                showPitch={showPitch}
+                onDismiss={() => { clearBriefing(); setBriefing(null); }}
+                onPracticeObjection={(objectionId) => setContext((c) => practiceContext({ ...c, source: c.source || 'academy', industryId: c.industryId || briefing.industryId, objectionId }))}
+              />
+            </div>
+          )}
+          <FreePractice customerId={customerId} context={context} />
+        </>
+      ))}
       {panel('local', <LocalAI customerId={customerId} />)}
       <div role="tabpanel" id="smartsales-panel-advanced" aria-labelledby="smartsales-tab-advanced" hidden={mode !== 'advanced'} className="min-h-0 flex-1">
         {advancedSeen && (
