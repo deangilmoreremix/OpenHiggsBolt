@@ -1,9 +1,9 @@
 /**
  * Small pure helpers for the facts of Task 03 (VP-007 videos, VP-008 offers, VP-009 contact details).
- * No imports, so businessProfile.js, savedProfile.js and the editor can all use them without a cycle.
+ * Imports only the dependency-free embedProviders.js, so businessProfile.js, savedProfile.js and the editor can all use them without a cycle.
  *
  *   classifyVideoUrl(url)       what kind of video address it is (hosted file / embed provider), or null
- *   videoPlayerSource(video)    the address the page's own video player can play, or '' (embeds are offered as a link instead)
+ *   videoPlayerSource(video)    the address the page's own video player can play, or '' (a file the player plays, or an embed address with its title / source page / picture)
  *   validatePhone(raw, {country})  { ok, value, display, tel, error, e164, national, country, valid, warning }   never adds a country code that was not published;
  *                               with a country hint (countryHint) a number is checked and formatted by libphonenumber-js (MIT, "min" metadata)
  *   countryHint(...texts)       a two-letter country from a web address's country domain or an address's country name / postal code, or ''
@@ -15,6 +15,7 @@
  */
 
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
+import { EMBED_PROVIDER_IDS, parseEmbed, withEmbedMeta } from './embedProviders.js';
 
 const clip = (v, n = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
@@ -25,12 +26,11 @@ const FILE_EXT = /\.(mp4|webm|mov|m4v|ogv|m3u8)(?:[?#]|$)/i;
 /** Files the published page's player (a plain <video>, with hls.js for .m3u8) can play. */
 const PLAYABLE_EXT = /\.(mp4|webm|mov|m4v|m3u8)(?:[?#]|$)/i;
 /**
- * Embed providers the page's video player can play inside itself. The player is a plain <video> element (plus hls.js), so it
- * plays files only: a YouTube, Vimeo or Wistia address is offered as a link instead. Add a provider here only together with a
- * player that really plays it (and a browser test).
+ * Embed providers the page's video player plays inside itself (click-to-load facade + each provider's own player API; see
+ * puck/embedPlayer.jsx). Recognition and address building live in embedProviders.js, the only place that decides what may be embedded.
  */
-export const PLAYER_EMBED_PROVIDERS = Object.freeze([]);
-export const EMBED_PROVIDERS = Object.freeze(['youtube', 'vimeo', 'wistia']);
+export const PLAYER_EMBED_PROVIDERS = EMBED_PROVIDER_IDS;
+export const EMBED_PROVIDERS = EMBED_PROVIDER_IDS;
 
 /** @returns {{ kind:'file'|'embed', provider:string, key:string, playableFile:boolean, https:boolean }|null} */
 export function classifyVideoUrl(input) {
@@ -40,29 +40,21 @@ export function classifyVideoUrl(input) {
   const host = u.hostname.toLowerCase().replace(/^www\./, '');
   const path = u.pathname || '';
   const https = u.protocol === 'https:';
-  const embed = (provider, id) => ({ kind: 'embed', provider, key: `${provider}:${id}`, playableFile: false, https });
-  let m;
-  if (['youtube.com', 'm.youtube.com', 'youtube-nocookie.com'].includes(host)) {
-    if ((m = /^\/(?:embed|shorts|live)\/([\w-]{6,})/.exec(path))) return embed('youtube', m[1]);
-    if (path === '/watch' && (m = /(?:^|&)v=([\w-]{6,})/.exec(u.search.slice(1)))) return embed('youtube', m[1]);
-  }
-  if (host === 'youtu.be' && (m = /^\/([\w-]{6,})/.exec(path))) return embed('youtube', m[1]);
-  if (host === 'player.vimeo.com' && (m = /^\/video\/(\d+)/.exec(path))) return embed('vimeo', m[1]);
-  if (host === 'vimeo.com' && (m = /^\/(?:channels\/[\w-]+\/|groups\/[\w-]+\/videos\/)?(\d{5,})/.exec(path))) return embed('vimeo', m[1]);
-  if ((host === 'fast.wistia.net' || host === 'fast.wistia.com' || host === 'wistia.com' || host.endsWith('.wistia.com')) && (m = /\/(?:embed\/iframe|embed\/medias|medias)\/([a-z0-9]{6,})/i.exec(path))) return embed('wistia', m[1].toLowerCase());
+  const e = parseEmbed(input);
+  if (e) return { kind: 'embed', provider: e.provider, key: e.key, playableFile: false, https: e.https };
   if (FILE_EXT.test(path)) return { kind: 'file', provider: '', key: `${host}${path}`, playableFile: PLAYABLE_EXT.test(path) && https, https };
   return null;
 }
 
 /**
- * The address to put in the page's video player for an approved video, or '' when the player cannot play it (an embed whose
- * provider the player does not support, or a file format it does not play). Those are offered as a link instead.
+ * The address to put in the page's video player for an approved video, or '' when the player cannot play it (a file format it
+ * does not play, or an http embed). Those are offered as a link instead.
  */
 export function videoPlayerSource(video) {
   const c = classifyVideoUrl(video?.url);
   if (!c || !c.https) return '';
   if (c.kind === 'file') return c.playableFile ? String(video.url) : '';
-  return PLAYER_EMBED_PROVIDERS.includes(c.provider) ? String(video.url) : '';
+  return PLAYER_EMBED_PROVIDERS.includes(c.provider) ? withEmbedMeta(video.url, { title: video.title, sourcePage: video.sourcePage, thumbnail: video.thumbnail }) : '';
 }
 
 export const PROVIDER_LABEL = Object.freeze({ youtube: 'YouTube', vimeo: 'Vimeo', wistia: 'Wistia' });

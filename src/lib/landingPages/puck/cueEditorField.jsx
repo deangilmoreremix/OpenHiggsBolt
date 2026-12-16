@@ -1,3 +1,4 @@
+import { parseEmbed, EMBED_LABEL } from '../enhance/embedProviders.js';
 import React, { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CUE_TYPES, MAX_CUES, sanitizeAction } from '../enhance/interactive.js';
 import {
@@ -61,7 +62,9 @@ export function CueEditor({ value, onChange, name, label, slotProps = {}, pageVi
   const parsed = useMemo(() => parseCueText(value), [value]);
   const cues = parsed.cues;
   const editable = !parsed.error;
-  const src = previewSource({ slotVideo: slotProps.slotVideo, pageVideo }, fill);
+  const rawSrc = previewSource({ slotVideo: slotProps.slotVideo, pageVideo }, fill);
+  const embedSrc = parseEmbed(rawSrc);   // a YouTube / Vimeo / Wistia video cannot be played in this preview
+  const src = embedSrc ? '' : rawSrc;
   const videoRef = useRef(null);
   const stageRef = useRef(null);
   const stripRef = useRef(null);
@@ -200,7 +203,9 @@ export function CueEditor({ value, onChange, name, label, slotProps = {}, pageVi
               onTimeUpdate={(e) => setTime(round1(e.currentTarget.currentTime))} onSeeked={(e) => setTime(round1(e.currentTarget.currentTime))}
               onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
               onError={() => setVideoError('The preview video could not be loaded. You can still set times by hand.')} />
-          : <p style={{ color: '#e2e8f0', padding: 16, margin: 0, fontSize: 12 }}>No video to preview yet. Add a video to this section or to the page; until then times are not limited to the video's length.</p>}
+          : embedSrc
+            ? <p style={{ color: '#e2e8f0', padding: 16, margin: 0, fontSize: 12 }} data-testid="cue-embed-note">This is a {EMBED_LABEL[embedSrc.provider]} video, which this preview cannot play. Type the time of each moment by hand (the boxes below or Advanced (JSON)); on your page the moments follow the {EMBED_LABEL[embedSrc.provider]} video&apos;s own time.</p>
+            : <p style={{ color: '#e2e8f0', padding: 16, margin: 0, fontSize: 12 }}>No video to preview yet. Add a video to this section or to the page; until then times are not limited to the video's length.</p>}
         {cues.filter((c) => c.type === 'hotspot').map((c) => (
           <span key={c.id} className="cue-dot" data-sel={c.id === sel} style={{ left: `${(Number(c.x) || 0) * 100}%`, top: `${(Number(c.y) || 0) * 100}%` }} aria-hidden="true">H</span>
         ))}

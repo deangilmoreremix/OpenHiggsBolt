@@ -54,7 +54,7 @@ const offer = (h: Element, title: string) => [...h.querySelectorAll('[data-offer
 beforeEach(() => { document.body.innerHTML = ''; current = normalizeDiscovery(raw, { websiteUrl: S, now: '2026-12-01T10:00:00.000Z' }) })
 
 describe('videos in the review', () => {
-  it('shows title, picture, kind, source page, read date; nothing is ticked; an embed says it is offered as a link', () => {
+  it('shows title, picture, kind, source page, read date; nothing is ticked; an embed says it plays inside the player', () => {
     const h = mount()
     const tour = video(h, 'Shop tour')
     expect(tour.textContent).toMatch(/Video file/); expect(tour.textContent).toMatch(/read 2026-12-01/)
@@ -62,7 +62,7 @@ describe('videos in the review', () => {
     expect(q(tour, 'a[href="https://acme.example/about"]')).toBeTruthy()
     expect(tour.getAttribute('data-usable')).toBe('false'); expect((q(tour, 'input[type="checkbox"]') as HTMLInputElement).checked).toBe(false)
     const yt = video(h, 'Our story')
-    expect(yt.textContent).toMatch(/YouTube embed/); expect(q(yt, '[data-video-link-only]').textContent).toMatch(/offered as a link/)
+    expect(yt.textContent).toMatch(/YouTube embed/); expect(q(yt, '[data-video-embed]').textContent).toMatch(/plays inside your video player/); expect(q(yt, '[data-video-link-only]')).toBeNull()
     expect(q(h, '[data-videos]').textContent).toMatch(/approve it and say you own it or have a licence/)
   })
   it('a video is usable only after approval AND a rights choice; "belongs to someone else" is not usable', () => {

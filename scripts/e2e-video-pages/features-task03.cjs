@@ -173,7 +173,7 @@ const previewHtml = async (p) => p.frameLocator('iframe#preview-frame').locator(
     const tour = vid(R, tourN(A)); const story = vid(R, storyN(A));
     const tt = await tour.innerText(); const st = await story.innerText();
     check('VP-007', 'a video shows its kind, picture (where published), the page it came from and when it was read', /Video file/.test(tt) && (await tour.locator('img').count()) === 1 && /page: disc-bistro\.test\/about/.test(tt) && /read 2026-12-/.test(tt) && /YouTube/.test(st) && (await story.locator('img').count()) === 0, `${tt} || ${st}`);
-    check('VP-007', 'no video starts approved; an embed says it is offered as a link only', (await R.locator('[data-video] input[type=checkbox]:checked').count()) === 0 && (await story.locator('[data-video-link-only]').count()) === 1 && (await tour.getAttribute('data-usable')) === 'false');
+    check('VP-007', 'no video starts approved; an embed says it can be played in the page', (await R.locator('[data-video] input[type=checkbox]:checked').count()) === 0 && (await story.locator('[data-video-embed]').count()) === 1 && (await tour.getAttribute('data-usable')) === 'false');
     check('VP-007', 'the review explains the owner must approve a video AND say they own it or hold a licence', /own it or have a licence/i.test(await R.locator('[data-videos]').innerText()));
     // ----- offers
     const win = off(R, winN(A)); const sum = off(R, sumN(A)); const free = off(R, freeN(A));
@@ -269,7 +269,7 @@ const previewHtml = async (p) => p.frameLocator('iframe#preview-frame').locator(
     for (const sel of heroSel) { if (await btn.count()) break; const el = fr.locator(sel).first(); if (await el.count()) { await el.click({ force: true, timeout: 5000 }).catch(() => {}); await p.waitForTimeout(900); } }
     if (await btn.count()) { await btn.scrollIntoViewIfNeeded().catch(() => {}); await btn.evaluate((el) => el.click()); opened = true; await p.waitForTimeout(700); }
     const offered = await p.locator('[data-profile-video]').evaluateAll((els) => els.map((e) => [e.getAttribute('data-playable'), e.innerText]));
-    check('VP-007', 'the Video player block\'s "Choose a video I made" lists the approved, rights-cleared videos first: the file can be used; the embed is only a link', opened && offered.length >= 1 && offered.some((o) => o[0] === 'true' && /Workshop tour/.test(o[1])), `opened=${opened} ${JSON.stringify(offered)}`);
+    check('VP-007', 'the Video player block\'s "Choose a video I made" lists the approved, rights-cleared videos first: the file can be used; the embed is offered to play in the player', opened && offered.length >= 1 && offered.some((o) => o[0] === 'true' && /Workshop tour/.test(o[1])), `opened=${opened} ${JSON.stringify(offered)}`);
     await shot(p, 'video-chooser');
     let picked = '';
     if (opened && (await p.locator('[data-use-profile-video]').count())) { await p.locator('[data-use-profile-video]').first().evaluate((el) => el.click()); await p.waitForTimeout(700); picked = await p.locator('input[placeholder*="video.mp4"]').first().inputValue().catch(() => ''); }
@@ -280,7 +280,7 @@ const previewHtml = async (p) => p.frameLocator('iframe#preview-frame').locator(
     const text = await previewText(p); const html = await previewHtml(p);
     check('VP-008', 'the Puck page shows the approved offer with its terms; the ended offer and the unapproved ones are not shown', /Winter tune-up/.test(text) && !/Summer special/.test(text) && !/10% off/.test(text), text.slice(0, 500));
     check('VP-009', 'the Puck page shows the approved phone and contact page link; the unapproved private-looking email and the service-line phone are not shown', (/234[- ]?5678|2345678/.test(text) || /5552345678/.test(html)) && !/joe\.smith/.test(html) && !/5550109999/.test(html), text.slice(0, 500));
-    check('VP-007', 'no unapproved video address reaches the page; the approved embed appears as a link only (never an iframe)', !/manual\.webm/.test(html) && !/<iframe[^>]*youtube/.test(html));
+    check('VP-007', 'no unapproved video address reaches the page; the approved embed is not an iframe before a click', !/manual\.webm/.test(html) && !/<iframe[^>]*youtube/.test(html));
     await shot(p, 'page');
     // refresh: the site now answers differently; manual edits and removals hold
     S.handler = () => answerFor('disc-bistro.test', A, { extraVideos: [{ url: 'https://cdn.disc.test/new.mp4', kind: 'file', title: `New film ${A}`, source_url: 'https://disc-bistro.test/new', method: 'video-tag', confidence: 0.8 }], extraOffers: [{ title: `Autumn sale ${A}`, text: `Autumn sale ${A}`, discount: '15% off', valid_until: '2099-10-01', source_url: 'https://disc-bistro.test/deals', method: 'json-ld', confidence: 0.8 }], extraContacts: [{ kind: 'email', value: 'sales@disc-bistro.test', label: 'Sales', source_url: 'https://disc-bistro.test/contact', method: 'mailto', confidence: 0.8 }] });

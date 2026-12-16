@@ -13,6 +13,7 @@
 import { EVENT_KINDS, assignVariant, trackingAllowed } from './enhance/analyticsModel.js';
 import { sanitizeAttribution, sourceBucket } from './enhance/formRules.js';
 import { viewportClass } from './heat.js';
+import { EMBED_PROVIDER_IDS } from './enhance/embedProviders.js';
 
 const FLUSH_MS = 4000;
 const MAX_BATCH = 20;
@@ -187,6 +188,14 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
     else if (kind === 'chapter') track('seek', { componentId: `chapter-${id || 'x'}`.slice(0, 60) });
     else if (kind === 'transcript') track('seek', { componentId: 'transcript' });
     else if (kind === 'branch' || kind === 'playlist') track('seek', { clipId: id });
+    // An embedded video (YouTube, Vimeo, Wistia): the same watch / seek events the native player sends, with the provider.
+    else if (kind === 'embed_watch' || kind === 'embed_seek') {
+      const provider = EMBED_PROVIDER_IDS.includes(detail?.provider) ? detail.provider : '';
+      const num = (v) => Math.max(0, Math.min(86400, Math.round((Number(v) || 0) * 10) / 10));
+      if (!provider) return;
+      if (kind === 'embed_watch') { if (num(detail.to) > num(detail.from)) track('watch', { from: num(detail.from), to: num(detail.to), provider, componentId: `embed-${provider}` }); }
+      else track('seek', { from: num(detail.from), to: num(detail.to), provider, componentId: `embed-${provider}` });
+    }
     else if (kind === 'proposal') track('cue_click', { componentId: `proposal-v${Math.max(1, Math.min(99, Number(detail?.version) || 1))}` });
   });
 

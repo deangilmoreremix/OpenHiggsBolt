@@ -10,6 +10,7 @@
  * https and free of characters that could leave an attribute or a CSS url(). `sanitizePuckBlocks` walks a Puck content
  * tree and applies it to every such section (sanitizePuck in templates.js calls it). Pure and idempotent.
  */
+import { sanitizeVideoSlot } from './embedProviders.js';
 
 export const PROFILE_BLOCK_TYPES = Object.freeze(['ProfileCards', 'ImageGallery']);
 export const PROFILE_CARD_ROLES = Object.freeze(['products', 'services', 'team', 'events', 'ratings', 'offers']);
@@ -89,7 +90,10 @@ export function sanitizePuckBlocks(content) {
     let changed = false;
     const next = {};
     Object.entries(props).forEach(([k, v]) => {
-      if (Array.isArray(v) && v.length && v.every((x) => x && typeof x.type === 'string' && x.props)) { next[k] = sanitizePuckBlocks(v); changed = true; } else next[k] = v;
+      if (Array.isArray(v) && v.length && v.every((x) => x && typeof x.type === 'string' && x.props)) { next[k] = sanitizePuckBlocks(v); changed = true; }
+      // The video slot may hold an embedded video (YouTube, Vimeo, Wistia): only its canonical address is ever kept; a provider address that is not a video is dropped.
+      else if (k === 'slotVideo' && typeof v === 'string') { next[k] = sanitizeVideoSlot(v); if (next[k] !== v) changed = true; }
+      else next[k] = v;
     });
     return changed ? { ...c, props: next } : c;
   });

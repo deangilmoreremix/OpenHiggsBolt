@@ -7,7 +7,7 @@ import { ui } from './ui'
 export type Video = { url: string; posterUrl: string | null; title: string; source: Record<string, unknown> }
 
 /** Pick the video or picture that goes on the page: from your library, a file you upload, or a pasted link. */
-export default function MediaChooser({ onPick, profileImages = [], profileVideos = [] }: { onPick: (v: Video) => void; profileImages?: { id: string; url: string; name: string }[]; profileVideos?: { id: string; url: string; name: string; thumbnail?: string; playable: boolean }[] }) {
+export default function MediaChooser({ onPick, profileImages = [], profileVideos = [] }: { onPick: (v: Video) => void; profileImages?: { id: string; url: string; name: string }[]; profileVideos?: { id: string; url: string; name: string; thumbnail?: string; playable: boolean; kind?: string; provider?: string; sourcePage?: string; useUrl?: string }[] }) {
   const [library, setLibrary] = useState<any[] | null>(null)
   const [link, setLink] = useState('')
   const [busy, setBusy] = useState('')
@@ -32,7 +32,7 @@ export default function MediaChooser({ onPick, profileImages = [], profileVideos
 
   const useLink = () => {
     const v = normalizeVideo({ url: link.trim(), kind: 'video' }, { allowImage: true })
-    if (!v) { setError('Paste a permanent https link to a video file (.mp4, .webm, .mov) or a picture (.png, .jpg, .webp).'); return }
+    if (!v) { setError('Paste a permanent https link to a video file (.mp4, .webm, .mov), a YouTube, Vimeo or Wistia video address, or a picture (.png, .jpg, .webp).'); return }
     setError(''); choice.current += 1; onPick(v)
   }
 
@@ -62,9 +62,10 @@ export default function MediaChooser({ onPick, profileImages = [], profileVideos
             <div className="text-[11px] font-bold text-white/60 mb-1">Videos from your business profile (approved, rights confirmed)</div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto custom-scrollbar">
               {profileVideos.filter((v) => v.playable).map((v) => (
-                <button key={v.id} type="button" data-profile-video={v.id} onClick={() => { const n = normalizeVideo({ url: v.url, kind: 'video', name: v.name, thumbnail_url: v.thumbnail }, { allowImage: true }); if (n) { choice.current += 1; onPick(n) } }} className="rounded-lg overflow-hidden border border-white/10 hover:border-primary/50 bg-black">
-                  {v.thumbnail ? <img src={v.thumbnail} alt="" className="h-20 w-full object-cover" loading="lazy" /> : <video src={v.url} className="h-20 w-full object-cover" muted preload="metadata" />}
+                <button key={v.id} type="button" data-profile-video={v.id} onClick={() => { const n = normalizeVideo({ url: v.useUrl || v.url, kind: 'video', name: v.name, thumbnail_url: v.thumbnail, sourcePage: v.sourcePage }, { allowImage: true }); if (n) { choice.current += 1; onPick(n) } }} className="rounded-lg overflow-hidden border border-white/10 hover:border-primary/50 bg-black">
+                  {v.thumbnail ? <img src={v.thumbnail} alt="" className="h-20 w-full object-cover" loading="lazy" /> : v.kind === 'embed' ? <div aria-hidden className="h-20 w-full grid place-items-center text-[10px] text-white/60 bg-slate-900">{v.provider ? v.provider.charAt(0).toUpperCase() + v.provider.slice(1) : 'Embedded'} video</div> : <video src={v.url} className="h-20 w-full object-cover" muted preload="metadata" />}
                   <div className="px-2 py-1 text-[10px] text-white/60 truncate text-left">{v.name}</div>
+                  {v.kind === 'embed' ? <div data-profile-video-source className="px-2 pb-1 text-[10px] text-white/40 truncate text-left">{v.provider ? v.provider.charAt(0).toUpperCase() + v.provider.slice(1) : 'Embedded'}{v.sourcePage ? ` · ${(() => { try { return new URL(v.sourcePage).hostname.replace(/^www\./, '') } catch { return 'source page' } })()}` : ''}</div> : null}
                 </button>
               ))}
             </div>

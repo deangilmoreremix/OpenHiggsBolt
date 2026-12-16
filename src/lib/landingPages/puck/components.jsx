@@ -11,6 +11,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { fillTokens, splitAccent, prefillFor, safeUrl, safeImageUrl } from '../templates.js';
 import { attachHls, isHlsUrl } from './hlsSource.js';
+import { parseEmbed, readEmbedMeta, providerThumbnail, EMBED_LABEL } from '../enhance/embedProviders.js';
+import { EmbedFrame } from './embedPlayer.jsx';
 import { usePage, useThanks, useFormSettings, useViewer, ImageRegistry, useImageIndex, VideoRegistry, useVideoIndex } from './context.js';
 import { imageAttrs, responsiveImage, videoPreload, observeNear } from '../enhance/performance.js';
 import { ICON_PATHS } from '../siteIcons.js';
@@ -129,6 +131,14 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const slotVideoUrl = fill(slotVideo).trim();
   const baseSrc = clips.clip?.url || (isPlayableVideo(slotVideoUrl) ? httpsMedia(slotVideoUrl) : '') || pageVideo;
   const src = qualities.length && levels[quality]?.url ? levels[quality].url : baseSrc;
+  // An approved YouTube / Vimeo / Wistia video plays inside this same slot (facade first, the provider's player only after play is pressed).
+  const embed = useMemo(() => { const e = parseEmbed(src); return e && e.https ? e : null; }, [src]);
+  const embedMeta = useMemo(() => (embed ? readEmbedMeta(src) : null), [embed, src]);
+  const embedCtl = useRef(null);
+  const embedTime = useRef(0);
+  const embedDur = useRef(0);
+  const embedWatch = useRef(null);
+  const embedSeeked = useRef(false);
   // An HLS (.m3u8) playlist is attached with hls.js where the browser cannot play it itself (Safari does, natively).
   const hlsOn = isHlsUrl(src);
   const [hlsError, setHlsError] = useState('');
@@ -141,11 +151,13 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const pageImage = !pageVideo && httpsMedia(page?.video_url) && IMAGE_PATH.test(pathOf(page.video_url)) ? httpsMedia(page.video_url) : '';
   const userImage = safeImageUrl(fill(slotImage)) || pageImage;
   const designPoster = safeImageUrl(poster) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(poster) ? poster : '');
-  const posterUrl = (clips.clip?.poster && safeImageUrl(clips.clip.poster)) || userImage || safeImageUrl(page?.poster_url) || designPoster;
-  const ownPicture = !!(userImage || safeImageUrl(page?.poster_url));
+  // An embed's own picture (the one found with the video, else YouTube's) beats the design's stock picture, never the owner's own.
+  const embedPicture = embed ? safeImageUrl(embedMeta?.thumbnail) || providerThumbnail(embed) : '';
+  const posterUrl = (clips.clip?.poster && safeImageUrl(clips.clip.poster)) || userImage || safeImageUrl(page?.poster_url) || embedPicture || designPoster;
+  const ownPicture = !!(userImage || safeImageUrl(page?.poster_url) || embedPicture);
   const still = !src && !!userImage;
   const baked = bakedPlay === true || bakedPlay === 'yes';
-  const showPlay = !started && !still && (!baked || ownPicture);
+  const showPlay = !started && !still && !embed && (!baked || ownPicture);
   const mock = !src && !userImage;
   // Trim, start frame, subtitles, a button at a moment, and text on the video.
   const secs = (n) => { const x = Number(n); return Number.isFinite(x) && x > 0 ? Math.min(x, 86400) : 0; };
@@ -163,9 +175,53 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     if ((!started && frameAt) || v.currentTime < startAt) v.currentTime = startAt;   // every play stays inside the range, replays and seeks before the start too
     if (endAt && v.currentTime >= endAt - 0.05) v.currentTime = startAt;
   };
-  const play = () => { const v = ref.current; if (v && src) { setNear(true); seekToStart(v); void v.play?.(); } };
+  const play = () => { if (embed) { embedCtl.current?.start?.(); return; } const v = ref.current; if (v && src) { setNear(true); seekToStart(v); void v.play?.(); } };
   const chooseQuality = (i) => { const v = ref.current; if (v) resume.current = { t: v.currentTime, play: !v.paused }; setQuality(i); };
   const fire = (kind, detail) => { if (!preview) handlers.onInteraction?.(kind, detail); };
+  const mediaPlay = () => { if (embed) embedCtl.current?.play?.(); else void ref.current?.play?.(); };
+  const mediaPause = () => { if (embed) embedCtl.current?.pause?.(); else ref.current?.pause?.(); };
+  // ---- embedded video: the provider's events become the same play / progress / complete / watch / seek events the native player sends (plus the provider).
+  const prov = embed ? { provider: embed.provider } : undefined;
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const closeEmbedWatch = () => {
+    const w = embedWatch.current; embedWatch.current = null;
+    if (w && embed && w.last - w.from >= 1) fire('embed_watch', { from: r1(w.from), to: r1(w.last), provider: embed.provider });
+  };
+  const closeEmbedWatchRef = useRef(closeEmbedWatch); closeEmbedWatchRef.current = closeEmbedWatch;
+  useEffect(() => {
+    if (!embed || typeof document === 'undefined') return undefined;
+    const flush = () => closeEmbedWatchRef.current();
+    const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
+    document.addEventListener('visibilitychange', onHide, true); window.addEventListener('pagehide', flush, true);
+    return () => { document.removeEventListener('visibilitychange', onHide, true); window.removeEventListener('pagehide', flush, true); flush(); };
+  }, [embed?.key]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const embedEvents = embed ? {
+    onPlay: () => {
+      setStarted(true); setEnded(false);
+      once('play', () => handlers.onPlay?.(prov));
+      embedWatch.current = { from: embedTime.current, last: embedTime.current };
+    },
+    onPause: () => closeEmbedWatch(),
+    onEnded: () => {
+      closeEmbedWatch();
+      if (ctaOn) setCtaShown(true);
+      if (layer) setEnded(true);
+      if (!clips.active || clips.final) once('complete', () => handlers.onComplete?.(prov));
+    },
+    onTime: (cur, duration) => {
+      embedTime.current = cur; if (duration) embedDur.current = duration;
+      if (!embedSeeked.current) { embedSeeked.current = true; if (startAt && cur < startAt - 0.5) { embedCtl.current?.seek(startAt); return; } }   // plays inside its start/stop range
+      if (layer || transcriptOn) setTime(Math.floor(cur * 4) / 4);
+      if (ctaOn && cur >= ctaAt) setCtaShown(true);
+      const end = duration > 0 ? Math.min(endAt || duration, duration) : endAt;
+      if (end > startAt) { const frac = (cur - startAt) / (end - startAt); MARKS.forEach((m) => { if (frac >= m.at) once(m.kind, (k) => handlers.onProgress?.(k, prov)); }); }
+      if (endAt && cur >= endAt) { embedCtl.current?.pause(); closeEmbedWatch(); once('complete', () => handlers.onComplete?.(prov)); return; }
+      const w = embedWatch.current;
+      if (!w) embedWatch.current = { from: cur, last: cur };
+      else if (cur < w.last || cur - w.last > 2.5) { closeEmbedWatch(); embedWatch.current = { from: cur, last: cur }; fire('embed_seek', { from: r1(w.last), to: r1(cur), provider: embed.provider }); }
+      else { w.last = cur; if (w.last - w.from >= 15) { closeEmbedWatch(); embedWatch.current = { from: cur, last: cur }; } }
+    },
+  } : {};
   const cues = useMemo(() => (layer ? cuesFor({ viewerCues: userCues, viewerCtaAt: viewer.ctaAt, viewerCtaLabel: viewer.ctaLabel, viewerCtaUrl: viewer.ctaUrl }) : []), [layer, userCues, viewer.ctaAt, viewer.ctaLabel, viewer.ctaUrl]);
   useEffect(() => {
     if (!bar || typeof document === 'undefined') return;
@@ -176,9 +232,16 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     if (!autoNext.current) return;
     autoNext.current = false;
     setEnded(false); setTime(0); setStarted(true);
-    void ref.current?.play?.();
+    mediaPlay();
   }, [src]);
   const seek = (t) => {
+    if (embed) {   // the provider's own player seeks; the same range rules apply
+      const to = seekTarget(t, { startAt, endAt, duration: embedDur.current });
+      closeEmbedWatch(); embedWatch.current = null;
+      embedCtl.current?.seek(to); embedCtl.current?.play();
+      setStarted(true); setEnded(false); setTime(to);
+      return;
+    }
     const v = ref.current;
     if (!v || !src) return;
     v.currentTime = seekTarget(t, { startAt, endAt, duration: Number.isFinite(v.duration) ? v.duration : 0 });
@@ -199,7 +262,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const live = !layer ? [] : preview ? cues.filter((c) => c.type !== 'end' && c.type !== 'chapter' && c.type !== 'form') : started ? activeCues(cues, time, { ended }).filter((c) => c.type !== 'form') : [];
   const formCue = layer && !preview && started && !ended ? activeCues(cues, time).find((c) => c.type === 'form' && !dismissed.includes(c.id)) : null;
   const formPreview = layer && preview ? cues.find((c) => c.type === 'form') : null;
-  useEffect(() => { if (formCue && formId.current !== formCue.id) { formId.current = formCue.id; ref.current?.pause?.(); fire('form_open', { id: formCue.id }); } }, [formCue?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (formCue && formId.current !== formCue.id) { formId.current = formCue.id; mediaPause(); fire('form_open', { id: formCue.id }); } }, [formCue?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   // A question holds the video while it is open (like the in-video form): it pauses when the question appears, and again each time a seek back re-arms it.
   const questionCue = layer && !preview && started && !ended ? live.find((c) => c.type === 'question' && c.answer !== 'none') : null;
   const questionId = useRef('');
@@ -207,14 +270,14 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     if (!questionCue) { questionId.current = ''; return; }
     if (questionId.current === questionCue.id) return;
     questionId.current = questionCue.id;
-    ref.current?.pause?.();
+    mediaPause();
   }, [questionCue?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   // A cue counts as shown once per visit when it appears (ids only; the tracker keeps the once-per-visit list). Powers "click rate when shown".
   const shownIds = [...live.map((c) => c.id), ...(formCue ? [formCue.id] : [])].join('|');
   useEffect(() => { if (shownIds) shownIds.split('|').forEach((id) => fire('cue_shown', { id })); }, [shownIds]);   // eslint-disable-line react-hooks/exhaustive-deps
   const timedButtonShown = ctaOn && !layer && ctaShown;
   useEffect(() => { if (timedButtonShown) fire('cue_shown', { component: 'video-button' }); }, [timedButtonShown]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const closeForm = (id) => { setDismissed((d) => [...d, id]); void ref.current?.play?.(); };
+  const closeForm = (id) => { setDismissed((d) => [...d, id]); mediaPlay(); };
   const submitFormCue = async (cue, fields) => {
     const meta = leadMeta('lead-generator', cueSubmission(cue.id));
     const res = await (handlers.onLead?.({ ...fields, message: `Video form: ${cue.label}` }, meta) ?? { error: 'Form is not available' });
@@ -227,7 +290,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     const res = await (handlers.onLead?.(lead.fields, leadMeta('lead-generator', cueSubmission(`${cue.id}:${answer}`))) ?? { error: 'Could not send. Please try again.' });
     if (res?.error) return { error: 'Could not send. Please try again.' };
     fire('answer', { id: cue.id });
-    void ref.current?.play?.();   // the answer is in: keep watching
+    mediaPlay();   // the answer is in: keep watching
     return { ok: true };
   };
   const submissions = useRef({});
@@ -240,13 +303,14 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const replay = () => {
     setEnded(false); setTime(0); setDismissed([]);
     if (clips.active && clips.final && clips.restart()) { autoNext.current = true; return; }   // the end of a path starts again from the first clip
+    if (embed) { embedCtl.current?.seek(startAt); embedCtl.current?.play(); return; }
     const v = ref.current; if (v) { v.currentTime = startAt; void v.play?.(); } };
   const nextTitle = clips.next >= 0 ? clips.list[clips.next]?.title : '';
   const narrow = useNarrow();
   const cueBox = layer ? <CueBox shown={live} fill={fill} Link={SafeLink} run={run} onCta={onCueCta} onAnswer={answerQuestion} preview={preview} below={narrow} /> : null;
   const video = (
-    <div className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}`}>
-      <video
+    <div className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}${embed ? ' pk-video--embed' : ''}`} data-video-kind={embed ? 'embed' : undefined}>
+      {embed ? <EmbedFrame key={embed.key} embed={embed} meta={embedMeta || {}} poster={posterUrl} label={embedMeta?.title || page?.title || ''} startAt={startAt} ctlRef={embedCtl} events={embedEvents} /> : <video
         ref={ref}
         controls={!!src}
         playsInline
@@ -275,7 +339,8 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
         }}
       >
         {subtitles ? <track kind="subtitles" src={subtitles} srcLang="en" label="Captions" default /> : null}
-      </video>
+      </video>}
+      {embed && (viewer.extras === 'yes' || levels.length > 0 || subtitlesLink) ? <p className="pk-embed-note" role="note" data-embed-note>Speed, quality, picture-in-picture and captions for this {EMBED_LABEL[embed.provider]} video use {EMBED_LABEL[embed.provider]}&apos;s own controls. Chapters, buttons and the transcript still follow the video.</p> : null}
       {hlsError ? <p className="pk-status" role="alert">{hlsError}</p> : null}
       {overlay ? <span className="pk-video-overlay">{overlay}</span> : null}
       {ctaOn && !layer && (preview || ctaShown) ? <SafeLink className="pk-btn pk-btn--primary pk-video-cta" href={viewer.ctaUrl} onClick={() => { if (!preview) handlers.onCta?.(); }}>{fill(viewer.ctaLabel)}</SafeLink> : null}
@@ -294,9 +359,9 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       {narrow ? cueBox : null}
       <PlayerBar
         chapters={chapters} current={currentChapter(chapters, time)} onSeek={(c) => { fire('chapter', { id: c.id }); seek(c.start); }} fill={fill}
-        qualities={qualities} quality={quality} onQuality={chooseQuality}
-        speed={(layer || viewer.extras === 'yes') && !!src && !still} rate={rate} onRate={(r) => { setRate(r); if (ref.current) { ref.current.defaultPlaybackRate = r; ref.current.playbackRate = r; } }}
-        pip={pip && !!src} onPip={() => { void togglePip(ref.current); }}
+        qualities={embed ? [] : qualities} quality={quality} onQuality={chooseQuality}
+        speed={(layer || viewer.extras === 'yes') && !!src && !still && !embed} rate={rate} onRate={(r) => { setRate(r); if (ref.current) { ref.current.defaultPlaybackRate = r; ref.current.playbackRate = r; } }}
+        pip={pip && !!src && !embed} onPip={() => { void togglePip(ref.current); }}
         list={clips.mode === 'playlist' ? clips.list : []} index={clips.index} onPick={pick}
       />
       {transcript}

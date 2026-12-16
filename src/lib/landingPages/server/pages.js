@@ -14,6 +14,7 @@ import { storeLead } from './leadStore.js';
 import { removePageReplies } from './replyStorage.js';
 import { knownContactId } from './knownContact.js';
 import { sanitizeLeadAttribution } from './attribution.js';
+import { sanitizeVideoSlot } from '../enhance/embedProviders.js';
 import { assertPublishable, assertPublishSettings } from './publishGate.js';
 import { assertSlugAllowed, isMissingSlugColumn, isSlugConflict, markSlugColumnMissing, markSlugColumnPresent, slugColumnKnownMissing, slugKey, slugOfConfig, SLUG_TAKEN_MESSAGE } from './slugs.js';
 
@@ -47,12 +48,14 @@ export async function getOwnedPage(db, userId, id) {
 
 export async function createPage(db, userId, input = {}) {
   if (!isHttps(input.videoUrl)) throw bad('BAD_VIDEO_URL', 'The video needs a permanent https link before it can be published');
+  const videoUrl = sanitizeVideoSlot(input.videoUrl);   // a YouTube / Vimeo / Wistia video is kept in its canonical form; another address on those sites is refused
+  if (!videoUrl) throw bad('BAD_VIDEO_URL', 'That address is not a video YouTube, Vimeo or Wistia can show. Paste the video\'s own address.');
   const duration = Number(input.duration);
   const row = {
     id: makeSlug(10),
     clerk_user_id: userId,
     title: String(input.title || 'Untitled page').slice(0, 200),
-    video_url: input.videoUrl,
+    video_url: videoUrl,
     poster_url: safeImageUrl(input.posterUrl) || null,
     duration: Number.isFinite(duration) && duration >= 0 ? duration : null,
     source: input.source && typeof input.source === 'object' && !Array.isArray(input.source) ? input.source : {},

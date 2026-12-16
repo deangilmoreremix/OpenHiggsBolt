@@ -1,4 +1,4 @@
-import { withPageTracking, pageKeyOf, isFramedLoad, withFrameAncestors, frameAncestorsLookup } from './lib/pageCsp.js';
+import { withPageTracking, withEmbedProviders, pageKeyOf, isFramedLoad, withFrameAncestors, frameAncestorsLookup } from './lib/pageCsp.js';
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import { shouldBypassClerkForE2e } from './lib/e2eAuthBypass.js';
@@ -51,7 +51,7 @@ const CSP = [
 ].join('; ');
 
 function cspFor(pathname = '') {
-  return withPageTracking(CSP, pathname);
+  return withEmbedProviders(withPageTracking(CSP, pathname), pathname);
 }
 
 function localeFromPathname() {

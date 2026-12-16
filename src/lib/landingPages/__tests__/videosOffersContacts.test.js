@@ -101,16 +101,17 @@ describe('VP-007 videos', () => {
     expect(by(p.videos, (x) => x.url.includes('tour.mp4'))).toMatchObject({ approved: false, rejected: true });
     expect(publishable(p).videos).toEqual([]);
   });
-  it('approved videos are selectable in the video player: files play, embeds are offered as a link only', () => {
+  it('approved videos are selectable in the video player: files play, and so do YouTube / Vimeo / Wistia embeds', () => {
     let p = profile();
     const ids = p.videos.map((v) => v.id);
     p = approveProfile(p, ids);
     ids.forEach((i) => { p = setVideoRights(p, i, 'licensed'); });
     const list = approvedProfileVideos(p);
-    expect(list.map((v) => [v.kind, v.playable])).toEqual([['file', true], ['embed', false], ['embed', false]]);
+    expect(list.map((v) => [v.kind, v.playable])).toEqual([['file', true], ['embed', true], ['embed', true]]);
     expect(list[0]).toMatchObject({ title: 'Shop tour', thumbnail: S + 'p/poster.jpg' });
     expect(videoPlayerSource(p.videos[0])).toBe(S + 'media/tour.mp4');
-    expect(videoPlayerSource(p.videos[1])).toBe('');          // YouTube: the player plays files only
+    expect(videoPlayerSource(p.videos[1])).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=abcDEF12345#vp=/);   // YouTube: the canonical address with the title and source page kept
+    expect(list[1]).toMatchObject({ provider: 'youtube', playable: true, sourcePage: S });
     expect(approvedProfileVideos(profile())).toEqual([]);     // nothing unapproved is listed
   });
   it('an approved file goes to the video player only as an opt-in proposal, an approved embed becomes a footer link', () => {

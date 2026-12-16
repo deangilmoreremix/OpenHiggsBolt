@@ -8,7 +8,7 @@ import {
   approveProfile, editBusinessField, validateBusinessField, removeItem, addManualItem, editOffer, editVideo, addVideoByUrl, setVideoRights, addContact, editContact,
   confirmOwnAddress, needsOwnConfirmation, personalBusinessEmail, profileCountry, RIGHTS, PROFILE_LIMITS,
 } from '@/src/lib/landingPages/enhance/businessProfile.js'
-import { offerStatus, offerStatusLabel, videoKindLabel, videoPlayerSource, validatePhone, contactDisplay, CONTACT_KINDS, CONTACT_KIND_LABEL } from '@/src/lib/landingPages/enhance/factUtils.js'
+import { offerStatus, offerStatusLabel, videoKindLabel, videoPlayerSource, PROVIDER_LABEL, validatePhone, contactDisplay, CONTACT_KINDS, CONTACT_KIND_LABEL } from '@/src/lib/landingPages/enhance/factUtils.js'
 import { ui } from './ui'
 
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' } }
@@ -104,7 +104,9 @@ export function VideosReview({ profile, onChange }: { profile: any; onChange: (n
                 <div data-video-status className={`text-[10px] ${ready ? 'text-emerald-300' : 'text-white/40'}`}>
                   {ready ? (playable ? 'Ready to use in your video player' : 'Ready to use as a link on your page') : v.approved ? 'Confirm you own it or have a licence to use it' : 'Not approved'}
                 </div>
-                {v.kind === 'embed' ? <p data-video-link-only className="text-[10px] text-white/40">This is a {videoKindLabel(v)}. The page&apos;s video player plays video files only, so it is offered as a link instead.</p> : null}
+                {v.kind === 'embed' ? (playable
+                  ? <p data-video-embed className="text-[10px] text-white/40">This is a {videoKindLabel(v)}. It plays inside your video player once a visitor presses play (no player or script from {PROVIDER_LABEL[v.provider] || 'the provider'} loads before that). If {PROVIDER_LABEL[v.provider] || 'the provider'} does not allow it here, visitors get a link to the video.</p>
+                  : <p data-video-link-only className="text-[10px] text-white/40">This is a {videoKindLabel(v)} that cannot be shown inside the player (it needs an https address), so it is offered as a link instead.</p>) : null}
                 <div><button type="button" className={ui.ghost} aria-label={`Remove video: ${name}`} onClick={() => onChange(removeItem(profile, 'videos', v.id))}><X size={12} /> Remove</button></div>
               </div>
             </li>

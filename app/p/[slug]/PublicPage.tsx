@@ -118,11 +118,13 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
 
   const ctx = useMemo(() => {
     const tr = () => trackerRef.current
-    const track = (kind: string, componentId?: string) => {
+    const track = (kind: string, componentId?: string, extra?: Record<string, unknown>) => {
       if (!trackingEnabled(window)) return
       void recordPageEvent(page.id, { kind, contactId })
-      tr()?.track(kind, componentId ? { componentId } : {})
+      tr()?.track(kind, { ...(componentId ? { componentId } : {}), ...(extra || {}) })
     }
+    // An embedded video (YouTube, Vimeo, Wistia) reports through the same events as a video file, plus which provider it was.
+    const via = (d?: { provider?: string }): [string | undefined, Record<string, unknown> | undefined] => (d?.provider ? [`embed-${d.provider}`, { provider: d.provider }] : [undefined, undefined])
     return {
       page,
       tokens: { ...urlTokens, ...serverTokens },
@@ -131,9 +133,9 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
       personalLink: !!contactId,
       now: windowed && now ? now : undefined,
       handlers: {
-        onPlay: () => track('play'),
-        onProgress: (kind: string) => track(kind),
-        onComplete: () => track('complete'),
+        onPlay: (d?: { provider?: string }) => track('play', ...via(d)),
+        onProgress: (kind: string, d?: { provider?: string }) => track(kind, ...via(d)),
+        onComplete: (d?: { provider?: string }) => track('complete', ...via(d)),
         onCta: () => track('cta_click', 'video-button'),
         onLike: () => track('like'),
         // Interactive video (chapters, hotspots, questions, branches, forms): kind + id only, never an answer or value.

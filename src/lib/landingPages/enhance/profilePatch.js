@@ -353,8 +353,9 @@ export function buildProposals(profile, puckData, opts = {}) {
       ...(profile?.ctas || []).filter((c) => ['booking', 'contact', 'quote'].includes(c.intent)).map((c) => ({ label: clip(c.text, 30) || (c.intent === 'booking' ? 'Book online' : 'Contact us'), url: httpsLink(c.url) })),
       ...ofKind('contact_page').map((c) => ({ label: clip(c.label, 30) || 'Contact us', url: httpsLink(c.value) })),
       ...ofKind('contact_form').map((c) => ({ label: clip(c.label, 30) || 'Send us a message', url: httpsLink(c.value) })),
-      // An approved video the page's player cannot play (an embed) is offered as a link to it, never embedded.
-      ...(profile?.videos || []).filter((v) => !videoPlayerSource(v)).map((v) => ({ label: clip(`Watch: ${v.title || PROVIDER_LABEL[v.provider] || 'video'}`, 30), url: httpsLink(v.url) })),
+      // Fallback link: an approved video the player cannot play, or an embed that is not the one placed in the player.
+      // (an embed that is proposed into the player is not repeated here; one that cannot be placed stays reachable as a link)
+      ...(profile?.videos || []).filter((v) => !videoPlayerSource(v) || (v.kind === 'embed' && !(player && playable[0]?.v === v))).map((v) => ({ label: clip(`Watch: ${v.title || PROVIDER_LABEL[v.provider] || 'video'}`, 30), url: httpsLink(v.url) })),
     ].filter((l) => l.url && l.label);
     const have = Array.isArray(foot.props.links) ? foot.props.links : [];
     const merged = [...have];
