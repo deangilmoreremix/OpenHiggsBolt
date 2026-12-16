@@ -12,30 +12,20 @@ Branches: OpenHiggsBolt `claude/focused-dirac-7mj9ta` @ 0142ef40 (pushed); remix
 - DONE (both repos, pushed): on-device engine behind one adapter (`localAI/mlModules.ts`), Sharpen 2x, Trace to SVG (`imagetracerjs`), the analysis library (`intelligence/`, `tesseract.js` added with a frozen lockfile), audio DSP adapter, layout-quality panel and its helpers, video timing/cutout fixes merged both ways. OpenHiggsBolt: `tsc --noEmit` exit 0; modal suite 391 files, 4,361 passed, 2 skipped (need an upstream clone). remix-new-editor: matching engine run in real Chromium.
 - Real runs: CLIP photo model 13/13 (`evidence/photo-model-real-run.json`); on-device engine in both repos (`evidence/local-ai-engine-run.json`).
 
-## NOT done, and why (do not mark these complete)
-1. Mechanical merge of the three big files is unsafe: applying remix-new-editor's pure additions to `DemoPersonalizeProvider.tsx` gave 164 type errors, and to `PersonalizationModal.tsx` broke its JSX. The additions depend on declarations in the 630 both-edited hunks. These three files (`DemoPersonalizeProvider.tsx`, `PersonalizationModal.tsx`, `preview/PersonalizationPlayer.tsx`) need a hunk-by-hunk hand merge, with a type-check after each hunk. Nothing from that attempt is committed.
-2. 15 remix-only files are not ported because nothing in OpenHiggsBolt would call them yet (Google Maps/CSV finder tools, import-download, captions bridge, focus backdrop). Porting them unwired would only lower the drift number. Three also fail to compile here (`captions/captionTranslate.ts` needs caption variants, `preview/webStill.ts` needs library overlays and a render slot, `guided/FixCenter.tsx` needs video focus settings), so they follow the merge in item 1.
-3. The speech-mix chain (`useSpokenLine`, `useMixSpeech`, `DubFromMix`, `LipSyncFromMix`, `runNotice`) depends on remix-new-editor app code that OpenHiggsBolt does not have (`lib/editor/agent/audioGen`, `smartSpeechModal`, `apiKeyManager`, `lib/notifications`). OpenHiggsBolt's own local-speech panel and Dub/Lip-sync panels cover the same job; a port needs a decision, not a copy.
-4. Smart Tools (`guided/SmartTools.tsx`, 1,367 lines) additionally needs the Silero voice detector and several provider/modal fields. Not started.
-5. OpenHiggsBolt-only pieces for remix-new-editor (`localAI/runtime/*`, `transcribe.ts`, `soundLibrary.ts`, `useCutoutWarmup.ts`, `maskFile.ts`) not ported yet.
+## Slices 1-4 of the parity plan are done (OpenHiggsBolt, pushed; `tsc` exit 0, full modal suite 406 files, 4,488 passed at the last run)
+- Slice 1 (provider): audio-track limit and session epoch, focus-track retarget when the shape changes.
+- Slice 2 (`PersonalizationModal.tsx`): the feature hunks (finder filters, CSV import, business details card, enhancement note), the stale-lookup guard on selecting a business.
+- Slice 3 (viewer, option a): OpenHiggsBolt's player keeps its layout and picture/zoom toggle and gains a Frame tools toggle (frame stepping, loop section) plus keyboard and media keys. Capture frame, GIF and pop-out are NOT ported: they need `renderStill` in the video-outreach export client, which is not to be edited.
+- Slice 4 (remix-only files): FixCenter (one-click fixes), the raw-`{{placeholder}}` approval gate, caption translation (with variants in saved caption settings), FocusBackdrop (the renderer now draws the subject-following crop, trim and speed aware; before this, Fix cropping wrote a focus track nothing drew), and SmartTools with its panels mounted in Find business, Your video, Personalize, Preview and approve and Advanced Editing, plus the safe-zone overlay.
 
-### Merged feature by feature into the shared provider (each type-checked and tested before commit)
-- Business facts: address, opening hours and rating from the finder reach the form, the video prompt and a details card (`businessProof`, `FinderEnhancements`, `finderPalette`; 22 tests).
-- Finder: optional Google Maps details, CSV import, all social links and hours from the server route, newer opening-hours and site-signal logic (`finderEnhancement`; 10 tests; server suites 377 passed).
-- Import: signed-out visitors keep downloaded images in the tab with no sign-in error; the best new product picture lands on an empty product layer (`importDownload`, `assignImported`; 14 tests).
-- Saved client library: fixed a data-loss bug. OpenHiggsBolt wrote the whole job over the selected client's saved library, so opening the modal emptied saved logos and picking another client copied assets between clients. The new test fails on the old code and passes now.
-- Method that works: take one feature at a time, copy its standalone files, port its provider hunks by hand, run `tsc` (about 2 minutes) and the related tests, then commit.
-
-### Finding from the first hand-merge attempt (viewer cluster)
-- The remix-new-editor player (`preview/PersonalizationPlayer.tsx`, `ViewerAdjustPanel.tsx`, `webStill.ts`, `viewerAdjustStore.ts`, `libraryAnimations.ts` additions) is a different viewer from OpenHiggsBolt's, not a superset. OpenHiggsBolt keeps its picture/zoom panel behind a toggle and portals it into a host element (`panelHost` in `viewerMirror.tsx`, used by `BeforeAfterPreview.tsx`). remix-new-editor builds the panel into an advanced transport bar (frame stepping, section loop, capture frame, GIF, pop-out, mini player).
-- The capture and GIF features call `renderStill` in the editor's `exportClient.js`. OpenHiggsBolt reaches the editor only through `apps/video-outreach/src/lib/editor/...` (alias `@vo`), whose `exportClient.js` has no `renderStill`. Porting capture/GIF means changing code under `apps/video-outreach`, which this work was told not to touch. Merging only the pure additions made 11 modal test files fail to load, so I reverted them; nothing was committed.
-- You asked that the old design be enhanced, not replaced. Replacing OpenHiggsBolt's viewer with remix-new-editor's would swap its panel layout. Decision needed: (a) keep OpenHiggsBolt's viewer and port only the features that need no renderer change (frame stepping, section loop, media keys, mini player), or (b) leave the viewers different and record that as an intended difference.
-
-### Next actionable steps (in this order)
-1. Hand-merge the three big files, hunk by hunk, running `npx tsc --noEmit` (about 2 minutes) after each group.
-2. Then wire and port the remix-only finder, import and focus files that the merge makes callable; delete any that stay unused.
-3. Smart Tools, only after item 1 and a decision on the voice detector.
-4. Re-run both browser checks, both suites, `next build`/`npm run build`.
+## Intentional differences and not ported (do not mark these complete)
+1. SmartTools: no "Speak this script", no "Send to social publishing", and the pause list has no Silero speech check (pauses come from loudness). They need remix-new-editor app code (`useSpokenLine`, `SocialPublishProvider`, `openchatcut/audio/silero-vad`).
+2. The speech-mix chain (`useSpokenLine`, `useMixSpeech`, `DubFromMix`, `LipSyncFromMix`, `lipSyncMixStyle`, `lipSyncWindow`, `runNotice`) depends on `lib/editor/agent/audioGen`, `smartSpeechModal`, `apiKeyManager`, `lib/notifications`. OpenHiggsBolt keeps its own speech panels.
+3. Free Photo Editor (`image-editor/freeEditorResult.ts`) needs `components/photo-editor`, which OpenHiggsBolt does not have.
+4. `captions/capiteStyles.ts` and `captions/captionStudioBridge.ts` are not used by anything in remix-new-editor either.
+5. Viewer capture/GIF/pop-out (`preview/webStill.ts`, `viewerAdjustStore.ts`) and the transcript-editor A/B compare tests: see above.
+6. Hunks of `PersonalizationModal.tsx` / `DemoPersonalizeProvider.tsx` left unmerged on purpose: branding, theme colours, run notices, share link, the brand-box collapse design change.
+7. Slice 5 (OpenHiggsBolt-only pieces into remix-new-editor: `localAI/runtime/*`, `transcribe.ts`, `soundLibrary.ts`, `useCutoutWarmup.ts`, `maskFile.ts`), then slices 6 and 7 (browser checks, a real exported video, both production builds, docs with real screenshots) are NOT done.
 
 ## Other remaining (unchanged)
 Categories 2–7, 9–16 need the same "prove it in the browser/export" pass the directive describes; most are unit-tested but not browser-proven. Demonstration F (real 90 MB photo model) can run only in remix-new-editor once the model download is reachable. External: Beam redeploy, worker secret, compute approval for 30/100 campaigns, two real accounts, paid dubbing/lip-sync.
