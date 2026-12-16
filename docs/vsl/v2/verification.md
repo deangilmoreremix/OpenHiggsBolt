@@ -18,3 +18,13 @@ A frame review of the whole video (one frame every 8 s, then every 2 to 4 s thro
 - Checked again by frame sampling over the studio section: no blank frames, and every scene from the Thumbnail Studio to the VFX clips shows the app, except 4 s of the recast side-by-side (source clip, portrait, result), which is full screen.
 - Still full screen, not the app: the Acts 1 to 3 cards and b-roll, the personalized video playing at the end of Act 4 (about 5:04 to 5:44), the recast side-by-side, and the cards at the end.
 - Open question: the Motion Control and VFX clips come from history records whose output files sit on a different host (`webassets/videomodels/...` for the balloon effect), so they may be platform example clips, not the account's own generations. The AI Influencer result shown is a smiling bald character; it is not confirmed to be the friendly re-run in `spend.md` row 12.
+
+## B-roll audit (Dec 16, 2026)
+
+An audit of the 12 b-roll overlays against the spoken lines found most did not match what was being said (a mukbang stream over "local business owner", a neon street over the list of tools, subway interviews over "tabs everywhere", "sunday night rendering", "door one / door two", and others).
+
+- Removed 9 overlays: the 0:09 mukbang stream, 0:17 crystal splash, 1:51 subway interview, 2:41 lanterns, 5:12, 12:34 and 13:59 subway clips, plus the two subway/neon clips replaced below.
+- Kept 2 that fit their line: the glossy throne at 1:28 ("the same glossy look everyone else gets") and the chrome Apple logo at 2:30 ("their logo").
+- Replaced 4 with real app footage from the recordings (no new MuAPI spend): the studio tab switching at 0:49, 1:06 and 2:11 for the "one tool for each thing / tabs everywhere / one tab" lines, and the GO AI Studio history gallery at 2:41.
+- Result: 6 overlays total (2 b-roll, 4 app). The narration audio is unchanged. Length 861.73 s. Frames at all 12 former b-roll windows were checked.
+- Still open for the owner: the 0:24 card says "REAL SOFTWARE. NOT MOCKUPS." while the closing card says "REAL SOFTWARE. SAMPLE RESULTS." Pick one wording.
