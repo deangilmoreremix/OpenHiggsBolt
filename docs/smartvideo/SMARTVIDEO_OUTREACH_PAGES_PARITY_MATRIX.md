@@ -7,5 +7,5 @@
 | 30-style thumbnail gallery with previews, QR card | Done, verified (50/50) | Ported; unit tests and build only |
 | Thumbnail engine parity check | `npm run check:outreach-engine` (30 templates, 17 shared files identical) | Same script with `REMIX_NEW_EDITOR=<path>`; ids match |
 | Openverse and Wikimedia stock | Personalized Images picker | Stock media browser |
-| Video reply block | Done, Chromium 48/48 | **Not ported**: remix serves Video Pages through Netlify functions, so the route, storage bucket and lead hand-off must be re-written there |
+| Video reply block | Done, Chromium 48/48 | **Not ported.** remix-new-editor has the same Puck editor (under the alias `@page-editor/core`), but its public pages send leads to the shared Supabase `lead-capture` edge function, which has no upload action. A port means a new upload route, the storage bucket, a playback link for the owner and a Leads-tab button there, and changing the shared edge function needs a redeploy that was not authorised |
 | Production | Unverified (not deployed) | Unverified (not deployed) |
