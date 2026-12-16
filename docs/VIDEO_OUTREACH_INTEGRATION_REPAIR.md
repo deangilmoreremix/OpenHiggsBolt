@@ -63,7 +63,7 @@ Video Outreach runs as a separate Vite bundle (`apps/video-outreach`) in a same-
 - No production run: nothing here is deployed, and signed-in QA on the live sites needs a deploy that was not authorized.
 - A real export from the Personalization window was not run (it needs real media and possibly credits).
 - A personalized picture becomes the prospect's page hero image; the thumbnail is an email asset and has no slot on the page.
-- remix-new-editor not changed. It runs the studio natively with the full `designs/` folder, so its Pages button is not affected by the missing-designs cause. The studio files in the two repos have **diverged in both directions** (bundle `OutreachStudio.js` / `ThumbnailDesigner.js` / `thumbnail.js` differ from remix's by about 600 / 220 / 130 lines): remix has its own older-style Layouts code (`thumbnailLayouts.js`, `linkFor` for QR) and newer commits from 2026-12-13; the bundle has the newer `ThumbnailLayoutsPane`. Only the 30 style ids and `templates.ts` are confirmed identical. A safe port needs a deliberate merge of the two, which was not attempted.
+- remix-new-editor: only the thumbnail changes were ported (draft [PR 564](https://github.com/deangilmoreremix/remix-new-editor/pull/564)). Its studio files and the bundle's have diverged in both directions (it has its own Layouts code and newer commits), so a wholesale merge was not attempted; the host-window bridge does not apply because it runs the studio natively. Not browser-checked.
 - The migration `20261215000000_reserve_white_label_slug.sql` from the Video Pages work is written but not applied.
 - The repo has no ESLint flat config, so lint cannot run (pre-existing).
 

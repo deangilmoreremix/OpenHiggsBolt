@@ -35,9 +35,9 @@ Specs: `host.cjs` (38, real host), `bulk.cjs` (37), `videopages.cjs` (56 checks)
 | VO-FIX-024 | Unauthorized access remains restricted | UNIT VERIFIED | Same tests; no new route or table. |
 | VO-FIX-025 | No unexpected AI credit consumption | IMPLEMENTED | Nothing added calls an AI service. The Personalized Images window can spend credits only when the user generates inside it. Not measured against a real account. |
 | VO-FIX-026 | Production-built iframe works | BROWSER VERIFIED | Vite production build in an iframe, and now `next build` of the host (exit 0 here once the local `ai-agent` package was built). |
-| VO-FIX-027 | Native remix-new-editor integration works | INVESTIGATING | remix-new-editor runs the same studio natively with its full `designs/` folder (76 files). Same 30 style ids confirmed by the parity check. The QR/gallery/host-window changes have not been ported or run there. |
+| VO-FIX-027 | Native remix-new-editor integration works | UNIT VERIFIED | remix-new-editor runs the studio natively. The 30-style gallery, QR card and visible errors are ported ([remix-new-editor#564](https://github.com/deangilmoreremix/remix-new-editor/pull/564), draft, base `develop`): 1027 outreach tests, eslint, `check:docs` and `vite build` pass; engine parity with this repo passes (30 ids). Not run in a browser; not deployed. |
 | VO-FIX-028 | Mobile layout works | BROWSER VERIFIED | Phone viewport in every new spec; no sideways overflow on the Page step. |
 | VO-FIX-029 | No unhandled JavaScript errors | BROWSER VERIFIED | Asserted in `videopages.cjs` and `styles.cjs`. |
 | VO-FIX-030 | No unrelated feature regressions | BROWSER VERIFIED | The four older studio specs (thumbnails 62, recorder 24, prospects 80, insights 98 checks) pass after the changes. The full host test suite was not re-run. |
 
-Counts: BROWSER VERIFIED 22, UNIT VERIFIED 4, IMPLEMENTED 2, INVESTIGATING 1, BLOCKED 1 (30 total). PRODUCTION VERIFIED 0.
+Counts: BROWSER VERIFIED 22, UNIT VERIFIED 5, IMPLEMENTED 2, BLOCKED 1 (30 total). PRODUCTION VERIFIED 0 (nothing is deployed, so production can only show the old behaviour).
