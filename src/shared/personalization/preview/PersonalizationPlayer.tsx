@@ -8,12 +8,15 @@ import { Sequence } from 'remotion'
 import { ViewerAdjustPanel, pictureOverrideCss, type ViewState } from './ViewerAdjustPanel'
 import { useViewerMirror } from './viewerMirror'
 import { buildTransform, clampPan, isViewDefault, normalizePicture, normalizeView, pinchZoom, VIEW_DEFAULTS } from '../../../lib/playback/viewAdjust.js'
-import { AlertTriangle, ChevronLeft, ChevronRight, Pause, Play, Repeat, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
+import { AlertTriangle, Camera, ChevronLeft, ChevronRight, Film, Pause, Play, Repeat, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
 import { clampFrame, frameLabel, isEditableTarget, stepFrame, validateFrameRange } from '../../../lib/playback/playbackCore.js'
 import { attachMediaSession } from '../../../lib/playback/mediaSession.js'
 import { PersonalizationComposition } from './PersonalizationComposition'
 import { LibraryAnimationsLayer } from './LibraryAnimationsLayer'
-import { hasLibraryAnimations, planLibraryTimeline } from './libraryAnimations'
+import { hasLibraryAnimations, planLibraryTimeline, toVideoFrame } from './libraryAnimations'
+import { captureCompositionFrame } from './webStill'
+import { GifError, blobToRgba, encodeFrames, gifFileName, planGifFrames } from '../../../lib/playback/gifPreview.js'
+import { clampMiniWidth, clampPosition, cornerPosition, nearestCorner } from '../../../lib/playback/miniPlayer.js'
 import { totalDurationInFrames } from './presets'
 import { previewPlayerRef, setPreviewFrameOffset } from './PreviewControls'
 import {
@@ -117,6 +120,85 @@ export function PersonalizationPlayer(
   const [adjustOpen, setAdjustOpen] = useState(false)
   // Frame tools: step one frame at a time and loop a section. Review only; nothing here is saved or exported.
   const [framesOpen, setFramesOpen] = useState(false)
+  // Capture complete composition: the finished frame (overlays, logo, captions) rendered like the download, as a PNG.
+  const [capture, setCapture] = useState<{ busy: boolean; message: string }>({ busy: false, message: '' })
+  const captureAbort = useRef<AbortController | null>(null)
+  useEffect(() => () => captureAbort.current?.abort(), [])
+  const currentVideoFrame = () => toVideoFrame(ref.current?.getCurrentFrame?.() ?? frame, libraryPlan.introFrames, baseFrames)
+  const saveBlob = (blob: Blob, fileName: string) => {
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = fileName
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  }
+  const captureFrame = async (mode: 'download' | 'copy') => {
+    if (capture.busy || gifBusyRef.current) return
+    const controller = new AbortController()
+    captureAbort.current = controller
+    setCapture({ busy: true, message: 'Capturing the finished frame…' })
+    // The project's own inputProps, never the viewing-only adjustments: the capture matches the download.
+    const result = await captureCompositionFrame({ inputProps, frame: currentVideoFrame(), signal: controller.signal })
+    if (!result.ok) { setCapture({ busy: false, message: result.error }); return }
+    // A cancel that arrived while the frame was drawing must not still copy or download it.
+    if (controller.signal.aborted) { setCapture({ busy: false, message: 'Capture cancelled.' }); return }
+    try {
+      if (mode === 'copy') {
+        const ClipItem = (globalThis as { ClipboardItem?: new (items: Record<string, Blob>) => unknown }).ClipboardItem
+        if (!ClipItem || !navigator.clipboard?.write) throw new Error('copy-unsupported')
+        await navigator.clipboard.write([new ClipItem({ 'image/png': result.blob }) as never])
+        setCapture({ busy: false, message: 'Copied the finished frame.' })
+      } else {
+        saveBlob(result.blob, `personalized-frame-${result.frame + 1}.png`)
+        setCapture({ busy: false, message: `Saved frame ${result.frame + 1} (${result.width} × ${result.height}).` })
+      }
+    } catch {
+      setCapture({ busy: false, message: mode === 'copy' ? 'This browser could not copy an image. Use the PNG download instead.' : 'The frame could not be saved.' })
+    }
+  }
+  // Animated GIF of the finished composition: a few frames rendered like the capture above, then encoded in the browser.
+  const [gif, setGif] = useState<{ busy: boolean; message: string }>({ busy: false, message: '' })
+  const gifBusyRef = useRef(false)
+  gifBusyRef.current = gif.busy
+  const gifAbort = useRef<AbortController | null>(null)
+  useEffect(() => () => gifAbort.current?.abort(), [])
+  const makeGif = async () => {
+    if (gif.busy || capture.busy) return
+    const controller = new AbortController()
+    gifAbort.current = controller
+    const startFrame = currentVideoFrame()
+    // Each frame is a real render (about a second), so the GIF is short and light: 2 s at 8 frames a second.
+    const plan = planGifFrames(baseFrames / (settings.fps || 30), startFrame / (settings.fps || 30), { seconds: 2, fps: 8 } as never)
+    setGif({ busy: true, message: 'Making the GIF… 0%' })
+    try {
+      const frames: Uint8ClampedArray[] = []
+      let size = { width: 0, height: 0 }
+      for (let i = 0; i < plan.times.length; i += 1) {
+        if (controller.signal.aborted) throw new GifError('cancelled', 'GIF cancelled.')
+        const shot = await captureCompositionFrame({ inputProps, frame: Math.round(plan.times[i] * (settings.fps || 30)), signal: controller.signal, scale: Math.min(1, 480 / (settings.width || 480)) })
+        if (!shot.ok) throw new GifError(shot.reason, shot.error)
+        const px = await blobToRgba(shot.blob)
+        if (i === 0) size = { width: px.width, height: px.height }
+        if (px.width !== size.width || px.height !== size.height) throw new GifError('render-failed', 'The frames came out at different sizes.')
+        frames.push(px.rgba)
+        setGif({ busy: true, message: `Making the GIF… ${Math.round(((i + 1) / plan.times.length) * 90)}%` })
+      }
+      // A cancel during the last frame, or while encoding, must not still produce a download.
+      if (controller.signal.aborted) throw new GifError('cancelled', 'GIF cancelled.')
+      const blob = await encodeFrames(frames, size.width, size.height, plan.fps)
+      if (controller.signal.aborted) throw new GifError('cancelled', 'GIF cancelled.')
+      saveBlob(blob, gifFileName('personalized-preview', startFrame / (settings.fps || 30)))
+      setGif({ busy: false, message: `GIF saved (${plan.seconds.toFixed(1)} s, ${(blob.size / 1024).toFixed(0)} KB).` })
+    } catch (error) {
+      const reason = error instanceof GifError ? error.reason : ''
+      setGif({ busy: false, message: reason === 'cancelled' ? 'GIF cancelled.' : error instanceof Error ? error.message : "The GIF couldn't be made." })
+    } finally {
+      gifAbort.current = null
+    }
+  }
   const [section, setSection] = useState<{ start: number | null; end: number | null; on: boolean }>({ start: null, end: null, on: false })
   const sectionRange = validateFrameRange(section.start ?? NaN, section.end ?? NaN, durationInFrames)
   const sectionOn = section.on && sectionRange.ok
@@ -161,6 +243,84 @@ export function PersonalizationPlayer(
     pointers.current.delete(e.pointerId)
     if (pointers.current.size === 0) gesture.current = null
   }
+
+  // Document Picture-in-Picture (Chrome, Edge): the SAME stage element is moved into a small always-on-top window, so the
+  // captions, overlays, picture adjustments and playback are exactly what the page shows. Elsewhere the button is not offered.
+  type PipApi = { requestWindow: (o?: { width?: number; height?: number }) => Promise<Window> }
+  const pipApi = (): PipApi | null => (typeof window !== 'undefined' ? (window as unknown as { documentPictureInPicture?: PipApi }).documentPictureInPicture ?? null : null)
+  const [pipOn, setPipOn] = useState(false)
+  const [pipNote, setPipNote] = useState('')
+  const pipWin = useRef<Window | null>(null)
+  const pipHome = useRef<HTMLElement | null>(null)
+  const bringBack = () => {
+    const stage = stageRef.current
+    const home = pipHome.current
+    if (stage && home && stage.parentElement !== home) home.insertBefore(stage, home.firstChild)
+    const w = pipWin.current
+    pipWin.current = null
+    pipHome.current = null
+    setPipOn(false)
+    try { if (w && !w.closed) w.close() } catch { /* already closed */ }
+  }
+  const popOut = async () => {
+    const api = pipApi()
+    const stage = stageRef.current
+    if (!api || !stage || pipWin.current) return
+    try {
+      const aspect = (compositionHeight || 9) / (compositionWidth || 16)
+      const w = await api.requestWindow({ width: 480, height: Math.round(480 * aspect) + 4 })
+      w.document.title = ariaLabel
+      for (const node of Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))) w.document.head.appendChild(node.cloneNode(true))
+      w.document.body.style.cssText = 'margin:0;background:#000;overflow:hidden;'
+      pipHome.current = stage.parentElement
+      pipWin.current = w
+      setMini((m) => ({ ...m, on: false, drag: null }))
+      w.document.body.appendChild(stage)
+      w.addEventListener('pagehide', () => { if (pipWin.current === w) bringBack() })
+      setPipNote('')
+      setPipOn(true)
+    } catch {
+      pipWin.current = null
+      pipHome.current = null
+      setPipNote("The browser didn't open the floating window. Try the mini player instead.")
+    }
+  }
+  useEffect(() => () => { if (pipWin.current) bringBack() }, [])
+  // Mini player: the same stage turns position:fixed (no remount, so playback and audio carry on). View-only screens only.
+  const [mini, setMini] = useState<{ on: boolean; corner: string; width: number; drag: { left: number; top: number } | null }>({ on: false, corner: 'br', width: 320, drag: null })
+  const miniOn = !hideTransport && mini.on
+  const miniDrag = useRef<{ dx: number; dy: number } | null>(null)
+  const miniW = typeof window === 'undefined' ? mini.width : clampMiniWidth(mini.width, window.innerWidth)
+  const miniH = Math.round((miniW * (compositionHeight || 9)) / (compositionWidth || 16))
+  const miniPos = (() => {
+    if (typeof window === 'undefined') return { left: 16, top: 16 }
+    return mini.drag ?? cornerPosition(mini.corner, miniW, miniH, window.innerWidth, window.innerHeight)
+  })()
+  const closeMini = () => setMini((m) => ({ ...m, on: false, drag: null }))
+  useEffect(() => {
+    if (!miniOn) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); closeMini() } }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [miniOn])
+  const onMiniDown = (e: React.PointerEvent) => {
+    e.stopPropagation()
+    miniDrag.current = { dx: e.clientX - miniPos.left, dy: e.clientY - miniPos.top }
+    try { (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId) } catch { /* not capturable here */ }
+  }
+  const onMiniMove = (e: React.PointerEvent) => {
+    const d = miniDrag.current
+    if (!d) return
+    e.stopPropagation()
+    setMini((m) => ({ ...m, drag: clampPosition(e.clientX - d.dx, e.clientY - d.dy, miniW, miniH, window.innerWidth, window.innerHeight) }))
+  }
+  const onMiniUp = (e: React.PointerEvent) => {
+    if (!miniDrag.current) return
+    e.stopPropagation()
+    miniDrag.current = null
+    setMini((m) => (m.drag ? { ...m, corner: nearestCorner(m.drag.left, m.drag.top, miniW, miniH, window.innerWidth, window.innerHeight), drag: null } : m))
+  }
+  const miniPill: React.CSSProperties = { height: 22, minWidth: 22, padding: 0, borderRadius: 6, fontSize: 11, cursor: 'pointer', border: '1px solid rgba(148, 163, 184, 0.35)', background: 'rgba(15, 23, 42, 0.8)', color: '#e2e8f0' }
 
   // Latest callbacks without re-subscribing the emitter listeners on every
   // render: inline arrow props from the parent (e.g. the Before/After sync
@@ -549,6 +709,19 @@ export function PersonalizationPlayer(
         Loop section
       </button>
       <button type="button" style={framePill} disabled={section.start === null && section.end === null} onClick={() => setSection({ start: null, end: null, on: false })}>Clear</button>
+      <span style={{ flexBasis: '100%', height: 0 }} />
+      <Camera size={13} aria-hidden="true" />
+      <button type="button" data-testid="preview-capture" style={framePill} disabled={capture.busy || gif.busy} onClick={() => void captureFrame('download')} title="Save the finished frame (overlays, logo, captions) as a PNG">Capture frame</button>
+      <button type="button" data-testid="preview-capture-copy" style={framePill} disabled={capture.busy || gif.busy} onClick={() => void captureFrame('copy')}>Copy frame</button>
+      <Film size={13} aria-hidden="true" />
+      <button type="button" data-testid="preview-gif" style={framePill} disabled={capture.busy || gif.busy} onClick={() => void makeGif()} title="A short animated GIF of the finished video from here (2 seconds)">Make GIF</button>
+      {gif.busy && <button type="button" data-testid="preview-gif-cancel" style={framePill} onClick={() => gifAbort.current?.abort()}>Cancel</button>}
+      <span data-testid="preview-capture-status" role="status" aria-live="polite">{gif.message || capture.message}</span>
+      <span style={{ flexBasis: '100%', height: 0 }} />
+      {pipApi() && <button type="button" data-testid="preview-popout" style={framePill} onClick={() => { if (pipOn) bringBack(); else void popOut() }} title="Keep the video in a small floating window">{pipOn ? 'Bring back' : 'Pop out'}</button>}
+      {!hideTransport && <button type="button" data-testid="preview-mini" style={{ ...framePill, ...(mini.on ? { border: '1px solid #29d3f2', color: '#e0f7ff' } : null) }} aria-pressed={mini.on} onClick={() => { if (pipOn) return; setMini((m) => ({ ...m, on: !m.on, drag: null })) }} title="Shrink the video into a corner of the page while you keep working">Mini player</button>}
+      {pipNote && <span data-testid="preview-pip-note" role="status">{pipNote}</span>}
+      <span style={{ flexBasis: '100%', height: 0 }} />
       <span data-testid="preview-section-readout" role="status" aria-live="polite">
         {sectionRange.ok
           ? `Frames ${(sectionRange.inFrame ?? 0) + 1}–${(sectionRange.outFrame ?? 0) + 1} (${(((sectionRange.outFrame ?? 0) - (sectionRange.inFrame ?? 0)) / (fps || 30)).toFixed(1)}s)`
@@ -576,8 +749,12 @@ export function PersonalizationPlayer(
         ref={stageRef}
         style={{
           position: 'relative', flex: '1 1 auto', minHeight: 0,
+          ...(pipOn ? { position: 'fixed', left: 0, top: 0, width: '100%', height: '100%', flex: 'none', background: '#000' } : null),
+          ...(miniOn ? { position: 'fixed', left: miniPos.left, top: miniPos.top, width: miniW, height: miniH, flex: 'none', zIndex: 2147483000, overflow: 'hidden', borderRadius: 10, border: '1px solid rgba(161,161,170,0.5)', boxShadow: '0 8px 30px rgba(0,0,0,0.6)', background: '#000' } : null),
           ...(viewTransform ? { overflow: 'hidden', ...(zoomed ? { cursor: 'grab', touchAction: 'none' } : null) } : null),
         }}
+        data-mini={miniOn ? mini.corner : undefined}
+        data-pip={pipOn ? '1' : undefined}
         onPointerDown={onStageDown}
         onPointerMove={onStageMove}
         onPointerUp={onStageUp}
@@ -612,12 +789,27 @@ export function PersonalizationPlayer(
           <LibraryAnimationsLayer animations={settings.libraryAnimations ?? []} width={compositionWidth} height={compositionHeight} fps={fps} frame={frame} durationInFrames={baseFrames} />
         ) : null}
         </div>
+        {miniOn ? (
+          <div data-testid="mini-toolbar" style={{ position: 'absolute', top: 0, left: 0, right: 0, display: 'flex', alignItems: 'center', gap: 4, padding: 4, background: 'linear-gradient(rgba(0,0,0,0.7), transparent)' }}>
+            <span data-mini-drag aria-label="Drag the mini player" title="Drag to move" onPointerDown={onMiniDown} onPointerMove={onMiniMove} onPointerUp={onMiniUp} onPointerCancel={onMiniUp} style={{ flex: 1, height: 22, cursor: 'move', touchAction: 'none', color: '#d4d4d8', fontSize: 10 }}>⠿ Drag</span>
+            <button type="button" data-mini-smaller aria-label="Smaller" style={{ ...miniPill, width: 22 }} onPointerDown={(e) => e.stopPropagation()} onClick={() => setMini((m) => ({ ...m, width: clampMiniWidth(m.width - 60, window.innerWidth) }))}>−</button>
+            <button type="button" data-mini-larger aria-label="Larger" style={{ ...miniPill, width: 22 }} onPointerDown={(e) => e.stopPropagation()} onClick={() => setMini((m) => ({ ...m, width: clampMiniWidth(m.width + 60, window.innerWidth) }))}>+</button>
+            <button type="button" data-mini-restore aria-label="Restore the player" style={{ ...miniPill, width: 'auto', padding: '0 8px', fontSize: 10 }} onPointerDown={(e) => e.stopPropagation()} onClick={closeMini}>Restore</button>
+          </div>
+        ) : null}
         {/* Follower players have no transport bar; keep the error visible as an
             overlay pinned to the bottom of the stage instead. */}
         {hideTransport && mediaFailure ? (
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>{errorBanner}</div>
         ) : null}
       </div>
+      {pipOn ? (
+        <div data-testid="pip-placeholder" role="status" style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16, color: '#d4d4d8', fontSize: 12, border: '1px dashed rgba(161,161,170,0.35)', borderRadius: 10 }}>
+          Playing in a floating window.
+          <button type="button" data-pip-restore style={{ ...miniPill, width: 'auto', padding: '0 10px', fontSize: 11 }} onClick={bringBack}>Bring back</button>
+        </div>
+      ) : null}
+      {miniOn ? <div data-testid="mini-placeholder" aria-hidden style={{ flex: '1 1 auto', minHeight: 0 }} /> : null}
       {hideTransport ? null : (
         <>
           {errorBanner}

@@ -54,6 +54,19 @@ export function normalizeLibraryAnimations(raw: unknown): LibraryAnimation[] | u
   return out.length ? out : undefined
 }
 
+/** True when any animation is drawn over the video itself (intros and outros are separate scenes, not part of a captured frame). */
+export function hasLibraryOverlays(settings: Pick<PersonalizationPreviewSettings, 'libraryAnimations'> | undefined | null): boolean {
+  return (settings?.libraryAnimations ?? []).some((a) => (a.placement ?? 'overlay') === 'overlay')
+}
+
+/**
+ * The frame of the personalized video itself that a position on the preview timeline shows. Inside an intro it is the video's first
+ * frame and inside an outro its last, so a capture there still shows the video.
+ */
+export function toVideoFrame(timelineFrame: number, introFrames: number, videoFrames: number): number {
+  return Math.min(Math.max(0, videoFrames - 1), Math.max(0, Math.round(timelineFrame) - introFrames))
+}
+
 export function hasLibraryAnimations(settings: Pick<PersonalizationPreviewSettings, 'libraryAnimations'> | undefined | null): boolean {
   return (settings?.libraryAnimations?.length ?? 0) > 0
 }
