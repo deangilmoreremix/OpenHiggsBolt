@@ -32,7 +32,7 @@ Listed in `package.json` but not installed in the container used for this pass, 
 | Pixabay | Existing proxy | Free key, rate limited |
 | Openverse | New proxy `netlify/functions/openverse.js` | No key; anonymous use is rate limited, a 429 is shown to the user and never retried around. Only commercial + modification licences are requested; each result's licence is re-checked in `_shared/mediaLicense.js` (public domain, CC0, BY, BY-SA kept; NC, ND and unknown dropped). Attribution text is saved with the pick |
 | Wikimedia Commons | New proxy `netlify/functions/wikimedia.js` | Licence read per file from `extmetadata`; the same filter. Descriptive User-Agent sent as Wikimedia asks. Not verified live: it answered 429 to this container |
-| Freesound | **Not added** | Terms for commercial redistribution not reviewed |
+| Freesound | **Not added (NO-GO)** | API terms read 2026-12-16 (freesound.org/help/tos_api/): commercial use of the API "will be negotiated on a case by case basis with UPF" and may be charged for; Content may not be distributed or linked from outside the application; no full copies of the database; temporary copies must be deleted. Needs a written commercial agreement with UPF before any integration. Each sound's own CC licence still applies (CC0 / CC-BY only, never NC). |
 | OpenStreetMap Overpass, Nominatim | Existing Lead Finder | Public endpoints are not unlimited commercial services; existing caching applies. Not changed |
 
 ## Model weights in use (licence per each model card, not re-read)

@@ -9,4 +9,4 @@ All run in the visitor's or user's browser after an explicit download agreement.
 | Presenter segmentation | MediaPipe selfie_segmenter (.tflite) | `apps/video-outreach/src/lib/recorder/effects.js` | |
 | Face framing | MediaPipe face_landmarker | personalization model registry | |
 
-Not present: browser-local text generation (WebLLM) and RNNoise noise reduction. Neither was added; deterministic template messages are used instead of generated text.
+Not present: browser-local text generation (WebLLM). RNNoise noise reduction is present as an optional recorder setting (off by default, loaded only when switched on; `@jitsi/rnnoise-wasm` 0.2.1, see the licence matrix). WebLLM was not added; deterministic template messages are used instead of generated text.

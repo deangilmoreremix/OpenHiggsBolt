@@ -40,7 +40,7 @@ How leads are captured and handled with Video Pages (lead forms, video questions
 - The older `docs/video-pages/LEAD_GENERATION_GUIDE.md` says the server does not store or de-duplicate `submissionId` or attribution yet. The code in `leadStore.js` does both, so that sentence is out of date.
 - Email notifications and Kit or MailerLite list delivery from the Leads tab are **not available in this app**; the Leads tab says they exist only for pages managed in the timeline editor app. Webhooks are supported. A sync panel in the Contacts (personal links) tab can push personal-link contacts (not form leads) to your own MailerLite account (up to 200 contacts); Kit is not implemented.
 - Real delivery to a configured webhook was not run against a live receiver.
-- Not built: a separate approve or reject state for video replies, and a reply library. Replies are leads, with the existing lead alerts.
+- Video replies can be approved, rejected or reset to pending in the Leads tab (a rejected reply is dimmed but stays playable). This needs migration `20261216100000_landing_page_leads_reply_review.sql`, which is written but NOT applied; until it is, everything shows as pending and changing it answers 503. Not built: a reply library. Reply alerts and webhooks fire on arrival, before review.
 
 ## Browser support
 

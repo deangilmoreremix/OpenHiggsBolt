@@ -30,7 +30,7 @@ Studio tab bar > Video Outreach (`/studio/video-outreach`). Sold separately: wit
 - Export uses a sandboxed runner built on Remotion with MP4 output. Remotion has its own company licence (see `FREE_API_LICENSE_MATRIX.md`).
 - Unverified: the length and file-size ceiling of recordings that upload and render successfully; real rendering time. Not measured.
 - Per-prospect greetings and lips are made at Generate time; the preview cannot show them.
-- Not built: browser noise reduction (RNNoise-style). The recorder offers the browser's own noise suppression only.
+- Optional noise reduction: Recorder > Settings > "Reduce background noise" (off by default) runs RNNoise on the device. In a synthetic test the noise between phrases dropped about 40 dB; noise under speech and real rooms were not measured. If the browser lacks AudioWorklet or WebAssembly the switch is disabled with the reason. "Test my microphone" does not use it.
 - The page a prospect sees is drawn by the Video Pages watch page. Its behaviour for Outreach prospects was tested with fakes only.
 
 ## Browser support

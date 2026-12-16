@@ -32,7 +32,7 @@ Branch `claude/sleepy-carson-v83qg0` in both repositories. Written 2026-12-16. T
 | C | Website-to-page, template matching, personalised pages, unique links, fallbacks | Puck, zod 4.3.6 | EXISTING (VP-013 to 022, VP-045 to 056, VO-L) | Same |
 | D | Webcam, screen, screen + webcam recording, device pick, meter, countdown, teleprompter, presenter overlay | getUserMedia, getDisplayMedia, MediaRecorder | EXISTING (recorder spec 24/24 on the stand-in host) | |
 | E | Background removal, blur, virtual backgrounds, face framing | @mediapipe/tasks-vision 0.10.17 (selfie segmenter, face landmarker), onnxruntime-web | EXISTING | |
-| F | Waveform, trim, gain, fades, music mix, sound check | wavesurfer.js 7.12.12, Web Audio | EXISTING (sound check in `audioQuality.js`) | **GAP: no RNNoise-style noise reduction.** Not added: it needs a WASM build whose licence and weights were not reviewed here |
+| F | Waveform, trim, gain, fades, music mix, sound check | wavesurfer.js 7.12.12, Web Audio | EXISTING (sound check in `audioQuality.js`) | **NEW: optional RNNoise noise reduction in the Video Outreach recorder** (licence reviewed: Apache-2.0 wrapper, BSD-3 RNNoise; dataset licences for the model were not audited). Browser-checked with a synthetic signal only |
 | G | Local transcription, captions, TTS | @huggingface/transformers 3.8.1; models `onnx-community/whisper-*_timestamped`, `Kokoro-82M-v1.0-ONNX` (downloaded only after the user agrees) | EXISTING | Translation and 32 caption looks: existing per VO/personalization docs, not re-run |
 | H | Local video export, MP4 muxing, WebCodecs, FFmpeg fallback | mediabunny 1.50.8 (MPL-2.0), @ffmpeg/ffmpeg 0.12.10, remotion 4.0.540 | EXISTING | Remotion has its own licence; see the licence matrix |
 | I | 30 personalised thumbnails, GIFs, bulk, QR | gifenc 1.0.3, qrcode 1.5.4, Canvas | EXISTING and re-verified in this pass (styles 50/50, thumbnails 62/62, bulk 37/37 at 1, 10, 30, 100 prospects) | |
@@ -54,7 +54,7 @@ Branch `claude/sleepy-carson-v83qg0` in both repositories. Written 2026-12-16. T
 - Production verification of everything above: needs the PRs merged and deployed, which needs your approval.
 - Applying `20261216000000_page_responses_bucket.sql` and the earlier `20261215000000_reserve_white_label_slug.sql`: not applied to any database.
 - Redeploying the Beam worker (structured-fact extractor): needs authorisation.
-- Freesound, RNNoise noise reduction: not built (reasons above).
+- Freesound: NO-GO until UPF agrees commercial use in writing (terms read; see the licence matrix). RNNoise noise reduction: built as an optional recorder setting (`ea1fb673`-merged `d2d55a71`), browser-checked in Chromium with a synthetic signal only.
 - The video reply block is not ported to remix-new-editor: its Puck pages send leads to the shared Supabase `lead-capture` edge function, which has no upload action, and redeploying that function was not authorised.
 - The guides listed in section Y (recording, creation, thumbnails, lead, analytics, bulk guides and so on) were not written: they would describe features this pass did not verify. One feature page exists for the new block: `docs/features/landing/video-reply-request.md`.
 - hls.js 1.7.5 (Apache-2.0) is installed and used for HLS playback in the published video player; verified in Chromium (28/28, forced hls.js path).
