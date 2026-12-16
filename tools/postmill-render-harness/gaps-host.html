@@ -1,0 +1,8 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SmartVideo QA host (dialog-gaps, development/QA only)</title></head>
+<body style="font:14px system-ui;margin:16px;background:#111;color:#ddd">
+<h3>SmartVideo QA host page (dialog-gaps) <small>development/QA only, not part of the app build</small></h3>
+<p>Mounts the real <code>PostmillBulkBridgeHost</code> + persistent bridge + real renderer. QA-only: local upload sink (answers like Supabase, like a CORS server, or plain), throwaway signing key, fake entitled session.</p>
+<button id="open-postmill">Open Postmill Designer (window.open)</button>
+<div id="root"></div><pre id="log" style="font:11px monospace;max-height:300px;overflow:auto"></pre>
+<script type="module" src="./gaps-main.tsx"></script></body></html>
