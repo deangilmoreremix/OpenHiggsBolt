@@ -146,14 +146,18 @@ export class ConsentRequiredError extends Error {
   }
 }
 
+/** Curated Kokoro voices (4 female, 4 male) prefetched with the model so they work offline. */
+export const KOKORO_VOICE_IDS = ['af_heart', 'af_bella', 'af_nicole', 'bf_emma', 'am_michael', 'am_fenrir', 'am_puck', 'bm_george'] as const;
+
 /** Kokoro TTS (same model the SmartVideo editor uses): q8 weights, 92,361,116 bytes + voice embeddings + tokenizer. */
 export const KOKORO_MODEL = {
   id: 'kokoro-82m-q8',
   label: 'Kokoro 82M (natural voices)',
   repo: 'onnx-community/Kokoro-82M-v1.0-ONNX',
   dtype: 'q8' as const,
-  /** weights 92,361,116 + tokenizer/config ~2.2 MB + a couple of voice files (~0.5 MB each) */
-  bytes: 92_361_116 + 2_300_000 + 1_100_000,
+  /** weights 92,361,116 + tokenizer/config ~8 KB + the 8 curated voice files (522,240 bytes each) */
+  bytes: 92_361_116 + 8_000 + 8 * 522_240,
+  voiceFiles: KOKORO_VOICE_IDS,
   cacheFragments: ['onnx-community/kokoro-82m-v1.0-onnx/resolve/main/onnx/model_quantized.onnx'],
   repoFragment: 'onnx-community/kokoro-82m-v1.0-onnx',
 };
@@ -164,7 +168,7 @@ export const WHISPER_MODEL = {
   label: 'Whisper tiny (English)',
   repo: 'Xenova/whisper-tiny.en',
   dtype: 'q8' as const,
-  bytes: 10_124_913 + 30_727_382 + 2_128_494 + 600_000,
+  bytes: 10_124_913 + 30_727_382 + 2_128_494 + 5_000,
   cacheFragments: ['xenova/whisper-tiny.en/resolve/main/onnx/encoder_model_quantized.onnx', 'xenova/whisper-tiny.en/resolve/main/onnx/decoder_model_merged_quantized.onnx'],
   repoFragment: 'xenova/whisper-tiny.en',
 };
