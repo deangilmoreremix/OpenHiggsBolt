@@ -103,7 +103,7 @@ describe('fixture -> adaptWorkerProfile -> approved facts -> Puck props', () => 
       expect(pick(data, 'CtaBar')[0].props.text).toMatch(/^10% off/);
       expect(pick(data, 'CtaBar')[0].props.url).toBe(rich.puckData.content.find((c) => c.type === 'CtaBar').props.url);   // the sender's button is untouched
       const foot = pick(data, 'Footer')[0].props;
-      expect(foot.text).toContain('+15125550100');
+      expect(foot.text).toMatch(/\+1 \(512\) 555-0100/);
       expect(foot.links.map((l) => l.url)).toEqual(expect.arrayContaining(['https://www.facebook.com/joespizza', 'https://joes.example/book']));
       expect(data.root.props.accent).toBe('#c0392b');
     });

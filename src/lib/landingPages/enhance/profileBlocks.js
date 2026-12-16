@@ -44,6 +44,7 @@ export function contactLink(v) {
 
 const rec = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const list = (v) => (Array.isArray(v) ? v : []);
+const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? '')) && Number.isFinite(Date.parse(`${v}T00:00:00Z`));
 const idOf = (v) => String(v ?? '').replace(/[^a-z0-9_-]/gi, '').slice(0, 60);
 
 function card(raw) {
@@ -51,6 +52,8 @@ function card(raw) {
   return {
     image: httpsLink(c.image), imageAlt: plainText(c.imageAlt, 120), title: plainText(c.title, 100), text: plainText(c.text, 300),
     meta: plainText(c.meta, 80), url: contactLink(c.url), linkLabel: plainText(c.linkLabel, 40),
+    // An offer's own published window (see enhance/offerWindow.js): dates only, and an offer badge for a product or service card.
+    ...(isDay(c.validFrom) ? { validFrom: c.validFrom } : {}), ...(isDay(c.validUntil) ? { validUntil: c.validUntil } : {}), ...(plainText(c.offerMeta, 80) ? { offerMeta: plainText(c.offerMeta, 80) } : {}),
   };
 }
 const image = (raw) => { const c = rec(raw); return { src: httpsLink(c.src), alt: plainText(c.alt, 160), caption: plainText(c.caption, 120) }; };

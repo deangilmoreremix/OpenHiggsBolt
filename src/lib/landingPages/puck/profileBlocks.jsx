@@ -36,7 +36,7 @@ export function ProfileCards({ role = 'services', title, text, items }) {
             <Picture src={t(c.image)} alt={t(c.imageAlt)} />
             <div className="pk-pcard-body">
               {c.title ? <h3 className="pk-card-title">{t(c.title)}</h3> : null}
-              {c.meta ? <p className="pk-pcard-meta">{t(c.meta)}</p> : null}
+              {c.meta || c.offerMeta ? <p className="pk-pcard-meta">{t([c.meta, c.offerMeta].filter(Boolean).join(' · '))}</p> : null}
               {c.text ? <p className="pk-card-text">{t(c.text)}</p> : null}
               {c.url ? <SafeLink className="pk-btn pk-btn--secondary pk-pcard-link" href={c.url}>{t(c.linkLabel) || 'Learn more'}</SafeLink> : null}
             </div>

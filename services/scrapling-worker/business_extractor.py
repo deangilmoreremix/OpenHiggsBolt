@@ -484,6 +484,157 @@ def _offer_detail(text: str) -> dict:
     return out
 
 
+_MONTHS = {m: i + 1 for i, m in enumerate(("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"))}
+_MONTHS.update({k[:3]: v for k, v in list(_MONTHS.items())}); _MONTHS["sept"] = 9
+_MONTH_RE = r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?"
+_DATE_RES = (
+    re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"),
+    re.compile(rf"\b{_MONTH_RE}\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b", re.I),
+    re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTH_RE},?\s+(\d{{4}})\b", re.I),
+)
+_END_WORDS = r"(?:ends?|ending|expires?|expiring|valid (?:through|until|till|thru)|until|through|thru|offer ends?|good (?:through|until)|by)"
+_START_WORDS = r"(?:starts?|starting|begins?|beginning|from|valid from|available from|effective)"
+
+
+def _iso(y: int, m: int, d: int) -> str | None:
+    try:
+        return datetime(y, m, d).date().isoformat()
+    except ValueError:
+        return None
+
+
+def _dates_after(text: str, words: str) -> str | None:
+    """The first complete calendar date (with a year) that follows `words` in the text, as an ISO date. A date without a year, an
+    ambiguous 04/05/2026 and a relative date ("this Friday") are NOT read: nothing is guessed."""
+    for m in re.finditer(rf"\b{words}\b[:\s]+(?:on\s+)?", text, re.I):
+        tail = text[m.end(): m.end() + 40]
+        for i, rx in enumerate(_DATE_RES):
+            hit = rx.match(tail)
+            if not hit:
+                continue
+            g = hit.groups()
+            if i == 0:
+                return _iso(int(g[0]), int(g[1]), int(g[2]))
+            month = _MONTHS.get(g[0].lower()[:4].rstrip(".")) or _MONTHS.get(g[0].lower()[:3]) if i == 1 else _MONTHS.get(g[1].lower()[:4].rstrip(".")) or _MONTHS.get(g[1].lower()[:3])
+            if month:
+                return _iso(int(g[2]), month, int(g[1])) if i == 1 else _iso(int(g[2]), month, int(g[0]))
+    return None
+
+
+def _published_dates(*texts: str | None) -> tuple[str | None, str | None]:
+    """(valid_from, valid_until) as ISO dates, only from text that states them in full."""
+    blob = " ".join(t for t in texts if t)
+    return _dates_after(blob, _START_WORDS), _dates_after(blob, _END_WORDS)
+
+
+def _discount_parts(text: str) -> dict:
+    """Percentage and amount of a discount, only when the words state them ("20% off" -> 20.0; "$50 off" -> "$50")."""
+    out: dict = {}
+    m = re.search(r"\b(\d{1,2}(?:\.\d)?)\s?%\s?(?:off|discount)\b", text, re.I) or re.search(r"\bsave (?:up to )?(\d{1,2}(?:\.\d)?)\s?%", text, re.I)
+    if m:
+        out["discount_percent"] = float(m.group(1))
+    m = re.search(r"([$€£]\s?\d[\d,]*(?:\.\d\d)?)\s?off\b", text, re.I) or re.search(r"\bsave (?:up to )?([$€£]\s?\d[\d,]*(?:\.\d\d)?)", text, re.I)
+    if m:
+        out["discount_amount"] = re.sub(r"\s+", "", m.group(1))
+    return out
+
+
+def _availability_word(v: Any) -> str | None:
+    s = _s(v)
+    return s.rstrip("/").rsplit("/", 1)[-1][:40] if s else None
+
+
+_OFFER_PARENTS = {"product", "event", "service", "course", "individualproduct", "productgroup", "localbusiness"}
+
+
+def _offer_row(raw: dict, parent: dict | None, kinds: set[str], url: str) -> Offer | None:
+    """One schema.org Offer as an Offer row, or None when it is not a promotion. A plain product price is not an offer: it needs promotional words
+    (20% off, free quote, limited time ...) or, for a standalone / event / service offer, a published validity date."""
+    name = _s(raw.get("name")) or (_s(parent.get("name")) if parent else None)
+    desc = _s(raw.get("description"))
+    text = desc or _s(raw.get("name")) or (_s(parent.get("name")) if parent else None)
+    if not text:
+        return None
+    promo = bool(_OFFER_RE.search(text) or (name and _OFFER_RE.search(name)))
+    until = _s(raw.get("validThrough")) or _s(raw.get("priceValidUntil"))
+    since = _s(raw.get("validFrom"))
+    dated = bool(until or since)
+    parent_kinds = _types(parent) if parent else set()
+    if not (promo or (dated and (parent is None or parent_kinds & {"event", "service", "course"}))):
+        return None
+    price = raw.get("price") if raw.get("price") is not None else raw.get("lowPrice")
+    price_text = str(price).strip() if isinstance(price, (str, int, float)) and not isinstance(price, bool) and str(price).strip() else None
+    detail = _offer_detail(text)
+    dp = _discount_parts(text)
+    link = _s(raw.get("url")) or (_s(parent.get("url")) if parent else None)
+    link = urljoin(url, link) if link else None
+    if link and urlparse(link).scheme not in ("http", "https"):
+        link = None
+    return Offer(
+        text=text, title=name if name and name != text else None, description=desc if desc and desc != text else None,
+        valid_until=until, valid_from=since, price=price_text, price_currency=_s(raw.get("priceCurrency")),
+        discount=detail.get("discount"), promo_code=detail.get("promo_code"), conditions=detail.get("conditions"), limited=detail.get("limited"),
+        availability=_availability_word(raw.get("availability")),
+        image_url=_image(raw.get("image"), url) or (_image(parent.get("image"), url) if parent else None), url=link,
+        source_url=url, method="json-ld", confidence=0.8, **dp)
+
+
+def _json_ld_offers(node: dict, kinds: set[str], url: str, seen: set[str], into: list[Offer]) -> None:
+    """Offers a JSON-LD node publishes: a standalone Offer / AggregateOffer, or the `offers` of a Product, Event or Service (the parent's name,
+    picture and link fill what the offer itself lacks). Never calls anything an offer that the page does not state as one."""
+    rows: list[Offer | None] = []
+    if kinds & {"offer", "aggregateoffer"}:
+        rows.append(_offer_row(node, None, kinds, url))
+    if kinds & _OFFER_PARENTS or "offers" in node:
+        for o in _as_list(node.get("offers")):
+            if isinstance(o, dict) and not (_types(o) <= {"aggregateoffer"} and isinstance(o.get("offers"), list) and False):
+                rows.append(_offer_row(o, node, _types(o), url))
+                for inner in _as_list(o.get("offers")):   # AggregateOffer.offers
+                    if isinstance(inner, dict):
+                        rows.append(_offer_row(inner, node, _types(inner), url))
+    for row in rows:
+        if row is None or len(into) >= 20:
+            continue
+        key = f"{(row.title or row.text).lower()}|{row.valid_until or ''}|{row.discount or ''}"
+        if key in seen:
+            continue
+        seen.add(key)
+        seen.add(row.text)
+        into.append(row)
+
+
+_OFFER_BLOCK_SEL = "[class*='banner' i], [class*='promo' i], [class*='announcement' i], [class*='coupon' i], [class*='sale' i], [class*='offer' i], [id*='promo' i], [id*='announcement' i]"
+
+
+def _offer_context(el: Any, url: str) -> dict:
+    """The link, picture and published dates that belong to one offer line: inside the element, or inside its immediate parent when that
+    parent is small (a card or banner), never from further away. The dates are read only from complete dates in the offer's own text and fine print."""
+    out: dict = {}
+    scopes = [el]
+    try:
+        par = el.parent
+        label = ((par.attrib.get("class") or "") + " " + (par.attrib.get("id") or "")).lower() if par is not None else ""
+        if par is not None and par.tag in ("div", "section", "article", "li", "aside", "figure") and re.search(r"offer|promo|banner|card|deal|sale|special|coupon|announce", label) \
+                and len(par.get_all_text(strip=True)) <= 400:
+            scopes.append(par)   # only a container that is itself an offer / promo / banner card, never a header, nav, footer or the page body
+    except Exception:
+        pass
+    for sc in scopes:
+        if "url" not in out:
+            for a in sc.css("a[href]"):
+                href = urljoin(url, (a.attrib.get("href") or "").strip())
+                if urlparse(href).scheme in ("http", "https") and not href.startswith(url.rstrip("/") + "#"):
+                    out["url"] = href.split("#")[0]
+                    break
+        if "image_url" not in out:
+            for im in sc.css("img[src]"):
+                src = _image((im.attrib.get("src") or "").strip(), url)
+                if src and not re.search(r"logo|icon|sprite|avatar", f"{src} {im.attrib.get('alt', '')} {im.attrib.get('class', '')}", re.I):
+                    out["image_url"] = src
+                    break
+    return out
+
+
 _NON_BUSINESS = {"product", "service", "review", "offer", "videoobject", "person", "website", "webpage",
                  "breadcrumblist", "imageobject", "postaladdress", "listitem", "itemlist", "aggregaterating"}
 
@@ -817,6 +968,7 @@ def _page_video_urls(page: Selector, url: str) -> list[str]:
 _VIDEO_FILE_RE = re.compile(r"\.(?:mp4|webm|mov|m4v|ogv|m3u8)(?:[?#]|$)", re.I)
 _MAX_VIDEO_ITEMS = 24
 _MAX_CONTACT_POINTS = 24
+_CONTACT_NODE_KINDS = {"organization", "corporation", "ngo", "localbusiness", "store", "restaurant", "professionalservice", "medicalbusiness"}
 _GENERIC_LINK_TEXT = re.compile(r"^(?:watch|play|video|click here|here|more|learn more|view|see more|read more)\W*$", re.I)
 _EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$")
 _FILE_TLDS = {"png", "jpg", "jpeg", "gif", "webp", "svg", "css", "js", "ico", "avif", "woff", "woff2", "pdf"}
@@ -966,6 +1118,64 @@ def _contact_points(page: Selector, url: str, profile: BusinessProfile, seen: se
         target = urljoin(url, action) if action and not action.startswith(("#", "javascript:")) else url
         if urlparse(target).scheme in ("http", "https"):
             add("contact_form", target.split("#")[0], form.attrib.get("aria-label") or form.attrib.get("name"), "form", 0.6)
+
+
+def _add_contact(profile: BusinessProfile, kind: str, value: str | None, label: str | None, url: str, method: str, conf: float,
+                 loc: dict | None = None, ctype: str | None = None) -> None:
+    """Add one published contact detail, or tie an already found identical one to its branch. A phone/email/address is the same detail however it is
+    spelled (digits only for a phone, lower case for an email / address); the first source and method are kept. Nothing is derived."""
+    value = re.sub(r"\s+", " ", value or "").strip()
+    if not value or len(value) > 300:
+        return
+    norm = _digits(value) if kind == "phone" else value.lower()
+    if kind == "phone" and not 7 <= len(norm) <= 15:
+        return
+    if kind == "email":
+        value = value.removeprefix("mailto:").split("?")[0].strip()
+        norm = value.lower()
+        if not _email_ok(value):
+            return
+        value = norm
+    lid, lname = (loc.get("location_id"), loc.get("name")) if loc else (None, None)
+    for c in profile.contact_points:
+        same = (_digits(c.value) if kind == "phone" else c.value.lower()) == norm
+        if c.kind == kind and same and (c.location_id in (None, lid)):
+            if lid and not c.location_id:
+                c.location_id, c.location_name = lid, lname
+            if ctype and not c.contact_type:
+                c.contact_type = ctype
+            return
+    if len(profile.contact_points) >= _MAX_CONTACT_POINTS:
+        return
+    profile.contact_points.append(ContactPoint(kind=kind, value=value, label=_clean_title(label, 80), source_url=url, method=method, confidence=conf,
+                                               location_id=lid, location_name=lname, contact_type=_s(ctype)))
+
+
+def _ld_contacts(node: dict, kinds: set[str], url: str, profile: BusinessProfile, loc: dict | None) -> None:
+    """Contact details of a schema.org Organization / LocalBusiness / ContactPoint node: its own telephone and email (tied to its branch when the node
+    describes one), every `contactPoint`, its postal address and its opening-hours text. Published values only."""
+    business = bool(kinds & _CONTACT_NODE_KINDS) or _is_business(node, kinds)
+    if not business and "contactpoint" not in kinds:
+        return
+    name = _s(node.get("name"))
+    if business:
+        _add_contact(profile, "phone", _s(node.get("telephone")), None, url, "json-ld", 0.9, loc)
+        _add_contact(profile, "email", _s(node.get("email")), None, url, "json-ld", 0.9, loc)
+        addr, _city = _address(node.get("address"))
+        _add_contact(profile, "address", addr, name if loc else None, url, "json-ld", 0.85, loc)
+        hours = [h for h in (_s(x) for x in _as_list(node.get("openingHours"))) if h]
+        if hours:
+            _add_contact(profile, "hours", "; ".join(hours), None, url, "json-ld", 0.8, loc)
+    points = [n for n in _as_list(node.get("contactPoint")) if isinstance(n, dict)]
+    if "contactpoint" in kinds:
+        points.append(node)
+    for cp in points:
+        ctype = _s(cp.get("contactType"))
+        for tel in _as_list(cp.get("telephone")):
+            _add_contact(profile, "phone", _s(tel), ctype, url, "json-ld", 0.85, loc, ctype)
+        for mail in _as_list(cp.get("email")):
+            _add_contact(profile, "email", _s(mail), ctype, url, "json-ld", 0.85, loc, ctype)
+
 
 
 def _faq_items(page: Selector, nodes: list[dict], url: str, into: list, seen: set[str]) -> None:
@@ -1140,6 +1350,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
         _contact_points(page, url, profile, seen_contact)
         for node in nodes:
             kinds = _types(node)
+            node_loc: dict | None = None
             if _is_business(node, kinds):
                 addr, city = _address(node.get("address"))
                 tel, mail = _s(node.get("telephone")), _s(node.get("email"))
@@ -1174,6 +1385,9 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                             "address": addr, "city": city, "phone": tel, "source_url": url,
                             "method": "json-ld", "confidence": 0.85,
                         })
+                    node_loc = next((l for l in profile.locations if (l.get("address") or "").lower() == lk), None)
+                    if node_loc is not None and _s(node.get("email")) and not node_loc.get("email"):
+                        node_loc["email"] = _s(node.get("email")).replace("mailto:", "")
                 slogan = _s(node.get("slogan"))
                 if slogan and not brand.slogan:
                     brand.slogan, brand_touched = slogan, True
@@ -1227,15 +1441,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                 if value is not None and 0 < value <= 100:
                     profile.rating_summary = RatingSummary(value=value, count=int(count) if count is not None and count >= 0 else None,
                                                            best=_num(agg.get("bestRating")), source_url=url)
-            if "offer" in kinds and (_s(node.get("description")) or _s(node.get("name"))):
-                text = _s(node.get("description")) or _s(node.get("name"))
-                if text and text not in seen_offer and _OFFER_RE.search(text):
-                    seen_offer.add(text)
-                    price = node.get("price") if node.get("price") is not None else node.get("lowPrice")
-                    profile.offers.append(Offer(text=text, valid_until=_s(node.get("validThrough")) or _s(node.get("priceValidUntil")),
-                                                valid_from=_s(node.get("validFrom")), price=str(price).strip() if isinstance(price, (str, int, float)) and str(price).strip() else None,
-                                                price_currency=_s(node.get("priceCurrency")), title=_s(node.get("name")) if _s(node.get("description")) else None,
-                                                source_url=url, method="json-ld", confidence=0.8))
+            _ld_contacts(node, kinds, url, profile, node_loc)
+            _json_ld_offers(node, kinds, url, seen_offer, profile.offers)
             if "videoobject" in kinds:
                 v = _s(node.get("contentUrl")) or _s(node.get("embedUrl"))
                 if v and v not in profile.videos:
@@ -1310,6 +1517,12 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                     "location_id": f"loc_{len(location_keys)}", "name": None, "address": text, "city": None,
                     "phone": None, "source_url": url, "method": "html-address", "confidence": 0.5,
                 })
+                tel_a = next((a for a in el.css("a[href^='tel:']")), None)
+                if tel_a is not None:   # a phone printed inside the branch's own <address> block belongs to that branch
+                    profile.locations[-1]["phone"] = re.sub(r"\s+", " ", (tel_a.attrib.get("href") or "")[4:].split(";")[0].split("?")[0]).strip() or None
+                _add_contact(profile, "address", text, None, url, "html-address", 0.5, profile.locations[-1])
+                if profile.locations[-1].get("phone"):
+                    _add_contact(profile, "phone", profile.locations[-1]["phone"], None, url, "tel", 0.7, profile.locations[-1])
         for el in page.css("blockquote"):
             cls = (el.attrib.get("class", "") + " " + (el.parent.attrib.get("class", "") if el.parent else "")).lower()
             text = el.get_all_text(strip=True)
@@ -1327,11 +1540,14 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             if len(body) >= 40 and body not in seen_quote and len(profile.testimonials) < 20:
                 seen_quote.add(body)
                 profile.testimonials.append(Testimonial(text=body, source_url=url, confidence=0.4, kind="success_story", about=title))
-        for el in page.css("h1, h2, h3, p, li"):
-            text = el.get_all_text(strip=True)
-            if 8 <= len(text) <= 140 and _OFFER_RE.search(text) and text not in seen_offer and len(profile.offers) < 20:
+        for el in [*page.css("h1, h2, h3, p, li"), *page.css(_OFFER_BLOCK_SEL)]:
+            text = re.sub(r"\s+", " ", el.get_all_text(separator=" ", strip=True))
+            if 8 <= len(text) <= (200 if el.tag not in ("h1", "h2", "h3", "p", "li") else 140) and _OFFER_RE.search(text) and text not in seen_offer and len(profile.offers) < 20:
                 seen_offer.add(text)
-                profile.offers.append(Offer(text=text, conditions=_offer_terms_nearby(el), source_url=url, method="page-text", confidence=0.5))
+                terms = _offer_terms_nearby(el)
+                start, end = _published_dates(text, terms)
+                profile.offers.append(Offer(text=text, conditions=terms, valid_from=start, valid_until=end, **_discount_parts(text), **_offer_context(el, url),
+                                            source_url=url, method="page-text", confidence=0.5))
         for el in page.css("a[href]"):
             href = urljoin(url, el.attrib.get("href", "").strip())
             if urlparse(href).scheme not in ("http", "https") or href in seen_cta:

@@ -97,12 +97,13 @@ export function adaptWorkerProfile(bp) {
   // An offer: its title (else its own words) as the name; the terms, discount, code and validity exactly as the page printed them (Task 03).
   const offerRows = list(src.offers).map((o) => {
     const r = rec(o);
-    return { ...r, name: str(r.title) || r.text, description: str(r.title) ? r.text : '', terms: r.conditions, promoCode: r.promo_code, validFrom: r.valid_from, validThrough: r.valid_until, price: r.price, price_currency: r.price_currency, ...sourced(o) };
+    return { ...r, name: str(r.title) || r.text, description: str(r.description) || (str(r.title) ? r.text : ''), terms: r.conditions, promoCode: r.promo_code, validFrom: r.valid_from, validThrough: r.valid_until, price: r.price, price_currency: r.price_currency,
+      discountPercent: num(r.discount_percent), discountAmount: str(r.discount_amount), availability: str(r.availability), image: str(r.image_url), url: str(r.url), ...sourced(o) };
   });
   brandOffers.forEach((t) => { if (!offerRows.some((o) => o.text === t)) offerRows.push({ name: t, text: t, sourceUrl: str(brand.source_url), confidence: num(brand.confidence) }); });
   out.offers = offerRows;
   out.faqs = list(src.faqs).map((f) => ({ q: rec(f).question, a: rec(f).answer, ...sourced(f) }));
-  out.locations = list(src.locations).map((l) => ({ ...rec(l), sourceUrl: rec(l).source_url }));
+  out.locations = list(src.locations).map((l) => ({ ...rec(l), locationId: rec(l).location_id, email: str(rec(l).email), sourceUrl: rec(l).source_url }));
 
   const points = list(src.selling_points).map((s) => ({ text: rec(s).text, kind: rec(s).kind, ...sourced(s, { method: 'page-text' }) }));
   [...list(brand.selling_points), ...list(brand.differentiators)].map(str).filter(Boolean).forEach((t) => {
@@ -138,7 +139,7 @@ export function adaptWorkerProfile(bp) {
     ...sourced(v, { method: rec(v).method ? workerMethod(rec(v).method) : 'page-text' }),
   })).filter((v) => v.url);
   // Extra phone numbers, emails, contact pages and contact forms (Task 03), each with its source.
-  out.contactPoints = list(src.contact_points).map((c) => ({ kind: str(rec(c).kind), value: str(rec(c).value), label: str(rec(c).label), ...sourced(c, { method: rec(c).method ? workerMethod(rec(c).method) : 'page-text' }) })).filter((c) => c.kind && c.value);
+  out.contactPoints = list(src.contact_points).map((c) => ({ kind: str(rec(c).kind), value: str(rec(c).value), label: str(rec(c).label), locationId: str(rec(c).location_id), contactType: str(rec(c).contact_type), ...sourced(c, { method: rec(c).method ? workerMethod(rec(c).method) : 'page-text' }) })).filter((c) => c.kind && c.value);
   out.socialProfiles = rec(src.social_profiles);
 
   const logos = list(brand.logo_variants).map(str).filter(Boolean);

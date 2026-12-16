@@ -36,11 +36,47 @@
   "contact_points": [
    {
     "confidence": 0.7,
+    "contact_type": null,
     "kind": "contact_page",
     "label": "Contact us",
+    "location_id": null,
+    "location_name": null,
     "method": "link",
     "source_url": "https://riverside.example/",
     "value": "https://riverside.example/contact"
+   },
+   {
+    "confidence": 0.9,
+    "contact_type": null,
+    "kind": "phone",
+    "label": null,
+    "location_id": "loc_1",
+    "location_name": "Riverside Plumbing",
+    "method": "json-ld",
+    "source_url": "https://riverside.example/",
+    "value": "+1 813 555 0142"
+   },
+   {
+    "confidence": 0.9,
+    "contact_type": null,
+    "kind": "email",
+    "label": null,
+    "location_id": "loc_1",
+    "location_name": "Riverside Plumbing",
+    "method": "json-ld",
+    "source_url": "https://riverside.example/",
+    "value": "hello@riverside.example"
+   },
+   {
+    "confidence": 0.85,
+    "contact_type": null,
+    "kind": "address",
+    "label": "Riverside Plumbing",
+    "location_id": "loc_1",
+    "location_name": "Riverside Plumbing",
+    "method": "json-ld",
+    "source_url": "https://riverside.example/",
+    "value": "12 River Rd, Tampa, FL"
    }
   ],
   "content_hash": "393dfc96cfd4b244",
@@ -147,6 +183,7 @@
     "address": "12 River Rd, Tampa, FL",
     "city": "Tampa",
     "confidence": 0.85,
+    "email": "hello@riverside.example",
     "location_id": "loc_1",
     "method": "json-ld",
     "name": "Riverside Plumbing",
@@ -159,9 +196,14 @@
   "name": "Riverside Plumbing",
   "offers": [
    {
+    "availability": null,
     "conditions": "new customers only",
     "confidence": 0.5,
+    "description": null,
     "discount": "20% off",
+    "discount_amount": null,
+    "discount_percent": 20.0,
+    "image_url": null,
     "limited": true,
     "method": "page-text",
     "price": null,
@@ -171,6 +213,7 @@
     "source_url": "https://riverside.example/",
     "text": "Spring special: 20% off drain cleaning with code SPRING20, new customers only. Limited time.",
     "title": null,
+    "url": null,
     "valid_from": null,
     "valid_until": null
    }

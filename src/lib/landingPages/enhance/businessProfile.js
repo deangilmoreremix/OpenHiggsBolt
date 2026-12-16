@@ -16,7 +16,7 @@
  */
 
 import { adaptWorkerProfile } from './workerProfile.js';
-import { classifyVideoUrl, validatePhone, validateEmail, phoneKey, CONTACT_KINDS } from './factUtils.js';
+import { classifyVideoUrl, validatePhone, validateEmail, phoneKey, countryHint, offerDuplicateKeys, CONTACT_KINDS } from './factUtils.js';
 
 export const PROFILE_SCHEMA_VERSION = 1;
 export const DISCOVERY_SCOPES = Object.freeze(['quick', 'deep', 'complete_profile']);
@@ -355,19 +355,45 @@ function offerItem(raw, ctx) {
   const from = or.startsAt ?? or.validFrom ?? or.valid_from; const until = or.endsAt ?? or.validThrough ?? or.valid_until ?? or.expires;
   const startsAt = isoDate(from); const endsAt = isoDate(until);
   const published = clip(or.validText || [clip(from, 30), clip(until, 30)].filter(Boolean).join(' to '), 80);
+  const price = money(or.priceAmount ?? or.price);
+  const shownPrice = clip(or.priceText ?? [or.price_currency ?? or.currency, or.price].filter((x) => x !== undefined && x !== null && x !== '').join(' '), 60);
+  const pct = typeof or.discountPercent === 'number' && or.discountPercent > 0 && or.discountPercent <= 100 ? or.discountPercent : (typeof or.discount_percent === 'number' && or.discount_percent > 0 && or.discount_percent <= 100 ? or.discount_percent : null);
   return {
     ...e, terms: clip(or.terms ?? or.conditions, 300), discount: clip(or.discount, 80), promoCode: clip(or.promoCode ?? or.promo_code, 30), limited: or.limited === true,
-    priceText: clip(or.priceText ?? [or.price_currency, or.price].filter((x) => x !== undefined && x !== null && x !== '').join(' '), 60),
+    discountPercent: pct, discountAmount: clip(or.discountAmount ?? or.discount_amount, 20),
+    ...(price == null ? {} : { price, currency: currency(or.currency ?? or.price_currency ?? or.priceCurrency) }), priceText: shownPrice,
+    availability: clip(or.availability, 40),   // shown to the owner as published; never turned into a "few left" claim on a page
+    linkApproved: false,   // the offer's link reaches a page only after the owner approves it (or types it)
     startsAt, endsAt, validText: published, validity: endsAt ? 'dated' : 'unknown',
   };
 }
 
-/** One entry per offer (same title ignoring case and punctuation); the copy that has more published detail wins. */
+/**
+ * One entry per offer. Two offers are the same when they have the same title and terms, or the same source page and discount (factUtils.offerDuplicateKeys); the
+ * copy with more published detail wins and records how many copies it stands for. Two offers that share a title but state different terms stay apart, each with its own id.
+ */
 export function dedupeOffers(list) {
-  const out = new Map();
-  const richness = (o) => [o.terms, o.discount, o.promoCode, o.startsAt, o.endsAt, o.description, o.url].filter(Boolean).length;
-  toList(list).filter(Boolean).forEach((o) => { const k = nameKey(o.name); const had = out.get(k); if (!had || richness(o) > richness(had)) out.set(k, o); });
-  return [...out.values()];
+  const kept = [];
+  const byKey = new Map();
+  const richness = (o) => [o.terms, o.discount, o.promoCode, o.startsAt, o.endsAt, o.description, o.url, o.image, o.priceText, o.discountPercent, o.discountAmount].filter(Boolean).length;
+  toList(list).filter(Boolean).forEach((o) => {
+    const keys = offerDuplicateKeys(o);
+    const hit = keys.map((k) => byKey.get(k)).find((i) => i !== undefined);
+    if (hit === undefined) { const i = kept.length; kept.push({ ...o }); keys.forEach((k) => byKey.set(k, i)); return; }
+    const had = kept[hit];
+    const copies = (had.duplicateCount || 1) + 1;
+    kept[hit] = { ...(richness(o) > richness(had) ? o : had), duplicateCount: copies };
+    offerDuplicateKeys(kept[hit]).forEach((k) => byKey.set(k, hit));
+    keys.forEach((k) => byKey.set(k, hit));
+  });
+  // Same title, different terms: the first keeps the title's id, the others get an id that also carries their terms.
+  const used = new Set();
+  return kept.map((o) => {
+    let id = o.id;
+    if (used.has(id)) id = `offer-${hashId(`offer:${nameKey(o.name)}|${nameKey(o.terms)}|${nameKey(o.discount)}`)}`;
+    used.add(id);
+    return id === o.id ? o : { ...o, id };
+  });
 }
 
 /** One published video: address, kind (hosted file / embed provider), title, thumbnail and source page as published. Only https addresses of a video are kept. */
@@ -395,32 +421,50 @@ export function dedupeVideos(list) {
   return [...out.values()];
 }
 
-const phoneOk = (v) => validatePhone(v);
-/** A contact detail value, checked for its kind: phone/email validated, pages must be https, address/hours are text. '' when it is not acceptable. */
-function contactValue(kind, v) {
-  if (kind === 'phone') { const r = phoneOk(v); return r.ok ? r.value : ''; }
+const phoneOk = (v, country = '') => validatePhone(v, { country });
+/**
+ * A contact detail value, checked for its kind: a phone is checked by libphonenumber-js (with a country hint when the business's own address or web
+ * domain gives one) and kept as E.164 when it can be worked out; an email is validated; pages must be https; an address and opening hours are text.
+ * '' when it is not acceptable.
+ */
+function contactValue(kind, v, country = '') {
+  if (kind === 'phone') { const r = phoneOk(v, country); return r.ok ? (r.e164 && country ? r.e164 : r.value) : ''; }
   if (kind === 'email') { const r = validateEmail(v); return r.ok ? r.value : ''; }
   if (kind === 'contact_page' || kind === 'contact_form') return httpsUrl(v);
   if (kind === 'address') return clip(v, 200);
   if (kind === 'hours') return clip(v, 240);
   return '';
 }
-const contactKey = (kind, value) => (kind === 'phone' ? phoneKey(value) : String(value).toLowerCase());
+const contactKey = (kind, value, country = '') => (kind === 'phone' ? phoneKey(value, country) : String(value).toLowerCase());
 
-/** One contact detail item (the id is stable for the same kind and value). `personal` marks an email address that looks like a private person's. */
-function contactItem(kind, value, label, prov) {
-  const v = contactValue(kind, value);
+/** The country the business's own address or web address points to ('' when neither does), used to read and format a national phone number. */
+export const profileCountry = (profile) => countryHint(profile?.business?.address?.value, profile?.website);
+
+/**
+ * One contact detail item (the id is stable for the same kind and value). `personal` marks an email address that looks like a private person's.
+ * A phone number also carries `e164`, `country` and a `warning` when its country's number patterns do not recognise it. A detail that belongs to one
+ * branch carries `locationId` / `locationName`; the sender's own booking, sales and contact destinations are never contact items (see profilePatch).
+ */
+function contactItem(kind, value, label, prov, extra = {}) {
+  const country = extra.country || '';
+  const v = contactValue(kind, value, country);
   if (!v) return null;
   const pages = kind === 'contact_page' || kind === 'contact_form';
-  return { id: `contact-${hashId(`${kind}:${contactKey(kind, v)}`)}`, kind, value: v, label: clip(label, 80), url: pages ? v : '', personal: kind === 'email' && validateEmail(v).personal, approved: false, provenance: prov };
+  const ph = kind === 'phone' ? validatePhone(v, { country }) : null;
+  return {
+    id: `contact-${hashId(`${kind}:${contactKey(kind, v, country)}`)}`, kind, value: v, label: clip(label, 80), url: pages ? v : '', personal: kind === 'email' && validateEmail(v).personal, approved: false, provenance: prov,
+    ...(ph && ph.e164 ? { e164: ph.e164 } : {}), ...(ph && ph.country ? { country: ph.country } : {}), ...(ph && ph.warning ? { warning: ph.warning } : {}),
+    ...(extra.locationId ? { locationId: extra.locationId, locationName: clip(extra.locationName, 120) } : {}), ...(extra.contactType ? { contactType: clip(extra.contactType, 60) } : {}),
+  };
 }
 
 /**
  * The contact details the site published beyond the main phone, email, address and hours (those stay in `business`): extra
- * phone numbers and emails, the contact page and contact form addresses. Invalid values and repeats of the main ones are left out.
+ * phone numbers and emails, addresses and opening hours, the contact page and contact form addresses. Invalid values and repeats of the main ones
+ * are left out; a detail tied to a branch keeps that branch (`locMap`: the worker's branch id -> the profile branch).
  */
-function contactItems(bp, business, ctx, warnings) {
-  const main = { phone: business.phone ? phoneKey(business.phone.value) : '', email: business.email ? String(business.email.value).toLowerCase() : '' };
+function contactItems(bp, business, ctx, warnings, { country = '', locMap = new Map() } = {}) {
+  const main = { phone: business.phone ? phoneKey(business.phone.value, country) : '', email: business.email ? String(business.email.value).toLowerCase() : '', address: business.address ? String(business.address.value).toLowerCase() : '' };
   const seen = new Set();
   const out = [];
   let invalid = 0;
@@ -428,10 +472,11 @@ function contactItems(bp, business, ctx, warnings) {
     const r = rec(raw);
     const kind = CONTACT_KINDS.includes(r.kind) ? r.kind : '';
     if (!kind) return;
-    const it = contactItem(kind, r.value, r.label, factOf(r.value, { ...ctx, sourceUrl: httpsUrl(r.sourceUrl ?? r.source_url) || ctx.sourceUrl, ...itemProv(r) }));
+    const loc = locMap.get(String(r.locationId ?? r.location_id ?? '')) || null;
+    const it = contactItem(kind, r.value, r.label, factOf(r.value, { ...ctx, sourceUrl: httpsUrl(r.sourceUrl ?? r.source_url) || ctx.sourceUrl, ...itemProv(r) }), { country, locationId: loc?.id, locationName: loc?.name, contactType: r.contactType ?? r.contact_type });
     if (!it) { invalid += 1; return; }
-    const k = `${kind}|${contactKey(kind, it.value)}`;
-    if (seen.has(k) || (kind === 'phone' && main.phone && phoneKey(it.value) === main.phone) || (kind === 'email' && main.email && it.value === main.email)) return;
+    const k = `${kind}|${contactKey(kind, it.value, country)}${it.locationId ? `|${it.locationId}` : ''}`;
+    if (seen.has(k) || (kind === 'phone' && main.phone && phoneKey(it.value, country) === main.phone && !it.locationId) || (kind === 'email' && main.email && it.value === main.email && !it.locationId) || (kind === 'address' && it.value.toLowerCase() === main.address)) return;
     seen.add(k); out.push(it);
   });
   if (invalid) warnings.push(`${invalid} contact detail${invalid === 1 ? '' : 's'} found on the website did not look valid and ${invalid === 1 ? 'was' : 'were'} left out.`);
@@ -535,7 +580,8 @@ export function normalizeDiscovery(raw, opts = {}) {
   const skippedVideos = videoRows.length - videoRows.map((v) => videoItem(v, ctx)).filter(Boolean).length;
   if (skippedVideos > 0) warnings.push(`${skippedVideos} video address${skippedVideos === 1 ? ' was' : 'es were'} left out because it is not a secure (https) video link.`);
   if (videosAll.length > videos.length) warnings.push(`${videosAll.length - videos.length} more videos were found than can be reviewed here. The first ${videos.length} are shown.`);
-  const contactsAll = contactItems(bp, business, ctx, warnings);
+  const locMap = new Map(toList(bp.locations || bp.branches).map((l, i) => [String(rec(l).locationId ?? rec(l).location_id ?? ''), locations.find((x) => x.name === (clip(rec(l).name || rec(l).label, 120) || clip(rec(l).address, 120)))]).filter(([k, v]) => k && v));
+  const contactsAll = contactItems(bp, business, ctx, warnings, { country: countryHint(business.address?.value, bp.website), locMap });
   const contacts = contactsAll.slice(0, MAX.contacts);
   if (contactsAll.length > contacts.length) warnings.push(`${contactsAll.length - contacts.length} more contact details were found than can be reviewed here. The first ${contacts.length} are shown.`);
   // Published ratings, events, team members (name and role only), headlines and industry hints: shown and approvable, never turned into claims.
@@ -692,7 +738,7 @@ export function addManualItem(profile, coll, name, { now = new Date().toISOStrin
   if (!label || !MANUAL_COLLECTIONS.includes(coll) || !profile || typeof profile !== 'object') return profile;
   if (toList(profile[coll]).some((i) => nameKey(i.name) === nameKey(label))) return profile;   // already there (same name, ignoring case and punctuation)
   const id = `${MANUAL_PREFIX[coll]}-${hashId(`manual:${coll}:${label.toLowerCase()}`)}`;
-  const item = { id, name: label, approved: true, description: '', image: '', images: [], url: '', provenance: makeFact(label, { method: 'manual', observedAt: now, kind: 'observed' }), ...(coll === 'locations' ? { address: '', phone: '', hours: '' } : {}), ...(coll === 'products' ? { price: null, currency: '', priceText: '', buyUrl: '' } : {}), ...(coll === 'services' ? { price: null, currency: '', priceText: '', bookingUrl: '' } : {}), ...(coll === 'offers' ? { terms: '', discount: '', promoCode: '', limited: false, priceText: '', startsAt: '', endsAt: '', validText: '', validity: 'unknown' } : {}) };
+  const item = { id, name: label, approved: true, description: '', image: '', images: [], url: '', provenance: makeFact(label, { method: 'manual', observedAt: now, kind: 'observed' }), ...(coll === 'locations' ? { address: '', phone: '', hours: '' } : {}), ...(coll === 'products' ? { price: null, currency: '', priceText: '', buyUrl: '' } : {}), ...(coll === 'services' ? { price: null, currency: '', priceText: '', bookingUrl: '' } : {}), ...(coll === 'offers' ? { terms: '', discount: '', discountPercent: null, discountAmount: '', promoCode: '', limited: false, priceText: '', availability: '', linkApproved: false, startsAt: '', endsAt: '', validText: '', validity: 'unknown' } : {}) };
   return { ...profile, [coll]: [...toList(profile[coll]), item].slice(0, MAX[coll] || 40), manual: { ...rec(profile.manual), [`${coll}.${id}`]: true } };
 }
 
@@ -767,7 +813,23 @@ export function editOffer(profile, id, patch) {
     if ('terms' in p) next.terms = clip(p.terms, 300);
     if ('discount' in p) next.discount = clip(p.discount, 80);
     if ('promoCode' in p) next.promoCode = clip(p.promoCode, 30);
-    if ('url' in p) next.url = httpsUrl(p.url);
+    if ('description' in p) next.description = clip(p.description, 400);
+    if ('url' in p) { next.url = httpsUrl(p.url); next.linkApproved = !!next.url; }   // a link the owner typed is the owner's own choice
+    if ('linkApproved' in p) next.linkApproved = p.linkApproved === true && !!next.url;
+    if ('image' in p) { next.image = httpsUrl(p.image); next.images = next.image ? [next.image] : []; }
+    if ('priceText' in p) {
+      const raw = clip(p.priceText, 60); const n = raw ? money(raw) : null;
+      if (raw && n === null) error = 'Enter the price as a number, for example 49.00';
+      else { if (n === null) { delete next.price; delete next.currency; } else next.price = n; next.priceText = raw; }
+    }
+    if ('currency' in p) { const c = currency(p.currency); if (clip(p.currency, 3) && !c) error = 'Use a three-letter currency code, for example USD'; else if (next.price != null) next.currency = c; }
+    if ('discountPercent' in p) {
+      const raw = String(p.discountPercent ?? '').trim();
+      const n = raw === '' ? null : Number(raw);
+      if (raw !== '' && !(Number.isFinite(n) && n > 0 && n <= 100)) error = 'Enter the discount percentage as a number from 1 to 100';
+      else next.discountPercent = n;
+    }
+    if ('discountAmount' in p) next.discountAmount = clip(p.discountAmount, 20);
     ['startsAt', 'endsAt'].forEach((k) => {
       if (!(k in p)) return;
       const d = dateOrBlank(p[k]);
@@ -827,22 +889,23 @@ export function setVideoRights(profile, id, rights) {
  * Check a contact detail the owner typed. `value` is the cleaned form; `personal` is true for an email that looks like a private person's.
  * @returns {{ok:boolean, value:string, error:string, personal?:boolean, display?:string}}
  */
-export function validateContactValue(kind, raw) {
+export function validateContactValue(kind, raw, country = '') {
   if (!CONTACT_KINDS.includes(kind)) return { ok: false, value: '', error: 'Choose what kind of detail it is' };
   const v = clip(raw, 400);
   if (!v) return { ok: false, value: '', error: 'Enter the detail' };
-  if (kind === 'phone') { const r = validatePhone(v); return r.ok ? { ok: true, value: r.value, display: r.display, error: '' } : { ok: false, value: v, error: r.error }; }
+  if (kind === 'phone') { const r = validatePhone(v, { country }); return r.ok ? { ok: true, value: r.e164 && country ? r.e164 : r.value, display: r.display, error: '', ...(r.warning ? { warning: r.warning } : {}) } : { ok: false, value: v, error: r.error }; }
   if (kind === 'email') { const r = validateEmail(v); return r.ok ? { ok: true, value: r.value, personal: r.personal, error: '' } : { ok: false, value: v, error: r.error }; }
   if (kind === 'contact_page' || kind === 'contact_form') { const u = httpsUrl(v); return u ? { ok: true, value: u, error: '' } : { ok: false, value: v, error: 'Use a web address that starts with https://' }; }
-  return { ok: true, value: contactValue(kind, v), error: '' };
+  return { ok: true, value: contactValue(kind, v, country), error: '' };
 }
 
 /** Add a contact detail the owner typed (a phone, email, address, opening hours, contact page or contact form). Starts approved only when it is not an email that looks private. */
 export function addContact(profile, kind, value, { label = '', now = new Date().toISOString() } = {}) {
   if (!profile || typeof profile !== 'object') return { profile };
-  const check = validateContactValue(kind, value);
+  const country = profileCountry(profile);
+  const check = validateContactValue(kind, value, country);
   if (!check.ok) return { profile, error: check.error };
-  const item = contactItem(kind, check.value, label, makeFact(check.value, { method: 'manual', observedAt: now, kind: 'observed' }));
+  const item = contactItem(kind, check.value, label, makeFact(check.value, { method: 'manual', observedAt: now, kind: 'observed' }), { country });
   const list = toList(profile.contacts);
   if (list.some((c) => c.id === item.id)) return { profile, error: 'That detail is already in the list', id: item.id };
   if (list.length >= PROFILE_LIMITS.contacts) return { profile, error: `You can keep up to ${PROFILE_LIMITS.contacts} contact details. Remove one first.` };
@@ -857,11 +920,11 @@ export function editContact(profile, id, patch) {
   const p = rec(patch);
   let value = was.value;
   if ('value' in p) {
-    const check = validateContactValue(was.kind, p.value);
+    const check = validateContactValue(was.kind, p.value, profileCountry(profile));
     if (!check.ok) return { profile, error: check.error };
     value = check.value;
   }
-  const fresh = contactItem(was.kind, value, 'label' in p ? p.label : was.label, was.provenance?.method === 'manual' ? was.provenance : makeFact(value, { ...was.provenance, method: 'manual' }));
+  const fresh = contactItem(was.kind, value, 'label' in p ? p.label : was.label, was.provenance?.method === 'manual' ? was.provenance : makeFact(value, { ...was.provenance, method: 'manual' }), { country: profileCountry(profile), locationId: was.locationId, locationName: was.locationName, contactType: was.contactType });
   if (toList(profile.contacts).some((c) => c.id === fresh.id && c.id !== id)) return { profile, error: 'That detail is already in the list' };
   const changedValue = fresh.value !== was.value;
   const next = { ...fresh, approved: changedValue && fresh.personal ? false : was.approved, provenance: { ...was.provenance, ...(changedValue ? { value, method: 'manual' } : {}) } };

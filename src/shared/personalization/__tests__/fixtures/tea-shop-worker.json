@@ -30,7 +30,19 @@
   },
   "category": null,
   "city": null,
-  "contact_points": [],
+  "contact_points": [
+   {
+    "confidence": 0.9,
+    "contact_type": null,
+    "kind": "phone",
+    "label": null,
+    "location_id": null,
+    "location_name": null,
+    "method": "json-ld",
+    "source_url": "https://tea.example/",
+    "value": "+1 813 555 0188"
+   }
+  ],
   "content_hash": "1327de967f33061a",
   "credentials": [],
   "ctas": [

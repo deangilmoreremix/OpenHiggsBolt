@@ -11,6 +11,7 @@ import { fetchExperimentArm, recordPageEvent, recordPageHeat, recordPageInteract
 import { createTracker, trackingEnabled } from '@/src/lib/landingPages/tracker.js'
 import { createHeatCollector } from '@/src/lib/landingPages/heat.js'
 import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
+import { applyOfferWindows, hasOfferWindows, nextOfferBoundary } from '@/src/lib/landingPages/enhance/offerWindow.js'
 import { sanitizePuck } from '@/src/lib/landingPages/templates.js'
 import { makeSubmissionId, leadMeta } from '@/src/lib/landingPages/puck/leadMeta.js'
 
@@ -21,19 +22,45 @@ type PublicPageProps = {
   tokens: Record<string, string>
   /** A running A/B test: arm ids and weights only (the words of an arm are fetched for the visitor who gets it). */
   ab?: { id: string; arms: { id: string; weight: number }[] } | null
+  /** The server's clock when it drew the page (ms). The first client render uses it, so the HTML and the first paint agree; the browser's own clock takes over right after. */
+  serverNow?: number
 }
 
 /**
  * The public landing page: the same responsive components the studio edits, rendered with the page's
  * video, the viewer's personalisation tokens and tracking. No sign-in, no app shell.
  */
-export default function PublicPage({ page, data: serverData, contactId, tokens: serverTokens, ab = null }: PublicPageProps) {
+export default function PublicPage({ page, data: serverData, contactId, tokens: serverTokens, ab = null, serverNow }: PublicPageProps) {
   // With a test running the page stays hidden until this visitor's arm is applied (so the wrong arm is never painted); a visitor
   // who cannot be tested (Do Not Track, opt-out, personal link) or any failure shows the original straight away.
   const testing = !!ab && !contactId
   const [armReady, setArmReady] = useState(!testing)
   const [data, setData] = useState<any>(serverData)
   useEffect(() => { setData(serverData) }, [serverData])
+  // Offers have a published validity window. The server removed what had ended or not started when it drew the page; a page that was cached, left open
+  // or restored from the back button is checked again here, right after it is shown and then at the next start or end of an offer (and on a slow tick,
+  // because a sleeping tab's timers do not fire on time). An offer that has ended is removed; the rest of the page stays as it is.
+  const [now, setNow] = useState<number>(typeof serverNow === 'number' ? serverNow : 0)
+  const windowed = useMemo(() => hasOfferWindows(data), [data])
+  useEffect(() => {
+    if (!windowed) return undefined
+    const tick = () => setNow(Date.now())
+    tick()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const arm = () => {
+      const next = nextOfferBoundary(data, Date.now())
+      if (timer) clearTimeout(timer)
+      if (Number.isFinite(next)) timer = setTimeout(() => { tick(); arm() }, Math.min(Math.max(next - Date.now() + 50, 50), 2 ** 31 - 1))
+    }
+    arm()
+    const slow = setInterval(() => { tick(); arm() }, 30000)
+    const onShow = () => { tick(); arm() }
+    document.addEventListener('visibilitychange', onShow)
+    window.addEventListener('pageshow', onShow)
+    window.addEventListener('focus', onShow)
+    return () => { if (timer) clearTimeout(timer); clearInterval(slow); document.removeEventListener('visibilitychange', onShow); window.removeEventListener('pageshow', onShow); window.removeEventListener('focus', onShow) }
+  }, [windowed, data])
+  const shown = useMemo(() => (windowed && now ? applyOfferWindows(data, now) : data), [data, windowed, now])
   // URL tokens (?firstname=Ann) are read after mount so the server and first client render match.
   const [urlTokens, setUrlTokens] = useState<Record<string, string>>({})
   const trackerRef = useRef<ReturnType<typeof createTracker> | null>(null)
@@ -102,6 +129,7 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
       preview: false,
       // Lets a section be shown only on a personal link (section visibility). Device rules are CSS, so no device is needed here.
       personalLink: !!contactId,
+      now: windowed && now ? now : undefined,
       handlers: {
         onPlay: () => track('play'),
         onProgress: (kind: string) => track(kind),
@@ -137,14 +165,14 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
         },
       },
     }
-  }, [page, contactId, urlTokens, serverTokens])
+  }, [page, contactId, urlTokens, serverTokens, now, windowed])
 
   return (
     <PageContext.Provider value={ctx}>
       <a className="pk-skip" href="#pk-main" onClick={(e) => { const el = document.getElementById('pk-main'); if (el) { e.preventDefault(); el.focus(); el.scrollIntoView() } }}>Skip to content</a>
       {testing ? <noscript><style>{'[data-pk-main]{visibility:visible!important}'}</style></noscript> : null}
       <main id="pk-main" tabIndex={-1} data-pk-main data-ab={testing ? (armReady ? 'ready' : 'pending') : undefined} style={testing && !armReady ? { visibility: 'hidden' } : undefined}>
-        <Render config={puckConfig as any} data={data} />
+        <Render config={puckConfig as any} data={shown} />
       </main>
     </PageContext.Provider>
   )

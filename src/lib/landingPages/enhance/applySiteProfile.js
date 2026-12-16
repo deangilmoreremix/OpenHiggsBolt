@@ -9,7 +9,7 @@
  * published. The picker modal and the tests call this one function.
  */
 import { approvedView } from './approvedView.js';
-import { buildProposals, applyProposals, defaultSelection } from './profilePatch.js';
+import { buildProposals, applyProposals, defaultSelection, restoreSenderOwned } from './profilePatch.js';
 import { brandKitFrom, applyBrandKitToRoot } from './brand.js';
 
 /**
@@ -24,6 +24,8 @@ export function applySiteProfile(cfg, site, tone = '') {
     const { proposals } = buildProposals(view, puck, { insert: true });
     puck = applyProposals(puck, proposals, defaultSelection(proposals)).data;
     puck = { ...puck, root: { ...(puck.root || {}), props: applyBrandKitToRoot(puck.root?.props, brandKitFrom(view)) } };
+    // The sender's own booking links, button and form destinations and phone/email are never changed by what was found on the prospect's site.
+    puck = restoreSenderOwned(cfg.puck, puck);
   }
   // The kit kept with the page: approved name, tagline and logo, the site's colours and fonts, and the tone the owner chose.
   return { ...cfg, ...(puck ? { puck } : {}), brandKit: brandKitFrom(view, { tone: tone || undefined }), businessProfile: site };

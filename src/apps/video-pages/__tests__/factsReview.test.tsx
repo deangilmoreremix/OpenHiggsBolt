@@ -109,7 +109,7 @@ describe('offers in the review', () => {
     expect(summer.getAttribute('data-usable')).toBe('false')
     const free = offer(h, 'Free quote on every job')
     expect(q<HTMLInputElement>(free, 'input[id$="-until"]').value).toBe('')
-    expect(q(free, '[data-offer-validity]').textContent).toMatch(/No end date was found/)
+    expect(q(free, '[data-offer-validity]').textContent).toMatch(/No end date published/)
     expect(q(w, '[data-source]').textContent).toMatch(/read 2026-12-01/)
   })
   it('edits terms and dates (a bad date shows an error and is not saved), approves, removes and adds', () => {

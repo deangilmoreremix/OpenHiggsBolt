@@ -106,8 +106,13 @@ function offer(raw) {
   if (!e) return null;
   const r = rec(raw);
   const endsAt = cleanIsoDate(r.endsAt);
+  const price = cleanMoney(r.price);
+  const pct = typeof r.discountPercent === 'number' && r.discountPercent > 0 && r.discountPercent <= 100 ? r.discountPercent : null;
   return {
-    ...e, terms: clip(r.terms, 300), discount: clip(r.discount, 80), promoCode: clip(r.promoCode, 30), ...(r.limited === true ? { limited: true } : {}), priceText: clip(r.priceText, 60),
+    ...e, terms: clip(r.terms, 300), discount: clip(r.discount, 80), discountPercent: pct, discountAmount: clip(r.discountAmount, 20), promoCode: clip(r.promoCode, 30),
+    ...(r.limited === true ? { limited: true } : {}), ...(price == null ? {} : { price, currency: cleanCurrency(r.currency) }), priceText: clip(r.priceText, 60), availability: clip(r.availability, 40),
+    linkApproved: r.linkApproved === true && !!e.url,
+    ...(Number.isInteger(r.duplicateCount) && r.duplicateCount > 1 && r.duplicateCount < 100 ? { duplicateCount: r.duplicateCount } : {}),
     startsAt: cleanIsoDate(r.startsAt), endsAt, validText: clip(r.validText, 80), validity: endsAt ? 'dated' : 'unknown',
   };
 }
@@ -230,7 +235,13 @@ function contact(raw) {
   if (!value) return null;
   const pages = kind === 'contact_page' || kind === 'contact_form';
   const key = kind === 'phone' ? phoneKey(value) : value.toLowerCase();
-  return { id: idOf(r.id, 'contact', `${kind}:${key}`), kind, value, label: clip(r.label, 80), url: pages ? value : '', personal: kind === 'email' && validateEmail(value).personal, ...flags(r), provenance: provenance(r.provenance, value) };
+  const ph = kind === 'phone' ? validatePhone(value) : null;
+  const loc = typeof r.locationId === 'string' && /^[A-Za-z0-9_.:-]{1,80}$/.test(r.locationId) ? r.locationId : '';
+  return {
+    id: idOf(r.id, 'contact', `${kind}:${key}`), kind, value, label: clip(r.label, 80), url: pages ? value : '', personal: kind === 'email' && validateEmail(value).personal, ...flags(r), provenance: provenance(r.provenance, value),
+    ...(ph && ph.e164 ? { e164: ph.e164 } : {}), ...(typeof r.country === 'string' && /^[A-Z]{2}$/.test(r.country) ? { country: r.country } : {}), ...(ph && ph.warning ? { warning: ph.warning } : {}),
+    ...(loc ? { locationId: loc, locationName: clip(r.locationName, 120) } : {}), ...(clip(r.contactType, 60) ? { contactType: clip(r.contactType, 60) } : {}),
+  };
 }
 
 /** A job, menu item, listing or credential the worker found: a label, a line of detail, an optional link. */

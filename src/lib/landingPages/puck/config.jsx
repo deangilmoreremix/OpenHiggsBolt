@@ -174,7 +174,7 @@ export const puckConfig = {
       defaultProps: { config: publicOptinConfig(defaultListBuilder('lead-generator')) },
       render: (p) => <><ListBuilderForm {...p} kind="lead-generator" /><OptinGate config={p.config} /><PixelLoader config={p.config} /></>,
     },
-    CtaBar: { label: 'Bottom button bar', fields: { text: T('Text beside the button (empty = button only)'), label: T('Button text'), url: T('Link (https, mailto:, tel: or #lead)'), icon: iconField, icons: { type: 'array', label: 'Social icons (button-only bar)', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { text: '', label: 'Book a Free Consultation', url: '#lead', icon: 'calendar', icons: [] }, render: (p) => <C.CtaBar {...p} /> },
+    CtaBar: { label: 'Bottom button bar', fields: { text: T('Text beside the button (empty = button only)'), label: T('Button text'), url: T('Link (https, mailto:, tel: or #lead)'), icon: iconField, offerFrom: T('Offer text shows from (date, empty = already started)'), offerUntil: T('Offer text shows until (date, empty = no end date published)'), icons: { type: 'array', label: 'Social icons (button-only bar)', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { text: '', label: 'Book a Free Consultation', url: '#lead', icon: 'calendar', icons: [] }, render: (p) => <C.CtaBar {...p} /> },
     Footer: { label: 'Footer', fields: { text: T('Footer text'), links: linkArray('Footer links') }, defaultProps: { text: 'Sent by {{sender|us}} · {{brand|your brand}}', links: [] }, render: (p) => <C.Footer {...p} /> },
     Showcase: {
       label: 'Text + picture (or photo banner)',
@@ -201,7 +201,7 @@ export const puckConfig = {
       fields: {
         title: T('Heading'), text: A('Text under the heading'), highlightLabel: T('Label on the highlighted plan'),
         plans: { type: 'array', label: 'Plans (up to 4)', arrayFields: { name: T('Plan name'), price: T('Price (a number; empty = Contact us)'), currency: T('Currency code (e.g. USD)'), interval: { type: 'select', label: 'Billed', options: [{ label: 'Once', value: 'once' }, { label: 'Every month', value: 'month' }, { label: 'Every year', value: 'year' }] }, terms: T('Terms (e.g. 30-day guarantee)'), features: A('What is included (one per line)'), url: T('Checkout link (a hosted checkout such as Stripe, PayPal or Gumroad, https only)'), highlighted: { type: 'radio', label: 'Highlight this plan', options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] } }, getItemSummary: (i) => i.name || 'Plan', defaultItemProps: { name: 'Plan', price: '', currency: 'USD', interval: 'once', terms: '', features: '', url: '', highlighted: false } },
-        offerLabel: T('Offer deadline text (optional, e.g. Offer ends in)'), offerEndsAt: T('Offer deadline (date and time, e.g. 2026-12-31T23:59:00Z; empty = no countdown)'),
+        offerFrom: T('Offer starts (date, empty = already started)'), offerLabel: T('Offer deadline text (optional, e.g. Offer ends in)'), offerEndsAt: T('Offer deadline (date and time, e.g. 2026-12-31T23:59:00Z; empty = no countdown)'),
       },
       defaultProps: { title: 'Choose your plan', text: '', highlightLabel: 'Most popular', plans: [{ name: 'Starter', price: '', currency: 'USD', interval: 'once', terms: '', features: 'One personalised video', url: '', highlighted: false }, { name: 'Pro', price: '', currency: 'USD', interval: 'month', terms: '', features: 'Everything in Starter\nAnalytics', url: '', highlighted: true }], offerLabel: '', offerEndsAt: '' },
       render: (p) => <PackagesCard {...p} />,
@@ -229,7 +229,7 @@ export const puckConfig = {
     },
     Countdown: {
       label: 'Countdown to a deadline',
-      fields: { label: T('Text before the clock'), endsAt: T('Deadline (date and time, e.g. 2026-12-31T23:59:00Z)'), expiredText: T('Text once the deadline has passed') },
+      fields: { label: T('Text before the clock'), endsAt: T('Deadline (date and time, e.g. 2026-12-31T23:59:00Z)'), offerFrom: T('Starts showing (date, empty = already started)'), expiredText: T('Text once the deadline has passed') },
       defaultProps: { label: 'Offer ends in', endsAt: '', expiredText: 'This offer has ended' },
       render: (p) => <Countdown {...p} />,
     },
@@ -239,7 +239,7 @@ export const puckConfig = {
       fields: {
         role: { type: 'select', label: 'What the cards show', options: PROFILE_CARD_ROLES.map((r) => ({ label: { products: 'Products', services: 'Services', team: 'Team', events: 'Events', ratings: 'Ratings', offers: 'Offers' }[r], value: r })) },
         title: T('Heading'), text: A('Text under the heading'),
-        items: { type: 'array', label: 'Cards (up to 12)', arrayFields: { image: T('Picture (https link, optional)'), imageAlt: T(ALT_LABEL), title: T('Title'), text: A('Text'), meta: T('Short fact (price, date, rating)'), url: T('Link (https, mailto: or tel:)'), linkLabel: T('Link text') }, getItemSummary: (i) => i.title || 'Card', defaultItemProps: { image: '', imageAlt: '', title: 'Card', text: '', meta: '', url: '', linkLabel: '' } },
+        items: { type: 'array', label: 'Cards (up to 12)', arrayFields: { image: T('Picture (https link, optional)'), imageAlt: T(ALT_LABEL), title: T('Title'), text: A('Text'), meta: T('Short fact (price, date, rating)'), url: T('Link (https, mailto: or tel:)'), linkLabel: T('Link text'), offerMeta: T('Offer badge (shown only while the offer runs)'), validFrom: T('Offer starts (date, optional)'), validUntil: T('Offer ends (date, optional)') }, getItemSummary: (i) => i.title || 'Card', defaultItemProps: { image: '', imageAlt: '', title: 'Card', text: '', meta: '', url: '', linkLabel: '' } },
       },
       defaultProps: { role: 'services', title: 'What we offer', text: '', items: [{ image: '', imageAlt: '', title: 'First card', text: 'Say what it is in a sentence.', meta: '', url: '', linkLabel: '' }] },
       render: (p) => <ProfileCards {...p} />,

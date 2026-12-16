@@ -182,8 +182,15 @@ class Offer(BaseModel):
     valid_from: Optional[str] = None  # ISO date or date-time exactly as the page states it
     price: Optional[str] = None  # a price the offer states (JSON-LD Offer price), kept as text
     price_currency: Optional[str] = None
+    # Added for Task 03A (VP-008 completion). Same rule: published words only, never calculated; older workers send none of these.
+    description: Optional[str] = None  # the offer's own description when it differs from `text`
+    discount_percent: Optional[float] = None  # 20.0 for "20% off"; only when the text states a percentage
+    discount_amount: Optional[str] = None  # "$50" for "$50 off", kept as printed (no currency is assumed)
+    availability: Optional[str] = None  # schema.org availability exactly as published (e.g. "LimitedAvailability"); never turned into a scarcity claim
+    image_url: Optional[str] = None  # the offer's, or its product's / event's, own picture
+    url: Optional[str] = None  # the page or link the offer itself points to (purchase / booking / details), absolute
     source_url: str
-    method: str  # json-ld | page-text
+    method: str  # json-ld | page-text | tracked-element
     confidence: float
 
 
@@ -201,12 +208,16 @@ class VideoItem(BaseModel):
 
 class ContactPoint(BaseModel):
     """A contact detail the site publishes (VP-009): a phone or email link, a contact page, or a contact form. Business-owned details only."""
-    kind: str  # phone | email | contact_page | contact_form
-    value: str  # the number / address / URL as published
+    kind: str  # phone | email | contact_page | contact_form | address | hours (address and hours are Task 03A additions; older readers ignore unknown kinds)
+    value: str  # the number / address / URL / opening-hours text as published
     label: Optional[str] = None  # link text or form heading as published
     source_url: str
-    method: str  # tel | mailto | link | form
+    method: str  # tel | mailto | link | form | json-ld | html-address | text
     confidence: float
+    # Added for Task 03A (VP-009). A detail that belongs to one branch carries that branch's id (the `location_id` of an entry in `locations`).
+    location_id: Optional[str] = None
+    location_name: Optional[str] = None
+    contact_type: Optional[str] = None  # schema.org ContactPoint.contactType as published ("customer service", "sales" ...)
 
 
 class SellingPoint(BaseModel):

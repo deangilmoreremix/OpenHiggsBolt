@@ -153,6 +153,15 @@ const nextConfig = {
     return config;
   },
   // The SmartDownloader studio used to live at /studio/media-hub; keep old links and bookmarks working.
+  // The public landing page (/p/<slug>) holds offers that start and end on published dates: it is decided per request, so no browser or CDN may keep a copy.
+  // (The route is also force-dynamic, and the page re-checks the dates in the browser; this is the belt to those braces.)
+  async headers() {
+    return [{ source: '/p/:slug*', headers: [
+      { key: 'Cache-Control', value: 'private, no-cache, no-store, max-age=0, must-revalidate' },
+      { key: 'CDN-Cache-Control', value: 'no-store' },
+      { key: 'Netlify-CDN-Cache-Control', value: 'no-store' },
+    ] }]
+  },
   async redirects() {
     return [{ source: '/studio/media-hub', destination: '/studio/smartdownloader', permanent: true }];
   },

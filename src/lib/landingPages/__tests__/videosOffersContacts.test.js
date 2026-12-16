@@ -319,9 +319,9 @@ describe('VP-009 contact details', () => {
     p = approveProfile(p, ['business.phone', by(p.contacts, (c) => c.kind === 'contact_page').id, by(p.contacts, (c) => c.kind === 'phone').id, by(p.contacts, (c) => c.value === 'sales@acme.example').id]);
     const props = footLinks(approvedView(p));
     const footer = props.find((x) => /Footer contact line/.test(x.label));
-    expect(footer.next).toMatch(/\+15550102030/);   // the page's own phone tidying (templates.cleanPhone), as before
+    expect(footer.next).toMatch(/\+1 \(555\) 010-2030/);   // the page's own phone tidying (templates.cleanPhone), as before
     const band = props.find((x) => /Contact form text/.test(x.label));
-    expect(band.next).toBe('+15550102030 / +15550109999 · sales@acme.example');
+    expect(band.next).toBe('+1 (555) 010-2030 / +1 (555) 010-9999 · sales@acme.example');
     expect(JSON.stringify(props.find((x) => /#links$/.test(x.path)).next)).toContain(S + 'contact-us');
     expect(band.next).not.toMatch(/info@acme/);   // the main email was never approved
     expect(JSON.stringify(props)).not.toMatch(/joe\.smith/);

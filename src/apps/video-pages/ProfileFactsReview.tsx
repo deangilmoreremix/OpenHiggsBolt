@@ -6,9 +6,9 @@ import { useState } from 'react'
 import { X, Plus, ShieldAlert } from 'lucide-react'
 import {
   approveProfile, editBusinessField, validateBusinessField, removeItem, addManualItem, editOffer, editVideo, addVideoByUrl, setVideoRights, addContact, editContact,
-  confirmOwnAddress, needsOwnConfirmation, personalBusinessEmail, RIGHTS, PROFILE_LIMITS,
+  confirmOwnAddress, needsOwnConfirmation, personalBusinessEmail, profileCountry, RIGHTS, PROFILE_LIMITS,
 } from '@/src/lib/landingPages/enhance/businessProfile.js'
-import { offerStatus, videoKindLabel, videoPlayerSource, validatePhone, contactDisplay, CONTACT_KINDS, CONTACT_KIND_LABEL } from '@/src/lib/landingPages/enhance/factUtils.js'
+import { offerStatus, offerStatusLabel, videoKindLabel, videoPlayerSource, validatePhone, contactDisplay, CONTACT_KINDS, CONTACT_KIND_LABEL } from '@/src/lib/landingPages/enhance/factUtils.js'
 import { ui } from './ui'
 
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' } }
@@ -127,9 +127,9 @@ export function VideosReview({ profile, onChange }: { profile: any; onChange: (n
 
 const STATUS_TEXT: Record<string, string> = {
   expired: 'Expired. It is kept here, but it will not be put on your page.',
-  upcoming: 'Starts later than today.',
+  upcoming: 'Starts later than today. It stays out of your page until its start date, then shows by itself.',
   active: 'Running now, according to the dates published.',
-  undated: 'No end date was found on your website. Check the offer is still running.',
+  undated: 'No end date published. The page shows no countdown for it. Check the offer is still running.',
 }
 const dateError = (v: string) => (!v.trim() || /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) && Number.isFinite(Date.parse(v.trim())) ? '' : 'Enter the date as year-month-day, for example 2026-12-31')
 
@@ -148,17 +148,33 @@ export function OffersReview({ profile, onChange, now = Date.now() }: { profile:
         {offers.map((o) => {
           const st = offerStatus(o, now)
           return (
-            <li key={o.id} data-offer={o.id} data-offer-status={st} data-usable={o.approved && st !== 'expired' ? 'true' : 'false'} className={`flex items-start gap-3 min-w-0 rounded-lg border p-2 ${st === 'expired' ? 'border-amber-400/40' : 'border-white/10'}`}>
+            <li key={o.id} data-offer={o.id} data-offer-status={st} data-usable={o.approved && st !== 'expired' ? 'true' : 'false'} data-live={o.approved && (st === 'active' || st === 'undated') ? 'true' : 'false'} className={`flex items-start gap-3 min-w-0 rounded-lg border p-2 ${st === 'expired' ? 'border-amber-400/40' : 'border-white/10'}`}>
               <input type="checkbox" aria-label={`Use ${o.name}`} className="mt-2" checked={!!o.approved} onChange={(e) => toggle(o.id, e.target.checked)} />
               <div className="flex-1 min-w-0 grid gap-1.5">
                 <CheckedDraft id={`bp-${o.id}`} label="Offer title" value={o.name} onCommit={(v) => save(o.id, { name: v })} />
+                <p data-offer-badge className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                  <span data-offer-state={st} className={`rounded px-1.5 py-0.5 font-bold ${st === 'expired' ? 'bg-amber-400/20 text-amber-300' : st === 'upcoming' ? 'bg-sky-400/20 text-sky-200' : st === 'undated' ? 'bg-white/10 text-white/60' : 'bg-emerald-400/20 text-emerald-200'}`}>{offerStatusLabel(o, now)}</span>
+                  {o.duplicateCount > 1 ? <span data-duplicates className="rounded bg-white/10 px-1.5 py-0.5 text-white/60">{o.duplicateCount} copies of this offer were found and merged</span> : null}
+                </p>
                 <CheckedDraft id={`bp-${o.id}-terms`} label="Terms, as published" area value={o.terms || ''} placeholder="No terms were published" onCommit={(v) => save(o.id, { terms: v })} />
+                <CheckedDraft id={`bp-${o.id}-desc`} label="Description, as published" area value={o.description || ''} placeholder="No description was published" onCommit={(v) => save(o.id, { description: v })} />
                 <div className="flex flex-wrap gap-2">
                   <div className="w-36"><CheckedDraft id={`bp-${o.id}-discount`} label="Discount, as published" value={o.discount || ''} onCommit={(v) => save(o.id, { discount: v })} /></div>
                   <div className="w-36"><CheckedDraft id={`bp-${o.id}-from`} label="Valid from" value={o.startsAt || ''} placeholder="YYYY-MM-DD" check={dateError} onCommit={(v) => save(o.id, { startsAt: v })} /></div>
                   <div className="w-36"><CheckedDraft id={`bp-${o.id}-until`} label="Valid until" value={o.endsAt || ''} placeholder="YYYY-MM-DD" check={dateError} onCommit={(v) => save(o.id, { endsAt: v })} /></div>
                 </div>
-                {o.promoCode || o.priceText || o.limited ? <p className="text-[11px] text-white/50 break-words">{[o.promoCode ? `Code: ${o.promoCode}` : '', o.priceText ? `Price: ${o.priceText}` : '', o.limited ? 'Says it is limited' : ''].filter(Boolean).join(' · ')}</p> : null}
+                <div className="flex flex-wrap gap-2">
+                  <div className="w-28"><CheckedDraft id={`bp-${o.id}-price`} label="Published price" value={o.price != null ? String(o.price) : ''} placeholder="none published" onCommit={(v) => save(o.id, { priceText: v })} /></div>
+                  <div className="w-20"><CheckedDraft id={`bp-${o.id}-cur`} label="Currency" value={o.currency || ''} placeholder="USD" onCommit={(v) => save(o.id, { currency: v })} /></div>
+                  <div className="w-24"><CheckedDraft id={`bp-${o.id}-pct`} label="Discount %" value={o.discountPercent != null ? String(o.discountPercent) : ''} placeholder="none" onCommit={(v) => save(o.id, { discountPercent: v })} /></div>
+                  <div className="w-24"><CheckedDraft id={`bp-${o.id}-amt`} label="Discount amount" value={o.discountAmount || ''} placeholder="none" onCommit={(v) => save(o.id, { discountAmount: v })} /></div>
+                </div>
+                {o.promoCode || o.limited || o.availability ? <p className="text-[11px] text-white/50 break-words">{[o.promoCode ? `Code: ${o.promoCode}` : '', o.limited ? 'Its own words say it is limited' : '', o.availability ? `Availability as published: ${o.availability} (never shown as a shortage on your page)` : ''].filter(Boolean).join(' · ')}</p> : null}
+                {o.image ? <img data-offer-image src={o.image} alt="" loading="lazy" className="h-14 w-20 rounded bg-black object-cover" /> : null}
+                <div className="grid gap-1">
+                  <CheckedDraft id={`bp-${o.id}-url`} label="Purchase or booking link of the offer (https)" value={o.url || ''} placeholder="none published" onCommit={(v) => { const r = editOffer(profile, o.id, { url: v }); if (r.error) return r.error; if (v.trim() && !r.profile.offers.find((x: any) => x.id === o.id)?.url) return 'Use a web address that starts with https://'; onChange(r.profile) }} />
+                  {o.url ? <label data-link-approval className="flex items-start gap-2 text-[11px] text-white/70"><input type="checkbox" className="mt-0.5" checked={!!o.linkApproved} onChange={(e) => { const r = editOffer(profile, o.id, { linkApproved: e.target.checked }); onChange(r.profile) }} /><span>Use this link on the page (it never replaces your own booking or button links)</span></label> : null}
+                </div>
                 <p data-offer-validity className={`text-[11px] ${st === 'expired' ? 'text-amber-300' : 'text-white/50'}`}>
                   {st === 'expired' ? <strong data-expired>Expired{o.endsAt ? ` (ended ${o.endsAt})` : ''}. </strong> : null}
                   {st === 'expired' ? 'It is kept here, but it will not be put on your page.' : STATUS_TEXT[st]}
@@ -218,10 +234,14 @@ export function ContactsReview({ profile, onChange }: { profile: any; onChange: 
         <ShieldAlert size={13} className="mt-0.5 shrink-0" aria-hidden />
         <span>Use only your business&apos;s own published contact details. Do not add the private phone numbers or email addresses of customers, staff or other people. A contact detail appears on your page only after you approve it.</span>
       </div>
+      <div role="note" data-sender-note className="flex gap-2 text-[11px] text-sky-200/90">
+        <ShieldAlert size={13} className="mt-0.5 shrink-0" aria-hidden />
+        <span>These are the business&apos;s details, found on its website. They never replace your own booking link, button links, form destination or your own phone and email on the page: those stay exactly as you set them.</span>
+      </div>
       {MAIN_FIELDS.map((f) => {
         const fact = profile.business?.[f.key]
         const path = `business.${f.key}`
-        const shown = f.key === 'phone' && fact?.value ? validatePhone(fact.value) : null
+        const shown = f.key === 'phone' && fact?.value ? validatePhone(fact.value, { country: profileCountry(profile) }) : null
         return (
           <div key={f.key} className="flex items-start gap-3">
             <input type="checkbox" aria-label={`Use ${f.label.toLowerCase()}`} disabled={!fact} checked={approvedText.has(path) && !!fact && !(f.key === 'email' && emailPersonal && !confirmed.has('business.email'))} onChange={(e) => toggleField(path, e.target.checked)} className="mt-7" />
@@ -249,7 +269,10 @@ export function ContactsReview({ profile, onChange }: { profile: any; onChange: 
                   <CheckedDraft id={`bp-${c.id}`} label={CONTACT_KIND_LABEL[c.kind] || 'Contact detail'} value={c.value}
                     check={(v) => { const r = editContact(profile, c.id, { value: v }); return r.error || '' }}
                     onCommit={(v) => { const r = editContact(profile, c.id, { value: v }); if (r.error) return r.error; onChange(r.profile) }} />
-                  {c.kind === 'phone' && contactDisplay(c) !== c.value ? <span data-phone-display className="text-[10px] text-white/50">Shown as: {contactDisplay(c)}</span> : null}
+                  {c.kind === 'phone' && contactDisplay(c) !== c.value ? <span data-phone-display className="text-[10px] text-white/50">Shown as: {contactDisplay(c)}{c.e164 ? ` · dialled as ${c.e164}` : ''}</span> : null}
+                  {c.warning ? <span data-phone-warning className="text-[10px] text-amber-300">{c.warning}</span> : null}
+                  {c.locationName ? <span data-contact-location className="text-[10px] text-white/50">Belongs to the branch: {c.locationName}</span> : null}
+                  {c.contactType ? <span className="text-[10px] text-white/50">Published as: {c.contactType}</span> : null}
                   {c.label ? <span className="text-[10px] text-white/50 break-words">Link text on the website: {c.label}</span> : null}
                   {c.personal ? <OwnAddressConfirm id={c.id} checked={confirmed.has(c.id)} onChange={(on) => onChange(confirmOwnAddress(profile, c.id, on))} /> : null}
                   <SourceLine f={c.provenance} />

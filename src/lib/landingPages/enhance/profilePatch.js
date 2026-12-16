@@ -17,13 +17,43 @@ import { ICON_KEYS } from '../siteIcons.js';
 import { rankAssetsForRole } from './assetIntel.js';
 import { cleanPhone, contrastRatio } from '../templates.js';
 import { assetKey, ratingLabel } from './businessProfile.js';
-import { videoPlayerSource, videoKindLabel, offerStatus, validatePhone, PROVIDER_LABEL } from './factUtils.js';
+import { videoPlayerSource, videoKindLabel, offerStatus, offerIsLive, offerStatusLabel, validatePhone, countryHint, contactDisplay, PROVIDER_LABEL } from './factUtils.js';
 import { plainText, httpsLink } from './profileBlocks.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
 const clip = (v, n) => plainText(v, n);
 const BLOCK_ANCHORS = ['ContactBand', 'CtaBar', 'Footer'];   // new sections go before the first of these
 const HEX6 = /^#[0-9a-f]{6}$/i;
+
+/**
+ * THE SENDER'S OWN DESTINATIONS. A page has two kinds of contact detail: the prospect business's (found by discovery, reviewed and approved by the owner) and the
+ * sender's (the booking link, the button links, the lead form's destination, the sender's phone and email). Discovery only ever fills the first kind. Any prop whose
+ * name says it is a link, address, form target or phone/email of the page's own conversion path is sender-owned, and no proposal may write to it:
+ * `isSenderOwnedPath` keeps such a proposal from being built, `applyProposals` refuses it if one is handed in, and `restoreSenderOwned` puts back anything
+ * that changed (appended items in a list are fine; an existing item's link is not).
+ */
+export const SENDER_OWNED_KEY = /^(?:url|href|link|buttonUrl|ctaUrl|ctaHref|primaryUrl|secondaryUrl|bookingUrl|calendarUrl|checkoutUrl|afterSubmitUrl|loginUrl|redirectUrl|formAction|action|webhook\w*|destination|replyTo|senderPhone|senderEmail|toEmail|notifyEmail|phone|email|tel|mailto|slotVideoCtaUrl|viewerCues|formOptions)$/i;
+export const isSenderOwnedPath = (path) => String(path).split('#')[1]?.split(/\.|\[|\]/).filter(Boolean).some((k) => SENDER_OWNED_KEY.test(k)) || false;
+
+/** `after` with every sender-owned value of an existing component put back to what `before` had. Returns a copy; never throws. */
+export function restoreSenderOwned(before, after) {
+  const fix = (b, a) => {
+    if (Array.isArray(a) && Array.isArray(b)) return a.map((x, i) => (i < b.length ? fix(b[i], x) : x));
+    if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
+      const out = { ...a };
+      Object.keys(b).forEach((k) => { out[k] = SENDER_OWNED_KEY.test(k) ? b[k] : (k in a ? fix(b[k], a[k]) : b[k]); });
+      Object.keys(a).forEach((k) => { if (SENDER_OWNED_KEY.test(k) && !(k in b)) delete out[k]; });
+      return out;
+    }
+    return a;
+  };
+  try {
+    const out = clone(after);
+    const was = new Map(componentsOf(before).map((c) => [c.props?.id, c]));
+    componentsOf(out).forEach((c) => { const w = was.get(c.props?.id); if (w && w.type === c.type) c.props = fix(w.props, c.props); });
+    return out;
+  } catch { return after; }
+}
 
 /** Every component in the page (including those nested in Grid-like slots), with the id it can be found by. */
 export function componentsOf(data) {
@@ -91,7 +121,12 @@ export function buildProposals(profile, puckData, opts = {}) {
   const unplaced = [];
   const biz = profile?.business || {};
   const name = clip(factValue(biz.name), 120);
-  const add = (o) => { const old = getAt(puckData, o.path); if (!same(old, o.next)) out.push(proposal({ old, ...o })); };
+  const add = (o) => {
+    if (isSenderOwnedPath(o.path) || (o.also || []).some((a) => isSenderOwnedPath(a.path))) return;   // never a sender-owned destination (see SENDER_OWNED_KEY)
+    const old = getAt(puckData, o.path);
+    const also = (o.also || []).map((a) => ({ ...a, old: getAt(puckData, a.path) }));
+    if (!same(old, o.next) || also.some((a) => !same(a.old, a.next))) out.push(proposal({ old, ...o, ...(also.length ? { also } : {}) }));
+  };
 
   // ---- brand slots (the same slots applyCustomerToPuck owns)
   const nav = first('NavBar')[0];
@@ -150,7 +185,16 @@ export function buildProposals(profile, puckData, opts = {}) {
     const items = list.slice(0, 6).map((s, i) => ({ icon: icons(card, i), title: clip(s.name, 60), text: clip(s.description, 200) + (s.price != null ? `${s.description ? ' ' : ''}${priceOf(s)}` : '') }));
     add({ path: `${card.props.id}#items`, label, group, next: items, source: provenanceOf(list[0]?.provenance), itemIds: list.slice(0, 6).map((s) => s.id) });
   };
-  const catalogItem = (s) => { const a = pictureOf(s, s.id && String(s.id).startsWith('prod') ? 'products' : 'services'); return { image: a ? httpsLink(a.url) : '', imageAlt: a ? clip(a.alt || a.context || s.name, 120) : '', title: clip(s.name, 100), text: clip(s.description, 300), meta: clip(priceOf(s), 80), url: httpsLink(s.buyUrl || s.bookingUrl), linkLabel: s.buyUrl ? 'Buy now' : s.bookingUrl ? 'Book now' : '' }; };
+  // An approved offer that is about this product or service (its title names it) adds a badge to the card, only for the dates the offer is valid.
+  const nk = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const relatedOffer = (s) => (profile?.offers || []).filter((x) => offerStatus(x, now) !== 'expired').find((x) => { const a = nk(x.name); const b = nk(s.name); return a.length >= 4 && b.length >= 4 && (a.includes(b) || b.includes(a)); });
+  const catalogItem = (s) => {
+    const a = pictureOf(s, s.id && String(s.id).startsWith('prod') ? 'products' : 'services');
+    const rel = relatedOffer(s);
+    const badge = rel ? clip(rel.discount || (rel.discountPercent ? `${rel.discountPercent}% off` : '') || rel.terms, 60) : '';
+    return { image: a ? httpsLink(a.url) : '', imageAlt: a ? clip(a.alt || a.context || s.name, 120) : '', title: clip(s.name, 100), text: clip(s.description, 300), meta: clip(priceOf(s), 80), url: httpsLink(s.buyUrl || s.bookingUrl), linkLabel: s.buyUrl ? 'Buy now' : s.bookingUrl ? 'Book now' : '',
+      ...(badge ? { offerMeta: badge, ...(rel.startsAt && /^\d{4}-\d{2}-\d{2}$/.test(rel.startsAt) ? { validFrom: rel.startsAt } : {}), ...(rel.endsAt && /^\d{4}-\d{2}-\d{2}$/.test(rel.endsAt) ? { validUntil: rel.endsAt } : {}) } : {}) };
+  };
   /** Fill the section for `role` (an existing ProfileCards, else a new one when `insert`). Returns false when there was no place. */
   const asProfileCards = (role, heading, list, label, group = 'sections', mk = catalogItem, limit = 8) => {
     const items = list.slice(0, limit).map(mk).filter((c) => c.title || c.text);
@@ -192,27 +236,49 @@ export function buildProposals(profile, puckData, opts = {}) {
     else unplaced.push({ what: 'FAQ', why: 'This design has no FAQ section.' });
   }
 
-  // ---- offers (approved ones only; the words, discount and dates are the ones the site published; an ended offer is never put on a page)
+  // ---- offers (approved ones only; the words, discount, price and dates are the ones the site published; an ended offer is never put on a page, an offer that has
+  // not started yet is put on it WITH its start date so the page itself shows it only from then; a countdown exists only for a real published end date)
   const bar = first('CtaBar')[0];
   const offers = profile?.offers || [];
   if (offers.length) {
     const statusOf = (x) => offerStatus(x, now);
-    const live = offers.filter((x) => statusOf(x) !== 'expired');
-    const o = live[0] || offers[0];
+    const liveNow = offers.filter((x) => offerIsLive(x, now));
+    const runnable = offers.filter((x) => statusOf(x) !== 'expired');   // live now, or starting later
+    const o = liveNow[0] || runnable[0] || offers[0];
     const isExpired = statusOf(o) === 'expired';
+    const startsLater = statusOf(o) === 'upcoming';
+    const when = startsLater ? ` (starts ${o.startsAt})` : '';
+    const dayEnd = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? d : '');
     const line = (x) => clip([x.name, x.discount && !String(x.name).toLowerCase().includes(String(x.discount).toLowerCase()) ? x.discount : '', x.terms].filter(Boolean).join(' — '), 140);
+    const blockedWhy = isExpired ? `This offer ended on ${o.endsAt}.` : '';
     if (bar) {
-      add({ path: `${bar.props.id}#text`, label: 'Offer banner text', group: 'sections', next: line(o), source: provenanceOf(o.provenance), itemIds: [o.id], status: isExpired ? 'blocked' : 'proposed', reason: isExpired ? `This offer ended on ${o.endsAt}.` : '', warnings: !isExpired && o.validity === 'unknown' ? ['No end date was found on the site. Check the offer is still running.'] : [] });
-    } else if (live.length && !asProfileCards('offers', 'Current offers', live, 'Offers section', 'sections', (x) => ({ image: '', imageAlt: '', title: clip(x.name, 100), text: clip([x.discount, x.terms, x.promoCode ? `Code ${x.promoCode}` : ''].filter(Boolean).join(' · '), 300), meta: clip(x.endsAt ? `Until ${x.endsAt}` : '', 80), url: httpsLink(x.url), linkLabel: x.url ? 'Details' : '' }), 4)) unplaced.push({ what: 'Offer', why: 'This design has no banner or card section for it.' });
-    else if (!live.length) unplaced.push({ what: 'Offer', why: `Every approved offer has ended${o.endsAt ? ` (the latest on ${o.endsAt})` : ''}.` });
-    // A dated offer also sets the deadline of a countdown section and of a packages section's offer clock, when the design has one.
-    const ends = /^\d{4}-\d{2}-\d{2}$/.test(String(o.endsAt || '')) ? `${o.endsAt}T23:59:00Z` : '';
+      add({ path: `${bar.props.id}#text`, label: `Offer banner text${when}`, group: 'sections', next: line(o), source: provenanceOf(o.provenance), itemIds: [o.id], status: isExpired ? 'blocked' : 'proposed', reason: blockedWhy,
+        warnings: !isExpired && o.validity === 'unknown' ? ['No end date was found on the site. Check the offer is still running.'] : [],
+        also: isExpired ? [] : [{ path: `${bar.props.id}#offerFrom`, next: dayEnd(o.startsAt) }, { path: `${bar.props.id}#offerUntil`, next: dayEnd(o.endsAt) }] });
+    } else if (runnable.length && !asProfileCards('offers', 'Current offers', runnable, 'Offers section', 'sections', (x) => ({
+      image: pictureOf(x, 'offers') ? httpsLink(pictureOf(x, 'offers').url) : '', imageAlt: pictureOf(x, 'offers') ? clip(pictureOf(x, 'offers').alt || x.name, 120) : '',
+      title: clip(x.name, 100), text: clip([x.description, x.discount && !String(x.name).toLowerCase().includes(String(x.discount).toLowerCase()) ? x.discount : '', x.terms, x.promoCode ? `Code ${x.promoCode}` : ''].filter(Boolean).join(' · '), 300),
+      meta: clip([priceOf(x), x.endsAt ? `Until ${x.endsAt}` : ''].filter(Boolean).join(' · '), 80),
+      url: x.linkApproved ? httpsLink(x.url) : '', linkLabel: x.linkApproved && x.url ? 'See the offer' : '',   // the offer's link only when the owner approved it
+      ...(dayEnd(x.startsAt) ? { validFrom: x.startsAt } : {}), ...(dayEnd(x.endsAt) ? { validUntil: x.endsAt } : {}),
+    }), 4)) unplaced.push({ what: 'Offer', why: 'This design has no banner or card section for it.' });
+    else if (!runnable.length) unplaced.push({ what: 'Offer', why: `Every approved offer has ended${o.endsAt ? ` (the latest on ${o.endsAt})` : ''}.` });
+    // A countdown and a packages section's offer clock exist only for a REAL published end date. An offer with none gets no clock: a sample deadline the design carries is cleared.
+    const ends = dayEnd(o.endsAt) ? `${o.endsAt}T23:59:00Z` : '';
     const clock = first('Countdown')[0];
-    if (clock && ends) add({ path: `${clock.props.id}#endsAt`, label: 'Countdown deadline', group: 'sections', next: ends, source: provenanceOf(o.provenance), itemIds: [o.id], status: isExpired ? 'blocked' : 'proposed', reason: isExpired ? `This offer ended on ${o.endsAt}.` : '' });
+    const blockedFields = { status: isExpired ? 'blocked' : 'proposed', reason: blockedWhy };
+    if (clock && !isExpired) {
+      if (ends) add({ path: `${clock.props.id}#endsAt`, label: `Countdown deadline${when}`, group: 'sections', next: ends, source: provenanceOf(o.provenance), itemIds: [o.id], ...blockedFields, also: [{ path: `${clock.props.id}#offerFrom`, next: dayEnd(o.startsAt) }] });
+      else if (String(clock.props.endsAt || '').trim()) add({ path: `${clock.props.id}#endsAt`, label: 'Countdown removed (this offer has no published end date)', group: 'sections', next: '', source: provenanceOf(o.provenance), itemIds: [o.id], warnings: ['The website gave no end date, so no countdown is shown. This clears the deadline already on the page.'] });
+    } else if (clock && ends) add({ path: `${clock.props.id}#endsAt`, label: 'Countdown deadline', group: 'sections', next: ends, source: provenanceOf(o.provenance), itemIds: [o.id], ...blockedFields });
     const pack = first('PackagesCard')[0];
-    if (pack && ends) {
-      add({ path: `${pack.props.id}#offerEndsAt`, label: 'Packages: offer deadline', group: 'sections', next: ends, source: provenanceOf(o.provenance), itemIds: [o.id], status: isExpired ? 'blocked' : 'proposed', reason: isExpired ? `This offer ended on ${o.endsAt}.` : '' });
-      add({ path: `${pack.props.id}#offerLabel`, label: 'Packages: offer name', group: 'sections', next: clip(o.name, 60), source: provenanceOf(o.provenance), itemIds: [o.id], status: isExpired ? 'blocked' : 'proposed', reason: isExpired ? `This offer ended on ${o.endsAt}.` : '' });
+    if (pack && !isExpired) {
+      if (ends) {
+        add({ path: `${pack.props.id}#offerEndsAt`, label: `Packages: offer deadline${when}`, group: 'sections', next: ends, source: provenanceOf(o.provenance), itemIds: [o.id], ...blockedFields, also: [{ path: `${pack.props.id}#offerFrom`, next: dayEnd(o.startsAt) }] });
+        add({ path: `${pack.props.id}#offerLabel`, label: 'Packages: offer name', group: 'sections', next: clip(o.name, 60), source: provenanceOf(o.provenance), itemIds: [o.id], ...blockedFields });
+      } else if (String(pack.props.offerEndsAt || '').trim()) add({ path: `${pack.props.id}#offerEndsAt`, label: 'Packages: offer clock removed (no published end date)', group: 'sections', next: '', source: provenanceOf(o.provenance), itemIds: [o.id], warnings: ['The website gave no end date, so no offer clock is shown. This clears the deadline already on the page.'] });
+    } else if (pack && ends) {
+      add({ path: `${pack.props.id}#offerEndsAt`, label: 'Packages: offer deadline', group: 'sections', next: ends, source: provenanceOf(o.provenance), itemIds: [o.id], ...blockedFields });
     }
   }
 
@@ -260,16 +326,26 @@ export function buildProposals(profile, puckData, opts = {}) {
   const approvedContacts = profile?.contacts || [];
   const ofKind = (k) => approvedContacts.filter((c) => c.kind === k);
   const phoneFact = factValue(biz.phone);
-  const phones = [...(phoneFact ? [phoneFact] : []), ...ofKind('phone').map((c) => c.value)].map((v) => { const r = validatePhone(v); return r.ok ? cleanPhone(r.value) : ''; }).filter((v, i, all) => v && all.indexOf(v) === i);
-  const emails = [...(factValue(biz.email) ? [factValue(biz.email)] : []), ...ofKind('email').map((c) => c.value)].map((v) => clip(v, 80)).filter((v, i, all) => v && all.indexOf(v) === i);
-  const addresses = [...(factValue(biz.address) ? [factValue(biz.address)] : []), ...ofKind('address').map((c) => c.value)].map((v) => clip(v, 120)).filter((v, i, all) => v && all.indexOf(v) === i);
-  const hoursText = [...(factValue(biz.hours) ? [factValue(biz.hours)] : []), ...ofKind('hours').map((c) => c.value)].map((v) => clip(v, 120)).filter(Boolean);
+  const country = countryHint(factValue(biz.address), profile?.website);
+  // Phone numbers: the business's main number first, then the approved extra ones. A number tied to a branch is labelled with the branch; every one is checked
+  // (libphonenumber-js) and shown in its national form, and dialled in E.164.
+  const phoneRows = [...(phoneFact ? [{ value: phoneFact, loc: '' }] : []), ...ofKind('phone').map((c) => ({ value: c.value, loc: c.locationName || '' }))]
+    .map(({ value, loc }) => { const r = validatePhone(value, { country }); return r.ok ? { tel: cleanPhone(r.e164 || r.value), shown: r.display, loc: clip(loc, 40) } : null; })
+    .filter((r, i, all) => r && r.tel && all.findIndex((x) => x && x.tel === r.tel) === i);
+  const phones = phoneRows.map((r) => r.tel);
+  const phoneLines = phoneRows.map((r) => (r.loc ? `${r.loc}: ${r.shown}` : r.shown));
+  const emails = [...(factValue(biz.email) ? [factValue(biz.email)] : []), ...ofKind('email').map((c) => (c.locationName ? `${clip(c.locationName, 40)}: ${c.value}` : c.value))].map((v) => clip(v, 90)).filter((v, i, all) => v && all.indexOf(v) === i);
+  const addresses = [...(factValue(biz.address) ? [factValue(biz.address)] : []), ...ofKind('address').map((c) => (c.locationName && c.label !== c.locationName ? `${clip(c.locationName, 40)}: ${c.value}` : c.value))].map((v) => clip(v, 140)).filter((v, i, all) => v && all.indexOf(v) === i);
+  const hoursText = [...(factValue(biz.hours) ? [factValue(biz.hours)] : []), ...ofKind('hours').map((c) => (c.locationName ? `${clip(c.locationName, 40)}: ${c.value}` : c.value))].map((v) => clip(v, 120)).filter(Boolean);
   const firstPhone = phones[0] || '';
   if (foot) {
-    const phone = firstPhone;
+    const phone = phoneRows[0]?.shown || firstPhone;
     const site = String(profile?.website || '').replace(/^https:\/\//, '');
     const text = [name, phone, site].filter(Boolean).join(' · ');
-    if (text) add({ path: `${foot.props.id}#text`, label: 'Footer contact line', group: 'contact', next: text.slice(0, 160), source: provenanceOf(biz.phone || biz.name) });
+    // A footer that already carries its own phone number or email address is the sender's contact line: the business's line is added after it, never in its place.
+    const hadText = String(foot.props.text || '');
+    const ownContact = /@|\d[\d\s().-]{6,}\d/.test(hadText);
+    if (text) add({ path: `${foot.props.id}#text`, label: ownContact ? 'Footer contact line (added after your own)' : 'Footer contact line', group: 'contact', next: (ownContact && !hadText.includes(text) ? `${hadText} · ${text}` : text).slice(0, 160), source: provenanceOf(biz.phone || biz.name) });
     // Approved social profiles and booking / contact links join the footer links (the ones already there are kept).
     const nice = (k) => clip(k, 20).replace(/^./, (c) => c.toUpperCase());
     const wanted = [
@@ -282,13 +358,13 @@ export function buildProposals(profile, puckData, opts = {}) {
     ].filter((l) => l.url && l.label);
     const have = Array.isArray(foot.props.links) ? foot.props.links : [];
     const merged = [...have];
-    wanted.forEach((l) => { if (merged.length < 8 && !merged.some((m) => m.url === l.url)) merged.push({ label: l.label, url: l.url }); });
+    wanted.forEach((l) => { if (merged.length < 8 && !merged.some((m) => m.url === l.url)) merged.push({ label: merged.some((m) => String(m.label || '').toLowerCase() === l.label.toLowerCase()) ? clip(`${l.label} (business)`, 30) : l.label, url: l.url }); });   // the page's own links stay exactly as they are; ours are only added
     if (wanted.length) add({ path: `${foot.props.id}#links`, label: 'Footer links (social, booking, contact and video pages)', group: 'contact', next: merged, source: provenanceOf((profile?.ctas || [])[0]?.provenance) });
   }
   // Address, phone, email and opening hours under the contact form heading (opt-in: it replaces the sentence there).
   const contactBand = first('ContactBand')[0];
   if (contactBand) {
-    const details = [addresses.slice(0, 2).join(' / '), phones.slice(0, 2).join(' / '), emails.slice(0, 2).join(' / '), hoursText.slice(0, 2).join(' / ')].filter(Boolean).join(' · ').slice(0, 300);
+    const details = [addresses.slice(0, 2).join(' / '), phoneLines.slice(0, 3).join(' / '), emails.slice(0, 2).join(' / '), hoursText.slice(0, 2).join(' / ')].filter(Boolean).join(' · ').slice(0, 300);
     if (details) add({ path: `${contactBand.props.id}#text`, label: 'Contact form text (address, phone, email, hours)', group: 'contact', next: details, source: provenanceOf(biz.phone || biz.address || biz.email || approvedContacts[0]?.provenance), warnings: contactBand.props.text ? ['Replaces the sentence under the contact heading.'] : [] });
   }
   return { proposals: out, unplaced };
@@ -307,6 +383,7 @@ export function applyProposals(puckData, proposals, selectedIds, { manualPaths =
   const skipped = [];
   (proposals || []).filter((p) => chosen.has(p.id)).forEach((p) => {
     if (p.status === 'blocked') { skipped.push({ id: p.id, reason: p.reason || 'Blocked' }); return; }
+    if (isSenderOwnedPath(p.path) || (p.also || []).some((a) => isSenderOwnedPath(a.path))) { skipped.push({ id: p.id, reason: 'This is your own booking, button or contact destination; details found on the business\'s website never replace it.' }); return; }
     if (manual.has(p.path)) { skipped.push({ id: p.id, reason: 'You edited this by hand; it was kept.' }); return; }
     const missing = !!p.insert && !findComponent(data, String(p.path).split('#')[0]);
     if (!missing && !same(getAt(data, p.path), p.old)) { skipped.push({ id: p.id, reason: 'Changed since the preview; it was kept.' }); return; }
@@ -317,9 +394,10 @@ export function applyProposals(puckData, proposals, selectedIds, { manualPaths =
       data.content.splice(at < 0 ? data.content.length : at, 0, clone(p.insert.block));
     }
     if (!setAt(data, p.path, clone(p.next))) { skipped.push({ id: p.id, reason: 'That section is no longer on the page.' }); return; }
+    (p.also || []).forEach((a) => { setAt(data, a.path, clone(a.next)); });   // the offer's own window travels with its words
     applied.push(p.id);
   });
-  return { data, applied, skipped, previous: clone(puckData) };
+  return { data: restoreSenderOwned(puckData, data), applied, skipped, previous: clone(puckData) };
 }
 
 /** Paths the owner changed by hand since a snapshot (so a later profile refresh can leave them alone). */

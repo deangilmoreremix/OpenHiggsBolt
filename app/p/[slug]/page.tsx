@@ -12,6 +12,7 @@ import { signedInUser } from '@/src/lib/landingPages/server/http'
 import { buildMetadata, scheduleState, sanitizePublish } from '@/src/lib/landingPages/enhance/publishing.js'
 import { sanitizeConfig, sanitizePuck, tokensFromQuery } from '@/src/lib/landingPages/templates.js'
 import { filterHiddenSections } from '@/src/lib/landingPages/puck/visibilityRules.js'
+import { applyOfferWindows } from '@/src/lib/landingPages/enhance/offerWindow.js'
 import { CONTACT_ID_RE } from '@/src/lib/landingPages/ids.js'
 import { publicQualification } from '@/src/lib/landingPages/enhance/formRules.js'
 
@@ -101,12 +102,15 @@ export default async function Page({ params, searchParams }: Props) {
       if (variant) puck = sanitizePuck(applyVariantToPuck(cfg.puck, variant).data) || cfg.puck
     } catch { puck = cfg.puck }
   }
-  const data = filterHiddenSections(puck, { tokens: { ...tokensFromQuery(query.toString()), ...tokens }, personalLink: !!contactId, now: Date.now() })
+  // The clock is read once per request. An offer that has ended, or has not started yet, is removed here (its words are then not in the HTML), and the page
+  // carries the offers' dates so the browser re-checks them (PublicPage). Nothing about the offer window is ever cached: the route is force-dynamic and sends no-store.
+  const serverNow = Date.now()
+  const data = applyOfferWindows(filterHiddenSections(puck, { tokens: { ...tokensFromQuery(query.toString()), ...tokens }, personalLink: !!contactId, now: serverNow }), serverNow)
   // A running A/B test: the HTML holds only the original page. The browser gets arm ids and weights (never the words), picks its
   // arm and fetches that one arm's changes. Personal links are never part of a test.
   const ab = contactId || scheduleState(sanitizePublish(page.config?.publish)) !== 'live' ? null : publicExperiment(runningExperiment(cfg.experiments))
   // The form questions from "Form and scoring" go to the browser; the scoring rules stay on the server.
   const qualification = publicQualification(cfg.qualification)
   const pub = { id: page.id, title: page.title, video_url: page.video_url, poster_url: page.poster_url ?? null, duration: page.duration ?? null, ...(qualification ? { qualification } : {}) }
-  return <PublicPage page={pub} data={data} contactId={contactId} tokens={tokens} ab={ab} />
+  return <PublicPage page={pub} data={data} contactId={contactId} tokens={tokens} ab={ab} serverNow={serverNow} />
 }
