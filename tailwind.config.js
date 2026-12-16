@@ -22,9 +22,29 @@ module.exports = {
                 'card-bg': '#141414',
                 secondary: '#a1a1aa',
                 muted: '#52525b',
+                // SmartSales AI studio palette (paper and orange). Values are CSS variables declared on `.ss-theme`
+                // (src/components/SmartSales/smartsales-theme.css), as space-separated RGB channels so opacity modifiers work.
+                ss: {
+                    bg: 'rgb(var(--ss-bg) / <alpha-value>)',
+                    surface: 'rgb(var(--ss-surface) / <alpha-value>)',
+                    sunken: 'rgb(var(--ss-sunken) / <alpha-value>)',
+                    ink: 'rgb(var(--ss-ink) / <alpha-value>)',
+                    ink2: 'rgb(var(--ss-ink-2) / <alpha-value>)',
+                    ink3: 'rgb(var(--ss-ink-3) / <alpha-value>)',
+                    line: 'rgb(var(--ss-line) / <alpha-value>)',
+                    line2: 'rgb(var(--ss-line-2) / <alpha-value>)',
+                    action: 'rgb(var(--ss-action) / <alpha-value>)',
+                    brand: 'rgb(var(--ss-brand) / <alpha-value>)',
+                    brandtext: 'rgb(var(--ss-brand-text) / <alpha-value>)',
+                    good: 'rgb(var(--ss-good) / <alpha-value>)',
+                    warn: 'rgb(var(--ss-warn) / <alpha-value>)',
+                    bad: 'rgb(var(--ss-bad) / <alpha-value>)',
+                },
             },
             fontFamily: {
                 sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                'ss-display': ['"Space Grotesk"', 'Inter', 'system-ui', 'sans-serif'],
+                'ss-mono': ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
             },
             borderRadius: {
                 'xl': '1rem',

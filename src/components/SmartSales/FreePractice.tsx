@@ -271,7 +271,7 @@ function Report({ finished, scenario, onAgain, onSetup }: { finished: Finished; 
           <p className="mt-3 text-[15px] text-ss-ink3">Skills score <span className="ss-mono font-medium text-ss-ink">{report.overall}/100</span></p>
         </div>
         <div className="min-w-0">
-          <h3 className="ss-display text-2xl font-bold leading-tight sm:text-[28px]"><span className="sr-only">Outcome: </span>{outcomeLabel}</h3>
+          <p className="ss-display text-2xl font-bold leading-tight sm:text-[28px]">{outcomeLabel}</p>
           <h3 className="mt-5 text-sm font-bold text-ss-brandtext">How the call went</h3>
           <ul className="mt-2 list-disc pl-5 text-[17px] leading-relaxed text-ss-ink">{reasons.map((r) => <li key={r}>{r}</li>)}</ul>
           <p role="status" className={`mt-5 text-sm ${finished.saved ? 'text-ss-good' : 'text-ss-warn'}`}>{finished.saved ? 'Saved to this device. Find it under Progress.' : finished.saveError}</p>
