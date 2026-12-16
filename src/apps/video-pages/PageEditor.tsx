@@ -8,7 +8,8 @@ import '@puckeditor/core/no-external.css'
 import '@/src/lib/landingPages/puck/designCss.js'
 import '@/src/styles/landing-pages/studio-puck-theme.css'
 import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
-import { PageContext } from '@/src/lib/landingPages/puck/context.js'
+import { PageContext, ProfileImagesContext } from '@/src/lib/landingPages/puck/context.js'
+import { approvedProfileImages } from '@/src/lib/landingPages/enhance/profileImages.js'
 import { getTemplate, sanitizeConfig, sanitizePuck } from '@/src/lib/landingPages/templates.js'
 import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { deletePage, updatePage, listContacts } from '@/src/lib/landingPages/api.js'
@@ -61,6 +62,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   // Qualification rules, form steps and experiments edited in the Leads and Analytics tabs; saved with the page.
   const [extras, setExtras] = useState<any>({ qualification: page.config?.qualification, experiments: page.config?.experiments })
   const [profile, setProfile] = useState<any>(savedProfileOf(page.config))
+  const profileImages = useMemo(() => approvedProfileImages(profile), [profile])   // approved, rights-cleared business pictures offered in every picture field
   const [brandKit, setBrandKit] = useState<any>(page.config?.brandKit || null)   // colours, fonts, logo, tagline and the chosen tone
   // An older page (no Puck data yet, or an empty config) opens on the same complete starter content the public page shows, not on a crash.
   const startPuck = useMemo(() => startingPuck(page.config), [])   // eslint-disable-line react-hooks/exhaustive-deps
@@ -206,6 +208,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             </Disclosure>
             </div>
             <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh' }}>
+              <ProfileImagesContext.Provider value={profileImages}>
               <PageContext.Provider value={{ page, tokens: contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS, handlers: {}, preview: true }}>
                 <Puck
                   key={rev}
@@ -216,6 +219,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
                   onPublish={() => void save()}
                 />
               </PageContext.Provider>
+              </ProfileImagesContext.Provider>
             </div>
             <button type="button" className={`${ui.danger} self-start mt-4`} onClick={() => void remove()}>Delete this page</button>
           </div>

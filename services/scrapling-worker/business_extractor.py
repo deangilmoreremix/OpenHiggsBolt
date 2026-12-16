@@ -509,7 +509,9 @@ def _card_rows(cards: Iterable, url: str) -> list[dict]:
         if not name or not price or not raw or raw.startswith("data:"):
             continue
         link = c.css("a::attr(href)").get()
-        out.append({"name": name[:120], "price": price.group(0).replace(" ", ""),
+        # A sentence the card itself prints (a paragraph that is not the price or the name), never composed.
+        desc = next((t for t in (p.get_all_text(strip=True) for p in c.css("p")) if 12 <= len(t) <= 300 and not re.search(_PRICE_RE, t) and t.lower() != name.lower()), None)
+        out.append({"name": name[:120], "price": price.group(0).replace(" ", ""), "description": desc,
                     "image": urljoin(url, raw), "link": urljoin(url, link) if link else None,
                     # Only when the card itself says so.
                     "featured": True if re.search(r"\b(featured|best[\s-]?seller|most popular)\b", text, re.I) else None})
@@ -543,6 +545,49 @@ def _cards_from_page(page: Selector, url: str) -> list[dict]:
         if len(out) >= 2:
             return out
     return []
+
+
+_SERVICE_HEAD_RE = re.compile(r"^(our |the |all |what we )?(services?|what we do|what we offer|treatments?|specialt(?:y|ies)|offerings|solutions)\b", re.I)
+
+
+def _service_list_rows(page: Selector, url: str) -> list[dict]:
+    """Services listed under a services heading ("Our services", "What we do"): the list or card group right after it, with each item's
+    own heading (or the text before a colon / dash), its sentence and its picture when it has one. Needs two or more entries, so a
+    heading followed by a paragraph is never mistaken for a list. Only what the page prints; nothing is composed."""
+    out: list[dict] = []
+    for head in page.css("h2, h3"):
+        label = head.get_all_text(strip=True)
+        if not label or len(label) > 60 or not _SERVICE_HEAD_RE.search(label):
+            continue
+        block = head.next
+        for _ in range(2):   # an intro paragraph may sit between the heading and the list
+            if block is not None and block.tag == "p":
+                block = block.next
+        if block is None:
+            continue
+        entries = block.css("li") if block.tag in ("ul", "ol") else [c for c in block.children if c.tag in ("div", "article", "li", "section")]
+        rows: list[dict] = []
+        for e in entries:
+            title_el = e.css("h3, h4, h5, strong, b")
+            title = title_el[0].get_all_text(strip=True) if len(title_el) else ""
+            body = e.get_all_text(strip=True)
+            if not title:
+                m = re.match(r"^(.{3,60}?)\s*(?::|\u2013|\u2014| - )\s+(.+)$", body)
+                title = m.group(1) if m else (body if len(body) <= 40 else "")
+            if not title or len(title) > 80:
+                continue
+            para = next((t for t in (p.get_all_text(strip=True) for p in e.css("p")) if 12 <= len(t) <= 300), None)
+            if not para and body.lower() != title.lower():
+                rest = body[len(title):].lstrip(" :\u2013\u2014-").strip() if body.startswith(title) else ""
+                para = rest if 12 <= len(rest) <= 300 else None
+            img = e.css("img")[0].attrib if len(e.css("img")) else {}
+            raw = img.get("src") or img.get("data-src") or img.get("data-lazy-src") or ""
+            link = e.css("a::attr(href)").get()
+            rows.append({"name": title[:120], "description": para, "image": urljoin(url, raw) if raw and not raw.startswith("data:") else None,
+                         "link": urljoin(url, link) if link else None})
+        if len(rows) >= 2:
+            out.extend(rows)
+    return out
 
 
 _GENERIC_TYPES = {"localbusiness", "organization", "corporation", "thing", "place", "store", "professionalservice", "homeandconstructionbusiness", "organization", "website", "webpage"}
@@ -1050,9 +1095,14 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                 seen_prod.add(card["name"].lower())
                 num = re.search(r"\d[\d,]*(?:\.\d+)?", card["price"])
                 profile.products.append(ProductCatalogItem(
-                    name=card["name"], price=card["price"], image_url=card["image"],
+                    name=card["name"], price=card["price"], image_url=card["image"], description=card.get("description"),
                     source_url=url, confidence=0.6, amount=num.group(0).replace(",", "") if num else None,
                     item_url=card.get("link"), featured=card.get("featured")))
+        for row in _service_list_rows(page, url):
+            if row["name"].lower() not in seen_svc and len(profile.services) < _MAX_ITEMS:
+                seen_svc.add(row["name"].lower())
+                profile.services.append(ServiceCatalogItem(name=row["name"], description=row["description"], image_url=row["image"], item_url=row["link"],
+                                                           source_url=url, confidence=0.6))
         _selling_points(page, url, seen_sell, profile.selling_points)
         _reasons(page, url, seen_sell, profile.selling_points)
         if url == next(iter(pages)) or re.search(r"about|history|story|who-we-are|team|company", urlparse(url).path, re.I):
@@ -1189,11 +1239,13 @@ def associate_assets(assets: list, profile: BusinessProfile) -> int:
     """
     index: dict[str, tuple[str, str]] = {}
     for p in profile.products:
-        if _norm_img(p.image_url):
-            index.setdefault(_norm_img(p.image_url), (p.name, "product"))
+        for u in [p.image_url, *p.image_urls]:
+            if _norm_img(u):
+                index.setdefault(_norm_img(u), (p.name, "product"))
     for s in profile.services:
-        if _norm_img(s.image_url):
-            index.setdefault(_norm_img(s.image_url), (s.name, "service"))
+        for u in [s.image_url, *s.image_urls]:
+            if _norm_img(u):
+                index.setdefault(_norm_img(u), (s.name, "service"))
     n = 0
     for a in assets:
         hit = index.get(_norm_img(a.source_url))

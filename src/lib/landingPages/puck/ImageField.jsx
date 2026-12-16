@@ -4,6 +4,7 @@
  * value through its own safe-image check when it renders.
  */
 import { useState } from 'react';
+import { useProfileImages } from './context.js';
 
 const labelStyle = { display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 };
 const inputStyle = { width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: 6, font: 'inherit' };
@@ -15,6 +16,7 @@ export const isHttpsVideo = (e) => e && (e.kind || e.type) === 'video' && typeof
 function Library({ onPick, onClose, kind = 'image' }) {
   const [items, setItems] = useState(null);
   const [err, setErr] = useState('');
+  const profilePics = useProfileImages();   // approved, rights-cleared pictures of the business profile (images only)
   if (items === null && !err) {
     import('studio/src/lib/assetStore.js')
       .then((m) => m.listAssets({ kind, limit: 60 }))
@@ -23,8 +25,20 @@ function Library({ onPick, onClose, kind = 'image' }) {
   }
   return (
     <div style={{ marginTop: 8, padding: 8, border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff' }}>
+      {kind === 'image' && profilePics.length ? (
+        <div data-profile-images style={{ marginBottom: 8 }}>
+          <p style={{ fontSize: 12, fontWeight: 600, margin: '0 0 4px' }}>From your business profile</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, maxHeight: 160, overflowY: 'auto' }}>
+            {profilePics.map((e) => (
+              <button key={e.id} type="button" data-profile-image={e.id} onClick={() => onPick(e.url)} title={e.name || ''} style={{ padding: 0, border: '1px solid #e2e8f0', borderRadius: 6, overflow: 'hidden', cursor: 'pointer', background: '#f1f5f9' }}>
+                <img src={e.url} alt={e.name || 'Business picture'} loading="lazy" style={{ display: 'block', width: '100%', height: 64, objectFit: 'cover' }} />
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
       {err ? <p style={{ fontSize: 12, color: '#b91c1c' }}>{err}</p> : null}
-      {items && !items.length ? <p style={{ fontSize: 12 }}>No images in your library yet. Make one in any studio and it will appear here.</p> : null}
+      {items && !items.length && !(kind === 'image' && profilePics.length) ? <p style={{ fontSize: 12 }}>No images in your library yet. Make one in any studio and it will appear here.</p> : null}
       {items === null && !err ? <p style={{ fontSize: 12 }}>Loading…</p> : null}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, maxHeight: 220, overflowY: 'auto' }}>
         {(items || []).map((e) => (

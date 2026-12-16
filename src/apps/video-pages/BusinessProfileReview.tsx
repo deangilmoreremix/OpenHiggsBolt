@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { Check, X, ShieldCheck, ImageOff } from 'lucide-react'
-import { approveProfile, editBusinessField, addManualItem, publishable, setTestimonialPermission, RIGHTS } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { approveProfile, editBusinessField, addManualItem, editItem, removeItem, linkedItemOf, assetCategoryCounts, publishable, setTestimonialPermission, RIGHTS, PROFILE_LIMITS } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { approvedView } from '@/src/lib/landingPages/enhance/approvedView.js'
 import { suggestTone, TONE_GUIDE } from '@/src/lib/landingPages/enhance/brand.js'
 import { ui } from './ui'
@@ -243,6 +243,64 @@ function Draft({ id, label, value, onCommit, area }: { id: string; label: string
   return <label htmlFor={id} className="grid gap-1"><span className={ui.label}>{label}</span>{area ? <textarea rows={2} {...common} /> : <input {...common} />}</label>
 }
 
+const CATEGORY_LABEL: Record<string, string> = { logo: 'Logo', hero: 'Hero', gallery: 'Gallery', product: 'Product', service: 'Service', completed_work: 'Completed work', storefront: 'Storefront', office: 'Office', branded_vehicle: 'Vehicle', team: 'Team', person: 'People', brand: 'Brand', video: 'Video', other: 'Other' }
+
+/** A small picture that says so, instead of a broken box, when its address does not load. */
+function Thumb({ src, alt }: { src: string; alt: string }) {
+  const [bad, setBad] = useState(false)
+  if (bad) return <span data-thumb-broken className="h-14 w-14 rounded bg-black text-[9px] text-red-400 flex items-center justify-center text-center">Picture unavailable</span>
+  return <img src={src} alt={alt} loading="lazy" onError={() => setBad(true)} className="h-14 w-14 rounded bg-black object-cover" />
+}
+
+/**
+ * Products or services found on the website (or typed in): each shows what was published (name, description, price, pictures,
+ * the page it came from and when it was read) and can be edited, approved or removed. A price that was not published stays
+ * empty; nothing is filled in for the owner.
+ */
+function CatalogList({ profile, coll, onChange }: { profile: any; coll: 'products' | 'services'; onChange: (next: any) => void }) {
+  const one = coll === 'products' ? 'product' : 'service'
+  const title = coll === 'products' ? 'Products' : 'Services'
+  const items: any[] = profile[coll] || []
+  const toggle = (id: string, on: boolean) => onChange(on ? approveProfile(profile, [id]) : withItem(profile, coll, id, { approved: false }))
+  const pictures = (id: string) => (profile.assets || []).filter((a: any) => a.linkedTo?.coll === coll && a.linkedTo.id === id)
+  return (
+    <fieldset data-catalog={coll} className={`${ui.panel} min-w-0`}>
+      <legend className={`${ui.label} px-1`}>{title} ({items.length})</legend>
+      {!items.length ? <p className="text-[11px] text-white/40 mb-2">None were found on the website. Add yours below, or leave it empty.</p> : null}
+      <ul className="grid gap-3">
+        {items.map((it: any) => {
+          const when = String(it.provenance?.observedAt || '').slice(0, 10)
+          const imgs: string[] = it.images?.length ? it.images : it.image ? [it.image] : []
+          const linked = pictures(it.id)
+          return (
+            <li key={it.id} data-catalog-item={it.id} data-usable={it.approved ? 'true' : 'false'} className="flex items-start gap-3 min-w-0 rounded-lg border border-white/10 p-2">
+              <input type="checkbox" aria-label={`Use ${it.name}`} checked={!!it.approved} onChange={(e) => toggle(it.id, e.target.checked)} className="mt-2" />
+              <div className="flex-1 min-w-0 grid gap-1.5">
+                <Draft id={`bp-${it.id}`} label={`${title.slice(0, -1)} name`} value={it.name} onCommit={(v) => onChange(editItem(profile, coll, it.id, { name: v }))} />
+                <Draft id={`bp-${it.id}-desc`} label="Description" area value={it.description || ''} onCommit={(v) => onChange(editItem(profile, coll, it.id, { description: v }))} />
+                <div className="flex flex-wrap gap-2">
+                  <div className="w-28"><Draft id={`bp-${it.id}-price`} label="Price" value={it.price == null ? '' : String(it.price)} onCommit={(v) => onChange(editItem(profile, coll, it.id, { price: v }))} /></div>
+                  <div className="w-20"><Draft id={`bp-${it.id}-cur`} label="Currency" value={it.currency || ''} onCommit={(v) => onChange(editItem(profile, coll, it.id, { currency: v }))} /></div>
+                </div>
+                {it.price == null ? <span data-no-price className="text-[10px] text-white/40">No price was published. Leave it empty if you do not want one shown.</span>
+                  : <span data-price-shown className="text-[10px] text-white/50">Shown as: {it.priceText || `${it.currency ? `${it.currency} ` : ''}${it.price}`}</span>}
+                {imgs.length ? <div data-item-images className="flex flex-wrap gap-1">{imgs.map((u) => <Thumb key={u} src={u} alt={`${it.name}`} />)}</div> : null}
+                {linked.length ? <span data-item-linked className="text-[10px] text-white/40">{linked.length} picture{linked.length === 1 ? '' : 's'} from the website {linked.length === 1 ? 'is' : 'are'} linked to this {one}. Approve them in Pictures.</span> : null}
+                <span className="text-[10px] text-white/40 break-words">
+                  <Source f={it.provenance} />{when ? ` · read ${when}` : ''}
+                  {it.url ? <> · <a href={it.url} target="_blank" rel="noopener noreferrer" className="underline">its page</a></> : null}
+                </span>
+                <div><button type="button" className={ui.ghost} aria-label={`Remove ${it.name}`} onClick={() => onChange(removeItem(profile, coll, it.id))}><X size={12} /> Remove</button></div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      <AddItem word={one} onAdd={(name) => onChange(addManualItem(profile, coll, name))} />
+    </fieldset>
+  )
+}
+
 export default function BusinessProfileReview({ profile, onChange, onApprove, approveLabel = 'Use this profile', busy }: {
   profile: any
   onChange: (next: any) => void
@@ -252,6 +310,7 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
 }) {
   // A picture that cannot be loaded is marked unusable and un-approved, all at once (several can fail in the same moment).
   const [failed, setFailed] = useState<string[]>([])
+  const [filter, setFilter] = useState<string>('all')   // picture category shown in the grid
   useEffect(() => {
     const todo = failed.filter((id) => (profile?.assets || []).some((a: any) => a.id === id && !a.broken))
     if (!todo.length) return
@@ -271,7 +330,7 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
   }
   const renameItem = (coll: string, id: string, name: string) => onChange({ ...withItem(profile, coll, id, { name: name.trim().slice(0, 120) }), manual: { ...(profile.manual || {}), [`${coll}.${id}`]: true } })
 
-  const list = (coll: 'services' | 'products' | 'offers' | 'locations', title: string, extra?: (it: any) => ReactNode) => (
+  const list = (coll: 'offers' | 'locations', title: string, extra?: (it: any) => ReactNode) => (
     <fieldset className={`${ui.panel} min-w-0`}>
       <legend className={`${ui.label} px-1`}>{title}</legend>
       {!(profile[coll] || []).length ? <p className="text-[11px] text-white/40 mb-2">None were found on the website. Add yours below, or leave it empty.</p> : null}
@@ -321,26 +380,38 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
           )
         })}
       </fieldset>
-      {list('services', 'Services')}
-      {list('products', 'Products')}
+      <CatalogList profile={profile} coll="services" onChange={onChange} />
+      <CatalogList profile={profile} coll="products" onChange={onChange} />
       {list('offers', 'Offers', offerFacts)}
       {list('locations', 'Branches', branchFacts)}
       <Testimonials profile={profile} onChange={onChange} as="fieldset" />
       <WorkerFacts profile={profile} onChange={onChange} />
 
       <fieldset className={`${ui.panel} min-w-0`}>
-        <legend className={`${ui.label} px-1`}>Pictures ({(profile.assets || []).length})</legend>
+        <legend className={`${ui.label} px-1`}>Pictures ({(profile.assets || []).length} of up to {PROFILE_LIMITS.assets})</legend>
         {!(profile.assets || []).length ? <p className="text-xs text-white/40">No pictures were found.</p> : null}
         <p className="text-[11px] text-white/40 mb-3">A picture can be used only when you approve it and say you own it or have a licence.</p>
         {(profile.assets || []).some((a: any) => a.type === 'image') ? <AssetCheckBar analysis={analysis} /> : null}
         <ColourSuggestions analysis={analysis} profile={profile} onChange={onChange} />
+        {(profile.assets || []).length > 1 ? (
+          <div role="group" aria-label="Filter pictures by kind" data-asset-filter className="flex flex-wrap gap-1 mb-3">
+            <button type="button" aria-pressed={filter === 'all'} className={ui.ghost} onClick={() => setFilter('all')}>All ({(profile.assets || []).length})</button>
+            {assetCategoryCounts(profile).map(([cat, n]: [string, number]) => (
+              <button key={cat} type="button" aria-pressed={filter === cat} data-filter-category={cat} className={ui.ghost} onClick={() => setFilter(cat)}>{CATEGORY_LABEL[cat] || cat} ({n})</button>
+            ))}
+          </div>
+        ) : null}
         <ul className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
-          {(profile.assets || []).map((a: any) => (
+          {(profile.assets || []).filter((a: any) => filter === 'all' || a.category === filter).map((a: any) => (
             <li key={a.id} data-asset={a.id} data-usable={usable.has(a.id) ? 'true' : 'false'} data-broken={a.broken ? 'true' : undefined} className={`min-w-0 rounded-lg border p-2 grid gap-2 ${a.rejected || a.broken ? 'border-red-500/30 opacity-60' : 'border-white/10'}`}>
               {a.type === 'image' && a.broken ? <div className="h-24 w-full rounded bg-black text-[10px] text-red-400 flex items-center justify-center gap-1"><ImageOff size={12} /> Picture unavailable</div> : null}
               {a.type === 'image' ? <img src={a.previewUrl || a.url} alt={a.alt || ''} loading="lazy" onError={() => setFailed((f) => (f.includes(a.id) ? f : [...f, a.id]))} className={a.broken ? 'hidden' : 'h-24 w-full rounded bg-black object-cover'} />
                 : <div className="h-24 w-full rounded bg-black text-[10px] text-white/40 flex items-center justify-center">Video</div>}
-              <div className="text-[10px] text-white/50 truncate">{a.category.replace(/_/g, ' ')}{host(a.provenance?.sourceUrl) ? ` · ${host(a.provenance.sourceUrl)}` : ''}{typeof a.provenance?.confidence === 'number' ? ` · ${Math.round(a.provenance.confidence * 100)}%` : ''}</div>
+              <div data-asset-meta className="text-[10px] text-white/50 grid gap-0.5 min-w-0">
+                <span className="truncate">{(CATEGORY_LABEL[a.category] || a.category).toLowerCase()}{a.width && a.height ? ` · ${a.width}×${a.height}` : ''}{typeof a.provenance?.confidence === 'number' ? ` · ${Math.round(a.provenance.confidence * 100)}%` : ''}</span>
+                {a.sourcePage || a.provenance?.sourceUrl ? <a href={a.sourcePage || a.provenance.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline truncate">from {host(a.sourcePage || a.provenance.sourceUrl) || 'the website'}</a> : null}
+                {(() => { const l = linkedItemOf(profile, a); return l ? <span data-asset-link className="truncate text-white/70">Picture of {l.coll === 'products' ? 'product' : 'service'}: {l.name}</span> : null })()}
+              </div>
               <label className="grid gap-1"><span className="sr-only">Rights for this picture</span>
                 <select className={`${ui.input} min-w-0`} value={a.rights} onChange={(e) => setRights(a.id, e.target.value)}>
                   {RIGHTS.map((r: string) => <option key={r} value={r}>{RIGHTS_LABEL[r] || r}</option>)}

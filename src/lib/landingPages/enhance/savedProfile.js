@@ -16,7 +16,7 @@
 import {
   PROFILE_SCHEMA_VERSION, DISCOVERY_SCOPES, PROFILE_LIMITS, ASSET_CATEGORIES, RIGHTS, FACT_METHODS,
   EXTRA_LISTS, MAX_EXTRA_ITEMS, WORKER_FACT_LIMITS, ratingLabel, cleanRatingNumber, isExtraApprovalId, extraApprovalValue,
-  makeFact, normalizeAsset, normalizeWebsite, hashId,
+  makeFact, normalizeAsset, normalizeWebsite, hashId, MAX_ITEM_IMAGES, CATALOG_COLLECTIONS,
   clipText as clip, cleanHttpsUrl, cleanHex, cleanPhone, cleanEmail, cleanMoney, cleanCurrency, cleanIsoDate,
 } from './businessProfile.js';
 
@@ -76,15 +76,28 @@ function entity(raw, prefix) {
   if (markedPrivate(r)) return null;
   const name = clip(r.name, 120);
   if (!name) return null;
-  return { id: idOf(r.id, prefix, `${prefix}:${name}`), name, ...flags(r), provenance: provenance(r.provenance, name), description: clip(r.description, 400), image: safeProfileUrl(r.image), url: safeProfileUrl(r.url) };
+  const images = [...new Set([r.image, ...toList(r.images).slice(0, MAX_ITEM_IMAGES * 2)].map((u) => safeProfileUrl(u)).filter(Boolean))].slice(0, MAX_ITEM_IMAGES);
+  return { id: idOf(r.id, prefix, `${prefix}:${name}`), name, ...flags(r), provenance: provenance(r.provenance, name), description: clip(r.description, 400), image: images[0] || '', images, url: safeProfileUrl(r.url) };
+}
+
+/** The published price of a product or service: the number, its currency, and the text as the page showed it. */
+function priced(r) {
+  const price = cleanMoney(r.price);
+  return { price, currency: price == null ? '' : cleanCurrency(r.currency), priceText: price == null ? '' : clip(r.priceText, 40) };
 }
 
 function product(raw) {
   const e = entity(raw, 'prod');
   if (!e) return null;
   const r = rec(raw);
-  const price = cleanMoney(r.price);
-  return { ...e, price, currency: price == null ? '' : cleanCurrency(r.currency), buyUrl: safeProfileUrl(r.buyUrl) };
+  return { ...e, ...priced(r), buyUrl: safeProfileUrl(r.buyUrl) };
+}
+
+function service(raw) {
+  const e = entity(raw, 'svc');
+  if (!e) return null;
+  const r = rec(raw);
+  return { ...e, ...priced(r), bookingUrl: safeProfileUrl(r.bookingUrl) };
 }
 
 function offer(raw) {
@@ -131,6 +144,7 @@ function asset(raw) {
   const a = normalizeAsset({
     id: idOf(r.id, 'a', url), url, previewUrl: rejected ? '' : safeProfileUrl(r.previewUrl), category: cat, isSiteLogo: r.isSiteLogo === true,
     alt: rejected ? '' : r.alt, contextText: rejected ? '' : r.context, width: r.width, height: r.height, sourcePage: rejected ? '' : safeProfileUrl(r.sourcePage), rights, rejected,
+    relatedName: rejected ? '' : r.relatedName, relatedKind: r.relatedKind, linkedTo: r.linkedTo,
   });
   if (!a) return null;
   const broken = r.broken === true;
@@ -310,7 +324,7 @@ export function sanitizeSavedProfile(raw, { minRevision = 0 } = {}) {
     warnings: toList(r.warnings).slice(0, 10).map((w) => clip(w, 160)).filter(Boolean),
     business,
     products: rebuild(r.products, PROFILE_LIMITS.products, product),
-    services: rebuild(r.services, PROFILE_LIMITS.services, (x) => entity(x, 'svc')),
+    services: rebuild(r.services, PROFILE_LIMITS.services, service),
     offers: rebuild(r.offers, PROFILE_LIMITS.offers, offer),
     testimonials: rebuild(r.testimonials, PROFILE_LIMITS.testimonials, testimonial),
     faqs: rebuild(r.faqs, PROFILE_LIMITS.faqs, faqItem),
@@ -329,6 +343,7 @@ export function sanitizeSavedProfile(raw, { minRevision = 0 } = {}) {
     extras: Object.fromEntries(EXTRA_LISTS.map((k) => [k, rebuild(rec(r.extras)[k], MAX_EXTRA_ITEMS, (x) => extraItem(x, EXTRA_PREFIX[k]))])),
     ...(workerMeta(r.workerMeta) ? { workerMeta: workerMeta(r.workerMeta) } : {}),
     manual: Object.fromEntries(Object.entries(rec(r.manual)).slice(0, MAX_MANUAL * 2).filter(([k, v]) => v === true && MANUAL_PATH.test(k)).slice(0, MAX_MANUAL).map(([k]) => [k, true])),
+    dismissed: Object.fromEntries(Object.entries(rec(r.dismissed)).slice(0, MAX_MANUAL * 2).filter(([k, v]) => v === true && new RegExp(`^(?:${CATALOG_COLLECTIONS.join('|')})\\.[A-Za-z0-9_.:-]{1,80}$`).test(k)).slice(0, MAX_MANUAL).map(([k]) => [k, true])),
     approvedFields: [...new Set(toList(r.approvedFields).slice(0, 40).map((f) => String(f)).filter((f) => /^business\./.test(f) && Object.prototype.hasOwnProperty.call(BUSINESS_FIELDS, f.slice(9))))],
   };
 

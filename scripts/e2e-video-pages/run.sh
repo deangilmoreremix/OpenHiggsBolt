@@ -8,6 +8,7 @@ cd "$(dirname "$0")/../.."
 HERE=scripts/e2e-video-pages
 PORT=${PORT:-3111}
 node "$HERE/seed.mjs"
+FAKE_PORT=${FAKE_PORT:-54399}; export FAKE_PORT   # a second copy can run on other ports (PORT, FAKE_PORT)
 SEED="$PWD/$HERE/seed.json" node "$HERE/fake-supabase.cjs" & FAKE=$!
 mkdir -p app/harness-e2e && cp "$HERE/harness-page.tsx" app/harness-e2e/page.tsx   # dev-only page that mounts the studio without sign-in
 mkdir -p app/harness-e2e-library && cp "$HERE/harness-library.tsx" app/harness-e2e-library/page.tsx   # dev-only page that mounts the saved-section/template panel with a fixed owner
@@ -17,10 +18,16 @@ for n in editor publish analytics drafts reply-review; do mkdir -p "app/harness-
 cleanup() { kill "$FAKE" "${NEXT:-0}" 2>/dev/null || true; rm -rf app/harness-e2e app/harness-e2e-library app/harness-e2e-editor app/harness-e2e-publish app/harness-e2e-analytics app/harness-e2e-drafts app/harness-e2e-reply-review app/harness-e2e-cue app/harness-e2e-task01; }
 trap cleanup EXIT
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_$(printf 'example.clerk.accounts.dev$' | base64)" CLERK_SECRET_KEY=sk_test_dummy \
-NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54399 SUPABASE_URL=http://127.0.0.1:54399 NEXT_PUBLIC_SUPABASE_ANON_KEY=fake SUPABASE_SERVICE_ROLE_KEY=fake \
-  npx next dev --port "$PORT" --turbopack > "$HERE/next.log" 2>&1 & NEXT=$!
-for i in $(seq 1 60); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 2; done
-curl -s -o /dev/null --max-time 170 "http://127.0.0.1:$PORT/p/SparkPage01" || true   # warm the first compile
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:$FAKE_PORT SUPABASE_URL=http://127.0.0.1:$FAKE_PORT NEXT_PUBLIC_SUPABASE_ANON_KEY=fake SUPABASE_SERVICE_ROLE_KEY=fake \
+  npx next dev --port "$PORT" ${NEXT_BUNDLER_FLAG---turbopack} > "$HERE/next.log" 2>&1 & NEXT=$!
+PROBE=${PROBE_PATH:-/}   # SPECS mode probes the harness page instead of "/" (the landing page is the heaviest compile and is not needed)
+[ -n "${SPECS:-}" ] && PROBE=/harness-e2e
+for i in $(seq 1 60); do curl -s -o /dev/null "http://127.0.0.1:$PORT$PROBE" && break; sleep 2; done
+[ -z "${SPECS:-}" ] && curl -s -o /dev/null --max-time 170 "http://127.0.0.1:$PORT/p/SparkPage01" || true   # warm the first compile
+# SPECS="task02 task01" runs only those features-<name>.cjs files (BASE/PORT/FAKE_PORT as above) and stops; handy for one feature.
+if [ -n "${SPECS:-}" ]; then
+  rc=0; for spec in $SPECS; do BASE="http://localhost:$PORT" FAKE="http://127.0.0.1:$FAKE_PORT" node "$HERE/features-$spec.cjs" || rc=1; done; exit $rc
+fi
 node "$HERE/public.cjs"
 # new enhancement checks (real browser; BASE defaults to localhost so the dev server serves its own chunks)
 node "$HERE/enhancements.cjs"
@@ -29,7 +36,7 @@ node "$HERE/library.cjs"
 CLIP=""; if command -v ffmpeg >/dev/null; then ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=6:size=320x180:rate=15 -c:v libvpx -b:v 200k "${TMPDIR:-/tmp}/vp-clip.webm" && CLIP="${TMPDIR:-/tmp}/vp-clip.webm"; fi
 CLIP="$CLIP" node "$HERE/interactive.cjs"
 # per-feature specs (results saved to $E2E_OUT; see docs/video-pages/BROWSER_TEST_REPORT.md). A slow dev compile can time out one scenario: re-run it with ONLY=<name>.
-for spec in discovery task01 profile-persist editor interactive publish analytics drafts events variants variant-authoring ab video-reply reply-review hls cue-editor; do CLIP="$CLIP" node "$HERE/features-$spec.cjs" || echo "features-$spec.cjs reported failures (publish ones are the deferred server enforcement)"; done
+for spec in discovery task01 task02 profile-persist editor interactive publish analytics drafts events variants variant-authoring ab video-reply reply-review hls cue-editor; do CLIP="$CLIP" node "$HERE/features-$spec.cjs" || echo "features-$spec.cjs reported failures (publish ones are the deferred server enforcement)"; done
 node "$HERE/studio.cjs" || echo "studio.cjs reported failures"
 # interactive video runtime verification on the published page (questions, branching, playlist, transcript, cues, replay, editor round trip); needs three real clips
 if command -v ffmpeg >/dev/null; then CD="${TMPDIR:-/tmp}/vp-interactive-clips"; mkdir -p "$CD"; for n in intro:testsrc:8 buyer:testsrc2:6 seller:smptebars:6; do IFS=: read -r f src d <<< "$n"; ffmpeg -y -loglevel error -f lavfi -i "$src=duration=$d:size=320x180:rate=15" -c:v libvpx -b:v 150k -g 15 "$CD/$f.webm"; done; CLIP_DIR="$CD" SB="${SB:-http://127.0.0.1:54399}" node "$HERE/features-interactive-verify.cjs" || echo "features-interactive-verify.cjs reported failures"; fi

@@ -212,7 +212,7 @@ describe('BusinessProfileReview sections', () => {
     const cur = stateful(p0)
     const text = document.body.textContent || ''
     expect(text).toContain('Offers'); expect(text).toContain('Branches'); expect(text).toContain('Customer quotes')
-    expect(text).toContain('Free call-out'); expect(text).toContain('No end date was found'); expect(text).not.toMatch(/\$|price/i)
+    expect(text).toContain('Free call-out'); expect(text).toContain('No end date was found'); expect(text).not.toMatch(/[$€£]\s?\d|\b[A-Z]{3}\s\d|\d+\.\d\d/)   // no amount is shown (the empty Price field and its "No price was published" note are fine)
     expect(document.querySelector('input[value="Downtown"]')).not.toBeNull(); expect(document.querySelector('input[value="Airport"]')).not.toBeNull()
     expect(text).toContain('Best plumber ever.')
     expect(Array.from(document.querySelectorAll('input[type=checkbox]')).every((c) => !(c as HTMLInputElement).checked)).toBe(true)

@@ -196,7 +196,8 @@ async function saveEditor(p, S) { const n = S.patches.length; await p.click('but
     const id = row().id;
     const gate = await srv.updatePage(db, USER, id, { published: true }).then(() => 'ok', (e) => `${e.code}: ${e.message}`);
     const pageRow = JSON.parse(JSON.stringify(row()));
-    check(['VP-006'], 'the server publish gate reads the saved profile (a page with no rejected picture on it publishes)', gate === 'ok' && row().published === true, gate);
+    check(['VP-006', 'VP-011'], 'the server publish gate reads the saved profile: step 3 withdrew the permission for the quote that is on the page, so publishing is refused for that reason (not for a picture)', /PUBLISH_BLOCKED/.test(gate) && /quote/i.test(gate) && row().published !== true, gate);
+    row().published = true;   // the public-page check below needs a published row; it is seeded into the stand-in backend directly
     const marked = JSON.stringify(row().config.businessProfile);
     check('VP-031', 'the stored profile does contain the private research (so the next check means something)', marked.includes(MARK) && marked.includes('hello@disc-bistro.test'));
     await fetch(`${FAKE}/__seed`, { method: 'POST', body: JSON.stringify({ pages: { [id]: { ...pageRow, published: true } } }) });

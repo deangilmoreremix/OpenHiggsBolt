@@ -139,7 +139,7 @@ export function assetKey(url) {
   } catch { return ''; }
 }
 
-export const ASSET_CATEGORIES = Object.freeze(['logo', 'product', 'service', 'completed_work', 'storefront', 'office', 'branded_vehicle', 'team', 'person', 'brand', 'video', 'other']);
+export const ASSET_CATEGORIES = Object.freeze(['logo', 'hero', 'gallery', 'product', 'service', 'completed_work', 'storefront', 'office', 'branded_vehicle', 'team', 'person', 'brand', 'video', 'other']);
 export const RIGHTS = Object.freeze(['unreviewed', 'owned', 'licensed', 'third_party', 'rejected']);
 
 /** One asset in the profile shape. Rights start as `unreviewed`: third-party imagery needs review before publishing. */
@@ -147,7 +147,10 @@ export function normalizeAsset(raw, ctx = {}) {
   const r = rec(raw);
   const url = httpsUrl(r.sourceUrl || r.source_url || r.url || r.previewUrl || r.preview_url);
   if (!url) return null;
-  const cat = clip(r.category, 40);
+  let cat = clip(r.category, 40);
+  const sub = clip(r.subtype, 30).toLowerCase();
+  if (cat !== 'logo' && ['other', 'brand', ''].includes(cat) && ['hero', 'banner'].includes(sub)) cat = 'hero';
+  else if (['other', 'brand', ''].includes(cat) && sub === 'gallery') cat = 'gallery';
   const isVideo = /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url) || cat === 'video';
   const w = Number(r.width); const h = Number(r.height);
   return {
@@ -168,6 +171,9 @@ export function normalizeAsset(raw, ctx = {}) {
     approved: false,
     rejected: !!r.rejected || cat === 'irrelevant',
     broken: false,
+    ...(clip(r.relatedName || r.related_name, 120) && ['product', 'service', 'team'].includes(clip(r.relatedKind || r.related_kind, 12))
+      ? { relatedName: clip(r.relatedName || r.related_name, 120), relatedKind: clip(r.relatedKind || r.related_kind, 12) } : {}),
+    ...(rec(r.linkedTo).id && ['products', 'services'].includes(rec(r.linkedTo).coll) ? { linkedTo: { coll: rec(r.linkedTo).coll, id: clip(rec(r.linkedTo).id, 80) } } : {}),
   };
 }
 
@@ -255,8 +261,75 @@ function entity(raw, ctx, fields) {
   if (!name) return null;
   const out = { id: `${fields.prefix}-${hashId(`${fields.prefix}:${name.toLowerCase()}`)}`, name, approved: false, provenance: factOf(name, { ...ctx, sourceUrl: httpsUrl(r.sourceUrl || r.url) || ctx.sourceUrl, ...itemProv(r) }) };
   out.description = clip(r.description || r.text || r.summary, 400);
-  out.image = httpsUrl(r.image || r.imageUrl || r.image_url);
-  out.url = httpsUrl(r.url || r.link);
+  out.images = itemImages(r);
+  out.image = out.images[0] || '';
+  out.url = httpsUrl(r.url || r.link || r.itemUrl || r.item_url);
+  return out;
+}
+
+export const MAX_ITEM_IMAGES = 6;
+/** The pictures of one product or service the source published (main picture first), https only, no repeats. */
+function itemImages(r) {
+  const all = [r.image, r.imageUrl, r.image_url, ...toList(r.images), ...toList(r.imageUrls), ...toList(r.image_urls)].map(httpsUrl).filter(Boolean);
+  return all.filter((u, i) => all.findIndex((x) => assetKey(x) === assetKey(u)) === i).slice(0, MAX_ITEM_IMAGES);
+}
+
+/** A price the page published: the number, its currency when stated, and the text as shown. Nothing published gives null / '' (never a guess). */
+function itemPrice(r) {
+  const price = money(r.amount ?? r.price);
+  const shown = clip(r.price, 40);
+  return { price, currency: price == null ? '' : currency(r.currency || r.priceCurrency || (/^([A-Z]{3})\s/.exec(shown) || [])[1]), priceText: price == null ? '' : shown };
+}
+
+const nameKey = (n) => String(n || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+const richer = (a, b) => (a != null && a !== '' && !(Array.isArray(a) && !a.length) ? a : b);
+
+/** One entry per product or service: the same name (ignoring case and punctuation) found on several pages is merged, keeping every field either copy published. */
+export function dedupeItems(list) {
+  const out = new Map();
+  toList(list).filter(Boolean).forEach((it) => {
+    const k = nameKey(it.name);
+    const had = out.get(k);
+    if (!had) { out.set(k, it); return; }
+    const [a, b] = (it.provenance?.confidence ?? 0) > (had.provenance?.confidence ?? 0) ? [it, had] : [had, it];
+    const images = [...a.images || [], ...b.images || []].filter((u, i, all) => all.findIndex((x) => assetKey(x) === assetKey(u)) === i).slice(0, MAX_ITEM_IMAGES);
+    out.set(k, { ...b, ...a, description: richer(a.description, b.description), url: richer(a.url, b.url), images, image: images[0] || '',
+      ...('price' in a || 'price' in b ? { price: a.price != null ? a.price : b.price ?? null, currency: a.price != null ? a.currency : b.currency || '', priceText: a.price != null ? a.priceText : b.priceText || '' } : {}),
+      ...('buyUrl' in a || 'buyUrl' in b ? { buyUrl: richer(a.buyUrl, b.buyUrl) } : {}), ...('bookingUrl' in a || 'bookingUrl' in b ? { bookingUrl: richer(a.bookingUrl, b.bookingUrl) } : {}) });
+  });
+  return [...out.values()];
+}
+
+/**
+ * Connect pictures with the product or service they belong to, and make sure every picture a product or service published is
+ * also in the picture list (unapproved) so the owner can approve it. A link is made only from an exact picture address match or
+ * from the name the worker attached to the picture; nothing is guessed from looks.
+ * @returns {object[]} assets, each with `linkedTo: {coll,id}` when it belongs to an item
+ */
+const looseKey = (url) => { const k = assetKey(url); return k.split('?')[0]; };   // a CDN resize query string does not make it another picture (the worker matches the same way)
+export function linkItemImages(assets, products, services, ctx = {}) {
+  const items = [['products', toList(products)], ['services', toList(services)]];
+  const byImage = new Map();
+  const byName = new Map();
+  items.forEach(([coll, list]) => list.forEach((it) => {
+    toList(it.images).forEach((u) => { const k = looseKey(u); if (k && !byImage.has(k)) byImage.set(k, { coll, id: it.id, name: it.name }); });
+    const nk = `${coll === 'products' ? 'product' : 'service'}|${nameKey(it.name)}`;
+    if (!byName.has(nk)) byName.set(nk, { coll, id: it.id, name: it.name });
+  }));
+  const out = toList(assets).map((a) => {
+    if (a.linkedTo) return a;
+    const hit = byImage.get(looseKey(a.url)) || (a.relatedName ? byName.get(`${a.relatedKind}|${nameKey(a.relatedName)}`) : null);
+    if (!hit) return a;
+    const cat = ['other', 'brand'].includes(a.category) ? (hit.coll === 'products' ? 'product' : 'service') : a.category;
+    return { ...a, category: cat, linkedTo: { coll: hit.coll, id: hit.id }, relatedName: a.relatedName || hit.name, relatedKind: a.relatedKind || (hit.coll === 'products' ? 'product' : 'service') };
+  });
+  const have = new Set(out.map((a) => looseKey(a.url)));
+  items.forEach(([coll, list]) => list.forEach((it) => toList(it.images).forEach((u) => {
+    const k = looseKey(u);
+    if (!k || have.has(k)) return;
+    const a = normalizeAsset({ url: u, category: coll === 'products' ? 'product' : 'service', alt: it.name, sourcePage: it.provenance?.sourceUrl, relatedName: it.name, relatedKind: coll === 'products' ? 'product' : 'service', linkedTo: { coll, id: it.id } }, { ...ctx, method: 'structured-data', confidence: it.provenance?.confidence ?? null });
+    if (a) { have.add(k); out.push(a); }
+  })));
   return out;
 }
 
@@ -292,15 +365,23 @@ export function normalizeDiscovery(raw, opts = {}) {
     hours: field(clip(bp.hours || bp.openingHours, 240), 'hours'),
   };
 
-  const products = toList(bp.products).map((p) => {
+  const productsAll = dedupeItems(toList(bp.products).map((p) => {
     const e = entity(p, ctx, { prefix: 'prod' });
     if (!e) return null;
     const pr = rec(p);
-    const price = money(pr.price);
-    return { ...e, price, currency: price == null ? '' : currency(pr.currency || pr.priceCurrency), buyUrl: httpsUrl(pr.buyUrl || pr.checkoutUrl) };
-  }).filter(Boolean).slice(0, MAX.products);
+    return { ...e, ...itemPrice(pr), buyUrl: httpsUrl(pr.buyUrl || pr.checkoutUrl || pr.purchaseUrl || pr.purchase_url) };
+  }).filter(Boolean));
+  const products = productsAll.slice(0, MAX.products);
 
-  const services = toList(bp.services).map((s) => entity(s, ctx, { prefix: 'svc' })).filter(Boolean).slice(0, MAX.services);
+  const servicesAll = dedupeItems(toList(bp.services).map((s) => {
+    const e = entity(s, ctx, { prefix: 'svc' });
+    if (!e) return null;
+    const sr = rec(s);
+    return { ...e, ...itemPrice(sr), bookingUrl: httpsUrl(sr.bookingUrl || sr.booking_url) };
+  }).filter(Boolean));
+  const services = servicesAll.slice(0, MAX.services);
+  if (productsAll.length > products.length) warnings.push(`${productsAll.length - products.length} more products were found than can be reviewed here. The first ${products.length} are shown.`);
+  if (servicesAll.length > services.length) warnings.push(`${servicesAll.length - services.length} more services were found than can be reviewed here. The first ${services.length} are shown.`);
 
   const offers = toList(bp.offers || bp.promotions).map((o) => {
     const e = entity(o, ctx, { prefix: 'offer' });
@@ -399,7 +480,9 @@ export function normalizeDiscovery(raw, opts = {}) {
 
   // Logo variants the worker reports (JSON-LD logo, logo-category images) join the pictures, unapproved like any other.
   const variantAssets = toList(brandBp.logoVariants).map((u) => normalizeAsset({ url: u, category: 'logo', sourcePage: brandBp.sourceUrl }, { ...ctx, method: 'worker' })).filter(Boolean);
-  const allAssets = dedupeAssets([...assets, ...variantAssets]).slice(0, MAX.assets);
+  const withItems = linkItemImages(dedupeAssets([...assets, ...variantAssets]), products, services, ctx);
+  const allAssets = withItems.slice(0, MAX.assets);
+  if (withItems.length > allAssets.length) warnings.push(`${withItems.length - allAssets.length} more pictures were found than can be reviewed here. The first ${allAssets.length} are shown.`);
   const logo = allAssets.find((a) => a.isSiteLogo) || allAssets.find((a) => a.category === 'logo');
   return {
     schemaVersion: PROFILE_SCHEMA_VERSION,
@@ -427,6 +510,7 @@ export function normalizeDiscovery(raw, opts = {}) {
     },
     approvedExtras: [],   // ids of the social links and brand wording the owner approved ("social.facebook", "brand.messaging" ...)
     manual: {},   // field path -> true once the owner typed it; refreshes never overwrite these
+    dismissed: {},   // `products.<id>` / `services.<id>` -> true once the owner removed a found item; a refresh does not bring it back
   };
 }
 
@@ -469,10 +553,72 @@ const MANUAL_PREFIX = { services: 'svc', products: 'prod', offers: 'offer', loca
 export function addManualItem(profile, coll, name, { now = new Date().toISOString() } = {}) {
   const label = clip(name, 120);
   if (!label || !MANUAL_COLLECTIONS.includes(coll) || !profile || typeof profile !== 'object') return profile;
-  if (toList(profile[coll]).some((i) => String(i.name || '').toLowerCase() === label.toLowerCase())) return profile;   // already there
+  if (toList(profile[coll]).some((i) => nameKey(i.name) === nameKey(label))) return profile;   // already there (same name, ignoring case and punctuation)
   const id = `${MANUAL_PREFIX[coll]}-${hashId(`manual:${coll}:${label.toLowerCase()}`)}`;
-  const item = { id, name: label, approved: true, description: '', image: '', url: '', provenance: makeFact(label, { method: 'manual', observedAt: now, kind: 'observed' }), ...(coll === 'locations' ? { address: '', phone: '', hours: '' } : {}), ...(coll === 'products' ? { price: null, currency: '', buyUrl: '' } : {}), ...(coll === 'offers' ? { terms: '', startsAt: '', endsAt: '', validity: 'unknown' } : {}) };
+  const item = { id, name: label, approved: true, description: '', image: '', images: [], url: '', provenance: makeFact(label, { method: 'manual', observedAt: now, kind: 'observed' }), ...(coll === 'locations' ? { address: '', phone: '', hours: '' } : {}), ...(coll === 'products' ? { price: null, currency: '', priceText: '', buyUrl: '' } : {}), ...(coll === 'services' ? { price: null, currency: '', priceText: '', bookingUrl: '' } : {}), ...(coll === 'offers' ? { terms: '', startsAt: '', endsAt: '', validity: 'unknown' } : {}) };
   return { ...profile, [coll]: [...toList(profile[coll]), item].slice(0, MAX[coll] || 40), manual: { ...rec(profile.manual), [`${coll}.${id}`]: true } };
+}
+
+export const CATALOG_COLLECTIONS = Object.freeze(['products', 'services']);
+
+/**
+ * An owner edit of one product or service: name, description, price, currency, address of its page, main picture. The item is marked
+ * manual so a refresh keeps what the owner typed. An empty price clears it (a price is never invented). Unknown keys are ignored.
+ */
+export function editItem(profile, coll, id, patch) {
+  if (!profile || !CATALOG_COLLECTIONS.includes(coll) || !patch || typeof patch !== 'object') return profile;
+  if (!toList(profile[coll]).some((i) => i.id === id)) return profile;
+  const p = rec(patch);
+  const apply = (it) => {
+    const next = { ...it };
+    if ('name' in p && clip(p.name, 120)) next.name = clip(p.name, 120);
+    if ('description' in p) next.description = clip(p.description, 400);
+    if ('price' in p) {
+      const n = money(p.price);
+      next.price = n;
+      next.priceText = '';
+      if (n == null) next.currency = ''; else if ('currency' in p) next.currency = currency(p.currency);
+    } else if ('currency' in p && next.price != null) { next.currency = currency(p.currency); next.priceText = ''; }
+    if ('url' in p) next.url = httpsUrl(p.url);
+    if ('image' in p) { const u = httpsUrl(p.image); next.images = u ? [u, ...toList(it.images).filter((x) => x !== u)].slice(0, MAX_ITEM_IMAGES) : toList(it.images).slice(1); next.image = next.images[0] || ''; }
+    return next;
+  };
+  return { ...profile, [coll]: toList(profile[coll]).map((i) => (i.id === id ? apply(i) : i)), manual: { ...rec(profile.manual), [`${coll}.${id}`]: true } };
+}
+
+/**
+ * Take a product or service out of the profile. A found item is remembered in `dismissed` so a refresh does not bring it back;
+ * one the owner typed is simply gone. Pictures that belonged to it stay in the picture list, unlinked.
+ */
+export function removeItem(profile, coll, id) {
+  if (!profile || !CATALOG_COLLECTIONS.includes(coll)) return profile;
+  const item = toList(profile[coll]).find((i) => i.id === id);
+  if (!item) return profile;
+  const manual = { ...rec(profile.manual) };
+  const typed = item.provenance?.method === 'manual';
+  delete manual[`${coll}.${id}`];
+  return {
+    ...profile,
+    [coll]: toList(profile[coll]).filter((i) => i.id !== id),
+    assets: toList(profile.assets).map((a) => (a.linkedTo?.coll === coll && a.linkedTo.id === id ? (({ linkedTo, ...rest }) => rest)(a) : a)),
+    manual,
+    dismissed: typed ? rec(profile.dismissed) : { ...rec(profile.dismissed), [`${coll}.${id}`]: true },
+  };
+}
+
+/** A picture's link to the item it came from, as `{ coll, id, name }` (or null). */
+export function linkedItemOf(profile, asset) {
+  const l = asset?.linkedTo;
+  if (!l) return null;
+  const it = toList(profile?.[l.coll]).find((i) => i.id === l.id);
+  return it ? { coll: l.coll, id: it.id, name: it.name } : null;
+}
+
+/** Pictures grouped for the picture grid: `[category, count]` for every category present, most common first. */
+export function assetCategoryCounts(profile) {
+  const m = new Map();
+  toList(profile?.assets).forEach((a) => m.set(a.category, (m.get(a.category) || 0) + 1));
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
 }
 
 /**
@@ -519,16 +665,17 @@ export function diffProfiles(prev, next, manual = rec(prev?.manual)) {
   });
   COLLECTIONS.forEach((c) => {
     const before = new Map(toList(prev?.[c]).map((i) => [i.id, i]));
-    const after = new Map(toList(next?.[c]).map((i) => [i.id, i]));
+    const gone = rec(prev?.dismissed);   // products and services the owner removed are not offered back as new
+    const after = new Map(toList(next?.[c]).filter((i) => !gone[`${c}.${i.id}`]).map((i) => [i.id, i]));
     after.forEach((item, id) => {
       if (!before.has(id)) out.push({ path: `${c}.${id}`, kind: 'added', before: null, after: item.name || item.q || item.quote || item.url });
       else {
         const [x, y] = [before.get(id), item];
-        const sig = (i) => JSON.stringify([i.description, i.price, i.endsAt, i.a, i.address, i.hours, i.alt]);
+        const sig = (i) => JSON.stringify([i.description, i.price, i.currency, (i.images || []).join(), i.endsAt, i.a, i.address, i.hours, i.alt]);
         if (sig(x) !== sig(y)) out.push({ path: `${c}.${id}`, kind: manual[`${c}.${id}`] ? 'kept' : 'changed', before: x.name || x.q || x.url, after: y.name || y.q || y.url });
       }
     });
-    before.forEach((item, id) => { if (!after.has(id)) out.push({ path: `${c}.${id}`, kind: 'removed', before: item.name || item.q || item.quote || item.url, after: null }); });
+    before.forEach((item, id) => { if (!after.has(id) && !(manual[`${c}.${id}`] && item.provenance?.method === 'manual')) out.push({ path: `${c}.${id}`, kind: 'removed', before: item.name || item.q || item.quote || item.url, after: null }); });
   });
   return out;
 }
@@ -550,6 +697,8 @@ export function mergeRefresh(prev, next) {
     merged[c] = toList(merged[c]).map((i) => (old.has(i.id) ? carryDecisions(i, old.get(i.id), manual, c) : i));
     merged[c] = keepTypedItems(merged[c], prev[c], manual, c);
   });
+  merged.dismissed = { ...rec(prev.dismissed), ...rec(merged.dismissed) };
+  CATALOG_COLLECTIONS.forEach((c) => { merged[c] = toList(merged[c]).filter((i) => !merged.dismissed[`${c}.${i.id}`]); });
   const out = carryWorkerDecisions(prev, merged);
   out.approvedFields = toList(prev.approvedFields);
   out.revision = (Number(prev.revision) || 0) + 1;
@@ -594,6 +743,10 @@ function carryDecisions(fresh, old, manual, coll) {
   if (old.rejected) out.rejected = true;
   if (old.broken) out.broken = true;
   if (manual[`${coll}.${old.id}`] && old.name) out.name = old.name;
+  if (manual[`${coll}.${old.id}`] && ['products', 'services'].includes(coll)) {
+    ['description', 'price', 'currency', 'priceText', 'url', 'images', 'image'].forEach((k) => { if (k in old) out[k] = old[k]; });
+  }
+  if (old.linkedTo && !out.linkedTo) out.linkedTo = old.linkedTo;
   if (out.broken || out.rejected) out.approved = false;
   return out;
 }
@@ -620,6 +773,8 @@ export function mergeOwnerDecisions(prev, next) {
     merged[c] = toList(merged[c]).map((i) => (old.has(i.id) ? carryDecisions(i, old.get(i.id), manual, c) : i));
     merged[c] = keepTypedItems(merged[c], prev[c], manual, c);
   });
+  merged.dismissed = { ...rec(prev.dismissed), ...rec(merged.dismissed) };
+  CATALOG_COLLECTIONS.forEach((c) => { merged[c] = toList(merged[c]).filter((i) => !merged.dismissed[`${c}.${i.id}`]); });
   return carryWorkerDecisions(prev, merged);
 }
 

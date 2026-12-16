@@ -35,3 +35,7 @@ export function useVideoIndex() {
   if (!reg.has(id)) reg.set(id, reg.size);
   return reg.get(id);
 }
+
+/** The business pictures the owner approved (see enhance/profileImages.js): offered at the top of every picture field's library. */
+export const ProfileImagesContext = createContext(/** @type {{id:string,url:string,name:string,alt:string,category:string,kind:string}[]} */ ([]));
+export const useProfileImages = () => useContext(ProfileImagesContext);

@@ -147,9 +147,9 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     const cards = await p.locator('[data-asset]').count();
     const dish = await p.locator('[data-asset] img[src*="dish"]').count();
     check('VP-006', 'duplicate pictures (tracking parameter, size suffix) collapse to one', dish === 1, `dish tiles=${dish}`);
-    check('VP-006', 'non-https and javascript: pictures are dropped (6 usable of 10 found)', cards === 6 && !(await p.locator('img[src^="http:"], img[src^="javascript:"]').count()), `cards=${cards}`);
+    check('VP-006', 'non-https and javascript: pictures are dropped (6 usable of 10 found, plus the 3 product and service pictures the site published: 9 cards)', cards === 9 && !(await p.locator('img[src^="http:"], img[src^="javascript:"]').count()), `cards=${cards}`);
     const states = []; for (const c of await p.locator('[data-asset]').all()) states.push(await usable(c));
-    check('VP-006', 'every picture starts as not usable (rights not checked, not approved)', states.length === 6 && states.every((s) => s === 'false'), states.join(','));
+    check('VP-006', 'every picture starts as not usable (rights not checked, not approved)', states.length === 9 && states.every((s) => s === 'false'), states.join(','));
     check('VP-007', 'a discovered video appears as a reviewable tile, not placed on the page', (await p.locator('[data-asset]:has-text("Video")').count()) === 1);
     const unseen = []; for (const t of ['Spring tasting menu', 'walk-ins', 'Best pasta in Austin', 'Downtown', 'Airport']) { const inText = rtxt.includes(t); const inInput = await p.locator(`input[value*="${t}"], textarea:has-text("${t}")`).count(); if (!inText && !inInput) unseen.push(t); }
     check('VP-008', 'the offer found on the website can be reviewed before use', !unseen.includes('Spring tasting menu'), 'The review screen has no section for offers, so a discovered offer can never be seen or approved');
@@ -313,7 +313,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     await p.locator('input[aria-label="Use business name"]').check(); await rate(assetCard(p, 'logo.png'), 'owned', true);
     await shot(p, 'discovery-progress-desktop');
     gate2(); await p.waitForFunction(() => document.querySelectorAll('[data-asset]').length === 6, null, { timeout: 30000 }).catch(() => {});
-    check('VP-002', 'when the job completes the full result (6 pictures) replaces the partial one and a poll was made for that job', (await p.locator('[data-asset]').count()) === 6 && S.status.length >= 1 && /jobId=job-1/.test(S.status[0]), `cards=${await p.locator('[data-asset]').count()} polls=${S.status.length}`);
+    check('VP-002', 'when the job completes the full result (6 pictures + 3 product and service pictures) replaces the partial one and a poll was made for that job', (await p.locator('[data-asset]').count()) === 9 && S.status.length >= 1 && /jobId=job-1/.test(S.status[0]), `cards=${await p.locator('[data-asset]').count()} polls=${S.status.length}`);
     { const nm = await p.locator('input[aria-label="Use business name"]').isChecked(); const lg = await usable(assetCard(p, 'logo.png')); check(['VP-002', 'VP-003'], 'approvals and rights the owner gave on the partial result are kept when the full result arrives', nm && lg === 'true', `after completion: name ticked=${nm}, logo usable=${lg}. The completed profile replaces the partial one wholesale (siteProfile is overwritten from discovery.profile), so approvals given meanwhile are lost`); }
     // E7 fallback: job fails but has salvaged pictures
     await again(); S.status.length = 0;

@@ -7,7 +7,7 @@ import { ui } from './ui'
 export type Video = { url: string; posterUrl: string | null; title: string; source: Record<string, unknown> }
 
 /** Pick the video or picture that goes on the page: from your library, a file you upload, or a pasted link. */
-export default function MediaChooser({ onPick }: { onPick: (v: Video) => void }) {
+export default function MediaChooser({ onPick, profileImages = [] }: { onPick: (v: Video) => void; profileImages?: { id: string; url: string; name: string }[] }) {
   const [library, setLibrary] = useState<any[] | null>(null)
   const [link, setLink] = useState('')
   const [busy, setBusy] = useState('')
@@ -57,6 +57,19 @@ export default function MediaChooser({ onPick }: { onPick: (v: Video) => void })
         <div className="text-xs font-bold text-white/70 mb-2">Choose a video or picture from your library</div>
         {library === null ? <div className="text-xs text-white/40">Loading…</div> : null}
         {library && !library.length ? <div className="text-xs text-white/40">Nothing yet. Make a video or picture in any studio, or upload or paste a link.</div> : null}
+        {profileImages.length ? (
+          <div data-profile-images className="mb-3">
+            <div className="text-[11px] font-bold text-white/60 mb-1">From your business profile (approved)</div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto custom-scrollbar">
+              {profileImages.map((a) => (
+                <button key={a.id} type="button" data-profile-image={a.id} onClick={() => { const v = normalizeVideo({ url: a.url, kind: 'image', name: a.name }, { allowImage: true }); if (v) { choice.current += 1; onPick(v) } }} className="rounded-lg overflow-hidden border border-white/10 hover:border-primary/50 bg-black">
+                  <img src={a.url} alt={a.name || ''} className="h-20 w-full object-cover" loading="lazy" />
+                  <div className="px-2 py-1 text-[10px] text-white/60 truncate text-left">{a.name || 'Picture'}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-64 overflow-y-auto custom-scrollbar">
           {(library || []).map((a) => (
             <button key={a.id} type="button" onClick={() => { const v = normalizeVideo(a, { allowImage: true }); if (v) { choice.current += 1; onPick(v) } }} className="rounded-lg overflow-hidden border border-white/10 hover:border-primary/50 bg-black">

@@ -139,12 +139,17 @@ export function buildProposals(profile, puckData, opts = {}) {
   const icons = (card, i) => card.props.items?.[i]?.icon || ICON_KEYS[0] || 'check';
   const rightsOk = (a) => a && !a.rejected && !a.broken && ['owned', 'licensed'].includes(a.rights);
   const assetFor = (url) => { const k = assetKey(url); return k ? (profile?.assets || []).find((a) => a.type !== 'video' && rightsOk(a) && assetKey(a.url) === k) : null; };
-  const priceOf = (s) => (s.price != null ? `${s.currency || ''} ${s.price}`.trim() : '');
+  // The first of the item's pictures the owner approved (and cleared the rights for): its main picture, else another one it published, else one the crawl linked to it.
+  const pictureOf = (s, coll) => {
+    for (const u of [s.image, ...(s.images || [])]) { const a = assetFor(u); if (a) return a; }
+    return (profile?.assets || []).find((a) => a.type !== 'video' && rightsOk(a) && a.linkedTo && a.linkedTo.coll === coll && a.linkedTo.id === s.id) || null;
+  };
+  const priceOf = (s) => (s.price != null ? (s.priceText || `${s.currency || ''} ${s.price}`.trim()) : '');   // only a price the page published (or the owner typed)
   const asCard = (card, list, label, group) => {
-    const items = list.slice(0, 6).map((s, i) => ({ icon: icons(card, i), title: clip(s.name, 60), text: clip(s.description, 200) + (s.price != null ? `${s.description ? ' ' : ''}${s.currency || ''} ${s.price}`.trimEnd() : '') }));
+    const items = list.slice(0, 6).map((s, i) => ({ icon: icons(card, i), title: clip(s.name, 60), text: clip(s.description, 200) + (s.price != null ? `${s.description ? ' ' : ''}${priceOf(s)}` : '') }));
     add({ path: `${card.props.id}#items`, label, group, next: items, source: provenanceOf(list[0]?.provenance), itemIds: list.slice(0, 6).map((s) => s.id) });
   };
-  const catalogItem = (s) => { const a = assetFor(s.image); return { image: a ? httpsLink(a.url) : '', imageAlt: a ? clip(a.alt || a.context || s.name, 120) : '', title: clip(s.name, 100), text: clip(s.description, 300), meta: clip(priceOf(s), 80), url: httpsLink(s.buyUrl), linkLabel: s.buyUrl ? 'Buy now' : '' }; };
+  const catalogItem = (s) => { const a = pictureOf(s, s.id && String(s.id).startsWith('prod') ? 'products' : 'services'); return { image: a ? httpsLink(a.url) : '', imageAlt: a ? clip(a.alt || a.context || s.name, 120) : '', title: clip(s.name, 100), text: clip(s.description, 300), meta: clip(priceOf(s), 80), url: httpsLink(s.buyUrl || s.bookingUrl), linkLabel: s.buyUrl ? 'Buy now' : s.bookingUrl ? 'Book now' : '' }; };
   /** Fill the section for `role` (an existing ProfileCards, else a new one when `insert`). Returns false when there was no place. */
   const asProfileCards = (role, heading, list, label, group = 'sections', mk = catalogItem, limit = 8) => {
     const items = list.slice(0, limit).map(mk).filter((c) => c.title || c.text);
@@ -214,7 +219,7 @@ export function buildProposals(profile, puckData, opts = {}) {
 
   // ---- gallery pictures (rights reviewed, alt text required)
   const gallery = first('PageImage');
-  const pics = rankAssetsForRole((profile?.assets || []).filter((a) => a.type === 'image' && !a.isSiteLogo && !a.rejected && !a.broken && ['product', 'service', 'completed_work', 'storefront', 'office', 'team', 'branded_vehicle', 'brand'].includes(a.category)), 'gallery', { profile }).filter((r) => !r.duplicateOf).map((r) => r.asset);   // best fit first (see assetIntel.rankAssetsForRole); near-duplicates left out when measured
+  const pics = rankAssetsForRole((profile?.assets || []).filter((a) => a.type === 'image' && !a.isSiteLogo && !a.rejected && !a.broken && ['product', 'service', 'completed_work', 'storefront', 'office', 'team', 'branded_vehicle', 'brand', 'hero', 'gallery'].includes(a.category)), 'gallery', { profile }).filter((r) => !r.duplicateOf).map((r) => r.asset);   // best fit first (see assetIntel.rankAssetsForRole); near-duplicates left out when measured
   pics.slice(0, gallery.length).forEach((a, i) => {
     const ok = ['owned', 'licensed'].includes(a.rights);
     add({ path: `${gallery[i].props.id}#src`, label: `Picture ${i + 1}`, group: 'gallery', next: httpsLink(a.url), source: provenanceOf(a.provenance), itemIds: [a.id], status: ok ? 'proposed' : 'blocked', reason: ok ? '' : 'Confirm you own or may use this picture.', warnings: a.alt || a.context ? [] : ['No description for screen readers was found. Add one after applying.'] });

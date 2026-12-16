@@ -171,7 +171,7 @@ describe('fixture -> adaptWorkerProfile -> approved facts -> Puck props', () => 
       const withNew = buildProposals(view, lean.puckData, { insert: true });
       expect(withNew.proposals.filter((p) => p.insert).map((p) => p.insert.block.props.role).sort()).toEqual(expect.arrayContaining(['events', 'products', 'ratings', 'services', 'team']));
       const { data } = applyProposals(lean.puckData, withNew.proposals, defaultSelection(withNew.proposals));
-      expect(pick(data, 'ProfileCards', 'products')[0].props.items[0]).toMatchObject({ title: 'Margherita', meta: 'USD 12.5', image: 'https://joes.example/m.jpg', imageAlt: 'Margherita' });
+      expect(pick(data, 'ProfileCards', 'products')[0].props.items[0]).toMatchObject({ title: 'Margherita', meta: 'USD 12.50', image: 'https://joes.example/m.jpg', imageAlt: 'Margherita' });
       expect(sanitizeConfig({ template: lean.id, puck: data }).puck).toEqual(data);
       expect(() => html(data)).not.toThrow();
     });

@@ -9,7 +9,8 @@ import '@puckeditor/core/no-external.css'
 import '@/src/lib/landingPages/puck/designCss.js'
 import '@/src/styles/landing-pages/studio-puck-theme.css'
 import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
-import { PageContext } from '@/src/lib/landingPages/puck/context.js'
+import { PageContext, ProfileImagesContext } from '@/src/lib/landingPages/puck/context.js'
+import { approvedProfileImages } from '@/src/lib/landingPages/enhance/profileImages.js'
 import { TEMPLATES, defaultConfig, sanitizeConfig, sanitizePuck } from '@/src/lib/landingPages/templates.js'
 import { createLibraryStore, templateToDraftConfig } from '@/src/lib/landingPages/enhance/library.js'
 import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
@@ -248,7 +249,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                 </div>
                 <button type="button" className={ui.ghost} onClick={() => setVideo(null)}>Change</button>
               </div>
-            ) : <MediaChooser onPick={(v) => { setVideo(v); setError('') }} />}
+            ) : <MediaChooser profileImages={approvedProfileImages(approvedSite || siteProfile)} onPick={(v) => { setVideo(v); setError('') }} />}
             <CustomerPanel customers={customers} loading={loading} choice={choice} />
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <label className="relative flex-1 min-w-[12rem] max-w-sm">
@@ -322,7 +323,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
               <div className="grid gap-4">
                 <p className="text-xs text-white/50">Best fits for {approvedSite?.business?.name?.value || 'your business'}. Your approved details are filled in; you can edit everything next.</p>
                 <div data-site-tone className={`${ui.panel} max-w-md`}><ToneField profile={approvedSite} value={siteTone} onChange={setSiteTone} /></div>
-                {!video ? <MediaChooser onPick={(v) => { setVideo(v); setError('') }} /> : <p className="text-xs text-white/40">On the page: {video.title}</p>}
+                {!video ? <MediaChooser profileImages={approvedProfileImages(approvedSite || siteProfile)} onPick={(v) => { setVideo(v); setError('') }} /> : <p className="text-xs text-white/40">On the page: {video.title}</p>}
                 <div className="grid gap-3 sm:grid-cols-3">
                   {picks.map((x: any, i: number) => (
                     <button key={x.id} type="button" data-recommended={x.id} disabled={loading} onClick={() => choose(x.id, false, approvedSite)} className={`${ui.card} text-left hover:border-primary/50 transition-colors`}>
@@ -354,9 +355,9 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
               </p>
             ) : null}
             <div className="hb-puck flex-1 min-h-0 rounded-2xl border border-white/10 overflow-hidden">
-              <PageContext.Provider value={{ page: pageRow, tokens: previewTokens, handlers: {}, preview: true }}>
+              <ProfileImagesContext.Provider value={approvedProfileImages(approvedSite || siteProfile)}><PageContext.Provider value={{ page: pageRow, tokens: previewTokens, handlers: {}, preview: true }}>
                 <Puck key={session?.n} config={puckConfig as any} data={initial.puck} onChange={(d) => { const n = sanitizePuck(d); if (n) data.current = n }} onPublish={() => void save()} />
-              </PageContext.Provider>
+              </PageContext.Provider></ProfileImagesContext.Provider>
             </div>
           </div>
         ) : saved ? (

@@ -87,7 +87,7 @@
    "vp": [
     "VP-006"
    ],
-   "name": "non-https and javascript: pictures are dropped (6 usable of 10 found)",
+   "name": "non-https and javascript: pictures are dropped (6 usable of 10 found, plus the 3 product and service pictures the site published: 9 cards)",
    "ok": true,
    "detail": ""
   },
@@ -544,7 +544,7 @@
    "vp": [
     "VP-002"
    ],
-   "name": "when the job completes the full result (6 pictures) replaces the partial one and a poll was made for that job",
+   "name": "when the job completes the full result (6 pictures + 3 product and service pictures) replaces the partial one and a poll was made for that job",
    "ok": true,
    "detail": ""
   },

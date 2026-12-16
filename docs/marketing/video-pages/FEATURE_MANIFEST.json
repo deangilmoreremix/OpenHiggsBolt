@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 62,
+    "implemented": 64,
     "existing": 11,
-    "partial": 61,
+    "partial": 59,
     "depends": 0,
     "not_built": 0
   },
@@ -47,22 +47,22 @@
       "id": "VP-004",
       "title": "Product Discovery",
       "area": "Discovery",
-      "status": "partial",
-      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js",
-      "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
+      "status": "implemented",
+      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js (product review: description, price and currency only when published, pictures, source and read time; edit, add, remove, approve; duplicates merged; removed items stay removed after a refresh), profilePatch.js (approved products reach the page), savedProfile.js, services/scrapling-worker/business_extractor.py (card descriptions, every product picture linked)",
+      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, catalogDiscovery.test.js, catalogReview.test.tsx, features-task02.cjs, services/scrapling-worker/tests/test_catalog_items.py",
       "verification": "unit+dom+browser",
-      "limitation": "Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
-      "advertisable": false
+      "limitation": "Browser-verified in Chromium against a local stand-in for the worker and Supabase (review, edit, remove, approve, save, reload, refresh keeps typed edits, two-business isolation). The worker change (product card descriptions, linking every published product picture) has Python tests but was NOT deployed or run live. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
+      "advertisable": true
     },
     {
       "id": "VP-005",
       "title": "Service Discovery",
       "area": "Discovery",
-      "status": "partial",
-      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js",
-      "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
+      "status": "implemented",
+      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js (service review: description, picture, published price, source and read time; edit, add, remove, approve; typed services kept across a refresh), profilePatch.js (approved services reach the page), services/scrapling-worker/business_extractor.py (headed service lists such as \"Our services\", with their pictures)",
+      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, catalogDiscovery.test.js, catalogReview.test.tsx, features-task02.cjs, services/scrapling-worker/tests/test_catalog_items.py",
       "verification": "unit+dom",
-      "limitation": "Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
+      "limitation": "Browser-verified in Chromium against a local stand-in for the worker and Supabase. Headed service lists are a new worker extractor with Python tests; it is NOT deployed and has not run on a live site, so until the worker is redeployed only JSON-LD Service / OfferCatalog services arrive from production. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
       "advertisable": false
     },
     {
@@ -70,10 +70,10 @@
       "title": "Business Image Discovery",
       "area": "Discovery",
       "status": "implemented",
-      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js (asset grid, rights, approval)",
-      "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
+      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js (asset grid: category filter, size, source page, link to its product or service, rights, approval, broken-picture handling, 120-picture bound), enhance/profileImages.js, puck/ImageField.jsx and MediaChooser.tsx (approved pictures offered in the media chooser), profilePatch.js (approved pictures on the page)",
+      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, catalogDiscovery.test.js, catalogReview.test.tsx, features-task02.cjs, services/scrapling-worker/tests/test_catalog_items.py",
       "verification": "unit+dom+browser",
-      "limitation": "Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
+      "limitation": "Browser-verified in Chromium against a local stand-in: only approved, rights-cleared pictures reach the Puck page and the picture chooser, and the choices survive save and reload. Approved pictures are offered in the editor's chooser by address; they are not copied into the studio asset library. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
       "advertisable": true
     },
     {
