@@ -197,10 +197,13 @@ describe('Brand Kit logo and attached videos', () => {
       aspectRatio: '16:9',
       videos: [{ url: 'blob:demo-1', name: 'demo.mp4', durationSec: 3 }, { url: 'blob:demo-2', name: 'long.mp4', durationSec: 40 }],
     });
-    const shots = project.tracks.find((t) => t.clips.some((c) => c.cardId === 'video-clip'))!.clips.slice().sort((a, b) => a.start - b.start);
+    const shots = project.tracks.find((t) => t.clips.some((c) => c.cardId === 'clip-card'))!.clips.slice().sort((a, b) => a.start - b.start);
     const ids = shots.map((c) => c.cardId);
-    expect(ids.slice(-3)).toEqual(['video-clip', 'video-clip', 'inkpress-title-card']);
-    const [v1, v2] = shots.filter((c) => c.cardId === 'video-clip');
+    expect(ids.slice(-3)).toEqual(['clip-card', 'clip-card', 'inkpress-title-card']);
+    const [v1, v2] = shots.filter((c) => c.cardId === 'clip-card');
+    // Two pieces of footage never share a camera move (upstream P4).
+    expect([v1.props.camera, v2.props.camera]).toEqual(['spotlight', 'orbit']);
+    expect(v1.props.loopDurationInFrames).toBe(90);
     expect(v1.duration).toBe(90); // 3 s
     expect(v2.duration).toBe(240); // clamped to 8 s
     expect(v1.props.file).toBe('blob:demo-1');
