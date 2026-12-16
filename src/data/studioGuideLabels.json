@@ -1700,6 +1700,14 @@
         "Campaign name",
         "Generate campaign"
       ]
+    },
+    "smartsales": {
+      "files": [
+        "src/apps/smartsales/SmartSales.tsx"
+      ],
+      "labels": [
+        "Unlock SmartSales AI"
+      ]
     }
   }
 }

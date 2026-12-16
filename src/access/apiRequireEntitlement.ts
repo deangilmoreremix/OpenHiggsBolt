@@ -32,6 +32,9 @@ function checkEntitlementKey(entitlementKey: EntitlementKey | string, access: Ac
     case ENTITLEMENTS.SMART_AGENT_SDR:
       // Sold separately: only a qualifying smart_agent_sdr purchase (or the super user, handled above).
       return access.hasSmartAgentSdr === true;
+    case ENTITLEMENTS.SMART_SALES_AI:
+      // Sold separately: only a qualifying smartsalesai purchase (or the super user, handled above).
+      return access.hasSmartSalesAI === true;
     case ENTITLEMENTS.AI_EDITOR:
       // Sold separately: only a qualifying ai_editor purchase (or the super user, handled above).
       return access.hasAiEditor === true;

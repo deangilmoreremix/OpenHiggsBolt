@@ -40,7 +40,7 @@ export const TAB_GROUPS = [
     sections: [
       { label: 'Edit', items: ['smartdownloader', 'clipping', 'edit'] },
       { label: 'Publish', items: ['thumbnail-studio', 'smartwarmupai', 'video-outreach'] },
-      { label: 'Marketing & Outreach', items: ['agentsdr'] },
+      { label: 'Marketing & Outreach', items: ['agentsdr', 'smartsales'] },
     ],
   },
   {
@@ -76,6 +76,7 @@ export const TAB_DESCRIPTIONS = {
   'thumbnail-studio': 'Templates, styles and sizes built for click-through',
   smartwarmupai: 'Cold email accounts, warmup and campaigns',
   agentsdr: 'AI sales development: leads, enrichment, email and LinkedIn outreach, AI CRM',
+  smartsales: 'Practise sales calls with AI customers, get scored coaching and learn in the academy',
   'video-outreach': 'One video, personalized per person, sent from your mailbox',
   workflows: 'A whole production pipeline as one reusable recipe',
   agents: 'Build and chat with AI specialists',
@@ -89,6 +90,7 @@ export const TAB_BADGES = {
   'video-outreach': 'Add-on',
   apps: 'Reseller',
   agentsdr: 'Add-on',
+  smartsales: 'Add-on',
 };
 
 export const groupItemIds = (group) =>
@@ -122,6 +124,7 @@ export const TAB_LABELS = {
   'thumbnail-studio': 'Thumbnail Studio',
   smartwarmupai: 'SmartWarmupAI',
   agentsdr: 'SmartAgentSDR',
+  smartsales: 'SmartSales AI',
   'video-outreach': 'Video Outreach',
   workflows: 'Workflows',
   agents: 'Agents',
