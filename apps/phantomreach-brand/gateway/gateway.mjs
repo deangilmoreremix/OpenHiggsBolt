@@ -145,6 +145,13 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', fram
     if (!headers.cookie) delete headers.cookie;
     headers['x-forwarded-for'] = req.socket.remoteAddress || '';
     headers['x-forwarded-user'] = session.sub; // overwrites any value the client sent
+    // Internal x-pr-* headers are ours alone: whatever a browser sent is dropped, then the person's own saved OpenAI key (never anyone else's) is added
+    // for starting an audit, where the patched Phantom Reach server (patches/per-person-openai.mjs) reads it. It stays in memory and on loopback.
+    for (const k of Object.keys(headers)) if (k.toLowerCase().startsWith('x-pr-')) delete headers[k];
+    if (keys && req.method === 'POST' && url.pathname === '/api/audit') {
+      const personal = keys.get(session.sub);
+      if (personal) headers['x-pr-openai-key'] = personal;
+    }
 
     const out = http.request({ hostname: target.hostname, port: target.port || 80, method: req.method, path: req.url, headers }, (up) => {
       const h = {};
@@ -195,15 +202,20 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (process.env.FREE_AUDIT !== '0') {
     try {
       const { createFreeAuditRoutes } = await import('../free-audit/src/routes.mjs');
+      // Optional free-tier keys for the market-context lookups (YouTube, Census, GeoNames, FRED, BLS); each is off unless the operator set it.
+      const { keyedConfig } = await import('../free-audit/src/public/keyed.mjs');
       // The browser worker (screenshots, Lighthouse, colour contrast) is a separate local process; with no BROWSER_WORKER_URL the audit runs without it.
       let browser = null;
       try { browser = (await import('../free-audit/src/browser/client.mjs')).createBrowserClient(); } catch (e) { console.warn(`browser worker not used: ${e.message}`); }
       browserOn = Boolean(browser);
       // The written summary: a person's own OpenAI key (pushed to /_gate/key by their site's server, kept in memory), else the operator's local model.
-      const { createKeyStore, createNarrator } = await import('../free-audit/src/narrate.mjs');
+      const { createKeyStore, createNarrator, createSpeaker } = await import('../free-audit/src/narrate.mjs');
       keys = createKeyStore();
       const narrate = createNarrator({ keys, ollamaUrl: process.env.OLLAMA_URL || '', ollamaModel: process.env.OLLAMA_MODEL || 'llama3.2', openaiModel: process.env.OPENAI_MODEL || 'gpt-4o-mini' });
-      freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: browser ? { browser } : {}, narrate });
+      const speak = createSpeaker({ keys, model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts' });
+      freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: { ...(browser ? { browser } : {}), keys: keyedConfig(process.env) }, narrate,
+        // The video report's optional voiceover (the person's own OpenAI key only) and the Remotion licence key the operator holds ('free-license' by default).
+        speak, keys, remotionLicense: process.env.REMOTION_LICENSE_KEY || 'free-license' });
     } catch (e) { console.warn(`free site audit not loaded: ${e.message}`); }
   }
   createGatewayFromEnv(process.env, { freeAudit, keys }).listen(port, '0.0.0.0', () => console.log(`phantomreach gateway on :${port}${freeAudit ? ` (free site audit on${browserOn ? ', with browser checks' : ''})` : ''}`));

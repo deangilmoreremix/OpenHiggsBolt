@@ -102,10 +102,19 @@
     var full = ['desktop-full.jpg', 'mobile-full.jpg'].filter(function (n) { return by[n]; }).map(function (n) {
       return h('a', { href: API + '/' + id + '/assets/' + n, target: '_blank', rel: 'noopener' }, by[n].label + (by[n].cut ? ' (cut off at the bottom)' : ''));
     });
+    var notes = r.annotations || {};
+    var KEY = { tap: 'tap', text: 'text', alt: 'alt', contrast: 'contrast', overflow: 'overflow' };
+    // The picture with the problems numbered when there is one, plus the key to the numbers and a link to the clean picture.
+    function fig(side, cls, plainAlt, caption) {
+      var plain = side + '-fold.jpg'; var marked = 'annotated-' + side + '-fold.jpg';
+      if (!by[plain]) return null;
+      var items = by[marked] && notes[side] ? notes[side] : [];
+      return h('figure', { class: 'fig ' + cls }, pic(by[marked] ? marked : plain, plainAlt), h('figcaption', { class: 'muted' }, caption + (items.length ? ' (problems numbered)' : '')),
+        items.length ? h('ol', { class: 'key', 'aria-label': 'Key to the numbers' }, items.map(function (it) { return h('li', { value: it.n, class: 'k-' + (KEY[it.kind] || 'tap') }, it.label); })) : null,
+        items.length ? h('a', { href: API + '/' + id + '/assets/' + plain, target: '_blank', rel: 'noopener', class: 'noprint' }, 'Without the numbers') : null);
+    }
     return h('div', { class: 'card' }, h('h3', null, 'How it looks'),
-      h('div', { class: 'shots' },
-        by['desktop-fold.jpg'] ? h('figure', { class: 'fig desk' }, pic('desktop-fold.jpg', 'First screen of the homepage on a desktop'), h('figcaption', { class: 'muted' }, 'Desktop, first screen')) : null,
-        by['mobile-fold.jpg'] ? h('figure', { class: 'fig phone' }, pic('mobile-fold.jpg', 'First screen of the homepage on a phone'), h('figcaption', { class: 'muted' }, 'Phone, first screen')) : null),
+      h('div', { class: 'shots' }, fig('desktop', 'desk', 'First screen of the homepage on a desktop', 'Desktop, first screen'), fig('mobile', 'phone', 'First screen of the homepage on a phone', 'Phone, first screen')),
       full.length ? h('p', { class: 'muted' }, 'Full-page pictures: ', full.map(function (a, i) { return [i ? ' · ' : '', a]; })) : null);
   }
 
@@ -154,6 +163,30 @@
       cards.push(h('div', { class: 'card' }, h('h3', null, 'Public records'),
         h('ul', { class: 'plain' }, d.records.map(function (x) { return h('li', null, h('strong', null, x.source + ': '), x.name, x.detail ? h('span', { class: 'muted' }, ' — ' + x.detail) : null); }))));
     }
+    var mk = d.market;
+    if (mk) {
+      var rows = [];
+      var num = function (n) { return Number(n).toLocaleString('en-US'); };
+      if (mk.channel) {
+        rows.push(['YouTube channel', mk.channel.title || 'Linked channel']);
+        if (mk.channel.subscribers !== null && mk.channel.subscribers !== undefined) rows.push(['Subscribers', num(mk.channel.subscribers)]);
+        if (mk.channel.videos !== null && mk.channel.videos !== undefined) rows.push(['Videos', num(mk.channel.videos)]);
+        if (mk.channel.lastUpload) rows.push(['Latest video', String(mk.channel.lastUpload).slice(0, 10)]);
+      }
+      if (mk.area) {
+        rows.push(['ZIP code', mk.area.zip]);
+        if (mk.area.population !== null) rows.push(['Residents', num(mk.area.population)]);
+        if (mk.area.medianIncome !== null) rows.push(['Median household income', '$' + num(mk.area.medianIncome)]);
+      }
+      if (mk.place) rows.push(['Nearest place', [mk.place.place, mk.place.region, mk.place.country].filter(Boolean).join(', ') + (mk.place.population ? ' (' + num(mk.place.population) + ' people)' : '')]);
+      (mk.economy || []).forEach(function (e) { rows.push([e.label, e.value + (e.unit || '') + ' (' + e.date + ')']); });
+      if (rows.length || (mk.off && mk.off.length)) {
+        cards.push(h('div', { class: 'card' }, h('h3', null, 'Market context'),
+          rows.length ? h('dl', { class: 'kv' }, rows.map(function (x) { return [h('dt', null, x[0]), h('dd', null, x[1])]; })) : null,
+          rows.length ? h('p', { class: 'muted' }, 'Sources: YouTube Data API, US Census Bureau, GeoNames, FRED (St. Louis Fed) and the Bureau of Labor Statistics, as far as each applies.') : null,
+          mk.off && mk.off.length ? h('p', { class: 'muted' }, 'Not switched on for this service: ' + mk.off.join(', ') + '.') : null));
+      }
+    }
     return cards.length ? h('div', { class: 'grid2' }, cards) : null;
   }
 
@@ -193,6 +226,33 @@
       s.proposal.length ? h('div', null, h('h4', null, 'Proposal outline'), h('ol', { class: 'plain' }, s.proposal.map(function (x) { return h('li', null, x); }))) : null);
   }
 
+  // An illustration of what a better enquiry rate could be worth, from numbers typed in here. Nothing is sent anywhere or measured from the site.
+  function roiCard() {
+    var R = window.PhantomRoi;
+    if (!R) return null;
+    var d = R.DEFAULTS;
+    var fields = [['visitors', 'Visitors a month', d.visitors, 'people'], ['conversionPct', 'Visitors who enquire now', d.conversionPct, '%'], ['liftPct', 'Improvement in that rate', d.liftPct, '%'], ['closePct', 'Enquiries that become customers', d.closePct, '%'], ['saleValue', 'Average sale value', d.saleValue, '']];
+    var inputs = {};
+    var out = h('dl', { class: 'kv roi-out', 'aria-live': 'polite' });
+    var money = function (n) { return n.toLocaleString(undefined, { maximumFractionDigits: 0 }); };
+    function update() {
+      var v = {}; Object.keys(inputs).forEach(function (k) { v[k] = inputs[k].value; });
+      var r = R.roi(v);
+      while (out.firstChild) out.removeChild(out.firstChild);
+      [['Enquiries a month now', r.leadsNow.toFixed(1)], ['Enquiries a month after', r.leadsAfter.toFixed(1)], ['Extra customers a month', r.extraCustomers.toFixed(1)], ['Extra revenue a month', money(r.monthly)], ['Extra revenue a year', money(r.yearly)]].forEach(function (x, i) {
+        out.appendChild(h('dt', null, x[0])); out.appendChild(h('dd', { class: i >= 3 ? 'roi-big' : '' }, x[1]));
+      });
+    }
+    var grid = h('div', { class: 'roi-in' }, fields.map(function (f) {
+      var el = h('input', { type: 'number', min: '0', step: 'any', value: String(f[2]), 'aria-label': f[1], oninput: update });
+      inputs[f[0]] = el;
+      return h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, f[1] + (f[3] ? ' (' + f[3] + ')' : '')), el);
+    }));
+    update();
+    return h('div', { class: 'card noprint' }, h('h3', null, 'What a better enquiry rate could be worth'),
+      h('p', { class: 'muted' }, 'An illustration for a conversation with the client, not a forecast. Change the numbers to the business’s own; the Excel file has the same sheet with live formulas.'), grid, out);
+  }
+
   function report(r, id) {
     var top = r.priorityFixes || [];
     return h('section', { class: 'report' },
@@ -201,7 +261,9 @@
           h('p', null, h('strong', null, r.counts.fail + ' problems'), ' and ', h('strong', null, r.counts.warn + ' improvements'), ' found. Audited ' + date(r.startedAt) + ' in ' + Math.round(r.durationMs / 1000) + ' seconds.'),
           h('div', { class: 'actions noprint' },
             h('button', { class: 'btn ghost', onclick: function () { window.print(); } }, 'Print / save as PDF'),
-            h('button', { class: 'btn ghost', onclick: function () { download(r); } }, 'Download JSON')))),
+            h('button', { class: 'btn ghost', onclick: function () { download(r); } }, 'Download JSON'),
+            [['docx', 'Word'], ['pptx', 'PowerPoint'], ['xlsx', 'Excel']].map(function (x) { return h('a', { class: 'btn ghost', href: API + '/' + id + '/export.' + x[0], download: '' }, x[1]); }),
+            h('a', { class: 'btn ghost', href: '/_gate/free-audit/video?id=' + id }, 'Video report')))),
       summaryCard(r),
       top.length ? h('div', { class: 'card' }, h('h3', null, 'Fix these first'),
         h('ol', { class: 'fixes' }, top.slice(0, 8).map(function (f) {
@@ -211,6 +273,7 @@
       looks(r, id),
       changes(r, id),
       speed(r),
+      roiCard(),
       h('div', { class: 'grid2' }, snapshot(r), palette(r)),
       footprintCards(r),
       h('h3', { class: 'sect' }, 'Every check'),

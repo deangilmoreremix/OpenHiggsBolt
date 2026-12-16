@@ -41,7 +41,7 @@ async function requestSignInUrl() {
 }
 
 const wrap = { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center', color: '#a1a1aa' };
-const btnStyle = { display: 'inline-block', marginTop: 20, padding: '10px 20px', border: '1px solid #d9ff00', borderRadius: 8, background: 'transparent', color: '#d9ff00', fontWeight: 600, fontSize: 14, cursor: 'pointer' };
+const btnStyle = { display: 'inline-block', marginTop: 20, padding: '10px 20px', border: '1px solid #d9ff00', borderRadius: 8, background: '#d9ff00', color: '#050505', fontWeight: 700, fontSize: 14, cursor: 'pointer' };
 
 function Notice({ title, text, action }) {
   return (
