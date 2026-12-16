@@ -8,6 +8,7 @@
     "tailwindcss": "4.3.2"
   },
   "dependencies": {
+    "@jitsi/rnnoise-wasm": "0.2.1",
     "@radix-ui/react-slot": "^1.2.3",
     "@supabase/realtime-js": "^2.120.0"
   }

@@ -9,6 +9,7 @@ an iframe inside a host page. `bash scripts/e2e-outreach/run.sh` builds, serves 
 | `insights.cjs` | Follow-up copy button, Engagement card, Readiness card, bulk run buttons (Start, Continue, Cancel, Retry failed, Add the next stage, resume after reload), Personal pages card and page visit events |
 | `thumbnails.cjs` | Thumbnail designer Layouts tab (settings, variations preview drawn on a canvas, check all, zip) and the Personalize tool |
 | `recorder.cjs` | Face-framing checkbox in the recorder modal, with Chromium's fake camera |
+| `recorder-denoise.cjs` | "Reduce background noise" (RNNoise) in recorder Settings: three real takes (off, on, off) from Chromium's fake microphone playing a synthetic noisy voice, loudness of each recording measured, fall-back messages when the worklet is blocked or WebAssembly is missing (desktop, one phone check) |
 
 ## What is a stand-in (nothing here is production)
 

@@ -10,6 +10,7 @@ Licences below were read from the installed packages' `package.json` in this rep
 | @huggingface/transformers | 3.8.1 | Apache-2.0 | Model weights carry their own licences (below) |
 | onnxruntime-web | 1.22.0-dev | MIT | |
 | @mediapipe/tasks-vision | 0.10.17 | Apache-2.0 | Model files (selfie segmenter, face landmarker) have their own cards |
+| @jitsi/rnnoise-wasm | 0.2.1 | Apache-2.0 | The WebAssembly build of RNNoise (Video Outreach recorder, "Reduce background noise", loaded only when switched on). RNNoise itself is BSD-3-Clause: notice below and in `THIRD_PARTY_NOTICES.md`. Licence review: GO |
 | @ffmpeg/ffmpeg | 0.12.10 | MIT | The wrapper only. The FFmpeg core build is LGPL or GPL depending on how it was built, and codec patents are separate: confirm which core is shipped before relying on it |
 | wavesurfer.js | 7.12.12 | BSD-3-Clause | |
 | gifenc | 1.0.3 | MIT | |
@@ -44,3 +45,50 @@ Listed in `package.json` but not installed in the container used for this pass, 
 
 Models are downloaded only after the user agrees (`modelManager.js`).
 | hls.js | 1.7.5 | Apache-2.0 | Installed; dynamic import only for HLS links |
+
+## RNNoise notice (BSD-3-Clause) and wrapper credit
+
+The optional "Reduce background noise" setting in the Video Outreach recorder runs **RNNoise**, a recurrent-neural-network noise suppressor
+(<https://gitlab.xiph.org/xiph/rnnoise>), compiled to WebAssembly and shipped to the browser only when the setting is turned on. It runs on the
+user's device; no audio is uploaded.
+
+- **RNNoise** — BSD 3-Clause License:
+
+  ```
+  Copyright (c) 2007-2017, 2024 Jean-Marc Valin
+  Copyright (c) 2023 Amazon
+  Copyright (c) 2017 Mozilla
+  Copyright (c) 2005-2017 Xiph.Org Foundation
+  Copyright (c) 2003-2004 Mark Borgerding
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  - Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+  - Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+
+  - Neither the name of the Xiph.Org Foundation nor the names of its
+    contributors may be used to endorse or promote products derived from
+    this software without specific prior written permission.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE FOUNDATION
+  OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+  ```
+
+- **@jitsi/rnnoise-wasm** 0.2.1 — Apache License 2.0 (<https://github.com/jitsi/rnnoise-wasm>). The WebAssembly build and JavaScript glue
+  of RNNoise, by the Jitsi project; used unmodified (`dist/rnnoise-sync.js`, bundled into the recorder's AudioWorklet). A copy of the licence is
+  in the package (`apps/video-outreach/node_modules/@jitsi/rnnoise-wasm/LICENSE`) and at <http://www.apache.org/licenses/LICENSE-2.0>.
