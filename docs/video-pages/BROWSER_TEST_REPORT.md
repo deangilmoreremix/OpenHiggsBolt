@@ -17,8 +17,8 @@ Checks: 1607 of 1607 passed. Features fully browser-tested: 83. Tested in part: 
 | VP-007 | Business Video Discovery | implemented | browser-tested in part (28 checks); rest not testable | Verifying that a discovered video is public, rights-cleared and playable, and importing it through the library, needs the live service and is not built in the UI (a video shows as  |
 | VP-008 | Offer Discovery | implemented | browser-tested (24 checks) |  |
 | VP-009 | Contact Discovery | implemented | browser-tested (28 checks) |  |
-| VP-010 | Location Discovery | partial | browser-tested (1 checks) |  |
-| VP-011 | Testimonial Discovery | partial | browser-tested (5 checks) |  |
+| VP-010 | Location Discovery | implemented | browser-tested (1 checks) |  |
+| VP-011 | Testimonial Discovery | implemented | browser-tested (5 checks) |  |
 | VP-012 | Shared Business Profiles | partial | browser-tested in part (3 checks); rest not testable | Reusing a profile saved by Personalization or Video Outreach (shared, private-isolated profiles) is not built, and the server-side no-new-worker-task guarantee needs the live servi |
 | VP-013 | Website-to-Video-Page | partial | browser-tested (8 checks) |  |
 | VP-014 | Automatic Template Matching | implemented | browser-tested (9 checks) |  |

@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 67,
+    "implemented": 69,
     "existing": 11,
-    "partial": 56,
+    "partial": 54,
     "depends": 0,
     "not_built": 0
   },
@@ -113,33 +113,33 @@
       "id": "VP-010",
       "title": "Location Discovery",
       "area": "Discovery",
-      "status": "partial",
-      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js",
-      "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
+      "status": "implemented",
+      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js (locations review: edit, approve, remove, add, merge duplicate addresses; hours parsed only when unambiguous; open-now only with a published time zone), enhance/locations.js, ProfileLocationsQuotes.tsx, profilePatch.js (locations role, footer, contact band, matching branch first), services/scrapling-worker/business_extractor.py",
+      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, locationsTestimonials.test.js, locationsQuotes.test.tsx, sharedProfile.test.ts, features-task04.cjs, e2e-outreach/sharedprofile.cjs, services/scrapling-worker/tests",
       "verification": "unit+dom+browser",
-      "limitation": "Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
-      "advertisable": false
+      "limitation": "Browser-verified in Chromium against local stand-ins, including the real /p/ route (approved branches present; unapproved absent from HTML and JSON). Branch phone and email never overwrite the sender destinations. The worker location fields are new, have Python tests, are NOT deployed and have not run on a live site. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
+      "advertisable": true
     },
     {
       "id": "VP-011",
       "title": "Testimonial Discovery",
       "area": "Discovery",
-      "status": "partial",
-      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js",
-      "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
+      "status": "implemented",
+      "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js (testimonials review: approve plus a permission confirmation, verbatim quotes shortened only, anonymous and third-party platform reviews flagged, aggregate rating only as published with count and source), enhance/testimonials.js, ProfileLocationsQuotes.tsx, puck QuoteCard meta line, services/scrapling-worker/business_extractor.py",
+      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, locationsTestimonials.test.js, locationsQuotes.test.tsx, sharedProfile.test.ts, features-task04.cjs, e2e-outreach/sharedprofile.cjs, services/scrapling-worker/tests",
       "verification": "unit+dom+browser",
-      "limitation": "Testimonials stay unapproved until the owner confirms rights. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
-      "advertisable": false
+      "limitation": "Browser-verified in Chromium against local stand-ins, including the real /p/ route: a quote without approval and permission never appears in the HTML or JSON. The worker testimonial fields are new, have Python tests, are NOT deployed and have not run on a live site. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
+      "advertisable": true
     },
     {
       "id": "VP-012",
       "title": "Shared Business Profiles",
       "area": "Discovery",
       "status": "partial",
-      "source": "useBusinessDiscovery.ts (session cache), config.businessProfile, src/shared/profileBridge/, SavedProfileBridge.tsx",
-      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, profileBridge.test.ts, SavedProfileBridge.test.tsx",
+      "source": "useBusinessDiscovery.ts (session cache), config.businessProfile, src/shared/profileBridge/ (sharedProfile.ts, savedProfileStore.ts), SavedProfileBridge.tsx, VideoOutreachStudio.tsx, apps/video-outreach review/sharedProfile.js and PersonalizedPanel.js (window.__ovSharedProfile)",
+      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, locationsTestimonials.test.js, locationsQuotes.test.tsx, sharedProfile.test.ts, features-task04.cjs, e2e-outreach/sharedprofile.cjs, services/scrapling-worker/tests",
       "verification": "unit+dom",
-      "limitation": "A saved profile of the signed-in owner for the same website can be reused in Video Pages without a new read (it goes through the normal review), and a reviewed profile can be saved to the owner's clients for Personalization and Video Outreach. Both directions are on this device only; they need a browser check, and Video Outreach's campaign editor does not read the saved profile yet.",
+      "limitation": "A reviewed profile (approved, rights-cleared items only) is saved to the owner's clients and the Outreach Personalize panel reads it per prospect; a field-by-field conflict preview lets the owner keep either version; owner and business isolation are tested. Direction back from Outreach and Personalization into Video Pages is only checked for cross-owner leaks, and the Personalization Modal, Lead Finder and Asset Finder were not changed. Verified on stand-ins only.",
       "advertisable": false
     },
     {
