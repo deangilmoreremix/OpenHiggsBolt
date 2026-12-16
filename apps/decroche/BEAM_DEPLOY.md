@@ -221,3 +221,16 @@ Décroche is AGPL-3.0-or-later. If you run this instance as a network service
 and modify it, you must offer the modified source to its users: keep
 `SOURCE_URL` pointing at the source you actually run (the upstream repo, or
 your fork that includes this reskin).
+
+## Rotating the encryption key
+
+Stored keys (the instance row and, hosted, each customer's `tenant_api_key` row) are AES-256-GCM under the primary key
+(`SMARTSALES_OPENAI_KEY_ENCRYPTION_KEY`, else `OPENAI_ENCRYPTION_KEY`).
+
+1. Generate a new key: `php -r 'echo base64_encode(random_bytes(32));'`.
+2. Set it as the primary key and move the old one to `OPENAI_ENCRYPTION_KEY_PREVIOUS` (comma-separated, decrypt only). Redeploy: nothing is lost, the old key still reads everything.
+3. `php bin/console app:openai-key:rotate --dry-run`, then `php bin/console app:openai-key:rotate`. It exits non-zero and leaves untouched any row no known key can read.
+4. Empty `OPENAI_ENCRYPTION_KEY_PREVIOUS` and redeploy.
+
+The key is only ever sent to `AI_BASE_URL`'s host (plus `AI_ALLOWED_CREDENTIAL_HOSTS`), over https, without following redirects.
+Evidence of what was verified, and what was not (no Docker here): `docs/SMARTSALES_VERIFICATION.md`.
