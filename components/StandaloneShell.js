@@ -58,7 +58,7 @@ const SmartWarmupAIStudio = dynamic(() => import('./SmartWarmupAIStudio'), { ssr
 const GoAiStudioPanel = dynamic(() => import('../src/apps/go-ai-studio/GoAiStudioPanel'), { ssr: false });
 const GoAiViralStudio = dynamic(() => import('../src/apps/go-ai-viral/GoAiViralStudio'), { ssr: false });
 const MotionDirectorEntry = dynamic(() => import('../src/apps/motion-director/MotionStudio'), { ssr: false });
-const Storyboard = dynamic(() => import('../src/apps/storyboard/Storyboard'), { ssr: false });
+const Storyboard = dynamic(() => import('../src/apps/storyboard/StoryboardFrame'), { ssr: false });
 const ZackDStudio = dynamic(() => import('../src/apps/zackd/ZackD'), { ssr: false });
 const VideoOutreachStudio = dynamic(() => import('../src/apps/video-outreach/VideoOutreachStudio'), { ssr: false });
 const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/ThumbnailStudio'), { ssr: false });
@@ -114,7 +114,7 @@ const renderCaptionAction = ({ videoUrl, className, children } = {}) =>
 // Library) and, unlike the result-area buttons below, is always rendered.
 // Studios ask for it with `renderPersonalizeAction(options, { placement: 'toolbar' })`.
 const PERSONALIZE_TOOLBAR_CLASS =
-  'h-[38px] px-4 flex items-center gap-2 rounded-md border border-[#22d3ee]/40 bg-[#16161a]/60 hover:bg-[#202026]/80 text-[#22d3ee]/80 hover:text-[#22d3ee] text-xs font-semibold whitespace-nowrap shadow-inner transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-[#22d3ee]/30';
+  'h-[38px] px-2 flex items-center gap-1 shrink-0 rounded-md border border-[#22d3ee]/40 bg-[#16161a]/60 hover:bg-[#202026]/80 text-[#22d3ee]/80 hover:text-[#22d3ee] text-xs font-semibold whitespace-nowrap shadow-inner transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-[#22d3ee]/30';
 const PERSONALIZE_TOOLBAR_DISABLED_CLASS = 'opacity-50 cursor-not-allowed hover:bg-[#16161a]/60';
 const personalizeToolbar = (options) => (
   <PersonalizeToolbarAction
@@ -1060,7 +1060,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {activeTab === 'design-agent' && <DesignAgentStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} onRequestApiKey={() => setShowApiKeyPopup(true)} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={templateData} />}
          {activeTab === 'vfx-studio' && <MemoryRouter initialEntries={['/']}><VFXStudio apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} onDismissApiKey={() => setShowApiKeyPopup(false)} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} /></MemoryRouter>}
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
-         {activeTab === 'storyboard' && <MemoryRouter initialEntries={['/']}><Storyboard apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} templateData={templateData} /></MemoryRouter>}
+         {activeTab === 'storyboard' && <Storyboard apiKey={apiKey} templateData={templateData} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
          {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
          {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}

@@ -3414,6 +3414,7 @@ export default function VideoStudio({
                     onClick={toggleDropdown("ar")}
                     className={promptControlClassName({
                       active: openDropdown === "ar",
+                    compact: true,
                     })}
                   >
                     <PromptAspectRatioIcon />
@@ -3530,6 +3531,7 @@ export default function VideoStudio({
                     onClick={toggleDropdown("duration")}
                     className={promptControlClassName({
                       active: openDropdown === "duration",
+                    compact: true,
                     })}
                   >
                     <PromptDurationIcon />
@@ -3581,6 +3583,7 @@ export default function VideoStudio({
                     onClick={toggleDropdown("resolution")}
                     className={promptControlClassName({
                       active: openDropdown === "resolution",
+                    compact: true,
                     })}
                   >
                     <PromptQualityIcon />

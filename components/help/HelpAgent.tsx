@@ -182,10 +182,6 @@ export function FeatureCard({ guide, feature, open = false, showStudio = false, 
   );
 }
 
-/**
- * The studio's guide, shown with no AI call and no key: "<studio> guide · N features" with a link to the full guide page, the
- * studio's one-line description and how-to steps, then every feature as a card.
- */
 /** What the Academy teaches for this studio: workflows, the lessons to take, related courses and the Academy's example videos. */
 export function AcademySection({ guide }: { guide: StudioGuideData }) {
   const a = guide.academy;
@@ -245,6 +241,10 @@ export function AcademySection({ guide }: { guide: StudioGuideData }) {
   );
 }
 
+/**
+ * The studio's guide, shown with no AI call and no key: "<studio> guide · N features" with a link to the full guide page, the
+ * studio's one-line description and how-to steps, then every feature as a card.
+ */
 export function StudioGuide({ guides, studioId, video }: { guides: GuideMap | null; studioId: string; video?: React.ReactNode }) {
   const g = guides?.[studioId];
   if (!g) return null;
