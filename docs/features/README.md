@@ -105,4 +105,5 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Video Outreach prospect research | studio | beta | Video Outreach > Prospects > Research | 2026-12-09 | [page](studio/video-outreach-research.md) |
 | Video Pages | studio | live | any studio's result > Add to Video Page; Video Pages window > My pages | 2026-11-25 | [page](studio/video-pages.md) |
 | Video Pages - Create from website | studio | beta | Video Pages > Choose a landing page > Create from website | 2026-12-11 | [page](studio/video-pages-create-from-website.md) |
+| Video Pages video replies and schedule window | studio | beta | Video Pages > page editor > "Video response request" section; Video Pages > page > Leads | 2026-12-16 | [page](studio/video-pages-video-replies.md) |
 | Zack D Studio | studio | live | Studio > Zack D Studio | 2026-11-11 | [page](studio/zack-d-studio.md) |

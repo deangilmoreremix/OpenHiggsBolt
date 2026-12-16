@@ -107,3 +107,16 @@
 .pk-proposal-notice { margin: 0 0 10px; font-size: 13px; color: var(--pk-muted, inherit); }
 .pk-proposal-error { margin: 0 0 10px; color: color-mix(in srgb, #dc2626 62%, var(--pk-text, #0f172a)); font-weight: 700; }
 .pk-proposal-done { padding: 14px 16px; border-radius: calc(var(--pk-radius, 12px) + 2px); background: color-mix(in srgb, var(--pk-accent, #2563eb) 14%, transparent); border: 1px solid var(--pk-line, transparent); font-weight: 700; }
+
+/* Video response request: a visitor records or chooses a short video reply. */
+.pk-vr { max-width: 720px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 48px); display: grid; gap: 14px; }
+.pk-vr-prompt { margin: 0; font-size: 1.1rem; font-weight: 600; }
+.pk-vr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pk-vr-row input[type="text"], .pk-vr-row input[type="email"] { flex: 1 1 200px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(127, 127, 127, 0.4); background: transparent; color: inherit; font: inherit; }
+.pk-vr-stage { display: grid; gap: 12px; }
+.pk-vr-video { width: 100%; max-height: 60vh; border-radius: 12px; background: #000; }
+.pk-vr-note, .pk-vr-timer { margin: 0; font-size: 0.9rem; opacity: 0.8; }
+.pk-vr-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 0.95rem; }
+.pk-vr-consent input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.pk-vr-error { margin: 0; color: #b42318; font-weight: 600; }
+.pk-vr-file { position: relative; cursor: pointer; overflow: hidden; }

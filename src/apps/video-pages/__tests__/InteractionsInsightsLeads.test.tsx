@@ -4,7 +4,7 @@ import React from 'react'
 import { render, screen, cleanup, within, fireEvent } from '@testing-library/react'
 
 vi.hoisted(() => { (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true })
-const api = vi.hoisted(() => ({ fetchPageStats: vi.fn(), fetchPageHeat: vi.fn(), fetchContactStats: vi.fn(), listContacts: vi.fn(), fetchPageInteractions: vi.fn(), listPageLeads: vi.fn(), getFormSettings: vi.fn(), saveFormSettings: vi.fn(), testFormWebhooks: vi.fn() }))
+const api = vi.hoisted(() => ({ fetchPageStats: vi.fn(), fetchPageHeat: vi.fn(), fetchContactStats: vi.fn(), listContacts: vi.fn(), fetchPageInteractions: vi.fn(), listPageLeads: vi.fn(), listVideoReplies: vi.fn(async () => []), getFormSettings: vi.fn(), saveFormSettings: vi.fn(), testFormWebhooks: vi.fn() }))
 vi.mock('@/src/lib/landingPages/api.js', () => api)
 import AnalyticsTab from '../AnalyticsTab'
 import LeadsTab, { leadsCsv, leadSource, attributionPairs } from '../LeadsTab'
