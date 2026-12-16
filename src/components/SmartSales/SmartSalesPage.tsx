@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { practiceContext, type PracticeContext } from '@/src/lib/smartsalesContext';
 import { AdvancedAI } from './AdvancedAI';
@@ -9,6 +9,7 @@ import SmartSalesSettings from '@/src/apps/smartsales/SmartSalesSettings';
 import { clearBriefing, peekBriefing, type PracticeBriefing } from '@/src/lib/smartsales/briefing';
 import { relevantObjectionIds } from '@/src/lib/smartsales/pitch';
 import { PracticeBriefingPanel } from './PracticeBriefingPanel';
+import { useSmartSalesHelp } from './useSmartSalesHelp';
 import { isHostedViewId, type HostedViewId } from '@/src/lib/smartsales/hostedRoutes';
 import { useSmartSalesStorage } from './useSmartSalesStorage';
 import { useSmartSalesPreferences } from './usePreferences';
@@ -125,6 +126,9 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
     choose('academy');
   }, [choose]);
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  useSmartSalesHelp(rootRef);
+
   const panel = (id: SmartSalesMode, body: React.ReactNode) => (
     <div role="tabpanel" id={`smartsales-panel-${id}`} aria-labelledby={`smartsales-tab-${id}`} hidden={mode !== id} className="min-h-0 flex-1 overflow-y-auto">
       {mode === id ? body : null}
@@ -132,7 +136,7 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
   );
 
   return (
-    <div data-reduce-motion={preferences.reduceMotion ? 'true' : undefined} className={`ss-theme flex h-full w-full min-w-0 flex-col overflow-hidden bg-ss-bg text-ss-ink md:flex-row ${preferences.reduceMotion ? '[&_*]:!animate-none [&_*]:!transition-none' : ''}`}>
+    <div ref={rootRef} data-reduce-motion={preferences.reduceMotion ? 'true' : undefined} className={`ss-theme flex h-full w-full min-w-0 flex-col overflow-hidden bg-ss-bg text-ss-ink md:flex-row ${preferences.reduceMotion ? '[&_*]:!animate-none [&_*]:!transition-none' : ''}`}>
       <ModeSelector mode={mode} onModeChange={choose} />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
       {panel('free', (
