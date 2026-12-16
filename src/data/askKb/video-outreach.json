@@ -107,7 +107,7 @@
       "whyToUse": "Reach every editing step from one place.",
       "inputRequired": "A recording or uploaded video.",
       "restrictions": "No separate limit found in the code beyond what the studio already checks.",
-      "details": "The bar above the recording lists Captions, Language, Script, Edit, Thumbnail, Personalize, Copy link, Preview, Browser check, Share video and Close. Each button opens its own panel. You click a name to reach that editing step without leaving the recording.\n\nThe toolbar puts every editing step in one place, so you do not hunt through the studio. It works once you have a recording or an uploaded video. The source lists no separate limit for the toolbar beyond what the studio already checks. The sections below explain what each panel does."
+      "details": "The bar above the recording lists Captions, Language, Script, Edit, Thumbnail, Personalize, Copy link, Preview, Browser check, Share video and Close. Each button opens its own panel. You click a name to reach that editing step without leaving the recording.\n\nThe toolbar puts every editing step in one place, so you do not hunt through the studio. It works once you have a recording or an uploaded video. The sections below explain what each panel does."
     },
     {
       "feature": "Script and teleprompter with Write with AI",
@@ -131,7 +131,7 @@
       "whyToUse": "Fit a channel and clean up the picture.",
       "inputRequired": "A recording.",
       "restrictions": "Runs in your browser when you click Apply edits.",
-      "details": "Edit also changes how the picture looks. Shape offers Same as recording, 16:9, 1:1, 4:5 and 9:16. You can set Rotate, Flip, Zoom, Brightness, Contrast, Saturation, Warmth and Vignette. Reset look returns the picture to its start. Background offers Keep it, Blur, Picture or Solid color.\n\nUse these controls to fit a channel and clean up the picture. You need a recording. The changes run in your browser when you click Apply edits, so nothing is final until you do."
+      "details": "Edit also changes how the picture looks. Shape offers Same as recording, 16:9, 1:1, 4:5 and 9:16. You can set Rotate, Flip, Zoom, Brightness, Contrast, Saturation, Warmth and Vignette. Reset look returns the picture to its start. Background offers Keep it, Blur, Picture or Solid colour.\n\nUse these controls to fit a channel and clean up the picture. You need a recording. The changes run in your browser when you click Apply edits, so nothing is final until you do."
     },
     {
       "feature": "Audio and music",
@@ -163,7 +163,7 @@
       "whyToUse": "Balance size and quality.",
       "inputRequired": "A recording.",
       "restrictions": "Export makes an H.264 MP4 in your browser.",
-      "details": "You choose the size of the exported video. The choices are Small file, Standard or High quality. There are also device presets called Light, Balanced and Best quality. When you export, the studio makes an H.264 MP4 in your browser.\n\nUse this setting to balance file size against quality. A smaller file is easier to send and load, and a higher quality file looks sharper. You need a recording to export. The source lists no other limits for this feature."
+      "details": "You choose the size of the exported video. The choices are Small file, Standard or High quality. There are also device presets called Light, Balanced and Best quality. When you export, the studio makes an H.264 MP4 in your browser.\n\nUse this setting to balance file size against quality. A smaller file is easier to send and load, and a higher quality file looks sharper. You need a recording to export."
     },
     {
       "feature": "Lip sync and voice preview",
@@ -203,7 +203,7 @@
       "whyToUse": "Use prospect pictures.",
       "inputRequired": "Pictures.",
       "restrictions": "No separate limit found in the code beyond what the studio already checks.",
-      "details": "A Scenes card with Show and Hide places pictures in the video. You set the start, the seconds and the layout, either In a corner or Whole screen. A Brand overlay sets the logo corner: Bottom left, Bottom right or Top left. There are also page options. Prepare pictures for selected, Save setup and Delete handle saved setups.\n\nUse it to show prospect pictures in the video and on the page. You need pictures. The source lists no separate limit beyond what the studio already checks."
+      "details": "A Scenes card with Show and Hide places pictures in the video. You set the start, the seconds and the layout, either In a corner or Whole screen. A Brand overlay sets the logo corner: Bottom left, Bottom right or Top left. There are also page options. Prepare pictures for selected, Save setup and Delete handle saved setups.\n\nUse it to show prospect pictures in the video and on the page. You need pictures."
     },
     {
       "feature": "Personalize your video modal",
@@ -243,7 +243,7 @@
       "whyToUse": "Find and reuse videos.",
       "inputRequired": "Videos.",
       "restrictions": "No separate limit found in the code beyond what the studio already checks.",
-      "details": "The library is titled Dynamic Videos. Create Dynamic Video starts a new one. You can use Search your videos and Sort by Newest first, Name A to Z or Most watched. Clear filters resets the list. An In progress card has Continue. Each video card has Open and New prospects, same video.\n\nUse it to find and reuse videos. You need videos you have already made. The source lists no separate limit beyond what the studio already checks."
+      "details": "The library is titled Dynamic Videos. Create Dynamic Video starts a new one. You can use Search your videos and Sort by Newest first, Name A to Z or Most watched. Clear filters resets the list. An In progress card has Continue. Each video card has Open and New prospects, same video.\n\nUse it to find and reuse videos. You need videos you have already made."
     },
     {
       "feature": "Results table",
@@ -251,7 +251,7 @@
       "whyToUse": "See what happened.",
       "inputRequired": "A sent campaign.",
       "restrictions": "No separate limit found in the code beyond what the studio already checks.",
-      "details": "The results view shows totals for Campaigns, Contacts, Watched and Button clicks. A How far prospects watched chart marks 25, 50, 75 and Watched to the end. A table lists Campaign, Date, Videos, Watched and Clicks. Rows expand to show each contact. Refresh updates the numbers, and Open the video page opens the page.\n\nUse it to see what happened after you sent the links. You need a sent campaign. The source lists no separate limit beyond what the studio already checks."
+      "details": "The results view shows totals for Campaigns, Contacts, Watched and Button clicks. A How far prospects watched chart marks 25, 50, 75 and Watched to the end. A table lists Campaign, Date, Videos, Watched and Clicks. Rows expand to show each contact. Refresh updates the numbers, and Open the video page opens the page.\n\nUse it to see what happened after you sent the links. You need a sent campaign."
     },
     {
       "feature": "Browser check",
@@ -267,7 +267,7 @@
       "whyToUse": "Use more advanced editing.",
       "inputRequired": "A recording.",
       "restrictions": "No separate limit found in the code beyond what the studio already checks.",
-      "details": "The link 'Or open the Full Recorder (captions, scenes, B-roll)' opens the fuller recorder. You record or edit there. When you finish, the exported video comes back into the studio and becomes the campaign video, so you do not need to upload it again.\n\nUse it when you want more advanced editing than the studio's own panels give you. You need a recording to work from. The source lists no separate limit for this link beyond what the studio already checks."
+      "details": "The link 'Or open the Full Recorder (captions, scenes, B-roll)' opens the fuller recorder. You record or edit there. When you finish, the exported video comes back into the studio and becomes the campaign video, so you do not need to upload it again.\n\nUse it when you want more advanced editing than the studio's own panels give you. You need a recording to work from."
     }
   ],
   "howToUse": "Open Video Outreach at /studio/video-outreach. With the purchase, work through the six steps: Record your video, set the AI intro (voice and greeting), choose and edit your Page, add Prospects, then Generate & share. Send each prospect's email from your own mailbox, and open Videos to find the campaign again and see who watched. Without the purchase you see a read-only sample and the Unlock Video Outreach prompt.",

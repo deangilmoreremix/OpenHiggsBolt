@@ -65,7 +65,7 @@
       "whyToUse": "Move the file where you need it, or remove it when you are done.",
       "inputRequired": "a finished download",
       "restrictions": "The download link is private and expires, so the Video Page button first copies the file to your Library. Audio cannot be used on a Video Page. If the Library is unavailable you see a message to try again.",
-      "details": "On a Completed download you can click 'Add to Library', which copies the file into your asset library. You can also click 'Save to device', which opens a private, short-lived download link in a new tab. Video files also have a Video Page button. Failed or canceled downloads offer Retry, which restarts with the same link, quality and clip range. Running downloads offer Cancel. Anything not running offers Delete.\n\nUse them to move the file where you need it, or to remove it when you are done. You need a finished download. The download link expires, so the Video Page button first copies the file to your Library. Audio cannot be used on a Video Page."
+      "details": "On a Completed download you can click 'Add to Library', which copies the file into your asset library. You can also click 'Save to device', which opens a private, short-lived download link in a new tab. Video files also have a Video Page button. Failed or cancelled downloads offer Retry, which restarts with the same link, quality and clip range. Running downloads offer Cancel. Anything not running offers Delete.\n\nUse them to move the file where you need it, or to remove it when you are done. You need a finished download. The download link expires, so the Video Page button first copies the file to your Library. Audio cannot be used on a Video Page."
     },
     {
       "feature": "Embedded SmartDownloader",
@@ -89,7 +89,7 @@
       "whyToUse": "Understand what went wrong and what to do.",
       "inputRequired": "A failed download.",
       "restrictions": "Some actions have rules, for example a running download must be cancelled first: Cancel the download before deleting it.",
-      "details": "When a download fails, the studio shows a plain message instead of a code. The messages cover link problems, playlists, live streams and videos that are too long. They also cover size or rate limits, a busy service and file problems. Read the message first, because it says what to do next.\n\nUse it to understand what went wrong. It applies after a failed download. Some actions have rules. For example, a running download must be canceled first, and the message reads 'Cancel the download before deleting it.' Use Retry on failed rows so your settings are kept."
+      "details": "When a download fails, the studio shows a plain message instead of a code. The messages cover link problems, playlists, live streams and videos that are too long. They also cover size or rate limits, a busy service and file problems. Read the message first, because it says what to do next.\n\nUse it to understand what went wrong. It applies after a failed download. Some actions have rules. For example, a running download must be cancelled first, and the message reads 'Cancel the download before deleting it.' Use Retry on failed rows so your settings are kept."
     },
     {
       "feature": "Download page and history in the embedded app",
@@ -97,7 +97,7 @@
       "whyToUse": "Manage several downloads.",
       "inputRequired": "One or more links.",
       "restrictions": "Remove Selected has an Also delete files option. Labels come from the app's English text and may differ in another language.",
-      "details": "The embedded app has a download page. You enter video links under 'Enter Video URL', one URL per line. You can use 'One-Click Download', and you can Pause, Resume and Cancel. The history has the filters All, Completed, Errors and Canceled. It also has Select and 'Remove Selected'.\n\nUse it to manage several downloads. It needs one or more links. 'Remove Selected' has an 'Also delete files' option. The labels come from the app's English text and may differ in another language. This applies only when the embedded app is shown instead of the built-in panel."
+      "details": "The embedded app has a download page. You enter video links under 'Enter Video URL', one URL per line. You can use 'One-Click Download', and you can Pause, Resume and Cancel. The history has the filters All, Completed, Errors and Cancelled. It also has Select and 'Remove Selected'.\n\nUse it to manage several downloads. It needs one or more links. 'Remove Selected' has an 'Also delete files' option. The labels come from the app's English text and may differ in another language. This applies only when the embedded app is shown instead of the built-in panel."
     },
     {
       "feature": "Subscriptions in the embedded app",

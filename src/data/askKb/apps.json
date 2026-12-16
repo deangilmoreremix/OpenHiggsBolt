@@ -199,7 +199,7 @@
       "whyToUse": "Recognize an app quickly before using its buttons.",
       "inputRequired": "None.",
       "restrictions": "Cards without a hosted demo have no clickable picture. A small footer link on each card goes to the source code, and is greyed out with 'Repository not yet published' when none exists.",
-      "details": "Each app card shows a preview picture, the category in small capitals, the app name and a two-line description. While the picture loads, a spinner shows. If it cannot load, a tile with the app's first letter appears. Click the picture to open the live demo when one exists.\n\nUse the card to recognize an app quickly before you use its buttons. You do not need to prepare anything. Cards without a hosted demo have no clickable picture. A small footer link on each card goes to the source code. It is greyed out with 'Repository not yet published' when no repository exists."
+      "details": "Each app card shows a preview picture, the category in small capitals, the app name and a two-line description. While the picture loads, a spinner shows. If it cannot load, a tile with the app's first letter appears. Click the picture to open the live demo when one exists.\n\nUse the card to recognize an app quickly before you use its buttons. You do not need to prepare anything. Cards without a hosted demo have no clickable picture. A small footer link on each card goes to the source code. It is grayed out with 'Repository not yet published' when no repository exists."
     },
     {
       "feature": "Reseller Deployment Center button",

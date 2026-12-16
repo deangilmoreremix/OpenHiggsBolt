@@ -318,7 +318,7 @@
       "whyToUse": "Pick how much effort the studio should put into the picture.",
       "inputRequired": "Nothing to prepare.",
       "restrictions": "Standard is the default. The code states that for most models quality is only a label, so the choice may not change the picture.",
-      "details": "Under QUALITY there are three cards: Draft, Standard and Best. Draft shows about 5 seconds, Standard about 15 and Best about 45. These times are hints on the cards and in the progress area, not exact timings. Standard is selected by default.\n\nThe idea is Draft for exploring and Best for final versions. Be careful, though. The code does not send the quality level to GPT Image 2, GPT Image 1, DALL·E 3 or DALL·E 2. For these models, quality is only a label, and your choice may not change the picture. Check your results. Put what you need into the description."
+      "details": "Under QUALITY there are three cards: Draft, Standard and Best. Draft shows about 5 seconds, Standard about 15 and Best about 45. These times are hints on the cards and in the progress area, not exact timings. Standard is selected by default.\n\nThe idea is Draft for exploring and Best for final versions. Be careful, though. The studio does not send the quality level to GPT Image 2, GPT Image 1, DALL·E 3 or DALL·E 2. For these models, quality is only a label, and your choice may not change the picture. Check your results. Put what you need into the description."
     },
     {
       "feature": "VARIATIONS buttons",

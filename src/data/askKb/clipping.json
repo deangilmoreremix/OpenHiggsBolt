@@ -173,7 +173,7 @@
       "whyToUse": "Review every highlight at a glance before you download or post it.",
       "inputRequired": "A finished run with Coordinates Only switched off.",
       "restrictions": "If the service returns no clips, the page shows \"No video clips generated. Try re-running.\" Clicking a card does not open a larger player.",
-      "details": "In the default mode, the result page shows the heading 'Extracted Video Clips'. Below it is a card for each clip, labeled 'Clip #1', 'Clip #2' and so on. The cards are shaped to your chosen aspect ratio. Hover a card to play a muted preview.\n\nUse it to review every highlight at a glance before you download or post it. You need a finished run with Coordinates Only switched off. Clicking a card does not open a larger player, so use Download to watch the full file. If the service returns no clips, the page shows 'No video clips generated. Try re-running.'"
+      "details": "In the default mode, the result page shows the heading 'Extracted Video Clips'. Below it is a card for each clip, labelled 'Clip #1', 'Clip #2' and so on. The cards are shaped to your chosen aspect ratio. Hover a card to play a muted preview.\n\nUse it to review every highlight at a glance before you download or post it. You need a finished run with Coordinates Only switched off. Clicking a card does not open a larger player, so use Download to watch the full file. If the service returns no clips, the page shows 'No video clips generated. Try re-running.'"
     },
     {
       "feature": "Clip actions on each card",

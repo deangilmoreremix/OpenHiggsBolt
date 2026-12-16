@@ -357,6 +357,25 @@ const overviewImage = (id: string): string | undefined => {
   return dive?.posterSrc;
 };
 const text = (v: unknown) => (Array.isArray(v) ? v.join(' ') : v ? String(v) : '');
+
+// The Academy's "Create with <studio>" content for each studio: its example workflows, the lessons to take (with why),
+// its related courses and the Academy's own example videos for those courses (src/data/academyMediaManifest.json).
+type MediaEntry = { track: string; type: string; src: string; file: string };
+const academyMedia = JSON.parse(rd('src/data/academyMediaManifest.json')) as MediaEntry[];
+const mediaByTrack = new Map<string, MediaEntry[]>();
+for (const m of academyMedia) mediaByTrack.set(m.track, [...(mediaByTrack.get(m.track) ?? []), m]);
+const baseName = (src: string) => src.replace(/^.*\//, '').replace(/\.[a-z0-9]+$/i, '');
+const humanize = (name: string) => { const t = name.replace(/[-_]+/g, ' ').replace(/\s+clip$/i, '').replace(/\bai\b/gi, 'AI').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+const academyVideos = (tracks: string[]) => {
+  const perTrack = tracks.map((t) => (mediaByTrack.get(t) ?? []).filter((m) => m.type === 'video'));
+  const picked: MediaEntry[] = [];
+  for (let i = 0; picked.length < 4 && perTrack.some((l) => i < l.length); i++) for (const l of perTrack) if (i < l.length && picked.length < 4) picked.push(l[i]);
+  return picked.map((v) => {
+    const sameName = (mediaByTrack.get(v.track) ?? []).filter((m) => m.type !== 'video' && baseName(m.src) === baseName(v.src));
+    const poster = sameName.find((m) => /\.jpe?g$|\.png$/i.test(m.src)) ?? sameName.find((m) => /\.gif$/i.test(m.src));
+    return { title: humanize(baseName(v.src)), src: v.src, ...(poster ? { poster: poster.src } : {}) };
+  });
+};
 for (const s of kb) {
   const id = String(s.id);
   const ask = askByStudio[id] ?? {};
@@ -389,6 +408,23 @@ for (const s of kb) {
     ...(route && s.kind !== 'window' ? { openUrl: route } : {}),
     howToSteps: (s.howToSteps as string[] | undefined) ?? [],
     features,
+    ...(() => {
+      const ag = getStudioGuide(id);
+      if (!ag) return {};
+      return {
+        academy: {
+          tagline: ag.tagline,
+          guideUrl: academyStudioUrl(id),
+          workflows: ((s.exampleWorkflows as { title: string; steps: string[] }[] | undefined) ?? []).map((w) => ({ title: w.title, steps: w.steps })),
+          lessons: [
+            ...ag.lessons.map((l) => ({ title: lessonTitle(l.track, l.lesson), why: l.why, url: academyTrackUrl(l.track, l.lesson) })),
+            ...(ag.resellerLessons ?? []).map((l) => ({ title: `${l.id} ${l.title}`, why: 'Reseller Setup Walkthrough', url: `/academy/reseller/launch?lesson=${l.id}` })),
+          ],
+          courses: ag.tracks.map((t) => ({ title: trackTitle(t), url: academyTrackUrl(t) })),
+          videos: academyVideos(ag.tracks),
+        },
+      };
+    })(),
   };
 }
 const stepsNext = JSON.stringify(stepsOut) + '\n';

@@ -155,7 +155,7 @@
       "whyToUse": "To fine-tune lighting, setting or motion when the video and images are not enough.",
       "inputRequired": "Nothing. It is optional.",
       "restrictions": "Optional. If left empty, the gallery card is labelled with the mode name (Motion Transfer or Objects Swap).",
-      "details": "The text box in the bottom bar takes an optional note. Its placeholder reads 'Optional — describe additional scene details, lighting, or motion nuances...'. What you type is added to guide the new video. The studio already adds its own instruction for the chosen mode before your text.\n\nUse it to fine-tune lighting, setting or motion when the video and images are not enough. It needs nothing, because it is optional. If you leave it empty, the gallery card is labeled with the mode name, Motion Transfer or Objects Swap."
+      "details": "The text box in the bottom bar takes an optional note. Its placeholder reads 'Optional — describe additional scene details, lighting, or motion nuances...'. What you type is added to guide the new video. The studio already adds its own instruction for the chosen mode before your text.\n\nUse it to fine-tune lighting, setting or motion when the video and images are not enough. It needs nothing, because it is optional. If you leave it empty, the gallery card is labelled with the mode name, Motion Transfer or Objects Swap."
     },
     {
       "feature": "Model picker",

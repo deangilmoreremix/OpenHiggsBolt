@@ -238,7 +238,7 @@
       "whyToUse": "Look at a result in full size and save it.",
       "inputRequired": "A generated asset.",
       "restrictions": "No separate limit found in the code beyond what the studio already checks.",
-      "details": "Generated assets appear as thumbnails under Go-AI's reply. A download icon on hover saves one directly. Click a thumbnail to open a viewer. It shows the asset name, its type, a player for video and audio, and a 'Download' button.\n\nUse it to look at a result at full size and save it. You need a generated asset. Chat messages are not restored when you reopen a project, so download what you want to keep. The source lists no separate limit for this feature beyond what the studio already checks."
+      "details": "Generated assets appear as thumbnails under Go-AI's reply. A download icon on hover saves one directly. Click a thumbnail to open a viewer. It shows the asset name, its type, a player for video and audio, and a 'Download' button.\n\nUse it to look at a result at full size and save it. You need a generated asset. Chat messages are not restored when you reopen a project, so download what you want to keep."
     },
     {
       "feature": "Add to Video Page and Post to social",

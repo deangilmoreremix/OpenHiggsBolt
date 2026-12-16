@@ -219,7 +219,7 @@
       "whyToUse": "Apply a ready-made effect or put a face from a second picture onto your reference.",
       "inputRequired": "A reference image, and for face swap also a face image.",
       "restrictions": "These buttons appear only for models that support them. A face-swap model will not run until you add the face image ('Please upload a swap face image.').",
-      "details": "Some image-to-image models show an Effect button. It opens an 'Effect Type' list. Face-swap models show an extra upload button labeled 'Face', with the tooltip 'Swap Face', next to the reference image. Use it to add the face that goes onto your reference.\n\nUse them to apply a ready-made effect or to put a face from a second picture onto your reference. You need a reference image. For face swap, you also need a face image. These buttons appear only for models that support them. A face-swap model will not run until you add the face image. Otherwise you see 'Please upload a swap face image.'"
+      "details": "Some image-to-image models show an Effect button. It opens an 'Effect Type' list. Face-swap models show an extra upload button labelled 'Face', with the tooltip 'Swap Face', next to the reference image. Use it to add the face that goes onto your reference.\n\nUse them to apply a ready-made effect or to put a face from a second picture onto your reference. You need a reference image. For face swap, you also need a face image. These buttons appear only for models that support them. A face-swap model will not run until you add the face image. Otherwise you see 'Please upload a swap face image.'"
     },
     {
       "feature": "Reference upload panel",

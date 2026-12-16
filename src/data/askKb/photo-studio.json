@@ -224,7 +224,7 @@
       "whyToUse": "Add your own wishes, such as props, colors or mood, on top of the chosen style.",
       "inputRequired": "Nothing; it is optional.",
       "restrictions": "No separate limit found in the code beyond what the studio already checks.",
-      "details": "'Extra direction (optional)' is a text box next to Aspect and Resolution. Whatever you type is added to the scene instructions as additional direction. You can ask for props, colors or mood.\n\nUse it to put your own wishes on top of the chosen style. It is optional, so you can leave it empty. The source lists no separate limit for this box beyond what the studio already checks. Keep the request short and clear, because the prompt also tells the model to keep the product's shape, color, materials and proportions."
+      "details": "'Extra direction (optional)' is a text box next to Aspect and Resolution. Whatever you type is added to the scene instructions as additional direction. You can ask for props, colors or mood.\n\nUse it to put your own wishes on top of the chosen style. It is optional, so you can leave it empty. Keep the request short and clear, because the prompt also tells the model to keep the product's shape, color, materials and proportions."
     },
     {
       "feature": "Brand drop-down",
