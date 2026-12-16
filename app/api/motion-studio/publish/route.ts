@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { sanitizeName } from '@/src/server/motionCapture'
-import { parsePlatforms, submitUpload, UploadPostError, validatePublish, YOUTUBE_PRIVACY, type PublishRequest } from '@/src/server/uploadPost'
+import { buildForm, checkAccount, parsePlatforms, submitUpload, UploadPostError, validatePublish, YOUTUBE_PRIVACY, type PublishRequest } from '@/src/server/uploadPost'
 import { rateLimit, rateLimit429 } from '../../../../lib/rateLimit'
 import { requireMotionStudioUser } from '../lib/auth'
 import { loadPublishAccount } from '../lib/publishAccount'
@@ -20,8 +20,8 @@ export function ownVideoUrl(url: string, userId: string, supabaseUrl = process.e
 }
 
 /**
- * POST /api/motion-studio/publish  { videoUrl, title, description?, platforms[], scheduledDate?, timezone?, youtubePrivacy?, aiGenerated?, confirmed: true }
- *   → { state: 'accepted' | 'unknown', requestId }
+ * POST /api/motion-studio/publish  { videoUrl, title, description?, platforms[], scheduledDate?, timezone?, youtubePrivacy?, aiGenerated?, confirmed: true | dryRun: true }
+ *   → { state: 'accepted' | 'unknown', requestId }  (a dry run → { dryRun, ok, authOk, missingPlatforms, form }, nothing uploaded)
  *
  * Publishes a finished film with the account's own Upload-Post key (upstream publish/upload_post.py). Nothing is sent
  * unless the person confirmed the caption and platforms in the app (`confirmed: true`); an unclear outcome is reported
@@ -36,7 +36,8 @@ export async function POST(req: NextRequest) {
   } catch {
     // validated below
   }
-  if (body.confirmed !== true) return NextResponse.json({ error: 'Confirm the caption and platforms first', code: 'NOT_CONFIRMED' }, { status: 400 })
+  const dryRun = body.dryRun === true
+  if (!dryRun && body.confirmed !== true) return NextResponse.json({ error: 'Confirm the caption and platforms first', code: 'NOT_CONFIRMED' }, { status: 400 })
   const videoUrl = typeof body.videoUrl === 'string' ? body.videoUrl : ''
   if (!ownVideoUrl(videoUrl, user.userId)) return NextResponse.json({ error: 'Render and save the film first', code: 'BAD_VIDEO' }, { status: 400 })
 
@@ -59,6 +60,32 @@ export async function POST(req: NextRequest) {
   }
   const issues = validatePublish(request)
   if (issues.length) return NextResponse.json({ error: issues.join(' '), code: 'BAD_POST' }, { status: 400 })
+
+  // Dry run (upstream --dry-run): check the key, the profile and which chosen platforms are connected, and show the
+  // fields that would be sent. Nothing is uploaded.
+  if (dryRun) {
+    let authOk = false
+    let authError: string | null = null
+    let connected: string[] = []
+    try {
+      connected = (await checkAccount(fetch, acc.key, acc.user)).connected
+      authOk = true
+    } catch (err) {
+      authError = err instanceof Error ? err.message : String(err)
+    }
+    const missing = request.platforms.filter((p) => !connected.includes(p))
+    return NextResponse.json({
+      dryRun: true,
+      ok: authOk && missing.length === 0,
+      authOk,
+      authError,
+      user: acc.user,
+      platforms: request.platforms,
+      connectedPlatforms: connected,
+      missingPlatforms: missing,
+      form: buildForm(request).filter(([k]) => k !== 'request_id'),
+    })
+  }
 
   let video: Blob
   try {

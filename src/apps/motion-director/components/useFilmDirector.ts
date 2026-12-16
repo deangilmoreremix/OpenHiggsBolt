@@ -107,7 +107,7 @@ export interface FilmSettings {
   pickedRecipes: MotionTemplate[];
   /** Stock B-roll cutaways (default on). */
   broll?: boolean;
-  /** Where the sound effects come from: the bundled library (default) or Freesound, per film (upstream sfx-sourcing). */
+  /** Where the sound effects come from: Freesound for this film (default, as upstream) or the bundled library. */
   sounds?: 'library' | 'freesound';
 }
 
@@ -789,8 +789,9 @@ export function useFilmDirector(opts: {
       let project = runRef.current?.silent ? silentFilm(fixedFilm.project) : fixedFilm.project;
       libraryProject.current = project;
       soundPicks.current = {};
-      // Sound effects from Freesound for this film (upstream sfx-sourcing), when asked for: each action gets one sound, pinned by its peak.
-      if (!runRef.current?.silent && (soundsPref.current ?? s.sounds) === 'freesound') {
+      // Sound effects from Freesound for this film, by default as upstream does for every new film (references/sfx-sourcing.md):
+      // each action gets one sound, pinned by its peak. An action Freesound cannot serve keeps the bundled sound.
+      if (!runRef.current?.silent && (soundsPref.current ?? s.sounds ?? 'freesound') === 'freesound') {
         glog('Finding the sound effects on Freesound', 'running');
         const sourced = await sourceFilmSounds(project, (q, max, pick) => fetchSfx(q, max, pick), (url) => analyzeSound(url, buildAbort.signal)).catch(() => null);
         if (!live()) return;
@@ -859,6 +860,8 @@ export function useFilmDirector(opts: {
           ...(brollCredits(storyboard.plan).length ? ['Stock footage:', ...brollCredits(storyboard.plan).map((c) => `- ${c}`)] : []),
           ...(soundCredits(project).length ? ['Sounds from Freesound:', ...soundCredits(project).map((c) => `- ${c}`)] : []),
           'Play it here, render the MP4, or open it in the Motion Workbench to edit shots, copy, timing and sound.',
+          // Upstream's delivery wrap-up, item 3: say once that the film can also become an editable JianYing draft.
+          'It can also be exported as an editable JianYing (CapCut China) draft ("Download JianYing draft"): change the captions, the speed and order of each shot, and the sounds there.',
         ].filter(Boolean).join('\n'),
       );
       // Stage 7: the independent reviewer (a model that did not make the film) gets the spec, every shot's card,
