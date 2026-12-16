@@ -1,0 +1,55 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { getAllDemos, getDemoGroups, getDemoPage } from '../src/studioGuides/loadDemoPages.js';
+import { getAllGuides, getGuideGroups } from '../src/studioGuides/loadGuides.js';
+import { demoHead, paragraphs } from '../src/studioGuides/demoPages.js';
+import { renderDemoHtml, renderDemosHubHtml } from '../src/studioGuides/renderDemo.js';
+
+const demos = getAllDemos();
+const guideCount = getAllGuides().length;
+
+describe('studio demo pages (/demos)', () => {
+  it('has a page for every studio demo, with the demo video and its recording on disk', () => {
+    expect(demos.length).toBeGreaterThan(20);
+    for (const d of demos) {
+      const page = getDemoPage(d.id);
+      expect(page, d.id).toBeTruthy();
+      for (const f of [d.videoSrc, d.posterSrc]) expect(fs.existsSync(path.join(process.cwd(), 'public', f)), `${d.id}: ${f}`).toBe(true);
+      const html = renderDemoHtml(page, guideCount, getGuideGroups());
+      expect(html, d.id).toContain(d.videoSrc);
+      expect(html, d.id).toContain('id="steps"');
+      expect(html, d.id).toContain('id="more"');
+    }
+  });
+
+  it('adds the guide write-up (overview, tips, questions) wherever the studio has a guide', () => {
+    const withGuide = demos.map((d) => getDemoPage(d.id)).filter((p) => p && p.guide);
+    expect(withGuide.length).toBeGreaterThanOrEqual(demos.length - 3);
+    for (const page of withGuide) {
+      const id = page.demo.id;
+      expect(page.overview.length, id).toBeGreaterThan(0);
+      expect(page.faqs.length, id).toBeGreaterThan(0);
+      expect(page.tips.length, id).toBeGreaterThan(0);
+      expect(page.guideHref, id).toMatch(/^\/studios\/.+\/$/);
+    }
+  });
+
+  it('links to the studio guide and groups the hub by category', () => {
+    const groups = getDemoGroups();
+    expect(groups.reduce((n, c) => n + c.demos.length, 0)).toBe(demos.length);
+    const hub = renderDemosHubHtml(groups, demos.length, guideCount, getGuideGroups());
+    for (const d of demos) expect(hub, d.id).toContain(`/demos/${d.id}/`);
+  });
+
+  it('describes each page for search engines', () => {
+    const h = demoHead(getDemoPage('image')!, 'https://go.smartvid.app');
+    expect(h.canonical).toBe('https://go.smartvid.app/demos/image/');
+    expect(h.jsonLd.some((j: { '@type': string }) => j['@type'] === 'VideoObject')).toBe(true);
+    expect(h.jsonLd.some((j: { '@type': string }) => j['@type'] === 'FAQPage')).toBe(true);
+  });
+
+  it('splits long text on blank lines', () => {
+    expect(paragraphs('One.\n\nTwo.\n\n\nThree.')).toEqual(['One.', 'Two.', 'Three.']);
+  });
+});

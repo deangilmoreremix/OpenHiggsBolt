@@ -4,7 +4,7 @@
 
 import { SITE_NAME, GUIDE_CATEGORIES, hubUrl, guideUrl } from './studioGuides.core.js';
 
-const esc = (s) =>
+export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Prose from the knowledge files: a blank line in the text starts a new paragraph. Only use inside a <p>.
@@ -145,7 +145,7 @@ export const GUIDE_CSS = `
 .sg-rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .sg-tile{display:block;text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden;transition:.2s}
 .sg-tile:hover{border-color:rgba(34,211,238,.6);transform:translateY(-2px)}
-.sg-tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top center;background:var(--panel2)}
+.sg-tile img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top center;background:var(--panel2)}
 .sg-tile div{padding:14px 16px}
 .sg-tile strong{display:block;margin-bottom:4px}
 .sg-tile p{margin:0;font-size:14px;color:var(--mute)}
@@ -203,7 +203,7 @@ export const GUIDE_CSS = `
 @media (max-width:480px){.sg-wrap{padding:0 16px}.sg-top nav a:not(.sg-btn){display:none}}
 `;
 
-function topBar() {
+export function topBar() {
   return `<header class="sg-top"><div class="sg-wrap">
   <a class="sg-logo" href="/">SmartVideo <span>GO</span></a>
   <nav aria-label="Main">
@@ -213,7 +213,7 @@ function topBar() {
   </nav></div></header>`;
 }
 
-function footer(guides, groups = []) {
+export function footer(guides, groups = []) {
   const cats = GUIDE_CATEGORIES.map((c) => `<a href="/studios/#${esc(slugCat(c.id))}">${esc(c.title)}</a>`).join('');
   // Every guide links to every other guide from here, so link weight flows across all of them.
   const dir = groups.map((c) => `<div><strong>${esc(c.title)}</strong><ul>${c.guides.map((x) => `<li><a href="${guideHref(x.slug)}" title="${esc(`${x.name}: ${x.shortDescription}`)}">${esc(x.name)}</a></li>`).join('')}</ul></div>`).join('');
@@ -225,11 +225,11 @@ function footer(guides, groups = []) {
 
 const slugCat = (id) => 'cat-' + id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-function img(src, alt, eager = false) {
+export function img(src, alt, eager = false) {
   return `<img src="${esc(src)}" alt="${esc(alt)}" width="1440" height="900" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
 
-function section(id, title, sub, body) {
+export function section(id, title, sub, body) {
   return `<section class="sg-sec" id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h">${esc(title)}</h2>${sub ? `<p class="sg-sub">${esc(sub)}</p>` : ''}${body}</section>`;
 }
 

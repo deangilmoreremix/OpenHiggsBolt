@@ -283,6 +283,12 @@ export default function StudioDemosSection({
                 >
                   Open {selected.name}
                 </Link>
+                <Link
+                  href={`/demos/${selected.id}/`}
+                  className="ml-3 inline-flex rounded-full border border-white/20 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+                >
+                  Read the full demo
+                </Link>
                 {(() => {
                   const dive = STUDIO_DEEP_DIVES.find((d) => d.id === (DEMO_TO_DEEP_DIVE[selected.id] ?? selected.id));
                   return dive ? (
