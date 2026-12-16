@@ -8,4 +8,4 @@ export default { root: fileURLToPath(new URL('.', import.meta.url)), resolve: { 
   { find: /^@\/types\/(.*)$/, replacement: `${R}/src/types/$1` }, { find: /^@\/stores\/(.*)$/, replacement: `${R}/src/stores/$1` },
   { find: /^@\/apps\/(.*)$/, replacement: `${R}/src/apps/$1` }, { find: /^@\/app\/(.*)$/, replacement: `${R}/app/$1` },
   { find: /^@\/packages\/studio\/(.*)$/, replacement: `${R}/packages/studio/$1` }, { find: /^@\/src\/(.*)$/, replacement: `${R}/src/$1` }, { find: /^@\/(.*)$/, replacement: `${R}/src/$1` },
-] }, server: { fs: { strict: false } }, define: { 'process.env': {} }, build: { chunkSizeWarningLimit: 99999, outDir: 'dist', emptyOutDir: true } }
+] }, server: { fs: { strict: false } }, define: { 'process.env': {} }, build: { chunkSizeWarningLimit: 99999, outDir: 'dist', emptyOutDir: true, rollupOptions: { input: { index: fileURLToPath(new URL('./index.html', import.meta.url)), product: fileURLToPath(new URL('./product.html', import.meta.url)) } } } }
