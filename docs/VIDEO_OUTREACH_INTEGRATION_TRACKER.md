@@ -40,4 +40,6 @@ Specs: `host.cjs` (38, real host), `bulk.cjs` (37), `videopages.cjs` (56 checks)
 | VO-FIX-029 | No unhandled JavaScript errors | BROWSER VERIFIED | Asserted in `videopages.cjs` and `styles.cjs`. |
 | VO-FIX-030 | No unrelated feature regressions | BROWSER VERIFIED | The four older studio specs (thumbnails 62, recorder 24, prospects 80, insights 98 checks) pass after the changes. The full host test suite was not re-run. |
 
+Production baseline (go.smartvid.app, QA account, signed in, read-only, 2026-12-16): the studio loads, and the host exposes only `window.__ovCreatePersonalPage`. `__ovOpenVideoPages` and `__ovOpenPersonalization` are `undefined`, which confirms the root cause for the Pages and Personalized Images buttons on the live site (the studio falls back to its embedded picker). Later steps need a recorded video, so were not exercised; nothing was saved to the account. Screenshot: `docs/outreach/screenshots/vo-prod-baseline-go.png`. The fixes are not deployed, so no row can be PRODUCTION VERIFIED yet.
+
 Counts: BROWSER VERIFIED 22, UNIT VERIFIED 5, IMPLEMENTED 2, BLOCKED 1 (30 total). PRODUCTION VERIFIED 0 (nothing is deployed, so production can only show the old behaviour).
