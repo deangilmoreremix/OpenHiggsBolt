@@ -19,6 +19,13 @@ Branches: OpenHiggsBolt `claude/focused-dirac-7mj9ta` @ 0142ef40 (pushed); remix
 4. Smart Tools (`guided/SmartTools.tsx`, 1,367 lines) additionally needs the Silero voice detector and several provider/modal fields. Not started.
 5. OpenHiggsBolt-only pieces for remix-new-editor (`localAI/runtime/*`, `transcribe.ts`, `soundLibrary.ts`, `useCutoutWarmup.ts`, `maskFile.ts`) not ported yet.
 
+### Merged feature by feature into the shared provider (each type-checked and tested before commit)
+- Business facts: address, opening hours and rating from the finder reach the form, the video prompt and a details card (`businessProof`, `FinderEnhancements`, `finderPalette`; 22 tests).
+- Finder: optional Google Maps details, CSV import, all social links and hours from the server route, newer opening-hours and site-signal logic (`finderEnhancement`; 10 tests; server suites 377 passed).
+- Import: signed-out visitors keep downloaded images in the tab with no sign-in error; the best new product picture lands on an empty product layer (`importDownload`, `assignImported`; 14 tests).
+- Saved client library: fixed a data-loss bug. OpenHiggsBolt wrote the whole job over the selected client's saved library, so opening the modal emptied saved logos and picking another client copied assets between clients. The new test fails on the old code and passes now.
+- Method that works: take one feature at a time, copy its standalone files, port its provider hunks by hand, run `tsc` (about 2 minutes) and the related tests, then commit.
+
 ### Finding from the first hand-merge attempt (viewer cluster)
 - The remix-new-editor player (`preview/PersonalizationPlayer.tsx`, `ViewerAdjustPanel.tsx`, `webStill.ts`, `viewerAdjustStore.ts`, `libraryAnimations.ts` additions) is a different viewer from OpenHiggsBolt's, not a superset. OpenHiggsBolt keeps its picture/zoom panel behind a toggle and portals it into a host element (`panelHost` in `viewerMirror.tsx`, used by `BeforeAfterPreview.tsx`). remix-new-editor builds the panel into an advanced transport bar (frame stepping, section loop, capture frame, GIF, pop-out, mini player).
 - The capture and GIF features call `renderStill` in the editor's `exportClient.js`. OpenHiggsBolt reaches the editor only through `apps/video-outreach/src/lib/editor/...` (alias `@vo`), whose `exportClient.js` has no `renderStill`. Porting capture/GIF means changing code under `apps/video-outreach`, which this work was told not to touch. Merging only the pure additions made 11 modal test files fail to load, so I reverted them; nothing was committed.
