@@ -110,6 +110,7 @@
      "https://tea.example/assets/green-2.jpg"
     ],
     "item_url": null,
+    "method": null,
     "name": "Green tea",
     "price": "USD 12.50",
     "purchase_url": null,
@@ -133,6 +134,7 @@
     "image_url": "https://tea.example/assets/black-1.jpg",
     "image_urls": [],
     "item_url": null,
+    "method": null,
     "name": "Black tea",
     "price": "USD 14.00",
     "purchase_url": null,
@@ -153,6 +155,7 @@
     "image_url": "https://tea.example/assets/sampler.jpg",
     "image_urls": [],
     "item_url": null,
+    "method": null,
     "name": "Tea sampler",
     "price": "USD 32.00",
     "purchase_url": null,

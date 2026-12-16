@@ -17,6 +17,8 @@ from urllib.parse import urljoin, urlparse
 
 from scrapling.parser import Selector
 
+from embedded_data import embedded_nodes
+
 from schemas import (
     BrandProfile, BusinessContact, BusinessHours, BusinessProfile, CallToAction,
     FaqItem, HistoryFact, Offer, PersonFact, PublishedEvent, ProductCatalogItem, RatingSummary, SellingPoint, ServiceCatalogItem, Testimonial,
@@ -88,6 +90,11 @@ def json_ld_nodes(page: Selector) -> list[dict]:
             out.extend(_flatten(json.loads(raw)))
         except (ValueError, TypeError):
             continue
+    # Records a page ships as app data (no JSON-LD for them): added only when JSON-LD has not already described the same item.
+    have = {(t, str(n.get("name") or "").lower()) for n in out for t in _types(n)}
+    for node in embedded_nodes(page):
+        if (node["@type"].lower(), str(node["name"]).lower()) not in have:
+            out.append(node)
     return out
 
 
@@ -972,7 +979,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                     det = catalog_detail(node, url)
                     profile.products.append(ProductCatalogItem(
                         name=name, description=_s(node.get("description")), price=_price(node.get("offers")),
-                        image_url=_image(node.get("image"), url), source_url=url, confidence=0.9,
+                        image_url=_image(node.get("image"), url), source_url=url, confidence=0.75 if node.get("_embedded") else 0.9,
+                        method="embedded-data" if node.get("_embedded") else None,
                         amount=det["amount"], currency=det["currency"], availability=det["availability"], category=det["category"] or vertical,
                         variants=det["variants"], item_url=det["item_url"], image_urls=det["image_urls"], features=det["highlights"],
                         purchase_url=det["action_url"] if det["action_url"] and det["action_url"] != det["item_url"] else None))

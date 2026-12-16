@@ -123,6 +123,7 @@ class ProductCatalogItem(BaseModel):
     video_urls: list[str] = Field(default_factory=list)  # videos published on the page about this one product (a demonstration), never guessed
     benefits: list[str] = Field(default_factory=list)  # the product page's own "Benefits" / "Why you'll love it" list, read only on a page about this one product
     purchase_url: Optional[str] = None  # where the page lets a shopper buy it (an offer's own address, or an add-to-cart / buy link on its page), never guessed
+    method: Optional[str] = None  # how it was read when not from JSON-LD (e.g. embedded-data); absent for JSON-LD and page markup
 
 
 class ServiceCatalogItem(BaseModel):
