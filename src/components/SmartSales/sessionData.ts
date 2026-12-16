@@ -19,7 +19,7 @@ export async function saveFinishedSession(
   const report = analyzeSession({ ...coach, turns });
   const score: StoredScore = { overall: report.overall, scores: scoreMap(report), report };
   const startedAt = meta.startedAt ?? Date.now() - report.durationMs;
-  await storage.saveSession({ ...meta, id, startedAt, endedAt: startedAt + report.durationMs, overall: report.overall });
+  await storage.saveSession({ mode: 'free', ...meta, id, startedAt, endedAt: startedAt + report.durationMs, overall: report.overall });
   await storage.saveTranscript(id, turns);
   await storage.saveScore(id, score);
   return { id, score };

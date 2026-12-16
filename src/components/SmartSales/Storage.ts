@@ -200,18 +200,31 @@ export class SmartSalesStorage {
    * (sessionId, blob, meta) or (blob, meta) with the session id bound here, so it works with either call style.
    */
   persistenceAdapter(boundSessionId?: string) {
-    const norm = (a: unknown, b?: unknown, c?: unknown): [string, Blob, Partial<RecordingMeta>] => {
-      if (typeof a === 'string') return [a, b as Blob, (c as Partial<RecordingMeta>) || {}];
-      if (!boundSessionId) throw new StorageError('bad-import', 'No session to attach this recording to.');
-      return [boundSessionId, a as Blob, (b as Partial<RecordingMeta>) || {}];
-    };
-    const idOf = (a?: string) => a || boundSessionId || '';
+    // The recorder hands over one payload per take ({blob, durationMs, mimeType, createdAt}). The first take of a
+    // practice session is stored under the session id (what the dashboard plays back); further takes get a suffix.
+    const prefix = boundSessionId || '';
+    const own = (key: string) => !!prefix && (key === prefix || key.startsWith(`${prefix}:`));
     return {
-      save: (a: unknown, b?: unknown, c?: unknown) => { const [id, blob, meta] = norm(a, b, c); return this.saveRecording(id, blob, meta); },
-      load: async (id?: string) => (await this.getRecording(idOf(id)))?.blob,
-      get: async (id?: string) => (await this.getRecording(idOf(id)))?.blob,
-      remove: (id?: string) => this.delete('recordings', idOf(id)),
-      delete: (id?: string) => this.delete('recordings', idOf(id)),
+      save: async (r: { blob: Blob; durationMs?: number; mimeType?: string; createdAt?: number } | Blob, ...rest: unknown[]): Promise<string> => {
+        // Back-compat with the earlier (sessionId, blob, meta) call shape.
+        if (typeof r === 'string') { const [blob, meta] = rest as [Blob, Partial<RecordingMeta>?]; await this.saveRecording(r, blob, meta || {}); return r; }
+        if (!prefix) throw new StorageError('bad-import', 'No session to attach this recording to.');
+        const payload = r instanceof Blob ? { blob: r } as { blob: Blob; durationMs?: number; mimeType?: string; createdAt?: number } : r;
+        const taken = await this.get('recordings', prefix);
+        const id = taken ? `${prefix}:${payload.createdAt ?? Date.now()}` : prefix;
+        await this.saveRecording(id, payload.blob, { durationMs: payload.durationMs, mimeType: payload.mimeType });
+        return id;
+      },
+      list: async () => {
+        const rows = await this.list<{ meta: RecordingMeta }>('recordings');
+        return rows.filter((row) => own(row.key)).map((row) => ({
+          id: row.key, durationMs: row.value.meta.durationMs ?? 0, mimeType: row.value.meta.mimeType, createdAt: row.value.meta.savedAt, size: row.value.meta.size,
+        }));
+      },
+      load: async (id?: string) => (await this.getRecording(id || prefix))?.blob ?? null,
+      get: async (id?: string) => (await this.getRecording(id || prefix))?.blob ?? null,
+      remove: (id?: string) => this.delete('recordings', id || prefix),
+      delete: (id?: string) => this.delete('recordings', id || prefix),
     };
   }
 

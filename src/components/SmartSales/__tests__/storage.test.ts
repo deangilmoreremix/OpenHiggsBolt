@@ -160,3 +160,24 @@ describe('SmartSales storage: concurrency', () => {
     expect(await s.getLessonProgress('l01')).toMatchObject({ completed: true, exercise: { answer: 'mine' }, quiz: { correct: true } });
   });
 });
+
+describe('SmartSales storage: recorder persistence adapter', () => {
+  it('saves recorder payloads, lists, loads and removes them, per session and per customer', async () => {
+    const a = getStorage('user_A');
+    await a.saveSession(sess('s1'));
+    const adapter = a.persistenceAdapter('s1');
+    const take = (n: number) => ({ blob: new Blob([new Uint8Array([n, n, n])], { type: 'audio/webm' }), durationMs: 1000 * n, mimeType: 'audio/webm', createdAt: 1700000000000 + n });
+    const id1 = await adapter.save(take(1));
+    const id2 = await adapter.save(take(2));
+    expect(id1).toBe('s1');
+    expect(id2).toBe('s1:1700000000002');
+    const listed = await adapter.list();
+    expect(listed.map((r) => r.id).sort()).toEqual(['s1', 's1:1700000000002']);
+    expect((await adapter.load(id2))?.size).toBe(3);
+    // another customer sees nothing, and another session's adapter does not list these takes
+    expect(await getStorage('user_B').persistenceAdapter('s1').list()).toEqual([]);
+    expect(await a.persistenceAdapter('s2').list()).toEqual([]);
+    await adapter.remove(id1);
+    expect((await adapter.list()).map((r) => r.id)).toEqual(['s1:1700000000002']);
+  });
+});

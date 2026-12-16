@@ -95,7 +95,7 @@ export function SmartSalesReports({ customerId, onChange, selectedId }: SmartSal
           {record ? (
             <div className="flex flex-wrap gap-2">
               <button type="button" className={btn} disabled={!turns.length} onClick={() => download(`transcript-${stamp}.txt`, transcriptToText(turns, { title: 'SmartSales AI practice transcript', startedAt: record.startedAt, customer: record.customerName }), 'text/plain')}>Download transcript (.txt)</button>
-              <button type="button" className={btn} disabled={!report} onClick={() => report && download(`smartsales-report-${stamp}.pdf`, sessionPdf(record, report, turns), 'application/pdf')}>Download PDF report</button>
+              <button type="button" className={btn} disabled={!report} onClick={() => report && download(`smartsales-report-${stamp}.pdf`, sessionPdf(record, report, turns) as unknown as BlobPart, 'application/pdf')}>Download PDF report</button>
               <button type="button" className={btn} onClick={() => download(`smartsales-session-${stamp}.csv`, sessionsToCsv([record]), 'text/csv')}>Download CSV</button>
               <button type="button" className={`${btn} hover:!border-red-400 hover:!text-red-300`} onClick={del}>Delete session</button>
             </div>

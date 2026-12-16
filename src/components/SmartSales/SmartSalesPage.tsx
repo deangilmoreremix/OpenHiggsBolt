@@ -62,7 +62,8 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
   }, [customerId]);
 
   // Academy / Library ask to practise a lesson or scenario: remember what they asked for and go to Free Practice.
-  const onPractice = useCallback((payload: Record<string, unknown> = {}) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const onPractice = useCallback((payload: any = {}) => {
     setContext(practiceContext({ source: 'academy', ...payload }));
     choose('free');
   }, [choose]);

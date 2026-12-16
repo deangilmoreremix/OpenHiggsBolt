@@ -476,9 +476,9 @@ function objectiveMetric(reps: RepTurn[], c: Record<string, Metric>, session: Co
     else if (/objection/.test(t)) { met = (c.objectionHandling.score ?? 0) >= 50; evidence = c.objectionHandling.evidence.slice(0, 2); }
     else if (/\bname\b/.test(t)) take(c.customerNameUsage, 1);
     else {
-      const words = [...new Set(tokens(text).filter((w) => w.length > 4 && !OBJ_STOP.has(w)))];
+      const words: string[] = [...new Set(tokens(text).filter((w) => w.length > 4 && !OBJ_STOP.has(w)))];
       const said = new Set(tokens(repText));
-      const hit = words.filter((w) => said.has(w));
+      const hit: string[] = words.filter((w) => said.has(w));
       met = words.length > 0 && hit.length / words.length >= 0.5;
     }
     return { criterion: text, met, evidence };

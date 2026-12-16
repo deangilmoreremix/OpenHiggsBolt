@@ -156,8 +156,8 @@ describe('SmartSales academy lesson data', () => {
         if (isLast) {
           expect(lesson.next, lesson.id).toBeNull();
         } else {
-          expect(lesson.next, lesson.id).toBe(lessons[index + 1].id);
-          expect(LESSONS.find((candidate) => candidate.id === lesson.next).track, lesson.id).toBe(track);
+          expect(lesson.next, lesson.id).toBe(lessons[index + 1]!.id);
+          expect(LESSONS.find((candidate) => candidate.id === lesson.next)!.track, lesson.id).toBe(track);
         }
       });
     }
