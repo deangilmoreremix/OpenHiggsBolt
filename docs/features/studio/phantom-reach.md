@@ -20,6 +20,9 @@ code:
   - apps/phantomreach-brand/free-audit/src/audit.mjs
   - apps/phantomreach-brand/free-audit/src/safeFetch.mjs
   - apps/phantomreach-brand/free-audit/src/routes.mjs
+  - apps/phantomreach-brand/free-audit/src/browser/worker.mjs
+  - apps/phantomreach-brand/free-audit/src/browser/proxy.mjs
+  - apps/phantomreach-brand/free-audit/src/checks/browser.mjs
   - app/api/phantomreach/session/route.ts
   - docs/PHANTOMREACH_DEPLOYMENT.md
   - apps/phantomreach-brand/Dockerfile
@@ -28,7 +31,7 @@ code:
 ## What it does
 Audits a local business from its name: Google Business Profile, reviews, competitors, website speed, tech stack and social presence in one report, with an optional AI-written summary. Reports download as PDF, DOCX, PPTX or XLSX.
 
-It also includes a **free site audit** that needs no API keys: enter any business website (sidebar > Free site audit) and the pod reads its public pages and scores search visibility, social tags, security and the TLS certificate, email domain setup (SPF/DMARC), broken links, accessibility (axe-core), conversion, content and video, brand colours and local business details, with a ranked fix list, a printable report and a JSON download.
+It also includes a **free site audit** that needs no API keys: enter any business website (sidebar > Free site audit) and the pod reads its public pages and scores search visibility, social tags, security and the TLS certificate, email domain setup (SPF/DMARC), broken links, accessibility (axe-core), conversion, content and video, brand colours and local business details, with a ranked fix list, a printable report and a JSON download. A real browser in the pod also adds desktop and phone screenshots, Lighthouse speed scores, measured colour contrast and mobile layout checks; if the browser is unavailable that part is skipped and the report says so.
 
 ## Where in the app
 Studio menu > Finish > Marketing & Outreach > Phantom Reach. Anyone can open the tab; people without SmartVideo full access see an Unlock button instead of the service.
